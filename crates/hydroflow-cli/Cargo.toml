@@ -1,0 +1,20 @@
+[package]
+name = "hydroflow-cli"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Command line interface for local HydroFlow runs"
+
+[[bin]]
+name = "hydroflow"
+path = "src/main.rs"
+
+[dependencies]
+hydroflow-app = { path = "../hydroflow-app" }
+serde = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+signal-hook = "0.3.18"
+
+[dev-dependencies]
+rustix = { version = "1", features = ["process"] }
