@@ -1,0 +1,178 @@
+use std::{
+    fs::{self, File, OpenOptions},
+    io::Write,
+    path::Path,
+};
+
+use hydroflow_engine::{
+    RunError, SYNTHETIC_WARNING_MESSAGE, SyntheticEvent, SyntheticStep, run_dummy,
+};
+use hydroflow_model::{
+    contract::{Finite, Index, Label},
+    manifest::{ExitCode, RunId, RunManifest, RunState},
+    study::{FieldName, Study},
+};
+use hydroflow_store::{ArchiveWriter, FieldFrame, SeriesSample};
+
+use crate::{Error, Result, RunEvent, now, write_json};
+
+mod stop;
+
+use stop::StopRequests;
+
+/// Runs a queued study inside the dedicated runner process.
+pub fn execute(root: &Path, id: &RunId) -> Result<()> {
+    let live = root.join(".active").join(id.as_str());
+    let lease = File::open(live.join("lease"))?;
+    lease.lock_shared()?;
+    let stop = StopRequests::install(&live)?;
+    let manifest_path = live.join("manifest.json");
+    let mut manifest: RunManifest = serde_json::from_slice(&fs::read(&manifest_path)?)?;
+    manifest.validate()?;
+    if manifest.engine.commit.as_str() != env!("HYDROFLOW_COMMIT")
+        || manifest.engine.toolchain.as_str() != env!("HYDROFLOW_COMPILER")
+        || manifest.engine.version.as_str() != env!("CARGO_PKG_VERSION")
+    {
+        return Err(Error::invalid(
+            "install the runner from the same build as the launcher",
+        ));
+    }
+    if &manifest.run_id != id || manifest.state != RunState::Queued {
+        return Err(Error::invalid(
+            "worker requires a queued manifest for this run ID",
+        ));
+    }
+    let study: Study = serde_json::from_slice(&fs::read(live.join("study.json"))?)?;
+    let mut archive = ArchiveWriter::new(root, id.clone(), &study, manifest.engine.precision)?;
+    if archive.study_sha256() != &manifest.resolved_study_sha256 {
+        return Err(Error::invalid(
+            "queued study hash differs from the manifest",
+        ));
+    }
+
+    let terminal = if stop.queued_cancelled()? {
+        RunState::Cancelled
+    } else {
+        let live_events = OpenOptions::new()
+            .append(true)
+            .open(live.join("events.jsonl"))?;
+        manifest.state = RunState::Running;
+        manifest.timestamps.started_at = Some(now().max(manifest.timestamps.queued_at.clone()));
+        manifest.resources.cpu_threads = Index::new(manifest.engine.threads.get())?;
+        write_json(&manifest_path, &manifest)?;
+        Output {
+            archive: &mut archive,
+            live_events,
+            manifest: &mut manifest,
+            manifest_path: &manifest_path,
+        }
+        .run(&study, &stop)?
+    };
+
+    let last_timestamp = manifest
+        .timestamps
+        .started_at
+        .as_ref()
+        .unwrap_or(&manifest.timestamps.queued_at);
+    manifest.timestamps.finished_at = Some(now().max(last_timestamp.clone()));
+    manifest.state = terminal;
+    if terminal == RunState::Completed
+        || (terminal == RunState::Cancelled && manifest.timestamps.started_at.is_some())
+    {
+        manifest.exit_code = Some(ExitCode(0));
+    }
+    archive.finish(manifest)?;
+    Ok(())
+}
+
+struct Output<'a> {
+    archive: &'a mut ArchiveWriter,
+    live_events: File,
+    manifest: &'a mut RunManifest,
+    manifest_path: &'a Path,
+}
+
+impl Output<'_> {
+    fn run(&mut self, study: &Study, stop: &StopRequests) -> Result<RunState> {
+        if let Some(state) = stop.state()? {
+            return Ok(state);
+        }
+
+        let mut requested = Ok(None);
+        let outcome = run_dummy(
+            study,
+            |event| self.consume(event),
+            || {
+                requested = stop.state();
+                !matches!(requested, Ok(None))
+            },
+        )
+        .map_err(|error| match error {
+            RunError::InvalidStudy(error) => error.into(),
+            RunError::Consumer(error) => error,
+        })?;
+
+        match outcome {
+            hydroflow_engine::SyntheticOutcome::Completed(_) => Ok(RunState::Completed),
+            hydroflow_engine::SyntheticOutcome::Cancelled(_) => {
+                requested?.ok_or_else(|| Error::invalid("missing stop reason"))
+            }
+        }
+    }
+
+    fn consume(&mut self, event: SyntheticEvent<'_>) -> Result<()> {
+        match event {
+            SyntheticEvent::Progress(progress) => {
+                for diagnostic in progress.diagnostics() {
+                    let name = match diagnostic.name {
+                        FieldName::DummySignal => "dummy_signal",
+                        FieldName::DummyEastComponent => "dummy_east_component",
+                        FieldName::DummyNorthComponent => "dummy_north_component",
+                    };
+                    for (statistic, value) in [("min", diagnostic.min), ("max", diagnostic.max)] {
+                        self.archive.append_series(&SeriesSample {
+                            elapsed_s: progress.step.elapsed_s,
+                            name: format!("{name}_{statistic}"),
+                            value: Finite::new(value)?,
+                        })?;
+                    }
+                }
+                self.append_event(progress.step, None)?;
+            }
+            SyntheticEvent::Frame(frame) => {
+                let values: Vec<_> = frame
+                    .fields()
+                    .map(|(field, values)| (field.name, values))
+                    .collect();
+                self.archive.append_frame(FieldFrame {
+                    elapsed_s: frame.step.elapsed_s,
+                    values: &values,
+                })?;
+            }
+            SyntheticEvent::Warning(step) => {
+                self.manifest
+                    .warnings
+                    .push(Label::new(SYNTHETIC_WARNING_MESSAGE)?);
+                write_json(self.manifest_path, self.manifest)?;
+                self.append_event(step, Some(SYNTHETIC_WARNING_MESSAGE.to_owned()))?;
+            }
+        }
+        Ok(())
+    }
+
+    fn append_event(&mut self, step: SyntheticStep, warning: Option<String>) -> Result<()> {
+        let event = RunEvent {
+            step: step.step,
+            total_steps: step.total_steps,
+            elapsed_s: step.elapsed_s,
+            warning,
+        };
+        let mut value = serde_json::to_value(event)?;
+        value.sort_all_objects();
+        self.archive.append_event(&value)?;
+        let mut line = serde_json::to_vec(&value)?;
+        line.push(b'\n');
+        self.live_events.write_all(&line)?;
+        Ok(())
+    }
+}

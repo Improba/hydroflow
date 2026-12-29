@@ -10,9 +10,9 @@ pub(super) fn check(expression: Option<&str>, allow: &[String]) -> Result<(), St
         .map(str::trim)
         .filter(|text| !text.is_empty())
         .ok_or("missing SPDX licence declaration")?;
-    // version_check still uses Cargo's deprecated slash spelling for OR.
+    // version_check and signal-hook still use Cargo's deprecated slash spelling for OR.
     let tokens = match expression {
-        "MIT/Apache-2.0" => "MIT OR Apache-2.0",
+        "MIT/Apache-2.0" | "Apache-2.0/MIT" => "MIT OR Apache-2.0",
         other => other,
     }
     .replace('(', " ( ")
