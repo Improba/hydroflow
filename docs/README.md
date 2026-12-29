@@ -26,7 +26,7 @@ Keep one authoritative account of each topic. Link to it from other documents.
 | Starting or resuming work | [Launch instructions](plans/lancement.md) |
 | Status of each work item | [Progress tracker](plans/etat.md) |
 | Checks, commands, budgets and verification protocols | [Verification](testing.md) |
-| Architecture | [Architecture decisions](#architecture-decisions) |
+| Architecture | [Workspace and data flow](architecture/overview.md), [architecture decisions](#architecture-decisions) |
 | Guides, model descriptions, contracts and interface design | `docs/` |
 | Equations, assumptions, numerical schemes and validity | [2D shallow water](science/models/shallow-water-2d.md), [1D Saint-Venant](science/models/saint-venant-1d.md) and [local models](science/local-models.md) |
 | Known limitations and retained failures | [Model limits](science/limits.md) |

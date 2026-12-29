@@ -7,7 +7,7 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 
 ## Current phase
 
-[D0 foundations](d0.md) entered on 29 December 2026. Its work items are pending.
+[D0 foundations](d0.md) entered on 29 December 2026. Work starts with the Rust workspace and its dependency checks.
 See the archived closeouts for [S0](archive/s0.md#12-closeout) and
 [R0](archive/r0.md#13-closeout), including the [R0 work item history](archive/r0.md#work-item-history).
 
@@ -15,7 +15,7 @@ See the archived closeouts for [S0](archive/s0.md#12-closeout) and
 
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
-| D0-1 | Workspace, domain model, and `rust` job | [R0 gate](archive/r0.md#13-closeout) | pending | |
+| D0-1 | Workspace, domain model, and `rust` job | [R0 gate](archive/r0.md#13-closeout) | in progress | `feat/lot/workspace` |
 | D0-2 | Study file and manifest contracts | D0-1 | pending | |
 | D0-3 | Stub engine | D0-2 | pending | |
 | D0-4 | Run directory storage | D0-2 | pending | |

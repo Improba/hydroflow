@@ -58,13 +58,18 @@ impl Sandbox {
             &fs::read_to_string(script).unwrap(),
         );
         fs::create_dir_all(dir.join("docs")).unwrap();
-        for f in ["xtask/Cargo.toml", "xtask/Cargo.lock", "xtask/src/main.rs"] {
+        for f in [
+            "Cargo.toml",
+            "Cargo.lock",
+            "xtask/Cargo.toml",
+            "xtask/src/main.rs",
+        ] {
             fs::create_dir_all(dir.join(f).parent().unwrap()).unwrap();
             fs::write(dir.join(f), "x").unwrap();
             touch(&dir.join(f), "2020-01-01");
         }
         write_exec(
-            &dir.join("xtask/target/release/xtask"),
+            &dir.join("target/release/xtask"),
             "#!/bin/sh\nif [ \"$1\" = --build-inputs-sha256 ]; then cat cargo.sha; else echo \"xtask $*\"; fi\n",
         );
         let bin = dir.join("outils");
@@ -190,7 +195,7 @@ fn cargo_present_toujours_appele_hors_reseau_par_defaut() {
     );
     let line = fs::read_to_string(&log).unwrap();
     assert!(
-        line.starts_with("true build --quiet --release --locked"),
+        line.starts_with("true build --quiet --profile release --locked -p xtask"),
         "{line}"
     );
     assert_eq!(
@@ -210,6 +215,28 @@ fn echec_de_cargo_transmis() {
 }
 
 #[test]
+fn selected_cargo_profile_and_target_directory_determine_the_binary() {
+    let s = Sandbox::new();
+    let log = s.fake_cargo(0);
+    let ci_binary = s.dir.join("custom target/ci/xtask");
+    fs::create_dir_all(ci_binary.parent().unwrap()).unwrap();
+    fs::rename(s.dir.join("target/release/xtask"), ci_binary).unwrap();
+    let out = s.here(
+        &["--list"],
+        &[
+            ("CARGO_PROFILE", "ci"),
+            ("CARGO_TARGET_DIR", "custom target"),
+        ],
+    );
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert_eq!(out.stdout, "xtask list\n");
+    assert_eq!(
+        fs::read_to_string(log).unwrap(),
+        "true build --quiet --profile ci --locked -p xtask\n"
+    );
+}
+
+#[test]
 fn sans_cargo_binaire_existant_avec_avertissement() {
     let s = Sandbox::new();
     let out = s.here(&["--list"], &[]);
@@ -226,7 +253,7 @@ fn sans_cargo_binaire_existant_avec_avertissement() {
 #[test]
 fn sans_cargo_ni_binaire_code_2() {
     let s = Sandbox::new();
-    fs::remove_file(s.dir.join("xtask/target/release/xtask")).unwrap();
+    fs::remove_file(s.dir.join("target/release/xtask")).unwrap();
     let out = s.here(
         &["--list"],
         &[("HOME", s.dir.join("vide").to_str().unwrap())],
@@ -237,18 +264,20 @@ fn sans_cargo_ni_binaire_code_2() {
 
 #[test]
 fn un_binaire_perime_est_refuse_apres_modification_antidatee() {
-    let s = Sandbox::new();
-    s.fake_cargo(0);
-    assert_eq!(s.here(&["--list"], &[]).code, 0);
-    let source = s.dir.join("xtask/src/main.rs");
-    fs::write(&source, "source modifiée").unwrap();
-    touch(&source, "2000-01-01");
-    write_exec(&s.bin.join("cargo"), "#!/bin/sh\nexit 0\n");
-    let out = s.here(&["--list"], &[]);
-    assert_eq!(out.code, 2, "{}", out.stderr);
-    assert!(out.stdout.is_empty());
-    assert!(
-        out.stderr
-            .contains("ne correspond pas au contenu des sources")
-    );
+    for changed in ["Cargo.toml", "Cargo.lock", "xtask/src/main.rs"] {
+        let s = Sandbox::new();
+        s.fake_cargo(0);
+        assert_eq!(s.here(&["--list"], &[]).code, 0);
+        let source = s.dir.join(changed);
+        fs::write(&source, "changed content").unwrap();
+        touch(&source, "2000-01-01");
+        write_exec(&s.bin.join("cargo"), "#!/bin/sh\nexit 0\n");
+        let out = s.here(&["--list"], &[]);
+        assert_eq!(out.code, 2, "{changed}: {}", out.stderr);
+        assert!(out.stdout.is_empty());
+        assert!(
+            out.stderr
+                .contains("ne correspond pas au contenu des sources")
+        );
+    }
 }

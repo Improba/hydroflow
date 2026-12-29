@@ -165,7 +165,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/unit-tmp");
+        let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/unit-tmp");
         let dir = base.join(format!("discover-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join("validation")).unwrap();
