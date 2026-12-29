@@ -34,8 +34,9 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 |---|---|---|---|
 | [S0](archive/s0.md) | `closed` | Phase closed on 29 December 2026 with Closeout complete | Already closed |
 | [R0](archive/r0.md), [R0 trials](archive/r0-essais.md), [R0 product](archive/r0-produit.md) | `closed` | Closed with exceptions on 29 December 2026. See the [closeout](archive/r0.md#13-closeout) | Already closed |
-| [D0](d0.md) | `active` | Entered on 29 December 2026 | R0 synthesis recorded |
-| [D1](d1.md), [D2](d2.md) | `ready` | Costed plans with explicit entry conditions | R0 synthesis recorded. Check entry for each phase |
+| [D0](archive/d0.md) | `closed` | Closed on 29 December 2026 | [Closeout](archive/d0.md#13-closeout) |
+| [D1](d1.md) | `active` | Entered on 29 December 2026 | [Entry evidence](archive/d0.md#d1-entry) |
+| [D2](d2.md) | `ready` | Costed plan with explicit entry conditions | Check entry after D1 |
 | [C1](c1.md), [D3](d3.md), [D5](d5.md), [D6](d6.md), [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |
 
 The [decisions](decisions.md) record decisions (T), defaults (V), decisions reserved to the project owner (X), and questions for trials (O). Closed plans move into `archive/`.
@@ -64,7 +65,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Gate | Vertical slice measurements, sourced claims, twelve CI check families and the required local and measurement coverage ready, frozen thresholds, quantified sources and sites, an architecture decision per trial, reviewed mockups with no blocking findings, and `README.md` read by agents unfamiliar with the project. Finalise D0 to D2 plans |
 | Outcome | The [archived closeout](archive/r0.md#13-closeout) records the disposition of each exception |
 
-### D0. Foundations ([plan](d0.md))
+### D0. Foundations ([plan](archive/d0.md))
 
 | | |
 |---|---|
@@ -72,7 +73,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Work | Start with model, dummy engine, storage, use cases, and CLI crates. Add thin local MCP and server layers. Run through subprocesses. Add `rust` and `front` CI jobs. The case uses no physics |
 | Entry | [R0 gate closed](archive/r0.md#13-closeout). D0 entered on 29 December 2026 (V12) |
 | Gate | `validate`, `run`, `inspect`, and `compare` work for the dummy case. CLI and API field and resolved-study hashes match, and manifests differ only in a defined set of fields. CI meets its budget. Deliver the CLI guide, contracts, and architecture overview |
-| Open | Verify the [selected contracts and budgets](d0.md#4-inputs-from-r0) on real project dependencies after entry |
+| Result | The [gate evidence](../../validation/reports/gates/d0/README.md) covers the selected contracts and measured budgets |
 
 ### D1. 2D solver ([plan](d1.md))
 
@@ -180,8 +181,8 @@ Only a failed mandatory case stops the chain. From the R0 gate onwards, three re
 | 2D scheme (O1) | Science workstream and independent reviewer, R0 gate | Architecture decision and [D1](d1.md) |
 | Third-party reference code (O7) | Validation workstream, R0 wave 2 | Architecture decision and [D1](d1.md) |
 | Demonstrator site and focus (O2, V8) | Synthesis agent, R0 gate | `docs/data/sites.md` and [D2](d2.md) |
-| Renderer (O3), UI framework (O4), plotting library | Architecture agent, R0 gate, based on trials | Architecture decisions, [D0](d0.md), and [D2](d2.md) |
-| Field format, contracts, raster reading (O5), and CI budgets (O6) | Architecture agent, R0 wave 1, based on trials | Architecture decisions, [D0](d0.md), and `docs/testing.md` |
+| Renderer (O3), UI framework (O4), plotting library | Architecture agent, R0 gate, based on trials | Architecture decisions, [D0](archive/d0.md), and [D2](d2.md) |
+| Field format, contracts, raster reading (O5), and CI budgets (O6) | Architecture agent, R0 wave 1, based on trials | Architecture decisions, [D0](archive/d0.md), and `docs/testing.md` |
 | D0 to D2 parameters, affected items, workload, and cap (O10) | Synthesis agent, R0 gate | The three plans, which become `ready` |
 | Second-order solver (O8) | Coordinator, during D1, based on a trial | Architecture decision |
 | GPU strategy (O9) | Architecture agent, D5 start, based on a trial | Architecture decision |

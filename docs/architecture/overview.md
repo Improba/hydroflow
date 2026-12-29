@@ -5,7 +5,7 @@
 The root `Cargo.toml` owns dependency resolution and the `ci` profile. Each
 member disables publication. The committed root `Cargo.lock` pins build
 inputs. Use [the test commands](../testing.md#checks-on-every-change) after
-changing a member. The [D0 plan](../plans/d0.md) introduces production
+changing a member. The [D0 plan](../plans/archive/d0.md) introduces production
 components only when a work item needs them.
 
 | Member | Role | Inputs and outputs |

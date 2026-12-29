@@ -1,6 +1,6 @@
 # Synthetic field exchange
 
-The [D0 archive trial](../../../../../docs/plans/d0.md#4-inputs-from-r0)
+The [D0 archive trial](../../../../../docs/plans/archive/d0.md#4-inputs-from-r0)
 uses 400 columns, 600 rows, two times and three synthetic components.
 The storage example writes exactly representable fractions with distinct
 offsets for every variable and time. Its manifest uses fixture provenance.
