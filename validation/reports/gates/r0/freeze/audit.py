@@ -56,7 +56,8 @@ def main():
     counts = Counter()
     expected = {}
     for key, case in active.items():
-        require(set(case["verification"]["covers"]) == {"format", "reference", "parameters", "thresholds"}, key)
+        coverage = {"format", "reference", "parameters", "thresholds"}
+        require(set(case["verification"]["covers"]) == coverage, key)
         if key.endswith("-invariants"):
             parent = active[key.removesuffix("-invariants")]
             for field in ("setup", "model", "profile", "requires"):

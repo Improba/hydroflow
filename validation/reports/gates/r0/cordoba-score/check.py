@@ -87,7 +87,8 @@ def run(cache):
                          *(q / math.sqrt(g * d**3) for d in (depths[0], last)))
             require(froude < 1, "Initial trace outside prescribed regime")
             result.append(dict(run=i, stations=len(obs), outlet_row=outlet_row, outlet_stage_m=end["N"],
-                               inlet_x_m=x_in, maximum_secant_deg=max(angles), minimum_start_depth_m=min(depths),
+                               inlet_x_m=x_in, maximum_secant_deg=max(angles),
+                               minimum_start_depth_m=min(depths),
                                maximum_initial_boundary_froude=froude))
     require(score(pairs) == 0, "Identity")
     pairs[-1][1][-1] += 2 * cap
