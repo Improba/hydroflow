@@ -16,6 +16,7 @@ components only when a work item needs them.
 | `hydroflow-app` | [Shared operations and worker](execution.md) | Validates and compares studies, launches and monitors one process per run, and connects engine events to the store |
 | `hydroflow-cli` | [Command line](../guides/cli.md) | Reads study files, starts a local worker and returns machine-readable results |
 | `hydroflow-server` | [Loopback HTTP API](../contracts/http.md) | Dispatches operations outside async workers, serves SSE and binary chunks, and reconciles a local index |
+| `hydroflow-mcp` | [Agent tools](../contracts/mcp.md) | Uses the shared operation registry from standard I/O or the local HTTP service |
 | `xtask` | Independent validation and dependency checks | Reads registered definitions and references, checks hashes and writes the matrix and profile reports |
 
 One study uses one projected horizontal reference system. Coordinates are
@@ -57,5 +58,5 @@ as tested by the [independent reader](../../validation/reports/gates/d0/intercha
 
 All entry points use the same synchronous application layer. The host
 selects a trusted local root. A dedicated worker publishes each terminal
-archive. The MCP adapter follows in D0. The Studio
+archive. The MCP adapter reuses a matching active or completed study for the same revision. The Studio
 follows in D2.

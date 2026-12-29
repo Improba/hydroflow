@@ -94,3 +94,5 @@ rejected values alongside valid examples whenever a constraint changes.
 See the [run directory layout](run-directory.md) for storage, checks and replay.
 
 The [local API](http.md) exposes the shared operations over HTTP.
+
+The [MCP tools](mcp.md) reuse these operations through two local transports.
