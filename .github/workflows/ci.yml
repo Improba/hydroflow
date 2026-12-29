@@ -49,3 +49,25 @@ jobs:
           echo "Job budget ${limit}s, remaining ${remaining}s, cache hit ${CACHE_HIT:-false}"
           test "$remaining" -gt 0
           timeout --kill-after=1s "${remaining}s" scripts/ci.sh "${{ matrix.job }}"
+
+  front:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Start job timer
+        run: echo "CHECKS_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Run checks
+        env:
+          NPM_CONFIG_FETCH_RETRIES: '1'
+        run: |
+          remaining=$((120 - $(date +%s) + CHECKS_START))
+          echo "Job budget 120s, remaining ${remaining}s, no restored npm cache"
+          test "$remaining" -gt 0
+          timeout --kill-after=1s "${remaining}s" scripts/ci.sh front

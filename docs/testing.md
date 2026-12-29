@@ -67,15 +67,15 @@ by that file's contents or `INACCESSIBLE`. Both Codex models returned exactly
 
 ## Checks on every change
 
-From the root of a Linux clone with Git, Bash 5, Python 3.11+ and GNU `timeout`,
+From the root of a Linux clone with Git, Bash 5, Python 3.11+, Node.js 24 with npm and GNU `timeout`,
 install the toolchain pinned in `rust-toolchain.toml` through rustup. Run
 `cargo fetch --locked` on first use and after dependency changes, then
-**`scripts/ci.sh`** before pushing. The latter runs offline. Stage new files first. The script reads
+**`scripts/ci.sh`** before pushing. Rust checks run offline. The frontend installs the npm lock on every run. Stage new files first. The script reads
 the working copies of files listed in the Git index. GitHub runs the same command
 on PRs and pushes to `main`, cancels superseded runs and caps each job at five minutes.
 
-Run `scripts/ci.sh hygiene` or `scripts/ci.sh rust` for one job. With no
-argument the script runs both. GitHub runs the jobs in parallel and checks
+Use `scripts/ci.sh hygiene`, `scripts/ci.sh rust` or `scripts/ci.sh front` for a single job.
+With no argument the script runs all three. GitHub runs the jobs in parallel and checks
 the shell exit status. The `hygiene` target is one minute. Each step reports its
 duration and verdict. Any timeout fails the check. On a busy local workstation,
 `CI_BUDGET_FACTOR=4 scripts/ci.sh` scales the budgets. Local factors from 2 to 9
@@ -86,6 +86,7 @@ are allowed. GitHub rejects overrides.
 | Format | 5 s | Scripts limited to 110 characters per line after tab expansion |
 | Length | 5 s | `scripts/check_lines.sh`, physical lines, [limits and exceptions](architecture/adr/0002-limite-de-longueur.md) |
 | Documentation | 10 s | `python3 scripts/check_docs.py`, local links, reachability, feature catalogue, references, mockups and usage files. No requests to external sites. |
+| NpmPolicy | 5 s | Registry integrity metadata and permitted licence choices, including optional packages in tracked npm locks |
 | Secrets | 5 s | No tracked file named `.env` or starting with `.env.` at any depth |
 | Controls | 25 s | `python3 -B -m unittest discover -s scripts/tests -v`, including expected rejections in disposable repositories |
 | Policy | 35 s | Check the resolved Cargo graph and declared licences against [workspace rules](architecture/overview.md) |
@@ -124,7 +125,7 @@ ceiling rises to five minutes (`timeout-minutes: 5`) after a toolchain or depend
 change. E7 also observed a cold start when GitHub evicted a cache after seven days
 without access, independently of PR changes. The cold `front` run stayed well within budget.
 
-Both jobs use [restore-only caching](https://github.com/actions/cache)
+The two Rust-based jobs use [restore-only caching](https://github.com/actions/cache)
 for the Cargo index, downloaded packages and `target/ci`. The key covers the
 OS, architecture, toolchain, manifests, lock, Cargo configuration and workflows.
 Only the [main warm-up](../.github/workflows/cache-warm.yml) writes a cache,
@@ -133,9 +134,10 @@ A new key permits a cold check without evicting other runs. A cache miss
 never bypasses lint, policy or unit tests. Use an empty target directory
 to check compilation locally with `CARGO_TARGET_DIR=$(mktemp -d) scripts/ci.sh rust`.
 
-D0-9 will add `front` alongside `rust`. It covers installation, generated type
-consistency, type checking, static analysis and unit tests. Pin tool versions to
-match local runs. Keep heavy dependencies at the leaves of the graph and give the
+The `front` job starts without a restored npm cache. It runs a locked installation,
+checks generated types against OpenAPI, type-checks the Vue and TypeScript sources,
+lints the package and runs unit tests. Browser and rendering checks stay local.
+Keep heavy dependencies at the leaves of the graph and give the
 desktop application a separate Rust workspace. Exclude mutation tests. Move long
 tests to local profiles in the same PR when approaching a budget.
 

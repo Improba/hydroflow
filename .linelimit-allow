@@ -28,3 +28,5 @@ docs/contracts/study.schema.json	generated code
 validation/reports/gates/d0/interchange/trial.lock	dependency lock
 Cargo.lock	dependency lock
 docs/contracts/openapi.json	generated code
+front/package-lock.json	dependency lock
+front/src/generated/openapi.ts	generated code
