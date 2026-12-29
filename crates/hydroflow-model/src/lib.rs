@@ -12,3 +12,7 @@ pub use error::ModelError;
 
 /// Display name of the product.
 pub const PRODUCT_NAME: &str = "HydroFlow";
+
+pub mod contract;
+pub mod manifest;
+pub mod study;

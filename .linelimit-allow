@@ -24,3 +24,4 @@ validation/reports/gates/r0/renderer/renderer-desktop.json	data
 validation/reports/gates/r0/renderer/renderer-hardware.json	data
 validation/reports/gates/r0/renderer/renderer-software.json	data
 validation/reports/gates/r0/readiness/results.json	data
+docs/contracts/study.schema.json	generated code

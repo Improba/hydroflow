@@ -27,7 +27,8 @@ Keep one authoritative account of each topic. Link to it from other documents.
 | Status of each work item | [Progress tracker](plans/etat.md) |
 | Checks, commands, budgets and verification protocols | [Verification](testing.md) |
 | Architecture | [Workspace and data flow](architecture/overview.md), [architecture decisions](#architecture-decisions) |
-| Guides, model descriptions, contracts and interface design | `docs/` |
+| Study and run formats | [Versioned contracts](contracts/README.md) |
+| Guides, model descriptions and interface design | `docs/` |
 | Equations, assumptions, numerical schemes and validity | [2D shallow water](science/models/shallow-water-2d.md), [1D Saint-Venant](science/models/saint-venant-1d.md) and [local models](science/local-models.md) |
 | Known limitations and retained failures | [Model limits](science/limits.md) |
 | How to establish, freeze and revise evidence | [Validation protocol](science/protocol.md) and [generated matrix](science/validation.md) |

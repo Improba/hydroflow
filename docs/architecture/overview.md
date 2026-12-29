@@ -10,7 +10,7 @@ components only when a work item needs them.
 
 | Member | Role | Inputs and outputs |
 |---|---|---|
-| `hydroflow-model` | Shared value types, errors and the product display name | Finite SI quantities, projected coordinates and datum compatibility |
+| `hydroflow-model` | [Study and run contracts](../contracts/README.md), shared value types, errors and display name | Finite SI quantities, projected coordinates and datum compatibility |
 | `xtask` | Independent validation and dependency checks | Reads registered definitions and references, checks hashes and writes the matrix and profile reports |
 
 One study uses one projected horizontal reference system. Coordinates are
@@ -23,8 +23,8 @@ A display projection never determines the equations.
 ## Dependency rules
 
 `cargo run --frozen -p xtask -- policy` resolves the locked Cargo graph
-including build and development dependencies. The model currently has no
-dependencies. Its direct dependencies are restricted to the approved
+including build and development dependencies. The model depends
+only on the approved
 serialization and schema packages from crates.io. The engine can depend on
 model types. A traversal from the engine rejects declared native linkage,
 native build tools and recognized asynchronous, server and interface
