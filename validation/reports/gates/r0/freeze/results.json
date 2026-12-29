@@ -1,0 +1,179 @@
+{
+  "definitions": 28,
+  "metric_counts": {
+    "exact-invariant": 31,
+    "error-level": 28,
+    "convergence-order": 6,
+    "measurement": 1
+  },
+  "mandatory_pairs": [
+    "a05-rupture-fond-mouille-invariants",
+    "a06-rupture-fond-sec-invariants",
+    "a10-mise-au-repos-invariants",
+    "a11-thacker-plan-invariants",
+    "l02-thacker-dix-periodes-invariants"
+  ],
+  "negative_external_margins": 12,
+  "limit_minus_error": {
+    "a05-rupture-fond-mouille": {
+      "l1-depth": {
+        "limit": 0.00025,
+        "oracle": 8.631767210770844e-05,
+        "telemac": 2.754466490906908e-05
+      },
+      "l1-discharge": {
+        "limit": 4e-05,
+        "oracle": 1.3775019535064795e-05,
+        "telemac": 3.280429785673036e-06
+      }
+    },
+    "a06-rupture-fond-sec": {
+      "l1-depth": {
+        "limit": 0.00028,
+        "oracle": 9.368646787847403e-05,
+        "telemac": 4.351358731590708e-05
+      },
+      "l1-discharge": {
+        "limit": 5.2e-05,
+        "oracle": 1.7623582276833592e-05,
+        "telemac": 1.0801324758110602e-05
+      }
+    },
+    "a10-mise-au-repos": {
+      "discharge-relative-error": {
+        "limit": 0.13,
+        "oracle": 0.04562103655122682,
+        "telemac": 0.1299999999999994
+      }
+    },
+    "a07-bosse-fluviale": {
+      "l1-depth": {
+        "limit": 0.055,
+        "oracle": 0.01860237984559133,
+        "telemac": 0.011538556747054264
+      },
+      "max-discharge-deviation": {
+        "limit": 0.04,
+        "oracle": 0.013475107727113987,
+        "telemac": -0.02808488803502577
+      }
+    },
+    "a07-bosse-transcritique": {
+      "l1-depth": {
+        "limit": 0.067,
+        "oracle": 0.022786498120146284,
+        "telemac": -0.029183819178422277
+      },
+      "max-discharge-deviation": {
+        "limit": 0.027,
+        "oracle": 0.009150042799263323,
+        "telemac": -0.0031654197859639875
+      },
+      "outlet-froude": {
+        "limit": 0.014,
+        "oracle": 0.005108850608984016,
+        "telemac": -0.018277492214946248
+      }
+    },
+    "a07-bosse-ressaut": {
+      "l1-depth": {
+        "limit": 0.052,
+        "oracle": 0.017868113787131393,
+        "telemac": 0.035648467672199945
+      },
+      "jump-position": {
+        "limit": 0.125,
+        "oracle": 0.0843816156846362,
+        "telemac": 0.0406183843153638
+      }
+    },
+    "a08-canal-frottement-ressaut": {
+      "l1-depth": {
+        "limit": 0.46,
+        "oracle": 0.15737212279659385,
+        "telemac": 0.12313609656556379
+      },
+      "jump-position": {
+        "limit": 0.5,
+        "oracle": 0.3333333333333286,
+        "telemac": 0.1666666666666714
+      }
+    },
+    "a11-thacker-plan": {
+      "l1-depth": {
+        "limit": 0.027,
+        "oracle": 0.009104670819287699,
+        "telemac": -0.020328585220211613
+      },
+      "l1-discharge-x": {
+        "limit": 0.019,
+        "oracle": 0.006887930652926928,
+        "telemac": 6.774035236092879e-05
+      },
+      "l1-discharge-y": {
+        "limit": 0.025,
+        "oracle": 0.008801920001455736,
+        "telemac": -0.012847465398751805
+      }
+    },
+    "l02-thacker-dix-periodes": {
+      "l1-depth-planar": {
+        "limit": 0.19,
+        "oracle": 0.12243234821156643,
+        "telemac": 0.0683030333081057
+      },
+      "amplitude-drift-planar": {
+        "limit": 0.57,
+        "oracle": 0.5620117904607892,
+        "telemac": 0.195841053191515
+      },
+      "total-variation-excess-planar": {
+        "limit": 0.06,
+        "oracle": 0.02021833324932834,
+        "telemac": 0.045301397957087264
+      },
+      "l1-depth-radial": {
+        "limit": 0.063,
+        "oracle": 0.021324207616131866,
+        "telemac": 0.026135581475364163
+      },
+      "amplitude-drift-radial": {
+        "limit": 0.77,
+        "oracle": 0.23009511446394515,
+        "telemac": -0.1676441810862006
+      },
+      "total-variation-excess-radial": {
+        "limit": 0.03,
+        "oracle": 0.01007784362469897,
+        "telemac": 0.024448584032951894
+      }
+    },
+    "l03-lame-mince-forte-pente": {
+      "l1-depth-50": {
+        "limit": 7.2e-05,
+        "oracle": 2.4437162165632102e-05,
+        "telemac": -0.003768987310451491
+      },
+      "l1-depth-100": {
+        "limit": 3.9e-05,
+        "oracle": 1.357561251907851e-05,
+        "telemac": -0.002684301476874167
+      },
+      "l1-depth-200": {
+        "limit": 2e-05,
+        "oracle": 6.783589175884369e-06,
+        "telemac": -0.0016975856350352951
+      },
+      "l1-depth-400": {
+        "limit": 1.1e-05,
+        "oracle": 4.251139707725952e-06,
+        "telemac": -0.00091226964770442
+      },
+      "l1-depth-800": {
+        "limit": 5.2e-06,
+        "oracle": 1.788222248683887e-06,
+        "telemac": -0.0004278234955369439
+      }
+    }
+  }
+}

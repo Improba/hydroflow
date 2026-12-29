@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "m01-ressauts-obstacle"
 title = "Hydraulic jumps over a Gaussian obstacle (laboratory measurements)"
@@ -75,7 +73,7 @@ basis = "measurement-uncertainty"
 justification = "Use the reported 0.2 mm steady free-surface digitalization agreement as a strict comparison scale for the low-slope upstream stations. This tests that scale only. Preserve and explain discrepancies."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Laboratory"
+model = "OpenAI GPT-6.2 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

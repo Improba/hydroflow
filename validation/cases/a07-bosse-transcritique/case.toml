@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "a07-bosse-transcritique"
 title = "Transcritical flow over a bump without a shock"
@@ -95,7 +93,7 @@ basis = "oracle"
 justification = "Round 1.5 times the larger error up to two significant digits, capped by the historical oracle proposal. The projected TELEMAC error exceeds this ceiling. The oracle with a 5% high pressure term fails. See validation/reports/gates/r0/steady-strips/transcritical.json."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Steady strips"
+model = "OpenAI GPT-6.2 Sol"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

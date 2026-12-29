@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "l02-thacker-dix-periodes-invariants"
 title = "Planar and radial Thacker oscillations over ten periods (exact controls)"
@@ -85,7 +83,7 @@ basis = "floating-point"
 justification = "Round 10 x 2538 radial SRM replay steps x 2^-52 upward to a power of ten. The fixed budget covers up to 4503 accepted updates. A longer run exceeds this budget's assumptions."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Exact controls"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "l02-thacker-dix-periodes"
 title = "Planar and radial Thacker oscillations over ten periods"
@@ -143,7 +141,7 @@ basis = "oracle"
 justification = "Use 1.5 times the larger SRM and TELEMAC error rounded up to two significant digits. Swapping bed columns in pairs exceeds it. See validation/reports/gates/r0/basins/results.json."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Basins"
+model = "OpenAI GPT-6.2 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

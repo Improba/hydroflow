@@ -1,5 +1,3 @@
-# R-B2 preregistered invariant and terminal check. Independent written review pending.
-
 schema = 1
 id = "l04-pente-uniforme-rapports"
 title = "Uniform slope force at eight bed-step ratios"
@@ -75,7 +73,7 @@ basis = "floating-point"
 justification = "Round the allowance of 10 binary64 epsilons per each of the 3662 nominal steps on the finest grid up to a power of ten. Both the depth invariant and the scalar recurrence are exact in real arithmetic."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Steep bed"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

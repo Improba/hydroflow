@@ -1,4 +1,3 @@
-# Finite-grid limits proposed for independent review before the collective freeze.
 schema = 1
 id = "l10-manufactured-vortex"
 title = "Manufactured vortex pair over a curved bed"
@@ -89,7 +88,7 @@ basis = "theory"
 justification = "projet2026vortexorders certifies both y discharge slopes above the smooth first-order minimum of 0.8 for the specified binary64 curved-bed recurrence. See validation/reports/gates/r0/order-minima/README.md."
 
 [verification]
-by = "Codex, author checks only"
-model = "GPT-6"
+by = "Independent R0 review - Finite grids"
+model = "OpenAI GPT-6.2 Sol"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

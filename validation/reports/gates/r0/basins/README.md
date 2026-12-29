@@ -82,8 +82,10 @@ phase error and damping. No result here demonstrates engine performance.
   projected TELEMAC errors. This allows for the observed spread between the
   methods. Before these runs we bounded this rule by two failures that
   accuracy checks should detect. Terminal depth should reject a half-period
-  phase error (tick 95 in place of 100). Amplitude should reject complete
-  loss of motion. If the rounded envelope would admit either corresponding
+  phase error (tick 95 in place of 100). Amplitude should reject a complete
+  collapse of the measured radius or amplitude. A disk held at the initial
+  offset retains its centroid radius. The planar scalar alone cannot
+  establish that the centroid travelled around the orbit. If the rounded envelope would admit either corresponding
   fault, use the midpoint from SRM to that fault, rounded up the same way.
   Require the cap to remain strictly below the fault. The midpoint leaves
   half the available discrimination interval before rounding. These are

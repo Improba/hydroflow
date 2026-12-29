@@ -1,5 +1,3 @@
-# Finite-grid limits proposed for independent review before the collective freeze.
-
 schema = 1
 id = "a12-onde-simple"
 title = "Order of accuracy for a smooth simple wave"
@@ -66,7 +64,7 @@ basis = "theory"
 justification = "projet2026strip certifies both wall-strip depth ratios above 2^0.8, the prior smooth first-order criterion, under its symmetry, CFL and rounding assumptions. See validation/reports/gates/r0/order-minima/README.md."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Finite grids"
+model = "OpenAI GPT-6.2 Sol"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

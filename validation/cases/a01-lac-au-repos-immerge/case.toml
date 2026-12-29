@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "a01-lac-au-repos-immerge"
 title = "Lake at rest over a submerged bed"
@@ -64,7 +62,7 @@ basis = "floating-point"
 justification = "Round 10 x 200 steps x 2.2e-16 x 12.358349945992517 (H sqrt(g H) with H the initial stage above the lowest bed point and g = 9.81 m/s^2) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Exact controls"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

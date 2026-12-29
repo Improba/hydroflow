@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "a04-symetries"
 title = "Symmetries of a circular dam break"
@@ -80,7 +78,7 @@ basis = "floating-point"
 justification = "Round 10 x 100 steps x 2.2e-16 x 2.0 (initial height H above the lowest bed point) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Exact controls"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

@@ -1,5 +1,3 @@
-# R-B2 synthetic draft. The thresholds require independent written review.
-
 schema = 1
 id = "l09-batiment-isole"
 title = "Moving flow past an isolated raised-bed building"
@@ -111,7 +109,7 @@ basis = "floating-point"
 justification = "Round 32 x binary64 epsilon x 1 m upward to a power of ten for one time-step evaluation, flux evaluation and update on the binary-exact initial fields."
 
 [verification]
-by = "R-B2 preparation agent"
-model = "Codex (GPT-6)"
+by = "Independent R0 review - Exact controls"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

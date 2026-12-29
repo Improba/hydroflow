@@ -1,5 +1,3 @@
-# Finite-grid limits proposed for independent review before the collective freeze.
-
 schema = 1
 id = "l01-convergence-ruptures"
 title = "Dam-break convergence"
@@ -91,7 +89,7 @@ basis = "theory"
 justification = "projet2026dryfront bounds all four dry-front depth slopes for the specified binary64 recurrence with momentum resets. The largest certified tenth is 0.6. See validation/reports/gates/r0/order-minima/README.md."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Finite grids"
+model = "OpenAI GPT-6.2 Sol"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

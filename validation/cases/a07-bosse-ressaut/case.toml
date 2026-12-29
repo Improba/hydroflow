@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "a07-bosse-ressaut"
 title = "Transcritical flow with a hydraulic jump over a bump"
@@ -81,7 +79,7 @@ basis = "oracle"
 justification = "One grid cell covers the face uncertainty in both projections. The oracle with a 10% high prescribed stage fails. See validation/reports/gates/r0/steady-strips/shock.json."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Steady strips"
+model = "OpenAI GPT-6.2 Sol"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

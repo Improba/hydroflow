@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "a10-mise-au-repos"
 title = "Frictional decay of a thin layer"
@@ -61,7 +59,7 @@ basis = "oracle"
 justification = "Historical ceiling of 1.5 times the research oracle error rounded up to two significant digits. TELEMAC on the uniform continuation and the pressure perturbation are compared in validation/reports/gates/r0/strip-accuracy/results.json."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Transient strips"
+model = "OpenAI GPT-6.2 Sol"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

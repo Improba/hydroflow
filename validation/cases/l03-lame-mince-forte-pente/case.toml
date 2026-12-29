@@ -1,5 +1,3 @@
-# R-B2 preregistered first-order thresholds. Independent written review pending.
-
 schema = 1
 id = "l03-lame-mince-forte-pente"
 title = "Thin layer on a 21% slope"
@@ -128,7 +126,7 @@ basis = "oracle"
 justification = "Round 1.5 times the exact-input Cartesian oracle error up to two significant digits. Both deliberate numerical faults exceed the ceiling. The steep-bed report records the larger TELEMAC errors and their margins."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Steep bed"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

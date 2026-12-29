@@ -58,4 +58,24 @@ Retain every significant failure here with its supporting report.
 | 29 December 2026 | Prescribed stage with trace-only checks | Applying an external stage at supercritical outflow drained more water than was available in the default time step. | [Second review](../../validation/reports/gates/r0/schema-2d/relecture-fiches/RELECTURE-FICHES-2.txt) and [rerun](../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json). Reject the data before stepping. |
 | 29 December 2026 | Uniform flow with Manning friction (A09) | The upstream cell lost its bed-slope force. Restoring it without checking the free surface disturbed a lake at rest. | [Slope tests](../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json). The limited correction in section 6.2 of the 2D specification still requires verification on the engine. |
 
-The science workstream (Claude Fable) wrote the initial document. Codex (GPT-6) reviewed it twice on 29 December 2026 and then revised it. A second provider was unavailable for the revision (V4). A further independent check is pending. No hydraulic engineer has reviewed this document.
+The science workstream (Claude Fable) wrote the initial document. Codex (GPT-6) reviewed it twice on 29 December 2026 and then revised it. A second provider was unavailable for the revision (V4). The independent checks below cover the pre-engine comparisons. No hydraulic engineer has reviewed this document.
+
+## 5. Limits of the pre-engine comparisons
+
+The [independent reviews and signed margins](../../validation/reports/gates/r0/freeze/README.md)
+record 12 negative margins against the external comparator on 28 error metrics.
+These are prototype comparisons. TELEMAC integrates on triangles. Matching the
+observation squares leaves different numerical fluxes, boundary closures,
+initial projections and time steps.
+
+- On the bump, the subcritical discharge and all three transcritical metrics
+  exceed their ceilings. The frictional jump test now measures maintenance of
+  a known profile. Starting at rest broke the inflow assumption.
+- The one-period basin misses depth and y discharge. At ten periods the radial
+  amplitude fails. A fixed displaced disk could pass the planar radius test.
+  Recover the trajectory before drawing a conclusion about phase.
+- All five thin-film depth errors exceed their ceilings. They measure a
+  numerical limitation on a steep bed, outside the moderate-slope assumption.
+- The Córdoba observations support a steady comparison upstream of a jump.
+  Calibration alone cannot establish total uncertainty or qualify the location
+  of the jump, a transient front or an engineering prediction.

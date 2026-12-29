@@ -69,7 +69,9 @@ gives the cell coordinates and proof.
 ## Reproduction and final L08 binding
 
 Run the candidate audit from repository root with Python 3.11 or later.
-The draft byte test reuses the archived comparator unchanged.
+The second command compares the original draft at `7e2759b` only.
+The later A11 evidence, verification and status each change its digest.
+Use the strict replay below after promotion.
 
 ```sh
 p=validation/reports/gates/r0/invariant-freeze
