@@ -1,6 +1,6 @@
 # Linux campaign binaries and installers
 
-**Status** Proposed for E5. Independently reviewed for planning at `8822827`.
+**Status** Accepted for E5. Independently reviewed for planning at `8822827`.
 
 Can a self-contained executable retain the throughput of a conventional Linux build?
 The [comparison](../../../validation/reports/gates/r0/portability/comparison.json)

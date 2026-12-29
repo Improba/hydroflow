@@ -1,6 +1,6 @@
 # Studio renderer
 
-**Status:** Proposed at the R0 gate (O3). Second provider unavailable.
+**Status** Accepted for D2 (O3).
 
 Use MapLibre GL JS for the georeferenced plan view and deck.gl for the hydraulic field
 layer. Make the basemap optional so the study opens with its own terrain and results offline.

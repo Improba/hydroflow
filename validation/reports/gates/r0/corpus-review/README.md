@@ -17,7 +17,7 @@ used in this review.
 The [protocol](../../../../../docs/science/protocol.md) specifies the family and
 class in sections 1 and 3, the ready state in section 4, thresholds and negative
 controls in sections 5 and 6, and evidence changes and independent review in
-sections 9 and 10. The [R0 plan](../../../../../docs/plans/r0.md) requires a
+sections 9 and 10. The [R0 plan](../../../../../docs/plans/archive/r0.md) requires a
 single ready commit for the corpus before any engine result (R-B2, step 8).
 Keep the existing verification records, lockfile and status until review.
 Each record currently covers only format. Verify parameter sources, including
@@ -98,7 +98,7 @@ basis and mandatory class. The current error-level schema cannot encode them.
 Measurements use the preregistered class, licensed files, manifest and cache
 checks, and published uncertainty or spread. These rows describe the input
 snapshot in the inventory. Later evidence must be assessed against the exact
-inputs it covers. Resolve two [plan](../../../../../docs/plans/r0.md) coverage
+inputs it covers. Resolve two [plan](../../../../../docs/plans/archive/r0.md) coverage
 questions explicitly. A12 uses a simple wave instead of the listed manufactured
 solution. The urban district in M02 does not supply an isolated-building test.
 

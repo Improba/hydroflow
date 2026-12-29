@@ -1,6 +1,6 @@
 # Reading IGN rasters in Rust
 
-E2 proposal for O5. GPT-6.2 Sol approved the figures and controls in a focused review.
+E2 accepted for O5. GPT-6.2 Sol approved the figures and controls in a focused review.
 No second provider was available.
 
 **Question.** Can we read the Reyran tiles and extracts without a native library?

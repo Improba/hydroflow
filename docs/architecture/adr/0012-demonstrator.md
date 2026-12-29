@@ -1,6 +1,6 @@
 # 0012. First public-data study
 
-**R-SYN choice for O2, subject to the gate.** Use a fictional instantaneous
+**Accepted at R0 for O2.** Use a fictional instantaneous
 release on present-day Reyran terrain. Describe it as an exercise. The separate
 offline ten-minute tutorial uses a synthetic study with one inflow change.
 

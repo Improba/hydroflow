@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Phase | R0, consolidation, trials E0 to E7 |
-| Plan status | `closed` |
+| Plan status | `closed with exceptions` |
 | Date | 29 December 2026 |
 | Phase closed | 29 December 2026 |
 | Time cap (V2) | Two days per trial. At the deadline, use the simplest option and reopen the question later |

@@ -108,5 +108,5 @@ still require the accuracy thresholds to qualify individually with matched
 oracle and third-party evidence and deliberate degradation. Sections
 [9 and 10](../../../../../docs/science/protocol.md#9-changing-the-definition-of-evidence)
 govern the written independent ratification. The
-[R-B2 plan](../../../../../docs/plans/r0.md#r-b2-corpus-references-and-thresholds)
+[R-B2 plan](../../../../../docs/plans/archive/r0.md#r-b2-corpus-references-and-thresholds)
 places promotion in a single freeze before the first engine result.

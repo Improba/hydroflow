@@ -1,0 +1,14 @@
+HydroFlow is being developed for engineers who study floods offline. It aims to show where water spreads, how deep it gets and when it arrives. Engineers could compare two scenarios to see how changing the flow affects places such as a school or bridge. Today readers can explore fictional example screens, but there is no product to install or run. The project is unsuitable for live warnings, safety decisions or regulatory approval.
+
+1. Engineers would study how floodwater moves through an area and how a change in conditions affects flooding.
+2. They supply ground heights and the amount of water entering and leaving the area over time.
+3. On the graph of water depth at the bridge, read the first time the depth rises above zero.
+4. Keep the original study and change one condition, such as incoming river flow, in a copy. Keep the ground heights and other conditions the same.
+5. The numbers should come from a calculation based on published laws of physics, running on the engineer’s computer.
+6. After calculating the whole valley, repeat the calculation in finer detail around the passage.
+7. Programs would check that incoming, outgoing and remaining water balance and compare calculated results with known answers. Software agents would inspect the evidence and try the instructions. The physics calculation would produce the numbers.
+8. Look for the data sources, assumptions and limits reported with the result.
+9. No. HydroFlow is intended for offline studies and is unsuitable for all three uses.
+10. Open the fictional dam-break screens locally in a browser. They show how to review a river-bed assumption, follow the proposed calculation workflow, identify the bridge graph and compare changes at the dam. They do not calculate or display real results.
+
+Unfamiliar terms introduced before their definition: none.

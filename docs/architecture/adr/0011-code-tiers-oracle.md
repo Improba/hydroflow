@@ -1,6 +1,6 @@
 # 0011. Third-party solver as a reference
 
-**Status** Proposed for O7 at the R0 gate. The number is provisional until merge.
+**Status** Accepted for the documented comparison scope (O7).
 
 ## Context
 The R0 plan calls for a recognized open-source solver to establish reference error levels. Run it locally in a pinned image. The engine agent must never read its source. Before qualification, it must reproduce a case published by its own authors within a tolerance set before execution. The assessment covered nine candidates (`validation/reports/gates/r0/code-tiers/instruction-candidats.md`).

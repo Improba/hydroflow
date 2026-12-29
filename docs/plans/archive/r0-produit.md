@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Phase | R0, consolidation, workstream R-D |
-| Plan status | `closed` |
+| Plan status | `closed with exceptions` |
 | Date | 29 December 2026 |
 | Phase closed | 29 December 2026 |
 | Time limit | Both R0 waves, with at most three review iterations per wave |

@@ -1,6 +1,6 @@
 # 0010. Numerical scheme for the 2D model
 
-**Status** Proposed for O1 at the R0 gate.
+**Status** Accepted for D1 reference trials (O1).
 
 ## Proposed decision
 
