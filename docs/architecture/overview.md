@@ -12,6 +12,7 @@ components only when a work item needs them.
 |---|---|---|
 | `hydroflow-model` | [Study and run contracts](../contracts/README.md), shared value types, errors and display name | Finite SI quantities, projected coordinates and datum compatibility |
 | `hydroflow-engine` | [Synthetic test model](dummy.md) | Takes a validated study and emits borrowed field values, diagnostics and progress at step boundaries |
+| `hydroflow-store` | [Immutable run directory](../contracts/run-directory.md) | Takes a validated study, field frames, events and samples, then publishes and checks a terminal run |
 | `xtask` | Independent validation and dependency checks | Reads registered definitions and references, checks hashes and writes the matrix and profile reports |
 
 One study uses one projected horizontal reference system. Coordinates are
@@ -46,6 +47,10 @@ It does not own file paths, network listeners, clocks or worker processes.
 The caller can request a stop between completed steps. Only the dummy
 formula is available at this stage. The hydraulic engine follows in D1.
 
+The archive writer depends on the model. The caller maps engine outputs to
+storage inputs. This keeps filesystem and compression code outside the
+engine. The local archive uses plain Zarr v3 chunks and a separate inventory
+as tested by the [independent reader](../../validation/reports/gates/d0/interchange/README.md).
 
 In the next D0 work items the command line, HTTP server and local MCP
 adapter will call the same synchronous operations. Each operation will
