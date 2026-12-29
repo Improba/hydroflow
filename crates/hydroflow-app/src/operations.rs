@@ -1,0 +1,331 @@
+//! Typed operation contracts for HTTP and MCP adapters.
+
+use hydroflow_model::{
+    contract::{Label, Timestamp},
+    manifest::{RunId, RunManifest, RunState, Sha256},
+    study::Study,
+};
+use hydroflow_store::resolved_study_sha256;
+use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::Value;
+
+use crate::{
+    Application, Comparison, Error, LaunchPolicy, Result, RunEvent, SYNTHETIC_LABEL, decode_json,
+    validate_study,
+};
+
+macro_rules! operations {
+    ($(
+        $variant:ident $name:literal $method:literal $path:literal $description:literal,
+        $input:ty => $output:ty $(, $decode:ident, $handler:ident)?;
+    )+) => {
+        #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+        pub enum Operation {
+            $($variant),+
+        }
+
+        impl Operation {
+            pub const ALL: [Self; 9] = [$(Self::$variant),+];
+
+            pub const fn name(self) -> &'static str {
+                match self { $(Self::$variant => $name),+ }
+            }
+
+            pub const fn description(self) -> &'static str {
+                match self { $(Self::$variant => $description),+ }
+            }
+
+            pub const fn method(self) -> &'static str {
+                match self { $(Self::$variant => $method),+ }
+            }
+
+            pub const fn path(self) -> &'static str {
+                match self { $(Self::$variant => $path),+ }
+            }
+
+            pub fn input_schema(self) -> Value {
+                match self { $(Self::$variant => input_schema::<$input>()),+ }
+            }
+
+            pub fn output_schema(self) -> Value {
+                match self { $(Self::$variant => output_schema::<$output>()),+ }
+            }
+
+            /// Dispatch a JSON operation directly from the original argument bytes.
+            pub fn invoke(self, app: &Application, bytes: &[u8], policy: LaunchPolicy) -> Result<Value> {
+                match self {
+                    $(Self::$variant => operations!(@invoke app, bytes, policy, $input, $output
+                        $(, $decode, $handler)?)),+
+                }
+            }
+        }
+    };
+    (@invoke $app:ident, $bytes:ident, $policy:ident, $input:ty, $output:ty, $decode:ident, $handler:ident) => {{
+        require_object($bytes)?;
+        let input: $input = $decode($bytes)?;
+        let output: $output = $handler($app, input, $policy)?;
+        Ok(serde_json::to_value(output)?)
+    }};
+    (@invoke $app:ident, $bytes:ident, $policy:ident, $input:ty, $output:ty) => {
+        Err(Error::invalid("this operation requires a streaming HTTP response"))
+    };
+}
+
+operations! {
+    Validate "validate" "POST" "/api/v1/studies/validate" "Validate a synthetic study and return its resolved digest.",
+    Study => ValidatedStudy, validate_study, validate;
+    Launch "launch" "POST" "/api/v1/runs" "Start a synthetic run and return its ID immediately.",
+    Study => LaunchedRun, validate_study, launch;
+    List "list" "POST" "/api/v1/runs/list" "List synthetic run summaries, optionally filtered by state.",
+    ListInput => RunList, decode_json, list;
+    Inspect "inspect" "GET" "/api/v1/runs/{run_id}" "Inspect a run manifest with artefact references and digests.",
+    RunIdInput => InspectedRun, decode_json, inspect;
+    Monitor "monitor" "GET" "/api/v1/runs/{run_id}/monitor" "Read the latest state, progress and warning for a synthetic run.",
+    RunIdInput => RunProgress, decode_json, monitor;
+    Events "events" "GET" "/api/v1/runs/{run_id}/events" "Stream synthetic run progress and warnings as server-sent events.",
+    RunIdInput => RunEvent;
+    Cancel "cancel" "POST" "/api/v1/runs/{run_id}/cancel" "Request cancellation of an active run.",
+    RunIdInput => Cancellation, decode_json, cancel;
+    Compare "compare" "POST" "/api/v1/compare" "Compare common field quantities in two compatible synthetic runs.",
+    CompareInput => ComparedRuns, decode_json, compare;
+    Field "field" "GET" "/api/v1/runs/{run_id}/fields/{sha256}" "Read verified field artefact bytes by SHA-256 digest.",
+    FieldInput => BinaryField;
+}
+
+fn input_schema<T: JsonSchema>() -> Value {
+    SchemaGenerator::default()
+        .into_root_schema_for::<T>()
+        .to_value()
+}
+
+fn output_schema<T: JsonSchema>() -> Value {
+    schemars::generate::SchemaSettings::default()
+        .for_serialize()
+        .into_generator()
+        .into_root_schema_for::<T>()
+        .to_value()
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct ListInput {
+    #[serde(
+        default,
+        deserialize_with = "present_state",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "RunState")]
+    state: Option<RunState>,
+}
+
+fn present_state<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<Option<RunState>, D::Error> {
+    RunState::deserialize(deserializer).map(Some)
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RunIdInput {
+    pub run_id: RunId,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct CompareInput {
+    left_run_id: RunId,
+    right_run_id: RunId,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct FieldInput {
+    pub run_id: RunId,
+    pub sha256: Sha256,
+}
+
+struct BinaryField;
+
+impl JsonSchema for BinaryField {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "BinaryField".into()
+    }
+
+    fn json_schema(_: &mut SchemaGenerator) -> Schema {
+        json_schema!({ "type": "string", "format": "binary" })
+    }
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct ValidatedStudy {
+    label: &'static str,
+    resolved_study_sha256: Sha256,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct LaunchedRun {
+    label: &'static str,
+    resolved_study_sha256: Sha256,
+    run_id: RunId,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct RunList {
+    label: &'static str,
+    runs: Vec<RunSummary>,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct RunSummary {
+    run_id: RunId,
+    state: RunState,
+    queued_at: Timestamp,
+    resolved_study_sha256: Sha256,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct InspectedRun {
+    label: &'static str,
+    manifest: RunManifest,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct RunProgress {
+    label: &'static str,
+    run_id: RunId,
+    state: RunState,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "u32")]
+    step: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "u32")]
+    total_steps: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "u32")]
+    elapsed_s: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Label")]
+    warning: Option<Label>,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct Cancellation {
+    label: &'static str,
+    run_id: RunId,
+    cancellation_requested: bool,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct ComparedRuns {
+    label: &'static str,
+    comparison: Comparison,
+}
+
+fn validate(_: &Application, study: Study, _: LaunchPolicy) -> Result<ValidatedStudy> {
+    Ok(ValidatedStudy {
+        label: SYNTHETIC_LABEL,
+        resolved_study_sha256: resolved_study_sha256(&study)?,
+    })
+}
+
+fn launch(app: &Application, study: Study, policy: LaunchPolicy) -> Result<LaunchedRun> {
+    let resolved_study_sha256 = resolved_study_sha256(&study)?;
+    let run_id = app.launch(&study, policy)?;
+    Ok(LaunchedRun {
+        label: SYNTHETIC_LABEL,
+        resolved_study_sha256,
+        run_id,
+    })
+}
+
+fn list(app: &Application, input: ListInput, _: LaunchPolicy) -> Result<RunList> {
+    Ok(summarize_runs(&app.list()?, input))
+}
+
+/// Apply the same list contract to manifests supplied by an adapter's index.
+pub fn list_response(runs: &[RunManifest], bytes: &[u8]) -> Result<Value> {
+    require_object(bytes)?;
+    let input = decode_json(bytes)?;
+    Ok(serde_json::to_value(summarize_runs(runs, input))?)
+}
+
+fn require_object(bytes: &[u8]) -> Result<()> {
+    if bytes.trim_ascii_start().starts_with(b"{") {
+        Ok(())
+    } else {
+        Err(Error::invalid("send the operation input as a JSON object"))
+    }
+}
+
+fn summarize_runs(runs: &[RunManifest], input: ListInput) -> RunList {
+    let runs = runs
+        .iter()
+        .filter(|run| input.state.is_none_or(|state| run.state == state))
+        .map(|run| RunSummary {
+            run_id: run.run_id.clone(),
+            state: run.state,
+            queued_at: run.timestamps.queued_at.clone(),
+            resolved_study_sha256: run.resolved_study_sha256.clone(),
+        })
+        .collect();
+    RunList {
+        label: SYNTHETIC_LABEL,
+        runs,
+    }
+}
+
+fn inspect(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<InspectedRun> {
+    Ok(InspectedRun {
+        label: SYNTHETIC_LABEL,
+        manifest: app.inspect(&input.run_id)?,
+    })
+}
+
+fn monitor(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<RunProgress> {
+    let manifest = app.inspect(&input.run_id)?;
+    let events = app.events(&input.run_id)?;
+    let latest = events.last();
+    let warning = match manifest.warnings.last() {
+        Some(warning) => Some(warning.clone()),
+        None => events
+            .iter()
+            .rev()
+            .find_map(|event| event.warning.as_deref())
+            .map(Label::new)
+            .transpose()?,
+    };
+    Ok(RunProgress {
+        label: SYNTHETIC_LABEL,
+        run_id: manifest.run_id,
+        state: manifest.state,
+        step: latest.map(|event| event.step),
+        total_steps: latest.map(|event| event.total_steps),
+        elapsed_s: latest.map(|event| event.elapsed_s),
+        warning,
+    })
+}
+
+fn cancel(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<Cancellation> {
+    app.cancel(&input.run_id)?;
+    Ok(Cancellation {
+        label: SYNTHETIC_LABEL,
+        run_id: input.run_id,
+        cancellation_requested: true,
+    })
+}
+
+fn compare(app: &Application, input: CompareInput, _: LaunchPolicy) -> Result<ComparedRuns> {
+    Ok(ComparedRuns {
+        label: SYNTHETIC_LABEL,
+        comparison: app.compare(&input.left_run_id, &input.right_run_id)?,
+    })
+}

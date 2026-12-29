@@ -19,6 +19,11 @@ pub fn decode_json<T: DeserializeOwned>(input: &[u8]) -> Result<T> {
 }
 
 pub fn validate_study(input: &[u8]) -> Result<Study> {
+    if !input.trim_ascii_start().starts_with(b"{") {
+        return Err(Error::invalid(
+            "Correct the study: provide a JSON object with named fields",
+        ));
+    }
     let study: Study = decode_json(input).map_err(|why| {
         Error::invalid(format!(
             "{why}. Use the version 1 study fields, metres (_m), whole seconds (_s) and UTC timestamps."
@@ -92,6 +97,12 @@ mod tests {
     #[test]
     fn report_invalid_fields_and_units_before_launch() {
         validate_study(DUMMY.as_bytes()).unwrap();
+        assert!(
+            validate_study(b"[]")
+                .unwrap_err()
+                .to_string()
+                .contains("object")
+        );
         for (old, new, hint) in [
             (r#""time_step_s": 1,"#, "", "time_step_s"),
             ("cell_width_m", "cell_width_ft", "cell_width_m"),

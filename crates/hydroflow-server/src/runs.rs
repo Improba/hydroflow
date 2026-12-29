@@ -1,0 +1,86 @@
+use crate::{ApiError, Service, streams};
+use axum::{
+    Json,
+    body::Bytes,
+    extract::{Path, State},
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::{MethodFilter, MethodRouter, on},
+};
+use hydroflow_app::{
+    Error, LaunchPolicy,
+    operations::{Operation, list_response},
+};
+use hydroflow_model::manifest::{RunId, Sha256};
+use serde_json::json;
+
+pub fn method(op: Operation) -> MethodFilter {
+    match op.method() {
+        "GET" => MethodFilter::GET,
+        "POST" => MethodFilter::POST,
+        _ => unreachable!("unsupported method in registry"),
+    }
+}
+
+pub fn route(op: Operation) -> MethodRouter<Service> {
+    match op {
+        Operation::Events => on(method(op), events),
+        Operation::Field => on(method(op), field),
+        Operation::Inspect | Operation::Monitor | Operation::Cancel => {
+            let handler = move |State(service): State<Service>,
+                                Path(id): Path<String>,
+                                body: Bytes| async move {
+                if !body.is_empty() {
+                    return Err(ApiError::from(Error::invalid(
+                        "use the run ID in the path only",
+                    )));
+                }
+                invoke(service, op, json!({"run_id":id}).to_string().into_bytes()).await
+            };
+            on(method(op), handler)
+        }
+        _ => on(
+            method(op),
+            move |State(service): State<Service>, body: Bytes| async move {
+                invoke(service, op, body.to_vec()).await
+            },
+        ),
+    }
+}
+
+pub async fn invoke(service: Service, op: Operation, bytes: Vec<u8>) -> Result<Response, ApiError> {
+    let value = tokio::task::spawn_blocking(move || -> Result<_, ApiError> {
+        let response = if op == Operation::List {
+            list_response(&service.index.refresh(&service.app)?, &bytes)?
+        } else {
+            op.invoke(&service.app, &bytes, LaunchPolicy::Fresh)?
+        };
+        Ok(response)
+    })
+    .await??;
+    let status = if matches!(op, Operation::Launch | Operation::Cancel) {
+        StatusCode::ACCEPTED
+    } else {
+        StatusCode::OK
+    };
+    Ok((status, Json(value)).into_response())
+}
+
+async fn events(
+    State(service): State<Service>,
+    Path(id): Path<String>,
+) -> Result<Response, ApiError> {
+    streams::events(service.app, RunId::new(&id).map_err(Error::from)?).await
+}
+
+async fn field(
+    State(service): State<Service>,
+    Path((id, digest)): Path<(String, String)>,
+) -> Result<Response, ApiError> {
+    streams::field(
+        service.app,
+        RunId::new(&id).map_err(Error::from)?,
+        Sha256::new(&digest).map_err(Error::from)?,
+    )
+    .await
+}
