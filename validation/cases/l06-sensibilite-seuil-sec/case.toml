@@ -1,0 +1,55 @@
+# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
+# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+
+schema = 1
+id = "l06-sensibilite-seuil-sec"
+title = "Sensibilité au seuil de hauteur sèche"
+proves = "Mesure de combien les erreurs de Ritter et de Thacker changent quand le seuil de hauteur sèche passe de 1e-9 à 1e-3 m, pour savoir si cette convention pèse sur les résultats."
+family = "error-level"
+class = "pre-registered"
+profile = "standard"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+dry_depth_thresholds_m = [1e-09, 1e-06, 0.001]
+baseline_dry_depth_threshold_m = 1e-06
+ritter_setup = "identique à a06-rupture-fond-sec (module ritter, bande de 400 mailles, t = 6 s)"
+ritter_cells_along = 400
+ritter_final_time_s = 6.0
+thacker_setup = "identique à a11-thacker-plan (module thacker_planar, 100 x 100 mailles, une période)"
+thacker_cells = 100
+thacker_final_time_s = 4.485701465466374
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+
+[reference]
+kind = "analytic"
+source = "delestre2013swashes"
+note = "Mêmes références que a06 (ritter.csv) et a11 (thacker_planar.csv) ; seule la valeur du seuil sec change."
+files = [
+  { path = "validation/references/analytic/data/ritter.csv", sha256 = "c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc" },
+  { path = "validation/references/analytic/data/thacker_planar.csv", sha256 = "d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167" },
+]
+
+[[metric]]
+name = "ritter-l1-depth-spread"
+description = "Plus grand, sur les seuils 1e-9 et 1e-3 m, de abs(E(s) - E(1e-6)) / E(1e-6), E erreur L1 sur h du cas a06 (400 mailles, t = 6 s, même règle de rangées et de variantes)."
+unit = "1"
+kind = "scalar"
+observable = "relative-l1-spread"
+
+[[metric]]
+name = "thacker-l1-depth-spread"
+description = "Plus grand, sur les seuils 1e-9 et 1e-3 m, de abs(E(s) - E(1e-6)) / E(1e-6), E erreur L1 sur h du cas a11 (100 x 100 mailles, une période)."
+unit = "1"
+kind = "scalar"
+observable = "relative-l1-spread"
+
+[verification]
+by = "fil validation, lot R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

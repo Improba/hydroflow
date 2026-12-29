@@ -4,7 +4,7 @@
 import subprocess
 from pathlib import Path
 
-from check_docs import catalogue, files, links, mockups, reachability, references
+from check_docs import catalogue, files, links, mockups, reachability, references, science
 
 
 def main():
@@ -23,6 +23,7 @@ def main():
         *catalogue_errors,
         *references.check(repository, identifiers),
         *mockups.check(repository, identifiers),
+        *science.check(repository),
     ]
     for error in errors:
         print(error)

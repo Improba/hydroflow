@@ -1,0 +1,21 @@
+# Image figee de l'oracle SERGHEI-SWE v1.0 (archive Zenodo 7041423), CPU OpenMP. Lot R-B3, repli.
+# Contexte de construction : telechargements/serghei-v1.0/ (contient serghei.zip, MD5 verifie ci-dessous)
+FROM debian:12@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6
+LABEL project=hydroflow lot=R-B3 serghei.version=1.0 serghei.zenodo=7041423 kokkos.commit=d19aab9981a2c447e832a7b4eb7b16992328fb14
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git ca-certificates build-essential pkg-config libpnetcdf-dev \
+    openmpi-bin libopenmpi-dev netcdf-bin python3 unzip bc \
+ && rm -rf /var/lib/apt/lists/*
+COPY serghei.zip /tmp/serghei.zip
+RUN echo "a974cc21475fe3eaf89a0e174ffadcf2  /tmp/serghei.zip" | md5sum -c - \
+ && mkdir /opt/v1 && unzip -q /tmp/serghei.zip -d /opt/v1 && rm /tmp/serghei.zip \
+ && find /opt/v1/serghei -name '*.o' -delete -o -name 'KokkosCore_config.*' -delete
+# Kokkos 3.6.01 (version relevee dans KokkosCore_config.h de l'archive), epinglee par commit
+RUN git clone https://github.com/kokkos/kokkos /opt/v1/serghei/kokkos && cd /opt/v1/serghei/kokkos \
+ && git checkout d19aab9981a2c447e832a7b4eb7b16992328fb14 && git rev-parse HEAD > /opt/kokkos-commit.txt
+ENV SERGHEIPATH=/opt/v1/serghei
+RUN cd /opt/v1/serghei/src && make arch=cpu -j8 PNETCDF_PATH=/usr 2>&1 ; ls -la /opt/v1/serghei/bin
+RUN useradd -m -u 1000 runner
+USER 1000
+WORKDIR /work

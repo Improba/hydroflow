@@ -1,0 +1,66 @@
+# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
+# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+
+schema = 1
+id = "m04-malpasset"
+title = "Rupture du barrage de Malpasset (cas réel)"
+proves = "Le modèle reproduit les délais de coupure des transformateurs et les cotes maximales relevées après la rupture de Malpasset, dans l'incertitude des mesures."
+family = "measurement"
+class = "pre-registered"
+profile = "etendu"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "manning", "bc-wall", "bc-outflow"]
+
+[setup]
+terrain_dataset = "malpasset-terrain-1931"
+terrain_rule = "terrain de 1931 téléchargé par l'utilisateur, jamais versé au dépôt"
+manning_n = 0.033
+manning_source = "chen2017reconstruction, section 5.6"
+initial_state_rule = "retenue pleine à la cote de la source des mesures, vallée sèche"
+sea_boundary = "outflow"
+boundary_treatment = "face-state"
+boundary_treatment_rule = "bord à débit ou à niveau imposé : état de face construit par l'invariant sortant un + 2c de la maille intérieure, flux physique appliqué à la maille, pas de maille fantôme ; sortie libre : flux physique de l'état intérieur ; mur : maille miroir ; vitesse tangentielle entrante nulle ; fond de la face égal à celui de la maille"
+other_boundaries = "wall"
+cell_size_m = 10.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "measurement"
+source = "biscarini2016malpasset"
+note = "Mesures locales documentées dans docs/data/malpasset.md. Le relief de 1931, les droits sur les relevés d’origine et leur incertitude restent à établir avant de qualifier le cas."
+files = [
+  { path = "data/observations/malpasset/measurements.csv", sha256 = "2d38f920dce5d42e4a5f23d0e9f9becbc2596b400a0e0612b1fba063fb485c43" },
+]
+
+[[metric]]
+name = "transformer-delay-a-to-b"
+description = "Écart absolu sur le délai de coupure entre A et B, pris comme indice du passage de l'eau. Temps de coupure dans power_cut_biscarini2016_s."
+unit = "s"
+kind = "scalar"
+observable = "arrival-time-delay-a-to-b"
+target = 1140.0
+
+[[metric]]
+name = "transformer-delay-a-to-c"
+description = "Écart absolu sur le délai de coupure entre A et C, pris comme indice du passage de l'eau. Temps de coupure dans power_cut_biscarini2016_s."
+unit = "s"
+kind = "scalar"
+observable = "arrival-time-delay-a-to-c"
+target = 1320.0
+
+[[metric]]
+name = "high-water-mark-error"
+description = "Écart absolu maximal de cote de surface aux laisses P1 à P17, lignes police_high_water_mark, colonne max_level_m. Comparaison après établissement du repère et de la référence altimétrique."
+unit = "m"
+kind = "scalar"
+observable = "max-high-water-mark-deviation"
+
+[verification]
+by = "fil validation, lot R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

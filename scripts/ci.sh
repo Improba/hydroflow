@@ -36,6 +36,10 @@ run_step Longueur 5 scripts/check_lines.sh
 run_step Documentation 10 python3 scripts/check_docs.py
 run_step Secrets 5 python3 scripts/check_files.py secrets
 run_step Témoins 25 python3 -m unittest discover -s scripts/tests -v
+# Corpus de validation : en local seulement, tant que le job `rust` n'existe pas sur GitHub (D0).
+if [[ ${GITHUB_ACTIONS:-} != true ]]; then
+    run_step Corpus 60 scripts/check_cases.sh
+fi
 
 printf '\n%-16s %10s %8s   %s\n' Étape Durée Budget Résultat
 printf '%s\n' "${results[@]}"

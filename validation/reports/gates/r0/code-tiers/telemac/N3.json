@@ -1,0 +1,35 @@
+{
+  "case": "malpasset-hllc",
+  "level": "N3",
+  "tolerance": 0.001,
+  "duration_s": 619.866,
+  "final_time_s": 4000.0,
+  "nodes": 13541,
+  "sha256": {
+    "t2d_malpasset-hllc.cas": "a57ff9d382f03da249db087a8a633158c0b3d4ccb3225a00e817efe41f8b887d",
+    "f2d_malpasset-hllc.slf": "9e15e53d844e7a157f5f6cf3d4383221b4aec6980c0915c841bbeac3d38e64c9",
+    "r2d_malpasset-hllc.slf": "feca0fde742d7564d78a957a7490e22d2c7aaa2e65943074a161cae99a01019f"
+  },
+  "image_id": "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7",
+  "fields": {
+    "WATER DEPTH": {
+      "linf": 4.76837158203125e-07,
+      "scale": 21.519351959228516,
+      "threshold": 0.021519351959228515,
+      "pass": true
+    },
+    "VELOCITY U": {
+      "linf": 4.76837158203125e-07,
+      "scale": 7.001954078674316,
+      "threshold": 0.0070019540786743165,
+      "pass": true
+    },
+    "VELOCITY V": {
+      "linf": 2.384185791015625e-07,
+      "scale": 5.462087631225586,
+      "threshold": 0.005462087631225586,
+      "pass": true
+    }
+  },
+  "pass": true
+}

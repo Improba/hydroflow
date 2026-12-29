@@ -1,0 +1,47 @@
+Commit 5c21880. NumPy 2.6.0, binaire64, graine 20261229, g=9.81 m/s².
+§5.1-5.4 | Datum, traces sèches et lac à île
+dyadiques exacts, datum 0 m : max |écart FG|, |écart FD|, |écart db| = 0, 0, 0
+dyadiques exacts, datum 1000 m : max |écart FG|, |écart FD|, |écart db| = 0, 0, 0
+dyadiques exacts, datum 1e+06 m : max |écart FG|, |écart FD|, |écart db| = 0, 0, 0
+cotes quelconques, datum 0 m : max |écart FG|, |écart FD|, |écart db| = 0, 0, 0
+cotes quelconques, datum 1000 m : max |écart FG|, |écart FD|, |écart db| = 2.17181828e-12, 2.17426077e-12, 1.81077375e-13
+cotes quelconques, datum 1e+06 m : max |écart FG|, |écart FD|, |écart db| = 2.34402364e-09, 1.79707271e-09, 1.9574109e-10
+Témoin ancienne interpolation à 1e6 m : écart db = 5.82076609e-11 m ; forme relative = 0 m avec des cotes dyadiques exactes.
+Témoin vitesse conservée sur trace sèche : masse correcte 8.13741359, masse mutée 11.2079525 m²/s.
+Lac 5×5, murs, 1000 pas, datum 0 m : max sur tous les pas |Δh|, |qx|, |qy| = [0.0, 2.4475856651091857e-16, 1.5062065631441145e-16] ; hauteur max sur l’île = 0 m.
+Lac 5×5, murs, 1000 pas, datum 1000 m : max sur tous les pas |Δh|, |qx|, |qy| = [0.0, 2.4475856651091857e-16, 1.5062065631441145e-16] ; hauteur max sur l’île = 0 m.
+Lac 5×5, murs, 1000 pas, datum 1e+06 m : max sur tous les pas |Δh|, |qx|, |qy| = [0.0, 2.4475856651091857e-16, 1.5062065631441145e-16] ; hauteur max sur l’île = 0 m.
+Témoin correction de pente ×1,001 côté D : max |q| après un pas = 0.000538563482 m²/s.
+
+§5.6 | Positivité intérieure en binaire64
+croix générales, C=0.9 : 0/400000 négatifs (0.00000 %), min h+ = 3.01740354452e-07 m, min h+/h0 = 0.102432700299.
+croix générales, C=1 : 0/400000 négatifs (0.00000 %), min h+ = 1.01333359266e-07 m, min h+/h0 = 0.00270300033248.
+mailles isolées au repos, C=0.9 : 0/100000 négatifs (0.00000 %), min h+ = 1.00014412036e-07 m, min h+/h0 = 0.1.
+mailles isolées au repos, C=1 : 38103/100000 négatifs (38.10300 %), min h+ = -3.41060513165e-13 m, min h+/h0 = -5.51939935704e-16, plage négative [-3.41060513165e-13, -3.30872245021e-24] m.
+Témoins : C=1,01 → -0.01 m ; ondes à 2c avec C=1 → -0.333333333 m.
+
+§6 | Flux directs et témoins
+Débit imposé 1 m²/s : état h_b=1.26770957 m, flux entrant direct 1, fantôme 1.06529401 m²/s.
+Sur 1000 débits flottants, h_b(q_b/h_b) diffère de q_b 141 fois, max 2.22044605e-16 m²/s ; injection directe de q_b exacte.
+Niveau entrant : un_b=-0.626418391, ut_b=-0.4 m/s, flux sortants de masse et de quantité tangentielle -0.757966253, 0.303186501.
+Lac sur lit non plat, niveaux x égaux à sa cote, 500 pas : écart max 0 ; témoin sans pression au bord, max |q|=0.576805113 m²/s.
+Torrent uniforme Fr=1.915653, 500 pas : écart final max 0 ; témoin signe renversé 6 après un pas.
+Plan descendant, dz_face=db_face=0 au bord, prolongement affine True : flux de quantité entrée/sortie 5.905/5.905 m³/s² ; accélérations bord amont / centre / bord aval = [-0.0, 2.4524999999999997, 2.4524999999999997] m/s², contre 2.4525 sur le plan continu.
+Plan descendant, dz_face=db_face=0 au bord, prolongement affine False : flux de quantité entrée/sortie 5.905/5.905 m³/s² ; accélérations bord amont / centre / bord aval = [0.25802792760598336, 2.4524999999999997, 2.041190822394017] m/s², contre 2.4525 sur le plan continu.
+Contre-exemple à C=0,9, lit plat, dx=1 m, dy=100 m : J/c_i=7, c_b/c_i=2,5, un_b/c_i=2, q_sort/c_i=12,5 m, dt=0.0476925951147 s et h+ aval=-0.120331950207 m.
+Second témoin : un_i+c_i=-1.56604598 m/s (entrant), mais avec h_b=0.04 m, l’état de face est fluvial (Fr=0.5).
+
+§6 | Mise en régime à débit et niveau imposés
+48×1, dx=1 m, dy=2 m, n=0, C=0,9, 2000 pas, t=348.076594 s, min h=0.913467852 m, erreurs finales h et q=0.0028500719, 0.0188317784.
+Max de l’écart à l’uniforme sur fenêtres de 200 pas (norme max des valeurs SI h, qx, qy) : 0.4, 0.315009988, 0.237788467, 0.143709367, 0.111318683, 0.0850643925, 0.0655793016, 0.049973059, 0.038271433, 0.0285970776 ; résidu max de volume d’un pas = 3.06699111e-15 m³.
+Témoin C=4 : min h=-0.678867649 m au pas 3.
+
+1D §7 | Témoins de validité de l’interface
+Deux faces : Fr=[0.3192754284070505, 2.2349279988493533], moyenne=1.27710171 ; u_n-c=[-2.132091952673165, 3.867908047326835] m/s. La moyenne accepte à tort, le critère par face rejette.
+Ressaut remontant : Fr amont=2.55420343, u_aval=0.571591691 m/s, vitesse de saut=-1.90454441 m/s, résidu RH de quantité de mouvement 0 m³/s² ; la condition 2 le rejette.
+Témoin sous-pas à h=1 m, q=4 puis 8 m²/s : moyenne q=6 ; flux intégré moyen 44.905, flux par q moyen 40.905 m³/s².
+
+1D §6 | Unicité de la loi de tarage par branche
+T=0,5 m³/s, J=2,45 m/s : deux racines h=0.893269033 et 1.07795815 m, Fr=0.592238432 et 0.191670766.
+
+Toutes les assertions des cas et témoins sont satisfaites.

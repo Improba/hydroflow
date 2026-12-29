@@ -5,3 +5,16 @@ validation/reports/gates/r0/e2-rasters.json	données
 validation/reports/gates/r0/e3-archive.json	données
 validation/reports/gates/r0/e4-contrats.json	données
 validation/reports/gates/r0/e0-interface.json	données
+validation/references/analytic/data/ritter_800.csv	données
+validation/references/analytic/data/ritter_1600.csv	données
+validation/references/analytic/data/ritter_3200.csv	données
+validation/references/analytic/data/stoker_800.csv	données
+validation/references/analytic/data/stoker_1600.csv	données
+validation/references/analytic/data/stoker_3200.csv	données
+validation/references/analytic/data/simple_wave_800.csv	données
+validation/references/analytic/data/thacker_planar.csv	données
+validation/references/analytic/data/thacker_radial.csv	données
+validation/reports/gates/r0/schema-2d/depart-reconstruction/batterie-sans-series.json	données
+validation/reports/gates/r0/code-tiers/serghei/qualification.json	données
+validation/reports/gates/r0/dispersion.json	données
+validation/reports/gates/r0/seuils/resultats/oracle-seuils-2.json	données

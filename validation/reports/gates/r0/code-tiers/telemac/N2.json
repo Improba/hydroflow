@@ -1,0 +1,47 @@
+{
+  "case": "ritter-nerd",
+  "level": "N2",
+  "tolerance": 0.0001,
+  "duration_s": 13.304,
+  "final_time_s": 2.5,
+  "nodes": 3200,
+  "sha256": {
+    "t2d_ritter-nerd.cas": "072d2788c729d78d798019adf7c4729a7621c997f8b46cb6b1140c6db59c14aa",
+    "f2d_ritter-nerd.slf": "a8c4c3ba6a7fcd491c276f0f528a546f55bda4327c7c9285c7b897c029847cd0",
+    "r2d_ritter-nerd.slf": "40a92ef647e2ba884ef89f6d052d686d9373cdf3baf2b5cedf3adde140b25369"
+  },
+  "image_id": "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7",
+  "fields": {
+    "WATER DEPTH": {
+      "linf": 0.0,
+      "scale": 0.9822253584861755,
+      "threshold": 9.822253584861756e-05,
+      "pass": true,
+      "analytic_same_grid": {
+        "mean_abs": 0.01177382303532795,
+        "linf": 0.4222422018647194
+      }
+    },
+    "VELOCITY U": {
+      "linf": 0.0,
+      "scale": 5.292599678039551,
+      "threshold": 0.0005292599678039551,
+      "pass": true,
+      "analytic_same_grid": {
+        "mean_abs": 0.057099567478284145,
+        "linf": 4.208061218261719
+      }
+    },
+    "VELOCITY V": {
+      "linf": 0.0,
+      "scale": 0.9820422530174255,
+      "threshold": 9.820422530174256e-05,
+      "pass": true,
+      "analytic_same_grid": {
+        "mean_abs": 0.012019263985983403,
+        "linf": 0.9820422530174255
+      }
+    }
+  },
+  "pass": true
+}

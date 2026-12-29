@@ -1,0 +1,61 @@
+# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
+# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+
+schema = 1
+id = "l07-robustesse"
+title = "Robustesse sur fonds aléatoires"
+proves = "Sur 200 fonds tirés au hasard avec zones sèches, marches et frottement, le calcul garde des hauteurs positives, des valeurs finies et son volume pendant 2000 pas."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "standard"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "manning", "bc-wall"]
+
+[setup]
+draws = 200
+random_seed = 20261229
+grid = "square"
+cells_x = 48
+cells_y = 48
+cell_size_m = 0.25
+boundaries = "wall"
+manning_n_min = 0.015
+manning_n_max = 0.08
+steps = 2000
+draw_generator_rule = "à écrire avant les seuils : marches de fond, zones sèches et vitesses initiales des deux signes, sur le modèle de l'essai T9 de l'oracle étendu en 2D ; le générateur et sa graine font partie du cas"
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "exact"
+note = "Propriétés exactes du schéma sous C <= 1 : positivité, valeurs finies, conservation du volume dans un domaine fermé."
+
+[[metric]]
+name = "min-depth"
+description = "Partie négative de la plus petite hauteur d'eau, max(0, -min h), sur toutes les mailles, tous les pas et tous les tirages ; nulle tant que la hauteur reste positive ou nulle (forme choisie pour que le seuil soit un max, seule sorte admise par la famille)."
+unit = "m"
+kind = "scalar"
+observable = "negative-depth-part"
+
+[[metric]]
+name = "non-finite-count"
+description = "Nombre de valeurs non finies (NaN ou infini) de h, qx ou qy, sur toutes les mailles, tous les pas et tous les tirages."
+unit = "1"
+kind = "scalar"
+observable = "non-finite-count"
+
+[[metric]]
+name = "volume-drift"
+description = "Écart relatif maximal du volume d'eau, max sur les pas de abs(V_n - V_0) / V_0, V = somme(h) x dx x dy sur tout le domaine fermé, maximum sur les tirages."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[verification]
+by = "fil validation, lot R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

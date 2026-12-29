@@ -1,0 +1,3 @@
+# Verrou des preuves, généré par `xtask lock` : ne pas modifier à la main.
+# Une ligne par fichier d'un cas prêt : empreinte SHA-256, deux espaces, chemin depuis la racine.
+# Changer un cas prêt suit la règle de changement d'un seuil de docs/science/protocol.md.

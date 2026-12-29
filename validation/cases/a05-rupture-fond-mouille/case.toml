@@ -1,0 +1,77 @@
+# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
+# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+
+schema = 1
+id = "a05-rupture-fond-mouille"
+title = "Rupture de barrage sur fond mouillé (Stoker)"
+proves = "Le schéma place la détente, le choc et l'état intermédiaire d'une rupture sur fond mouillé au niveau d'erreur de l'oracle, et ses deux directions donnent le même résultat."
+family = "error-level"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "bc-wall"]
+
+[setup]
+reference_module = "stoker"
+grid = "strip"
+cells_along = 400
+rows_across = 4
+domain_length_m = 10.0
+cell_size_m = 0.025
+domain_width_m = 0.1
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "wall"
+downstream_boundary = "wall"
+coordinate_origin = "abscisse s comptée le long de la bande depuis le bord amont (x = 0 pour la variante x, y = 0 pour la variante y)"
+gravity_m_s2 = 9.81
+bed_formula_m = "0"
+dam_position_m = 5.0
+depth_left_m = 0.005
+depth_right_m = 0.001
+initial_velocity_m_s = 0.0
+initial_state_rule = "h = depth_left_m pour s < dam_position_m, depth_right_m au-delà (la digue tombe sur une face)"
+friction = "none"
+final_time_s = 6.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "delestre2013swashes"
+note = "Solution de Stoker, SWASHES v7 section 4.1.1, module analytic.stoker ; moyennes de maille à 400 mailles et à t = 6 s."
+files = [
+  { path = "validation/references/analytic/data/stoker.csv", sha256 = "c855a7d2f01a72cac797f40a63380e9d1ffdf562b0ea0106a513211836d8c0b4" },
+]
+
+[[metric]]
+name = "l1-depth"
+description = "Erreur L1 sur la hauteur h : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à t = 6 s, grille de 400 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence stoker.csv (colonne h)."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "l1-discharge"
+description = "Erreur L1 sur le débit unitaire le long de la bande (qx ou qy selon la variante) : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à t = 6 s, grille de 400 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence stoker.csv (colonne q)."
+unit = "m3/s"
+kind = "norm"
+quantity = "discharge"
+norm = "l1"
+
+[[metric]]
+name = "transposition"
+description = "Écart maximal abs(h_x(i, j) - h_y(j, i)) entre la variante selon x et la variante selon y transposée, sur toutes les mailles, à l'instant final."
+unit = "m"
+kind = "scalar"
+observable = "max-transposition-gap"
+
+[verification]
+by = "fil validation, lot R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

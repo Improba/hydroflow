@@ -28,6 +28,11 @@ Chaque information a un seul emplacement de référence. Les autres documents y 
 | Contrôles, commandes, budgets et protocoles de vérification | [Vérifications](testing.md) |
 | Choix d’architecture en vigueur | [Décisions d’architecture](#décisions-darchitecture) |
 | Guides, fiches de modèle, contrats et conception de l’interface | `docs/` |
+| Modèles, hypothèses, schéma et domaine de validité | Fiches [du modèle 2D](science/models/shallow-water-2d.md) et [du modèle 1D](science/models/saint-venant-1d.md), [modèles locaux](science/local-models.md) |
+| Ce que les modèles ne savent pas faire, et les échecs conservés | [Limites connues](science/limits.md) |
+| Comment une preuve se construit, se fige et se change | [Protocole de validation](science/protocol.md) et [matrice générée](science/validation.md) |
+| Dans quels cas faut-il enrichir la physique des vagues ? | [Précision adaptable et limites des modèles](science/precision-adaptable.md) |
+| Sources scientifiques et statut de chaque affirmation | [Bibliographie](science/bibliography.md) et [état de l’art des couplages](science/couplages-etat-de-l-art.md) |
 | Cas, missions d’usage, références et rapports de validation | `validation/` |
 | Sources de données, droits et récupération | [Sources](data/sources.md), [Malpasset](data/malpasset.md), [cas réels mesurés](data/cas-reels.md) et [comparaison des sites candidats et essais du Reyran](data/sites.md) |
 | Manifestes et petits jeux d’essai | `data/` |
@@ -50,6 +55,8 @@ que résume la feuille de route.
 - [Lecture des rasters](architecture/adr/lecture-rasters.md) (proposée)
 - [Format des champs](architecture/adr/format-champs.md) (proposée)
 - [Chaîne de contrats](architecture/adr/chaine-contrats.md) (proposée)
+- [0010. Schéma numérique du modèle 2D](architecture/adr/0010-schema-2d.md) (proposée)
+- [0011. Code tiers servant d’oracle](architecture/adr/0011-code-tiers-oracle.md) (proposée)
 
 ## Tenir la documentation
 
