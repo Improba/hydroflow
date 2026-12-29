@@ -139,6 +139,8 @@ SHA-256 and the independent `xtask` verifier. The latter decodes every state, in
 runs, under the same smoke budget. The [shoreline timings](../validation/reports/gates/d1/shoreline/README.md)
 precede the verifier and math-library optimization. The Rust job compiles
 the verifier with the same input digest for the tests and smoke profile.
+Corpus and smoke reuse the workspace binary targets so Cargo keeps one
+dependency feature set throughout the job.
 The validation script still verifies both the executable digest binding and
 the live files before accepting a run.
 

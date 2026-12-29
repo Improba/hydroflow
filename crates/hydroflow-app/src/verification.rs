@@ -100,6 +100,7 @@ fn write_trace(
     file: File,
 ) -> Result<VerificationSummary> {
     let mut output = BufWriter::with_capacity(64 * 1024, file);
+    let mut record = vec![0_u8; 16 + 24 * cells];
     let mut last: Option<VerificationSummary> = None;
     let balance = solve_with_balance(study, |index, elapsed_s, h, qx, qy| {
         if index >= max_records {
@@ -115,7 +116,9 @@ fn write_trace(
         if [h, qx, qy].iter().any(|field| field.len() != cells) {
             return Err(format!("incorrect array length for trace record {index}"));
         }
-        write_record(&mut output, index, elapsed_s, [h, qx, qy])
+        encode_record(&mut record, index, elapsed_s, [h, qx, qy]);
+        output
+            .write_all(&record)
             .map_err(|error| format!("write trace record {index}: {error}"))?;
         last = Some(VerificationSummary {
             steps: index,
@@ -146,20 +149,18 @@ fn write_trace(
     Ok(last)
 }
 
-fn write_record(
-    output: &mut impl Write,
-    index: u64,
-    elapsed_s: f64,
-    fields: [&[f64]; 3],
-) -> io::Result<()> {
-    output.write_all(&index.to_le_bytes())?;
-    output.write_all(&elapsed_s.to_le_bytes())?;
+// Encode a complete row of the time history before calling the buffered writer.
+fn encode_record(record: &mut [u8], index: u64, elapsed_s: f64, fields: [&[f64]; 3]) {
+    record[..8].copy_from_slice(&index.to_le_bytes());
+    record[8..16].copy_from_slice(&elapsed_s.to_le_bytes());
+    let mut remaining = &mut record[16..];
     for field in fields {
-        for value in field {
-            output.write_all(&value.to_le_bytes())?;
+        let (bytes, tail) = remaining.split_at_mut(field.len() * 8);
+        for (dst, value) in bytes.chunks_exact_mut(8).zip(field) {
+            dst.copy_from_slice(&value.to_le_bytes());
         }
+        remaining = tail;
     }
-    Ok(())
 }
 
 fn trace_limit() -> String {

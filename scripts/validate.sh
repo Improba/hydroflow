@@ -120,6 +120,9 @@ if [ -n "$cargo_bin" ]; then
     packages=(-p xtask)
     if [ "$list" -eq 0 ]; then
         packages+=(-p hydroflow-cli -p hydroflow-app)
+        if [[ $cargo_profile == ci ]]; then
+            packages=(--workspace --bins)
+        fi
     fi
     HYDROFLOW_XTASK_BUILD_INPUTS_SHA256="$expected" \
         "$cargo_bin" build --quiet --profile "$cargo_profile" --locked "${packages[@]}"
