@@ -22,6 +22,7 @@ verifiable. Use these English accounts to interpret them.
 | How can the draft inputs be replayed? | [L07 random beds and L08 final state bytes](reproducibility/README.md) |
 | What do the supplemental cases test? | [Isolated raised building](isolated-building/README.md) and [manufactured steady vortex pair](manufactured/README.md) |
 | Is the A12 candidate supported on its actual grids? | [Conditional finite-grid proof](order-certificate/README.md) for identical rows and specified arithmetic |
+| Do orders transfer from a smooth wave to a shock? | [Wet shock](wet-shock/README.md) and [the dry-front cutoff](ritter-tail/README.md) require distinct arguments |
 
 ## Replaying the original 26-case audit
 
