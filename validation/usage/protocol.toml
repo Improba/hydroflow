@@ -1,11 +1,11 @@
-version = 1
+version = 2
 stage = "D2"
 review = "pending"
 public_missions = 6
 reserved_missions = 3
 
 [execution]
-providers = 2
+main_models = 2
 small_model_required = true
 passes_per_model_per_mission = 3
 max_passes_per_execution = 50
@@ -18,7 +18,7 @@ public_batches = [
 ]
 
 [mandatory]
-reference_successes_per_provider = 2
+reference_successes_per_main_model = 2
 max_wrong_readings = 0
 max_unhandled_console_errors = 0
 

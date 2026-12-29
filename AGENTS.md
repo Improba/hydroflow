@@ -44,8 +44,8 @@ Original design documents stay outside the repository.
 14. Keep the engine independent of the server, MCP and interface. Only create a Rust
     crate where a stable boundary justifies one.
 15. Use a branch, worktree and PR per work item. Engine and validation changes require
-    written agreement from an independent reviewer using another provider. When that
-    provider is unavailable, apply [fallback V4](docs/plans/conventions.md).
+    written agreement from an independent reviewer using a different model in a fresh
+    context. One provider is sufficient under [V4](docs/plans/conventions.md).
 16. Work autonomously. When uncertain, use the [documented default](docs/plans/decisions.md)
     and record the choice in the PR.
 17. Reserve decisions about licences, repository visibility, public naming, external
@@ -70,7 +70,8 @@ and [conventions](docs/plans/conventions.md) for budgets and scope.
 
 ### Isolated review
 
-For fallback V4, start in a fresh directory under `.work/`. Supply only the permitted
+Use a fresh agent without conversation history for V4. For CLI isolation,
+start in a fresh directory under `.work/`. Supply only the permitted
 material on standard input, with `-i` for screenshots. Use `gpt-6.2-sol` as a reviewer
 and `gpt-6-luna` as the small reader. See [isolation checks](docs/testing.md).
 

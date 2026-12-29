@@ -92,3 +92,18 @@ class UsageTests(unittest.TestCase):
         self.assertIn("incomplete question", " ".join(usage.rubric_errors(data)))
         data["questions"].pop()
         self.assertIn("ten questions", " ".join(usage.rubric_errors(data)))
+
+    def test_independent_contexts_preserve_reference_requirements(self):
+        data = tomllib.loads((ROOT / usage.PROTOCOL).read_text())
+        names = [name for batch in data["execution"]["public_batches"] for name in batch]
+        self.assertEqual(list(usage.protocol_errors(data, names)), [])
+        for key, value in (("main_models", 1), ("fresh_session", False), ("small_model_required", False)):
+            changed = dict(data, execution={**data["execution"], key: value})
+            self.assertIn("execution policy", " ".join(usage.protocol_errors(changed, names)))
+        data["mandatory"]["reference_successes_per_main_model"] = 1
+        self.assertIn("thresholds", " ".join(usage.protocol_errors(data, names)))
+
+    def test_old_provider_policy_is_rejected(self):
+        data = tomllib.loads((ROOT / usage.RUBRIC).read_text())
+        data["providers"] = data.pop("main_models")
+        self.assertIn("version 2", " ".join(usage.rubric_errors(data)))

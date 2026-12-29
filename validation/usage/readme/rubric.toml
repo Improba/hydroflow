@@ -1,6 +1,6 @@
-version = 1
+version = 2
 readers = 3
-providers = 2
+main_models = 2
 small_model_required = true
 summary_sentences = 5
 min_correct_per_reader = 8
@@ -21,7 +21,7 @@ grading = """Give one point for each complete answer in substance. Give zero for
 Record an explicit contradiction of a key idea anywhere in the response as a misconception, even if the score passes.
 Report each reader separately, including unfamiliar words and late definitions. A different judge must grade the responses.
 From the first installable release, require an actual clean install and successful first study as separate checks.
-If only one provider is available, label the fallback explicitly and report the unmet provider requirement."""
+Use independent readers in fresh contexts. The models may share a provider."""
 
 [[questions]]
 id = 1

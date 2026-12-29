@@ -28,11 +28,12 @@ Availability depends on who authored the change. Observations from 29 December 2
 | Claude Code 2.1.332 | Installed, sign-in expired | Codex work after sign-in |
 | Gemini 0.10.0 | Installed outside the Codex session search path, sign-in expired | Any other provider's work after sign-in |
 
-Use Codex to review work by a different provider. For Codex work, **a second provider
-was unavailable through the CLI**. Record [fallback V4](plans/conventions.md) or
-use a session from another provider started by the project owner, as in the
-[S0 closeout](plans/archive/s0.md#12-closeout). The owner handles sign-in. Never
-create accounts or keys.
+The table records S0 observations. Current [V4](plans/conventions.md#54-roles-and-models)
+requires independent reviewers in fresh contexts. A single provider suffices.
+Native agents may receive a restricted packet without inherited conversation.
+For a blind reader supply only the reading material and instructions. Keep
+the rubric, expected answers and earlier reviews out of the reader's context.
+The owner handles sign-in. Never create accounts or keys.
 
 For an independent review, start in the work item's root directory and send the
 instructions on standard input. The reviewer has read-only access.
@@ -180,13 +181,13 @@ and time and action budgets. Hold a third of tasks outside the repository in
 
 Start each trial in a fresh session. Give the tester only their role, task and a
 browser controlled through screenshots, clicks and keystrokes. Exclude repository,
-source code, mockups, catalogue and previous runs. Include at least two providers
+source code, mockups, catalogue and previous runs. Include two main models
 and a small model. Run three trials per task and model, up to 50 trials per run.
-Disclose [fallback V4](plans/conventions.md) when used.
+Report the models and isolation method under [V4](plans/conventions.md).
 
 | Metric | Verdict |
 |---|---|
-| Reference workflow | At least two successes in three trials per provider for both providers. Check the completed calculation and archive programmatically starting with the README alone. |
+| Reference workflow | At least two successes in three trials for each main model. Check the completed calculation and archive programmatically starting with the README alone. |
 | Result interpretation | Zero errors. Compare with the archive at the agreed tolerance, identify the worse variant and detect non-convergence. |
 | Errors | Zero unhandled console errors. Record messages, ineffective clicks, failed requests and recovery from an invalid terrain file. |
 | Abandonment | Exhausting a budget counts as failure. Time from first screen to success is indicative. |
@@ -201,7 +202,7 @@ The independent reviewer examines thresholds before development. Only a gate can
 Keep screenshots for each action, a timestamped log of gestures, targets and intentions,
 console and network logs, final state and versions (commit, provider, model, browser and
 renderer). The tester records interpretations, hesitations and unfamiliar words immediately.
-Classify each finding as blocking, disruptive or minor. Agreement between providers adds
+Classify each finding as blocking, disruptive or minor. Agreement across independent models adds
 weight to a finding. Retest fixes in fresh sessions.
 
 Replace the versioned summary `validation/reports/usage.md` on each run. Keep compressed
@@ -217,7 +218,7 @@ must identify the tests as agent-run and explain the method.
 ### Mockups
 
 Check each screen's catalogue and workflow links programmatically, then examine
-states and prefilled values. Two independent reviewers from two providers inspect
+states and prefilled values. Two independent reviewers using different models inspect
 screenshots in assigned roles. They assess orientation, domain terminology, feedback,
 error prevention and the visibility of quality and limitations. Compare first clicks
 with target areas. Measure contrast, target sizes and layout at several window sizes.
@@ -227,7 +228,7 @@ Keep navigable mockups in `docs/design/`. Prioritise owner feedback in the next 
 ### Reading the README
 
 From R-D2 completion, repeat the reading test on each PR changing the README and
-at each gate starting with R0. Three fresh isolated sessions, including two providers
+at each gate starting with R0. Three fresh isolated sessions, including two main models
 and one small model, receive only the README as reading material. The product agent
 sets [expected ideas and answers](../validation/usage/readme/rubric.toml) in advance.
 Each reader summarises purpose, audience and limitations in five sentences, answers

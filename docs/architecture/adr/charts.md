@@ -1,6 +1,6 @@
 # Choose the Studio chart library
 
-**Status: proposed for R0.** Provisional answer to Q4 for the synchronized probe charts. Independent second-provider review is pending.
+**Status: proposed for R0.** Provisional answer to Q4 for the synchronized probe charts. See the independent R0 review in PR 13.
 
 Use **uPlot** as the first D2 implementation candidate. Apache ECharts is the alternative if the Studio needs capabilities that materially increase the effort of a uPlot adapter. Both candidates pass the same synchronization and value checks on the Reyran prototype. See the [E6 evidence](../../../validation/reports/gates/r0/charts/README.md) for timings, bundle sizes and test conditions.
 
