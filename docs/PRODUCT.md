@@ -215,6 +215,7 @@ Deux chantiers distincts, à ne pas confondre : un modèle en couches qui prolon
 | F-EXE-010 | Répartir un seul grand calcul sur plusieurs nœuds, si un cas réel dépasse un nœud. | à l'étude | D5 | CLI | | |
 | F-EXE-011 | Fournir un ordonnanceur de calcul propre à HydroFlow. | écarté | aucune | | | Section 5 |
 | F-EXE-012 | Lire une campagne comme un tout : enveloppes, fréquence de submersion, sensibilité aux paramètres. | à l'étude | C1 | Interface, CLI, MCP | | |
+| F-EXE-013 | Reprendre depuis le studio un calcul interrompu. | à l'étude | D2 | Interface | | |
 
 ### 4.6. Studio et visualisation
 
@@ -234,6 +235,8 @@ Le studio est l'interface unique d'HydroFlow. Les choix du moteur de rendu, du c
 | F-STU-010 | Afficher un fond de carte, par un service externe que l'on peut couper d'un geste. | prévu | D2 | Interface | Test : studio utilisable service coupé | `docs/design/` |
 | F-STU-011 | Rendre l'eau de façon photoréaliste. | écarté | aucune | | | Section 5 |
 | F-STU-012 | Afficher les vecteurs de vitesse et chercher un lieu par son nom. | à l'étude | D2 | Interface | | |
+| F-STU-013 | Afficher sur la carte l'instant d'arrivée de l'eau et la durée de submersion. | à l'étude | D2 | Interface | | |
+| F-STU-014 | Voir dans le studio la commande qui rejoue en ligne de commande l'action en cours. | à l'étude | D2 | Interface | | |
 
 ### 4.7. Comparaison et export
 
@@ -247,6 +250,7 @@ Le studio est l'interface unique d'HydroFlow. Les choix du moteur de rendu, du c
 | F-CMP-006 | Produire une synthèse d'étude reproductible : hypothèses, résultats clés, provenance, limites, chaque chiffre renvoyant à son dossier de calcul. | à l'étude | C1 | Interface, CLI, MCP | | |
 | F-CMP-007 | Superposer des mesures aux résultats calculés. | à l'étude | D5 | Interface | | |
 | F-CMP-008 | Proposer d'autres formats d'export avant qu'un utilisateur en exprime le besoin. | écarté | aucune | | | Section 5 |
+| F-CMP-009 | Transmettre une étude avec ses résultats, pour qu'un tiers la lise sans la recalculer ni la modifier. | à l'étude | non placée | Interface, CLI | | |
 
 ### 4.8. Ligne de commande (CLI)
 
@@ -293,6 +297,7 @@ Le MCP est la surface par laquelle un agent IA utilise HydroFlow. Il offre les m
 | F-QUA-006 | Reconnaître partout un résultat partiel, non convergé ou échoué : il est marqué comme tel et ne reçoit jamais le rendu d'un résultat valide. | prévu | D2 | Interface, CLI, API, MCP | Test de bout en bout sur un calcul interrompu | `docs/design/` |
 | F-QUA-007 | Voir dans le studio ce qui est validé, ce qui sort du domaine de validité, et distinguer ce qui est mesuré, calculé ou supposé. | prévu | D2 | Interface | Écran conforme à sa maquette passée en revue | `docs/science/limits.md` |
 | F-QUA-008 | Rejouer soi-même toute la validation en une commande, et obtenir la matrice des cas réussis et échoués sur sa propre machine. | à l'étude | D1 | CLI | | |
+| F-QUA-009 | Consulter dans le studio le dossier d'un calcul : étude exacte, version du moteur, empreintes, options, ressources. | à l'étude | D2 | Interface | | |
 
 ### 4.12. Distribution et accès
 
