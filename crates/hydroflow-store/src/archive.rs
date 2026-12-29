@@ -1,0 +1,369 @@
+use std::{
+    fs::{self, File},
+    io::{self, Read, Write},
+    path::{self, Path, PathBuf},
+};
+
+use hydroflow_model::{
+    contract::SafeUint,
+    manifest::{ArtefactKind, FloatPrecision, RelativePath, RunId, RunManifest, RunState, Sha256},
+    study::Study,
+};
+use serde::{Serialize, de::DeserializeOwned};
+
+use crate::{
+    EVENTS, Error, FIELDS, FieldFrame, FieldReader, INPUTS, MANIFEST, Result, SERIES, STUDY,
+    SeriesSample,
+    fields::FieldWriter,
+    inventory, records,
+    staging::{Staging, require_absent, sync_directory},
+};
+
+/// Hashes the same resolved-study bytes that a new archive will store.
+pub fn resolved_study_sha256(study: &Study) -> Result<Sha256> {
+    Ok(inventory::digest(&study_bytes(study)?))
+}
+
+fn study_bytes(study: &Study) -> Result<Vec<u8>> {
+    study.validate()?;
+    let mut bytes = serde_json::to_vec_pretty(study)?;
+    bytes.push(b'\n');
+    Ok(bytes)
+}
+
+/// Streams a run into a private staging directory. Dropping the writer abandons
+/// the run. Only `finish` can make it visible under its final name.
+pub struct ArchiveWriter {
+    run_id: RunId,
+    study: Study,
+    study_hash: Sha256,
+    precision: FloatPrecision,
+    destination: PathBuf,
+    fields: Option<FieldWriter>,
+    events: File,
+    series: File,
+    failed_write: bool,
+    staging: Staging,
+}
+
+impl ArchiveWriter {
+    /// Begins a run that will be published at `parent/run_id`.
+    pub fn new(
+        parent: &Path,
+        run_id: RunId,
+        study: &Study,
+        precision: FloatPrecision,
+    ) -> Result<Self> {
+        let bytes = study_bytes(study)?;
+        let parent = absolute_directory_path(parent)?;
+        fs::create_dir_all(&parent)?;
+        inventory::check_directory(&parent)?;
+        let destination = parent.join(run_id.as_str());
+        require_absent(&destination)?;
+        let staging = Staging::new(&parent)?;
+        File::create_new(staging.path().join(STUDY))?.write_all(&bytes)?;
+        let events = File::create_new(staging.path().join(EVENTS))?;
+        let mut series = File::create_new(staging.path().join(SERIES))?;
+        series.write_all(records::SERIES_HEADER.as_bytes())?;
+
+        Ok(Self {
+            run_id,
+            study: study.clone(),
+            study_hash: inventory::digest(&bytes),
+            precision,
+            destination,
+            fields: None,
+            events,
+            series,
+            failed_write: false,
+            staging,
+        })
+    }
+
+    pub fn study_sha256(&self) -> &Sha256 {
+        &self.study_hash
+    }
+
+    /// Appends a scheduled frame for all fields in the study.
+    pub fn append_frame(&mut self, frame: FieldFrame<'_>) -> Result<()> {
+        let result = self.write_frame(frame);
+        self.record_write(result)
+    }
+
+    fn write_frame(&mut self, frame: FieldFrame<'_>) -> Result<()> {
+        if self.fields.is_none() {
+            self.fields = Some(FieldWriter::new(
+                &self.staging.path().join(FIELDS),
+                &self.study,
+                self.precision,
+            )?);
+        }
+        self.fields
+            .as_mut()
+            .expect("field writer initialized")
+            .append(frame)
+    }
+
+    /// Appends a JSON object as a single event line. The caller supplies any
+    /// event times or other provenance fields.
+    pub fn append_event(&mut self, event: &impl Serialize) -> Result<()> {
+        let bytes = records::encode_event(event)?;
+        let result = self.events.write_all(&bytes).map_err(Error::from);
+        self.record_write(result)
+    }
+
+    /// Appends a scalar diagnostic sample in emission order.
+    pub fn append_series(&mut self, sample: &SeriesSample) -> Result<()> {
+        let bytes = records::encode_sample(sample)?;
+        let result = self.series.write_all(&bytes).map_err(Error::from);
+        self.record_write(result)
+    }
+
+    /// Copies an input into the archive. `path` is relative to the run directory
+    /// and must be under `inputs/`. The same path cannot be written twice.
+    pub fn add_input(&mut self, path: &RelativePath, mut source: impl Read) -> Result<()> {
+        if !inventory::under(path, INPUTS) {
+            return Err(Error::invalid("input paths must start with inputs/"));
+        }
+        let destination = self.staging.path().join(path.as_str());
+        let parent = destination.parent().expect("input has a parent directory");
+        fs::create_dir_all(parent)?;
+        let mut file = File::create_new(destination)?;
+        let result = io::copy(&mut source, &mut file)
+            .map(|_| ())
+            .map_err(Error::from);
+        self.record_write(result)
+    }
+
+    fn record_write(&mut self, result: Result<()>) -> Result<()> {
+        self.failed_write |= matches!(result, Err(Error::Io(_)));
+        result
+    }
+
+    /// Publishes a terminal run. Storage supplies the study hash, inventories and
+    /// field-byte count. A nonempty caller-supplied input inventory is checked
+    /// against the copies in the archive.
+    pub fn finish(self, mut manifest: RunManifest) -> Result<RunArchive> {
+        if self.failed_write {
+            return Err(Error::invalid("an archive write failed before publication"));
+        }
+        if manifest.run_id != self.run_id || manifest.engine.precision != self.precision {
+            return Err(Error::invalid(
+                "manifest run ID or engine precision differs from the writer",
+            ));
+        }
+        if !manifest.state.is_terminal() {
+            return Err(Error::invalid("only a terminal run can be published"));
+        }
+
+        let Self {
+            study,
+            study_hash,
+            destination,
+            fields,
+            events,
+            series,
+            mut staging,
+            ..
+        } = self;
+        drop(events);
+        drop(series);
+        let complete = manifest.state == RunState::Completed;
+        if let Some(fields) = fields {
+            fields.finish(complete)?;
+        }
+
+        manifest.resolved_study_sha256 = study_hash;
+        manifest.artefacts = inventory::collect(staging.path(), true)?;
+        check_study_hash(&manifest)?;
+        let inputs = inventory::inputs(&manifest.artefacts);
+        manifest
+            .inputs
+            .sort_unstable_by(|left, right| left.path.cmp(&right.path));
+        if !manifest.inputs.is_empty() && manifest.inputs != inputs {
+            return Err(Error::invalid(
+                "manifest input inventory differs from archived files",
+            ));
+        }
+        manifest.inputs = inputs;
+        let field_bytes = manifest
+            .artefacts
+            .iter()
+            .filter(|artefact| artefact.kind == ArtefactKind::Field)
+            .try_fold(0_u64, |sum, artefact| {
+                sum.checked_add(artefact.size_bytes.get())
+            })
+            .ok_or_else(|| Error::invalid("field artefact byte count overflow"))?;
+        manifest.resources.field_bytes = SafeUint::new(field_bytes)?;
+        manifest.validate()?;
+        let mut fields = open_fields(staging.path(), &study, &manifest)?;
+        let mut file = File::create_new(staging.path().join(MANIFEST))?;
+        serde_json::to_writer_pretty(&mut file, &manifest)?;
+        file.write_all(b"\n")?;
+        file.sync_all()?;
+        drop(file);
+        sync_directory(staging.path())?;
+        staging.publish(&destination)?;
+        if let Some(fields) = &mut fields {
+            fields.relocate(destination.join(FIELDS));
+        }
+
+        Ok(RunArchive {
+            path: destination,
+            manifest,
+            study,
+            fields,
+        })
+    }
+}
+
+/// A read-only archive whose manifest and file inventory have been verified.
+#[derive(Debug)]
+pub struct RunArchive {
+    path: PathBuf,
+    manifest: RunManifest,
+    study: Study,
+    fields: Option<FieldReader>,
+}
+
+impl RunArchive {
+    /// Opens a terminal run directory at its original or a copied location.
+    pub fn open(path: &Path) -> Result<Self> {
+        let path = absolute_directory_path(path)?;
+        inventory::check_directory(&path)?;
+        let path = fs::canonicalize(path)?;
+        Staging::check_published(&path)?;
+        let manifest_path = path.join(MANIFEST);
+        inventory::check_file_under(&path, &manifest_path)?;
+        let manifest: RunManifest = serde_json::from_slice(&fs::read(manifest_path)?)?;
+        manifest.validate()?;
+        if !manifest.state.is_terminal() {
+            return Err(Error::invalid(
+                "archive manifest must record a terminal run",
+            ));
+        }
+        if !manifest
+            .artefacts
+            .windows(2)
+            .all(|pair| pair[0].path < pair[1].path)
+        {
+            return Err(Error::invalid("manifest artefacts must be ordered by path"));
+        }
+        let actual = inventory::collect(&path, false)?;
+        inventory::verify(&manifest.artefacts, &actual)?;
+        check_study_hash(&manifest)?;
+        if manifest.inputs != inventory::inputs(&actual) {
+            return Err(Error::invalid(
+                "manifest input inventory differs from archived files",
+            ));
+        }
+
+        let study_path = path.join(STUDY);
+        inventory::check_file_under(&path, &study_path)?;
+        let study_bytes = fs::read(study_path)?;
+        if inventory::digest(&study_bytes) != manifest.resolved_study_sha256 {
+            return Err(Error::invalid(
+                "resolved study digest differs from the manifest",
+            ));
+        }
+        let study: Study = serde_json::from_slice(&study_bytes)?;
+        study.validate()?;
+        let fields = open_fields(&path, &study, &manifest)?;
+        let archive = Self {
+            path,
+            manifest,
+            study,
+            fields,
+        };
+        archive.read_events::<serde::de::IgnoredAny>()?;
+        archive.read_series()?;
+        Ok(archive)
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    pub fn manifest(&self) -> &RunManifest {
+        &self.manifest
+    }
+
+    pub fn study(&self) -> &Study {
+        &self.study
+    }
+
+    pub fn fields(&self) -> Option<&FieldReader> {
+        self.fields.as_ref()
+    }
+
+    pub fn read_events<T: DeserializeOwned>(&self) -> Result<Vec<T>> {
+        records::decode_events(&self.read_artefact(EVENTS)?)
+    }
+
+    pub fn read_series(&self) -> Result<Vec<SeriesSample>> {
+        records::decode_series(&self.read_artefact(SERIES)?)
+    }
+
+    pub fn read_input(&self, path: &RelativePath) -> Result<Vec<u8>> {
+        if !inventory::under(path, INPUTS) {
+            return Err(Error::invalid("input paths must start with inputs/"));
+        }
+        self.read_artefact(path.as_str())
+    }
+
+    fn read_artefact(&self, name: &str) -> Result<Vec<u8>> {
+        let artefacts = &self.manifest.artefacts;
+        let index = artefacts
+            .binary_search_by(|entry| entry.path.as_str().cmp(name))
+            .map_err(|_| Error::invalid(format!("unlisted archive artefact {name}")))?;
+        let path = self.path.join(name);
+        inventory::check_file_under(&self.path, &path)?;
+        let bytes = fs::read(path)?;
+        let expected = &artefacts[index];
+        if bytes.len() as u64 != expected.size_bytes.get()
+            || inventory::digest(&bytes) != expected.sha256
+        {
+            return Err(Error::invalid(format!(
+                "artefact integrity check failed for {name}"
+            )));
+        }
+        Ok(bytes)
+    }
+}
+
+fn absolute_directory_path(path: &Path) -> Result<PathBuf> {
+    // Drop trailing separators so symlink_metadata checks the final entry itself.
+    Ok(path::absolute(path)?.components().collect())
+}
+
+fn check_study_hash(manifest: &RunManifest) -> Result<()> {
+    let study = manifest
+        .artefacts
+        .iter()
+        .find(|artefact| artefact.path.as_str() == STUDY);
+    if study.is_none_or(|artefact| artefact.sha256 != manifest.resolved_study_sha256) {
+        return Err(Error::invalid(
+            "resolved study digest differs from the manifest",
+        ));
+    }
+    Ok(())
+}
+
+fn open_fields(path: &Path, study: &Study, manifest: &RunManifest) -> Result<Option<FieldReader>> {
+    let root = path.join(FIELDS);
+    let complete = manifest.state == RunState::Completed;
+    match fs::symlink_metadata(&root) {
+        Ok(_) => Ok(Some(FieldReader::open(
+            &root,
+            study,
+            manifest.engine.precision,
+            complete,
+            &manifest.artefacts,
+        )?)),
+        Err(error) if error.kind() == io::ErrorKind::NotFound && !complete => Ok(None),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Err(Error::invalid(
+            "a completed run requires all scheduled field frames",
+        )),
+        Err(error) => Err(error.into()),
+    }
+}

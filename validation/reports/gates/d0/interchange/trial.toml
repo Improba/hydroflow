@@ -1,0 +1,8 @@
+[workspace]
+[package]
+name = "field-check"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[dependencies]
+zarrs = { version = "=0.23.15", default-features = false, features = ["filesystem", "gzip"] }

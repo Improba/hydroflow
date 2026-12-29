@@ -1,0 +1,12 @@
+{
+  "restricted": {
+    "raw_bytes": 5760000,
+    "sha256": "8e7140f97497ab03673193685dd7958bebe9bd9f6e07f08a7cbde28763b09a34",
+    "gzip_bytes": 1442415
+  },
+  "zarrs": {
+    "raw_bytes": 5760000,
+    "sha256": "8e7140f97497ab03673193685dd7958bebe9bd9f6e07f08a7cbde28763b09a34",
+    "gzip_bytes": 1442415
+  }
+}
