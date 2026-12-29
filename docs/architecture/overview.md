@@ -11,6 +11,7 @@ components only when a work item needs them.
 | Member | Role | Inputs and outputs |
 |---|---|---|
 | `hydroflow-model` | [Study and run contracts](../contracts/README.md), shared value types, errors and display name | Finite SI quantities, projected coordinates and datum compatibility |
+| `hydroflow-engine` | [Synthetic test model](dummy.md) | Takes a validated study and emits borrowed field values, diagnostics and progress at step boundaries |
 | `xtask` | Independent validation and dependency checks | Reads registered definitions and references, checks hashes and writes the matrix and profile reports |
 
 One study uses one projected horizontal reference system. Coordinates are
@@ -38,12 +39,17 @@ licences require review. The [project licence](../plans/decisions.md) is
 reserved to the owner. The dependency policy grants no right to publish
 the project.
 
-## Planned execution path
+## Execution path
+
+The synchronous dummy engine calls a consumer supplied by the caller.
+It does not own file paths, network listeners, clocks or worker processes.
+The caller can request a stop between completed steps. Only the dummy
+formula is available at this stage. The hydraulic engine follows in D1.
+
 
 In the next D0 work items the command line, HTTP server and local MCP
 adapter will call the same synchronous operations. Each operation will
 validate a versioned study, resolve its inputs and launch a process in a
 dedicated run directory. The process will write fields as binary arrays,
 with their inventory and hashes in the archive. Run files will be
-authoritative. The server index will be rebuildable. The first run uses a
-stub. The hydraulic engine and Studio follow in D1 and D2.
+authoritative. The server index will be rebuildable. The Studio follows in D2.
