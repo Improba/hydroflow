@@ -3,8 +3,12 @@ import json
 import math
 import os
 from pathlib import Path
+import resource
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,13 +84,43 @@ def verify(normal, controls):
     print(f"Verified the rejection of {len(cases)} synthetic controls, separate from physics.")
 
 
+def scratch_parent():
+    """Prefer memory-backed scratch for the hosted job's short-lived traces."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return None
+    root = Path("/dev/shm")
+    workers = min(4, os.cpu_count() or 4)
+    if (root.is_dir() and os.access(root, os.W_OK | os.X_OK)
+            and shutil.disk_usage(root).free >= (workers * 1024 + 128) * 1024**2):
+        return root
+    return None
+
+
+def run_science():
+    parent = scratch_parent()
+    before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    start = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="hydroflow-smoke-", dir=parent) as scratch:
+        print(f"Smoke scratch: {Path(scratch).parent}", flush=True)
+        env = dict(os.environ, CARGO_PROFILE="ci", HYDROFLOW_SMOKE_PROGRESS="1", TMPDIR=scratch)
+        subprocess.run(["scripts/validate.sh", "smoke"], check=True, env=env)
+    after = resource.getrusage(resource.RUSAGE_CHILDREN)
+    print(f"Scientific run: {time.monotonic() - start:.3f} s elapsed, "
+          f"{after.ru_utime - before.ru_utime:.3f} s user CPU, "
+          f"{after.ru_stime - before.ru_stime:.3f} s system CPU", flush=True)
+    for case in json.loads((REPORTS / "smoke.json").read_bytes())["cases"]:
+        runs = [r for r in case["runs"] if "trace_duration_s" in r]
+        if runs:
+            solve = sum(r["cli_duration_s"] for r in runs)
+            trace = sum(r["trace_duration_s"] for r in runs)
+            print(f"{case['id']}: CLI with writes {solve:.3f} s, trace verification {trace:.3f} s")
+
+
 def main():
     os.chdir(ROOT)
     path = REPORTS / "control/smoke.json"
     target = Path(os.environ.get("CARGO_TARGET_DIR", "target")) / "ci"
-    subprocess.run(["scripts/validate.sh", "smoke"], check=True, env=dict(
-        os.environ, CARGO_PROFILE="ci", HYDROFLOW_SMOKE_PROGRESS="1"
-    ))
+    run_science()
     require(not path.parent.is_symlink() and not path.is_symlink(), "invalid control path")
     previous = path.stat() if path.exists() else None
     status = subprocess.run([target / "xtask", "control-smoke", "--cli", target / "hydroflow"])
