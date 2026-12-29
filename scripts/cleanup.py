@@ -145,11 +145,16 @@ def local_files(root, lot, prototype, report):
         report.skip(".work", "racine non sûre")
         return
     folders = ["pids", "lots"] if lot else ["pids", "lots", "build", "expired"]
-    if not lot and work.is_dir():
+    try:
+        entries = sorted(work.iterdir()) if work.is_dir() else []
+    except OSError:
+        report.skip(".work", "racine illisible")
+        return
+    if not lot:
         # Un reste inconnu, comme un clone de porte, est signalé plutôt que passé sous silence.
-        for path in sorted(work.iterdir()):
+        for path in entries:
             if path.name not in {*folders, "worktrees"}:
-                report.skip(f".work/{path.name}", "emplacement non géré, à retirer à la main")
+                report.skip(f".work/{path.name}", "emplacement non géré par le script")
     for folder in folders:
         base = work / folder
         if base.is_symlink() or base.is_mount():

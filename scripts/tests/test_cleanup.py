@@ -83,7 +83,7 @@ class CleanupTests(unittest.TestCase):
         (self.work / "gate-clone").mkdir()
         self.assertNotIn("gate-clone", self.clean("lot", "A"))
         result = self.clean("phase", "--apply")
-        self.assertIn("Conservé : .work/gate-clone (emplacement non géré", result)
+        self.assertIn("Conservé : .work/gate-clone (emplacement non géré par le script)", result)
         self.assertTrue((self.work / "gate-clone").is_dir())
         self.assertIn("validation protégé", result)
         self.assertTrue((self.files / "temp").exists())

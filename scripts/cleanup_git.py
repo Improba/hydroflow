@@ -13,6 +13,7 @@ ORIGIN = re.compile(
 BRANCH = re.compile(r"(?:feat/)?lot/([A-Za-z0-9][A-Za-z0-9_-]*)")
 LOCAL = "refs/heads/"
 REMOTE = "refs/remotes/origin/"
+UNPROVEN = "commit non poussé ou fusion dans origin/main non prouvée"
 
 
 class Unsafe(ValueError):
@@ -91,25 +92,37 @@ def verify_merge(root, branch, local):
     if local and tip and local != tip:
         raise Unsafe("commits non poussés ou branche distante différente")
     head, main = local or tip, remote.get(LOCAL + "main")
+    if not main:
+        raise Unsafe(UNPROVEN)
     try:
-        if not main:
-            raise Unsafe("branche main absente sur origin")
-        try:
-            git(root, "merge-base", "--is-ancestor", head, main)
-            squashed = False
-        except Unsafe:
-            # Une fusion par écrasement ne laisse pas d'ascendance. La branche est intégrée si
-            # elle a modifié des fichiers et si la fusionner dans main n'y changerait plus rien.
-            # Une branche sans apport, comme celle d'une PR tout juste ouverte, reste en place.
-            base = git(root, "merge-base", main, head)
-            squashed = bool(git(root, "diff-tree", "-r", "--name-only", base, head)) and git(
-                root, "merge-tree", "--write-tree", main, head) == git(
-                root, "rev-parse", "--verify", main + "^{tree}")
-            if not squashed:
-                raise
+        git(root, "merge-base", "--is-ancestor", head, main)
     except Unsafe:
-        raise Unsafe("commit non poussé ou fusion dans origin/main non prouvée") from None
-    return tip, squashed
+        squash_merged(root, main, head)
+        return tip, True
+    return tip, False
+
+
+def squash_merged(root, main, head):
+    """Une fusion par écrasement ne laisse pas d'ascendance : la preuve porte sur le contenu.
+
+    La branche a modifié des fichiers, et la fusionner dans main n'y changerait plus rien.
+    Un pilote de fusion ou un sous-module pourrait fausser ce calcul : dans le doute, refus.
+    """
+    keys = git(root, "config", "--list", "--name-only").splitlines()
+    if any(re.fullmatch(r"merge\..+\.driver", key) for key in keys):
+        raise Unsafe(f"{UNPROVEN} : pilote de fusion configuré")
+    try:
+        base = git(root, "merge-base", main, head)
+        changes = [line.split("\t")[0].split() for line in
+                   git(root, "diff-tree", "-r", base, head).splitlines()]
+        if any("160000" in (old.lstrip(":"), new) for old, new, *_ in changes):
+            raise Unsafe("sous-module")
+        merged = git(root, "merge-tree", "--write-tree", main, head)
+        if not changes or merged != git(root, "rev-parse", "--verify", main + "^{tree}"):
+            raise Unsafe("contenu absent de main")
+    except Unsafe as error:
+        detail = " : sous-module modifié" if str(error) == "sous-module" else ""
+        raise Unsafe(UNPROVEN + detail) from None
 
 
 def remove(root, branch, lot, local, tip, tree, squashed):
@@ -118,9 +131,12 @@ def remove(root, branch, lot, local, tip, tree, squashed):
         raise Unsafe("état local modifié depuis le listage")
     if tree:
         git(root, "worktree", "remove", "--", str(tree))
-    if local:
-        # Git ne reconnaît pas une fusion par écrasement : la preuve vient de verify_merge.
-        git(root, "branch", "-D" if squashed else "-d", "--", branch)
+    if local and squashed:
+        # Git ne reconnaît pas une fusion par écrasement. La référence n'est retirée que si
+        # elle porte encore le commit vérifié : un commit arrivé entre-temps la sauve.
+        git(root, "update-ref", "-d", LOCAL + branch, local)
+    elif local:
+        git(root, "branch", "-d", "--", branch)
     if tip:
         # Une suppression simple écraserait une poussée concurrente. Le bail impose le SHA vérifié.
         ref = LOCAL + branch
@@ -137,7 +153,8 @@ def clean_git(root, lot, report):
             if path.parent == root / ".work" / "worktrees" and lot in (None, path.name):
                 if tree.get("branch") not in (LOCAL + "lot/" + path.name, LOCAL + "feat/lot/" + path.name):
                     report.skip(str(path.relative_to(root)), "branche du lot absente ou inattendue")
-            elif lot is None and path != root and path.parent != root / ".work" / "worktrees":
+            elif lot is None and path != root and path.parent not in (
+                    root / ".work", root / ".work" / "worktrees"):
                 # Un listage de phase vide ne doit pas cacher un espace que le script ne gère pas.
                 branch = tree.get("branch", "tête détachée").removeprefix(LOCAL)
                 report.skip(f"espace de travail {path.name} ({branch})",

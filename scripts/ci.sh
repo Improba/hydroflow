@@ -14,18 +14,20 @@ fi
 results=()
 status=0
 run_step() {
-    local name=$1 budget=$(( $2 * factor )) start=$EPOCHREALTIME code=0
+    # Le séparateur décimal suit la langue du poste : seuls les chiffres sont gardés.
+    local name=$1 budget=$(( $2 * factor )) start=${EPOCHREALTIME//[!0123456789]/} code=0
     shift 2
     printf '\n> %s\n' "$name"
     timeout --kill-after=1s "${budget}s" "$@" || code=$?
-    # Le séparateur décimal suit la langue du poste : point ou virgule.
-    local elapsed=$(( (10#${EPOCHREALTIME/[.,]/} - 10#${start/[.,]/}) / 1000 ))
+    # Le verdict est acquis avant tout calcul : une durée illisible ne masque pas un échec.
     local verdict=OK
     if (( code != 0 )); then
         verdict="échec ($code)"
         if (( code == 124 || code == 137 )); then verdict="délai dépassé"; fi
         status=1
     fi
+    local now=${EPOCHREALTIME//[!0123456789]/}
+    local elapsed=$(( (10#$now - 10#$start) / 1000 ))
     results+=("$(printf '%-16s %7d ms %6d s   %s' "$name" "$elapsed" "$budget" "$verdict")")
 }
 
