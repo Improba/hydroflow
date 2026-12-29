@@ -5,8 +5,8 @@
   "min_depth": 1.2030070084575115
  },
  "a02": {
-  "max_surface_deviation": 8.881784197001252e-16,
-  "max_discharge": 7.21860397034305e-15,
+  "max_surface_deviation": 1.1102230246251565e-15,
+  "max_discharge": 6.496743573308841e-15,
   "min_depth": 0.0
  },
  "a03": {
@@ -20,11 +20,11 @@
   "asymmetry_mirror_y": 0.0
  },
  "a11": {
-  "pas": 384,
-  "l1_depth": 0.01789631536956873,
-  "l1_discharge_x": 0.012125723009758494,
-  "l1_discharge_y": 0.01618951422936196,
-  "volume_drift": 1.447505775030507e-16,
+  "pas": 385,
+  "l1_depth": 0.01790238537542129,
+  "l1_discharge_x": 0.01211662490858432,
+  "l1_discharge_y": 0.016197660948064373,
+  "volume_drift": 2.895011550061014e-16,
   "min_depth": 0.0,
   "periode_s": 4.485701465466374
  }

@@ -1,0 +1,32 @@
+Graine 20261229, NumPy 2.6.0, SymPy 1.14.0, g=9.81, h_sec=1e-06
+
+§5.1-5.4 | 4 x 125 000 faces, terrain sur 4 centres
+Témoin négatif, correction droite x1,001 : écart 0.311922682
+z0=0, écart max hG*,hD*,FG,FD float64=[1.7763568394002505e-15, 2.637213364353741e-15, 4.741158811036317e-11, 4.742910025227337e-11], contre cotes étendues=[3.3133218391157016e-16, 2.738694687698384e-16, 3.0875302314825603e-13, 3.397282455352979e-13], h*>h=[0, 0], sec centre=55419, relèvements=85645
+z0=1e+06, écart max hG*,hD*,FG,FD float64=[5.8206518028852336e-11, 5.820713376420675e-11, 3.90987925665779e-06, 3.90987925665779e-06], contre cotes étendues=[2.8477220581635265e-14, 2.8449465006019636e-14, 1.8311094400495079e-09, 1.8309399760219058e-09], h*>h=[0, 0], sec centre=55282, relèvements=85805
+z0=1e+12, écart max hG*,hD*,FG,FD float64=[6.1033526378593324e-05, 6.103424993197937e-05, 0.1663244085851403, 0.1663244085851403], contre cotes étendues=[2.980154678589031e-08, 2.9800422836989847e-08, 0.005574040419675741, 0.005573932935089592], h*>h=[0, 0], sec centre=54722, relèvements=85211
+z0=1e+16, écart max hG*,hD*,FG,FD float64=[0.9999962205550776, 0.9999598680439667, 212.0908982463027, 212.0908982463027], contre cotes étendues=[2.000246717033481, 1.9772398079269111, 146.018780221402, 112.10146570937007], h*>h=[0, 0], sec centre=54808, relèvements=33810
+Cotes plates 1e16, h=0,125 et 0,25 : h* différences=(np.float64(0.125), np.float64(0.25)), cotes=(np.float64(0.0), np.float64(0.0)), F=[-0.09787787  0.19160156 -0.        ] / [0. 0. 0.]
+Cassure 0,0,1,2, datum 2**52, h=1,25 : hG*=1.25, après recentrage=0.75. Remède : db=dz-(pG+pD)/2.
+Plan de pas 1 : correction amont à h=2 m, h voisin 1 / 2 m : 14.715 / 19.62, gh dz=19.62.
+5x5, îles, murs, 1000 pas HLLC : max écarts (h,qx,qy)=[1.11022302e-16 4.86285962e-16 5.98505799e-16]; hauteur max initialement sèche=0; témoin correction fausse max|q|=0.000537106207
+Volume dynamique 200 pas, murs=True, max |delta V|=5.32907052e-15 m³, minimum h borné par 0=0
+Volume dynamique 200 pas, murs=False, max |delta V|=1.77635684e-15 m³, minimum h borné par 0=0
+Contact : 250000 interfaces, 104599 partiellement sèches, 22829 dénominateurs nuls, 0 désaccord; inversion du signe : 204006 désaccords.
+Positivité croix : 400000, relèvement central=290165, min h+/h=0.00327162541232, avec relèvement=0.010236952926
+Optimisation croix : 12558 évaluations, min h+=1.16246976708e-05, arrêt=Maximum number of iterations has been exceeded.
+Cas limite : h+(C=1)=0, h+(1,01)=-0.01, ondes de lit sec à C=1 : -0.333333333333; avec relèvement : 0.40524931699.
+Annulation en float64 à C=1 : 38311 hauteurs négatives sur 100000, témoin h0=1.1734455962442427, dy/dx=0.021436421179205793, h+=-6.6613381477509392e-16.
+Bord débit entrant prescrit=1, racine h=1.26770956891, Fr=0.223684475519, flux entrant HLLC si état fantôme=1.06529400646
+Bord débit entrant prescrit=30, racine h=4.38115473652, Fr=1.0444889813, flux entrant HLLC si état fantôme=32.9016425787
+Normales arbitraires=2048, mur max |flux masse et tangentiel|=0, erreur minimale du mauvais invariant=0.396942472.
+1D sigma=sigma(x, zeta) : I1=Integral((-zeta + h(x))*sigma(x, zeta), (zeta, 0, h(x))), I2=Integral((-zeta + h(x))*Derivative(sigma(x, zeta), x), (zeta, 0, h(x))), résidu=0
+1D sigma=2*zeta*m(x) + b(x) : I1=(-b(x)/2 + h(x)*m(x))*h(x)**2 + b(x)*h(x)**2 - 2*h(x)**3*m(x)/3, I2=(h(x)*Derivative(m(x), x) - Derivative(b(x), x)/2)*h(x)**2 - 2*h(x)**3*Derivative(m(x), x)/3 + h(x)**2*Derivative(b(x), x), résidu=0
+1D rectangle : Phi=2*sqrt(H)*sqrt(g), rapport frottement avec parois, b=2h : 2*2**(1/3) ; vecteurs caractéristiques vérifiés.
+1D passage au repère absolu : terme en z_b' sous l’intégrale Integral(-(-zeta + h(x))*Derivative(sigma(x, zeta), zeta), (zeta, 0, h(x))).
+Emboîtement : Froude local amont=2.55420343, vitesse aval=0.571591691 m/s et choc remontant à -1.90454441 m/s.
+VAM : moyenne de w=2*w_2/3 + w_b/2 + w_s/2, moyenne de p_nh=p_1/2 + 2*p_2/3; avec wb=1 et ws=2, w(1) fiche=3 contre 2 après correction.
+SGN : p_nh linéaire/mode=-H**3*U1*k*omega/3; déterminant=H*(-H**2*k**2*omega**2 + 3*H*g*k**2 - 3*omega**2)/3, omega²=H*g*k**2/(H**2*k**2/3 + 1). Témoin p_nh=0 : omega²=H*g*k**2.
+Manning implicite : résidu du facteur exactement nul.
+
+Tous les contrôles et témoins programmés ont abouti.
