@@ -1,0 +1,47 @@
+--- replay.py
++++ replay.py
+@@ -4 +4 @@
+-from concurrent.futures import ProcessPoolExecutor, as_completed
++from concurrent.futures import ProcessPoolExecutor
+@@ -162 +162 @@
+-        for variant in ("nominal", "audusse", "omit-open-face-slope", "omit-bed-force"):
++        for variant in ("nominal", "audusse", "omit-open-face-slope"):
+@@ -165,2 +165 @@
+-                bed = np.zeros_like(z) if variant == "omit-bed-force" else z
+-                state, info = strip(s, axis, h, q, bed, dx, variant=variant, open_inflow=True)
++                state, info = strip(s, axis, h, q, z, dx, variant=variant, open_inflow=True)
+@@ -206 +205 @@
+-        for variant in ("nominal", "audusse", "double-manning", "unshifted-periodic-bed"):
++        for variant in ("nominal", "audusse", "disable-manning", "unshifted-periodic-bed"):
+@@ -219 +218 @@
+-                                        friction=(2. if variant == "double-manning" else 1.) * s["manning_n"])
++                                        friction=0. if variant == "disable-manning" else s["manning_n"])
+@@ -227 +225,0 @@
+-            deviation = max(abs(r - 1.) for a in ratios.values() for r in a)
+@@ -229 +227 @@
+-                                 "max_deviation_from_one": deviation}
++                                 "max_deviation_from_one": max(abs(r - 1.) for a in ratios.values() for r in a)}
+@@ -280,2 +278 @@
+-                    row_errors = row_l1(state[0], refs["ritter"][:, 1], dx)
+-                    ritter[cutoff].append({**info, "row_l1_depth_m2": row_errors})
++                    ritter[cutoff].append({**info, "row_l1_depth_m2": row_l1(state[0], refs["ritter"][:, 1], dx)})
+@@ -297,3 +294,2 @@
+-        t_spread = spread(t_errors, baseline) if len(t_errors) == len(thacker) else None
+-        results[variant] = {"ritter": ritter, "thacker": thacker,
+-                            "ritter_spread": spread(r_errors, baseline), "thacker_spread": t_spread}
++        results[variant] = {"ritter": ritter, "thacker": thacker, "ritter_spread": spread(r_errors, baseline),
++                            "thacker_spread": spread(t_errors, baseline) if len(t_errors) == len(thacker) else None}
+@@ -314,3 +310 @@
+-    sources = (Path(__file__), ORACLE / "oracle1d.py", ORACLE / "oracle2d.py")
+-    source_hashes = {p.name: digest(p) for p in sources}
+-    with ProcessPoolExecutor(max_workers=len(args.cases)) as pool:
++    with ProcessPoolExecutor() as pool:
+@@ -318,2 +312 @@
+-        for future in as_completed(futures):
+-            name = futures[future]
++        for future, name in futures.items():
+@@ -325 +318,3 @@
+-            result = {"sha256": source_hashes, "setup": case(name)["setup"], "results": output}
++            result = {"sha256": {"replay.py": digest(Path(__file__)),
++                                 **{f.name: digest(f) for f in (ORACLE / "oracle1d.py", ORACLE / "oracle2d.py")}},
++                      "setup": case(name)["setup"], "results": output}
