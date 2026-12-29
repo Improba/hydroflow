@@ -42,7 +42,7 @@ empty and the other 184 cells each hold 0.25 m³. Initial volume is exactly
 zero flux on the external walls preserves that volume. If depth is
 nonnegative, the deepest possible floor cell contains the entire volume,
 equivalent to 46 m of water. Its surface is still at least 18 m below the roof.
-This remains true at the candidate volume-drift allowance. The argument
+With the candidate volume-drift allowance the lower bound is 18 m minus 4.6 × 10⁻¹² m. The argument
 applies every step, without assuming the fluid stays uniformly distributed.
 
 At each roof edge, the wet cell stage is below the dry roof at the start of

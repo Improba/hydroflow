@@ -475,8 +475,14 @@ See `docs/science/couplages-etat-de-l-art.md` for detailed findings with the sam
 #### `projet2026vortex`
 
 - **Reference**: Original synthetic construction of a steady pair of vortices. The prescribed velocity fixes a balancing bed, without extra forcing. See the [manufactured reference](../../validation/reports/gates/r0/manufactured/README.md).
-- **Status**: cross-checked derivation by same-author symbolic substitution with altered inputs. Independent review is pending. This checks the continuous equations. It supplies no minimum convergence order.
+- **Status**: cross-checked derivation by same-author symbolic substitution with altered inputs. A separate reviewer checked the acceleration and first cell means. This checks the continuous equations. It supplies no minimum convergence order.
 - **Use in HydroFlow**: Supplemental manufactured solution for L10. Physical representativeness and numerical thresholds are outside this derivation.
+
+#### `projet2026strip`
+
+- **Reference**: Original [finite-grid certificate for A12](../../validation/reports/gates/r0/order-certificate/README.md), including the arithmetic assumptions and independent analytical integration.
+- **Status**: cross-checked derivation. One agent derived and evaluated the intervals, a second reviewed the proof and the coordinator reproduced the recorded endpoints. All used one provider. Check the actual implementation against these assumptions before relying on the result.
+- **Use in HydroFlow**: Conditional evidence for the historical first-order configuration candidate on the three fixed grids of the simple wave. The proof does not transfer to shocks or the manufactured vortex.
 
 #### `projet2026oracle`
 
