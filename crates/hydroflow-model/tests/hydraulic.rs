@@ -1,6 +1,9 @@
 use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Manning, Roughness, Stop};
 use serde_json::{Value, json};
 
+#[path = "hydraulic/boundary.rs"]
+mod boundary;
+
 const STUDY_JSON: &str = r#"{
     "schema_version": 1,
     "nx": 2,

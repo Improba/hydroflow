@@ -6,6 +6,7 @@ unset CDPATH
 usage() {
     cat <<'EOF'
 usage :
+  scripts/validate.sh --build-inputs-sha256
   scripts/validate.sh --list
   scripts/validate.sh <scientific profile> [--list | --case <id>]
   scripts/validate.sh logiciel [--list]
@@ -23,6 +24,32 @@ fail() {
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." > /dev/null && pwd -P)"
 cd -- "$root"
+
+source_digest() {
+    python3 - <<'PYTHON'
+import hashlib
+from pathlib import Path
+
+paths = [Path("Cargo.toml"), Path("Cargo.lock"), Path("xtask/Cargo.toml")]
+paths += Path("xtask/src").rglob("*.rs")
+model = Path("crates/hydroflow-model")
+paths.append(model / "Cargo.toml")
+paths += (model / "src").rglob("*.rs")
+# Also cover the setup tables compiled into the basin adapter.
+paths += Path("validation/cases").glob("*/case.toml")
+paths += [p for p in (Path("rust-toolchain.toml"), Path("xtask/build.rs")) if p.is_file()]
+digest = hashlib.sha256()
+for path in sorted(paths):
+    digest.update(str(path).encode() + b"\0")
+    digest.update(hashlib.sha256(path.read_bytes()).digest())
+print(digest.hexdigest())
+PYTHON
+}
+
+if [[ $# == 1 && $1 == --build-inputs-sha256 ]]; then
+    source_digest
+    exit 0
+fi
 
 profile=""
 case_id=""
@@ -85,27 +112,6 @@ if [[ "$profile" == logiciel ]]; then
     fi
     exec python3 -B scripts/software/profile.py
 fi
-
-source_digest() {
-    python3 - <<'PYTHON'
-import hashlib
-from pathlib import Path
-
-paths = [Path("Cargo.toml"), Path("Cargo.lock"), Path("xtask/Cargo.toml")]
-paths += Path("xtask/src").rglob("*.rs")
-model = Path("crates/hydroflow-model")
-paths.append(model / "Cargo.toml")
-paths += (model / "src").rglob("*.rs")
-# Also cover the setup tables compiled into the basin adapter.
-paths += Path("validation/cases").glob("*/case.toml")
-paths += [p for p in (Path("rust-toolchain.toml"), Path("xtask/build.rs")) if p.is_file()]
-digest = hashlib.sha256()
-for path in sorted(paths):
-    digest.update(str(path).encode() + b"\0")
-    digest.update(hashlib.sha256(path.read_bytes()).digest())
-print(digest.hexdigest())
-PYTHON
-}
 
 unset HYDROFLOW_XTASK_VALIDATED_INPUTS_SHA256
 if [ -n "$cargo_bin" ]; then

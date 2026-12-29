@@ -1,3 +1,5 @@
+mod boundaries;
+
 use std::io::{Cursor, Read};
 
 use super::*;

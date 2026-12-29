@@ -1,0 +1,309 @@
+//! Open faces use physical fluxes, never a Riemann problem with a ghost cell.
+//! Walls and periodic seams use the ordinary face sweep.
+
+mod trace;
+
+use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, Signal};
+
+use super::{
+    state::{Axis, Grid, State},
+    sweep::Sweep,
+};
+use crate::Real;
+use trace::Trace;
+
+/// Cumulative physical boundary volumes. Inflow includes free outlet returns.
+/// Warning times are the start of the first affected Euler step, in seconds.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct BoundaryBalance {
+    pub inflow_m3: Real,
+    pub outflow_m3: Real,
+    pub backflow_m3: Real,
+    pub first_backflow_s: Option<Real>,
+    pub first_approximate_outflow_s: Option<Real>,
+}
+
+#[derive(Default)]
+pub(super) struct Limits {
+    pub speeds: [Real; 2],
+    pub next_knot: Option<Real>,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Forcing {
+    Closed,
+    Outflow,
+    Level { stage: Real, tangent: Real },
+    Discharge { q: Real, tangent: Real },
+    SupercriticalInflow { h: Real, q: Real, tangent: Real },
+}
+
+impl Forcing {
+    fn at(side: &Boundary, time: Real, limits: &mut Limits) -> Self {
+        let mut read = |s: &Signal| {
+            if let Some(t) = s.next_knot(time) {
+                limits.next_knot = Some(limits.next_knot.map_or(t, |old| old.min(t)));
+            }
+            s.value_at(time)
+        };
+        match side {
+            Boundary::Wall | Boundary::Periodic { .. } => Self::Closed,
+            Boundary::Outflow => Self::Outflow,
+            Boundary::Level {
+                stage_m,
+                tangent_m_s,
+            } => Self::Level {
+                stage: read(stage_m),
+                tangent: read(tangent_m_s),
+            },
+            Boundary::Discharge {
+                inflow_m2_s,
+                tangent_m_s,
+            } => Self::Discharge {
+                q: read(inflow_m2_s),
+                tangent: read(tangent_m_s),
+            },
+            Boundary::SupercriticalInflow {
+                depth_m,
+                inflow_m2_s,
+                tangent_m_s,
+            } => Self::SupercriticalInflow {
+                h: read(depth_m),
+                q: read(inflow_m2_s),
+                tangent: read(tangent_m_s),
+            },
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Side {
+    West,
+    East,
+    South,
+    North,
+}
+
+struct OpenFace {
+    side: Side,
+    cell: usize,
+    inward: usize,
+    index: usize,
+    width: Real,
+    outward_flux: Real,
+    free: bool,
+}
+
+impl OpenFace {
+    fn volume(&self, dt: Real) -> Real {
+        let amount = self.outward_flux * dt;
+        if amount.is_normal() || self.outward_flux == 0.0 {
+            return amount * self.width;
+        }
+        // An extreme face width can bring a product back into range.
+        let (f, ef) = libm::frexp(self.outward_flux);
+        let (t, et) = libm::frexp(dt);
+        let (w, ew) = libm::frexp(self.width);
+        libm::scalbn(f * t * w, ef + et + ew)
+    }
+}
+
+impl Side {
+    fn axis(self) -> Axis {
+        match self {
+            Self::West | Self::East => Axis::X,
+            Self::South | Self::North => Axis::Y,
+        }
+    }
+
+    fn high(self) -> bool {
+        matches!(self, Self::East | Self::North)
+    }
+}
+
+#[derive(Default)]
+pub(super) struct OpenFaces {
+    faces: Vec<OpenFace>,
+    pub balance: BoundaryBalance,
+}
+
+impl OpenFaces {
+    pub fn new(grid: &Grid) -> Self {
+        let mut result = Self::default();
+        let [west, east] = grid.sides(Axis::X);
+        let [south, north] = grid.sides(Axis::Y);
+        let active = [west, east, south, north]
+            .map(|s| !matches!(s, Boundary::Wall | Boundary::Periodic { .. }));
+        if !active.contains(&true) {
+            return result;
+        }
+        for cell in grid.blocks().flatten() {
+            for side in [Side::West, Side::East, Side::South, Side::North] {
+                if !active[side as usize] {
+                    continue;
+                }
+                let axis = side.axis();
+                let (pos, len, stride) = grid.line(cell, axis);
+                let high = side.high();
+                if pos != (if high { len - 1 } else { 0 }) {
+                    continue;
+                }
+                let inward = if len == 1 {
+                    cell
+                } else if high {
+                    cell - stride
+                } else {
+                    cell + stride
+                };
+                let index = grid.faces(cell, axis)[high as usize];
+                let width = match axis {
+                    Axis::X => grid.dy,
+                    Axis::Y => grid.dx,
+                };
+                let free = matches!(grid.sides(axis)[high as usize], Boundary::Outflow);
+                result.faces.push(OpenFace {
+                    side,
+                    cell,
+                    inward,
+                    index,
+                    width,
+                    free,
+                    outward_flux: 0.0,
+                });
+            }
+        }
+        result
+    }
+
+    pub fn prepare(
+        &mut self,
+        study: &HydraulicStudy,
+        state: &State,
+        time: Real,
+        x: &mut Sweep,
+        y: &mut Sweep,
+    ) -> Result<Limits, String> {
+        let mut limits = Limits::default();
+        if self.faces.is_empty() {
+            return Ok(limits);
+        }
+        let b = study
+            .boundaries
+            .as_ref()
+            .expect("open sides have a prescription");
+        let forcing =
+            [&b.west, &b.east, &b.south, &b.north].map(|side| Forcing::at(side, time, &mut limits));
+        for face in &mut self.faces {
+            let side = face.side;
+            let axis = side.axis();
+            let sign = if side.high() { 1.0 } else { -1.0 };
+            let i = face.cell;
+            let j = face.inward;
+            let cell = state.cell(i);
+            let d = study.bed[i] - study.bed[j];
+            let rise = (cell.h - state.h[j]) + d;
+            let data = forcing[side as usize];
+            let error = |why: String| {
+                format!(
+                    "{side:?} boundary at cell {i}, {cell:?}, bed={}, {data:?}: {why}",
+                    study.bed[i]
+                )
+            };
+            if !d.is_finite() || !rise.is_finite() {
+                return Err(error("nonfinite open face slope".into()));
+            }
+            let trace = Trace::new(study, i, cell, axis, sign, data).map_err(error)?;
+            let s = d.min(rise).max(0.0);
+            let flow = trace.flux(sign, study.gravity, cell.h, s).map_err(error)?;
+            let normal = trace.un.abs() + trace.c;
+            let tangent = trace.ut.abs() + trace.c;
+            let speeds = match axis {
+                Axis::X => {
+                    x.store(face.index, flow);
+                    [normal, tangent]
+                }
+                Axis::Y => {
+                    y.store(face.index, flow);
+                    [tangent, normal]
+                }
+            };
+            for (bound, speed) in limits.speeds.iter_mut().zip(speeds) {
+                if !speed.is_finite() {
+                    return Err(error(format!("unrepresentable CFL speed for {trace:?}")));
+                }
+                *bound = bound.max(speed);
+            }
+            face.outward_flux = trace.f;
+            if face.free {
+                if trace.h > 0.0 && trace.un.abs() <= trace.c {
+                    self.balance.first_approximate_outflow_s.get_or_insert(time);
+                }
+                if trace.f < 0.0 {
+                    self.balance.first_backflow_s.get_or_insert(time);
+                }
+            }
+        }
+        Ok(limits)
+    }
+
+    /// Reduce in ascending cell blocks and west, east, south, north order at corners.
+    pub fn accumulate(&mut self, dt: Real) -> Result<(), String> {
+        for block in self
+            .faces
+            .chunk_by(|a, b| a.cell / Grid::BLOCK == b.cell / Grid::BLOCK)
+        {
+            let mut inflow = 0.0;
+            let mut outflow = 0.0;
+            let mut backflow = 0.0;
+            for face in block {
+                let v = face.volume(dt);
+                if !v.is_finite() || (v == 0.0 && face.outward_flux != 0.0) {
+                    return Err(format!(
+                        "unrepresentable {:?} volume at cell {}, f={}, dt={dt}, width={}",
+                        face.side, face.cell, face.outward_flux, face.width
+                    ));
+                }
+                if v < 0.0 {
+                    inflow -= v;
+                    if face.free {
+                        backflow -= v;
+                    }
+                } else {
+                    outflow += v;
+                }
+            }
+            self.balance.inflow_m3 += inflow;
+            self.balance.outflow_m3 += outflow;
+            self.balance.backflow_m3 += backflow;
+        }
+        if !self.balance.inflow_m3.is_finite() || !self.balance.outflow_m3.is_finite() {
+            return Err(format!(
+                "nonfinite cumulative boundary volumes: {:?}",
+                self.balance
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{OpenFace, Side};
+
+    #[test]
+    fn volume_preserves_a_representable_product_in_either_scaling_direction() {
+        for p in [-600, 600] {
+            let flux = libm::scalbn(1.0, p);
+            let face = OpenFace {
+                side: Side::West,
+                cell: 0,
+                inward: 0,
+                index: 0,
+                width: libm::scalbn(1.0, -p),
+                outward_flux: -flux,
+                free: true,
+            };
+            assert_eq!(face.volume(flux), -flux);
+        }
+    }
+}

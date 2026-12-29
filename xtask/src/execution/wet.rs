@@ -1,14 +1,17 @@
 //! Scientific verification for first-order shallow-water studies.
 
 mod basins;
+mod boundaries;
 mod cases;
+mod channels;
 mod invariants;
 mod manning;
+mod slopes;
 mod trace;
 
 use super::{Cli, Comparison, Measurement, Outcome, Run, Scratch, read_response, sha256};
 use crate::model::{Case, Metric};
-use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS};
+use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
@@ -52,6 +55,81 @@ impl MetricValue {
 struct Summary {
     steps: u64,
     elapsed_s: f64,
+    #[serde(default, deserialize_with = "present_balance")]
+    boundary_balance: Option<BoundaryBalance>,
+}
+
+fn present_balance<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<BoundaryBalance>, D::Error> {
+    BoundaryBalance::deserialize(deserializer).map(Some)
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct BoundaryBalance {
+    inflow_m3: f64,
+    outflow_m3: f64,
+    backflow_m3: f64,
+    #[serde(deserialize_with = "Option::deserialize")]
+    first_backflow_s: Option<f64>,
+    #[serde(deserialize_with = "Option::deserialize")]
+    first_approximate_outflow_s: Option<f64>,
+}
+
+impl Summary {
+    fn validate_boundary_balance(&self, study: &HydraulicStudy) -> Result<(), String> {
+        let balance = match (&study.boundaries, &self.boundary_balance) {
+            (None, None) => return Ok(()),
+            (Some(boundaries), Some(balance)) => (boundaries, balance),
+            (Some(_), None) => return Err("CLI omitted required boundary_balance".into()),
+            (None, Some(_)) => return Err("CLI returned unexpected boundary_balance".into()),
+        };
+        let (boundaries, balance) = balance;
+        for (name, value) in [
+            ("inflow_m3", balance.inflow_m3),
+            ("outflow_m3", balance.outflow_m3),
+            ("backflow_m3", balance.backflow_m3),
+        ] {
+            if !value.is_finite() || value < 0.0 {
+                return Err(format!("invalid boundary_balance.{name}: {value}"));
+            }
+        }
+        for (name, time) in [
+            ("first_backflow_s", balance.first_backflow_s),
+            (
+                "first_approximate_outflow_s",
+                balance.first_approximate_outflow_s,
+            ),
+        ] {
+            if let Some(time) = time
+                && !(time.is_finite() && time >= 0.0 && time < self.elapsed_s)
+            {
+                return Err(format!("invalid boundary_balance.{name}: {time} s"));
+            }
+        }
+        if balance.backflow_m3 > balance.inflow_m3
+            || (balance.backflow_m3 > 0.0 && balance.first_backflow_s.is_none())
+        {
+            return Err("inconsistent free-outlet backflow volume or warning".into());
+        }
+        let free_outflow = [
+            &boundaries.west,
+            &boundaries.east,
+            &boundaries.south,
+            &boundaries.north,
+        ]
+        .into_iter()
+        .any(|face| matches!(face, Boundary::Outflow));
+        if !free_outflow
+            && (balance.backflow_m3 != 0.0
+                || balance.first_backflow_s.is_some()
+                || balance.first_approximate_outflow_s.is_some())
+        {
+            return Err("CLI reported free-outlet diagnostics with no free outlet".into());
+        }
+        Ok(())
+    }
 }
 
 #[derive(Clone, Serialize)]
@@ -75,6 +153,8 @@ pub struct HydraulicRun {
     input_sha256: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     conservation: Option<manning::Conservation>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    boundary_balance: Option<BoundaryBalance>,
 }
 
 pub(super) fn evaluate(root: &Path, case: &Case, cli: &Cli) -> Option<Outcome> {
@@ -84,6 +164,12 @@ pub(super) fn evaluate(root: &Path, case: &Case, cli: &Cli) -> Option<Outcome> {
         basins::measure(root, case, cli, &mut outcome)
     } else if matches!(case.id.as_str(), manning::A03 | manning::L07) {
         manning::measure(root, case, cli, &mut outcome)
+    } else if boundaries::supports(&case.id) {
+        boundaries::measure(root, case, cli, &mut outcome)
+    } else if channels::supports(&case.id) {
+        channels::measure(root, case, cli, &mut outcome)
+    } else if slopes::supports(&case.id) {
+        slopes::measure(root, case, cli, &mut outcome)
     } else {
         match cases::studies(case) {
             Ok(Some(studies)) => measure(root, case, cli, studies, &mut outcome),
@@ -277,6 +363,7 @@ fn run_with_observer(
             .map_err(|error| format!("launch verification CLI: {error}"))?,
     )?;
     let cli_duration_s = start.elapsed().as_secs_f64();
+    summary.validate_boundary_balance(study)?;
     let start = Instant::now();
     let (frame, trace_sha256) =
         trace::read(scratch, &output_name, study, &summary, max_steps, observe)?;
@@ -301,6 +388,7 @@ fn run_with_observer(
             wetting_probes: Vec::new(),
             input_sha256: None,
             conservation: None,
+            boundary_balance: summary.boundary_balance,
         },
         frame,
     ))

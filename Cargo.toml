@@ -30,3 +30,10 @@ opt-level = 1
 
 [profile.ci.package.libm]
 opt-level = 2
+
+# Serialize and verify the complete time history, including long channel runs.
+[profile.ci.package.hydroflow-app]
+opt-level = 1
+
+[profile.ci.package.sha2]
+opt-level = 2

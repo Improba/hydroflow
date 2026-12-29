@@ -4,7 +4,7 @@ use std::{
     path::Path,
 };
 
-use hydroflow_engine::solver2d::solve;
+use hydroflow_engine::solver2d::solve_with_balance;
 use hydroflow_model::hydraulic::{HydraulicStudy, Stop};
 use rustix::fs::{Mode, OFlags};
 use serde::Serialize;
@@ -19,6 +19,18 @@ const MAX_TRACE_BYTES: u64 = 1024 * 1024 * 1024;
 pub struct VerificationSummary {
     pub steps: u64,
     pub elapsed_s: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub boundary_balance: Option<VerificationBalance>,
+}
+
+/// Volumes integrated from the applied face fluxes and first warning times.
+#[derive(Clone, Copy, Debug, Serialize)]
+pub struct VerificationBalance {
+    pub inflow_m3: f64,
+    pub outflow_m3: f64,
+    pub backflow_m3: f64,
+    pub first_backflow_s: Option<f64>,
+    pub first_approximate_outflow_s: Option<f64>,
 }
 
 /// Solve an isolated hydraulic study and publish its complete binary64 trace.
@@ -89,7 +101,7 @@ fn write_trace(
 ) -> Result<VerificationSummary> {
     let mut output = BufWriter::with_capacity(64 * 1024, file);
     let mut last: Option<VerificationSummary> = None;
-    solve(study, |index, elapsed_s, h, qx, qy| {
+    let balance = solve_with_balance(study, |index, elapsed_s, h, qx, qy| {
         if index >= max_records {
             return Err(trace_limit());
         }
@@ -107,18 +119,28 @@ fn write_trace(
             .map_err(|error| format!("write trace record {index}: {error}"))?;
         last = Some(VerificationSummary {
             steps: index,
+            boundary_balance: None,
             elapsed_s,
         });
         Ok(())
     })
     .map_err(io::Error::other)?;
 
-    let last = last
+    let mut last = last
         .filter(|summary| match study.stop {
             Stop::Steps(steps) => summary.steps == steps,
             Stop::Time(time) => summary.elapsed_s == time,
         })
         .ok_or_else(|| io::Error::other("trace ended before the requested stop"))?;
+    if study.boundaries.is_some() {
+        last.boundary_balance = Some(VerificationBalance {
+            inflow_m3: balance.inflow_m3,
+            outflow_m3: balance.outflow_m3,
+            backflow_m3: balance.backflow_m3,
+            first_backflow_s: balance.first_backflow_s,
+            first_approximate_outflow_s: balance.first_approximate_outflow_s,
+        });
+    }
     output.flush()?;
     output.get_ref().sync_all()?;
     Ok(last)

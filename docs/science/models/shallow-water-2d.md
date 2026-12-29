@@ -5,13 +5,13 @@
 | Model | Hydrostatic shallow-water flow with a free surface in two horizontal dimensions |
 | Product scope | F-2D-001 to F-2D-003, F-QUA-003 and F-QUA-004 ([product reference](../../PRODUCT.md)) |
 | Numerical scheme | [ADR 0010](../../architecture/adr/0010-schema-2d.md) |
-| Status | D1 reference implementation with moving shorelines and zonal friction. The full R0 specification below includes later stages. |
+| Status | D1 reference implementation with moving shorelines, zonal friction and prescribed boundaries. The full R0 specification below includes later stages. |
 | Related documents | [Limits](../limits.md), [validation matrix](../validation.md) and [protocol](../protocol.md) |
 
 The [bibliography](../bibliography.md) records the source and status of claims from the literature.
 
 The [verification input](../../contracts/hydraulic-study.md) currently covers
-nonnegative depth, optional zonal Manning friction, mirror walls,
+nonnegative depth, optional zonal Manning friction, walls, open and periodic boundaries,
 first-order HLLC and one CPU thread. HLL is a flux control. See the
 [determinism rules](../../architecture/adr/determinism.md). Changing the view
 has no effect on the hydrostatic reference for [adaptive physics](../precision-adaptable.md).
@@ -233,6 +233,12 @@ The invariant construction assumes smooth flow and freezes geometry and neglects
 For imposed inflow, the scalar function increases strictly from negative to positive infinity. Its unique root is subcritical exactly when `J > sqrt(g h_crit)`, with `h_crit = (q_b²/g)^(1/3)`. Bracket the root between `h_crit` and `J²/g`. At a prescribed face, inactive, critical or incompatible states, missing data or failed root solves stop the calculation before the step. Report the face, time, states and failed condition. Automatic switching, regime transitions on prescribed faces and prescribed inlet startup on dry beds remain outside this prescription.
 
 Free outflow can copy an interior state even under backflow, including its tangential velocity. Flag backflow from the first return and report its inflow volume. This constant extrapolation can represent uniform Manning decay. An actual external inflow requires its own data. For an imposed inflow, including incoming flow under prescribed stage, exterior tangential velocity defaults to zero and remains visible and configurable.
+
+Use constant values or a time series starting at zero. Linear interpolation
+and right-continuous holds both preserve the last value after the final
+sample. Shorten steps at every knot to evaluate the next interval with
+the correct data. Each side has one prescription across its full width.
+The tangential direction is the positive grid axis along the side.
 
 ### 6.2. Open-face flux and slope source
 

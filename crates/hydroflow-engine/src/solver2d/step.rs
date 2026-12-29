@@ -13,9 +13,10 @@ pub(super) fn cfl_step(
     gravity: Real,
     cfl: Real,
     dry_depth: Real,
+    trace_max: [Real; 2],
 ) -> Result<Option<Real>, String> {
     // Mirroring only changes signs, so wall traces add no larger speeds.
-    let (mut ax, mut ay) = (0.0 as Real, 0.0 as Real);
+    let [mut ax, mut ay] = trace_max;
     for block in grid.blocks() {
         let (mut bx, mut by) = (0.0 as Real, 0.0 as Real);
         for i in block {

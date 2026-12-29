@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use hydroflow_model::hydraulic::HydraulicStudy;
+use hydroflow_model::hydraulic::{Boundaries, Boundary, HydraulicStudy};
 
 use crate::Real;
 
@@ -87,6 +87,7 @@ pub(super) struct Grid<'a> {
     pub dx: Real,
     pub dy: Real,
     pub bed: &'a [Real],
+    pub boundaries: Option<&'a Boundaries>,
 }
 
 impl<'a> Grid<'a> {
@@ -97,15 +98,26 @@ impl<'a> Grid<'a> {
             dx: input.dx,
             dy: input.dy,
             bed: &input.bed,
+            boundaries: input.boundaries.as_ref(),
         }
     }
 
+    pub fn sides(&self, axis: Axis) -> [&Boundary; 2] {
+        match (self.boundaries, axis) {
+            (Some(b), Axis::X) => [&b.west, &b.east],
+            (Some(b), Axis::Y) => [&b.south, &b.north],
+            (None, _) => [&Boundary::Wall; 2],
+        }
+    }
+
+    pub const BLOCK: usize = 256;
+
     pub fn blocks(&self) -> impl Iterator<Item = Range<usize>> {
-        const BLOCK: usize = 256;
+        let block = Self::BLOCK;
         let n = self.bed.len();
         (0..n)
-            .step_by(BLOCK)
-            .map(move |start| start..(start + BLOCK).min(n))
+            .step_by(block)
+            .map(move |start| start..(start + block).min(n))
     }
 
     /// Position, line length and stride in the chosen direction.

@@ -9,6 +9,7 @@ use super::{
 };
 use crate::Real;
 
+mod boundary;
 mod friction;
 
 const FLAT: Face = Face {
@@ -104,6 +105,7 @@ fn basin(nx: usize, ny: usize) -> HydraulicStudy {
         cfl: 0.75,
         dry_depth: 1e-6,
         manning: None,
+        boundaries: None,
         bed: vec![0.0; n],
         h: vec![1.0; n],
         qx: vec![0.0; n],
@@ -139,9 +141,16 @@ fn cfl_takes_separate_directional_maxima_including_the_last_partial_block() {
     let grid = Grid::new(&study);
     let state = State::initial(&study);
     assert_eq!(grid.blocks().collect::<Vec<_>>(), [0..256, 256..257]);
-    let dt = cfl_step(&grid, &state, study.gravity, study.cfl, study.dry_depth)
-        .unwrap()
-        .unwrap();
+    let dt = cfl_step(
+        &grid,
+        &state,
+        study.gravity,
+        study.cfl,
+        study.dry_depth,
+        [0.0; 2],
+    )
+    .unwrap()
+    .unwrap();
     assert_eq!(dt, study.cfl / (4.0 / study.dx + 8.0 / study.dy));
 }
 

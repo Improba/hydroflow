@@ -55,6 +55,7 @@ fn rejects_nonfinite_and_truncated_traces_and_detects_transient_imbalance() {
     record(&mut bytes, 2, 0.5, &run, &faulty);
     record(&mut bytes, 3, 0.75, &run, &initial);
     let summary = Summary {
+        boundary_balance: None,
         steps: 3,
         elapsed_s: 0.75,
     };

@@ -1,4 +1,4 @@
-//! Evaluate each face once, including both mirror walls.
+//! Evaluate each face once, sharing a single flux across each periodic seam.
 
 use super::{
     flux::{Face, Flux, flux},
@@ -6,6 +6,7 @@ use super::{
     state::{Axis, Grid, State},
 };
 use crate::Real;
+use hydroflow_model::hydraulic::Boundary;
 
 pub(super) struct Sweep {
     axis: Axis,
@@ -33,7 +34,7 @@ impl Sweep {
         })
     }
 
-    fn store(&mut self, f: usize, flux: Flux) {
+    pub fn store(&mut self, f: usize, flux: Flux) {
         self.mass[f] = flux.mass;
         self.normal_left[f] = flux.normal_left;
         self.normal_right[f] = flux.normal_right;
@@ -48,11 +49,12 @@ impl Sweep {
         dry_depth: Real,
     ) -> Result<(), String> {
         let axis = self.axis;
+        let [low, high] = grid.sides(axis);
         for i in grid.blocks().flatten() {
             let (pos, len, stride) = grid.line(i, axis);
             let [lo, hi] = grid.faces(i, axis);
             let here = state.cell(i);
-            if pos == 0 {
+            if pos == 0 && matches!(low, Boundary::Wall) {
                 let wall = Face {
                     gravity,
                     dry_depth,
@@ -63,7 +65,11 @@ impl Sweep {
                 self.store(lo, flow);
             }
             let right = if pos + 1 == len {
-                here.mirror(axis)
+                match high {
+                    Boundary::Wall => here.mirror(axis),
+                    Boundary::Periodic { .. } => state.cell(i - pos * stride),
+                    _ => continue, // Physical open flux already set before the CFL scan.
+                }
             } else {
                 state.cell(i + stride)
             };
@@ -76,6 +82,9 @@ impl Sweep {
                 format!("{why} at high {axis:?} face, cell {i}: {face:?}, {here:?}, {right:?}")
             })?;
             self.store(hi, flow);
+            if pos + 1 == len && matches!(high, Boundary::Periodic { .. }) {
+                self.store(grid.faces(i - pos * stride, axis)[0], flow);
+            }
         }
         Ok(())
     }

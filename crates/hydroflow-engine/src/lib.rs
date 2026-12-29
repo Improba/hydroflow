@@ -16,7 +16,18 @@ pub use hydroflow_model::units::Real;
 pub mod solver2d;
 
 /// Capabilities supported by this engine build.
-pub const CAPABILITIES: &[&str] = &["dummy", "swe-2d", "bc-wall", "wet-dry", "manning"];
+pub const CAPABILITIES: &[&str] = &[
+    "dummy",
+    "swe-2d",
+    "bc-wall",
+    "wet-dry",
+    "manning",
+    "bc-discharge",
+    "bc-level",
+    "bc-supercritical-inflow",
+    "bc-outflow",
+    "bc-periodic",
+];
 
 /// Display label for dummy model results.
 pub const SYNTHETIC_LABEL: &str = "Synthetic dummy model";

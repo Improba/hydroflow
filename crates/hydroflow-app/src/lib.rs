@@ -18,7 +18,7 @@ pub use hydroflow_store::RunArchive;
 pub use launch::LaunchPolicy;
 pub use repository::Application;
 pub use validation::{decode_json, validate_study};
-pub use verification::{VerificationSummary, verify_2d};
+pub use verification::{VerificationBalance, VerificationSummary, verify_2d};
 pub use worker::execute;
 
 pub type Result<T> = std::result::Result<T, Error>;

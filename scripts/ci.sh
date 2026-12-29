@@ -51,6 +51,10 @@ if [[ $job == hygiene || $job == all ]]; then
     run_step Rejections 10 cargo test --frozen --profile ci -p xtask --test policy
 fi
 if [[ $job == rust || $job == all ]]; then
+    # Compile the same verifier for tests, corpus checks and timed smoke.
+    # validate.sh still rechecks the digest against the binary and the live sources.
+    HYDROFLOW_XTASK_BUILD_INPUTS_SHA256=$(scripts/validate.sh --build-inputs-sha256)
+    export HYDROFLOW_XTASK_BUILD_INPUTS_SHA256
     budget=180
     if [[ ${CACHE_HIT:-false} != true ]]; then
         budget=280

@@ -1,6 +1,7 @@
 //! Single-threaded verification of the first-order Saint-Venant scheme.
 //! See docs/science/models/shallow-water-2d.md, sections 5 and 6.
 
+mod boundary;
 mod flux;
 mod friction;
 mod reconstruction;
@@ -12,12 +13,14 @@ mod sweep;
 use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Stop};
 
 use crate::Real;
+pub use boundary::BoundaryBalance;
+use boundary::OpenFaces;
 use state::{Axis, Grid, State};
 use step::{advance, cfl_step};
 use sweep::Sweep;
 
 /// Observe the initial state, then every accepted update, as borrowed arrays
-/// (h, qx, qy) in the input's order. All boundaries are walls.
+/// (h, qx, qy) in the input's order. Boundaries default to walls.
 /// Optional Manning friction acts after transport at the updated depth.
 /// At and below dry_depth both discharges are zero, including at step 0.
 /// For an entirely dry grid, advance straight to a time target or use one
@@ -25,8 +28,16 @@ use sweep::Sweep;
 /// Observer errors propagate immediately.
 pub fn solve(
     study: &HydraulicStudy,
-    mut observer: impl FnMut(u64, Real, &[Real], &[Real], &[Real]) -> Result<(), String>,
+    observer: impl FnMut(u64, Real, &[Real], &[Real], &[Real]) -> Result<(), String>,
 ) -> Result<(), String> {
+    solve_with_balance(study, observer).map(|_| ())
+}
+
+/// As [`solve`], also returning applied open boundary volumes and warning times.
+pub fn solve_with_balance(
+    study: &HydraulicStudy,
+    mut observer: impl FnMut(u64, Real, &[Real], &[Real], &[Real]) -> Result<(), String>,
+) -> Result<BoundaryBalance, String> {
     let manning = study
         .resolved_manning()
         .map_err(|error| error.to_string())?
@@ -34,6 +45,7 @@ pub fn solve(
     let grid = Grid::new(study);
     let mut x = Sweep::new(&grid, Axis::X)?;
     let mut y = Sweep::new(&grid, Axis::Y)?;
+    let mut open = OpenFaces::new(&grid);
     let mut state = State::initial(study);
     let mut next = state.clone();
     let mut time = 0.0;
@@ -41,9 +53,24 @@ pub fn solve(
 
     for index in 1..=MAX_STEPS {
         let context = |why: String| format!("step {index} at t={time}: {why}");
-        let limit =
-            cfl_step(&grid, &state, study.gravity, study.cfl, study.dry_depth).map_err(context)?;
-        let (dt, end) = match (study.stop, limit) {
+        let traces = open
+            .prepare(study, &state, time, &mut x, &mut y)
+            .map_err(context)?;
+        let limit = cfl_step(
+            &grid,
+            &state,
+            study.gravity,
+            study.cfl,
+            study.dry_depth,
+            traces.speeds,
+        )
+        .map_err(context)?;
+        let stop = match (study.stop, traces.next_knot) {
+            (Stop::Time(target), Some(t)) => Stop::Time(target.min(t)),
+            (Stop::Steps(_), Some(t)) => Stop::Time(t),
+            (stop, None) => stop,
+        };
+        let (dt, end) = match (stop, limit) {
             (Stop::Time(target), None) => (target - time, target),
             (Stop::Time(target), Some(dt)) if target - time <= dt => (target - time, target),
             (_, Some(dt)) => (dt, time + dt),
@@ -61,6 +88,7 @@ pub fn solve(
             if let Some(coefficients) = &manning {
                 friction::apply(&grid, &mut next, coefficients, dt, study.gravity);
             }
+            open.accumulate(dt).map_err(context)?;
             std::mem::swap(&mut state, &mut next);
         }
         time = end;
@@ -70,7 +98,7 @@ pub fn solve(
             Stop::Time(target) => time == target,
         };
         if done {
-            return Ok(());
+            return Ok(open.balance);
         }
     }
     Err(format!(

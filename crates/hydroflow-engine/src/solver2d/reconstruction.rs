@@ -2,6 +2,7 @@
 
 use super::state::{Axis, Grid};
 use crate::Real;
+use hydroflow_model::hydraulic::Boundary;
 
 #[derive(Clone, Copy, Default, Debug)]
 pub(super) struct BedStep {
@@ -28,23 +29,40 @@ pub(super) struct BedSteps {
 impl BedSteps {
     pub fn new(grid: &Grid, axis: Axis) -> Result<Self, String> {
         let z = grid.bed;
+        let offset = match grid.sides(axis)[1] {
+            Boundary::Periodic { bed_offset_m } => Some(*bed_offset_m),
+            _ => None,
+        };
         let mut dz = vec![0.0; z.len()];
         let mut db = vec![0.0; z.len()];
         for i in grid.blocks().flatten() {
             let (pos, len, stride) = grid.line(i, axis);
-            if pos + 1 < len {
-                dz[i] = z[i + stride] - z[i];
-                if !dz[i].is_finite() {
-                    return Err(format!("nonfinite bed step at cell {i}, axis {axis:?}"));
-                }
+            dz[i] = if pos + 1 < len {
+                z[i + stride] - z[i]
+            } else if let Some(shift) = offset {
+                // Add the high side's offset after taking the elevation difference.
+                (z[i - pos * stride] - z[i]) + shift
+            } else {
+                0.0
+            };
+            if !dz[i].is_finite() {
+                return Err(format!("nonfinite bed step at cell {i}, axis {axis:?}"));
             }
         }
         for i in grid.blocks().flatten() {
             let (pos, len, stride) = grid.line(i, axis);
-            if pos + 1 < len {
-                // Extend the first and last differences affinely at the walls.
-                let prev = if pos == 0 { dz[i] } else { dz[i - stride] };
-                let next = if pos + 2 == len {
+            if pos + 1 < len || offset.is_some() {
+                // Across a seam, both limiters see the same shifted difference.
+                let prev = if pos > 0 {
+                    dz[i - stride]
+                } else if offset.is_some() {
+                    dz[i + (len - 1) * stride]
+                } else {
+                    dz[i]
+                };
+                let next = if pos + 1 == len {
+                    dz[i - pos * stride]
+                } else if pos + 2 == len && offset.is_none() {
                     dz[i]
                 } else {
                     dz[i + stride]
