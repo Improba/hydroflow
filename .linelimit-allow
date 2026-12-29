@@ -26,3 +26,4 @@ validation/reports/gates/r0/renderer/renderer-software.json	data
 validation/reports/gates/r0/readiness/results.json	data
 docs/contracts/study.schema.json	generated code
 validation/reports/gates/d0/interchange/trial.lock	dependency lock
+Cargo.lock	dependency lock

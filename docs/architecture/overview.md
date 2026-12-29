@@ -13,6 +13,7 @@ components only when a work item needs them.
 | `hydroflow-model` | [Study and run contracts](../contracts/README.md), shared value types, errors and display name | Finite SI quantities, projected coordinates and datum compatibility |
 | `hydroflow-engine` | [Synthetic test model](dummy.md) | Takes a validated study and emits borrowed field values, diagnostics and progress at step boundaries |
 | `hydroflow-store` | [Immutable run directory](../contracts/run-directory.md) | Takes a validated study, field frames, events and samples, then publishes and checks a terminal run |
+| `hydroflow-app` | [Shared operations and worker](execution.md) | Validates and compares studies, launches and monitors one process per run, and connects engine events to the store |
 | `xtask` | Independent validation and dependency checks | Reads registered definitions and references, checks hashes and writes the matrix and profile reports |
 
 One study uses one projected horizontal reference system. Coordinates are
@@ -52,9 +53,7 @@ storage inputs. This keeps filesystem and compression code outside the
 engine. The local archive uses plain Zarr v3 chunks and a separate inventory
 as tested by the [independent reader](../../validation/reports/gates/d0/interchange/README.md).
 
-In the next D0 work items the command line, HTTP server and local MCP
-adapter will call the same synchronous operations. Each operation will
-validate a versioned study, resolve its inputs and launch a process in a
-dedicated run directory. The process will write fields as binary arrays,
-with their inventory and hashes in the archive. Run files will be
-authoritative. The server index will be rebuildable. The Studio follows in D2.
+All entry points use the same synchronous application layer. The host
+selects a trusted local root. A dedicated worker publishes each terminal
+archive. The CLI, HTTP server and MCP adapter follow in D0. The Studio
+follows in D2.

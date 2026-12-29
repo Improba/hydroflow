@@ -1,0 +1,107 @@
+//! Synchronous local operations shared by the command line, HTTP and MCP.
+mod compare;
+mod launch;
+mod repository;
+mod validation;
+mod worker;
+
+use hydroflow_model::contract::{ContractError, Timestamp};
+use serde::{Deserialize, Serialize};
+use std::{fmt, fs, io, path::Path};
+use time::OffsetDateTime;
+
+pub use compare::{Comparison, VariableComparison, compare};
+pub use hydroflow_engine::SYNTHETIC_LABEL;
+pub use hydroflow_model as model;
+pub use hydroflow_store::RunArchive;
+pub use launch::LaunchPolicy;
+pub use repository::Application;
+pub use validation::{decode_json, validate_study};
+pub use worker::execute;
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+#[derive(Debug)]
+pub enum Error {
+    Invalid(String),
+    NotFound(String),
+    Conflict(String),
+    Timeout,
+    Io(io::Error),
+    Storage(hydroflow_store::Error),
+    Json(serde_json::Error),
+}
+
+impl Error {
+    pub fn invalid(message: impl Into<String>) -> Self {
+        Self::Invalid(message.into())
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Invalid(msg) | Self::NotFound(msg) | Self::Conflict(msg) => out.write_str(msg),
+            Self::Timeout => out.write_str("run is still active, check its status again"),
+            Self::Io(err) => err.fmt(out),
+            Self::Storage(err) => err.fmt(out),
+            Self::Json(err) => err.fmt(out),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+impl From<io::Error> for Error {
+    fn from(err: io::Error) -> Self {
+        Self::Io(err)
+    }
+}
+impl From<ContractError> for Error {
+    fn from(err: ContractError) -> Self {
+        Self::invalid(err.to_string())
+    }
+}
+impl From<hydroflow_store::Error> for Error {
+    fn from(err: hydroflow_store::Error) -> Self {
+        Self::Storage(err)
+    }
+}
+impl From<serde_json::Error> for Error {
+    fn from(err: serde_json::Error) -> Self {
+        Self::Json(err)
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RunEvent {
+    pub step: u32,
+    pub total_steps: u32,
+    pub elapsed_s: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub warning: Option<String>,
+}
+
+fn now() -> Timestamp {
+    let t = OffsetDateTime::now_utc();
+    Timestamp::new(&format!(
+        "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}.{:03}Z",
+        t.year(),
+        u8::from(t.month()),
+        t.day(),
+        t.hour(),
+        t.minute(),
+        t.second(),
+        t.millisecond()
+    ))
+    .expect("system clock has a four-digit UTC year")
+}
+
+// The queued state has a single writer. After launch only the worker updates it.
+fn write_json(path: &Path, value: &impl Serialize) -> Result<()> {
+    let partial = path.with_extension("tmp");
+    fs::write(&partial, serde_json::to_vec(value)?)?;
+    fs::rename(partial, path)?;
+    Ok(())
+}

@@ -264,6 +264,8 @@ fn rejects_a_stale_lockfile() {
 fn compression_and_filesystem_packages_still_require_a_permitted_choice() {
     for (expression, success) in [
         ("0BSD OR MIT OR Apache-2.0", true),
+        ("Apache-2.0/MIT", true),
+        ("Apache-2.0/unknown", false),
         ("MIT OR Zlib OR Apache-2.0", true),
         ("Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT", true),
         ("MIT AND Zlib", false),
