@@ -4,6 +4,9 @@
 · [Input contract](../../../../../docs/contracts/hydraulic-study.md)
 · [Interpret the volume ledger](../../../../../docs/guides/cli.md#record-a-hydraulic-verification-trace)
 
+See the [subsequent replay](replay/README.md) for the hosted timeout,
+stronger repeated-budget guard and updated profile evidence.
+
 ## Evidence
 
 HydroFlow evaluated both grid orientations and all four rows for each

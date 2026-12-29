@@ -261,8 +261,11 @@ The [boundary checks](../../../validation/reports/gates/d1/boundaries/README.md)
 cover both orientations, all three bump regimes, friction, a steep bed
 and the shifted periodic seam. When bed, roughness and the complete
 state repeat bitwise along a wall-bounded axis, the CPU solver can reuse
-identical face evaluations. Both walls, every open face and each cell
-budget are evaluated separately. It stops reuse on any loss of symmetry.
+identical face evaluations. Both walls and every open face are
+evaluated separately. The [budget guard](../../../validation/reports/gates/d1/boundaries/replay/README.md)
+shares equal updates only after all four flux components agree bitwise
+between both walls and the transverse interior. Otherwise the solver
+checks each budget separately and rechecks symmetry after the update.
 
 ## 7. Diagnostics
 

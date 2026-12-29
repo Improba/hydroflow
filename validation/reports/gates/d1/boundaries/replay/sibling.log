@@ -1,0 +1,11 @@
+   Compiling hydroflow-app v0.1.0 (/home/syl/workdir/improba/hydroflow/edges/crates/hydroflow-app)
+   Compiling hydroflow-mcp v0.1.0 (/home/syl/workdir/improba/hydroflow/edges/crates/hydroflow-mcp)
+   Compiling hydroflow-server v0.1.0 (/home/syl/workdir/improba/hydroflow/edges/crates/hydroflow-server)
+   Compiling hydroflow-cli v0.1.0 (/home/syl/workdir/improba/hydroflow/edges/crates/hydroflow-cli)
+    Finished `ci` profile [unoptimized] target(s) in 4.33s
+xtask check : 33 cas contrôlé(s), aucune erreur
+19 cases, 19 ready, 19 passed, 0 skipped, 0 failed, 0 execution errors. Report validation/reports/smoke.json
+xtask check : 33 cas contrôlé(s), aucune erreur
+19 cases, 19 ready, 0 passed, 0 skipped, 19 failed, 0 execution errors. Report validation/reports/control/smoke.json
+Verified the rejection of 19 synthetic controls, separate from physics.
+wall_s 35.9334407170536
