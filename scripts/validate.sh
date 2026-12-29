@@ -5,7 +5,7 @@ unset CDPATH
 
 usage() {
     cat <<'EOF'
-Usage
+usage :
   scripts/validate.sh --list
   scripts/validate.sh <scientific profile> [--list | --case <id>]
   scripts/validate.sh logiciel [--list]
