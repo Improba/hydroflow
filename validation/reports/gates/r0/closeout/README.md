@@ -12,7 +12,7 @@ verdict `waiting-engine` records the contract for D1.
 
 An initial documentation check found a stale relative link after the R0
 plan moved into the archive. During rehearsal each untracked profile report
-also affected the next report's clean flag. After correcting the link, move
+also affected the next report’s clean flag. After correcting the link, we moved
 each generated report out of the working files before running the next one.
 Only the complete clean replay appears here. The earlier rehearsal also
 detected a stale scorer digest after line wrapping. The syntax trees of the
@@ -22,14 +22,16 @@ two Python versions were identical. PR 23 bound the formatted file.
 
 Use a complete local clone, the repository toolchain, the verified data
 cache (`DATA_CACHE`) and the isolated scientific interpreter (`PY`).
-Use a new empty `.work` directory inside the clone.
+Export `DATA_CACHE` before running the checks. Start with an empty `.work` directory.
 
-```sh
-set -eu
+```bash
+set -euo pipefail
 mkdir -p .work
 p=validation/reports/gates/r0
 scripts/ci.sh
 scripts/check_cases.sh --tests
+scripts/fetch_data.sh --check reyran-gorge cordoba-jumps-zenodo-10581318 \
+    cordoba-transient-zenodo-10581318 liege-urban-zenodo-5254164 vamonos-zenodo-5062775
 scripts/validate.sh --list
 for profile in smoke rapide standard etendu campagne
 do
@@ -38,8 +40,6 @@ do
     scripts/validate.sh "$profile"
     mv "validation/reports/$profile.json" .work/
 done
-scripts/fetch_data.sh --check reyran-gorge cordoba-jumps-zenodo-10581318 \
-    cordoba-transient-zenodo-10581318 liege-urban-zenodo-5254164 vamonos-zenodo-5062775
 python3 -B "$p/synthesis/check.py"
 python3 -B "$p/cordoba-score/check.py" "$DATA_CACHE" | cmp - "$p/cordoba-score/results.json"
 python3 -B "$p/invariant-freeze/replay_binding.py" | cmp - "$p/freeze/binding.json"
