@@ -153,3 +153,37 @@ fi
     assert_eq!(case["metrics"], serde_json::json!([]));
     assert_eq!(evidence["scientific_evidence"], false);
 }
+
+#[test]
+fn l08_explains_the_missing_worker_count_control() {
+    let repo = Repo::plain();
+    let id = "l08-identite-fils";
+    repo.case(
+        id,
+        include_str!("../../validation/cases/l08-identite-fils/case.toml"),
+    );
+    repo.write(
+        "docs/science/models/shallow-water-2d.md",
+        "# Shallow water\n",
+    );
+    let lock = run(&repo, &["lock"]);
+    assert_eq!(lock.code, 0, "{}", lock.stderr);
+    cli(
+        &repo,
+        r#"#!/bin/sh
+[ "$1" = capabilities ] || { touch unexpected-launch; exit 1; }
+printf '%s\n' '{"capabilities":["dummy","swe-2d","wet-dry","bc-wall"]}'
+"#,
+    );
+    let result = run(&repo, &["run", "rapide", "--cli", "test-cli"]);
+    assert_eq!(result.code, 0, "{}", result.stderr);
+    let report: Value = serde_json::from_str(&repo.read("validation/reports/rapide.json")).unwrap();
+    let case = &report["cases"][0];
+    assert_eq!(case["verdict"], "skipped");
+    assert_eq!(
+        case["missing_capabilities"],
+        serde_json::json!(["worker-count"])
+    );
+    assert!(case["reason"].as_str().unwrap().contains("D1-7"));
+    assert!(!repo.dir.join("unexpected-launch").exists());
+}
