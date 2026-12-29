@@ -1,3 +1,5 @@
+mod input;
+
 use std::fmt;
 
 use schemars::JsonSchema;
@@ -18,7 +20,7 @@ pub struct Boundaries {
 }
 
 /// Boundary condition for one side of the grid.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, JsonSchema)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Boundary {
     /// Mirror wall.

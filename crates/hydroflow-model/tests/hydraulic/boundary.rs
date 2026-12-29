@@ -257,6 +257,16 @@ fn boundary_json_rejects_nulls_missing_fields_and_unknown_tags() {
             "{value}"
         );
     }
+
+    for duplicate in [
+        r#"{"level":{"stage_m":{"constant":1},"stage_m":{"constant":2}}}"#,
+        r#"{"level":{"stage_m":{"constant":1}},"level":{"stage_m":{"constant":2}}}"#,
+    ] {
+        assert!(
+            serde_json::from_str::<Boundary>(duplicate).is_err(),
+            "{duplicate}"
+        );
+    }
 }
 
 #[test]
@@ -277,6 +287,7 @@ fn boundary_schema_uses_optional_nonnullable_object_and_visible_defaults() {
         definitions["Boundaries"]["required"],
         json!(["west", "east", "south", "north"])
     );
+    assert_eq!(definitions["Sample"]["properties"]["time_s"]["minimum"], 0);
     let variants = definitions["Boundary"]["oneOf"].as_array().unwrap();
     for name in ["level", "discharge", "supercritical_inflow"] {
         let condition = variants

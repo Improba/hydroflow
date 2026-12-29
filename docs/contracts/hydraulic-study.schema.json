@@ -340,7 +340,9 @@
       "type": "object",
       "properties": {
         "time_s": {
-          "$ref": "#/$defs/Finite"
+          "type": "number",
+          "maximum": 1.7976931348623157e+308,
+          "minimum": 0
         },
         "value": {
           "$ref": "#/$defs/Finite"
