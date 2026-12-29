@@ -5,6 +5,7 @@ import hashlib
 import io
 import sys
 import tempfile
+import tomllib
 import unittest
 import urllib.error
 from pathlib import Path
@@ -30,6 +31,9 @@ url = "https://data.geopf.fr/a"
 bytes = 700
 sha256 = "{digest}"
 """
+ARCHIVE_MANIFEST = MANIFEST.replace("https://data.geopf.fr/a", "https://zenodo.org/archive.zip") + (
+    'archive_member = "Package1/a.tif"\n'
+)
 
 
 class FetchData(unittest.TestCase):
@@ -83,6 +87,30 @@ class FetchData(unittest.TestCase):
     def test_missing_file_fails_check(self):
         self.assertEqual(self.run_tool("--check")[0], 1)
 
+    def test_archive_check_accepts_members_and_detects_same_size_corruption(self):
+        self.write(ARCHIVE_MANIFEST.format(digest=DIGEST))
+        self.target.parent.mkdir(parents=True)
+        self.target.write_bytes(CONTENT)
+        self.assertEqual(self.run_tool("--check", "essai")[0], 0)
+        self.target.write_bytes(b"!" + CONTENT[1:])
+        code, output = self.run_tool("--check", "essai")
+        self.assertEqual(code, 1)
+        self.assertIn("empreinte", output)
+        self.assertEqual(self.calls, 0)
+
+    def test_archive_members_require_explicit_staging(self):
+        self.write(ARCHIVE_MANIFEST.format(digest=DIGEST))
+        code, output = self.run_tool("essai")
+        self.assertEqual(code, 1)
+        self.assertIn("Stage the archived member", output)
+        self.assertFalse(self.cache.exists())
+        self.assertEqual(self.calls, 0)
+
+    def test_archive_manifest_rejects_unsafe_member_path(self):
+        self.write(ARCHIVE_MANIFEST.format(digest=DIGEST).replace("Package1/a.tif", "../a.tif"))
+        with self.assertRaisesRegex(fetch_data.DataError, "invalid archive member path"):
+            self.run_tool("--lint")
+
     def test_changed_source_keeps_previous_file(self):
         self.run_tool()
         self.write(MANIFEST.format(digest="0" * 64))
@@ -119,6 +147,7 @@ class FetchData(unittest.TestCase):
         self.refused('license = "Licence Ouverte 2.0"\n', "", "license")
         self.refused("essai/a.tif", "../a.tif", "hors du cache")
         self.refused("https://data.geopf.fr/a", "https://example.test/a", "autorisés")
+        self.refused("https://data.geopf.fr/a", "https://zenodo.org/archive.zip", "autorisés")
         self.refused("https://data.geopf.fr/a", "http://data.geopf.fr/a", "autorisés")
         self.refused("bytes = 700", 'bytes = "700"', "taille")
         self.refused(DIGEST, "abc", "mal formée")
@@ -179,6 +208,26 @@ class FetchData(unittest.TestCase):
 class RepositoryManifest(unittest.TestCase):
     def test_repository_manifest_is_complete(self):
         fetch_data.load(fetch_data.ROOT / "data" / "manifest.toml")
+
+    def test_cordoba_matches_archived_measurement_pins(self):
+        root = fetch_data.ROOT
+        datasets = {dataset["id"]: dataset for dataset in fetch_data.load(root / "data" / "manifest.toml")}
+        with (root / "validation/reports/gates/r0/measurements/cordoba.toml").open("rb") as stream:
+            archived = tomllib.load(stream)
+        for member in archived["member"]:
+            with self.subTest(dataset=member["dataset"]):
+                dataset = datasets[member["dataset"]]
+                entry, = dataset["file"]
+                target = Path("data") / member["dataset"] / Path(member["path"]).name
+                self.assertEqual(entry["path"], target.as_posix())
+                self.assertFalse(dataset["default"])
+                self.assertEqual(dataset["license"], archived["license"])
+                self.assertEqual(dataset["license_url"], archived["license_url"])
+                self.assertEqual(dataset["attribution"], archived["attribution"])
+                self.assertEqual(entry["url"], archived["archive_url"])
+                self.assertEqual(entry["archive_member"], member["path"])
+                for field in ("bytes", "sha256"):
+                    self.assertEqual(entry[field], member[field])
 
 
 if __name__ == "__main__":
