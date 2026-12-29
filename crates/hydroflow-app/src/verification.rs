@@ -21,7 +21,7 @@ pub struct VerificationSummary {
     pub elapsed_s: f64,
 }
 
-/// Solve an isolated wet-bed study and publish its complete binary64 trace.
+/// Solve an isolated hydraulic study and publish its complete binary64 trace.
 pub fn verify_2d(study_path: &Path, output_dir: &Path) -> Result<VerificationSummary> {
     let study = read_study(study_path)?;
     study.validate()?;

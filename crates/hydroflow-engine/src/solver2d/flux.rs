@@ -10,6 +10,7 @@ use crate::Real;
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Face {
     pub gravity: Real,
+    pub dry_depth: Real,
     pub bed: BedStep,
 }
 
@@ -29,18 +30,18 @@ struct Trace {
 }
 
 impl Trace {
-    fn new(cell: Cell, h: Real, axis: Axis, g: Real) -> Result<Self, &'static str> {
-        // Cell centers are wet. A bed step can still expose a dry trace.
-        let (qn, qt) = match axis {
-            Axis::X => (cell.qx, cell.qy),
-            Axis::Y => (cell.qy, cell.qx),
-        };
-        let (u, v) = if h == 0.0 {
+    fn new(cell: Cell, h: Real, axis: Axis, face: Face) -> Result<Self, &'static str> {
+        // Any positive trace uses the center velocity, even if h <= dry_depth.
+        let (x, y) = if h == 0.0 {
             (0.0, 0.0)
         } else {
-            (qn / cell.h, qt / cell.h)
+            cell.velocity(face.dry_depth)
         };
-        let c = (g * h).sqrt();
+        let (u, v) = match axis {
+            Axis::X => (x, y),
+            Axis::Y => (y, x),
+        };
+        let c = (face.gravity * h).sqrt();
         if !u.is_finite() || !v.is_finite() || !c.is_finite() || (h > 0.0 && c == 0.0) {
             return Err("unrepresentable trace velocity or celerity");
         }
@@ -65,9 +66,24 @@ pub(super) fn flux<const HLLC: bool>(
     normal: Axis,
 ) -> Result<Flux, &'static str> {
     let g = face.gravity;
+    // An emergent step (§5.2) already includes the bed force. Use exact
+    // dryness here to avoid erasing a positive layer below the cutoff.
+    if (right.h == 0.0 && face.bed.dz >= left.h) || (left.h == 0.0 && -face.bed.dz >= right.h) {
+        let normal_left = 0.5 * g * left.h * left.h;
+        let normal_right = 0.5 * g * right.h * right.h;
+        if !normal_left.is_finite() || !normal_right.is_finite() {
+            return Err("nonfinite emergent step pressure");
+        }
+        return Ok(Flux {
+            mass: 0.0,
+            normal_left,
+            normal_right,
+            tangent: 0.0,
+        });
+    }
     let surface = reconstruct(face.bed, left.h, right.h)?;
-    let l = Trace::new(left, surface.left, normal, g)?;
-    let r = Trace::new(right, surface.right, normal, g)?;
+    let l = Trace::new(left, surface.left, normal, face)?;
+    let r = Trace::new(right, surface.right, normal, face)?;
     let sl = (l.u - l.c).min(r.u - r.c).min(0.0);
     let sr = (l.u + l.c).max(r.u + r.c).max(0.0);
     let spread = sr - sl;
@@ -91,7 +107,7 @@ pub(super) fn flux<const HLLC: bool>(
     } else {
         hll(ql * l.v, qr * r.v, r.h * r.v - l.h * l.v)
     };
-    let [fl, fr] = bed_force(g, face.bed, &surface, left.h, right.h);
+    let [fl, fr] = bed_force(g, face.dry_depth, face.bed, &surface, left.h, right.h);
     let normal_left = momentum + fl;
     let normal_right = momentum + fr;
     if !mass.is_finite()

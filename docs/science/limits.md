@@ -8,10 +8,16 @@ Report paths below are relative to `validation/reports/gates/r0/schema-2d/`. Sou
 
 ## Current implementation
 
-The [wet-bed kernel](models/shallow-water-2d.md) uses mirror walls and no friction.
-It refuses initial or updated depths at or below the dry threshold. This excludes
-moving shorelines, flooded land and recession. Smooth-wave convergence does not
-establish shock accuracy or validate the future adaptive error estimate.
+The [kernel](models/shallow-water-2d.md) uses mirror walls and no friction.
+It retains thin water even when the discharge is set to zero.
+First wetting is the first accepted observation above the dry-depth threshold.
+Its time is quantized by the time steps and depends on the threshold. The
+reported peak can miss extrema between observations. First-order diffusion
+can spread a sharp front over several cells. Neither arrival time at a probe
+nor shock position follows from a small integrated depth error.
+The [cutoff experiment](../../validation/reports/gates/d1/cutoff/README.md)
+is research only. Smooth-wave convergence does not establish shock accuracy
+or validate the future adaptive error estimate.
 The technical trace has [explicit size limits](../guides/cli.md).
 The following R0 analysis also covers mechanisms planned for later work.
 

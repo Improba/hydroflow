@@ -36,10 +36,12 @@
       "$ref": "#/$defs/Positive"
     },
     "h": {
-      "description": "Initial water depth in metres, above the dry-depth threshold at every cell.",
+      "description": "Initial water depth in metres, nonnegative even in inactive cells.",
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Positive"
+        "type": "number",
+        "maximum": 1.7976931348623157e+308,
+        "minimum": 0
       },
       "minItems": 1
     },
@@ -106,7 +108,7 @@
       "maximum": 1.7976931348623157e+308
     },
     "Stop": {
-      "description": "Termination condition for wet-bed verification.",
+      "description": "Termination condition for hydraulic verification.",
       "oneOf": [
         {
           "description": "Run for the specified number of accepted updates.",

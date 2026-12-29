@@ -154,9 +154,25 @@ fn rejects_invalid_parameters_and_stop_conditions() {
 }
 
 #[test]
-fn rejects_dry_depths_and_nonfinite_field_values() {
+fn accepts_inactive_and_active_depths_without_altering_raw_momentum() {
+    let mut input = study();
+    for depth in [
+        0.0,
+        input.dry_depth.next_down(),
+        input.dry_depth,
+        input.dry_depth.next_up(),
+    ] {
+        input.h[1] = depth;
+        input.validate().unwrap();
+        assert_eq!(input.qy[1], 0.25);
+        assert_eq!(input.h[1].to_bits(), depth.to_bits());
+    }
+}
+
+#[test]
+fn rejects_negative_depths_and_nonfinite_field_values() {
     let mut invalid = study();
-    for depth in [-0.1, 0.0, invalid.dry_depth] {
+    for depth in [-0.1, -f64::MIN_POSITIVE, -f64::from_bits(1)] {
         invalid.h[1] = depth;
         reject(&invalid, "h[1]");
     }

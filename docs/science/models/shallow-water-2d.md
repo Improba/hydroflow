@@ -5,13 +5,13 @@
 | Model | Hydrostatic shallow-water flow with a free surface in two horizontal dimensions |
 | Product scope | F-2D-001 to F-2D-003, F-QUA-003 and F-QUA-004 ([product reference](../../PRODUCT.md)) |
 | Numerical scheme | [ADR 0010](../../architecture/adr/0010-schema-2d.md) |
-| Status | D1 wet-bed reference implementation. The full R0 specification below includes later stages. |
+| Status | D1 reference implementation with moving shorelines. The full R0 specification below includes later stages. |
 | Related documents | [Limits](../limits.md), [validation matrix](../validation.md) and [protocol](../protocol.md) |
 
 The [bibliography](../bibliography.md) records the source and status of claims from the literature.
 
 The [verification input](../../contracts/hydraulic-study.md) currently covers
-positive depth above the dry threshold, frictionless flow, mirror walls,
+nonnegative depth, frictionless flow, mirror walls,
 first-order HLLC and one CPU thread. HLL is a flux control. See the
 [determinism rules](../../architecture/adr/determinism.md). Changing the view
 has no effect on the hydrostatic reference for [adaptive physics](../precision-adaptable.md).
@@ -171,6 +171,18 @@ max(f, 0) <= h_i (a + w)/2.
 Divide the total outward flux by the corresponding cell lengths. The bound is `h_i (ax/dx + ay/dy)` because `w` cancels between opposing faces. This gives `h_i(n+1) >= (1-C) h_i(n)` even at corners. A strictly dry cell cannot send water out. For `0 < h_i <= h_sec`, velocity is zero but differences in depth may drive outward HLL mass flux. At `C = 1` the bound is sharp for a motionless cell with four dry neighbors on a flat bed.
 
 **Step checks.** Before accepting a step, verify the outward budget using the applied fluxes. The sum `dt Σ max(f,0)/length`, using `dx` or `dy` according to the normal, must fit in `h_i`. Check the updated state as well. Positive outflow from a strictly dry cell, budget overrun, negative depth or nonfinite state all fail the step and terminate the calculation with cell, flux and time diagnostics. Keep the failed value visible instead of clipping it. At `C = 1`, binary64 updates can lie a few units of roundoff below zero relative to the initial depth (see [numerical trials](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/resultats-2.txt)). The default `C = 0.9` gives a 10% margin in exact arithmetic.
+
+In a fully dry closed basin the kernel advances to the requested final time
+without flow. For a steps-only test with no target time, the stationary clock
+advances one second per update. This convention is limited to zero water.
+
+The dry convention keeps the depth exactly as stored. On entry and after
+every accepted update, set both discharge components to zero for `h <= h_sec`.
+For cell velocities in the CFL test and reconstruction use the same cutoff.
+Only a strictly zero reconstructed depth resets the inherited trace velocity.
+The neighbouring cell tests in section 5.4 also use `h_sec`. The
+[pre-run review](../../../validation/reports/gates/d1/cutoff/review.md)
+records why the sensitivity study includes this source term.
 
 ### 5.7. Properties and evidence
 

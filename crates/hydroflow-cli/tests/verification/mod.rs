@@ -112,7 +112,7 @@ fn rejects_invalid_studies_without_creating_output() {
         ("nx", json!(3), "bed must have 6 values"),
         ("cfl", json!(1.0), "cfl"),
         ("stop", json!({"time": 0.0}), "stop.time"),
-        ("h", json!([0.0, 1.0, 1.0, 1.0]), "dry_depth"),
+        ("h", json!([-0.01, 1.0, 1.0, 1.0]), "nonnegative"),
         ("extra", json!(true), "extra"),
     ] {
         let mut study = original.clone();
@@ -180,4 +180,25 @@ fn bounds_study_size_and_projected_trace_before_solving() {
     write_study(&workspace, &study);
     diagnostic(&verify(&workspace), 3, "verification limit");
     assert!(!workspace.0.join("trace output").exists());
+}
+
+#[test]
+fn trace_projects_initial_momentum_without_clipping_depth() {
+    let workspace = Workspace::new();
+    let mut study = wet_study(json!({"steps": 1}));
+    let depths = [0.0, 1e-6_f64.next_down(), 1e-6_f64, 1e-6_f64.next_up()];
+    study["h"] = json!(depths);
+    study["qx"] = json!([1.0, -2.0, 3.0, 1e-8]);
+    study["qy"] = json!([-1.0, 2.0, -3.0, -1e-8]);
+    write_study(&workspace, &study);
+    let summary = output_json(&verify(&workspace), 0);
+    assert_eq!(summary["steps"], 1);
+    let trace = fs::read(workspace.0.join("trace output/trace.bin")).unwrap();
+    let mut reader = Cursor::new(&trace[16..]);
+    for value in depths
+        .into_iter()
+        .chain([0.0, 0.0, 0.0, 1e-8, 0.0, 0.0, 0.0, -1e-8])
+    {
+        assert_eq!(read_word(&mut reader), value.to_le_bytes());
+    }
 }

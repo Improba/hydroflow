@@ -8,9 +8,9 @@ This protocol sets out how HydroFlow checks calculations, what evidence it requi
 
 Each case lives in `validation/cases/<id>/` as a `case.toml` data file. A single executable, `xtask`, discovers cases, checks completeness, maintains the evidence lockfile, generates the matrix and writes profile reports. It never links against the engine. The D1 verifier shares the validated input type with the CLI and invokes it in a subprocess.
 
-For wet-bed verification the [technical CLI](../guides/cli.md) writes a complete binary64 trace.
+For hydraulic verification the [technical CLI](../guides/cli.md) writes a complete binary64 trace.
 The verifier hashes both the generated [study](../contracts/hydraulic-study.md) and the raw trace,
-requires the exact initial fields and a contiguous sequence of accepted updates, and checks
+requires the exact projected initial fields and a contiguous sequence of accepted updates, and checks
 the stopping rule against the last record. It rejects trailing bytes, non-finite fields and
 missing or reordered updates. A01 and A04 use every state. The two A05 cases compare final
 strip orientations or the locked Stoker averages. A12 and L10 report all grid errors and both
