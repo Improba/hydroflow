@@ -3,7 +3,7 @@
 schema = 1
 id = "m01-ressauts-obstacle"
 title = "Hydraulic jumps over a Gaussian obstacle (laboratory measurements)"
-proves = "The model predicts steady jump location and the water surface outside the roller within measurement uncertainty. Non-hydrostatic effects can cause discrepancies."
+proves = "Compare upstream steady stage against the measurement scale in eight experiments with an obstacle. Jump position and roller dynamics remain unscored."
 family = "measurement"
 class = "pre-registered"
 profile = "etendu"
@@ -26,12 +26,23 @@ obstacle_height_m = 0.209
 obstacle_sigma_m = 0.254
 manning_n = 0.01
 upstream_boundary = "discharge: use each experiment discharge Q from paper Table 2 and distribute it over the 0.405 m flume width"
-downstream_boundary = "stage from the furthest downstream workbook observation, excluded from validation; review using its recorded x as the domain end or transferring the stage to the full flume outlet"
+downstream_boundary = "Prescribe column N at the largest M coordinate. Exclude that station from all scores. Set the first face at the outlet coordinate minus 14.94 m."
 side_boundaries = "wall"
 cell_size_m = 0.015
+cells_along = 996
+rows_across = 27
+gravity_m_s2 = 9.81
+inflows_m3_s = [0.0741, 0.0764, 0.0765, 0.0767, 0.0746, 0.07428, 0.05394, 0.015]
+window_upper_x_m = 5.624
+initial_transition_x_m = 8.5
+initial_state_rule = "Imposed discharge per unit width. Use the greater of crest bed plus critical specific energy and outlet stage up to the transition, then interpolate linearly to the outlet."
+sample_interval_s = 10
+timeout_s = 2000
+required_consecutive_intervals = 3
+relative_change = 1e-10
 boundary_treatment = "face-state"
 boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
-final_time_rule = "Steady state with the same comparison-time criterion as A08"
+final_time_rule = "First three consecutive 10 s intervals with depth and discharge relative L1 changes each below 1e-10. Fail after 2000 s. See the locked comparison procedure."
 scheme_config = "order1"
 precision = "double"
 cfl = 0.9
@@ -40,17 +51,24 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "measurement"
 source = "zenodo2024ressauts"
-note = "Cantero-Chinchilla and Castro-Orgaz, ROLLER v.2, DOI 10.5281/zenodo.10581318, CC BY 4.0. The independent measurement report pins the workbook digest and range retrieval. The main manifest registers the steady workbook. Boundary and metric qualification remain pending. The published companion paper supplies geometry (Eq. 1 and 2) and steady forcing (Table 2)."
+note = "Córdoba ROLLER v.2, DOI 10.5281/zenodo.10581318, CC BY 4.0. Use the corrected steady data and the measurement paper, equations 1 and 2, Tables 1 and 2 and Technical Validation. The forcing station is held out."
 files = [
   { manifest = "cordoba-jumps-zenodo-10581318", path = "data/cordoba-jumps-zenodo-10581318/SCIDATA2024_SteadyExps_1_to_8_data.xlsx" },
 ]
 
 [[metric]]
-name = "free-surface-and-jump"
-description = "Compare water surface outside the roller at Exp1 to Exp8 numeric M/N observations (x/zs in m); O is bed elevation in the same datum. Exclude the observation used to prescribe the outlet stage. Define the roller exclusion and an independently reviewable jump-position extraction before scoring."
+name = "maximum-upstream-stage-error"
+description = "Maximum absolute stage difference in metres across 21 window 3 stations per experiment and all eight runs. Use the locked sidewall interpolation and the first qualified steady state."
 unit = "m"
 kind = "scalar"
-observable = "free-surface-and-jump-deviation"
+observable = "upstream-stage-deviation"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0002
+basis = "measurement-uncertainty"
+justification = "Use the reported 0.2 mm steady free-surface digitalization agreement as a strict comparison scale for the low-slope upstream stations. This tests that scale only. Preserve and explain discrepancies."
 
 [verification]
 by = "Validation team, R-B2"
