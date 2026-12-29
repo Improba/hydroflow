@@ -33,7 +33,7 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 | Plans | Status | Detail | Finalisation |
 |---|---|---|---|
 | [S0](archive/s0.md) | `closed` | Phase closed on 29 December 2026 with Closeout complete | Already closed |
-| [R0](archive/r0.md), [R0 trials](archive/r0-essais.md), [R0 product](archive/r0-produit.md) | `closed` | Closed on 29 December 2026. See the [closeout](archive/r0.md#13-closeout) | Already closed |
+| [R0](archive/r0.md), [R0 trials](archive/r0-essais.md), [R0 product](archive/r0-produit.md) | `closed` | Closed with exceptions on 29 December 2026. See the [closeout](archive/r0.md#13-closeout) | Already closed |
 | [D0](d0.md) | `active` | Entered on 29 December 2026 | R0 synthesis recorded |
 | [D1](d1.md), [D2](d2.md) | `ready` | Costed plans with explicit entry conditions | R0 synthesis recorded. Check entry for each phase |
 | [C1](c1.md), [D3](d3.md), [D5](d5.md), [D6](d6.md), [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |

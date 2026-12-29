@@ -98,7 +98,7 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 | Plan | Status as of 29 December 2026 | Finalisation |
 |---|---|---|
 | S0 | `closed` on 29 December 2026 | Already closed |
-| R0 | `closed` on 29 December 2026 | [Closeout](archive/r0.md#13-closeout) |
+| R0 | `closed` with exceptions on 29 December 2026 | [Closeout](archive/r0.md#13-closeout) |
 | D0 | `active` since 29 December 2026 | [Entry recorded](d0.md) |
 | D1, D2 | `ready` | R-SYN planning inputs recorded. Each plan requires its own entry checks |
 | C1, D3, D5, D6, D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
