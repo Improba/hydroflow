@@ -401,6 +401,7 @@ name = "hydroflow-engine"
 version = "0.1.0"
 dependencies = [
  "hydroflow-model",
+ "libm",
 ]
 
 [[package]]

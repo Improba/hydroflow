@@ -8,16 +8,19 @@ hydraulic interpretation.
 
 `target/ci/hydroflow capabilities` prints the identifiers supported by this
 engine build without creating a run. The response is
-`{"capabilities":["dummy","swe-2d","bc-wall","wet-dry"]}`. `dummy` identifies the
-synthetic model. `swe-2d`, `bc-wall` and `wet-dry` identify the 2D verifier
-with mirror walls and moving shorelines.
+`{"capabilities":["dummy","swe-2d","bc-wall","wet-dry","manning"]}`. `dummy` identifies the
+synthetic model. `swe-2d`, `bc-wall`, `wet-dry` and `manning` identify the 2D verifier
+with mirror walls, moving shorelines and optional zonal bed friction.
 A validation case that requires an unavailable capability cannot pass.
 
 ## Record a hydraulic verification trace
 
 The internal command `hydroflow verify-2d STUDY_JSON OUTPUT_DIR` runs the
-single-threaded, first-order shallow-water solver with reflective walls and zero
-friction. It reads a [version 1 hydraulic study](../contracts/hydraulic-study.md).
+single-threaded, first-order shallow-water solver with reflective walls and optional
+Manning friction. It reads a [version 1 hydraulic study](../contracts/hydraulic-study.md).
+Omit `manning` for frictionless flow. Otherwise supply the default
+coefficient, its source and any overrides. Retain the study with the
+trace to preserve the zone map and sources.
 The output directory must be new and its parent must exist. On success it
 contains `trace.bin`.
 

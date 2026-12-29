@@ -24,6 +24,13 @@ and the peak over all observations. These diagnostics have no acceptance thresho
 L01 reports every adjacent order on five grids for both wet and dry strips.
 L09 checks the cell response after one step as well as the dry footprint and volume.
 
+A03 and L07 use closed walls and prescribed Manning coefficients. Check
+nonnegative depth, finite fields and volume at initialization and each update.
+L07 follows the [frozen draw sequence](../../validation/reports/gates/r0/reproducibility/README.md).
+Each draw starts its own trajectory. Neither invariant test can establish
+that discharge decays at the right rate. A separate [CLI control](../../crates/hydroflow-cli/tests/verification/mod.rs)
+checks the implicit momentum balance against the same step without friction.
+
 A11 and L02 each share one trajectory per basin between the accuracy and
 invariant checks. L02 advances between successive tenth-period ticks using
 the same autonomous wall problem, restarting the interval clock at zero and

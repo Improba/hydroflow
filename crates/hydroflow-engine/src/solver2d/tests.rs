@@ -9,6 +9,8 @@ use super::{
 };
 use crate::Real;
 
+mod friction;
+
 const FLAT: Face = Face {
     gravity: 4.0,
     dry_depth: 1e-6,
@@ -101,6 +103,7 @@ fn basin(nx: usize, ny: usize) -> HydraulicStudy {
         gravity: 4.0,
         cfl: 0.75,
         dry_depth: 1e-6,
+        manning: None,
         bed: vec![0.0; n],
         h: vec![1.0; n],
         qx: vec![0.0; n],

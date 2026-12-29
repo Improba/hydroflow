@@ -45,6 +45,10 @@
       },
       "minItems": 1
     },
+    "manning": {
+      "description": "Optional Manning bed friction. Omit for frictionless flow.",
+      "$ref": "#/$defs/Manning"
+    },
     "nx": {
       "description": "Number of cells in the x direction.",
       "type": "integer",
@@ -102,10 +106,64 @@
       "maximum": 1.7976931348623157e+308,
       "minimum": -1.7976931348623157e+308
     },
+    "Manning": {
+      "description": "Time-independent Manning roughness by cell.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "Roughness used by cells with zone ID zero.",
+          "$ref": "#/$defs/Roughness"
+        },
+        "zone_ids": {
+          "description": "One zone ID per cell in the same row-major order as the bed. Both arrays may be empty for uniform roughness.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
+          }
+        },
+        "zones": {
+          "description": "Zone overrides ordered by ID starting at one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Roughness"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "default",
+        "zones",
+        "zone_ids"
+      ]
+    },
     "Positive": {
       "type": "number",
       "exclusiveMinimum": 0,
       "maximum": 1.7976931348623157e+308
+    },
+    "Roughness": {
+      "description": "A Manning coefficient with its provenance.",
+      "type": "object",
+      "properties": {
+        "n": {
+          "description": "Finite, nonnegative Manning coefficient in seconds per cube root of metre.",
+          "type": "number",
+          "maximum": 1.7976931348623157e+308,
+          "minimum": 0
+        },
+        "source": {
+          "description": "Citation or documented assumption supporting the coefficient.",
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "source"
+      ]
     },
     "Stop": {
       "description": "Termination condition for hydraulic verification.",

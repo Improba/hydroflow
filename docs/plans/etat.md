@@ -20,8 +20,8 @@ See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 |---|---|---|---|---|
 | D1-1 | Connect the existing runner, add the stub control and start measurements | D0 and section 3 entry conditions | complete | [#37](https://github.com/Improba/hydroflow/pull/37) |
 | D1-2 | Implement the wet-bed single-threaded kernel and study schema | D1-1 | complete | [#39](https://github.com/Improba/hydroflow/pull/39) |
-| D1-3 | Add dry-front handling, positivity checks and sensitivity evidence | D1-2 | in progress | `feat/lot/shore` |
-| D1-4 | Add closed-form Manning friction and zonal input | D1-3 | pending | |
+| D1-3 | Add dry-front handling, positivity checks and sensitivity evidence | D1-2 | complete | [#40](https://github.com/Improba/hydroflow/pull/40) |
+| D1-4 | Add closed-form Manning friction and zonal input | D1-3 | in progress | `feat/lot/rough` |
 | D1-5 | Add boundary regimes, time series and periodic verification | D1-4 | pending | |
 | D1-6 | Add checkpoint/restart, runtime limit and diagnostics | D1-5 | pending | |
 | D1-7 | Parallelise and verify bitwise identity across core counts | D1-6 | pending | |

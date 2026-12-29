@@ -1,4 +1,4 @@
-use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Stop};
+use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Manning, Roughness, Stop};
 use serde_json::{Value, json};
 
 const STUDY_JSON: &str = r#"{
@@ -24,6 +24,17 @@ fn study() -> HydraulicStudy {
 fn reject(study: &HydraulicStudy, field: &str) {
     let error = study.validate().unwrap_err().to_string();
     assert!(error.contains(field), "expected {field} in {error}");
+}
+
+fn uniform_manning() -> Manning {
+    Manning {
+        default: Roughness {
+            n: 0.030000000000000002,
+            source: "Assumed uniform roughness for this synthetic test".into(),
+        },
+        zones: vec![],
+        zone_ids: vec![],
+    }
 }
 
 #[test]
@@ -188,4 +199,199 @@ fn rejects_negative_depths_and_nonfinite_field_values() {
     let mut invalid = study();
     invalid.qy[1] = f64::NAN;
     reject(&invalid, "qy[1]");
+}
+
+#[test]
+fn omitted_manning_preserves_frictionless_studies() {
+    let study = study();
+    assert_eq!(study.resolved_manning().unwrap(), None);
+    let encoded = serde_json::to_value(study).unwrap();
+    assert!(!encoded.as_object().unwrap().contains_key("manning"));
+}
+
+#[test]
+fn resolved_uniform_study_keeps_its_supplied_default_and_source() {
+    let mut study = study();
+    let manning = uniform_manning();
+    study.manning = Some(manning.clone());
+    assert_eq!(
+        study.resolved_manning().unwrap(),
+        Some(vec![manning.default.n; 2])
+    );
+
+    let resolved = serde_json::to_string(&study).unwrap();
+    let value: Value = serde_json::from_str(&resolved).unwrap();
+    assert_eq!(
+        value["manning"],
+        json!({
+            "default": {"n": manning.default.n, "source": manning.default.source},
+            "zones": [],
+            "zone_ids": [],
+        })
+    );
+    assert_eq!(
+        serde_json::from_str::<HydraulicStudy>(&resolved).unwrap(),
+        study
+    );
+}
+
+#[test]
+fn resolves_zonal_coefficients_in_row_major_order_and_retains_sources() {
+    let mut study = study();
+    study.ny = 2;
+    study.bed.resize(4, 0.0);
+    study.h.resize(4, 0.0);
+    study.qx.resize(4, 0.0);
+    study.qy.resize(4, 0.0);
+    let manning = Manning {
+        zones: vec![
+            Roughness {
+                n: 0.0,
+                source: "Assumed frictionless channel for this synthetic test".into(),
+            },
+            Roughness {
+                n: 0.05,
+                source: "Assumed higher floodplain roughness for this synthetic test".into(),
+            },
+        ],
+        zone_ids: vec![2, 0, 1, 2],
+        ..uniform_manning()
+    };
+    let expected = vec![0.05, manning.default.n, 0.0, 0.05];
+    study.manning = Some(manning);
+    assert_eq!(study.resolved_manning().unwrap(), Some(expected));
+    let encoded = serde_json::to_string(&study).unwrap();
+    assert_eq!(
+        serde_json::from_str::<HydraulicStudy>(&encoded).unwrap(),
+        study
+    );
+}
+
+#[test]
+fn rejects_manning_with_invalid_coefficients_or_blank_sources() {
+    for (roughness, field) in [
+        (
+            Roughness {
+                n: -0.01,
+                ..uniform_manning().default
+            },
+            "n",
+        ),
+        (
+            Roughness {
+                n: f64::NAN,
+                ..uniform_manning().default
+            },
+            "n",
+        ),
+        (
+            Roughness {
+                n: f64::INFINITY,
+                ..uniform_manning().default
+            },
+            "n",
+        ),
+        (
+            Roughness {
+                n: 0.0,
+                source: String::new(),
+            },
+            "source",
+        ),
+        (
+            Roughness {
+                n: 0.0,
+                source: " \t\n\u{a0}".into(),
+            },
+            "source",
+        ),
+    ] {
+        let mut study = study();
+        study.manning = Some(Manning {
+            default: roughness.clone(),
+            ..uniform_manning()
+        });
+        reject(&study, &format!("manning.default.{field}"));
+        study.manning = Some(Manning {
+            zones: vec![roughness],
+            zone_ids: vec![1, 0],
+            ..uniform_manning()
+        });
+        reject(&study, &format!("manning.zones[0].{field}"));
+    }
+}
+
+#[test]
+fn validates_zone_map_cardinality_and_ids_before_expansion() {
+    let mut study = study();
+    for (zone_ids, field) in [
+        (vec![], "manning.zone_ids must have 2 values"),
+        (vec![0], "manning.zone_ids must have 2 values"),
+        (vec![1, 1, 0], "manning.zone_ids must have 2 values"),
+        (vec![0, 2], "manning.zone_ids[1]"),
+        (vec![usize::MAX, 1], "manning.zone_ids[0]"),
+    ] {
+        study.manning = Some(Manning {
+            zones: vec![uniform_manning().default],
+            zone_ids,
+            ..uniform_manning()
+        });
+        reject(&study, field);
+        let error = study.resolved_manning().unwrap_err().to_string();
+        assert!(error.contains(field), "expected {field} in {error}");
+    }
+
+    let manning = Manning {
+        zone_ids: vec![0, 0],
+        ..uniform_manning()
+    };
+    let expected = vec![manning.default.n; 2];
+    study.manning = Some(manning);
+    assert_eq!(study.resolved_manning().unwrap(), Some(expected));
+}
+
+#[test]
+fn rejects_malformed_manning_objects_and_zone_id_tokens() {
+    for manning in [
+        "null",
+        r#"{"default":{"n":0,"source":"Synthetic test"},"zones":[]}"#,
+        r#"{"default":{"n":0},"zones":[],"zone_ids":[]}"#,
+        r#"{"default":{"n":0,"source":"Synthetic test"},"zones":[{"n":0}],"zone_ids":[0,1]}"#,
+        r#"{"default":{"n":0,"source":"Synthetic test","extra":0},"zones":[],"zone_ids":[]}"#,
+        r#"{"default":{"n":0,"n":0,"source":"Synthetic test"},"zones":[],"zone_ids":[]}"#,
+        r#"{"default":{"n":0,"source":"Synthetic test"},"zones":[],"zone_ids":[-1,0]}"#,
+        r#"{"default":{"n":0,"source":"Synthetic test"},"zones":[],"zone_ids":[0,0.0]}"#,
+    ] {
+        let encoded = format!(
+            "{}, \"manning\":{manning}}}",
+            STUDY_JSON.trim_end_matches('}')
+        );
+        assert!(
+            serde_json::from_str::<HydraulicStudy>(&encoded).is_err(),
+            "{encoded}"
+        );
+    }
+}
+
+#[test]
+fn manning_schema_requires_sourced_roughness_when_present() {
+    let schema = serde_json::to_value(schemars::schema_for!(HydraulicStudy)).unwrap();
+    assert!(
+        !schema["required"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("manning"))
+    );
+    assert_eq!(schema["properties"]["manning"]["$ref"], "#/$defs/Manning");
+    let manning = &schema["$defs"]["Manning"];
+    assert_eq!(manning["type"], "object");
+    assert_eq!(manning["required"], json!(["default", "zones", "zone_ids"]));
+    assert_eq!(
+        manning["properties"]["zone_ids"]["items"]["type"],
+        "integer"
+    );
+    let roughness = &schema["$defs"]["Roughness"];
+    assert_eq!(roughness["required"], json!(["n", "source"]));
+    assert_eq!(roughness["properties"]["n"]["minimum"], 0);
+    assert_eq!(roughness["properties"]["source"]["pattern"], r"\S");
 }
