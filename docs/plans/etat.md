@@ -22,7 +22,7 @@ See the archived closeouts for [S0](archive/s0.md#12-closeout) and
 | D0-5 | Use cases and subprocess execution | D0-3, D0-4 | complete | [29](https://github.com/Improba/hydroflow/pull/29) |
 | D0-6 | Command line | D0-5 | complete | [30](https://github.com/Improba/hydroflow/pull/30) |
 | D0-7 | Server and API | D0-5 | complete | [31](https://github.com/Improba/hydroflow/pull/31) |
-| D0-8 | Local MCP | D0-5 and D0-7 for HTTP integration | pending | |
+| D0-8 | Local MCP | D0-5 and D0-7 for HTTP integration | in progress | `feat/lot/mcp` |
 | D0-9 | Minimal frontend and `front` job | D0-7 | in progress | `feat/lot/front` |
 | D0-10 | `logiciel` profile, parity, and first installation | D0-6 to D0-9 | pending | |
 
