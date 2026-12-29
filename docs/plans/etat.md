@@ -5,17 +5,17 @@
 
 ## Phase en cours
 
-Aucune : l'exécution n'est pas encore lancée. Le cadrage est terminé (guide, plans, référence du produit). La première phase à lancer est S0.
+S0 en cours de relecture. Les cinq lots partagent la même PR à la demande du porteur.
 
 ## S0, socle du dépôt ([plan](s0.md))
 
 | Lot | Titre | État | PR | Preuve |
 |---|---|---|---|---|
-| S0-5 | Relevé des accès, du second fournisseur et de la machine de référence | à faire | | |
-| S0-1 | Contrôle de la référence du produit et index | à faire | | |
-| S0-2 | Contrôles et job `hygiene` | à faire | | |
-| S0-3 | Fichiers de tête et règles écrites | à faire | | |
-| S0-4 | Script de nettoyage et étiquette du projet | à faire | | |
+| S0-5 | Relevé des accès, du second fournisseur et de la machine de référence | en cours | [#2](https://github.com/Improba/hydroflow/pull/2) | [Accès et machine](../testing.md), [essai API](https://github.com/Improba/hydroflow/pull/1) |
+| S0-1 | Contrôle de la référence du produit et index | en cours | [#2](https://github.com/Improba/hydroflow/pull/2) | Empreintes identiques et recherche de noms dans la PR, [index](../README.md) |
+| S0-2 | Contrôles et job `hygiene` | en cours | [#2](https://github.com/Improba/hydroflow/pull/2) | Journal de scripts/ci.sh et deux refus GitHub cités dans la PR |
+| S0-3 | Fichiers de tête et règles écrites | en cours | [#2](https://github.com/Improba/hydroflow/pull/2) | [Documentation](../README.md) et contrôle de transcription dans la PR |
+| S0-4 | Script de nettoyage et étiquette du projet | en cours | [#2](https://github.com/Improba/hydroflow/pull/2) | Témoins de nettoyage et compte rendu dans la PR |
 
 Les lots sont listés dans l'ordre où ils s'exécutent : S0-5 passe en premier, puis S0-1, puis S0-2, puis S0-3 et S0-4.
 
