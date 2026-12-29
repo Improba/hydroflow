@@ -53,8 +53,7 @@ def read_tile(x, y):
         conic = source.crs.to_dict()
         if (conic.get("lat_1"), conic.get("lat_2"), conic.get("x_0")) not in ((49, 44, 700000), (44, 49, 700000)):
             raise SystemExit(f"{x}-{y} : projection inattendue {conic}")
-        values = source.read(1).astype(np.float64)
-    values[values == NODATA] = np.nan
+        values = source.read(1, masked=True).astype(np.float64).filled(np.nan)
     known = values[~np.isnan(values)]
     if known.size == 0 or known.min() < PLAUSIBLE[0] or known.max() > PLAUSIBLE[1]:
         raise SystemExit(f"{x}-{y} : dalle vide ou altitude impossible")
@@ -64,17 +63,20 @@ def read_tile(x, y):
 def mosaic(listed):
     rows, columns = ((Y_KM[1] - Y_KM[0]) * TILE, (X_KM[1] - X_KM[0]) * TILE)
     terrain = np.full((rows, columns), np.nan)
-    missing, holes = [], 0
+    missing, holes, read = [], 0, 0
     for x in range(*X_KM):
         for y in range(Y_KM[0] + 1, Y_KM[1] + 1):
             if tile_name(x, y) not in listed:
                 missing.append(f"{x}-{y}")
                 continue
             values = read_tile(x, y)
+            read += 1
             holes += int(np.isnan(values).sum())
             row, column = (Y_KM[1] - y) * TILE, (x - X_KM[0]) * TILE
             terrain[row:row + TILE, column:column + TILE] = values
-    return terrain, {"dalles_controlees": len(listed), "dalles_absentes_du_producteur": missing,
+    if read != len(listed):
+        raise SystemExit("le manifeste contient une dalle hors du rectangle étudié")
+    return terrain, {"dalles_lues_et_controlees": read, "dalles_non_inscrites_au_manifeste": missing,
                      "valeurs_absentes_dans_les_dalles": holes}
 
 
@@ -92,7 +94,10 @@ def cell(point, step):
 
 
 def reservoir(terrain, step, level, extension):
-    """Volume sous une cote en amont d'un mur posé sur la ligne du barrage, prolongée de chaque côté."""
+    """Volume sous une cote en amont d'un mur posé sur la ligne du barrage, prolongée de chaque côté.
+
+    Le mur a trois mailles d'épaisseur : l'effet du pas comprend donc celui de cette épaisseur.
+    """
     start, end = (lambert93(*point) for point in DAM_LOCAL)
     length = np.hypot(*(end - start))
     along = (end - start) / length
@@ -139,7 +144,8 @@ def placement(terrain, step=5):
         raise SystemExit("un point déplacé tombe dans une lacune")
     result = {"laisses": len(marks), "recherche": "translations de -400 à +400 m, pas de 10 m"}
     centre = len(shifts) // 2
-    for name, part in (("toutes", slice(None)), ("amont_P1_P8", slice(0, 8)), ("aval_P9_P17", slice(8, None))):
+    rank = np.array([int(row["id"][1:]) for row in marks])
+    for name, part in (("toutes", rank > 0), ("P1_a_P8", rank <= 8), ("P9_a_P17", rank > 8)):
         size = np.abs(gap[..., part])
         for label, cost in (("ecart_median", np.median(size, -1)),
                             ("ecart_moyen_plafonne_10m", np.minimum(size, 10).mean(-1))):

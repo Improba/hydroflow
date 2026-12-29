@@ -4,15 +4,15 @@
  "entrees_sha256": {
   "data/manifest.toml": "f574ebb0f93424affc4d2a6f1df5d18b30b6349175663b96e6ddb547b1c864b0",
   "data/observations/malpasset/measurements.csv": "2d38f920dce5d42e4a5f23d0e9f9becbc2596b400a0e0612b1fba063fb485c43",
-  "data/tools/reyran_terrain.py": "8acb4b94461bdb63d4ef1cfb783751aa622382111797e4714541e568d06b9871"
+  "data/tools/reyran_terrain.py": "b8ebe72d15f1cc49104cefb5a05615ef2eafa53dc0930c36b70f9324d06ced1b"
  },
  "versions": {
   "numpy": "2.4.6",
   "rasterio": "1.4.4"
  },
  "dalles": {
-  "dalles_controlees": 95,
-  "dalles_absentes_du_producteur": [
+  "dalles_lues_et_controlees": 95,
+  "dalles_non_inscrites_au_manifeste": [
    "1004-6265"
   ],
   "valeurs_absentes_dans_les_dalles": 0
@@ -157,7 +157,7 @@
    "cout_au_meilleur_m": 4.43,
    "cout_sans_translation_m": 5.01
   },
-  "amont_P1_P8, ecart_median": {
+  "P1_a_P8, ecart_median": {
    "meilleure_translation_m": [
     200,
     370
@@ -165,7 +165,7 @@
    "cout_au_meilleur_m": 1.8,
    "cout_sans_translation_m": 5.21
   },
-  "amont_P1_P8, ecart_moyen_plafonne_10m": {
+  "P1_a_P8, ecart_moyen_plafonne_10m": {
    "meilleure_translation_m": [
     200,
     370
@@ -173,7 +173,7 @@
    "cout_au_meilleur_m": 4.43,
    "cout_sans_translation_m": 5.8
   },
-  "aval_P9_P17, ecart_median": {
+  "P9_a_P17, ecart_median": {
    "meilleure_translation_m": [
     -20,
     10
@@ -181,7 +181,7 @@
    "cout_au_meilleur_m": 1.48,
    "cout_sans_translation_m": 3.01
   },
-  "aval_P9_P17, ecart_moyen_plafonne_10m": {
+  "P9_a_P17, ecart_moyen_plafonne_10m": {
    "meilleure_translation_m": [
     60,
     160
