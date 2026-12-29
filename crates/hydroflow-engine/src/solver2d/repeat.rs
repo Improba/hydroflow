@@ -1,8 +1,9 @@
 //! Reuse a cell update only for bit-identical stencils.
 //!
 //! Along a repeated axis bounded by walls, the transverse interior faces
-//! all see the same pair of cells and zero bed differences. The two wall
-//! stencils still run separately. In the other direction the whole line
+//! all see the same pair of cells and zero bed differences. For positive
+//! zero normal discharge the wall and interior results coincide (see
+//! Sweep::still_transverse). In the other direction the whole line
 //! repeats, including the boundary prescription and both bed limiters.
 //! Before sharing the budget and Euler update, compare both wall fluxes to
 //! the transverse interior flux bit for bit. All four faces of each copy
@@ -60,6 +61,19 @@ impl Grid<'_> {
 }
 
 impl Axis {
+    /// The currently repeated state was proved equal across this axis.
+    /// Check every representative again because tangent inflow can change it.
+    pub fn positive_zero_normals(self, grid: &Grid, state: &State) -> bool {
+        debug_assert_eq!(grid.repeated, Some(self));
+        let q = match self {
+            Self::X => &state.qx,
+            Self::Y => &state.qy,
+        };
+        grid.representative_blocks()
+            .flatten()
+            .all(|i| q[i].to_bits() == 0)
+    }
+
     fn identical(self, grid: &Grid, values: &[Real]) -> bool {
         match self {
             Self::X => values

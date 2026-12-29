@@ -84,7 +84,9 @@ def main():
     os.chdir(ROOT)
     path = REPORTS / "control/smoke.json"
     target = Path(os.environ.get("CARGO_TARGET_DIR", "target")) / "ci"
-    subprocess.run(["scripts/validate.sh", "smoke"], check=True, env=dict(os.environ, CARGO_PROFILE="ci"))
+    subprocess.run(["scripts/validate.sh", "smoke"], check=True, env=dict(
+        os.environ, CARGO_PROFILE="ci", HYDROFLOW_SMOKE_PROGRESS="1"
+    ))
     require(not path.parent.is_symlink() and not path.is_symlink(), "invalid control path")
     previous = path.stat() if path.exists() else None
     status = subprocess.run([target / "xtask", "control-smoke", "--cli", target / "hydroflow"])

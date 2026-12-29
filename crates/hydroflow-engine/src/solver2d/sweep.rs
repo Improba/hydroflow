@@ -49,6 +49,9 @@ impl Sweep {
         dry_depth: Real,
     ) -> Result<(), String> {
         let axis = self.axis;
+        if grid.repeated == Some(axis) && axis.positive_zero_normals(grid, state) {
+            return self.still_transverse(grid, state, gravity, dry_depth);
+        }
         let [low, high] = grid.sides(axis);
         for i in grid.face_cells(axis) {
             let (pos, len, stride) = grid.line(i, axis);
@@ -89,8 +92,51 @@ impl Sweep {
         Ok(())
     }
 
-    /// The low and high wall HLLC problems are distinct. Compare each
-    /// against the true interior flux, including each side's normal
+    /// One actual HLLC solve per position for three bit-equivalent stencils.
+    /// The low wall is first in the ordinary sweep, preserving error context.
+    ///
+    /// Equal beds give dz = db = +0. Both reconstructed depths equal h.
+    /// At zero depth all three take the same emergent-step branch. Inactive
+    /// layers use zero velocities, including after reflection. Otherwise
+    /// the low wall, interior and high wall have normal discharges
+    /// (-0,+0), (+0,+0), (+0,-0) respectively, with speeds (-c,+c).
+    /// In each case sr*qL - sl*qR = +0. Adding sl*sr*(h-h) leaves +0.
+    /// Thus all three carry the same signed tangential flux (+0)*v.
+    ///
+    /// The normal momentum flux on either side is (+0) + pressure.
+    /// Its HLL numerator before the jump is positive or +0, so adding
+    /// the signed zero from sl*sr*(qR-qL) has the same bits in all three.
+    /// Both bed corrections use identical operands. Any failed trace,
+    /// overflow or nonfinite flux occurs in the low-wall solve too.
+    /// Negative zero in the interior would invalidate the mass argument.
+    fn still_transverse(
+        &mut self,
+        grid: &Grid,
+        state: &State,
+        gravity: Real,
+        dry_depth: Real,
+    ) -> Result<(), String> {
+        let axis = self.axis;
+        let face = Face {
+            gravity,
+            dry_depth,
+            bed: BedStep::default(),
+        };
+        let (_, len, stride) = grid.line(0, axis);
+        let offset = (len - 1) * stride;
+        for i in grid.representative_blocks().flatten() {
+            let here = state.cell(i);
+            let flow = flux::<true>(face, here.mirror(axis), here, axis)
+                .map_err(|why| format!("{why} at {axis:?} wall, cell {i}: {here:?}"))?;
+            let [low, inside] = grid.faces(i, axis);
+            self.store(low, flow);
+            self.store(inside, flow);
+            self.store(grid.faces(i + offset, axis)[1], flow);
+        }
+        Ok(())
+    }
+
+    /// Check both walls against the interior flux, including each side's normal
     /// momentum and the signed mass flux used by the outflow budget.
     fn identical_wall_fluxes(&self, grid: &Grid) -> bool {
         debug_assert_eq!(grid.repeated, Some(self.axis));

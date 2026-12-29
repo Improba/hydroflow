@@ -183,6 +183,10 @@ fn matching_walls_share_updates_and_a_signed_zero_restores_all_budgets() {
             let coefficients = study.resolved_manning().unwrap();
             grid.repeated = grid.find_repetition(&state, coefficients.as_deref());
             assert_eq!(grid.repeated, Some(axis));
+            assert_eq!(
+                axis.positive_zero_normals(&grid, &state),
+                sign.to_bits() == 0
+            );
             let mut x = Sweep::new(&grid, Axis::X).unwrap();
             let mut y = Sweep::new(&grid, Axis::Y).unwrap();
             for sweep in [&mut x, &mut y] {
@@ -268,5 +272,107 @@ fn a_different_wall_flux_forces_the_budget_check_at_that_cell() {
                 "{err}"
             );
         }
+    }
+}
+
+#[test]
+fn positive_zero_faces_agree_in_every_component_across_the_binary64_range() {
+    use super::{BedStep, Cell, Face, flux};
+
+    // Evaluate the three original Riemann problems independently. Include
+    // both normal corrections and compare errors as well as result bits.
+    let check = |gravity: Real, dry_depth: Real, h: Real, tangent: Real| {
+        let face = Face {
+            gravity,
+            dry_depth,
+            bed: BedStep::default(),
+        };
+        for axis in [Axis::X, Axis::Y] {
+            let (qx, qy) = match axis {
+                Axis::X => (0.0, tangent),
+                Axis::Y => (tangent, 0.0),
+            };
+            let here = Cell { h, qx, qy };
+            let wall = here.mirror(axis);
+            let bits = |l, r| {
+                flux::<true>(face, l, r, axis)
+                    .map(|f| [f.mass, f.normal_left, f.normal_right, f.tangent].map(Real::to_bits))
+            };
+            assert_eq!(bits(wall, here), bits(here, here), "{here:?}, {face:?}");
+            assert_eq!(bits(here, wall), bits(here, here), "{here:?}, {face:?}");
+        }
+    };
+    let dry: Real = 1e-6;
+    let tiny = Real::from_bits(1);
+    for gravity in [tiny, 0.25, 9.81, Real::MAX] {
+        for h in [
+            -0.0,
+            0.0,
+            tiny,
+            dry.next_down(),
+            dry,
+            dry.next_up(),
+            1.0,
+            1e130,
+            Real::MAX,
+        ] {
+            for tangent in [Real::MIN, -tiny, -0.0, 0.0, tiny, Real::MAX] {
+                check(gravity, dry, h, tangent);
+            }
+        }
+    }
+    let mut seed = 0x9dac_4197_8198_204a_u64;
+    let mut sample = || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        Real::from_bits(seed)
+    };
+    for _ in 0..8192 {
+        let g = sample().abs();
+        let h = sample().abs();
+        let tangent = sample();
+        if g > 0.0 && g.is_finite() && h.is_finite() && tangent.is_finite() {
+            check(g, tiny, h, tangent);
+        }
+    }
+}
+
+#[test]
+fn repeated_zero_normals_match_the_full_sweep_for_dry_fronts_and_flux_failures() {
+    for axis in [Axis::X, Axis::Y] {
+        let mut study = strip(axis, 7, 43);
+        match axis {
+            Axis::X => study.qx.fill(0.0),
+            Axis::Y => study.qy.fill(0.0),
+        }
+        verify(&study, Some(axis));
+        // Large but finite depths pass the CFL scan, then overflow
+        // the momentum flux. Preserve the failing cell and wall context.
+        let mut study = match axis {
+            Axis::X => basin(7, 1),
+            Axis::Y => basin(1, 7),
+        };
+        study.h.fill(1e130);
+        if axis == Axis::Y {
+            // Physical fluxes stay finite and allow the Y sweep to run.
+            study.boundaries = Some(Boundaries {
+                west: Boundary::Outflow,
+                east: Boundary::Outflow,
+                ..Default::default()
+            });
+        }
+        let no_update = |i, _, _: &[Real], _: &[Real], _: &[Real]| {
+            assert_eq!(i, 0);
+            Ok(())
+        };
+        let expected = run::<false>(&study, no_update).unwrap_err();
+        assert!(
+            expected.contains(&format!(
+                "nonfinite numerical flux at {axis:?} wall, cell 0"
+            )),
+            "{expected}"
+        );
+        assert_eq!(run::<true>(&study, no_update).unwrap_err(), expected);
     }
 }
