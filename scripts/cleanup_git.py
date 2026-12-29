@@ -94,7 +94,8 @@ def verify_merge(root, branch, local):
         git(root, "merge-base", "--is-ancestor", local or tip, remote[LOCAL + "main"])
     except (KeyError, Unsafe):
         # Une fusion par écrasement ne laisse pas d'ascendance : la branche reste, signalée.
-        raise Unsafe("commit non poussé ou fusion dans origin/main non prouvée par ascendance") from None
+        reason = "commit non poussé ou fusion dans origin/main non prouvée par ascendance"
+        raise Unsafe(reason) from None
     return tip
 
 

@@ -149,7 +149,8 @@ class GitCleanup(unittest.TestCase):
         report = self.clean(None, apply=False)
         for number, path in enumerate(outside):
             self.assertIn("hors de", report.skipped[f"espace de travail {path} (feat/voisin{number})"])
-        self.assertFalse(any(name.startswith("espace de travail") for name in self.clean("A", apply=False).skipped))
+        lot = self.clean("A", apply=False)
+        self.assertFalse(any(name.startswith("espace de travail") for name in lot.skipped))
         self.assertTrue(all(path.exists() for path in outside))
 
     def test_phase_reports_tree_in_place_of_managed_folder(self):
