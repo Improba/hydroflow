@@ -204,7 +204,7 @@ impl FieldReader {
                 path.display()
             ))
         })?;
-        inventory::check_file(&path)?;
+        inventory::check_file_under(self.root.parent().unwrap_or(&self.root), &path)?;
         chunks::read(
             &path,
             *size,

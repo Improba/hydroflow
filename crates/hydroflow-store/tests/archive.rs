@@ -379,5 +379,7 @@ fn symlinks_are_rejected_even_when_target_bytes_match() {
     let external = sandbox.path().join("external-fields");
     fs::rename(&field_root, &external).unwrap();
     symlink(external, field_root).unwrap();
+    let reader = archive.fields().unwrap();
+    assert!(reader.read_frame(FieldName::DummySignal, 0).is_err());
     assert!(RunArchive::open(archive.path()).is_err());
 }
