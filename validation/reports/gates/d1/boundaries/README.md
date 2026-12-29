@@ -6,6 +6,8 @@
 
 See the [subsequent replay](replay/README.md) for the hosted timeout,
 stronger repeated-budget guard and updated profile evidence.
+The [latest replay](transpose/README.md) records the second timeout,
+the still-water transverse flux guard and the revised CI build.
 
 ## Evidence
 

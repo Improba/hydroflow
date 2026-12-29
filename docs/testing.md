@@ -145,6 +145,9 @@ The validation script still verifies both the executable digest binding and
 the live files before accepting a run.
 
 Full scientific `smoke` runs schedule up to four independent cases at once.
+Longer strips start first using a size estimate from the study setup.
+The [timing replay](../validation/reports/gates/d1/boundaries/transpose/README.md)
+covers the CI build with the optimized observer and step loop.
 Each hydraulic study still has one solver thread and its own temporary
 directory. Paired checks stay together on the same worker. The report
 preserves corpus order. Case durations overlap, so use elapsed wall time

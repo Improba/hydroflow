@@ -1,0 +1,27 @@
+    Finished `ci` profile [unoptimized] target(s) in 11.29s
+xtask check : 33 cas contrôlé(s), aucune erreur
+Smoke workers: 2
+a07-bosse-ressaut pass (16.813 s)
+a07-bosse-fluviale pass (20.685 s)
+a07-bosse-transcritique pass (3.829 s)
+a05-rupture-fond-mouille pass (0.128 s)
+a05-rupture-fond-mouille-invariants pass (0.130 s)
+a06-rupture-fond-sec pass (0.139 s)
+a08-canal-frottement-ressaut pass (8.137 s)
+a10-mise-au-repos pass (0.008 s)
+a10-mise-au-repos-invariants pass (0.008 s)
+a06-rupture-fond-sec-invariants pass (0.148 s)
+a01-lac-au-repos-immerge pass (0.469 s)
+a02-lac-au-repos-ile pass (0.461 s)
+a04-symetries pass (0.591 s)
+a09-ecoulement-uniforme pass (0.026 s)
+a03-conservation-volume pass (1.287 s)
+a12-onde-simple pass (0.681 s)
+l10-manufactured-vortex pass (0.138 s)
+a11-thacker-plan pass (1.579 s)
+a11-thacker-plan-invariants pass (0.004 s)
+19 cases, 19 ready, 19 passed, 0 skipped, 0 failed, 0 execution errors. Report validation/reports/smoke.json
+xtask check : 33 cas contrôlé(s), aucune erreur
+19 cases, 19 ready, 0 passed, 0 skipped, 19 failed, 0 execution errors. Report validation/reports/control/smoke.json
+Verified the rejection of 19 synthetic controls, separate from physics.
+wall_s 28.708737862063572
