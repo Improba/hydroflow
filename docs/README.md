@@ -42,6 +42,13 @@ que résume la feuille de route.
 - [0003. Nommage technique](architecture/adr/0003-nommage-technique.md)
 - [0004. Étiquette du projet](architecture/adr/0004-etiquette-du-projet.md)
 - [Budgets de CI](architecture/adr/budgets-ci.md)
+- [Fil vertical du Reyran](architecture/adr/fil-vertical.md) et [premier affichage](../validation/reports/gates/r0/affichage/README.md)
+- [Calcul graphique](architecture/adr/calcul-gpu.md) (piste de recherche)
+- [Cadre d’interface](architecture/adr/cadre-interface.md) (proposé)
+- [Réemploi de GazFlow](architecture/reuse.md) (inventaire)
+- [Lecture des rasters](architecture/adr/lecture-rasters.md) (proposée)
+- [Format des champs](architecture/adr/format-champs.md) (proposée)
+- [Chaîne de contrats](architecture/adr/chaine-contrats.md) (proposée)
 
 ## Tenir la documentation
 

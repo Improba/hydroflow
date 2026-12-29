@@ -1,2 +1,7 @@
 # Une exception par chemin exact, suivi d'une tabulation puis du motif.
 # Motifs possibles : code généré, verrou de dépendances, données, jeu d'essai.
+validation/reports/gates/r0/e0-inventaire.json	données
+validation/reports/gates/r0/e2-rasters.json	données
+validation/reports/gates/r0/e3-archive.json	données
+validation/reports/gates/r0/e4-contrats.json	données
+validation/reports/gates/r0/e0-interface.json	données

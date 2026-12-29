@@ -1,0 +1,196 @@
+{
+  "purpose": "Dimensionnement indicatif sur le Reyran actuel. Retenue fictive, prototype non validé.",
+  "sites": {
+    "cells": 240000,
+    "dx_m": 5,
+    "steps": 17011,
+    "dt_mean_s": 0.10581388513314914,
+    "simulated_s": 1800.0,
+    "active_fraction": 0.2816205984363059,
+    "threads": 1,
+    "million_active_updates_s": 13.321751668240024,
+    "precision": "f64",
+    "source": "p_shared_180s",
+    "throughput_sample_s": 180,
+    "qualified": false,
+    "rss_bytes_per_cell": 137.43786666666668,
+    "archive_bytes_per_cell_frame": 12.0
+  },
+  "sites_e": {
+    "cells": 240000,
+    "dx_m": 5,
+    "steps": 17011,
+    "dt_mean_s": 0.10581388513314914,
+    "simulated_s": 1800.0,
+    "active_fraction": 0.2816205984363059,
+    "threads": 1,
+    "million_active_updates_s": 6.709717992819488,
+    "precision": "f64",
+    "source": "e_shared_300s",
+    "throughput_sample_s": 300,
+    "qualified": false,
+    "rss_bytes_per_cell": 137.40373333333332,
+    "archive_bytes_per_cell_frame": 12.0
+  },
+  "method": [
+    "Xia, ordre 1, calcul f64, un fil sur un cœur identifié. Les tuiles actives font 16 × 8 mailles.",
+    "Les débits en millions par seconde divisent les mises à jour par le temps du noyau.",
+    "Le débit actif compte les mailles des tuiles parcourues. Le nominal compte toute la grille.",
+    "Le temps mural inclut les écritures. RSS est le pic résident du processus sous Linux.",
+    "La taille brute concerne uniquement les champs h, u et v enregistrés en f32 toutes les 30 s.",
+    "Les deux séries repartent du même état initial, chacune sur une fenêtre de temps indiquée.",
+    "Le débit indicatif des sites reprend le cœur P de R-C2. Le champ sites_e donne le cœur E.",
+    "Pas moyen et fraction active viennent du calcul complet antérieur, hors chronométrage.",
+    "Ce calcul à quatre fils impose une sortie de sonde toutes les 5 s, ce qui raccourcit certains pas.",
+    "La durée estimée vaut cellules × fraction active × nombre de pas / (débit actif × 10⁶).",
+    "Chaque passe exige le secteur et la fin demandée sans écrêtage.",
+    "Le banc écarte les chronométrages au-delà d’un cœur externe occupé en moyenne.",
+    "Le test exige aussi 97 % du temps sur le cœur et au plus 5 % sur le fil voisin.",
+    "Sur E, local_ok signifie 97 % du temps sur le cœur et au plus 3 % de charge tierce locale.",
+    "Il ne qualifie pas la machine entière. Sous charge, la médiane reste indicative."
+  ],
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "governor": "powersave",
+  "launch": "nice -n 10 bash outils/cpu_shared.sh 180 6 && nice -n 10 bash outils/cpu_shared.sh 300 18",
+  "inputs_sha256": {
+    "cas.json": "0293a437280084e078f9bab7367dd3b7cd5a5b879027a8cf4cd4fd4724f0b901",
+    "h0.f32": "6c0155371e89c9d7ebf4d26784f6789e2dfd7aa07af82a5f231782ba83d8f924",
+    "hu0.f32": "b9163d03c43083a18e6101539b555cb5e363eed61fa4b3a3b54f50ae60eb5b52",
+    "hv0.f32": "b9163d03c43083a18e6101539b555cb5e363eed61fa4b3a3b54f50ae60eb5b52",
+    "z.f32": "54e2a84f3c56f0de66291a2b8c47fb4270ed4e828acd9e6bf4db4df04674a65a"
+  },
+  "terrain": {
+    "fichier": "reyran-gorge_5m.tif",
+    "sha256": "bf2c65b6e178c4c08137f643376d5f39ce07d71de9497e386973ae5d3fcf1ba5",
+    "origine": "IGN, MNT LiDAR HD, Licence Ouverte 2.0, vol de juin 2022, moyenne de blocs"
+  },
+  "nx": 400,
+  "ny": 600,
+  "cfl_xia": 0.9,
+  "manning": 0.035,
+  "dry_threshold_m": 1e-06,
+  "initial_level_m": 85.0,
+  "integration": [
+    "EPSG:2154, NGF-IGN69. Inverser les lignes du raster nord-sud pour le calcul sud-nord.",
+    "L’origine décrit le coin extérieur, les champs représentent les centres.",
+    "Le masque NaN sur une colonne partielle à l’ouest ferme la retenue. Il ne vient pas du relief.",
+    "Décrire les bords par segments. Un mur par surélévation reste une approximation.",
+    "Distinguer absence et absence de passage du front. Le lit sous la surface mesurée reste inconnu.",
+    "La sortie libre peut imposer le pas général. Contrôler que le calcul atteint sa fin."
+  ],
+  "series": {
+    "p_shared_180s": {
+      "summary": {
+        "compute_s": {"median": 5.908277676999998, "min": 5.581613258999999, "max": 8.110365184},
+        "wall_s": {"median": 6.035798249999061, "min": 5.672548893955536, "max": 8.279390753014013},
+        "rss_bytes_per_cell": {"median": 137.43786666666668, "min": 137.19893333333334, "max": 137.86453333333333},
+        "archive_bytes_per_cell_frame": {"median": 12.0, "min": 12.0, "max": 12.0},
+        "million_active_updates_s": {"median": 13.321751668240024, "min": 9.704693465008837, "max": 14.101408382798173},
+        "million_grid_updates_s": {"median": 96.67792057634534, "min": 70.42839465809188, "max": 102.33600457340465},
+        "external_busy_cores": {"median": 7.477390045573468, "min": 7.30393813279078, "max": 8.738824808160139}
+      },
+      "qualified": false,
+      "passes": [
+        {"start": "2026-12-29T18:42:28+0100", "load": [8.7529296875, 10.75, 21.71484375], "ac_start": true, "core": 6, "siblings": [6, 7], "binary_sha256": "18c3d9ed7f8333c439c27e0e63a25bc994ff0f6528781ac69afa420ecdf2c56b", "requested_s": 180, "wall_s": 6.035798249999061, "process_s": 6.024903, "external_busy_cores": 7.30393813279078, "sibling_busy": 0.5997549702726666, "ac_end": true, "rss_bytes_per_cell": 137.43786666666668, "archive_bytes_per_cell_frame": 12.0, "frames": 7, "million_active_updates_s": 13.321751668240024, "million_grid_updates_s": 96.67792057634534, "complete": true, "archive_sha256": "7c5bedfef4a6f922b87d0dbed100ead7945161ca68679a332b560637cb428da7", "accepted": false, "compute_s": 5.908277676999998, "steps": 2380, "final_s": 180.0, "relative_balance": -2.32268050005331e-16, "clipped": 0, "active_fraction": 0.13779518207282915, "fingerprint": "db23f8765130cdb5"},
+        {"start": "2026-12-29T18:42:36+0100", "load": [8.77294921875, 10.720703125, 21.646484375], "ac_start": true, "core": 6, "siblings": [6, 7], "binary_sha256": "18c3d9ed7f8333c439c27e0e63a25bc994ff0f6528781ac69afa420ecdf2c56b", "requested_s": 180, "wall_s": 8.279390753014013, "process_s": 8.271766, "external_busy_cores": 7.477390045573468, "sibling_busy": 1.0000735859683594, "ac_end": true, "rss_bytes_per_cell": 137.86453333333333, "archive_bytes_per_cell_frame": 12.0, "frames": 7, "million_active_updates_s": 9.704693465008837, "million_grid_updates_s": 70.42839465809188, "complete": true, "archive_sha256": "7c5bedfef4a6f922b87d0dbed100ead7945161ca68679a332b560637cb428da7", "accepted": false, "compute_s": 8.110365184, "steps": 2380, "final_s": 180.0, "relative_balance": -2.32268050005331e-16, "clipped": 0, "active_fraction": 0.13779518207282915, "fingerprint": "db23f8765130cdb5"},
+        {"start": "2026-12-29T18:42:47+0100", "load": [9.02880859375, 10.712890625, 21.5263671875], "ac_start": true, "core": 6, "siblings": [6, 7], "binary_sha256": "18c3d9ed7f8333c439c27e0e63a25bc994ff0f6528781ac69afa420ecdf2c56b", "requested_s": 180, "wall_s": 5.672548893955536, "process_s": 5.658589, "external_busy_cores": 8.738824808160139, "sibling_busy": 0.31731767035415337, "ac_end": true, "rss_bytes_per_cell": 137.19893333333334, "archive_bytes_per_cell_frame": 12.0, "frames": 7, "million_active_updates_s": 14.101408382798173, "million_grid_updates_s": 102.33600457340465, "complete": true, "archive_sha256": "7c5bedfef4a6f922b87d0dbed100ead7945161ca68679a332b560637cb428da7", "accepted": false, "compute_s": 5.581613258999999, "steps": 2380, "final_s": 180.0, "relative_balance": -2.32268050005331e-16, "clipped": 0, "active_fraction": 0.13779518207282915, "fingerprint": "db23f8765130cdb5"}
+      ]
+    },
+    "e_shared_300s": {
+      "summary": {
+        "compute_s": {"median": 23.561383678, "min": 20.885526494, "max": 31.40850496699999},
+        "wall_s": {"median": 23.72157444700133, "min": 21.04858131695073, "max": 31.53834440407809},
+        "rss_bytes_per_cell": {"median": 137.40373333333332, "min": 137.2672, "max": 137.4208},
+        "archive_bytes_per_cell_frame": {"median": 12.0, "min": 12.0, "max": 12.0},
+        "million_active_updates_s": {"median": 6.709717992819488, "min": 5.033357689775456, "max": 7.569368195980896},
+        "million_grid_updates_s": {"median": 38.860196519567076, "min": 29.151339771249685, "max": 43.838971464905796},
+        "external_busy_cores": {"median": 9.313992428911922, "min": 8.40425358537308, "max": 11.903837902112594}
+      },
+      "qualified": false,
+      "passes": [
+        {"start": "2026-12-29T18:46:28+0100", "load": [15.2255859375, 13.14306640625, 20.16796875], "ac_start": true, "core": 18, "siblings": [18], "binary_sha256": "18c3d9ed7f8333c439c27e0e63a25bc994ff0f6528781ac69afa420ecdf2c56b", "requested_s": 300, "other_busy_on_core": 0.004543416805692798, "wall_s": 23.72157444700133, "process_s": 23.612223, "external_busy_cores": 11.903837902112594, "sibling_busy": 0.0, "ac_end": true, "rss_bytes_per_cell": 137.2672, "archive_bytes_per_cell_frame": 12.0, "frames": 11, "million_active_updates_s": 6.709717992819488, "million_grid_updates_s": 38.860196519567076, "complete": true, "archive_sha256": "675e3cd0997705b837349e83528d815888a7488adcbd7ace7786cdb55e33f94b", "accepted": false, "local_ok": true, "compute_s": 23.561383678, "steps": 3815, "final_s": 300.0, "relative_balance": 9.29072200021324e-16, "clipped": 0, "active_fraction": 0.17266299694189602, "fingerprint": "641a4346c5558720"},
+        {"start": "2026-12-29T18:50:10+0100", "load": [13.6650390625, 13.076171875, 18.638671875], "ac_start": true, "core": 18, "siblings": [18], "binary_sha256": "18c3d9ed7f8333c439c27e0e63a25bc994ff0f6528781ac69afa420ecdf2c56b", "requested_s": 300, "other_busy_on_core": 0.0037383382744960478, "wall_s": 31.53834440407809, "process_s": 31.412098999999998, "external_busy_cores": 9.313992428911922, "sibling_busy": 0.0, "ac_end": true, "rss_bytes_per_cell": 137.4208, "archive_bytes_per_cell_frame": 12.0, "frames": 11, "million_active_updates_s": 5.033357689775456, "million_grid_updates_s": 29.151339771249685, "complete": true, "archive_sha256": "675e3cd0997705b837349e83528d815888a7488adcbd7ace7786cdb55e33f94b", "accepted": false, "local_ok": true, "compute_s": 31.40850496699999, "steps": 3815, "final_s": 300.0, "relative_balance": 9.29072200021324e-16, "clipped": 0, "active_fraction": 0.17266299694189602, "fingerprint": "641a4346c5558720"},
+        {"start": "2026-12-29T18:50:56+0100", "load": [13.05615234375, 12.9892578125, 18.34326171875], "ac_start": true, "core": 18, "siblings": [18], "binary_sha256": "18c3d9ed7f8333c439c27e0e63a25bc994ff0f6528781ac69afa420ecdf2c56b", "requested_s": 300, "other_busy_on_core": 0.0013119649055759435, "wall_s": 21.04858131695073, "process_s": 21.002385, "external_busy_cores": 8.40425358537308, "sibling_busy": 0.0, "ac_end": true, "rss_bytes_per_cell": 137.40373333333332, "archive_bytes_per_cell_frame": 12.0, "frames": 11, "million_active_updates_s": 7.569368195980896, "million_grid_updates_s": 43.838971464905796, "complete": true, "archive_sha256": "675e3cd0997705b837349e83528d815888a7488adcbd7ace7786cdb55e33f94b", "accepted": false, "local_ok": true, "compute_s": 20.885526494, "steps": 3815, "final_s": 300.0, "relative_balance": 9.29072200021324e-16, "clipped": 0, "active_fraction": 0.17266299694189602, "fingerprint": "641a4346c5558720"}
+      ]
+    }
+  },
+  "preliminary_runs": [
+    {"start": "2026-12-29T18:38:58+0100", "load": [5.41357421875, 12.9931640625, 25.07763671875], "ac_start": true, "core": 8, "siblings": [8, 9], "binary_sha256": "18c3d9ed7f8333c439c27e0e63a25bc994ff0f6528781ac69afa420ecdf2c56b", "requested_s": 180, "wall_s": 3.859356277040206, "process_s": 3.848176, "external_busy_cores": 5.0220354402895895, "sibling_busy": 0.9949845840469927, "ac_end": true, "rss_bytes_per_cell": 137.60853333333333, "archive_bytes_per_cell_frame": 12.0, "frames": 7, "million_active_updates_s": 20.81952920152481, "million_grid_updates_s": 151.09040017466666, "complete": true, "archive_sha256": "7c5bedfef4a6f922b87d0dbed100ead7945161ca68679a332b560637cb428da7", "accepted": false, "compute_s": 3.7805181489999997, "steps": 2380, "final_s": 180.0, "relative_balance": -2.32268050005331e-16, "clipped": 0, "active_fraction": 0.13779518207282915, "fingerprint": "db23f8765130cdb5"},
+    {"start": "2026-12-29T18:41:14+0100", "load": [8.46337890625, 11.38037109375, 22.83154296875], "ac_start": true, "core": 10, "siblings": [10, 11], "binary_sha256": "18c3d9ed7f8333c439c27e0e63a25bc994ff0f6528781ac69afa420ecdf2c56b", "requested_s": 180, "wall_s": 2.1621676499489695, "process_s": 2.160668, "external_busy_cores": 2.219685416213341, "sibling_busy": 0.0, "ac_end": true, "rss_bytes_per_cell": 137.50613333333334, "archive_bytes_per_cell_frame": 12.0, "frames": 7, "million_active_updates_s": 37.10647547956658, "million_grid_updates_s": 269.2871762378065, "complete": true, "archive_sha256": "7c5bedfef4a6f922b87d0dbed100ead7945161ca68679a332b560637cb428da7", "accepted": false, "compute_s": 2.121155593, "steps": 2380, "final_s": 180.0, "relative_balance": -2.32268050005331e-16, "clipped": 0, "active_fraction": 0.13779518207282915, "fingerprint": "db23f8765130cdb5"}
+  ],
+  "extra_runs": [],
+  "dependencies": {"serde_json": "1.0.157 (MIT OR Apache-2.0)"},
+  "source_sha256": {
+    "noyau/src/solveur.rs": "090b97578f1470e2bf896eeaeefae321fd1cd3763d55740c72c4a24bb2c4634b",
+    "noyau/src/schema.rs": "1f7266714aabca6ae3b3160a2c09b866f0058c702f3b546fdb9f57873fa2013c",
+    "noyau/src/reference.rs": "91aac0984dee4247fc1a08ecbcae275090d2d74f28e734a422c06ecfad2eacba",
+    "noyau/Cargo.lock": "6d8e0bfe9cd6447684cf262a43590f1c708291259f701bca8146613aeb980340",
+    "outils/run_cpu.py": "40c1b919cc8705dd06cacb06f78ffb147fa2006bf14b516c3797ae7c68aecd7c"
+  },
+  "full_run": {
+    "threads": 4,
+    "balance_relative": 8.826185900202579e-15,
+    "clipped": 0,
+    "initial_volume_m3": 8019377.392578125,
+    "final_volume_m3": 1187224.6984727536,
+    "outflow_m3": 6832152.694105443,
+    "archive_sha256": "e1aa8159be005b5bcb078f27f82a3bb92e229a891ed78c87fe2b3c911c22aa2a",
+    "fields_sha256": {
+      "h": "7970c530e9cb2d5c00b70e7ec76a48cb543959646f09b758adbee27e9f48ffa1",
+      "hu": "5add1fa18334766152f100693a866f54d23df3350445b130c83cb2f9f48ede8f",
+      "hv": "719ad5e2721034c531635347021a33da974d27f5b1e8548bd1b319ee329baa12"
+    }
+  },
+  "previous_failures": [
+    {"controle": "écart maximal avec le noyau scalaire écrit à part, 400 pas", "valeur": 0.32116103107780736, "seuil": 1e-09, "sens": "<=", "reussi": false, "detail": null},
+    "ECHEC  écart maximal avec le noyau scalaire écrit à part, 400 pas : 9.539e-7 (seuil 1.0e-9)"
+  ],
+  "new_cross_check": {
+    "Audusse": {
+      "controle": "écart maximal avec le noyau scalaire écrit à part, hauteur et débit, 400 pas",
+      "valeur": 4.177991286269389e-12,
+      "seuil": 1e-09,
+      "sens": "<=",
+      "reussi": true,
+      "detail": {
+        "pas": 400,
+        "ecart_h_m": 3.9968028886505635e-13,
+        "ecart_debit_unitaire_m2_s": 4.177991286269389e-12,
+        "ecart_vitesse_m_s": 9.880880835755335e-12,
+        "hauteur_de_la_maille_au_pire_ecart_de_vitesse_m": 0.00013484308954460513
+      }
+    },
+    "Xia": {
+      "controle": "écart maximal avec le noyau scalaire écrit à part, hauteur et débit, 400 pas",
+      "valeur": 2.9217345378640402e-06,
+      "seuil": 1e-09,
+      "sens": "<=",
+      "reussi": false,
+      "detail": {
+        "pas": 400,
+        "ecart_h_m": 9.539180057527297e-07,
+        "ecart_debit_unitaire_m2_s": 2.9217345378640402e-06,
+        "ecart_vitesse_m_s": 7.639809154191823e-07,
+        "hauteur_de_la_maille_au_pire_ecart_de_vitesse_m": 2.5441339070093894
+      }
+    },
+    "Xia, référence en altitudes": {
+      "controle": "écart maximal avec le noyau scalaire écrit à part, hauteur et débit, 400 pas",
+      "valeur": 2.921734450822555e-06,
+      "seuil": 1e-09,
+      "sens": "<=",
+      "reussi": false,
+      "detail": {
+        "pas": 400,
+        "ecart_h_m": 9.539179921802532e-07,
+        "ecart_debit_unitaire_m2_s": 2.921734450822555e-06,
+        "ecart_vitesse_m_s": 7.639809060933089e-07,
+        "hauteur_de_la_maille_au_pire_ecart_de_vitesse_m": 2.5441339070093987
+      }
+    }
+  },
+  "cross_check_passed": false,
+  "cross_check_note": "Lecture des contrôles individuels. Le statut global du mode isolé est constant.",
+  "cross_check_command": "CROISE=1 noyau/target/release/filvertical verifier mesures/cross.json",
+  "warning": "Le contrôle croisé actuel porte sur hauteur et débit. Les écarts de vitesse sont séparés."
+}

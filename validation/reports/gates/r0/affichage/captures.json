@@ -1,0 +1,70 @@
+{
+  "sujet": "V, vue du maximum de hauteur, retenue fictive non validée. IGN, MNT LiDAR HD, vol de juin 2022, Licence Ouverte 2.0.",
+  "classes": [
+    "(0,01 m à 0,5 m]",
+    "(0,5 m à 2 m]",
+    "(2 m à 5 m]",
+    "(5 m à 10 m]",
+    "plus de 10 m",
+    "sec ou au plus 1 cm",
+    "absence"
+  ],
+  "versions": {
+    "cesium": "1.148.1",
+    "maplibre-gl": "6.23.1",
+    "@deck.gl/core": "10.0.0",
+    "three": "0.188.0"
+  },
+  "entrees_sha256": {
+    "champ.json": "001bfdd1974c6a76d1541579c4e0eb7c2698ec0cc59bb426b20c9a160d9d5bd7",
+    "hmax.f32": "477ec30dc3b9bd2683715214413f93e8c019ee18c9f7b1f4b2cdf9e07e64f53b",
+    "terrain.f32": "54e2a84f3c56f0de66291a2b8c47fb4270ed4e828acd9e6bf4db4df04674a65a"
+  },
+  "captures": [
+    {
+      "count": [
+        1499,
+        3731,
+        7302,
+        10268,
+        26047,
+        191023,
+        130
+      ],
+      "mode": "three",
+      "navigateur": "159.0.8154.107",
+      "rendu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "sha256": "85d7e7f0f54bcdf9dde11d7521723f82ced28daa7130f81f465c5a0cdeea8414"
+    },
+    {
+      "count": [
+        1499,
+        3731,
+        7302,
+        10268,
+        26047,
+        191023,
+        130
+      ],
+      "mode": "deck",
+      "navigateur": "159.0.8154.107",
+      "rendu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "sha256": "4f670d270f8be9e08de1c0152e22b72233a3497b4195d90860b150fb27426ae4"
+    },
+    {
+      "count": [
+        1499,
+        3731,
+        7302,
+        10268,
+        26047,
+        191023,
+        130
+      ],
+      "mode": "cesium",
+      "navigateur": "159.0.8154.107",
+      "rendu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+      "sha256": "673defb0a38851c5f776bc5bb0b9b1a8d6227895bee2909e1780a3fa809a65aa"
+    }
+  ]
+}
