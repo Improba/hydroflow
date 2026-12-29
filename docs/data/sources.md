@@ -31,7 +31,7 @@
 |---|---|
 | Licence | [Fiche data.gouv.fr](https://www.data.gouv.fr/datasets/mnt-lidar-hd) : Licence Ouverte 2.0 |
 | Accès | Service raster de la Géoplateforme, sans clé. Pour chaque dalle, la couche `IGNF_LIDAR-HD_METADONNEE:metadata` du service WFS donne la date du vol, la date d'édition et une adresse de téléchargement. Cette adresse est une requête `GetMap` du service raster, calée sur la grille native : c'est elle que le manifeste inscrit |
-| Format | Dalle de 1 km, 2000 × 2000 valeurs, GeoTIFF 32 bits non compressé, environ 16 Mo, valeur absente -9999 |
+| Format | Dalle de 1 km, 2000 × 2000 valeurs, GeoTIFF 32 bits non compressé, environ 16 Mo, valeur absente -9999. Le fichier porte la projection Lambert-93 mais ne nomme pas son système géodésique : c'est la fiche du producteur qui l'établit |
 | Stabilité | Deux dalles demandées deux fois, le même jour : octets identiques. C'est un essai, pas une garantie du producteur. Une réédition par l'IGN changera l'empreinte, et la récupération échouera en le disant |
 | Débit du service | Environ une requête par seconde annoncée dans les en-têtes ; 5010 pixels au plus par côté |
 

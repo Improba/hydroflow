@@ -14,7 +14,7 @@
 Deux questions de droits restent ouvertes, et tout contact extérieur revient au porteur du projet (X4) :
 
 1. À EDF : les points numérisés de 1931 peuvent-ils être redistribués hors GPL ?
-2. À EDF pour la maquette, aux archives pour le relevé de police : quels droits sur les mesures d'origine ? Le dépôt étant privé, les valeurs publiées y sont gardées. **À régler avant toute diffusion publique.**
+2. À EDF pour la maquette, aux archives pour le relevé de police : quels droits sur les mesures d'origine ? Le fichier reprend des valeurs publiées dans des articles sous CC BY 4.0, avec leur source. Il n'est pas établi que cette licence règle les droits des relevés d'origine. **À régler avant toute diffusion hors du dépôt privé** ; en cas de refus, le fichier est retiré.
 
 ## 2. Mesures
 

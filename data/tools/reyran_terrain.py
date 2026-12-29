@@ -26,6 +26,7 @@ MANIFEST = ROOT / "data" / "manifest.toml"
 POINTS = ROOT / "data" / "observations" / "malpasset" / "measurements.csv"
 X_KM, Y_KM = (1000, 1006), (6264, 6280)
 TILE, STEP, NODATA, SHIFT = 2000, 0.5, -9999.0, 0.25
+LAMBERT93 = {"proj": "lcc", "lat_0": 46.5, "lon_0": 3, "lat_1": 49, "lat_2": 44, "x_0": 700000, "y_0": 6600000, "units": "m"}
 PLAUSIBLE = (-20.0, 1000.0)
 # Extrémités du barrage dans le repère local, lues dans la documentation de TELEMAC-2D.
 DAM_LOCAL = ((4701.18, 4143.10), (4655.50, 4392.10))
@@ -51,7 +52,9 @@ def read_tile(x, y):
         if found != (TILE, TILE, 1, "float32", NODATA, (STEP, STEP)) or tuple(source.bounds) != expected:
             raise SystemExit(f"{x}-{y} : raster inattendu {found} {tuple(source.bounds)}")
         conic = source.crs.to_dict()
-        if (conic.get("lat_1"), conic.get("lat_2"), conic.get("x_0")) not in ((49, 44, 700000), (44, 49, 700000)):
+        # Le fichier ne nomme pas son système géodésique : seule la projection est contrôlable ici.
+        found = {key: conic.get(key) for key in LAMBERT93}
+        if found != LAMBERT93:
             raise SystemExit(f"{x}-{y} : projection inattendue {conic}")
         values = source.read(1, masked=True).astype(np.float64).filled(np.nan)
     known = values[~np.isnan(values)]

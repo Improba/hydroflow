@@ -8,8 +8,8 @@
 
 | Rang | Cas | État |
 |---|---|---|
-| 1 | **Quimperlé** (Ellé, Isole, Laïta), crue du 24 décembre 2013 | Toutes les pièces existent, sous des droits lus qui permettent la réutilisation. Des points techniques restent à lever |
-| 2 | **Châteaulin** (Aulne), décembre 2000 et décembre 2013 | Mêmes sources. Rivière canalisée : barrages à représenter |
+| 1 | **Quimperlé** (Ellé, Isole, Laïta), crue du 24 décembre 2013 | Chaque pièce a été vue en ligne, et les droits lus permettent la réutilisation. Reste à extraire les débits de l'archive ouverte et à lever des points techniques |
+| 2 | **Châteaulin** (Aulne), décembre 2000 et décembre 2013 | Mêmes producteurs, séries à confirmer dans l'archive. Rivière canalisée : barrages à représenter |
 | 3 | **Aude 2018 et Argens 2010** | Jeu conçu pour cet usage, mais **licence inconnue** : l'entrepôt était en maintenance le jour de la recherche |
 | 4 | **Gorges de l'Ardèche**, octobre 2021 | Fond levé deux jours avant une crue. **Licence inconnue**, pour la même raison. Pas de laisses |
 
@@ -29,12 +29,13 @@ De la station de Ty Nadan à la confluence, environ 7 km à vol d'oiseau.
 
 À lever avant d'en faire un cas de validation :
 
-1. **Référence d'altitude des profils** : non indiquée dans les données. Certains profils sont interpolés ou sans date : les écarter ou les marquer.
-2. **Échelle de Ty Nadan** : le niveau calculé à la station s'écarte de 0,8 m du repère voisin, sans explication.
-3. **Débits de pointe** : le producteur les qualifie de douteux.
-4. **Limite aval** : si la hauteur mesurée à la confluence sert de condition aval, elle ne peut plus servir de mesure de contrôle.
-5. **Ouvrages** : clapet, ponts et protections mobiles à inventorier.
-6. **Repères** : la plupart viennent de photographies, et leur incertitude est rarement renseignée. Seuls ceux notés comme maximum se comparent à un niveau maximal.
+1. **Débits** : les séries de la crue ont été vues sur l'HydroPortail. Leur présence dans l'archive nationale, sous licence ouverte, reste à vérifier.
+2. **Référence d'altitude des profils** : non indiquée dans les données. Certains profils sont interpolés ou sans date : les écarter ou les marquer.
+3. **Échelle de Ty Nadan** : le niveau calculé à la station s'écarte de 0,8 m du repère voisin, sans explication.
+4. **Débits de pointe** : le producteur les qualifie de douteux.
+5. **Limite aval** : si la hauteur mesurée à la confluence sert de condition aval, elle ne peut plus servir de mesure de contrôle.
+6. **Ouvrages** : clapet, ponts et protections mobiles à inventorier.
+7. **Repères** : la plupart viennent de photographies, et leur incertitude est rarement renseignée. Seuls ceux notés comme maximum se comparent à un niveau maximal.
 
 ## 3. Jeux à relire quand leur entrepôt répondra
 
