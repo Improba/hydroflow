@@ -1,0 +1,212 @@
+{
+ "objet": "Vallée du Reyran, relief actuel : contrôle des dalles, retenue fictive, plausibilité du repère",
+ "commande": "python data/tools/reyran_terrain.py validation/reports/gates/r0/terrain-reyran.json",
+ "entrees_sha256": {
+  "data/manifest.toml": "f574ebb0f93424affc4d2a6f1df5d18b30b6349175663b96e6ddb547b1c864b0",
+  "data/observations/malpasset/measurements.csv": "2d38f920dce5d42e4a5f23d0e9f9becbc2596b400a0e0612b1fba063fb485c43",
+  "data/tools/reyran_terrain.py": "47402db6e69da14809b736ff01f1cfc6af7f9cfb1e47089e64c9d044691701cd"
+ },
+ "versions": {
+  "numpy": "2.4.6",
+  "rasterio": "1.4.4"
+ },
+ "dalles": {
+  "dalles_lues_et_controlees": 95,
+  "dalles_non_inscrites_au_manifeste": [
+   "1004-6265"
+  ],
+  "valeurs_absentes_dans_les_dalles": 0
+ },
+ "retenue_selon_pas_et_cote": [
+  {
+   "pas_m": 2,
+   "cote_m": 98.5,
+   "prolongement_m": 150,
+   "volume_Mm3": 46.19,
+   "surface_ha": 228.9,
+   "profondeur_max_m": 53.5,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 2,
+   "cote_m": 100.0,
+   "prolongement_m": 150,
+   "volume_Mm3": 49.71,
+   "surface_ha": 240.3,
+   "profondeur_max_m": 55.0,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 2,
+   "cote_m": 100.12,
+   "prolongement_m": 150,
+   "volume_Mm3": 50.0,
+   "surface_ha": 241.1,
+   "profondeur_max_m": 55.2,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 5,
+   "cote_m": 98.5,
+   "prolongement_m": 150,
+   "volume_Mm3": 46.14,
+   "surface_ha": 228.6,
+   "profondeur_max_m": 53.1,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 5,
+   "cote_m": 100.0,
+   "prolongement_m": 150,
+   "volume_Mm3": 49.65,
+   "surface_ha": 240.0,
+   "profondeur_max_m": 54.6,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 5,
+   "cote_m": 100.12,
+   "prolongement_m": 150,
+   "volume_Mm3": 49.94,
+   "surface_ha": 240.9,
+   "profondeur_max_m": 54.7,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 10,
+   "cote_m": 98.5,
+   "prolongement_m": 150,
+   "volume_Mm3": 46.03,
+   "surface_ha": 228.2,
+   "profondeur_max_m": 52.4,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 10,
+   "cote_m": 100.0,
+   "prolongement_m": 150,
+   "volume_Mm3": 49.54,
+   "surface_ha": 239.5,
+   "profondeur_max_m": 53.9,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 10,
+   "cote_m": 100.12,
+   "prolongement_m": 150,
+   "volume_Mm3": 49.83,
+   "surface_ha": 240.4,
+   "profondeur_max_m": 54.0,
+   "fuite_ou_bord_ou_lacune": false
+  }
+ ],
+ "retenue_selon_prolongement_du_mur": [
+  {
+   "pas_m": 5,
+   "cote_m": 100.12,
+   "prolongement_m": 50,
+   "volume_Mm3": 49.94,
+   "surface_ha": 240.9,
+   "profondeur_max_m": 54.7,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 5,
+   "cote_m": 100.12,
+   "prolongement_m": 100,
+   "volume_Mm3": 49.94,
+   "surface_ha": 240.9,
+   "profondeur_max_m": 54.7,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 5,
+   "cote_m": 100.12,
+   "prolongement_m": 150,
+   "volume_Mm3": 49.94,
+   "surface_ha": 240.9,
+   "profondeur_max_m": 54.7,
+   "fuite_ou_bord_ou_lacune": false
+  },
+  {
+   "pas_m": 5,
+   "cote_m": 100.12,
+   "prolongement_m": 200,
+   "volume_Mm3": 49.94,
+   "surface_ha": 240.9,
+   "profondeur_max_m": 54.7,
+   "fuite_ou_bord_ou_lacune": false
+  }
+ ],
+ "repere": {
+  "laisses": 17,
+  "recherche": "translations de -400 à +400 m, pas de 10 m",
+  "toutes, ecart_median": {
+   "meilleure_translation_m": [
+    -10,
+    0
+   ],
+   "cout_au_meilleur_m": 3.19,
+   "cout_sans_translation_m": 4.79
+  },
+  "toutes, ecart_moyen_plafonne_10m": {
+   "meilleure_translation_m": [
+    -10,
+    10
+   ],
+   "cout_au_meilleur_m": 4.43,
+   "cout_sans_translation_m": 5.01
+  },
+  "P1_a_P8, ecart_median": {
+   "meilleure_translation_m": [
+    200,
+    370
+   ],
+   "cout_au_meilleur_m": 1.8,
+   "cout_sans_translation_m": 5.21
+  },
+  "P1_a_P8, ecart_moyen_plafonne_10m": {
+   "meilleure_translation_m": [
+    200,
+    370
+   ],
+   "cout_au_meilleur_m": 4.43,
+   "cout_sans_translation_m": 5.8
+  },
+  "P9_a_P17, ecart_median": {
+   "meilleure_translation_m": [
+    -20,
+    10
+   ],
+   "cout_au_meilleur_m": 1.48,
+   "cout_sans_translation_m": 3.01
+  },
+  "P9_a_P17, ecart_moyen_plafonne_10m": {
+   "meilleure_translation_m": [
+    60,
+    160
+   ],
+   "cout_au_meilleur_m": 3.39,
+   "cout_sans_translation_m": 4.3
+  },
+  "sol_actuel_moins_laisse_sans_translation_m": {
+   "P1": -32.2,
+   "P2": 5.4,
+   "P3": -5.0,
+   "P4": -1.1,
+   "P5": -9.9,
+   "P6": 13.5,
+   "P7": -1.9,
+   "P8": 3.1,
+   "P9": -4.8,
+   "P10": -8.8,
+   "P11": 2.1,
+   "P12": -0.7,
+   "P13": -2.0,
+   "P14": 9.8,
+   "P15": -7.1,
+   "P16": -0.3,
+   "P17": -3.0
+  }
+ }
+}
