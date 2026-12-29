@@ -28,6 +28,8 @@ D3  1D et emboîtement  ->  D5  passage à l'échelle  ->  D6  alpha intégrée
 D4a modèle non hydrostatique (après D6)      D4b CFD 3D : essai de recherche borné (après D4a)
 ```
 
+**Le cap du produit.** `docs/PRODUCT.md` (section 1.5) dit jusqu'où le produit doit aller : une vallée réelle calculée au pas des données de terrain, sur sa propre machine, à la vitesse des meilleurs codes publiés, avec une preuve rejouable. Ce cap place la vitesse en premier après le démonstrateur 1 : la carte graphique (D5) et les campagnes (C1), puis le zoom local (D3, D4a). L'ordre ci-dessus est l'ordre écrit avant le cap ; les esquisses de D3, D5 et D6 seront reprises dans ce sens à la clôture de D2. Rien ne change jusqu'à D2, sauf deux lignes passées à `prévu` (carte des maxima, fond de carte).
+
 | Plans | État | Niveau de détail | Affermi quand, par qui |
 |---|---|---|---|
 | [s0.md](s0.md) ; [r0.md](r0.md), [r0-essais.md](r0-essais.md), [r0-produit.md](r0-produit.md) | `prêt` | Lots prêts à exécuter : ce sont les prochaines phases | Sans objet |

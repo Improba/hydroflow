@@ -82,7 +82,7 @@ Chaque écran est dessiné dans tous ses états : vide, chargement, partiel, éc
 
 Étapes :
 
-1. Écrire les trois personas : l'ingénieur d'études hydrauliques (il connaît le métier, pas l'outil), l'ingénieur de sûreté pressé (il veut un résultat et sa preuve), le curieux arrivé par le `README.md`.
+1. Écrire les trois personas des tests d'usage, à partir des six personas de conception de `docs/design/personas.md` : l'ingénieur d'études hydrauliques (il connaît le métier, pas l'outil), l'ingénieur de sûreté pressé (il veut un résultat et sa preuve), le curieux arrivé par le `README.md`.
 2. Écrire les missions, chacune en donnée : persona, point de départ, tâche dite avec les mots du métier et jamais avec ceux de l'écran, questions de lecture du résultat, critère de réussite vérifié par programme, chemin de référence, budget d'actions et de temps. Cinq missions types : parcours de dix minutes à partir du seul `README.md`, lire un résultat, comparer deux variantes, juger la qualité d'un calcul non convergé, reprendre après une erreur.
 3. Fixer les seuils avant qu'aucun écran soit codé, selon les classes de `docs/testing.md` (réussite et lecture juste non négociables sur le parcours de référence, le reste pré-enregistré). Le contradicteur les challenge. Ils ne changent ensuite qu'à une porte de phase.
 4. Tenir un tiers des missions en réserve hors du dépôt, sous `usage-reserve/` dans le dossier de conception ([conventions.md](conventions.md), section 9), jusqu'à la porte de D2 : l'interface ne doit pas être ajustée aux missions. Le nettoyage ne touche jamais à ce dossier.

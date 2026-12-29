@@ -3,7 +3,7 @@
 Ce document dit **quoi** est HydroFlow : toutes ses fonctionnalités, livrées ou à venir, avec leur statut. C'est la référence absolue du produit. `README.md` explique pourquoi et pour qui, `AGENTS.md` dit comment travailler dans le dépôt, et le reste de `docs/` porte le détail.
 
 - **Emplacement :** `docs/PRODUCT.md`.
-- **Dernière mise à jour :** 29 décembre 2026.
+- **Dernière mise à jour :** 29 décembre 2026 (ajout du cap, section 1.5, et des personas).
 - **État du produit :** rien n'est encore développé. Ce document décrit le produit visé jusqu'à la version alpha.
 - **Nom :** « HydroFlow » est un nom de travail, à vérifier avant toute démonstration externe.
 
@@ -17,7 +17,7 @@ Ce document dit **quoi** est HydroFlow : toutes ses fonctionnalités, livrées o
 
 HydroFlow est un environnement de simulation hydraulique à surface libre : il calcule où va l'eau, à quelle hauteur, à quelle vitesse et en combien de temps, sur un terrain décrit par des données. Une même étude peut être préparée, lancée, lue et comparée dans une interface, en ligne de commande, par une API ou par un agent IA, avec les mêmes résultats. Chaque résultat garde la trace de ses données, de ses hypothèses et des preuves qui le soutiennent.
 
-En une phrase : une étude hydraulique, plusieurs niveaux de détail, un seul environnement, et une chaîne de preuves vérifiable.
+En une phrase : une étude hydraulique, plusieurs niveaux de détail, un seul environnement, et une chaîne de preuves vérifiable. L'ambition, détaillée en section 1.5 : calculer une vallée réelle au pas des données de terrain, sur sa propre machine, à la vitesse des meilleurs codes publiés.
 
 ### 1.2. Les utilisateurs et leurs questions
 
@@ -28,6 +28,8 @@ En une phrase : une étude hydraulique, plusieurs niveaux de détail, un seul en
 | Responsable de campagne | Comment explorer de nombreuses variantes avec un budget de calcul donné ? | Lot de calculs, résultats comparables, temps et coût (à l'étude) | 4.5 |
 | Spécialiste des écoulements locaux | Quels phénomènes demandent plus que le modèle 2D ? | Étude locale, surface libre, coupes, sondes (à l'étude) | 4.4 |
 | Ingénieur qui travaille avec un agent IA | Comment préparer, rejouer et documenter une étude sans gestes répétitifs ? | Fichier d'étude, résultats structurés, rejeu à l'identique | 4.8 à 4.11 |
+
+Six personas détaillent ces utilisateurs pour les maquettes et les tests d'usage : [design/personas.md](design/personas.md).
 
 ### 1.3. Le parcours principal
 
@@ -41,7 +43,7 @@ Ce parcours est l'étalon du produit. Une fonctionnalité qui ne le sert pas est
 6. Dupliquer l'étude en variante, comparer, exporter.
 7. Rejouer la même étude en ligne de commande, par l'API ou par un agent, et retrouver les mêmes résultats.
 
-Cible d'usage, à mesurer et non acquise : ouvrir un exemple, lancer un calcul, lire une courbe et comparer deux variantes en moins de dix minutes, sans lire de manuel.
+Cible d'usage, à mesurer et non acquise : ouvrir un exemple, lancer un calcul, lire une courbe et comparer deux variantes en moins de dix minutes, sans lire de manuel. Sur le terrain de l'utilisateur et non sur un exemple fourni, la cible est celle de l'objectif CAP-3 (section 1.5).
 
 ### 1.4. Ce que le produit n'est pas
 
@@ -50,6 +52,38 @@ Cible d'usage, à mesurer et non acquise : ouvrir un exemple, lancer un calcul, 
 - Ce n'est pas une CFD 3D généraliste, ni la copie d'un logiciel historique.
 - Ce n'est pas un assistant qui estime des résultats : aucun chiffre ne vient d'un modèle de langage.
 - Ce n'est pas un service en ligne à comptes : il tourne sur la machine de l'utilisateur ou sur un serveur que son organisation maîtrise.
+
+### 1.5. Le cap
+
+Cette section dit jusqu'où le produit doit aller. Elle donne une direction, pas une autorisation : seuls les statuts du catalogue autorisent un développement. Ses chiffres sont des cibles, jamais des résultats acquis. Ils se mesurent sur des cas publics nommés et des machines décrites, à précision comparable, et se révisent à chaque porte de phase.
+
+**L'objectif global.** Un ingénieur, ou un agent qu'il dirige, part d'une vallée réelle et obtient dans l'heure une étude comparée, calculée au pas des données de terrain sur sa propre machine, dont chaque chiffre peut être rejoué et vérifié par un tiers.
+
+En clair : la vitesse des meilleurs codes publiés, une preuve que chacun peut refaire chez soi, et le chemin le plus court entre le terrain et la comparaison. Un effet visuel sans calcul à la hauteur ne compte pas : le cap commence par le code de calcul.
+
+**Les objectifs mesurables.**
+
+| N° | Objectif | Cible | Mesure |
+|---|---|---|---|
+| CAP-1 | Vitesse et taille | Dix millions de mailles et une crue de 24 heures en moins de 15 minutes sur une station à une carte graphique ; un million de mailles en moins d'une heure sur un portable sans carte graphique ; cent millions de mailles en une nuit sur une seule machine | Rapport de mesure versionné |
+| CAP-2 | Justesse prouvée | Tous les cas applicables des corpus publics retenus réussis avec des seuils fixés d'avance, dont au moins deux cas réels avec mesures ; toute la validation rejouée par l'utilisateur en une commande | Matrice de validation, échecs conservés |
+| CAP-3 | Du terrain au résultat | D'une zone tracée sur la carte à la comparaison de deux variantes en moins de 30 minutes, dont moins de 10 minutes de gestes, sans manuel | Parcours chronométré sur la machine de référence |
+| CAP-4 | Plusieurs échelles | Dans la même étude, un zoom local au moins quatre fois plus fin, alimenté par le calcul d'ensemble, avec le bilan du transfert ; une étude locale confrontée à des mesures de laboratoire publiées | Bilan de transfert, erreur chiffrée |
+| CAP-5 | Étude menée par un agent | À partir d'une zone, de conditions et d'une question : au moins vingt variantes préparées, calculées et comparées, et une synthèse dont chaque chiffre renvoie à un dossier de calcul | Rejeu par un tiers, contrôle de l'origine de chaque chiffre |
+
+D'où viennent ces cibles. Dix millions de mailles en un quart d'heure, c'est le niveau qu'un code de recherche publie fin 2026 sur une carte graphique : la cible est la parité avec l'état de l'art, pas un dépassement. Les autres seuils (portable, cent millions de mailles, quatre fois plus fin, vingt variantes, trente minutes) sont des propositions : ils seront confirmés ou corrigés par une mesure sur le premier solveur, puis par l'essai sur carte graphique.
+
+**Les paliers.** Après le premier démonstrateur (D2), l'effet se construit par paliers, dans cet ordre de valeur.
+
+| Palier | Ce que vit l'utilisateur | Objectifs servis |
+|---|---|---|
+| Premier démonstrateur | Une étude sur un terrain réel, prouvée et rejouable | CAP-2 en partie, CAP-3 sur un exemple |
+| 1. La vallée au mètre | Un calcul dix fois plus grand en quelques minutes, sur son terrain, avec ses ouvrages et son terrain modifié, face aux mesures | CAP-1, CAP-2, CAP-3 |
+| 2. Cent variantes dans la nuit | Une étude menée par un agent, une campagne lue comme un tout, une synthèse qui renvoie à ses calculs | CAP-5 |
+| 3. Le zoom local prouvé | Une zone plus fine dans la même étude, puis une étude locale confrontée à des mesures de laboratoire | CAP-4 |
+| Horizon : l'ouvrage en 3D | Un cas d'ouvrage borné (évacuateur, écoulement sous vanne) calculé en 3D complet et confronté à des mesures, avec un statut de recherche | Aucun objectif chiffré tant que le palier 3 n'est pas atteint |
+
+**Ce que le cap ne change pas.** Les cinq constantes et le hors périmètre restent entiers. Le cap ne fait entrer aucune ligne en `prévu` par lui-même : il aide à choisir, à chaque porte de phase, les lignes `à l'étude` à engager. Une idée qui ne sert aucun objectif CAP et ne sert pas le parcours principal reste `à l'étude` ou est écartée.
 
 ## 2. Constantes produit
 
@@ -105,7 +139,7 @@ Aujourd'hui aucune ligne n'est `livré` ni `en cours`. Les lignes `prévu` de ce
 | D5 | Passage à l'échelle |
 | D6 | Version alpha intégrée |
 
-Après D2, l'ordre par défaut est D3, D5, D6, D4a, puis D4b ; C1 avance en parallèle de D2. Le porteur peut changer cet ordre. La valeur `non placée` désigne une capacité qu'aucune phase ne porte encore. La valeur `aucune` va avec le statut `écarté`.
+Après D2, l'ordre suit les paliers du cap (section 1.5) : d'abord la vitesse (D5, avec C1 en parallèle), puis le zoom local (D3, D4a), l'alpha (D6) se plaçant dès qu'un palier est atteint, et D4b restant un essai de recherche. Le porteur peut changer cet ordre. La valeur `non placée` désigne une capacité qu'aucune phase ne porte encore. La valeur `aucune` va avec le statut `écarté`.
 
 ## 4. Catalogue des fonctionnalités
 
@@ -123,8 +157,11 @@ Après D2, l'ordre par défaut est D3, D5, D6, D4a, puis D4b ; C1 avance en para
 | F-PRJ-008 | Délimiter la zone de calcul et placer des sondes et des sections, sur la carte ou dans le fichier d'étude. | prévu | D2 | Interface, CLI | Test de bout en bout | `docs/design/` |
 | F-PRJ-009 | Dupliquer une étude en variante et en modifier les paramètres, sans toucher à l'étude d'origine. | prévu | D2 | Interface, CLI, API, MCP | Test de bout en bout | `docs/plans/d2.md` |
 | F-PRJ-010 | S'appuyer sur le réseau hydrographique public pour tracer un bief. | à l'étude | D3 | Interface, CLI | | |
-| F-PRJ-011 | Utiliser d'autres sources publiques : mesures de débit et de hauteur, occupation du sol, relief hors de France. | à l'étude | non placée | Interface, CLI | | |
+| F-PRJ-011 | Récupérer les mesures publiques de débit et de hauteur d'une station, pour fixer les conditions aux bords et confronter le calcul. | à l'étude | D5 | Interface, CLI | | |
 | F-PRJ-012 | Ajuster automatiquement les données ou les paramètres pour coller à une observation. | écarté | aucune | | | Section 5 |
+| F-PRJ-013 | Modifier le terrain d'une variante (digue, remblai, déblai, brèche), avec un tracé documenté et sans toucher au terrain d'origine. | à l'étude | D5 | Interface, CLI | | |
+| F-PRJ-014 | Caler un paramètre sur des mesures, à la demande, avec un aperçu à accepter ou refuser, les cas de calage restant séparés des cas de contrôle. | à l'étude | non placée | Interface, CLI | | |
+| F-PRJ-015 | Utiliser d'autres sources publiques : occupation du sol, relief hors de France. | à l'étude | non placée | Interface, CLI | | |
 
 ### 4.2. Modèle 2D
 
@@ -136,8 +173,9 @@ Le modèle 2D calcule l'eau sur un terrain en supposant la pression hydrostatiqu
 | F-2D-002 | Fixer l'état de départ et les conditions aux bords : débit ou niveau imposé, constant ou variable dans le temps, en entrée et en sortie (interface en D2). | prévu | D1 | Interface, CLI, API, MCP | Cas d'écoulement uniforme et de conditions fluviales | `docs/science/models/` |
 | F-2D-003 | Régler le frottement du fond par zone, avec une valeur par défaut visible et sa source (interface en D2). | prévu | D1 | Interface, CLI, API, MCP | Cas avec frottement, dont la lame mince sur forte pente | `docs/science/models/` |
 | F-2D-004 | Demander une précision supérieure (schéma d'ordre 2), si l'essai erreur contre coût le justifie. | à l'étude | D1 | CLI, API, MCP | | |
-| F-2D-005 | Représenter des ouvrages par des lois (seuils, vannes, ponts). | à l'étude | non placée | Interface, CLI | | |
-| F-2D-006 | Raffiner le maillage localement (blocs emboîtés, maillage non structuré ou adaptatif). | à l'étude | non placée | Interface, CLI | | |
+| F-2D-005 | Représenter des ouvrages par des lois (seuils, vannes, ponts). | à l'étude | D5 | Interface, CLI | | |
+| F-2D-006 | Calculer une zone locale plus fine dans la même étude (blocs emboîtés), alimentée par le calcul d'ensemble, avec le bilan du transfert. | à l'étude | D3 | Interface, CLI | | |
+| F-2D-007 | Utiliser un maillage non structuré ou adaptatif. | à l'étude | non placée | Interface, CLI | | |
 
 ### 4.3. Modèle 1D et emboîtement
 
@@ -173,9 +211,10 @@ Deux chantiers distincts, à ne pas confondre : un modèle en couches qui prolon
 | F-EXE-006 | Lancer une campagne de calculs indépendants sur sa machine et récupérer des résultats comparables, avec le temps et le coût de chacun. | à l'étude | C1 | CLI, API, MCP | | |
 | F-EXE-007 | Envoyer une campagne sur un cluster : lot produit par la CLI pour l'ordonnanceur du site, puis suivi, annulation, collecte et vérification. | à l'étude | C1 | CLI | | |
 | F-EXE-008 | Choisir la cible d'exécution depuis le studio : machine locale, serveur ou cluster. | à l'étude | non placée | Interface | | |
-| F-EXE-009 | Accélérer un calcul avec une carte graphique, à précision comparable. | à l'étude | D5 | CLI, API | | |
+| F-EXE-009 | Accélérer un calcul avec une carte graphique, à précision comparable, jusqu'à une vallée entière au pas des données de terrain. | à l'étude | D5 | Interface, CLI, API | | |
 | F-EXE-010 | Répartir un seul grand calcul sur plusieurs nœuds, si un cas réel dépasse un nœud. | à l'étude | D5 | CLI | | |
 | F-EXE-011 | Fournir un ordonnanceur de calcul propre à HydroFlow. | écarté | aucune | | | Section 5 |
+| F-EXE-012 | Lire une campagne comme un tout : enveloppes, fréquence de submersion, sensibilité aux paramètres. | à l'étude | C1 | Interface, CLI, MCP | | |
 
 ### 4.6. Studio et visualisation
 
@@ -191,9 +230,10 @@ Le studio est l'interface unique d'HydroFlow. Les choix du moteur de rendu, du c
 | F-STU-006 | Lire des courbes synchronisées avec la carte et le temps : hauteur et vitesse en un point, débit à travers une section. | prévu | D2 | Interface | Courbes égales aux séries exportées | `docs/design/` |
 | F-STU-007 | Tracer une coupe et un profil en long. | prévu | D2 | Interface | Test de bout en bout | `docs/design/` |
 | F-STU-008 | Choisir entre une vue en relief, signalée comme la vue d'un calcul 2D, et une vue plane légère pour une machine modeste. | à l'étude | D2 | Interface | | |
-| F-STU-009 | Afficher la carte des maxima atteints et les vecteurs de vitesse. | à l'étude | D2 | Interface | | |
-| F-STU-010 | Afficher un fond de carte et chercher un lieu, par des services externes que l'on peut couper. | à l'étude | D2 | Interface | | |
+| F-STU-009 | Afficher la carte des maxima atteints (hauteur, vitesse) sur la durée du calcul. | prévu | D2 | Interface | Carte égale aux maxima calculés depuis les champs exportés | `docs/design/` |
+| F-STU-010 | Afficher un fond de carte, par un service externe que l'on peut couper d'un geste. | prévu | D2 | Interface | Test : studio utilisable service coupé | `docs/design/` |
 | F-STU-011 | Rendre l'eau de façon photoréaliste. | écarté | aucune | | | Section 5 |
+| F-STU-012 | Afficher les vecteurs de vitesse et chercher un lieu par son nom. | à l'étude | D2 | Interface | | |
 
 ### 4.7. Comparaison et export
 
@@ -204,8 +244,8 @@ Le studio est l'interface unique d'HydroFlow. Les choix du moteur de rendu, du c
 | F-CMP-003 | Exporter les séries et les courbes en tableau (CSV). | prévu | D2 | Interface, CLI, API, MCP | Fichier relu par un outil tiers | `docs/guides/` |
 | F-CMP-004 | Exporter les champs calculés dans un format ouvert, lisible par les outils scientifiques et cartographiques courants. | prévu | D2 | Interface, CLI, API | Fichier relu par deux outils tiers | `docs/contracts/` |
 | F-CMP-005 | Exporter l'étude complète (fichier d'étude, références des données, manifeste) pour la rejouer ailleurs. | prévu | D2 | Interface, CLI, API | Rejeu sur une autre machine, mêmes empreintes | `docs/guides/` |
-| F-CMP-006 | Produire une synthèse d'étude reproductible : hypothèses, résultats clés, provenance, limites. | à l'étude | D6 | Interface, CLI, MCP | | |
-| F-CMP-007 | Superposer des mesures aux résultats calculés. | à l'étude | non placée | Interface | | |
+| F-CMP-006 | Produire une synthèse d'étude reproductible : hypothèses, résultats clés, provenance, limites, chaque chiffre renvoyant à son dossier de calcul. | à l'étude | C1 | Interface, CLI, MCP | | |
+| F-CMP-007 | Superposer des mesures aux résultats calculés. | à l'étude | D5 | Interface | | |
 | F-CMP-008 | Proposer d'autres formats d'export avant qu'un utilisateur en exprime le besoin. | écarté | aucune | | | Section 5 |
 
 ### 4.8. Ligne de commande (CLI)
@@ -238,7 +278,7 @@ Le MCP est la surface par laquelle un agent IA utilise HydroFlow. Il offre les m
 | F-MCP-004 | Recevoir des réponses bornées : résumés, séries de sondes et références vers les fichiers, jamais un champ entier dans la conversation. | prévu | D2 | MCP | Test de taille maximale des réponses | `docs/contracts/` |
 | F-MCP-005 | Voir le plan d'exécution, les ressources demandées et les hypothèses modifiées avant tout calcul coûteux ou toute modification durable. | prévu | D2 | MCP | Étude préparée et exécutée par un agent, comparée au parcours de l'interface | `docs/plans/d2.md` |
 | F-MCP-006 | Utiliser le MCP à distance, avec authentification et droits par étude. | à l'étude | non placée | MCP | | |
-| F-MCP-007 | Retrouver le journal de ce qu'un agent a fait sur une étude. | à l'étude | D6 | MCP, Interface | | |
+| F-MCP-007 | Retrouver le journal de ce qu'un agent a fait sur une étude. | à l'étude | C1 | MCP, Interface | | |
 | F-MCP-008 | Donner à un agent un accès libre au système de fichiers, aux secrets ou à un terminal. | écarté | aucune | | | Section 5 |
 
 ### 4.11. Traçabilité et qualité
@@ -246,12 +286,13 @@ Le MCP est la surface par laquelle un agent IA utilise HydroFlow. Il offre les m
 | Identifiant | Fonctionnalité | Statut | Phase | Surfaces | Preuve | Détail |
 |---|---|---|---|---|---|---|
 | F-QUA-001 | Retrouver pour chaque calcul un dossier immuable et autonome : étude exacte, version du moteur, empreintes des données, options, ressources utilisées, avertissements, état final. | prévu | D0 | CLI, API, MCP | Dossier relu et rejoué sans autre fichier | `docs/contracts/` |
-| F-QUA-002 | Rejouer une étude et retrouver les mêmes résultats, par la CLI comme par l'API (D0), et quel que soit le nombre de cœurs (D1). | prévu | D0 | CLI, API, MCP | Empreintes des champs égales | `docs/science/protocol.md` |
+| F-QUA-002 | Rejouer une étude et retrouver les mêmes résultats, par la CLI comme par l'API (D0), et quel que soit le nombre de cœurs (D1). Entre processeur et carte graphique, l'écart tient dans une tolérance déclarée. | prévu | D0 | CLI, API, MCP | Empreintes des champs égales | `docs/science/protocol.md` |
 | F-QUA-003 | Lire les diagnostics de chaque calcul : bilan de volume, hauteurs restées positives, pas de temps, avertissements expliqués (interface en D2). | prévu | D1 | Interface, CLI, API, MCP | Diagnostics recoupés par les cas de validation | `docs/science/models/` |
 | F-QUA-004 | Consulter la fiche de chaque modèle : équations, hypothèses, domaine de validité, limites connues (interface en D2). | prévu | D1 | Interface, CLI, MCP | Fiche vérifiée par un moyen indépendant de son auteur | `docs/science/models/` |
 | F-QUA-005 | Consulter la matrice et le rapport de validation : quel cas prouve quoi, réussi ou non, échecs conservés, et par quels moyens la vérification a été faite (interface en D2). | prévu | D1 | Interface, CLI, MCP | Matrice générée depuis les cas ; rapport versionné | `docs/science/validation.md` |
 | F-QUA-006 | Reconnaître partout un résultat partiel, non convergé ou échoué : il est marqué comme tel et ne reçoit jamais le rendu d'un résultat valide. | prévu | D2 | Interface, CLI, API, MCP | Test de bout en bout sur un calcul interrompu | `docs/design/` |
 | F-QUA-007 | Voir dans le studio ce qui est validé, ce qui sort du domaine de validité, et distinguer ce qui est mesuré, calculé ou supposé. | prévu | D2 | Interface | Écran conforme à sa maquette passée en revue | `docs/science/limits.md` |
+| F-QUA-008 | Rejouer soi-même toute la validation en une commande, et obtenir la matrice des cas réussis et échoués sur sa propre machine. | à l'étude | D1 | CLI | | |
 
 ### 4.12. Distribution et accès
 
@@ -310,9 +351,9 @@ Aucune de ces questions ne bloque le travail : chacune a une valeur par défaut 
 | Q3 | Site du premier démonstrateur et hypothèse de bathymétrie retenue. | F-PRJ-003, F-PRJ-006 | Porte R0 |
 | Q4 | Moteur de rendu, cadre d'interface et bibliothèque de courbes, tranchés par essais. | F-STU-002 à F-STU-010 | Porte R0 |
 | Q5 | Format des champs calculés, tranché par essai. | F-CMP-004, F-API-003 | Porte R0 |
-| Q6 | Ordre des phases après D2. Par défaut : D3, D5, D6, D4a, puis D4b. | Domaines 4.3 à 4.5 et 4.12 | Révisable à chaque entrée de phase |
+| Q6 | Ordre des phases après D2. Le cap (section 1.5) place la vitesse en premier : D5 et C1, puis D3 et D4a, D6 dès qu'un palier est atteint, D4b en essai. Les plans de `docs/plans/` portent encore l'ordre précédent et sont à reprendre à la clôture de D2. | Domaines 4.3 à 4.5 et 4.12 | Clôture de D2 |
 | Q7 | Maillage après D1. Par défaut : grille uniforme, jusqu'à mesure contraire. | F-2D-006 | Rouvert par un essai si le démonstrateur se révèle infaisable |
-| Q8 | Accélération par carte graphique : bibliothèque et précision, sur essai borné. | F-EXE-009 | Entrée de D5 |
+| Q8 | Accélération par carte graphique : bibliothèque et précision, sur essai borné. Un premier essai dès R0 permettrait de remplacer les cibles estimées de CAP-1 par des mesures. | F-EXE-009 | R0 pour l'essai, entrée de D5 pour le choix |
 | Q9 | Essai sur un cluster réel. Par défaut : preuve sur un ordonnanceur local, cluster réel sur décision du porteur. | F-EXE-007 | Sans échéance |
 | Q10 | Systèmes pris en charge par l'application de bureau et signature des installateurs. | F-DIS-003, F-DIS-004 | Avant D6 |
 | Q11 | Licence, dépôt public ou privé, nom public du produit. | Tout le produit | Avant toute démonstration externe |
@@ -330,6 +371,6 @@ Ces règles valent pour tous les agents et sont reprises dans `AGENTS.md`.
 7. **Qui change un statut.** Le passage à `prévu` se fait à une porte de phase, pour les seules capacités inscrites au plan de la phase. Une idée nouvelle d'un agent reste `à l'étude`. Seul le porteur fait entrer en `prévu` une capacité absente du plan, ou écarte une ligne ; il peut changer n'importe quel statut à tout moment.
 8. **`prévu` reste court.** Il est réservé au périmètre engagé : aujourd'hui jusqu'à D2, ensuite la phase en cours et la suivante. Au-delà, une ligne `à l'étude` par capacité, sans détail.
 9. **Un identifiant est définitif.** Il n'est ni renuméroté ni réutilisé. Une ligne refusée reste dans le catalogue avec le statut `écarté`.
-10. **Une ligne par fonctionnalité, écrite pour l'utilisateur.** Pas de nom de technologie tant que le choix est ouvert, pas de mode d'emploi, pas d'équation, pas de chiffre de résultat. Si un domaine déborde, son détail part dans `docs/product/<domaine>.md` et ce document garde la ligne et le lien.
+10. **Une ligne par fonctionnalité, écrite pour l'utilisateur.** Pas de nom de technologie tant que le choix est ouvert, pas de mode d'emploi, pas d'équation, pas de chiffre de résultat. Les cibles chiffrées vivent dans la section 1.5 et nulle part ailleurs. Si un domaine déborde, son détail part dans `docs/product/<domaine>.md` et ce document garde la ligne et le lien.
 11. **Aucun nom de personne, de client ou de prospect** n'apparaît dans ce document.
 12. **Un contrôle automatique vérifie ce document** à chaque changement : identifiants bien formés et uniques, statut dans le vocabulaire, phase dans la liste, preuve présente et lien valide pour chaque ligne `livré`, et tout identifiant cité ailleurs dans le dépôt existe ici.
