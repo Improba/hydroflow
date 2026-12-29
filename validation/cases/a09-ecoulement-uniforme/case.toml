@@ -3,7 +3,7 @@
 schema = 1
 id = "a09-ecoulement-uniforme"
 title = "Uniform flow down an inclined plane"
-proves = "Uniform flow at Manning normal depth is preserved to roundoff, including the boundary cells."
+proves = "After 100 steps from Manning normal flow, longitudinal velocity agrees with its normal-depth value to roundoff in both orientations, including the open boundary cells."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
@@ -44,7 +44,7 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "exact"
 source = "projet2026solutions"
-note = "Analytical Manning equilibrium averages on 50 cells. The discrete fixed-point diagnostic includes both open ends."
+note = "The project selects the inclined-strip parameters and derives normal depth from the Manning equilibrium in SWASHES. The discrete final-velocity diagnostic includes both open ends. See validation/reports/gates/r0/invariant-freeze/README.md."
 files = [
   { path = "validation/references/analytic/data/uniform_flow_50.csv", sha256 = "71ff365f8fec0890df25f92b180dd833363dd800467be11f675b2effec7f93ff" },
 ]

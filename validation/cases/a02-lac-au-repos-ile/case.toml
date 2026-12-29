@@ -34,7 +34,7 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "A well-balanced wetting and drying scheme preserves the exact initial state."
+note = "The project fixture adds an emergent cone and block to the A01 closed bed. The initial lake at rest is a discrete equilibrium and its fixed initial dry mask is part of the evidence. See validation/reports/gates/r0/invariant-freeze/README.md."
 
 [[metric]]
 name = "max-surface-deviation"

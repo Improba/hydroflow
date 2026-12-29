@@ -1,0 +1,91 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "l02-thacker-dix-periodes-invariants"
+title = "Planar and radial Thacker oscillations over ten periods (exact controls)"
+proves = "Each closed basin conserves its own initial volume through ten periods."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "standard"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+grid = "square"
+cells_x = 200
+cells_y = 200
+cell_size_m = 0.02
+domain_x_m = 4.0
+domain_y_m = 4.0
+boundaries = "wall"
+coordinate_origin = "Domain corner (0, 0); cell-center coordinates x and y in meters"
+gravity_m_s2 = 9.81
+reference_modules = ["thacker_planar", "thacker_radial"]
+planar_param_a = 1.0
+planar_param_eta = 0.5
+planar_param_h0 = 0.1
+planar_period_s = 4.485701465466374
+radial_param_a = 1.0
+radial_param_h0 = 0.1
+radial_param_r0 = 0.8
+radial_period_s = 2.242850732733187
+periods = 10
+planar_final_time_s = 44.857014654663736
+planar_reference_artifact = "thacker_planar_200_10p.csv"
+planar_reference_sha256 = "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392"
+radial_final_time_s = 22.428507327331868
+radial_reference_artifact = "thacker_radial_200_10p.csv"
+radial_reference_sha256 = "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da"
+bed_sampling = "cell-center"
+initial_state_rule = "Initial cell averages of h, qx and qy from the module"
+output_interval_rule = "Sample every tenth of a period for the amplitude and total variation metrics"
+friction = "none"
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "exact"
+source = "delestre2013swashes"
+note = "Shared interior mass fluxes cancel and wall mass flux is zero in both closed basins. Use the same verified initial fields and completed trajectories as l02-thacker-dix-periodes. At planar initialization the zero-area tangent cell at zero-based (iy, ix) = (85, 173) is exactly dry. Set its h, qx and qy to zero. Reject a negative initializer average anywhere without verified exact dryness. Preserve the raw analytical artifacts. See validation/reports/gates/r0/ten-periods/README.md."
+files = [
+  { path = "validation/references/analytic/thacker_planar.py", sha256 = "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77" },
+  { path = "validation/references/analytic/thacker_radial.py", sha256 = "57324d7630c8799230734696a1d531081c164602a46b9dd68c8628f7bbd151af" },
+  { path = "validation/references/requirements.txt", sha256 = "a60a07cd480fdc014b4e12c1ef24c01c4e7db82acbd3da2e33a5ef9c653b60c1" },
+]
+
+[[metric]]
+name = "volume-drift-planar"
+description = "Maximum abs(V_n - V_0) / V_0 from initialization through all accepted planar steps, using the planar run's finite positive initial volume. Accurately sum the stored depths before multiplying by the cell area."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-10
+basis = "floating-point"
+justification = "Round 10 x 7504 planar SRM replay steps x 2^-52 upward to a power of ten. The fixed budget covers up to 45035 accepted updates. A longer run exceeds this budget's assumptions."
+
+[[metric]]
+name = "volume-drift-radial"
+description = "Maximum abs(V_n - V_0) / V_0 from initialization through all accepted radial steps, using the radial run's finite positive initial volume. Accurately sum the stored depths before multiplying by the cell area."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round 10 x 2538 radial SRM replay steps x 2^-52 upward to a power of ten. The fixed budget covers up to 4503 accepted updates. A longer run exceeds this budget's assumptions."
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

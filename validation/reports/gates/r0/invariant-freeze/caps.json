@@ -1,0 +1,60 @@
+{
+  "order1_max": {
+    "a01-lac-au-repos-immerge": {
+      "max-discharge": 1e-11,
+      "max-surface-deviation": 1e-11
+    },
+    "a02-lac-au-repos-ile": {
+      "max-depth-initially-dry": 1e-11,
+      "max-discharge": 1e-11,
+      "max-surface-deviation": 1e-11,
+      "min-depth": 0.0
+    },
+    "a03-conservation-volume": {
+      "min-depth": 0.0,
+      "volume-drift": 1e-11
+    },
+    "a04-symetries": {
+      "asymmetry-mirror-x": 1e-12,
+      "asymmetry-mirror-y": 1e-12,
+      "asymmetry-transpose": 1e-12
+    },
+    "a05-rupture-fond-mouille-invariants": {
+      "transposition": 1e-14
+    },
+    "a06-rupture-fond-sec-invariants": {
+      "min-depth": 0.0,
+      "transposition": 1e-14
+    },
+    "a09-ecoulement-uniforme": {
+      "velocity-relative-error": 1e-12
+    },
+    "a10-mise-au-repos-invariants": {
+      "sign-changes": 0.0
+    },
+    "a11-thacker-plan-invariants": {
+      "min-depth": 0.0,
+      "volume-drift": 1e-12
+    },
+    "l02-thacker-dix-periodes-invariants": {
+      "volume-drift-planar": 1e-10,
+      "volume-drift-radial": 1e-11
+    },
+    "l07-robustesse": {
+      "min-depth": 0,
+      "non-finite-count": 0,
+      "volume-drift": 1e-11
+    },
+    "l08-identite-fils": {
+      "hash-mismatch-count": 0.0
+    },
+    "l09-batiment-isole": {
+      "first-step-flank-depth-error": 1e-14,
+      "negative-depth": 0.0,
+      "roof-depth": 0.0,
+      "roof-discharge": 0.0,
+      "volume-drift": 1e-13
+    }
+  },
+  "scope": "archived pre-engine controls"
+}

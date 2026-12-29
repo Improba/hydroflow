@@ -3,7 +3,7 @@
 schema = 1
 id = "a04-symetries"
 title = "Symmetries of a circular dam break"
-proves = "A centered circular dam break preserves its transposition and reflection symmetries in x and y to roundoff."
+proves = "Depth in the centered circular dam break preserves transposition and both coordinate reflections to roundoff."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
@@ -35,7 +35,7 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "The initial state is invariant under transposition and reflections in x and y. The scheme preserves those symmetries to roundoff (limit S-12)."
+note = "Project fixture with an exactly symmetric index mask and flat bed. The three observables test discrete depth symmetry (limit S-12). See validation/reports/gates/r0/invariant-freeze/README.md."
 
 [[metric]]
 name = "asymmetry-transpose"
