@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
-# Seul point d'entrée des profils de validation (lot R-B1).
-#
-# Sans moteur, chaque cas prêt est rapporté au verdict waiting-engine et chaque brouillon au
-# verdict draft-not-counted. Avec cargo, les sources sont identifiées par leur contenu.
-# Le build est hors réseau par défaut (CARGO_NET_OFFLINE=true, surchargeable).
-# Sans cargo, le binaire existant sert, avec un avertissement.
+# Common entry point for scientific checks and local software verification.
 set -euo pipefail
 unset CDPATH
 
 usage() {
     cat <<'EOF'
-usage :
-  scripts/validate.sh --list                  liste tous les cas
-  scripts/validate.sh <profil> --list         liste les cas qui tournent dans ce profil
-  scripts/validate.sh <profil> [--case <id>]  contrôle les cas, puis écrit le rapport
-profils : smoke, rapide, standard, etendu, campagne
-rapports : validation/reports/<profil>.json, ou validation/reports/partial/ avec --case
+Usage
+  scripts/validate.sh --list
+  scripts/validate.sh <scientific profile> [--list | --case <id>]
+  scripts/validate.sh logiciel [--list]
+
+Scientific profiles are smoke, rapide, standard, etendu and campagne.
+Local software verification requires Docker. See validation/reports/logiciel.md.
 EOF
 }
 
@@ -79,6 +75,15 @@ if [ -z "$cargo_bin" ] && [ -n "${HOME:-}" ] && [ -x "$HOME/.cargo/bin/cargo" ];
     PATH="$HOME/.cargo/bin:$PATH"
     cargo_bin="$HOME/.cargo/bin/cargo"
 fi
+if [[ "$profile" == logiciel ]]; then
+    [[ -z "$case_id" ]] || fail "the software profile does not accept --case"
+    if (( list )); then
+        printf '%s\n' cleanup-git cleanup-docker-lot cleanup-docker-phase cli-http-parity archive-replay
+        exit 0
+    fi
+    exec python3 -B scripts/software/profile.py
+fi
+
 source_digest() {
     python3 - <<'PYTHON'
 import hashlib
