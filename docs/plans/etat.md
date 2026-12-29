@@ -7,7 +7,7 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 
 ## Current phase
 
-[D0 foundations](d0.md) entered on 29 December 2026. The synthetic engine and run archive are available. Shared operations are available. The command line and HTTP service are in development.
+[D0 foundations](d0.md) entered on 29 December 2026. The synthetic engine and run archive are available. Shared operations are available. The CLI is available. The HTTP service is under review.
 See the archived closeouts for [S0](archive/s0.md#12-closeout) and
 [R0](archive/r0.md#13-closeout), including the [R0 work item history](archive/r0.md#work-item-history).
 
@@ -20,7 +20,7 @@ See the archived closeouts for [S0](archive/s0.md#12-closeout) and
 | D0-3 | Stub engine | D0-2 | complete | [27](https://github.com/Improba/hydroflow/pull/27) |
 | D0-4 | Run directory storage | D0-2 | complete | [28](https://github.com/Improba/hydroflow/pull/28) |
 | D0-5 | Use cases and subprocess execution | D0-3, D0-4 | complete | [29](https://github.com/Improba/hydroflow/pull/29) |
-| D0-6 | Command line | D0-5 | in progress | `feat/lot/cli` |
+| D0-6 | Command line | D0-5 | complete | [30](https://github.com/Improba/hydroflow/pull/30) |
 | D0-7 | Server and API | D0-5 | in progress | `feat/lot/server` |
 | D0-8 | Local MCP | D0-5 and D0-7 for HTTP integration | pending | |
 | D0-9 | Minimal frontend and `front` job | D0-7 | pending | |

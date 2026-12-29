@@ -92,3 +92,5 @@ fails even when the example can still be decoded. Keep the tests for
 rejected values alongside valid examples whenever a constraint changes.
 
 See the [run directory layout](run-directory.md) for storage, checks and replay.
+
+The [local API](http.md) exposes the shared operations over HTTP.

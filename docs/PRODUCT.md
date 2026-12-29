@@ -275,9 +275,9 @@ The other areas list capabilities available through the CLI in the Surfaces colu
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-API-001 | Control the engine through a documented, versioned local HTTP API with the same operations as the CLI. | planned | D0 | API | CLI and API hashes match, and the published API description is checked against the code | `docs/contracts/` |
-| F-API-002 | Track a run through progress events, without polling. | planned | D0 | API | Test on the dummy case | `docs/contracts/` |
-| F-API-003 | Retrieve large results separately as binary data by reference and hash. | planned | D0 | API | Test that text responses contain no fields | `docs/contracts/` |
+| F-API-001 | Control the engine through a documented, versioned local HTTP API with the same operations as the CLI. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
+| F-API-002 | Track a run through progress events, without polling. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
+| F-API-003 | Retrieve large results separately as binary data by reference and hash. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
 
 ### 4.10. MCP (AI agents)
 

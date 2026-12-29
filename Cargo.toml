@@ -4,6 +4,7 @@ members = [
     "crates/hydroflow-cli",
     "crates/hydroflow-engine",
     "crates/hydroflow-model",
+    "crates/hydroflow-server",
     "crates/hydroflow-store",
     "xtask",
 ]
