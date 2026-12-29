@@ -1,0 +1,74 @@
+# Synthetic parameter choices for analytical checks only. Independent review pending.
+schema = 1
+id = "l10-manufactured-vortex"
+title = "Manufactured vortex pair over a curved bed"
+proves = "Measures convergence of depth and both discharges when bed forces balance nonlinear transport."
+family = "convergence-order"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "bc-wall"]
+
+[setup]
+grid = "square"
+cells_per_side = [16, 32, 64]
+side_m = 20.0
+domain_rule = "0 <= x,y <= L = side_m, dx = dy = L/N, N = cells_per_side"
+boundaries = "wall"
+gravity_m_s2 = 9.81
+depth_m = 1.0
+peak_froude = 0.2
+scales = "H = depth_m, g = gravity_m_s2, U = peak_froude * sqrt(g*H), V = U/2"
+phases = "X = pi*x/L, Y = 2*pi*y/L"
+bed_formula_m = "-(U^2*sin(X)^2 + V^2*sin(Y)^2)/(2*g)"
+bed_sampling = "cell-center"
+exact_state = "h = H, qx = H*U*sin(X)*cos(Y), qy = -H*V*cos(X)*sin(Y)"
+initial_state_rule = "Analytical cell averages of exact_state, steady throughout"
+friction = "none"
+final_time_s = 1.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "projet2026vortex"
+note = "At cell centers multiply both exact discharges by sinc(pi/(2*N))*sinc(pi/N), sinc(a) = sin(a)/a."
+files = [
+  { path = "validation/reports/gates/r0/manufactured/balance.py", sha256 = "c63b4797a988f36400abe7639e8223c01d309ae74947cbcd425223a63133b236" },
+]
+
+[[metric]]
+name = "order-depth"
+description = "Minimum adjacent log2(E_N / E_2N) for area-integrated absolute depth error at final time."
+unit = "1"
+kind = "order"
+quantity = "depth"
+norm = "l1"
+grids = [16, 32, 64]
+
+[[metric]]
+name = "order-discharge-x"
+description = "Minimum adjacent log2(E_N / E_2N) for area-integrated absolute qx cell-mean error at final time."
+unit = "1"
+kind = "order"
+quantity = "discharge-x"
+norm = "l1"
+grids = [16, 32, 64]
+
+[[metric]]
+name = "order-discharge-y"
+description = "Minimum adjacent log2(E_N / E_2N) for area-integrated absolute qy cell-mean error at final time."
+unit = "1"
+kind = "order"
+quantity = "discharge-y"
+norm = "l1"
+grids = [16, 32, 64]
+
+[verification]
+by = "Codex, author checks only"
+model = "GPT-6"
+date = "2026-12-29"
+covers = ["format"]

@@ -1,0 +1,117 @@
+# R-B2 synthetic draft. The thresholds require independent written review.
+
+schema = 1
+id = "l09-batiment-isole"
+title = "Moving flow past an isolated raised-bed building"
+proves = "A grid-aligned emergent footprint stays dry and at zero discharge in moving water. The flow responds at the obstruction, conserves volume and preserves nonnegative depth."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "rapide"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+grid = "square"
+cells_x = 16
+cells_y = 12
+cell_size_m = 1.0
+coordinate_origin = "Domain corner (0, 0); cell centers at ((i + 0.5) dx, (j + 0.5) dy); zero-based i, j"
+bed_sampling = "cell-center"
+footprint_x_m = [7.0, 9.0]
+footprint_y_m = [4.0, 8.0]
+footprint_rule = "Both coordinate intervals are lower inclusive and upper exclusive."
+floor_elevation_m = 0.0
+roof_elevation_m = 64.0
+initial_floor_depth_m = 0.25
+initial_roof_depth_m = 0.0
+initial_floor_velocity_m_s = [0.25, 0.0]
+initial_roof_velocity_m_s = [0.0, 0.0]
+boundaries = "wall"
+friction = "none"
+gravity_m_s2 = 9.81
+steps = 40
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "exact"
+note = "Synthetic binary-exact geometry and initial fields. The closed basin initially holds 46 m3, below the 64 m3 needed to reach roof height in even one floor cell. Each roof face has zero mass flux, and neighboring flat faces initially carry h u. See validation/reports/gates/r0/isolated-building/README.md."
+
+[[metric]]
+name = "volume-drift"
+description = "Maximum abs(V_k - 46) / 46 over steps 0 through 40, using accurate summation of stored depths in all cells times cell area."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-13
+basis = "floating-point"
+justification = "Round 10 x 40 updates x binary64 epsilon up to the next power of ten, with an accurately summed volume."
+
+[[metric]]
+name = "negative-depth"
+description = "Maximum max(0, -h) over all cells and steps 0 through 40."
+unit = "m"
+kind = "scalar"
+observable = "negative-depth-part"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0
+basis = "floating-point"
+justification = "A nonnegative stored depth has an exactly zero negative part."
+
+[[metric]]
+name = "roof-depth"
+description = "Maximum absolute stored depth over the fixed roof footprint and steps 0 through 40, including values below the velocity cutoff."
+unit = "m"
+kind = "scalar"
+observable = "max-absolute-roof-depth"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0
+basis = "floating-point"
+justification = "The dry emergent-step branch and dry-dry faces give exact zero mass fluxes on every side of each initially empty roof cell."
+
+[[metric]]
+name = "roof-discharge"
+description = "Maximum absolute qx or qy over the same roof cells and times, using the stored discharges."
+unit = "m2/s"
+kind = "scalar"
+observable = "max-absolute-roof-discharge-component"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0
+basis = "floating-point"
+justification = "Dry-dry and emergent-step faces give exact zero momentum flux on the dry side and the dry-depth rule zeros discharge."
+
+[[metric]]
+name = "first-step-flank-depth-error"
+description = "Maximum absolute depth error at the west and east floor cells sharing an x-face with the roof after the first update, against h0 plus or minus dt0 h0 u0 / dx as derived in the reference."
+unit = "m"
+kind = "scalar"
+observable = "first-step-flank-depth-error"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-14
+basis = "floating-point"
+justification = "Round 32 x binary64 epsilon x 1 m upward to a power of ten for one time-step evaluation, flux evaluation and update on the binary-exact initial fields."
+
+[verification]
+by = "R-B2 preparation agent"
+model = "Codex (GPT-6)"
+date = "2026-12-29"
+covers = ["format"]

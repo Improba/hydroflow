@@ -472,6 +472,12 @@ See `docs/science/couplages-etat-de-l-art.md` for detailed findings with the sam
 - **Status**: cross-checked derivation. The independent reviewer (another model provider) derived each solution again from the equations, compared it with the module and substituted it back into the equations, with a negative control (`validation/references/residuals/`, 29 December 2026).
 - **Use in HydroFlow**: References for cases `a09`, `a10`, `a12` and `l04`.
 
+#### `projet2026vortex`
+
+- **Reference**: Original synthetic construction of a steady pair of vortices. The prescribed velocity fixes a balancing bed, without extra forcing. See the [manufactured reference](../../validation/reports/gates/r0/manufactured/README.md).
+- **Status**: cross-checked derivation by same-author symbolic substitution with altered inputs. Independent review is pending. This checks the continuous equations. It supplies no minimum convergence order.
+- **Use in HydroFlow**: Supplemental manufactured solution for L10. Physical representativeness and numerical thresholds are outside this derivation.
+
 #### `projet2026oracle`
 
 - **Reference**: The independent reviewer's oracle, written first in 1D and then in 2D from the papers (`audusse2004hydrostatic`, `chen2017reconstruction`, `xia2017srm`, `delestre2013swashes`) without reading the model sheet or the engine. Outputs include `validation/reports/gates/r0/schema-2d/` and the error levels underlying the corpus thresholds.
