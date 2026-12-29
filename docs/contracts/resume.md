@@ -72,6 +72,9 @@ continuations. A demanding study can reach this limit before its end time.
    run with `resumed_from` and its own runtime allowance. The parent stays
    immutable. To continue after another interruption, use the new ID.
 
+The [restart checks](../../validation/reports/gates/d1/restart/README.md)
+record two Linux signal interruptions and a deadline replay.
+
 The checkpoint contains versioned JSON in `checkpoints/latest.bin`.
 Round-trip binary64 parsing preserves the accepted clock, depth and both
 discharges, cumulative boundary volumes, warning history and diagnostic

@@ -1,0 +1,57 @@
+c7934f6f23ecfea6a238977b2f0c5b9bfbe3cd05
+cargo test -p xtask --bin xtask export_water_column_for_diagnostics -- --ignored --nocapture
+running 1 test
+A03 study SHA-256 739e00f18f79aa83bc1b041d770fd939ccab9a53e157675da7834111907c1aa0
+test execution::wet::manning::tests::export_water_column_for_diagnostics ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.01s
+739e00f18f79aa83bc1b041d770fd939ccab9a53e157675da7834111907c1aa0  .work/a03.json
+cargo test -p hydroflow-app --lib a03_diagnostics -- --ignored --nocapture
+running 1 test
+A03 diagnostics {"elapsed_s":48.21123400356792,"step_count":500,"initial_volume_m3":1259.2,"final_volume_m3":1259.2,"inflow_m3":0.0,"outflow_m3":0.0,"backflow_m3":0.0,"residual_m3":0.0,"volume_scale_m3":1259.2,"relative_residual":0.0,"max_abs_residual_m3":0.0,"max_residual_step":0,"max_residual_scale_m3":1259.2,"min_depth_m":0.0,"min_dt_s":0.051420611514773285,"median_dt_s":0.10010390071471598,"affected_volume_fraction":0.014081784539400248,"max_affected_volume_fraction":0.03168804447223925} initial-volume-scaled max drift 0e0
+test worker::diagnostics::tests::a03_diagnostics_match_independent_smoke_trace ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.49s
+cargo test -p hydroflow-engine --test restart
+running 7 tests
+test a_restore_cannot_reset_the_global_step_cap ... ok
+test a_knot_one_ulp_before_an_output_cannot_skip_the_output ... ok
+test stationary_updates_keep_the_clock_and_project_only_on_initialization ... ok
+test no_period_and_legacy_solve_match_including_last_balance ... ok
+test invalid_checkpoints_are_rejected_before_observation ... ok
+test stopping_at_a_knot_precedes_validation_of_the_following_step ... ok
+test every_interruption_reproduces_absolute_times_fields_and_boundary_history ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test -p hydroflow-app --test restart -- --test-threads=1 --nocapture
+running 7 tests
+test boundaries::backflow_is_published_as_a_subset_of_inflow ... ok
+test boundaries::incompatible_inlet_reports_the_equation_failure_and_keeps_initial_diagnostics ... ok
+test cancelling_a_hydraulic_run_leaves_no_resumable_checkpoint ... ok
+test deadline_publishes_a_checkpoint_and_resume_gets_a_new_budget ... 1 ms deadline interrupted at 0.03195369061229367 s (1 updates); fresh budget advanced to 0.09590638294070114 s (3 updates)
+ok
+test resume_rejects_modified_checkpoints_and_mismatched_provenance ... ok
+test sigterm_resume_matches_an_uninterrupted_run ... SIGTERM interrupted at 2.09734294390435316 s after 66 updates with 2 frames; checkpoint SHA-256 c8d364869b414a77fd32f46987434cf5ac280bfb58164cc8318ebec247bf3cbd
+Matching outputs: 17 frames, 55 field artefacts and 287 diagnostic samples
+Final depth SHA-256 98be8b727a305e82e6983c241d8874005c4867b805c68964809a72f8013f5402; series SHA-256 f73bfb194f07dc306fba46fb71fa4f450cb3302a9f4a4d0c0f34072b56fa2af3; maxima SHA-256 25da90f6c0e30d354b19f11d4082f45696259f33f462e60315ebbd343d0593c5
+Identical diagnostics {"elapsed_s":32.0,"step_count":998,"initial_volume_m3":1140.8203125,"final_volume_m3":1284.695855122389,"inflow_m3":143.8755426223902,"outflow_m3":0.0,"backflow_m3":0.0,"residual_m3":-1.1652900866465643e-12,"volume_scale_m3":1284.695855122389,"relative_residual":9.070552240051796e-16,"max_abs_residual_m3":1.2505552149377763e-12,"max_residual_step":991,"max_residual_scale_m3":1283.6110987342686,"min_depth_m":1.0,"min_dt_s":0.001888029560561888,"median_dt_s":0.03237132909615026,"affected_volume_fraction":0.0,"max_affected_volume_fraction":0.0}
+ok
+test visibility::shared_roots_never_present_hydraulic_runs_as_synthetic ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.12s
+cargo test -p hydroflow-app --test restart -- --test-threads=1 --nocapture
+running 7 tests
+test boundaries::backflow_is_published_as_a_subset_of_inflow ... ok
+test boundaries::incompatible_inlet_reports_the_equation_failure_and_keeps_initial_diagnostics ... ok
+test cancelling_a_hydraulic_run_leaves_no_resumable_checkpoint ... ok
+test deadline_publishes_a_checkpoint_and_resume_gets_a_new_budget ... 1 ms deadline interrupted at 0.03195369061229367 s (1 updates); fresh budget advanced to 0.09590638294070114 s (3 updates)
+ok
+test resume_rejects_modified_checkpoints_and_mismatched_provenance ... ok
+test sigterm_resume_matches_an_uninterrupted_run ... SIGTERM interrupted at 2.03244374644889669 s after 64 updates with 2 frames; checkpoint SHA-256 477aca55d08bb2daee1aad922a563abe17db1b7ee52cb0bd82c3030d26685b90
+Matching outputs: 17 frames, 55 field artefacts and 287 diagnostic samples
+Final depth SHA-256 98be8b727a305e82e6983c241d8874005c4867b805c68964809a72f8013f5402; series SHA-256 f73bfb194f07dc306fba46fb71fa4f450cb3302a9f4a4d0c0f34072b56fa2af3; maxima SHA-256 25da90f6c0e30d354b19f11d4082f45696259f33f462e60315ebbd343d0593c5
+Identical diagnostics {"elapsed_s":32.0,"step_count":998,"initial_volume_m3":1140.8203125,"final_volume_m3":1284.695855122389,"inflow_m3":143.8755426223902,"outflow_m3":0.0,"backflow_m3":0.0,"residual_m3":-1.1652900866465643e-12,"volume_scale_m3":1284.695855122389,"relative_residual":9.070552240051796e-16,"max_abs_residual_m3":1.2505552149377763e-12,"max_residual_step":991,"max_residual_scale_m3":1283.6110987342686,"min_depth_m":1.0,"min_dt_s":0.001888029560561888,"median_dt_s":0.03237132909615026,"affected_volume_fraction":0.0,"max_affected_volume_fraction":0.0}
+ok
+test visibility::shared_roots_never_present_hydraulic_runs_as_synthetic ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.15s
