@@ -22,7 +22,8 @@ debug = 0
 
 # Exercise the numerical kernel within the same smoke budget on hosted runners.
 [profile.ci.package.hydroflow-engine]
-opt-level = 2
+opt-level = 3
+codegen-units = 1
 
 # Check every hydraulic state, including the dense zonal-friction traces.
 [profile.ci.package.xtask]
