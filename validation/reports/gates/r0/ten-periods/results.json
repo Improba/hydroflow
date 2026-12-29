@@ -1,0 +1,341 @@
+{
+  "inputs": {
+    "case_sha256": "4d6da6b56e027415aaa9688252e6320d831e89c16c082e68a50ad1bda0c051ea",
+    "pinned_sources": {
+      "validation/references/analytic/thacker_planar.py": "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77",
+      "validation/references/analytic/thacker_radial.py": "57324d7630c8799230734696a1d531081c164602a46b9dd68c8628f7bbd151af",
+      "validation/references/requirements.txt": "a60a07cd480fdc014b4e12c1ef24c01c4e7db82acbd3da2e33a5ef9c653b60c1"
+    },
+    "dependencies": {
+      "numpy": "2.6.0",
+      "scipy": "1.18.1",
+      "sympy": "1.14.0"
+    },
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39"
+  },
+  "oracle_sha256": {
+    "oracle1d.py": "88971768d3df0b03805db36fe7bbd0e0fb3ba682194e629c837fcfae30b9c298",
+    "oracle2d.py": "020abe5b88110d8a94fd41bc1fbb481393748ed62cb8415c10563bdf1d5f8a26"
+  },
+  "planar": {
+    "artifact": {
+      "filename": "thacker_planar_200_10p.csv",
+      "regenerations_sha256": [
+        "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392",
+        "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392"
+      ],
+      "modified_csv_sha256": "76721c9d591b38477912a4716b3b3058a738f49bc21e9614826a94a194d43492",
+      "rows": 40000
+    },
+    "initial_quadrature_residue": [
+      {
+        "cell_yx": [
+          85,
+          173
+        ],
+        "raw_state": [
+          -5.325813560709466e-47,
+          0.0,
+          -3.729971083792174e-47
+        ],
+        "nearest_distance_squared_m2": "1"
+      }
+    ],
+    "controls": {
+      "analytic": {
+        "closed_form_volume_m3": 0.15707963267948966,
+        "metrics": {
+          "l1-depth-planar": 0.0,
+          "volume-drift-planar": 1.7669748230352865e-16,
+          "amplitude-drift-planar": 4.093957595152631e-08,
+          "total-variation-excess-planar": 0.0,
+          "tied_row_tv_maxima_m": [
+            0.0,
+            0.0
+          ],
+          "center_of_mass_radius_max_m": 0.500000020469788,
+          "tied_central_depth_ranges_m": [
+            0.002793604493335322,
+            0.00279360449333442,
+            0.0027936044933338094,
+            0.002793604493334448
+          ],
+          "amplitude_target": 0.5
+        },
+        "max_relative_volume_error": 3.5339496460705744e-16
+      },
+      "terminal_depth_wrong_phase": {
+        "source_tick": 98,
+        "l1_depth_m3": 0.15005473422141097
+      },
+      "frozen_amplitude": {
+        "relative_amplitude_error": 1.0
+      },
+      "surface_ripple": {
+        "affected_cells": 70,
+        "tv_excess_m_by_row": [
+          2.6200000000000245,
+          0.0
+        ]
+      },
+      "transient_volume_loss": {
+        "removed_cell_yx": [
+          99,
+          124
+        ],
+        "time_s": [
+          0.0,
+          0.2242850732733187,
+          0.4485701465466374
+        ],
+        "volumes_m3": [
+          0.1570796326794897,
+          0.15703964334615636,
+          0.1570796326794897
+        ],
+        "max_relative_drift": 0.00025458000283809366,
+        "output_only_relative_drift": 0.0
+      }
+    },
+    "srm": {
+      "metrics": {
+        "l1-depth-planar": 0.06756765178843357,
+        "volume-drift-planar": 1.7669748230352865e-16,
+        "amplitude-drift-planar": 0.007988209539210755,
+        "total-variation-excess-planar": 0.03978166675067166,
+        "tied_row_tv_maxima_m": [
+          0.03978166675067166,
+          0.03879179237370289
+        ],
+        "center_of_mass_radius_max_m": 0.5039941047696054,
+        "tied_central_depth_ranges_m": [
+          0.003103384261530215,
+          0.0034441709296488404,
+          0.004056418471920467,
+          0.003104467326368446
+        ],
+        "amplitude_target": 0.5
+      },
+      "volume": {
+        "steps": 7504,
+        "initial_volume_m3": 0.1570796326794897,
+        "worst": {
+          "relative": 1.7669748230352865e-16,
+          "time_s": 2.691420879279824,
+          "step": 441
+        },
+        "unrounded_budget": 1.666222715357435e-11,
+        "candidate_max": 1e-10,
+        "basis": "floating-point",
+        "scale": 1,
+        "accepted_steps_per_output_interval_min_max": [
+          69,
+          80
+        ]
+      },
+      "samples_count": 101,
+      "samples_sha256": "9e37c995e0918838b974794b54db45dd0b5c69ca779ba14b2b00e0254ea8d77d"
+    },
+    "audusse": {
+      "metrics": {
+        "l1-depth-planar": 0.125118720425405,
+        "volume-drift-planar": 1.7669748230352865e-16,
+        "amplitude-drift-planar": 0.38709924736476053,
+        "total-variation-excess-planar": 0.032201739988918246,
+        "tied_row_tv_maxima_m": [
+          0.032201739988918246,
+          0.03197155384149429
+        ],
+        "center_of_mass_radius_max_m": 0.30645037631761973,
+        "tied_central_depth_ranges_m": [
+          0.0020859762801525017,
+          0.0018905968453140493,
+          0.0022283559705258416,
+          0.0014303078752114784
+        ],
+        "amplitude_target": 0.5
+      },
+      "volume": {
+        "steps": 6667,
+        "initial_volume_m3": 0.1570796326794897,
+        "worst": {
+          "relative": 1.7669748230352865e-16,
+          "time_s": 2.500168626906575,
+          "step": 396
+        },
+        "unrounded_budget": 1.4803713810351837e-11,
+        "candidate_max": 1e-10,
+        "basis": "floating-point",
+        "scale": 1,
+        "accepted_steps_per_output_interval_min_max": [
+          61,
+          74
+        ]
+      },
+      "samples_count": 101,
+      "samples_sha256": "9fcd58d9a29ebca8e661e7feaefbd28ee87ea45d29d987f550da24f1a31deac4"
+    }
+  },
+  "radial": {
+    "artifact": {
+      "filename": "thacker_radial_200_10p.csv",
+      "regenerations_sha256": [
+        "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da",
+        "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da"
+      ],
+      "modified_csv_sha256": "5287e9b54ba191e7a94e3cc749e6c3b88bacfb722ab47e15d07a0e1326910cb7",
+      "rows": 40000
+    },
+    "initial_quadrature_residue": [],
+    "controls": {
+      "analytic": {
+        "closed_form_volume_m3": 0.15707963267948966,
+        "metrics": {
+          "l1-depth-radial": 0.0,
+          "volume-drift-radial": 8.834874115176437e-16,
+          "amplitude-drift-radial": 0.0,
+          "total-variation-excess-radial": 0.0,
+          "tied_row_tv_maxima_m": [
+            0.0,
+            0.0
+          ],
+          "center_of_mass_radius_max_m": 3.381226943225296e-17,
+          "tied_central_depth_ranges_m": [
+            0.044975400000000054,
+            0.04497539999999982,
+            0.044975400000000054,
+            0.04497539999999982
+          ],
+          "amplitude_target": [
+            0.044975400000000054,
+            0.04497539999999982,
+            0.044975400000000054,
+            0.04497539999999982
+          ]
+        },
+        "max_relative_volume_error": 7.067899292141149e-16
+      },
+      "terminal_depth_wrong_phase": {
+        "source_tick": 98,
+        "l1_depth_m3": 0.02781563398090832
+      },
+      "frozen_amplitude": {
+        "relative_amplitude_error": 1.0
+      },
+      "surface_ripple": {
+        "affected_cells": 70,
+        "tv_excess_m_by_row": [
+          2.706450000000003,
+          0.0
+        ]
+      },
+      "transient_volume_loss": {
+        "removed_cell_yx": [
+          99,
+          99
+        ],
+        "time_s": [
+          0.0,
+          0.11214253663665935,
+          0.2242850732733187
+        ],
+        "volumes_m3": [
+          0.15707963267948963,
+          0.1570296493461563,
+          0.15707963267948963
+        ],
+        "max_relative_drift": 0.00031820378288841694,
+        "output_only_relative_drift": 0.0
+      }
+    },
+    "srm": {
+      "metrics": {
+        "l1-depth-radial": 0.041675792383868135,
+        "volume-drift-radial": 0.0,
+        "amplitude-drift-radial": 0.5399048855360549,
+        "total-variation-excess-radial": 0.01992215637530103,
+        "tied_row_tv_maxima_m": [
+          0.01992215637530103,
+          0.019922156375300433
+        ],
+        "center_of_mass_radius_max_m": 3.875136173653309e-14,
+        "tied_central_depth_ranges_m": [
+          0.02069296181106174,
+          0.020692961811061727,
+          0.020692961811061852,
+          0.02069296181106184
+        ],
+        "amplitude_target": [
+          0.044975400000000054,
+          0.04497539999999982,
+          0.044975400000000054,
+          0.04497539999999982
+        ]
+      },
+      "volume": {
+        "steps": 2538,
+        "initial_volume_m3": 0.15707963267948963,
+        "worst": {
+          "relative": 0.0,
+          "time_s": 0.0,
+          "step": 0
+        },
+        "unrounded_budget": 5.635492072997295e-12,
+        "candidate_max": 1e-11,
+        "basis": "floating-point",
+        "scale": 1,
+        "accepted_steps_per_output_interval_min_max": [
+          23,
+          28
+        ]
+      },
+      "samples_count": 101,
+      "samples_sha256": "592c901b28ad8ef236d3418fc2a1f3ea6f223179d551fcdd8817c945bf900bec"
+    },
+    "audusse": {
+      "metrics": {
+        "l1-depth-radial": 0.03778776384968351,
+        "volume-drift-radial": 1.7669748230352874e-16,
+        "amplitude-drift-radial": 0.8749389825895596,
+        "total-variation-excess-radial": 0.008543647987858297,
+        "tied_row_tv_maxima_m": [
+          0.008543647987858297,
+          0.008543647987858297
+        ],
+        "center_of_mass_radius_max_m": 2.883260844806058e-17,
+        "tied_central_depth_ranges_m": [
+          0.005624669282441527,
+          0.005624669282441513,
+          0.005624669282441527,
+          0.005624669282441527
+        ],
+        "amplitude_target": [
+          0.044975400000000054,
+          0.04497539999999982,
+          0.044975400000000054,
+          0.04497539999999982
+        ]
+      },
+      "volume": {
+        "steps": 2526,
+        "initial_volume_m3": 0.15707963267948963,
+        "worst": {
+          "relative": 1.7669748230352874e-16,
+          "time_s": 0.273656046957515,
+          "step": 34
+        },
+        "unrounded_budget": 5.608846720406291e-12,
+        "candidate_max": 1e-11,
+        "basis": "floating-point",
+        "scale": 1,
+        "accepted_steps_per_output_interval_min_max": [
+          23,
+          28
+        ]
+      },
+      "samples_count": 101,
+      "samples_sha256": "586bf28f3cc137227470fe49b4728ac35ab5727e1c2bdccce6203579e21e2838"
+    }
+  }
+}
