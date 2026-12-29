@@ -73,7 +73,7 @@ Ils sont tranchés par des agents, sur essai ou sur mesure, par une décision d'
 | O3 | Moteur de rendu | Agent d'architecture, porte R0 | Essai E1 ; limite connue : la fluidité sous Windows n'est pas mesurée | E1 de [r0-essais.md](r0-essais.md) |
 | O4 | Cadre d'interface : React, ou réemploi du front Vue de GazFlow | Agent d'architecture, porte R0 | Essai E0 | E0 de [r0-essais.md](r0-essais.md) |
 | O5 | Format des champs, contrats, lecture des rasters | Agent d'architecture, vague 1 de R0 | Essais E2, E3 et E4 | [r0-essais.md](r0-essais.md) |
-| O6 | Budgets de CI et plafond de l'exception à cache froid | Agent d'architecture, vague 1 de R0 | Essai E7 | E7 de [r0-essais.md](r0-essais.md) |
+| O6 | Budgets de CI et plafond de l'exception à cache froid | Agent d'architecture, vague 1 de R0 | Essai E7 | Tranché : [budgets de CI](../architecture/adr/budgets-ci.md) |
 | O7 | Code tiers servant d'oracle, et sa licence | Fil validation, vague 2 de R0 | Sa qualification sur un cas publié par ses auteurs | R-B3 de [r0.md](r0.md) |
 | O8 | Ordre 2 du solveur | Pilote, troisième temps de D1 | Essai erreur contre coût | D1-10 de [d1.md](d1.md) |
 | O9 | Stratégie GPU : bibliothèque, simple précision | Agent d'architecture, entrée de D5 | Essai borné, comparé au moteur CPU | [d5.md](d5.md) |

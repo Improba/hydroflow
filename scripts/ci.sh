@@ -11,7 +11,7 @@ run_step() {
     shift 2
     printf '\n> %s\n' "$name"
     timeout --kill-after=1s "${budget}s" "$@" || code=$?
-    local elapsed=$(( (10#${EPOCHREALTIME/./} - 10#${start/./}) / 1000 ))
+    local elapsed=$(( (10#${EPOCHREALTIME/[.,]/} - 10#${start/[.,]/}) / 1000 ))
     local verdict=OK
     if (( code != 0 )); then
         verdict="échec ($code)"

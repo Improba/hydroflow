@@ -70,24 +70,37 @@ Une seule configuration, sans installation de dépendances, Docker, mesure de pe
 appel à un modèle de langage ou production d'installateur. Les petites données de contrôle
 sont suivies. La CI vérifie le dépôt. La qualification scientifique se fait en local.
 
-### Budgets à confirmer ultérieurement
+### Budgets mesurés
+
+L'essai E7 a mesuré un espace de travail d'essai avec les dépendances pressenties, sur une machine
+GitHub `ubuntu-latest` d'un dépôt privé. Voir la [décision](architecture/adr/budgets-ci.md) et le
+[rapport](../validation/reports/gates/r0/e7-ci.json). Le code du projet n'y figure pas.
+
+| Job | Budget à cache chaud | Plafond à cache froid | Présence |
+|---|---:|---:|---|
+| `hygiene` | 1 min | sans objet | Depuis S0 |
+| `rust` | 3 min | 5 min | À partir de D0 |
+| `front` | 2 min | sans objet | À partir de D0 |
+
+L'[exception à cache froid V10](plans/decisions.md) ne vaut que pour `rust`. Elle porte son plafond
+de trois à cinq minutes, soit `timeout-minutes: 5`, pour l'exécution qui suit un changement de
+dépendances ou de chaîne d'outils. L'essai E7 y ajoute un cas : le cache effacé par GitHub après sept
+jours sans accès. Le job repart alors de zéro sans que la PR en soit la cause. `front` n'a pas
+d'exception : à froid, il est resté très en dessous de son budget.
 
 En D0, le contrôle des licences et des frontières de dépendances rejoindra `hygiene`.
-Deux jobs parallèles viseront chacun trois minutes. `rust` couvrira compilation avec cache,
+`rust` et `front` tourneront en parallèle. `rust` couvrira compilation avec cache,
 Clippy sans avertissement, tests unitaires de moins d'une seconde et profil `smoke`.
-`front` couvrira installation avec cache, concordance des types générés, typage, analyse
+`front` couvrira installation, concordance des types générés, typage, analyse
 statique et tests unitaires. Les versions d'outils seront figées comme en local.
 Réserver les dépendances lourdes aux feuilles du graphe et prévoir un espace Rust séparé
 pour l'application de bureau. Exclure les tests de mutation.
 Quand un budget approche, déplacer les tests longs vers les profils locaux dans la même PR.
 
-L'[essai E7](plans/r0-essais.md) mesurera les budgets et fixera le plafond de
-l'[exception à cache froid V10](plans/decisions.md). Par défaut, le plafond relevé ne
-concernera que l'exécution suivant un changement de dépendances ou de chaîne d'outils.
-Aucun dépassement autorisé en S0. Prévenir le porteur à l'approche du crédit de minutes et réduire les déclenchements.
+Prévenir le porteur à l'approche du crédit de minutes et réduire les déclenchements.
 Le réchauffage du cache (manuel ou sur `main`), les installateurs (manuel ou version),
 la diffusion des binaires avec leurs empreintes et leur rapport (version) et les mesures
-comparatives (manuelles, par tours alternés) ne bloquent jamais une PR. Aucun de ces workflows en S0.
+comparatives (manuelles, par tours alternés) ne bloquent jamais une PR. Aucun de ces workflows avant D0.
 
 ## Profils de validation
 
@@ -226,5 +239,19 @@ survie du travail modifié, des preuves, d'un fichier externe et d'un processus 
 inscrit. En complément, lancer `scripts/tests/docker.sh` sur la machine de référence
 avec Docker et l'image locale `alpine:3`. Le témoin crée deux conteneurs hors réseau,
 vérifie que seul le conteneur étiqueté disparaît et retire le second à la fin.
-Le profil `logiciel` reprendra ces vérifications en D0. Le nettoyage des caches et
-artefacts GitHub relève de l'essai E7. Les artefacts hors version expireront après sept jours.
+Le profil `logiciel` reprendra ces vérifications en D0.
+
+Pour un essai poussé sur GitHub, `scripts/clean.sh phase --trial e7-ci` liste la branche
+`essai/e7-ci`, les caches rattachés à cette branche et les artefacts de ses exécutions. Rien n'est
+supprimé sans `--apply`. Il faut `gh` et `GH_TOKEN` dans l'environnement. Avec `--trial`, seul cet
+essai est traité : ni fichiers locaux, ni branches de lots, ni Docker. Le script lit la liste des
+caches et artefacts du dépôt, puis ne retient que ceux de l'essai. Cette portée est plus étroite que
+la [convention de nettoyage](plans/conventions.md#6-nettoyage) : ceux des autres branches restent en place.
+
+Le script s'abstient si une PR est ouverte, si une exécution est en cours ou si une réponse est
+inattendue. Il refait ce contrôle juste avant chaque suppression. Une PR ou une exécution lancée entre
+ce contrôle et la requête de suppression, le plus souvent quelques secondes, n'est pas vue. Une poussée
+dans cet intervalle est protégée : la branche n'est supprimée que si son commit est celui du listage.
+Ne pas relancer un essai pendant son nettoyage.
+
+GitHub efface un cache resté sept jours sans accès. Les artefacts hors version expireront après sept jours.

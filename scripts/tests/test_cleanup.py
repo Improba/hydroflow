@@ -115,8 +115,51 @@ class CleanupTests(unittest.TestCase):
         self.clean("phase", "--apply")
         self.assertFalse(cache.exists())
 
+    def test_trial_leaves_everything_else(self):
+        """Témoin contrôlé : la portée générale retire ensuite ce que l'essai a laissé."""
+        remote = self.base / "distant.git"
+        trial = self.base / "conception" / "essais" / "exemple"
+        trial.mkdir(parents=True)
+        (trial / ".hydroflow").write_text("project=hydroflow")
+        design = str(self.base / "conception")
+        self.git("-C", design, "init", "-q")
+        (self.base / "conception" / ".gitignore").write_text("essais/\n")
+        self.git("init", "-q", "--bare", str(remote))
+        self.git("remote", "add", "origin", str(remote))
+        self.git("branch", "lot/A")
+        self.git("push", "-q", "origin", "main", "lot/A", "main:essai/e7-ci")
+        gh = self.base / "bin" / "gh"
+        self.env["GH_TOKEN"] = "essai"
+        code = ("import re, sys; sys.path.insert(0, sys.argv.pop(1)); import cleanup, cleanup_git; "
+                "cleanup_git.ORIGIN = re.compile(re.escape(sys.argv.pop(1))); sys.exit(cleanup.main())")
+
+        def clean(*args):
+            command = ["python3", "-B", "-c", code, str(ROOT / "scripts"), str(remote), "phase", *args]
+            command.append("--apply")
+            result = subprocess.run(command, cwd=self.repo, env=self.env, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+            return result.stdout
+
+        def remaining():
+            command = ["git", "for-each-ref", "--format=%(refname:short)", "refs/heads"]
+            local, distant = (subprocess.check_output(command, cwd=path, text=True).split()
+                              for path in (self.repo, remote))
+            return local, distant, trial.exists(), self.files.exists()
+
+        for answer, trials in (("echo '[]'", ["essai/e7-ci"]), (":", [])):
+            gh.write_text(f"#!/bin/sh\n{answer}\n")
+            gh.chmod(0o755)
+            result = clean("--trial", "e7-ci")
+            self.assertEqual("réponse GitHub inattendue" in result, bool(trials))
+            self.assertIn(f"Candidats : {1 - len(trials)}, supprimés : {1 - len(trials)}", result)
+            self.assertEqual(remaining(), (["lot/A", "main"], [*trials, "lot/A", "main"], True, True))
+        clean("--prototype", "exemple")
+        self.assertEqual(remaining(), (["main"], ["main"], False, False))
+
     def test_invalid_arguments(self):
         self.clean("lot", "A", "--app", code=2)
-        for args in (("lot",), ("lot", ".."), ("lot", "A/B"), ("phase", "--prototype", "../usage-reserve")):
+        for args in (("lot",), ("lot", ".."), ("lot", "A/B"), ("phase", "--prototype", "../usage-reserve"),
+                     ("lot", "A", "--trial", "e7-ci"), ("phase", "--trial", ""),
+                     ("phase", "--trial", "main"), ("phase", "--trial", "e7-ci", "--prototype", "exemple")):
             self.clean(*args, "--apply", code=2)
         self.assertTrue(self.files.exists())

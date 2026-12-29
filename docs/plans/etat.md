@@ -21,7 +21,7 @@ S0 est terminée. Les cinq lots et leurs preuves figurent dans la
 | E2 | Lecture des rasters | 1 | à faire | | |
 | E3 | Format des champs | 1 | à faire | | |
 | E4 | Chaîne de contrats | 1 | à faire | | |
-| E7 | CI réaliste | 1 | à faire | | |
+| E7 | CI réaliste | 1 | en cours | | [Mesures](../../validation/reports/gates/r0/e7-ci.json) |
 | R-D1 | Référence du produit, parcours et structure des écrans | 1 | à faire | | |
 | R-B3 | Code tiers servant d'oracle | 2, peut commencer en vague 1 | à faire | | |
 | R-B2 | Corpus, références et seuils | 2 | à faire | | |
