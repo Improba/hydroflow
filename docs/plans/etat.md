@@ -8,7 +8,7 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 ## Current phase
 
 [D1](d1.md) entered on 29 December 2026. [Runner evidence](../../validation/reports/gates/d1/runner/README.md) is archived.
-No hydraulic case has passed yet. The [D0 closeout](archive/d0.md#13-closeout)
+The [wet-bed checks](../../validation/reports/gates/d1/wet-bed/README.md) cover six cases. The [D0 closeout](archive/d0.md#13-closeout)
 records software evidence and [work item history](archive/d0.md#work-item-history).
 See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 

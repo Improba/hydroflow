@@ -1,13 +1,13 @@
 # CLI and API parity and independent replay
 
-- UTC: 2026-12-29T21:58:51.454240+00:00
+- UTC: 2026-12-29T22:09:59.225855+00:00
 - Machine: Linux-7.0.0-44-generic-x86_64-with-glibc2.39, Python 3.12.3
-- CLI SHA-256: `673b0181be8817c42ca808e6def191b436dbe45bec667813ff10b9c535bf1ef6`
-- Server SHA-256: `74707b0e1507e69c7c22a962254081f797af7a18b110f7cf18fa0b2772d09519`
-- Runner SHA-256: `8fbb5a44bcc88653c23cd1720ae6873d81c6064f77a73d326d9331103ba227eb`
-- Source commit: `dba52c9181c8d7e705572d313cca6024211710f3`
+- CLI SHA-256: `1e83befaef26545d03ae5d9f168a02fcd9b5acab894f754ae8da0113802af992`
+- Server SHA-256: `ae3a72cdea9dddaa15c589e1c3492fa68ecac60a9bfd30184f212d9a7aabfbb5`
+- Runner SHA-256: `644fd3849afef6981950e7d79ea0adf3eb3a7b367a55e9155afcabb23a1cc47e`
+- Source commit: `5b06a88b89125316fa0e3ec1c8812c53882312bb`
 - Toolchain: `rustc 1.93.1 (01f6ddf75 2026-02-11)`
-- Engine provenance: `{"commit": "dba52c9181c8d7e705572d313cca6024211710f3", "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H", "precision": "f64", "threads": 1, "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)", "version": "0.1.0"}`
+- Engine provenance: `{"commit": "5b06a88b89125316fa0e3ec1c8812c53882312bb", "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H", "precision": "f64", "threads": 1, "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)", "version": "0.1.0"}`
 - Recorded CPU threads: 1
 - Resolved study SHA-256: `5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063`
 - Negative study SHA-256: `9dde5a64fefacc3fce02a00e31ca76004714fc94f4c7cf3c5f3c9866557134e3`
@@ -15,7 +15,7 @@
 - CLI and API comparisons returned zero; elevation +4 m produced differences of 1.0.
 - Deliberately wrong zero comparison failed: `comparison differs: {'max_absolute_difference': 1.0, 'mean_absolute_difference': 1.0, 'name': 'dummy_signal', 'sample_count': 36, 'signed_bias': 1.0, 'unit': '1'}`
 - Copied archive replayed after removing original source and run root; field hashes match.
-- Duration: 0.582 s
+- Duration: 0.574 s
 
 | Field path | Original SHA-256 | Changed SHA-256 |
 |---|---|---|
@@ -38,8 +38,8 @@
 Run `scripts/validate.sh logiciel` with locked dependencies and local Docker.
 Synthetic results only. The profile does not test hydraulic accuracy.
 
-- Build passed in 23.338 s.
-- Isolated Git cleanup passed in 1.423 s.
-- Docker lot cleanup passed in 0.858 s.
-- Docker phase cleanup passed in 0.936 s.
-- Total time including parity was 27.200 s.
+- Build passed in 1.392 s.
+- Isolated Git cleanup passed in 1.317 s.
+- Docker lot cleanup passed in 0.804 s.
+- Docker phase cleanup passed in 0.894 s.
+- Total time including parity was 5.035 s.

@@ -246,3 +246,7 @@ Defaults are visible, justified and configurable ([product reference](../../PROD
 | Dry-depth threshold | ADR 0010 | Numerical convention with a dedicated sensitivity case |
 
 Verification: Claude Fable drafted the specification for the science track. Codex (GPT-6) reviewed it twice on 29 December 2026. The [second review](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/RELECTURE-FICHES-2.txt) withheld acceptance of the boundary closure. Codex revised the proof, boundary regimes and slope treatment and reran the witnesses. Second provider unavailable for that revision (V4). The [independent review](../../../validation/reports/gates/r0/scheme-review/README.md) accepts this revision as a D1 starting point. A hydraulic engineer has yet to review the applicability limits.
+
+For the first implementation, agents replayed the [wet-bed checks](../../../validation/reports/gates/d1/wet-bed/README.md)
+against the locked analytical and invariant cases. The reports include complete
+trace hashes and both adjacent orders for each convergence check.
