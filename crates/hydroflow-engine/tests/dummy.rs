@@ -285,13 +285,33 @@ fn cancellation_stops_only_at_boundaries_and_keeps_due_events() {
 }
 
 #[test]
-fn disabled_warning_stays_silent() {
+fn disabled_warning_stays_silent_and_depth_average_uses_the_declared_order() {
     let mut study = dummy();
     study.numerics.warning = DummyWarning::Disabled {};
+    study.outputs.fields[0].dimensions = FieldDimensions::HorizontalGrid {
+        vertical: VerticalSampling::DepthAverage {},
+    };
+    study.outputs.fields.swap(0, 2);
     run_dummy(
         &study,
         |event| {
             assert!(!matches!(event, SyntheticEvent::Warning(_)));
+            if let SyntheticEvent::Frame(frame) = event {
+                let (definition, values) = frame.fields().last().unwrap();
+                assert_eq!(definition.name, FieldName::DummySignal);
+                let first = 32.0 + Real::from(frame.step.elapsed_s);
+                assert_eq!(
+                    values,
+                    &[
+                        first,
+                        first + 1.,
+                        first + 2.,
+                        first + 3.,
+                        first + 4.,
+                        first + 5.
+                    ]
+                );
+            }
             Ok::<(), Infallible>(())
         },
         || false,
