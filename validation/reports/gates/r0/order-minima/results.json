@@ -1,0 +1,140 @@
+[
+  {
+    "case": "a12",
+    "metric": "order-depth",
+    "theory_min": 0.8,
+    "grids": [
+      200,
+      400,
+      800
+    ],
+    "oracle_orders": [
+      0.8804251086203343,
+      0.9323513944973348
+    ],
+    "oracle_min": 0.8804251086203343,
+    "control_orders": [
+      3.203426503814917e-16,
+      3.203426503814917e-16
+    ],
+    "control_min": 3.203426503814917e-16,
+    "updates_per_run_across_grids": 1830400
+  },
+  {
+    "case": "l01",
+    "metric": "order-depth-stoker",
+    "theory_min": 0.7,
+    "grids": [
+      200,
+      400,
+      800,
+      1600,
+      3200
+    ],
+    "oracle_orders": [
+      0.8463816070953424,
+      0.7425545063975866,
+      0.8412906958972843,
+      0.779972308288245
+    ],
+    "oracle_min": 0.7425545063975866,
+    "control_orders": [
+      3.203426503814917e-16,
+      -4.805139755722377e-16,
+      -1.6017132519074588e-16,
+      3.203426503814917e-16
+    ],
+    "control_min": -4.805139755722377e-16,
+    "updates_per_run_across_grids": 36827200
+  },
+  {
+    "case": "l01",
+    "metric": "order-depth-ritter",
+    "theory_min": 0.6,
+    "grids": [
+      200,
+      400,
+      800,
+      1600,
+      3200
+    ],
+    "oracle_orders": [
+      0.6664909776452755,
+      0.6894967528723228,
+      0.6884045427592335,
+      0.6317484315938271
+    ],
+    "oracle_min": 0.6317484315938271,
+    "control_orders": [
+      0.0,
+      -3.203426503814918e-16,
+      -3.203426503814918e-16,
+      6.406853007629834e-16
+    ],
+    "control_min": -3.203426503814918e-16,
+    "updates_per_run_across_grids": 44689600
+  },
+  {
+    "case": "l10",
+    "metric": "order-depth",
+    "theory_min": 0.8,
+    "grids": [
+      16,
+      32,
+      64
+    ],
+    "oracle_orders": [
+      0.9931927568754775,
+      1.0020861140613768
+    ],
+    "oracle_min": 0.9931927568754775,
+    "control_orders": [
+      0.16271047548375206,
+      -0.011523922790505762
+    ],
+    "control_min": -0.011523922790505762,
+    "updates_per_run_across_grids": 121600
+  },
+  {
+    "case": "l10",
+    "metric": "order-discharge-x",
+    "theory_min": 0.8,
+    "grids": [
+      16,
+      32,
+      64
+    ],
+    "oracle_orders": [
+      0.9655972763795656,
+      0.9834684764175581
+    ],
+    "oracle_min": 0.9655972763795656,
+    "control_orders": [
+      0.18750359076593587,
+      0.036038252789308056
+    ],
+    "control_min": 0.036038252789308056,
+    "updates_per_run_across_grids": 121600
+  },
+  {
+    "case": "l10",
+    "metric": "order-discharge-y",
+    "theory_min": 0.8,
+    "grids": [
+      16,
+      32,
+      64
+    ],
+    "oracle_orders": [
+      0.949194825892382,
+      0.9743533176969464
+    ],
+    "oracle_min": 0.949194825892382,
+    "control_orders": [
+      0.8851232663239192,
+      0.7912219358470773
+    ],
+    "control_min": 0.7912219358470773,
+    "updates_per_run_across_grids": 121600
+  }
+]

@@ -1,9 +1,7 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "a11-thacker-plan"
 title = "Planar oscillation in a paraboloid (Thacker)"
-proves = "A tilted planar water surface rotates in a parabolic basin for one period with a moving shoreline. The case checks depth and discharge errors and volume conservation."
+proves = "The case checks depth and discharge errors after one period of planar Thacker oscillation."
 family = "error-level"
 class = "pre-registered"
 profile = "smoke"
@@ -52,6 +50,13 @@ kind = "norm"
 quantity = "depth"
 norm = "l1"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.027
+basis = "oracle"
+justification = "Retain 1.5 times SRM rounded up to two significant digits. TELEMAC exceeds this bound. Audusse and omitting the bed both exceed it. See validation/reports/gates/r0/basins/results.json."
+
 [[metric]]
 name = "l1-discharge-x"
 description = "Sum abs(qx - qx_ref) * dx * dy after one period on 100 x 100 cells. Reference: thacker_planar.csv column qx."
@@ -59,6 +64,13 @@ unit = "m4/s"
 kind = "norm"
 quantity = "discharge-x"
 norm = "l1"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.019
+basis = "oracle"
+justification = "Retain 1.5 times SRM rounded up to two significant digits. TELEMAC is inside. Audusse and omitting the bed both exceed it. See validation/reports/gates/r0/basins/results.json."
 
 [[metric]]
 name = "l1-discharge-y"
@@ -68,22 +80,15 @@ kind = "norm"
 quantity = "discharge-y"
 norm = "l1"
 
-[[metric]]
-name = "volume-drift"
-description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain of one period."
-unit = "1"
-kind = "scalar"
-observable = "relative-volume-drift"
-
-[[metric]]
-name = "min-depth"
-description = "Negative part of the minimum depth, max(0, -min h) over all cells and steps."
-unit = "m"
-kind = "scalar"
-observable = "negative-depth-part"
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.025
+basis = "oracle"
+justification = "Retain 1.5 times SRM rounded up to two significant digits. TELEMAC exceeds this bound. Audusse and omitting the bed both exceed it. See validation/reports/gates/r0/basins/results.json."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Basins"
+model = "OpenAI GPT-6.2 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

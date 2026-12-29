@@ -9,7 +9,7 @@ The R0 plan calls for a recognized open-source solver to establish reference err
 
 - The first candidate, SERGHEI-SWE (BSD 3-Clause, same scheme family, different flux), **did not qualify**. It remains available for informative cross-checks. Its results cannot determine any threshold.
 - TELEMAC-2D v9.1.2, run solely under GPL v3, reproduced the three published reference files. Use it for the two Ritter cases and Malpasset within the [tested scope](../../../validation/reports/gates/r0/code-tiers/telemac/README.md).
-- The [Stoker A05 and Ritter A06 comparisons](../../../validation/reports/gates/r0/equal-grid/README.md) match spacing and metrics after projection. TELEMAC uses triangular elements and HydroFlow specifies square cells. Other cases still need comparisons. All corpus thresholds stay unchanged. Keep all third-party solver files and examples outside the repository.
+- The [Stoker A05 and Ritter A06 comparisons](../../../validation/reports/gates/r0/equal-grid/README.md) match spacing and metrics after projection. TELEMAC uses triangular elements and HydroFlow specifies square cells. The [extended comparisons](../../../validation/reports/gates/r0/freeze/README.md) use the same physical observation cells for the other selected analytical error levels. Preserve negative margins. Keep all third-party solver files and examples outside the repository.
 
 ## SERGHEI findings
 
@@ -25,6 +25,6 @@ See `validation/reports/gates/r0/code-tiers/serghei/RAPPORT-QUALIFICATION.md` fo
 The discrepancy with the published table remains unexplained. Applying the paper's norm definition to our outputs does not recover the reported values. The reference files do not identify the version that produced them. These findings do not establish whether the solver itself is correct.
 
 ## Consequences
-Keep the SERGHEI failure in the [limitations](../../science/limits.md). For each new grid, compare the independent reference solver and the third-party solver with the same reference solution using the same metric. The two dam-break tests do not cover Thacker. The comparison with field observations at Malpasset remains separate.
+Keep the SERGHEI failure in the [limitations](../../science/limits.md). For each new grid, compare the independent reference solver and the third-party solver with the same reference solution using the same metric. Thacker has its own projection and comparison. The comparison with field observations at Malpasset remains separate.
 
 The independent V4 review accepted this scope for planning at `8822827`. Second provider unavailable. No corpus thresholds were approved.

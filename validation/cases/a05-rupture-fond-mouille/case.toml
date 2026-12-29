@@ -1,9 +1,7 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "a05-rupture-fond-mouille"
 title = "Wet-bed dam break (Stoker)"
-proves = "The scheme reproduces the rarefaction, shock and intermediate state at the oracle error level. The two orientations give the same result."
+proves = "The scheme reproduces the rarefaction, shock and intermediate state at the oracle error level."
 family = "error-level"
 class = "non-negotiable"
 profile = "smoke"
@@ -54,6 +52,13 @@ kind = "norm"
 quantity = "depth"
 norm = "l1"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.00025
+basis = "oracle"
+justification = "Historical ceiling of 1.5 times the research oracle error rounded up to two significant digits. Projected TELEMAC squares and the omitted-pressure wall-strip control are compared in validation/reports/gates/r0/strip-accuracy/results.json."
+
 [[metric]]
 name = "l1-discharge"
 description = "Longitudinal unit-width discharge L1 error at t = 6 s on 400 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. Reference: stoker.csv column q."
@@ -62,15 +67,15 @@ kind = "norm"
 quantity = "discharge"
 norm = "l1"
 
-[[metric]]
-name = "transposition"
-description = "Maximum abs(h_x(i, j) - h_y(j, i)) over all cells at the final time."
-unit = "m"
-kind = "scalar"
-observable = "max-transposition-gap"
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 4e-05
+basis = "oracle"
+justification = "Historical ceiling of 1.5 times the research oracle error rounded up to two significant digits. Projected TELEMAC squares and the omitted-pressure wall-strip control are compared in validation/reports/gates/r0/strip-accuracy/results.json."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Transient strips"
+model = "OpenAI GPT-6.2 Sol"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

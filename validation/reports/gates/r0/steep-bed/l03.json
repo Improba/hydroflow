@@ -1,0 +1,176 @@
+{
+  "sha256": {
+    "replay.py": "98a682758d0d73afa39c0b2fd79bce4c313b8853ff50c5808fe374e2d4634d39",
+    "oracle1d.py": "88971768d3df0b03805db36fe7bbd0e0fb3ba682194e629c837fcfae30b9c298",
+    "oracle2d.py": "020abe5b88110d8a94fd41bc1fbb481393748ed62cb8415c10563bdf1d5f8a26"
+  },
+  "setup": {
+    "grid": "strip",
+    "cells_along": [50, 100, 200, 400, 800],
+    "rows_across": 4,
+    "domain_length_m": 3.0,
+    "cell_size_m": [0.06, 0.03, 0.015, 0.0075, 0.00375],
+    "directions": ["x", "y"],
+    "long_side_boundaries": "wall",
+    "upstream_boundary": "supercritical-inflow: prescribe inflow_depth_m, inflow_discharge_m2_s and zero transverse velocity",
+    "downstream_boundary": "outflow: copy the interior state",
+    "gravity_m_s2": 9.81,
+    "bed_slope": 0.21,
+    "bed_formula_m": "z = -bed_slope * s",
+    "bed_sampling": "cell-center",
+    "inflow_depth_m": 0.004,
+    "inflow_velocity_m_s": 0.5,
+    "inflow_discharge_m2_s": 0.002,
+    "initial_state_rule": "Uniform inflow_depth_m and longitudinal inflow_discharge_m2_s",
+    "boundary_treatment": "face-state",
+    "boundary_treatment_rule": "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity.",
+    "friction": "none",
+    "final_time_s": 10.0,
+    "scheme_config": "order1",
+    "precision": "double",
+    "cfl": 0.9,
+    "dry_depth_threshold_m": 1e-06
+  },
+  "results": {
+    "50": {
+      "cell_size_m": 0.06,
+      "bernoulli_checks": {
+        "max_head_residual_m": 4.440892098500626e-16,
+        "max_independent_mean_gap_m": 2.5261910618912253e-17,
+        "inlet_froude": 2.524093886730761,
+        "outlet_depth_m": 0.0005616989388385644
+      },
+      "initial_bed_step_to_depth": 3.1499999999999995,
+      "variants": {
+        "nominal": [
+          {"axis": "x", "steps": 666, "time_s": 10.0, "minimum_depth_m": 0.0005029197746638729, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [4.75628378343679e-05, 4.75628378343679e-05, 4.75628378343679e-05, 4.75628378343679e-05]},
+          {"axis": "y", "steps": 666, "time_s": 10.0, "minimum_depth_m": 0.0005029197746638729, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [4.75628378343679e-05, 4.75628378343679e-05, 4.75628378343679e-05, 4.75628378343679e-05]}
+        ],
+        "audusse": [
+          {"axis": "x", "steps": 283, "time_s": 10.0, "minimum_depth_m": 0.0015175903095625682, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.0032459631880568233, 0.0032459631880568233, 0.0032459631880568233, 0.0032459631880568233]},
+          {"axis": "y", "steps": 283, "time_s": 10.0, "minimum_depth_m": 0.0015175903095625682, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.0032459631880568233, 0.0032459631880568233, 0.0032459631880568233, 0.0032459631880568233]}
+        ],
+        "omit-open-face-slope": [
+          {"axis": "x", "steps": 661, "time_s": 10.0, "minimum_depth_m": 0.0005051115139421378, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.00017481016648027972, 0.00017481016648027972, 0.00017481016648027972, 0.00017481016648027972]},
+          {"axis": "y", "steps": 661, "time_s": 10.0, "minimum_depth_m": 0.0005051115139421378, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.00017481016648027972, 0.00017481016648027972, 0.00017481016648027972, 0.00017481016648027972]}
+        ],
+        "omit-bed-force": [
+          {"axis": "x", "steps": 166, "time_s": 10.0, "minimum_depth_m": 0.004, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.009066006453816241, 0.009066006453816241, 0.009066006453816241, 0.009066006453816241]},
+          {"axis": "y", "steps": 166, "time_s": 10.0, "minimum_depth_m": 0.004, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.009066006453816241, 0.009066006453816241, 0.009066006453816241, 0.009066006453816241]}
+        ]
+      }
+    },
+    "100": {
+      "cell_size_m": 0.03,
+      "bernoulli_checks": {
+        "max_head_residual_m": 5.551115123125783e-16,
+        "max_independent_mean_gap_m": 6.797947621484113e-17,
+        "inlet_froude": 2.524093886730761,
+        "outlet_depth_m": 0.0005616989388385644
+      },
+      "initial_bed_step_to_depth": 1.5749999999999997,
+      "variants": {
+        "nominal": [
+          {"axis": "x", "steps": 1337, "time_s": 10.0, "minimum_depth_m": 0.0005377768415452919, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [2.542438748092149e-05, 2.542438748092149e-05, 2.542438748092149e-05, 2.542438748092149e-05]},
+          {"axis": "y", "steps": 1337, "time_s": 10.0, "minimum_depth_m": 0.0005377768415452919, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [2.542438748092149e-05, 2.542438748092149e-05, 2.542438748092149e-05, 2.542438748092149e-05]}
+        ],
+        "audusse": [
+          {"axis": "x", "steps": 653, "time_s": 10.0, "minimum_depth_m": 0.001003264067564032, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.0025436597171128897, 0.0025436597171128897, 0.0025436597171128897, 0.0025436597171128897]},
+          {"axis": "y", "steps": 653, "time_s": 10.0, "minimum_depth_m": 0.001003264067564032, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.0025436597171128897, 0.0025436597171128897, 0.0025436597171128897, 0.0025436597171128897]}
+        ],
+        "omit-open-face-slope": [
+          {"axis": "x", "steps": 1331, "time_s": 10.0, "minimum_depth_m": 0.0005394431479695493, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [8.705429576158159e-05, 8.705429576158159e-05, 8.705429576158159e-05, 8.705429576158159e-05]},
+          {"axis": "y", "steps": 1331, "time_s": 10.0, "minimum_depth_m": 0.0005394431479695493, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [8.705429576158159e-05, 8.705429576158159e-05, 8.705429576158159e-05, 8.705429576158159e-05]}
+        ],
+        "omit-bed-force": [
+          {"axis": "x", "steps": 332, "time_s": 10.0, "minimum_depth_m": 0.004, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.009066006453816234, 0.009066006453816234, 0.009066006453816234, 0.009066006453816234]},
+          {"axis": "y", "steps": 332, "time_s": 10.0, "minimum_depth_m": 0.004, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.009066006453816234, 0.009066006453816234, 0.009066006453816234, 0.009066006453816234]}
+        ]
+      }
+    },
+    "200": {
+      "cell_size_m": 0.015,
+      "bernoulli_checks": {
+        "max_head_residual_m": 5.551115123125783e-16,
+        "max_independent_mean_gap_m": 1.2750217548429532e-16,
+        "inlet_froude": 2.524093886730761,
+        "outlet_depth_m": 0.0005616989388385644
+      },
+      "initial_bed_step_to_depth": 0.7874999999999999,
+      "variants": {
+        "nominal": [
+          {"axis": "x", "steps": 2679, "time_s": 10.0, "minimum_depth_m": 0.0005579220951304891, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [1.3216410824115632e-05, 1.3216410824115632e-05, 1.3216410824115632e-05, 1.3216410824115632e-05]},
+          {"axis": "y", "steps": 2679, "time_s": 10.0, "minimum_depth_m": 0.0005579220951304891, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [1.3216410824115632e-05, 1.3216410824115632e-05, 1.3216410824115632e-05, 1.3216410824115632e-05]}
+        ],
+        "audusse": [
+          {"axis": "x", "steps": 1564, "time_s": 10.0, "minimum_depth_m": 0.0005967462486649025, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.001672890743784549, 0.001672890743784549, 0.001672890743784549, 0.001672890743784549]},
+          {"axis": "y", "steps": 1564, "time_s": 10.0, "minimum_depth_m": 0.0005967462486649025, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.001672890743784549, 0.001672890743784549, 0.001672890743784549, 0.001672890743784549]}
+        ],
+        "omit-open-face-slope": [
+          {"axis": "x", "steps": 2673, "time_s": 10.0, "minimum_depth_m": 0.0005592349368545495, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [4.342311008473596e-05, 4.342311008473596e-05, 4.342311008473596e-05, 4.342311008473596e-05]},
+          {"axis": "y", "steps": 2673, "time_s": 10.0, "minimum_depth_m": 0.0005592349368545495, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [4.342311008473596e-05, 4.342311008473596e-05, 4.342311008473596e-05, 4.342311008473596e-05]}
+        ],
+        "omit-bed-force": [
+          {"axis": "x", "steps": 664, "time_s": 10.0, "minimum_depth_m": 0.004, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.009066006453816238, 0.009066006453816238, 0.009066006453816238, 0.009066006453816238]},
+          {"axis": "y", "steps": 664, "time_s": 10.0, "minimum_depth_m": 0.004, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.009066006453816238, 0.009066006453816238, 0.009066006453816238, 0.009066006453816238]}
+        ]
+      }
+    },
+    "400": {
+      "cell_size_m": 0.0075,
+      "bernoulli_checks": {
+        "max_head_residual_m": 5.551115123125783e-16,
+        "max_independent_mean_gap_m": 3.336090084737897e-16,
+        "inlet_froude": 2.524093886730761,
+        "outlet_depth_m": 0.0005616989388385644
+      },
+      "initial_bed_step_to_depth": 0.39374999999999993,
+      "variants": {
+        "nominal": [
+          {"axis": "x", "steps": 5362, "time_s": 10.0, "minimum_depth_m": 0.0005623661352100721, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [6.748860292274048e-06, 6.748860292274048e-06, 6.748860292274048e-06, 6.748860292274048e-06]},
+          {"axis": "y", "steps": 5362, "time_s": 10.0, "minimum_depth_m": 0.0005623661352100721, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [6.748860292274048e-06, 6.748860292274048e-06, 6.748860292274048e-06, 6.748860292274048e-06]}
+        ],
+        "audusse": [
+          {"axis": "x", "steps": 3729, "time_s": 10.0, "minimum_depth_m": 0.0005091623489141072, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.0009083361307433297, 0.0009083361307433297, 0.0009083361307433297, 0.0009083361307433297]},
+          {"axis": "y", "steps": 3729, "time_s": 10.0, "minimum_depth_m": 0.0005091623489141072, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.0009083361307433297, 0.0009083361307433297, 0.0009083361307433297, 0.0009083361307433297]}
+        ],
+        "omit-open-face-slope": [
+          {"axis": "x", "steps": 5357, "time_s": 10.0, "minimum_depth_m": 0.0005630542612054056, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [2.1682918460820683e-05, 2.1682918460820683e-05, 2.1682918460820683e-05, 2.1682918460820683e-05]},
+          {"axis": "y", "steps": 5357, "time_s": 10.0, "minimum_depth_m": 0.0005630542612054056, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [2.1682918460820683e-05, 2.1682918460820683e-05, 2.1682918460820683e-05, 2.1682918460820683e-05]}
+        ],
+        "omit-bed-force": [
+          {"axis": "x", "steps": 1328, "time_s": 10.0, "minimum_depth_m": 0.004, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.009066006453816234, 0.009066006453816234, 0.009066006453816234, 0.009066006453816234]},
+          {"axis": "y", "steps": 1328, "time_s": 10.0, "minimum_depth_m": 0.004, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.009066006453816234, 0.009066006453816234, 0.009066006453816234, 0.009066006453816234]}
+        ]
+      }
+    },
+    "800": {
+      "cell_size_m": 0.00375,
+      "bernoulli_checks": {
+        "max_head_residual_m": 5.551115123125783e-16,
+        "max_independent_mean_gap_m": 7.997075224253081e-16,
+        "inlet_froude": 2.524093886730761,
+        "outlet_depth_m": 0.0005616989388385644
+      },
+      "initial_bed_step_to_depth": 0.19687499999999997,
+      "variants": {
+        "nominal": [
+          {"axis": "x", "steps": 10730, "time_s": 10.0, "minimum_depth_m": 0.0005620337672631949, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [3.411777751316113e-06, 3.411777751316113e-06, 3.411777751316113e-06, 3.411777751316113e-06]},
+          {"axis": "y", "steps": 10730, "time_s": 10.0, "minimum_depth_m": 0.0005620337672631949, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [3.411777751316113e-06, 3.411777751316113e-06, 3.411777751316113e-06, 3.411777751316113e-06]}
+        ],
+        "audusse": [
+          {"axis": "x", "steps": 8756, "time_s": 10.0, "minimum_depth_m": 0.0005892296609989466, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.00042665570560438407, 0.00042665570560438407, 0.00042665570560438407, 0.00042665570560438407]},
+          {"axis": "y", "steps": 8756, "time_s": 10.0, "minimum_depth_m": 0.0005892296609989466, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.00042665570560438407, 0.00042665570560438407, 0.00042665570560438407, 0.00042665570560438407]}
+        ],
+        "omit-open-face-slope": [
+          {"axis": "x", "steps": 10724, "time_s": 10.0, "minimum_depth_m": 0.0005623770099276163, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [1.0833929503405034e-05, 1.0833929503405034e-05, 1.0833929503405034e-05, 1.0833929503405034e-05]},
+          {"axis": "y", "steps": 10724, "time_s": 10.0, "minimum_depth_m": 0.0005623770099276163, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [1.0833929503405034e-05, 1.0833929503405034e-05, 1.0833929503405034e-05, 1.0833929503405034e-05]}
+        ],
+        "omit-bed-force": [
+          {"axis": "x", "steps": 2656, "time_s": 10.0, "minimum_depth_m": 0.004, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.009066006453816246, 0.009066006453816246, 0.009066006453816246, 0.009066006453816246]},
+          {"axis": "y", "steps": 2656, "time_s": 10.0, "minimum_depth_m": 0.004, "minimum_inlet_interior_froude": 2.524093886730761, "row_l1_depth_m2": [0.009066006453816246, 0.009066006453816246, 0.009066006453816246, 0.009066006453816246]}
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "padding_columns_at_each_end": 128,
+  "axes": {
+    "x": {
+      "audited_step_endpoints": 80,
+      "supplementary_first_step_sha256": {
+        "grid.slf": "63b8178bba2c3c9bc7e5a26f4887249cbe9d607e1d64db2249eb0fddad6d7111",
+        "boundaries.cli": "99df02df0d06221aff36bc74d7522d9e10da9a1d9bef4445152c029b48b17171",
+        "strip.cas": "451b455630a1c38e76193d5d4debd92007ddbf91d2200b2f10f110b443580b7b",
+        "initial.slf": "51c0cac5c16c441c86a1d35099c1776330cb7075f068f04a7d822dfd44a72f86",
+        "result.slf": "925de80651af1d5e68ab9855d5929bd65b6f4b241984e2af2846a655911e5888"
+      },
+      "max_saved_trace_differences_h_longitudinal_transverse_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "saved_frames": 80,
+      "first_frame": {
+        "time_s": 0.0,
+        "min_q": 0.05000000000000001,
+        "max_q": 0.05000000000000001,
+        "max_trace_differences_h_u_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_depth_deviation_m": 6.938893903907228e-18,
+        "max_transverse_m_s": 0.0
+      },
+      "last_frame": {
+        "time_s": 10.0,
+        "min_q": 0.008630929766163739,
+        "max_q": 0.008630929766163739,
+        "max_trace_differences_h_u_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_depth_deviation_m": 6.938893903907228e-18,
+        "max_transverse_m_s": 0.0
+      },
+      "max_saved_depth_deviation_m": 6.938893903907228e-18,
+      "max_saved_transverse_m_s": 0.0,
+      "max_saved_discharge_range": 0.0,
+      "solver_steps": 80,
+      "max_relative_error": 6.029675329224195e-16,
+      "sha256": {
+        "grid.slf": "63b8178bba2c3c9bc7e5a26f4887249cbe9d607e1d64db2249eb0fddad6d7111",
+        "boundaries.cli": "99df02df0d06221aff36bc74d7522d9e10da9a1d9bef4445152c029b48b17171",
+        "strip.cas": "fcc3a59df2ef052084cda72a01d01257f5b5b579ee9b90f34615e50ccfeede15",
+        "initial.slf": "51c0cac5c16c441c86a1d35099c1776330cb7075f068f04a7d822dfd44a72f86",
+        "result.slf": "e6944acc4708b0b8f16ce164e1fdad21b178983e1433e85c92e8930e85adc54f"
+      }
+    },
+    "y": {
+      "audited_step_endpoints": 80,
+      "supplementary_first_step_sha256": {
+        "grid.slf": "02a523ff07473179ca0d96118e8e39abd9fd95f4173831011c068321a5e969c9",
+        "boundaries.cli": "78df47fb81e3d7be98355de8c674aeb58d15dde4ab51e1e8466e7c6903029134",
+        "strip.cas": "c707607ea9b01c73182267c865f3184f69d99c76175b352f7c96e69f93da1c89",
+        "initial.slf": "6230b58a7cf555e37aaab5e450f4b7ecc4e8a83af7bd8d678ea9b43df5201ff5",
+        "result.slf": "d3809bb8f59ab9afb5ec325fe3551e4061007ef8246694c939e36683534a8b62"
+      },
+      "max_saved_trace_differences_h_longitudinal_transverse_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "saved_frames": 80,
+      "first_frame": {
+        "time_s": 0.0,
+        "min_q": 0.05000000000000001,
+        "max_q": 0.05000000000000001,
+        "max_trace_differences_h_u_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_depth_deviation_m": 6.938893903907228e-18,
+        "max_transverse_m_s": 0.0
+      },
+      "last_frame": {
+        "time_s": 10.0,
+        "min_q": 0.008630929766163739,
+        "max_q": 0.008630929766163739,
+        "max_trace_differences_h_u_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_depth_deviation_m": 6.938893903907228e-18,
+        "max_transverse_m_s": 0.0
+      },
+      "max_saved_depth_deviation_m": 6.938893903907228e-18,
+      "max_saved_transverse_m_s": 0.0,
+      "max_saved_discharge_range": 0.0,
+      "solver_steps": 80,
+      "max_relative_error": 6.029675329224195e-16,
+      "sha256": {
+        "grid.slf": "02a523ff07473179ca0d96118e8e39abd9fd95f4173831011c068321a5e969c9",
+        "boundaries.cli": "78df47fb81e3d7be98355de8c674aeb58d15dde4ab51e1e8466e7c6903029134",
+        "strip.cas": "2e882c6fe32889153dee69b45ccdafc2cf26fbddfa73c050a036eb4dc72d9cb9",
+        "initial.slf": "6230b58a7cf555e37aaab5e450f4b7ecc4e8a83af7bd8d678ea9b43df5201ff5",
+        "result.slf": "4405678d79743b8c3cd0b03d575b4355e148788324f12abced339a7dfd3abcee"
+      }
+    }
+  },
+  "reference": {
+    "path": "validation/references/analytic/data/friction_decay_8.csv",
+    "sha256": "02ca1d9690d082fc49d4897b9156605fb682162b32b8639b7c83ccd18b453a5f"
+  },
+  "nominal_time_step_s": 0.125,
+  "script_sha256": "610f6d231a80e838f60a686086a5bca14553c2a625cb677d81a32a9e42210594",
+  "grid_module_sha256": "157c50939dc6f8d8e1184e2312bbe678fa6918748e2d3eaa82aa401da1c0eb0f",
+  "case_sha256": "2de31fe22e9d8a571a8d1632bdecfe2aca2a217c854066b5b94a80a50d176cf6"
+}

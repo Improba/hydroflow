@@ -1,0 +1,78 @@
+schema = 1
+id = "a11-thacker-plan-invariants"
+title = "Planar oscillation in a paraboloid (Thacker) (exact controls)"
+proves = "The closed basin conserves volume and stays nonnegative through one period."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+reference_module = "thacker_planar"
+grid = "square"
+cells_x = 100
+cells_y = 100
+cell_size_m = 0.04
+domain_x_m = 4.0
+domain_y_m = 4.0
+boundaries = "wall"
+coordinate_origin = "Domain corner (0, 0); cell-center coordinates x and y in meters"
+gravity_m_s2 = 9.81
+param_a = 1.0
+param_eta = 0.5
+param_h0 = 0.1
+bed_formula_m = "Paraboloid bed from thacker_planar.bed(x, y), equation (17) in SWASHES"
+bed_sampling = "cell-center"
+initial_state_rule = "Initial cell averages of h, qx and qy from the module"
+friction = "none"
+final_time_s = 4.485701465466374
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+periods = 1
+
+[reference]
+kind = "exact"
+source = "delestre2013swashes"
+note = "Use the same Thacker initializer and completed one-period trajectory as a11-thacker-plan. Shared face mass fluxes cancel and the wall mass flux is zero."
+files = [
+  { path = "validation/references/analytic/thacker_planar.py", sha256 = "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77" },
+  { path = "validation/references/requirements.txt", sha256 = "a60a07cd480fdc014b4e12c1ef24c01c4e7db82acbd3da2e33a5ef9c653b60c1" },
+]
+
+[[metric]]
+name = "volume-drift"
+description = "Maximum abs(V_n - V_0) / V_0 from initialization through all accepted steps of one period. Accurately sum the stored depths over the closed domain before multiplying by the cell area."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-12
+basis = "floating-point"
+justification = "Historical bound rounded up to a power of ten from 10 x 385 steps x 2.2e-16 x 1."
+
+[[metric]]
+name = "min-depth"
+description = "Negative part of the minimum depth, max(0, -min h) over all cells and steps."
+unit = "m"
+kind = "scalar"
+observable = "negative-depth-part"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0
+basis = "floating-point"
+justification = "Nonnegative depth requires the negative part of the minimum to be exactly zero."
+
+[verification]
+by = "Independent R0 review - Exact controls"
+model = "OpenAI GPT-6.3 Astra"
+date = "2026-12-29"
+covers = ["format", "reference", "thresholds", "parameters"]

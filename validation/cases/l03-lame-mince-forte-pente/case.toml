@@ -1,9 +1,7 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "l03-lame-mince-forte-pente"
 title = "Thin layer on a 21% slope"
-proves = "A 4 mm water layer on a 21% slope reaches the oracle error level on five grids where the bed step exceeds the water depth."
+proves = "A 4 mm water layer on a 21% slope reaches the oracle error level on five grids, including regions where the bed step exceeds the water depth."
 family = "error-level"
 class = "non-negotiable"
 profile = "rapide"
@@ -40,8 +38,17 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "analytic"
-source = "projet2026oracle"
-note = "The Chen and Noelle 4 mm case uses the supercritical steady Bernoulli solution. Generate an independent cell-average reference before deriving the thresholds."
+source = "chen2017reconstruction"
+note = "Supercritical steady Bernoulli solution. Each CSV gives the center coordinate and the analytic depth average in one cell. The steep-bed report documents integration and cross-checks."
+
+files = [
+  { path = "validation/reports/gates/r0/steep-bed/bernoulli-50.csv", sha256 = "139d08045782c8b703067b55549d423b2fae6367ffd2952a0e53559ae137cbd7" },
+  { path = "validation/reports/gates/r0/steep-bed/bernoulli-100.csv", sha256 = "7b8b0c186933d9b37288c09ce893949a9225c777fc904fe35291339ce0d60874" },
+  { path = "validation/reports/gates/r0/steep-bed/bernoulli-200.csv", sha256 = "5000be6d1280ce7fdca1fad794057ed5c4dd5f57037d6f79ae98b274ee533f56" },
+  { path = "validation/reports/gates/r0/steep-bed/bernoulli-400.csv", sha256 = "13007b95f9e1826f09a34da2ee61e5bfc85feb46f42ccebe7d29b8b23ceb2e0b" },
+  { path = "validation/reports/gates/r0/steep-bed/bernoulli-800-upstream.csv", sha256 = "68fd1dbac1f5eabf2c1a6acb9644d32ac0eb40997fb8cf13c9fb29b677527768" },
+  { path = "validation/reports/gates/r0/steep-bed/bernoulli-800-downstream.csv", sha256 = "23d90fc8cbaffc0a9030dc1256cd5d042d5b36b09e91f33e67a2c79951679d8a" },
+]
 
 [[metric]]
 name = "l1-depth-50"
@@ -51,6 +58,13 @@ kind = "norm"
 quantity = "depth"
 norm = "l1"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 7.2e-05
+basis = "oracle"
+justification = "Round 1.5 times the exact-input Cartesian oracle error up to two significant digits. Both deliberate numerical faults exceed the ceiling. The steep-bed report records the larger TELEMAC errors and their margins."
+
 [[metric]]
 name = "l1-depth-100"
 description = "Depth L1 error at t = 10 s on 100 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. The reference is the exact Bernoulli cell average."
@@ -58,6 +72,13 @@ unit = "m2"
 kind = "norm"
 quantity = "depth"
 norm = "l1"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 3.9e-05
+basis = "oracle"
+justification = "Round 1.5 times the exact-input Cartesian oracle error up to two significant digits. Both deliberate numerical faults exceed the ceiling. The steep-bed report records the larger TELEMAC errors and their margins."
 
 [[metric]]
 name = "l1-depth-200"
@@ -67,6 +88,13 @@ kind = "norm"
 quantity = "depth"
 norm = "l1"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 2e-05
+basis = "oracle"
+justification = "Round 1.5 times the exact-input Cartesian oracle error up to two significant digits. Both deliberate numerical faults exceed the ceiling. The steep-bed report records the larger TELEMAC errors and their margins."
+
 [[metric]]
 name = "l1-depth-400"
 description = "Depth L1 error at t = 10 s on 400 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. The reference is the exact Bernoulli cell average."
@@ -74,6 +102,13 @@ unit = "m2"
 kind = "norm"
 quantity = "depth"
 norm = "l1"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1.1e-05
+basis = "oracle"
+justification = "Round 1.5 times the exact-input Cartesian oracle error up to two significant digits. Both deliberate numerical faults exceed the ceiling. The steep-bed report records the larger TELEMAC errors and their margins."
 
 [[metric]]
 name = "l1-depth-800"
@@ -83,8 +118,15 @@ kind = "norm"
 quantity = "depth"
 norm = "l1"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 5.2e-06
+basis = "oracle"
+justification = "Round 1.5 times the exact-input Cartesian oracle error up to two significant digits. Both deliberate numerical faults exceed the ceiling. The steep-bed report records the larger TELEMAC errors and their margins."
+
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Steep bed"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

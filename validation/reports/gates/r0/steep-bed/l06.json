@@ -1,0 +1,374 @@
+{
+  "sha256": {
+    "replay.py": "b738b942576dde9c169294d4f4195166887ecca9da4edc4d779c9adda9a4bfcb",
+    "oracle1d.py": "88971768d3df0b03805db36fe7bbd0e0fb3ba682194e629c837fcfae30b9c298",
+    "oracle2d.py": "020abe5b88110d8a94fd41bc1fbb481393748ed62cb8415c10563bdf1d5f8a26"
+  },
+  "setup": {
+    "dry_depth_thresholds_m": [
+      1e-09,
+      1e-06,
+      0.001
+    ],
+    "baseline_dry_depth_threshold_m": 1e-06,
+    "ritter_setup": "Same setup as A06 (Ritter module, 400-cell strip, t = 6 s)",
+    "ritter_cells_along": 400,
+    "ritter_final_time_s": 6.0,
+    "thacker_setup": "Same setup as A11 (thacker_planar module, 100 x 100 cells, one period)",
+    "thacker_cells": 100,
+    "thacker_final_time_s": 4.485701465466374,
+    "scheme_config": "order1",
+    "precision": "double",
+    "cfl": 0.9
+  },
+  "results": {
+    "nominal": {
+      "ritter": {
+        "1e-09": [
+          {
+            "axis": "x",
+            "steps": 154,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.00018455501916907037,
+              0.00018455501916907037,
+              0.00018455501916907037,
+              0.00018455501916907037
+            ]
+          },
+          {
+            "axis": "y",
+            "steps": 154,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.00018455501916907037,
+              0.00018455501916907037,
+              0.00018455501916907037,
+              0.00018455501916907037
+            ]
+          }
+        ],
+        "1e-06": [
+          {
+            "axis": "x",
+            "steps": 154,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.00018631353212152603,
+              0.00018631353212152603,
+              0.00018631353212152603,
+              0.00018631353212152603
+            ]
+          },
+          {
+            "axis": "y",
+            "steps": 154,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.00018631353212152603,
+              0.00018631353212152603,
+              0.00018631353212152603,
+              0.00018631353212152603
+            ]
+          }
+        ],
+        "0.001": [
+          {
+            "axis": "x",
+            "steps": 139,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.0011483213735099754,
+              0.0011483213735099754,
+              0.0011483213735099754,
+              0.0011483213735099754
+            ]
+          },
+          {
+            "axis": "y",
+            "steps": 139,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.0011483213735099754,
+              0.0011483213735099754,
+              0.0011483213735099754,
+              0.0011483213735099754
+            ]
+          }
+        ]
+      },
+      "thacker": {
+        "1e-09": {
+          "axis": "xy",
+          "steps": 400,
+          "time_s": 4.485701465466374,
+          "minimum_depth_m": 0.0,
+          "max_relative_volume_change": 2.895011550061014e-16,
+          "l1_depth_m3": 0.0179208564564099
+        },
+        "1e-06": {
+          "axis": "xy",
+          "steps": 385,
+          "time_s": 4.485701465466374,
+          "minimum_depth_m": 0.0,
+          "max_relative_volume_change": 2.895011550061014e-16,
+          "l1_depth_m3": 0.01789532918071255
+        },
+        "0.001": {
+          "axis": "xy",
+          "steps": 354,
+          "time_s": 4.485701465466374,
+          "minimum_depth_m": 0.0,
+          "max_relative_volume_change": 2.895011550061014e-16,
+          "l1_depth_m3": 0.01816156436738656
+        }
+      },
+      "ritter_spread": 5.163381480852203,
+      "thacker_spread": 0.014877356207616226
+    },
+    "audusse": {
+      "ritter": {
+        "1e-09": [
+          {
+            "axis": "x",
+            "steps": 154,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.00018455501916907037,
+              0.00018455501916907037,
+              0.00018455501916907037,
+              0.00018455501916907037
+            ]
+          },
+          {
+            "axis": "y",
+            "steps": 154,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.00018455501916907037,
+              0.00018455501916907037,
+              0.00018455501916907037,
+              0.00018455501916907037
+            ]
+          }
+        ],
+        "1e-06": [
+          {
+            "axis": "x",
+            "steps": 154,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.00018631353212152603,
+              0.00018631353212152603,
+              0.00018631353212152603,
+              0.00018631353212152603
+            ]
+          },
+          {
+            "axis": "y",
+            "steps": 154,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.00018631353212152603,
+              0.00018631353212152603,
+              0.00018631353212152603,
+              0.00018631353212152603
+            ]
+          }
+        ],
+        "0.001": [
+          {
+            "axis": "x",
+            "steps": 139,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.0011483213735099754,
+              0.0011483213735099754,
+              0.0011483213735099754,
+              0.0011483213735099754
+            ]
+          },
+          {
+            "axis": "y",
+            "steps": 139,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.0011483213735099754,
+              0.0011483213735099754,
+              0.0011483213735099754,
+              0.0011483213735099754
+            ]
+          }
+        ]
+      },
+      "thacker": {
+        "1e-09": {
+          "axis": "xy",
+          "steps": 349,
+          "time_s": 4.485701465466374,
+          "minimum_depth_m": 0.0,
+          "max_relative_volume_change": 2.895011550061014e-16,
+          "l1_depth_m3": 0.03557331452934265
+        },
+        "1e-06": {
+          "axis": "xy",
+          "steps": 349,
+          "time_s": 4.485701465466374,
+          "minimum_depth_m": 0.0,
+          "max_relative_volume_change": 2.895011550061014e-16,
+          "l1_depth_m3": 0.03557303662209569
+        },
+        "0.001": {
+          "axis": "xy",
+          "steps": 349,
+          "time_s": 4.485701465466374,
+          "minimum_depth_m": 0.0,
+          "max_relative_volume_change": 1.447505775030507e-16,
+          "l1_depth_m3": 0.03268778405223003
+        }
+      },
+      "ritter_spread": 5.163381480852203,
+      "thacker_spread": 0.08110785144705711
+    },
+    "pressure-gain-1.05": {
+      "ritter": {
+        "1e-09": [
+          {
+            "axis": "x",
+            "steps": 157,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.0002177218466038907,
+              0.0002177218466038907,
+              0.0002177218466038907,
+              0.0002177218466038907
+            ]
+          },
+          {
+            "axis": "y",
+            "steps": 157,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.0002177218466038907,
+              0.0002177218466038907,
+              0.0002177218466038907,
+              0.0002177218466038907
+            ]
+          }
+        ],
+        "1e-06": [
+          {
+            "axis": "x",
+            "steps": 157,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.0002202035996602913,
+              0.0002202035996602913,
+              0.0002202035996602913,
+              0.0002202035996602913
+            ]
+          },
+          {
+            "axis": "y",
+            "steps": 157,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.0002202035996602913,
+              0.0002202035996602913,
+              0.0002202035996602913,
+              0.0002202035996602913
+            ]
+          }
+        ],
+        "0.001": [
+          {
+            "axis": "x",
+            "steps": 140,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.0011725681835747666,
+              0.0011725681835747666,
+              0.0011725681835747666,
+              0.0011725681835747666
+            ]
+          },
+          {
+            "axis": "y",
+            "steps": 140,
+            "time_s": 6.0,
+            "minimum_depth_m": 0.0,
+            "max_relative_volume_change": 2.2204460492503136e-16,
+            "row_l1_depth_m2": [
+              0.0011725681835747666,
+              0.0011725681835747666,
+              0.0011725681835747666,
+              0.0011725681835747666
+            ]
+          }
+        ]
+      },
+      "thacker": {
+        "1e-09": {
+          "axis": "xy",
+          "steps": 399,
+          "time_s": 4.485701465466374,
+          "minimum_depth_m": 0.0,
+          "max_relative_volume_change": 2.895011550061014e-16,
+          "l1_depth_m3": 0.018103059155621635
+        },
+        "1e-06": {
+          "axis": "xy",
+          "steps": 384,
+          "time_s": 4.485701465466374,
+          "minimum_depth_m": 0.0,
+          "max_relative_volume_change": 2.895011550061014e-16,
+          "l1_depth_m3": 0.01811984813634702
+        },
+        "0.001": {
+          "axis": "xy",
+          "steps": 352,
+          "time_s": 4.485701465466374,
+          "minimum_depth_m": 0.0,
+          "max_relative_volume_change": 2.895011550061014e-16,
+          "l1_depth_m3": 0.01841931716531637
+        }
+      },
+      "ritter_spread": 4.324927409832041,
+      "thacker_spread": 0.016527126867505917
+    }
+  }
+}

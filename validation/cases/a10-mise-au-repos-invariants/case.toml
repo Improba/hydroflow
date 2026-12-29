@@ -1,0 +1,62 @@
+schema = 1
+id = "a10-mise-au-repos-invariants"
+title = "Frictional decay of a thin layer (exact controls)"
+proves = "Implicit Manning friction preserves the sign of the longitudinal discharge."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "manning", "bc-wall", "bc-outflow"]
+
+[setup]
+reference_module = "friction_decay"
+grid = "strip"
+cells_along = 8
+rows_across = 4
+domain_length_m = 10.0
+cell_size_m = 1.25
+domain_width_m = 5.0
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "outflow: free outflow"
+downstream_boundary = "outflow: free outflow"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
+gravity_m_s2 = 9.81
+bed_formula_m = "0"
+depth_m = 0.05
+initial_discharge_m2_s = 0.05
+initial_state_rule = "Uniform depth_m and longitudinal initial_discharge_m2_s, with zero transverse discharge"
+boundary_treatment = "face-state"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
+manning_n = 0.03
+final_time_s = 10.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "exact"
+note = "Use the same thin-layer trajectory as a10-mise-au-repos. The uniform state with copied outflow states has zero flux divergence. The implicit Manning update divides the discharge by a positive factor."
+
+[[metric]]
+name = "sign-changes"
+description = "Number of cell-step sign reversals of longitudinal discharge over all rows and both orientations. Compare successive nonzero samples for each cell from initialization through the final time, retaining the previous nonzero sign across zero samples."
+unit = "1"
+kind = "scalar"
+observable = "discharge-sign-changes"
+target = 0.0
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0
+basis = "floating-point"
+justification = "Sign preservation allows zero reversals."
+
+[verification]
+by = "Independent R0 review - Exact controls"
+model = "OpenAI GPT-6.3 Astra"
+date = "2026-12-29"
+covers = ["format", "reference", "thresholds", "parameters"]

@@ -14,7 +14,7 @@ reviewer from another model provider. No human reviewer participated.
 Every entry in part 1 and claim in part 2 uses one of four labels.
 
 - **source consulted** means an agent opened the text and read the passage. The record identifies the address and location (equation, section or page) in the version actually read.
-- **cross-checked derivation** means the project derived the result and verified it with a program (symbolic calculation, sampling or optimisation) or a second model provider. The record points to that check.
+- **cross-checked derivation** means the project derived the result and verified it with a program (symbolic calculation, sampling or optimisation) or a different model in an independent review. The record points to that check.
 - **indirect evidence** means an accessible source cites the fact or a listing supplies it (publisher page, bibliographic database, search snippet or archive metadata). The original text was unread.
 - **hypothesis** means the fact was neither read nor cross-checked. Examples include a single agent's deduction, unopened text and unconfirmed prior knowledge.
 
@@ -482,13 +482,25 @@ See `docs/science/couplages-etat-de-l-art.md` for detailed findings with the sam
 
 - **Reference**: Original [finite-grid certificate for A12](../../validation/reports/gates/r0/order-certificate/README.md), including the arithmetic assumptions and independent analytical integration.
 - **Status**: cross-checked derivation. One agent derived and evaluated the intervals, a second reviewed the proof and the coordinator reproduced the recorded endpoints. All used one provider. Check the actual implementation against these assumptions before relying on the result.
-- **Use in HydroFlow**: Conditional evidence for the historical first-order configuration candidate on the three fixed grids of the simple wave. The proof does not transfer to shocks or the manufactured vortex.
+- **Use in HydroFlow**: Finite-grid basis for the [A12 minimum](../../validation/reports/gates/r0/order-minima/README.md) on the three fixed grids of the simple wave. The proof does not transfer to shocks or the manufactured vortex.
 
 #### `projet2026shock`
 
 - **Reference**: [Wet-bed grid enclosures](../../validation/reports/gates/r0/wet-shock/README.md) using the exact Stoker reference from `delestre2013swashes` and the interval construction of `projet2026strip`.
 - **Status**: cross-checked derivation. The reviewer identified a missing range in the rounding allowance and checked its correction. The program encloses the orders separately on four grid pairs. This evidence depends on the specified arithmetic, active flow and symmetry.
-- **Use in HydroFlow**: L01 Stoker research. The [Ritter tail calculation](../../validation/reports/gates/r0/ritter-tail/README.md) addresses a different, combined error and leaves the dry front depth order open.
+- **Use in HydroFlow**: The wet L01 depth minimum in the [order calculations](../../validation/reports/gates/r0/order-minima/README.md). The [Ritter tail calculation](../../validation/reports/gates/r0/ritter-tail/README.md) addresses a different, combined error.
+
+#### `projet2026dryfront`
+
+- **Reference**: [Dry-front certificate](../../validation/reports/gates/r0/dry-front/README.md) using the Ritter reference from `delestre2013swashes` section 4.1.2 and the specified binary64 update including discharge resets.
+- **Status**: cross-checked derivation. An integer witness checks the trajectory and rational arithmetic encloses the reference, metrics and orders. Conditional technical review recorded in the study.
+- **Use in HydroFlow**: The dry L01 depth minimum in the [order calculations](../../validation/reports/gates/r0/order-minima/README.md). This result assumes the specified expression sequence.
+
+#### `projet2026vortexorders`
+
+- **Reference**: [Curved-bed finite-grid certificate](../../validation/reports/gates/r0/vortex-orders/README.md) for the analytical fields of `projet2026vortex`. The construction uses the inviscid equations of `delestre2013swashes` with bed slope.
+- **Status**: cross-checked derivation. The program checks input rounding, binary64 trajectories and interval metrics. A separate [oracle series](../../validation/reports/gates/r0/order-minima/series.json) checks both curved and flattened beds.
+- **Use in HydroFlow**: The [L10 minima](../../validation/reports/gates/r0/order-minima/README.md) on three square grids. The result is conditional on the specified arithmetic and boundary reconstruction.
 
 #### `projet2026oracle`
 

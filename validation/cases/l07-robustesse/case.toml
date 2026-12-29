@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "l07-robustesse"
 title = "Robustness on random beds"
@@ -40,7 +38,7 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "The checks reduce the initial state and all 2000 completed steps of each draw. A missing step or nonfinite state fails the run. The positive initial volume comes from the exact integer depth ticks."
+note = "The project generates synthetic stepped beds with deterministic wet and dry anchors. Check the initial state and all 2000 completed steps of every draw. A missing step or nonfinite state fails the run. The positive initial volume comes from exact integer depth ticks."
 
 [[metric]]
 name = "min-depth"
@@ -49,12 +47,26 @@ unit = "m"
 kind = "scalar"
 observable = "negative-depth-part"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0
+basis = "floating-point"
+justification = "A nonnegative stored depth has an exactly zero negative part."
+
 [[metric]]
 name = "non-finite-count"
 description = "Count nonfinite values of h, qx and qy over all cells and steps of every realization."
 unit = "1"
 kind = "scalar"
 observable = "non-finite-count"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0
+basis = "floating-point"
+justification = "Every conserved state component must be finite at initialization and after each accepted step."
 
 [[metric]]
 name = "volume-drift"
@@ -63,8 +75,15 @@ unit = "1"
 kind = "scalar"
 observable = "relative-volume-drift"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round 10 x 2000 steps x 2.2e-16 upward to a power of ten. This covers the update and fixed row-major sum envelope derived in validation/reports/gates/r0/random-invariants/README.md."
+
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Exact controls"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

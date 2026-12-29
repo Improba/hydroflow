@@ -1,10 +1,8 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "l04-pente-uniforme-rapports"
 title = "Uniform slope force at eight bed-step ratios"
 proves = "Starting from rest on a periodic inclined plane, the flow approaches Manning normal velocity over eight bed-step-to-depth ratios."
-family = "error-level"
+family = "exact-invariant"
 class = "non-negotiable"
 profile = "rapide"
 status = "draft"
@@ -37,9 +35,9 @@ cfl = 0.9
 dry_depth_threshold_m = 1e-06
 
 [reference]
-kind = "analytic"
+kind = "exact"
 source = "projet2026solutions"
-note = "The analytical Manning normal velocity follows from u_n = h^(2/3) sqrt(S) / n. The module gives the balance relation. This case supplies its own parameters."
+note = "The uniform depth is invariant. The uniform velocity follows the implicit Manning scalar recurrence from rest evaluated with the logged time increments. The steep-bed report gives the stable root and the terminal contraction bound. The module gives the balance relation and this case supplies its own parameters."
 
 files = [
   { path = "validation/references/analytic/uniform_flow.py", sha256 = "0b45ce609275f9f9a22cad1a1dec1e5740c5c75c9b53412520a13fc66e273914" },
@@ -52,8 +50,30 @@ unit = "1"
 kind = "scalar"
 observable = "max-relative-velocity-error"
 
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round up the 1.091e-12 finite-time bound plus 10 binary64 epsilons for each of 3662 nominal steps. The steep-bed report proves the bound using the first step from rest. The Audusse numerical control exceeds the ceiling."
+
+[[metric]]
+name = "manning-recurrence-relative-error"
+description = "Over all cells, accepted steps, ratios and orientations, take the largest of abs(h / normal_depth_m - 1), abs((u_longitudinal - u_scalar) / u_n) and abs(u_transverse / u_n). Advance u_scalar from rest with the implicit Manning scalar recurrence and the same accepted time increments."
+unit = "1"
+kind = "scalar"
+observable = "manning-recurrence-relative-error"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round the allowance of 10 binary64 epsilons per each of the 3662 nominal steps on the finest grid up to a power of ten. Both the depth invariant and the scalar recurrence are exact in real arithmetic."
+
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Steep bed"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

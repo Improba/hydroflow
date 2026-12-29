@@ -1,0 +1,76 @@
+{
+  "case": "l10-manufactured-vortex",
+  "setup_sha256": "5612ad6afca842f90d924569302b57f2d4b4ba1a768495de099b4db0585ad911",
+  "archived_reference_result_sha256": "b30d0f915a41da7fc3839233964b21edd27a323740e4708e259a6d61eabbec8f",
+  "balance": {
+    "conservative_residuals": [
+      0,
+      0,
+      0
+    ],
+    "normal_wall_discharges": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "normalized_residuals_at_L_over_6_L_over_12": {
+      "flat_bed": [
+        0.0,
+        0.433012701892,
+        0.216506350946
+      ],
+      "reversed_bed": [
+        0.0,
+        0.866025403784,
+        0.433012701892
+      ],
+      "omitted_mixed_flux": [
+        0.0,
+        0.216506350946,
+        0.108253175473
+      ],
+      "reversed_transverse_velocity": [
+        1.5,
+        0.433012701892,
+        0.216506350946
+      ]
+    },
+    "normalized_wall_leak_after_x_phase_shift_pi_over_2": 1.0
+  },
+  "projection": [
+    {
+      "N": 16,
+      "checked_cell_means": 256,
+      "first_cell_h_qx_qy_z_SI": [
+        1.0,
+        0.0597376914421,
+        -0.0603228567241,
+        -0.000382448364689
+      ],
+      "first_cell_qx_error_using_center_sample": 0.00048226907
+    },
+    {
+      "N": 32,
+      "checked_cell_means": 1024,
+      "first_cell_h_qx_qy_z_SI": [
+        1.0,
+        0.0305275101558,
+        -0.0306013649395,
+        -9.618953227e-05
+      ],
+      "first_cell_qx_error_using_center_sample": 6.137688e-05
+    },
+    {
+      "N": 64,
+      "checked_cell_means": 4096,
+      "first_cell_h_qx_qy_z_SI": [
+        1.0,
+        0.0153468528398,
+        -0.0153561069649,
+        -2.40836212678e-05
+      ],
+      "first_cell_qx_error_using_center_sample": 7.706489e-06
+    }
+  ]
+}

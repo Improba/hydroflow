@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "a02-lac-au-repos-ile"
 title = "Lake at rest with an island"
@@ -34,7 +32,7 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "A well-balanced wetting and drying scheme preserves the exact initial state."
+note = "The project fixture adds an emergent cone and block to the A01 closed bed. The initial lake at rest is a discrete equilibrium and its fixed initial dry mask is part of the evidence. See validation/reports/gates/r0/invariant-freeze/README.md."
 
 [[metric]]
 name = "max-surface-deviation"
@@ -93,7 +91,7 @@ basis = "floating-point"
 justification = "Round 10 x 200 steps x 2.2e-16 x 2.496992991542488 (initial height H above the lowest bed point) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Exact controls"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

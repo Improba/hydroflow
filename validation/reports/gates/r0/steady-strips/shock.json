@@ -1,0 +1,323 @@
+{
+  "case": "a07-bosse-ressaut",
+  "setup": {
+    "reference_module": "bump",
+    "reference_case": "shock",
+    "grid": "strip",
+    "cells_along": 200,
+    "rows_across": 4,
+    "domain_length_m": 25.0,
+    "cell_size_m": 0.125,
+    "domain_width_m": 0.5,
+    "directions": [
+      "x",
+      "y"
+    ],
+    "long_side_boundaries": "wall",
+    "upstream_boundary": "discharge: prescribe inflow_discharge_m2_s and complete the face state with the outgoing invariant",
+    "downstream_boundary": "level: prescribe outflow_surface_m, equal to depth over the flat zero bed at the outlet",
+    "coordinate_origin": "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation.",
+    "gravity_m_s2": 9.81,
+    "bed_formula_m": "z = 0.2 - 0.05*(s - 10)^2 for 8.0 < s < 12.0, z = 0 elsewhere (module bump, function bed)",
+    "bed_sampling": "cell-center",
+    "inflow_discharge_m2_s": 0.18,
+    "outflow_surface_m": 0.33,
+    "initial_surface_m": 0.33,
+    "initial_state_rule": "At rest: h = max(0, initial_surface_m - z), zero discharge",
+    "boundary_treatment": "face-state",
+    "boundary_treatment_rule": "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity.",
+    "friction": "none",
+    "final_time_s": 700.0,
+    "final_time_rule": "Round the first 10 s oracle check with both relative depth and discharge L1 changes below 1e-10 up to a multiple of 100 s. Run directly to final_time_s without intermediate stops.",
+    "scheme_config": "order1",
+    "precision": "double",
+    "cfl": 0.9,
+    "dry_depth_threshold_m": 1e-06
+  },
+  "reference": {
+    "path": "validation/references/analytic/data/bump_shock_200.csv",
+    "sha256": "a39972bc2fcfbdf3d438e0a18ced97cdcd4d5268f6e8f21ebe0d804b54f9b331"
+  },
+  "comparison": {
+    "l1-depth": {
+      "oracle": 0.034131886212868605,
+      "telemac": 0.016351532327800053,
+      "pressure": 0.221542348629338,
+      "stage": 0.5135384644669996,
+      "historical_ceiling": 0.052,
+      "uncapped": 0.052,
+      "limit": 0.052,
+      "telemac_exceeds": false
+    },
+    "jump-position": {
+      "oracle": 0.0406183843153638,
+      "telemac": 0.0843816156846362,
+      "pressure": 0.0843816156846362,
+      "stage": 0.2906183843153638,
+      "historical_ceiling": 0.125,
+      "uncapped": 0.125,
+      "limit": 0.125,
+      "telemac_exceeds": false
+    }
+  },
+  "scout": {
+    "first_s": 610,
+    "relative": [
+      5.298460765250173e-11,
+      7.343370133484416e-11
+    ],
+    "end_s": 700
+  },
+  "oracle": {
+    "nominal": {
+      "x": {
+        "steps": 32067,
+        "min_depth": 0.07058073412187107,
+        "errors": {
+          "l1-depth": [
+            0.034131886212868605,
+            0.034131886212868605,
+            0.034131886212868605,
+            0.034131886212868605
+          ],
+          "jump-position": [
+            0.0406183843153638,
+            0.0406183843153638,
+            0.0406183843153638,
+            0.0406183843153638
+          ]
+        },
+        "approximate_free_exit_steps": 0,
+        "backflow_steps": 0,
+        "inlet_cell_max_Fr": 0.2161679266371038,
+        "inlet_face_max_Fr": 0.21804922532703452,
+        "exit_cell_max_Fr": 0.5410263532765182,
+        "exit_face_max_Fr": 0.5411483305300474,
+        "end_min_Fr": 0.214218144246839,
+        "end_max_Fr": 2.571816304830189,
+        "end_min_outlet_Fr": 0.30315664462445957
+      },
+      "y": {
+        "steps": 32067,
+        "min_depth": 0.07058073412187107,
+        "errors": {
+          "l1-depth": [
+            0.034131886212868605,
+            0.034131886212868605,
+            0.034131886212868605,
+            0.034131886212868605
+          ],
+          "jump-position": [
+            0.0406183843153638,
+            0.0406183843153638,
+            0.0406183843153638,
+            0.0406183843153638
+          ]
+        },
+        "approximate_free_exit_steps": 0,
+        "backflow_steps": 0,
+        "inlet_cell_max_Fr": 0.2161679266371038,
+        "inlet_face_max_Fr": 0.21804922532703452,
+        "exit_cell_max_Fr": 0.5410263532765182,
+        "exit_face_max_Fr": 0.5411483305300474,
+        "end_min_Fr": 0.214218144246839,
+        "end_max_Fr": 2.571816304830189,
+        "end_min_outlet_Fr": 0.30315664462445957
+      }
+    },
+    "pressure": {
+      "x": {
+        "steps": 32122,
+        "min_depth": 0.06883663949577128,
+        "errors": {
+          "l1-depth": [
+            0.221542348629338,
+            0.221542348629338,
+            0.221542348629338,
+            0.221542348629338
+          ],
+          "jump-position": [
+            0.0843816156846362,
+            0.0843816156846362,
+            0.0843816156846362,
+            0.0843816156846362
+          ]
+        },
+        "approximate_free_exit_steps": 0,
+        "backflow_steps": 0,
+        "inlet_cell_max_Fr": 0.20741097428124547,
+        "inlet_face_max_Fr": 0.21646958213592335,
+        "exit_cell_max_Fr": 0.5892322154563383,
+        "exit_face_max_Fr": 0.5533966539896236,
+        "end_min_Fr": 0.20741097428124528,
+        "end_max_Fr": 2.6038873425569946,
+        "end_min_outlet_Fr": 0.32361698248131776
+      },
+      "y": {
+        "steps": 32122,
+        "min_depth": 0.06883663949577128,
+        "errors": {
+          "l1-depth": [
+            0.221542348629338,
+            0.221542348629338,
+            0.221542348629338,
+            0.221542348629338
+          ],
+          "jump-position": [
+            0.0843816156846362,
+            0.0843816156846362,
+            0.0843816156846362,
+            0.0843816156846362
+          ]
+        },
+        "approximate_free_exit_steps": 0,
+        "backflow_steps": 0,
+        "inlet_cell_max_Fr": 0.20741097428124547,
+        "inlet_face_max_Fr": 0.21646958213592335,
+        "exit_cell_max_Fr": 0.5892322154563383,
+        "exit_face_max_Fr": 0.5533966539896236,
+        "end_min_Fr": 0.20741097428124528,
+        "end_max_Fr": 2.6038873425569946,
+        "end_min_outlet_Fr": 0.32361698248131776
+      }
+    },
+    "stage": {
+      "x": {
+        "steps": 30819,
+        "min_depth": 0.0794297811770033,
+        "errors": {
+          "l1-depth": [
+            0.5135384644669996,
+            0.5135384644669996,
+            0.5135384644669996,
+            0.5135384644669996
+          ],
+          "jump-position": [
+            0.2906183843153638,
+            0.2906183843153638,
+            0.2906183843153638,
+            0.2906183843153638
+          ]
+        },
+        "approximate_free_exit_steps": 0,
+        "backflow_steps": 0,
+        "inlet_cell_max_Fr": 0.2161679266371038,
+        "inlet_face_max_Fr": 0.21804922532703452,
+        "exit_cell_max_Fr": 0.465877181218598,
+        "exit_face_max_Fr": 0.46605942814750095,
+        "end_min_Fr": 0.21421814424683902,
+        "end_max_Fr": 2.1045091408208836,
+        "end_min_outlet_Fr": 0.2627713812204236
+      },
+      "y": {
+        "steps": 30819,
+        "min_depth": 0.0794297811770033,
+        "errors": {
+          "l1-depth": [
+            0.5135384644669996,
+            0.5135384644669996,
+            0.5135384644669996,
+            0.5135384644669996
+          ],
+          "jump-position": [
+            0.2906183843153638,
+            0.2906183843153638,
+            0.2906183843153638,
+            0.2906183843153638
+          ]
+        },
+        "approximate_free_exit_steps": 0,
+        "backflow_steps": 0,
+        "inlet_cell_max_Fr": 0.2161679266371038,
+        "inlet_face_max_Fr": 0.21804922532703452,
+        "exit_cell_max_Fr": 0.465877181218598,
+        "exit_face_max_Fr": 0.46605942814750095,
+        "end_min_Fr": 0.21421814424683902,
+        "end_max_Fr": 2.1045091408208836,
+        "end_min_outlet_Fr": 0.2627713812204236
+      }
+    }
+  },
+  "telemac": {
+    "x": {
+      "steps": 76557,
+      "sampled_frames": 71,
+      "time_s": 700.0,
+      "errors": {
+        "l1-depth": [
+          0.015458089588880852,
+          0.015874652214708296,
+          0.015397460375734414,
+          0.016351532327800053
+        ],
+        "jump-position": [
+          0.0406183843153638,
+          0.0843816156846362,
+          0.0843816156846362,
+          0.0843816156846362
+        ]
+      },
+      "final_boundary_fluxes_m3_s": [
+        -0.09,
+        0.09
+      ],
+      "min_outlet_Fr": 0.30315664462386266,
+      "sha256": {
+        "initial.slf": "c4997f32c96279f2068264f2be5c42409c601e4b86b02c26afeab5a8ec6d801c",
+        "grid.slf": "53841b99fba160afe2a94951a232ef7e4970cfaf106c95d8127bbc95734c43c7",
+        "edges.cli": "3d05a2b1f53a05f0315befe164a07f619e82b338c407b7663460a51d41652850",
+        "strip.cas": "26d9122adc519f4e2eca15d3b515b21e1ff6cefe97cdf747c072edcecdffb8f3",
+        "result.slf": "b53492d05c2ae948f5f2562d8c4c2d0ac26015a415c340b3c2e149d38a035253"
+      }
+    },
+    "y": {
+      "steps": 76557,
+      "sampled_frames": 71,
+      "time_s": 700.0,
+      "errors": {
+        "l1-depth": [
+          0.015458089588875523,
+          0.01587465221470275,
+          0.015397460375728504,
+          0.016351532327793877
+        ],
+        "jump-position": [
+          0.0406183843153638,
+          0.0843816156846362,
+          0.0843816156846362,
+          0.0843816156846362
+        ]
+      },
+      "final_boundary_fluxes_m3_s": [
+        0.09,
+        -0.09
+      ],
+      "min_outlet_Fr": 0.3031566446238615,
+      "sha256": {
+        "initial.slf": "9b1ad75bc12cf0e7bfc9ed387b32852f17ba5f1e5b444b6bc1cb06b33fd60d61",
+        "grid.slf": "179adf8ba7cff5ce53b763153e6d9e5f1d9107da2cb8e4e22696d751959bf05c",
+        "edges.cli": "3967e3736814189e2d2bcb29625a0df5661bb2319b42801b2c4352371fca3106",
+        "strip.cas": "893b314eb73ce8cb4d1fbe717ee3b4699ea20e277de1f6a38824afad9ec8ae4b",
+        "result.slf": "ad39b7d6c03e4bf0aa39e78df4305d47dbcc9bbb1eaffe8bb80d46d2474bc88a"
+      }
+    }
+  },
+  "telemac_old": {},
+  "provenance": {
+    "python": "3.12.3",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "sha256": {
+      "oracle1d.py": "88971768d3df0b03805db36fe7bbd0e0fb3ba682194e629c837fcfae30b9c298",
+      "oracle2d.py": "020abe5b88110d8a94fd41bc1fbb481393748ed62cb8415c10563bdf1d5f8a26",
+      "bump.py": "7221215891b2616e003aa45941f1b86eb76cf7561270129b3ef6ff739c7047f2",
+      "macdonald.py": "bece5736e4afc4c87ae0798339cf81b6783964ec30017356042c8a39a08e12dd",
+      "steady.py": "2dee956a7c80e1a34efced2d4acceed389c68c7855c7340039d81f29743d4ab0",
+      "compare.py": "e69c00122911b40d376898edcf38123e017a87a2a190cc5fdd743ead890959af",
+      "transfer.py": "7fb559f1326d16f6684fc39f633f39f102485ba398293064fcf2958eaeb5b9bf",
+      "replay.py": "157c50939dc6f8d8e1184e2312bbe678fa6918748e2d3eaa82aa401da1c0eb0f",
+      "oracle-seuils-2.json": "89372205dcd58e5266d9396a477fac91a373d5aef0585faec45a350472427461"
+    },
+    "image": "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7"
+  }
+}

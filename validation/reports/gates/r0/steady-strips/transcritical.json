@@ -1,0 +1,305 @@
+{
+  "case": "a07-bosse-transcritique",
+  "setup": {
+    "reference_module": "bump",
+    "reference_case": "transcritical",
+    "grid": "strip",
+    "cells_along": 200,
+    "rows_across": 4,
+    "domain_length_m": 25.0,
+    "cell_size_m": 0.125,
+    "domain_width_m": 0.5,
+    "directions": [
+      "x",
+      "y"
+    ],
+    "long_side_boundaries": "wall",
+    "upstream_boundary": "discharge: prescribe inflow_discharge_m2_s and complete the face state with the outgoing invariant",
+    "downstream_boundary": "outflow: use the physical flux of the interior state",
+    "coordinate_origin": "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation.",
+    "gravity_m_s2": 9.81,
+    "bed_formula_m": "z = 0.2 - 0.05*(s - 10)^2 for 8.0 < s < 12.0, z = 0 elsewhere (module bump, function bed)",
+    "bed_sampling": "cell-center",
+    "inflow_discharge_m2_s": 1.53,
+    "initial_surface_m": 0.66,
+    "initial_wet_limit_m": 10.0,
+    "initial_state_rule": "At rest at initial_surface_m for s <= initial_wet_limit_m upstream of the crest, dry bed (h = 0) downstream, zero discharge",
+    "boundary_treatment": "face-state",
+    "boundary_treatment_rule": "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity.",
+    "friction": "none",
+    "final_time_s": 100.0,
+    "final_time_rule": "Round the first 10 s oracle check with both relative depth and discharge L1 changes below 1e-10 up to a multiple of 100 s. Run directly to final_time_s without intermediate stops.",
+    "scheme_config": "order1",
+    "precision": "double",
+    "cfl": 0.9,
+    "dry_depth_threshold_m": 1e-06
+  },
+  "reference": {
+    "path": "validation/references/analytic/data/bump_transcritical_200.csv",
+    "sha256": "397826e217b77e2ff3be85ac4468454f136fbf14a30bd99de2ac20641141b329"
+  },
+  "comparison": {
+    "l1-depth": {
+      "oracle": 0.04421350187985372,
+      "telemac": 0.09618381917842228,
+      "pressure": 0.25531084152172145,
+      "stage": null,
+      "historical_ceiling": 0.067,
+      "uncapped": 0.15,
+      "limit": 0.067,
+      "telemac_exceeds": true
+    },
+    "max-discharge-deviation": {
+      "oracle": 0.017849957200736677,
+      "telemac": 0.030165419785963987,
+      "pressure": 0.03977903113258696,
+      "stage": null,
+      "historical_ceiling": 0.027,
+      "uncapped": 0.046,
+      "limit": 0.027,
+      "telemac_exceeds": true
+    },
+    "outlet-froude": {
+      "oracle": 0.008891149391015984,
+      "telemac": 0.032277492214946246,
+      "pressure": 0.04761944310647537,
+      "stage": null,
+      "historical_ceiling": 0.014,
+      "uncapped": 0.049,
+      "limit": 0.014,
+      "telemac_exceeds": true
+    }
+  },
+  "scout": {
+    "first_s": 100,
+    "relative": [
+      4.4708953741223464e-11,
+      5.3755209810066443e-11
+    ],
+    "end_s": 100
+  },
+  "oracle": {
+    "nominal": {
+      "x": {
+        "steps": 7928,
+        "min_depth": 0.0,
+        "errors": {
+          "l1-depth": [
+            0.04421350187985372,
+            0.04421350187985372,
+            0.04421350187985372,
+            0.04421350187985372
+          ],
+          "max-discharge-deviation": [
+            0.017849957200736677,
+            0.017849957200736677,
+            0.017849957200736677,
+            0.017849957200736677
+          ],
+          "outlet-froude": [
+            0.008891149391015984,
+            0.008891149391015984,
+            0.008891149391015984,
+            0.008891149391015984
+          ]
+        },
+        "approximate_free_exit_steps": 0,
+        "backflow_steps": 0,
+        "inlet_cell_max_Fr": 0.5794481349018324,
+        "inlet_face_max_Fr": 0.5794388898225248,
+        "end_min_Fr": 0.4766689900504375,
+        "end_max_Fr": 1.8809245510505284,
+        "end_min_outlet_Fr": 1.8809245510505284
+      },
+      "y": {
+        "steps": 7928,
+        "min_depth": 0.0,
+        "errors": {
+          "l1-depth": [
+            0.04421350187985372,
+            0.04421350187985372,
+            0.04421350187985372,
+            0.04421350187985372
+          ],
+          "max-discharge-deviation": [
+            0.017849957200736677,
+            0.017849957200736677,
+            0.017849957200736677,
+            0.017849957200736677
+          ],
+          "outlet-froude": [
+            0.008891149391015984,
+            0.008891149391015984,
+            0.008891149391015984,
+            0.008891149391015984
+          ]
+        },
+        "approximate_free_exit_steps": 0,
+        "backflow_steps": 0,
+        "inlet_cell_max_Fr": 0.5794481349018324,
+        "inlet_face_max_Fr": 0.5794388898225248,
+        "end_min_Fr": 0.4766689900504375,
+        "end_max_Fr": 1.8809245510505284,
+        "end_min_outlet_Fr": 1.8809245510505284
+      }
+    },
+    "pressure": {
+      "x": {
+        "steps": 7983,
+        "min_depth": 0.0,
+        "errors": {
+          "l1-depth": [
+            0.25531084152172145,
+            0.25531084152172145,
+            0.25531084152172145,
+            0.25531084152172145
+          ],
+          "max-discharge-deviation": [
+            0.03977903113258696,
+            0.03977903113258696,
+            0.03977903113258696,
+            0.03977903113258696
+          ],
+          "outlet-froude": [
+            0.04761944310647537,
+            0.04761944310647537,
+            0.04761944310647537,
+            0.04761944310647537
+          ]
+        },
+        "approximate_free_exit_steps": 0,
+        "backflow_steps": 0,
+        "inlet_cell_max_Fr": 0.5596325279812702,
+        "inlet_face_max_Fr": 0.565314724772121,
+        "end_min_Fr": 0.46520545486502557,
+        "end_max_Fr": 1.9374351435480197,
+        "end_min_outlet_Fr": 1.9374351435480197
+      },
+      "y": {
+        "steps": 7983,
+        "min_depth": 0.0,
+        "errors": {
+          "l1-depth": [
+            0.25531084152172145,
+            0.25531084152172145,
+            0.25531084152172145,
+            0.25531084152172145
+          ],
+          "max-discharge-deviation": [
+            0.03977903113258696,
+            0.03977903113258696,
+            0.03977903113258696,
+            0.03977903113258696
+          ],
+          "outlet-froude": [
+            0.04761944310647537,
+            0.04761944310647537,
+            0.04761944310647537,
+            0.04761944310647537
+          ]
+        },
+        "approximate_free_exit_steps": 0,
+        "backflow_steps": 0,
+        "inlet_cell_max_Fr": 0.5596325279812702,
+        "inlet_face_max_Fr": 0.565314724772121,
+        "end_min_Fr": 0.46520545486502557,
+        "end_max_Fr": 1.9374351435480197,
+        "end_min_outlet_Fr": 1.9374351435480197
+      }
+    }
+  },
+  "telemac": {
+    "x": {
+      "steps": 22689,
+      "sampled_frames": 11,
+      "time_s": 100.0,
+      "errors": {
+        "l1-depth": [
+          0.0957739052141934,
+          0.09587549067104661,
+          0.09538199134166608,
+          0.09618381917842228
+        ],
+        "max-discharge-deviation": [
+          0.030165419785963987,
+          0.016381753191822,
+          0.012415284181358066,
+          0.02032763589002351
+        ],
+        "outlet-froude": [
+          0.032277492213662384,
+          0.03227749221397991,
+          0.03227749221449128,
+          0.032277492214946246
+        ]
+      },
+      "final_boundary_fluxes_m3_s": [
+        -0.765,
+        0.765
+      ],
+      "min_outlet_Fr": 1.857538208226598,
+      "sha256": {
+        "initial.slf": "fafb4ec34f0c32d448c920071dd41ab62863f1f6a3aaadaf964253e6c8bea5a7",
+        "grid.slf": "53841b99fba160afe2a94951a232ef7e4970cfaf106c95d8127bbc95734c43c7",
+        "edges.cli": "1191633d421f788c4ceff66a38d500d624504b6d2b2f67efc453f13ae2de7481",
+        "strip.cas": "253d95ccc59f3e7a4f3ff19a1871a20e6f0ad060b8668ed947a8f262379ca1ef",
+        "result.slf": "47920c5e324e08b3f622be7d108764de8c5f3d59ac55905e7be04a024077c0f6"
+      }
+    },
+    "y": {
+      "steps": 22689,
+      "sampled_frames": 11,
+      "time_s": 100.0,
+      "errors": {
+        "l1-depth": [
+          0.09577390521419163,
+          0.09587549067104498,
+          0.09538199134166475,
+          0.096183819178421
+        ],
+        "max-discharge-deviation": [
+          0.030165419785963765,
+          0.016381753191821558,
+          0.012415284181358066,
+          0.020327635890024176
+        ],
+        "outlet-froude": [
+          0.03227749221366305,
+          0.03227749221398102,
+          0.0322774922144915,
+          0.03227749221494536
+        ]
+      },
+      "final_boundary_fluxes_m3_s": [
+        0.765,
+        -0.765
+      ],
+      "min_outlet_Fr": 1.857538208226599,
+      "sha256": {
+        "initial.slf": "4cc80e8a49bb405f16a4031cd39fd12f9079ed7f930cf24927bcfb85a3d38a0e",
+        "grid.slf": "179adf8ba7cff5ce53b763153e6d9e5f1d9107da2cb8e4e22696d751959bf05c",
+        "edges.cli": "b0b8b8cacb50326a21ed53b8ae7cf31e318b46a622ef4c42e7148822378e6550",
+        "strip.cas": "c8aa9f28d667d757a0d85fc05ac104e6327568aa3461f8880c97929f514f3194",
+        "result.slf": "3b929ba9dae14ce593310250283f84f2099b284a63d07623fefda85f111be3fd"
+      }
+    }
+  },
+  "telemac_old": {},
+  "provenance": {
+    "python": "3.12.3",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "sha256": {
+      "oracle1d.py": "88971768d3df0b03805db36fe7bbd0e0fb3ba682194e629c837fcfae30b9c298",
+      "oracle2d.py": "020abe5b88110d8a94fd41bc1fbb481393748ed62cb8415c10563bdf1d5f8a26",
+      "bump.py": "7221215891b2616e003aa45941f1b86eb76cf7561270129b3ef6ff739c7047f2",
+      "macdonald.py": "bece5736e4afc4c87ae0798339cf81b6783964ec30017356042c8a39a08e12dd",
+      "steady.py": "2dee956a7c80e1a34efced2d4acceed389c68c7855c7340039d81f29743d4ab0",
+      "compare.py": "e69c00122911b40d376898edcf38123e017a87a2a190cc5fdd743ead890959af",
+      "transfer.py": "7fb559f1326d16f6684fc39f633f39f102485ba398293064fcf2958eaeb5b9bf",
+      "replay.py": "157c50939dc6f8d8e1184e2312bbe678fa6918748e2d3eaa82aa401da1c0eb0f",
+      "oracle-seuils-2.json": "89372205dcd58e5266d9396a477fac91a373d5aef0585faec45a350472427461"
+    },
+    "image": "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7"
+  }
+}

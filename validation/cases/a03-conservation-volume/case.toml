@@ -1,5 +1,3 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "a03-conservation-volume"
 title = "Volume conservation with dry fronts"
@@ -34,11 +32,11 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "Impermeable walls and a shared flux at each face conserve volume. The scheme preserves nonnegative depth at C <= 1."
+note = "The project fixture releases a circular water column over the A02 bed with synthetic Manning friction. Impermeable walls and shared face flux conserve volume. The first-order CFL rule preserves nonnegative depth. See validation/reports/gates/r0/invariant-freeze/README.md."
 
 [[metric]]
 name = "volume-drift"
-description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain."
+description = "Maximum abs(V_n - V_0) / V_0 from initialization through all 500 completed steps. Accurately sum the stored depths over the closed domain before multiplying by the cell area."
 unit = "1"
 kind = "scalar"
 observable = "relative-volume-drift"
@@ -65,7 +63,7 @@ basis = "floating-point"
 justification = "Nonnegative depth requires the negative part of the minimum to be exactly zero."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Exact controls"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

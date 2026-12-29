@@ -8,6 +8,7 @@ verifiable. Use these English accounts to interpret them.
 | Question | Evidence and interpretation |
 |---|---|
 | Which terrain can the prototype handle? | [Site comparison](../../../../docs/data/sites.md) and [vertical slice](../../../../docs/architecture/adr/fil-vertical.md) |
+| Which thresholds survived independent review? | [Decisions, signed margins and exceptions](freeze/README.md) |
 | What did the hydraulic checks establish? | [2D scheme](../../../../docs/science/models/shallow-water-2d.md), [known failures](../../../../docs/science/limits.md) and [wave experiments](../../../../docs/science/precision-adaptable.md) |
 | Is the reference solver qualified? | [Scope of the independent checks](../../../../docs/architecture/adr/0011-code-tiers-oracle.md) |
 | Are the analytical references reproducible? | [Nine checks and CSV inventory](residuals/replay.json) and [raw replay](residuals/output.txt) |

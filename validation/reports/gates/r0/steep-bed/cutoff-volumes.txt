@@ -1,0 +1,15 @@
+ritter-0.001-clip-no (solver.log SHA-256 17a2402db8600361c3bf674d11af69707f65b09a5076fd04001d0ecb0d253a89)
+INITIAL VOLUME              :    0.2500000E-02 M3
+FINAL VOLUME                :    0.2500000E-02 M3
+
+ritter-0.001-clip-yes (solver.log SHA-256 59276f3c52a5e768cfc75a1c6c494d74dbbb4fca51baaebf3672b01227e8ef6f)
+INITIAL VOLUME              :    0.2998750E-02 M3
+FINAL VOLUME                :    0.2998750E-02 M3
+
+ritter-1e-06-clip-no (solver.log SHA-256 80efd91cfcb20be18b7c0059613a5eeb19bbb567407508e7386ba6d0c29ab12c)
+INITIAL VOLUME              :    0.2500000E-02 M3
+FINAL VOLUME                :    0.2500000E-02 M3
+
+ritter-1e-09-clip-no (solver.log SHA-256 2c60e30aaf87c83f26f6877f257a53ac4bdbed39828d97da6d7f76db2c75e876)
+INITIAL VOLUME              :    0.2500000E-02 M3
+FINAL VOLUME                :    0.2500000E-02 M3

@@ -1,9 +1,7 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "a04-symetries"
 title = "Symmetries of a circular dam break"
-proves = "A centered circular dam break preserves its transposition and reflection symmetries in x and y to roundoff."
+proves = "Depth in the centered circular dam break preserves transposition and both coordinate reflections to roundoff."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
@@ -35,7 +33,7 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "The initial state is invariant under transposition and reflections in x and y. The scheme preserves those symmetries to roundoff (limit S-12)."
+note = "Project fixture with an exactly symmetric index mask and flat bed. The three observables test discrete depth symmetry (limit S-12). See validation/reports/gates/r0/invariant-freeze/README.md."
 
 [[metric]]
 name = "asymmetry-transpose"
@@ -80,7 +78,7 @@ basis = "floating-point"
 justification = "Round 10 x 100 steps x 2.2e-16 x 2.0 (initial height H above the lowest bed point) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
 
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Exact controls"
+model = "OpenAI GPT-6.3 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]

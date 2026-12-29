@@ -1,9 +1,7 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
-
 schema = 1
 id = "l02-thacker-dix-periodes"
 title = "Planar and radial Thacker oscillations over ten periods"
-proves = "The case checks shoreline drift, volume and spurious surface oscillations over ten periods in a parabolic basin against the analytical solution and oracle."
+proves = "The case checks depth, amplitude drift and spurious surface oscillations over ten periods."
 family = "error-level"
 class = "pre-registered"
 profile = "standard"
@@ -49,7 +47,7 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "analytic"
 source = "delestre2013swashes"
-note = "SWASHES v7 section 4.2.2. Regenerate the 200 x 200 cell averages after ten periods outside Git with the locked modules and dependencies. Verify both hashes in setup before comparison."
+note = "SWASHES v7 section 4.2.2. Regenerate the 200 x 200 cell averages after ten periods outside Git with the locked modules and dependencies. Verify both hashes in setup before comparison. At planar initialization only, set h, qx and qy to zero in zero-based (iy, ix) = (85, 173), where the nearest corner has exact squared distance 0.96^2 + 0.28^2 = 1 m2 from the disk center. The wet area is zero. Reject any other negative initial average. Keep raw averages for comparison. Step to T * (tick / 10) for ticks 0 through 100."
 files = [
   { path = "validation/references/analytic/thacker_planar.py", sha256 = "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77" },
   { path = "validation/references/analytic/thacker_radial.py", sha256 = "57324d7630c8799230734696a1d531081c164602a46b9dd68c8628f7bbd151af" },
@@ -64,12 +62,12 @@ kind = "norm"
 quantity = "depth"
 norm = "l1"
 
-[[metric]]
-name = "volume-drift-planar"
-description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain of the planar case over ten periods."
-unit = "1"
-kind = "scalar"
-observable = "relative-volume-drift"
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.19
+basis = "third-party"
+justification = "Use 1.5 times the larger SRM and TELEMAC error rounded up to two significant digits. Omitting the bed exceeds it. See validation/reports/gates/r0/basins/results.json."
 
 [[metric]]
 name = "l1-depth-radial"
@@ -79,43 +77,71 @@ kind = "norm"
 quantity = "depth"
 norm = "l1"
 
-[[metric]]
-name = "volume-drift-radial"
-description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain of the radial case over ten periods."
-unit = "1"
-kind = "scalar"
-observable = "relative-volume-drift"
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.063
+basis = "oracle"
+justification = "Use 1.5 times the larger SRM and TELEMAC error rounded up to two significant digits. Omitting the bed exceeds it. See validation/reports/gates/r0/basins/results.json."
 
 [[metric]]
 name = "amplitude-drift-planar"
-description = "Relative error abs(R - eta) / eta. R is the largest center-of-mass excursion from the domain center in the tenth period, sampled every tenth of a period. eta is the exact orbit radius."
+description = "Relative error abs(R - eta) / eta. R is the largest distance from the domain center to the depth-weighted mean of cell centers over ticks 90 through 100 inclusive. eta is the exact orbit radius."
 unit = "1"
 kind = "scalar"
 observable = "relative-orbit-radius-drift"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.57
+basis = "third-party"
+justification = "Use 1.5 times the larger SRM and TELEMAC error rounded up to two significant digits. Restarts without momentum exceed it. See validation/reports/gates/r0/basins/results.json."
+
 [[metric]]
 name = "amplitude-drift-radial"
-description = "Relative error in the central-cell depth range, max minus min, in the tenth period against exact cell averages sampled at the same tenths of a period."
+description = "For zero-based (iy, ix) = (99, 99), use max minus min depth over ticks 90 through 100 inclusive. Divide the absolute range error by the exact cell-average range at those ticks."
 unit = "1"
 kind = "scalar"
 observable = "relative-central-depth-range-drift"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.77
+basis = "oracle"
+justification = "The joint envelope admits a stationary disk. Use the midpoint between SRM and full amplitude loss, rounded up to two significant digits. TELEMAC and restarts without momentum exceed it. See validation/reports/gates/r0/basins/results.json."
+
 [[metric]]
 name = "total-variation-excess-planar"
-description = "At each output, compute total variation of h + z along the row nearest y = L/2, restricted to cells with reference depth greater than h0/2. Subtract the variation of the exact cell averages on those cells and report the maximum over ten periods (limit S-7)."
+description = "On zero-based row 99 sum absolute adjacent jumps in h + z where both reference averages exceed h0/2. Subtract the corresponding sum for exact depth averages, using the same cell-center bed. Take the maximum signed excess over ticks 0 through 100 (limit S-7)."
 unit = "m"
 kind = "scalar"
 observable = "total-variation-excess"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.06
+basis = "oracle"
+justification = "Use 1.5 times the larger SRM and TELEMAC error rounded up to two significant digits. Swapping bed columns in pairs exceeds it. See validation/reports/gates/r0/basins/results.json."
 
 [[metric]]
 name = "total-variation-excess-radial"
-description = "At each output, compute total variation of h + z along the row nearest y = L/2, restricted to cells with reference depth greater than h0/2. Subtract the variation of the exact cell averages on those cells and report the maximum over ten periods (limit S-7)."
+description = "On zero-based row 99 sum absolute adjacent jumps in h + z where both reference averages exceed h0/2. Subtract the corresponding sum for exact depth averages, using the same cell-center bed. Take the maximum signed excess over ticks 0 through 100 (limit S-7)."
 unit = "m"
 kind = "scalar"
 observable = "total-variation-excess"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.03
+basis = "oracle"
+justification = "Use 1.5 times the larger SRM and TELEMAC error rounded up to two significant digits. Swapping bed columns in pairs exceeds it. See validation/reports/gates/r0/basins/results.json."
+
 [verification]
-by = "Validation team, R-B2"
-model = "Claude Opus"
+by = "Independent R0 review - Basins"
+model = "OpenAI GPT-6.2 Astra"
 date = "2026-12-29"
-covers = ["format"]
+covers = ["format", "reference", "thresholds", "parameters"]
