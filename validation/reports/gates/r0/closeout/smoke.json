@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "profile": "smoke",
+  "filter": null,
+  "commit": "09882eca743e4311abe40e81468f222a53fb0cc8",
+  "worktree_dirty": false,
+  "lock_sha256": "f1b1f5ee7e28e17c3fc881e23391e66ae45d3d9159b13af54c2745f69b68b968",
+  "xtask_build_inputs_sha256": "3bc32364c49d1fd6a35d2b5f2d84e1cff07874b6238633c52a09e35ac2b14f2e",
+  "xtask_build_inputs_verified": true,
+  "engine_sha256": null,
+  "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+  "machine": {
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "threads": 22
+  },
+  "date_utc": "2026-12-29T20:02:54Z",
+  "cases": [
+    {"id": "a01-lac-au-repos-immerge", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "max-surface-deviation", "config": "order1", "kind": "max", "value": 1e-11, "basis": "floating-point"}, {"metric": "max-discharge", "config": "order1", "kind": "max", "value": 1e-11, "basis": "floating-point"}], "duration_s": null},
+    {"id": "a02-lac-au-repos-ile", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "max-surface-deviation", "config": "order1", "kind": "max", "value": 1e-11, "basis": "floating-point"}, {"metric": "max-discharge", "config": "order1", "kind": "max", "value": 1e-11, "basis": "floating-point"}, {"metric": "min-depth", "config": "order1", "kind": "max", "value": 0.0, "basis": "floating-point"}, {"metric": "max-depth-initially-dry", "config": "order1", "kind": "max", "value": 1e-11, "basis": "floating-point"}], "duration_s": null},
+    {"id": "a03-conservation-volume", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "volume-drift", "config": "order1", "kind": "max", "value": 1e-11, "basis": "floating-point"}, {"metric": "min-depth", "config": "order1", "kind": "max", "value": 0.0, "basis": "floating-point"}], "duration_s": null},
+    {"id": "a04-symetries", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "asymmetry-transpose", "config": "order1", "kind": "max", "value": 1e-12, "basis": "floating-point"}, {"metric": "asymmetry-mirror-x", "config": "order1", "kind": "max", "value": 1e-12, "basis": "floating-point"}, {"metric": "asymmetry-mirror-y", "config": "order1", "kind": "max", "value": 1e-12, "basis": "floating-point"}], "duration_s": null},
+    {"id": "a05-rupture-fond-mouille", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "l1-depth", "config": "order1", "kind": "max", "value": 0.00025, "basis": "oracle"}, {"metric": "l1-discharge", "config": "order1", "kind": "max", "value": 4e-05, "basis": "oracle"}], "duration_s": null},
+    {"id": "a05-rupture-fond-mouille-invariants", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "transposition", "config": "order1", "kind": "max", "value": 1e-14, "basis": "floating-point"}], "duration_s": null},
+    {"id": "a06-rupture-fond-sec", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "l1-depth", "config": "order1", "kind": "max", "value": 0.00028, "basis": "oracle"}, {"metric": "l1-discharge", "config": "order1", "kind": "max", "value": 5.2e-05, "basis": "oracle"}], "duration_s": null},
+    {"id": "a06-rupture-fond-sec-invariants", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "min-depth", "config": "order1", "kind": "max", "value": 0.0, "basis": "floating-point"}, {"metric": "transposition", "config": "order1", "kind": "max", "value": 1e-14, "basis": "floating-point"}], "duration_s": null},
+    {"id": "a07-bosse-fluviale", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "l1-depth", "config": "order1", "kind": "max", "value": 0.055, "basis": "oracle"}, {"metric": "max-discharge-deviation", "config": "order1", "kind": "max", "value": 0.04, "basis": "oracle"}], "duration_s": null},
+    {"id": "a07-bosse-ressaut", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "l1-depth", "config": "order1", "kind": "max", "value": 0.052, "basis": "oracle"}, {"metric": "jump-position", "config": "order1", "kind": "max", "value": 0.125, "basis": "oracle"}], "duration_s": null},
+    {"id": "a07-bosse-transcritique", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "l1-depth", "config": "order1", "kind": "max", "value": 0.067, "basis": "oracle"}, {"metric": "max-discharge-deviation", "config": "order1", "kind": "max", "value": 0.027, "basis": "oracle"}, {"metric": "outlet-froude", "config": "order1", "kind": "max", "value": 0.014, "basis": "oracle"}], "duration_s": null},
+    {"id": "a08-canal-frottement-ressaut", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "l1-depth", "config": "order1", "kind": "max", "value": 0.46, "basis": "oracle"}, {"metric": "jump-position", "config": "order1", "kind": "max", "value": 0.5, "basis": "oracle"}], "duration_s": null},
+    {"id": "a09-ecoulement-uniforme", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "velocity-relative-error", "config": "order1", "kind": "max", "value": 1e-12, "basis": "floating-point"}], "duration_s": null},
+    {"id": "a10-mise-au-repos", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "discharge-relative-error", "config": "order1", "kind": "max", "value": 0.13, "basis": "oracle"}], "duration_s": null},
+    {"id": "a10-mise-au-repos-invariants", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "sign-changes", "config": "order1", "kind": "max", "value": 0.0, "basis": "floating-point"}], "duration_s": null},
+    {"id": "a11-thacker-plan", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "l1-depth", "config": "order1", "kind": "max", "value": 0.027, "basis": "oracle"}, {"metric": "l1-discharge-x", "config": "order1", "kind": "max", "value": 0.019, "basis": "oracle"}, {"metric": "l1-discharge-y", "config": "order1", "kind": "max", "value": 0.025, "basis": "oracle"}], "duration_s": null},
+    {"id": "a11-thacker-plan-invariants", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "volume-drift", "config": "order1", "kind": "max", "value": 1e-12, "basis": "floating-point"}, {"metric": "min-depth", "config": "order1", "kind": "max", "value": 0.0, "basis": "floating-point"}], "duration_s": null},
+    {"id": "a12-onde-simple", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "order-depth", "config": "order1", "kind": "min", "value": 0.8, "basis": "theory"}], "duration_s": null},
+    {"id": "l10-manufactured-vortex", "status": "ready", "verdict": "waiting-engine", "metrics": [], "thresholds": [{"metric": "order-depth", "config": "order1", "kind": "min", "value": 0.8, "basis": "theory"}, {"metric": "order-discharge-x", "config": "order1", "kind": "min", "value": 0.8, "basis": "theory"}, {"metric": "order-discharge-y", "config": "order1", "kind": "min", "value": 0.8, "basis": "theory"}], "duration_s": null}
+  ]
+}
