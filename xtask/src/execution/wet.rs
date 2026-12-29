@@ -1,12 +1,13 @@
-//! Scientific verification for the first-order wet-bed studies.
+//! Scientific verification for first-order shallow-water studies.
 
+mod basins;
 mod cases;
 mod invariants;
 mod trace;
 
 use super::{Cli, Comparison, Measurement, Outcome, Run, Scratch, read_response, sha256};
 use crate::model::{Case, Metric};
-use hydroflow_model::hydraulic::HydraulicStudy;
+use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
@@ -35,6 +36,16 @@ struct MetricValue {
     adjacent_orders: Vec<f64>,
 }
 
+impl MetricValue {
+    fn scalar(name: &str, value: f64) -> Self {
+        Self {
+            name: name.into(),
+            value,
+            ..Self::default()
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Summary {
@@ -42,7 +53,7 @@ struct Summary {
     elapsed_s: f64,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub struct HydraulicRun {
     run_id: String,
     nx: usize,
@@ -55,15 +66,23 @@ pub struct HydraulicRun {
     trace_duration_s: f64,
     study_sha256: String,
     trace_sha256: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    intervals: Option<u32>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    wetting_probes: Vec<invariants::WettingProbe>,
 }
 
 pub(super) fn evaluate(root: &Path, case: &Case, cli: &Cli) -> Option<Outcome> {
     let start = Instant::now();
     let mut outcome = Outcome::default();
-    let result = match cases::studies(case) {
-        Ok(Some(studies)) => measure(root, case, cli, studies, &mut outcome),
-        Ok(None) => return None,
-        Err(error) => Err(error),
+    let result = if basins::supports(&case.id) {
+        basins::measure(root, case, cli, &mut outcome)
+    } else {
+        match cases::studies(case) {
+            Ok(Some(studies)) => measure(root, case, cli, studies, &mut outcome),
+            Ok(None) => return None,
+            Err(error) => Err(error),
+        }
     };
     match result {
         Ok(())
@@ -102,20 +121,60 @@ fn measure(
     let scratch = Scratch::new().map_err(|error| format!("create temporary run root: {error}"))?;
     let mut reducer = invariants::AllSteps::new(case)?;
     let mut frames = Vec::with_capacity(studies.len());
-    for (index, study) in studies.iter().enumerate() {
-        let run = run(cli, &scratch.0, index, study, &mut reducer)
-            .map_err(|error| format!("{}: {error}", study.label))?;
-        outcome.runs.push(Run::Hydraulic(run.0));
-        frames.push(run.1);
+    for (index, input) in studies.iter().enumerate() {
+        let study = &input.study;
+        if matches!(reducer, invariants::AllSteps::Symmetry { .. }) && study.nx != study.ny {
+            return Err("depth transposition requires a square grid".into());
+        }
+        let mut probes = invariants::WettingProbe::for_case(&case.id, study)?;
+        let (mut run, frame) = run_with_observer(
+            cli,
+            &scratch.0,
+            index,
+            input,
+            step_cap(&case.id),
+            |index, time, frame| {
+                reducer.observe(study, index, frame);
+                for probe in &mut probes {
+                    probe.observe(index, time, frame);
+                }
+                Ok(())
+            },
+        )
+        .map_err(|error| format!("{}: {error}", input.label))?;
+        run.wetting_probes = probes;
+        outcome.runs.push(Run::Hydraulic(run));
+        frames.push(frame);
     }
-
-    let mut by_name = BTreeMap::new();
     let all_steps = reducer.metrics();
     let final_metrics = cases::final_metrics(root, case, &studies, &frames)?;
-    for (values, basis) in [
-        (all_steps, "all-accepted-states"),
-        (final_metrics, "final-state-reference"),
-    ] {
+    attach_measurements(
+        case,
+        outcome,
+        [
+            (all_steps, "all-accepted-states"),
+            (final_metrics, "final-state-reference"),
+        ],
+    )
+}
+
+fn step_cap(id: &str) -> u64 {
+    match id {
+        cases::STOKER | cases::TRANSPOSE | cases::A06 | cases::A06_INVARIANTS => 900,
+        _ => MAX_STEPS,
+    }
+}
+
+fn attach_measurements(
+    case: &Case,
+    outcome: &mut Outcome,
+    groups: impl IntoIterator<Item = (Vec<MetricValue>, &'static str)>,
+) -> Result<(), String> {
+    if case.metric.is_empty() {
+        return Err("scientific verification requires metrics".into());
+    }
+    let mut by_name = BTreeMap::new();
+    for (values, basis) in groups {
         for value in values {
             let name = value.name.clone();
             if by_name.insert(name.clone(), (value, basis)).is_some() {
@@ -123,7 +182,7 @@ fn measure(
             }
         }
     }
-    outcome.metrics = case
+    let metrics = case
         .metric
         .iter()
         .map(|metric| {
@@ -136,6 +195,7 @@ fn measure(
     if let Some((name, _)) = by_name.first_key_value() {
         return Err(format!("unexpected scientific measurement {name}"));
     }
+    outcome.metrics = metrics;
     Ok(())
 }
 
@@ -167,20 +227,18 @@ fn compare(
     })
 }
 
-fn run(
+fn run_with_observer(
     cli: &Cli,
     scratch: &Path,
     index: usize,
     input: &StudyRun,
-    reducer: &mut invariants::AllSteps,
+    max_steps: u64,
+    observe: impl FnMut(u64, f64, &Frame) -> Result<(), String>,
 ) -> Result<(HydraulicRun, Frame), String> {
     let study = &input.study;
     study
         .validate()
         .map_err(|error| format!("invalid study: {error}"))?;
-    if matches!(reducer, invariants::AllSteps::Symmetry { .. }) && study.nx != study.ny {
-        return Err("depth transposition requires a square grid".into());
-    }
     let study_path = scratch.join(format!("study-{index}.json"));
     let output_name = format!("run-{index}");
     let bytes = serde_json::to_vec(study).map_err(|error| format!("encode study: {error}"))?;
@@ -197,9 +255,12 @@ fn run(
     )?;
     let cli_duration_s = start.elapsed().as_secs_f64();
     let start = Instant::now();
-    let (frame, trace_sha256) = trace::read(scratch, &output_name, study, &summary, |frame| {
-        reducer.observe(study, frame)
-    })?;
+    let (frame, trace_sha256) =
+        trace::read(scratch, &output_name, study, &summary, max_steps, observe)?;
+    let trace_duration_s = start.elapsed().as_secs_f64();
+    fs::remove_dir_all(scratch.join(&output_name))
+        .and_then(|()| fs::remove_file(study_path))
+        .map_err(|error| format!("remove verified temporary run: {error}"))?;
     Ok((
         HydraulicRun {
             run_id: input.label.clone(),
@@ -210,9 +271,11 @@ fn run(
             elapsed_s: summary.elapsed_s,
             threads: 1,
             cli_duration_s,
-            trace_duration_s: start.elapsed().as_secs_f64(),
+            trace_duration_s,
             study_sha256,
             trace_sha256,
+            intervals: None,
+            wetting_probes: Vec::new(),
         },
         frame,
     ))

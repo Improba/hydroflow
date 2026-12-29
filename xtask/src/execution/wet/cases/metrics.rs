@@ -1,7 +1,11 @@
 //! Final-time measurements on registered grids, independent of the engine.
 
+#[cfg(test)]
+mod tests;
+
 use super::{
-    Case, DISK, Frame, LAKE, MetricValue, Path, STOKER, Stop, StudyRun, TRANSPOSE, VORTEX, WAVE,
+    A06, A06_INVARIANTS, Case, DISK, Frame, L01, LAKE, MetricValue, Path, STOKER, Stop, StudyRun,
+    TRANSPOSE, VORTEX, WAVE,
 };
 use crate::{execution::sha256, fsguard, order};
 use hydroflow_model::hydraulic::HydraulicStudy;
@@ -50,6 +54,18 @@ pub(super) fn reference(
         return Err(format!("reference digest mismatch for {path}"));
     }
     let text = std::str::from_utf8(&bytes).map_err(|e| e.to_string())?;
+    let module = match case.id.as_str() {
+        STOKER => "stoker",
+        A06 => "ritter",
+        WAVE => "simple_wave",
+        L01 if index < 5 => "stoker",
+        L01 => "ritter",
+        _ => return Err(format!("no analytic strip reference for {}", case.id)),
+    };
+    let module_header = format!("# module: analytic.{module} version ");
+    if !text.lines().any(|s| s.starts_with(&module_header)) {
+        return Err(format!("expected {module} reference in {path}"));
+    }
     let n = study.nx.max(study.ny);
     let Stop::Time(time) = study.stop else {
         return Err("analytic reference requires a final time".into());
@@ -113,47 +129,85 @@ fn row_errors(study: &HydraulicStudy, frame: &Frame, profile: &[[f64; 2]]) -> [f
     worst
 }
 
-fn strips(
+fn strip_metrics(
     root: &Path,
     case: &Case,
     runs: &[StudyRun],
     frames: &[Frame],
 ) -> Result<Vec<MetricValue>, String> {
-    let mut grids = Vec::new();
-    let mut depth_errors = Vec::new();
-    let mut discharge_error = 0.0;
-    for (level, pair) in runs.chunks_exact(2).enumerate() {
-        let x = &pair[0].study;
-        let y = &pair[1].study;
-        if x.nx != y.ny || x.ny != y.nx || x.nx <= x.ny {
-            return Err("expected transposed strip grids".into());
-        }
-        let field_x = &frames[2 * level];
-        let field_y = &frames[2 * level + 1];
-        if case.id == TRANSPOSE {
-            let mut gap = 0.0_f64;
-            for j in 0..x.ny {
-                for i in 0..x.nx {
-                    gap = gap.max((field_x.h[j * x.nx + i] - field_y.h[i * y.nx + j]).abs());
-                }
+    if case.id == L01 {
+        // Each solution has five independent grid pairs and five locked references.
+        let stoker = depth_series(root, case, &runs[..10], &frames[..10], 0, "stoker")?;
+        let ritter = depth_series(root, case, &runs[10..], &frames[10..], 5, "ritter")?;
+        return Ok(vec![stoker, ritter]);
+    }
+    if matches!(case.id.as_str(), TRANSPOSE | A06_INVARIANTS) {
+        let (x, y) = strip_pair(runs)?;
+        let mut gap = 0.0_f64;
+        for j in 0..x.ny {
+            for i in 0..x.nx {
+                gap = gap.max((frames[0].h[j * x.nx + i] - frames[1].h[i * y.nx + j]).abs());
             }
-            return Ok(vec![scalar("transposition", gap)]);
         }
-        let profile = reference(root, case, level, x)?;
-        let ex = row_errors(x, field_x, &profile);
-        let ey = row_errors(y, field_y, &profile);
-        grids.push(x.nx as i64);
-        depth_errors.push(ex[0].max(ey[0]));
-        discharge_error = ex[1].max(ey[1]);
+        return Ok(vec![scalar("transposition", gap)]);
     }
     if case.id == WAVE {
-        Ok(vec![convergence("order-depth", &grids, depth_errors)?])
-    } else {
-        Ok(vec![
-            scalar("l1-depth", depth_errors[0]),
-            scalar("l1-discharge", discharge_error),
-        ])
+        return Ok(vec![depth_series(root, case, runs, frames, 0, "")?]);
     }
+    let [h, q] = pair_errors(root, case, 0, runs, frames)?;
+    Ok(vec![scalar("l1-depth", h), scalar("l1-discharge", q)])
+}
+
+fn depth_series(
+    root: &Path,
+    case: &Case,
+    runs: &[StudyRun],
+    frames: &[Frame],
+    first_reference: usize,
+    family: &str,
+) -> Result<MetricValue, String> {
+    let mut grids = Vec::new();
+    let mut errors = Vec::new();
+    for (level, (pair, fields)) in runs.chunks_exact(2).zip(frames.chunks_exact(2)).enumerate() {
+        let n = pair[0].study.nx;
+        if !family.is_empty()
+            && (pair[0].label != format!("{family}-x-{n}")
+                || pair[1].label != format!("{family}-y-{n}"))
+        {
+            return Err(format!("unexpected {family} run at grid {n}"));
+        }
+        grids.push(n as i64);
+        errors.push(pair_errors(root, case, first_reference + level, pair, fields)?[0]);
+    }
+    let metric = if family.is_empty() {
+        "order-depth".into()
+    } else {
+        format!("order-depth-{family}")
+    };
+    convergence(&metric, &grids, errors)
+}
+
+fn strip_pair(runs: &[StudyRun]) -> Result<(&HydraulicStudy, &HydraulicStudy), String> {
+    let x = &runs[0].study;
+    let y = &runs[1].study;
+    if x.nx != y.ny || x.ny != y.nx || x.nx <= x.ny {
+        return Err("expected transposed strip grids".into());
+    }
+    Ok((x, y))
+}
+
+fn pair_errors(
+    root: &Path,
+    case: &Case,
+    reference_index: usize,
+    runs: &[StudyRun],
+    frames: &[Frame],
+) -> Result<[f64; 2], String> {
+    let (x, y) = strip_pair(runs)?;
+    let profile = reference(root, case, reference_index, x)?;
+    let ex = row_errors(x, &frames[0], &profile);
+    let ey = row_errors(y, &frames[1], &profile);
+    Ok([ex[0].max(ey[0]), ex[1].max(ey[1])])
 }
 
 fn vortex(runs: &[StudyRun], frames: &[Frame]) -> Result<Vec<MetricValue>, String> {
@@ -189,7 +243,8 @@ pub(super) fn evaluate(
 ) -> Result<Vec<MetricValue>, String> {
     let expected = match case.id.as_str() {
         LAKE | DISK => return Ok(Vec::new()),
-        STOKER | TRANSPOSE => 2,
+        STOKER | TRANSPOSE | A06 | A06_INVARIANTS => 2,
+        L01 => 20,
         WAVE => 6,
         VORTEX => 3,
         _ => return Err(format!("unknown wet case {}", case.id)),
@@ -210,6 +265,6 @@ pub(super) fn evaluate(
     if case.id == VORTEX {
         vortex(runs, frames)
     } else {
-        strips(root, case, runs, frames)
+        strip_metrics(root, case, runs, frames)
     }
 }

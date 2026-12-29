@@ -96,6 +96,8 @@ paths += Path("xtask/src").rglob("*.rs")
 model = Path("crates/hydroflow-model")
 paths.append(model / "Cargo.toml")
 paths += (model / "src").rglob("*.rs")
+# Also cover the setup tables compiled into the basin adapter.
+paths += Path("validation/cases").glob("*/case.toml")
 paths += [p for p in (Path("rust-toolchain.toml"), Path("xtask/build.rs")) if p.is_file()]
 digest = hashlib.sha256()
 for path in sorted(paths):

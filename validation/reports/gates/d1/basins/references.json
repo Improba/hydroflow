@@ -1,0 +1,99 @@
+{
+  "evidence": {
+    "a11-thacker-plan/planar": {
+      "adverse_controls": {
+        "modified_initializer_byte": "a11-initial.f64le: SHA-256 mismatch",
+        "negative_wet_cell": "unregistered negative average",
+        "transposed_water_fields": "nonzero depth in disjoint cells"
+      },
+      "dry_cells": 7946,
+      "initial_sha256": "b0442fc5aa02a23cd92f1f92dc6c3d0bdabff9aa9e228396bcc4c87db5aa36ec",
+      "initializer_cells": 10000,
+      "peak_depth_m": 0.09993333333333333,
+      "raw_initial_sha256": "b0442fc5aa02a23cd92f1f92dc6c3d0bdabff9aa9e228396bcc4c87db5aa36ec",
+      "tangent_correction": null,
+      "terminal_sha256": "d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167",
+      "volume_m3": 0.15707963267948968
+    },
+    "l02-thacker-dix-periodes/planar": {
+      "adverse_controls": {
+        "modified_initializer_byte": "l02-planar-initial.f64le: SHA-256 mismatch",
+        "modified_variation": "planar tick 0: row variation mismatch",
+        "negative_wet_cell": "unregistered negative average",
+        "transposed_water_fields": "nonzero depth in disjoint cells",
+        "truncated_wet_mask": "planar tick 0: wet mask mismatch"
+      },
+      "dry_cells": 31976,
+      "full_grid_cross_check_ticks": [
+        0,
+        5,
+        90,
+        93,
+        100
+      ],
+      "initial_sha256": "dba1f8144a6e1feadcfae6a1678ae0969bb33b74dbd68aa6cbf3c7cbe33f25a9",
+      "initializer_cells": 40000,
+      "peak_depth_m": 0.09997333333333391,
+      "raw_initial_sha256": "8e5f162bd4792eedf0fccbb3fb46dd2fcb0aec279f8ba480bc27ad4614b8dcb4",
+      "row_samples": 101,
+      "tangent_correction": {
+        "cell_yx": [
+          85,
+          173
+        ],
+        "nearest_distance_squared_m2": "1",
+        "raw_h_qx_qy": [
+          -5.325813560709466e-47,
+          0.0,
+          -3.729971083792174e-47
+        ]
+      },
+      "terminal_sha256": "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392",
+      "volume_m3": 0.1570796326794897
+    },
+    "l02-thacker-dix-periodes/radial": {
+      "adverse_controls": {
+        "modified_initializer_byte": "l02-radial-initial.f64le: SHA-256 mismatch",
+        "modified_variation": "radial tick 0: row variation mismatch",
+        "negative_wet_cell": "unregistered negative average",
+        "truncated_wet_mask": "radial tick 0: wet mask mismatch"
+      },
+      "central_depth_range_m_last_period": 0.044975400000000054,
+      "dry_cells": 33542,
+      "full_grid_cross_check_ticks": [
+        0,
+        5,
+        90,
+        93,
+        100
+      ],
+      "initial_sha256": "6f34eb1736c9cb2a8b88c2e5d478593849131468ed23c25f0c2d738166f0fef5",
+      "initializer_cells": 40000,
+      "peak_depth_m": 0.12495833333333393,
+      "raw_initial_sha256": "6f34eb1736c9cb2a8b88c2e5d478593849131468ed23c25f0c2d738166f0fef5",
+      "row_samples": 101,
+      "tangent_correction": null,
+      "terminal_sha256": "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da",
+      "volume_m3": 0.15707963267948963
+    }
+  },
+  "manifest_sha256": "6db55865b0e524e056bca6f0ff825044312f0024fd41802ea3588415333afb98",
+  "packages": {
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "sympy": "1.14.0"
+  },
+  "pinned_inputs": {
+    ".work/thacker/thacker_planar_200_10p.csv": "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392",
+    ".work/thacker/thacker_radial_200_10p.csv": "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da",
+    "validation/cases/a11-thacker-plan-invariants/case.toml": "31cae5b71e3f957e6b1183f4cc984a664b1335750a03e757072a0ab86f55fcf2",
+    "validation/cases/a11-thacker-plan/case.toml": "0f3fb5d0e97a1a6778ad3c1de72fe42fbe7a0880326c61056436284508405f4b",
+    "validation/cases/l02-thacker-dix-periodes-invariants/case.toml": "cb79e5adeb3b9520e0faa0e7fd29fcc241ddf2ce62ca29e01b7a6816ffc5d115",
+    "validation/cases/l02-thacker-dix-periodes/case.toml": "64df8437893986fa70c541c32f74f844c49d52e4f5f77920dccb9a1b39bd8945",
+    "validation/references/analytic/data/thacker_planar.csv": "d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167",
+    "validation/references/analytic/thacker_planar.py": "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77",
+    "validation/references/analytic/thacker_radial.py": "57324d7630c8799230734696a1d531081c164602a46b9dd68c8628f7bbd151af",
+    "validation/references/requirements.txt": "a60a07cd480fdc014b4e12c1ef24c01c4e7db82acbd3da2e33a5ef9c653b60c1"
+  },
+  "python": "3.12.3"
+}

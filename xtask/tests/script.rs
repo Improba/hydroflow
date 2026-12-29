@@ -65,6 +65,7 @@ impl Sandbox {
             "xtask/src/main.rs",
             "crates/hydroflow-model/Cargo.toml",
             "crates/hydroflow-model/src/lib.rs",
+            "validation/cases/example/case.toml",
         ] {
             fs::create_dir_all(dir.join(f).parent().unwrap()).unwrap();
             fs::write(dir.join(f), "x").unwrap();
@@ -272,6 +273,7 @@ fn un_binaire_perime_est_refuse_apres_modification_antidatee() {
         "xtask/src/main.rs",
         "crates/hydroflow-model/Cargo.toml",
         "crates/hydroflow-model/src/lib.rs",
+        "validation/cases/example/case.toml",
     ] {
         let s = Sandbox::new();
         s.fake_cargo(0);

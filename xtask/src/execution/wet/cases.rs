@@ -1,5 +1,6 @@
-//! Translate registered wet fixtures into independent scientific studies.
+//! Translate registered fixtures into independent scientific studies.
 
+mod building;
 mod metrics;
 mod strip;
 #[cfg(test)]
@@ -11,17 +12,32 @@ use hydroflow_model::hydraulic::{HydraulicStudy, Stop};
 use std::f64::consts::PI;
 use std::path::Path;
 
-const LAKE: &str = "a01-lac-au-repos-immerge";
-const DISK: &str = "a04-symetries";
-const STOKER: &str = "a05-rupture-fond-mouille";
-const TRANSPOSE: &str = "a05-rupture-fond-mouille-invariants";
+pub(super) use building::Building;
+
+pub(super) const LAKE: &str = "a01-lac-au-repos-immerge";
+pub(super) const LAKE_ISLAND: &str = "a02-lac-au-repos-ile";
+pub(super) const DISK: &str = "a04-symetries";
+pub(super) const STOKER: &str = "a05-rupture-fond-mouille";
+pub(super) const TRANSPOSE: &str = "a05-rupture-fond-mouille-invariants";
+pub(super) const A06: &str = "a06-rupture-fond-sec";
+pub(super) const A06_INVARIANTS: &str = "a06-rupture-fond-sec-invariants";
 const WAVE: &str = "a12-onde-simple";
+const L01: &str = "l01-convergence-ruptures";
+pub(super) const L09: &str = "l09-batiment-isole";
 const VORTEX: &str = "l10-manufactured-vortex";
 
-struct Setup<'a>(&'a toml::Table);
+pub(super) struct Setup<'a>(pub(super) &'a toml::Table);
 
 impl Setup<'_> {
-    fn number(&self, key: &str) -> Result<f64, String> {
+    fn gravity(&self) -> Result<f64, String> {
+        if self.0.contains_key("gravity_m_s2") {
+            self.number("gravity_m_s2")
+        } else {
+            Ok(9.81)
+        }
+    }
+
+    pub(super) fn number(&self, key: &str) -> Result<f64, String> {
         self.0
             .get(key)
             .and_then(toml::Value::as_float)
@@ -65,12 +81,8 @@ fn grid(
     mut cell: impl FnMut(usize, usize) -> [f64; 4],
 ) -> Result<StudyRun, String> {
     let [nx, ny] = shape;
-    let count = nx.checked_mul(ny).ok_or("wet fixture too large")?;
-    let gravity = if setup.0.contains_key("gravity_m_s2") {
-        setup.number("gravity_m_s2")?
-    } else {
-        9.81
-    };
+    let count = nx.checked_mul(ny).ok_or("fixture too large")?;
+    let gravity = setup.gravity()?;
     let mut study = HydraulicStudy {
         schema_version: 1,
         nx,
@@ -102,14 +114,24 @@ fn grid(
 pub(super) fn studies(case: &Case) -> Result<Option<Vec<StudyRun>>, String> {
     if !matches!(
         case.id.as_str(),
-        LAKE | DISK | STOKER | TRANSPOSE | WAVE | VORTEX
+        LAKE | LAKE_ISLAND
+            | DISK
+            | STOKER
+            | TRANSPOSE
+            | A06
+            | A06_INVARIANTS
+            | WAVE
+            | L01
+            | L09
+            | VORTEX
     ) {
         return Ok(None);
     }
-    let setup = Setup(case.setup.as_ref().ok_or("missing wet setup")?);
+    let setup = Setup(case.setup.as_ref().ok_or("missing case setup")?);
     let runs = match case.id.as_str() {
-        LAKE | DISK => vec![square(&setup, &case.id)?],
-        STOKER | TRANSPOSE | WAVE => strip::strips(&setup, case.id == WAVE)?,
+        LAKE | LAKE_ISLAND | DISK => vec![square(&setup, &case.id)?],
+        STOKER | TRANSPOSE | A06 | A06_INVARIANTS | WAVE | L01 => strip::strips(&setup, &case.id)?,
+        L09 => vec![Building::new(&setup)?.study(&setup)?],
         VORTEX => setup
             .counts("cells_per_side")?
             .into_iter()
@@ -126,14 +148,20 @@ fn square(setup: &Setup, id: &str) -> Result<StudyRun, String> {
     let dx = setup.number("cell_size_m")?;
     let stop = Stop::Steps(setup.count("steps")? as u64);
     let label = format!("square-{nx}");
-    if id == LAKE {
+    if matches!(id, LAKE | LAKE_ISLAND) {
         let surface = setup.number("initial_surface_m")?;
         grid(setup, [nx, ny], dx, stop, label, |i, j| {
             let x = (i as f64 + 0.5) * dx;
             let y = (j as f64 + 0.5) * dx;
-            let bed = 0.5 * libm::sin(2.0 * PI * x / 64.0) * libm::cos(2.0 * PI * y / 32.0)
+            let mut bed = 0.5 * libm::sin(2.0 * PI * x / 64.0) * libm::cos(2.0 * PI * y / 32.0)
                 + if x > 40.0 { 0.3 } else { 0.0 };
-            [bed, surface - bed, 0.0, 0.0]
+            if id == LAKE_ISLAND {
+                bed += (3.0 * (1.0 - libm::hypot(x - 20.0, y - 40.0) / 12.0)).max(0.0);
+                if (44.0..50.0).contains(&x) && (10.0..16.0).contains(&y) {
+                    bed = 2.5;
+                }
+            }
+            [bed, (surface - bed).max(0.0), 0.0, 0.0]
         })
     } else {
         let radius = setup.number("disk_radius_m")? / dx;
@@ -191,5 +219,8 @@ pub(super) fn final_metrics(
     studies: &[StudyRun],
     frames: &[Frame],
 ) -> Result<Vec<MetricValue>, String> {
+    if matches!(case.id.as_str(), LAKE_ISLAND | L09) {
+        return Ok(Vec::new());
+    }
     metrics::evaluate(root, case, studies, frames)
 }

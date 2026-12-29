@@ -9,13 +9,15 @@ use std::io::{BufReader, ErrorKind, Read};
 use std::path::Path;
 
 const HEADER_BYTES: usize = 16;
+const MAX_TRACE_BYTES: u64 = 1024 * 1024 * 1024;
 
 pub(super) fn read(
     scratch: &Path,
     output_name: &str,
     study: &HydraulicStudy,
     summary: &Summary,
-    observe: impl FnMut(&Frame),
+    max_steps: u64,
+    observe: impl FnMut(u64, f64, &Frame) -> Result<(), String>,
 ) -> Result<(Frame, String), String> {
     let relative = format!("{output_name}/trace.bin");
     let probe = fsguard::probe(scratch, &relative);
@@ -24,16 +26,20 @@ pub(super) fn read(
     }
     let file = File::open(scratch.join(&relative))
         .map_err(|error| format!("open accepted-step trace: {error}"))?;
-    decode(BufReader::new(file), study, summary, observe)
+    if file.metadata().map_err(|error| error.to_string())?.len() > MAX_TRACE_BYTES {
+        return Err(format!("trace exceeds {MAX_TRACE_BYTES} bytes"));
+    }
+    decode(BufReader::new(file), study, summary, max_steps, observe)
 }
 
 fn decode(
     mut reader: impl Read,
     study: &HydraulicStudy,
     summary: &Summary,
-    mut observe: impl FnMut(&Frame),
+    max_steps: u64,
+    mut observe: impl FnMut(u64, f64, &Frame) -> Result<(), String>,
 ) -> Result<(Frame, String), String> {
-    check_summary(study, summary)?;
+    check_summary(study, summary, max_steps)?;
     let cells = study.h.len();
     let mut record = vec![0_u8; HEADER_BYTES + 24 * cells];
     let mut frame = Frame {
@@ -58,7 +64,7 @@ fn decode(
         if step == 0 {
             check_initial(study, &frame)?;
         }
-        observe(&frame);
+        observe(step, time, &frame).map_err(|error| format!("step {step}: {error}"))?;
         previous = time;
     }
     match reader.read_exact(&mut [0_u8; 1]) {
@@ -69,10 +75,11 @@ fn decode(
     Ok((frame, hex(&digest.finalize())))
 }
 
-fn check_summary(study: &HydraulicStudy, summary: &Summary) -> Result<(), String> {
-    if !(1..=MAX_STEPS).contains(&summary.steps) {
+fn check_summary(study: &HydraulicStudy, summary: &Summary, max_steps: u64) -> Result<(), String> {
+    let max_steps = MAX_STEPS.min(max_steps);
+    if !(1..=max_steps).contains(&summary.steps) {
         return Err(format!(
-            "CLI reported {} accepted steps outside 1..={MAX_STEPS}",
+            "CLI reported {} accepted steps outside 1..={max_steps}",
             summary.steps
         ));
     }
@@ -137,22 +144,25 @@ fn decode_frame(bytes: &[u8], frame: &mut Frame, step: u64) -> Result<(), String
 }
 
 fn check_initial(study: &HydraulicStudy, frame: &Frame) -> Result<(), String> {
-    for (name, expected, actual) in [
-        ("h", &study.h, &frame.h),
-        ("qx", &study.qx, &frame.qx),
-        ("qy", &study.qy, &frame.qy),
+    for (name, expected, actual, momentum) in [
+        ("h", &study.h, &frame.h, false),
+        ("qx", &study.qx, &frame.qx, true),
+        ("qy", &study.qy, &frame.qy, true),
     ] {
         if expected.len() != actual.len() {
             return Err(format!("invalid initialization width for {name}"));
         }
-        if let Some(cell) = expected
-            .iter()
-            .zip(actual)
-            .position(|(expected, actual)| expected.to_bits() != actual.to_bits())
-        {
-            return Err(format!(
-                "trace initialization differs for {name} at cell {cell}"
-            ));
+        for (cell, (expected, actual)) in expected.iter().zip(actual).enumerate() {
+            let expected = if momentum && study.h[cell] <= study.dry_depth {
+                0.0
+            } else {
+                *expected
+            };
+            if expected.to_bits() != actual.to_bits() {
+                return Err(format!(
+                    "trace initialization differs for {name} at cell {cell}"
+                ));
+            }
         }
     }
     Ok(())

@@ -1,4 +1,4 @@
-use super::*;
+use super::{decode as decode_with_cap, *};
 use crate::execution::{sha256, wet::invariants::AllSteps};
 
 const SUMMARY: Summary = Summary {
@@ -7,6 +7,18 @@ const SUMMARY: Summary = Summary {
 };
 const CELLS: usize = 4;
 const RECORD_BYTES: usize = HEADER_BYTES + 24 * CELLS;
+
+fn decode(
+    bytes: &[u8],
+    input: &HydraulicStudy,
+    summary: &Summary,
+    mut observe: impl FnMut(&Frame),
+) -> Result<(Frame, String), String> {
+    decode_with_cap(bytes, input, summary, MAX_STEPS, |_, _, frame| {
+        observe(frame);
+        Ok(())
+    })
+}
 
 fn study(stop: Stop) -> HydraulicStudy {
     HydraulicStudy {
@@ -54,6 +66,7 @@ fn all_steps_capture_a_transient_fault_even_when_the_final_state_recovers() {
         stage: 2.0,
         surface: 0.0,
         discharge: 0.0,
+        island: None,
     };
     let mut disk = AllSteps::Symmetry {
         transpose: 0.0,
@@ -61,11 +74,20 @@ fn all_steps_capture_a_transient_fault_even_when_the_final_state_recovers() {
         mirror_y: 0.0,
     };
     let mut observed = 0;
-    let (frame, hash) = decode(bytes.as_slice(), &input, &SUMMARY, |frame| {
-        lake.observe(&input, frame);
-        disk.observe(&input, frame);
-        observed += 1;
-    })
+    let (frame, hash) = decode_with_cap(
+        bytes.as_slice(),
+        &input,
+        &SUMMARY,
+        MAX_STEPS,
+        |step, time, frame| {
+            assert_eq!(step, observed);
+            assert_eq!(time, [0.0, 0.5, 0.75][step as usize]);
+            lake.observe(&input, step, frame);
+            disk.observe(&input, step, frame);
+            observed += 1;
+            Ok(())
+        },
+    )
     .unwrap();
     assert_eq!(observed, 3);
     assert_eq!(frame.h, input.h);
@@ -169,4 +191,45 @@ fn rejects_early_and_inexact_final_times() {
             .unwrap_err()
             .contains("expected 3 steps")
     );
+}
+
+#[test]
+fn verifies_dry_projection_with_unchanged_depth_and_active_momentum() {
+    let mut input = study(Stop::Time(0.75));
+    input.h = vec![0.0, input.dry_depth, input.dry_depth.next_up(), 2.0];
+    input.qx = vec![1.0, 2.0, 3.0, 4.0];
+    input.qy = vec![-1.0, -2.0, -3.0, -4.0];
+    let mut bytes = fixture();
+    let h = [0.0, input.dry_depth, input.dry_depth.next_up(), 2.0];
+    let momenta = [0.0, 0.0, 3.0, 4.0];
+    bytes[..RECORD_BYTES].copy_from_slice(&record(0, 0.0, h, momenta, [0.0, 0.0, -3.0, -4.0]));
+    assert!(decode(bytes.as_slice(), &input, &SUMMARY, |_| {}).is_ok());
+    for (offset, bad_value) in [
+        (HEADER_BYTES + 8, 0.0_f64),
+        (HEADER_BYTES + 8 * CELLS, -0.0),
+        (HEADER_BYTES + 8 * (CELLS + 1), 2.0),
+        (HEADER_BYTES + 8 * (CELLS + 2), 0.0),
+    ] {
+        let mut bad = bytes.clone();
+        bad[offset..offset + 8].copy_from_slice(&bad_value.to_le_bytes());
+        assert!(
+            decode(bad.as_slice(), &input, &SUMMARY, |_| {})
+                .unwrap_err()
+                .contains("initialization differs")
+        );
+    }
+}
+
+#[test]
+fn rejects_an_otherwise_complete_trace_over_the_registered_step_cap() {
+    let input = study(Stop::Time(0.75));
+    let bytes = fixture();
+    let mut observations = 0;
+    let error = decode_with_cap(bytes.as_slice(), &input, &SUMMARY, 1, |_, _, _| {
+        observations += 1;
+        Ok(())
+    })
+    .unwrap_err();
+    assert!(error.contains("2 accepted steps outside 1..=1"));
+    assert_eq!(observations, 0);
 }
