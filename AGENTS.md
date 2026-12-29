@@ -77,12 +77,20 @@ de conception d’origine restent hors du dépôt.
 Relire le listage avant d’appliquer un nettoyage avec `--apply`. Les règles et les budgets
 sont décrits dans [les vérifications](docs/testing.md) et [les conventions](docs/plans/conventions.md).
 
-### Appeler le contradicteur en session isolée
+### Appeler le second fournisseur
 
-Pour le repli V4, se placer dans un répertoire neuf sous `.work/`. Fournir uniquement
-les éléments autorisés sur l’entrée standard, avec `-i` pour les captures. Utiliser
-le modèle `gpt-6.2-sol` pour la contradiction et `gpt-6-luna` pour le petit lecteur.
-Voir [les contraintes et le témoin d’isolation](docs/testing.md).
+Codex relit tout lot écrit par un autre fournisseur. Pour un lot écrit par Codex, voir
+[le relevé du second fournisseur](docs/testing.md#second-fournisseur) et le repli V4.
+Relecture contradictoire, depuis l’espace de travail du lot, consigne sur l’entrée standard :
+
+```sh
+codex exec --ephemeral -s read-only -m gpt-6.2-sol -c model_reasoning_effort=high -
+```
+
+Pour un lecteur sans contexte ou un testeur d’usage, ouvrir une session isolée dans un
+répertoire neuf sous `.work/`. Fournir uniquement les éléments autorisés sur l’entrée
+standard, avec `-i` pour les captures. Utiliser `gpt-6-luna` pour le petit lecteur.
+Voir [les contraintes et le témoin d’isolation](docs/testing.md#session-isolée).
 
 ```sh
 codex exec --ephemeral --ignore-user-config --skip-git-repo-check -s read-only \

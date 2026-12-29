@@ -93,7 +93,9 @@ def verify_merge(root, branch, local):
     try:
         git(root, "merge-base", "--is-ancestor", local or tip, remote[LOCAL + "main"])
     except (KeyError, Unsafe):
-        raise Unsafe("commit non poussé ou fusion dans origin/main non prouvée") from None
+        # Une fusion par écrasement ne laisse pas d'ascendance : la branche reste, signalée.
+        reason = "commit non poussé ou fusion dans origin/main non prouvée par ascendance"
+        raise Unsafe(reason) from None
     return tip
 
 
@@ -118,9 +120,18 @@ def clean_git(root, lot, report):
         names = {name[len(LOCAL if name.startswith(LOCAL) else REMOTE):] for name in heads}
         for tree in worktrees(root):
             path = Path(tree["worktree"])
-            if path.parent == root / ".work" / "worktrees" and lot in (None, path.name):
-                if tree.get("branch") not in (LOCAL + "lot/" + path.name, LOCAL + "feat/lot/" + path.name):
+            managed = root / ".work" / "worktrees"
+            if path.parent == managed and lot in (None, path.name):
+                branch = tree.get("branch", "")
+                if branch not in (LOCAL + "lot/" + path.name, LOCAL + "feat/lot/" + path.name):
                     report.skip(str(path.relative_to(root)), "branche du lot absente ou inattendue")
+                elif branch not in heads or not BRANCH.fullmatch(branch[len(LOCAL):]):
+                    # Sans commit ou sans identifiant valide, la boucle des branches ne le verrait pas.
+                    report.skip(str(path.relative_to(root)), "branche sans commit ou identifiant invalide")
+            elif lot is None and path != root and path.parent != managed:
+                # Un listage de phase vide ne doit pas cacher un espace que le script ne gère pas.
+                branch = tree.get("branch", "tête détachée").removeprefix(LOCAL)
+                report.skip(f"espace de travail {path} ({branch})", "hors de .work/worktrees/<lot>")
     except Unsafe as error:
         report.skip("Git", str(error))
         return

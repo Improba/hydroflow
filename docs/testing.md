@@ -19,16 +19,35 @@ Charger uniquement en mémoire la variable `GH_TOKEN` du fichier `.env` voisin d
 principal, juste pour les appels à Improba/hydroflow. Ne jamais la recopier ni l'afficher.
 Voir les [règles d'accès](plans/conventions.md#9-ce-qui-reste-hors-du-dépôt).
 
-**second fournisseur : non disponible**. Codex répond, mais relève du même fournisseur
-que l'auteur. Gemini est absent et l'authentification de Claude Code 2.1.332 a expiré.
-Appliquer le [repli V4](plans/conventions.md) et reprendre ces relectures dès que possible.
-Ne créer ni compte ni clé.
+### Second fournisseur
+
+La disponibilité dépend du fournisseur de l'auteur. Relevé du 29 décembre 2026.
+
+| Outil en ligne de commande | Constat | Sert de second fournisseur |
+|---|---|---|
+| Codex 0.178.0-alpha.5 | Répond sans interaction | Pour tout lot écrit par un autre fournisseur |
+| Claude Code 2.1.332 | Installé, connexion expirée | Pour un lot écrit par Codex, après reconnexion |
+| Gemini 0.10.0 | Installé hors du chemin des sessions Codex, connexion expirée | Pour tout lot, après reconnexion |
+
+Un lot écrit par un autre fournisseur que Codex a donc son second fournisseur : appeler
+Codex. Pour un lot écrit par Codex, **second fournisseur : non disponible** en ligne de
+commande. Appliquer alors le [repli V4](plans/conventions.md), ou faire relire par une
+session d'un autre fournisseur lancée par le porteur, comme pour la
+[clôture du socle](plans/archive/s0.md#12-clôture). La reconnexion des outils revient
+au porteur. Ne créer ni compte ni clé.
+
+Pour une relecture contradictoire, se placer à la racine de l'espace de travail du lot
+et donner la consigne sur l'entrée standard. Le modèle lit le dépôt sans rien y écrire.
+
+```sh
+codex exec --ephemeral -s read-only -m gpt-6.2-sol -c model_reasoning_effort=high -
+```
 
 ### Session isolée
 
 Créer un répertoire neuf sous `.work/`, s'y placer et fournir uniquement les éléments
 autorisés (texte sur l'entrée standard, captures via `-i`). Pour Codex 0.178.0-alpha.5,
-utiliser le chemin renvoyé par `command -v codex` ou celui relevé dans le [plan](plans/s0.md).
+utiliser le chemin renvoyé par `command -v codex` ou celui relevé dans le [plan](plans/archive/s0.md).
 Choisir `gpt-6.2-sol` pour la contradiction d'un autre modèle et `gpt-6-luna` pour le petit lecteur.
 
 ```sh
@@ -57,6 +76,9 @@ les exécutions remplacées et limite chaque job à cinq minutes.
 
 Un seul job en S0, `hygiene`, vise moins d'une minute. Le script affiche la durée
 et le verdict de chaque étape. Un délai dépassé suffit à faire échouer le contrôle.
+Sur le poste de référence chargé par d'autres sessions, les témoins peuvent dépasser
+leur budget sans défaut du dépôt : `CI_BUDGET_FACTOR=4 scripts/ci.sh` multiplie alors
+les budgets, de 2 à 9 fois. GitHub refuse ce réglage et garde les budgets ci-dessous.
 
 | Étape | Budget | Ce qui est vérifié |
 |---|---:|---|
@@ -220,6 +242,17 @@ Actualiser les références avec `git fetch --prune origin` avant le bilan de ph
 Lister avec `scripts/clean.sh lot <identifiant>` ou `scripts/clean.sh phase`, puis
 ajouter `--apply` pour appliquer. Joindre le compte rendu à la PR ou à la clôture.
 L'estimation d'espace rendu ne couvre que les fichiers mesurés. Justifier chaque reste.
+
+Une branche de lot part quand sa fusion dans `main` sur `origin` est prouvée par
+ascendance. Une branche sans commit propre, même tout juste créée, compte donc pour
+fusionnée. Une fusion par écrasement ne laisse pas d'ascendance : la branche et son
+espace de travail restent en place, signalés, et se retirent à la main après contrôle
+de la PR.
+
+Lancer `phase --apply` en fin de phase seulement, quand aucun lot n'est en cours :
+cette portée retire aussi les objets Docker étiquetés et les branches de lot sans
+commit propre. Le listage de phase signale sans y toucher les espaces de travail hors
+de `.work/worktrees/<lot>/` et les dossiers inconnus de `.work/`, comme le clone de porte.
 
 Le témoin local de la CI utilise un dépôt d'essai et simule Docker. Il vérifie la
 survie du travail modifié, des preuves, d'un fichier externe et d'un processus non
