@@ -40,21 +40,25 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "oracle"
 source = "projet2026oracle"
-note = "Oracle trial T6. Use discharge on the 512-cell grid with the same bed as the reference. The oracle outputs accompany the threshold evidence."
+note = "Oracle trial T6. Use discharge on the 512-cell grid with the same bed as the reference. The reference lists each longitudinal mean discharge at 80 s for both amplitudes, grids and orientations. This evidence characterizes under-resolution."
+
+files = [
+  { path = "validation/reports/gates/r0/steep-bed/l05.json", sha256 = "b93540131b9011c9a6aad9972d3d6962f33cbaae1ed8588370be1eb46e047012" },
+]
 
 [[metric]]
 name = "discharge-ratio-to-fine-grid-a05"
-description = "At t = 80 s, ratio of the 32-cell mean discharge to the 512-cell mean discharge for bed amplitude 0.5 times the mean depth. Take the value farthest from 1 over rows and orientations."
+description = "At t = 80 s, ratio of the 32-cell mean discharge to the 512-cell mean discharge for bed amplitude 0.5 times the mean depth. Pair matching rows and orientations. Reduce abs(ratio - 1) with a maximum and retain every signed ratio. A zero fine-grid denominator or a nonfinite input invalidates the run."
 unit = "1"
 kind = "scalar"
-observable = "discharge-ratio-coarse-to-fine"
+observable = "max-discharge-ratio-deviation-from-one"
 
 [[metric]]
 name = "discharge-ratio-to-fine-grid-a2"
-description = "At t = 80 s, ratio of the 32-cell mean discharge to the 512-cell mean discharge for bed amplitude 2 times the mean depth. Take the value farthest from 1 over rows and orientations."
+description = "At t = 80 s, ratio of the 32-cell mean discharge to the 512-cell mean discharge for bed amplitude 2 times the mean depth. Pair matching rows and orientations. Reduce abs(ratio - 1) with a maximum and retain every signed ratio. A zero fine-grid denominator or a nonfinite input invalidates the run."
 unit = "1"
 kind = "scalar"
-observable = "discharge-ratio-coarse-to-fine"
+observable = "max-discharge-ratio-deviation-from-one"
 
 [verification]
 by = "Validation team, R-B2"
