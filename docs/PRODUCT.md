@@ -3,7 +3,7 @@
 This document defines HydroFlow. It lists every feature, whether delivered or prospective, and records its status. It is the authoritative product reference. `README.md` explains the project's purpose and audience, `AGENTS.md` sets repository contribution rules, and the rest of `docs/` provides detail.
 
 - **Location** `docs/PRODUCT.md`.
-- **Last updated** 29 December 2026, with the addition of waves and the adaptive-accuracy model.
+- **Last updated** 29 December 2026, with R0 synthesis choices and their limits.
 - **Product state** Development has yet to begin. This document describes the intended product through the alpha release.
 - **Name** HydroFlow is a working name to verify before any external demonstration.
 
@@ -80,7 +80,7 @@ The priorities are the speed of the best published codes, evidence anyone can re
 | CAP-3 | From terrain to results | From drawing an area on the map to comparing two variants in under 30 minutes, with under 10 minutes of hands-on work and no manual | Timed workflow on the reference machine |
 | CAP-4 | Multiple scales | Within one study, refine a local area to at least four times the resolution using the overall run as input, with a transfer balance. Compare a local study with published laboratory measurements. This is the first step towards the adaptive-accuracy model | Transfer balance and quantified error |
 | CAP-5 | Agent-led study | Given an area, conditions, and a question, prepare, run, and compare at least twenty variants, and produce a summary that links every figure to a run record | Third-party rerun and verification of the source of every figure |
-| CAP-6 | User-selected accuracy | The user sets an accuracy target. The tool proposes where to refine at large and small scales, the engineer approves, and the run reports estimated error and its domain of reliability. Set a numerical target at the R0 gate based on the feasibility study | Compare estimated and actual error on cases with known solutions, treating smooth and shock-containing flows separately |
+| CAP-6 | User-selected accuracy | The user sets an accuracy target. The tool proposes where to refine at large and small scales, the engineer approves, and the run reports estimated error and its domain of reliability. For [A12 before shock formation](science/precision-adaptable.md#4-proposed-cap-6-experiment-for-the-future-2d-solver), target an estimate between half and twice the true mean absolute depth error for both grid pairs in every direction, zero false acceptances with the doubled estimate and at least one decision. This research target gives no guarantee at a front | Compare estimated and actual error on cases with known solutions, treating smooth and shock-containing flows separately |
 
 A research code published a benchmark of ten million cells in fifteen minutes on a GPU in late 2026. CAP-1 targets parity with that benchmark. The other thresholds, covering laptop performance, one hundred million cells, fourfold refinement, twenty variants, and thirty minutes, are proposals to confirm or revise with measurements on the first solver, then in the GPU trial.
 
@@ -239,7 +239,7 @@ The Studio is HydroFlow's single interface. Its design combines the Relief terra
 | F-STU-005 | Scrub through time with a slider and animate the results. Label any display interpolation. | planned | D2 | Interface | End-to-end test | `docs/design/` |
 | F-STU-006 | Read plots synchronised with the map and timeline, showing depth and velocity at a point or discharge through a section. | planned | D2 | Interface | Plots match exported series | `docs/design/` |
 | F-STU-007 | Draw a cross-section and a longitudinal profile. | planned | D2 | Interface | End-to-end test | `docs/design/` |
-| F-STU-008 | Switch manually at any time between Plan, a lightweight top-down view for modest hardware, and Relief, a terrain view labelled as a visualisation of a 2D run. Combine the Relief and Instrument design approaches and keep both views selectable. | under consideration | D2 | Interface |  |  |
+| F-STU-008 | Switch between a lightweight Plan view and Relief at any time. Open in Plan. Keep the same run, time, variables and probes. Label the physics separately from the terrain view. | under consideration | D2 | Interface | Switch both ways without changing any reading in D2-5 and D2-7 | [Reviewed mockups](design/mockups/README.md) |
 | F-STU-009 | Display a map of peak depth and velocity over the run. | planned | D2 | Interface | Map matches maxima computed from the exported fields | `docs/design/` |
 | F-STU-010 | Display a basemap from an external service that can be turned off in one action. | planned | D2 | Interface | Test that the Studio is usable with the service disabled | `docs/design/` |
 | F-STU-011 | Render photorealistic water. | excluded | none |  |  | Section 5 |
@@ -322,7 +322,7 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 
 ### 4.13. Adaptive-accuracy model
 
-The scientific goal in section 1.5 is a single model for large and small scales. R0 studies feasibility. Until it is established, development of this entry is on hold and the product proceeds with the models in areas 4.2 to 4.4.
+The scientific goal in section 1.5 is a single model for large and small scales. R0 studies feasibility. Keep the research active alongside areas 4.2 to 4.4. Use the hydrostatic 2D result as the reference limit for a [multilayer candidate](science/precision-adaptable.md). Check conservation, shear, pressure and wave reflection before using local enrichment. A view change never changes the physics. Product support for adaptive accuracy still requires evidence.
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
@@ -365,23 +365,23 @@ These exclusions were recorded on 29 December 2026 so agents can refer to them w
 
 ## 6. Open questions
 
-Each question has a default that lets agents proceed or will be settled by a trial. While a question is open, the associated rows specify the required capability and leave the implementation open. Decisions that commit the company externally (Q11) belong to the project owner.
+The [R0 synthesis](plans/r0.md#13-closeout) records planning choices, pending evidence and conditions for reopening each choice. While a question is open, the associated rows specify the required capability and leave the implementation open. Decisions that commit the company externally (Q11) belong to the project owner.
 
 | ID | Question | Features | When |
 |---|---|---|---|
-| Q1 | Agent review of the Studio mockups and resulting adjustments to `planned` rows. The design combines Relief and Instrument, with user-controlled Plan and Relief views. | `planned` Studio rows | R0 gate |
-| Q2 | Focus of the first demonstrator. The default is a dam-break wave downstream of a structure, with a river flood as fallback. | F-PRJ-003, F-PRJ-005 | R0 gate |
-| Q3 | Site of the first demonstrator and the bathymetry assumption to use. | F-PRJ-003, F-PRJ-006 | R0 gate |
-| Q4 | Rendering engine, UI framework, and plotting library, to be decided by trials. | F-STU-002 to F-STU-010 | R0 gate |
-| Q5 | Computed field format, to be decided by trial. | F-CMP-004, F-API-003 | R0 gate |
+| Q1 | Combine Instrument and Relief. Plan opens first. The engineer selects either view. Keep probe applicability visible and withhold unsupported differences. | `planned` Studio rows | R-SYN choice. Confirm F-STU-008 at the gate |
+| Q2 | Use a fictional dam-break wave for the public-data study. Keep the offline tutorial synthetic. | F-PRJ-003, F-PRJ-005 | [Demonstrator](architecture/adr/0012-demonstrator.md) |
+| Q3 | Use present-day Reyran terrain unchanged. Test a lowered bed, varied roughness, the A8 crossing and sea level. Quimperlé is a conditional fallback. | F-PRJ-003, F-PRJ-006 | [Site assessment](data/sites.md), recheck in D1 and D2 |
+| Q4 | Use Vue 3, TypeScript and Vite, MapLibre GL JS with deck.gl in Plan, three.js for local scenes and relief, and uPlot for curves. | F-STU-002 to F-STU-010 | [D2 trials and limits](plans/d2.md#4-selected-parameters-and-sizing) |
+| Q5 | Use Zarr v3 with unsharded gzip chunks per variable and external hashes. | F-CMP-004, F-API-003 | [Field format](architecture/adr/format-champs.md), verify in D0 |
 | Q6 | Phase order after D2. The decision on 29 December 2026 put D5 (GPU) ahead of D3 (1D), followed by D6, D4a, and D4b. Placement of local refinement (F-2D-006) within D3 remains open. | Areas 4.3 to 4.5 and 4.12 | May be revised at each phase start |
-| Q7 | Mesh after D1. The default is a uniform grid until measurements show otherwise. | F-2D-006 | Reopen with a trial if the demonstrator proves infeasible |
+| Q7 | Mesh after D1. The default is a uniform grid until measurements show otherwise. | F-2D-006, F-2D-007 | Reopen with a trial if the demonstrator proves infeasible |
 | Q8 | GPU acceleration library and accuracy, to be evaluated in a bounded trial. An initial trial in R0 could replace CAP-1 estimates with measurements. | F-EXE-009 | R0 trial, decision at the start of D5 |
 | Q9 | Trial on a real cluster. The default is evidence from a local scheduler, with a real cluster subject to the project owner's decision. | F-EXE-007 | No deadline |
 | Q10 | Operating systems supported by the desktop application and installer signing. | F-DIS-003, F-DIS-004 | Before D6 |
 | Q11 | Licence, public or private repository, and public product name. | Entire product | Before any external demonstration |
-| Q12 | Feasibility and mathematical family of a single adaptive-accuracy model and its implications for phase order. | F-ADP-001, areas 4.2 to 4.4, CAP-6 | R0 gate, based on the science workstream's study |
-| Q13 | Methods for short and breaking waves, validation cases for each, and where a moving bed would fit if the product ever simulates impulse wave generation. | F-2D-008, F-LOC-006 to F-LOC-008 | R0 gate for long waves, start of D4a and D4b for the other waves |
+| Q12 | Investigate one model with adjustable vertical detail. Test recovery of hydrostatic flow, effects of shear and pressure, and accuracy of individual outputs. Keep phase order while feasibility remains open. | F-ADP-001, areas 4.2 to 4.4, CAP-6 | [Research tests](science/precision-adaptable.md), revisit after D1 and at D4a entry |
+| Q13 | Use depth-averaged flow for long waves within its limits. Compare multilayer non-hydrostatic and Serre-Green-Naghdi predictions for short waves. Bound the breaking-wave study to a local impact. Moving-bed generation stays out of scope. | F-2D-008, F-LOC-006 to F-LOC-008 | D1 long waves, D4a dispersion, D4b impact |
 
 ## 7. Maintenance rules
 

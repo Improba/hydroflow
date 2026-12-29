@@ -20,24 +20,24 @@ See the [plan](r0.md), [technical trials](r0-essais.md) and [product work](r0-pr
 |---|---|---|---|---|---|
 | R-C1 | Data access and real terrain | 1 | complete | [6](https://github.com/Improba/hydroflow/pull/6) | [Reyran report](../../validation/reports/gates/r0/terrain-reyran.json) |
 | V | Disposable vertical slice | 1 | in progress | [12](https://github.com/Improba/hydroflow/pull/12) | [Proposal](../architecture/adr/fil-vertical.md) |
-| R-A1 | 2D scheme and reference prototype | 1 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Decision 0010](../architecture/adr/0010-schema-2d.md), boundary and dry-step fixes tested, formal agreement pending |
-| R-A2 | Model specifications, limits and path to 3D | 1 and 2 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Limits](../science/limits.md) and [unified physics and waves](../science/precision-adaptable.md), two cross-checked experiments |
-| R-B1 | Validation tools and protocol | 1 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Protocol](../science/protocol.md), provenance and minimum successive slopes, further review required |
+| R-A1 | 2D scheme and reference prototype | 1 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Decision 0010](../architecture/adr/0010-schema-2d.md), boundary and dry-step fixes tested, [equations accepted for D1 trials](../../validation/reports/gates/r0/scheme-review/README.md) |
+| R-A2 | Model specifications, limits and path to 3D | 1 and 2 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Limits](../science/limits.md) and [unified physics and waves](../science/precision-adaptable.md), [column reduction](../../validation/reports/gates/r0/column-limit/README.md), dispersion and reflection experiments |
+| R-B1 | Validation tools and protocol | 1 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Protocol](../science/protocol.md), provenance and minimum successive slopes, [tooling approved](../../validation/reports/gates/r0/tooling-review/README.md) |
 | E0 | GazFlow reuse and interface framework | 1 | in progress | [12](https://github.com/Improba/hydroflow/pull/12) | [Proposal](../architecture/adr/cadre-interface.md) |
 | E2 | Raster reading | 1 | in progress | [12](https://github.com/Improba/hydroflow/pull/12) | [Proposal](../architecture/adr/lecture-rasters.md) |
 | E3 | Field format | 1 | in progress | [12](https://github.com/Improba/hydroflow/pull/12) | [Proposal](../architecture/adr/format-champs.md) |
 | E4 | Contract pipeline | 1 | in progress | [12](https://github.com/Improba/hydroflow/pull/12) | [Proposal](../architecture/adr/chaine-contrats.md) |
 | E7 | Representative CI run | 1 | in progress | [10](https://github.com/Improba/hydroflow/pull/10) | [Measurements](../../validation/reports/gates/r0/e7-ci.json) |
 | R-D1 | Product, workflows and screen structure | 1 | in progress | [5](https://github.com/Improba/hydroflow/pull/5) | [Screen walkthrough](../design/mockups/README.md) |
-| R-B3 | Independent reference solver | 1 and 2 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Decision 0011](../architecture/adr/0011-code-tiers-oracle.md), SERGHEI unqualified, TELEMAC qualified on three controls, corpus grids pending |
-| R-B2 | Corpus, references and thresholds | 2 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) and wave 2 | [Rejected thresholds](../../validation/reports/gates/r0/seuils/README.md) and [counterexamples](../../validation/reports/gates/r0/threshold-review/README.md), 26 drafts, no threshold frozen |
+| R-B3 | Independent reference solver | 1 and 2 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Decision 0011](../architecture/adr/0011-code-tiers-oracle.md), SERGHEI unqualified, TELEMAC qualified on three controls, [matched spacing on A05 and A06](../../validation/reports/gates/r0/equal-grid/README.md), different control volumes |
+| R-B2 | Corpus, references and thresholds | 2 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) and wave 2 | [Rejected thresholds](../../validation/reports/gates/r0/seuils/README.md) and [counterexamples](../../validation/reports/gates/r0/threshold-review/README.md), 26 drafts including [six invariant candidates](../../validation/reports/gates/r0/corpus-review/README.md), no threshold frozen |
 | R-C2 | Candidate sites | 2 | in progress | [11](https://github.com/Improba/hydroflow/pull/11) | [Site comparison and reports](../data/sites.md) |
 | E1 | Renderer | 2 | in progress | wave 2 | [Renderer trial](../architecture/adr/renderer.md) |
 | E5 | Binary portability | 2 | in progress | wave 2 | [Linux trial](../architecture/adr/static-binary.md) |
 | E6 | Chart library | 2 | in progress | wave 2 | [Chart trial](../architecture/adr/charts.md) |
 | R-D2 | Personas, usability tasks and full README | 1 and 2 | in progress | wave 2 | [Tasks](../../validation/usage/README.md) and [reading test](../../validation/reports/gates/r0/usage/readers.json), second provider pending |
-| R-D3 | Detailed interactive mockups and review | 2 | in progress | wave 2 | [Plan and Relief on the Reyran](../../validation/reports/gates/r0/field/README.md), [review](../../validation/reports/gates/r0/usage/README.md) blocked on probe applicability in the fictional study |
-| R-SYN | Decision record and plan refinement | Synthesis | in progress | `feat/r0-synthesis` | [D0 inputs and estimates](d0.md#4-inputs-from-r0). Gate checks and independent review pending |
+| R-D3 | Detailed interactive mockups and review | 2 | in progress | wave 2 | [Plan and Relief on the Reyran](../../validation/reports/gates/r0/field/README.md), [review](../../validation/reports/gates/r0/usage/README.md) and [probe correction](../../validation/reports/gates/r0/probe-review/README.md), real masks missing |
+| R-SYN | Decision record and plan refinement | Synthesis | in progress | [14](https://github.com/Improba/hydroflow/pull/14) | [Decisions and evidence gaps](r0.md#13-closeout). Gate open |
 
 ## Later phases
 

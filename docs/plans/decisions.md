@@ -68,13 +68,13 @@ Agents resolve these questions through trials or measurements, and record each i
 
 | ID | Question | Decision-maker and timing | Evidence | Work item |
 |---|---|---|---|---|
-| O1 | 2D numerical scheme | Science workstream and independent reviewer, R0 gate | Architecture decision from R-A | R-A1 in the [R0 plan](r0.md) |
-| O2 | Demonstrator site | Synthesis agent, R0 gate | Candidate site note with cell counts, time steps, compute hours, and data rights | R-C2 and R-SYN in the [R0 plan](r0.md) |
-| O3 | Rendering engine | Architecture agent, R0 gate | E1 trial. Windows responsiveness remains unmeasured | E1 in the [R0 trials](r0-essais.md) |
-| O4 | UI framework, React or reuse of GazFlow's Vue frontend | Architecture agent, R0 gate | E0 trial | E0 in the [R0 trials](r0-essais.md) |
-| O5 | Field format, contracts, raster reading | Architecture agent, R0 wave 1 | E2, E3, and E4 trials | [R0 trials](r0-essais.md) |
+| O1 | 2D numerical scheme | Science workstream and independent reviewer, R0 gate | [First-order hydrostatic limit](../architecture/adr/0010-schema-2d.md), [review](../../validation/reports/gates/r0/scheme-review/README.md) | R-A1 in the [R0 plan](r0.md) |
+| O2 | Demonstrator site | Synthesis agent, R0 gate | [Reyran exercise](../architecture/adr/0012-demonstrator.md) | R-C2 and R-SYN in the [R0 plan](r0.md) |
+| O3 | Rendering engine | Architecture agent, R0 gate | [Plan and optional Relief](../architecture/adr/renderer.md), [uPlot](../architecture/adr/charts.md). Windows unmeasured | E1 in the [R0 trials](r0-essais.md) |
+| O4 | UI framework, React or reuse of GazFlow's Vue frontend | Architecture agent, R0 gate | [New Vue 3 frontend](../architecture/adr/cadre-interface.md) | E0 in the [R0 trials](r0-essais.md) |
+| O5 | Field format, contracts, raster reading | Architecture agent, R0 wave 1 | [GeoTIFF](../architecture/adr/lecture-rasters.md), [Zarr v3](../architecture/adr/format-champs.md), [contracts](../architecture/adr/chaine-contrats.md) | [R0 trials](r0-essais.md) |
 | O6 | CI budgets and cap on the cold-cache exception | Architecture agent, R0 wave 1 | E7 trial | Decided in [CI budgets](../architecture/adr/budgets-ci.md) |
-| O7 | Third-party reference code and licence | Validation workstream, R0 wave 2 | Qualification on a case published by the code's authors | R-B3 in the [R0 plan](r0.md) |
+| O7 | Third-party reference code and licence | Validation workstream, R0 wave 2 | [TELEMAC qualification](../architecture/adr/0011-code-tiers-oracle.md) within its tested scope | R-B3 in the [R0 plan](r0.md) |
 | O8 | Second-order solver | Coordinator, third stage of D1 | Error-versus-cost trial | D1-10 in the [D1 plan](d1.md) |
 | O9 | GPU strategy, library and single precision | Architecture agent, start of D5 | Bounded trial against the CPU engine | [D5 plan](d5.md) |
-| O10 | Workload and pace from D0 to D2 | Coordinator, R0 gate | Work item breakdown and throughput measured by the vertical slice | R-SYN in the [R0 plan](r0.md) |
+| O10 | Workload and pace from D0 to D2 | Coordinator, R0 gate | [Workload and calendar caps](../architecture/adr/0013-workload.md) | R-SYN in the [R0 plan](r0.md) |
