@@ -1,0 +1,330 @@
+
+[residual_stoker.py]
+OK | paramètres publiés | 0.00000000e+00 ≤ 1.00000000e-14
+OK | exact t=0, 1800 points | 0.00000000e+00 ≤ 2.00000000e-12
+OK | fond t=0 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0, maille traversée | 0.00000000e+00 ≤ 1.00000000e-12
+OK | exact t=2, 1800 points | 1.73472348e-16 ≤ 2.00000000e-12
+OK | fond t=2 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=2, maille traversée | 6.49933598e-16 ≤ 1.00000000e-12
+OK | exact t=4, 1800 points | 2.18067544e-16 ≤ 2.00000000e-12
+OK | fond t=4 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=4, maille traversée | 6.49933598e-16 ≤ 1.00000000e-12
+OK | exact t=6, 1800 points | 3.46944695e-16 ≤ 2.00000000e-12
+OK | fond t=6 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=6, maille traversée | 6.49933598e-16 ≤ 1.00000000e-12
+OK | positions des fronts | 0.00000000e+00 ≤ 1.00000000e-12
+OK | résidu masse | 6.98473397e-14 ≤ 2.00000000e-12 (pas initial 1.788e-11, demi-pas 1.117e-12)
+OK | raffinement masse | 6.24935085e-02 ≤ 2.50000000e-01 (plancher 1.0e-12)
+OK | résidu moment x | 3.61193822e-14 ≤ 2.00000000e-12 (pas initial 9.249e-12, demi-pas 5.779e-13)
+OK | raffinement moment x | 6.24817405e-02 ≤ 2.50000000e-01 (plancher 1.0e-12)
+OK | résidu moment y | 0.00000000e+00 ≤ 2.00000000e-12 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-12)
+OK | continuité du fond au choc | 0.00000000e+00 ≤ 2.00000000e-11
+OK | Rankine-Hugoniot masse, relatif | 8.38623997e-17 ≤ 2.00000000e-11
+OK | Rankine-Hugoniot moment, relatif | 8.14824222e-17 ≤ 2.00000000e-11
+OK | dissipation d'énergie au choc | 7.39685356e-07 > 1.00000000e-10
+OK | témoin, vitesse majorée de 10 % | 9.55468239e-05 > 2.00000000e-12
+Code de sortie 0 (attendu 0)
+
+[residual_ritter.py]
+OK | paramètres publiés | 0.00000000e+00 ≤ 1.00000000e-14
+OK | exact t=0, 1800 points | 0.00000000e+00 ≤ 2.00000000e-12
+OK | fond t=0 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0, maille traversée | 8.67361738e-17 ≤ 1.00000000e-12
+OK | exact t=2, 1800 points | 1.73472348e-16 ≤ 2.00000000e-12
+OK | fond t=2 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=2, maille traversée | 2.55600600e-15 ≤ 1.00000000e-12
+OK | exact t=4, 1800 points | 1.73472348e-16 ≤ 2.00000000e-12
+OK | fond t=4 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=4, maille traversée | 1.83854218e-15 ≤ 1.00000000e-12
+OK | exact t=6, 1800 points | 2.50885237e-16 ≤ 2.00000000e-12
+OK | fond t=6 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=6, maille traversée | 2.63831681e-15 ≤ 1.00000000e-12
+OK | positions des fronts | 0.00000000e+00 ≤ 1.00000000e-12
+OK | résidu masse | 1.12487697e-13 ≤ 2.00000000e-12 (pas initial 2.881e-11, demi-pas 1.800e-12)
+OK | raffinement masse | 6.24807821e-02 ≤ 2.50000000e-01 (plancher 1.0e-12)
+OK | résidu moment x | 9.12969448e-14 ≤ 2.00000000e-12 (pas initial 2.338e-11, demi-pas 1.461e-12)
+OK | raffinement moment x | 6.24742764e-02 ≤ 2.50000000e-01 (plancher 1.0e-12)
+OK | résidu moment y | 0.00000000e+00 ≤ 2.00000000e-12 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-12)
+OK | rivage, hauteur limite humide | 7.54485250e-23 ≤ 1.00000000e-13
+OK | rivage, profondeur en retrait positive | 1.25847900e-13 > 0.00000000e+00
+OK | rivage, hauteur côté sec | 0.00000000e+00 ≤ 1.00000000e-14
+OK | rivage, vitesse cinématique | 5.41788836e-14 ≤ 2.00000000e-11
+OK | témoin, vitesse majorée de 10 % | 9.55468239e-05 > 2.00000000e-12
+Code de sortie 0 (attendu 0)
+
+[residual_bump.py]
+Régime subcritical
+OK | exact, 1799 points | 5.14630403e-16 ≤ 2.00000000e-11
+OK | fond | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes, ruptures de pente et ressaut si présent | 3.33066907e-16 ≤ 1.00000000e-12
+OK | résidu masse | 0.00000000e+00 ≤ 2.00000000e-09 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement masse | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | résidu moment x | 2.72848411e-12 ≤ 2.00000000e-09 (pas initial 1.373e-10, demi-pas 9.314e-12)
+OK | raffinement moment x | 6.82121026e-02 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | résidu moment y | 0.00000000e+00 ≤ 2.00000000e-09 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | témoin, vitesse majorée de 10 % | 2.71878416e-01 > 2.00000000e-09
+Régime transcritical
+OK | exact, 1799 points | 8.95125712e-15 ≤ 2.00000000e-11
+OK | fond | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes, ruptures de pente et ressaut si présent | 9.84971044e-16 ≤ 1.00000000e-12
+OK | résidu masse | 1.04854397e-13 ≤ 2.00000000e-09 (pas initial 2.621e-14, demi-pas 5.243e-14)
+OK | raffinement masse | 2.62135992e-03 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | résidu moment x | 6.76125822e-13 ≤ 2.00000000e-09 (pas initial 3.689e-11, demi-pas 2.465e-12)
+OK | raffinement moment x | 6.16270923e-02 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | résidu moment y | 0.00000000e+00 ≤ 2.00000000e-09 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | aval torrentiel, Froude | 1.88981570e+00 > 1.00000000e+00
+OK | témoin, vitesse majorée de 10 % | 2.31107225e-01 > 2.00000000e-09
+Régime shock
+OK | exact, 1799 points | 9.19560805e-15 ≤ 2.00000000e-11
+OK | fond | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes, ruptures de pente et ressaut si présent | 3.68969017e-15 ≤ 1.00000000e-12
+OK | résidu masse | 6.93889390e-15 ≤ 2.00000000e-09 (pas initial 3.084e-15, demi-pas 6.168e-15)
+OK | raffinement masse | 1.73472348e-04 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | résidu moment x | 4.29084546e-12 ≤ 2.00000000e-09 (pas initial 1.095e-09, demi-pas 6.838e-11)
+OK | raffinement moment x | 6.27538056e-02 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | résidu moment y | 0.00000000e+00 ≤ 2.00000000e-09 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | abscisse du ressaut | 1.77635684e-15 ≤ 1.00000000e-12
+OK | continuité du fond au choc | 1.24900090e-15 ≤ 2.00000000e-11
+OK | Rankine-Hugoniot masse, relatif | 4.62592927e-16 ≤ 2.00000000e-11
+OK | Rankine-Hugoniot moment, relatif | 5.49262811e-15 ≤ 2.00000000e-11
+OK | dissipation d'énergie au choc | 1.38118667e-01 > 1.00000000e-10
+OK | témoin, vitesse majorée de 10 % | 2.99556329e-02 > 2.00000000e-09
+Code de sortie 0 (attendu 0)
+
+[residual_macdonald.py]
+Canal subcritical_1000
+OK | longueur, débit et coefficient de Manning | 0.00000000e+00 ≤ 1.00000000e-14
+OK | exact, 1800 points | 0.00000000e+00 ≤ 2.00000000e-13
+OK | fond | 1.02307222e-15 ≤ 2.00000000e-12
+OK | cote aval | 0.00000000e+00 ≤ 1.00000000e-13
+OK | moyennes, maille traversée si ressaut | 2.22044605e-16 ≤ 1.00000000e-12
+OK | résidu masse | 4.16333634e-16 ≤ 3.00000000e-08 (pas initial 1.041e-16, demi-pas 2.082e-16)
+OK | raffinement masse | 1.04083409e-06 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment x | 2.28955743e-13 ≤ 3.00000000e-08 (pas initial 4.921e-11, demi-pas 3.079e-12)
+OK | raffinement moment x | 7.69740174e-03 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment y | 0.00000000e+00 ≤ 3.00000000e-08 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | témoin, vitesse majorée de 10 % | 1.78004702e-02 > 3.00000000e-08
+Canal supercritical_1000
+OK | longueur, débit et coefficient de Manning | 0.00000000e+00 ≤ 1.00000000e-14
+OK | exact, 1800 points | 0.00000000e+00 ≤ 2.00000000e-13
+OK | fond | 1.43334923e-15 ≤ 2.00000000e-12
+OK | cote aval | 0.00000000e+00 ≤ 1.00000000e-13
+OK | moyennes, maille traversée si ressaut | 1.77635684e-16 ≤ 1.00000000e-12
+OK | résidu masse | 1.57281595e-15 ≤ 3.00000000e-08 (pas initial 3.701e-16, demi-pas 7.401e-16)
+OK | raffinement masse | 3.93203988e-06 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment x | 7.69617703e-12 ≤ 3.00000000e-08 (pas initial 1.958e-09, demi-pas 1.225e-10)
+OK | raffinement moment x | 6.25815543e-02 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment y | 0.00000000e+00 ≤ 3.00000000e-08 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | témoin, vitesse majorée de 10 % | 6.99362835e-02 > 3.00000000e-08
+Canal jump_100
+OK | longueur, débit et coefficient de Manning | 0.00000000e+00 ≤ 1.00000000e-14
+OK | exact, 1800 points | 2.19699918e-16 ≤ 2.00000000e-13
+OK | fond | 6.84430245e-16 ≤ 2.00000000e-12
+OK | cote aval | 0.00000000e+00 ≤ 1.00000000e-13
+OK | moyennes, maille traversée si ressaut | 2.22044605e-16 ≤ 1.00000000e-12
+OK | résidu masse | 4.16333634e-15 ≤ 3.00000000e-08 (pas initial 1.041e-15, demi-pas 2.082e-15)
+OK | raffinement masse | 1.04083409e-05 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment x | 7.94480780e-10 ≤ 3.00000000e-08 (pas initial 2.038e-07, demi-pas 1.272e-08)
+OK | raffinement moment x | 6.24728753e-02 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment y | 0.00000000e+00 ≤ 3.00000000e-08 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | continuité du fond au choc | 6.66133815e-16 ≤ 2.00000000e-11
+OK | Rankine-Hugoniot masse, relatif | 6.66133815e-16 ≤ 2.00000000e-11
+OK | Rankine-Hugoniot moment, relatif | 0.00000000e+00 ≤ 2.00000000e-11
+OK | dissipation d'énergie au choc | 1.69969025e+00 > 1.00000000e-10
+OK | a4 recalculé | 2.22044605e-16 ≤ 1.00000000e-13
+OK | témoin, défaut relatif avec a4 publié | 4.77982545e-07 > 2.00000000e-11
+OK | témoin, vitesse majorée de 10 % | 8.96957304e-02 > 3.00000000e-08
+Canal supercritical_100
+OK | longueur, débit et coefficient de Manning | 0.00000000e+00 ≤ 1.00000000e-14
+OK | exact, 1800 points | 0.00000000e+00 ≤ 2.00000000e-13
+OK | fond | 1.33613310e-15 ≤ 2.00000000e-12
+OK | cote aval | 0.00000000e+00 ≤ 1.00000000e-13
+OK | moyennes, maille traversée si ressaut | 5.05493748e-16 ≤ 1.00000000e-12
+OK | résidu masse | 4.16333634e-15 ≤ 3.00000000e-08 (pas initial 1.041e-15, demi-pas 2.082e-15)
+OK | raffinement masse | 1.04083409e-05 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment x | 3.23671645e-13 ≤ 3.00000000e-08 (pas initial 1.646e-11, demi-pas 1.140e-12)
+OK | raffinement moment x | 2.85077517e-03 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment y | 0.00000000e+00 ≤ 3.00000000e-08 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | témoin, vitesse majorée de 10 % | 3.25215002e-02 > 3.00000000e-08
+Canal transcritical_100
+OK | longueur, débit et coefficient de Manning | 0.00000000e+00 ≤ 1.00000000e-14
+OK | exact, 1800 points | 0.00000000e+00 ≤ 2.00000000e-13
+OK | fond | 2.27222140e-15 ≤ 2.00000000e-12
+OK | cote aval | 0.00000000e+00 ≤ 1.00000000e-13
+OK | moyennes, maille traversée si ressaut | 2.22044605e-16 ≤ 1.00000000e-12
+OK | résidu masse | 4.16333634e-15 ≤ 3.00000000e-08 (pas initial 1.041e-15, demi-pas 2.082e-15)
+OK | raffinement masse | 1.04083409e-05 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment x | 2.26249575e-13 ≤ 3.00000000e-08 (pas initial 5.564e-13, demi-pas 4.074e-13)
+OK | raffinement moment x | 1.01840411e-03 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment y | 0.00000000e+00 ≤ 3.00000000e-08 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | témoin, vitesse majorée de 10 % | 2.99653236e-02 > 3.00000000e-08
+Code de sortie 0 (attendu 0)
+
+[residual_uniform_flow.py]
+OK | exact t=0, 1800 points | 2.15135945e-16 ≤ 2.00000000e-12
+OK | fond t=0 | 1.39107192e-16 ≤ 2.00000000e-14
+OK | moyennes t=0, mailles lisses | 4.44089210e-16 ≤ 1.00000000e-12
+OK | exact t=1, 1800 points | 2.15135945e-16 ≤ 2.00000000e-12
+OK | fond t=1 | 1.38858249e-16 ≤ 2.00000000e-14
+OK | moyennes t=1, mailles lisses | 4.44089210e-16 ≤ 1.00000000e-12
+OK | exact t=10, 1800 points | 2.15135945e-16 ≤ 2.00000000e-12
+OK | fond t=10 | 1.38832451e-16 ≤ 2.00000000e-14
+OK | moyennes t=10, mailles lisses | 4.44089210e-16 ≤ 1.00000000e-12
+OK | résidu masse | 0.00000000e+00 ≤ 1.00000000e-11 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement masse | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-12)
+OK | résidu moment x | 1.33573708e-15 ≤ 1.00000000e-11 (pas initial 5.291e-16, demi-pas 1.010e-15)
+OK | raffinement moment x | 3.33934269e-04 ≤ 2.50000000e-01 (plancher 1.0e-12)
+OK | résidu moment y | 0.00000000e+00 ≤ 1.00000000e-11 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-12)
+OK | témoin, vitesse majorée de 10 % | 1.99600238e-03 > 1.00000000e-11
+Code de sortie 0 (attendu 0)
+
+[residual_friction_decay.py]
+OK | exact t=0, 1800 points | 0.00000000e+00 ≤ 2.00000000e-12
+OK | fond t=0 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0, mailles lisses | 0.00000000e+00 ≤ 1.00000000e-12
+OK | exact t=0.2, 1800 points | 0.00000000e+00 ≤ 2.00000000e-12
+OK | fond t=0.2 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0.2, mailles lisses | 0.00000000e+00 ≤ 1.00000000e-12
+OK | exact t=3.3333, 1800 points | 4.32604987e-16 ≤ 2.00000000e-12
+OK | fond t=3.3333 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=3.3333, mailles lisses | 3.60504156e-16 ≤ 1.00000000e-12
+OK | exact t=10, 1800 points | 1.60791342e-16 ≤ 2.00000000e-12
+OK | fond t=10 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=10, mailles lisses | 0.00000000e+00 ≤ 1.00000000e-12
+OK | résidu masse | 0.00000000e+00 ≤ 2.00000000e-11 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement masse | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-13)
+OK | résidu moment x | 4.89296104e-14 ≤ 2.00000000e-11 (pas initial 1.197e-11, demi-pas 7.486e-13)
+OK | raffinement moment x | 6.53612643e-02 ≤ 2.50000000e-01 (plancher 1.0e-13)
+OK | résidu moment y | 0.00000000e+00 ≤ 2.00000000e-11 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-13)
+OK | témoin, exposant de Manning 1,2 | 6.96712719e-03 > 2.00000000e-11
+Code de sortie 0 (attendu 0)
+
+[residual_thacker_planar.py]
+OK | paramètres publiés | 0.00000000e+00 ≤ 1.00000000e-14
+OK | exact t=0, 2000 points | 3.65162124e-16 ≤ 2.00000000e-12
+OK | fond t=0 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0, mailles traversées par le rivage | 7.66187210e-16 ≤ 1.00000000e-12
+OK | cercle mouillé | 0.00000000e+00 ≤ 1.00000000e-12
+OK | rivage, hauteur limite humide | 2.91433544e-16 ≤ 2.00000000e-12
+OK | rivage, profondeur en retrait positive | 1.99999000e-06 > 0.00000000e+00
+OK | rivage, hauteur du côté sec | 0.00000000e+00 ≤ 1.00000000e-14
+OK | rivage, vitesse normale | 4.29656311e-14 ≤ 2.00000000e-10
+OK | exact t=0.942, 2000 points | 1.59357536e-15 ≤ 2.00000000e-12
+OK | fond t=0.942 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0.942, mailles traversées par le rivage | 1.05471888e-15 ≤ 1.00000000e-12
+OK | cercle mouillé | 0.00000000e+00 ≤ 1.00000000e-12
+OK | rivage, hauteur limite humide | 2.08166817e-16 ≤ 2.00000000e-12
+OK | rivage, profondeur en retrait positive | 1.99999000e-06 > 0.00000000e+00
+OK | rivage, hauteur du côté sec | 0.00000000e+00 ≤ 1.00000000e-14
+OK | rivage, vitesse normale | 1.42219569e-13 ≤ 2.00000000e-10
+OK | exact t=2.7363, 2000 points | 6.27817221e-16 ≤ 2.00000000e-12
+OK | fond t=2.7363 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=2.7363, mailles traversées par le rivage | 9.94385518e-16 ≤ 1.00000000e-12
+OK | cercle mouillé | 0.00000000e+00 ≤ 1.00000000e-12
+OK | rivage, hauteur limite humide | 1.52655666e-16 ≤ 2.00000000e-12
+OK | rivage, profondeur en retrait positive | 1.99999000e-06 > 0.00000000e+00
+OK | rivage, hauteur du côté sec | 0.00000000e+00 ≤ 1.00000000e-14
+OK | rivage, vitesse normale | 2.84050561e-13 ≤ 2.00000000e-10
+OK | résidu masse | 6.61673841e-13 ≤ 2.00000000e-08 (pas initial 1.684e-10, demi-pas 1.052e-11)
+OK | raffinement masse | 6.24981738e-02 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | résidu moment x | 8.28610444e-12 ≤ 2.00000000e-08 (pas initial 2.121e-09, demi-pas 1.326e-10)
+OK | raffinement moment x | 6.25034855e-02 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | résidu moment y | 1.05254312e-11 ≤ 2.00000000e-08 (pas initial 2.694e-09, demi-pas 1.684e-10)
+OK | raffinement moment y | 6.25093262e-02 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | témoin, vitesse majorée de 10 % | 1.31222327e-02 > 2.00000000e-08
+Code de sortie 0 (attendu 0)
+
+[residual_thacker_radial.py]
+OK | paramètres publiés | 0.00000000e+00 ≤ 1.00000000e-14
+OK | exact t=0, 2000 points | 2.22745000e-16 ≤ 2.00000000e-12
+OK | fond t=0 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0, mailles traversées par le rivage | 5.72378256e-16 ≤ 1.00000000e-12
+OK | cercle mouillé | 0.00000000e+00 ≤ 1.00000000e-12
+OK | rivage, hauteur limite humide | 4.92661467e-16 ≤ 2.00000000e-12
+OK | rivage, profondeur en retrait positive | 2.79506935e-06 > 0.00000000e+00
+OK | rivage, hauteur du côté sec | 0.00000000e+00 ≤ 1.00000000e-14
+OK | rivage, vitesse normale | 0.00000000e+00 ≤ 2.00000000e-10
+OK | exact t=0.471, 2000 points | 3.61481087e-16 ≤ 2.00000000e-12
+OK | fond t=0.471 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0.471, mailles traversées par le rivage | 1.21331910e-15 ≤ 1.00000000e-12
+OK | cercle mouillé | 0.00000000e+00 ≤ 1.00000000e-12
+OK | rivage, hauteur limite humide | 1.43982049e-16 ≤ 2.00000000e-12
+OK | rivage, profondeur en retrait positive | 2.09658282e-06 > 0.00000000e+00
+OK | rivage, hauteur du côté sec | 0.00000000e+00 ≤ 1.00000000e-14
+OK | rivage, vitesse normale | 8.35427117e-13 ≤ 2.00000000e-10
+OK | exact t=1.3681, 2000 points | 3.04992751e-16 ≤ 2.00000000e-12
+OK | fond t=1.3681 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=1.3681, mailles traversées par le rivage | 1.26941820e-15 ≤ 1.00000000e-12
+OK | cercle mouillé | 0.00000000e+00 ≤ 1.00000000e-12
+OK | rivage, hauteur limite humide | 1.56125113e-16 ≤ 2.00000000e-12
+OK | rivage, profondeur en retrait positive | 1.52455844e-06 > 0.00000000e+00
+OK | rivage, hauteur du côté sec | 0.00000000e+00 ≤ 1.00000000e-14
+OK | rivage, vitesse normale | 2.89093274e-13 ≤ 2.00000000e-10
+OK | résidu masse | 2.29352648e-11 ≤ 2.00000000e-08 (pas initial 5.864e-09, demi-pas 3.669e-10)
+OK | raffinement masse | 6.25592134e-02 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | résidu moment x | 1.78223686e-11 ≤ 2.00000000e-08 (pas initial 4.561e-09, demi-pas 2.852e-10)
+OK | raffinement moment x | 6.25162641e-02 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | résidu moment y | 1.77981518e-11 ≤ 2.00000000e-08 (pas initial 4.555e-09, demi-pas 2.848e-10)
+OK | raffinement moment y | 6.25140845e-02 ≤ 2.50000000e-01 (plancher 1.0e-11)
+OK | rayon initial de la formule imprimée | 0.00000000e+00 ≤ 1.00000000e-12
+OK | témoin, vitesse majorée de 10 % | 6.46954199e-03 > 2.00000000e-08
+Code de sortie 0 (attendu 0)
+
+[residual_simple_wave.py]
+OK | exact t=0, 1800 points | 9.28473563e-17 ≤ 2.00000000e-12
+OK | fond t=0 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0, mailles lisses | 8.81161900e-16 ≤ 1.00000000e-12
+OK | exact t=0.65643, 1800 points | 4.45670978e-15 ≤ 2.00000000e-12
+OK | fond t=0.65643 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0.65643, mailles lisses | 5.02551005e-16 ≤ 1.00000000e-12
+OK | exact t=0.919, 1800 points | 1.48553201e-14 ≤ 2.00000000e-12
+OK | fond t=0.919 | 0.00000000e+00 ≤ 2.00000000e-14
+OK | moyennes t=0.919, mailles lisses | 4.89105068e-16 ≤ 1.00000000e-12
+OK | résidu masse | 2.04824824e-09 ≤ 3.00000000e-07 (pas initial 5.222e-07, demi-pas 3.277e-08)
+OK | raffinement masse | 6.27578186e-02 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment x | 7.77910181e-09 ≤ 3.00000000e-07 (pas initial 1.981e-06, demi-pas 1.244e-07)
+OK | raffinement moment x | 6.27735806e-02 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | résidu moment y | 0.00000000e+00 ≤ 3.00000000e-07 (pas initial 0.000e+00, demi-pas 0.000e+00)
+OK | raffinement moment y | 0.00000000e+00 ≤ 2.50000000e-01 (plancher 1.0e-10)
+OK | temps de déferlement | 5.04130071e-12 ≤ 3.00000000e-11
+OK | témoin, vitesse majorée de 10 % | 2.82469138e-01 > 3.00000000e-07
+Code de sortie 0 (attendu 0)
+
+[Empreintes des données]
+Inventaire : 15 CSV présents, 15 attendus, manquants [], supplémentaires []
+bump_shock.csv | 3226da2572849c392f9c6ef08011e10f7288b499216d9b47557633f5641b3bf4 | attendu 3226da2572849c392f9c6ef08011e10f7288b499216d9b47557633f5641b3bf4
+bump_subcritical.csv | 9a24d5945c602293b6277b2967289073582b18920a21546f442e3e619b288e30 | attendu 9a24d5945c602293b6277b2967289073582b18920a21546f442e3e619b288e30
+bump_transcritical.csv | d127dc487a7a6847ecb29283e440aa5a60121432c55cb549997197ea7ad26ba2 | attendu d127dc487a7a6847ecb29283e440aa5a60121432c55cb549997197ea7ad26ba2
+friction_decay.csv | dc8439e5e7256738e00ca6d0a17d21637318d16b48e0b419b72902cbc38ffc00 | attendu dc8439e5e7256738e00ca6d0a17d21637318d16b48e0b419b72902cbc38ffc00
+macdonald_jump_100.csv | a5a68ed2c9269b86c69e11306155a7257c058e7e4444c2987917c305293ee48b | attendu a5a68ed2c9269b86c69e11306155a7257c058e7e4444c2987917c305293ee48b
+macdonald_subcritical_1000.csv | a986d40d485742d6f323e80978e01a0eb97bdda3ee3f80c7b76fd3a333274e15 | attendu a986d40d485742d6f323e80978e01a0eb97bdda3ee3f80c7b76fd3a333274e15
+macdonald_supercritical_100.csv | 7a98e13c880a92686494ceb873fd508f2cdd81a4d3364cdf31c560b290ce1fb5 | attendu 7a98e13c880a92686494ceb873fd508f2cdd81a4d3364cdf31c560b290ce1fb5
+macdonald_supercritical_1000.csv | 74cb8f3ea81b29549be34ad539b81570e530ab861ba18a2250ef4c8ac3d34f1a | attendu 74cb8f3ea81b29549be34ad539b81570e530ab861ba18a2250ef4c8ac3d34f1a
+macdonald_transcritical_100.csv | 1c8cd19a0534e939228b405c1067acc57ac1dc99d4072e3a127aa77be539140e | attendu 1c8cd19a0534e939228b405c1067acc57ac1dc99d4072e3a127aa77be539140e
+ritter.csv | c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc | attendu c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc
+simple_wave.csv | 60b8589caab2b9f3cb73aa6b0615f7f4155655db90566e774c85dfa93fd68f95 | attendu 60b8589caab2b9f3cb73aa6b0615f7f4155655db90566e774c85dfa93fd68f95
+stoker.csv | c855a7d2f01a72cac797f40a63380e9d1ffdf562b0ea0106a513211836d8c0b4 | attendu c855a7d2f01a72cac797f40a63380e9d1ffdf562b0ea0106a513211836d8c0b4
+thacker_planar.csv | d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167 | attendu d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167
+thacker_radial.csv | cb92c2e68edfd5a0106699caa3189a4b4ca9c17e2cb397882486c37bf2f9c7be | attendu cb92c2e68edfd5a0106699caa3189a4b4ca9c17e2cb397882486c37bf2f9c7be
+uniform_flow.csv | fbc351e3fc6fe2dfba96a5d7ef1166ce5e1daa25f3e2b2e460b699e13f5c16c3 | attendu fbc351e3fc6fe2dfba96a5d7ef1166ce5e1daa25f3e2b2e460b699e13f5c16c3
+
+[Régénération de macdonald_jump_100.csv]
+Code de sortie 0 (attendu 0)
+macdonald_jump_100.csv régénéré | a5a68ed2c9269b86c69e11306155a7257c058e7e4444c2987917c305293ee48b | attendu a5a68ed2c9269b86c69e11306155a7257c058e7e4444c2987917c305293ee48b
+
+[Régénération de thacker_radial.csv]
+Code de sortie 0 (attendu 0)
+thacker_radial.csv régénéré | cb92c2e68edfd5a0106699caa3189a4b4ca9c17e2cb397882486c37bf2f9c7be | attendu cb92c2e68edfd5a0106699caa3189a4b4ca9c17e2cb397882486c37bf2f9c7be
