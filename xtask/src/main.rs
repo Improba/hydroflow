@@ -391,17 +391,19 @@ fn cmd_run(
             .flat_map(|l| l.case.requires.iter().cloned())
             .collect()
     });
-    let outcomes: Vec<_> = selected
-        .iter()
-        .map(|l| {
-            execution::evaluate(
-                &root.path,
-                &l.case,
-                cli.as_ref(),
-                control_capabilities.as_ref(),
-            )
-        })
-        .collect();
+    let evaluate = |item: &&Loaded| {
+        execution::evaluate(
+            &root.path,
+            &item.case,
+            cli.as_ref(),
+            control_capabilities.as_ref(),
+        )
+    };
+    let outcomes: Vec<_> = if profile == "smoke" && !control && only.is_none() && cli.is_some() {
+        execution::smoke::ordered(&selected, evaluate)
+    } else {
+        selected.iter().map(evaluate).collect()
+    };
     output::write(
         &root.path,
         &rel,
