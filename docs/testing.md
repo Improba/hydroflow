@@ -266,6 +266,11 @@ Also run `scripts/tests/docker.sh` on the reference machine with Docker and a lo
 only the labelled one and removes the other at the end. The `logiciel` profile will
 repeat these checks in D0.
 
+When a frozen comparison depends on a local Docker image, run
+`scripts/clean.sh phase --keep-image sha256:<64 lowercase hex digits>`.
+Use the same full image ID in the preview and the applied command. Check
+the skipped image in the report and justify its retention in the closeout.
+
 For a GitHub trial, `scripts/clean.sh phase --trial e7-ci` lists the `essai/e7-ci`
 branch, its caches and run artifacts. Removal requires `--apply`, `gh` and
 `GH_TOKEN` in the environment. The trial scope excludes local files, work branches

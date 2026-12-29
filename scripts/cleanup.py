@@ -184,14 +184,21 @@ def local_files(root, lot, prototype, report):
 def main():
     parser = argparse.ArgumentParser(
         prog="scripts/clean.sh", allow_abbrev=False, description=__doc__,
-        usage="%(prog)s {lot ID | phase [--prototype SUJET | --trial ESSAI]} [--apply]",
+        usage=("%(prog)s {lot ID | phase [--prototype SUJET | --trial ESSAI | "
+               "--keep-image ID]} [--apply]"),
     )
     parser.add_argument("scope", choices=["lot", "phase"])
     parser.add_argument("lot", nargs="?")
     parser.add_argument("--prototype", metavar="SUJET", help="prototype jetable de la phase")
     parser.add_argument("--trial", metavar="ESSAI", help="ne traiter que l'essai GitHub essai/ESSAI")
+    parser.add_argument("--keep-image", metavar="ID", help="retain one pinned reference image by full ID")
     parser.add_argument("--apply", action="store_true", help="supprimer les candidats sûrs")
     args = parser.parse_args()
+    if args.keep_image is not None:
+        if args.scope != "phase" or args.trial or args.prototype:
+            parser.error("--keep-image requires phase without --trial or --prototype")
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.keep_image):
+            parser.error("--keep-image expects a full sha256 image ID")
     if args.scope == "lot" and (not args.lot or args.prototype or args.trial is not None):
         parser.error("un lot exige un identifiant et n'accepte ni prototype ni essai")
     if args.scope == "phase" and args.lot:
@@ -214,7 +221,7 @@ def main():
     else:
         local_files(root, args.lot, args.prototype, report)
         clean_git(root, args.lot, report)
-        clean_docker(args.lot, report)
+        clean_docker(args.lot, report, keep_image=args.keep_image)
     report.summary()
     return int(report.failed)
 

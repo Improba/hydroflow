@@ -61,7 +61,7 @@ def _remove(kind, identifier, labels):
     _docker(kind, "rm", *options.get(kind, ()), "--", identifier)
 
 
-def _clean_objects(kind, labels, report):
+def _clean_objects(kind, labels, report, keep_image=None):
     group = f"Docker ({TYPES[kind]})"
     try:
         identifiers = _list(kind, *(f"label={key}={value}" for key, value in labels.items()))
@@ -75,6 +75,9 @@ def _clean_objects(kind, labels, report):
             pattern = VOLUME_NAME if kind == "volume" else OBJECT_ID
             if not pattern.fullmatch(identifier):
                 raise ValueError("identifiant Docker inattendu")
+            if kind == "image" and keep_image == "sha256:" + identifier.removeprefix("sha256:"):
+                report.skip(name, "pinned reference image")
+                continue
             if kind == "volume" and identifier == BUILDER_VOLUME:
                 continue
             if kind == "container":
@@ -144,7 +147,7 @@ def _clean_cache(report):
         report.skip(CACHE, str(error))
 
 
-def clean_docker(lot, report):
+def clean_docker(lot, report, *, keep_image=None):
     labels = {"project": PROJECT}
     if lot is not None:
         labels["lot"] = lot
@@ -157,5 +160,5 @@ def clean_docker(lot, report):
     _clean_objects("container", labels, report)
     if lot is None:
         for kind in ("image", "volume", "network"):
-            _clean_objects(kind, labels, report)
+            _clean_objects(kind, labels, report, keep_image)
         _clean_cache(report)
