@@ -13,21 +13,25 @@ requires = ["swe-2d", "wet-dry", "bc-wall"]
 
 [setup]
 replayed_case = "a11-thacker-plan"
-replayed_setup_rule = "Reuse the A11 setup unchanged"
+replayed_case_path = "validation/cases/a11-thacker-plan/case.toml"
+replayed_case_sha256 = "00d7dbf5c5d02971a502a1a8cbee6a4f54a58108eb5001b7a335255f93f06782"
+replayed_setup_rule = "Use the entire digested A11 setup unchanged. At the corpus freeze bind the actual final case bytes and require the digest to match the A11 lockfile entry."
+initializer_path = "validation/references/analytic/thacker_planar.py"
+initializer_sha256 = "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77"
 thread_counts = [1, 2, 8]
-compared_state = "h, qx and qy in all cells at the final time in IEEE 754 binary64"
-scheme_config = "order1"
-precision = "double"
-cfl = 0.9
-dry_depth_threshold_m = 1e-06
+thread_count_rule = "Use one engine build and environment. Record and verify requested and effective worker counts; only the worker count may vary."
+serialization = "binary64-le-h-qx-qy-row-major-v1"
+serialization_spec = "validation/reports/gates/r0/reproducibility/README.md"
+compared_state = "Final-time h, qx and qy in all A11 cells, interleaved by cell, x fastest, little-endian IEEE 754 binary64, no header or padding; preserve signed zero."
+non_finite_rule = "Fail any run with NaN, infinity, a missing cell, or invalid buffer length before comparison, even if all runs share the same invalid state."
 
 [reference]
 kind = "exact"
-note = "The single-thread run supplies the bitwise reference."
+note = "The single-thread run supplies the bitwise reference. Every run must complete at the A11 final time and supply a valid buffer and matching provenance before evaluating the mismatch count."
 
 [[metric]]
 name = "hash-mismatch-count"
-description = "Count the 2-thread and 8-thread runs whose final-state SHA-256 differs from the single-thread run."
+description = "Count the 2-thread and 8-thread runs whose canonical final-state bytes differ from the single-thread run. Record each SHA-256 alongside the exact byte comparison."
 unit = "1"
 kind = "scalar"
 observable = "hash-mismatch-count"
@@ -38,7 +42,7 @@ config = "order1"
 kind = "max"
 value = 0.0
 basis = "floating-point"
-justification = "An exact integer count of differing final-state hashes must be zero. No bit may differ."
+justification = "An exact integer count of differing final-state buffers must be zero. No bit may differ."
 
 [verification]
 by = "Validation team, R-B2"

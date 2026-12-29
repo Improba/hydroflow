@@ -22,7 +22,17 @@ boundaries = "wall"
 manning_n_min = 0.015
 manning_n_max = 0.08
 steps = 2000
-draw_generator_rule = "Define the generator before deriving thresholds. Extend oracle trial T9 to 2D with bed steps, dry areas and initial velocities of both signs. Record the generator and its seed in the case."
+gravity_m_s2 = 9.81
+draw_generator = "lcg32-grid-v1"
+draw_generator_spec = "validation/reports/gates/r0/reproducibility/README.md"
+draw_generator_rule = "Use one continuous unsigned 32-bit stream and six words per cell, x fastest, with fixed wet and dry anchors in every draw."
+bed_levels_m = [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75]
+wet_depth_ticks = [1, 512]
+depth_tick_m = 0.0009765625
+velocity_ticks = [-512, 511]
+velocity_tick_m_s = 0.00390625
+manning_ticks = [15, 80]
+manning_denominator = 1000
 scheme_config = "order1"
 precision = "double"
 cfl = 0.9
@@ -30,7 +40,7 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "The checks cover the invariants of nonnegative depth and a finite state at C <= 1, plus volume conservation in a closed domain."
+note = "The checks reduce the initial state and all 2000 completed steps of each draw. A missing step or nonfinite state fails the run. The positive initial volume comes from the exact integer depth ticks."
 
 [[metric]]
 name = "min-depth"
@@ -48,7 +58,7 @@ observable = "non-finite-count"
 
 [[metric]]
 name = "volume-drift"
-description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain, maximized over all realizations."
+description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain, maximized over all realizations. Use the same fixed row-major sum at every step."
 unit = "1"
 kind = "scalar"
 observable = "relative-volume-drift"
