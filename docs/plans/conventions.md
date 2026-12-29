@@ -53,9 +53,9 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 |---|---|---|---|---|
 | 1 | S0, repository foundations | [S0](archive/s0.md) | Project owner starts execution | One day (V2) |
 | 2 | R0, consolidation | [R0](r0.md) | S0 closed | Two one-week waves, then three days for synthesis and gate (V2) |
-| 3 | D0, foundations | [D0](d0.md) | R0 gate passed (V12) | Set at R0 gate (O10). Proposed two weeks |
-| 4 | D1, 2D solver | [D1](d1.md) | D0 closed. Corpus and thresholds frozen | Set at R0 gate (O10). Proposed three weeks |
-| 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Mockups and usability tasks reviewed | Set at R0 gate (O10). Proposed four weeks |
+| 3 | D0, foundations | [D0](d0.md) | R0 gate passed (V12) | 14 calendar days from entry (O10) |
+| 4 | D1, 2D solver | [D1](d1.md) | D0 closed. Corpus and thresholds frozen | 21 calendar days from entry (O10) |
+| 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Mockups and usability tasks reviewed | 28 calendar days from entry (O10) |
 | 5a | C1, campaigns | [C1](c1.md) | D1 closed. Runs alongside D2 | Set at phase start. Proposed one week |
 | 6 | D5, scaling | [D5](d5.md) | D2 closed. If the CPU already meets CAP-1, do only the benchmark item | Set at phase start. Proposed two weeks |
 | 7 | D3, 1D and nesting | [D3](d3.md) | D5 closed. 1D and coupling cases frozen | Set at phase start. Proposed three weeks |
@@ -91,7 +91,6 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 | State | Meaning |
 |---|---|
 | `ready` | Detailed and executable once entry conditions are met |
-| `ready, to be finalised at the R0 gate` | Detailed using design defaults, with open parameters identified. The R0 synthesis agent settles parameters, revises affected work items, and estimates each item |
 | `outline` | Future phase with goal, scope, entry conditions, evidence, candidate items, and risks. The coordinator finalises details at phase start and the independent reviewer checks them |
 | `active` | Phase in progress |
 | `closed` | Closeout completed and plan archived |
@@ -100,7 +99,7 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 |---|---|---|
 | S0 | `closed` on 29 December 2026 | Already closed |
 | R0 | `active` since 29 December 2026 | Already active |
-| D0, D1, D2 | `ready, to be finalised at the R0 gate` | R0 synthesis agent (R-SYN in [R0](r0.md)). For D0, update only values from trials and workload estimates |
+| D0, D1, D2 | `ready` | R-SYN planning inputs recorded. Each plan requires its own entry checks |
 | C1, D3, D5, D6, D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
 
 The coordinator updates this table in the PR that changes plan status. R0 research is still open. Present design defaults as defaults, and identify unsettled values as open with when and where they will be decided.

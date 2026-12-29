@@ -1,6 +1,6 @@
 # Contract generation
 
-**Status** Proposed for E4 (O5). Independent review pending. No second provider was available. See `validation/reports/gates/r0/e4-contrats.json`.
+**Status** Proposed for E4 (O5). Independently reviewed for planning at `8822827`. No second provider was available. See `validation/reports/gates/r0/e4-contrats.json`.
 
 **Question.** Can one Rust definition generate a consistent study schema, OpenAPI description, TypeScript types and MCP tools? **Yes for structure and field bounds**, provided each constraint belongs to a type. Cross-field rules still require code.
 

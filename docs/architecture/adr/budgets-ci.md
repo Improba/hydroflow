@@ -20,10 +20,10 @@ The 300 s ceiling leaves 118 s for `rust` and 111 s for cache warm-up (one separ
 - Cold `rust` runs can exceed three minutes but must respect `timeout-minutes: 5`. No exception is needed for `front`. Use no paid runners.
 - Use the `ci` profile without debug information to reduce cache size from 369 MB to 267 MB. Keep the default rust-lld linker. Skip nextest while tests take at most 2 s.
 - Initially omit npm caching for simplicity. Its cache is 108 MB and cold and warm timings are similar. The exact benefit is unknown.
-- Allow manual warm-up and run it on `main` when the lockfile, a `Cargo.toml`, the toolchain, Cargo configuration or a CI workflow changes. Allow 15 minutes. Share the key with `rust` and let only `main` write caches.
+- Allow manual warm-up and run it on `main` when the lockfile, a `Cargo.toml`, the toolchain, Cargo configuration or a CI workflow changes. The project owner caps all GitHub CI jobs at five minutes, including warm-up. Share the key with `rust` and let only `main` write caches.
 - GitHub evicts caches after [seven days without access](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching). Expect a cold start on the next PR after such a pause.
 
-**Unmeasured.** End-to-end time including queueing, remaining credit and billed minutes, project code and `smoke`, license checks in `hygiene`, a new lockfile dependency, `front` without npm caching, a PR reading the `main` cache, and the linker (interference). The 15-minute cap allows for interrupted jobs potentially failing to save caches. That behavior remains unverified.
+**Unmeasured.** End-to-end time including queueing, remaining credit and billed minutes, project code and `smoke`, license checks in `hygiene`, a new lockfile dependency, `front` without npm caching, a PR reading the `main` cache, and the linker (interference). A failed warm-up might not save the cache. Treat the next run as cold if needed.
 
 **Revisit** if `rust` exceeds two minutes warm or four minutes cold. First try removing the archive crate from the default workspace members.
 

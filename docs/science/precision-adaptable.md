@@ -16,7 +16,7 @@ representation of a single flow and bound a specific error in the linear case.
 Whether one family also covers a floodplain with a moving shoreline, a tidal bore
 and an overturning wave remains open. Keep F-ADP-001 under consideration and
 unscheduled. A non-hydrostatic multilayer model remains the leading candidate for
-local hydraulics. The potential hierarchy in section 3 supplies an analytical benchmark.
+local hydraulics. The [column test](../../validation/reports/gates/r0/column-limit/README.md) shows exactly which shear and pressure terms are lost in a depth average. The potential hierarchy in section 3 supplies an analytical benchmark.
 
 **Q13. Each kind of wave needs its own evidence.** D1 covers long waves. At entry
 to D4a, compare models using phase, amplitude and flume measurements. At entry to
@@ -255,7 +255,7 @@ Differences between bathymetry scenarios then express sensitivity. Unknown terms
 must remain visible and preclude conclusions about total error. Refining the grid
 while changing the terrain already mixes two terms.
 
-### Quantitative target for R-SYN to discuss before seeing solver results
+### Quantitative target selected before solver results
 
 **Proposed test.** On [A12, a smooth simple wave](../../validation/cases/a12-onde-simple/case.toml),
 use the three specified resolutions and final time before shock formation.
@@ -276,7 +276,7 @@ Keep both grid pairs and report each direction separately.
 
 **CAP-6 proposal limited to this check.** Require `E₂ₙ/2 ≤ η₂ₙ ≤ 2 E₂ₙ` for each
 pair. At first order a factor of two corresponds to the expected error change
-over one resolution step. This estimator accuracy proposal awaits a decision in
+over one resolution step. R-SYN selected this research target in
 [product section 1.5](../PRODUCT.md) independently of corpus thresholds.
 With an experimental envelope `2η₂ₙ`, count false acceptances (`2η₂ₙ ≤ ε < E₂ₙ`),
 false rejections and abstentions. Publish the pairs `(2η₂ₙ, E₂ₙ)` for any `ε`.

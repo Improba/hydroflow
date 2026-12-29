@@ -4,7 +4,7 @@
 > The [conventions](conventions.md) are authoritative and use the same numbering for sections 3 to 9. See [launch instructions](lancement.md) to start or resume agents and the [progress tracker](etat.md) for current work.
 > Plans define what to do, in what order, and with what evidence. The project owner chooses agents and how to launch them at each launch.
 > `docs/PRODUCT.md` governs product scope and takes precedence over architecture decisions in `docs/architecture/adr/`, which take precedence over phase plans.
-> This guide draws on version 1.0 of the design archive dated 29 December 2026, kept outside the repository. Decisions depending on R0 remain open here, with a specific decision point. Design defaults are provisional.
+> This guide draws on version 1.0 of the design archive dated 29 December 2026, kept outside the repository. See the [R0 record](r0.md#13-closeout) for planning choices and remaining gates.
 
 ## 1. Roadmap at a glance
 
@@ -34,12 +34,12 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 |---|---|---|---|
 | [S0](archive/s0.md) | `closed` | Phase closed on 29 December 2026 with Closeout complete | Already closed |
 | [R0](r0.md), [R0 trials](r0-essais.md), [R0 product](r0-produit.md) | `active` | Work items in progress since 29 December 2026 | Already active |
-| [D0](d0.md), [D1](d1.md), [D2](d2.md) | `ready, to be finalised at the R0 gate` | Detailed work items based on design defaults, with open parameters identified | R0 synthesis agent at the gate, checked by the independent reviewer |
+| [D0](d0.md), [D1](d1.md), [D2](d2.md) | `ready` | Costed plans with explicit entry conditions | R0 synthesis agent at the gate, checked by the independent reviewer |
 | [C1](c1.md), [D3](d3.md), [D5](d5.md), [D6](d6.md), [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |
 
 The [decisions](decisions.md) record decisions (T), defaults (V), decisions reserved to the project owner (X), and questions for trials (O). Closed plans move into `archive/`.
 
-S0 has one day, R0 has two one-week waves followed by three days for synthesis, and each technical trial has two days (V2). A phase closes as soon as its evidence is ready. The coordinator sets time caps and workloads for D0 to D2 at the R0 gate based on measured throughput (O10), then at the start of each later phase.
+S0 has one day, R0 has two one-week waves followed by three days for synthesis, and each technical trial has two days (V2). A phase closes as soon as its evidence is ready. R-SYN budgets [14, 21 and 28 calendar days](../architecture/adr/0013-workload.md) for D0 to D2 respectively. Estimate later phases at entry.
 
 ## 2. Phase by phase
 
@@ -61,7 +61,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Work | A disposable vertical slice measures actual 2D core throughput. Confirm the 2D scheme and prepare model sheets and limits. Assemble validation cases and references, freeze thresholds before implementing the engine, and select third-party reference code. Confirm data access and quantify candidate sites. Run eight bounded technical trials. Deliver the workflow, mockups, usability tasks, and full `README.md`. Synthesis resolves open questions |
 | Entry | S0 closed |
 | Gate | Vertical slice measurements, sourced claims, twelve CI checks and one local checklist ready, frozen thresholds, quantified sources and sites, an architecture decision per trial, reviewed mockups with no blocking findings, and `README.md` read by agents unfamiliar with the project. Finalise D0 to D2 plans |
-| Open | Resolve O1 to O7 and O10 from [decisions](decisions.md). At the deadline, use the evidence available and the documented defaults |
+| Open | Resolve the [remaining evidence gaps](r0.md#13-closeout), obtain independent agreement and finish cleanup |
 
 ### D0. Foundations ([plan](d0.md))
 
@@ -71,7 +71,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Work | Start with model, dummy engine, storage, use cases, and CLI crates. Add thin local MCP and server layers. Run through subprocesses. Add `rust` and `front` CI jobs. The case uses no physics |
 | Entry | R0 gate passed (V12) |
 | Gate | `validate`, `run`, `inspect`, and `compare` work for the dummy case. CLI and API field and resolved-study hashes match, and manifests differ only in a defined set of fields. CI meets its budget. Deliver the CLI guide, contracts, and architecture overview |
-| Open | Resolve field format, contract chain, CI budgets, and UI framework through E3, E4, E7, and E0 at the R0 gate. Estimate work items at the R0 gate (O10) |
+| Open | Verify the [selected contracts and budgets](d0.md#4-inputs-from-r0) on real project dependencies after entry |
 
 ### D1. 2D solver ([plan](d1.md))
 
@@ -81,7 +81,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Work | Start with the selected first-order scheme on one thread, with boundary conditions, wetting and drying, friction, and checkpoints. Add parallel threads with identical results. Add second order only if a trial justifies it. The engine author works from published papers and leaves references and thresholds to verification |
 | Entry | D0 closed. Corpus and thresholds frozen in R0 before engine results |
 | Gate | Mandatory cases pass from a clean clone. Run all preregistered cases, retain results regardless of outcome, and explain them in the limitations. Create regression baselines using the R0 procedure. Deliver the model sheet, limitations, protocol, and validation matrix |
-| Open | Choose the scheme (O1) and reference code (O7) at the R0 gate. Trial second order during D1 (O8). Estimate work items at the R0 gate (O10) |
+| Open | Obtain a frozen case set before entry. Trial second order during D1 (O8) |
 
 ### D2. Studio and first study ([plan](d2.md))
 
@@ -91,7 +91,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Work | Import terrain with provenance and quality checks. Build the Studio approved in the mockups, with a map, time slider, synchronised plots, sections, variant comparison, and export. Supply two ready-to-run examples |
 | Entry | D1 closed. Mockups and usability tasks reviewed in R0 |
 | Gate | The CLI reruns a synthetic project and a public-data project with matching field hashes. Each screen corresponds to a feature in `docs/PRODUCT.md`. The `logiciel` profile passes. The `usage` profile meets its thresholds. Agents from two providers without project context first complete the ten-minute workflow using only `README.md`, then tackle the engineering tasks. Partial or unconverged results are labelled. Deliver the quick start and guided example |
-| Open | Choose site (O2), renderer (O3), framework (O4), raster reading and export format (O5), and plotting library (E6) at the R0 gate. Confirm V8 orientation and estimate items (O10) at the same gate |
+| Open | Verify the [Reyran exercise](../architecture/adr/0012-demonstrator.md) on the delivered engine and repeat the interaction tests at full scale |
 
 ### C1. Campaigns ([plan](c1.md))
 
