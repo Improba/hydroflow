@@ -1,0 +1,143 @@
+"""Témoins de la récupération des données : aucun accès au réseau."""
+
+import contextlib
+import hashlib
+import io
+import sys
+import tempfile
+import unittest
+import urllib.error
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import fetch_data
+
+CONTENT = b"terrain" * 100
+DIGEST = hashlib.sha256(CONTENT).hexdigest()
+MANIFEST = """schema_version = 1
+[[dataset]]
+id = "essai"
+default = true
+title = "Terrain d'essai"
+source = "Producteur"
+license = "Licence Ouverte 2.0"
+license_url = "https://example.test/licence"
+attribution = "Producteur, 2026"
+retrieved = "2026-12-29"
+[[dataset.file]]
+path = "essai/a.tif"
+url = "https://data.geopf.fr/a"
+bytes = 700
+sha256 = "{digest}"
+"""
+
+
+class FetchData(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.cache = self.root / "cache"
+        self.target = self.cache / "essai" / "a.tif"
+        self.calls = 0
+        self.body = CONTENT
+        self.write(MANIFEST.format(digest=DIGEST))
+
+    def write(self, text):
+        self.manifest = self.root / "manifest.toml"
+        self.manifest.write_text(text, encoding="utf-8")
+
+    def opener(self, request, timeout):
+        self.calls += 1
+        return io.BytesIO(self.body)
+
+    def run_tool(self, *arguments, opener=None):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = fetch_data.run(
+                [*arguments, "--manifest", str(self.manifest), "--cache", str(self.cache)],
+                opener or self.opener, pause=0)
+        return code, output.getvalue()
+
+    def refused(self, old, new, message):
+        text = MANIFEST.format(digest=DIGEST)
+        self.assertIn(old, text)
+        self.write(text.replace(old, new))
+        with self.assertRaisesRegex(fetch_data.DataError, message):
+            self.run_tool("--lint")
+
+    def test_fetch_then_check_then_reuse(self):
+        self.assertEqual(self.run_tool()[0], 0)
+        self.assertEqual(self.target.read_bytes(), CONTENT)
+        self.assertEqual(self.run_tool("--check")[0], 0)
+        self.assertEqual(self.run_tool()[0], 0)
+        self.assertEqual(self.calls, 1)
+
+    def test_wrong_digest_in_manifest_fails_check(self):
+        self.run_tool()
+        self.write(MANIFEST.format(digest="0" * 64))
+        code, output = self.run_tool("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("empreinte", output)
+
+    def test_missing_file_fails_check(self):
+        self.assertEqual(self.run_tool("--check")[0], 1)
+
+    def test_changed_source_keeps_previous_file(self):
+        self.run_tool()
+        self.write(MANIFEST.format(digest="0" * 64))
+        code, output = self.run_tool()
+        self.assertEqual(code, 1)
+        self.assertIn("producteur", output)
+        self.assertEqual(self.target.read_bytes(), CONTENT)
+        self.assertEqual([path.name for path in self.target.parent.iterdir()], ["a.tif"])
+
+    def test_oversized_answer_is_refused(self):
+        self.body = CONTENT + b"x"
+        code, output = self.run_tool()
+        self.assertEqual(code, 1)
+        self.assertIn("plus longue", output)
+        self.assertFalse(self.target.exists())
+
+    def test_transient_failure_is_retried(self):
+        def flaky(request, timeout):
+            self.calls += 1
+            if self.calls == 1:
+                raise urllib.error.URLError("coupure")
+            return io.BytesIO(CONTENT)
+        self.assertEqual(self.run_tool(opener=flaky)[0], 0)
+        self.assertEqual(self.calls, 2)
+
+    def test_definitive_failure_is_not_retried(self):
+        def missing(request, timeout):
+            self.calls += 1
+            raise urllib.error.HTTPError(request.full_url, 404, "absent", {}, None)
+        self.assertEqual(self.run_tool(opener=missing)[0], 1)
+        self.assertEqual(self.calls, 1)
+
+    def test_doubtful_manifests_are_refused(self):
+        self.refused('license = "Licence Ouverte 2.0"\n', "", "license")
+        self.refused("essai/a.tif", "../a.tif", "hors du cache")
+        self.refused("https://data.geopf.fr/a", "https://example.test/a", "autorisés")
+        self.refused("https://data.geopf.fr/a", "http://data.geopf.fr/a", "autorisés")
+        self.refused("bytes = 700", 'bytes = "700"', "taille")
+        self.refused(DIGEST, "abc", "mal formée")
+        self.refused("schema_version = 1", "schema_version = 2", "schema_version")
+
+    def test_redirect_outside_the_list_is_refused(self):
+        with self.assertRaisesRegex(fetch_data.DataError, "redirection"):
+            fetch_data.SameHostRedirect().redirect_request(
+                None, None, 302, "", {}, "https://example.test/a")
+
+    def test_unknown_dataset_is_refused(self):
+        with self.assertRaisesRegex(fetch_data.DataError, "inconnu"):
+            self.run_tool("autre")
+
+
+class RepositoryManifest(unittest.TestCase):
+    def test_repository_manifest_is_complete(self):
+        fetch_data.load(fetch_data.ROOT / "data" / "manifest.toml")
+
+
+if __name__ == "__main__":
+    unittest.main()

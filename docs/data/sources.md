@@ -1,0 +1,93 @@
+# Sources de données publiques
+
+> Accès essayés le 29 décembre 2026, par des appels réels. Ce fichier dit ce que chaque source donne, sous quels droits, et ce qu'elle ne donne pas.
+> « Inconnu » veut dire : cherché et non trouvé. Un droit inconnu n'est jamais supposé acquis.
+> Vérification : appels et empreintes par programme ; relecture par un autre modèle, consignée dans la PR.
+
+## 1. En bref
+
+| Besoin | Source retenue | Droits | Automatisable |
+|---|---|---|---|
+| Relief | MNT LiDAR HD (IGN), 0,5 m | Licence Ouverte 2.0 | Oui, avec empreinte stable |
+| Relief, repli | RGE ALTI (IGN), 1 m | Licence Ouverte 2.0 | Oui |
+| Tracé des cours d'eau | BD TOPAGE (Sandre) | Licence Ouverte 2.0 | Oui, mais la réponse change d'ordre à chaque appel |
+| Débit et hauteur du dernier mois | Hub'Eau, temps réel | Licence Ouverte | Oui |
+| Débit moyen et maximum de chaque jour, tout l'historique | Hub'Eau, observations élaborées | Licence Ouverte | Oui |
+| Déroulé détaillé d'une crue passée | HydroPortail | Consultation libre ; licence de réutilisation : **inconnue** | À la main, sans compte ; accès par programme non documenté |
+| Fond des rivières | **Aucune source nationale ouverte trouvée** | Sans objet | Sans objet |
+| Occupation du sol, pour estimer le frottement | OCS GE ou CoSIA (IGN) | Licence Ouverte 2.0 | Licence lue ; accès non essayé |
+| Relief côtier et petits fonds | Litto3D PACA 2015 (Shom) | Licence Ouverte 2.0 | Licence lue ; accès non essayé |
+
+## 2. Conventions
+
+- Un seul système de coordonnées projeté par étude. En France : EPSG:2154 (Lambert-93), altitudes NGF-IGN69.
+- Temps en UTC. Unités SI dans le moteur, unités écrites aux frontières.
+- Une valeur absente reste absente. Elle n'est jamais comblée sans le dire.
+- Un agrandissement de maille se fait chez nous, par moyenne de blocs du relief natif. Une maille qui contient une valeur absente est absente.
+
+## 3. Relief : MNT LiDAR HD
+
+| Sujet | Constat |
+|---|---|
+| Licence | [Fiche data.gouv.fr](https://www.data.gouv.fr/datasets/mnt-lidar-hd) : Licence Ouverte 2.0 |
+| Accès | Service raster de la Géoplateforme, sans clé. L'adresse officielle de chaque dalle, la date du vol et la date d'édition viennent de la couche `IGNF_LIDAR-HD_METADONNEE:metadata` du service WFS |
+| Format | Dalle de 1 km, 2000 × 2000 valeurs, GeoTIFF 32 bits non compressé, environ 16 Mo, valeur absente -9999 |
+| Stabilité | Deux dalles demandées deux fois : octets identiques. Une réédition par l'IGN changera l'empreinte, et la récupération échouera en le disant |
+| Débit du service | Environ une requête par seconde annoncée dans les en-têtes ; 5010 pixels au plus par côté |
+
+Pièges constatés :
+
+1. **La grille native est décalée d'un quart de mètre.** Le coin nord-ouest d'une dalle est à (X km − 0,25 m ; Y km + 0,25 m). Une demande calée sur le kilomètre rond est rééchantillonnée : sur la dalle d'essai, presque aucune valeur n'est restée identique, avec un écart maximal de 5,5 m sur une forte pente.
+2. **Le service interpole aussi les valeurs absentes** quand on lui demande un autre pas que 0,5 m : on reçoit des altitudes comme −8830 m, qui passent un test sur −9999.
+3. **Dans le lit, l'altitude est celle de l'eau le jour du vol**, pas celle du fond.
+4. **Les ouvrages** (remblais, ponts, buses) ne laissent pas toujours passer l'eau dans le relief. À contrôler site par site.
+5. **En mer, une dalle peut manquer** : c'est le cas de 1004-6265, au large de Fréjus.
+
+Repli : RGE ALTI ([fiche](https://www.data.gouv.fr/datasets/rge-alti-r), Licence Ouverte 2.0), couche `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES` du même service. Ses sources et sa précision varient selon la zone.
+
+## 4. Cours d'eau : BD TOPAGE
+
+- [Fiche](https://www.data.gouv.fr/datasets/bd-topage-r) : Licence Ouverte 2.0. Service WFS du Sandre, `https://services.sandre.eaufrance.fr/geo/topage`, essayé en Lambert-93 et en GeoJSON.
+- Elle donne des axes, pas de sections ni de cotes de fond. La largeur n'est qu'une classe.
+- Deux appels identiques rendent les mêmes objets dans un ordre différent : l'empreinte du fichier change. Trier par `CdOH` avant de calculer une empreinte, et garder l'extrait avec l'étude.
+
+## 5. Débits et hauteurs : Hub'Eau et HydroPortail
+
+**Hub'Eau**, API hydrométrie v2, sans clé. [Conditions](https://hubeau.eaufrance.fr/page/conditions-generales) : Licence Ouverte, usage commercial compris, avec citation de l'auteur.
+
+| Service | Profondeur | Constat |
+|---|---|---|
+| `observations_tr` | Un mois | Une date plus ancienne est refusée par une erreur explicite |
+| `obs_elab` (`QmnJ`, `QIXnJ`, `HIXnJ`, `QmM`) | Tout l'historique | Moyenne et maximum par jour. Pas le déroulé de la crue |
+
+- Débits en l/s, hauteurs en mm, heures en UTC.
+- `altitude_ref_alti_station` mélange les unités d'une station à l'autre (13,0 et 0,01193 pour des stations voisines) : ne jamais s'en servir sans contrôle.
+- Une série peut manquer le jour même de la crue. L'Argens à Roquebrune n'a pas de maximum pour les 15 et 16 juin 2010.
+- Chaque valeur porte un statut et une qualification. Les plus fortes crues sont souvent « douteuses » : le garder à l'écran.
+
+**HydroPortail** ([mentions légales](https://hydro.eaufrance.fr/edito/mentions-legales)). La consultation est libre et sans compte, et la page « Série de mesures » d'une station propose l'export CSV de ce qu'elle affiche. L'essai a rendu le déroulé complet d'une crue de 2019. La page s'alimente à une adresse interne, qui répond aussi à un programme mais n'est ni documentée ni garantie. Règle : pas de dépendance du produit à cette adresse ; un hydrogramme exporté est conservé avec l'étude, avec sa date et sa station. Avant de le redistribuer, faire préciser la licence.
+
+## 6. Ce qui manque
+
+| Manque | Conséquence |
+|---|---|
+| Fond des rivières | Hypothèse déclarée et affichée (F-PRJ-006), ou site dont le lit est à sec ou levé |
+| Coefficients de frottement | Passer de l'occupation du sol à un coefficient est une hypothèse, pas une donnée |
+| Rattachement des échelles des stations au relief | À établir station par station |
+| Emprises et niveaux observés, homogènes sur le territoire | Bases locales de repères de crues, aux droits à lire une par une |
+
+## 7. Récupérer les données
+
+`data/manifest.toml` inscrit chaque fichier avec son adresse, sa licence, sa taille et son empreinte. Le cache (`data/cache/`, ou le dossier de la variable `DATA_CACHE`) est ignoré par git.
+
+| Commande | Effet |
+|---|---|
+| `scripts/fetch_data.sh` | Récupère les jeux par défaut et les vérifie |
+| `scripts/fetch_data.sh reyran-vallee` | Récupère un jeu nommé |
+| `scripts/fetch_data.sh --check` | Contrôle le cache, sans réseau |
+| `scripts/fetch_data.sh --lint` | Contrôle le seul manifeste |
+| `scripts/fetch_data.sh --list` | Liste les jeux et leur volume |
+
+Ajouter un hôte demande de l'instruire ici d'abord : la liste des hôtes autorisés est dans `scripts/fetch_data.py`.
+
+Voir aussi : [Malpasset et la vallée du Reyran](malpasset.md).

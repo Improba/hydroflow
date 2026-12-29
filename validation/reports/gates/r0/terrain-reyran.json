@@ -1,0 +1,96 @@
+{
+ "objet": "Vallée du Reyran, relief actuel : volume de la retenue et contrôle de la conversion de repère",
+ "date": "2026-12-29",
+ "terrain": "MNT LiDAR HD, jeux reyran-gorge et reyran-vallee du manifeste, agrégés par moyenne de blocs",
+ "retenue": [
+  {
+   "pas_m": 5.0,
+   "cote_m": 98.5,
+   "volume_Mm3": 46.14,
+   "surface_ha": 228.6,
+   "profondeur_max_m": 53.1
+  },
+  {
+   "pas_m": 5.0,
+   "cote_m": 100.0,
+   "volume_Mm3": 49.65,
+   "surface_ha": 240.0,
+   "profondeur_max_m": 54.6
+  },
+  {
+   "pas_m": 5.0,
+   "cote_m": 100.12,
+   "volume_Mm3": 49.94,
+   "surface_ha": 240.9,
+   "profondeur_max_m": 54.7
+  },
+  {
+   "pas_m": 10.0,
+   "cote_m": 98.5,
+   "volume_Mm3": 46.03,
+   "surface_ha": 228.2,
+   "profondeur_max_m": 52.4
+  },
+  {
+   "pas_m": 10.0,
+   "cote_m": 100.0,
+   "volume_Mm3": 49.54,
+   "surface_ha": 239.5,
+   "profondeur_max_m": 53.9
+  },
+  {
+   "pas_m": 10.0,
+   "cote_m": 100.12,
+   "volume_Mm3": 49.83,
+   "surface_ha": 240.4,
+   "profondeur_max_m": 54.0
+  },
+  {
+   "pas_m": 2.0,
+   "cote_m": 98.5,
+   "volume_Mm3": 46.19,
+   "surface_ha": 228.9,
+   "profondeur_max_m": 53.5
+  },
+  {
+   "pas_m": 2.0,
+   "cote_m": 100.0,
+   "volume_Mm3": 49.71,
+   "surface_ha": 240.3,
+   "profondeur_max_m": 55.0
+  },
+  {
+   "pas_m": 2.0,
+   "cote_m": 100.12,
+   "volume_Mm3": 50.0,
+   "surface_ha": 241.1,
+   "profondeur_max_m": 55.2
+  }
+ ],
+ "conversion": {
+  "formule": "E = 953595 + Y ; N = 1849222 - X, en EPSG:27572, puis EPSG:2154",
+  "recherche": "translation de -400 à +400 m par pas de 10 m, 17 laisses de crue contre relief actuel au pas de 5 m",
+  "meilleure_translation_ecart_tronque_10m": [
+   -10,
+   10
+  ],
+  "ecart_moyen_tronque_m": {
+   "sans_translation": 5.01,
+   "meilleur": 4.43
+  },
+  "meilleure_translation_mediane": [
+   -10,
+   0
+  ],
+  "ecart_median_m": {
+   "sans_translation": 4.79,
+   "meilleur": 3.19
+  }
+ },
+ "programmes_sha256": {
+  "assembler.py": "e681ac6c2bb8c74c56cdb92122433bee325882a890b27a30692134b44bb2d4e5",
+  "retenue.py": "91b701402600cf5af064bf68a4bafc5e269f5687d8698b29dd6b72cf9409a9f3",
+  "calage.py": "df09a7f41c7b38229fd5501477b5a53a9d638ef94e775fc958060f793f312288",
+  "mesures.py": "39b59818c09d7f62a04980ecbd147877832cf615829b1f05f5c66fc297bfdc3c"
+ }
+}

@@ -12,7 +12,7 @@ S0 est terminée. Les cinq lots et leurs preuves figurent dans la
 
 | Lot | Titre | Vague | État | PR | Preuve |
 |---|---|---|---|---|---|
-| R-C1 | Accès aux données et extrait réel | 1 | à faire | | |
+| R-C1 | Accès aux données et extrait réel | 1 | en cours | | |
 | V | Fil vertical jetable | 1 | à faire | | |
 | R-A1 | Schéma 2D et prototype d'oracle | 1 | à faire | | |
 | R-A2 | Fiches de modèle, limites et trajectoire 3D | 1 et 2 | à faire | | |
