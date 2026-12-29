@@ -15,7 +15,7 @@ Retain the complete 15 m apparatus for evaluating the cantilever correction.
 Place the last computational face at the last corrected station, prescribe
 its measured stage and remove this entire station from scoring. The grid
 is 996 by 27 squares of side 0.015 m, with the inlet shifted by less than
-0.005 m from the physical end. Use the measured x coordinate system and
+half a cell from the physical end. Use the measured x coordinate system and
 retain the original geometry. A prescribed discharge fixes the volume rate
 at the inlet. Check subcritical applicability on both ends at every step.
 
@@ -45,9 +45,31 @@ agreement in the [companion article, Technical Validation](https://pmc.ncbi.nlm.
 The authors compared upstream steady readings with point gauges and report
 the numerical agreement in a separate steady calibration series. Verify
 that local measured secant angles stay below the stated 10 degree slope
-limit, ignoring gaps as in the station audit. This is a measurement-scale
+limit, checking even the secant across the internal window gap. This is a measurement-scale
 target, not an instrument guarantee for each experiment or a bound on total
 hydraulic uncertainty. Model discrepancy, bed and forcing errors may exceed
 it. No published spread among solvers on these precise observations is
 assumed. Retain every discrepancy, including a failure. No model result
 was used to choose the target.
+
+## Reproduction
+
+Codex (GPT-6, 29 December 2026) checked the published workbook digest,
+station assignment, secants and initial states from the original observations.
+[Recorded checks](results.json) include a two-target offset in one station
+and rejection of a missing run and nonfinite measurement. The initial check
+used an incorrect 5 mm bound on the offset of the inlet from the physical end.
+Experiment 4 gives 5.62217 mm. The actual grid uses the same 996 cells,
+within half a cell of the physical end for every experiment. This correction
+affects only the geometry check. Neither the score nor its target changed.
+The trace test covers startup. Monitor later states during D1 execution.
+
+```sh
+p=validation/reports/gates/r0/cordoba-score
+python3 -B "$p/check.py" "${DATA_CACHE:-data/cache}" | diff -u "$p/results.json" -
+```
+
+Cite Francisco Nicolás Cantero-Chinchilla and Óscar Castro-Orgaz, ROLLER v.2,
+[Zenodo 10581318](https://doi.org/10.5281/zenodo.10581318), CC BY 4.0.
+The tables here are derived from the steady workbook. See the [source
+manifest and setup](../../../../../docs/data/sources.md).

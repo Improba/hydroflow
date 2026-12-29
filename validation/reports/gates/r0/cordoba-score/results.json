@@ -1,0 +1,89 @@
+{
+  "workbook": "9efbc8d28353e93806b60ddfad51baa6f1730e764d9f48e65c575ac59d06310c",
+  "target_m": 0.0002,
+  "offset_score_m": 0.00040000000000001146,
+  "missing_run_rejected": true,
+  "nonfinite_rejected": true,
+  "experiments": [
+    {
+      "run": 1,
+      "stations": 21,
+      "outlet_row": 178,
+      "outlet_stage_m": 0.28555336349805466,
+      "inlet_x_m": 0.0036013300000004023,
+      "maximum_secant_deg": 0.4253083793427125,
+      "minimum_start_depth_m": 0.22589705483972677,
+      "maximum_initial_boundary_froude": 0.32594585856654024
+    },
+    {
+      "run": 2,
+      "stations": 21,
+      "outlet_row": 179,
+      "outlet_stage_m": 0.3442797795677369,
+      "inlet_x_m": 0.0036328300000008085,
+      "maximum_secant_deg": 0.4330016560742237,
+      "minimum_start_depth_m": 0.23054687546784824,
+      "maximum_initial_boundary_froude": 0.26054540730891673
+    },
+    {
+      "run": 3,
+      "stations": 21,
+      "outlet_row": 179,
+      "outlet_stage_m": 0.3828939432948345,
+      "inlet_x_m": 0.0035330000000008965,
+      "maximum_secant_deg": 0.5581602729620453,
+      "minimum_start_depth_m": 0.2307458293294298,
+      "maximum_initial_boundary_froude": 0.2252942999946481
+    },
+    {
+      "run": 4,
+      "stations": 21,
+      "outlet_row": 179,
+      "outlet_stage_m": 0.42385017578418754,
+      "inlet_x_m": 0.005622170000000537,
+      "maximum_secant_deg": 0.7925027040142341,
+      "minimum_start_depth_m": 0.23114600262931043,
+      "maximum_initial_boundary_froude": 0.21424480193511192
+    },
+    {
+      "run": 5,
+      "stations": 21,
+      "outlet_row": 179,
+      "outlet_stage_m": 0.4287737372949994,
+      "inlet_x_m": 0.004387000000001251,
+      "maximum_secant_deg": 0.4613901710717015,
+      "minimum_start_depth_m": 0.22692948643242788,
+      "maximum_initial_boundary_froude": 0.2114969222552406
+    },
+    {
+      "run": 6,
+      "stations": 21,
+      "outlet_row": 179,
+      "outlet_stage_m": 0.25393675437422986,
+      "inlet_x_m": 0.003090170000000114,
+      "maximum_secant_deg": 0.837453891566086,
+      "minimum_start_depth_m": 0.22625217548806506,
+      "maximum_initial_boundary_froude": 0.3823520317792159
+    },
+    {
+      "run": 7,
+      "stations": 21,
+      "outlet_row": 179,
+      "outlet_stage_m": 0.23655773180901324,
+      "inlet_x_m": 0.004327169999999825,
+      "maximum_secant_deg": 0.6078033993568033,
+      "minimum_start_depth_m": 0.18282793272336853,
+      "maximum_initial_boundary_froude": 0.30502814802709266
+    },
+    {
+      "run": 8,
+      "stations": 21,
+      "outlet_row": 174,
+      "outlet_stage_m": 0.11842402517292239,
+      "inlet_x_m": 0.0023606699999998426,
+      "maximum_secant_deg": 0.41807795778946866,
+      "minimum_start_depth_m": 0.07790161451916891,
+      "maximum_initial_boundary_froude": 0.20248350000950824
+    }
+  ]
+}

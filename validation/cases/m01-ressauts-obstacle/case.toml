@@ -53,6 +53,10 @@ kind = "measurement"
 source = "zenodo2024ressauts"
 note = "Córdoba ROLLER v.2, DOI 10.5281/zenodo.10581318, CC BY 4.0. Use the corrected steady data and the measurement paper, equations 1 and 2, Tables 1 and 2 and Technical Validation. The forcing station is held out."
 files = [
+  { path = "validation/reports/gates/r0/cordoba-score/README.md", sha256 = "8f5c1f934b567810228a1cedfae25cc7087b709a4a9a61d9849e1d97ffa636eb" },
+  { path = "validation/reports/gates/r0/cordoba-score/check.py", sha256 = "0aadfb0992b8d2a904eb90b32278644bd80eb242ab997e69b030585ea4bc3ca2" },
+  { path = "validation/reports/gates/r0/cordoba-score/results.json", sha256 = "e14bf04507cdbaf4887b709ee6b4fcfde3e55a7e595272e623e3cbf304104fc1" },
+  { path = "validation/reports/gates/r0/steady-profiles/inspect_profiles.py", sha256 = "3c7ccee869e7f0dd85320119b0273dca398a44b1973ee27e8fc750fe3a07d479" },
   { manifest = "cordoba-jumps-zenodo-10581318", path = "data/cordoba-jumps-zenodo-10581318/SCIDATA2024_SteadyExps_1_to_8_data.xlsx" },
 ]
 
