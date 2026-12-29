@@ -9,7 +9,7 @@ The R0 plan calls for a recognized open-source solver to establish reference err
 
 - The first candidate, SERGHEI-SWE (BSD 3-Clause, same scheme family, different flux), **did not qualify**. It remains available for informative cross-checks. Its results cannot determine any threshold.
 - TELEMAC-2D v9.1.2, run solely under GPL v3, reproduced the three published reference files. Use it for the two Ritter cases and Malpasset within the [tested scope](../../../validation/reports/gates/r0/code-tiers/telemac/README.md).
-- Other cases still lack a qualified comparison at equal grid spacing. All corpus thresholds stay unchanged. Keep all third-party solver files and examples outside the repository.
+- The [Stoker A05 and Ritter A06 comparisons](../../../validation/reports/gates/r0/equal-grid/README.md) match spacing and metrics after projection. TELEMAC uses triangular elements and HydroFlow specifies square cells. Other cases still need comparisons. All corpus thresholds stay unchanged. Keep all third-party solver files and examples outside the repository.
 
 ## SERGHEI findings
 

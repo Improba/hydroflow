@@ -12,7 +12,7 @@ serves only as an exchange dataset.
 in xarray, QGIS, GDAL and Chrome. The altered control preserved 182.
 A missing chunk can silently produce a fill value. QGIS rejected the tested shards
 and byte shuffling before gzip. The NetCDF control passed in xarray.
-Agreement with QGIS remains unverified.
+QGIS matched 0 of 183 NetCDF fields. The fixture omitted NoData metadata and 130 missing cells read as zero. A corrected fixture remains untested.
 
 **Proposal.** Keep Zarr v3 with one array per variable and plain chunks without rounding.
 Record axes, row order, missing values and the coordinate reference system. Check chunk

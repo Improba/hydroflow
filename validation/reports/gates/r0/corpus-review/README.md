@@ -120,8 +120,9 @@ python3 -B validation/reports/gates/r0/corpus-review/verify.py
 
 The [checker](verify.py) checks snapshot hashes, local reference digests, the
 invariant bounds and their witnesses, and all adjacent orders from archived
-errors. It makes no writes and needs no research environment. For a later
-checkout, pass `--root` with the directory of the integrated revision.
+errors. It makes no writes and needs no research environment. By default it also checks the [updated M01 digest](measured.json) from the
+[measurement review](../measurements/README.md). To check revision 366cdbf
+alone, pass `--invariants --root` with its checkout directory.
 Use `--original --root` followed by the directory of the pre-preview revision
 to verify the original inputs instead.
 
