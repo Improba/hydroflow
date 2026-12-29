@@ -1,7 +1,9 @@
 //! Test-only adapter. The synthetic signal exercises archive decoding, reduction,
 //! and threshold comparison against an independently specified zero signal.
 
-use super::{Cli, Comparison, Instant, Measurement, Outcome, Run, Scratch, archive::Archive};
+use super::{
+    ArchiveRun, Cli, Comparison, Instant, Measurement, Outcome, Run, Scratch, archive::Archive,
+};
 use crate::model::{Case, Metric};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -114,7 +116,7 @@ fn run(cli: &Cli, scratch: &Path, case: &Case, columns: usize) -> Result<(Run, V
     let archive = Archive::open(&root, &response, &study)?;
     let values = archive.control_final_signal(&study, columns)?;
     Ok((
-        Run {
+        Run::Archive(ArchiveRun {
             run_id: archive.manifest["run_id"]
                 .as_str()
                 .expect("checked run ID")
@@ -125,7 +127,7 @@ fn run(cli: &Cli, scratch: &Path, case: &Case, columns: usize) -> Result<(Run, V
             archive_duration_s: start.elapsed().as_secs_f64(),
             manifest_sha256: archive.manifest_sha256,
             engine: archive.manifest["engine"].clone(),
-        },
+        }),
         values,
     ))
 }

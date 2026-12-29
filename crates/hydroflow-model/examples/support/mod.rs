@@ -1,4 +1,4 @@
-use hydroflow_model::{manifest::RunManifest, study::Study};
+use hydroflow_model::{hydraulic::HydraulicStudy, manifest::RunManifest, study::Study};
 use schemars::{JsonSchema, SchemaGenerator};
 use std::path::{Path, PathBuf};
 
@@ -12,9 +12,10 @@ fn document<T: JsonSchema>(name: &str) -> (PathBuf, String) {
     (path, format!("{text}\n"))
 }
 
-pub fn documents() -> [(PathBuf, String); 2] {
+pub fn documents() -> [(PathBuf, String); 3] {
     [
         document::<Study>("study"),
         document::<RunManifest>("manifest"),
+        document::<HydraulicStudy>("hydraulic-study"),
     ]
 }

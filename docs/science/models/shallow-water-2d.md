@@ -5,10 +5,16 @@
 | Model | Hydrostatic shallow-water flow with a free surface in two horizontal dimensions |
 | Product scope | F-2D-001 to F-2D-003, F-QUA-003 and F-QUA-004 ([product reference](../../PRODUCT.md)) |
 | Numerical scheme | [ADR 0010](../../architecture/adr/0010-schema-2d.md) |
-| Status | R0 specification, written before implementation. Validation cases define the evidence required from the engine. |
+| Status | D1 wet-bed reference implementation. The full R0 specification below includes later stages. |
 | Related documents | [Limits](../limits.md), [validation matrix](../validation.md) and [protocol](../protocol.md) |
 
 The [bibliography](../bibliography.md) records the source and status of claims from the literature.
+
+The [verification input](../../contracts/hydraulic-study.md) currently covers
+positive depth above the dry threshold, frictionless flow, mirror walls,
+first-order HLLC and one CPU thread. HLL is a flux control. See the
+[determinism rules](../../architecture/adr/determinism.md). Changing the view
+has no effect on the hydrostatic reference for [adaptive physics](../precision-adaptable.md).
 
 ## 1. What the model computes
 

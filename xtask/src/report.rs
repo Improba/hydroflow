@@ -218,9 +218,9 @@ pub fn run_report(
         "scientific"
     };
     let scientific_evidence = control.is_none()
-        && outcomes
-            .iter()
-            .any(|outcome| matches!(outcome.verdict, "pass" | "fail"));
+        && outcomes.iter().any(|outcome| {
+            matches!(outcome.verdict, "pass" | "fail") && !outcome.metrics.is_empty()
+        });
     let control_setup = control.map(|_| {
         serde_json::json!({
             "reference": "exact zero, dimensionless synthetic signal",

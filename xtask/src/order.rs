@@ -4,7 +4,7 @@
 //! direction. Each adjacent order is log(e_coarse / e_fine) / log(n_fine / n_coarse).
 //! The minimum order decides the series and every error must be finite and positive.
 
-// The engine does not exist yet. The tests exercise this metric for D1.
+// Some summary helpers also serve the standalone controls.
 #![cfg_attr(not(test), allow(dead_code))]
 
 /// Minimum number of grids in a convergence series.
@@ -41,8 +41,8 @@ pub fn adjacent_orders(grids: &[i64], errors: &[f64]) -> Result<Vec<f64>, String
         ));
     }
     let orders = grids.windows(2).zip(errors.windows(2)).map(|(n, e)| {
-        let log_refinement = (((n[1] - n[0]) as f64) / (n[0] as f64)).ln_1p();
-        (e[0].ln() - e[1].ln()) / log_refinement
+        let log_refinement = libm::log1p((n[1] - n[0]) as f64 / n[0] as f64);
+        (libm::log(e[0]) - libm::log(e[1])) / log_refinement
     });
     Ok(orders.collect())
 }

@@ -1,10 +1,19 @@
 # Known limitations
 
-This document describes where HydroFlow's models fall short and, where possible, by how much. It was written in R0, **before the engine existed**. The evidence comes from the literature, analysis of the numerical scheme and tests on independent prototypes. Each limitation will be tested against the engine through a case in the [validation matrix](validation.md). Review and update this document at each phase gate.
+This document describes where HydroFlow's models fall short and, where possible, by how much. The initial assessment was written in R0 before engine implementation. The evidence comes from the literature, analysis of the numerical scheme and tests on independent prototypes. Each limitation will be tested against the engine through a case in the [validation matrix](validation.md). Review and update this document at each phase gate.
 
 **Measured** means a report gives a numerical result. **Demonstrated** means an independent reviewer has checked the argument. **Expected** means the literature identifies a limitation that the project has yet to test. Project proposals awaiting review are marked explicitly. If a result lies outside the validity domain, the calculation still produces it and flags it on screen and in the calculation record (F-QUA-006 and F-QUA-007 in [PRODUCT.md](../PRODUCT.md)). No setting silently compensates for a limitation.
 
 Report paths below are relative to `validation/reports/gates/r0/schema-2d/`. Source keys refer to the [bibliography](bibliography.md).
+
+## Current implementation
+
+The [wet-bed kernel](models/shallow-water-2d.md) uses mirror walls and no friction.
+It refuses initial or updated depths at or below the dry threshold. This excludes
+moving shorelines, flooded land and recession. Smooth-wave convergence does not
+establish shock accuracy or validate the future adaptive error estimate.
+The technical trace has [explicit size limits](../guides/cli.md).
+The following R0 analysis also covers mechanisms planned for later work.
 
 ## 1. Physical model limitations
 

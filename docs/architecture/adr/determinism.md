@@ -1,0 +1,24 @@
+# Numerical determinism
+
+**Status** D1 implementation rule, subject to independent review.
+
+Use one `Real` alias for IEEE 754 binary64 in the CPU kernel.
+Use the pure Rust `libm` crate for transcendental functions. Use binary64
+square root and basic operators without fast math, reassociation or implicit
+contraction. Do not rely on native library implementations of transcendental functions.
+
+Index each variable in a separate flat array, x increasing first and rows
+from south to north. Allocate all work buffers before the time loop.
+Read only the previous state for one explicit step. Each output cell has
+one writer. Form opposite-face differences before combining x and y terms.
+
+Visit cells in ascending linear index in contiguous blocks of 256 cells,
+including one shorter last block when needed. Accumulate each floating-point
+sum in this order starting from positive zero. Combine partial sums in
+ascending block index from positive zero regardless of thread count.
+Reject non-finite inputs before extrema. Keep CFL maxima and diagnostic
+reductions independent of worker scheduling.
+
+The [scheme](0010-schema-2d.md) defines physical choices. The [D1 plan](../../plans/d1.md)
+requires thread-count comparisons and a reversed-reduction control before
+claiming bitwise reproducibility. No cross-platform guarantee follows here.

@@ -63,6 +63,8 @@ impl Sandbox {
             "Cargo.lock",
             "xtask/Cargo.toml",
             "xtask/src/main.rs",
+            "crates/hydroflow-model/Cargo.toml",
+            "crates/hydroflow-model/src/lib.rs",
         ] {
             fs::create_dir_all(dir.join(f).parent().unwrap()).unwrap();
             fs::write(dir.join(f), "x").unwrap();
@@ -264,7 +266,13 @@ fn sans_cargo_ni_binaire_code_2() {
 
 #[test]
 fn un_binaire_perime_est_refuse_apres_modification_antidatee() {
-    for changed in ["Cargo.toml", "Cargo.lock", "xtask/src/main.rs"] {
+    for changed in [
+        "Cargo.toml",
+        "Cargo.lock",
+        "xtask/src/main.rs",
+        "crates/hydroflow-model/Cargo.toml",
+        "crates/hydroflow-model/src/lib.rs",
+    ] {
         let s = Sandbox::new();
         s.fake_cargo(0);
         assert_eq!(s.here(&["--list"], &[]).code, 0);

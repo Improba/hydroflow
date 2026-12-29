@@ -1,4 +1,4 @@
-//! Synchronous execution of the dummy model. All emitted values are synthetic.
+//! Synchronous execution of synthetic studies and technical 2D verification runs.
 
 #![forbid(unsafe_code)]
 
@@ -13,9 +13,10 @@ use hydroflow_model::{
 };
 
 pub use hydroflow_model::units::Real;
+pub mod solver2d;
 
 /// Capabilities supported by this engine build.
-pub const CAPABILITIES: &[&str] = &["dummy"];
+pub const CAPABILITIES: &[&str] = &["dummy", "swe-2d", "bc-wall"];
 
 /// Display label for dummy model results.
 pub const SYNTHETIC_LABEL: &str = "Synthetic dummy model";

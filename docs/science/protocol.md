@@ -1,12 +1,21 @@
 # Validation protocol
 
-This protocol sets out how HydroFlow checks calculations, what evidence it requires, how thresholds are set, what happens on failure and who verifies the results. It applies before the engine exists. Cases, references and thresholds are defined independently of the engine, which will later be assessed against them. The generated [validation matrix](validation.md) lists the cases and their status.
+This protocol sets out how HydroFlow checks calculations, what evidence it requires, how thresholds are set, what happens on failure and who verifies the results. The project freezes cases, references and thresholds independently of the engine before assessing it. The generated [validation matrix](validation.md) lists the cases and their status.
 
 > Claude Opus drafted this document on 29 December 2026 for R-B1 from the R0 plan and the work item specification. The science workstream (Claude Fable) revised sections 3, 5, 9 and 10 after the independent reviewer (Codex, gpt-6.2-sol) withheld approval on five points. Responses to the third independent review address convergence, provenance of evidence and format checks. The [independent review](../../validation/reports/gates/r0/tooling-review/README.md) accepts the tooling and draft format at revision 9d7b803. Thresholds require separate approval.
 
 ## 1. A case is data
 
-Each case lives in `validation/cases/<id>/` as a `case.toml` data file. A single executable, `xtask`, discovers cases, checks completeness, maintains the evidence lockfile, generates the matrix and writes profile reports. It never links against the engine. Starting with demonstrator D1, it will invoke the engine's command line in a subprocess. Until the engine exists, no case has a computed verdict.
+Each case lives in `validation/cases/<id>/` as a `case.toml` data file. A single executable, `xtask`, discovers cases, checks completeness, maintains the evidence lockfile, generates the matrix and writes profile reports. It never links against the engine. The D1 verifier shares the validated input type with the CLI and invokes it in a subprocess.
+
+For wet-bed verification the [technical CLI](../guides/cli.md) writes a complete binary64 trace.
+The verifier hashes both the generated [study](../contracts/hydraulic-study.md) and the raw trace,
+requires the exact initial fields and a contiguous sequence of accepted updates, and checks
+the stopping rule against the last record. It rejects trailing bytes, non-finite fields and
+missing or reordered updates. A01 and A04 use every state. The two A05 cases compare final
+strip orientations or the locked Stoker averages. A12 and L10 report all grid errors and both
+adjacent orders. The smaller order controls each verdict. A malformed run yields
+`execution-error` and a nonzero exit. Never use sparse display output for these checks.
 
 Run `scripts/validate.sh <profile> [--case <id>] [--list]`. In order of increasing duration, the case profiles are `smoke`, `rapide`, `standard`, `etendu` and `campagne`. Each case declares its minimum profile and runs in that profile and all later ones. See `docs/testing.md` for target durations.
 
