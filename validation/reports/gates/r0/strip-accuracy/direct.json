@@ -1,0 +1,75 @@
+{
+  "padding_columns_at_each_end": 0,
+  "axes": {
+    "x": {
+      "saved_frames": 11,
+      "first_frame": {
+        "time_s": 0.0,
+        "min_q": 0.05000000000000001,
+        "max_q": 0.05000000000000001,
+        "max_trace_differences_h_u_v": null,
+        "max_depth_deviation_m": 6.938893903907228e-18,
+        "max_transverse_m_s": 0.0
+      },
+      "last_frame": {
+        "time_s": 10.0,
+        "min_q": -0.008590499482686583,
+        "max_q": -0.0010351930221715047,
+        "max_trace_differences_h_u_v": null,
+        "max_depth_deviation_m": 0.02434718956739314,
+        "max_transverse_m_s": 0.04252477959670541
+      },
+      "max_saved_depth_deviation_m": 0.029024002213518803,
+      "max_saved_transverse_m_s": 0.048861961174292506,
+      "max_saved_discharge_range": 0.022493853541451544,
+      "solver_steps": 40,
+      "max_relative_error": 1.9953156514335628,
+      "sha256": {
+        "grid.slf": "5a744408fbb9166284c4d7cf73ec2994bcaa026af06b53096986cefa15404ee0",
+        "boundaries.cli": "ddf6a153981533af97e193d8989a40d2251633ab811e8594ee44d45e138ab195",
+        "strip.cas": "4508c9e6e94e8435f697a68767322191f91c648f096c2003e8bd4debf7953ae3",
+        "initial.slf": "000dac3fe2094798fafde7b6034c22cb1fcf75b3831bb20faa69b0fa7be12e3a",
+        "result.slf": "9ecfbc92580e59da4b9394d408a9c3fefc4003dec9a8ba019c450fa90906f693"
+      }
+    },
+    "y": {
+      "saved_frames": 11,
+      "first_frame": {
+        "time_s": 0.0,
+        "min_q": 0.05000000000000001,
+        "max_q": 0.05000000000000001,
+        "max_trace_differences_h_u_v": null,
+        "max_depth_deviation_m": 6.938893903907228e-18,
+        "max_transverse_m_s": 0.0
+      },
+      "last_frame": {
+        "time_s": 10.0,
+        "min_q": -0.008590499482686583,
+        "max_q": -0.0010351930221715047,
+        "max_trace_differences_h_u_v": null,
+        "max_depth_deviation_m": 0.02434718956739314,
+        "max_transverse_m_s": 0.04252477959670541
+      },
+      "max_saved_depth_deviation_m": 0.0290240022135188,
+      "max_saved_transverse_m_s": 0.048861961174292506,
+      "max_saved_discharge_range": 0.022493853541451538,
+      "solver_steps": 40,
+      "max_relative_error": 1.9953156514335628,
+      "sha256": {
+        "grid.slf": "4138bf8d72c64611a4166cb968fc6e3ee50406893c6534cecc637fc2b0057883",
+        "boundaries.cli": "5639dce903b3219c6f2de85b0888b2d5f0eeb09579c97fa4d021506a38119d4a",
+        "strip.cas": "d81e471bc8592ed549ac180ffb6d703d33660650b7fddeacbf2622084830c77e",
+        "initial.slf": "68f905b643fb1dc444bc528f27783e795b8b397ce505617270e0fbf53286d244",
+        "result.slf": "9de706bc82488e617f4892f8f8475b49b4233c180973390039337854167cc55f"
+      }
+    }
+  },
+  "reference": {
+    "path": "validation/references/analytic/data/friction_decay_8.csv",
+    "sha256": "02ca1d9690d082fc49d4897b9156605fb682162b32b8639b7c83ccd18b453a5f"
+  },
+  "nominal_time_step_s": 1.0,
+  "script_sha256": "610f6d231a80e838f60a686086a5bca14553c2a625cb677d81a32a9e42210594",
+  "grid_module_sha256": "157c50939dc6f8d8e1184e2312bbe678fa6918748e2d3eaa82aa401da1c0eb0f",
+  "case_sha256": "2de31fe22e9d8a571a8d1632bdecfe2aca2a217c854066b5b94a80a50d176cf6"
+}

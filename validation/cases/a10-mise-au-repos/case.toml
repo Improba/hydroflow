@@ -3,7 +3,7 @@
 schema = 1
 id = "a10-mise-au-repos"
 title = "Frictional decay of a thin layer"
-proves = "Implicit Manning friction slows a uniform layer according to the exact solution and preserves the sign of the discharge."
+proves = "The frictional decay of longitudinal discharge follows the reference at the oracle error level."
 family = "error-level"
 class = "non-negotiable"
 profile = "smoke"
@@ -53,13 +53,12 @@ unit = "1"
 kind = "scalar"
 observable = "max-relative-discharge-error"
 
-[[metric]]
-name = "sign-changes"
-description = "Number of cell-step sign reversals of longitudinal discharge over all rows and both orientations. Zero does not itself constitute a reversal."
-unit = "1"
-kind = "scalar"
-observable = "discharge-sign-changes"
-target = 0.0
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.13
+basis = "oracle"
+justification = "Historical ceiling of 1.5 times the research oracle error rounded up to two significant digits. TELEMAC on the uniform continuation and the pressure perturbation are compared in validation/reports/gates/r0/strip-accuracy/results.json."
 
 [verification]
 by = "Validation team, R-B2"

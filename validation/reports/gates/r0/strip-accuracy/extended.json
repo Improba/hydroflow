@@ -1,0 +1,101 @@
+{
+  "padding_columns_at_each_end": 128,
+  "axes": {
+    "x": {
+      "max_saved_trace_differences_h_longitudinal_transverse_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "saved_frames": 11,
+      "first_frame": {
+        "time_s": 0.0,
+        "min_q": 0.05000000000000001,
+        "max_q": 0.05000000000000001,
+        "max_trace_differences_h_u_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_depth_deviation_m": 6.938893903907228e-18,
+        "max_transverse_m_s": 0.0
+      },
+      "last_frame": {
+        "time_s": 10.0,
+        "min_q": 0.00863092976616373,
+        "max_q": 0.008630929766163732,
+        "max_trace_differences_h_u_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_depth_deviation_m": 6.938893903907228e-18,
+        "max_transverse_m_s": 0.0
+      },
+      "max_saved_depth_deviation_m": 6.938893903907228e-18,
+      "max_saved_transverse_m_s": 0.0,
+      "max_saved_discharge_range": 3.469446951953614e-18,
+      "solver_steps": 40,
+      "max_relative_error": 4.0197835528161297e-16,
+      "sha256": {
+        "grid.slf": "63b8178bba2c3c9bc7e5a26f4887249cbe9d607e1d64db2249eb0fddad6d7111",
+        "boundaries.cli": "99df02df0d06221aff36bc74d7522d9e10da9a1d9bef4445152c029b48b17171",
+        "strip.cas": "4508c9e6e94e8435f697a68767322191f91c648f096c2003e8bd4debf7953ae3",
+        "initial.slf": "51c0cac5c16c441c86a1d35099c1776330cb7075f068f04a7d822dfd44a72f86",
+        "result.slf": "d9c6c89dab1a5a05d6ed6ce18ed804b4a17097b75beede7f4c2c5d70ec0861bb"
+      }
+    },
+    "y": {
+      "max_saved_trace_differences_h_longitudinal_transverse_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "saved_frames": 11,
+      "first_frame": {
+        "time_s": 0.0,
+        "min_q": 0.05000000000000001,
+        "max_q": 0.05000000000000001,
+        "max_trace_differences_h_u_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_depth_deviation_m": 6.938893903907228e-18,
+        "max_transverse_m_s": 0.0
+      },
+      "last_frame": {
+        "time_s": 10.0,
+        "min_q": 0.00863092976616373,
+        "max_q": 0.008630929766163732,
+        "max_trace_differences_h_u_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_depth_deviation_m": 6.938893903907228e-18,
+        "max_transverse_m_s": 0.0
+      },
+      "max_saved_depth_deviation_m": 6.938893903907228e-18,
+      "max_saved_transverse_m_s": 0.0,
+      "max_saved_discharge_range": 6.938893903907228e-18,
+      "solver_steps": 40,
+      "max_relative_error": 4.0197835528161297e-16,
+      "sha256": {
+        "grid.slf": "02a523ff07473179ca0d96118e8e39abd9fd95f4173831011c068321a5e969c9",
+        "boundaries.cli": "78df47fb81e3d7be98355de8c674aeb58d15dde4ab51e1e8466e7c6903029134",
+        "strip.cas": "d81e471bc8592ed549ac180ffb6d703d33660650b7fddeacbf2622084830c77e",
+        "initial.slf": "6230b58a7cf555e37aaab5e450f4b7ecc4e8a83af7bd8d678ea9b43df5201ff5",
+        "result.slf": "a0cb7b468fce660d07fee872bfb672af364500d7308bdbe30ddd68ff260dac2f"
+      }
+    }
+  },
+  "reference": {
+    "path": "validation/references/analytic/data/friction_decay_8.csv",
+    "sha256": "02ca1d9690d082fc49d4897b9156605fb682162b32b8639b7c83ccd18b453a5f"
+  },
+  "nominal_time_step_s": 1.0,
+  "script_sha256": "610f6d231a80e838f60a686086a5bca14553c2a625cb677d81a32a9e42210594",
+  "grid_module_sha256": "157c50939dc6f8d8e1184e2312bbe678fa6918748e2d3eaa82aa401da1c0eb0f",
+  "case_sha256": "2de31fe22e9d8a571a8d1632bdecfe2aca2a217c854066b5b94a80a50d176cf6"
+}
