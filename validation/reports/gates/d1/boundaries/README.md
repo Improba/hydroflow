@@ -41,12 +41,14 @@ these steady comparisons.
 
 ## Computation and replay
 
-The single-threaded engine can reuse an identical face evaluation on a
-wall-bounded grid when bed, coefficients and conserved arrays repeat
-bit for bit along one axis. It checks every cell budget and every open face.
-It evaluates the transverse walls independently and rechecks the state
-before reusing the friction result or the next speed maximum. A broken
-symmetry disables reuse. The [equivalence tests](../../../../../crates/hydroflow-engine/src/solver2d/tests/repeat.rs)
+In the `1266ffe` build, the single-threaded solver reused identical face
+evaluations on wall-bounded grids when bed, coefficients and conserved
+arrays repeated bit for bit along one axis. That build evaluated the
+budget separately for every cell. The [updated guard](replay/README.md)
+also permits shared updates when both walls and the transverse interior
+have bitwise identical fluxes. A difference restores individual budget
+checks and requires rechecking symmetry before reuse. Every open face
+is still evaluated separately. The [equivalence tests](../../../../../crates/hydroflow-engine/src/solver2d/tests/repeat.rs)
 include signed zeros, partial blocks, tangential forcing and periodic seams.
 
 | Archived run | Revision | Scope |
