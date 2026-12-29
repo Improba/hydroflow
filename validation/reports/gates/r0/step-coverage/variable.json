@@ -1,0 +1,189 @@
+{
+  "image_id": "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7",
+  "replay_sha256": "157c50939dc6f8d8e1184e2312bbe678fa6918748e2d3eaa82aa401da1c0eb0f",
+  "oracle_file": "validation/reports/gates/r0/seuils/resultats/oracle-seuils-2.json",
+  "oracle_sha256": "89372205dcd58e5266d9396a477fac91a373d5aef0585faec45a350472427461",
+  "telemac_nominal_time_step_s": 0.0078125,
+  "cases": {
+    "a06": {
+      "case_id": "a06-rupture-fond-sec",
+      "case_sha256": "678df48b11bbd64f7b60b0a866463d08fa3dbf089b671108b888be5cfd01aaaf",
+      "analytic": {
+        "path": "validation/references/analytic/data/ritter.csv",
+        "sha256": "c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc"
+      },
+      "rectangles": 1600,
+      "triangles": 3200,
+      "nodes": 2005,
+      "dx_m": 0.025,
+      "initial_volume_m3": 0.0025000000000000005,
+      "initial_dam_projection_l1_depth_m2": 6.25e-05,
+      "axes": {
+        "x": {
+          "time_s": 6.0,
+          "stored_steps": 767,
+          "solver_steps": 768,
+          "row_l1_depth_m2": [
+            0.00022375538669532261,
+            0.0002297356274331499,
+            0.00023032283411224882,
+            0.00023751133349372624
+          ],
+          "row_l1_discharge_m3_s": [
+            3.9695275009988976e-05,
+            3.895589510143062e-05,
+            3.9778276161727185e-05,
+            4.1443203605157205e-05
+          ],
+          "every_step_saved": false,
+          "min_saved_nodal_depth_m": 0.0,
+          "min_saved_projected_depth_m": 0.0,
+          "final_projected_volume_m3": 0.0025000000000000005,
+          "sha256": {
+            "grid.slf": "6a7e5d2ae4f4e96f8b59c1b4b01eaf18d657a5722786a0640abf1eef2c6a345c",
+            "walls.cli": "0aa55719f1509f2afdc59793048f2bbe93e45045e2874e85d4ba09ddc30f0dc1",
+            "initial.slf": "e1f698437d389b67c676930eb08680d59f0b5794799fbfcf1f5fc557fed433b3",
+            "strip.cas": "178d258592ec4d613ae13cd612bdc4ded68e3fa414b20e76f07ff9d72e991d48",
+            "result.slf": "65b6eb7ce465ceb76e810c1bb8c8f7e855162fc7c78ad7707a3294cbf6436621"
+          }
+        },
+        "y": {
+          "time_s": 6.0,
+          "stored_steps": 767,
+          "solver_steps": 768,
+          "row_l1_depth_m2": [
+            0.0002237553866953227,
+            0.00022973562743315058,
+            0.0002303228341122495,
+            0.00023751133349372714
+          ],
+          "row_l1_discharge_m3_s": [
+            3.9695275009988935e-05,
+            3.8955895101430587e-05,
+            3.977827616172714e-05,
+            4.144320360515718e-05
+          ],
+          "every_step_saved": false,
+          "min_saved_nodal_depth_m": 0.0,
+          "min_saved_projected_depth_m": 0.0,
+          "final_projected_volume_m3": 0.0025000000000000005,
+          "sha256": {
+            "grid.slf": "83983d198fc80c9b42e352d8cd5cbebefa89222a12c4ef52a07e71acd30406f5",
+            "walls.cli": "18988b382e10cfea6af8089444c4f038e4de72f0dc8128b35e6bbe90f567407c",
+            "initial.slf": "0a17a95ccaa29e3a79619c42126fe9a09e7b8e3bc749b9dda778f9e456e96f1b",
+            "strip.cas": "c551711a4cbeb0610a421d51fe03b17869abde090f8d458ed2ac665e931e974c",
+            "result.slf": "14a448267bd975fdefb8459a58db6926aa4a7b8ec46c64ab1cbc8aff4354fc7b"
+          }
+        }
+      },
+      "max_row_l1_depth_m2": 0.00023751133349372714,
+      "max_row_l1_discharge_m3_s": 4.1443203605157205e-05,
+      "max_transposition_gap_m": 3.469446951953614e-18,
+      "negative_saved_projected_depth_part_m": 0.0,
+      "comparison": {
+        "l1-depth": {
+          "telemac_error": 0.00023751133349372714,
+          "research_oracle_error": 0.00018631353212152562,
+          "historical_candidate": 0.00028,
+          "inside_historical_candidate": true
+        },
+        "l1-discharge": {
+          "telemac_error": 4.1443203605157205e-05,
+          "research_oracle_error": 3.43764177231663e-05,
+          "historical_candidate": 5.2e-05,
+          "inside_historical_candidate": true
+        }
+      }
+    },
+    "a05": {
+      "case_id": "a05-rupture-fond-mouille",
+      "case_sha256": "5c2b1092fe447108c6186b2fabbf9a4584e0d2e50de6a7ef8b45754b58acb333",
+      "analytic": {
+        "path": "validation/references/analytic/data/stoker.csv",
+        "sha256": "c855a7d2f01a72cac797f40a63380e9d1ffdf562b0ea0106a513211836d8c0b4"
+      },
+      "rectangles": 1600,
+      "triangles": 3200,
+      "nodes": 2005,
+      "dx_m": 0.025,
+      "initial_volume_m3": 0.0030000000000000005,
+      "initial_dam_projection_l1_depth_m2": 5e-05,
+      "axes": {
+        "x": {
+          "time_s": 6.0,
+          "stored_steps": 767,
+          "solver_steps": 768,
+          "row_l1_depth_m2": [
+            0.0002043093726369663,
+            0.0002114296736183869,
+            0.00021792591438414023,
+            0.0002249905040429425
+          ],
+          "row_l1_discharge_m3_s": [
+            3.708582464723648e-05,
+            3.4854722378303424e-05,
+            3.4380160438460016e-05,
+            3.638799131195969e-05
+          ],
+          "every_step_saved": false,
+          "min_saved_nodal_depth_m": 0.001,
+          "min_saved_projected_depth_m": 0.001,
+          "final_projected_volume_m3": 0.003000000000000001,
+          "sha256": {
+            "grid.slf": "6a7e5d2ae4f4e96f8b59c1b4b01eaf18d657a5722786a0640abf1eef2c6a345c",
+            "walls.cli": "0aa55719f1509f2afdc59793048f2bbe93e45045e2874e85d4ba09ddc30f0dc1",
+            "initial.slf": "1a18d7c3d5d4afcc8f5c782d2b898a1731f9f835a7d3de5e73da5395243d0d45",
+            "strip.cas": "178d258592ec4d613ae13cd612bdc4ded68e3fa414b20e76f07ff9d72e991d48",
+            "result.slf": "31c5bd10ed27ce0b6d9bdc2f285baaa50c5a6ad3f6539dd67ac155c668be53a7"
+          }
+        },
+        "y": {
+          "time_s": 6.0,
+          "stored_steps": 767,
+          "solver_steps": 768,
+          "row_l1_depth_m2": [
+            0.00020430937263696695,
+            0.00021142967361838764,
+            0.0002179259143841407,
+            0.00022499050404294272
+          ],
+          "row_l1_discharge_m3_s": [
+            3.708582464723639e-05,
+            3.485472237830334e-05,
+            3.438016043846004e-05,
+            3.6387991311959734e-05
+          ],
+          "every_step_saved": false,
+          "min_saved_nodal_depth_m": 0.001,
+          "min_saved_projected_depth_m": 0.001,
+          "final_projected_volume_m3": 0.003000000000000001,
+          "sha256": {
+            "grid.slf": "83983d198fc80c9b42e352d8cd5cbebefa89222a12c4ef52a07e71acd30406f5",
+            "walls.cli": "18988b382e10cfea6af8089444c4f038e4de72f0dc8128b35e6bbe90f567407c",
+            "initial.slf": "b0adc711e4dd2651bca81a61addc2514561b901c77bc1c7aa6a8ee7c611dab09",
+            "strip.cas": "c551711a4cbeb0610a421d51fe03b17869abde090f8d458ed2ac665e931e974c",
+            "result.slf": "eb71b2629420f74b90fad91cf6387413472747695c2a0e2ea57efecafa048a4b"
+          }
+        }
+      },
+      "max_row_l1_depth_m2": 0.00022499050404294272,
+      "max_row_l1_discharge_m3_s": 3.708582464723648e-05,
+      "max_transposition_gap_m": 2.6020852139652106e-18,
+      "negative_saved_projected_depth_part_m": 0.0,
+      "comparison": {
+        "l1-depth": {
+          "telemac_error": 0.00022499050404294272,
+          "research_oracle_error": 0.00016368232789229072,
+          "historical_candidate": 0.00025,
+          "inside_historical_candidate": true
+        },
+        "l1-discharge": {
+          "telemac_error": 3.708582464723648e-05,
+          "research_oracle_error": 2.6224980464935e-05,
+          "historical_candidate": 4e-05,
+          "inside_historical_candidate": true
+        }
+      }
+    }
+  }
+}

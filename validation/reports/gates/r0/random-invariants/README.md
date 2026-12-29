@@ -1,5 +1,8 @@
 # L07 invariant threshold candidates
 
+Codex (GPT-6.2 Sol) verified the registered draws, synthetic transfers and
+roundoff envelope on 29 December 2026 using the C and Python replay below.
+
 The [L07 draft](../../../../cases/l07-robustesse/case.toml) defines a
 first-order binary64 run on 200 wall-bounded 48 by 48 beds, with 2,000
 updates per draw. The [input replay](../reproducibility/README.md#l07-deterministic-random-beds)

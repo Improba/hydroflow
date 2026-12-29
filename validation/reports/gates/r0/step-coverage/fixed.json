@@ -1,0 +1,99 @@
+{
+  "image_id": "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7",
+  "replay_sha256": "4df8f06fafd6f3d6cb24166be661275d19f98f074e5c337246cba96fbe61b441",
+  "oracle_file": "validation/reports/gates/r0/seuils/resultats/oracle-seuils-2.json",
+  "oracle_sha256": "89372205dcd58e5266d9396a477fac91a373d5aef0585faec45a350472427461",
+  "telemac_nominal_time_step_s": 0.0078125,
+  "cases": {
+    "a06": {
+      "case_id": "a06-rupture-fond-sec",
+      "case_sha256": "678df48b11bbd64f7b60b0a866463d08fa3dbf089b671108b888be5cfd01aaaf",
+      "analytic": {
+        "path": "validation/references/analytic/data/ritter.csv",
+        "sha256": "c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc"
+      },
+      "rectangles": 1600,
+      "triangles": 3200,
+      "nodes": 2005,
+      "dx_m": 0.025,
+      "initial_volume_m3": 0.0025000000000000005,
+      "initial_dam_projection_l1_depth_m2": 6.25e-05,
+      "axes": {
+        "x": {
+          "time_s": 6.0,
+          "stored_steps": 768,
+          "solver_steps": 768,
+          "row_l1_depth_m2": [
+            0.00022375538669532261,
+            0.0002297356274331499,
+            0.00023032283411224882,
+            0.00023751133349372624
+          ],
+          "row_l1_discharge_m3_s": [
+            3.9695275009988976e-05,
+            3.895589510143062e-05,
+            3.9778276161727185e-05,
+            4.1443203605157205e-05
+          ],
+          "every_step_saved": true,
+          "min_saved_nodal_depth_m": 0.0,
+          "min_saved_projected_depth_m": 0.0,
+          "final_projected_volume_m3": 0.0025000000000000005,
+          "sha256": {
+            "grid.slf": "6a7e5d2ae4f4e96f8b59c1b4b01eaf18d657a5722786a0640abf1eef2c6a345c",
+            "walls.cli": "0aa55719f1509f2afdc59793048f2bbe93e45045e2874e85d4ba09ddc30f0dc1",
+            "initial.slf": "e1f698437d389b67c676930eb08680d59f0b5794799fbfcf1f5fc557fed433b3",
+            "strip.cas": "377574a04ce6ccce74a74596d4f8e1395c74492c84e0f2340ab73401d5fe3ff1",
+            "result.slf": "940d84e3ce98764d9b27857bfc7caca5fb81ec31eb4aa9267edd5dbf5b465a63"
+          }
+        },
+        "y": {
+          "time_s": 6.0,
+          "stored_steps": 768,
+          "solver_steps": 768,
+          "row_l1_depth_m2": [
+            0.0002237553866953227,
+            0.00022973562743315058,
+            0.0002303228341122495,
+            0.00023751133349372714
+          ],
+          "row_l1_discharge_m3_s": [
+            3.9695275009988935e-05,
+            3.8955895101430587e-05,
+            3.977827616172714e-05,
+            4.144320360515718e-05
+          ],
+          "every_step_saved": true,
+          "min_saved_nodal_depth_m": 0.0,
+          "min_saved_projected_depth_m": 0.0,
+          "final_projected_volume_m3": 0.0025000000000000005,
+          "sha256": {
+            "grid.slf": "83983d198fc80c9b42e352d8cd5cbebefa89222a12c4ef52a07e71acd30406f5",
+            "walls.cli": "18988b382e10cfea6af8089444c4f038e4de72f0dc8128b35e6bbe90f567407c",
+            "initial.slf": "0a17a95ccaa29e3a79619c42126fe9a09e7b8e3bc749b9dda778f9e456e96f1b",
+            "strip.cas": "070ef8c16f1c85495ea1c8cc0f2deb2ffb060316793c038a0fdab7346b23ad13",
+            "result.slf": "8888f35d86e17c3b576850c92ac85daec9555fdfca30ce51d4391b8d1038f082"
+          }
+        }
+      },
+      "max_row_l1_depth_m2": 0.00023751133349372714,
+      "max_row_l1_discharge_m3_s": 4.1443203605157205e-05,
+      "max_transposition_gap_m": 3.469446951953614e-18,
+      "negative_saved_projected_depth_part_m": 0.0,
+      "comparison": {
+        "l1-depth": {
+          "telemac_error": 0.00023751133349372714,
+          "research_oracle_error": 0.00018631353212152562,
+          "historical_candidate": 0.00028,
+          "inside_historical_candidate": true
+        },
+        "l1-discharge": {
+          "telemac_error": 4.1443203605157205e-05,
+          "research_oracle_error": 3.43764177231663e-05,
+          "historical_candidate": 5.2e-05,
+          "inside_historical_candidate": true
+        }
+      }
+    }
+  }
+}
