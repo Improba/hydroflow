@@ -22,6 +22,14 @@ impl fmt::Display for ContractError {
 
 impl std::error::Error for ContractError {}
 
+pub(crate) fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
 macro_rules! schema {
     ($name:ident, $schema:expr) => {
         impl JsonSchema for $name {

@@ -2,6 +2,7 @@
 //! See docs/science/models/shallow-water-2d.md, sections 5 and 6.
 
 mod flux;
+mod friction;
 mod reconstruction;
 mod source;
 mod state;
@@ -16,7 +17,8 @@ use step::{advance, cfl_step};
 use sweep::Sweep;
 
 /// Observe the initial state, then every accepted update, as borrowed arrays
-/// (h, qx, qy) in the input's order. No friction. All boundaries are walls.
+/// (h, qx, qy) in the input's order. All boundaries are walls.
+/// Optional Manning friction acts after transport at the updated depth.
 /// At and below dry_depth both discharges are zero, including at step 0.
 /// For an entirely dry grid, advance straight to a time target or use one
 /// second per stationary update if only a step count was requested.
@@ -25,7 +27,10 @@ pub fn solve(
     study: &HydraulicStudy,
     mut observer: impl FnMut(u64, Real, &[Real], &[Real], &[Real]) -> Result<(), String>,
 ) -> Result<(), String> {
-    study.validate().map_err(|error| error.to_string())?;
+    let manning = study
+        .resolved_manning()
+        .map_err(|error| error.to_string())?
+        .filter(|coefficients| coefficients.iter().any(|&n| n > 0.0));
     let grid = Grid::new(study);
     let mut x = Sweep::new(&grid, Axis::X)?;
     let mut y = Sweep::new(&grid, Axis::Y)?;
@@ -53,6 +58,9 @@ pub fn solve(
             y.evaluate(&grid, &state, study.gravity, study.dry_depth)
                 .map_err(context)?;
             advance(&grid, &state, &mut next, &x, &y, dt, study.dry_depth).map_err(context)?;
+            if let Some(coefficients) = &manning {
+                friction::apply(&grid, &mut next, coefficients, dt, study.gravity);
+            }
             std::mem::swap(&mut state, &mut next);
         }
         time = end;

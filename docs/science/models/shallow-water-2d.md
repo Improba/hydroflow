@@ -5,13 +5,13 @@
 | Model | Hydrostatic shallow-water flow with a free surface in two horizontal dimensions |
 | Product scope | F-2D-001 to F-2D-003, F-QUA-003 and F-QUA-004 ([product reference](../../PRODUCT.md)) |
 | Numerical scheme | [ADR 0010](../../architecture/adr/0010-schema-2d.md) |
-| Status | D1 reference implementation with moving shorelines. The full R0 specification below includes later stages. |
+| Status | D1 reference implementation with moving shorelines and zonal friction. The full R0 specification below includes later stages. |
 | Related documents | [Limits](../limits.md), [validation matrix](../validation.md) and [protocol](../protocol.md) |
 
 The [bibliography](../bibliography.md) records the source and status of claims from the literature.
 
 The [verification input](../../contracts/hydraulic-study.md) currently covers
-nonnegative depth, frictionless flow, mirror walls,
+nonnegative depth, optional zonal Manning friction, mirror walls,
 first-order HLLC and one CPU thread. HLL is a flux control. See the
 [determinism rules](../../architecture/adr/determinism.md). Changing the view
 has no effect on the hydrostatic reference for [adaptive physics](../precision-adaptable.md).
@@ -139,6 +139,11 @@ These are the corrections from `xia2017srm`, equations 32–34. The dry test use
 
 ### 5.5. Friction
 
+Each cell inherits the study default or the coefficient of its assigned zone.
+The [input contract](../../contracts/hydraulic-study.md) requires a source
+for each coefficient. The field stays fixed throughout the run. There is
+no built-in terrain value. Omission selects frictionless flow.
+
 After updating the fluxes, apply Manning friction implicitly in each cell at the updated depth. With intermediate discharge `q°` and `a = dt g n² / h^(7/3)`, the solution of `q + a |q| q = q°` is
 
 ```text
@@ -146,6 +151,18 @@ q = q° * 2 / (1 + sqrt(1 + 4 a |q°|))        for h > h_sec;   q = 0 otherwise
 ```
 
 The factor is between 0 and 1 and multiplies both discharge components (`xia2018friction`, equation 34, with symbolic residual check). Thus friction alone cannot reverse or accelerate the intermediate discharge.
+
+The CPU implementation evaluates `h^(7/3)` as `h² cbrt(h)` and separates
+powers of two in the products, norm and square root. If the multiplier
+becomes subnormal or rounds to zero, it scales each original component
+using the combined exponent. This protects a representable discharge
+even when the multiplier alone would underflow. Inactive cells have zero
+discharge before this calculation. A zero coefficient leaves both
+components unchanged.
+
+The [friction checks](../../../validation/reports/gates/d1/friction/README.md)
+cover the sourced zone map, momentum balance and conservation on uneven
+beds. They do not validate local roughness values for a real site.
 
 ### 5.6. Time step
 

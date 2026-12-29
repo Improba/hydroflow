@@ -1,9 +1,11 @@
 //! Input contract for single-threaded hydraulic verification.
 
+use std::fmt;
+
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 
-use crate::contract::{ContractError, Finite, Positive, Version1};
+use crate::contract::{ContractError, Finite, Positive, Version1, present};
 
 /// Maximum number of updates in a hydraulic verification run.
 pub const MAX_STEPS: u64 = 100_000;
@@ -49,7 +51,39 @@ pub struct HydraulicStudy {
     /// Initial discharge per unit width in y, in square metres per second.
     #[schemars(with = "Vec<Finite>", length(min = 1))]
     pub qy: Vec<f64>,
+    /// Optional Manning bed friction. Omit for frictionless flow.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "Manning")]
+    pub manning: Option<Manning>,
     pub stop: Stop,
+}
+
+/// Time-independent Manning roughness by cell.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Manning {
+    /// Roughness used by cells with zone ID zero.
+    pub default: Roughness,
+    /// Zone overrides ordered by ID starting at one.
+    pub zones: Vec<Roughness>,
+    /// One zone ID per cell in the same row-major order as the bed. Both arrays may be empty for uniform roughness.
+    pub zone_ids: Vec<usize>,
+}
+
+/// A Manning coefficient with its provenance.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Roughness {
+    /// Finite, nonnegative Manning coefficient in seconds per cube root of metre.
+    #[schemars(schema_with = "nonnegative_schema")]
+    pub n: f64,
+    /// Citation or documented assumption supporting the coefficient.
+    #[schemars(regex(pattern = r"\S"))]
+    pub source: String,
 }
 
 /// Termination condition for hydraulic verification.
@@ -62,11 +96,15 @@ pub enum Stop {
     Time(#[schemars(with = "Positive")] f64),
 }
 
-fn depths_schema(_: &mut SchemaGenerator) -> Schema {
+fn depths_schema(generator: &mut SchemaGenerator) -> Schema {
     json_schema!({
         "type": "array", "minItems": 1,
-        "items": {"type": "number", "minimum": 0, "maximum": f64::MAX}
+        "items": nonnegative_schema(generator)
     })
+}
+
+fn nonnegative_schema(_: &mut SchemaGenerator) -> Schema {
+    json_schema!({"type": "number", "minimum": 0, "maximum": f64::MAX})
 }
 
 fn cfl_schema(_: &mut SchemaGenerator) -> Schema {
@@ -76,6 +114,31 @@ fn cfl_schema(_: &mut SchemaGenerator) -> Schema {
 impl HydraulicStudy {
     /// Validate the complete initial state before execution.
     pub fn validate(&self) -> Result<(), ContractError> {
+        self.validated_cells().map(|_| ())
+    }
+
+    /// Validate the study and resolve its Manning coefficients in row-major order.
+    ///
+    /// Returns `None` for studies that omit Manning friction. The study retains the
+    /// original zone definitions and sources.
+    pub fn resolved_manning(&self) -> Result<Option<Vec<f64>>, ContractError> {
+        let cells = self.validated_cells()?;
+        Ok(self.manning.as_ref().map(|manning| {
+            if manning.zone_ids.is_empty() {
+                return vec![manning.default.n; cells];
+            }
+            manning
+                .zone_ids
+                .iter()
+                .map(|&id| match id {
+                    0 => manning.default.n,
+                    _ => manning.zones[id - 1].n,
+                })
+                .collect()
+        }))
+    }
+
+    fn validated_cells(&self) -> Result<usize, ContractError> {
         if self.schema_version != 1 {
             return Err(ContractError::new(format!(
                 "unsupported schema_version {}, expected 1",
@@ -132,6 +195,51 @@ impl HydraulicStudy {
         if let Some(index) = self.h.iter().position(|&depth| depth < 0.0) {
             return Err(ContractError::new(format!(
                 "h[{index}] must be nonnegative"
+            )));
+        }
+        if let Some(manning) = &self.manning {
+            manning.validate(cells)?;
+        }
+        Ok(cells)
+    }
+}
+
+impl Manning {
+    fn validate(&self, cells: usize) -> Result<(), ContractError> {
+        self.default.validate("manning.default")?;
+        for (index, roughness) in self.zones.iter().enumerate() {
+            roughness.validate(format_args!("manning.zones[{index}]"))?;
+        }
+        if self.zones.is_empty() && self.zone_ids.is_empty() {
+            return Ok(());
+        }
+        if self.zone_ids.len() != cells {
+            return Err(ContractError::new(format!(
+                "manning.zone_ids must have {cells} values, found {}",
+                self.zone_ids.len()
+            )));
+        }
+        if let Some(index) = self.zone_ids.iter().position(|&id| id > self.zones.len()) {
+            return Err(ContractError::new(format!(
+                "manning.zone_ids[{index}] is {}, expected an ID from 0 to {}",
+                self.zone_ids[index],
+                self.zones.len()
+            )));
+        }
+        Ok(())
+    }
+}
+
+impl Roughness {
+    fn validate(&self, field: impl fmt::Display) -> Result<(), ContractError> {
+        if !self.n.is_finite() || self.n < 0.0 {
+            return Err(ContractError::new(format!(
+                "{field}.n must be finite and nonnegative"
+            )));
+        }
+        if self.source.trim().is_empty() {
+            return Err(ContractError::new(format!(
+                "{field}.source must cite a source or document an assumption"
             )));
         }
         Ok(())

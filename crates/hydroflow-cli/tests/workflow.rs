@@ -420,7 +420,7 @@ fn discovery_reports_only_real_capabilities_without_enabling_controls() {
     let result = workspace.execute(&["capabilities"]);
     assert_eq!(
         output_json(&result, 0),
-        json!({"capabilities": ["dummy", "swe-2d", "bc-wall", "wet-dry"]})
+        json!({"capabilities": ["dummy", "swe-2d", "bc-wall", "wet-dry", "manning"]})
     );
     assert!(result.stderr.is_empty());
     assert_exit(&workspace.execute(&["capabilities", "--all"]), 2);

@@ -9,9 +9,9 @@ mod strings;
 use std::collections::BTreeSet;
 
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Serialize};
 
-use crate::contract::{ContractError, Count, Index, Label, SafeUint, Timestamp, Version1};
+use crate::contract::{ContractError, Count, Index, Label, SafeUint, Timestamp, Version1, present};
 
 pub use strings::{GitCommit, RelativePath, RunId, Sha256};
 
@@ -265,14 +265,6 @@ impl RunManifest {
             && *warnings == replay.warnings
             && *artefacts == replay.artefacts
     }
-}
-
-fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
-where
-    D: Deserializer<'de>,
-    T: Deserialize<'de>,
-{
-    T::deserialize(deserializer).map(Some)
 }
 
 fn validate_paths<'a>(paths: impl Iterator<Item = &'a RelativePath>) -> Result<(), ContractError> {

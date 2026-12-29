@@ -186,11 +186,17 @@ pub fn run_report(
                 ));
             }
         }
+        let replay = result
+            .input_replay
+            .as_ref()
+            .map_or_else(String::new, |replay| {
+                format!(",\n      \"input_replay\": {}", serde_json::json!(replay))
+            });
         items.push(format!(
             "    {{\n      \"id\": {},\n      \"status\": {},\n      \"verdict\": {},\n      \
              \"metrics\": {},\n      \"thresholds\": [{}],\n      \"duration_s\": {},\n      \
              \"reason\": {},\n      \"missing_capabilities\": {},\n      \"runs\": {},\n      \
-             \"trace_controls\": {}\n    }}",
+             \"trace_controls\": {}{replay}\n    }}",
             js(&c.id),
             js(&c.status),
             js(result.verdict),

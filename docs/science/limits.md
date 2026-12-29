@@ -30,7 +30,7 @@ These limitations follow from the assumptions in sections 3 and 4 of the [2D mod
 | P-1 | Hydrostatic pressure | Nonhydrostatic pressure over the crest of a weir, levee or spillway can bias the stage-discharge relationship. The model cannot represent an undular hydraulic jump. | Expected |
 | P-2 | Depth-uniform velocity and no horizontal turbulence | Recirculation behind obstacles and currents in bends are qualitative. | Expected |
 | P-3 | Moderate slopes | Neglected terms scale with the square of the slope. As a geometric guide, vertical depth and thickness normal to the bed differ by 0.5% at a 10% slope and 4.2% at a 30% slope. Hydraulic error has yet to be measured. | Expected (assumption) |
-| P-4 | Fixed bed and constant Manning roughness | The model omits breach widening, bed erosion and the flattening of vegetation. | Expected |
+| P-4 | Fixed bed and time-independent Manning roughness | Roughness may vary by zone. A cited source does not establish local suitability. The model omits breach widening, bed erosion and the flattening of vegetation. | Expected |
 | P-5 | One free-surface elevation per point | The model excludes pressurized flow under bridges or through culverts. | Expected |
 | P-6 | Wave front over a dry bed | In Ritter's problem, the bed is flat, dry and frictionless and the upstream water is initially at rest. The model front advances at twice the upstream wave speed. With friction, front speed depends on the Manning coefficient near the front, where Manning's law itself breaks down. R0 reports measure numerical error against the model solution. They give no estimate of the discrepancy from a real front. | Expected |
 

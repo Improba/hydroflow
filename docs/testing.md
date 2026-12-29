@@ -134,6 +134,11 @@ A new key permits a cold check without evicting other runs. A cache miss
 never bypasses lint, policy or unit tests. Use an empty target directory
 to check compilation locally with `CARGO_TARGET_DIR=$(mktemp -d) scripts/ci.sh rust`.
 
+The CI profile optimizes the numerical kernel, `libm` and the independent
+`xtask` verifier. The latter decodes every state, including dense friction
+runs, under the same smoke budget. The [shoreline timings](../validation/reports/gates/d1/shoreline/README.md)
+precede the verifier and math-library optimization.
+
 The `front` job starts without a restored npm cache. It runs a locked installation,
 checks generated types against OpenAPI, type-checks the TypeScript sources including React TSX,
 runs ESLint, checks hook order and effect dependencies with Oxlint and runs

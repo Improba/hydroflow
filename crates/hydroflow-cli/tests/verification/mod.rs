@@ -202,3 +202,62 @@ fn trace_projects_initial_momentum_without_clipping_depth() {
         assert_eq!(read_word(&mut reader), value.to_le_bytes());
     }
 }
+
+fn one_step_fields(study: &Value) -> (f64, [f64; 12]) {
+    let workspace = Workspace::new();
+    write_study(&workspace, study);
+    let summary = output_json(&verify(&workspace), 0);
+    assert_eq!(summary["steps"], 1);
+    let trace = fs::read(workspace.0.join("trace output/trace.bin")).unwrap();
+    let stride = 16 + 12 * 8;
+    assert_eq!(trace.len(), 2 * stride);
+    let mut record = &trace[stride..];
+    assert_eq!(u64::from_le_bytes(read_word(&mut record)), 1);
+    let dt = f64::from_le_bytes(read_word(&mut record));
+    (
+        dt,
+        std::array::from_fn(|_| f64::from_le_bytes(read_word(&mut record))),
+    )
+}
+
+#[test]
+fn zonal_friction_closes_the_implicit_balance_against_the_frictionless_trace() {
+    let mut study = wet_study(json!({"steps": 1}));
+    let (dt, before) = one_step_fields(&study);
+    study["manning"] = json!({
+        "default": {"n": 0.03, "source": "synthetic background"},
+        "zones": [
+            {"n": 0.0, "source": "frictionless control"},
+            {"n": 0.08, "source": "synthetic strip"}
+        ],
+        "zone_ids": [2, 0, 1, 2]
+    });
+    let (elapsed, after) = one_step_fields(&study);
+    assert_eq!(dt, elapsed);
+    assert_eq!(before[..4], after[..4]);
+    for (i, n) in [0.08, 0.03, 0.0, 0.08].into_iter().enumerate() {
+        let norm = after[4 + i].hypot(after[8 + i]);
+        let drag = dt * 9.81 * n * n * norm / after[i].powf(7.0 / 3.0);
+        for k in [4 + i, 8 + i] {
+            if n == 0.0 {
+                assert_eq!(before[k].to_bits(), after[k].to_bits());
+            } else {
+                assert!(after[k].abs() < before[k].abs());
+                let residual = (after[k] * (1.0 + drag) - before[k]).abs();
+                assert!(residual <= 16.0 * f64::EPSILON * before[k].abs());
+            }
+        }
+    }
+}
+
+#[test]
+fn rejects_missing_friction_provenance_before_creating_a_trace() {
+    let workspace = Workspace::new();
+    let mut study = wet_study(json!({"steps": 1}));
+    study["manning"] = json!({
+        "default": {"n": 0.03, "source": " "}, "zone_ids": [], "zones": []
+    });
+    write_study(&workspace, &study);
+    diagnostic(&verify(&workspace), 3, "source");
+    assert!(!workspace.0.join("trace output").exists());
+}
