@@ -1,0 +1,137 @@
+{
+  "purpose": "R0 review-only migration",
+  "archive_sha256": {
+    "seuils/audit-seuils2.txt": "6a44f50e67603a87287f8180a05421ae3e545680839a69578df23a6f1e66d8d0",
+    "threshold-review/targeted-replay.json": "2574b2bc0b2ad191a6fc7059c1c293f4b3c95e353e903336dd90ac933ba100bb"
+  },
+  "migration_patch_sha256": "3a105846fd4cb2ce0560ec1e13073668faa734b6630a627daba74f5ca1052e08",
+  "cases": {
+    "a05-rupture-fond-mouille": {
+      "source_sha256": "5c2b1092fe447108c6186b2fabbf9a4584e0d2e50de6a7ef8b45754b58acb333",
+      "setup_sha256": "19e667af23ddbea6fc85043df511db039cb4ec4f1edb344d89babcf89f179758",
+      "accuracy_class": "non-negotiable",
+      "companion": "a05-rupture-fond-mouille-invariants",
+      "companion_class": "non-negotiable",
+      "profile": "smoke",
+      "status": "draft",
+      "exact_checks": {
+        "transposition": {
+          "candidate": 1e-14,
+          "status": "unfrozen",
+          "nominal": 0.0,
+          "fault": 0.00041105936728984597,
+          "fault_key": "injected_one_cell_shift",
+          "basis": "floating-point"
+        }
+      }
+    },
+    "a06-rupture-fond-sec": {
+      "source_sha256": "678df48b11bbd64f7b60b0a866463d08fa3dbf089b671108b888be5cfd01aaaf",
+      "setup_sha256": "0ac461631ad0a186cfc7853a0383cdaebc48dd5fcf5d983f0940fb9197bedaf2",
+      "accuracy_class": "non-negotiable",
+      "companion": "a06-rupture-fond-sec-invariants",
+      "companion_class": "non-negotiable",
+      "profile": "smoke",
+      "status": "draft",
+      "exact_checks": {
+        "min-depth": {
+          "candidate": 0.0,
+          "status": "unfrozen",
+          "nominal": 0.0,
+          "fault": 1e-06,
+          "fault_key": "injected_negative_depth",
+          "basis": "floating-point"
+        },
+        "transposition": {
+          "candidate": 1e-14,
+          "status": "unfrozen",
+          "nominal": 0.0,
+          "fault": 7.842964304626953e-05,
+          "fault_key": "injected_one_cell_shift",
+          "basis": "floating-point"
+        }
+      }
+    },
+    "a10-mise-au-repos": {
+      "source_sha256": "2de31fe22e9d8a571a8d1632bdecfe2aca2a217c854066b5b94a80a50d176cf6",
+      "setup_sha256": "0b223981de29f26e90d04f1aa7c7e5546691c9405e4a39eaf58beb9c12340829",
+      "accuracy_class": "non-negotiable",
+      "companion": "a10-mise-au-repos-invariants",
+      "companion_class": "non-negotiable",
+      "profile": "smoke",
+      "status": "draft",
+      "exact_checks": {
+        "sign-changes": {
+          "candidate": 0.0,
+          "status": "unfrozen",
+          "nominal": 0,
+          "fault": 32,
+          "fault_key": "injected_flipped_friction_sign",
+          "basis": "floating-point"
+        }
+      }
+    },
+    "a11-thacker-plan": {
+      "source_sha256": "00d7dbf5c5d02971a502a1a8cbee6a4f54a58108eb5001b7a335255f93f06782",
+      "setup_sha256": "d7aa186b79fedd5ff1273ef1a84de270022d942c93e81ea19fe9d53373780f66",
+      "accuracy_class": "pre-registered",
+      "companion": "a11-thacker-plan-invariants",
+      "companion_class": "non-negotiable",
+      "profile": "smoke",
+      "status": "draft",
+      "exact_checks": {
+        "volume-drift": {
+          "candidate": 1e-12,
+          "status": "unfrozen",
+          "nominal": 1.447505775030507e-16,
+          "fault": 0.0010104002896500581,
+          "fault_key": "injected_one_cell_mass_loss",
+          "basis": "floating-point"
+        },
+        "min-depth": {
+          "candidate": 0.0,
+          "status": "unfrozen",
+          "nominal": 0.0,
+          "fault": 1e-06,
+          "fault_key": "injected_negative_depth",
+          "basis": "floating-point"
+        }
+      }
+    },
+    "l02-thacker-dix-periodes": {
+      "source_sha256": "4d6da6b56e027415aaa9688252e6320d831e89c16c082e68a50ad1bda0c051ea",
+      "setup_sha256": "c5a6a14c6fa4a08c17d1aafdff9df8dd61cded9b05314b4525011c8e2f81c37a",
+      "accuracy_class": "pre-registered",
+      "companion": "l02-thacker-dix-periodes-invariants",
+      "companion_class": "non-negotiable",
+      "profile": "standard",
+      "status": "draft",
+      "exact_checks": {
+        "volume-drift-planar": {
+          "candidate": null,
+          "status": "pending",
+          "reason": "No historical cap for this setup"
+        },
+        "volume-drift-radial": {
+          "candidate": null,
+          "status": "pending",
+          "reason": "No historical cap for this setup"
+        }
+      }
+    }
+  },
+  "xtask_dry_run": {
+    "draft_cases": 33,
+    "git_tracking_checked": false,
+    "matrix_checked": true,
+    "lockfile_preserved": true,
+    "profiles_checked": [
+      "smoke",
+      "standard"
+    ],
+    "negative_checks": [
+      "floating-point accuracy threshold rejected",
+      "optional invariant rejected"
+    ]
+  }
+}

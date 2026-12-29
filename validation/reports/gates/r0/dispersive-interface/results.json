@@ -1,0 +1,416 @@
+{
+  "bands": [
+    {
+      "v": -0.2,
+      "reflected_power_ratio": 2.93744328816e-06,
+      "transmitted_power_ratio": 0.999957416369,
+      "work_ratio": -3.96461881988e-05,
+      "transmitted_share_excluded_by_exact_bound": 0.0,
+      "relative_probe_rms_error": 0.000577581430953,
+      "tones": [
+        {
+          "sigma": 0.95,
+          "k_incident": 0.864402162274,
+          "k_right_real": [
+            -1.81949056042,
+            0.864480414314
+          ],
+          "k_transmitted": [
+            0.864480414314
+          ],
+          "transmitted_power_ratio": [
+            0.999979650155
+          ],
+          "reflected_power_ratio": 3.55449689539e-07,
+          "work_ratio": -1.99943954092e-05,
+          "probe_gain": 1.00028858581,
+          "probe_phase_turns": -1.47251574974e-06
+        },
+        {
+          "sigma": 1.0,
+          "k_incident": 0.918559059325,
+          "k_right_real": [
+            -2.05914908282,
+            0.918675755238
+          ],
+          "k_transmitted": [
+            0.918675755238
+          ],
+          "transmitted_power_ratio": [
+            0.999970870433
+          ],
+          "reflected_power_ratio": 9.24751512159e-07,
+          "work_ratio": -2.8204815712e-05,
+          "probe_gain": 1.00040142929,
+          "probe_phase_turns": -2.11930143779e-06
+        },
+        {
+          "sigma": 1.05,
+          "k_incident": 0.97410689294,
+          "k_right_real": [
+            -2.35565783055,
+            0.974278050109
+          ],
+          "k_transmitted": [
+            0.974278050109
+          ],
+          "transmitted_power_ratio": [
+            0.999958627176
+          ],
+          "reflected_power_ratio": 2.36477073319e-06,
+          "work_ratio": -3.90080534453e-05,
+          "probe_gain": 1.00054975613,
+          "probe_phase_turns": -2.97933912817e-06
+        },
+        {
+          "sigma": 1.1,
+          "k_incident": 1.03111897896,
+          "k_right_real": [
+            -2.7348984441,
+            1.03136621753
+          ],
+          "k_transmitted": [
+            1.03136621753
+          ],
+          "transmitted_power_ratio": [
+            0.99994141464
+          ],
+          "reflected_power_ratio": 5.87914429699e-06,
+          "work_ratio": -5.27062157548e-05,
+          "probe_gain": 1.00074194438,
+          "probe_phase_turns": -4.09542218737e-06
+        },
+        {
+          "sigma": 1.15,
+          "k_incident": 1.0896648961,
+          "k_right_real": [
+            -3.24197853317,
+            1.09001703721
+          ],
+          "k_transmitted": [
+            1.09001703721
+          ],
+          "transmitted_power_ratio": [
+            0.999916850375
+          ],
+          "reflected_power_ratio": 1.40402158903e-05,
+          "work_ratio": -6.91094086463e-05,
+          "probe_gain": 1.00098742735,
+          "probe_phase_turns": -5.5173599184e-06
+        }
+      ]
+    },
+    {
+      "v": 0.0,
+      "reflected_power_ratio": 3.01496080251e-07,
+      "transmitted_power_ratio": 0.999999698504,
+      "work_ratio": 0.0,
+      "transmitted_share_excluded_by_exact_bound": 0.0,
+      "relative_probe_rms_error": 0.00349539475029,
+      "tones": [
+        {
+          "sigma": 0.95,
+          "k_incident": 1.11780266945,
+          "k_right_real": [
+            -1.11834820607,
+            1.11834820607
+          ],
+          "k_transmitted": [
+            1.11834820607
+          ],
+          "transmitted_power_ratio": [
+            0.999999940482
+          ],
+          "reflected_power_ratio": 5.95176293321e-08,
+          "work_ratio": 0.0,
+          "probe_gain": 1.00158583768,
+          "probe_phase_turns": -1.21324918002e-05
+        },
+        {
+          "sigma": 1.0,
+          "k_incident": 1.19882068864,
+          "k_right_real": [
+            -1.19967837704,
+            1.19967837704
+          ],
+          "k_transmitted": [
+            1.19967837704
+          ],
+          "transmitted_power_ratio": [
+            0.999999872127
+          ],
+          "reflected_power_ratio": 1.27873326438e-07,
+          "work_ratio": 0.0,
+          "probe_gain": 1.00229633903,
+          "probe_phase_turns": -1.87091882373e-05
+        },
+        {
+          "sigma": 1.05,
+          "k_incident": 1.28384841469,
+          "k_right_real": [
+            -1.28517684243,
+            1.28517684243
+          ],
+          "k_transmitted": [
+            1.28517684243
+          ],
+          "transmitted_power_ratio": [
+            0.999999732614
+          ],
+          "reflected_power_ratio": 2.67386286443e-07,
+          "work_ratio": 0.0,
+          "probe_gain": 1.00327503763,
+          "probe_phase_turns": -2.83855562918e-05
+        },
+        {
+          "sigma": 1.1,
+          "k_incident": 1.37317051953,
+          "k_right_real": [
+            -1.3751991151,
+            1.3751991151
+          ],
+          "k_transmitted": [
+            1.3751991151
+          ],
+          "transmitted_power_ratio": [
+            0.999999455196
+          ],
+          "reflected_power_ratio": 5.44804474537e-07,
+          "work_ratio": 0.0,
+          "probe_gain": 1.00460248099,
+          "probe_phase_turns": -4.24147122452e-05
+        },
+        {
+          "sigma": 1.15,
+          "k_incident": 1.46704509107,
+          "k_right_real": [
+            -1.47010061518,
+            1.47010061518
+          ],
+          "k_transmitted": [
+            1.47010061518
+          ],
+          "transmitted_power_ratio": [
+            0.999998917768
+          ],
+          "reflected_power_ratio": 1.08223218984e-06,
+          "work_ratio": 0.0,
+          "probe_gain": 1.00637414097,
+          "probe_phase_turns": -6.24647956313e-05
+        }
+      ]
+    },
+    {
+      "v": 0.2,
+      "reflected_power_ratio": 8.8472436618e-07,
+      "transmitted_power_ratio": 1.01224347614,
+      "work_ratio": 0.0122443608606,
+      "transmitted_share_excluded_by_exact_bound": 0.0,
+      "relative_probe_rms_error": 0.142672480755,
+      "tones": [
+        {
+          "sigma": 0.95,
+          "k_incident": 1.80021983961,
+          "k_right_real": [
+            -0.864480414314,
+            1.81949056042
+          ],
+          "k_transmitted": [
+            1.81949056042
+          ],
+          "transmitted_power_ratio": [
+            1.00294178456
+          ],
+          "reflected_power_ratio": 1.25078333035e-07,
+          "work_ratio": 0.00294190964223,
+          "probe_gain": 1.03568773748,
+          "probe_phase_turns": -0.000211127580295
+        },
+        {
+          "sigma": 1.0,
+          "k_incident": 2.01884211834,
+          "k_right_real": [
+            -0.918675755238,
+            2.05914908282
+          ],
+          "k_transmitted": [
+            2.05914908282
+          ],
+          "transmitted_power_ratio": [
+            1.0057421392
+          ],
+          "reflected_power_ratio": 3.12695143495e-07,
+          "work_ratio": 0.00574245189821,
+          "probe_gain": 1.06486360955,
+          "probe_phase_turns": -0.000385784097304
+        },
+        {
+          "sigma": 1.05,
+          "k_incident": 2.27078006742,
+          "k_right_real": [
+            -0.974278050109,
+            2.35565783055
+          ],
+          "k_transmitted": [
+            2.35565783055
+          ],
+          "transmitted_power_ratio": [
+            1.01128440624
+          ],
+          "reflected_power_ratio": 7.64393427253e-07,
+          "work_ratio": 0.011285170632,
+          "probe_gain": 1.1175308852,
+          "probe_phase_turns": -0.000747387820442
+        },
+        {
+          "sigma": 1.1,
+          "k_incident": 2.55666870375,
+          "k_right_real": [
+            -1.03136621753,
+            2.7348984441
+          ],
+          "k_transmitted": [
+            2.7348984441
+          ],
+          "transmitted_power_ratio": [
+            1.02211868112
+          ],
+          "reflected_power_ratio": 1.80884224806e-06,
+          "work_ratio": 0.0221204899609,
+          "probe_gain": 1.21113835473,
+          "probe_phase_turns": -0.00162520253585
+        },
+        {
+          "sigma": 1.15,
+          "k_incident": 2.87211457414,
+          "k_right_real": [
+            -1.09001703721,
+            3.24197853317
+          ],
+          "k_transmitted": [
+            3.24197853317
+          ],
+          "transmitted_power_ratio": [
+            1.04288921434
+          ],
+          "reflected_power_ratio": 4.10185683662e-06,
+          "work_ratio": 0.0428933162006,
+          "probe_gain": 1.37664016534,
+          "probe_phase_turns": -0.00399192146574
+        }
+      ]
+    },
+    {
+      "v": 0.23,
+      "reflected_power_ratio": 5.54311858296e-06,
+      "transmitted_power_ratio": 1.73641420028,
+      "work_ratio": 0.736419743395,
+      "transmitted_share_excluded_by_exact_bound": 0.490244995505,
+      "relative_probe_rms_error": 3.19509229151,
+      "tones": [
+        {
+          "sigma": 0.95,
+          "k_incident": 2.07779757703,
+          "k_right_real": [
+            -0.837745382836,
+            2.13600643963
+          ],
+          "k_transmitted": [
+            2.13600643963
+          ],
+          "transmitted_power_ratio": [
+            1.00937565905
+          ],
+          "reflected_power_ratio": 2.19440508376e-07,
+          "work_ratio": 0.00937587849442,
+          "probe_gain": 1.09546338969,
+          "probe_phase_turns": 1.98539229827e-05
+        },
+        {
+          "sigma": 1.0,
+          "k_incident": 2.39098648022,
+          "k_right_real": [
+            -0.889579140876,
+            2.54238101493,
+            14.2432222653,
+            16.3047044082
+          ],
+          "k_transmitted": [
+            2.54238101493,
+            16.3047044082
+          ],
+          "transmitted_power_ratio": [
+            1.02050844896,
+            0.00586378211605
+          ],
+          "reflected_power_ratio": 6.52495404021e-07,
+          "work_ratio": 0.0263728835671,
+          "probe_gain": 1.80142195439,
+          "probe_phase_turns": 0.0178188817265
+        },
+        {
+          "sigma": 1.05,
+          "k_incident": 2.76093278198,
+          "k_right_real": [
+            -0.942652353191,
+            3.19239136313,
+            8.88323378267,
+            22.679950049
+          ],
+          "k_transmitted": [
+            3.19239136313,
+            22.679950049
+          ],
+          "transmitted_power_ratio": [
+            1.00605743545,
+            0.185542404287
+          ],
+          "reflected_power_ratio": 2.51971077819e-06,
+          "work_ratio": 0.191602359447,
+          "probe_gain": 1.45806627443,
+          "probe_phase_turns": 0.157355209236
+        },
+        {
+          "sigma": 1.1,
+          "k_incident": 3.1758790258,
+          "k_right_real": [
+            -0.997032041608,
+            26.2151570067
+          ],
+          "k_transmitted": [
+            26.2151570067
+          ],
+          "transmitted_power_ratio": [
+            3.89477975755
+          ],
+          "reflected_power_ratio": 1.85505279912e-05,
+          "work_ratio": 2.89479830807,
+          "probe_gain": 5.35829397937,
+          "probe_phase_turns": -0.411950247544
+        },
+        {
+          "sigma": 1.15,
+          "k_incident": 3.61348981008,
+          "k_right_real": [
+            -1.05278330307,
+            29.1815902492
+          ],
+          "k_transmitted": [
+            29.1815902492
+          ],
+          "transmitted_power_ratio": [
+            3.96818277523
+          ],
+          "reflected_power_ratio": 2.26366456123e-05,
+          "work_ratio": 2.96820541188,
+          "probe_gain": 5.01516982274,
+          "probe_phase_turns": -0.277392514048
+        }
+      ]
+    }
+  ],
+  "fixed_face_control_at_v_023_sigma_105": {
+    "mass_jump_amplitude": 0.426204619296,
+    "relative_unexplained_power": 2.63931561261
+  }
+}

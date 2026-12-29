@@ -25,6 +25,19 @@ verifiable. Use these English accounts to interpret them.
 | Is the A12 candidate supported on its actual grids? | [Conditional finite-grid proof](order-certificate/README.md) for identical rows and specified arithmetic |
 | Do orders transfer from a smooth wave to a shock? | [Wet shock](wet-shock/README.md) and [the dry-front cutoff](ritter-tail/README.md) require distinct arguments |
 
+## Follow-up evidence
+
+- [Readiness audit](readiness/README.md) and [mixed invariants](mixed-invariants/README.md).
+  The promotion and split run in disposable copies. Their diagnostics describe the original drafts.
+- [Dry-front depth bound](dry-front/README.md), [steady vortex orders](vortex-orders/README.md)
+  and [random-bed budgets](random-invariants/README.md). Each states its arithmetic assumptions.
+- [Every fixed step on the dry strip](step-coverage/README.md). The variable-step output misses one state.
+- [Moving dispersive interface](dispersive-interface/README.md). Low reflection can coexist with
+  substantial work and physically excluded transmitted waves.
+- [Steady stations](steady-profiles/README.md), [dam-break profiles](transient-profiles/README.md)
+  and [district and weir records](measurement-coverage/README.md). Check the direction of the survey
+  before choosing a boundary. Keep prescribed observations out of the score.
+
 ## Replaying the original 26-case audit
 
 The original corpus review deliberately checks the exact inventory, case files,
