@@ -16,7 +16,7 @@ See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
-| D1-1 | Connect the existing runner, add the stub control and start measurements | D0 and section 3 entry conditions | pending | |
+| D1-1 | Connect the existing runner, add the stub control and start measurements | D0 and section 3 entry conditions | in progress | `feat/lot/runner` |
 | D1-2 | Implement the wet-bed single-threaded kernel and study schema | D1-1 | pending | |
 | D1-3 | Add dry-front handling, positivity checks and sensitivity evidence | D1-2 | pending | |
 | D1-4 | Add closed-form Manning friction and zonal input | D1-3 | pending | |

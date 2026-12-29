@@ -411,3 +411,15 @@ mod stops {
         }
     }
 }
+
+#[test]
+fn discovery_reports_only_real_capabilities_without_enabling_controls() {
+    let workspace = Workspace::new();
+    let result = workspace.execute(&["capabilities"]);
+    assert_eq!(output_json(&result, 0), json!({"capabilities": ["dummy"]}));
+    assert!(result.stderr.is_empty());
+    assert_exit(&workspace.execute(&["capabilities", "--all"]), 2);
+    assert_exit(&workspace.execute(&["control-smoke"]), 2);
+    assert_exit(&workspace.in_root(&["capabilities"]), 2);
+    assert!(!workspace.0.join("run records").exists());
+}

@@ -70,6 +70,8 @@ case "$CARGO_TARGET_DIR" in
     *) target_dir="$root/$CARGO_TARGET_DIR" ;;
 esac
 xtask="$target_dir/$target_profile/xtask"
+cli="$target_dir/$target_profile/hydroflow"
+worker="$target_dir/$target_profile/hydroflow-runner"
 cargo_bin="$(command -v cargo || true)"
 if [ -z "$cargo_bin" ] && [ -n "${HOME:-}" ] && [ -x "$HOME/.cargo/bin/cargo" ]; then
     PATH="$HOME/.cargo/bin:$PATH"
@@ -104,12 +106,19 @@ unset HYDROFLOW_XTASK_VALIDATED_INPUTS_SHA256
 if [ -n "$cargo_bin" ]; then
     command -v python3 >/dev/null || fail "python3 introuvable : calcul de l'empreinte des sources impossible"
     expected="$(source_digest)"
+    packages=(-p xtask)
+    if [ "$list" -eq 0 ]; then
+        packages+=(-p hydroflow-cli -p hydroflow-app)
+    fi
     HYDROFLOW_XTASK_BUILD_INPUTS_SHA256="$expected" \
-        "$cargo_bin" build --quiet --profile "$cargo_profile" --locked -p xtask
+        "$cargo_bin" build --quiet --profile "$cargo_profile" --locked "${packages[@]}"
     if [[ "$("$xtask" --build-inputs-sha256)" != "$expected" || "$(source_digest)" != "$expected" ]]; then
         fail "le binaire xtask ne correspond pas au contenu des sources"
     fi
     export HYDROFLOW_XTASK_VALIDATED_INPUTS_SHA256="$expected"
+    if [ "$list" -eq 0 ] && [[ ! -x "$cli" || ! -x "$worker" ]]; then
+        fail "the scientific run needs the CLI and its companion worker in $target_dir/$target_profile"
+    fi
 elif [ -x "$xtask" ]; then
     echo "validate.sh : cargo introuvable, binaire non reconstruit, à ne pas employer pour une" \
         "preuve de porte" >&2
@@ -125,7 +134,7 @@ if [ "$list" -eq 1 ]; then
     fi
     exec "$xtask" list
 fi
-if [ -n "$case_id" ]; then
-    exec "$xtask" run "$profile" --case "$case_id"
-fi
-exec "$xtask" run "$profile"
+args=(run "$profile")
+if [ -n "$case_id" ]; then args+=(--case "$case_id"); fi
+if [[ -x "$cli" && -x "$worker" ]]; then args+=(--cli "$cli"); fi
+exec "$xtask" "${args[@]}"

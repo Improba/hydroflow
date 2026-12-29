@@ -10,6 +10,9 @@ description = "Shared local execution and study operations"
 name = "hydroflow-runner"
 path = "src/main.rs"
 
+[features]
+measure-output = []
+
 [dependencies]
 hydroflow-model = { path = "../hydroflow-model" }
 hydroflow-engine = { path = "../hydroflow-engine" }

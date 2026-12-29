@@ -4,6 +4,13 @@ The CLI runs on Linux and uses a local directory for run records. D0 uses the
 [synthetic dummy model](../architecture/dummy.md). Its outputs have no
 hydraulic interpretation.
 
+## Discover available models
+
+`target/ci/hydroflow capabilities` prints the identifiers supported by this
+engine build without creating a run. At D1 entry the response is
+`{"capabilities":["dummy"]}`. This supports synthetic output only.
+A validation case that requires an unavailable capability cannot pass.
+
 ## Run and compare the example
 
 From the repository root, build the CLI and its runner from the same

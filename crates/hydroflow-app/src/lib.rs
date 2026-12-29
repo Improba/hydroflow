@@ -11,7 +11,7 @@ use std::{fmt, fs, io, path::Path};
 use time::OffsetDateTime;
 
 pub use compare::{Comparison, VariableComparison, compare};
-pub use hydroflow_engine::SYNTHETIC_LABEL;
+pub use hydroflow_engine::{CAPABILITIES, SYNTHETIC_LABEL};
 pub use hydroflow_model as model;
 pub use hydroflow_store::RunArchive;
 pub use launch::LaunchPolicy;
