@@ -1,0 +1,58 @@
+{
+  "eligibleChromeTiming": {
+    "three": {
+      "passes": 3,
+      "animationIntervalMedianMs": 16.7,
+      "animationIntervalP95Ms": [
+        16.7,
+        16.7,
+        16.8
+      ],
+      "animationIntervalWorstMs": 16.8,
+      "firstDisplayMedianMs": 653.8,
+      "firstDisplayPassesMs": [
+        713.2,
+        649.1,
+        653.8
+      ],
+      "afterAnimationMedianProcessPssMiB": 363.1
+    },
+    "deck": {
+      "passes": 3,
+      "animationIntervalMedianMs": 16.7,
+      "animationIntervalP95Ms": [
+        16.8,
+        16.7,
+        16.8
+      ],
+      "animationIntervalWorstMs": 16.8,
+      "firstDisplayMedianMs": 796.2,
+      "firstDisplayPassesMs": [
+        750,
+        796.2,
+        860.6
+      ],
+      "afterAnimationMedianProcessPssMiB": 372.7
+    },
+    "cesium": {
+      "passes": 3,
+      "animationIntervalMedianMs": 16.7,
+      "animationIntervalP95Ms": [
+        16.7,
+        16.8,
+        16.8
+      ],
+      "animationIntervalWorstMs": 16.8,
+      "firstDisplayMedianMs": 914,
+      "firstDisplayPassesMs": [
+        914,
+        885.7,
+        1158.8
+      ],
+      "afterAnimationMedianProcessPssMiB": 375.1
+    }
+  },
+  "desktopRunsWithImage": 6,
+  "desktopRunsWithVerifiedHardware": 0,
+  "softwareTimingExcluded": true
+}

@@ -1,0 +1,71 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "a07-bosse-fluviale"
+title = "Subcritical flow over a bump"
+proves = "From rest, the flow reaches the subcritical steady solution with prescribed inlet discharge and outlet stage at the oracle error level."
+family = "error-level"
+class = "pre-registered"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "bc-wall", "bc-discharge", "bc-level"]
+
+[setup]
+reference_module = "bump"
+reference_case = "subcritical"
+grid = "strip"
+cells_along = 200
+rows_across = 4
+domain_length_m = 25.0
+cell_size_m = 0.125
+domain_width_m = 0.5
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "discharge: prescribe inflow_discharge_m2_s and complete the face state with the outgoing invariant"
+downstream_boundary = "level: prescribe outflow_surface_m, equal to depth over the flat zero bed at the outlet"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
+gravity_m_s2 = 9.81
+bed_formula_m = "z = 0.2 - 0.05*(s - 10)^2 for 8.0 < s < 12.0, z = 0 elsewhere (module bump, function bed)"
+bed_sampling = "cell-center"
+inflow_discharge_m2_s = 4.42
+outflow_surface_m = 2.0
+initial_surface_m = 2.0
+initial_state_rule = "At rest: h = max(0, initial_surface_m - z), zero discharge"
+boundary_treatment = "face-state"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
+friction = "none"
+final_time_rule = "Before freezing the case, the oracle supplies final_time_s. Find the first 10 s check where the relative L1 changes in depth and discharge both fall below 1e-10, then round up to the next 100 s. Run the engine to that prescribed time without applying the stationarity detector inside the engine."
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "delestre2013swashes"
+note = "SWASHES v7 section 3.1.3, analytical bump module in the subcritical regime. Steady cell averages on 200 cells."
+files = [
+  { path = "validation/references/analytic/data/bump_subcritical_200.csv", sha256 = "008f0d8ef31182152f20ce2ed8e8b723efb66294f89958a8402f159d605f724d" },
+]
+
+[[metric]]
+name = "l1-depth"
+description = "Steady depth L1 error on 200 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. Reference: bump_subcritical_200.csv column h."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "max-discharge-deviation"
+description = "Maximum abs(q - 4.42) in m2/s over all cells, rows and both orientations at the final time (limit S-5)."
+unit = "m2/s"
+kind = "scalar"
+observable = "max-discharge-deviation"
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

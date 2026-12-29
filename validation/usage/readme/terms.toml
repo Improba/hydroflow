@@ -1,0 +1,22 @@
+# Proposed editorial limit for the English README. The project already sets the line limit.
+max_sentence_words = 25
+
+# Give the approved plain-language expansion at first mention, or avoid the term.
+# Each entry also covers a regular English plural.
+[terms]
+variant = "a copy of a study with a change"
+"software agent" = "a program that follows instructions to perform a task"
+hydrograph = "a graph of how much water passes a point over time"
+bathymetry = "the shape of the ground under water"
+discharge = "the volume of water passing a point each second"
+mesh = "a set of small areas used for the calculation"
+solver = "a program that calculates how the water moves"
+"boundary condition" = "a rule for water entering or leaving the area"
+"free surface" = "the top of the water where it meets the air"
+"flow rate" = "the volume of water passing a point each second"
+"water balance" = "a check that accounts for water entering, leaving and remaining in the area"
+"probe" = "a point where the study records changes over time"
+"AI" = "artificial intelligence"
+"API" = "a way for programs to exchange instructions and results"
+"CLI" = "a way to control a program by typing commands"
+"MCP" = "a shared way for software agents to use tools"

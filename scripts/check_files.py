@@ -1,4 +1,4 @@
-"""Contrôles des fichiers suivis, depuis la racine du dépôt."""
+"""Check tracked files from the repository root."""
 
 import os
 import subprocess
@@ -17,8 +17,8 @@ def exceptions():
         if not line or line.startswith("#"):
             continue
         name, _, reason = line.partition("\t")
-        if not name or reason not in {"code généré", "verrou de dépendances", "données", "jeu d'essai"}:
-            sys.exit("Exception sans chemin ou motif valide dans .linelimit-allow")
+        if not name or reason not in {"generated code", "dependency lock", "data", "fixture"}:
+            sys.exit("Missing path or invalid reason in .linelimit-allow")
         allowed.add(Path(name))
     return allowed
 
@@ -33,7 +33,7 @@ def check_lines(paths):
         document = path.suffix.lower() in {".md", ".rst", ".adoc"}
         if not document and path in allowed:
             continue
-        # Tout nouveau langage est couvert par défaut, même sans extension.
+        # Include new languages by default, even files without extensions.
         with path.open("rb") as stream:
             if b"\0" in stream.read(8192) and not document:
                 continue
@@ -41,10 +41,10 @@ def check_lines(paths):
             count = sum(1 for _ in stream)
         limit = 150 if head else 500
         if count > limit and (head or not document):
-            print(f"Erreur : {path} contient {count} lignes (maximum {limit})")
+            print(f"Error: {path} contains {count} lines (maximum {limit})")
             errors += 1
         elif count >= 400:
-            print(f"Attention : {path} atteint {count} lignes")
+            print(f"Warning: {path} reaches {count} lines")
     return errors
 
 
@@ -58,7 +58,7 @@ def check_format(paths):
         with path.open(encoding="utf-8") as script:
             for number, line in enumerate(script, 1):
                 if len(line.rstrip("\n").expandtabs()) > 110:
-                    print(f"{path}:{number} dépasse 110 caractères")
+                    print(f"{path}:{number} exceeds 110 characters")
                     errors += 1
     return errors
 
@@ -66,7 +66,7 @@ def check_format(paths):
 def check_secrets(paths):
     bad = [p for p in paths if p.name == ".env" or p.name.startswith(".env.")]
     for path in bad:
-        print(f"Fichier d'environnement suivi par Git : {path}")
+        print(f"Tracked environment file: {path}")
     return len(bad)
 
 

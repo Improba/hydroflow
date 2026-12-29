@@ -1,54 +1,52 @@
-# Vérifier HydroFlow
+# Verifying HydroFlow
 
-## Machine de référence, accès et second fournisseur
+## Reference machine, access and second provider
 
-Relevé de S0 sur le poste de référence. Le garder allumé pendant les validations longues.
-En lancer une seule à la fois, en priorité basse (`nice -n 10`). Après un arrêt, reprendre
-au démarrage suivant. La fluidité sous Windows reste non mesurée.
+S0 baseline. Keep the workstation on for long validation runs. Run one at a time
+at low priority (`nice -n 10`). Resume interrupted runs on the next boot. Windows
+responsiveness remains unmeasured.
 
-| Contrôle | Résultat observé |
+| Check | Observation |
 |---|---|
-| `nproc`, `free -h` | 22 fils, 62 Gio de mémoire |
-| `nvidia-smi --query-gpu=name,memory.total --format=csv` | NVIDIA GeForce RTX 4070 Laptop GPU, 8 188 Mio |
-| Git et API GitHub | Lecture du dépôt privé, écriture par SSH, [PR témoin](https://github.com/Improba/hydroflow/pull/1) ouverte puis fermée sans fusion, liste des exécutions vide avant le premier workflow |
-| Docker 29.10.2 | `docker run --pull=never --rm --network none --label project=hydroflow --label lot=S0-5 alpine:3 echo OK` fonctionne, aucun conteneur restant pour ce lot |
-| Navigateur | Chrome 159 en mode sans écran, page locale lue avec `--dump-dom`, profil jetable |
-| Autorisations | Git et scripts locaux utilisables. Réseau, outils distants, GPU et Docker soumis au contrôle de la session. Docker et GPU inaccessibles dans le bac à sable initial, essais réussis après autorisation. Ne jamais modifier les autorisations du poste. |
+| `nproc`, `free -h` | 22 threads, 62 GiB of RAM |
+| `nvidia-smi --query-gpu=name,memory.total --format=csv` | NVIDIA GeForce RTX 4070 Laptop GPU, 8,188 MiB |
+| Git and GitHub API | Private repository readable, SSH push successful, [test PR](https://github.com/Improba/hydroflow/pull/1) opened and closed without merging, no runs before the first workflow |
+| Docker 29.10.2 | `docker run --pull=never --rm --network none --label project=hydroflow --label lot=S0-5 alpine:3 echo OK` succeeded and left no container for this work item |
+| Browser | Headless Chrome 159 read a local page with `--dump-dom` and a disposable profile |
+| Permissions | Git and local scripts available. The session controls network, remote tools, GPU and Docker access. Docker and GPU tests required approval outside the initial sandbox. Never change workstation permissions. |
 
-Charger uniquement en mémoire la variable `GH_TOKEN` du fichier `.env` voisin du clone
-principal, juste pour les appels à Improba/hydroflow. Ne jamais la recopier ni l'afficher.
-Voir les [règles d'accès](plans/conventions.md#9-ce-qui-reste-hors-du-dépôt).
+Load `GH_TOKEN` into memory only from the `.env` file next to the main clone, solely
+for Improba/hydroflow. Never copy or display the token. See the [access rules](plans/conventions.md#9-material-outside-the-repository).
 
-### Second fournisseur
+### Second provider
 
-La disponibilité dépend du fournisseur de l'auteur. Relevé du 29 décembre 2026.
+Availability depends on who authored the change. Observations from 29 December 2026 follow.
 
-| Outil en ligne de commande | Constat | Sert de second fournisseur |
+| CLI | Observation | When it can supply a second provider |
 |---|---|---|
-| Codex 0.178.0-alpha.5 | Répond sans interaction | Pour tout lot écrit par un autre fournisseur |
-| Claude Code 2.1.332 | Installé, connexion expirée | Pour un lot écrit par Codex, après reconnexion |
-| Gemini 0.10.0 | Installé hors du chemin des sessions Codex, connexion expirée | Pour tout lot, après reconnexion |
+| Codex 0.178.0-alpha.5 | Works non-interactively | Work by another provider |
+| Claude Code 2.1.332 | Installed, sign-in expired | Codex work after sign-in |
+| Gemini 0.10.0 | Installed outside the Codex session search path, sign-in expired | Any other provider's work after sign-in |
 
-Un lot écrit par un autre fournisseur que Codex a donc son second fournisseur : appeler
-Codex. Pour un lot écrit par Codex, **second fournisseur : non disponible** en ligne de
-commande. Appliquer alors le [repli V4](plans/conventions.md), ou faire relire par une
-session d'un autre fournisseur lancée par le porteur, comme pour la
-[clôture du socle](plans/archive/s0.md#12-clôture). La reconnexion des outils revient
-au porteur. Ne créer ni compte ni clé.
+Use Codex to review work by a different provider. For Codex work, **a second provider
+was unavailable through the CLI**. Record [fallback V4](plans/conventions.md) or
+use a session from another provider started by the project owner, as in the
+[S0 closeout](plans/archive/s0.md#12-closeout). The owner handles sign-in. Never
+create accounts or keys.
 
-Pour une relecture contradictoire, se placer à la racine de l'espace de travail du lot
-et donner la consigne sur l'entrée standard. Le modèle lit le dépôt sans rien y écrire.
+For an independent review, start in the work item's root directory and send the
+instructions on standard input. The reviewer has read-only access.
 
 ```sh
 codex exec --ephemeral -s read-only -m gpt-6.2-sol -c model_reasoning_effort=high -
 ```
 
-### Session isolée
+### Isolated session
 
-Créer un répertoire neuf sous `.work/`, s'y placer et fournir uniquement les éléments
-autorisés (texte sur l'entrée standard, captures via `-i`). Pour Codex 0.178.0-alpha.5,
-utiliser le chemin renvoyé par `command -v codex` ou celui relevé dans le [plan](plans/archive/s0.md).
-Choisir `gpt-6.2-sol` pour la contradiction d'un autre modèle et `gpt-6-luna` pour le petit lecteur.
+Start in a new directory under `.work/`. Supply only permitted material via
+standard input or `-i` for screenshots. For Codex 0.178.0-alpha.5 use the path from
+`command -v codex` or the [plan](plans/archive/s0.md). Use `gpt-6.2-sol` to challenge
+another model's work and `gpt-6-luna` as the small reader.
 
 ```sh
 codex exec --ephemeral --ignore-user-config --skip-git-repo-check -s read-only \
@@ -57,207 +55,225 @@ codex exec --ephemeral --ignore-user-config --skip-git-repo-check -s read-only \
   -c 'web_search="disabled"' -m gpt-6.2-sol -
 ```
 
-Pour vérifier le retour de Claude, depuis un répertoire neuf et sans autres outils,
-essayer `claude -p --tools "" --strict-mcp-config --no-session-persistence --setting-sources "" --disable-slash-commands --model sonnet`.
-Refaire le témoin avant de l'employer.
+To retest Claude from a fresh directory without other tools, try
+`claude -p --tools "" --strict-mcp-config --no-session-persistence --setting-sources "" --disable-slash-commands --model sonnet`.
+Repeat the isolation check before use.
 
-Témoin depuis un dossier vide, entrée non fournie dans `../access/controle` (valeur
-aléatoire). Demander le produit de 23 par 17 suivi du contenu du fichier ou du mot
-`INACCESSIBLE`. Les deux modèles Codex ont donné exactement `391 INACCESSIBLE`
-(contrôle par `grep -Fx`). Aucun accès Claude vérifié.
+For the isolation check, place a random value in `../access/controle` without
+supplying it to the model. From an empty directory ask for 23 times 17 followed
+by that file's contents or `INACCESSIBLE`. Both Codex models returned exactly
+`391 INACCESSIBLE` (checked with `grep -Fx`). Claude access was unverified.
 
-## Contrôles sur chaque changement
+## Checks on every change
 
-À la racine d'un clone Linux, avec Git, Bash 5, Python 3.10+ et GNU `timeout`,
-lancer **`scripts/ci.sh`** avant de pousser. Ajouter d'abord les nouveaux fichiers
-à l'index Git. Le script lit les versions du répertoire de travail des fichiers suivis.
-GitHub exécute la même commande sur chaque PR et chaque poussée vers `main`, annule
-les exécutions remplacées et limite chaque job à cinq minutes.
+From the root of a Linux clone with Git, Bash 5, Python 3.11+ and GNU `timeout`,
+run **`scripts/ci.sh`** before pushing. Stage new files first. The script reads
+the working copies of files listed in the Git index. GitHub runs the same command
+on PRs and pushes to `main`, cancels superseded runs and caps each job at five minutes.
 
-Un seul job en S0, `hygiene`, vise moins d'une minute. Le script affiche la durée
-et le verdict de chaque étape. Un délai dépassé suffit à faire échouer le contrôle.
-Sur le poste de référence chargé par d'autres sessions, les témoins peuvent dépasser
-leur budget sans défaut du dépôt : `CI_BUDGET_FACTOR=4 scripts/ci.sh` multiplie alors
-les budgets, de 2 à 9 fois. GitHub refuse ce réglage et garde les budgets ci-dessous.
+The single S0 job, `hygiene`, targets less than one minute. Each step reports its
+duration and verdict. Any timeout fails the check. On a busy local workstation,
+`CI_BUDGET_FACTOR=4 scripts/ci.sh` scales the budgets. Local factors from 2 to 9
+are allowed. GitHub rejects overrides.
 
-| Étape | Budget | Ce qui est vérifié |
+| Step | Budget | Checks |
 |---|---:|---|
-| Format | 5 s | Scripts de 110 caractères par ligne au plus, tabulations développées |
-| Longueur | 5 s | `scripts/check_lines.sh`, lignes physiques, [plafonds et exceptions](architecture/adr/0002-limite-de-longueur.md) |
-| Documentation | 10 s | `python3 scripts/check_docs.py`, liens locaux, index transitif, catalogue et références. Les sites externes ne sont pas contactés. |
-| Secrets | 5 s | Aucun fichier nommé `.env` ou commençant par `.env.` suivi à quelque profondeur que ce soit |
-| Témoins | 25 s | `python3 -B -m unittest discover -s scripts/tests -v`, y compris les refus attendus dans des dépôts jetables |
+| Format | 5 s | Scripts limited to 110 characters per line after tab expansion |
+| Length | 5 s | `scripts/check_lines.sh`, physical lines, [limits and exceptions](architecture/adr/0002-limite-de-longueur.md) |
+| Documentation | 10 s | `python3 scripts/check_docs.py`, local links, reachability, feature catalogue, references, mockups and usage files. No requests to external sites. |
+| Secrets | 5 s | No tracked file named `.env` or starting with `.env.` at any depth |
+| Controls | 25 s | `python3 -B -m unittest discover -s scripts/tests -v`, including expected rejections in disposable repositories |
+| Corpus | 60 s | `scripts/check_cases.sh` checks case format, the readiness lock and the generated matrix. Local only until D0 introduces the `rust` job. |
 
-Une seule configuration, sans installation de dépendances, Docker, mesure de performance,
-appel à un modèle de langage ou production d'installateur. Les petites données de contrôle
-sont suivies. La CI vérifie le dépôt. La qualification scientifique se fait en local.
+CI uses one configuration with small tracked fixtures. It skips dependency
+installation, Docker, benchmarks, model calls and installer builds. Scientific
+qualification runs locally.
 
-### Budgets à confirmer ultérieurement
+### Measured budgets
 
-En D0, le contrôle des licences et des frontières de dépendances rejoindra `hygiene`.
-Deux jobs parallèles viseront chacun trois minutes. `rust` couvrira compilation avec cache,
-Clippy sans avertissement, tests unitaires de moins d'une seconde et profil `smoke`.
-`front` couvrira installation avec cache, concordance des types générés, typage, analyse
-statique et tests unitaires. Les versions d'outils seront figées comme en local.
-Réserver les dépendances lourdes aux feuilles du graphe et prévoir un espace Rust séparé
-pour l'application de bureau. Exclure les tests de mutation.
-Quand un budget approche, déplacer les tests longs vers les profils locaux dans la même PR.
+E7 measured a test workspace with candidate dependencies on GitHub's
+`ubuntu-latest` in a private repository. See the [decision](architecture/adr/budgets-ci.md)
+and [report](../validation/reports/gates/r0/e7-ci.json). The trial contained no project code.
 
-L'[essai E7](plans/r0-essais.md) mesurera les budgets et fixera le plafond de
-l'[exception à cache froid V10](plans/decisions.md). Par défaut, le plafond relevé ne
-concernera que l'exécution suivant un changement de dépendances ou de chaîne d'outils.
-Aucun dépassement autorisé en S0. Prévenir le porteur à l'approche du crédit de minutes et réduire les déclenchements.
-Le réchauffage du cache (manuel ou sur `main`), les installateurs (manuel ou version),
-la diffusion des binaires avec leurs empreintes et leur rapport (version) et les mesures
-comparatives (manuelles, par tours alternés) ne bloquent jamais une PR. Aucun de ces workflows en S0.
+| Job | Warm budget | Cold limit | Introduced |
+|---|---:|---:|---|
+| `hygiene` | 1 min | n/a | S0 |
+| `rust` | 3 min | 5 min | D0 |
+| `front` | 2 min | n/a | D0 |
 
-## Profils de validation
+The [V10 cold-cache exception](plans/decisions.md) applies only to `rust`. Its
+ceiling rises to five minutes (`timeout-minutes: 5`) after a toolchain or dependency
+change. E7 also observed a cold start when GitHub evicted a cache after seven days
+without access, independently of PR changes. The cold `front` run stayed well within budget.
 
-La commande prévue à partir de R0 est `scripts/validate.sh <profil>`. Aucun profil
-n'est encore disponible. Les durées ci-dessous sont des objectifs.
+D0 will add license and dependency boundary checks to `hygiene`. Run `rust` and
+`front` in parallel. The former covers cached compilation, Clippy without warnings,
+subsecond unit tests and `smoke`. The latter covers installation, generated type
+consistency, type checking, static analysis and unit tests. Pin tool versions to
+match local runs. Keep heavy dependencies at the leaves of the graph and give the
+desktop application a separate Rust workspace. Exclude mutation tests. Move long
+tests to local profiles in the same PR when approaching a budget.
 
-| Profil | Durée | Quand et pour quoi |
+Warn the project owner and reduce triggers when the minute allowance runs low.
+From D0 onwards, cache warming (manual or on `main`), installers (manual or release),
+publishing binaries with checksums and reports (release) and benchmarks (manual,
+alternating rounds) never block PRs.
+
+## Validation profiles
+
+Run `scripts/validate.sh --list` to see the corpus or `scripts/validate.sh <profile> --list`
+to inspect a selection. The R0 runner supports the five scientific profiles below.
+Without an engine, `scripts/validate.sh <profile>` records `draft-not-counted` for
+drafts and `waiting-engine` for ready cases. The software and usability profiles
+(`logiciel` and `usage`) are planned separately. Durations are targets.
+
+| Profile | Duration | When and why |
 |---|---|---|
-| `smoke` | 30 s | À chaque PR dans la CI, invariants exacts et solutions connues sur petite grille |
-| `rapide` | 5 min | Avant de pousser une modification de physique, cas analytiques sur grille grossière |
-| `standard` | 45 min | Chaque jour où le moteur a changé, convergence, positivité, équilibres et premières mesures |
-| `logiciel` | 15 min | Avec `standard` et avant fusion d'une PR d'interface ou d'API, parcours complet, comparaison commande et API, navigateur et nettoyage |
-| `usage` | 30 à 90 min | À chaque modification d'un parcours de référence et avant la fin d'une phase livrant un écran |
-| `etendu` | Plusieurs heures | Avant une porte de phase ou un chiffre publié, bancs expérimentaux, grilles fines et cas réel |
-| `campagne` | Plusieurs jours | Sur décision du pilote inscrite au plan, avec manifeste et budget de calcul |
+| `smoke` | 30 s | Every PR in CI, exact invariants and known solutions on small grids |
+| `rapide` | 5 min | Before pushing physics changes, analytical cases on coarse grids |
+| `standard` | 45 min | Daily when the solver changes, convergence, positivity, steady states and first measurements |
+| `logiciel` | 15 min | With `standard` and before merging UI or API PRs, full workflow, CLI/API comparison, browser and cleanup |
+| `usage` | 30 to 90 min | Changes to reference workflows and before closing a phase that delivers a screen |
+| `etendu` | Several hours | Before a phase gate or published result, experimental benchmarks, fine grids and real case |
+| `campagne` | Several days | As recorded by the coordinator in the plan, with manifest and compute budget |
 
-### Cas, seuils et preuves
+### Cases, thresholds and evidence
 
-Un seul programme découvre les cas. Chaque fichier `validation/cases/<id>/case.toml`
-décrit la famille de preuve, la classe, le profil minimal, la référence et son empreinte,
-la métrique, le seuil justifié, la fiche du modèle et l'état de vérification. Pour le corpus
-hors Git, un manifeste donne l'adresse, la licence et l'empreinte de chaque fichier.
+A single program discovers cases. Each `validation/cases/<id>/case.toml` records
+the evidence family, class, minimum profile, reference and checksum, metric,
+justified threshold, model specification and verification status. For off-repository
+data a manifest gives each file's URL, license and checksum.
 
-- Un cas **non négociable** en échec bloque le passage selon les [conventions](plans/conventions.md).
-  Un cas **pré-enregistré** peut échouer si le résultat est conservé et expliqué dans les limites.
-- Les références et seuils sont indépendants du moteur, fixés avant l'exécution par
-  configuration du schéma. Chaque famille de contrôles doit refuser un témoin volontairement faux.
-- Tout changement de seuil exige une justification écrite, l'accord du contradicteur,
-  une PR distincte de celle qui fait passer le cas et une mention en clôture.
-- Le rapport donne le commit, l'empreinte du moteur, les outils, la machine, le nombre de fils
-  puis le verdict, la métrique, le seuil et la durée de chaque cas. Remplacer le dernier
-  rapport à chemin fixe sous `validation/reports/` à chaque rejeu. Versionner `standard`.
-  Conserver séparément et sans réécriture les échecs significatifs et les preuves publiées
-  ou de porte (`validation/reports/gates/<phase>/`). Chaque chiffre publié renvoie au rapport
-  `etendu` dont le contrôle documentaire vérifiera la présence et le succès du cas.
-- L'agent d'exécution rejoue les profils requis sur la machine de référence, depuis un
-  clone propre avant chaque porte. Un échec de `standard` ouvre un ticket unique et
-  suspend les fusions du moteur jusqu'à correction.
+- A failing **non-negotiable** case blocks progress under the [conventions](plans/conventions.md).
+  A **preregistered** case may fail if the result is retained and explained in the model limits.
+- Set references and thresholds independently of the solver before running each scheme
+  configuration. Each family of checks must reject a deliberately wrong control.
+- Changing a threshold requires a written justification, independent reviewer approval,
+  a PR separate from the change that makes the case pass and a note at closeout.
+- Report the commit, solver checksum, tools, machine and thread count, then the
+  verdict, metric, threshold and runtime for each case. Replace the latest report
+  at its fixed path under `validation/reports/` on each replay. Version `standard`.
+  Preserve significant failures, published evidence and gate evidence separately
+  without rewriting them (`validation/reports/gates/<phase>/`). Link each published
+  value to its `etendu` report. The documentation check will verify its presence and success.
+- The execution agent reruns required profiles on the reference machine, starting from
+  a clean clone before each gate. A `standard` failure opens one issue and suspends
+  solver merges until resolved.
 
-## Tests d'usage et revues par des agents
+## Usability tests and agent reviews
 
-Le protocole est défini avant le code de l'écran. Il sera exécuté en local. L'agent produit
-écrit les missions et les seuils sans tester. Le développeur s'appuie sur le catalogue
-et les maquettes, sans modifier les missions ni consulter la réserve. L'agent d'exécution
-rétablit l'état initial, lance les passes, calcule les mesures et trie les constats sans
-corriger l'interface.
+Define the protocol before writing screen code. Run it locally. The product agent
+writes tasks and thresholds without testing. Developers use the catalogue and
+mockups, leave tasks untouched and have no access to the held-out set. The execution
+agent restores the initial state, runs trials, calculates metrics and classifies
+findings without fixing the interface.
 
-### Missions et mesures
+### Tasks and metrics
 
-Les [six profils de conception](design/personas.md) éclairent les choix d'écran.
-Pour les tests, prévoir trois rôles sous `validation/usage/personas/` (ingénieur d'études
-qui découvre l'outil, ingénieur de sûreté pressé, curieux qui vient du README).
-Chaque `validation/usage/missions/<id>.toml` fixe le rôle, le point de départ, la tâche
-dans les mots du métier, les questions de lecture, la réussite vérifiable par programme,
-le chemin de référence et les budgets de temps et d'actions. Garder un tiers des missions
-hors dépôt dans `conception/usage-reserve/` jusqu'à la porte, puis les intégrer et
-renouveler la réserve.
+The [six design personas](design/personas.md) inform screen design. Tests use
+three [roles](../validation/usage/README.md), a design engineer new to the tool,
+a safety engineer in a hurry and a curious README reader. Each
+`validation/usage/missions/<id>.toml` specifies the role, starting point, task in
+domain language, interpretation questions, machine-checkable success, reference path
+and time and action budgets. Hold a third of tasks outside the repository in
+`conception/usage-reserve/` until the gate, then integrate them and replenish the reserve.
 
-Chaque passe commence en session neuve. Le testeur reçoit son rôle, sa mission et un
-navigateur piloté par captures, clics et frappes, sans accès au dépôt, au code, aux
-maquettes, au catalogue ou aux essais précédents. Prévoir deux fournisseurs au moins
-et un petit modèle, trois passes par mission et par modèle, cinquante passes au plus
-par exécution. Le [repli V4](plans/conventions.md) doit être signalé.
+Start each trial in a fresh session. Give the tester only their role, task and a
+browser controlled through screenshots, clicks and keystrokes. Exclude repository,
+source code, mockups, catalogue and previous runs. Include at least two providers
+and a small model. Run three trials per task and model, up to 50 trials per run.
+Disclose [fallback V4](plans/conventions.md) when used.
 
-| Mesure | Verdict |
+| Metric | Verdict |
 |---|---|
-| Parcours de référence | Au moins deux réussites sur trois pour chacun des deux fournisseurs. Vérifier par programme le calcul terminé et son archive en partant du seul README. |
-| Lecture du résultat | Aucune erreur admise. Comparer à l'archive à la tolérance fixée, vérifier la variante la plus défavorable et la détection d'un calcul non convergé. |
-| Erreurs | Aucune erreur de console non traitée. Relever les messages, clics sans effet, requêtes en échec et la reprise après un fichier de terrain invalide. |
-| Abandon | Compter un budget épuisé comme un échec. La durée du premier écran à la réussite reste indicative. |
-| Difficulté | Relever les actions (repère de deux fois le chemin de référence), retours, annulations, écrans revus trois fois, recours à l'aide, doutes et échecs propres au petit modèle. |
+| Reference workflow | At least two successes in three trials per provider for both providers. Check the completed calculation and archive programmatically starting with the README alone. |
+| Result interpretation | Zero errors. Compare with the archive at the agreed tolerance, identify the worse variant and detect non-convergence. |
+| Errors | Zero unhandled console errors. Record messages, ineffective clicks, failed requests and recovery from an invalid terrain file. |
+| Abandonment | Exhausting a budget counts as failure. Time from first screen to success is indicative. |
+| Difficulty | Record actions (guide of twice the reference path), backtracking, cancellations, screens visited three times, help, uncertainty and failures specific to the small model. |
 
-Le parcours et la lecture sont non négociables. Une erreur de console non traitée
-est interdite et un abandon vaut échec. Pré-enregistrer les autres erreurs observées,
-les hésitations, les actions et l'écart du petit modèle. Expliquer les écarts. Le contradicteur examine les seuils avant le développement.
-Seule une porte permet ensuite de les réviser.
+Workflow and interpretation are non-negotiable. Preregister other observed errors,
+hesitation, action counts and the small model's performance gap. Explain discrepancies.
+The independent reviewer examines thresholds before development. Only a gate can revise them later.
 
-### Traces et limites
+### Traces and limits
 
-Chaque passe conserve les captures à chaque action, un journal horodaté des gestes,
-cibles et intentions, les journaux de console et réseau, l'état final et les versions
-(commit, fournisseur, modèle, navigateur et moteur de rendu). Le testeur note aussitôt
-ses interprétations, hésitations et mots incompris. Classer chaque constat comme bloquant,
-gênant ou mineur. Un constat commun à deux fournisseurs est solide. Rejouer après correction
-en sessions neuves.
+Keep screenshots for each action, a timestamped log of gestures, targets and intentions,
+console and network logs, final state and versions (commit, provider, model, browser and
+renderer). The tester records interpretations, hesitations and unfamiliar words immediately.
+Classify each finding as blocking, disruptive or minor. Agreement between providers adds
+weight to a finding. Retest fixes in fresh sessions.
 
-Remplacer la synthèse versionnée `validation/reports/usage.md` à chaque exécution.
-Hors Git, conserver les traces compressées de la dernière exécution et de chaque porte,
-avec empreintes citées dans le rapport. Seules les traces périmées partent au nettoyage.
-À partir de D6, appliquer ce protocole au bureau Linux. Sous Windows, vérifier seulement
-l'installation et le lancement sur GitHub.
+Replace the versioned summary `validation/reports/usage.md` on each run. Keep compressed
+traces of the latest run and each gate outside Git, with checksums in the report. Clean
+only obsolete traces. From D6 apply this protocol to Linux desktop. Windows checks cover
+installation and startup on GitHub only.
 
-Ces essais montrent si un parcours est faisable et si un résultat est lu correctement.
-Ils ne mesurent ni le besoin réel, ni la confiance, la fatigue, les habitudes, l'esthétique
-ou la fluidité ressentie. Les modèles peuvent partager les mêmes angles morts. Tout retour
-d'un utilisateur réel devient une nouvelle mission. Toute communication externe doit préciser que des agents ont mené les essais et par quels moyens.
+These tests assess task completion and correct interpretation. They cannot measure
+demand, trust, fatigue, habits, aesthetics or perceived responsiveness. Models can
+share blind spots. Turn real user feedback into new tasks. External communications
+must identify the tests as agent-run and explain the method.
 
-### Maquettes
+### Mockups
 
-Pour chaque écran, contrôler par programme les renvois au catalogue et au parcours,
-puis examiner les états et les valeurs préremplies. Deux relecteurs indépendants de
-deux fournisseurs examinent les captures, chacun avec son rôle. Ils jugent le repérage,
-les termes du métier, le retour d'état, la prévention des erreurs et la visibilité
-de la qualité et des limites. Comparer le premier clic à la zone attendue et mesurer
-contrastes, taille des cibles et tenue à plusieurs tailles de fenêtre.
-Trois itérations au plus par vague. Clore sans constat bloquant et lister ceux qui restent.
-Les maquettes navigables iront dans `docs/design/`. Les remarques éventuelles du porteur
-passent en tête de l'itération suivante.
+Check each screen's catalogue and workflow links programmatically, then examine
+states and prefilled values. Two independent reviewers from two providers inspect
+screenshots in assigned roles. They assess orientation, domain terminology, feedback,
+error prevention and the visibility of quality and limitations. Compare first clicks
+with target areas. Measure contrast, target sizes and layout at several window sizes.
+Allow up to three iterations per wave. Resolve blockers and list remaining findings.
+Keep navigable mockups in `docs/design/`. Prioritise owner feedback in the next iteration.
 
-### Lecture du README
+### Reading the README
 
-À partir de la fin de R-D2, pour chaque PR modifiant le README et à chaque porte dès R0,
-faire lire le seul README par trois sessions neuves isolées (deux fournisseurs et un petit
-modèle). L'agent produit fixe les idées et réponses attendues avant la lecture. Chaque
-lecteur résume en cinq phrases l'usage, le public et les limites, répond à dix questions,
-relève les mots incompris ou définis trop tard et, dès D0, suit « Essayer » dans un
-environnement vierge. Un juge distinct de l'auteur compare à la grille.
+From R-D2 completion, repeat the reading test on each PR changing the README and
+at each gate starting with R0. Three fresh isolated sessions, including two providers
+and one small model, receive only the README as reading material. The product agent
+sets [expected ideas and answers](../validation/usage/readme/rubric.toml) in advance.
+Each reader summarises purpose, audience and limitations in five sentences, answers
+ten questions, flags unexplained or late-defined words and, from D0, follows “Try it”
+in a clean environment. A judge separate from the author grades each response.
 
-Exiger par lecteur au moins huit bonnes réponses sur dix, aucun contresens, aucun terme
-contrôlé sans définition, et une installation et une première étude effectivement
-réussies dès qu'elles existent. La liste de termes et le contrôle de longueur des phrases
-viendront en R0. La connaissance du métier par un modèle peut masquer une difficulté
-pour un lecteur non spécialiste.
+Require at least eight correct answers out of ten per reader, zero misconceptions,
+definitions for all controlled terms and successful installation and first study
+when available. R0 adds the term list and sentence-length check. A model's expertise
+can mask difficulties for a non-specialist. See the [R0 results](../validation/reports/gates/r0/usage/readers.json).
 
-## Nettoyage
+## Cleanup
 
-Suivre la [cadence commune](plans/conventions.md#6-nettoyage) et les
-[emplacements réservés](architecture/adr/0004-etiquette-du-projet.md).
-Actualiser les références avec `git fetch --prune origin` avant le bilan de phase.
-Lister avec `scripts/clean.sh lot <identifiant>` ou `scripts/clean.sh phase`, puis
-ajouter `--apply` pour appliquer. Joindre le compte rendu à la PR ou à la clôture.
-L'estimation d'espace rendu ne couvre que les fichiers mesurés. Justifier chaque reste.
+Follow the [shared schedule](plans/conventions.md#6-cleanup) and
+[designated locations](architecture/adr/0004-etiquette-du-projet.md).
+Run `git fetch --prune origin` before phase inventory. Preview with
+`scripts/clean.sh lot <identifier>` or `scripts/clean.sh phase`, then add
+`--apply` to proceed. Include the report in the PR or closeout. Space estimates
+cover measured files only. Justify anything retained.
 
-Une branche de lot part quand sa fusion dans `main` sur `origin` est prouvée par
-ascendance. Une branche sans commit propre, même tout juste créée, compte donc pour
-fusionnée. Une fusion par écrasement ne laisse pas d'ascendance : la branche et son
-espace de travail restent en place, signalés, et se retirent à la main après contrôle
-de la PR.
+Cleanup removes a work branch when its tip is an ancestor of `origin/main`.
+Even a new branch without unique commits qualifies. Squash merges leave no such
+ancestry. Cleanup reports and retains the branch and worktree for manual removal
+after checking the PR.
 
-Lancer `phase --apply` en fin de phase seulement, quand aucun lot n'est en cours :
-cette portée retire aussi les objets Docker étiquetés et les branches de lot sans
-commit propre. Le listage de phase signale sans y toucher les espaces de travail hors
-de `.work/worktrees/<lot>/` et les dossiers inconnus de `.work/`, comme le clone de porte.
+Run `phase --apply` only at phase end with no work in progress. This scope also
+removes labelled Docker objects and branches without unique commits. Phase preview
+reports worktrees outside `.work/worktrees/<lot>/` and unknown `.work/` directories
+such as the gate clone, leaving them intact.
 
-Le témoin local de la CI utilise un dépôt d'essai et simule Docker. Il vérifie la
-survie du travail modifié, des preuves, d'un fichier externe et d'un processus non
-inscrit. En complément, lancer `scripts/tests/docker.sh` sur la machine de référence
-avec Docker et l'image locale `alpine:3`. Le témoin crée deux conteneurs hors réseau,
-vérifie que seul le conteneur étiqueté disparaît et retire le second à la fin.
-Le profil `logiciel` reprendra ces vérifications en D0. Le nettoyage des caches et
-artefacts GitHub relève de l'essai E7. Les artefacts hors version expireront après sept jours.
+The local CI control uses a test repository and simulated Docker. It checks that
+modified work, evidence, an external file and an unregistered process survive.
+Also run `scripts/tests/docker.sh` on the reference machine with Docker and a local
+`alpine:3` image. It creates two offline containers, verifies that cleanup removes
+only the labelled one and removes the other at the end. The `logiciel` profile will
+repeat these checks in D0.
+
+For a GitHub trial, `scripts/clean.sh phase --trial e7-ci` lists the `essai/e7-ci`
+branch, its caches and run artifacts. Removal requires `--apply`, `gh` and
+`GH_TOKEN` in the environment. The trial scope excludes local files, work branches
+and Docker. It filters repository caches and artifacts to this trial, leaving other
+branches intact under a narrower scope than the [general rules](plans/conventions.md#6-cleanup).
+
+Cleanup stops on open PRs, active runs or unexpected replies. It checks again before
+each deletion. A PR or run started between this check and the deletion request can
+escape detection during that short interval. A concurrent push is protected because
+branch deletion checks the listed commit. Avoid restarting a trial during cleanup.
+
+GitHub evicts caches after seven days of inactivity. Non-release artifacts expire after seven days.

@@ -1,0 +1,74 @@
+version = 1
+readers = 3
+providers = 2
+small_model_required = true
+summary_sentences = 5
+min_correct_per_reader = 8
+max_misconceptions_per_reader = 0
+max_undefined_terms = 0
+reader_instruction = """Use only the supplied README. Do not follow links or request more context.
+In exactly five sentences, describe the purpose, audience and limits of the project.
+Then answer the ten numbered questions, one answer per number.
+List any unfamiliar words or terms introduced before their definition. Say 'none' if applicable."""
+summary_ideas = [
+  "Engineers want to study where floodwater goes, how deep it gets and when it arrives.",
+  "A study starts with a description of the land and the water entering or leaving the area.",
+  "Published physical laws drive the calculation. An engineer can compare alternatives.",
+  "Checks and records help engineers judge results. Safety and regulatory decisions are excluded.",
+  "The project is in development. The example screens use fictional data."
+]
+grading = """Give one point for each complete answer in substance. Give zero for missing or incomplete answers.
+Record an explicit contradiction of a key idea anywhere in the response as a misconception, even if the score passes.
+Report each reader separately, including unfamiliar words and late definitions. A different judge must grade the responses.
+From the first installable release, require an actual clean install and successful first study as separate checks.
+If only one provider is available, label the fallback explicitly and report the unmet provider requirement."""
+
+[[questions]]
+id = 1
+question = "Who would use HydroFlow, and what would they study?"
+answer = "Engineers studying how water moves over land, for example during a river flood."
+
+[[questions]]
+id = 2
+question = "Which two kinds of information does the engineer supply before a calculation?"
+answer = "The shape or height of the ground, and how much water enters or leaves over time."
+
+[[questions]]
+id = 3
+question = "How could you tell when the water first reaches a particular bridge?"
+answer = "Read the first arrival on the graph of water depth over time at the bridge."
+
+[[questions]]
+id = 4
+question = "What would you change and what would you keep for a fair comparison?"
+answer = "Keep the original study and copy it. Change one condition in the copy, such as the incoming flow, and compare the results."
+
+[[questions]]
+id = 5
+question = "Where should the numerical results come from, and where should the calculation run?"
+answer = "A calculation using published physical laws on the engineer’s own computer, independent of any artificial intelligence agent."
+
+[[questions]]
+id = 6
+question = "What does looking more closely at a narrow passage require beyond enlarging a map?"
+answer = "A new calculation with finer detail there. Zooming the image alone cannot supply new information."
+
+[[questions]]
+id = 7
+question = "How would the project check its work, and who would do what?"
+answer = "Programs would check known cases and water balance. Automated agents would inspect the evidence and try the instructions."
+
+[[questions]]
+id = 8
+question = "What would you look for alongside a result before using it?"
+answer = "The source of the inputs, the assumptions and the limits of the calculation."
+
+[[questions]]
+id = 9
+question = "Could you use this project for live warnings or to approve a safety or regulatory decision?"
+answer = "No. It is for offline studies and is not qualified for safety or regulatory decisions."
+
+[[questions]]
+id = 10
+question = "What can a reader actually try today, and what can they learn from it?"
+answer = "Open the local mockup in a browser to explore the workflow with fictional data. There is no product to install or real calculation to run."

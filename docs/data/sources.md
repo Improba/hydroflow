@@ -1,97 +1,97 @@
-# Sources de données publiques
+# Public data sources
 
-> Accès essayés le 29 décembre 2026, par des appels réels. Ce fichier dit ce que chaque source donne, sous quels droits, et ce qu'elle ne donne pas.
-> « Inconnu » veut dire : cherché et non trouvé. Un droit inconnu n'est jamais supposé acquis.
-> Vérification : appels et empreintes par programme ; relecture par un autre modèle, consignée dans la PR.
+> Access tested with live requests on 29 December 2026. This note records what each source provides, its reuse terms and its gaps.
+> An unknown right is one the search could not establish. Obtain evidence before relying on it.
+> Verification used scripted requests and checksums. A review by another model was recorded in the PR.
 
-## 1. En bref
+## 1. Summary
 
-| Besoin | Source retenue | Droits | Automatisable |
+| Need | Selected source | Licence | Automated access |
 |---|---|---|---|
-| Relief | MNT LiDAR HD (IGN), 0,5 m | Licence Ouverte 2.0 | Oui, avec contrôle d'empreinte |
-| Relief, repli | RGE ALTI (IGN), 1 m | Licence Ouverte 2.0 | Oui |
-| Tracé des cours d'eau | BD TOPAGE (Sandre) | Licence Ouverte 2.0 | Oui, mais la réponse change d'ordre à chaque appel |
-| Débit et hauteur du dernier mois | Hub'Eau, temps réel | Licence Ouverte | Oui |
-| Débit moyen et maximum par jour, sur la durée de vie de la station | Hub'Eau, observations élaborées | Licence Ouverte | Oui |
-| Déroulé détaillé d'une crue passée | Archive nationale des stations hydrométriques | Licence Ouverte 2.0 | Oui, par archives entières ; téléchargement non essayé |
-| Fond des rivières | **Aucune source nationale ouverte trouvée** ; des bases locales existent, dont la Bretagne | À lire base par base | Selon la base |
-| Occupation du sol, pour estimer le frottement | OCS GE ou CoSIA (IGN) | Licence Ouverte 2.0 | Licence lue ; accès non essayé |
-| Relief côtier et petits fonds | Litto3D PACA 2015 (Shom) | Licence Ouverte 2.0 | Licence lue ; accès non essayé |
+| Terrain | IGN LiDAR HD digital terrain model, 0.5 m | Open Licence 2.0 | Yes, with checksum verification |
+| Fallback terrain | IGN RGE ALTI, 1 m | Open Licence 2.0 | Yes |
+| Watercourse centre lines | BD TOPAGE (Sandre) | Open Licence 2.0 | Yes. Responses can return features in a different order |
+| Discharge and stage over the last month | Hub’Eau, real-time observations | Open Licence | Yes |
+| Mean and peak daily discharge over the station’s lifetime | Hub’Eau, derived observations | Open Licence | Yes |
+| Detailed hydrograph for a historical flood | National hydrometric station archive | Open Licence 2.0 | Yes, in packages of 0.2 to 1.1 GB. Three packages tested |
+| Riverbed | **No open national source found.** Local datasets exist, including Brittany | Check each dataset | Depends on the dataset |
+| Land cover for estimating roughness | IGN OCS GE or CoSIA | Open Licence 2.0 | Licence reviewed. Access untested |
+| Coastal terrain and shallow bathymetry | Litto3D PACA 2015 (Shom) | Open Licence 2.0 | Licence reviewed. Access untested |
 
 ## 2. Conventions
 
-- Un seul système de coordonnées projeté par étude. En France : EPSG:2154 (Lambert-93), altitudes NGF-IGN69.
-- Temps en UTC. Unités SI dans le moteur, unités écrites aux frontières.
-- Une valeur absente reste absente. Elle n'est jamais comblée sans le dire.
-- Un agrandissement de maille se fait chez nous, par moyenne de blocs du relief natif. Une maille qui contient une valeur absente est absente.
+- Use one projected coordinate system per study. In France, use EPSG:2154 (Lambert-93) and NGF-IGN69 elevations.
+- Use UTC and SI units in the engine. State units at interfaces.
+- Preserve missing values and disclose any infilling.
+- Coarsen the native terrain grid locally by block averaging. If a block contains a missing value, its output cell is missing.
 
-## 3. Relief : MNT LiDAR HD
+## 3. Terrain: LiDAR HD digital terrain model
 
-| Sujet | Constat |
+| Topic | Finding |
 |---|---|
-| Licence | [Fiche data.gouv.fr](https://www.data.gouv.fr/datasets/mnt-lidar-hd) : Licence Ouverte 2.0 |
-| Accès | Service raster de la Géoplateforme, sans clé. Pour chaque dalle, la couche `IGNF_LIDAR-HD_METADONNEE:metadata` du service WFS donne la date du vol, la date d'édition et une adresse de téléchargement. Cette adresse est une requête `GetMap` du service raster, calée sur la grille native : c'est elle que le manifeste inscrit |
-| Format | Dalle de 1 km, 2000 × 2000 valeurs, GeoTIFF 32 bits non compressé, environ 16 Mo, valeur absente -9999. Le fichier porte la projection Lambert-93 mais ne nomme pas son système géodésique : c'est la fiche du producteur qui l'établit |
-| Stabilité | Deux dalles demandées deux fois, le même jour : octets identiques. C'est un essai, pas une garantie du producteur. Une réédition par l'IGN changera l'empreinte, et la récupération échouera en le disant |
-| Débit du service | Environ une requête par seconde annoncée dans les en-têtes ; 5010 pixels au plus par côté |
+| Licence | Open Licence 2.0. [Data catalogue](https://www.data.gouv.fr/datasets/mnt-lidar-hd) |
+| Access | The Géoplateforme raster service requires no API key. The WFS layer `IGNF_LIDAR-HD_METADONNEE:metadata` gives the flight date, release date and download URL for each tile. The manifest records this raster `GetMap` request, which aligns to the native grid |
+| Format | A 1 km tile with 2,000 × 2,000 values, uncompressed 32-bit GeoTIFF, about 16 MB. Missing data are coded as −9999. The file identifies Lambert-93. The data provider’s documentation establishes the geodetic system |
+| Stability | Two requests for each of two tiles returned identical bytes on the same day. This test provides no guarantee from the producer. An IGN reissue changes the checksum and causes retrieval to fail with a diagnostic |
+| Service rate | Response headers advertise about one request per second. Maximum 5,010 pixels per side |
 
-Pièges constatés :
+Pitfalls observed during testing:
 
-1. **La grille native est décalée d'un quart de mètre.** Le coin nord-ouest d'une dalle est à (X km − 0,25 m ; Y km + 0,25 m). Une demande calée sur le kilomètre rond est rééchantillonnée : sur la dalle d'essai, presque aucune valeur n'est restée identique, avec un écart maximal de 5,5 m sur une forte pente.
-2. **Le service interpole aussi les valeurs absentes** quand on lui demande un autre pas que 0,5 m : on reçoit des altitudes comme −8830 m, qui passent un test sur −9999.
-3. **Dans le lit, l'altitude est celle de l'eau le jour du vol**, pas celle du fond.
-4. **Les ouvrages** (remblais, ponts, buses) ne laissent pas toujours passer l'eau dans le relief. À contrôler site par site.
-5. **En mer, une dalle peut manquer** : c'est le cas de 1004-6265, au large de Fréjus.
+1. **The native grid has a quarter-metre offset.** The northwest corner of a tile is at (X km − 0.25 m, Y km + 0.25 m). Requests aligned to whole kilometres trigger resampling. Almost all values on the test tile changed, with a maximum difference of 5.5 m on a steep slope.
+2. **The service also interpolates missing values** when the requested spacing differs from 0.5 m. This can produce elevations such as −8830 m that escape a check for −9999.
+3. **In the channel, the measured elevation represents the water surface on the flight date.** A separate survey or assumption is needed for the riverbed.
+4. **Structures** such as embankments, bridges and culverts may block the flow path in the terrain grid. Check them site by site.
+5. **Offshore tiles may be absent.** Tile 1004-6265 off Fréjus is one example.
 
-Repli : RGE ALTI ([fiche](https://www.data.gouv.fr/datasets/rge-alti-r), Licence Ouverte 2.0), couche `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES` du même service. Ses sources et sa précision varient selon la zone.
+RGE ALTI is the fallback under Open Licence 2.0 through layer `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES` of the same service. Data sources and accuracy vary by area. [RGE ALTI catalogue entry](https://www.data.gouv.fr/datasets/rge-alti-r).
 
-## 4. Cours d'eau : BD TOPAGE
+## 4. Watercourses: BD TOPAGE
 
-- [Fiche](https://www.data.gouv.fr/datasets/bd-topage-r) : Licence Ouverte 2.0. Service WFS du Sandre, `https://services.sandre.eaufrance.fr/geo/topage`, essayé en Lambert-93 et en GeoJSON.
-- Elle donne des axes, pas de sections ni de cotes de fond. La largeur n'est qu'une classe.
-- Deux appels identiques, sur 2049 tronçons, ont rendu les mêmes objets dans un ordre différent : l'empreinte du fichier change. Archiver l'extrait avec l'étude, et calculer l'empreinte sur l'extrait archivé.
+- The Sandre WFS endpoint `https://services.sandre.eaufrance.fr/geo/topage` was tested in Lambert-93 with GeoJSON. [Catalogue entry and Open Licence 2.0](https://www.data.gouv.fr/datasets/bd-topage-r).
+- The dataset provides centre lines and broad width classes. Cross-sections and bed elevations are unavailable.
+- Two identical requests for 2,049 reaches returned the same features in different orders, changing the file checksum. Preserve the extract with the study and compute the checksum on that archived file.
 
-## 5. Débits et hauteurs
+## 5. Discharge and stage
 
-**Hub'Eau**, API hydrométrie v2, sans clé. [Conditions](https://hubeau.eaufrance.fr/page/conditions-generales) : Licence Ouverte, usage commercial compris, avec citation de l'auteur.
+**Hub’Eau** hydrometry API v2 requires no API key. The Open Licence includes commercial use with attribution. [Terms](https://hubeau.eaufrance.fr/page/conditions-generales).
 
-| Service | Profondeur | Constat |
+| Service | Coverage | Limitations |
 |---|---|---|
-| `observations_tr` | Un mois | Une date plus ancienne est refusée par une erreur explicite |
-| `obs_elab` : `QmnJ` débit moyen du jour, `QIXnJ` débit maximal du jour, `HIXnJ` hauteur maximale du jour, `QmM` débit moyen du mois | Depuis l'ouverture de la station, avec des jours manquants | Pas le déroulé de la crue |
+| `observations_tr` | One month | Requests for older dates return an explicit error |
+| `obs_elab` provides `QmnJ` daily mean discharge, `QIXnJ` daily maximum discharge, `HIXnJ` daily maximum stage and `QmM` monthly mean discharge | Since the station opened, with some days missing | Aggregate indicators only |
 
-- Débits en l/s, hauteurs en mm, heures en UTC.
-- `altitude_ref_alti_station` porte des valeurs difficiles à concilier entre stations voisines (13,0 et 0,01193) : un mélange d'unités est possible. À contrôler avant tout usage.
-- Une série peut manquer le jour même de la crue. L'Argens à Roquebrune n'a pas de maximum pour les 15 et 16 juin 2010.
-- Chaque valeur porte un statut et une qualification. Les plus fortes crues sont souvent « douteuses » : le garder à l'écran.
+- Discharge is in L/s, stage in mm, and time in UTC.
+- Values of `altitude_ref_alti_station` at nearby stations are difficult to reconcile, for example 13.0 and 0.01193. Verify the units before use.
+- Observations may be missing even during floods. The Argens at Roquebrune has no daily maximum for 15 or 16 June 2010.
+- Each value includes a status and quality flag. The largest floods often carry the “doubtful” flag. Keep it visible to users.
 
-**HydroPortail** ([mentions légales](https://hydro.eaufrance.fr/edito/mentions-legales)). La consultation est libre et sans compte, et la page « Série de mesures » d'une station propose l'export CSV de ce qu'elle affiche. L'essai, du 30 novembre au 3 décembre 2019, a rendu 68 débits instantanés pour le Reyran (`Y532501001`) et 70 pour l'Argens (`Y531201001`), à pas variable. La page s'alimente à une adresse interne, qui répond aussi à un programme mais n'est ni documentée ni garantie. Le site n'affiche pas de licence de réutilisation : elle est inconnue. Règle : s'en servir pour repérer une crue, et prendre les valeurs à conserver dans l'archive ci-dessous.
+**HydroPortail** offers free access without an account. A station’s “Série de mesures” page offers a CSV export of the displayed observations. The test period from 30 November to 3 December 2019 returned 68 instantaneous discharges for the Reyran (`Y532501001`) and 70 for the Argens (`Y531201001`), at variable intervals. The page uses an undocumented internal endpoint without a service guarantee. Reuse rights remain unknown. Use HydroPortail to locate floods and obtain the values to retain from the archive below. [Legal notice](https://hydro.eaufrance.fr/edito/mentions-legales).
 
-**Archive nationale** ([Données aux stations hydrométriques](https://www.data.gouv.fr/datasets/donnees-aux-stations-hydrometriques), Licence Ouverte 2.0). Elle contient, pour chaque station publique, les hauteurs et débits instantanés par année, tels qu'ils étaient en base le 12 mai 2026. Elle se télécharge par gros paquets, selon la première lettre du code de la station. Sa fiche a été lue ; son contenu n'a pas encore été ouvert.
+**National archive.** Yearly files contain instantaneous stage and discharge values for each public station as recorded on 12 May 2026. Packages group stations by the first letter of their codes. Three of the seven packages were opened. Each station has one folder with one compressed CSV per year, stage in mm, discharge in L/s and quality flags. The archive includes the Quimperlé (2013), Liane (2023), Reyran and Argens (2019) floods. The first links are broken. Use the links whose descriptions give the station code letters. Some stations listed in HydroPortail are absent, including the Marguet dam. [Hydrometric station data, Open Licence 2.0](https://www.data.gouv.fr/datasets/donnees-aux-stations-hydrometriques).
 
-## 6. Ce qui manque
+## 6. Gaps
 
-| Manque | Conséquence |
+| Gap | Consequence |
 |---|---|
-| Fond des rivières | Hypothèse déclarée et affichée (F-PRJ-006), ou site dont le lit est à sec ou levé |
-| Coefficients de frottement | Passer de l'occupation du sol à un coefficient est une hypothèse, pas une donnée |
-| Rattachement des échelles des stations au relief | À établir station par station |
-| Emprises et niveaux observés, homogènes sur le territoire | Bases locales de repères de crues, aux droits à lire une par une |
+| Riverbed elevation | Declare and show the assumed bed (F-PRJ-006), or select a site with an exposed or surveyed riverbed |
+| Roughness coefficients | Document the assumption used to derive roughness from land cover |
+| Gauge datums in terrain coordinates | Establish the vertical tie for each station |
+| Consistent observed flood extents and levels across the territory | Use local flood-mark datasets and review reuse terms individually |
 
-## 7. Récupérer les données
+## 7. Retrieving the data
 
-`data/manifest.toml` inscrit chaque fichier avec son adresse, sa licence, sa taille et son empreinte. Le cache (`data/cache/`, ou le dossier de la variable `DATA_CACHE`) est ignoré par git.
+`data/manifest.toml` records each file’s URL, licence, size and checksum. Git ignores the cache, either `data/cache/` or the location set with `DATA_CACHE`.
 
-| Commande | Effet |
+| Command | Effect |
 |---|---|
-| `scripts/fetch_data.sh` | Récupère les jeux par défaut et les vérifie |
-| `scripts/fetch_data.sh reyran-gorge reyran-vallee` | Récupère les jeux nommés : ici la vallée entière, dont les deux jeux se complètent |
-| `scripts/fetch_data.sh --check` | Contrôle le cache, sans réseau |
-| `scripts/fetch_data.sh --lint` | Contrôle le seul manifeste |
-| `scripts/fetch_data.sh --list` | Liste les jeux et leur volume |
+| `scripts/fetch_data.sh` | Retrieves and verifies the default datasets |
+| `scripts/fetch_data.sh reyran-gorge reyran-vallee` | Retrieves the two complementary datasets covering the whole valley |
+| `scripts/fetch_data.sh --check` | Checks the cache offline |
+| `scripts/fetch_data.sh --lint` | Checks the manifest only |
+| `scripts/fetch_data.sh --list` | Lists datasets and sizes |
 
-L'empreinte prouve que le fichier est celui qui a été inscrit, pas que le relief est bon. Avant l'inscription, chaque dalle est contrôlée sur sa projection, son type, son emprise et ses valeurs. Pour le Reyran, c'est `data/tools/reyran_terrain.py` qui le fait ([rapport](../../validation/reports/gates/r0/terrain-reyran.json)).
+A matching checksum establishes file identity. Check the projection, type, extent and values of each terrain tile before adding it. For the Reyran, `data/tools/reyran_terrain.py` performs these checks. [Terrain report](../../validation/reports/gates/r0/terrain-reyran.json).
 
-Ajouter un hôte demande de l'instruire ici d'abord : la liste des hôtes autorisés est dans `scripts/fetch_data.py`.
+Evaluate new hosts here before adding them to the allowlist in `scripts/fetch_data.py`.
 
-Voir aussi : [Malpasset et la vallée du Reyran](malpasset.md), [cas réels mesurés](cas-reels.md).
+See also [Malpasset and the Reyran Valley](malpasset.md), [field cases with measurements](cas-reels.md) and [candidate sites](sites.md).

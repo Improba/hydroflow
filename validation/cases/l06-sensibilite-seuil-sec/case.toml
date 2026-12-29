@@ -1,0 +1,54 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "l06-sensibilite-seuil-sec"
+title = "Sensitivity to the dry-depth threshold"
+proves = "The case measures how Ritter and Thacker errors change as the dry-depth threshold varies from 1e-9 to 1e-3 m."
+family = "error-level"
+class = "pre-registered"
+profile = "standard"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+dry_depth_thresholds_m = [1e-09, 1e-06, 0.001]
+baseline_dry_depth_threshold_m = 1e-06
+ritter_setup = "Same setup as A06 (Ritter module, 400-cell strip, t = 6 s)"
+ritter_cells_along = 400
+ritter_final_time_s = 6.0
+thacker_setup = "Same setup as A11 (thacker_planar module, 100 x 100 cells, one period)"
+thacker_cells = 100
+thacker_final_time_s = 4.485701465466374
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+
+[reference]
+kind = "analytic"
+source = "delestre2013swashes"
+note = "Use the Ritter and Thacker references from A06 and A11. Vary only the dry-depth threshold."
+files = [
+  { path = "validation/references/analytic/data/ritter.csv", sha256 = "c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc" },
+  { path = "validation/references/analytic/data/thacker_planar.csv", sha256 = "d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167" },
+]
+
+[[metric]]
+name = "ritter-l1-depth-spread"
+description = "Maximum abs(E(s) - E(1e-6)) / E(1e-6) for dry depth thresholds s = 1e-9 and 1e-3 m. E is the L1 depth error for A06 at 6 s on 400 cells, with the same row and orientation aggregation."
+unit = "1"
+kind = "scalar"
+observable = "relative-l1-spread"
+
+[[metric]]
+name = "thacker-l1-depth-spread"
+description = "Maximum abs(E(s) - E(1e-6)) / E(1e-6) for dry depth thresholds s = 1e-9 and 1e-3 m. E is the L1 depth error for A11 after one period on 100 x 100 cells."
+unit = "1"
+kind = "scalar"
+observable = "relative-l1-spread"
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

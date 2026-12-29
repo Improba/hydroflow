@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hydroflow:lignes" content="F-LOC-002 F-QUA-004">
+<meta name="hydroflow:parcours" content="P3 step 7">
+<title>Local 3D scene · Studio layout</title>
+<link rel="stylesheet" href="structure.css">
+<script defer src="structure.js"></script>
+</head>
+<body>
+<header><strong>Arvenne Valley · Dam-break wave</strong><span>Mockup, fictional data</span></header>
+<nav aria-label="Studio screens">
+<a href="index.html">01 &nbsp; Home</a>
+<a href="terrain.html">02 &nbsp; Terrain</a>
+<a href="checks.html">03 &nbsp; Checks</a>
+<a href="queue.html">04 &nbsp; Run queue</a>
+<a href="results.html">05 &nbsp; Results</a>
+<a href="compare.html">06 &nbsp; Variants</a>
+<a href="evidence.html">07 &nbsp; Quality and limits</a>
+<a aria-current="page" href="local.html">08 &nbsp; Local 3D scene</a>
+<a href="plan.html">09 &nbsp; Lightweight Plan</a>
+</nav>
+<main>
+<div class="bar"><strong>08 / 09 · Local 3D scene</strong>
+<label>Inspect state <select>
+<option>Reference view</option>
+<option data-text="No local study. This scene remains under consideration.">Empty</option>
+<option data-text="Preparing local geometry.">Loading</option>
+<option data-text="Partial surface. Missing fields remain blank.">Partial</option>
+<option data-text="Local geometry is missing. The scene cannot open.">Failed</option>
+<option data-text="The surface did not converge. Inspect diagnostics.">Not converged</option>
+<option data-text="The scene requires no external service.">Offline</option>
+</select></label></div>
+<h1>What might we examine near the dam?</h1>
+<aside aria-live="polite" hidden></aside>
+<div id="reference">
+<section><h2>Under consideration</h2><p>A local 3D scene without geographic coordinates lies beyond the first demonstrator.</p></section>
+<section><h2>Laboratory observations</h2><p>Space for laboratory geometry, the free surface, sections and probes.</p></section>
+<section><h2>Limit</h2><p>No 3D calculation is available. Relief displays a 2D run and cannot determine forces on the structure.</p></section>
+<div class="actions">
+<a href="evidence.html">Review limits</a>
+<a href="results.html">Return to the 2D run</a>
+</div></div>
+<footer>Read-only layout · P3 step 7<br>F-LOC-002 F-QUA-004</footer>
+</main>
+</body>
+</html>

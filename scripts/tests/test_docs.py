@@ -12,15 +12,17 @@ PRODUCT = "docs/PRODUCT.md"
 INDEX = "docs/README.md"
 GUIDE = "docs/guide.md"
 REPORT = "docs/preuves/rapport (essai).md"
+MODEL = "docs/science/models/canal.md"
+BIBLIOGRAPHY = "docs/science/bibliography.md"
 IDENTIFIER = "-".join(("F", "2D", "001"))
 HEADER = (
-    "| Identifiant | Fonctionnalité | Statut | Phase | Surfaces | Preuve | Détail |\n"
+    "| Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |\n"
     "| --- | --- | --- | --- | --- | --- | --- |\n"
 )
 
 
-def row(identifier=IDENTIFIER, status="prévu", phase="D4a", proof="Test prévu"):
-    return f"| {identifier} | Ouvrir une étude | {status} | {phase} | CLI | {proof} | |\n"
+def row(identifier=IDENTIFIER, status="planned", phase="D4a", proof="Planned test"):
+    return f"| {identifier} | Open a study | {status} | {phase} | CLI | {proof} | |\n"
 
 
 class DocumentationTests(unittest.TestCase):
@@ -79,6 +81,37 @@ class DocumentationTests(unittest.TestCase):
         self.write(GUIDE, "[Introuvable](inconnu.md)\n")
         self.assert_rejected("docs/guide.md:1: lien local cassé")
 
+    def test_requires_visible_model_verification(self):
+        self.write(INDEX, "[Catalogue](PRODUCT.md)\n[Guide](guide.md)\n[Canal](science/models/canal.md)\n")
+        self.write(MODEL, "# Canal\n")
+        self.git("add", "--", MODEL)
+        for line in ("", "Verification : ", "<!-- Verification : essai -->", "~~~\nVerification : x\n~~~"):
+            with self.subTest(line=line):
+                self.write(MODEL, "# Canal\n" + line + "\n")
+                self.assert_rejected(f"{MODEL}: missing or empty verification")
+        self.write(MODEL, "# Canal\nVerification : essai de référence.\n")
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_requires_status_per_bibliography_entry_and_claim(self):
+        self.write(INDEX, "[Catalogue](PRODUCT.md)\n[Guide](guide.md)\n[Biblio](science/bibliography.md)\n")
+        self.write(BIBLIOGRAPHY, "# Bibliographie\n")
+        self.git("add", "--", BIBLIOGRAPHY)
+        sections = "#### `a`\n{status}\n#### `b`\n- **Status** : hypothesis.\n"
+        invalid = ("", "- **Status** : ", "- **Status** : inventé", "~~~\n- **Status** : hypothesis\n~~~")
+        for status in invalid:
+            with self.subTest(status=status):
+                self.write(BIBLIOGRAPHY, sections.format(status=status))
+                self.assert_rejected(f"{BIBLIOGRAPHY}:1: missing or unknown status")
+        valid = sections.format(status="- **Status** : source consulted (résumé).")
+        for header in ("Key", "Claim"):
+            table = f"\n| {header} | Référence | Status |\n|---|---|---|\n| `c` | source consulted |"
+            self.write(BIBLIOGRAPHY, valid + table + " |\n")
+            self.assert_rejected(f"{BIBLIOGRAPHY}:8: missing or unknown status")
+            self.write(BIBLIOGRAPHY, valid + table + " cross-checked derivation |\n")
+            result = self.run_check()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_rejects_broken_local_anchor(self):
         self.write(GUIDE, "# Sommaire\n\n[Introuvable](#inconnue)\n")
         self.assert_rejected("docs/guide.md:3: ancre locale introuvable")
@@ -98,10 +131,10 @@ class DocumentationTests(unittest.TestCase):
 
     def test_rejects_invalid_catalogue_rows(self):
         for invalid_row, message in (
-            (row(identifier=IDENTIFIER[:-1]), "identifiant mal formé"),
-            (row() + row(), "identifiant en double"),
-            (row(status="officiel"), "statut hors vocabulaire"),
-            (row(phase="D9"), "phase hors vocabulaire"),
+            (row(identifier=IDENTIFIER[:-1]), "malformed identifier"),
+            (row() + row(), "duplicate identifier"),
+            (row(status="official"), "unknown status"),
+            (row(phase="D9"), "unknown phase"),
         ):
             with self.subTest(message=message):
                 self.write(PRODUCT, HEADER + invalid_row)
@@ -113,10 +146,10 @@ class DocumentationTests(unittest.TestCase):
             "`[Guide](guide.md)`",
         ):
             with self.subTest(proof=proof):
-                self.write(PRODUCT, HEADER + row(status="livré", proof=proof))
-                self.assert_rejected("preuve liée valide requise")
+                self.write(PRODUCT, HEADER + row(status="delivered", proof=proof))
+                self.assert_rejected("valid evidence link required")
         proof = "[Rapport](preuves/rapport%20%28essai%29.md)"
-        self.write(PRODUCT, HEADER + row(status="livré", proof=proof))
+        self.write(PRODUCT, HEADER + row(status="delivered", proof=proof))
         result = self.run_check()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

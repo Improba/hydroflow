@@ -1,0 +1,913 @@
+{
+ "essai": "E3",
+ "date": "2026-12-29",
+ "machine": {
+  "processeur": "Intel Core Ultra 7 155H, 22 fils",
+  "rustc": "1.93.1",
+  "partagee": "d'autres programmes tournaient ; la charge de chaque prise est relevée"
+ },
+ "champs": {
+  "origine": "solveur du prototype fil vertical, copié le 2026-12-29, simple précision, non validé ; sert seulement à produire des champs réalistes",
+  "detail": {
+   "reyran_5m": {
+    "nt": 61,
+    "ny": 600,
+    "nx": 400,
+    "dx": 5.0,
+    "description": "Gorge du Reyran (Var), relief actuel. Retenue FICTIVE plane à 85 m, libérée d'un coup à t = 0 sur la ligne y = 6 275 350 m, aval sec. Ne reconstitue pas l'accident de 1959. Prototype non validé.",
+    "pas_de_temps": 16053,
+    "sha256_h": "ecdf9f51ddd19c4f5e05918f67788e41b3b127966ac612e6cdd1470752e1b2a7"
+   },
+   "vallee_10M": {
+    "nt": 7,
+    "ny": 2000,
+    "nx": 5000,
+    "dx": 2.0,
+    "description": "Vallée synthétique de 10 km sur 4 km, pente 0,5 %, lit en méandre, retenue libérée à t = 0 en amont de x = 2 000 m, lit aval sec. Même domaine pour toutes les tailles, seul dx change.",
+    "pas_de_temps": 12671,
+    "sha256_h": "98aa1945485a9965bb1f3e6e63b4cc7c4906d8e056b6de0946fd3fc670e8a706"
+   }
+  }
+ },
+ "lecteurs_tiers": {
+  "images": {
+   "gdal": "ghcr.io/osgeo/gdal@sha256:8e046b5a136714258d371e3b6b56a231832654ed05bf101a116d92db1effa1bf",
+   "qgis": "qgis/qgis@sha256:2f143abe3456a2595d1ac626c875a379273ed1b91be8cc59bdb41eebb4c89abc"
+  },
+  "methode": "SHA-256 des valeurs f32 de chaque instant de h, u, v, comparé à l'empreinte calculée sur le champ brut sans passer par l'archive",
+  "resultats": {
+   "bloc_manquant.zarr": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "champs_compares": 183,
+     "champs_egaux": 182,
+     "champs_egaux_sans_retournement": 0,
+     "transformation": [
+      1002999.75,
+      5.0,
+      0.0,
+      6273000.25,
+      0.0,
+      5.0
+     ],
+     "epsg": "2154"
+    },
+    "navigateur": {
+     "lecteur": "zarrita 0.7.8, Chrome/159.0.0.0",
+     "erreur": "TypeError: Failed to fetch"
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "champs_compares": 183,
+     "champs_egaux": 182,
+     "champs_egaux_sans_retournement": 0,
+     "epsg": "EPSG:2154",
+     "emprise": [
+      1002999.75,
+      6273000.25,
+      1004999.75,
+      6276000.25
+     ],
+     "bandes": 61,
+     "libelle_bande_2": "Band 02"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 182,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 1003002.25,
+     "y0": 6273002.75,
+     "temps_fin": 1800.0
+    }
+   },
+   "brut": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "transformation": [
+      1002999.75,
+      5.0,
+      -0.0,
+      6273000.25,
+      0.0,
+      5.0
+     ],
+     "epsg": null
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "epsg": "",
+     "emprise": [
+      1002999.75,
+      6273000.25,
+      1004999.75,
+      6276000.25
+     ],
+     "bandes": 61,
+     "libelle_bande_2": "Band 02"
+    }
+   },
+   "gzip_blocs.zarr": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "transformation": [
+      1002999.75,
+      5.0,
+      0.0,
+      6273000.25,
+      0.0,
+      5.0
+     ],
+     "epsg": "2154"
+    },
+    "navigateur": {
+     "lecteur": "zarrita 0.7.8, Chrome/159.0.0.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "forme": [
+      61,
+      600,
+      400
+     ],
+     "ms_par_instant_h": 64.7508196733037,
+     "ms_par_instant_u": 54.44590163817171,
+     "ms_par_instant_v": 70.6688524582347,
+     "serie": 61,
+     "ms_serie": 505.7999999523163,
+     "requetes": 1166,
+     "octets_servis": 38978144
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "epsg": "EPSG:2154",
+     "emprise": [
+      1002999.75,
+      6273000.25,
+      1004999.75,
+      6276000.25
+     ],
+     "bandes": 61,
+     "libelle_bande_2": "Band 02"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 1003002.25,
+     "y0": 6273002.75,
+     "temps_fin": 1800.0
+    }
+   },
+   "gzip_entrelace_blocs.zarr": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "erreur": "RuntimeError('Unsupported codec: numcodecs.shuffle\\nMay be caused by: Unsupported codec: numcodecs.shuffle\\nMay be caused by: Unsupported codec: numcodecs.shuffle')"
+    },
+    "navigateur": {
+     "lecteur": "zarrita 0.7.8, Chrome/159.0.0.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "forme": [
+      61,
+      600,
+      400
+     ],
+     "ms_par_instant_h": 52.98360655737705,
+     "ms_par_instant_u": 48.67704918150042,
+     "ms_par_instant_v": 52.60655737704918,
+     "serie": 61,
+     "ms_serie": 433.39999997615814,
+     "requetes": 1166,
+     "octets_servis": 38149323
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "erreur": "couche refusée : Cannot open GDAL dataset ZARR:\"/a/gzip_entrelace_blocs.zarr\":/h:\nUnsupported codec: numcodecs.shuffle Unsupported codec: numcodecs.shuffle"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 1003002.25,
+     "y0": 6273002.75,
+     "temps_fin": 1800.0
+    }
+   },
+   "gzip_fragments.zarr": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "transformation": [
+      1002999.75,
+      5.0,
+      0.0,
+      6273000.25,
+      0.0,
+      5.0
+     ],
+     "epsg": "2154"
+    },
+    "navigateur": {
+     "lecteur": "zarrita 0.7.8, Chrome/159.0.0.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "forme": [
+      61,
+      600,
+      400
+     ],
+     "ms_par_instant_h": 81.48688524668334,
+     "ms_par_instant_u": 77.5131147552709,
+     "ms_par_instant_v": 85.6360655729888,
+     "serie": 61,
+     "ms_serie": 1211.1000000238419,
+     "requetes": 1654,
+     "octets_servis": 83788593
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "erreur": "couche refusée : Cannot open GDAL dataset ZARR:\"/a/gzip_fragments.zarr\":/h:\nUnsupported codec: sharding_indexed Unsupported codec: sharding_indexed"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 1003002.25,
+     "y0": 6273002.75,
+     "temps_fin": 1800.0
+    }
+   },
+   "netcdf4.nc": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "erreur": "RuntimeError('NETCDF:\"/a/netcdf4.nc\":h: No such file or directory')"
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "champs_compares": 183,
+     "champs_egaux": 0,
+     "champs_egaux_sans_retournement": 0,
+     "epsg": "",
+     "emprise": [
+      1002999.75,
+      6273000.25,
+      1004999.75,
+      6276000.25
+     ],
+     "bandes": 61,
+     "libelle_bande_2": "Band 02: time=45 (s)"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 1003002.25,
+     "y0": 6273002.75,
+     "temps_fin": 1815.0
+    }
+   },
+   "temoin_faux.zarr": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "champs_compares": 183,
+     "champs_egaux": 182,
+     "champs_egaux_sans_retournement": 0,
+     "transformation": [
+      1002999.75,
+      5.0,
+      0.0,
+      6273000.25,
+      0.0,
+      5.0
+     ],
+     "epsg": "2154"
+    },
+    "navigateur": {
+     "lecteur": "zarrita 0.7.8, Chrome/159.0.0.0",
+     "champs_compares": 183,
+     "champs_egaux": 182,
+     "champs_egaux_sans_retournement": 0,
+     "forme": [
+      61,
+      600,
+      400
+     ],
+     "ms_par_instant_h": 66.8819672142873,
+     "ms_par_instant_u": 48.58196721311475,
+     "ms_par_instant_v": 47.57049180249699,
+     "serie": 61,
+     "ms_serie": 576.6999999284744,
+     "requetes": 1166,
+     "octets_servis": 37503151
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "champs_compares": 183,
+     "champs_egaux": 182,
+     "champs_egaux_sans_retournement": 0,
+     "epsg": "EPSG:2154",
+     "emprise": [
+      1002999.75,
+      6273000.25,
+      1004999.75,
+      6276000.25
+     ],
+     "bandes": 61,
+     "libelle_bande_2": "Band 02"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 182,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 1003002.25,
+     "y0": 6273002.75,
+     "temps_fin": 1800.0
+    }
+   },
+   "zarrs_fragments.zarr": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "transformation": [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "epsg": null
+    },
+    "navigateur": {
+     "lecteur": "zarrita 0.7.8, Chrome/159.0.0.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "forme": [
+      61,
+      600,
+      400
+     ],
+     "ms_par_instant_h": 82.0688524597981,
+     "ms_par_instant_u": 79.9672131147541,
+     "ms_par_instant_v": 90.57868852576271,
+     "serie": 61,
+     "ms_serie": 1191.7000000476837,
+     "requetes": 1442,
+     "octets_servis": 81879039
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "erreur": "couche refusée : Cannot open GDAL dataset ZARR:\"/a/zarrs_fragments.zarr\":/h:\nUnsupported codec: sharding_indexed Unsupported codec: sharding_indexed"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 0.0,
+     "y0": 0.0,
+     "temps_fin": "60"
+    }
+   },
+   "zstd_arrondi_blocs.zarr": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "transformation": [
+      1002999.75,
+      5.0,
+      0.0,
+      6273000.25,
+      0.0,
+      5.0
+     ],
+     "epsg": "2154"
+    },
+    "navigateur": {
+     "lecteur": "zarrita 0.7.8, Chrome/159.0.0.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "forme": [
+      61,
+      600,
+      400
+     ],
+     "ms_par_instant_h": 54.28688524590164,
+     "ms_par_instant_u": 89.82786885245902,
+     "ms_par_instant_v": 59.821311475800684,
+     "serie": 61,
+     "ms_serie": 281.60000002384186,
+     "requetes": 1166,
+     "octets_servis": 18274445
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "epsg": "EPSG:2154",
+     "emprise": [
+      1002999.75,
+      6273000.25,
+      1004999.75,
+      6276000.25
+     ],
+     "bandes": 61,
+     "libelle_bande_2": "Band 02"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 1003002.25,
+     "y0": 6273002.75,
+     "temps_fin": 1800.0
+    }
+   },
+   "zstd_blocs.zarr": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "transformation": [
+      1002999.75,
+      5.0,
+      0.0,
+      6273000.25,
+      0.0,
+      5.0
+     ],
+     "epsg": "2154"
+    },
+    "navigateur": {
+     "lecteur": "zarrita 0.7.8, Chrome/159.0.0.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "forme": [
+      61,
+      600,
+      400
+     ],
+     "ms_par_instant_h": 74.70819672209318,
+     "ms_par_instant_u": 52.48852458938224,
+     "ms_par_instant_v": 67.37049180366954,
+     "serie": 61,
+     "ms_serie": 563.7999999523163,
+     "requetes": 1166,
+     "octets_servis": 37503151
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "epsg": "EPSG:2154",
+     "emprise": [
+      1002999.75,
+      6273000.25,
+      1004999.75,
+      6276000.25
+     ],
+     "bandes": 61,
+     "libelle_bande_2": "Band 02"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 1003002.25,
+     "y0": 6273002.75,
+     "temps_fin": 1800.0
+    }
+   },
+   "zstd_fragments.zarr": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "transformation": [
+      1002999.75,
+      5.0,
+      0.0,
+      6273000.25,
+      0.0,
+      5.0
+     ],
+     "epsg": "2154"
+    },
+    "navigateur": {
+     "lecteur": "zarrita 0.7.8, Chrome/159.0.0.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "forme": [
+      61,
+      600,
+      400
+     ],
+     "ms_par_instant_h": 77.8688524590164,
+     "ms_par_instant_u": 78.34590163778086,
+     "ms_par_instant_v": 62.42622950819672,
+     "serie": 61,
+     "ms_serie": 897.5,
+     "requetes": 1654,
+     "octets_servis": 80402918
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "erreur": "couche refusée : Cannot open GDAL dataset ZARR:\"/a/zstd_fragments.zarr\":/h:\nUnsupported codec: sharding_indexed Unsupported codec: sharding_indexed"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 1003002.25,
+     "y0": 6273002.75,
+     "temps_fin": 1800.0
+    }
+   },
+   "zstd_serie_blocs.zarr": {
+    "gdal": {
+     "lecteur": "GDAL 3.13.4",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "transformation": [
+      1002999.75,
+      5.0,
+      0.0,
+      6273000.25,
+      0.0,
+      5.0
+     ],
+     "epsg": "2154"
+    },
+    "navigateur": {
+     "lecteur": "zarrita 0.7.8, Chrome/159.0.0.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "forme": [
+      61,
+      600,
+      400
+     ],
+     "ms_par_instant_h": 186.8508196717403,
+     "ms_par_instant_u": 190.8737704910216,
+     "ms_par_instant_v": 167.86721311436324,
+     "serie": 61,
+     "ms_serie": 160.39999997615814,
+     "requetes": 3675,
+     "octets_servis": 250100251
+    },
+    "qgis": {
+     "lecteur": "QGIS 4.4.1-Auckland, GDAL 3.12.2",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "epsg": "EPSG:2154",
+     "emprise": [
+      1002999.75,
+      6273000.25,
+      1004999.75,
+      6276000.25
+     ],
+     "bandes": 61,
+     "libelle_bande_2": "Band 02"
+    },
+    "xarray": {
+     "lecteur": "xarray 2026.12.0, zarr 3.5.0",
+     "champs_compares": 183,
+     "champs_egaux": 183,
+     "champs_egaux_sans_retournement": 0,
+     "dimensions": {
+      "time": 61,
+      "y": 600,
+      "x": 400
+     },
+     "x0": 1003002.25,
+     "y0": 6273002.75,
+     "temps_fin": 1800.0
+    }
+   }
+  },
+  "netcdf_dans_qgis": "0 sur 183 : les 130 mailles absentes ressortent à 0 car le fichier d'essai ne déclare pas de valeur d'absence ; sur h et u, à quatre instants, toutes les autres valeurs sont égales"
+ },
+ "relecture_par_zarrs_de_notre_ecriture": [
+  {
+   "variable": "h",
+   "valeurs": 14640000,
+   "valeurs_differentes": 0
+  },
+  {
+   "variable": "u",
+   "valeurs": 14640000,
+   "valeurs_differentes": 0
+  },
+  {
+   "variable": "v",
+   "valeurs": 14640000,
+   "valeurs_differentes": 0
+  },
+  {
+   "operation": "verifier",
+   "secondes_lecture_des_bruts_comprise": 1.675289264
+  },
+  {
+   "variable": "h",
+   "valeurs": 14640000,
+   "valeurs_differentes": 0
+  },
+  {
+   "variable": "u",
+   "valeurs": 14640000,
+   "valeurs_differentes": 0
+  },
+  {
+   "variable": "v",
+   "valeurs": 14640000,
+   "valeurs_differentes": 0
+  },
+  {
+   "operation": "verifier",
+   "secondes_lecture_des_bruts_comprise": 1.804399648
+  },
+  {
+   "variable": "h",
+   "valeurs": 14640000,
+   "valeurs_differentes": 0
+  },
+  {
+   "variable": "u",
+   "valeurs": 14640000,
+   "valeurs_differentes": 0
+  },
+  {
+   "variable": "v",
+   "valeurs": 14640000,
+   "valeurs_differentes": 0
+  },
+  {
+   "operation": "verifier",
+   "secondes_lecture_des_bruts_comprise": 2.6151088639999998
+  }
+ ],
+ "banc_codecs": {
+  "etats_machine": [],
+  "reglages": []
+ },
+ "banc_forme_des_blocs": {
+  "etats_machine": [],
+  "reglages": []
+ },
+ "banc_10_millions": {
+  "etats_machine": [],
+  "reglages": []
+ },
+ "volumes_calcules": {
+  "hypothese": "calculé : 10 millions de mailles, h, u, v en f32, crue de 24 h ; 25, 97, 289 et 1441 instants valent un pas de 60, 15, 5 et 1 minutes ; le rapport de compression des champs d'essai est supposé tenir",
+  "brut": {
+   "octets_par_instant": 120000000,
+   "Go_25_instants": 3.0,
+   "Go_97_instants": 11.6,
+   "Go_289_instants": 34.7,
+   "Go_1441_instants": 172.9
+  }
+ },
+ "compilation_a_froid_8_taches_s": {},
+ "dependances": {
+  "maison": {
+   "paquets": 20,
+   "licences": {
+    "MIT OR Apache-2.0": 7,
+    "MIT": 6,
+    "Apache-2.0 OR MIT": 3,
+    "0BSD OR MIT OR Apache-2.0": 1,
+    "Zlib": 1,
+    "Unlicense OR MIT": 1,
+    "MIT OR Zlib OR Apache-2.0": 1
+   },
+   "outils_ou_bibliotheques_c": []
+  },
+  "netcdf": {
+   "paquets": 16,
+   "licences": {
+    "MIT OR Apache-2.0": 12,
+    "0BSD OR MIT OR Apache-2.0": 1,
+    "MIT": 1,
+    "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+    "MIT OR Zlib OR Apache-2.0": 1
+   },
+   "outils_ou_bibliotheques_c": []
+  },
+  "avec_zarrs": {
+   "paquets": 121,
+   "licences": {
+    "MIT OR Apache-2.0": 83,
+    "Apache-2.0 OR MIT": 10,
+    "MIT": 9,
+    "MIT/Apache-2.0": 4,
+    "Zlib OR Apache-2.0 OR MIT": 3,
+    "Unlicense OR MIT": 3,
+    "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+    "Unlicense/MIT": 2,
+    "Zlib": 1,
+    "0BSD OR MIT OR Apache-2.0": 1,
+    "(MIT OR Apache-2.0) AND Apache-2.0": 1,
+    "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+    "MIT OR Zlib OR Apache-2.0": 1
+   },
+   "outils_ou_bibliotheques_c": [
+    "cc v1.16.0",
+    "libz-sys v1.1.33",
+    "pkg-config v0.3.34"
+   ]
+  },
+  "zarrs_defaut": {
+   "paquets": 132,
+   "licences": {
+    "MIT OR Apache-2.0": 87,
+    "MIT": 10,
+    "Apache-2.0 OR MIT": 10,
+    "MIT/Apache-2.0": 6,
+    "BSD-3-Clause": 3,
+    "Zlib OR Apache-2.0 OR MIT": 3,
+    "Unlicense OR MIT": 3,
+    "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+    "Unlicense/MIT": 2,
+    "Zlib": 1,
+    "0BSD OR MIT OR Apache-2.0": 1,
+    "(MIT OR Apache-2.0) AND Apache-2.0": 1,
+    "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+    "MIT OR Zlib OR Apache-2.0": 1,
+    "BSD-3-Clause AND BSD-2-Clause": 1
+   },
+   "outils_ou_bibliotheques_c": [
+    "blosc-src v0.3.9",
+    "cc v1.16.0",
+    "libz-sys v1.1.33",
+    "link-cplusplus v1.0.12",
+    "lz4-sys v1.11.1+lz4-1.10.0",
+    "pkg-config v0.3.34",
+    "zstd-sys v2.2.1+zstd.1.6.0"
+   ]
+  }
+ },
+ "fonctions_activees": {
+  "avec_zarrs": [
+   "filesystem",
+   "gzip",
+   "sharding",
+   "crc32c"
+  ],
+  "zarrs_defaut": [
+   "filesystem",
+   "ndarray",
+   "blosc",
+   "crc32c",
+   "gzip",
+   "sharding",
+   "transpose",
+   "zstd"
+  ]
+ },
+ "statique_musl": {
+  "image": "rust@sha256:4fec02de605563c297c78a31064c8335bc004fa2b0bf406b1b99441da64e2d2d",
+  "construction": [
+   {
+    "variante": "maison",
+    "code": 0,
+    "secondes": 99,
+    "fichiers_c_compiles": 0
+   },
+   {
+    "variante": "netcdf",
+    "code": 0,
+    "secondes": 40,
+    "fichiers_c_compiles": 0
+   },
+   {
+    "variante": "avec_zarrs",
+    "code": 0,
+    "secondes": 333,
+    "fichiers_c_compiles": 15
+   },
+   {
+    "variante": "zarrs_defaut",
+    "code": 101,
+    "secondes": 91,
+    "fichiers_c_compiles": 40
+   }
+  ],
+  "echec_zarrs_defaut": "compilateur C++ absent de l'image, exigé par link-cplusplus",
+  "binaires": {
+   "maison": {
+    "liaison": "static-pie linked",
+    "octets": 1783928
+   },
+   "netcdf": {
+    "liaison": "static-pie linked",
+    "octets": 1178192
+   },
+   "avec_zarrs": {
+    "liaison": "static-pie linked",
+    "octets": 7511568
+   }
+  },
+  "archive_du_binaire_statique": "identique octet pour octet à celle du binaire ordinaire (zstd1, blocs, reyran_5m)"
+ },
+ "netcdf4": [
+  {
+   "secondes": 4.049594945,
+   "octets": 32504328,
+   "memoire_pic_Mo": 503
+  }
+ ],
+ "lignes_de_code": {
+  "ecriture_et_lecture_zarr_maison": 163
+ }
+}

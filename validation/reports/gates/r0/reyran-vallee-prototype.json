@@ -1,0 +1,46 @@
+{
+ "objet": "Rupture fictive sur la vallée entière du Reyran, calculée par le noyau du prototype. Prototype non validé : mesure de coût, pas résultat hydraulique",
+ "cas": {
+  "site": "reyran",
+  "pas_m": 10,
+  "retenue": "cote 100,12 m, libérée d'un coup sur la ligne de l'ancien barrage, aval sec",
+  "manning": 0.035,
+  "cfl": 0.5,
+  "bords": "sortie libre partout",
+  "mer": "relief tel quel, sec au départ ; dalle absente posée à -1 m"
+ },
+ "conditions": {
+  "date": "2026-12-29",
+  "fils": 4,
+  "poste": "machine de référence, chargée (charge de 24 à 37 pour 22 fils)",
+  "noyau_sha256": "d8ff1ee0b21068d3062efcbcfdfc68a89a62208b5f1f3a10ef0368d7066d5cbc"
+ },
+ "diagnostic": {
+  "cas": "reyran_vallee",
+  "schema": "Audusse 2004",
+  "precision": "f64",
+  "mailles": 960000,
+  "mailles_absentes": 0,
+  "fils": 4,
+  "regle_dt": "Faces1",
+  "h_sec_m": 1e-06,
+  "h_flux_m": 0.0,
+  "t_fin_s": 3600.0,
+  "pas": 18497,
+  "pas_refaits": 10,
+  "dt_moyen_s": 0.19462615559279883,
+  "dt_min_s": 0.10670443704255324,
+  "duree_calcul_s": 142.3773591140002,
+  "volume_initial_m3": 49825110.70715766,
+  "volume_final_m3": 44292112.73131017,
+  "volume_sorti_m3": 5532997.975847607,
+  "volume_ecrete_m3": 0.0,
+  "mailles_ecretees": 0,
+  "residu_bilan_relatif": 2.3925544340768755e-15,
+  "mailles_mouillees_fin_1cm": 164901,
+  "mailles_mouillees_fin_h_sec": 204205,
+  "mailles_non_nulles_fin": 204923,
+  "fraction_traitee_moyenne": 0.2612985212802363,
+  "empreinte": "0673291010fa80cc"
+ }
+}

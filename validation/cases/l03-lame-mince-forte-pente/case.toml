@@ -1,0 +1,90 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "l03-lame-mince-forte-pente"
+title = "Thin layer on a 21% slope"
+proves = "A 4 mm water layer on a 21% slope reaches the oracle error level on five grids where the bed step exceeds the water depth."
+family = "error-level"
+class = "non-negotiable"
+profile = "rapide"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "bc-wall", "bc-supercritical-inflow", "bc-outflow"]
+
+[setup]
+grid = "strip"
+cells_along = [50, 100, 200, 400, 800]
+rows_across = 4
+domain_length_m = 3.0
+cell_size_m = [0.06, 0.03, 0.015, 0.0075, 0.00375]
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "supercritical-inflow: prescribe inflow_depth_m, inflow_discharge_m2_s and zero transverse velocity"
+downstream_boundary = "outflow: copy the interior state"
+gravity_m_s2 = 9.81
+bed_slope = 0.21
+bed_formula_m = "z = -bed_slope * s"
+bed_sampling = "cell-center"
+inflow_depth_m = 0.004
+inflow_velocity_m_s = 0.5
+inflow_discharge_m2_s = 0.002
+initial_state_rule = "Uniform inflow_depth_m and longitudinal inflow_discharge_m2_s"
+boundary_treatment = "face-state"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
+friction = "none"
+final_time_s = 10.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "projet2026oracle"
+note = "The Chen and Noelle 4 mm case uses the supercritical steady Bernoulli solution. Generate an independent cell-average reference before deriving the thresholds."
+
+[[metric]]
+name = "l1-depth-50"
+description = "Depth L1 error at t = 10 s on 50 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. The reference is the exact Bernoulli cell average."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "l1-depth-100"
+description = "Depth L1 error at t = 10 s on 100 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. The reference is the exact Bernoulli cell average."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "l1-depth-200"
+description = "Depth L1 error at t = 10 s on 200 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. The reference is the exact Bernoulli cell average."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "l1-depth-400"
+description = "Depth L1 error at t = 10 s on 400 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. The reference is the exact Bernoulli cell average."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "l1-depth-800"
+description = "Depth L1 error at t = 10 s on 800 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. The reference is the exact Bernoulli cell average."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

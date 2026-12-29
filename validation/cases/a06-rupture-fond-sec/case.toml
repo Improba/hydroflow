@@ -1,0 +1,83 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "a06-rupture-fond-sec"
+title = "Dry-bed dam break (Ritter)"
+proves = "The scheme reproduces the advancing dry front at the oracle error level, keeps depth nonnegative and gives the same result in both orientations."
+family = "error-level"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+reference_module = "ritter"
+grid = "strip"
+cells_along = 400
+rows_across = 4
+domain_length_m = 10.0
+cell_size_m = 0.025
+domain_width_m = 0.1
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "wall"
+downstream_boundary = "wall"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
+gravity_m_s2 = 9.81
+bed_formula_m = "0"
+dam_position_m = 5.0
+depth_left_m = 0.005
+depth_right_m = 0.0
+initial_velocity_m_s = 0.0
+initial_state_rule = "h = depth_left_m for s < dam_position_m and depth_right_m elsewhere. The dam is on a face."
+friction = "none"
+final_time_s = 6.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "delestre2013swashes"
+note = "Ritter solution, SWASHES v7 section 4.1.2. The analytical module supplies 400 cell averages at t = 6 s."
+files = [
+  { path = "validation/references/analytic/data/ritter.csv", sha256 = "c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc" },
+]
+
+[[metric]]
+name = "l1-depth"
+description = "Depth L1 error at t = 6 s on 400 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. Reference: ritter.csv column h."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "l1-discharge"
+description = "Longitudinal unit-width discharge L1 error at t = 6 s on 400 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. Reference: ritter.csv column q."
+unit = "m3/s"
+kind = "norm"
+quantity = "discharge"
+norm = "l1"
+
+[[metric]]
+name = "min-depth"
+description = "Negative part of the minimum depth, max(0, -min h) over all cells, steps and both orientations."
+unit = "m"
+kind = "scalar"
+observable = "negative-depth-part"
+
+[[metric]]
+name = "transposition"
+description = "Maximum abs(h_x(i, j) - h_y(j, i)) over all cells at the final time."
+unit = "m"
+kind = "scalar"
+observable = "max-transposition-gap"
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

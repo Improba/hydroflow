@@ -1,0 +1,34 @@
+id = "review-quality"
+persona = "reviewer"
+kind = "quality"
+start = "written_assignment"
+fixture = "failed_convergence"
+task = """A colleague wants to quote a water depth from this finished study.
+Decide whether the calculation supports that claim.
+Give the reason."""
+reference_path = [
+  "open_study",
+  "open_completed_run",
+  "inspect_quality",
+  "inspect_failed_check",
+  "read_status",
+]
+
+[budget]
+actions = 15
+seconds = 300
+
+[checks]
+observed_in_order = ["run_opened", "quality_viewed"]
+
+[[questions]]
+id = "reliable"
+text = "Is this result reliable enough to quote as a successful calculation?"
+compare = "exact"
+expected = "quality.reliable"
+
+[[questions]]
+id = "reason"
+text = "Which check or numerical condition supports your decision?"
+compare = "exact"
+expected = "quality.failed_check"

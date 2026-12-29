@@ -1,0 +1,57 @@
+* { box-sizing: border-box }
+body {
+  margin: 0; min-height: 100vh; display: grid;
+  grid-template: auto 1fr / 15rem 1fr;
+  background: #f5f7fa; color: #192f42; font: 16px/1.45 system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+header, .bar, .actions {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: .75rem;
+}
+header { grid-column: 1/-1; background: #192f42; color: white; padding: 1rem 2rem }
+header span { color: #ffce81; font-weight: 600 }
+nav { background: white; padding: 1rem .75rem; border-right: 1px solid #dbe5ed }
+nav a {
+  display: block; text-decoration: none; color: inherit; padding: .8rem;
+  border-left: 4px solid transparent;
+}
+nav a:hover { background: #edf4f8 }
+nav a[aria-current] { background: #dceaf2; border-left-color: #1b4c6a; font-weight: 600 }
+main { width: 100%; max-width: 80rem; padding: clamp(1rem, 3vw, 3rem); justify-self: center }
+select, button { font: inherit; padding: .45rem; color: inherit; cursor: pointer }
+select { background: white; border: 1px solid #526c7e; margin-left: .4rem }
+h1 { margin: 1.4rem 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2 }
+h2 { font-size: 1.08rem; margin: 0 }
+.applicability { color: #7a330e }
+#mask-outcome { font-weight: 650 }
+section, aside { background: white; margin-bottom: .5rem; padding: 1.1rem 1.3rem }
+aside { border-left: 4px solid #a04318 }
+p { margin: .45rem 0 0; max-width: 84ch }
+.actions, button { margin: 1.25rem 0; justify-content: start }
+.actions a, button { padding: .6rem 1rem; background: #1b4c6a; color: white; text-decoration: none; border: 0 }
+.actions a, button, select { min-width: 44px; min-height: 44px }
+.actions a { display: flex; align-items: center }
+footer { margin-top: 1.5rem; color: #41576b; font-size: .9rem }
+:focus-visible { outline: 3px solid #ba5021; outline-offset: 3px }
+.view { background: #192f42; color: white; border-left: 4px solid #e5ae55 }
+.view button { margin: 0 .4rem 0 0; border: 1px solid #9fc1da; background: transparent }
+.view button[aria-pressed=true] { background: #ffce81; border-color: #ffce81; color: #172534 }
+.view button:focus-visible { outline-color: #f9ad61 }
+.view small { color: #cbdceb }
+@media (min-width: 1100px) {
+  section { display: grid; grid-template-columns: 13rem 1fr; column-gap: 1rem }
+  .view [role=group] { grid-row: span 2; align-self: center }
+  section p { margin: 0 }
+}
+@media (max-height: 820px) and (min-width: 1100px) {
+  main { padding: 1rem 2rem }
+  h1 { margin: .75rem 0 1rem }
+  section { padding: .7rem 1rem }
+  .mask-check { padding-block: .35rem }
+  .actions, footer { margin: .75rem 0 0 }
+}
+@media (max-width: 800px) {
+  body { display: block }
+  nav { display: flex; padding: .4rem; overflow-x: auto; white-space: nowrap }
+}

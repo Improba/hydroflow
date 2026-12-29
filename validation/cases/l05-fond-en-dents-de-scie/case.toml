@@ -1,0 +1,63 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "l05-fond-en-dents-de-scie"
+title = "Under-resolved sawtooth bed"
+proves = "The case measures discharge overestimation when the sawtooth bed has a four-cell period (expected failure, limit S-3)."
+family = "error-level"
+class = "pre-registered"
+profile = "standard"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "manning", "bc-wall", "bc-periodic"]
+
+[setup]
+grid = "strip"
+cells_along = [32, 512]
+rows_across = 4
+domain_length_m = 3.2
+cell_size_m = [0.1, 0.00625]
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "periodic: shift the ghost-cell bed elevation by the full domain fall"
+downstream_boundary = "periodic"
+gravity_m_s2 = 9.81
+mean_bed_slope = 0.05
+sawtooth_period_m = 0.4
+sawtooth_rise_fraction = 0.75
+sawtooth_amplitude_over_depth = [0.5, 2.0]
+bed_formula_m = "z = -mean_bed_slope * s + A * min(phase / 0.75, (1 - phase) / 0.25), phase = (s / sawtooth_period_m) mod 1, A = amplitude_over_depth * mean_depth_m"
+bed_sampling = "cell-center (sample the same continuous piecewise linear bed on both grids)"
+mean_depth_m = 0.1
+manning_n = 0.033
+initial_state_rule = "h = mean_depth_m, zero discharge"
+final_time_s = 80.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "oracle"
+source = "projet2026oracle"
+note = "Oracle trial T6. Use discharge on the 512-cell grid with the same bed as the reference. The oracle outputs accompany the threshold evidence."
+
+[[metric]]
+name = "discharge-ratio-to-fine-grid-a05"
+description = "At t = 80 s, ratio of the 32-cell mean discharge to the 512-cell mean discharge for bed amplitude 0.5 times the mean depth. Take the value farthest from 1 over rows and orientations."
+unit = "1"
+kind = "scalar"
+observable = "discharge-ratio-coarse-to-fine"
+
+[[metric]]
+name = "discharge-ratio-to-fine-grid-a2"
+description = "At t = 80 s, ratio of the 32-cell mean discharge to the 512-cell mean discharge for bed amplitude 2 times the mean depth. Take the value farthest from 1 over rows and orientations."
+unit = "1"
+kind = "scalar"
+observable = "discharge-ratio-coarse-to-fine"
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

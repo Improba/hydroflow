@@ -1,0 +1,199 @@
+{
+ "objet": "Sites candidats du démonstrateur : estimations, pas des mesures",
+ "moteur": {
+  "cells_per_second": 74000000.0,
+  "status": "provisoire",
+  "basis": "Prototype du fil vertical, processeur, double précision, 6 fils, portable chargé, 29 décembre 2026",
+  "cfl": 0.5,
+  "bytes_per_cell_per_output": 12
+ },
+ "entrees_sha256": {
+  "data/sites.toml": "ef91b9271a6ce9d19d52acdacc55bdf2e7087770642de92051c75cca5fc35ffe",
+  "data/observations/river-axes/axes.geojson": "38fdd5e6fe751d8270c369cdb27f21278444f192c0989cb940895318d76f28e0",
+  "data/manifest.toml": "260980bebe0d296807d5cdd68b97d34388b91fde2ea6b69ac9104be5d2473c22",
+  "validation/reports/gates/r0/reyran-vallee-prototype.json": "6922b42129f76af3157216b930ca94e990e05d7cbf5b0193882d710844ca6d34",
+  "data/tools/site_estimates.py": "34c49db3a4860e10e9735d128717dfbab1d4e31bfe45103450192d4ff3bf6898",
+  "data/tools/reyran_terrain.py": "47402db6e69da14809b736ff01f1cfc6af7f9cfb1e47089e64c9d044691701cd"
+ },
+ "sites": [
+  {
+   "id": "reyran",
+   "titre": "Vallée du Reyran, onde de rupture",
+   "emprise_km2": 96.0,
+   "dalles_absentes": [
+    "1004-6265"
+   ],
+   "duree_simulee_h": 1.0,
+   "vitesse_onde_m_s": 25.7,
+   "vitesse_onde_origine": "validation/reports/gates/r0/reyran-vallee-prototype.json",
+   "parts_de_grille": {
+    "part_mesuree": 0.261,
+    "grille_entiere": 1.0
+   },
+   "fond_de_vallee": {
+    "hauteur_m": 20.0,
+    "part": 0.351
+   },
+   "passage_de_l_eau": {
+    "hauteur_de_passage_m": 3.3,
+    "blocage_xy": [
+     1003932,
+     6274462
+    ]
+   },
+   "calculs": [
+    {
+     "pas_m": 2,
+     "mailles_millions": 24.0,
+     "dt_s": 0.039,
+     "pas_de_temps": 92485,
+     "minutes_de_calcul": {
+      "part_mesuree": 130.6,
+      "grille_entiere": 499.9
+     },
+     "resultats_bruts_Go": 17.6
+    },
+    {
+     "pas_m": 5,
+     "mailles_millions": 3.84,
+     "dt_s": 0.097,
+     "pas_de_temps": 36994,
+     "minutes_de_calcul": {
+      "part_mesuree": 8.4,
+      "grille_entiere": 32.0
+     },
+     "resultats_bruts_Go": 2.8
+    },
+    {
+     "pas_m": 10,
+     "mailles_millions": 0.96,
+     "dt_s": 0.195,
+     "pas_de_temps": 18497,
+     "minutes_de_calcul": {
+      "part_mesuree": 1.0,
+      "grille_entiere": 4.0
+     },
+     "resultats_bruts_Go": 0.7
+    }
+   ]
+  },
+  {
+   "id": "quimperle",
+   "titre": "Quimperlé, crue du 24 décembre 2013",
+   "emprise_km2": 64.0,
+   "dalles_absentes": [],
+   "duree_simulee_h": 72.0,
+   "vitesse_onde_m_s": 12.9,
+   "vitesse_onde_origine": "supposée",
+   "parts_de_grille": {
+    "fond_de_vallee": 0.052,
+    "grille_entiere": 1.0
+   },
+   "fond_de_vallee": {
+    "hauteur_m": 6.0,
+    "part": 0.052
+   },
+   "passage_de_l_eau": {
+    "hauteur_de_passage_m": 3.0,
+    "blocage_xy": [
+     211128,
+     6772848
+    ]
+   },
+   "calculs": [
+    {
+     "pas_m": 2,
+     "mailles_millions": 16.0,
+     "dt_s": 0.078,
+     "pas_de_temps": 3343680,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 625.1,
+      "grille_entiere": 12049.3
+     },
+     "resultats_bruts_Go": 55.5
+    },
+    {
+     "pas_m": 5,
+     "mailles_millions": 2.56,
+     "dt_s": 0.194,
+     "pas_de_temps": 1337472,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 40.0,
+      "grille_entiere": 771.2
+     },
+     "resultats_bruts_Go": 8.9
+    },
+    {
+     "pas_m": 10,
+     "mailles_millions": 0.64,
+     "dt_s": 0.388,
+     "pas_de_temps": 668736,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 5.0,
+      "grille_entiere": 96.4
+     },
+     "resultats_bruts_Go": 2.2
+    }
+   ]
+  },
+  {
+   "id": "liane",
+   "titre": "Basse vallée de la Liane, crue du 10 novembre 2023",
+   "emprise_km2": 40.0,
+   "dalles_absentes": [],
+   "duree_simulee_h": 72.0,
+   "vitesse_onde_m_s": 10.2,
+   "vitesse_onde_origine": "supposée",
+   "parts_de_grille": {
+    "fond_de_vallee": 0.134,
+    "grille_entiere": 1.0
+   },
+   "fond_de_vallee": {
+    "hauteur_m": 5.0,
+    "part": 0.134
+   },
+   "passage_de_l_eau": {
+    "hauteur_de_passage_m": 1.5,
+    "blocage_xy": [
+     602995,
+     7065902
+    ]
+   },
+   "calculs": [
+    {
+     "pas_m": 2,
+     "mailles_millions": 10.0,
+     "dt_s": 0.098,
+     "pas_de_temps": 2643840,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 800.8,
+      "grille_entiere": 5954.6
+     },
+     "resultats_bruts_Go": 34.7
+    },
+    {
+     "pas_m": 5,
+     "mailles_millions": 1.6,
+     "dt_s": 0.245,
+     "pas_de_temps": 1057536,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 51.3,
+      "grille_entiere": 381.1
+     },
+     "resultats_bruts_Go": 5.5
+    },
+    {
+     "pas_m": 10,
+     "mailles_millions": 0.4,
+     "dt_s": 0.49,
+     "pas_de_temps": 528768,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 6.4,
+      "grille_entiere": 47.6
+     },
+     "resultats_bruts_Go": 1.4
+    }
+   ]
+  }
+ ]
+}

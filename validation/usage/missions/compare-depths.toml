@@ -1,0 +1,37 @@
+id = "compare-depths"
+persona = "engineer"
+kind = "compare"
+start = "written_assignment"
+fixture = "paired_studies"
+task = """Two studies describe the same flood with different amounts of incoming water.
+Determine which would flood the bridge more severely and by how much.
+Use peak depths recorded at the bridge."""
+reference_path = [
+  "open_study",
+  "select_original",
+  "select_copy",
+  "compare_studies",
+  "select_bridge",
+  "inspect_peaks",
+  "read_difference",
+]
+
+[budget]
+actions = 21
+seconds = 300
+
+[checks]
+archives_valid = ["original", "copy"]
+changed_inputs = ["incoming_flow"]
+
+[[questions]]
+id = "worse"
+text = "Which study has the greater peak depth at the bridge?"
+compare = "exact"
+expected = "comparison.bridge.deeper_study"
+
+[[questions]]
+id = "delta"
+text = "What is the peak depth in the copy minus the peak in the original, in metres to two decimal places?"
+compare = "depth_m"
+expected = "comparison.bridge.peak_difference"

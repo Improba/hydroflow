@@ -1,0 +1,65 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "a12-onde-simple"
+title = "Order of accuracy for a smooth simple wave"
+proves = "The minimum observed order over both adjacent grid pairs reaches the theoretical minimum for the smooth exact solution."
+family = "convergence-order"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "bc-wall"]
+
+[setup]
+reference_module = "simple_wave"
+grid = "strip"
+cells_along = [200, 400, 800]
+rows_across = 4
+domain_length_m = 20.0
+cell_size_m = [0.1, 0.05, 0.025]
+domain_width_m = [0.4, 0.2, 0.1]
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "wall"
+downstream_boundary = "wall"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
+gravity_m_s2 = 9.81
+param_h0_m = 1.0
+param_a = 0.2
+param_xc_m = 7.0
+param_w_m = 1.0
+bed_formula_m = "0"
+initial_state_rule = "Analytical cell averages at t = 0, with zero transverse discharge"
+breaking_time_s = 1.3128564681901336
+friction = "none"
+final_time_s = 0.6564282340950668
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "projet2026solutions"
+note = "Exact simple wave before breaking, derived from the Riemann invariants. Evaluate at half the breaking time. simple_wave.csv holds the 400-cell grid."
+files = [
+  { path = "validation/references/analytic/data/simple_wave_200.csv", sha256 = "80fe318607c3cc9559e5277d077b85f1ada7c97cd3eb1314fe8b38d725266e4c" },
+  { path = "validation/references/analytic/data/simple_wave.csv", sha256 = "60b8589caab2b9f3cb73aa6b0615f7f4155655db90566e774c85dfa93fd68f95" },
+  { path = "validation/references/analytic/data/simple_wave_800.csv", sha256 = "318f563c2896cb2e6d5d1dc06474f556ba8a57e1b9f71379f05b51467364164f" },
+]
+
+[[metric]]
+name = "order-depth"
+description = "Minimum of log2(E_200 / E_400) and log2(E_400 / E_800) at the same CFL. E_N is the largest row-wise L1 depth error over both orientations, computed by summing abs(h - h_ref) * dx at half the breaking time. Report all three errors and both orders."
+unit = "1"
+kind = "order"
+quantity = "depth"
+norm = "l1"
+grids = [200, 400, 800]
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

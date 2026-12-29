@@ -1,0 +1,197 @@
+{
+ "ancien_bord": {
+  "sha256": "afd2553ba63d8ffb0dab5c31a0990929a07527c2a9752adf1bc5b6ed4639f666",
+  "rows": [
+   {
+    "dx": 2.0,
+    "r": null,
+    "axis": "x",
+    "steps": 100,
+    "relative_error": 0.004573911492987026,
+    "min_depth": 0.9684470026531407,
+    "volume_drift": 1.9616408078622492e-05
+   },
+   {
+    "dx": 2.0,
+    "r": null,
+    "axis": "y",
+    "steps": 100,
+    "relative_error": 0.004573911492987026,
+    "min_depth": 0.9684470026531407,
+    "volume_drift": 1.9616408078622492e-05
+   }
+  ]
+ },
+ "a09": {
+  "sha256": "afd2553ba63d8ffb0dab5c31a0990929a07527c2a9752adf1bc5b6ed4639f666",
+  "rows": [
+   {
+    "dx": 2.0,
+    "r": null,
+    "axis": "x",
+    "steps": 100,
+    "relative_error": 1.7763568394002505e-15,
+    "min_depth": 0.9688861611972621,
+    "volume_drift": 1.466720785612367e-16
+   },
+   {
+    "dx": 2.0,
+    "r": null,
+    "axis": "y",
+    "steps": 100,
+    "relative_error": 1.7763568394002505e-15,
+    "min_depth": 0.9688861611972621,
+    "volume_drift": 1.466720785612367e-16
+   }
+  ]
+ },
+ "l04": {
+  "sha256": "0deb1d92d096232c7e21b12112b6237c38e6f68dcf5304352282d51d75e9203e",
+  "rows": [
+   {
+    "dx": 0.025,
+    "r": 0.05,
+    "axis": "x",
+    "steps": 3662,
+    "relative_error": 8.881784197001252e-16,
+    "min_depth": 0.009999999999999986,
+    "volume_drift": 6.938893903907228e-16
+   },
+   {
+    "dx": 0.025,
+    "r": 0.05,
+    "axis": "y",
+    "steps": 3662,
+    "relative_error": 8.881784197001252e-16,
+    "min_depth": 0.009999999999999986,
+    "volume_drift": 6.938893903907228e-16
+   },
+   {
+    "dx": 0.1,
+    "r": 0.2,
+    "axis": "x",
+    "steps": 916,
+    "relative_error": 1.1102230246251565e-16,
+    "min_depth": 0.009999999999999988,
+    "volume_drift": 5.204170427930421e-16
+   },
+   {
+    "dx": 0.1,
+    "r": 0.2,
+    "axis": "y",
+    "steps": 916,
+    "relative_error": 1.1102230246251565e-16,
+    "min_depth": 0.009999999999999988,
+    "volume_drift": 5.204170427930421e-16
+   },
+   {
+    "dx": 0.25,
+    "r": 0.5,
+    "axis": "x",
+    "steps": 366,
+    "relative_error": 6.661338147750939e-16,
+    "min_depth": 0.009999999999999993,
+    "volume_drift": 1.734723475976807e-16
+   },
+   {
+    "dx": 0.25,
+    "r": 0.5,
+    "axis": "y",
+    "steps": 366,
+    "relative_error": 6.661338147750939e-16,
+    "min_depth": 0.009999999999999993,
+    "volume_drift": 1.734723475976807e-16
+   },
+   {
+    "dx": 0.5,
+    "r": 1.0,
+    "axis": "x",
+    "steps": 183,
+    "relative_error": 4.440892098500626e-16,
+    "min_depth": 0.009999999999999993,
+    "volume_drift": 5.204170427930421e-16
+   },
+   {
+    "dx": 0.5,
+    "r": 1.0,
+    "axis": "y",
+    "steps": 183,
+    "relative_error": 4.440892098500626e-16,
+    "min_depth": 0.009999999999999993,
+    "volume_drift": 5.204170427930421e-16
+   },
+   {
+    "dx": 1.0,
+    "r": 2.0,
+    "axis": "x",
+    "steps": 92,
+    "relative_error": 1.2212453270876722e-15,
+    "min_depth": 0.009999999999999988,
+    "volume_drift": 1.734723475976807e-16
+   },
+   {
+    "dx": 1.0,
+    "r": 2.0,
+    "axis": "y",
+    "steps": 92,
+    "relative_error": 1.2212453270876722e-15,
+    "min_depth": 0.009999999999999988,
+    "volume_drift": 1.734723475976807e-16
+   },
+   {
+    "dx": 2.0,
+    "r": 4.0,
+    "axis": "x",
+    "steps": 46,
+    "relative_error": 1.5543122344752192e-15,
+    "min_depth": 0.009999999999999976,
+    "volume_drift": 3.469446951953614e-16
+   },
+   {
+    "dx": 2.0,
+    "r": 4.0,
+    "axis": "y",
+    "steps": 46,
+    "relative_error": 1.5543122344752192e-15,
+    "min_depth": 0.009999999999999976,
+    "volume_drift": 3.469446951953614e-16
+   },
+   {
+    "dx": 5.0,
+    "r": 10.0,
+    "axis": "x",
+    "steps": 19,
+    "relative_error": 1.7763568394002505e-15,
+    "min_depth": 0.00999999999999995,
+    "volume_drift": 5.204170427930421e-16
+   },
+   {
+    "dx": 5.0,
+    "r": 10.0,
+    "axis": "y",
+    "steps": 19,
+    "relative_error": 1.7763568394002505e-15,
+    "min_depth": 0.00999999999999995,
+    "volume_drift": 5.204170427930421e-16
+   },
+   {
+    "dx": 10.0,
+    "r": 20.0,
+    "axis": "x",
+    "steps": 9,
+    "relative_error": 6.160627563644994e-13,
+    "min_depth": 0.0099999999999999,
+    "volume_drift": 6.938893903907228e-16
+   },
+   {
+    "dx": 10.0,
+    "r": 20.0,
+    "axis": "y",
+    "steps": 9,
+    "relative_error": 6.160627563644994e-13,
+    "min_depth": 0.0099999999999999,
+    "volume_drift": 6.938893903907228e-16
+   }
+  ]
+ }
+}

@@ -1,108 +1,110 @@
-# Lancer et reprendre l'exécution
+# Launching and resuming work
 
-> État au 29 décembre 2026. Ce fichier est une aide, pas une règle. Les plans disent quoi faire, dans quel ordre et quoi prouver. Ils ne disent pas qui le fait : **le porteur du projet choisit les agents qu'il lance**, leur nombre, leur modèle et la façon de les enchaîner. Le déroulé des phases est dans le [guide](README.md), les règles dans [conventions.md](conventions.md), l'avancement dans [etat.md](etat.md).
+> Status as of 29 December 2026. This is a practical guide. The plans define the work, its order, and the required evidence. The project owner chooses which agents to launch, which models to use, and how to sequence them. See the [roadmap](README.md) for phase order, the [conventions](conventions.md) for rules, and the [progress tracker](etat.md) for current status.
 
-## 1. Ce qui est libre, ce qui ne l'est pas
+## 1. Choices and requirements
 
-| Libre, au choix du porteur à chaque lancement | Exigé, parce que la preuve en dépend |
+| The project owner chooses at each launch | Required for reliable evidence |
 |---|---|
-| Le nombre d'agents, et le modèle de chacun | Celui qui implémente ne fixe ni les références, ni les seuils, ni les missions d'usage |
-| Un agent pour toute une phase, pour un fil, ou pour un seul lot | La relecture contradictoire vient d'un autre modèle que l'auteur, d'un autre fournisseur quand c'est possible |
-| Ce qui tourne en même temps | L'agent qui écrit le moteur ne lit aucun code tiers |
-| L'outil qui lance et enchaîne les agents | Une preuve est un artefact produit par un programme, rejouable, jamais une déclaration |
-| L'enchaînement d'une phase à la suivante, ou l'arrêt après chaque phase | Un lot se termine par son nettoyage et par la mise à jour de [etat.md](etat.md) |
+| Number of agents and their models | The implementer does not set reference values, thresholds, or usability tasks |
+| One agent per phase, workstream, or work item | An independent review uses a different model from the author, from another provider where possible |
+| Which work runs concurrently | The engine author reads no third-party source code |
+| How agents are launched and coordinated | Evidence is a reproducible artefact produced by a program |
+| Whether to proceed directly to the next phase or stop after each phase | Every work item ends with cleanup and an update to the [progress tracker](etat.md) |
 
-Les rôles et les modèles écrits dans les plans et dans [conventions.md](conventions.md) sont une répartition proposée par défaut. Elle se remplace sans toucher aux plans.
+The roles and models in the plans and [conventions](conventions.md) are suggested defaults. They can be changed without editing the plans.
 
-## 2. Avant le premier lancement
+## 2. Before the first launch
 
-Cinq conditions pratiques, quelle que soit la façon de lancer. Le lot S0-5 les relève et écrit le résultat dans le dépôt.
+These five prerequisites apply to every launch method. S0-5 checks them and records the result in the repository.
 
-| Condition | Pourquoi | Si elle manque |
+| Prerequisite | Purpose | If missing |
 |---|---|---|
-| Un accès à l'API de GitHub pour les agents (ouvrir une PR, lire le résultat de la CI, fusionner) | La pratique « un lot, une PR, fusion quand la CI passe » en dépend. Il est fourni par la variable `GH_TOKEN` du fichier `.env` placé dans le dossier parent du clone, hors de tout dépôt git | Les agents poussent leurs branches mais ne peuvent ni ouvrir de PR ni lire la CI. Ils le signalent |
-| Un second fournisseur de modèles appelable par un agent | Sans lui, aucune relecture n'est indépendante du modèle qui écrit | Chaque point concerné porte la mention « second fournisseur : non disponible », et le travail continue |
-| Docker utilisable sans confirmation | Code tiers servant d'oracle, outils d'analyse absents de la machine, ordonnanceur local | Les lots concernés sont reportés, et l'écart est écrit dans la clôture |
-| Des sessions qui n'attendent pas de confirmation dans le dossier du projet | Sinon chaque commande attend une personne | Les agents ne peuvent pas avancer seuls |
-| La machine de référence allumée pendant les validations longues | Les profils longs y tournent | La validation reprend au prochain démarrage ; une seule à la fois |
+| GitHub API access for opening PRs, reading CI results, and merging | Each work item has a PR and merges when CI passes. Access comes from `GH_TOKEN` in the `.env` file in the parent directory of the clone, outside Git | Agents can push branches, but must report that they cannot open PRs or read CI |
+| A second model provider available to agents | Independent review by another model provider | Mark affected items “second provider unavailable” and continue |
+| Docker available without confirmation | Third-party reference code, analysis tools missing from the machine, and the local scheduler | Defer dependent items and record the deviation in the closeout |
+| Sessions that accept commands in the project directory without confirmation | Agents can proceed independently | Agents cannot proceed unattended |
+| Reference machine powered on during long validation runs | It runs the long profiles | Resume validation at the next startup, one run at a time |
 
-Les secrets de développement vivent dans ce fichier `.env`, et nulle part ailleurs. Un agent le charge au moment de s'en servir, ne l'affiche jamais, ne le recopie ni dans le dépôt, ni dans une PR, ni dans un journal, et ne s'en sert que pour ce dépôt : le jeton est personnel et ouvre d'autres dépôts.
+Keep development secrets in that `.env` file. Load it only when needed and keep its contents out of output, the repository, PRs, and logs. The token is personal and can access other repositories, so use it only for this repository.
 
-## 3. Plusieurs façons de lancer
+## 3. Ways to launch
 
-Aucune n'est imposée. Elles se combinent, et le porteur peut en changer d'une phase à l'autre.
+These approaches can be combined or changed from one phase to the next.
 
-| Façon | Ce que le porteur lance | Quand elle convient |
+| Approach | What the project owner launches | When to use it |
 |---|---|---|
-| Un pilote par phase | Un agent qui lit le plan de la phase, répartit les lots à des sous-agents, tient la porte et écrit la clôture | Pour laisser tourner une phase entière sans y revenir |
-| Un agent par fil | Un agent pour la science, un pour les données, un pour les essais, un pour le produit | Pour R0, dont les fils avancent côte à côte, ou pour suivre un sujet de près |
-| Un agent par lot | Un agent sur un lot choisi dans [etat.md](etat.md) | Pour un lot délicat, pour essayer un modèle, ou pour garder la main sur l'ordre |
-| Une orchestration | Un outil qui lance plusieurs agents selon un scénario écrit | Pour un travail répétitif et bien cadré, par exemple une série d'essais |
+| One coordinator per phase | One agent reads the phase plan, assigns work items to subagents, checks the gate, and writes the closeout | To run a full phase unattended |
+| One agent per workstream | One agent each for science, data, technical trials, and product | For parallel R0 workstreams or closer oversight of one topic |
+| One agent per work item | An agent for an item selected from the [progress tracker](etat.md) | For a sensitive item, a model trial, or direct control over sequencing |
+| Orchestration | A tool that launches agents using a written scenario | For repetitive, well-scoped work, such as a series of trials |
 
-Dans tous les cas, l'agent trouve dans le dépôt ce qu'il lui faut : le guide, le plan de la phase, [etat.md](etat.md), les PR. Aucune façon de lancer ne demande de modifier un plan.
+In every case, agents have the guide, the phase plan, the [progress tracker](etat.md), and the PRs. Any launch method works with the existing plans.
 
-## 4. Une consigne type, à adapter
+## 4. Example launch instructions
 
-Pour une phase entière :
+For a whole phase:
 
 ```text
-Tu conduis la phase <PHASE>. Travaille dans ce dépôt, sans attendre personne.
-1. Lis docs/plans/README.md, conventions.md, decisions.md, lancement.md, puis le plan de
-   la phase. Lis docs/plans/etat.md, regarde les PR ouvertes et les espaces de travail git.
-2. Vérifie les conditions d'entrée. Si l'une manque, dis laquelle.
-3. Exécute les lots dans l'ordre du plan, avec les agents que je t'indique ou, à défaut,
-   avec la répartition proposée. Lance en même temps les lots que le plan dit indépendants.
-4. Dans le doute, applique la valeur par défaut de decisions.md et note-la. Ne prends
-   aucune décision réservée au porteur.
-5. Pour chaque lot : preuve produite par un programme, PR, nettoyage, mise à jour de etat.md.
-6. À la fin : porte, clôture, nettoyage de phase. Termine par un compte rendu de dix lignes.
+Lead phase <PHASE> in this repository. Proceed independently.
+1. Read docs/plans/README.md, conventions.md, decisions.md, lancement.md, and then
+   the phase plan. Read docs/plans/etat.md and inspect open PRs and Git worktrees.
+2. Check the entry conditions. Report any that are missing.
+3. Execute work items in plan order with the agents I specify or the proposed
+   defaults. Run independent items concurrently as specified in the plan.
+4. When in doubt, use the default in decisions.md and record it. Leave reserved
+   decisions to the project owner.
+5. For each item, produce program-generated evidence, open a PR, clean up, and
+   update etat.md.
+6. At the end, check the gate, write the closeout, and clean up the phase. Finish
+   with a ten-line report.
 ```
 
-Pour un seul lot : « Fais le lot `<LOT>` du plan `docs/plans/<phase>.md`. Lis d'abord le guide, les conventions et [etat.md](etat.md). Rends la preuve du lot, sa PR, son nettoyage, et mets [etat.md](etat.md) à jour. »
+For one item, use “Complete work item `<LOT>` from `docs/plans/<phase>.md`. Read the guide, conventions, and [progress tracker](etat.md) first. Deliver the evidence and PR, clean up, and update the [progress tracker](etat.md).”
 
-Pour enchaîner : ajouter « quand la porte passe, enchaîne sur la phase suivante du guide, jusqu'à `<PHASE>` incluse ». Sans cette phrase, l'agent s'arrête après la clôture.
+To continue across phases, add “When the gate passes, continue with the next phase in the guide, up to and including `<PHASE>`.” By default, the agent stops after the closeout.
 
-## 5. Ce qui peut tourner en même temps
+## 5. Work that can run concurrently
 
-C'est une information tirée des dépendances entre lots, pas une obligation.
+Dependencies determine which items can overlap.
 
-| Phase | Peut avancer côte à côte | Doit se suivre |
+| Phase | Can run concurrently | Runs in sequence |
 |---|---|---|
-| S0 | Les fichiers de tête et le script de nettoyage | Le relevé de la machine et des accès, puis l'amorce, puis les contrôles, puis le reste |
-| R0, vague 1 | Le fil vertical, la science, les accès aux données, les essais d'outillage, les premières maquettes | Les lots d'un même fil |
-| R0, vague 2 | Le corpus et ses seuils, l'essai de rendu, les sites, les maquettes détaillées | La synthèse, puis la porte |
-| D0 à D2 | Les lots que le plan dit indépendants | D0, puis D1, puis D2 |
-| C1 | Toute la phase, à côté de D2 | Après la clôture de D1 |
+| S0 | Top-level files and the cleanup script | Machine and access inventory, bootstrap, checks, then remaining work |
+| R0, wave 1 | Vertical slice, science, data access, tooling trials, and initial mockups | Work items within each workstream |
+| R0, wave 2 | Validation corpus and thresholds, rendering trial, candidate sites, and detailed mockups | Synthesis, then gate |
+| D0 to D2 | Work items marked independent in the phase plan | D0, then D1, then D2 |
+| C1 | Entire phase alongside D2 | Starts after D1 closes |
 
-Deux limites viennent de la machine de référence : une seule validation longue à la fois, et pas plus d'agents simultanés qu'elle n'en supporte. Chaque agent travaille dans son propre espace de travail git.
+The reference machine supports one long validation run at a time and limits how many agents can run simultaneously. Each agent works in its own Git worktree.
 
-## 6. Quand un agent s'arrête
+## 6. When an agent stops
 
-| Cas | Ce qu'il fait |
+| Situation | Action |
 |---|---|
-| Ce qu'on lui a demandé est fini | Il rend son compte rendu. Pour une phase : la section « Clôture » du plan |
-| Un cas non négociable échoue encore après deux boîtes de correction | Il arrête ce qui en dépend, laisse avancer le reste, et le signale. Aucun seuil n'est déplacé |
-| Une condition de la section 2 manque | Il continue ce qui n'en dépend pas, écrit l'écart, et le signale |
-| Une décision réservée au porteur serait nécessaire | Il avance avec ce que [decisions.md](decisions.md) prévoit « en attendant » |
-| La session est interrompue | Rien n'est perdu : voir la section 8 |
+| The work is complete | Deliver the report. For a phase, use the plan's Closeout section |
+| A mandatory case still fails after two time-boxed correction attempts | Stop dependent work, continue independent work, and report it. Keep thresholds fixed |
+| A prerequisite from section 2 is missing | Continue independent work and record and report the deviation |
+| A decision belongs to the project owner | Use the interim default in [decisions.md](decisions.md) |
+| The session is interrupted | Resume as described in section 8 |
 
-Un doute n'est pas un cas d'arrêt : l'agent applique la valeur par défaut et le note.
+When unsure, apply the documented default, record it, and proceed.
 
-## 7. Ce qui remonte au porteur
+## 7. Reporting to the project owner
 
-- À chaque fin de phase : la section « Clôture » du plan (preuves, échecs conservés, changements de seuils, valeurs par défaut utilisées, idées laissées `à l'étude`, questions).
-- En cas d'arrêt : quelques lignes, avec ce qui est bloqué et ce qui continue.
-- L'avancement lot par lot se lit dans [etat.md](etat.md) et dans les PR, sans que personne ait à le demander.
+- At the end of each phase, provide the plan's Closeout section with evidence, retained failures, threshold changes, defaults used, ideas left `under consideration`, and questions.
+- When work stops, briefly report what is blocked and what continues.
+- Keep item-by-item progress available in the [progress tracker](etat.md) and PRs.
 
-Le porteur peut intervenir à tout moment : changer une valeur par défaut, l'ordre des phases, une ligne de `docs/PRODUCT.md`, une maquette, ou les agents eux-mêmes. L'effet est pris au lot suivant. Ce qui est déjà fusionné est repris par un nouveau lot, pas défait.
+The project owner can change a default, phase order, product catalogue entry, mockup, or choice of agents at any time. Changes take effect with the next work item. Address any merged work in a new item.
 
-## 8. Reprendre après une interruption
+## 8. Resuming after an interruption
 
-1. Lancer un agent neuf, avec la même consigne.
-2. Il lit [etat.md](etat.md), les PR ouvertes et la liste des espaces de travail git.
-3. Un lot `fait` n'est jamais refait. Un lot `en cours` est repris depuis sa branche si elle existe et que sa PR est saine ; sinon il est refait, après nettoyage de ses restes.
-4. Il note la reprise dans [etat.md](etat.md) et continue.
+1. Start a fresh agent with the same instructions.
+2. It reads the [progress tracker](etat.md), open PRs, and Git worktree list.
+3. Skip completed items. For an item in progress, resume from its branch if it exists and the PR is in good standing. Otherwise, clean up the remains and restart the item.
+4. Record the resumption in the [progress tracker](etat.md) and continue.
 
-## 9. Tenir l'avancement
+## 9. Maintaining the progress tracker
 
-[etat.md](etat.md) porte une ligne par lot des phases ouvertes : son état (`à faire`, `en cours`, `fait`, `reporté`), sa PR, sa preuve. Il est mis à jour dans la PR du lot. À la clôture d'une phase, ses lignes partent dans la section « Clôture » du plan archivé, et les lots de la phase suivante sont ajoutés.
+The [progress tracker](etat.md) has one line per work item in an open phase, with its status, PR, and evidence. Update it in each item's PR. At phase closeout, move those lines into the archived plan's Closeout section and add the next phase's items.

@@ -1,27 +1,27 @@
-# 0004. Étiquette du projet
+# 0004. Project labels
 
-**Statut** Acceptée
+**Status** Accepted
 
-Tout objet créé hors de Git porte la marque du projet. La racine temporaire est
-`.work/` dans le clone principal, déterminé par le dossier Git commun.
+Mark every resource created outside Git as belonging to the project. Use `.work/`
+in the primary clone as the temporary root. Locate that clone through the common Git directory.
 
-- Utiliser `worktrees/<id>/` pour la branche `lot/<id>` ou `feat/lot/<id>` et
-  `lots/<id>/` pour les fichiers jetables, sous cette racine. Identifiant alphanumérique
-  avec traits courts ou soulignés. Conserver toute branche dont la fusion reste incertaine.
-- Lancer les processus avec `HYDROFLOW_LOT=<id>`. Enregistrer dans `pids/<id>/<pid>`
-  le champ 22 de `/proc/<pid>/stat` au lancement. Vérifier propriétaire, identité et
-  étiquette avant de demander l'arrêt par descripteur Linux.
-- Réserver `build/<id>/` aux compilations et `expired/<id>/` aux traces et rapports
-  périmés. Garder les preuves, caches partagés et travaux en cours hors de ces dossiers.
-- Pour un prototype jetable, passer `phase --prototype <sujet>`. Seul
-  `conception/essais/<sujet>/`, voisin du clone principal, ignoré par Git et marqué
-  par un fichier `.hydroflow` contenant `project=hydroflow`, est admissible.
-- Étiqueter les objets Docker par `project=hydroflow`, les conteneurs aussi par
-  `lot=<id>`. Préfixer les projets Compose par `hydroflow-`.
-- Réserver le constructeur local `hydroflow-builder` (pilote `docker-container`,
-  nœud `hydroflow-builder0`). Précréer le volume local sans options
-  `buildx_buildkit_hydroflow-builder0_state` avec les étiquettes `project=hydroflow`
-  et `builder=hydroflow-builder`. Le cache ne se vide que dans ce constructeur
-  actif, après vérification du volume dédié. Aucun nettoyage global.
+- Under this root, use `worktrees/<id>/` for branch `lot/<id>` or `feat/lot/<id>`
+  and `lots/<id>/` for disposable files. IDs may contain letters, digits, hyphens and
+  underscores. Keep any branch whose merge status is uncertain.
+- Start processes with `HYDROFLOW_LOT=<id>`. At launch, record field 22 of
+  `/proc/<pid>/stat` in `pids/<id>/<pid>`. Verify ownership, identity and the project
+  label before requesting termination through a Linux process file descriptor.
+- Reserve `build/<id>/` for builds and `expired/<id>/` for obsolete logs and reports.
+  Keep evidence, shared caches and work in progress outside these directories.
+- For a disposable prototype, pass `phase --prototype <topic>`. Only
+  `conception/essais/<topic>/` alongside the primary clone qualifies. Git must ignore
+  the directory and its `.hydroflow` file must contain `project=hydroflow`.
+- Label Docker resources with `project=hydroflow` and containers with `lot=<id>` as well.
+  Prefix Compose project names with `hydroflow-`.
+- Reserve local builder `hydroflow-builder` (driver `docker-container`, node
+  `hydroflow-builder0`). Pre-create local volume `buildx_buildkit_hydroflow-builder0_state`
+  without driver options and with labels `project=hydroflow` and `builder=hydroflow-builder`.
+  Clear the cache only on this active builder after verifying its dedicated volume.
+  Never run a global cleanup.
 
-Voir les [commandes et témoins](../../testing.md#nettoyage).
+See [commands and controls](../../testing.md#cleanup).

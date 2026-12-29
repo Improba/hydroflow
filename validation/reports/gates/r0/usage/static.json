@@ -1,0 +1,19 @@
+{
+  "scope": "R-D2 static checks only. The D2 studio missions have not run.",
+  "command": "python3 -B -c \"from pathlib import Path; from scripts.check_docs import files,usage; assert not list(usage.check(files.Repository(Path.cwd())))\"",
+  "module": "scripts.check_docs.usage.check",
+  "status": "pass",
+  "readme_sha256": "620597f0333fc7c4bb14ffe62936b8ff95e3cadeca5781ed3bc02d8ff12b1bf9",
+  "rubric_sha256": "8ff132c0273128bee28c782b88014a04b604644c6a0d86016bf718790c630f8a",
+  "max_sentence_words": 25,
+  "longest_sentence_words": 19,
+  "undefined_terms_in_configured_list": 0,
+  "personas": 3,
+  "public_missions": 6,
+  "separate_manual_check": {
+    "function": "scripts.check_docs.usage.mission_errors",
+    "reserved_missions_checked_off_repository": 3,
+    "errors": 0
+  },
+  "studio_qualification": "pending"
+}

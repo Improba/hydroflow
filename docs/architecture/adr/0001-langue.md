@@ -1,17 +1,23 @@
-# 0001. Langue du dépôt
+# 0001. Repository language
 
-**Statut** Acceptée
+**Status** Accepted. Updated by the project owner on 29 December 2026 during R0.
 
-## Contexte
+## Context
 
-Le français est la langue des lecteurs du dépôt et l’anglais celle des outils et des
-bibliothèques avec lesquels le code s’intègre.
+Contributors and readers need one shared technical vocabulary across documentation,
+commands, tests and review. The language of a conversation does not determine the
+language of the repository.
 
-## Décision
+## Decision
 
-- Rédiger la documentation, les commentaires, les messages de commit et les messages
-  affichés aux utilisateurs en français.
-- Écrire les identifiants du code, les noms de commandes, de champs et de schémas en anglais.
-- Tenir une seule version de chaque document, sans copie traduite.
+- English is the default for this repository. Write the root README, documentation,
+  plans, decisions, code comments, examples, commit messages and PR descriptions in English.
+- Use English identifiers, commands, field names, schema keys and default messages.
+- Maintain one canonical version of each document. Keep stable paths and identifiers
+  when changing them would break references or reproducibility.
+- Preserve original quotations, proper names, published titles, test inputs, recorded
+  evidence and checksummed material. Add English explanations outside immutable records.
+- Reply to contributors in the language they use. A conversation in French does not
+  change the repository default.
 
-Voir les [décisions T7 et V1](../../plans/decisions.md).
+See [decisions T7 and V1](../../plans/decisions.md).

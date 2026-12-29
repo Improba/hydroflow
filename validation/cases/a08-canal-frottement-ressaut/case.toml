@@ -1,0 +1,75 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "a08-canal-frottement-ressaut"
+title = "Short channel with friction and a hydraulic jump (MacDonald)"
+proves = "With Manning friction and a variable bed, the flow reaches the MacDonald steady depth profile and jump location."
+family = "error-level"
+class = "pre-registered"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "manning", "bc-wall", "bc-discharge", "bc-level"]
+
+[setup]
+reference_module = "macdonald"
+reference_case = "jump_100"
+use_published_a4 = false
+a4_recomputed = 1.4305008740430605
+grid = "strip"
+cells_along = 200
+rows_across = 4
+domain_length_m = 100.0
+cell_size_m = 0.5
+domain_width_m = 2.0
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "discharge: prescribe inward normal inflow_discharge_m2_s"
+downstream_boundary = "level: prescribe the physical outlet stage from outflow_depth_m and the outlet bed elevation"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
+gravity_m_s2 = 9.81
+bed_formula_m = "macdonald.bed(s, 'jump_100') with z(L) = 0"
+bed_sampling = "cell-center"
+bed_upstream_m = 2.5956085917197766
+inflow_discharge_m2_s = 2.0
+outflow_depth_m = 2.8787086154153934
+manning_n = 0.0328
+initial_surface_m = 2.8787086154153934
+initial_state_rule = "At rest at the downstream stage: h = max(0, initial_surface_m - z), zero discharge"
+boundary_treatment = "face-state"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
+final_time_rule = "Before freezing the case, the oracle supplies final_time_s. Find the first 10 s check where the relative L1 changes in depth and discharge both fall below 1e-10, then round up to the next 100 s. Run the engine to that prescribed time without applying the stationarity detector inside the engine."
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "delestre2013swashes"
+note = "SWASHES v7 section 3.2.2, analytical MacDonald module, jump_100. Rankine-Hugoniot gives a4. Steady cell averages on 200 cells."
+files = [
+  { path = "validation/references/analytic/data/macdonald_jump_100_200.csv", sha256 = "2f6c143abba26e38e0f6b2895b083a333a8a7c18477d018876548fe04041a9e4" },
+]
+
+[[metric]]
+name = "l1-depth"
+description = "Steady depth L1 error on 200 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. Reference: macdonald_jump_100_200.csv column h."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "jump-position"
+description = "At the final time, choose the face with the largest positive depth rise h(i+1) - h(i) over the full channel. Choose the first face in a tie. Report the largest absolute deviation from 66.66666666666667 m, the analytical jump location over all rows and both orientations."
+unit = "m"
+kind = "scalar"
+observable = "jump-position"
+target = 66.66666666666667
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

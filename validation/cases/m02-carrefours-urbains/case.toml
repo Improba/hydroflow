@@ -1,0 +1,54 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "m02-carrefours-urbains"
+title = "Steady flow through a street network (laboratory measurements)"
+proves = "The model reproduces depths and outlet discharge splits in a four-intersection district within measurement uncertainty."
+family = "measurement"
+class = "pre-registered"
+profile = "etendu"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "manning", "bc-wall", "bc-discharge", "bc-level"]
+
+[setup]
+dataset = "liege-urban-zenodo-5254164"
+street_width_m = 0.2
+bed = "horizontal, smooth PVC"
+bed_roughness_height_m = 5e-05
+friction_rule = "Derive Manning n from published roughness before any calculations and record its source"
+inflows = 3
+outflows = 3
+upstream_boundary = "discharge: prescribe the measured inflows at the three inlets"
+downstream_boundary = "level: prescribe the measured depths at the three outlets"
+side_boundaries = "wall"
+cell_size_m = 0.02
+boundary_treatment = "face-state"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
+final_time_rule = "Steady state with the same comparison-time criterion as A08"
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "measurement"
+source = "li2022urban"
+note = "The draft awaits the licensed data manifest and checksum. Inspect the archives to finish the metric definitions."
+files = [
+  { manifest = "liege-urban-zenodo-5254164", path = "data/liege-urban-zenodo-5254164/Dataset 1.rar" },
+  { manifest = "liege-urban-zenodo-5254164", path = "data/liege-urban-zenodo-5254164/ModelsParameters.rar" },
+]
+
+[[metric]]
+name = "depths-and-outflow-split"
+description = "Errors in depths at the surveyed points and discharge shares at three outlets for each dataset 1 configuration. Confirm the columns in the original archives."
+unit = "m, 1"
+kind = "scalar"
+observable = "depths-and-outflow-split-deviation"
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

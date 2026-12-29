@@ -1,0 +1,67 @@
+{
+  "script_sha256": "e4109acbd92504db4367a8fbb2cd6486ee4d0eab82a750f3ea84759f2d6f67aa",
+  "case_sha256": "d09bde75315e679bb35557a1ff871eb8d1a4ea631667e98f384b34bcc87cb34e",
+  "oracle2d_sha256": "020abe5b88110d8a94fd41bc1fbb481393748ed62cb8415c10563bdf1d5f8a26",
+  "dry_block_cells": 36,
+  "dry_cone_cells": 58,
+  "dry_perimeter_cells": 0,
+  "steps": 200,
+  "injection_step": 100,
+  "faults_j_i_m": {
+    "unmodified": null,
+    "block": [
+      10,
+      44,
+      1.0
+    ],
+    "cone_below_cutoff": [
+      34,
+      18,
+      5e-07
+    ]
+  },
+  "candidate_max": {
+    "max-surface-deviation": 1e-11,
+    "max-discharge": 1e-11,
+    "min-depth": 0.0,
+    "max-depth-initially-dry": 1e-11
+  },
+  "observed_max": {
+    "unmodified": {
+      "max-surface-deviation": 1.1102230246251565e-15,
+      "max-discharge": 1.2811321142620236e-14,
+      "min-depth": 0.0,
+      "max-depth-initially-dry": 0.0
+    },
+    "block": {
+      "max-surface-deviation": 1.1102230246251565e-15,
+      "max-discharge": 1.2811321142620236e-14,
+      "min-depth": 0.0,
+      "max-depth-initially-dry": 1.0
+    },
+    "cone_below_cutoff": {
+      "max-surface-deviation": 1.1102230246251565e-15,
+      "max-discharge": 1.2811321142620236e-14,
+      "min-depth": 0.0,
+      "max-depth-initially-dry": 5e-07
+    }
+  },
+  "comparison": {
+    "unmodified": {
+      "failed_original": [],
+      "failed_proposed": []
+    },
+    "block": {
+      "failed_original": [],
+      "failed_proposed": [
+        "max-depth-initially-dry"
+      ]
+    },
+    "cone_below_cutoff": {
+      "failed_original": [],
+      "failed_proposed": [
+        "max-depth-initially-dry"
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "l04-pente-uniforme-rapports"
+title = "Uniform slope force at eight bed-step ratios"
+proves = "Starting from rest on a periodic inclined plane, the flow approaches Manning normal velocity over eight bed-step-to-depth ratios."
+family = "error-level"
+class = "non-negotiable"
+profile = "rapide"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "manning", "bc-wall", "bc-periodic"]
+
+[setup]
+grid = "strip"
+cells_along = 32
+rows_across = 4
+step_ratios_r = [0.05, 0.2, 0.5, 1.0, 2.0, 4.0, 10.0, 20.0]
+cell_size_m = [0.025, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0]
+cell_size_rule = "dx = r * normal_depth_m / bed_slope"
+domain_size_rule = "Length cells_along * dx, width rows_across * dx; transverse spacing equals dx"
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "periodic: couple the end cells across one internal face with the bed elevation shifted by the domain fall"
+downstream_boundary = "periodic"
+gravity_m_s2 = 9.81
+bed_slope = 0.02
+bed_formula_m = "z = -bed_slope * s"
+bed_sampling = "cell-center"
+normal_depth_m = 0.01
+manning_n = 0.033
+initial_state_rule = "Uniform normal_depth_m with zero discharge"
+final_time_s = 100.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "projet2026solutions"
+note = "The analytical Manning normal velocity follows from u_n = h^(2/3) sqrt(S) / n. The module gives the balance relation. This case supplies its own parameters."
+
+files = [
+  { path = "validation/references/analytic/uniform_flow.py", sha256 = "0b45ce609275f9f9a22cad1a1dec1e5740c5c75c9b53412520a13fc66e273914" },
+]
+
+[[metric]]
+name = "velocity-relative-error"
+description = "Maximum abs(u_mean / u_n - 1) over the eight ratios, four longitudinal rows and two orientations at 100 s. u_mean is the mean velocity along one row and u_n is the Manning normal velocity."
+unit = "1"
+kind = "scalar"
+observable = "max-relative-velocity-error"
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

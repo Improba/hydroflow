@@ -1,0 +1,137 @@
+{
+ "h0": 0.05,
+ "manning": 0.03,
+ "lignes": [
+  {
+   "pente": 0.01,
+   "dx": 1.0,
+   "r": 0.19999999999999998,
+   "audusse": {
+    "vitesse_num_sur_normale": 0.9486832980507487,
+    "loi": 0.9486832980505138
+   },
+   "chen_noelle": {
+    "vitesse_num_sur_normale": 0.9486832980507485,
+    "loi": 0.9486832980505138
+   }
+  },
+  {
+   "pente": 0.05,
+   "dx": 0.2,
+   "r": 0.20000000000000004,
+   "audusse": {
+    "vitesse_num_sur_normale": 0.9486832980508877,
+    "loi": 0.9486832980505138
+   },
+   "chen_noelle": {
+    "vitesse_num_sur_normale": 0.9486832980508877,
+    "loi": 0.9486832980505138
+   }
+  },
+  {
+   "pente": 0.05,
+   "dx": 0.5,
+   "r": 0.5,
+   "audusse": {
+    "vitesse_num_sur_normale": 0.8660254037845926,
+    "loi": 0.8660254037844386
+   },
+   "chen_noelle": {
+    "vitesse_num_sur_normale": 0.8660254037845925,
+    "loi": 0.8660254037844386
+   }
+  },
+  {
+   "pente": 0.05,
+   "dx": 1.0,
+   "r": 1.0,
+   "audusse": {
+    "vitesse_num_sur_normale": 0.707106781186626,
+    "loi": 0.7071067811865476
+   },
+   "chen_noelle": {
+    "vitesse_num_sur_normale": 0.7071067811866258,
+    "loi": 0.7071067811865476
+   }
+  },
+  {
+   "pente": 0.2,
+   "dx": 0.25,
+   "r": 1.0,
+   "audusse": {
+    "vitesse_num_sur_normale": 0.7071067811866779,
+    "loi": 0.7071067811865476
+   },
+   "chen_noelle": {
+    "vitesse_num_sur_normale": 0.7071067811866779,
+    "loi": 0.7071067811865476
+   }
+  },
+  {
+   "pente": 0.2,
+   "dx": 0.5,
+   "r": 2.0,
+   "audusse": {
+    "vitesse_num_sur_normale": 0.500000000000076,
+    "loi": 0.5
+   },
+   "chen_noelle": {
+    "vitesse_num_sur_normale": 0.8660254037844963,
+    "loi": 0.8660254037844386
+   }
+  },
+  {
+   "pente": 0.2,
+   "dx": 1.0,
+   "r": 4.0,
+   "audusse": {
+    "vitesse_num_sur_normale": 0.35355339059331264,
+    "loi": 0.3535533905932738
+   },
+   "chen_noelle": {
+    "vitesse_num_sur_normale": 0.9354143466935139,
+    "loi": 0.9354143466934853
+   }
+  },
+  {
+   "pente": 0.2,
+   "dx": 2.5,
+   "r": 10.0,
+   "audusse": {
+    "vitesse_num_sur_normale": 0.22360679774999812,
+    "loi": 0.22360679774997896
+   },
+   "chen_noelle": {
+    "vitesse_num_sur_normale": 0.9746794344809052,
+    "loi": 0.9746794344808963
+   }
+  },
+  {
+   "pente": 0.5,
+   "dx": 1.0,
+   "r": 10.0,
+   "audusse": {
+    "vitesse_num_sur_normale": 0.22360679775000653,
+    "loi": 0.22360679774997896
+   },
+   "chen_noelle": {
+    "vitesse_num_sur_normale": 0.9746794344809129,
+    "loi": 0.9746794344808963
+   }
+  },
+  {
+   "pente": 0.5,
+   "dx": 2.0,
+   "r": 20.0,
+   "audusse": {
+    "vitesse_num_sur_normale": 0.15811388300843368,
+    "loi": 0.15811388300841897
+   },
+   "chen_noelle": {
+    "vitesse_num_sur_normale": 0.9874208829065813,
+    "loi": 0.9874208829065749
+   }
+  }
+ ],
+ "ecart_max_loi": 3.739231146937527e-13
+}

@@ -1,0 +1,47 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "l08-identite-fils"
+title = "Bitwise reproducibility across thread counts"
+proves = "The final state is identical bit for bit with 1, 2 and 8 threads."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "rapide"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+replayed_case = "a11-thacker-plan"
+replayed_setup_rule = "Reuse the A11 setup unchanged"
+thread_counts = [1, 2, 8]
+compared_state = "h, qx and qy in all cells at the final time in IEEE 754 binary64"
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "exact"
+note = "The single-thread run supplies the bitwise reference."
+
+[[metric]]
+name = "hash-mismatch-count"
+description = "Count the 2-thread and 8-thread runs whose final-state SHA-256 differs from the single-thread run."
+unit = "1"
+kind = "scalar"
+observable = "hash-mismatch-count"
+target = 0.0
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0
+basis = "floating-point"
+justification = "An exact integer count of differing final-state hashes must be zero. No bit may differ."
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

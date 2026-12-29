@@ -1,0 +1,59 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "m01-ressauts-obstacle"
+title = "Hydraulic jumps over a Gaussian obstacle (laboratory measurements)"
+proves = "The model predicts steady jump location and the water surface outside the roller within measurement uncertainty. Non-hydrostatic effects can cause discrepancies."
+family = "measurement"
+class = "pre-registered"
+profile = "etendu"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "manning", "bc-wall", "bc-discharge", "bc-level"]
+
+[setup]
+dataset = "cordoba-jumps-zenodo-10581318"
+experiments = [1, 2, 3, 4, 5, 6, 7, 8]
+experiment_kind = "permanent"
+channel_length_m = 15.0
+channel_width_m = 0.405
+residual_bed_slope = 0.0015
+tilting_joint_x_m = 9.634
+bed_datum = "Zero on the nominal sloping flume bed at the tilting joint. Add the downstream cantilever deflection from the paper Eq. 1 for x > tilting_joint_x_m, and the measured obstacle fit from Eq. 2."
+obstacle_formula_m = "z_obs(x) = 0.209 * exp(-0.5 * ((x - 6.56) / 0.254)^2), relative to the local background bed"
+obstacle_crest_x_m = 6.56
+obstacle_height_m = 0.209
+obstacle_sigma_m = 0.254
+manning_n = 0.01
+upstream_boundary = "discharge: use each experiment discharge Q from paper Table 2 and distribute it over the 0.405 m flume width"
+downstream_boundary = "stage from the furthest downstream workbook observation, excluded from validation; review using its recorded x as the domain end or transferring the stage to the full flume outlet"
+side_boundaries = "wall"
+cell_size_m = 0.015
+boundary_treatment = "face-state"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
+final_time_rule = "Steady state with the same comparison-time criterion as A08"
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "measurement"
+source = "zenodo2024ressauts"
+note = "Cantero-Chinchilla and Castro-Orgaz, ROLLER v.2, DOI 10.5281/zenodo.10581318, CC BY 4.0. The independent measurement report pins the workbook digest and range retrieval. Main-manifest registration and frozen metrics remain pending. The published companion paper supplies geometry (Eq. 1 and 2) and steady forcing (Table 2)."
+files = [
+  { manifest = "cordoba-jumps-zenodo-10581318", path = "data/cordoba-jumps-zenodo-10581318/SCIDATA2024_SteadyExps_1_to_8_data.xlsx" },
+]
+
+[[metric]]
+name = "free-surface-and-jump"
+description = "Compare water surface outside the roller at Exp1 to Exp8 numeric M/N observations (x/zs in m); O is bed elevation in the same datum. Exclude the observation used to prescribe the outlet stage. Define the roller exclusion and an independently reviewable jump-position extraction before scoring."
+unit = "m"
+kind = "scalar"
+observable = "free-surface-and-jump-deviation"
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

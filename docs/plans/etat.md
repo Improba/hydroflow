@@ -1,38 +1,44 @@
-# État d'avancement
+# Progress tracker
 
-> Ce fichier dit où en est le travail, lot par lot, pour les phases ouvertes. Il est mis à jour dans la PR de chaque lot. Une session neuve le lit avant toute chose (voir « Reprendre après une interruption » dans [lancement.md](lancement.md)).
-> États possibles : `à faire`, `en cours`, `fait`, `reporté`. L'état d'un lot se lit aussi sur sa PR, qui dit la même chose : aucune branche ni PR, à faire ; PR en brouillon ou ouverte, en cours ; PR fusionnée, fait ; PR fermée avec sa raison, reporté, la raison disant s'il est abandonné ([conventions.md](conventions.md), section 11). La ligne d'un lot est mise à jour par sa propre PR.
+Read this first when [resuming work](lancement.md). Update each row in the corresponding PR.
+Under [section 11 of the conventions](conventions.md), the states are `pending` before a
+branch or PR exists, `in progress` for a draft or open PR, `complete` after merge and
+`deferred` when a PR is closed with a reason. State explicitly if the work was abandoned.
 
-## Phase en cours
+## Current phase
 
-R0, consolidation, vague 1. S0 est close : les cinq lots et leurs preuves figurent dans la
-[clôture du socle](archive/s0.md#12-clôture) et la [PR n° 2](https://github.com/Improba/hydroflow/pull/2).
+R0, consolidation, wave 2. S0 is closed. See the [five work items and supporting evidence](archive/s0.md#12-closeout)
+and [PR 2](https://github.com/Improba/hydroflow/pull/2). The integration branch
+`feat/r0-wave-two` brings together the five open study PRs and the second wave.
+It does not authorise the R0 gate or the start of product development.
 
-## R0, consolidation ([plan](r0.md), [essais](r0-essais.md), [produit](r0-produit.md))
+## R0 consolidation
 
-| Lot | Titre | Vague | État | PR | Preuve |
+See the [plan](r0.md), [technical trials](r0-essais.md) and [product work](r0-produit.md).
+
+| ID | Work item | Wave | Status | PR or branch | Evidence and outstanding work |
 |---|---|---|---|---|---|
-| R-C1 | Accès aux données et extrait réel | 1 | fait | [n° 6](https://github.com/Improba/hydroflow/pull/6) | [Rapport du Reyran](../../validation/reports/gates/r0/terrain-reyran.json) |
-| V | Fil vertical jetable | 1 | à faire | | |
-| R-A1 | Schéma 2D et prototype d'oracle | 1 | à faire | | |
-| R-A2 | Fiches de modèle, limites et trajectoire 3D | 1 et 2 | à faire | | |
-| R-B1 | Outillage de validation et protocole | 1 | à faire | | |
-| E0 | Réemploi de GazFlow et cadre d'interface | 1 | à faire | | |
-| E2 | Lecture des rasters | 1 | à faire | | |
-| E3 | Format des champs | 1 | à faire | | |
-| E4 | Chaîne de contrats | 1 | à faire | | |
-| E7 | CI réaliste | 1 | à faire | | |
-| R-D1 | Référence du produit, parcours et structure des écrans | 1 | à faire | | |
-| R-B3 | Code tiers servant d'oracle | 2, peut commencer en vague 1 | à faire | | |
-| R-B2 | Corpus, références et seuils | 2 | à faire | | |
-| R-C2 | Sites candidats | 2 | à faire | | |
-| E1 | Moteur de rendu | 2 | à faire | | |
-| E5 | Portabilité du binaire | 2 | à faire | | |
-| E6 | Bibliothèque de courbes | 2 | à faire | | |
-| R-D2 | Personas, missions d'usage et `README.md` complet | 1 et 2 | à faire | | |
-| R-D3 | Maquettes détaillées, maquette interactive et revue | 2 | à faire | | |
-| R-SYN | Dossier de décision et affermissement des plans | Synthèse | à faire | | |
+| R-C1 | Data access and real terrain | 1 | complete | [6](https://github.com/Improba/hydroflow/pull/6) | [Reyran report](../../validation/reports/gates/r0/terrain-reyran.json) |
+| V | Disposable vertical slice | 1 | in progress | [12](https://github.com/Improba/hydroflow/pull/12) | [Proposal](../architecture/adr/fil-vertical.md) |
+| R-A1 | 2D scheme and reference prototype | 1 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Decision 0010](../architecture/adr/0010-schema-2d.md), boundary and dry-step fixes tested, formal agreement pending |
+| R-A2 | Model specifications, limits and path to 3D | 1 and 2 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Limits](../science/limits.md) and [unified physics and waves](../science/precision-adaptable.md), two cross-checked experiments |
+| R-B1 | Validation tools and protocol | 1 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Protocol](../science/protocol.md), provenance and minimum successive slopes, further review required |
+| E0 | GazFlow reuse and interface framework | 1 | in progress | [12](https://github.com/Improba/hydroflow/pull/12) | [Proposal](../architecture/adr/cadre-interface.md) |
+| E2 | Raster reading | 1 | in progress | [12](https://github.com/Improba/hydroflow/pull/12) | [Proposal](../architecture/adr/lecture-rasters.md) |
+| E3 | Field format | 1 | in progress | [12](https://github.com/Improba/hydroflow/pull/12) | [Proposal](../architecture/adr/format-champs.md) |
+| E4 | Contract pipeline | 1 | in progress | [12](https://github.com/Improba/hydroflow/pull/12) | [Proposal](../architecture/adr/chaine-contrats.md) |
+| E7 | Representative CI run | 1 | in progress | [10](https://github.com/Improba/hydroflow/pull/10) | [Measurements](../../validation/reports/gates/r0/e7-ci.json) |
+| R-D1 | Product, workflows and screen structure | 1 | in progress | [5](https://github.com/Improba/hydroflow/pull/5) | [Screen walkthrough](../design/mockups/README.md) |
+| R-B3 | Independent reference solver | 1 and 2 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) | [Decision 0011](../architecture/adr/0011-code-tiers-oracle.md), SERGHEI unqualified, TELEMAC qualified on three controls, corpus grids pending |
+| R-B2 | Corpus, references and thresholds | 2 | in progress | [9](https://github.com/Improba/hydroflow/pull/9) and wave 2 | [Rejected thresholds](../../validation/reports/gates/r0/seuils/README.md) and [counterexamples](../../validation/reports/gates/r0/threshold-review/README.md), 26 drafts, no threshold frozen |
+| R-C2 | Candidate sites | 2 | in progress | [11](https://github.com/Improba/hydroflow/pull/11) | [Site comparison and reports](../data/sites.md) |
+| E1 | Renderer | 2 | in progress | wave 2 | [Renderer trial](../architecture/adr/renderer.md) |
+| E5 | Binary portability | 2 | in progress | wave 2 | [Linux trial](../architecture/adr/static-binary.md) |
+| E6 | Chart library | 2 | in progress | wave 2 | [Chart trial](../architecture/adr/charts.md) |
+| R-D2 | Personas, usability tasks and full README | 1 and 2 | in progress | wave 2 | [Tasks](../../validation/usage/README.md) and [reading test](../../validation/reports/gates/r0/usage/readers.json), second provider pending |
+| R-D3 | Detailed interactive mockups and review | 2 | in progress | wave 2 | [Plan and Relief on the Reyran](../../validation/reports/gates/r0/field/README.md), [review](../../validation/reports/gates/r0/usage/README.md) blocked on probe applicability in the fictional study |
+| R-SYN | Decision record and plan refinement | Synthesis | pending | | |
 
-## Phases suivantes
+## Later phases
 
-Leurs lots sont ajoutés ici par le pilote à l'entrée de chaque phase, quand le plan est affermi.
+The coordinator adds the work items for each phase when refining its plan at entry.

@@ -13,6 +13,7 @@ from pathlib import Path
 
 from cleanup_docker import clean_docker
 from cleanup_git import clean_git
+from cleanup_github import TRIAL, clean_github
 
 IDENTIFIER = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]*")
 ERRORS = (OSError, ValueError, RuntimeError, subprocess.SubprocessError)
@@ -183,29 +184,37 @@ def local_files(root, lot, prototype, report):
 def main():
     parser = argparse.ArgumentParser(
         prog="scripts/clean.sh", allow_abbrev=False, description=__doc__,
-        usage="%(prog)s {lot ID | phase [--prototype SUJET]} [--apply]",
+        usage="%(prog)s {lot ID | phase [--prototype SUJET | --trial ESSAI]} [--apply]",
     )
     parser.add_argument("scope", choices=["lot", "phase"])
     parser.add_argument("lot", nargs="?")
     parser.add_argument("--prototype", metavar="SUJET", help="prototype jetable de la phase")
+    parser.add_argument("--trial", metavar="ESSAI", help="ne traiter que l'essai GitHub essai/ESSAI")
     parser.add_argument("--apply", action="store_true", help="supprimer les candidats sûrs")
     args = parser.parse_args()
-    if args.scope == "lot" and (not args.lot or args.prototype):
-        parser.error("un lot exige un identifiant et n'accepte pas de prototype")
+    if args.scope == "lot" and (not args.lot or args.prototype or args.trial is not None):
+        parser.error("un lot exige un identifiant et n'accepte ni prototype ni essai")
     if args.scope == "phase" and args.lot:
         parser.error("la portée phase ne prend pas d'identifiant de lot")
     for value in (args.lot, args.prototype):
         if value is not None and not IDENTIFIER.fullmatch(value):
             parser.error("identifiant simple requis")
+    if args.trial is not None and args.prototype:
+        parser.error("--trial et --prototype s'excluent")
+    if args.trial is not None and not TRIAL.fullmatch(args.trial):
+        parser.error("nom d'essai requis, par exemple e7-ci")
     root = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve().parent
     if root / ".git" != Path(git("-C", str(root), "rev-parse", "--absolute-git-dir")):
         parser.error("clone principal introuvable")
 
     report = Report(args.apply)
     print("Nettoyage demandé" if args.apply else "Listage seul, aucune suppression")
-    local_files(root, args.lot, args.prototype, report)
-    clean_git(root, args.lot, report)
-    clean_docker(args.lot, report)
+    if args.trial:
+        clean_github(root, args.trial, report)
+    else:
+        local_files(root, args.lot, args.prototype, report)
+        clean_git(root, args.lot, report)
+        clean_docker(args.lot, report)
     report.summary()
     return int(report.failed)
 

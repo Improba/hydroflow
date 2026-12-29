@@ -1,0 +1,83 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "l01-convergence-ruptures"
+title = "Dam-break convergence"
+proves = "For both Stoker and Ritter, the case measures L1 depth error on five grids from 200 to 3200 cells and evaluates the minimum adjacent order."
+family = "convergence-order"
+class = "non-negotiable"
+profile = "rapide"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+grid = "strip"
+cells_along = [200, 400, 800, 1600, 3200]
+rows_across = 4
+domain_length_m = 10.0
+cell_size_m = [0.05, 0.025, 0.0125, 0.00625, 0.003125]
+domain_width_rule = "rows_across * cell_size_m at each resolution"
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "wall"
+downstream_boundary = "wall"
+gravity_m_s2 = 9.81
+bed_formula_m = "0"
+stoker_reference_module = "stoker"
+stoker_depth_left_m = 0.005
+stoker_depth_right_m = 0.001
+stoker_dam_position_m = 5.0
+stoker_final_time_s = 6.0
+ritter_reference_module = "ritter"
+ritter_depth_left_m = 0.005
+ritter_depth_right_m = 0.0
+ritter_dam_position_m = 5.0
+ritter_final_time_s = 6.0
+initial_state_rule = "As in A05 (Stoker) and A06 (Ritter): left depth for s < dam_position_m, right depth elsewhere, zero velocity"
+friction = "none"
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "delestre2013swashes"
+note = "The Stoker and Ritter modules give cell averages at t = 6 s on five grids. stoker.csv and ritter.csv hold the 400-cell results."
+files = [
+  { path = "validation/references/analytic/data/stoker_200.csv", sha256 = "4c2d82bf80408fdb6c6c68ade2c68573562251cabd7ca163ce65f26323311420" },
+  { path = "validation/references/analytic/data/stoker.csv", sha256 = "c855a7d2f01a72cac797f40a63380e9d1ffdf562b0ea0106a513211836d8c0b4" },
+  { path = "validation/references/analytic/data/stoker_800.csv", sha256 = "03592de8c92690e469e83348f98270206cc8d224c088ae77b6dc5d2f0e10bb8f" },
+  { path = "validation/references/analytic/data/stoker_1600.csv", sha256 = "eb39a1ce60f48c1ea300a72391829f557517df8d981cf9cd24ef233e42bbf875" },
+  { path = "validation/references/analytic/data/stoker_3200.csv", sha256 = "96f2cd4917922cb1d4a63240574e587ebfeeecfe34c537c32cb627e21d3e1fcb" },
+  { path = "validation/references/analytic/data/ritter_200.csv", sha256 = "916790304667529b8c89d5da054ace8e1b4efa6121ecb2786d3c817dee01e578" },
+  { path = "validation/references/analytic/data/ritter.csv", sha256 = "c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc" },
+  { path = "validation/references/analytic/data/ritter_800.csv", sha256 = "0d14b639a1dc24d7c5aad2703b183edc1736ca2a2db50e8338c7644ed2a411fe" },
+  { path = "validation/references/analytic/data/ritter_1600.csv", sha256 = "6afd95f3a8bce49f774b0d31f9808b5f0cb092ef521d7c4afaca056ede35ccb7" },
+  { path = "validation/references/analytic/data/ritter_3200.csv", sha256 = "6ba8aa343266e81f0579d24b3ccea24b51ee58f88cb98bc70e3a456a3aa4179c" },
+]
+
+[[metric]]
+name = "order-depth-stoker"
+description = "Minimum of the four adjacent orders log2(E_N / E_2N) at fixed CFL. E_N is the largest row-wise sum of abs(h - h_ref) * dx over both orientations at t = 6 s. Report all grids and orders. Reference: stoker_N.csv, or stoker.csv for 400 cells."
+unit = "1"
+kind = "order"
+quantity = "depth"
+norm = "l1"
+grids = [200, 400, 800, 1600, 3200]
+
+[[metric]]
+name = "order-depth-ritter"
+description = "Minimum of the four adjacent orders log2(E_N / E_2N) at fixed CFL. E_N is the largest row-wise sum of abs(h - h_ref) * dx over both orientations at t = 6 s. Report all grids and orders. Reference: ritter_N.csv, or ritter.csv for 400 cells."
+unit = "1"
+kind = "order"
+quantity = "depth"
+norm = "l1"
+grids = [200, 400, 800, 1600, 3200]
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

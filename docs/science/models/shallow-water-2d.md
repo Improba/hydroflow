@@ -1,0 +1,242 @@
+# Saint-Venant 2D model
+
+| Item | Specification |
+|---|---|
+| Model | Hydrostatic shallow-water flow with a free surface in two horizontal dimensions |
+| Product scope | F-2D-001 to F-2D-003, F-QUA-003 and F-QUA-004 ([product reference](../../PRODUCT.md)) |
+| Numerical scheme | [ADR 0010](../../architecture/adr/0010-schema-2d.md) |
+| Status | R0 specification, written before implementation. Validation cases define the evidence required from the engine. |
+| Related documents | [Limits](../limits.md), [validation matrix](../validation.md) and [protocol](../protocol.md) |
+
+The [bibliography](../bibliography.md) records the source and status of claims from the literature.
+
+## 1. What the model computes
+
+The model computes water depth and depth-averaged horizontal velocity at each point and time. It derives water-surface elevation, discharge through a section, inundation extent, arrival times and maxima. Hydrostatic pressure is the weight of the water column. Vertical velocity profiles, jets and detached nappes require [local models](../local-models.md).
+
+## 2. Equations
+
+The conserved variables are vertical water depth `h` (m) and discharges per unit width `qx = h u` and `qy = h v` (m²/s), where `u` and `v` are depth-averaged horizontal velocities. The bed elevation is `z(x, y)` (m), and the free-surface elevation is `eta = h + z`.
+
+```text
+d(h)/dt  + d(qx)/dx + d(qy)/dy = 0
+d(qx)/dt + d(qx²/h + g h²/2)/dx + d(qx qy/h)/dy = - g h dz/dx - g n² qx |q| / h^(7/3)
+d(qy)/dt + d(qx qy/h)/dx + d(qy²/h + g h²/2)/dy = - g h dz/dy - g n² qy |q| / h^(7/3)
+```
+
+Here `g` is gravity, `n` is Manning roughness (s/m^(1/3)) and `|q| = sqrt(qx² + qy²)`. The first equation conserves water volume. The momentum equations balance inertia and hydrostatic pressure against bed slope and friction.
+
+For a unit normal `nu`, let `un = (u, v) · nu` and `c = sqrt(g h)`. The characteristic speeds are `un - c`, `un` and `un + c`. Boundary data depend on the normal Froude number `abs(un)/c`, subcritical below 1 and supercritical above 1. The cell diagnostic uses `Fr = sqrt(u² + v²)/c`. Both ratios apply to wet cells.
+
+## 3. Assumptions
+
+| ID | Assumption | Consequence |
+|---|---|---|
+| H1 | Incompressible water of constant density | Excludes high sediment loads, air entrainment and stratification. |
+| H2 | Hydrostatic pressure, with vertical accelerations small relative to gravity | Weir crests, undular hydraulic jumps, initial breach transients and impacts on obstacles require other models. |
+| H3 | Uniform horizontal velocity over depth | Excludes secondary currents in bends and recirculation in a vertical plane. |
+| H4 | Moderate bed slope, with vertical depth and horizontal velocity | On steep slopes, neglected terms are of order slope squared. Vertical depth and bed-normal thickness differ by 0.5% at 10% slope and 4.2% at 30% slope. |
+| H5 | Fixed impermeable bed | Excludes erosion, deposition, infiltration and a widening breach. |
+| H6 | Manning friction with time-independent roughness | Excludes very thin laminar flow, obstacles as large as the depth and vegetation bending under flow. |
+| H7 | No modeled horizontal turbulent diffusion | Recirculation behind obstacles is qualitative. |
+| H8 | Single free-surface elevation per point | Excludes wave breaking, jets and pressurized flow under bridges or through culverts. |
+| H9 | No Coriolis force, wind, variable atmospheric pressure or surface tension | Very large water bodies, tides and wind-driven seiches are outside scope. |
+| H10 | Water enters through boundaries or the initial state | Distributed rain, point sources and losses are unavailable. |
+
+The H4 percentages follow from the geometric ratio `1 - 1/sqrt(1 + s²)` for slope `s`. They measure geometry, not hydraulic error. The H2 orders of magnitude are textbook estimates whose source the project has yet to check. The bibliography marks them as hypotheses.
+
+## 4. Applicability
+
+The model targets flows whose horizontal extent is large relative to depth, including river and floodplain flooding, long dam-break waves and filling or draining low areas.
+
+| Situation | Applicability |
+|---|---|
+| Slow overbank flooding and inundated plains | Within scope if the assumptions hold. |
+| Dam-break wave away from the structure, with a dry front and friction | Within scope, subject to the front limits. The model omits some physical spreading mechanisms. |
+| Hydraulic jump | Jump relations give conjugate depths while conserving mass and momentum. Downstream conditions and the scheme determine location. Internal shape and length remain unresolved. |
+| Flow over a sill, levee or weir | Valid away from the structure. H2 fails at the crest and a structure law would be needed (F-2D-005, under consideration). |
+| Thin sheet flow on a steep slope | Near the limits S-3, S-4 and S-8. H4 and H6 become questionable. For nonplanar topography at cell scale, a bed step comparable to the depth can distort the slope force and discharge. |
+| Immediate vicinity of a building or pier | Qualitative (H2, H3, H7). |
+| Pressurized flow, culvert or pipe network | Outside scope (H8). |
+
+Flag calculations outside this domain (F-QUA-007). The bed-step-to-depth diagnostic in section 7 helps locate regions needing scrutiny.
+
+## 5. Numerical scheme
+
+[ADR 0010](../../architecture/adr/0010-schema-2d.md) proposes this scheme. Each terrain pixel supplies a rectangular cell of size `dx` by `dy`, carrying `h`, `qx`, `qy` and `z`. Each step evaluates all face fluxes before updating the cells. The formulas use `G` for the left cell and `D` for the right cell in increasing `x). For a face in the other direction, exchange `u` and `v`.
+
+### 5.1. Precomputed bed differences
+
+Since the bed is fixed, precompute the face bed step and the reconstructed bed jump once.
+
+```text
+dz = zD - zG                                    bed step at the face
+pK = minmod(zK - zK_previous, zK_next - zK)       limited bed increment in cell K along the normal
+db = dz - (pG + pD) / 2                          reconstructed bed jump, zero on a plane
+minmod(a, b) = 0 if a b <= 0, otherwise the argument with smaller absolute value
+```
+
+Compute these quantities from differences of adjacent bed elevations. The scheme then reads `h`, `dz` and `db` and needs neither absolute bed elevations nor `h + z`. In exact arithmetic this is equivalent to the elevation form of `xia2017srm`, independently re-derived and tested on random inputs with a negative control. In binary64, vertical translation preserves the result when the input differences stay representable and `db` uses the expression above. The expression `(zD - pD/2) - (zG + pG/2)` loses that property at very large absolute elevations, as the reviewer demonstrated. Terrain elevation precision remains a data limitation.
+
+At the first and last interior faces, repeat the last available bed difference for the limiter. This amounts to affine extrapolation without forming an external elevation, including next to a wall. With a single cell along the axis, use zero slope. For a periodic test, take the neighbor from the opposite side and apply the prescribed bed elevation offset. Treat the seam as an interior face.
+
+### 5.2. Surface reconstruction
+
+**Emergent step.** If `hD = 0` and `dz >= hG`, set both reconstructed depths to zero and directly assign `FG = (0, g hG²/2, 0)` and `FD = (0, 0, 0)`. If `hG = 0` and `-dz >= hD`, exchange the roles of the cells. Use strict zero depth in these branches. The branch already accounts for the slope source and must finish without adding another correction.
+
+This avoids binary64 cancellation (see [shoreline counterexamples](../../../validation/reports/gates/r0/schema-2d/bords-et-positivite/shore.json)). In exact arithmetic the branch matches the general formulas for any velocity. With dry D, `delta = dz - hG >= 0` implies `sD = 0`, `sG <= delta` and `m = dz`. Both reconstructed depths and the homogeneous flux vanish. With `DbG = dz - hG`, the remaining term equals the hydrostatic pressure in G. The opposite case follows by symmetry.
+
+**Other faces.**
+
+```text
+delta = hD - hG + dz                            difference in free-surface elevation
+sG = max(0, min(dz - db, delta))                limited surface rise from G
+sD = max(0, min(db - dz, -delta))               limited surface rise from D
+m  = max(sG, dz + sD)                           face bed elevation relative to zG
+hG* = max(0, hG - (m - sG))
+hD* = max(0, hD - (m - dz - sD))
+```
+
+The reconstruction uses cell velocities `uG = qxG / hG` and `vG = qyG / hG` for `hG > h_sec`, and zero otherwise. Apply the same rule to D (`xia2017srm`, equations 24–31). A strictly dry reconstructed trace carries zero discharge and its velocity is set to zero in section 5.3. This subtractive formulation keeps `0 <= h* <= h` in binary64.
+
+### 5.3. HLLC flux
+
+Use `cG = sqrt(g hG*)`, `cD = sqrt(g hD*)` and physical flux `F(h, u, v) = (h u, h u² + g h²/2, h u v)`.
+
+```text
+Set uG = vG = 0 if hG* = 0, and uD = vD = 0 if hD* = 0.
+SG = min(0, uG - cG, uD - cD)        SD = max(0, uG + cG, uD + cD)
+If SD - SG = 0, assign zero flux (both traces are dry).
+Mass and normal momentum (k = 1, 2):
+    F*_k = (SD F_k(G*) - SG F_k(D*) + SG SD (U_k(D*) - U_k(G*))) / (SD - SG)
+Tangential momentum:
+    F*_3 = F*_1 vG if F*_1 >= 0, otherwise F*_1 vD
+```
+
+Here `U = (h, h u)` is the reconstructed conserved state in the normal direction. Mass uses the HLL flux. The mass flux carries tangential velocity from the upwind cell. For the same wave-speed estimates, this is equivalent to using the sign of the classical HLLC contact speed (`toro2001shock`, as used in `xia2017srm`, Appendix A). The reviewer re-derived the equivalence and checked 250,000 faces. The numerical estimates `SG` and `SD` are bounded by the cell-center speeds used in the step rule. They differ from those in the cited appendix and do not bound all exact wave speeds. For example, the frictionless Ritter front on a flat dry bed with still water upstream travels at `2c`. The comparison HLL solver applies the normal formula to the third component as well.
+
+### 5.4. Bed-slope force and update
+
+Each face contributes one momentum flux to each neighbor, including the slope source.
+
+```text
+DbG = max(0, min(db, m - hG))         if hD > h_sec,   max(0, m - hG)        otherwise
+DbD = max(0, min(-db, m - dz - hD))   if hG > h_sec,   max(0, m - dz - hD)   otherwise
+
+Flux seen from G: FG = F* + (0, g/2 (hG + hG*) (m - DbG), 0)
+Flux seen from D: FD = F* + (0, g/2 (hD + hD*) (m - dz - DbD), 0)
+
+U_i(n+1) = U_i(n) - dt/dx [FG(east face) - FD(west face)] - dt/dy [same form in y]
+```
+
+These are the corrections from `xia2017srm`, equations 32–34. The dry test uses the neighboring cell-center depth. The paper uses its own threshold of 1e-10 m. In a lake at rest, including around an island, opposite flux contributions cancel in exact arithmetic if the boundaries preserve rest. In active flow of uniform depth over a plane, the interior reconstructed depths both equal `h`. For constant signed `dz` in `x`, the bed produces `-g h dz/dx` in the `qx` balance. Section 6 gives the corresponding open-boundary term. Exactness for a uniform state on a plane does not establish exactness for other states or bed profiles (limit S-4).
+
+### 5.5. Friction
+
+After updating the fluxes, apply Manning friction implicitly in each cell at the updated depth. With intermediate discharge `q°` and `a = dt g n² / h^(7/3)`, the solution of `q + a |q| q = q°` is
+
+```text
+q = q° * 2 / (1 + sqrt(1 + 4 a |q°|))        for h > h_sec;   q = 0 otherwise
+```
+
+The factor is between 0 and 1 and multiplies both discharge components (`xia2018friction`, equation 34, with symbolic residual check). Thus friction alone cannot reverse or accelerate the intermediate discharge.
+
+### 5.6. Time step
+
+```text
+E = all cell centers and boundary traces at the start of the step
+ax = max over E of abs(u) + sqrt(g h)
+ay = max over E of abs(v) + sqrt(g h)
+dt = C / (ax/dx + ay/dy)          0 < C < 1, default 0.9
+```
+
+Express all velocities in grid coordinates. A prescribed tangential velocity at an x-normal face can determine `ay`. Recompute traces and both maxima each step. Evaluate time-dependent data at the start of the Euler step. Limit the step to the next data discontinuity or requested time. If both maxima vanish, fluxes vanish and the next requested time determines the step.
+
+**Proof in exact arithmetic.** Let `f` be the mass flux directed out of cell `i`. In the normal direction let `a` denote `ax` or `ay`, and let `w` be the outward component of the interior cell velocity. For every admitted boundary flux in section 6 and every interior face,
+
+```text
+max(f, 0) <= h_i (a + w)/2.
+```
+
+- At an HLL or HLLC face, the inflow contribution has favorable sign. A dry interior trace contributes no outflow. Otherwise take `P = SD` and `M = -SG` in the outward frame. The outflow is bounded by `h_i* P (w+M)/(P+M)`. The bounds `-M <= w <= P` and `0 <= P,M <= a` follow using `h* <= h`. The coefficient increases with `P` and `M` on this domain, so it is at most `(a+w)/2`. This includes same-sign wave speeds. When `P+M = 0` the flux is zero.
+- Walls and inlets give zero outflow. For a free outflow that copies the interior, `f = h_i w` satisfies the bound since `w <= a`.
+- At prescribed stage, both states must be active and subcritical. Write `p = w/c_i` and `x = c_b/c_i`. Then `f/(h_i c_i) = x²(p+2-2x) <= (p+2)³/27`, with the maximum over `x >= 0` at `x = (p+2)/3`. For `-1 < p <= 0` this bound is at most `8/27 < 1/2`. For `0 <= p < 1` its derivative is at most 1, giving an upper bound `1/2 + p`. In both ranges, `a >= c_i (1 + abs(p))` yields the required estimate. An arbitrary stage imposed on a supercritical cell lies outside this proof.
+
+Divide the total outward flux by the corresponding cell lengths. The bound is `h_i (ax/dx + ay/dy)` because `w` cancels between opposing faces. This gives `h_i(n+1) >= (1-C) h_i(n)` even at corners. A strictly dry cell cannot send water out. For `0 < h_i <= h_sec`, velocity is zero but differences in depth may drive outward HLL mass flux. At `C = 1` the bound is sharp for a motionless cell with four dry neighbors on a flat bed.
+
+**Step checks.** Before accepting a step, verify the outward budget using the applied fluxes. The sum `dt Σ max(f,0)/length`, using `dx` or `dy` according to the normal, must fit in `h_i`. Check the updated state as well. Positive outflow from a strictly dry cell, budget overrun, negative depth or nonfinite state all fail the step and terminate the calculation with cell, flux and time diagnostics. Keep the failed value visible instead of clipping it. At `C = 1`, binary64 updates can lie a few units of roundoff below zero relative to the initial depth (see [numerical trials](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/resultats-2.txt)). The default `C = 0.9` gives a 10% margin in exact arithmetic.
+
+### 5.7. Properties and evidence
+
+| Property | Statement | Evidence at R0 | Engine validation |
+|---|---|---|---|
+| Volume conservation | The sum of depths changes only through boundaries. | Shared mass flux at each face | Volume conservation |
+| Well-balancing | A lake at rest, including islands, stays at rest to roundoff. | `xia2017srm`, independent symbolic check, two independent implementations with stage deviations below 2e-15 m over 1000 steps | Submerged lake and lake with island |
+| Nonnegative depth | With admitted fluxes and `C <= 1`, exact arithmetic preserves `h >= 0`. | Section 5.6 and [boundary trials](../../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json) | Dry-bed dam break, Thacker and robustness |
+| Slope force on a plane | Uniform active depth and Manning normal velocity form a fixed point when the boundary traces reproduce that state. | ADR 0010 interior trials and section 6.2 boundary checks | Uniform flow |
+| No friction-induced reversal | Friction scales the discharge by a factor in [0, 1]. | Symbolic calculation | Thin-layer decay |
+| Accuracy | First formal order on smooth solutions. For discontinuous solutions, observed L1 order is below one. For a moving contact (tangential velocity) with numerical diffusion, the expected asymptotic order is 1/2 (`banks2008convergence`). | Independent 1D dam-break oracle on 200–800 cells found depth orders from 0.65 to 0.84 and discharge orders down to 0.60. | Simple wave, analytical convergence series |
+
+A fully discrete entropy inequality, general steady flows with nonzero discharge, bitwise symmetry and bounded velocities in very thin layers lack guarantees. For the entropy issue, `audusse2004hydrostatic` gives a counterexample for its own reconstruction. The positivity result concerns depth alone. See the [limits](../limits.md).
+
+## 6. Boundary conditions
+
+### 6.1. Face states and admissible regimes
+
+Use outward normal `nu`, positive outward normal velocity `un` and tangential component `ut`. Subscripts `i` and `b` denote interior cell and boundary trace respectively. Active water has `h > h_sec`. Regime tests use the normal velocity. An open face reads local bed elevation `z_i`, yielding `h_b = eta_b - z_i` for prescribed stage. The mirror cell at a wall shares the interior bed and depth.
+
+The invariant construction assumes smooth flow and freezes geometry and neglects sources over the half cell. It requires both states to be active and subcritical, `abs(un_i) < c_i` and `abs(un_b) < c_b`. The outgoing acoustic characteristic at `un_i + c_i > 0` carries `J = un_i + 2 c_i`. The other acoustic characteristic comes from outside. Verify the interior state first, then verify the trace before evaluating the flux.
+
+| Type | Face state | Applicability |
+|---|---|---|
+| Wall | Mirror state with `un_b = -un_i` and `ut_b = ut_i` | All regimes, including dry. The HLLC flux in section 5.3 gives exactly zero mass and tangential momentum flux. |
+| Free outflow | Copy the interior state | Constant extrapolation when all waves leave. Flag subcritical or critical use as approximate. Exact dry depth gives zero flux. For `0 < h_i <= h_sec`, only pressure contributes. |
+| Prescribed stage | Obtain `h_b` from stage or take prescribed depth and set `un_b = J - 2 c_b`. | Two subcritical states, so `c_b < J < 3 c_b`. For `J < 2 c_b` use prescribed exterior `ut_b`. Otherwise use `ut_i` with zero tangential transport at equality. |
+| Prescribed inflow discharge | Given `q_b > 0` per unit width and `ut_b`, solve `2 sqrt(g h_b) - q_b/h_b = J` and set `un_b = -q_b/h_b`. | Two subcritical states. In particular `h_b > (q_b²/g)^(1/3)`. |
+| Supercritical inlet | Given `h_b`, `q_b > 0` and `ut_b`, set `un_b = -q_b/h_b`. | Two active states with `un_i < -c_i` and `un_b < -c_b`. All waves enter. |
+
+For imposed inflow, the scalar function increases strictly from negative to positive infinity. Its unique root is subcritical exactly when `J > sqrt(g h_crit)`, with `h_crit = (q_b²/g)^(1/3)`. Bracket the root between `h_crit` and `J²/g`. At a prescribed face, inactive, critical or incompatible states, missing data or failed root solves stop the calculation before the step. Report the face, time, states and failed condition. Automatic switching, regime transitions on prescribed faces and prescribed inlet startup on dry beds remain outside this prescription.
+
+Free outflow can copy an interior state even under backflow, including its tangential velocity. Flag backflow from the first return and report its inflow volume. This constant extrapolation can represent uniform Manning decay. An actual external inflow requires its own data. For an imposed inflow, including incoming flow under prescribed stage, exterior tangential velocity defaults to zero and remains visible and configurable.
+
+### 6.2. Open-face flux and slope source
+
+Assign the prescribed mass flux directly as `f = -q_b`, including at a supercritical inlet. Multiplying `h_b un_b` can lose a bit. Other open faces use `f = h_b un_b`. Use the same `f` in the physical face flux and diagnostics. The [ghost-state witness](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/resultats.txt) shows that HLLC with a prescribed-discharge ghost state can return a different mass flux.
+
+```text
+j = inward neighbor of i along the normal
+d = z_i - z_j                         (0 without a neighbor)
+s = max(0, min(d, (h_i - h_j) + d))    (0 without a neighbor)
+F_outward = (f, f un_b + g h_b²/2 + g h_i s, f ut_b)
+```
+
+The project term `g h_i s` extrapolates the limited surface rise of section 5.2 with `db = 0` and uses `h_i` for column weight. It changes only normal momentum. Rotate normal and tangential components back to grid axes and subtract the outward contribution. Apply this one bed correction at the face.
+
+- At rest, a wet neighbor gives `(h_i - h_j) + d = 0`. A dry neighbor next to a wet interior cell gives `d <= 0`. A dry interior cell gives `h_i s = 0`. The correction therefore vanishes at lake rest including a shoreline. The trace must preserve that rest state.
+- At uniform active depth on a plane, `s = max(0,d)`. For the corresponding extended interior face `db = 0`, both reconstructed depths equal `h_i` and `DbG = 0` in the outward frame, giving the same correction. If the boundary traces reproduce the state, the plane slope is therefore recovered at the ends of any row with at least two cells. With `g h S = g n² q²/h^(7/3)` for longitudinal downhill flow on slope `S`, the implicit Manning step restores the initial discharge for any admissible step.
+- For other profiles the one-sided closure is approximate. The [boundary trials](../../../validation/reports/gates/r0/schema-2d/bords-et-positivite/essais.md) compare it with omission of the correction, which loses the uniform-flow equilibrium, and a slope-only correction, which loses lake rest. Transient stability remains unproven by these trials.
+
+## 7. Diagnostics
+
+| Diagnostic | Definition and interpretation |
+|---|---|
+| Volume balance | `R = V_final - V_initial - V_in + V_out` in m³. Also give `abs(R) / max(V_initial, V_final, V_in, V_out)` when the denominator is positive. |
+| Minimum depth | Report the smallest depth reached in the full calculation. |
+| Time steps | Report the minimum, median and count. A collapse in the step size can indicate fast thin flow or problematic terrain. |
+| Bed-step ratio `r` | For each wet cell, take the largest absolute neighboring bed step divided by depth. Report its time-maximum map and the affected volume fraction. The indicator can locate unresolved relief (S-3 and S-4), but equal ratios can behave differently depending on bed shape. |
+| Maximum Froude number | Report the maximum over time per cell, using the full velocity magnitude. Supercritical flow alone does not determine jump location. |
+
+`V_initial` and `V_final` sum depth times cell area. Compute `V_in` and `V_out` from `max(-f,0)` and `max(f,0)` over all boundary faces and time steps, weighted by face width and step duration. If all four volumes vanish, report `abs(R)` only. To track cumulative roundoff, publish the maximum from the start, the number of steps and the scale used. Validation uses the case's registered metric and threshold, with positive initial volume as the scale for a closed basin. Outside a calibrated case, a multiple of machine roundoff alone cannot decide validity.
+
+## 8. Parameters and defaults
+
+Defaults are visible, justified and configurable ([product reference](../../PRODUCT.md), constant 4).
+
+| Parameter | Default | Rationale |
+|---|---|---|
+| Gravity `g` | 9.81 m/s² | Reference analytical solutions (`delestre2013swashes`) |
+| Manning coefficient `n` | Supplied by the user per zone | Terrain-dependent. The interface may propose published values with sources. |
+| Courant number | ADR 0010 | Positivity restriction |
+| Dry-depth threshold | ADR 0010 | Numerical convention with a dedicated sensitivity case |
+
+Verification: Claude Fable drafted the specification for the science track. Codex (GPT-6) reviewed it twice on 29 December 2026. The [second review](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/RELECTURE-FICHES-2.txt) withheld acceptance of the boundary closure. Codex revised the proof, boundary regimes and slope treatment and reran the witnesses. Second provider unavailable for that revision (V4). The [independent review](../../../validation/reports/gates/r0/scheme-review/README.md) accepts this revision as a D1 starting point. A hydraulic engineer has yet to review the applicability limits.

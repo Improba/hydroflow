@@ -1,0 +1,80 @@
+{
+  "script_sha256": "59354bd86a046d52bf2bebf2e97a3de74fecb7e7caa79749bc68fc15a95354b2",
+  "python": "3.12.3",
+  "numpy": "2.6.0",
+  "exact_checks": 60,
+  "samples": [
+    {
+      "h_m": 1.0,
+      "step_m": 1.8014398509481984e+16,
+      "velocity_m_s": 0.0,
+      "old_mass_flux_m2_s": 1.5660459763365826,
+      "new_mass_flux_m2_s": 0.0,
+      "left_normal_flux_m3_s2": 4.905,
+      "right_normal_flux_m3_s2": 0.0
+    },
+    {
+      "h_m": 1.0,
+      "step_m": -1.8014398509481984e+16,
+      "velocity_m_s": 0.0,
+      "old_mass_flux_m2_s": -1.5660459763365826,
+      "new_mass_flux_m2_s": 0.0,
+      "left_normal_flux_m3_s2": 0.0,
+      "right_normal_flux_m3_s2": 4.905
+    },
+    {
+      "h_m": 1.0,
+      "step_m": 1.8014398509481984e+16,
+      "velocity_m_s": 5.0,
+      "old_mass_flux_m2_s": 5.0,
+      "new_mass_flux_m2_s": 0.0,
+      "left_normal_flux_m3_s2": 4.905,
+      "right_normal_flux_m3_s2": 0.0
+    },
+    {
+      "h_m": 1.0,
+      "step_m": -1.8014398509481984e+16,
+      "velocity_m_s": 5.0,
+      "old_mass_flux_m2_s": 0.0,
+      "new_mass_flux_m2_s": 0.0,
+      "left_normal_flux_m3_s2": 0.0,
+      "right_normal_flux_m3_s2": 4.905
+    },
+    {
+      "h_m": 1.001e-06,
+      "step_m": 1000.0,
+      "velocity_m_s": 0.0,
+      "old_mass_flux_m2_s": 2.3481147029157135e-21,
+      "new_mass_flux_m2_s": 0.0,
+      "left_normal_flux_m3_s2": 4.914814905e-12,
+      "right_normal_flux_m3_s2": 0.0
+    },
+    {
+      "h_m": 1.001e-06,
+      "step_m": -1000.0,
+      "velocity_m_s": 0.0,
+      "old_mass_flux_m2_s": -2.3481147029157135e-21,
+      "new_mass_flux_m2_s": 0.0,
+      "left_normal_flux_m3_s2": 0.0,
+      "right_normal_flux_m3_s2": 4.914814905e-12
+    },
+    {
+      "h_m": 1.001e-06,
+      "step_m": 1000.0,
+      "velocity_m_s": 5.0,
+      "old_mass_flux_m2_s": 6.550078993700546e-14,
+      "new_mass_flux_m2_s": 0.0,
+      "left_normal_flux_m3_s2": 4.914814905e-12,
+      "right_normal_flux_m3_s2": 0.0
+    },
+    {
+      "h_m": 1.001e-06,
+      "step_m": -1000.0,
+      "velocity_m_s": 5.0,
+      "old_mass_flux_m2_s": 0.0,
+      "new_mass_flux_m2_s": 0.0,
+      "left_normal_flux_m3_s2": 0.0,
+      "right_normal_flux_m3_s2": 4.914814905e-12
+    }
+  ]
+}

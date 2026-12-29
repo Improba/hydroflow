@@ -1,0 +1,60 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "l07-robustesse"
+title = "Robustness on random beds"
+proves = "Across 200 random beds with dry areas, steps and friction, depth stays nonnegative, the state stays finite and volume is conserved for 2000 steps."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "standard"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "manning", "bc-wall"]
+
+[setup]
+draws = 200
+random_seed = 20261229
+grid = "square"
+cells_x = 48
+cells_y = 48
+cell_size_m = 0.25
+boundaries = "wall"
+manning_n_min = 0.015
+manning_n_max = 0.08
+steps = 2000
+draw_generator_rule = "Define the generator before deriving thresholds. Extend oracle trial T9 to 2D with bed steps, dry areas and initial velocities of both signs. Record the generator and its seed in the case."
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "exact"
+note = "The checks cover the invariants of nonnegative depth and a finite state at C <= 1, plus volume conservation in a closed domain."
+
+[[metric]]
+name = "min-depth"
+description = "Negative part of the minimum depth, max(0, -min h) over all cells and steps of every realization."
+unit = "m"
+kind = "scalar"
+observable = "negative-depth-part"
+
+[[metric]]
+name = "non-finite-count"
+description = "Count nonfinite values of h, qx and qy over all cells and steps of every realization."
+unit = "1"
+kind = "scalar"
+observable = "non-finite-count"
+
+[[metric]]
+name = "volume-drift"
+description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain, maximized over all realizations."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

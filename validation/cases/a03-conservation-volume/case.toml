@@ -1,0 +1,71 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "a03-conservation-volume"
+title = "Volume conservation with dry fronts"
+proves = "A collapsing water column over a rough dry bed with friction conserves volume to roundoff and keeps nonnegative depths."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "manning", "bc-wall"]
+
+[setup]
+grid = "square"
+cells_x = 64
+cells_y = 64
+cell_size_m = 1.0
+domain_x_m = 64.0
+domain_y_m = 64.0
+boundaries = "wall"
+coordinate_origin = "Domain corner (0, 0); cell-center coordinates x and y in meters"
+bed_formula_m = "0.5*sin(2*pi*x/64)*cos(2*pi*y/32) + 0.3*(x > 40) + max(0, 3*(1 - sqrt((x-20)**2 + (y-40)**2)/12)), then z = 2.5 where 44 <= x < 50 and 10 <= y < 16"
+bed_sampling = "cell-center"
+initial_surface_m = 4.0
+initial_depth_rule = "h = max(0, 4 - z) for cell centers inside (x-32)^2 + (y-20)^2 < 100 and h = 0 elsewhere"
+initial_velocity_m_s = 0.0
+manning_n = 0.03
+steps = 500
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "exact"
+note = "Impermeable walls and a shared flux at each face conserve volume. The scheme preserves nonnegative depth at C <= 1."
+
+[[metric]]
+name = "volume-drift"
+description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round 10 x 500 steps x 2.2e-16 x 1.0 (unit scale) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
+
+[[metric]]
+name = "min-depth"
+description = "Negative part of the minimum depth, max(0, -min h) over all cells and steps."
+unit = "m"
+kind = "scalar"
+observable = "negative-depth-part"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0
+basis = "floating-point"
+justification = "Nonnegative depth requires the negative part of the minimum to be exactly zero."
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

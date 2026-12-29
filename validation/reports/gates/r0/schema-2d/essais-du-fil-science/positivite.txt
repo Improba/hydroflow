@@ -1,0 +1,14 @@
+vitesses d'Einfeldt seules
+  lambda=centre CFL=0.25  min(h_nouveau/h_ancien)=+0.5019
+  lambda=centre CFL=0.50  min(h_nouveau/h_ancien)=+0.0039
+  lambda=centre CFL=0.60  min(h_nouveau/h_ancien)=-0.1953
+  lambda=faces  CFL=0.25  min(h_nouveau/h_ancien)=+0.5019
+  lambda=faces  CFL=0.50  min(h_nouveau/h_ancien)=+0.0039
+  lambda=faces  CFL=0.60  min(h_nouveau/h_ancien)=-0.1953
+avec vitesses de lit sec (2c)
+  lambda=centre CFL=0.25  min(h_nouveau/h_ancien)=+0.3376
+  lambda=centre CFL=0.50  min(h_nouveau/h_ancien)=-0.3247
+  lambda=centre CFL=0.60  min(h_nouveau/h_ancien)=-0.5897
+  lambda=faces  CFL=0.25  min(h_nouveau/h_ancien)=+0.6023
+  lambda=faces  CFL=0.50  min(h_nouveau/h_ancien)=+0.2047
+  lambda=faces  CFL=0.60  min(h_nouveau/h_ancien)=+0.0456

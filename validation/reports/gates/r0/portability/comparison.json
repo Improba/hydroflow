@@ -1,0 +1,313 @@
+{
+  "commands": [
+    "CARGO_TARGET_DIR=$PWD/target sh build.sh binaries gnu",
+    "bash musl.sh",
+    "nice -n 10 flock -x ../commun/machine.lock python3 measure.py"
+  ],
+  "purpose": "Compare Linux campaign builds for one disposable kernel. Not a solver validation.",
+  "runtime": {
+    "host": "Ubuntu 24.04.5 LTS",
+    "debian": "Debian GNU/Linux 12 (bookworm)",
+    "alpine": "Alpine Linux v3.24",
+    "linux": "7.0.0-44-generic",
+    "images": {
+      "compiler": "rust@sha256:4fec02de605563c297c78a31064c8335bc004fa2b0bf406b1b99441da64e2d2d",
+      "debian": "debian@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6",
+      "alpine": "alpine@sha256:3f4d6b32e26703c6082839234f43769d5046b3ac7c910033911d1e71d8cd630a"
+    },
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "pinned_cpu": 18,
+    "hardware_threads_on_core": 1,
+    "governor": "powersave",
+    "scheduler_ticks_s": 100
+  },
+  "builds": {
+    "compiler": {
+      "gnu": [
+        "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+        "commit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf",
+        "host: x86_64-unknown-linux-gnu",
+        "LLVM version: 21.1.8"
+      ],
+      "musl": [
+        "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+        "commit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf",
+        "host: x86_64-unknown-linux-musl",
+        "LLVM version: 21.1.8"
+      ]
+    },
+    "profile": "release, opt-level 3, LTO, one codegen unit, target-cpu=x86-64",
+    "alternative": "dlmalloc 0.2.14, MIT OR Apache-2.0, global feature",
+    "lock_sha256": "75349821aecc2924471a579333c6d169a5e843134c625552b83be328c1542787",
+    "binaries": {
+      "gnu-system": {
+        "sha256": "0893fa93746fccbdd51119886517e6e848f62d630dfc12d8d52cb457804f3760",
+        "size_bytes": 577120,
+        "interpreter": [
+          "/lib64/ld-linux-x86-64.so.2"
+        ],
+        "dynamic_dependencies": [
+          "libgcc_s.so.1",
+          "libc.so.6"
+        ]
+      },
+      "gnu-dlmalloc": {
+        "sha256": "8a2e6e9abfc69db445ae2be6d44e47b3eaac27ecacc1762da91aac79ec230676",
+        "size_bytes": 608512,
+        "interpreter": [
+          "/lib64/ld-linux-x86-64.so.2"
+        ],
+        "dynamic_dependencies": [
+          "libc.so.6",
+          "libgcc_s.so.1"
+        ]
+      },
+      "musl-system": {
+        "sha256": "a4892484b999111767c3513a432399964a10d1663ab0dafc421547d574ed9bb6",
+        "size_bytes": 679704,
+        "interpreter": [],
+        "dynamic_dependencies": []
+      },
+      "musl-dlmalloc": {
+        "sha256": "f69fd15f39a8447fec3dac7b4bc2942cc9e35bf301a5ba23354c84d867af0caa",
+        "size_bytes": 708472,
+        "interpreter": [],
+        "dynamic_dependencies": []
+      }
+    }
+  },
+  "method": [
+    "Use the shared Reyran input. This is a hypothetical release on modern terrain.",
+    "One CPU thread runs first-order Xia in f64 with tile skipping, maxima and arrival-time tracking.",
+    "Warm up for 32 steps, then time 1024 more steps without archive writes or process startup.",
+    "Count updates on traversed tiles. Every run restarts from the same input.",
+    "After the concurrent translation job ended, repeat the entire experiment for the primary series.",
+    "Alternate the runtime order by build. Reverse the second round and rotate the third.",
+    "Require mains power before and after each run and at least 97% CPU time over the measured interval.",
+    "Reject more than 3% scheduler queue time. Retry missing passes only, up to six rounds.",
+    "External CPU use estimates total busy cores minus this process from Linux counters.",
+    "The host is shared. Scheduling checks do not exclude memory contention or CPU frequency changes.",
+    "The fingerprint covers final f64 depths and both velocities in grid order, via the prototype hash.",
+    "Ratios compare medians of active updates per second. No speed acceptance threshold was set.",
+    "GNU and musl builds use different C libraries. These measurements do not isolate linkage alone.",
+    "Alpine runs check startup without glibc. They are excluded from all speed comparisons.",
+    "Every container used a local pinned image, read-only root, no network and automatic removal."
+  ],
+  "source_sha256": {
+    "cas.rs": "7b53d56621417704cbde61de60c7622878edda83cd16d8637923cac933fc4335",
+    "reel.rs": "83538933b45b3553f1a27cee73215b812a589b3db5e1c9b712ac9929e760b1c1",
+    "schema.rs": "1f7266714aabca6ae3b3160a2c09b866f0058c702f3b546fdb9f57873fa2013c",
+    "solveur.rs": "090b97578f1470e2bf896eeaeefae321fd1cd3763d55740c72c4a24bb2c4634b"
+  },
+  "harness_sha256": {
+    "src/main.rs": "b0d89437b0b7aff4117559891f7ce3ea35cd9a3fb17104ab81569797f0752ebf",
+    "build.sh": "9755814228e65645d913c74a2aef6cb32ca32085544265a8db2b59c529d65f5a",
+    "musl.sh": "7adb5bff10b895c85c507f39e8da0101b5704f314407d44e533c98eac555d8bc",
+    "images.sh": "4cedde45d640088efe5d008c1c3b7ddf6ee5e4f628111896b21ee144a1b9c0f1",
+    "measure.py": "58e0188170c7dbdb0133f26e12202c827c093d451cb4166a3c5795c2f4757b8c"
+  },
+  "input_sha256": {
+    "cas.json": "0293a437280084e078f9bab7367dd3b7cd5a5b879027a8cf4cd4fd4724f0b901",
+    "h0.f32": "6c0155371e89c9d7ebf4d26784f6789e2dfd7aa07af82a5f231782ba83d8f924",
+    "hu0.f32": "b9163d03c43083a18e6101539b555cb5e363eed61fa4b3a3b54f50ae60eb5b52",
+    "hv0.f32": "b9163d03c43083a18e6101539b555cb5e363eed61fa4b3a3b54f50ae60eb5b52",
+    "z.f32": "54e2a84f3c56f0de66291a2b8c47fb4270ed4e828acd9e6bf4db4df04674a65a"
+  },
+  "initial_series": {
+    "file": "shared-load.json",
+    "sha256": "7f6d7a11f51c261e40ae3c632845a2db5a7ec3d954431392c91862808028dfd4",
+    "external_busy_cores": {
+      "median": 4.076519049161988,
+      "min": 1.2798676833483213,
+      "max": 8.990616114982089
+    },
+    "scope": "Initial shared-load series. Excluded as a whole after load shifted."
+  },
+  "alpine_loader_check": "GNU executables present, requested ELF interpreter absent",
+  "remaining_trial_containers": 0,
+  "results": {
+    "ubuntu": {
+      "by_build": {
+        "gnu-system": {
+          "million_active_updates_s": {
+            "median": 13.9054651877215,
+            "min": 13.756573673578215,
+            "max": 14.014054135378998
+          },
+          "elapsed_s": {
+            "median": 1.9470629449999999,
+            "min": 1.931975982,
+            "max": 1.9681365899999999
+          },
+          "external_busy_cores": {
+            "median": 1.946627385143135,
+            "min": 1.8009392803682578,
+            "max": 2.1874824307798675
+          }
+        },
+        "gnu-dlmalloc": {
+          "million_active_updates_s": {
+            "median": 14.39029953260452,
+            "min": 13.92372509443924,
+            "max": 14.614057267563501
+          },
+          "elapsed_s": {
+            "median": 1.881462991,
+            "min": 1.852655666,
+            "max": 1.94450952
+          },
+          "external_busy_cores": {
+            "median": 1.1272771795913576,
+            "min": 1.0845112650307247,
+            "max": 1.4758203503164127
+          }
+        },
+        "musl-system": {
+          "million_active_updates_s": {
+            "median": 13.95939026818848,
+            "min": 13.936050192991853,
+            "max": 14.832159761052113
+          },
+          "elapsed_s": {
+            "median": 1.9395414469999999,
+            "min": 1.8254129159999999,
+            "max": 1.942789788
+          },
+          "external_busy_cores": {
+            "median": 1.4564495455198179,
+            "min": 1.149015552380369,
+            "max": 1.8277373249194782
+          }
+        },
+        "musl-dlmalloc": {
+          "million_active_updates_s": {
+            "median": 14.279528700685974,
+            "min": 14.177873441937995,
+            "max": 14.4622769837434
+          },
+          "elapsed_s": {
+            "median": 1.896058096,
+            "min": 1.872099119,
+            "max": 1.90965282
+          },
+          "external_busy_cores": {
+            "median": 1.2069278159838714,
+            "min": 1.147736952043267,
+            "max": 1.6717625463459893
+          }
+        }
+      },
+      "static_to_dynamic_median_ratio": {
+        "system": 1.0038779774526778,
+        "dlmalloc": 0.9923023956751166
+      },
+      "alternative_to_system_median_ratio": {
+        "gnu": 1.0348664599377178,
+        "musl": 1.022933554141476
+      }
+    },
+    "debian": {
+      "by_build": {
+        "gnu-system": {
+          "million_active_updates_s": {
+            "median": 14.47992151235564,
+            "min": 14.465528201789272,
+            "max": 14.486328362598968
+          },
+          "elapsed_s": {
+            "median": 1.8698178699999999,
+            "min": 1.868990908,
+            "max": 1.871678353
+          },
+          "external_busy_cores": {
+            "median": 1.1147086891018734,
+            "min": 1.106246253626464,
+            "max": 1.2096640995307206
+          }
+        },
+        "gnu-dlmalloc": {
+          "million_active_updates_s": {
+            "median": 13.739763297401952,
+            "min": 13.472950709216963,
+            "max": 14.049344782935442
+          },
+          "elapsed_s": {
+            "median": 1.970544573,
+            "min": 1.927123038,
+            "max": 2.0095684
+          },
+          "external_busy_cores": {
+            "median": 1.887721742638867,
+            "min": 1.7515931979637305,
+            "max": 2.0512324193947578
+          }
+        },
+        "musl-system": {
+          "million_active_updates_s": {
+            "median": 14.309861560680556,
+            "min": 14.158942600700486,
+            "max": 14.601062869686459
+          },
+          "elapsed_s": {
+            "median": 1.892038989,
+            "min": 1.85430446,
+            "max": 1.912206071
+          },
+          "external_busy_cores": {
+            "median": 1.2173284812139211,
+            "min": 1.206135742057903,
+            "max": 1.3124919683407907
+          }
+        },
+        "musl-dlmalloc": {
+          "million_active_updates_s": {
+            "median": 13.978290942450018,
+            "min": 13.958070745933613,
+            "max": 14.78578425897277
+          },
+          "elapsed_s": {
+            "median": 1.936918906,
+            "min": 1.83113831,
+            "max": 1.939724801
+          },
+          "external_busy_cores": {
+            "median": 1.7480265614176416,
+            "min": 1.1195897004634237,
+            "max": 1.9970529845279839
+          }
+        }
+      },
+      "static_to_dynamic_median_ratio": {
+        "system": 0.9882554645389499,
+        "dlmalloc": 1.0173603896868564
+      },
+      "alternative_to_system_median_ratio": {
+        "gnu": 0.9488838241062209,
+        "musl": 0.9768292225033399
+      }
+    }
+  },
+  "launch_checks_alpine": {
+    "gnu-system": {
+      "exit_code": 127,
+      "started": false
+    },
+    "musl-dlmalloc": {
+      "exit_code": 0,
+      "started": true
+    },
+    "gnu-dlmalloc": {
+      "exit_code": 127,
+      "started": false
+    },
+    "musl-system": {
+      "exit_code": 0,
+      "started": true
+    }
+  },
+  "identical_final_fingerprint": "301298ec3112d118",
+  "rejected_rows_one_based": [],
+  "raw_file": "runs.json",
+  "raw_sha256": "06d4472fcb703667197e14e7e45c079b06a981bc667c8d68cf88d7d933ac8a49",
+  "limits": "Single Linux kernel, one processor, one small case, no installer or cluster test."
+}

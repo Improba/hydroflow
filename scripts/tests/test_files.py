@@ -1,4 +1,4 @@
-"""Les contrôles lisent un vrai index Git, sans modifier celui de la session."""
+"""Use a real Git index without changing the working session index."""
 
 import subprocess
 import tempfile
@@ -33,23 +33,23 @@ class FileChecks(unittest.TestCase):
         self.assertIn(message, result.stdout)
 
     def test_code_and_tests(self):
-        for name in ("source.rs", "tests/un test.py", "script", "page.tsx", "style.css"):
+        for name in ("source.rs", "tests/un test.py", "script", "page.tsx", "field.mjs", "style.css"):
             with self.subTest(name=name):
                 self.track(name, "\n" * 500 + "#")
-                self.check("lines", 1, f"{name} contient 501")
+                self.check("lines", 1, f"{name} contains 501")
                 self.track(name, "\n" * 500)
-                self.check("lines", 0, f"{name} atteint 500")
+                self.check("lines", 0, f"{name} reaches 500")
 
     def test_warning(self):
         self.track("source.py", "\n" * 400)
-        self.check("lines", 0, "atteint 400")
+        self.check("lines", 0, "reaches 400")
 
     def test_documents(self):
         self.track("docs/README.md", "\n" * 501)
-        self.check("lines", 0, "atteint 501")
+        self.check("lines", 0, "reaches 501")
         for name in ("README.md", "AGENTS.md"):
             self.track(name, "\n" * 151)
-            self.check("lines", 1, f"{name} contient 151")
+            self.check("lines", 1, f"{name} contains 151")
             self.track(name, "\n" * 150)
             self.check("lines", 0)
 
@@ -57,7 +57,7 @@ class FileChecks(unittest.TestCase):
         self.track("input.csv", "\n" * 501)
         self.track(".linelimit-allow", "input.csv\n")
         self.check("lines", 1)
-        self.track(".linelimit-allow", "input.csv\tdonnées\n")
+        self.track(".linelimit-allow", "input.csv\tdata\n")
         self.check("lines", 0)
 
     def test_width(self):

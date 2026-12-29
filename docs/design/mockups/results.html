@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hydroflow:lignes" content="F-STU-004 F-STU-005 F-STU-006 F-STU-007 F-STU-009 F-QUA-006 F-STU-008">
+<meta name="hydroflow:parcours" content="P1 step 5, P2 step 9">
+<title>Results · Studio layout</title>
+<link rel="stylesheet" href="structure.css">
+<script defer src="structure.js"></script>
+</head>
+<body>
+<header><strong>Arvenne Valley · Dam-break wave</strong><span>Mockup, fictional data</span></header>
+<nav aria-label="Studio screens">
+<a href="index.html">01 &nbsp; Home</a>
+<a href="terrain.html">02 &nbsp; Terrain</a>
+<a href="checks.html">03 &nbsp; Checks</a>
+<a href="queue.html">04 &nbsp; Run queue</a>
+<a aria-current="page" href="results.html">05 &nbsp; Results</a>
+<a href="compare.html">06 &nbsp; Variants</a>
+<a href="evidence.html">07 &nbsp; Quality and limits</a>
+<a href="local.html">08 &nbsp; Local 3D scene</a>
+<a href="plan.html">09 &nbsp; Lightweight Plan</a>
+</nav>
+<main>
+<div class="bar"><strong>05 / 09 · Results</strong>
+<label>Inspect state <select>
+<option>Reference view</option>
+<option data-text="No result field yet. Inspect the terrain or launch a run from Checks.">Empty</option>
+<option data-text="Run complete. Reading depths and discharges.">Loading</option>
+<option data-text="Run interrupted. The map and graphs stop at the last recorded time.">Partial</option>
+<option data-text="Unreadable field. The map is unavailable. Check the run record.">Failed</option>
+<option data-text="The run did not converge. The volume balance failed. Inspect the diagnostics before using the result.">Not converged</option>
+<option data-text="Base map unavailable. Fields and graphs remain accessible locally.">Offline</option>
+</select></label></div>
+<h1>Where does the dam-break wave travel?</h1>
+<aside aria-live="polite" hidden></aside>
+<div id="reference">
+<section class="view">
+<div role="group" aria-label="View of the 2D calculation">
+<button type="button" data-view="plan" aria-pressed="true">Plan</button>
+<button type="button" data-view="relief" aria-pressed="false">Relief</button>
+</div>
+<p id="projection" aria-live="polite">Plan · Top-down view of a 2D run</p>
+<small>Try the view labels here. The map is shown separately in the Reyran study.</small>
+</section>
+<section><h2>Map and time</h2><p>A · Original. Depth and speed over 3 hours, 181 stored times. Compare the bridge, village and floodplain probes with gorge discharge and section profiles.</p></section>
+<section><h2>Water depth · P1</h2><div>
+<strong>Recorded bridge peak 8.80 m at 19 min</strong> · <strong class="applicability">Unverified: exclusion mask unavailable.</strong><br>Fictional A · Assumed bed · Do not use for engineering decisions.
+<svg role="img" aria-label="Unverified recorded bridge depth over three hours, in metres. Peak at minute 19. Exclusion mask unavailable." viewBox="0 0 640 86" style="display:block;width:100%;max-width:640px">
+<g transform="translate(48,4)" font-size="13" fill="#192f42">
+<path d="M0 0V60H540M0 30H540" stroke="#8599a5" fill="none"/>
+<text x="-46" y="12">10 m</text><text x="-24" y="62">0</text>
+<text y="78">0 min</text><text x="260" y="78">90</text><text x="508" y="78">180 min</text>
+<polyline points="0,58.04 3,58.04 6,58.04 9,58.04 12,58.04 15,58.04 18,58.04 21,58.03 24,56.33 27,41.43 30,29.28 33,23.47 36,19.34 39,15.90 42,13.08 45,10.83 48,9.19 51,8.03 54,7.30 57,7.19 60,8.05 63,9.40 66,10.78 69,12.09 72,13.31 75,14.49 78,15.64 81,16.74 84,17.77 87,18.77 90,19.74 93,20.69 96,21.64 99,22.54 102,23.39 105,24.20 108,24.98 111,25.74 114,26.46 117,27.15 120,27.81 123,28.51 126,29.20 129,29.84 132,30.43 135,31.01 138,31.57 141,32.12 144,32.67 147,33.21 150,33.73 153,34.23 156,34.72 159,35.19 162,35.65 165,36.10 168,36.54 171,36.96 174,37.36 177,37.75 180,38.13 183,38.50 186,38.87 189,39.24 192,39.59 195,39.94 198,40.28 201,40.61 204,40.93 207,41.24 210,41.53 213,41.81 216,42.08 219,42.34 222,42.60 225,42.85 228,43.09 231,43.32 234,43.55 237,43.77 240,43.99 243,44.21 246,44.42 249,44.63 252,44.83 255,45.03 258,45.21 261,45.40 264,45.58 267,45.75 270,45.93 273,46.09 276,46.26 279,46.42 282,46.58 285,46.73 288,46.88 291,47.03 294,47.17 297,47.32 300,47.46 303,47.59 306,47.72 309,47.85 312,47.98 315,48.11 318,48.23 321,48.35 324,48.47 327,48.59 330,48.71 333,48.82 336,48.94 339,49.06 342,49.17 345,49.28 348,49.39 351,49.51 354,49.62 357,49.73 360,49.85 363,49.95 366,50.05 369,50.15 372,50.25 375,50.34 378,50.44 381,50.53 384,50.62 387,50.71 390,50.80 393,50.88 396,50.97 399,51.05 402,51.13 405,51.22 408,51.30 411,51.38 414,51.45 417,51.53 420,51.61 423,51.68 426,51.75 429,51.83 432,51.90 435,51.97 438,52.03 441,52.10 444,52.17 447,52.23 450,52.30 453,52.36 456,52.42 459,52.48 462,52.54 465,52.60 468,52.66 471,52.72 474,52.78 477,52.84 480,52.89 483,52.95 486,53.00 489,53.06 492,53.11 495,53.16 498,53.22 501,53.27 504,53.32 507,53.37 510,53.42 513,53.47 516,53.52 519,53.57 522,53.62 525,53.66 528,53.71 531,53.75 534,53.80 537,53.84 540,53.88" fill="none" stroke="#156084" stroke-width="2.5"/>
+<circle cx="57" cy="7.19" r="4" fill="#a04318"/>
+</g></svg></div></section>
+<section><h2>Warning · Limits</h2><p>Assumed riverbed. One warning for shallow flow on a steep slope. The first 300 m downstream of the dam and the affected slope lie outside the model’s range.</p></section>
+<div class="actions">
+<a href="compare.html">Review A and B applicability</a>
+<a href="evidence.html">Review evidence</a>
+<a href="plan.html">Lightweight Plan view</a>
+</div></div>
+<footer>Read-only layout · P1 step 5, P2 step 9<br>F-STU-004 F-STU-005 F-STU-006 F-STU-007 F-STU-009 F-QUA-006 F-STU-008</footer>
+</main>
+</body>
+</html>

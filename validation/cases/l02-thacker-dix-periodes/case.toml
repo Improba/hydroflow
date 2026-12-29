@@ -1,0 +1,121 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "l02-thacker-dix-periodes"
+title = "Planar and radial Thacker oscillations over ten periods"
+proves = "The case checks shoreline drift, volume and spurious surface oscillations over ten periods in a parabolic basin against the analytical solution and oracle."
+family = "error-level"
+class = "pre-registered"
+profile = "standard"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+grid = "square"
+cells_x = 200
+cells_y = 200
+cell_size_m = 0.02
+domain_x_m = 4.0
+domain_y_m = 4.0
+boundaries = "wall"
+coordinate_origin = "Domain corner (0, 0); cell-center coordinates x and y in meters"
+gravity_m_s2 = 9.81
+reference_modules = ["thacker_planar", "thacker_radial"]
+planar_param_a = 1.0
+planar_param_eta = 0.5
+planar_param_h0 = 0.1
+planar_period_s = 4.485701465466374
+radial_param_a = 1.0
+radial_param_h0 = 0.1
+radial_param_r0 = 0.8
+radial_period_s = 2.242850732733187
+periods = 10
+planar_final_time_s = 44.857014654663736
+planar_reference_artifact = "thacker_planar_200_10p.csv"
+planar_reference_sha256 = "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392"
+radial_final_time_s = 22.428507327331868
+radial_reference_artifact = "thacker_radial_200_10p.csv"
+radial_reference_sha256 = "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da"
+bed_sampling = "cell-center"
+initial_state_rule = "Initial cell averages of h, qx and qy from the module"
+output_interval_rule = "Sample every tenth of a period for the amplitude and total variation metrics"
+friction = "none"
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "delestre2013swashes"
+note = "SWASHES v7 section 4.2.2. Regenerate the 200 x 200 cell averages after ten periods outside Git with the locked modules and dependencies. Verify both hashes in setup before comparison."
+files = [
+  { path = "validation/references/analytic/thacker_planar.py", sha256 = "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77" },
+  { path = "validation/references/analytic/thacker_radial.py", sha256 = "57324d7630c8799230734696a1d531081c164602a46b9dd68c8628f7bbd151af" },
+  { path = "validation/references/requirements.txt", sha256 = "a60a07cd480fdc014b4e12c1ef24c01c4e7db82acbd3da2e33a5ef9c653b60c1" },
+]
+
+[[metric]]
+name = "l1-depth-planar"
+description = "Sum abs(h - h_ref) * dx * dy after ten periods on 200 x 200 cells. Reference: thacker_planar_200_10p.csv column h."
+unit = "m3"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "volume-drift-planar"
+description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain of the planar case over ten periods."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[[metric]]
+name = "l1-depth-radial"
+description = "Sum abs(h - h_ref) * dx * dy after ten periods on 200 x 200 cells. Reference: thacker_radial_200_10p.csv column h."
+unit = "m3"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "volume-drift-radial"
+description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain of the radial case over ten periods."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[[metric]]
+name = "amplitude-drift-planar"
+description = "Relative error abs(R - eta) / eta. R is the largest center-of-mass excursion from the domain center in the tenth period, sampled every tenth of a period. eta is the exact orbit radius."
+unit = "1"
+kind = "scalar"
+observable = "relative-orbit-radius-drift"
+
+[[metric]]
+name = "amplitude-drift-radial"
+description = "Relative error in the central-cell depth range, max minus min, in the tenth period against exact cell averages sampled at the same tenths of a period."
+unit = "1"
+kind = "scalar"
+observable = "relative-central-depth-range-drift"
+
+[[metric]]
+name = "total-variation-excess-planar"
+description = "At each output, compute total variation of h + z along the row nearest y = L/2, restricted to cells with reference depth greater than h0/2. Subtract the variation of the exact cell averages on those cells and report the maximum over ten periods (limit S-7)."
+unit = "m"
+kind = "scalar"
+observable = "total-variation-excess"
+
+[[metric]]
+name = "total-variation-excess-radial"
+description = "At each output, compute total variation of h + z along the row nearest y = L/2, restricted to cells with reference depth greater than h0/2. Subtract the variation of the exact cell averages on those cells and report the maximum over ten periods (limit S-7)."
+unit = "m"
+kind = "scalar"
+observable = "total-variation-excess"
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

@@ -1,0 +1,99 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "a02-lac-au-repos-ile"
+title = "Lake at rest with an island"
+proves = "A lake at rest keeps constant stage in the wet cells and zero discharge throughout. The exposed cone and block stay dry to roundoff. Water reaches the outer walls."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+grid = "square"
+cells_x = 64
+cells_y = 64
+cell_size_m = 1.0
+domain_x_m = 64.0
+domain_y_m = 64.0
+boundaries = "wall"
+coordinate_origin = "Domain corner (0, 0); cell-center coordinates x and y in meters"
+bed_formula_m = "0.5*sin(2*pi*x/64)*cos(2*pi*y/32) + 0.3*(x > 40) + max(0, 3*(1 - sqrt((x-20)**2 + (y-40)**2)/12)), then z = 2.5 where 44 <= x < 50 and 10 <= y < 16"
+bed_sampling = "cell-center"
+initial_surface_m = 2.0
+initial_depth_rule = "h = max(0, 2 - z), with stage 2 m over lower areas and dry bed elsewhere"
+initial_velocity_m_s = 0.0
+friction = "none"
+steps = 200
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "exact"
+note = "A well-balanced wetting and drying scheme preserves the exact initial state."
+
+[[metric]]
+name = "max-surface-deviation"
+description = "Maximum abs(h + z - 2) over initially wet cells and all steps."
+unit = "m"
+kind = "scalar"
+observable = "max-surface-deviation-wet"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round 10 x 200 steps x 2.2e-16 x 2.496992991542488 (initial height H above the lowest bed point) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
+
+[[metric]]
+name = "max-discharge"
+description = "Maximum unit-width discharge magnitude sqrt(qx^2 + qy^2) over all cells, including dry cells, and all steps."
+unit = "m2/s"
+kind = "scalar"
+observable = "max-discharge-norm"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round 10 x 200 steps x 2.2e-16 x 12.358349945992517 (H sqrt(g H) with H the initial stage above the lowest bed point and g = 9.81 m/s^2) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
+
+[[metric]]
+name = "min-depth"
+description = "Negative part of the minimum depth, max(0, -min h) over all cells and steps."
+unit = "m"
+kind = "scalar"
+observable = "negative-depth-part"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0
+basis = "floating-point"
+justification = "Nonnegative depth requires the negative part of the minimum to be exactly zero."
+
+[[metric]]
+name = "max-depth-initially-dry"
+description = "Maximum h over all steps in cells with initial h = 0 on the cone or block. Keep this mask fixed and use stored depth even below the dry velocity cutoff."
+unit = "m"
+kind = "scalar"
+observable = "max-depth-initially-dry"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round 10 x 200 steps x 2.2e-16 x 2.496992991542488 (initial height H above the lowest bed point) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

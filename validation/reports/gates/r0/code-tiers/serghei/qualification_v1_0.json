@@ -1,0 +1,246 @@
+{
+  "constantes": {
+    "TOL_N1_LINF_SURFACE": 1e-12,
+    "TOL_N1_LINF_DEBIT": 1e-12,
+    "PUB_R1000_L1": 0.00396,
+    "TOL_R1000_REL": 0.15,
+    "PUB_R10000_L1": 0.00068,
+    "PUB_RATE": 0.76,
+    "TOL_RATE": 0.1,
+    "PUB_STOKER_L1": 0.00265,
+    "g": 9.81
+  },
+  "niveau1": {
+    "t_final": 5.0,
+    "n_mailles_mouillees_par_ligne": 887,
+    "Linf_surface_vs_etat_initial": 0.0,
+    "Linf_debit": 0.0,
+    "Linf_surface_vs_SWASHES_ReferenceData": 0.00024199999999999222,
+    "verdict_surface": true,
+    "verdict_debit": true,
+    "verdict": true
+  },
+  "temoin_negatif_niveau1": {
+    "decalage_m": 0.001,
+    "Linf_surface": 0.0010000000000000009,
+    "passe_la_tolerance": false,
+    "attendu": "echec",
+    "verdict_temoin": true
+  },
+  "niveau2": {
+    "n1000": {
+      "n": 1000,
+      "L1_nonpondere": 0.010121983056051356,
+      "L2_nonpondere": 0.0006941808493518767,
+      "Linf": 0.00015388628657540294,
+      "L1_pondere_dx": 0.00010121983056051356,
+      "L2_pondere_dx": 6.941808493518767e-05,
+      "L1_normalise_n": 1.0121983056051356e-05,
+      "t_final": 1.0,
+      "dx": 0.01,
+      "dispersion_transversale": 0.0,
+      "x_premier_centre": 0.005,
+      "masse_initiale": 0.025,
+      "masse_finale": 0.02500000000000484
+    },
+    "n10000": {
+      "n": 10000,
+      "L1_nonpondere": 0.02395715407947524,
+      "L2_nonpondere": 0.00064340450180041,
+      "Linf": 5.6958334676661566e-05,
+      "L1_pondere_dx": 2.395715407947524e-05,
+      "L2_pondere_dx": 2.0346236824952022e-05,
+      "L1_normalise_n": 2.395715407947524e-06,
+      "t_final": 1.0,
+      "dx": 0.001,
+      "dispersion_transversale": 0.0,
+      "x_premier_centre": 0.0005,
+      "masse_initiale": 0.025,
+      "masse_finale": 0.024999999999866622
+    },
+    "ecart_relatif_L1_1000": 1.5560563272856958,
+    "ecart_relatif_L1_10000_informatif": 34.23110894040476,
+    "taux_observe": {
+      "pondere_dx": 0.6258303799452438,
+      "normalise_n": 0.6258303799452438,
+      "somme_non_ponderee_article": -0.3741696200547562
+    },
+    "taux_publie_recalcule_a_partir_des_deux_L1_publies": 0.765186273219276,
+    "verdict_2a": false,
+    "verdict_2b_convention_article": false,
+    "verdict_2b_pondere": false,
+    "verdict_2b": false,
+    "verdict": false
+  },
+  "temoin_negatif_niveau2": {
+    "deplacement_barrage_m": 0.5,
+    "n1000": {
+      "n": 1000,
+      "L1_nonpondere": 0.25,
+      "L2_nonpondere": 0.013998147370415413,
+      "Linf": 0.0011743711225764876,
+      "L1_pondere_dx": 0.0025,
+      "L2_pondere_dx": 0.0013998147370415412,
+      "L1_normalise_n": 0.00025
+    },
+    "n10000": {
+      "n": 10000,
+      "L1_nonpondere": 2.5,
+      "L2_nonpondere": 0.04426625937934355,
+      "Linf": 0.0011754722917034811,
+      "L1_pondere_dx": 0.0025,
+      "L2_pondere_dx": 0.001399822031345171,
+      "L1_normalise_n": 0.00025
+    },
+    "ecart_relatif_L1_1000": 62.131313131313135,
+    "taux": {
+      "pondere_dx": 0.0,
+      "normalise_n": 0.0,
+      "somme_non_ponderee_article": -1.0
+    },
+    "passe_2a": false,
+    "passe_2b": false,
+    "attendu": "echec",
+    "verdict_temoin": true,
+    "sortie_du_code_contre_exacte_deplacee_n1000": {
+      "L1_nonpondere": 0.2499991245362917,
+      "ecart_relatif": 62.13109205461912,
+      "verdict_temoin": true
+    }
+  },
+  "sensibilites_informatives": {},
+  "bonus_stoker_1000_informatif": {
+    "n": 1000,
+    "L1_nonpondere": 0.007957144627812163,
+    "L2_nonpondere": 0.001027474582395562,
+    "Linf": 0.0006105089252517071,
+    "L1_pondere_dx": 7.957144627812162e-05,
+    "L2_pondere_dx": 0.00010274745823955619,
+    "L1_normalise_n": 7.957144627812163e-06,
+    "t_final": 1.0,
+    "dx": 0.01,
+    "dispersion_transversale": 0.0,
+    "x_premier_centre": 0.005,
+    "masse_initiale": 0.030000000000000002,
+    "masse_finale": 0.029999999999965,
+    "ecart_relatif_a_la_valeur_publiee": 2.002696085966854,
+    "parametres_solution_exacte": {
+      "cm": 0.15783248670694988,
+      "hm": 0.002539357172283334,
+      "um": 0.12727971839310226,
+      "s": 0.20996340005244565
+    }
+  },
+  "niveau3": {
+    "a_dambreakX_4_1": {
+      "grilles_identiques": true,
+      "instants_calcul": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "instants_reference": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "dernier_instant_commun": 10.0,
+      "max_h_ref": 4.0,
+      "seuil_h": 4e-06,
+      "max_abs_ecart_h": 0.014265486250051973,
+      "max_abs_ecart_debit": {
+        "hu": 0.08539484593429192,
+        "hv": 0.0
+      },
+      "seuil_debit": {
+        "hu": 7.107607730254407e-06,
+        "hv": 0.0
+      },
+      "verdict_h": false,
+      "verdict_debit": false,
+      "temoin_negatif": {
+        "decalage": 4e-05,
+        "max_abs_ecart": 0.014305486250052013,
+        "echoue": true
+      },
+      "verdict": false
+    },
+    "b_dambreakX_step": {
+      "grilles_identiques": true,
+      "instants_calcul": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "instants_reference": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "dernier_instant_commun": 10.0,
+      "max_h_ref": 0.9479907719438936,
+      "seuil_h": 9.479907719438935e-07,
+      "max_abs_ecart_h": 0.001916681669273279,
+      "max_abs_ecart_debit": {
+        "hu": 0.004365657330293038,
+        "hv": 0.0
+      },
+      "seuil_debit": {
+        "hu": 7.915533373197638e-07,
+        "hv": 0.0
+      },
+      "verdict_h": false,
+      "verdict_debit": false,
+      "temoin_negatif": {
+        "decalage": 9.479907719438936e-06,
+        "max_abs_ecart": 0.0019261615769927687,
+        "echoue": true
+      },
+      "verdict": false
+    },
+    "verdict": false,
+    "temoins_ok": true
+  },
+  "recoupement_oracle_contradicteur_informatif": {
+    "ritter_1000_serghei_L1_pondere": 0.00010121983056051356,
+    "ritter_800_oracle": 0.0001168,
+    "rapport_ritter": 0.8666081383605613,
+    "stoker_1000_serghei_L1_pondere": 7.957144627812162e-05,
+    "stoker_800_oracle": 0.0001012,
+    "rapport_stoker": 0.7862791134201742
+  },
+  "verdict_final": "non qualifie",
+  "libelle_final": "non qualifie : niveau 3 echoue ou temoin invalide"
+}

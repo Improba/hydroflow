@@ -1,0 +1,426 @@
+{
+  "scope": "Two separate screenshot-only sessions per iteration. Six first actions on public task scenarios from specified screens. Mouse coordinates in CSS pixels, 1440 × 900. No interaction with the app or access to the project. Excludes real-field trials and full D2 usability runs.",
+  "fallback": "V4. Both models are from OpenAI. A second provider is still needed.",
+  "round": 2,
+  "screens": {
+    "checks.png": "6511b10c063e3b4464c2318d168755d609f43c237e4ebad95d3ed8432e5269e2",
+    "compare.png": "bdd1fb48e2777c4ec6601c66fb44a7f1c27d9e14169073eff843726740a2dbf7",
+    "evidence.png": "fb8c2dc14eb6f879465ff13e4af4c618c2ca022e6ca62f71512509282bcc08ac",
+    "index.png": "d0b02cbf9a2464f0f4b0927a925724fafb5317a70c92ec3baa716bd24a708f5e",
+    "local.png": "4651e8cb918db7c286b56ff748c4eae3f6975a1ef07dc3e0b92ed06ca4783606",
+    "plan.png": "518b55bf572933a1e5e6aa943fa79660f78d6ee569d84360361484290eb5ebde",
+    "queue.png": "2dc4fd5672df3f335345e75667fd29da1c7a1577c369a6a570212254d882e731",
+    "results.png": "4fa8ad50d7c8dfba4051853fef80f7cdb05437e3070c3fcb063d9f4f46edfea7",
+    "terrain.png": "7308fb24980ddc4145f23d2cbd567c1b657fbd05f04c546772aba9bcffaa0d0b"
+  },
+  "tasks": [
+    "1. Try an example flood offline.",
+    "2. Find out if the first calculation supports a colleague's claim about a depth.",
+    "3. Find the highest water depth at the bridge for the original completed run.",
+    "4. Work out how the alternative flood compares with the original on this results screen.",
+    "5. Check where the team's assumed riverbed elevation came from.",
+    "6. Return to the preparation of ground data to correct a bad survey."
+  ],
+  "expected": {
+    "1": [
+      "index",
+      "checks.html"
+    ],
+    "2": [
+      "queue",
+      "evidence.html"
+    ],
+    "3": [
+      "queue",
+      "results.html"
+    ],
+    "4": [
+      "results",
+      "compare.html"
+    ],
+    "5": [
+      "terrain",
+      "evidence.html"
+    ],
+    "6": [
+      "checks",
+      "terrain.html"
+    ]
+  },
+  "reviews": [
+    {
+      "clicks": [
+        {
+          "screen": 1,
+          "label": "Open offline dam-break example",
+          "x": 422,
+          "y": 464,
+          "target_rectangles": [
+            [
+              12,
+              168.75,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              442.25,
+              279.28125,
+              44
+            ]
+          ],
+          "hit": "checks.html",
+          "match": true
+        },
+        {
+          "screen": 2,
+          "label": "Check whether A is reliable",
+          "x": 678,
+          "y": 486,
+          "target_rectangles": [
+            [
+              12,
+              363.875,
+              215,
+              48.78125
+            ],
+            [
+              560.609375,
+              463.578125,
+              234.234375,
+              44
+            ]
+          ],
+          "hit": "evidence.html",
+          "match": true
+        },
+        {
+          "screen": 3,
+          "label": "Read A · Map and bridge graph",
+          "x": 416,
+          "y": 486,
+          "target_rectangles": [
+            [
+              12,
+              266.3125,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              463.578125,
+              265.421875,
+              44
+            ]
+          ],
+          "hit": "results.html",
+          "match": true
+        },
+        {
+          "screen": 4,
+          "label": "Compare with B",
+          "x": 359,
+          "y": 679,
+          "target_rectangles": [
+            [
+              12,
+              315.09375,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              656.609375,
+              151.96875,
+              44
+            ]
+          ],
+          "hit": "compare.html",
+          "match": true
+        },
+        {
+          "screen": 5,
+          "label": "Review sources and limitations",
+          "x": 578,
+          "y": 532,
+          "target_rectangles": [
+            [
+              12,
+              363.875,
+              215,
+              48.78125
+            ],
+            [
+              446.78125,
+              509.953125,
+              262.5,
+              44
+            ]
+          ],
+          "hit": "evidence.html",
+          "match": true
+        },
+        {
+          "screen": 6,
+          "label": "Review terrain",
+          "x": 530,
+          "y": 532,
+          "target_rectangles": [
+            [
+              12,
+              119.96875,
+              215,
+              48.78125
+            ],
+            [
+              460.609375,
+              509.5625,
+              139.046875,
+              44
+            ]
+          ],
+          "hit": "terrain.html",
+          "match": true
+        }
+      ],
+      "findings": [
+        {
+          "screen": 1,
+          "severity": "disruptive",
+          "issue": "The two study-opening actions have different labels but no visible distinction, making the starting path unclear."
+        },
+        {
+          "screen": 1,
+          "severity": "minor",
+          "issue": "The navigation presents nine numbered sections without explaining whether they are required steps or independent views."
+        },
+        {
+          "screen": 2,
+          "severity": "disruptive",
+          "issue": "The queue reports completed runs but gives no visible progress, failure or cancellation states. These may be omitted from this read-only layout sketch rather than absent from the product."
+        },
+        {
+          "screen": 2,
+          "severity": "disruptive",
+          "issue": "The warning for run B is less prominent than the warning for A, although both refer to the same slope."
+        },
+        {
+          "screen": 3,
+          "severity": "minor",
+          "issue": "The label 'Map and bridge graph' does not say that the graph contains water depth, so the route to the requested value requires inference."
+        },
+        {
+          "screen": 4,
+          "severity": "disruptive",
+          "issue": "The selected Plan view describes a map, but no map is visible. The text says it is shown separately, which may leave users unsure where to inspect the wave."
+        },
+        {
+          "screen": 4,
+          "severity": "minor",
+          "issue": "The bridge peak is clearly stated, but the graph has no explicit vertical-axis label identifying depth."
+        },
+        {
+          "screen": 5,
+          "severity": "disruptive",
+          "issue": "The assumed bed offset is disclosed as unsupported, but the screen does not identify who made the assumption or provide a visible source record."
+        },
+        {
+          "screen": 6,
+          "severity": "disruptive",
+          "issue": "The heading says checks are complete while the estimate asks the user to review the assumed riverbed before continuing. The launch action remains available, so the readiness state is ambiguous."
+        },
+        {
+          "screen": 6,
+          "severity": "minor",
+          "issue": "The term 'Courant number' is used without explanation of its practical effect beyond limiting the time step."
+        }
+      ],
+      "assessment": "The screens make key assumptions and limitations visible, but navigation and readiness feedback leave important decisions ambiguous. These are read-only layout sketches, so omitted interactive states or source records should not automatically be treated as missing product functionality.",
+      "model": "gpt-6.1-terra",
+      "role": "New design engineer",
+      "score": 6
+    },
+    {
+      "clicks": [
+        {
+          "screen": 1,
+          "label": "Open offline dam-break example",
+          "x": 422.5,
+          "y": 464,
+          "target_rectangles": [
+            [
+              12,
+              168.75,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              442.25,
+              279.28125,
+              44
+            ]
+          ],
+          "hit": "checks.html",
+          "match": true
+        },
+        {
+          "screen": 2,
+          "label": "Check whether A is reliable",
+          "x": 678,
+          "y": 486,
+          "target_rectangles": [
+            [
+              12,
+              363.875,
+              215,
+              48.78125
+            ],
+            [
+              560.609375,
+              463.578125,
+              234.234375,
+              44
+            ]
+          ],
+          "hit": "evidence.html",
+          "match": true
+        },
+        {
+          "screen": 3,
+          "label": "Read A · Map and bridge graph",
+          "x": 416,
+          "y": 486,
+          "target_rectangles": [
+            [
+              12,
+              266.3125,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              463.578125,
+              265.421875,
+              44
+            ]
+          ],
+          "hit": "results.html",
+          "match": true
+        },
+        {
+          "screen": 4,
+          "label": "Compare with B",
+          "x": 359,
+          "y": 679,
+          "target_rectangles": [
+            [
+              12,
+              315.09375,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              656.609375,
+              151.96875,
+              44
+            ]
+          ],
+          "hit": "compare.html",
+          "match": true
+        },
+        {
+          "screen": 5,
+          "label": "Review sources and limitations",
+          "x": 578,
+          "y": 532,
+          "target_rectangles": [
+            [
+              12,
+              363.875,
+              215,
+              48.78125
+            ],
+            [
+              446.78125,
+              509.953125,
+              262.5,
+              44
+            ]
+          ],
+          "hit": "evidence.html",
+          "match": true
+        },
+        {
+          "screen": 6,
+          "label": "Review terrain",
+          "x": 530.5,
+          "y": 532,
+          "target_rectangles": [
+            [
+              12,
+              119.96875,
+              215,
+              48.78125
+            ],
+            [
+              460.609375,
+              509.5625,
+              139.046875,
+              44
+            ]
+          ],
+          "hit": "terrain.html",
+          "match": true
+        }
+      ],
+      "findings": [
+        {
+          "screen": 1,
+          "severity": "minor",
+          "issue": "The choices and their buttons appear in different orders, and the buttons are detached from their descriptions. This makes it harder to match each action to its purpose."
+        },
+        {
+          "screen": 2,
+          "severity": "disruptive",
+          "issue": "Both runs have a warning on the same slope, but only A carries the prominent 'Review before use' wording. The difference in emphasis can imply that B is safer to use."
+        },
+        {
+          "screen": 3,
+          "severity": "minor",
+          "issue": "'Read A · Map and bridge graph' identifies the run and location but leaves the plotted quantity implicit. A reviewer looking for bridge depth must infer what the graph contains."
+        },
+        {
+          "screen": 4,
+          "severity": "disruptive",
+          "issue": "The 8.80 m bridge peak is visually prominent, while the assumed riverbed and out-of-range areas sit in a separate row below. The visible graph leaves the applicability of those limits to Bridge P1 unclear."
+        },
+        {
+          "screen": 4,
+          "severity": "minor",
+          "issue": "The selected Plan tab names a map view even though the body shows a hydrograph and a summary. The note says the map is shown separately in the Reyran study, which makes the current view harder to identify."
+        },
+        {
+          "screen": 5,
+          "severity": "minor",
+          "issue": "The assumed-bed row identifies the aerial-survey water surface and the 1.8 m offset, but gives no survey identifier or vertical datum for tracing the assumed elevation. Those details may be behind the sources control."
+        },
+        {
+          "screen": 6,
+          "severity": "disruptive",
+          "issue": "'Checks complete' can read as clearance to launch while the page still calls for review of the assumed riverbed. The visible state does not show whether that review is pending or required before launch."
+        },
+        {
+          "screen": 6,
+          "severity": "minor",
+          "issue": "'Review terrain' provides a way back to Terrain, but the visible layouts show no control for replacing a bad survey. Survey correction is missing from the sketch."
+        }
+      ],
+      "assessment": "The active sidebar item and matching page label provide consistent orientation. The main safety concern is how the mockups communicate readiness and whether results are usable. The screenshots are read-only layouts, so the clicks identify visible entry points and the actions behind them remain unverified.",
+      "model": "gpt-6.2-sol",
+      "role": "Safety reviewer",
+      "score": 6
+    }
+  ]
+}

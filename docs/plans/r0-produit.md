@@ -1,148 +1,142 @@
-# R0 : produit, maquettes et missions d'usage
+# R0 product, mockups, and usability tasks
 
-| Élément | Valeur |
+| Item | Value |
 |---|---|
-| Phase | R0, consolidation : fil R-D |
-| État du plan | `actif` |
-| Date | 29 décembre 2026 |
-| Plafond | Celui des deux vagues de R0. Trois itérations de revue au plus par vague |
-| Plan principal | [r0.md](r0.md) : but, conditions d'entrée, vagues, porte, nettoyage de phase et clôture |
-| Sources | Dossier de conception, version 1.0 : plan de réalisation (fil produit et maquettes), règles du dépôt (README, tests d'usage, revue des maquettes). Conventions : [conventions.md](conventions.md), résumées par le [guide](README.md). Numéros T, V, X, O : [decisions.md](decisions.md) |
+| Phase | R0, consolidation, workstream R-D |
+| Plan status | `active` |
+| Date | 29 December 2026 |
+| Time limit | Both R0 waves, with at most three review iterations per wave |
+| Main plan | [R0](r0.md) covers goals, entry conditions, waves, the gate, phase cleanup, and closeout |
+| Sources | Design archive v1.0, including the implementation plan for product and mockups, repository README rules, usability tests, and mockup reviews. See the [conventions](conventions.md) and [guide](README.md), and T, V, X, and O in [decisions](decisions.md) |
 
-## 1. But
+## 1. Goal
 
-Compléter la référence du produit, écrire les parcours de référence, puis les personas et les missions d'usage avec leurs seuils, maquetter le studio, et écrire le `README.md` complet. Les agents produisent les maquettes et les passent en revue (T6). Le porteur du projet y participe quand il le souhaite : le travail ne l'attend jamais.
+Complete the product reference, document the reference journeys, prepare personas and usability tasks with thresholds, mock up the Studio, and finish the root `README.md`. Agents create and review mockups (T6). The project owner can participate while work continues.
 
-## 2. Périmètre et hors périmètre
+## 2. Scope and exclusions
 
-| Dans ce fil | Hors de ce fil |
+| In scope | Out of scope |
 |---|---|
-| `docs/PRODUCT.md` complété : détaillé jusqu'à D2 ; au-delà, une ligne `à l'étude` par capacité, sans détail | Tout écran de production : il arrive en [D2](d2.md) |
-| Parcours de référence et principes d'interface | Le lanceur des testeurs et le calcul des mesures du profil `usage` : [D2](d2.md) |
-| Maquettes navigables du studio, dans `docs/design/` | Le choix du moteur de rendu, du cadre d'interface et de la bibliothèque de courbes : essais E1, E0 et E6 de [r0-essais.md](r0-essais.md) |
-| Personas, missions d'usage et seuils, écrits avant tout écran | Toute décision à la place de l'utilisateur dans les maquettes : rien n'est prérempli sans le dire |
-| `README.md` complet, liste des termes contrôlée, lecture par des agents sans contexte | Une séance obligatoire avec une personne : aucune n'est prévue |
+| Complete `docs/PRODUCT.md` through D2, with one brief `under consideration` entry per later capability | Production screens, scheduled for [D2](d2.md) |
+| Reference journeys and interface principles | Tester launcher and measurement code for the `usage` profile, scheduled for [D2](d2.md) |
+| Navigable Studio mockups in `docs/design/` | Rendering engine, UI framework, and plot library decisions from E1, E0, and E6 of the [technical trials](r0-essais.md) |
+| Personas, usability tasks, and thresholds prepared before coding screens | Undisclosed defaults or decisions made on the engineer's behalf |
+| Complete `README.md`, controlled term list, and reviews by readers unfamiliar with the project | Mandatory sessions with a person |
 
-Tous les lots sont « technique » au sens de la livraison : ils préparent les lignes `prévu` du studio dans `docs/PRODUCT.md` (domaines 4.1, 4.5, 4.6, 4.7, 4.11 et 4.12) sans en livrer aucune.
+All work items are `technical`. They prepare Studio capabilities marked `planned` in sections 4.1, 4.5, 4.6, 4.7, 4.11, and 4.12 of `docs/PRODUCT.md`, without delivering them.
 
-## 3. Ce que les maquettes couvrent
+## 3. Mockup coverage
 
-1. Accueil et exemples.
-2. Import du terrain et provenance.
-3. Contrôle avant calcul.
-4. Choix de la cible et file des calculs.
-5. Résultats : carte, curseur temporel, courbes synchronisées, coupe et profil en long.
-6. Comparaison de deux variantes.
-7. Affichage de la qualité et des limites.
-8. Scène 3D locale, même sommaire.
-9. Mode 2D léger.
+1. Home and examples.
+2. Terrain import and provenance.
+3. Pre-run validation.
+4. Execution target and run record.
+5. Results map, time slider, synchronised plots, cross-section, and longitudinal profile.
+6. Variant comparison.
+7. Display of quality and limitations.
+8. Relief terrain view showing a visualisation of a 2D run.
+9. Lightweight Plan view.
 
-Chaque écran est dessiné dans tous ses états : vide, chargement, partiel, échec, non convergé, hors ligne. Chaque écran porte des volumes réels (nombre de cellules, de pas de temps, de sondes, de calculs simultanés) et renvoie à une ligne de `docs/PRODUCT.md` et à un parcours. Les points 4, 8 et 9 touchent des lignes `à l'étude` : ils sont maquettés pour instruire, pas pour engager, et leur statut est décidé à la porte R0 (question Q1 de `docs/PRODUCT.md`).
+The selected design combines Relief's terrain view with Instrument's study controls and results. A persistent manual control lets users choose Plan or Relief at any point in the Studio. Each screen depicts its empty, loaded, partial, failed, unconverged, and offline states, uses realistic counts of cells, time steps, probes, and simultaneous runs, and links to a catalogue entry and a journey. Items 4, 8, and 9 explore capabilities marked `under consideration`. The R0 gate reviews these within Q1 of `docs/PRODUCT.md`. The mockups are evidence for that review.
 
-## 4. Lots
+## 4. Work items
 
-| Lot | Titre | Vague | Dépend de |
+| Item | Title | Wave | Depends on |
 |---|---|---|---|
-| R-D1 | Référence du produit, parcours et structure des écrans | 1 | S0 |
-| R-D2 | Personas, missions d'usage et `README.md` complet | 1 et 2 | R-D1 |
-| R-D3 | Maquettes détaillées, maquette interactive et revue | 2 | R-D1, R-D2, V |
+| R-D1 | Product reference, journeys, and screen structure | 1 | S0 |
+| R-D2 | Personas, usability tasks, and complete `README.md` | 1 and 2 | R-D1 |
+| R-D3 | Detailed mockups, interactive mockup, and review | 2 | R-D1, R-D2, V |
 
-### R-D1. Référence du produit, parcours et structure des écrans
+### R-D1. Product reference, journeys, and screen structure
 
-| Champ | Contenu |
+| Field | Contents |
 |---|---|
-| Objectif | Fixer ce que le studio doit permettre, avant de dessiner le détail |
-| Agent proposé | Produit et interface (Opus) ; relecteurs de deux fournisseurs pour la revue |
-| Dépend de | S0 |
-| Fichiers | `docs/PRODUCT.md`, `docs/design/principles.md`, `docs/design/journeys.md`, `docs/design/mockups/` (pages navigables, première structure), `scripts/check_docs.py` |
-| Sert | technique |
-| Preuve | `scripts/check_docs.py` : la table de la référence du produit est valide, et chaque page de maquette renvoie à une ligne existante et à un parcours ; témoin : une page sans renvoi fait échouer le contrôle. Constats de la première revue, classés, sans constat bloquant ouvert |
-| Nettoyage | Commun ; captures de revue non conservées |
+| Goal | Define what the Studio must let users do before designing details |
+| Proposed agent | Product and interface (Opus), with reviewers from two providers |
+| Depends on | S0 |
+| Files | `docs/PRODUCT.md`, `docs/design/principles.md`, `docs/design/journeys.md`, `docs/design/mockups/` (navigable skeleton), `scripts/check_docs.py` |
+| Serves | `technical` |
+| Evidence | `scripts/check_docs.py` validates the catalogue and checks that every mockup page links to an existing feature and journey. A page missing a cross-reference fails. Record and classify first-review findings and resolve blocking ones |
+| Cleanup | Standard, plus unretained log captures |
 
-Étapes :
+1. Complete the authoritative repository copy of `docs/PRODUCT.md` with one line per feature from the user's viewpoint. Leave open technology choices unspecified. Add new ideas as `under consideration`.
+2. Document reference journeys in `docs/design/journeys.md`, including the ten-minute workflow of opening an example, running it, reading a plot, and comparing two variants, plus engineering workflows.
+3. Document interface principles in `docs/design/principles.md`. The engineer makes decisions, defaults are visible and justified, and help is available on request.
+4. Create navigable page skeletons that open in a browser without a build step. The 500-line code limit applies to HTML, CSS, and JavaScript. The documentation index must reach Markdown files and the mockup entry page.
+5. Add mockup cross-reference checks to `scripts/check_docs.py` with a negative test.
+6. Run the wave 1 review (section 5), with at most three iterations.
 
-1. Compléter `docs/PRODUCT.md` à partir de la copie du dépôt, qui fait foi : une ligne par fonctionnalité, écrite pour l'utilisateur, sans nom de technologie tant que le choix est ouvert. Une idée nouvelle entre au statut `à l'étude`.
-2. Écrire les parcours de référence dans `docs/design/journeys.md` : le parcours de dix minutes (ouvrir un exemple, lancer un calcul, lire une courbe, comparer deux variantes) et les parcours d'ingénieur.
-3. Écrire les principes d'interface dans `docs/design/principles.md`, dont la règle produit : l'outil ne décide pas à la place de l'ingénieur, les valeurs par défaut sont justifiées et visibles, l'aide vient sur demande.
-4. Dessiner la structure des écrans en pages navigables, sans étape de construction : elles s'ouvrent directement dans un navigateur. Leurs fichiers HTML, CSS et JavaScript sont du code : la limite de 500 lignes y est bloquante. L'index de `docs/` exige d'atteindre les fichiers Markdown et la page d'entrée des maquettes, pas chaque page.
-5. Ajouter à `scripts/check_docs.py` le contrôle des renvois des maquettes, avec son témoin.
-6. Passer la revue de la vague 1 (section 5), trois itérations au plus.
+### R-D2. Personas, usability tasks, and complete README
 
-### R-D2. Personas, missions d'usage et `README.md` complet
-
-| Champ | Contenu |
+| Field | Contents |
 |---|---|
-| Objectif | Écrire, avant tout écran, ce sur quoi l'interface et le `README.md` seront jugés |
-| Agent proposé | Produit et interface (Opus), qui ne teste pas ; Contradicteur pour le challenge des seuils ; Exécution (Sonnet) pour lancer les lecteurs ; lecteurs naïfs en sessions neuves |
-| Dépend de | R-D1 |
-| Fichiers | `validation/usage/personas/`, `validation/usage/missions/<id>.toml`, `validation/usage/readme/` (grille de lecture, liste des termes à définir), `README.md`, `scripts/check_docs.py`, `validation/reports/gates/r0/` (rapport de lecture). Hors dépôt : missions de réserve |
-| Sert | technique |
-| Preuve | Rapport de lecture du `README.md` produit par l'agent d'exécution : pour chaque lecteur, réponses comparées à la grille. Seuils : aucun contresens, huit réponses justes sur dix pour chaque lecteur, aucun terme de la liste contrôlée sans définition. Contrôle des termes et de la longueur des phrases par `scripts/check_docs.py`, avec son témoin |
-| Nettoyage | Sessions et traces des lecteurs : celles de la porte sont conservées, les autres supprimées |
+| Goal | Define the criteria for the interface and `README.md` before screen development |
+| Proposed agent | Product and interface (Opus) writes the criteria. Independent reviewer challenges thresholds. Execution (Sonnet) launches readers unfamiliar with the project in fresh sessions |
+| Depends on | R-D1 |
+| Files | `validation/usage/personas/`, `validation/usage/missions/<id>.toml`, `validation/usage/readme/` (reading rubric and list of terms to define), `README.md`, `scripts/check_docs.py`, `validation/reports/gates/r0/` (reading report). Holdout tasks stay outside the repository |
+| Serves | `technical` |
+| Evidence | README reading report with no misinterpretations and at least eight correct answers out of ten per reader. Every controlled term has a definition. `scripts/check_docs.py` verifies terms and sentence length, with a negative test |
+| Cleanup | Delete reader sessions and traces except those retained as gate evidence |
 
-Étapes :
+1. Use the six personas in `docs/design/personas.md` to derive three test personas: a hydraulic design engineer new to the tool, a time-pressed safety engineer who needs a result and its evidence, and a curious reader who arrived through `README.md`.
+2. Write each task as data with a persona, starting point, task phrased in professional terms, questions about results, program-verified success, reference path, and action and time budgets. The five standard tasks cover the ten-minute workflow from `README.md` alone, reading a result, comparing variants, judging an unconverged run, and recovering after an error.
+3. Set thresholds before screen coding using the categories in `docs/testing.md`. Success and correct interpretation on the reference workflow are mandatory. Preregister the others. The independent reviewer challenges the thresholds, which can then change only at a phase gate.
+4. Keep one third of tasks in `usage-reserve/` in the design archive ([conventions](conventions.md), section 9) until the D2 gate to avoid tuning screens to those tasks. Cleanup leaves this directory in place.
+5. Prepare the README rubric before review, including expected takeaways and ten questions with answers.
+6. Write the full `README.md` in up to 150 lines, following `docs/README.md` and maintaining the list of terms to define.
+7. Give only `README.md` to three fresh reader sessions spanning two model providers and one small model. Launch each using the isolated session command recorded in S0 and documented in `docs/testing.md`. A separate judging agent scores responses against the rubric. Revise and retest with new sessions until thresholds are met.
 
-1. Écrire les trois personas des tests d'usage, à partir des six personas de conception de `docs/design/personas.md` : l'ingénieur d'études hydrauliques (il connaît le métier, pas l'outil), l'ingénieur de sûreté pressé (il veut un résultat et sa preuve), le curieux arrivé par le `README.md`.
-2. Écrire les missions, chacune en donnée : persona, point de départ, tâche dite avec les mots du métier et jamais avec ceux de l'écran, questions de lecture du résultat, critère de réussite vérifié par programme, chemin de référence, budget d'actions et de temps. Cinq missions types : parcours de dix minutes à partir du seul `README.md`, lire un résultat, comparer deux variantes, juger la qualité d'un calcul non convergé, reprendre après une erreur.
-3. Fixer les seuils avant qu'aucun écran soit codé, selon les classes de `docs/testing.md` (réussite et lecture juste non négociables sur le parcours de référence, le reste pré-enregistré). Le contradicteur les challenge. Ils ne changent ensuite qu'à une porte de phase.
-4. Tenir un tiers des missions en réserve hors du dépôt, sous `usage-reserve/` dans le dossier de conception ([conventions.md](conventions.md), section 9), jusqu'à la porte de D2 : l'interface ne doit pas être ajustée aux missions. Le nettoyage ne touche jamais à ce dossier.
-5. Écrire la grille de lecture du `README.md` avant sa lecture : idées attendues, dix questions et leurs réponses.
-6. Écrire le `README.md` complet (150 lignes au plus), selon la structure et les règles de `docs/README.md`, et tenir la liste des termes à définir.
-7. Faire lire le `README.md` par trois sessions neuves, deux fournisseurs différents et un petit modèle, qui ne reçoivent que ce fichier. Chaque lecteur est lancé par la commande de session isolée relevée en S0 et écrite dans `docs/testing.md`. Un agent juge, distinct de l'auteur, compare à la grille. Corriger et relire avec des sessions neuves jusqu'aux seuils.
+### R-D3. Detailed mockups, interactive mockup, and review
 
-### R-D3. Maquettes détaillées, maquette interactive et revue
-
-| Champ | Contenu |
+| Field | Contents |
 |---|---|
-| Objectif | Dessiner le studio en détail, avec des volumes réels et tous les états, et le passer en revue sans personne |
-| Agent proposé | Produit et interface (Opus) ; deux relecteurs de deux fournisseurs, distincts de l'auteur ; testeurs d'usage pour le premier clic ; Exécution (Sonnet) pour les mesures par outil |
-| Dépend de | R-D1, R-D2, V (champ réel) |
-| Fichiers | `docs/design/mockups/`, `docs/design/principles.md`, `.linelimit-allow` (extrait de champ, donnée), `validation/reports/gates/r0/` (rapport de revue) |
-| Sert | technique |
-| Preuve | Rapport de revue produit par l'agent d'exécution : conformité des renvois (script), mesures par outil (contrastes, taille des cibles, tenue à plusieurs tailles de fenêtre), résultat du premier clic par mission comparé à la zone attendue, constats des deux relecteurs classés. Revue close : aucun constat bloquant |
-| Nettoyage | Captures et traces non conservées, processus de navigateur ; celles de la dernière itération sont gardées comme preuve de la porte |
+| Goal | Design the Studio in detail with realistic volumes and all states, and review it using agents |
+| Proposed agent | Product and interface (Opus), two reviewers from different providers distinct from the author, first-click usability testers, and Execution (Sonnet) for tool-based measurements |
+| Depends on | R-D1, R-D2, V (real result field) |
+| Files | `docs/design/mockups/`, `docs/design/principles.md`, `.linelimit-allow` (field extract, data), `validation/reports/gates/r0/` (review report) |
+| Serves | `technical` |
+| Evidence | Execution agent's report with script-checked references, measured contrast, target size, and fit at multiple window sizes, first clicks compared with expected areas for each task, and classified findings from two reviewers |
+| Cleanup | Delete unretained captures, traces, and browser processes. Keep evidence from the final iteration |
 
-Étapes :
+1. Detail the nine Studio areas in section 3, with all states and realistic volumes.
+2. Build an interactive page using a small field extract from the vertical slice. Use the leading renderer candidate from E1 when starting that work and use the page as a benchmark for E6.
+3. Check that every screen links to a catalogue entry and journey, depicts every state, and discloses all defaults.
+4. Have two agents from different providers critique screenshots, one persona per reader, using a fixed rubric for orientation, professional terminology, feedback, error prevention, and readability of quality and limitations.
+5. In isolated sessions, give testers only screenshots and record where they would click first for each task.
+6. Measure contrast, target size, and layout across several window sizes using tools.
+7. Allow at most three iterations per wave. Close the review once no blocking findings remain. List unresolved findings in the report and R0 closeout.
 
-1. Détailler le studio pour les neuf points de la section 3, avec tous les états et des volumes réels.
-2. Construire la maquette interactive : une page de plus, nourrie par un extrait réduit du champ du fil vertical. Elle affiche le champ avec le candidat de rendu en tête de l'essai E1 au moment où elle commence, sans attendre sa conclusion, et sert de banc à l'essai E6.
-3. Vérifier la conformité : chaque écran renvoie à une ligne de `docs/PRODUCT.md` et à un parcours, tous les états sont dessinés, rien n'est prérempli sans le dire.
-4. Faire la critique sur captures, par deux agents de deux fournisseurs, un persona par relecteur, selon une grille fixe : repérage, vocabulaire du métier, retour d'état, prévention des erreurs, lisibilité de la qualité et des limites.
-5. Faire le test du premier clic : pour chaque mission, des testeurs d'usage en session neuve et isolée, qui ne reçoivent que des captures, disent où ils cliqueraient d'abord sur la maquette.
-6. Mesurer par outil les contrastes, la taille des cibles et la tenue à plusieurs tailles de fenêtre.
-7. Itérer, trois fois au plus dans la vague. La revue est close quand il ne reste aucun constat bloquant ; les constats non traités sont listés dans le rapport et repris dans la clôture de R0.
+## 5. Agent review of mockups
 
-## 5. Revue des maquettes par des agents
-
-| Moyen | Ce qu'il vérifie | Qui |
+| Method | Verification | Who |
 |---|---|---|
-| Conformité | Renvois vers `docs/PRODUCT.md` et vers un parcours, états dessinés, rien de prérempli sans le dire | Script pour les renvois, agent relecteur pour le reste |
-| Critique sur captures | La grille fixe de l'étape 4 de R-D3 | Deux agents de deux fournisseurs, distincts de l'auteur |
-| Premier clic | Pour chaque mission, le premier clic comparé à la zone attendue | Testeurs d'usage, sur la maquette |
-| Mesures par outil | Contrastes, taille des cibles, tenue à plusieurs tailles de fenêtre | Programme |
+| Conformity | Links to `docs/PRODUCT.md` and journeys, all states depicted, defaults disclosed | Script for links and author for the remaining checks |
+| Screenshot critique | Fixed rubric from R-D3 step 4 | Two agents from different providers, independent of the author |
+| First click | First click for each task against the expected area | Usability testers viewing the mockup |
+| Tool measurements | Contrast, target size, and fit across window sizes | Program |
 
-Participation du porteur : les maquettes sont des pages qu'il peut ouvrir et commenter à tout moment. Ses remarques entrent en tête de l'itération suivante. Une remarque tardive coûte un lot de reprise, pas un retour en arrière.
+The project owner can open and comment on the mockups at any point. Address feedback first in the next iteration. For late feedback, use a follow-up work item.
 
-## 6. Preuves attendues à la porte R0
+## 6. Evidence required at the R0 gate
 
-1. La revue des maquettes est close sans constat bloquant, et son rapport est conservé.
-2. Le `README.md` a été lu par des agents sans contexte, et les seuils sont atteints.
-3. La liste des termes à définir est contrôlée par script.
-4. Les personas, les missions et leurs seuils sont écrits, challengés par le contradicteur, et un tiers des missions est en réserve hors du dépôt.
-5. `docs/PRODUCT.md` est complété, et son contrôle passe.
+1. Mockup review closed with no blocking findings, and report retained.
+2. README reading by agents unfamiliar with the project meets the thresholds.
+3. A script checks the list of terms to define.
+4. Personas, usability tasks, and thresholds are documented and challenged by the independent reviewer. One third of the tasks are held outside the repository.
+5. `docs/PRODUCT.md` is complete and passes its check.
 
-## 7. Ce que ces revues ne prouvent pas
+## 7. Review limitations
 
-Un modèle connaît le vocabulaire de l'hydraulique : il comprend des mots qu'un lecteur ordinaire ne comprendrait pas. Le contrôle des termes par script reste donc le premier filet. Ces revues ne prouvent ni qu'un ingénieur trouvera l'outil agréable, ni l'esthétique, ni les angles morts communs à tous les modèles. Elles prouvent un plancher : les libellés se comprennent seuls, aucun état ne laisse sans issue, le premier geste est trouvé. Le détail est dans `docs/testing.md`.
+A model may understand hydraulics terms that a general reader would find unfamiliar. The scripted term check provides an initial safeguard. Reviews establish whether labels make sense in isolation, each state offers a way forward, and users can identify the first action. They do not measure an engineer's satisfaction or aesthetic judgement, or detect blind spots shared by all models. See `docs/testing.md`.
 
-## 8. Risques propres à ce fil
+## 8. Workstream risks
 
-| Risque | Parade |
+| Risk | Mitigation |
 |---|---|
-| Le catalogue enfle pendant qu'on le complète | Détail jusqu'à D2 seulement ; au-delà une ligne `à l'étude` par capacité ; un agent ne crée que des lignes `à l'étude` |
-| L'interface est ajustée aux missions | Missions écrites par l'agent produit, un tiers en réserve hors du dépôt, le développeur ne modifie aucune mission |
-| Les relecteurs partagent les mêmes angles morts | Deux fournisseurs, un petit modèle, mesures par outil |
-| La revue ne converge pas | Trois itérations au plus par vague ; constats non traités listés |
-| La maquette interactive attend l'essai de rendu | Elle part avec le candidat en tête et ne bloque sur aucune conclusion |
+| The catalogue expands during completion | Detail only through D2. Use one `under consideration` entry per later capability. Agents can add entries only at that status |
+| The interface is tuned to the tasks | The product agent writes the tasks and holds one third outside the repository. The developer leaves the tasks unchanged |
+| Reviewers share blind spots | Use two providers, a small model, and tool-based measurements |
+| The review fails to converge | Allow at most three iterations per wave and list unresolved findings |
+| The interactive mockup waits for the rendering trial | Proceed with the leading candidate |
 
-Le nettoyage de fin de phase et la clôture sont ceux de [r0.md](r0.md), sections 12 et 13.
+See sections 12 and 13 of the [R0 plan](r0.md) for phase cleanup and closeout.

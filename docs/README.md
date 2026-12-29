@@ -1,112 +1,122 @@
-# Documentation
+# HydroFlow documentation
 
-## Choisir par où commencer
+## Where to start
 
-| Lecteur | Où commencer |
+| Reader | Suggested reading |
 |---|---|
-| Curieux | [La présentation du projet](../README.md) et [le produit en une page](PRODUCT.md#1-le-produit-en-une-page) |
-| Ingénieur | [Le parcours d’une étude](PRODUCT.md#13-le-parcours-principal) et [les profils d’utilisateurs](design/personas.md) |
-| Scientifique | [Les règles de vérification](testing.md) et [les constantes du produit](PRODUCT.md#2-constantes-produit) |
-| Développeur | [Les règles de contribution](../AGENTS.md), [les conventions](plans/conventions.md) et [les décisions d’architecture](#décisions-darchitecture) |
-| Évaluateur | [La feuille de route](plans/README.md), [l’avancement](plans/etat.md) et [les règles de vérification](testing.md) |
+| New to HydroFlow | [Overview](../README.md) and [product at a glance](PRODUCT.md#1-product-at-a-glance) |
+| Engineer | [Main workflow](PRODUCT.md#13-main-workflow) and [user profiles](design/personas.md) |
+| Designer | [Principles](design/principles.md), [workflows](design/journeys.md) and [mockups](design/mockups/README.md) |
+| Scientist | [Verification](testing.md), [product principles](PRODUCT.md#2-product-principles) and [model limits](science/limits.md) |
+| Contributor | [Contributor guide](../AGENTS.md), [conventions](plans/conventions.md) and [architecture decisions](#architecture-decisions) |
+| Reviewer | [Roadmap](plans/README.md), [progress tracker](plans/etat.md) and [verification](testing.md) |
 
-## Où vit chaque information ?
+## Where to find an answer
 
-Chaque information a un seul emplacement de référence. Les autres documents y renvoient.
+Keep one authoritative account of each topic. Link to it from other documents.
 
-| Information | Emplacement de référence |
+| Topic | Reference |
 |---|---|
-| Pourquoi le projet existe et à qui il s’adresse | [README.md](../README.md) |
-| Comment contribuer | [AGENTS.md](../AGENTS.md) |
-| Fonctionnalités, statuts, périmètre et questions ouvertes du produit | [PRODUCT.md](PRODUCT.md) |
-| Ordre des phases et détail des lots | [Feuille de route et plans de phase](plans/README.md) |
-| Conditions de passage entre les phases, rôles, structure des lots et nettoyage | [Conventions](plans/conventions.md) |
-| Décisions prises, valeurs par défaut et décisions réservées | [Registre des décisions](plans/decisions.md) |
-| Lancement et reprise | [Lancement](plans/lancement.md) |
-| Avancement de chaque lot | [État des lots](plans/etat.md) |
-| Contrôles, commandes, budgets et protocoles de vérification | [Vérifications](testing.md) |
-| Choix d’architecture en vigueur | [Décisions d’architecture](#décisions-darchitecture) |
-| Guides, fiches de modèle, contrats et conception de l’interface | `docs/` |
-| Cas, missions d’usage, références et rapports de validation | `validation/` |
-| Sources de données, droits et récupération | [Sources](data/sources.md), [Malpasset](data/malpasset.md) et [cas réels mesurés](data/cas-reels.md) |
-| Manifestes et petits jeux d’essai | `data/` |
+| Purpose and audience | [Project overview](../README.md) |
+| How to contribute | [Contributor guide](../AGENTS.md) |
+| Features, status, scope and open questions | [Product reference](PRODUCT.md) |
+| Phase order and work items | [Roadmap and phase plans](plans/README.md) |
+| Gates, roles, work items and cleanup | [Conventions](plans/conventions.md) |
+| Decisions, defaults and choices reserved for the project owner | [Decision register](plans/decisions.md) |
+| Starting or resuming work | [Launch instructions](plans/lancement.md) |
+| Status of each work item | [Progress tracker](plans/etat.md) |
+| Checks, commands, budgets and verification protocols | [Verification](testing.md) |
+| Architecture | [Architecture decisions](#architecture-decisions) |
+| Guides, model descriptions, contracts and interface design | `docs/` |
+| Equations, assumptions, numerical schemes and validity | [2D shallow water](science/models/shallow-water-2d.md), [1D Saint-Venant](science/models/saint-venant-1d.md) and [local models](science/local-models.md) |
+| Known limitations and retained failures | [Model limits](science/limits.md) |
+| How to establish, freeze and revise evidence | [Validation protocol](science/protocol.md) and [generated matrix](science/validation.md) |
+| When waves require more detailed physics | [Adaptive accuracy](science/precision-adaptable.md) |
+| Scientific sources and confidence in each claim | [Bibliography](science/bibliography.md) and [review of coupling methods](science/couplages-etat-de-l-art.md) |
+| Validation cases, usability tasks, reference results and reports | [Validation references](../validation/references/README.md), [usability tests](../validation/usage/README.md) and [R0 reports](../validation/reports/gates/r0/README.md) |
+| Data rights and retrieval | [Sources](data/sources.md), [Malpasset](data/malpasset.md), [field measurements](data/cas-reels.md) and [site selection and Reyran trials](data/sites.md) |
+| Manifests and small test datasets | `data/` |
 
-La [référence du produit](PRODUCT.md) prévaut sur les décisions d’architecture, qui
-prévalent sur le plan de la phase. Les conventions font foi pour les règles communes
-que résume la feuille de route.
+The product reference takes precedence over architecture decisions, which take
+precedence over phase plans. The conventions govern the rules summarised in the roadmap.
 
-## Décisions d’architecture
+## Architecture decisions
 
-- [0001. Langue](architecture/adr/0001-langue.md)
-- [0002. Limite de longueur](architecture/adr/0002-limite-de-longueur.md)
-- [0003. Nommage technique](architecture/adr/0003-nommage-technique.md)
-- [0004. Étiquette du projet](architecture/adr/0004-etiquette-du-projet.md)
+- [0001. Repository language](architecture/adr/0001-langue.md)
+- [0002. File length](architecture/adr/0002-limite-de-longueur.md)
+- [0003. Technical naming](architecture/adr/0003-nommage-technique.md)
+- [0004. Project label](architecture/adr/0004-etiquette-du-projet.md)
+- [CI budgets](architecture/adr/budgets-ci.md)
+- [Reyran vertical slice](architecture/adr/fil-vertical.md) and [first display](../validation/reports/gates/r0/affichage/README.md)
+- [GPU computing](architecture/adr/calcul-gpu.md), research
+- [User interface framework](architecture/adr/cadre-interface.md), proposed
+- [GazFlow reuse inventory](architecture/reuse.md)
+- [Raster reader](architecture/adr/lecture-rasters.md), proposed
+- [Field format](architecture/adr/format-champs.md), proposed
+- [Contract pipeline](architecture/adr/chaine-contrats.md), proposed
+- [0010. 2D numerical scheme](architecture/adr/0010-schema-2d.md), proposed
+- [0011. Independent reference solver](architecture/adr/0011-code-tiers-oracle.md), proposed
+- [Studio renderer](architecture/adr/renderer.md), trial
+- [Static Linux binary](architecture/adr/static-binary.md), trial
+- [Time series charts](architecture/adr/charts.md), trial
 
-## Tenir la documentation
+## Maintaining the documentation
 
-- Relier chaque fichier de `docs/` à cet index, directement ou par un chemin de liens.
-  Le contrôle du dépôt vérifie l’accès aux fichiers depuis l’index.
-- Appliquer [la décision sur la langue](architecture/adr/0001-langue.md) et
-  [les limites de longueur](architecture/adr/0002-limite-de-longueur.md).
-- Tenir un plan par phase et appliquer [les règles de tenue et d’archivage des plans](plans/conventions.md).
-- Mettre à jour la fiche existante au fil du travail. Choisir les noms d’après le sujet
-  et garder l’historique dans git.
-- Placer les preuves exécutables et leurs rapports dans `validation/`. Pour un chiffre
-  de résultat, citer le rapport de validation qui en est la référence.
-- Indiquer dans chaque fiche de modèle qui l’a vérifiée, avec quel modèle, quand et sur quoi.
-- Livrer la documentation de chaque phase avec le reste du travail, selon son plan.
+- Make every Markdown file under `docs/` and the mockup entry page reachable from
+  this index, directly or through other links. The repository checks this.
+- Follow the [language policy](architecture/adr/0001-langue.md) and [file limits](architecture/adr/0002-limite-de-longueur.md).
+- Maintain one plan per phase and follow the [archiving rules](plans/conventions.md).
+- Update the existing document for a topic. Name files by subject and keep history in Git.
+- Store executable evidence and reports under `validation/`. Cite the report for any measured value.
+- Record who checked each model, which model they used, when they checked it and what they checked.
+- Deliver each phase's documentation alongside its other outputs.
 
-## Rédiger le README de la racine
+## Writing the root README
 
-Viser 150 lignes au plus. Définir les termes techniques à leur première occurrence ou
-employer des mots courants. Présenter les usages et les principes. Pour le détail des
-fonctions et de leur état, renvoyer à la référence du produit. Garder les chiffres qui
-changent avec les versions dans leurs rapports.
+Aim for at most 150 lines. Use everyday language or explain each technical term at
+first use. Describe applications and principles. Link to the product reference for
+the feature list and its status. Keep version-dependent numbers in reports.
 
-1. Titre et promesse en une phrase simple. Prévoir une image légendée dans la version complète.
-2. À quoi ça sert ? Poser trois ou quatre questions accessibles et donner le résultat attendu.
-3. Comment ça marche ? Décrire les données, les lois suivies par le calcul et les niveaux
-   de détail, avec une comparaison facile à visualiser.
-4. Peut-on faire confiance aux résultats ? Dire en cinq lignes ce que les programmes et
-   les agents vérifient, et nommer les limites d’usage.
-5. Essayer. Prévoir trois commandes d’installation au plus et une première étude en cinq
-   étapes. Tant que le dépôt se met en place, dire qu’il n’y a rien à installer.
-6. Où en est le projet ? Donner une ligne d’état et un seul lien vers [PRODUCT.md](PRODUCT.md).
-7. Aller plus loin. Donner une entrée par lecteur.
-8. Licence et contact. À ce stade, indiquer qu’aucune licence d’utilisation n’est accordée.
+1. Give the name and a one-sentence promise. Include a captioned image in the full version.
+2. Pose three or four accessible questions and state what the reader could learn.
+3. Explain inputs, physical laws and levels of detail with an easy-to-picture comparison.
+4. Explain in five lines what programs and agents check and where use is limited.
+5. Give at most three installation commands and a first study in five steps. During setup, state that there is nothing to install.
+6. Include a one-line project status and a single link to [PRODUCT.md](PRODUCT.md).
+7. Offer one starting point per audience.
+8. Explain licensing and contact options. At this stage no license to use the software has been granted.
 
-Le [protocole de lecture et les critères de vérification](testing.md) décrivent comment
-évaluer la compréhension du README en session neuve.
+The [reading protocol](testing.md) explains how to assess comprehension in a fresh session.
 
-## Arborescence cible
+## Target layout
 
 ```text
-README.md                       Présentation du projet
-AGENTS.md                       Règles de contribution
+README.md                       Project overview
+AGENTS.md                       Contributor rules
 docs/
-  README.md                     Index par lecteur
-  PRODUCT.md                    Référence du produit
+  README.md                     Reader guide
+  PRODUCT.md                    Product reference
   plans/
-    README.md                   Feuille de route
-    <phase>.md                  Plan de phase
-    archive/                    Plans clos
-  guides/                       Prise en main, commandes et exemples
-  design/                       Principes d’interface, parcours et maquettes
+    README.md                   Roadmap
+    <phase>.md                  Phase plan
+    archive/                    Closed plans
+  guides/                       Getting started, commands and examples
+  design/                       Interface principles, workflows and mockups
   science/
-    models/                     Fiches de modèle
-    limits.md                   Domaine de validité et échecs conservés
-    protocol.md                 Types de preuves, seuils et profils
-    validation.md               Matrice générée à partir des cas
-  data/sources.md               Sources, licences, empreintes et récupération
+    models/                     Model specifications
+    limits.md                   Scope of validity and retained failures
+    protocol.md                 Types of evidence, thresholds and profiles
+    validation.md               Matrix generated from the cases
+  data/sources.md               Sources, licenses, checksums and retrieval
   architecture/
-    overview.md                 Unités de code, dépendances et flux
-    adr/NNNN-titre.md            Décisions avec statut, 30 lignes au plus
-  contracts/                    Schéma d’étude, OpenAPI et outils MCP
-  testing.md                    Niveaux de vérification, commandes et budgets
+    overview.md                 Code units, dependencies and data flow
+    adr/NNNN-title.md           Decisions with status, at most 30 lines
+  contracts/                    Study schema, OpenAPI and MCP tools
+  testing.md                    Verification levels, commands and budgets
 validation/
-  cases/                        Cas de validation
-  usage/                        Profils et missions d’usage
-  references/                   Références de validation
-  reports/                      Rapports de validation
-data/                           Manifestes et petits jeux d’essai, cache ignoré par git
+  cases/                        Validation cases
+  usage/                        Profiles and usability tasks
+  references/                   Validation references
+  reports/                      Validation reports
+data/                           Manifests and small test datasets, cache ignored by Git
 ```
