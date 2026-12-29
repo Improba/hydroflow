@@ -9,26 +9,32 @@ mod discover;
 mod family;
 mod fields;
 mod fsguard;
+mod git;
 mod lock;
 mod manifest;
 mod matrix;
 mod metrics;
 mod model;
+mod output;
 mod refs;
 mod report;
 
-use discover::{Discovery, Loaded};
+use discover::{Discovery, Loaded, Root};
 use model::{PROFILES, profile_rank};
-use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::OnceLock;
 
-const USAGE: &str = "usage :
+const USAGE: &str = "usage : xtask [--root <chemin> [--no-git]] <commande>
   xtask list [--profile <profil>] [--json]
   xtask check [--allow-empty]
   xtask lock
   xtask matrix [--check] [--allow-empty]
   xtask run <profil> [--case <id>] [--allow-empty]
-profils : smoke, rapide, standard, etendu, campagne";
+profils : smoke, rapide, standard, etendu, campagne
+racine : celle du worktree git ; hors git, --root <chemin> --no-git est obligatoire";
+
+/// Options globales, lues avant la commande.
+static GLOBAL: OnceLock<(Option<String>, bool)> = OnceLock::new();
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -103,7 +109,27 @@ fn parse<'a>(rest: &[&'a str], flags: &[&str], options: &[&str]) -> Result<Opts<
 }
 
 fn dispatch(args: &[String]) -> Result<u8, Failure> {
-    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let mut words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let (mut root, mut no_git) = (None, false);
+    loop {
+        match words.as_slice() {
+            ["--root", r, ..] if root.is_none() && !r.is_empty() && !r.starts_with("--") => {
+                root = Some(r.to_string());
+                words.drain(..2);
+            }
+            ["--no-git", ..] if !no_git => {
+                no_git = true;
+                words.remove(0);
+            }
+            ["--root" | "--no-git", ..] => {
+                return Err(Failure::Usage(
+                    "--root attend un chemin ; chaque option globale une seule fois".into(),
+                ));
+            }
+            _ => break,
+        }
+    }
+    let _ = GLOBAL.set((root, no_git));
     match words.as_slice() {
         ["list", rest @ ..] => {
             let o = parse(rest, &["--json"], &["--profile"])?;
@@ -130,9 +156,11 @@ fn dispatch(args: &[String]) -> Result<u8, Failure> {
 }
 
 /// Racine et cas découverts. Un défaut de structure est fatal (code 2).
-fn load() -> Result<(PathBuf, Discovery), Failure> {
-    let root = discover::find_root().map_err(|m| Failure::Fatal(m, 2))?;
-    let found = discover::discover(&root).map_err(|errs| {
+fn load() -> Result<(Root, Discovery), Failure> {
+    let (explicit, no_git) = GLOBAL.get().cloned().unwrap_or_default();
+    let root =
+        discover::resolve_root(explicit.as_deref(), no_git).map_err(|m| Failure::Fatal(m, 2))?;
+    let found = discover::discover(&root.path).map_err(|errs| {
         for e in &errs {
             eprintln!("{e}");
         }
@@ -209,8 +237,13 @@ fn list(profile: Option<&str>, json: bool) -> Result<u8, Failure> {
 }
 
 /// Contrôle complet (verrou compris). Faux si une erreur est trouvée ou si le corpus est vide.
-fn run_check(root: &Path, found: &Discovery, allow_empty: bool) -> bool {
-    let mut errors = check::check_all(root, found, true);
+fn run_check(root: &Root, found: &Discovery, allow_empty: bool) -> bool {
+    if !root.git {
+        println!(
+            "xtask : suivi git non contrôlé (--no-git), archive à ne pas employer comme preuve de porte"
+        );
+    }
+    let mut errors = check::check_all(&root.path, root.git, found, true);
     let total = found.cases.len() + found.unreadable.len();
     if total == 0 && !allow_empty {
         errors.push(
@@ -245,7 +278,7 @@ fn cmd_check(allow_empty: bool) -> Result<u8, Failure> {
 
 fn cmd_lock() -> Result<u8, Failure> {
     let (root, found) = load()?;
-    let errors = check::check_all(&root, &found, false);
+    let errors = check::check_all(&root.path, root.git, &found, false);
     if !errors.is_empty() {
         for e in &errors {
             eprintln!("{e}");
@@ -255,11 +288,7 @@ fn cmd_lock() -> Result<u8, Failure> {
             1,
         ));
     }
-    write(
-        &root.join(lock::LOCK_PATH),
-        &lock::render(&root, &found),
-        lock::LOCK_PATH,
-    )?;
+    write(&root, lock::LOCK_PATH, &lock::render(&root.path, &found))?;
     let ready = found
         .cases
         .iter()
@@ -276,10 +305,10 @@ fn cmd_matrix(check_only: bool, allow_empty: bool) -> Result<u8, Failure> {
         return Ok(1);
     }
     let text = matrix::render(&found.cases);
-    let path = root.join(matrix::MATRIX_PATH);
     if check_only {
-        let current = std::fs::read_to_string(&path).unwrap_or_default();
-        if current == text {
+        let current =
+            output::read(&root.path, matrix::MATRIX_PATH).map_err(|m| Failure::Fatal(m, 1))?;
+        if current.as_deref() == Some(text.as_str()) {
             println!("{} est à jour", matrix::MATRIX_PATH);
             return Ok(0);
         }
@@ -290,7 +319,7 @@ fn cmd_matrix(check_only: bool, allow_empty: bool) -> Result<u8, Failure> {
         );
         return Ok(1);
     }
-    write(&path, &text, matrix::MATRIX_PATH)?;
+    write(&root, matrix::MATRIX_PATH, &text)?;
     println!("{} écrit ({} cas)", matrix::MATRIX_PATH, found.cases.len());
     Ok(0)
 }
@@ -317,11 +346,11 @@ fn cmd_run(profile: &str, only: Option<&str>, allow_empty: bool) -> Result<u8, F
             format!("validation/reports/partial/{profile}--{id}.json")
         }
     };
-    let ctx = report::Context::collect(&root);
+    let ctx = report::Context::collect(&root.path, root.git);
     write(
-        &root.join(&rel),
-        &report::run_report(profile, only, &ctx, &selected),
+        &root,
         &rel,
+        &report::run_report(profile, only, &ctx, &selected),
     )?;
     let counted = selected.iter().filter(|l| l.case.status == "ready").count();
     println!(
@@ -331,11 +360,6 @@ fn cmd_run(profile: &str, only: Option<&str>, allow_empty: bool) -> Result<u8, F
     Ok(0)
 }
 
-fn write(path: &Path, text: &str, shown: &str) -> Result<(), Failure> {
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)
-            .map_err(|e| Failure::Fatal(format!("{shown} : dossier non créé ({e})"), 1))?;
-    }
-    std::fs::write(path, text)
-        .map_err(|e| Failure::Fatal(format!("{shown} : écriture impossible ({e})"), 1))
+fn write(root: &Root, rel: &str, text: &str) -> Result<(), Failure> {
+    output::write(&root.path, rel, text).map_err(|m| Failure::Fatal(m, 1))
 }

@@ -127,12 +127,16 @@ fn metrics(c: &Case) -> String {
     }
 }
 
-/// Rend un texte sûr dans une cellule de tableau Markdown : une seule ligne, barres
-/// verticales et barres obliques inverses échappées.
+/// Rend un texte littéral dans une cellule de tableau Markdown : une seule ligne,
+/// `&`, `<` et `>` en entités (aucun balisage HTML actif), barres verticales et barres
+/// obliques inverses échappées.
 fn cell(s: &str) -> String {
     s.split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
         .replace('\\', "\\\\")
         .replace('|', "\\|")
 }
@@ -172,7 +176,7 @@ mod tests {
     const CASE: &str = r#"
 schema = 1
 id = "a01-essai"
-title = "Titre | avec barre \\\\|"
+title = "Titre | avec barre \\\\| <!-- & -->"
 proves = "Une preuve."
 family = "exact-invariant"
 class = "non-negotiable"
@@ -202,6 +206,10 @@ basis = "floating-point"
         let text = render(&[loaded(CASE)]);
         assert!(text.contains("`ecart` [m] : à fixer"), "{text}");
         assert!(text.contains("Titre \\| avec barre"));
+        assert!(
+            text.contains("&lt;!-- &amp; --&gt;") && !text.contains("<!--"),
+            "{text}"
+        );
         assert!(text.contains("## Profil `smoke`\n\nAucun cas."));
     }
 
@@ -219,7 +227,9 @@ basis = "floating-point"
         );
         let text = render(&[loaded(&retired)]);
         assert!(
-            text.contains("- `a01-essai`, Titre \\| avec barre \\\\\\\\\\| : Obsolète."),
+            text.contains(
+                "- `a01-essai`, Titre \\| avec barre \\\\\\\\\\| &lt;!-- &amp; --&gt; : Obsolète."
+            ),
             "{text}"
         );
         assert!(!text.contains("| `a01-essai` |"));

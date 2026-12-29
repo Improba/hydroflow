@@ -166,39 +166,28 @@ fn cdpath_et_chemin_d_appel_sans_effet() {
 }
 
 #[test]
-fn binaire_a_jour_sans_cargo_ni_home() {
+fn options_repetees_refusees() {
     let s = Sandbox::new();
-    let log = s.fake_cargo(42);
-    let out = s.here(&["--list"], &[]);
-    assert_eq!(
-        out.code, 0,
-        "cargo ne doit pas être appelé : {}",
-        out.stderr
-    );
-    assert!(!log.exists());
-    fs::remove_file(s.bin.join("cargo")).unwrap();
-    assert_eq!(s.here(&["--list"], &[]).code, 0, "HOME absent toléré");
+    for args in [
+        &["smoke", "--case", "a", "--case", "b"][..],
+        &["--list", "--list"],
+    ] {
+        let out = s.here(args, &[]);
+        assert_eq!(out.code, 2, "{args:?}");
+        assert!(out.stderr.contains("donné deux fois"), "{}", out.stderr);
+        assert!(out.stdout.is_empty());
+    }
 }
 
 #[test]
-fn binaire_perime_sans_cargo_message_clair() {
+fn cargo_present_toujours_appele_hors_reseau_par_defaut() {
     let s = Sandbox::new();
-    touch(&s.dir.join("xtask/src/main.rs"), "2099-01-01");
-    let out = s.here(
-        &["--list"],
-        &[("HOME", s.dir.join("vide").to_str().unwrap())],
-    );
-    assert_eq!(out.code, 2);
-    assert!(out.stderr.contains("cargo introuvable"), "{}", out.stderr);
-    assert_eq!(s.here(&["--list"], &[]).code, 2, "HOME absent toléré");
-}
-
-#[test]
-fn binaire_perime_cargo_hors_reseau_par_defaut() {
-    let s = Sandbox::new();
-    touch(&s.dir.join("xtask/Cargo.lock"), "2099-01-01");
     let log = s.fake_cargo(0);
-    assert_eq!(s.here(&["--list"], &[]).code, 0);
+    assert_eq!(
+        s.here(&["--list"], &[]).code,
+        0,
+        "binaire récent : cargo appelé quand même"
+    );
     let line = fs::read_to_string(&log).unwrap();
     assert!(
         line.starts_with("true build --quiet --release --locked"),
@@ -209,4 +198,39 @@ fn binaire_perime_cargo_hors_reseau_par_defaut() {
         0
     );
     assert!(fs::read_to_string(&log).unwrap().starts_with("false build"));
+}
+
+#[test]
+fn echec_de_cargo_transmis() {
+    let s = Sandbox::new();
+    s.fake_cargo(42);
+    let out = s.here(&["--list"], &[]);
+    assert_eq!(out.code, 42);
+    assert!(out.stdout.is_empty(), "xtask ne doit pas être lancé");
+}
+
+#[test]
+fn sans_cargo_binaire_existant_avec_avertissement() {
+    let s = Sandbox::new();
+    let out = s.here(&["--list"], &[]);
+    assert_eq!(out.code, 0, "HOME absent toléré : {}", out.stderr);
+    assert_eq!(out.stdout, "xtask list\n");
+    assert!(
+        out.stderr
+            .contains("binaire non reconstruit, à ne pas employer pour une preuve de porte"),
+        "{}",
+        out.stderr
+    );
+}
+
+#[test]
+fn sans_cargo_ni_binaire_code_2() {
+    let s = Sandbox::new();
+    fs::remove_file(s.dir.join("xtask/target/release/xtask")).unwrap();
+    let out = s.here(
+        &["--list"],
+        &[("HOME", s.dir.join("vide").to_str().unwrap())],
+    );
+    assert_eq!(out.code, 2);
+    assert!(out.stderr.contains("cargo introuvable"), "{}", out.stderr);
 }

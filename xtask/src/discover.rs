@@ -33,20 +33,55 @@ pub struct Discovery {
     pub unreadable: Vec<Unreadable>,
 }
 
-/// Remonte depuis le dossier courant jusqu'au premier dossier qui contient à la fois
-/// `docs/PRODUCT.md` et `validation/`.
-pub fn find_root() -> Result<PathBuf, String> {
-    let start = std::env::current_dir()
-        .map_err(|e| format!("dossier courant illisible ({e}) : relancez depuis le dépôt"))?;
-    start
-        .ancestors()
-        .find(|dir| dir.join("docs/PRODUCT.md").is_file() && dir.join("validation").is_dir())
-        .map(Path::to_path_buf)
-        .ok_or_else(|| {
-            "racine du dépôt introuvable : aucun dossier parent ne contient à la fois \
-             docs/PRODUCT.md et validation/ ; lancez la commande depuis le dépôt"
-                .to_string()
-        })
+/// Racine du dépôt et mode de contrôle.
+#[derive(Debug, Clone)]
+pub struct Root {
+    pub path: PathBuf,
+    /// Vrai dans un worktree git : les pièces d'un cas prêt doivent être suivies.
+    pub git: bool,
+}
+
+fn has_markers(dir: &Path) -> bool {
+    dir.join("docs/PRODUCT.md").is_file() && dir.join("validation").is_dir()
+}
+
+/// Racine : `git rev-parse --show-toplevel` dans un worktree, sinon `--root` explicite.
+/// Elle doit porter `docs/PRODUCT.md` et `validation/`.
+pub fn resolve_root(explicit: Option<&str>, no_git: bool) -> Result<Root, String> {
+    let path = match explicit {
+        Some(r) => PathBuf::from(r)
+            .canonicalize()
+            .map_err(|e| format!("--root {r} introuvable ({e})"))?,
+        None if no_git => {
+            return Err("--no-git exige --root <chemin> : nommez l'archive à contrôler".into());
+        }
+        None => {
+            let here =
+                std::env::current_dir().map_err(|e| format!("dossier courant illisible ({e})"))?;
+            let top = crate::git::run(&here, &["rev-parse", "--show-toplevel"]).map_err(|e| {
+                format!("{e} ; hors d'un worktree git, donnez --root <chemin> --no-git")
+            })?;
+            PathBuf::from(top.trim())
+        }
+    };
+    if !has_markers(&path) {
+        return Err(format!(
+            "{} n'est pas la racine du dépôt : elle doit contenir docs/PRODUCT.md et validation/",
+            path.display()
+        ));
+    }
+    let git = fs::symlink_metadata(path.join(".git")).is_ok();
+    match (git, no_git) {
+        (true, true) => Err(
+            "--no-git refusé : la racine est un worktree git, ses pièces doivent être suivies"
+                .into(),
+        ),
+        (false, false) => Err(format!(
+            "{} n'a pas de .git : pour contrôler une archive, ajoutez --no-git",
+            path.display()
+        )),
+        _ => Ok(Root { path, git }),
+    }
 }
 
 /// Lit tous les cas, triés par identifiant puis par nom de dossier.

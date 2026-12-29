@@ -8,7 +8,7 @@ use crate::fsguard::{self, Probe};
 use crate::manifest::{self, Manifest};
 use crate::model::*;
 use crate::{family, lock, metrics, refs};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// Contexte commun aux cas : racine, manifeste des données et bibliographie.
@@ -37,8 +37,9 @@ impl<'a> Env<'a> {
 }
 
 /// Contrôle tous les cas découverts ; `with_lock` ajoute la comparaison au verrou.
+/// Dans un worktree git (`git`), les pièces des cas prêts doivent être suivies.
 /// Rend la liste des erreurs, vide si tout passe.
-pub fn check_all(root: &Path, found: &Discovery, with_lock: bool) -> Vec<String> {
+pub fn check_all(root: &Path, git: bool, found: &Discovery, with_lock: bool) -> Vec<String> {
     let env = Env::load(root);
     let mut errors: Vec<String> = found
         .unreadable
@@ -60,10 +61,45 @@ pub fn check_all(root: &Path, found: &Discovery, with_lock: bool) -> Vec<String>
             files.join(", ")
         ));
     }
+    if let Some(Err(m)) = &env.manifest {
+        errors.push(m.clone());
+    }
     if with_lock {
         errors.extend(lock::compare(root, found));
     }
+    if git {
+        errors.extend(untracked(root, found, with_lock));
+    }
     errors
+}
+
+/// Pièces d'un cas prêt qui ne sont pas suivies par git : `case.toml`, références
+/// locales, fiche de modèle, bibliographie, et le verrou quand on le compare.
+fn untracked(root: &Path, found: &Discovery, with_lock: bool) -> Vec<String> {
+    let mut paths = BTreeSet::new();
+    if with_lock {
+        paths.insert(lock::LOCK_PATH.to_string());
+    }
+    for l in found.cases.iter().filter(|l| l.case.status == "ready") {
+        paths.insert(l.rel_path.clone());
+        paths.extend(refs::local_paths(&l.case).into_iter().map(String::from));
+        if path_problem(&l.case.model).is_none() {
+            paths.insert(l.case.model.clone());
+        }
+        paths.insert(refs::BIBLIOGRAPHY.to_string());
+    }
+    match crate::git::untracked(root, &paths) {
+        Err(m) => vec![m],
+        Ok(list) => list
+            .into_iter()
+            .map(|p| {
+                format!(
+                    "{p} n'est pas suivi par git : ajoutez-le (git add) ; un cas prêt ne dépend \
+                     que de fichiers du commit"
+                )
+            })
+            .collect(),
+    }
 }
 
 /// Contrôle un cas. Les messages ne portent pas le nom du fichier.
@@ -123,7 +159,7 @@ pub fn check_case(env: &Env, loaded: &Loaded) -> Vec<String> {
     }
     check_setup(&mut e, c, ready);
     refs::check_reference(&mut e, env, c, ready);
-    metrics::check_metrics(&mut e, c, ready);
+    metrics::check_metrics(&mut e, env.root, c, ready);
     family::check_family(&mut e, c, ready);
     check_verification(&mut e, c, ready);
     let dashes = loaded
@@ -137,7 +173,36 @@ pub fn check_case(env: &Env, loaded: &Loaded) -> Vec<String> {
             n + 1
         ));
     }
+    if let Ok(value) = loaded.text.parse::<toml::Table>() {
+        let mut found = Vec::new();
+        dash_strings(&toml::Value::Table(value), "", &mut found);
+        for field in found {
+            e.push(format!(
+                "champ `{field}` : tiret cadratin dans la valeur (écrit en clair ou en \\u2014), \
+                 remplacez-le par une virgule ou deux points"
+            ));
+        }
+    }
     e
+}
+
+/// Chemins des chaînes lues qui contiennent un tiret cadratin.
+fn dash_strings(v: &toml::Value, at: &str, out: &mut Vec<String>) {
+    match v {
+        toml::Value::String(s) if s.contains('\u{2014}') => out.push(at.to_string()),
+        toml::Value::Array(items) => items.iter().for_each(|i| dash_strings(i, at, out)),
+        toml::Value::Table(t) => {
+            for (k, item) in t {
+                let path = if at.is_empty() {
+                    k.clone()
+                } else {
+                    format!("{at}.{k}")
+                };
+                dash_strings(item, &path, out);
+            }
+        }
+        _ => {}
+    }
 }
 
 fn check_model(e: &mut Vec<String>, root: &Path, model: &str, ready: bool) {
@@ -180,7 +245,7 @@ fn check_setup(e: &mut Vec<String>, c: &Case, ready: bool) {
         };
         if !ok {
             e.push(format!(
-                "`setup.{key}` : attendu un scalaire (texte d'une ligne, entier, nombre fini, \
+                "`setup.{key}` : attendu un scalaire (texte non vide d'une ligne, entier, nombre fini, \
                  booléen) ou un tableau non vide de scalaires"
             ));
         }
@@ -189,7 +254,7 @@ fn check_setup(e: &mut Vec<String>, c: &Case, ready: bool) {
 
 fn scalar_ok(v: &toml::Value) -> bool {
     match v {
-        toml::Value::String(s) => !s.contains(['\n', '\r']),
+        toml::Value::String(s) => !s.trim().is_empty() && !s.contains(['\n', '\r']),
         toml::Value::Float(f) => f.is_finite(),
         toml::Value::Integer(_) | toml::Value::Boolean(_) => true,
         _ => false,

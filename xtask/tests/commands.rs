@@ -239,12 +239,13 @@ fn verrou_ecrit_le_cas_pret_et_sa_reference() {
 }
 
 #[test]
-fn verrou_absent_refuse_un_cas_pret() {
-    let repo = Repo::new();
-    repo.case(READY_ID, READY);
+fn verrou_absent_refuse_meme_sans_cas_pret() {
+    let repo = two_cases();
+    assert_eq!(repo.run(&["check"]).code, 0);
+    std::fs::remove_file(repo.dir.join("validation/cases.lock")).unwrap();
     assert_check_refuses(
         &repo,
-        "validation/cases.lock absent alors que des cas sont prêts",
+        "validation/cases.lock absent : le dépôt suit toujours ce fichier",
     );
 }
 

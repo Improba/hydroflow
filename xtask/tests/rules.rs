@@ -24,6 +24,11 @@ refuse!(titre_sur_deux_lignes, "title = \"Cas prêt\"" => "title = \"\"\"Cas\n\n
 refuse!(preuve_vide, "proves = \"Un cas complet passe le contrôle.\"" => "proves = \"\"", "champ `proves` vide");
 refuse!(preuve_sur_deux_lignes, "proves = \"Un cas complet passe le contrôle.\"" => "proves = \"a\\nb\"", "champ `proves` sur plusieurs lignes");
 refuse!(tiret_cadratin_dans_le_titre, "title = \"Cas prêt\"" => "title = \"Cas \u{2014} prêt\"", "ligne 3 : remplacez le tiret cadratin");
+refuse!(tiret_cadratin_echappe_dans_une_chaine, "by = \"test\"" => "by = \"test \\u2014 validation\"",
+    "champ `verification.by` : tiret cadratin dans la valeur");
+refuse!(tiret_cadratin_echappe_dans_setup, "cells = [100, 200]" => "cells = [100, 200]\nnom = \"a\\u2014b\"",
+    "champ `setup.nom` : tiret cadratin dans la valeur");
+refuse!(setup_chaine_vide, "cells = [100, 200]" => "cells = [100, 200]\ncomment = \"\"", "`setup.comment` : attendu un scalaire");
 refuse!(tiret_cadratin_dans_le_verificateur, "by = \"test\"" => "by = \"test \u{2014} validation\"", "remplacez le tiret cadratin");
 refuse!(famille_inconnue, "family = \"error-level\"" => "family = \"errors\"", "champ `family` : valeur « errors »");
 refuse!(classe_inconnue, "class = \"pre-registered\"" => "class = \"libre\"", "champ `class` : valeur « libre »");
@@ -57,7 +62,18 @@ refuse!(setup_cle_mal_formee, "final_time_s = 6.0" => "FinalTime = 6.0", "`setup
 // Référence.
 refuse!(nature_de_reference_inconnue, "kind = \"analytic\"" => "kind = \"paper\"", "champ `reference.kind` : valeur « paper »");
 refuse!(source_absente_pour_un_cas_pret, "source = \"cle2013\"\n" => "", "champ `reference.source` absent");
-refuse!(source_inventee, "source = \"cle2013\"" => "source = \"inconnue\"", "la clé `inconnue` n'apparaît pas");
+refuse!(source_inventee, "source = \"cle2013\"" => "source = \"inconnue\"", "aucune entrée « #### `inconnue` »");
+
+#[test]
+fn source_citee_hors_titre_refusee() {
+    let repo = Repo::ready();
+    repo.write(
+        "docs/science/bibliography.md",
+        "<!-- `cle2013` -->\nVoir `cle2013`.\n",
+    );
+    repo.add_all();
+    assert_check_refuses(&repo, "aucune entrée « #### `cle2013` »");
+}
 refuse!(source_mal_formee, "source = \"cle2013\"" => "source = \"cle 2013\"", "n'est pas une clé bibliographique");
 refuse!(note_sur_deux_lignes, "source = \"cle2013\"" => "source = \"cle2013\"\nnote = \"a\\n\\nb\"", "champ `reference.note` sur plusieurs lignes");
 refuse!(reference_non_exacte_sans_fichier, &format!("  {FILE},\n") => "", "seule une référence exact de la famille exact-invariant");

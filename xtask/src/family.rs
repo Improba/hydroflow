@@ -26,7 +26,7 @@ fn rule(family: &str) -> Option<Rule> {
         },
         "error-level" => Rule {
             refs: &["analytic", "oracle", "third-party"],
-            bases: &["oracle", "third-party", "theory"],
+            bases: &["oracle", "third-party"],
             only: Some("max"),
         },
         "measurement" => Rule {

@@ -2,9 +2,10 @@
 # Seul point d'entrée des profils de validation (lot R-B1).
 #
 # Sans moteur, chaque cas prêt est rapporté au verdict waiting-engine et chaque brouillon au
-# verdict draft-not-counted. L'exécutable xtask n'est reconstruit que s'il est absent ou plus
-# ancien que ses sources ; cargo travaille alors hors réseau par défaut (CARGO_NET_OFFLINE=true,
-# surchargeable).
+# verdict draft-not-counted. Quand cargo est disponible, l'exécutable xtask est toujours
+# reconstruit par cargo, qui décide de ce qui a changé, hors réseau par défaut
+# (CARGO_NET_OFFLINE=true, surchargeable). Sans cargo, le binaire existant sert, avec un
+# avertissement : il ne doit pas servir de preuve de porte.
 set -euo pipefail
 unset CDPATH
 
@@ -33,8 +34,12 @@ case_id=""
 list=0
 while [ "$#" -gt 0 ]; do
     case "$1" in
-        --list) list=1 ;;
+        --list)
+            [ "$list" -eq 0 ] || fail "--list donné deux fois"
+            list=1
+            ;;
         --case)
+            [ -z "$case_id" ] || fail "--case donné deux fois"
             [ "$#" -ge 2 ] || fail "--case attend un identifiant de cas"
             [ -n "$2" ] || fail "--case attend un identifiant non vide"
             case_id="$2"
@@ -59,26 +64,21 @@ done
 
 export CARGO_NET_OFFLINE="${CARGO_NET_OFFLINE:-true}"
 xtask="$root/xtask/target/release/xtask"
-sources=(xtask/Cargo.toml xtask/Cargo.lock xtask/src)
-[ -e rust-toolchain.toml ] && sources+=(rust-toolchain.toml)
-stale=1
-if [ -x "$xtask" ]; then
-    newer="$(find "${sources[@]}" -newer "$xtask" -print -quit 2> /dev/null || echo erreur)"
-    [ -n "$newer" ] || stale=0
+cargo_bin="$(command -v cargo || true)"
+if [ -z "$cargo_bin" ] && [ -n "${HOME:-}" ] && [ -x "$HOME/.cargo/bin/cargo" ]; then
+    PATH="$HOME/.cargo/bin:$PATH"
+    cargo_bin="$HOME/.cargo/bin/cargo"
 fi
-if [ "$stale" -eq 1 ]; then
-    cargo_bin="$(command -v cargo || true)"
-    if [ -z "$cargo_bin" ] && [ -n "${HOME:-}" ] && [ -x "$HOME/.cargo/bin/cargo" ]; then
-        PATH="$HOME/.cargo/bin:$PATH"
-        cargo_bin="$HOME/.cargo/bin/cargo"
-    fi
-    if [ -z "$cargo_bin" ]; then
-        echo "validate.sh : cargo introuvable, et xtask/target/release/xtask est absent ou plus ancien" \
-            "que ses sources ; installez Rust avec rustup ou ajoutez cargo au PATH, puis relancez" >&2
-        exit 2
-    fi
+if [ -n "$cargo_bin" ]; then
     CARGO_TARGET_DIR="$root/xtask/target" "$cargo_bin" build --quiet --release --locked \
         --manifest-path xtask/Cargo.toml
+elif [ -x "$xtask" ]; then
+    echo "validate.sh : cargo introuvable, binaire non reconstruit, à ne pas employer pour une" \
+        "preuve de porte" >&2
+else
+    echo "validate.sh : cargo introuvable et xtask/target/release/xtask absent ; installez Rust" \
+        "avec rustup ou ajoutez cargo au PATH, puis relancez" >&2
+    exit 2
 fi
 
 if [ "$list" -eq 1 ]; then

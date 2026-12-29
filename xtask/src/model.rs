@@ -120,6 +120,8 @@ pub struct Metric {
     #[serde(default)]
     pub probe: Option<String>,
     #[serde(default)]
+    pub file: Option<String>,
+    #[serde(default)]
     pub column: Option<String>,
     #[serde(default)]
     pub uncertainty: Option<f64>,
@@ -141,6 +143,7 @@ impl Metric {
             ("observable", self.observable.is_some()),
             ("target", self.target.is_some()),
             ("probe", self.probe.is_some()),
+            ("file", self.file.is_some()),
             ("column", self.column.is_some()),
             ("uncertainty", self.uncertainty.is_some()),
             ("lower", self.lower.is_some()),

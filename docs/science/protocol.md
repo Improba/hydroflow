@@ -8,26 +8,28 @@ Ce document dit comment HydroFlow prouve qu'il calcule juste : quelles preuves e
 
 Un cas de validation est un dossier `validation/cases/<id>/` qui contient un fichier `case.toml`, pas du code. Un seul exécutable, `xtask`, découvre les cas, contrôle qu'ils sont complets, tient le verrou des preuves, génère la matrice et écrit le rapport d'un profil. Il ne lie jamais le moteur : à partir du démonstrateur D1, il le lancera par sa ligne de commande, en sous-processus. Tant que le moteur n'existe pas, aucun cas n'a de verdict calculé.
 
-Le point d'entrée est `scripts/validate.sh <profil> [--case <id>] [--list]`. Les profils des cas sont, du plus court au plus long, `smoke`, `rapide`, `standard`, `etendu` et `campagne`. Un cas déclare son profil minimal : il tourne dans ce profil et dans tous les suivants. Les durées cibles des profils sont décrites dans `docs/testing.md`. Les commandes de l'exécutable sont les suivantes :
+Le point d'entrée est `scripts/validate.sh <profil> [--case <id>] [--list]`. Les profils des cas sont, du plus court au plus long, `smoke`, `rapide`, `standard`, `etendu` et `campagne`. Un cas déclare son profil minimal : il tourne dans ce profil et dans tous les suivants. Les durées cibles des profils sont décrites dans `docs/testing.md`. Quand cargo est disponible, le script reconstruit toujours l'exécutable, cargo décidant de ce qui a changé ; sans cargo, il emploie le binaire existant en avertissant qu'il ne doit pas servir de preuve de porte. Les commandes de l'exécutable sont les suivantes :
 
 | Commande | Effet |
 |---|---|
+| `xtask [--root <chemin> --no-git] <commande>` | Désigne la racine d'une archive hors git ; sans cette option, la racine est celle du worktree git |
 | `xtask list [--profile <p>] [--json]` | Liste les cas ; rend 2 si un `case.toml` est illisible |
 | `xtask check [--allow-empty]` | Contrôle tous les cas et le verrou des preuves ; rend 1 au premier défaut, et aussi quand aucun cas n'est trouvé, sauf avec `--allow-empty` |
 | `xtask lock` | Écrit le verrou `validation/cases.lock` après un contrôle sans défaut |
 | `xtask matrix [--check] [--allow-empty]` | Fait d'abord `check`, puis génère `docs/science/validation.md` ou, avec `--check`, vérifie qu'il est à jour |
 | `xtask run <profil> [--case <id>] [--allow-empty]` | Fait d'abord `check`, puis écrit le rapport du profil |
 
-Un défaut de structure du corpus est une erreur de code 2 pour toutes les commandes : `validation/cases` remplacé par un fichier, lien symbolique, dossier de cas sans `case.toml`, fichier isolé dans `validation/cases`. La racine du dépôt est le premier dossier parent qui contient à la fois `docs/PRODUCT.md` et `validation/`.
+Un défaut de structure du corpus est une erreur de code 2 pour toutes les commandes : `validation/cases` remplacé par un fichier, lien symbolique, dossier de cas sans `case.toml`, fichier isolé dans `validation/cases`. La racine du dépôt est celle du worktree git (`git rev-parse --show-toplevel`) et doit contenir `docs/PRODUCT.md` et `validation/` ; hors git, elle se donne par `--root <chemin> --no-git`, et la sortie dit alors que le suivi git n'est pas contrôlé. Dans un worktree git, le `case.toml` d'un cas prêt, ses fichiers de référence suivis, sa fiche de modèle, la bibliographie et le verrou doivent être suivis par git : un cas prêt ne dépend que de fichiers du commit. Les fichiers produits (matrice, verrou, rapports) ne sont jamais lus ni écrits à travers un lien symbolique, et chacun est écrit dans un fichier temporaire du même dossier puis renommé.
 
 Le fichier `case.toml` porte : la famille de preuve, la classe, le profil minimal, l'état, la fiche de modèle concernée, les capacités du moteur requises, les paramètres du cas, la référence et les empreintes de ses fichiers, les métriques avec leurs seuils par configuration du schéma (ordre 1, puis ordre 2), et la ligne de vérification. Les noms de champs et les valeurs d'énumération sont en anglais ; les titres, justifications et commentaires sont en français. Un champ inconnu est refusé, pour qu'une faute de frappe ne passe pas pour un champ absent. Les textes rendus dans la matrice tiennent sur une ligne, aucun tiret cadratin n'est admis dans le fichier, et les chemins et empreintes ont une seule forme canonique : chemin relatif depuis la racine avec `/`, sans `./`, `..` ni `//` ; empreinte de 64 caractères hexadécimaux en minuscules.
 
 Les champs propres à ce format sont les suivants :
 
 - `[setup]` : paramètres physiques et numériques du cas (par exemple `manning`, `final_time_s`, `domain_m`, `cells`, `cfl`), en scalaires ou en tableaux de scalaires. Ils sont fixés avant tout calcul et font partie du contenu verrouillé.
-- `reference.files` : `{ path, sha256 }` pour un fichier suivi par Git, qui doit être un vrai fichier non vide sous la racine, sans lien symbolique ; `{ manifest, path }` pour un fichier d'un jeu de `data/manifest.toml`, dont l'empreinte est contrôlée par `scripts/fetch_data.sh --check`.
-- `reference.source` : clé de la bibliographie, écrite entre accents graves dans `docs/science/bibliography.md`.
-- `[[metric]]` : un `name` en forme d'identifiant, et un `kind` qui fixe ses champs propres. `norm` porte `quantity` et `norm` (`l1`, `l2`, `linf`) ; `order` y ajoute `grids`, au moins deux tailles de grille strictement croissantes ; `scalar` porte `observable` et, s'il y a une cible, `target`, le seuil portant alors sur l'écart absolu à la cible ; `probe` porte `probe`, `quantity`, `column` (colonne d'un fichier de référence) et `uncertainty` ; `envelope` porte `quantity`, `lower` et `upper`, deux fichiers de `reference.files`. Les grandeurs (`quantity`) sont `depth`, `surface`, `discharge`, `discharge-x`, `discharge-y`, `velocity` et `time`. Un champ propre à un autre type est refusé.
+- `[setup]` ne contient pas de chaîne vide. Ses valeurs ne sont pas interprétées par l'exécutable : leur sens physique relève de la relecture.
+- `reference.files` : `{ path, sha256 }` pour un fichier suivi par Git, qui doit être un vrai fichier non vide sous la racine, sans lien symbolique ; `{ manifest, path }` pour un fichier d'un jeu de `data/manifest.toml`, dont l'empreinte est contrôlée par `scripts/fetch_data.sh --check`. Le manifeste doit porter `schema_version = 1` et des identifiants de jeu uniques, et l'empreinte qu'il déclare pour le fichier entre au verrou.
+- `reference.source` : clé de la bibliographie. Dans `docs/science/bibliography.md`, elle doit être le titre d'une entrée, de la forme ``#### `cle` ``, ou la première cellule d'une ligne de tableau, de la forme ``| `cle` |``.
+- `[[metric]]` : un `name` en forme d'identifiant, et un `kind` qui fixe ses champs propres. `norm` porte `quantity` et `norm` (`l1`, `l2`, `linf`) ; `order` y ajoute `grids`, au moins deux tailles de grille strictement croissantes ; `scalar` porte `observable` et, s'il y a une cible, `target`, le seuil portant alors sur l'écart absolu à la cible ; `probe` porte `probe`, `quantity`, `file` (un fichier de `reference.files`), `column` et `uncertainty`, et pour un fichier CSV suivi, `column` figure dans la ligne d'en-tête, première ligne qui ne commence pas par `#` ; `envelope` porte `quantity`, `lower` et `upper`, deux fichiers distincts de `reference.files`. Les grandeurs (`quantity`) sont `depth`, `surface`, `discharge`, `discharge-x`, `discharge-y`, `velocity` et `time`. Un champ propre à un autre type est refusé.
 - `[verification]` : `by`, `model`, `date` (AAAA-MM-JJ) et `covers`, liste de ce qui a été vérifié parmi `format`, `reference`, `thresholds` et `parameters`.
 
 Chaque famille impose la nature de sa référence et la base de ses seuils, quel que soit l'état du cas :
@@ -36,12 +38,14 @@ Chaque famille impose la nature de sa référence et la base de ses seuils, quel
 |---|---|---|---|
 | `exact-invariant` | `exact` | `floating-point` | `max` seulement |
 | `convergence-order` | `analytic` ou `exact` | `theory`, `oracle`, `third-party` | au moins une métrique `order` avec un seuil `min` |
-| `error-level` | `analytic`, `oracle` ou `third-party` | `oracle`, `third-party`, `theory` | `max` seulement |
+| `error-level` | `analytic`, `oracle` ou `third-party` | `oracle`, `third-party` | `max` seulement |
 | `measurement` | `measurement` | `measurement-uncertainty`, `intercode-spread` | libre |
 | `intercode-envelope` | `third-party` | `intercode-spread` | libre |
 | `regression` | `engine-archive` | `engine-archive` | libre |
 
-Une métrique de type `order` ne porte que des seuils `min`. Un seuil `max` n'est jamais négatif, et un `min` ne dépasse jamais le `max` de la même configuration.
+Une métrique de type `order` atteste une convergence : son unité est `1` (sans dimension), elle ne porte que des seuils `min` strictement positifs, de base `theory` ou `oracle`, et un cas non négociable la mesure sur trois grilles au moins. L'ordre observé se calcule entre les deux grilles les plus fines : c'est le logarithme du rapport des deux erreurs divisé par le logarithme du rapport des deux nombres de mailles. Un seuil `max` n'est jamais négatif, et un `min` ne dépasse jamais le `max` de la même configuration.
+
+Pour une métrique `scalar` qui localise un phénomène, comme la position d'un ressaut ou d'un front, la méthode de localisation (critère, section, instant ou régime stationnaire) s'écrit dans `description`, et ses paramètres numériques dans `[setup]`.
 
 ## 2. Les six familles de preuve
 
@@ -60,15 +64,15 @@ Un cas **non négociable** (`non-negotiable`) en échec bloque : la fusion qui l
 
 Un cas **pré-enregistré** (`pre-registered`) peut échouer sans bloquer, à deux conditions : le résultat est conservé, et l'écart est expliqué dans `docs/science/limits.md`. Les cas à mesures et les enveloppes entre codes sont toujours pré-enregistrés, parce que l'écart vient aussi des données et des autres codes. Pour les niveaux d'erreur et la non-régression, la classe est choisie cas par cas et le contradicteur relit ce choix.
 
-L'exécutable refuse toute combinaison de famille et de classe contraire à ces règles. Un échec significatif se conserve, sous `validation/reports/gates/<phase>/` quand il concerne une porte. Un échec du profil `standard`, quelle que soit la classe du cas, ouvre un ticket unique et suspend les fusions du moteur jusqu'à sa correction ou son explication écrite.
+L'exécutable refuse toute combinaison de famille et de classe contraire à ces règles. Un échec significatif se conserve, sous `validation/reports/gates/<phase>/` quand il concerne une porte. Un échec du profil `standard`, quelle que soit la classe du cas, ouvre un ticket unique et suspend les fusions du moteur jusqu'à sa correction ; pour un cas pré-enregistré, la correction peut être l'inscription de l'échec dans les limites publiées, relue par le contradicteur, jamais une simple justification de l'auteur.
 
-Une porte de phase ne passe que si quatre conditions sont réunies (conventions, section 3) : les preuves sont des artefacts produits par des programmes ; les profils exigés ont été rejoués depuis un clone propre, sur la machine de référence ; le contradicteur n'a plus d'objection bloquante écrite ; le nettoyage de fin de phase est fait. Un verdict ou une déclaration d'agent, sans le rapport rejouable qui le porte, ne vaut pas preuve.
+Une porte de phase ne passe que si quatre conditions sont réunies (conventions, section 3) : les preuves sont des artefacts produits par des programmes ; les profils exigés ont été rejoués depuis un clone propre, sur la machine de référence ; le contradicteur n'a plus d'objection bloquante écrite ; le nettoyage de fin de phase est fait et son compte rendu est joint. Un verdict ou une déclaration d'agent, sans le rapport rejouable qui le porte, ne vaut pas preuve. Un chiffre publié hors du dépôt renvoie au rapport du profil `etendu` dans lequel le cas a réussi.
 
 ## 4. Les trois états d'un cas
 
 - `draft` : le cas est listé et ses champs présents sont contrôlés, mais ses seuils et ses empreintes peuvent manquer. Il ne compte dans aucun verdict, et la matrice affiche « à fixer » à la place de ses seuils.
 - `ready` : le cas est complet. Chaque métrique a au moins un seuil d'ordre 1 justifié ; chaque fichier de référence suivi existe sous la racine, non vide, et son empreinte SHA-256 est égale à celle écrite ; chaque fichier hors Git figure, avec une empreinte bien formée, dans `data/manifest.toml`, qui doit exister ; la fiche de modèle existe et n'est pas vide ; la source figure dans la bibliographie dès que la référence n'est pas `exact` ; la table `[setup]` est remplie, sauf pour un invariant exact ; seule une référence `exact` d'un invariant exact peut n'avoir aucun fichier ; la ligne de vérification est remplie et `covers` nomme les quatre points ; la famille est cohérente avec la classe, la référence et les seuils.
-- Verrou des preuves : `validation/cases.lock`, fichier suivi, donne l'empreinte SHA-256 du `case.toml` de chaque cas prêt et de chacun de ses fichiers de référence suivis. `xtask lock` l'écrit et `xtask check` échoue si un cas prêt en diffère ou n'y figure pas. Toute modification d'un cas prêt (seuil, cible, grille, paramètre, référence) est ainsi visible dans la PR, et suit la règle de changement d'un seuil (section 9).
+- Verrou des preuves : `validation/cases.lock`, fichier suivi, donne l'empreinte SHA-256 du `case.toml` de chaque cas prêt et de chacun de ses fichiers de référence suivis. `xtask lock` l'écrit et `xtask check` échoue si un cas prêt en diffère ou n'y figure pas. Il porte aussi, pour chaque fichier hors Git d'un cas prêt, l'empreinte déclarée par le manifeste sous le chemin `manifest:<jeu>/<chemin>`. Le verrou existe toujours dans le dépôt, avec son seul en-tête quand aucun cas n'est prêt : son absence fait échouer `check`. Toute modification d'un cas prêt (seuil, cible, grille, paramètre, référence) est ainsi visible dans la PR, et suit la règle de changement d'un seuil (section 9).
 - `retired` : le cas est gardé pour l'histoire, avec la raison de son retrait dans le champ `retired_reason`. Il n'est plus exécuté et la matrice le liste à part.
 
 ## 5. Règle des seuils
@@ -81,7 +85,7 @@ Chaque seuil est fixé par sa famille, avant tout résultat du moteur, et porte 
 4. **Mesures et enveloppes** (`measurement-uncertainty`, `intercode-spread`) : le seuil vient de l'incertitude de mesure publiée et de la dispersion publiée entre codes.
 5. **Non-régression** (`engine-archive`) : le seuil est serré et distinct des seuils scientifiques (section 8).
 
-Les paramètres physiques d'un cas (coefficient de frottement, géométrie, conditions aux limites) sont pris dans la littérature, avec leur source, et figés dans la table `[setup]` du cas **avant tout calcul du moteur**. Ils ne sont jamais ajustés, quelle que soit la raison invoquée après avoir vu un résultat : corriger un paramètre suit la procédure de la section 9. Les chiffres des seuils ne figurent pas dans ce protocole : ils sont calculés par programme à partir des sorties de l'oracle et du code tiers, écrits dans chaque `case.toml` par le lot R-B2, et la matrice les reprend.
+Les paramètres physiques d'un cas (coefficient de frottement, géométrie, conditions aux limites) sont pris dans la littérature, avec leur source, et figés dans la table `[setup]` du cas **avant tout calcul du moteur**. Ils ne sont jamais ajustés, quelle que soit la raison invoquée après avoir vu un résultat : corriger un paramètre suit la procédure de la section 9. Les chiffres des seuils ne figurent pas dans ce protocole : ils sont calculés par programme selon la règle de leur famille (pour les niveaux d'erreur, à partir des sorties de l'oracle et du code tiers), écrits dans chaque `case.toml` par le lot R-B2, et la matrice les reprend. Un seuil de niveau d'erreur n'est retenu que si une variante volontairement dégradée de l'oracle le franchit : un seuil que rien ne fait échouer ne prouve rien.
 
 Un seuil `max` borne une erreur par le haut ; un seuil `min` borne une grandeur par le bas, comme un ordre de convergence observé.
 
@@ -93,7 +97,7 @@ L'exécutable des cas porte ses propres témoins dans ses tests, sur des dépôt
 
 ## 7. Forme des rapports
 
-Le rapport d'un profil est écrit à un chemin fixe, `validation/reports/<profil>.json`, et remplacé à chaque rejeu. Il donne la version du format, le profil, le filtre demandé (`null` pour un profil complet), le commit, l'empreinte du moteur (nulle tant qu'il n'y a pas de moteur), la chaîne d'outils, la machine (modèle de processeur et nombre de fils) et la date UTC. Pour chaque cas, il donne l'identifiant, l'état, le verdict, les métriques mesurées, les seuils et la durée. Sans moteur, un cas prêt porte le verdict `waiting-engine` et un brouillon le verdict `draft-not-counted`, puisqu'il ne compte dans aucun verdict.
+Le rapport d'un profil est écrit à un chemin fixe, `validation/reports/<profil>.json`, et remplacé à chaque rejeu. Il donne la version du format, le profil, le filtre demandé (`null` pour un profil complet), le commit, l'indication d'un arbre de travail modifié par rapport à ce commit (`worktree_dirty`, nulle hors git), l'empreinte du verrou des preuves (`lock_sha256`), l'empreinte du moteur (nulle tant qu'il n'y a pas de moteur), la chaîne d'outils, la machine (modèle de processeur et nombre de fils) et la date UTC. Pour chaque cas, il donne l'identifiant, l'état, le verdict, les métriques mesurées, les seuils et la durée. Sans moteur, un cas prêt porte le verdict `waiting-engine` et un brouillon le verdict `draft-not-counted`, puisqu'il ne compte dans aucun verdict.
 
 Un rejeu limité à un cas (`--case <id>`) écrit `validation/reports/partial/<profil>--<id>.json`, avec le filtre dans le rapport, et ne remplace jamais le rapport complet du profil.
 
@@ -118,7 +122,7 @@ La définition d'une preuve est tout ce qui décide du verdict d'un cas prêt : 
 4. une PR distincte de celle qui fait passer le cas, et qui ne touche pas au moteur ;
 5. une mention dans la clôture de la phase.
 
-Le verrou `validation/cases.lock` rend ces changements visibles : il porte l'empreinte du `case.toml` de chaque cas prêt et de ses fichiers de référence, `xtask check` échoue dès qu'un cas prêt s'en écarte, et seule la commande `xtask lock` le met à jour. Une PR qui modifie le verrou est donc une PR qui change une preuve. Ce que le verrou ne voit pas, parce que ce n'est pas dans le cas, reste sous la garde de la relecture : une valeur citée dans une fiche de modèle ne fait pas foi contre la table `[setup]` du cas.
+Le verrou `validation/cases.lock` rend ces changements visibles : il porte l'empreinte du `case.toml` de chaque cas prêt et de ses fichiers de référence, `xtask check` échoue dès qu'un cas prêt s'en écarte, et seule la commande `xtask lock` le met à jour. Une PR qui modifie le verrou est donc une PR qui change une preuve, y compris quand elle en retire une ligne : rétrograder un cas prêt à l'état de brouillon ou le supprimer suit la même procédure. Le verrou existe toujours dans le dépôt, même sans cas prêt. Ce que le verrou ne voit pas, parce que ce n'est pas dans le cas, reste sous la garde de la relecture : une valeur citée dans une fiche de modèle ne fait pas foi contre la table `[setup]` du cas.
 
 ## 10. Qui vérifie, et comment
 

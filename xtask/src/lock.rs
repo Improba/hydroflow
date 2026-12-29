@@ -1,13 +1,16 @@
 //! Verrou des preuves `validation/cases.lock`.
 //!
 //! Une ligne par fichier d'un cas prêt (son `case.toml` et ses fichiers de référence
-//! suivis), au format de `sha256sum` : empreinte, deux espaces, chemin. Toute
-//! modification d'un cas prêt devient ainsi visible dans la PR qui met à jour le verrou.
+//! suivis, et pour un fichier hors Git l'empreinte déclarée par `data/manifest.toml`
+//! sous le chemin `manifest:<jeu>/<chemin>`), au format de `sha256sum` : empreinte,
+//! deux espaces, chemin. Toute modification d'un cas prêt devient ainsi visible dans
+//! la PR qui met à jour le verrou.
 
 use crate::discover::Discovery;
 use crate::fields::hex;
-use crate::fsguard::{self, Probe};
+use crate::fsguard;
 use crate::refs;
+use crate::{manifest, output};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -24,6 +27,7 @@ passer le cas ; après accord, lancez `xtask lock` et joignez le verrou à la PR
 
 /// Texte attendu du verrou pour les cas prêts découverts.
 pub fn render(root: &Path, found: &Discovery) -> String {
+    let data = manifest::load(root);
     let mut lines = BTreeSet::new();
     for l in found.cases.iter().filter(|l| l.case.status == "ready") {
         lines.insert(format!(
@@ -34,6 +38,11 @@ pub fn render(root: &Path, found: &Discovery) -> String {
         for path in refs::local_paths(&l.case) {
             if let Ok(bytes) = fsguard::read_confined(root, path) {
                 lines.insert(format!("{}  {path}", hex(&Sha256::digest(&bytes))));
+            }
+        }
+        for (set, path) in refs::manifest_entries(&l.case) {
+            if let Ok(sha) = manifest::lookup(data.as_ref(), set, path) {
+                lines.insert(format!("{sha}  manifest:{set}/{path}"));
             }
         }
     }
@@ -48,18 +57,15 @@ pub fn render(root: &Path, found: &Discovery) -> String {
 /// Écarts entre le verrou suivi et les cas prêts. Vide si tout concorde.
 pub fn compare(root: &Path, found: &Discovery) -> Vec<String> {
     let expected = render(root, found);
-    let any_ready = found.cases.iter().any(|l| l.case.status == "ready");
-    let current = match fsguard::probe(root, LOCK_PATH) {
-        Probe::Missing(_) if !any_ready => return Vec::new(),
-        Probe::Missing(_) => {
+    let current = match output::read(root, LOCK_PATH) {
+        Ok(Some(text)) => text,
+        Ok(None) => {
             return vec![format!(
-                "{LOCK_PATH} absent alors que des cas sont prêts : {RULE}"
+                "{LOCK_PATH} absent : le dépôt suit toujours ce fichier, même sans cas prêt ; \
+                 lancez `xtask lock` et ajoutez-le au commit ({RULE})"
             )];
         }
-        _ => match fsguard::read_confined(root, LOCK_PATH) {
-            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
-            Err(m) => return vec![format!("{LOCK_PATH} : {m}")],
-        },
+        Err(m) => return vec![format!("{LOCK_PATH} : {m}")],
     };
     if current == expected {
         return Vec::new();

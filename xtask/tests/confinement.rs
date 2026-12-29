@@ -166,22 +166,6 @@ fn reference_en_tube_refusee_sans_lecture() {
 }
 
 #[test]
-fn la_racine_exige_product_et_validation() {
-    let repo = Repo::ready();
-    fs::create_dir_all(repo.dir.join("docs/validation")).unwrap();
-    let run = repo.run_in(&repo.dir.join("docs"), &["check"]);
-    assert_eq!(run.code, 0, "{}", run.stderr);
-    assert!(run.stdout.contains("1 cas contrôlé(s)"), "{}", run.stdout);
-    let none = repo.run_in(&PathBuf::from("/"), &["check"]);
-    assert_eq!(none.code, 2);
-    assert!(
-        none.stderr.contains("racine du dépôt introuvable"),
-        "{}",
-        none.stderr
-    );
-}
-
-#[test]
 fn un_corpus_vide_echoue_sauf_option_explicite() {
     let repo = Repo::new();
     for args in [&["check"][..], &["matrix"], &["run", "smoke"]] {

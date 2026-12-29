@@ -1,6 +1,7 @@
 //! Rapport de `run` et sortie JSON de `list`. Le JSON est écrit à la main.
 
 use crate::discover::Loaded;
+use sha2::{Digest, Sha256};
 use std::path::Path;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -62,6 +63,10 @@ pub fn list_json(cases: &[&Loaded]) -> String {
 /// Contexte de l'exécution : commit, outils, machine, date.
 pub struct Context {
     pub commit: String,
+    /// Arbre de travail modifié par rapport au commit ; `None` hors git.
+    pub dirty: Option<bool>,
+    /// Empreinte de `validation/cases.lock` au moment du rejeu.
+    pub lock_sha256: Option<String>,
     pub toolchain: String,
     pub cpu: String,
     pub threads: usize,
@@ -69,13 +74,22 @@ pub struct Context {
 }
 
 impl Context {
-    pub fn collect(root: &Path) -> Context {
+    pub fn collect(root: &Path, git: bool) -> Context {
         let threads = std::thread::available_parallelism().map_or(0, |n| n.get());
         let secs = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
         Context {
-            commit: run_text(root, "git", &["rev-parse", "HEAD"]),
+            commit: if git {
+                crate::git::head(root)
+            } else {
+                "unknown".into()
+            },
+            dirty: if git { crate::git::dirty(root) } else { None },
+            lock_sha256: crate::output::read(root, crate::lock::LOCK_PATH)
+                .ok()
+                .flatten()
+                .map(|t| crate::fields::hex(&Sha256::digest(t.as_bytes()))),
             toolchain: run_text(root, "rustc", &["--version"]),
             cpu: cpu_model(),
             threads,
@@ -171,12 +185,14 @@ pub fn run_report(profile: &str, only: Option<&str>, ctx: &Context, cases: &[&Lo
         format!("[\n{}\n  ]", items.join(",\n"))
     };
     format!(
-        "{{\n  \"format\": {REPORT_FORMAT},\n  \"profile\": {},\n  \"filter\": {},\n  \"commit\": {},\n  \"engine_sha256\": null,\n  \
+        "{{\n  \"format\": {REPORT_FORMAT},\n  \"profile\": {},\n  \"filter\": {},\n  \"commit\": {},\n  \"worktree_dirty\": {},\n  \"lock_sha256\": {},\n  \"engine_sha256\": null,\n  \
          \"toolchain\": {},\n  \"machine\": {{\"cpu\": {}, \"threads\": {}}},\n  \"date_utc\": {},\n  \
          \"cases\": {cases_json}\n}}\n",
         js(profile),
         only.map_or("null".to_string(), |id| format!("{{\"case\": {}}}", js(id))),
         js(&ctx.commit),
+        ctx.dirty.map_or("null".to_string(), |d| d.to_string()),
+        ctx.lock_sha256.as_deref().map_or("null".to_string(), js),
         js(&ctx.toolchain),
         js(&ctx.cpu),
         ctx.threads,
@@ -206,6 +222,8 @@ mod tests {
     fn rapport_sans_cas() {
         let ctx = Context {
             commit: "unknown".into(),
+            dirty: Some(true),
+            lock_sha256: None,
             toolchain: "rustc".into(),
             cpu: "cpu".into(),
             threads: 1,
@@ -214,6 +232,9 @@ mod tests {
         let text = run_report("smoke", None, &ctx, &[]);
         assert!(text.contains("\"cases\": []") && text.contains("\"engine_sha256\": null"));
         assert!(text.contains("\"filter\": null"));
+        assert!(
+            text.contains("\"worktree_dirty\": true") && text.contains("\"lock_sha256\": null")
+        );
         let partial = run_report("smoke", Some("a01-x"), &ctx, &[]);
         assert!(
             partial.contains("\"filter\": {\"case\": \"a01-x\"}"),

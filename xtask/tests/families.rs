@@ -22,7 +22,7 @@ fn invariant() -> String {
 }
 
 /// Ordre de convergence prêt : métrique order sur trois grilles, seuil min de base theory.
-fn convergence() -> String {
+fn convergence_m() -> String {
     let t = edit(
         READY,
         HEAD,
@@ -38,6 +38,11 @@ fn convergence() -> String {
         THRESHOLD,
         "kind = \"min\"\nvalue = 0.9\njustification = \"Ordre 1.\"\nbasis = \"theory\"",
     )
+}
+
+/// Même cas, avec l'unité sans dimension d'un ordre.
+fn convergence() -> String {
+    edit(&convergence_m(), "unit = \"m\"", "unit = \"1\"")
 }
 
 #[test]
@@ -223,33 +228,163 @@ fn metrique_scalaire_avec_cible() {
     );
 }
 
+/// Dépôt prêt avec deux fichiers de référence de plus, `haut.csv` et `sondes.csv`.
+fn repo_with_csv(metric: &str) -> (Repo, String) {
+    use sha2::{Digest, Sha256};
+    let repo = Repo::ready();
+    let mut files = String::new();
+    for (name, body) in [
+        ("haut.csv", "x,h\n0,1\n"),
+        ("sondes.csv", "# mesures\ntemps,h_p1\n0,1\n"),
+    ] {
+        let rel = format!("validation/references/{name}");
+        repo.write(&rel, body);
+        let sha: String = Sha256::digest(body.as_bytes())
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        files.push_str(&format!("  {{ path = \"{rel}\", sha256 = \"{sha}\" }},\n"));
+    }
+    let text = edit(
+        READY,
+        &format!("  {FILE},\n"),
+        &format!("  {FILE},\n{files}"),
+    );
+    (repo, edit(&text, METRIC, metric))
+}
+
+fn accepted_in(repo: &Repo, text: &str) {
+    repo.case(READY_ID, text);
+    repo.add_all();
+    assert_eq!(
+        repo.run(&["lock"]).code,
+        0,
+        "{}",
+        repo.run(&["lock"]).stderr
+    );
+    repo.add_all();
+    let run = repo.run(&["check"]);
+    assert_eq!(run.code, 0, "{}", run.stderr);
+}
+
+fn refused_in(repo: &Repo, text: &str, fragment: &str) {
+    repo.case(READY_ID, text);
+    assert_check_refuses(repo, fragment);
+}
+
+const PROBE: &str = "kind = \"probe\"\nprobe = \"p1\"\nquantity = \"depth\"\nfile = \"validation/references/sondes.csv\"\ncolumn = \"h_p1\"\nuncertainty = 0.01";
+
 #[test]
 fn metrique_de_sonde() {
-    let probe = "kind = \"probe\"\nprobe = \"p1\"\nquantity = \"depth\"\ncolumn = \"h_p1\"\nuncertainty = 0.01";
-    let t = edit(READY, METRIC, probe);
-    assert_accepted(&t);
-    assert_refused(
+    let (repo, t) = repo_with_csv(PROBE);
+    accepted_in(&repo, &t);
+    refused_in(
+        &repo,
         &edit(&t, "uncertainty = 0.01", "uncertainty = -0.01"),
         "`uncertainty` -0.01 doit être un nombre positif",
     );
-    assert_refused(
+    refused_in(
+        &repo,
         &edit(&t, "column = \"h_p1\"\n", ""),
         "champ `column` absent",
     );
 }
 
 #[test]
-fn metrique_d_enveloppe() {
-    let env = "kind = \"envelope\"\nquantity = \"depth\"\nlower = \"validation/references/ref.txt\"\nupper = \"validation/references/ref.txt\"";
-    let t = edit(READY, METRIC, env);
-    assert_accepted(&t);
-    let t = edit(
-        &t,
-        "upper = \"validation/references/ref.txt\"",
-        "upper = \"validation/references/haut.csv\"",
+fn sonde_sans_fichier_refusee() {
+    let (repo, t) = repo_with_csv(PROBE);
+    refused_in(
+        &repo,
+        &edit(&t, "file = \"validation/references/sondes.csv\"\n", ""),
+        "champ `file` absent",
     );
-    assert_refused(
-        &t,
-        "`upper` validation/references/haut.csv doit figurer dans reference.files",
+    refused_in(
+        &repo,
+        &edit(&t, "sondes.csv\"\ncolumn", "autre.csv\"\ncolumn"),
+        "`file` validation/references/autre.csv doit figurer dans reference.files",
     );
 }
+
+#[test]
+fn sonde_colonne_absente_de_l_en_tete_csv_refusee() {
+    let (repo, t) = repo_with_csv(PROBE);
+    refused_in(
+        &repo,
+        &edit(&t, "column = \"h_p1\"", "column = \"h_p2\""),
+        "la colonne « h_p2 » ne figure pas dans l'en-tête de validation/references/sondes.csv (temps, h_p1)",
+    );
+}
+
+const ENVELOPE: &str = "kind = \"envelope\"\nquantity = \"depth\"\nlower = \"validation/references/ref.txt\"\nupper = \"validation/references/haut.csv\"";
+
+#[test]
+fn metrique_d_enveloppe() {
+    let (repo, t) = repo_with_csv(ENVELOPE);
+    accepted_in(&repo, &t);
+    refused_in(
+        &repo,
+        &edit(
+            &t,
+            "upper = \"validation/references/haut.csv\"",
+            "upper = \"validation/references/bas.csv\"",
+        ),
+        "`upper` validation/references/bas.csv doit figurer dans reference.files",
+    );
+}
+
+#[test]
+fn enveloppe_aux_bornes_identiques_refusee() {
+    let (repo, t) = repo_with_csv(ENVELOPE);
+    refused_in(
+        &repo,
+        &edit(
+            &t,
+            "upper = \"validation/references/haut.csv\"",
+            "upper = \"validation/references/ref.txt\"",
+        ),
+        "`lower` et `upper` désignent le même fichier",
+    );
+}
+
+#[test]
+fn ordre_avec_unite_refuse() {
+    assert_refused(
+        &convergence_m(),
+        "un ordre de convergence est sans dimension, écrivez unit = \"1\"",
+    );
+}
+
+#[test]
+fn ordre_minimum_nul_ou_negatif_refuse() {
+    assert_refused(
+        &edit(&convergence(), "value = 0.9", "value = 0.0"),
+        "un ordre observé minimal est strictement positif",
+    );
+    assert_refused(
+        &edit(&convergence(), "value = 0.9", "value = -100.0"),
+        "un ordre observé minimal est strictement positif",
+    );
+}
+
+#[test]
+fn ordre_base_code_tiers_refusee() {
+    assert_refused(
+        &edit(
+            &convergence(),
+            "basis = \"theory\"",
+            "basis = \"third-party\"",
+        ),
+        "base third-party refusée pour un ordre de convergence",
+    );
+}
+
+#[test]
+fn ordre_non_negociable_sur_deux_grilles_refuse() {
+    assert_refused(
+        &edit(&convergence(), "[100, 200, 400]", "[100, 200]"),
+        "trois grilles au moins",
+    );
+}
+
+refuse!(niveau_d_erreur_base_theorie, "basis = \"oracle\"" => "basis = \"theory\"",
+    "base theory refusée pour la famille error-level");

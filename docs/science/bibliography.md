@@ -451,6 +451,43 @@ Le détail factuel, avec les mêmes statuts, est dans `docs/science/couplages-et
 
 ---
 
+### 1.8. Références et mesures du corpus de validation
+
+#### `projet2026solutions`
+
+- **Référence** : solutions exactes dérivées par le projet pour trois cas du corpus qui ne viennent pas d'un article : écoulement uniforme sur plan incliné (hauteur normale de Manning), mise au repos d'une lame uniforme par frottement, onde simple lisse sur fond plat avant déferlement. Modules `validation/references/analytic/uniform_flow.py`, `friction_decay.py`, `simple_wave.py`.
+- **Statut** : dérivation recoupée. Chaque solution a été redérivée par le contradicteur (autre fournisseur de modèles) à partir des équations, confrontée au module et injectée dans les équations, avec un témoin négatif (`validation/references/residuals/`, 29 décembre 2026).
+- **Ce que le projet en tire** : les références des cas `a09`, `a10`, `a12` et `l04`.
+
+#### `projet2026oracle`
+
+- **Référence** : oracle du contradicteur, programme 1D puis 2D écrit d'après les articles (`audusse2004hydrostatic`, `chen2017reconstruction`, `xia2017srm`, `delestre2013swashes`), sans lecture de la fiche de modèle ni du moteur. Sorties : `validation/reports/gates/r0/schema-2d/` et les niveaux d'erreur qui fondent les seuils du corpus.
+- **Statut** : dérivation recoupée. Une seconde écriture, faite séparément par le fil science, retrouve ses erreurs à sept chiffres en 1D et à trois chiffres en 2D sur le cas de Thacker ; un code tiers exécuté, d'une autre famille de flux, donne des erreurs voisines sur les ruptures de barrage (rapport sous `validation/reports/gates/r0/code-tiers/`).
+- **Ce que le projet en tire** : les niveaux d'erreur attendus à maillage égal, avec leur marge, et les références des cas `l03` et `l05`.
+
+#### `li2022urban`
+
+- **Référence** : Li, Erpicum, Mignot, Archambeau, Pirotton, Dewals, « Laboratory modelling of urban flooding », Scientific Data, 2022, DOI 10.1038/s41597-022-01282-w ; données : Zenodo 5254164, licence CC BY 4.0.
+- **Version lue** : notice Zenodo et article en accès ouvert, lus par l'agent du relevé des cas à mesures le 29 décembre 2026 ; les archives de données n'ont pas encore été ouvertes.
+- **Statut** : source consultée (notice et article) ; relevé indirect pour le contenu des archives.
+- **Ce que le projet en tire** : le cas `m02` (écoulement permanent dans un réseau de rues ; hauteurs à 1 mm près, débits à 0,5 % près selon l'article).
+
+#### `biscarini2016malpasset`
+
+- **Référence** : Biscarini et al., Water 8(11), 545, 2016, https://www.mdpi.com/2073-4441/8/11/545, licence CC BY 4.0. Titre non recopié dans les relevés.
+- **Version lue** : tableaux 2 à 4 de la page de l'éditeur, extraits par programme par le fil des données le 29 décembre 2026.
+- **Statut** : source consultée pour les valeurs publiées ; les droits et l'incertitude des relevés d'origine sont inconnus.
+- **Ce que le projet en tire** : les mesures du cas `m04` (laisses de crue, sondes de la maquette, transformateurs).
+
+#### `qiao2022malpasset`
+
+- **Référence** : Qiao et al., Water 14(17), 2671, 2022, https://www.mdpi.com/2073-4441/14/17/2671, licence CC BY 4.0. Titre non recopié dans les relevés.
+- **Version lue** : tableau 1 de la page de l'éditeur, extrait par programme par le fil des données le 29 décembre 2026.
+- **Statut** : source consultée.
+- **Ce que le projet en tire** : les coordonnées des sondes du cas `m04`.
+
+---
+
 ## Partie 2. Affirmations du schéma 2D
 
 Chaque ligne donne le statut de l'affirmation, la ou les clés de la partie 1, l'emplacement dans la version lue, et une remarque. « RELECTURE » désigne la relecture contradictoire du lot R-A1 et « LECTURES » la note de provenance des formules de l'oracle 1D, toutes deux écrites par le contradicteur le 29 décembre 2026 ; leurs programmes de contrôle et leurs sorties constituent l'essai du contradicteur du 29 décembre 2026, à verser sous `validation/reports/gates/r0/`.

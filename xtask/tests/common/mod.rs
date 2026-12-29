@@ -72,8 +72,19 @@ pub struct Run {
 }
 
 impl Repo {
-    /// Dépôt vide avec ce dont le cas `READY` a besoin : référence, fiche, bibliographie.
+    /// Worktree git jetable avec ce dont le cas `READY` a besoin (référence, fiche,
+    /// bibliographie) et le verrou vide, le tout suivi par git.
     pub fn new() -> Repo {
+        let repo = Repo::plain();
+        repo.git(&["init", "-q"]);
+        let lock = repo.run(&["lock"]);
+        assert_eq!(lock.code, 0, "verrou vide\n{}", lock.stderr);
+        repo.add_all();
+        repo
+    }
+
+    /// Même dossier, sans git : il se contrôle avec `--root <chemin> --no-git`.
+    pub fn plain() -> Repo {
         let n = COUNTER.fetch_add(1, Ordering::SeqCst);
         let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
             .join(format!("repo-{}-{n}", std::process::id()));
@@ -84,7 +95,7 @@ impl Repo {
         repo.write("docs/science/models/m.md", "# Fiche\n");
         repo.write(
             "docs/science/bibliography.md",
-            "- `cle2013` : article de test.\n",
+            "# Bibliographie\n\n#### `cle2013`\n\nArticle de test.\n",
         );
         repo.write("validation/references/ref.txt", REF_CONTENT);
         repo
@@ -94,9 +105,37 @@ impl Repo {
     pub fn ready() -> Repo {
         let repo = Repo::new();
         repo.case(READY_ID, READY);
+        repo.add_all();
         let run = repo.run(&["lock"]);
         assert_eq!(run.code, 0, "lock du cas de base\n{}", run.stderr);
+        repo.add_all();
         repo
+    }
+
+    /// Lance git dans le dépôt et exige un succès ; rend la sortie standard.
+    pub fn git(&self, args: &[&str]) -> String {
+        let out = Command::new("git")
+            .args([
+                "-c",
+                "user.name=test",
+                "-c",
+                "user.email=test@example.invalid",
+            ])
+            .args(args)
+            .current_dir(&self.dir)
+            .output()
+            .expect("git");
+        assert!(
+            out.status.success(),
+            "git {args:?} : {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    }
+
+    /// Ajoute tout le dossier à l'index git.
+    pub fn add_all(&self) {
+        self.git(&["add", "-A"]);
     }
 
     pub fn write(&self, rel: &str, content: &str) {
@@ -170,8 +209,10 @@ pub fn assert_refused(text: &str, fragment: &str) {
 pub fn assert_accepted(text: &str) {
     let repo = Repo::ready();
     repo.case(READY_ID, text);
+    repo.add_all();
     let lock = repo.run(&["lock"]);
     assert_eq!(lock.code, 0, "lock\n{}", lock.stderr);
+    repo.add_all();
     let run = repo.run(&["check"]);
     assert_eq!(run.code, 0, "check\n{}", run.stderr);
 }

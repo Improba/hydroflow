@@ -23,9 +23,9 @@ pub fn check_reference(e: &mut Vec<String>, env: &Env, c: &Case, ready: bool) {
         )),
         Some(s) if ready => match &env.bibliography {
             Err(m) => e.push(format!("champ `reference.source` : {m}")),
-            Ok(text) if !text.contains(&format!("`{s}`")) => e.push(format!(
-                "champ `reference.source` : la clé `{s}` n'apparaît pas entre accents graves \
-                 dans {BIBLIOGRAPHY} ; ajoutez l'entrée ou corrigez la clé"
+            Ok(text) if !has_entry(text, s) => e.push(format!(
+                "champ `reference.source` : aucune entrée « #### `{s}` » ni ligne de tableau « | `{s}` | » dans \
+                 {BIBLIOGRAPHY} ; ajoutez l'entrée ou corrigez la clé"
             )),
             Ok(_) => {}
         },
@@ -119,6 +119,29 @@ fn check_local(
     }
 }
 
+/// Vrai si la bibliographie porte une entrée pour `key` : un titre `#### \`key\``, ou
+/// une ligne de tableau dont la première cellule est `\`key\``. Rien d'autre ne compte.
+pub fn has_entry(text: &str, key: &str) -> bool {
+    let heading = format!("#### `{key}`");
+    let cell = format!("`{key}`");
+    text.lines().any(|l| {
+        let l = l.trim_end();
+        l == heading
+            || l.strip_prefix('|')
+                .and_then(|rest| rest.split('|').next())
+                .is_some_and(|first| first.trim() == cell)
+    })
+}
+
+/// Entrées hors Git d'un cas : (identifiant du jeu, chemin dans le jeu).
+pub fn manifest_entries(c: &Case) -> Vec<(&str, &str)> {
+    c.reference
+        .files
+        .iter()
+        .filter_map(|f| Some((f.manifest.as_deref()?, f.path.as_deref()?)))
+        .collect()
+}
+
 /// Chemins cités par `reference.files`, fichiers suivis ou hors Git.
 pub fn file_paths(c: &Case) -> Vec<&str> {
     c.reference
@@ -137,4 +160,21 @@ pub fn local_paths(c: &Case) -> Vec<&str> {
         .filter_map(|f| f.path.as_deref())
         .filter(|p| path_problem(p).is_none())
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::has_entry;
+
+    #[test]
+    fn entree_titree_ou_premiere_cellule_seulement() {
+        assert!(has_entry("#### `cle`\n", "cle"));
+        assert!(has_entry(
+            "| Clé | Titre |\n|---|---|\n| `cle` | Article |\n",
+            "cle"
+        ));
+        assert!(!has_entry("<!-- `cle` -->\nVoir `cle`.\n", "cle"));
+        assert!(!has_entry("| Article | `cle` |\n", "cle"));
+        assert!(!has_entry("### `cle`\n", "cle"));
+    }
 }
