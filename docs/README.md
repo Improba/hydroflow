@@ -6,6 +6,7 @@
 |---|---|
 | Curieux | [La présentation du projet](../README.md) et [le produit en une page](PRODUCT.md#1-le-produit-en-une-page) |
 | Ingénieur | [Le parcours d’une étude](PRODUCT.md#13-le-parcours-principal) et [les profils d’utilisateurs](design/personas.md) |
+| Concepteur | [Principes](design/principles.md), [parcours](design/journeys.md) et [maquettes](design/mockups/README.md) |
 | Scientifique | [Les règles de vérification](testing.md) et [les constantes du produit](PRODUCT.md#2-constantes-produit) |
 | Développeur | [Les règles de contribution](../AGENTS.md), [les conventions](plans/conventions.md) et [les décisions d’architecture](#décisions-darchitecture) |
 | Évaluateur | [La feuille de route](plans/README.md), [l’avancement](plans/etat.md) et [les règles de vérification](testing.md) |
@@ -52,7 +53,7 @@ que résume la feuille de route.
 
 ## Tenir la documentation
 
-- Relier chaque fichier de `docs/` à cet index, directement ou par un chemin de liens.
+- Relier chaque document Markdown de `docs/` et la page d’entrée des maquettes à cet index, directement ou par un chemin de liens.
   Le contrôle du dépôt vérifie l’accès aux fichiers depuis l’index.
 - Appliquer [la décision sur la langue](architecture/adr/0001-langue.md) et
   [les limites de longueur](architecture/adr/0002-limite-de-longueur.md).

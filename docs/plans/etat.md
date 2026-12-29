@@ -22,7 +22,7 @@ R0, consolidation, vague 1. S0 est close : les cinq lots et leurs preuves figure
 | E3 | Format des champs | 1 | en cours | branche `feat/essais-techniques` | [Décision proposée](../architecture/adr/format-champs.md) |
 | E4 | Chaîne de contrats | 1 | en cours | branche `feat/essais-techniques` | [Décision proposée](../architecture/adr/chaine-contrats.md) |
 | E7 | CI réaliste | 1 | fait | [n° 10](https://github.com/Improba/hydroflow/pull/10) | [Mesures](../../validation/reports/gates/r0/e7-ci.json) |
-| R-D1 | Référence du produit, parcours et structure des écrans | 1 | à faire | | |
+| R-D1 | Référence du produit, parcours et structure des écrans | 1 | en cours | [5](https://github.com/Improba/hydroflow/pull/5) | |
 | R-B3 | Code tiers servant d'oracle | 2, peut commencer en vague 1 | à faire | | |
 | R-B2 | Corpus, références et seuils | 2 | à faire | | |
 | R-C2 | Sites candidats | 2 | en cours | | [Note et rapports d’essai](../data/sites.md) |

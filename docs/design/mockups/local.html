@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hydroflow:lignes" content="F-LOC-002 F-QUA-004">
+<meta name="hydroflow:parcours" content="P3 étape 7">
+<title>Scène locale · Structure du studio</title>
+<link rel="stylesheet" href="structure.css">
+<script defer src="structure.js"></script>
+</head>
+<body>
+<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
+<nav aria-label="Écrans du studio">
+<a href="index.html">01 &nbsp; Accueil</a>
+<a href="terrain.html">02 &nbsp; Terrain</a>
+<a href="checks.html">03 &nbsp; Contrôle</a>
+<a href="queue.html">04 &nbsp; File des calculs</a>
+<a href="results.html">05 &nbsp; Résultats</a>
+<a href="compare.html">06 &nbsp; Variantes</a>
+<a href="evidence.html">07 &nbsp; Qualité et limites</a>
+<a aria-current="page" href="local.html">08 &nbsp; Scène locale</a>
+<a href="plan.html">09 &nbsp; Vue plane légère</a>
+</nav>
+<main>
+<div class="bar"><strong>08 / 09 · Scène locale</strong>
+<label>État à examiner <select>
+<option>Vue de référence</option>
+<option data-text="Aucune étude locale. Cette scène est à l’étude.">Vide</option>
+<option data-text="Préparation de la géométrie locale en cours.">Chargement</option>
+<option data-text="Surface libre partielle. Les champs manquants ne sont pas complétés.">Partiel</option>
+<option data-text="Géométrie locale absente. La scène ne peut pas être ouverte.">Échec</option>
+<option data-text="Surface libre non convergée. Consulter les diagnostics.">Non convergé</option>
+<option data-text="La scène ne requiert aucun service externe.">Hors ligne</option>
+</select></label></div>
+<h1>Que faudrait-il observer près de l’ouvrage ?</h1>
+<aside aria-live="polite" hidden></aside>
+<div id="reference">
+<section><h2>À l’étude</h2><p>Scène 3D locale sans géoréférencement, hors du périmètre du démonstrateur.</p></section>
+<section><h2>Repères de laboratoire</h2><p>Emplacements de la géométrie, de la surface libre, des coupes et des sondes.</p></section>
+<section><h2>Limite</h2><p>Aucun calcul 3D disponible. La vue en relief d’un calcul 2D ne donne pas les efforts sur l’ouvrage.</p></section>
+<div class="actions">
+<a href="evidence.html">Consulter les limites</a>
+<a href="results.html">Revenir au calcul 2D</a>
+</div></div>
+<footer>Structure de lecture seule · P3 étape 7<br>F-LOC-002 F-QUA-004</footer>
+</main>
+</body>
+</html>

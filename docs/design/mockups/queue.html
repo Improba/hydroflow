@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hydroflow:lignes" content="F-EXE-001 F-EXE-002 F-EXE-004 F-EXE-008">
+<meta name="hydroflow:parcours" content="P1 étape 4, P2 étape 8">
+<title>File des calculs · Structure du studio</title>
+<link rel="stylesheet" href="structure.css">
+<script defer src="structure.js"></script>
+</head>
+<body>
+<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
+<nav aria-label="Écrans du studio">
+<a href="index.html">01 &nbsp; Accueil</a>
+<a href="terrain.html">02 &nbsp; Terrain</a>
+<a href="checks.html">03 &nbsp; Contrôle</a>
+<a aria-current="page" href="queue.html">04 &nbsp; File des calculs</a>
+<a href="results.html">05 &nbsp; Résultats</a>
+<a href="compare.html">06 &nbsp; Variantes</a>
+<a href="evidence.html">07 &nbsp; Qualité et limites</a>
+<a href="local.html">08 &nbsp; Scène locale</a>
+<a href="plan.html">09 &nbsp; Vue plane légère</a>
+</nav>
+<main>
+<div class="bar"><strong>04 / 09 · File des calculs</strong>
+<label>État à examiner <select>
+<option>Vue de référence</option>
+<option data-text="Aucun calcul en attente. Contrôler l’étude avant de lancer un calcul.">Vide</option>
+<option data-text="Calcul A en attente de ressources sur cette machine. Aucun instant enregistré.">Chargement</option>
+<option data-text="Calcul interrompu à la limite de durée choisie. Lire les instants disponibles dans les résultats.">Partiel</option>
+<option data-text="Mémoire locale insuffisante. Revoir l’estimation avant de relancer.">Échec</option>
+<option data-text="Calcul A terminé. Résultat non convergé, bilan de volume à examiner.">Non convergé</option>
+<option data-text="La file de calcul locale reste accessible.">Hors ligne</option>
+</select></label></div>
+<h1>Où en est le calcul local ?</h1>
+<aside aria-live="polite" hidden></aside>
+<div id="reference">
+<section><h2>Cible</h2><p>16 cœurs de cette machine, limite de 1 h. Choisir une autre cible reste à l’étude.</p></section>
+<section><h2>A · Référence</h2><p>Terminé en 14 min 08 s. Un avertissement sur le versant nord du défilé.</p></section>
+<section><h2>B · Retenue abaissée</h2><p>Terminé en 12 min 51 s. Un avertissement sur le même versant.</p></section>
+<div class="actions">
+<a href="results.html">Lire la variante A</a>
+<a href="evidence.html">Ouvrir les diagnostics</a>
+</div></div>
+<footer>Structure de lecture seule · P1 étape 4, P2 étape 8<br>F-EXE-001 F-EXE-002 F-EXE-004 F-EXE-008</footer>
+</main>
+</body>
+</html>

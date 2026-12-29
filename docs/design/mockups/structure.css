@@ -1,0 +1,29 @@
+* { box-sizing: border-box }
+body {
+  margin: 0; min-height: 100vh; display: grid;
+  grid-template: auto 1fr / 15rem 1fr;
+  background: #f5f7fa; color: #192f42; font: 16px/1.5 system-ui,sans-serif;
+}
+header, .bar, .actions {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: .75rem;
+}
+header { grid-column: 1/-1; background: #192f42; color: white; padding: 1rem 2rem }
+nav { background: white; padding: 1rem }
+nav a { display: block; text-decoration: none; color: inherit; padding: .8rem }
+nav a[aria-current], nav a:hover { background: #dceaf2 }
+main { padding: clamp(1rem, 3vw, 3rem); max-width: 70rem }
+select, button { font: inherit; padding: .45rem; color: inherit; cursor: pointer }
+h1 { margin: 1.5rem 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2 }
+h2 { font-size: 1.12rem; margin: 0 }
+section, aside { background: white; margin-bottom: .5rem; padding: 1.2rem }
+aside { border-left: 4px solid #a04318 }
+p { margin: .45rem 0 0; max-width: 74ch }
+.actions, button { margin: 1.25rem 0; justify-content: start }
+.actions a, button { padding: .6rem 1rem; background: #1b4c6a; color: white; text-decoration: none; border: 0 }
+footer { margin-top: 2rem; color: #41576b; font-size: .9rem }
+:focus-visible { outline: 3px solid #ba5021; outline-offset: 3px }
+@media (max-width: 800px) {
+  body { display: block }
+  nav { display: flex; padding: .4rem; overflow-x: auto; white-space: nowrap }
+}

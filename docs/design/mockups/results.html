@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hydroflow:lignes" content="F-STU-004 F-STU-005 F-STU-006 F-STU-007 F-STU-009 F-QUA-006">
+<meta name="hydroflow:parcours" content="P1 étape 5, P2 étape 9">
+<title>Résultats · Structure du studio</title>
+<link rel="stylesheet" href="structure.css">
+<script defer src="structure.js"></script>
+</head>
+<body>
+<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
+<nav aria-label="Écrans du studio">
+<a href="index.html">01 &nbsp; Accueil</a>
+<a href="terrain.html">02 &nbsp; Terrain</a>
+<a href="checks.html">03 &nbsp; Contrôle</a>
+<a href="queue.html">04 &nbsp; File des calculs</a>
+<a aria-current="page" href="results.html">05 &nbsp; Résultats</a>
+<a href="compare.html">06 &nbsp; Variantes</a>
+<a href="evidence.html">07 &nbsp; Qualité et limites</a>
+<a href="local.html">08 &nbsp; Scène locale</a>
+<a href="plan.html">09 &nbsp; Vue plane légère</a>
+</nav>
+<main>
+<div class="bar"><strong>05 / 09 · Résultats</strong>
+<label>État à examiner <select>
+<option>Vue de référence</option>
+<option data-text="Aucun champ de résultat. Consulter le terrain ou lancer un calcul depuis le contrôle.">Vide</option>
+<option data-text="Calcul terminé. Lecture des hauteurs et des débits en cours.">Chargement</option>
+<option data-text="Calcul interrompu. La carte et les courbes s’arrêtent au dernier instant enregistré.">Partiel</option>
+<option data-text="Champ illisible. La carte est indisponible. Vérifier le dossier du calcul.">Échec</option>
+<option data-text="Résultat non convergé. Bilan de volume non fermé. Aucune carte présentée comme valide.">Non convergé</option>
+<option data-text="Le service de fond de carte est indisponible. Les champs et les courbes restent locaux.">Hors ligne</option>
+</select></label></div>
+<h1>Où arrive l’onde de rupture ?</h1>
+<aside aria-live="polite" hidden></aside>
+<div id="reference">
+<section><h2>Carte et temps</h2><p>A · Référence. Hauteur en m ou vitesse en m/s, maxima sur 3 h. Le curseur parcourt 181 instants et signale les interpolations.</p></section>
+<section><h2>Sondes et section</h2><p>Comparer les hauteurs au pont, au bourg et dans la plaine, puis le débit à la section du défilé. Coupe et profil en long au même instant.</p></section>
+<section><h2>Diagnostic</h2><p>Fond du lit supposé. Un avertissement de lame mince sur forte pente. Les 300 m après l’ouvrage et la pente sont hors domaine.</p></section>
+<div class="actions">
+<a href="compare.html">Comparer avec B</a>
+<a href="evidence.html">Lire les preuves</a>
+<a href="plan.html">Vue plane légère</a>
+</div></div>
+<footer>Structure de lecture seule · P1 étape 5, P2 étape 9<br>F-STU-004 F-STU-005 F-STU-006 F-STU-007 F-STU-009 F-QUA-006</footer>
+</main>
+</body>
+</html>

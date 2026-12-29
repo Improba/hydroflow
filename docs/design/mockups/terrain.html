@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hydroflow:lignes" content="F-PRJ-004 F-PRJ-005 F-PRJ-006 F-PRJ-007 F-PRJ-008 F-DIS-002">
+<meta name="hydroflow:parcours" content="P2 étape 2, P2 étape 4, P4 étape 2">
+<title>Terrain · Structure du studio</title>
+<link rel="stylesheet" href="structure.css">
+<script defer src="structure.js"></script>
+</head>
+<body>
+<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
+<nav aria-label="Écrans du studio">
+<a href="index.html">01 &nbsp; Accueil</a>
+<a aria-current="page" href="terrain.html">02 &nbsp; Terrain</a>
+<a href="checks.html">03 &nbsp; Contrôle</a>
+<a href="queue.html">04 &nbsp; File des calculs</a>
+<a href="results.html">05 &nbsp; Résultats</a>
+<a href="compare.html">06 &nbsp; Variantes</a>
+<a href="evidence.html">07 &nbsp; Qualité et limites</a>
+<a href="local.html">08 &nbsp; Scène locale</a>
+<a href="plan.html">09 &nbsp; Vue plane légère</a>
+</nav>
+<main>
+<div class="bar"><strong>02 / 09 · Terrain</strong>
+<label>État à examiner <select>
+<option>Vue de référence</option>
+<option data-text="Aucun relief. Importer un fichier d’altitudes ou choisir une source publique.">Vide</option>
+<option data-text="Lecture du fichier en cours. Les zones sans valeur seront indiquées à la fin de la lecture.">Chargement</option>
+<option data-text="Il manque 0,6 % de l’emprise au niveau de la retenue. Cette zone reste hors calcul.">Partiel</option>
+<option data-text="La référence des altitudes manque. Indiquer son origine et son unité avant de poursuivre.">Échec</option>
+<option data-text="Aucun calcul à cette étape. La convergence ne s’applique pas au relevé.">Non convergé</option>
+<option data-text="Fond de carte désactivé. Choisir le relief local ou importer un fichier.">Hors ligne</option>
+</select></label></div>
+<h1>Que sait-on du fond du lit ?</h1>
+<aside aria-live="polite" hidden></aside>
+<div id="reference">
+<section><h2>Relevé mesuré</h2><p>Laser aérien de 2024 sous licence ouverte. Pas de 1 m ramené à 4 m par moyenne. Retenue sans relevé sur 0,6 % de la zone, exclue du calcul.</p></section>
+<section><h2>Fond supposé</h2><p>L’utilisateur a choisi un lit creusé de 1,8 m sous la surface. Le relevé ne traverse pas l’eau. La carte et chaque résultat le rappellent.</p></section>
+<section><h2>Emprise et repères</h2><p>9,6 km sur 6 km. Trois sondes et une section dans le défilé. Import local ou source publique après accord explicite.</p></section>
+<div class="actions">
+<a href="checks.html">Contrôler l’étude</a>
+<a href="evidence.html">Voir la provenance</a>
+</div></div>
+<footer>Structure de lecture seule · P2 étape 2, P2 étape 4, P4 étape 2<br>F-PRJ-004 F-PRJ-005 F-PRJ-006 F-PRJ-007 F-PRJ-008 F-DIS-002</footer>
+</main>
+</body>
+</html>
