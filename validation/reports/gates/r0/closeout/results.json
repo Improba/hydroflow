@@ -1,0 +1,72 @@
+{
+  "revision": "09882eca743e4311abe40e81468f222a53fb0cc8",
+  "lock_sha256": "f1b1f5ee7e28e17c3fc881e23391e66ae45d3d9159b13af54c2745f69b68b968",
+  "readme_sha256": "620597f0333fc7c4bb14ffe62936b8ff95e3cadeca5781ed3bc02d8ff12b1bf9",
+  "rubric_sha256": "45359ee282c4f9b7133b056716460e924de47ac9a134a097171cd6ca66621b28",
+  "profiles": {
+    "smoke": {
+      "waiting-engine": 19
+    },
+    "rapide": {
+      "waiting-engine": 24
+    },
+    "standard": {
+      "waiting-engine": 27,
+      "draft-not-counted": 2
+    },
+    "etendu": {
+      "waiting-engine": 28,
+      "draft-not-counted": 5
+    },
+    "campagne": {
+      "waiting-engine": 28,
+      "draft-not-counted": 5
+    }
+  },
+  "ci_steps_ms": {
+    "Format": 36,
+    "Length": 48,
+    "Documentation": 714,
+    "Secrets": 28,
+    "Controls": 6703,
+    "Corpus": 478
+  },
+  "python_tests": 88,
+  "rust_tests": 228,
+  "data_check": "Conformes : 39, téléchargés : 0, en échec : 0.",
+  "synthesis": [
+    "d0e4319 deferral lines [7, 18, 25]",
+    "9d7b803 deferral lines [7, 18, 25]",
+    "local deferral lines [0, 0, 0]",
+    "D0: 10 baseline items, 14 agent-days, 14 calendar days",
+    "D1: 10 baseline items, 15 agent-days, 21 calendar days",
+    "D2: 11 baseline items, 28 agent-days, 28 calendar days"
+  ],
+  "residuals": [
+    "OK | residual_stoker.py",
+    "OK | residual_ritter.py",
+    "OK | residual_bump.py",
+    "OK | residual_macdonald.py",
+    "OK | residual_uniform_flow.py",
+    "OK | residual_friction_decay.py",
+    "OK | residual_thacker_planar.py",
+    "OK | residual_thacker_radial.py",
+    "OK | residual_simple_wave.py",
+    "OK | empreintes CSV"
+  ],
+  "reference_output_sha256": "adfcc00b3fb12d0d2662282b38efccbd499260a8c3e19c2b35328231ac5fcd51",
+  "steep_bed": [
+    "L03 50 cells. Ceiling 7.2e-05 m², signed margins +2.44372e-05, -0.00317396, -0.00010281, -0.00376899, -8.41296e-05",
+    "L03 100 cells. Ceiling 3.9e-05 m², signed margins +1.35756e-05, -0.00250466, -4.80543e-05, -0.0026843, -0.000173743",
+    "L03 200 cells. Ceiling 2e-05 m², signed margins +6.78359e-06, -0.00165289, -2.34231e-05, -0.00169759, -0.000449129",
+    "L03 400 cells. Ceiling 1.1e-05 m², signed margins +4.25114e-06, -0.000897336, -1.06829e-05, -0.00091227, -0.000607936",
+    "L03 800 cells. Ceiling 5.2e-06 m², signed margins +1.78822e-06, -0.000421456, -5.63393e-06, -0.000427823, -0.000426376",
+    "L04 nominal. Terminal error 6.16729e-13, stepwise residual 2.26046e-14. bound plus arithmetic margin 9.22197e-12",
+    "L04 audusse. Terminal error 0.841887, stepwise residual 0.846665. bound plus arithmetic margin 9.19755e-12"
+  ],
+  "reading_scores": {
+    "a": 10,
+    "b": 10,
+    "c": 10
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "lock_checked": true,
+  "l08": {
+    "bound_a11_case_sha256": "0f3fb5d0e97a1a6778ad3c1de72fe42fbe7a0880326c61056436284508405f4b",
+    "bound_a11_initializer_sha256": "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77",
+    "a11_reference_sha256": [
+      "d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167"
+    ],
+    "state_bytes": 240000,
+    "synthetic_thread_counts": [
+      1,
+      2,
+      8
+    ],
+    "equal": {
+      "sha256": {
+        "1": "b080b49c233ca8e95929c61b10eb5096e7f9b5657c0bd50df529c6cf4ba5ac3b",
+        "2": "b080b49c233ca8e95929c61b10eb5096e7f9b5657c0bd50df529c6cf4ba5ac3b",
+        "8": "b080b49c233ca8e95929c61b10eb5096e7f9b5657c0bd50df529c6cf4ba5ac3b"
+      },
+      "mismatch_count": 0
+    },
+    "signed_zero_flip": {
+      "sha256": {
+        "1": "b080b49c233ca8e95929c61b10eb5096e7f9b5657c0bd50df529c6cf4ba5ac3b",
+        "2": "b080b49c233ca8e95929c61b10eb5096e7f9b5657c0bd50df529c6cf4ba5ac3b",
+        "8": "fa2baed3eba4445a86c11167b86e50bfa1afb94a4b87cb89911e22366e6445ba"
+      },
+      "mismatch_count": 1
+    },
+    "both_candidates_changed": {
+      "sha256": {
+        "1": "b080b49c233ca8e95929c61b10eb5096e7f9b5657c0bd50df529c6cf4ba5ac3b",
+        "2": "2712ade3a35715c4ce15889bd7b4021e5d5529edc32248728262aa42ba7d4d5b",
+        "8": "fa2baed3eba4445a86c11167b86e50bfa1afb94a4b87cb89911e22366e6445ba"
+      },
+      "mismatch_count": 2
+    },
+    "negative_controls": {
+      "changed_case_file": "A11 file digest mismatch",
+      "missing_worker_count": "missing or extra requested count",
+      "extra_worker_count": "missing or extra requested count",
+      "wrong_effective_count": "requested and effective thread counts differ",
+      "incorrect_final_time": "run binding mismatch",
+      "different_build": "run binding mismatch",
+      "truncated_buffer": "invalid state length",
+      "shared_nan": "nonfinite final state",
+      "shared_positive_infinity": "nonfinite final state",
+      "shared_negative_infinity": "nonfinite final state"
+    }
+  }
+}

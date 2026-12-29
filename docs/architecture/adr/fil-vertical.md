@@ -1,6 +1,6 @@
 # Sizing the first example with the vertical slice
 
-**Proposed for R0.** What will it cost to simulate a dam-break wave on present-day terrain?
+**Accepted as R0 sizing evidence.** What will it cost to simulate a dam-break wave on present-day terrain?
 
 The [CPU report](../../../validation/reports/gates/r0/fil-vertical.json) covers the disposable
 first-order kernel on the Reyran. A hypothetical reservoir drains into an initially dry gorge.

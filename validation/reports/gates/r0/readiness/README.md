@@ -90,4 +90,4 @@ Codex ran this check against the case bytes identified in the JSON. It copies do
 validation into a disposable archive, checks the baseline and changes only the 28 status fields
 there. Archive mode omits Git tracking checks. The unchanged lock exposes the consequences of
 promotion. Neither run executes an engine, qualifies cached external files or supplies review
-approval. The normative requirements are in the [R0 plan](../../../../../docs/plans/r0.md) and protocol.
+approval. The normative requirements are in the [R0 plan](../../../../../docs/plans/archive/r0.md) and protocol.

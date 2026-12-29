@@ -5,7 +5,7 @@ proves = "The minimum observed order over both adjacent grid pairs reaches the t
 family = "convergence-order"
 class = "non-negotiable"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "bc-wall"]
 

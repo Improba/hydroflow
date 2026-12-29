@@ -5,7 +5,7 @@ proves = "The flow reaches a stationary jump downstream of the bump. Its locatio
 family = "error-level"
 class = "pre-registered"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "bc-wall", "bc-discharge", "bc-level"]
 

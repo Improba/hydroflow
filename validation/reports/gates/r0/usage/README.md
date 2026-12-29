@@ -43,6 +43,6 @@ checks rendering and synchronisation. Neither trial covers human usability.
   and on the edge of an excluded area. Do not infer this from distance alone.
 - Recheck access to diagnostics, the bed source record and explicit acceptance of
   assumptions before launch. The final review lists the remaining minor findings.
-- Follow the three-iteration limit in the [product plan](../../../../../docs/plans/r0-produit.md).
+- Follow the three-iteration limit in the [product plan](../../../../../docs/plans/archive/r0-produit.md).
   Carry the blocker into the next review. Obtain an independent second provider
   for both the screen critique and the README. No approval is implied.

@@ -5,7 +5,7 @@ proves = "The closed basin conserves volume and stays nonnegative through one pe
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "wet-dry", "bc-wall"]
 

@@ -5,7 +5,7 @@ proves = "Measures convergence of depth and both discharges when bed forces bala
 family = "convergence-order"
 class = "non-negotiable"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "bc-wall"]
 

@@ -1,6 +1,6 @@
 # Hydraulic simulation on a GPU
 
-**Proposed for R0.** Which precision and grid traversal options should proceed to D5?
+**Accepted for further research in D5.** Which precision and grid traversal options should proceed to D5?
 
 The [GPU report](../../../validation/reports/gates/r0/gpu.json) compares single and double
 precision on a laptop GPU with a third approach that stores depth as integers and computes

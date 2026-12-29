@@ -1,0 +1,14 @@
+HydroFlow aims to help engineers study where floodwater goes, how deep it gets, and when it arrives. Its audience is engineers planning offline flood studies, such as comparing conditions around a village, bridge, or dam. An engineer supplies ground heights and descriptions of how much water enters and leaves the area over time. The project plans to calculate water movement using published laws of physics, check results against known cases, and identify sources, assumptions, and limits. It is still in development, has no installable product yet, and is unsuitable for live warnings, safety decisions, or regulatory approval.
+
+1. Engineers would use HydroFlow to study floodwater movement, including its spread, depth, timing, and differences between scenarios.
+2. The engineer supplies ground heights and descriptions of how much water enters and leaves the area over time.
+3. A graph of water depth over time, beginning before arrival, would show when the water reaches the bridge.
+4. Change the incoming water in a variant, while keeping the original study unchanged, then compare the results.
+5. The physics calculation supplies the numbers, using published laws of physics; it would run on the engineer's computer.
+6. It requires calculating the whole valley and then repeating the calculation in finer detail around the narrow passage.
+7. Programs would check that the water adds up and compare answers with cases whose results are already known. Software agents would inspect the evidence and try the instructions, while the physics calculation supplies all numbers.
+8. Look for each result's data sources, assumptions, and limits.
+9. No. HydroFlow is for offline studies and is unsuitable for live warnings, safety decisions, or regulatory approval.
+10. A reader can explore a study using fictional data through example screens in a local project copy and browser. The screens describe planned workflows, including a dam-breaking example and scenario comparison, but cannot run calculations or show real results.
+
+Unfamiliar terms introduced before their definition: none.

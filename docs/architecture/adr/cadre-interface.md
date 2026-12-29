@@ -1,6 +1,6 @@
 # Choosing the UI framework
 
-E0 proposal for O4. Independently reviewed for planning at `8822827`. No second provider was available.
+E0 accepted for O4. Independently reviewed for planning at `8822827`. No second provider was available.
 
 **Proposal.** Start with a new Vue 3 screen and keep maps, the clock and plots in
 framework-independent modules. Build on the team's Vue experience.

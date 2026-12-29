@@ -1,6 +1,6 @@
 # Storing and exchanging fields
 
-E3 proposal for O5. GPT-6.2 Sol approved the figures and controls in a focused review.
+E3 accepted for O5. GPT-6.2 Sol approved the figures and controls in a focused review.
 No second provider was available.
 
 **Question.** Can engineers read a field written in Rust with their existing tools?

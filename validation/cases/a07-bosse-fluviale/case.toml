@@ -5,7 +5,7 @@ proves = "From rest, the flow reaches the subcritical steady solution with presc
 family = "error-level"
 class = "pre-registered"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "bc-wall", "bc-discharge", "bc-level"]
 

@@ -5,7 +5,7 @@ proves = "A collapsing water column over a rough dry bed with friction conserves
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "wet-dry", "manning", "bc-wall"]
 

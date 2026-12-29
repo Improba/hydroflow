@@ -5,7 +5,7 @@ proves = "A grid-aligned emergent footprint stays dry and at zero discharge in m
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "rapide"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "wet-dry", "bc-wall"]
 

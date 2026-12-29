@@ -5,7 +5,7 @@ proves = "Depth stays nonnegative and exchanging the coordinate axes preserves f
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "wet-dry", "bc-wall"]
 

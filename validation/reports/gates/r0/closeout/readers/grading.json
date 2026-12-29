@@ -1,0 +1,79 @@
+{
+  "rubric_version": 2,
+  "readers": {
+    "a": {
+      "complete_question_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "score": 10,
+      "summary_sentences": 5,
+      "summary_ideas_missing": [
+        "Published physical laws and checks against known cases are not mentioned in the summary."
+      ],
+      "explicit_misconceptions": [],
+      "undefined_terms": [],
+      "issues": [],
+      "decision": "pass",
+      "rationale": "All ten answers are complete, the summary has five sentences, and no misconceptions or unfamiliar terms are reported."
+    },
+    "b": {
+      "complete_question_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "score": 10,
+      "summary_sentences": 5,
+      "summary_ideas_missing": [
+        "The summary does not describe the required ground and water inputs, published physical laws, or checks and result records."
+      ],
+      "explicit_misconceptions": [],
+      "undefined_terms": [],
+      "issues": [],
+      "decision": "pass",
+      "rationale": "All ten answers are complete, the summary has five sentences, and no misconceptions or unfamiliar terms are reported."
+    },
+    "c": {
+      "complete_question_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "score": 10,
+      "summary_sentences": 5,
+      "summary_ideas_missing": [
+        "The summary does not mention comparing alternatives or fictional example screens."
+      ],
+      "explicit_misconceptions": [],
+      "undefined_terms": [],
+      "issues": [],
+      "decision": "pass",
+      "rationale": "All ten answers are complete, the summary has five sentences, and no misconceptions or unfamiliar terms are reported."
+    }
+  },
+  "overall_decision": "pass",
+  "overall_rationale": "Each reader meets the stated score, misconception, undefined-term, and sentence-count thresholds. Reader model independence and model sizes cannot be established from the supplied responses."
+}

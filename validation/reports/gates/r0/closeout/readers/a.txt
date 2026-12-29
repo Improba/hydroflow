@@ -1,0 +1,14 @@
+HydroFlow is being developed to help engineers study where floodwater goes, how deep it gets, and when it arrives. Engineers would supply ground heights and water flows over time, then use their own computers to calculate flooding and compare scenarios. The project is intended for offline studies, with results that identify their data sources, assumptions, and limits. It is unsuitable for live warnings, safety decisions, or regulatory approval. There is no product to install yet, and the example screens use fictional data to show the planned workflow without running calculations or displaying real results.
+
+1. Engineers would use HydroFlow to study where floodwater spreads, how deep it gets, and when it reaches places such as a bridge.
+2. The engineer supplies ground heights and describes how much water enters and leaves the area over time.
+3. Look at a graph of water depth over time at the bridge and find the first point where the depth rises above zero.
+4. Copy the study, change the input you want to test, such as the incoming flow, and hold the other inputs and assumptions fixed. Keep the original study for comparison.
+5. The numbers should come from a calculation based on published laws of physics, running on the engineer’s computer.
+6. The engineer would have to repeat the calculation in finer detail around the narrow passage.
+7. Programs would check that the water entering, leaving, and remaining in the area adds up and compare answers with cases that have known results. Software agents would inspect the evidence and try the instructions. The physics calculation supplies all the numbers.
+8. Look for the data sources, assumptions, and limits of the result.
+9. No. HydroFlow is intended for offline studies and is unsuitable for live warnings, safety decisions, or regulatory approval.
+10. A reader can open the example screens from a local copy of the project and walk through a fictional dam break study. They can review the river bed assumption and study conditions, see which graph would show when water reaches the bridge, and compare the original study with a variant to see what changed at the dam.
+
+Unfamiliar terms introduced before their definition: none.

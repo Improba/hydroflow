@@ -5,7 +5,7 @@ proves = "With Manning friction and a variable bed, the flow maintains the MacDo
 family = "error-level"
 class = "pre-registered"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "manning", "bc-wall", "bc-discharge", "bc-level"]
 

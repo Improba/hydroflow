@@ -3,7 +3,7 @@
 This document defines HydroFlow. It lists every feature, whether delivered or prospective, and records its status. It is the authoritative product reference. `README.md` explains the project's purpose and audience, `AGENTS.md` sets repository contribution rules, and the rest of `docs/` provides detail.
 
 - **Location** `docs/PRODUCT.md`.
-- **Last updated** 29 December 2026, with R0 synthesis choices and their limits.
+- **Last updated** 29 December 2026, with R0 closeout decisions and D0 entry.
 - **Product state** Development has yet to begin. This document describes the intended product through the alpha release.
 - **Name** HydroFlow is a working name to verify before any external demonstration.
 
@@ -61,7 +61,7 @@ This section sets the direction. Catalogue statuses govern what can enter develo
 
 The priorities are the speed of the best published codes, evidence anyone can reproduce on their own machine, and minimal steps from terrain to comparison. The solver comes first. Visual effects must be supported by computations at the corresponding level of detail.
 
-**Scientific ambition.** One mathematical model represents flow at both large and small scales with adaptive accuracy. The user selects an accuracy target in place of a 1D, 2D, or 3D model. The tool proposes, displays, and justifies areas for refinement, which the engineer approves or adjusts. It reports the estimated error and the domain where that estimate is reliable. After a shock such as a dam-break front, the product identifies where the error estimate cannot be guaranteed. R0 investigates feasibility. The first solver remains 2D, and the milestones below can proceed while preserving room for this approach.
+**Scientific ambition.** One mathematical model represents flow at both large and small scales with adaptive accuracy. The user selects an accuracy target in place of a 1D, 2D, or 3D model. The tool proposes, displays, and justifies areas for refinement, which the engineer approves or adjusts. It reports the estimated error and the domain where that estimate is reliable. After a shock such as a dam-break front, the product identifies where the error estimate cannot be guaranteed. R0 established the starting research tests. The first solver remains 2D, and the milestones below can proceed while preserving room for this approach.
 
 **Waves.** The product should ultimately simulate all three types below, in order. Research can change the method while preserving the goal.
 
@@ -181,7 +181,7 @@ The 2D model simulates water over terrain assuming hydrostatic pressure. Vertica
 | F-2D-005 | Represent weirs, gates, and bridges using hydraulic laws. | under consideration | D5 | Interface, CLI |  |  |
 | F-2D-006 | Run a finer local area in the same study using nested blocks driven by the overall simulation, with a transfer balance. | under consideration | D3 | Interface, CLI |  |  |
 | F-2D-007 | Use an unstructured or adaptive mesh. | under consideration | unscheduled | Interface, CLI |  |  |
-| F-2D-008 | Simulate a long wave from a dam break, flash flood, or tsunami inundation, including its front, arrival time, and peak depth (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Wet-bed and dry-bed dam-break cases pass. Retain one case with measurements regardless of outcome | `docs/science/models/` |
+| F-2D-008 | Simulate a long wave from a dam break, flash flood, or tsunami inundation, including its front, arrival time, and peak depth (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Wet-bed and dry-bed dam-break cases pass. Retain a qualified transient measurement comparison regardless of outcome | `docs/science/models/` |
 
 ### 4.3. 1D model and nesting
 
@@ -228,7 +228,7 @@ The multilayer model extends 2D to short waves (D4a). Local 3D covers breaking w
 
 ### 4.6. Studio and visualisation
 
-The Studio is HydroFlow's single interface. Its design combines the Relief terrain view with the Instrument approach to study controls and results. A persistent manual control lets users choose Plan or Relief at any time. Rendering, UI framework, and plotting library choices remain open (section 6). The catalogue describes the capabilities they must support.
+The Studio is HydroFlow's single interface. Its design combines the Relief terrain view with the Instrument approach to study controls and results. Plan opens first. A persistent manual control lets users choose Plan or Relief at any time while keeping the same run and readings. Section 6 records the rendering, UI framework and plotting choices and their verification conditions.
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
@@ -239,7 +239,7 @@ The Studio is HydroFlow's single interface. Its design combines the Relief terra
 | F-STU-005 | Scrub through time with a slider and animate the results. Label any display interpolation. | planned | D2 | Interface | End-to-end test | `docs/design/` |
 | F-STU-006 | Read plots synchronised with the map and timeline, showing depth and velocity at a point or discharge through a section. | planned | D2 | Interface | Plots match exported series | `docs/design/` |
 | F-STU-007 | Draw a cross-section and a longitudinal profile. | planned | D2 | Interface | End-to-end test | `docs/design/` |
-| F-STU-008 | Switch between a lightweight Plan view and Relief at any time. Open in Plan. Keep the same run, time, variables and probes. Label the physics separately from the terrain view. | under consideration | D2 | Interface | Switch both ways without changing any reading in D2-5 and D2-7 | [Reviewed mockups](design/mockups/README.md) |
+| F-STU-008 | Switch manually between a lightweight Plan view and Relief at any time. Open in Plan. Keep the same run, time, variables and probes. Label the physics separately from the terrain view. | planned | D2 | Interface | Switch both ways without changing any reading in D2-5 and D2-7 | [Reviewed mockups](design/mockups/README.md) |
 | F-STU-009 | Display a map of peak depth and velocity over the run. | planned | D2 | Interface | Map matches maxima computed from the exported fields | `docs/design/` |
 | F-STU-010 | Display a basemap from an external service that can be turned off in one action. | planned | D2 | Interface | Test that the Studio is usable with the service disabled | `docs/design/` |
 | F-STU-011 | Render photorealistic water. | excluded | none |  |  | Section 5 |
@@ -322,7 +322,7 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 
 ### 4.13. Adaptive-accuracy model
 
-The scientific goal in section 1.5 is a single model for large and small scales. R0 studies feasibility. Keep the research active alongside areas 4.2 to 4.4. Use the hydrostatic 2D result as the reference limit for a [multilayer candidate](science/precision-adaptable.md). Check conservation, shear, pressure and wave reflection before using local enrichment. A view change never changes the physics. Product support for adaptive accuracy still requires evidence.
+Continue the research on a single model for large and small scales alongside areas 4.2 to 4.4. Use the hydrostatic 2D result as the reference limit for a [multilayer candidate](science/precision-adaptable.md). Check conservation, shear, pressure and wave reflection before using local enrichment. A view change never changes the physics. Product support for adaptive accuracy still requires evidence.
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
@@ -365,18 +365,18 @@ These exclusions were recorded on 29 December 2026 so agents can refer to them w
 
 ## 6. Open questions
 
-The [R0 synthesis](plans/r0.md#13-closeout) records planning choices, pending evidence and conditions for reopening each choice. While a question is open, the associated rows specify the required capability and leave the implementation open. Decisions that commit the company externally (Q11) belong to the project owner.
+The [R0 closeout](plans/archive/r0.md#13-closeout) records planning choices, evidence and exceptions. While a question is open, the associated rows specify the required capability and leave the implementation open. Decisions that commit the company externally (Q11) belong to the project owner.
 
 | ID | Question | Features | When |
 |---|---|---|---|
-| Q1 | Combine Instrument and Relief. Plan opens first. The engineer selects either view. Keep probe applicability visible and withhold unsupported differences. | `planned` Studio rows | R-SYN choice. Confirm F-STU-008 at the gate |
+| Q1 | Combine Instrument and Relief. Plan opens first. The engineer selects either view manually. Keep probe applicability visible and withhold unsupported differences. | F-STU-008 and the related Studio rows | Project owner decision for [D2-5 and D2-7](plans/d2.md#5-work-items) |
 | Q2 | Use a fictional dam-break wave for the public-data study. Keep the offline tutorial synthetic. | F-PRJ-003, F-PRJ-005 | [Demonstrator](architecture/adr/0012-demonstrator.md) |
 | Q3 | Use present-day Reyran terrain unchanged. Test a lowered bed, varied roughness, the A8 crossing and sea level. Quimperlé is a conditional fallback. | F-PRJ-003, F-PRJ-006 | [Site assessment](data/sites.md), recheck in D1 and D2 |
 | Q4 | Use Vue 3, TypeScript and Vite, MapLibre GL JS with deck.gl in Plan, three.js for local scenes and relief, and uPlot for curves. | F-STU-002 to F-STU-010 | [D2 trials and limits](plans/d2.md#4-selected-parameters-and-sizing) |
 | Q5 | Use Zarr v3 with unsharded gzip chunks per variable and external hashes. | F-CMP-004, F-API-003 | [Field format](architecture/adr/format-champs.md), verify in D0 |
 | Q6 | Phase order after D2. The decision on 29 December 2026 put D5 (GPU) ahead of D3 (1D), followed by D6, D4a, and D4b. Placement of local refinement (F-2D-006) within D3 remains open. | Areas 4.3 to 4.5 and 4.12 | May be revised at each phase start |
 | Q7 | Mesh after D1. The default is a uniform grid until measurements show otherwise. | F-2D-006, F-2D-007 | Reopen with a trial if the demonstrator proves infeasible |
-| Q8 | GPU acceleration library and accuracy, to be evaluated in a bounded trial. An initial trial in R0 could replace CAP-1 estimates with measurements. | F-EXE-009 | R0 trial, decision at the start of D5 |
+| Q8 | Evaluate GPU acceleration libraries and precision in a bounded trial. The [R0 GPU trial](architecture/adr/calcul-gpu.md) informs the candidate selection. | F-EXE-009 | Decide at D5 entry |
 | Q9 | Trial on a real cluster. The default is evidence from a local scheduler, with a real cluster subject to the project owner's decision. | F-EXE-007 | No deadline |
 | Q10 | Operating systems supported by the desktop application and installer signing. | F-DIS-003, F-DIS-004 | Before D6 |
 | Q11 | Licence, public or private repository, and public product name. | Entire product | Before any external demonstration |

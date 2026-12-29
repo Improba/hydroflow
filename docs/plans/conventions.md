@@ -15,7 +15,7 @@
 | [Progress tracker](etat.md) | One row per work item in an open phase |
 | [Decisions](decisions.md) | Decisions (T), defaults (V), reserved decisions (X), and open questions for trials (O), referenced by identifier |
 | [S0](archive/s0.md) | Repository foundations, closed plan |
-| [R0](r0.md), [R0 trials](r0-essais.md), [R0 product](r0-produit.md) | Consolidation of science, validation, data, and synthesis, plus technical trials, product, and mockups |
+| [R0](archive/r0.md), [R0 trials](archive/r0-essais.md), [R0 product](archive/r0-produit.md) | Consolidation of science, validation, data, and synthesis, plus technical trials, product, and mockups. Closed plans |
 | [D0](d0.md) | Foundations |
 | [D1](d1.md) | 2D solver |
 | [D2](d2.md) | Studio and first study, forming the first demonstrator |
@@ -52,7 +52,7 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 | Order | Phase | Plan | Entry condition | Time cap |
 |---|---|---|---|---|
 | 1 | S0, repository foundations | [S0](archive/s0.md) | Project owner starts execution | One day (V2) |
-| 2 | R0, consolidation | [R0](r0.md) | S0 closed | Two one-week waves, then three days for synthesis and gate (V2) |
+| 2 | R0, consolidation | [R0](archive/r0.md) | S0 closed | Two one-week waves, then three days for synthesis and gate (V2) |
 | 3 | D0, foundations | [D0](d0.md) | R0 gate passed (V12) | 14 calendar days from entry (O10) |
 | 4 | D1, 2D solver | [D1](d1.md) | D0 closed. Corpus and thresholds frozen | 21 calendar days from entry (O10) |
 | 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Mockups and usability tasks reviewed | 28 calendar days from entry (O10) |
@@ -98,11 +98,12 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 | Plan | Status as of 29 December 2026 | Finalisation |
 |---|---|---|
 | S0 | `closed` on 29 December 2026 | Already closed |
-| R0 | `active` since 29 December 2026 | Already active |
-| D0, D1, D2 | `ready` | R-SYN planning inputs recorded. Each plan requires its own entry checks |
+| R0 | `closed` with exceptions on 29 December 2026 | [Closeout](archive/r0.md#13-closeout) |
+| D0 | `active` since 29 December 2026 | [Entry recorded](d0.md) |
+| D1, D2 | `ready` | R-SYN planning inputs recorded. Each plan requires its own entry checks |
 | C1, D3, D5, D6, D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
 
-The coordinator updates this table in the PR that changes plan status. R0 research is still open. Present design defaults as defaults, and identify unsettled values as open with when and where they will be decided.
+The coordinator updates this table in the PR that changes plan status. Present design defaults as defaults, and identify unsettled values as open with when and where they will be decided.
 
 ## 5. Common conventions
 
@@ -187,7 +188,7 @@ When the gate passes, the coordinator:
 
 1. Completes the plan's Closeout with evidence paths, retained failures, threshold changes, protected merges, file length exceptions, defaults used, ideas left `under consideration`, the phase cleanup report, and questions for the project owner.
 2. Updates `docs/PRODUCT.md` with delivered statuses and moves only features in the next phase's plan to `planned` (V11).
-3. Moves the plan to `archive/` and updates incoming links in the same PR, including this directory, the product reference, and the documentation index.
+3. Moves the plan and any companion plans to `archive/` and updates incoming links in the same PR, including this directory, the product reference, and the documentation index.
 4. Updates the table in section 4, the status table in section 1 of the guide, and the [progress tracker](etat.md) in the same PR. Finalises the next plan if it is an outline. When its entry conditions are satisfied, marks it `active` and records its start date in the header. Deadlines are calendar days from that date.
 5. Reports closeout to the project owner in the session that launched the work. The Closeout is the phase report and requires no response.
 

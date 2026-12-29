@@ -1,6 +1,6 @@
 # 0013. Time budgets through the first study
 
-**R-SYN choice for O10, subject to the gate.** Start each clock on phase entry.
+**Accepted at R0 for O10.** Start each clock on phase entry.
 Estimates include review. Allow time for integration, reruns and corrections.
 
 | Plan | Baseline items | Agent-days | Calendar cap |
