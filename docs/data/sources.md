@@ -17,6 +17,7 @@
 | Riverbed | **No open national source found.** Local datasets exist, including Brittany | Check each dataset | Depends on the dataset |
 | Land cover for estimating roughness | IGN OCS GE or CoSIA | Open Licence 2.0 | Licence reviewed. Access untested |
 | Coastal terrain and shallow bathymetry | Litto3D PACA 2015 (Shom) | Open Licence 2.0 | Licence reviewed. Access untested |
+| Laboratory free-surface and bed profiles | ROLLER v.2, University of Córdoba | CC BY 4.0 | Pinned ZIP members with offline workbook checks |
 
 ## 2. Conventions
 
@@ -86,12 +87,69 @@ RGE ALTI is the fallback under Open Licence 2.0 through layer `ELEVATION.ELEVATI
 |---|---|
 | `scripts/fetch_data.sh` | Retrieves and verifies the default datasets |
 | `scripts/fetch_data.sh reyran-gorge reyran-vallee` | Retrieves the two complementary datasets covering the whole valley |
-| `scripts/fetch_data.sh --check` | Checks the cache offline |
+| `scripts/fetch_data.sh --check [dataset ...]` | Checks selected datasets offline, or the default datasets when no name is supplied |
 | `scripts/fetch_data.sh --lint` | Checks the manifest only |
 | `scripts/fetch_data.sh --list` | Lists datasets and sizes |
 
 A matching checksum establishes file identity. Check the projection, type, extent and values of each terrain tile before adding it. For the Reyran, `data/tools/reyran_terrain.py` performs these checks. [Terrain report](../../validation/reports/gates/r0/terrain-reyran.json).
 
 Evaluate new hosts here before adding them to the allowlist in `scripts/fetch_data.py`.
+
+## 8. Córdoba flume measurements
+
+Both workbooks come from ROLLER v.2, DOI `10.5281/zenodo.10581318`. Credit Francisco Nicolás
+Cantero-Chinchilla and Óscar Castro-Orgaz (University of Córdoba), retain the CC BY 4.0 notice,
+and identify any changes when reusing the data. [Deposit](https://doi.org/10.5281/zenodo.10581318)
+· [Licence](https://creativecommons.org/licenses/by/4.0/)
+
+| Dataset | Pinned workbook in `Package1/` | Observations |
+|---|---|---|
+| `cordoba-jumps-zenodo-10581318` | `SCIDATA2024_SteadyExps_1_to_8_data.xlsx` | Eight steady hydraulic-jump profiles for M01 |
+| `cordoba-transient-zenodo-10581318` | `SCIDATA2024_UnsteadyExps_1_to_8_data.xlsx` | Eight transient experiments. Dam break 1 has spatial profiles at integer seconds |
+
+The main manifest records each workbook's byte count and SHA-256, with `archive_member`
+identifying its path inside the common archive. The standard fetcher checks the cached
+workbook offline. For acquisition, use the archived range verifier below. It checks the HTTP
+206 response, ZIP header, decoded length, CRC and SHA-256 for each workbook. Zenodo declares
+the full archive's MD5. The range verifier checks only the downloaded members.
+[R0 measurement qualification](../../validation/reports/gates/r0/measurements/README.md)
+
+From the repository root, select the directory containing the existing workbooks. To acquire
+them if absent, run the archived verifier without `--check` against that directory. It requests
+only the pinned members. With Python 3.11 or later, verify both originals before staging them
+and then check the staged files via the main manifest.
+
+```sh
+cordoba_originals=.work/measurements
+cordoba_cache=${DATA_CACHE:-data/cache}
+python3 -B validation/reports/gates/r0/measurements/verify_cordoba.py --check "$cordoba_originals"
+steady_cache="$cordoba_cache/data/cordoba-jumps-zenodo-10581318"
+transient_cache="$cordoba_cache/data/cordoba-transient-zenodo-10581318"
+mkdir -p "$steady_cache" "$transient_cache"
+cp "$cordoba_originals/SCIDATA2024_SteadyExps_1_to_8_data.xlsx" "$steady_cache/"
+cp "$cordoba_originals/SCIDATA2024_UnsteadyExps_1_to_8_data.xlsx" "$transient_cache/"
+scripts/fetch_data.sh --check --cache "$cordoba_cache" \
+  cordoba-jumps-zenodo-10581318 cordoba-transient-zenodo-10581318
+```
+
+The steady and transient records support separate comparisons. The transient workbook supports
+snapshot peaks and, where observations permit, arrival intervals. Its tabular sampling gives
+no subsecond arrival or continuous peak. Registration establishes source identity and reuse
+terms. Case qualification follows the [validation protocol](../science/protocol.md).
+
+### Replaying historical evidence
+
+The historical corpus check uses the exact pre-integration inputs from commit
+`79d2d4cf0688c93a1e3a948d4bf61265fa77de18`. Its manifest SHA-256 is
+`f75a9b2e6c052332d120d5fa0aafc488b6e55b6a13cd62b18c2e3481b2d3fe4b`, also recorded
+in the [site comparison](../../validation/reports/gates/r0/sites-comparaison.json).
+Replay that snapshot in an ignored directory to use the original checksums.
+
+```sh
+mkdir -p .work
+cordoba_baseline=$(mktemp -d .work/cordoba-baseline.XXXXXX)
+git archive 79d2d4cf0688c93a1e3a948d4bf61265fa77de18 | tar -x -C "$cordoba_baseline"
+python3 -B "$cordoba_baseline/validation/reports/gates/r0/corpus-review/verify.py"
+```
 
 See also [Malpasset and the Reyran Valley](malpasset.md), [field cases with measurements](cas-reels.md) and [candidate sites](sites.md).

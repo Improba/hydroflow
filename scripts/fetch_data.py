@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 # Un fichier ne vient que d'un producteur public instruit dans docs/data/sources.md.
 ALLOWED_HOSTS = {"data.geopf.fr"}
+ARCHIVE_HOSTS = {"zenodo.org"}
 DATASET_FIELDS = ("id", "title", "source", "license", "license_url", "attribution", "retrieved")
 FILE_FIELDS = ("path", "url", "bytes", "sha256")
 CHUNK = 1 << 20
@@ -42,19 +43,23 @@ class SameHostRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(request, response, code, message, headers, url)
 
 
-def url_error(url):
+def url_error(url, allowed_hosts=ALLOWED_HOSTS):
     try:
         parts = urlsplit(url)
     except ValueError:
         return "adresse mal formée"
     # L'autorité entière est comparée : ni port, ni identifiants.
-    if parts.scheme != "https" or parts.netloc not in ALLOWED_HOSTS:
+    if parts.scheme != "https" or parts.netloc not in allowed_hosts:
         return "adresse hors de la liste des producteurs autorisés"
     return None
 
 
 def is_text(value):
     return isinstance(value, str) and bool(value.strip())
+
+
+def is_relative_path(path):
+    return all(part not in ("", ".", "..") for part in path.split("/"))
 
 
 def file_errors(entry, seen):
@@ -76,7 +81,13 @@ def file_errors(entry, seen):
         errors.append("empreinte SHA-256 mal formée")
     if type(entry["bytes"]) is not int or entry["bytes"] <= 0:
         errors.append("taille invalide")
-    if reason := url_error(entry["url"]):
+    hosts = ALLOWED_HOSTS
+    if "archive_member" in entry:
+        hosts = ARCHIVE_HOSTS
+        member = entry["archive_member"]
+        if not is_text(member) or not member.isprintable() or "\\" in member or not is_relative_path(member):
+            errors.append("invalid archive member path")
+    if reason := url_error(entry["url"], hosts):
         errors.append(reason)
     return errors
 
@@ -206,6 +217,8 @@ def handle(entry, cache, check, opener, pause):
             return "present", None
         if check:
             return "failed", reason
+        if "archive_member" in entry:
+            return "failed", f"{reason}. Stage the archived member using docs/data/sources.md."
         try:
             fetch(entry, target, opener, pause)
         finally:
@@ -233,10 +246,11 @@ def run(arguments, opener=None, pause=1.0):
     if options.list:
         for dataset in datasets:
             size = sum(entry["bytes"] for entry in dataset["file"]) / 1e6
+            display_size = f"{size:.2f}" if size < 1 else f"{size:.0f}"
             mark = "par défaut" if dataset.get("default", False) else "sur demande"
-            print(f"{dataset['id']} : {len(dataset['file'])} fichiers, {size:.0f} Mo, {mark}")
+            print(f"{dataset['id']} : {len(dataset['file'])} fichiers, {display_size} Mo, {mark}")
         return 0
-    if opener is None:
+    if opener is None and not options.check:
         opener = urllib.request.build_opener(SameHostRedirect).open
     chosen = select(datasets, options.datasets)
     if not chosen:
