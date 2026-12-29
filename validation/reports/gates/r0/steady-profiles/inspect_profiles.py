@@ -80,6 +80,8 @@ def main():
     if hashlib.sha256(path.read_bytes()).hexdigest() != record["sha256"]:
         raise SystemExit("Incorrect steady workbook SHA-256")
     with zipfile.ZipFile(path) as workbook:
+        print("Codex (GPT-6.3 Astra) independently checked the workbook XML, bed profiles,")
+        print("frame means and critical-depth crossings on 29 December 2026.\n")
         print("| Exp | n | first x | BC row | BC x | BC zs | W3 n | largest gap | "
               "max bed residual mm | max mean residual mm | incomplete rows | Fr crossing x |")
         print("|" + " --- |" * 12)

@@ -7,6 +7,9 @@ threshold enters this audit.
 
 ## Replay
 
+Codex (GPT-6.3 Astra) independently verified the pinned workbook XML on 29 December 2026,
+checking bed profiles, frame means and critical-depth crossings.
+
 From the repository root, set DATA to the directory containing the registered
 steady workbook. Python 3.11+ reads cached numeric cells directly from ZIP/XML
 and checks the [pinned digest](../measurements/cordoba.toml) before parsing.

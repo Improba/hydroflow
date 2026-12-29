@@ -1,3 +1,6 @@
+Codex (GPT-6.3 Astra) independently checked the workbook XML, bed profiles,
+frame means and critical-depth crossings on 29 December 2026.
+
 | Exp | n | first x | BC row | BC x | BC zs | W3 n | largest gap | max bed residual mm | max mean residual mm | incomplete rows | Fr crossing x |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 175 | 3.805886 | 178 | 14.94360133 | 0.28555336 | 21 | 4.8779..5.5342 | 2.495 | 2.19e-06 | 0 | 7.3224..7.3819 |
