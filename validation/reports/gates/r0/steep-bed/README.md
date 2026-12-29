@@ -45,8 +45,9 @@ at vertices. Triangle integration projects affine depth to the exact
 Cartesian footprints. The input field is uniform and the output at time
 zero matches it. The default reconstruction retains the prescribed inlet
 depth and velocity at the final time in both axes on all five grids.
-It preserves the inlet discharge through the strip, but its depth error
-exceeds each candidate. Raising the ceilings to its error level would
+The largest relative difference between a final row-mean discharge and
+the prescribed inlet discharge is 8.40941e-5. Its depth error exceeds
+each candidate. Raising the ceilings to its error level would
 also accept both structural controls. Disabling the bed force entirely gives
 9.066e-3 m² on each grid. Review is needed for an oracle-based
 ceiling where the third-party output gives a discrepant comparison.
