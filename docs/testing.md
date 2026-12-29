@@ -68,7 +68,7 @@ aléatoire). Demander le produit de 23 par 17 suivi du contenu du fichier ou du 
 
 ## Contrôles sur chaque changement
 
-À la racine d'un clone Linux, avec Git 2.38+, Bash 5, Python 3.10+ et GNU `timeout`,
+À la racine d'un clone Linux, avec Git, Bash 5, Python 3.10+ et GNU `timeout`,
 lancer **`scripts/ci.sh`** avant de pousser. Ajouter d'abord les nouveaux fichiers
 à l'index Git. Le script lit les versions du répertoire de travail des fichiers suivis.
 GitHub exécute la même commande sur chaque PR et chaque poussée vers `main`, annule
@@ -243,18 +243,16 @@ Lister avec `scripts/clean.sh lot <identifiant>` ou `scripts/clean.sh phase`, pu
 ajouter `--apply` pour appliquer. Joindre le compte rendu à la PR ou à la clôture.
 L'estimation d'espace rendu ne couvre que les fichiers mesurés. Justifier chaque reste.
 
-Une branche de lot part quand sa fusion dans `main` sur `origin` est prouvée.
-Par ascendance d'abord : une branche sans commit propre, même tout juste créée, compte
-donc pour fusionnée. Sinon par le contenu, pour une fusion par écrasement : la branche
-a modifié des fichiers, et la fusionner dans `main` n'y changerait plus rien. Cette
-seconde preuve porte sur le contenu, pas sur la PR. Elle est refusée si un pilote de
-fusion est configuré ou si un sous-module est modifié. Son calcul peut laisser des
-objets Git sans référence, même en listage.
+Une branche de lot part quand sa fusion dans `main` sur `origin` est prouvée par
+ascendance. Une branche sans commit propre, même tout juste créée, compte donc pour
+fusionnée. Une fusion par écrasement ne laisse pas d'ascendance : la branche et son
+espace de travail restent en place, signalés, et se retirent à la main après contrôle
+de la PR.
 
 Lancer `phase --apply` en fin de phase seulement, quand aucun lot n'est en cours :
 cette portée retire aussi les objets Docker étiquetés et les branches de lot sans
 commit propre. Le listage de phase signale sans y toucher les espaces de travail hors
-de `.work/worktrees/` et les dossiers inconnus de `.work/`, comme le clone de porte.
+de `.work/worktrees/<lot>/` et les dossiers inconnus de `.work/`, comme le clone de porte.
 
 Le témoin local de la CI utilise un dépôt d'essai et simule Docker. Il vérifie la
 survie du travail modifié, des preuves, d'un fichier externe et d'un processus non

@@ -133,88 +133,33 @@ class GitCleanup(unittest.TestCase):
         self.assertNotIn(self.branch, self.git("branch", cwd=self.remote))
         self.assertFalse(self.clean().removed)
 
-    def squash(self, gitlink=False):
+    def test_squash_merge_is_kept_and_reported(self):
         (self.tree / "apport").write_text("contenu", encoding="utf-8")
         self.git("add", "apport", cwd=self.tree)
-        if gitlink:
-            (self.tree / "module").mkdir()
-            entry = "160000," + self.git("rev-parse", "HEAD") + ",module"
-            self.git("update-index", "--add", "--cacheinfo", entry, cwd=self.tree)
         self.git("commit", "-qm", "Apport", cwd=self.tree)
         self.git("merge", "--squash", self.branch)
         self.git("commit", "-qm", "Apport écrasé")
-        (self.root / "suite").write_text("autre lot", encoding="utf-8")
-        self.git("add", "suite")
-        self.git("commit", "-qm", "Suite")
         self.git("push", "origin", "main", self.branch)
+        self.preserved("non prouvée par ascendance")
 
-    def test_squash_merged(self):
-        self.squash()
-        ancestry = subprocess.run(["git", "merge-base", "--is-ancestor", self.branch, "main"], cwd=self.root)
-        self.assertEqual(ancestry.returncode, 1)
-        preview = self.clean(apply=False)
-        self.assertFalse(preview.skipped)
-        self.assertEqual(len(preview.removed), 1)
-        self.assertTrue(self.tree.exists())
-        self.clean()
-        self.assertFalse(self.tree.exists())
-        self.assertNotIn(self.branch, self.git("branch"))
-        self.assertNotIn(self.branch, self.git("branch", cwd=self.remote))
-        self.assertEqual((self.root / "apport").read_text(encoding="utf-8"), "contenu")
-
-    def test_squash_then_new_work(self):
-        self.squash()
-        (self.tree / "apport").write_text("travail postérieur", encoding="utf-8")
-        self.git("commit", "-qam", "Après la fusion", cwd=self.tree)
-        self.git("push", "origin", self.branch)
-        self.preserved("non prouvée")
-
-    def test_squash_then_main_rewrites(self):
-        self.squash()
-        (self.root / "apport").write_text("réécrit sur main", encoding="utf-8")
-        self.git("commit", "-qam", "Réécriture")
-        self.git("push", "origin", "main")
-        self.preserved("non prouvée")
-
-    def test_squash_with_merge_driver(self):
-        self.squash()
-        self.git("config", "merge.garder.driver", "true")
-        self.preserved("pilote de fusion configuré")
-
-    def test_squash_with_submodule(self):
-        self.squash(gitlink=True)
-        self.preserved("sous-module modifié")
-
-    def test_squash_then_local_commit_during_removal(self):
-        self.squash()
-        late = []
-
-        def intervene(report, name, callback):
-            # Le commit arrive après le retrait de l'espace de travail, avant celui de la branche.
-            real = cleanup_git.git
-
-            def git(root, *args):
-                if args[0] == "update-ref":
-                    self.git("branch", "-f", self.branch, self.git("commit-tree", "-m", "Tardif",
-                                                                   self.git("rev-parse", "HEAD^{tree}")))
-                    late.append(self.git("rev-parse", self.branch))
-                return real(root, *args)
-
-            with patch.object(cleanup_git, "git", git):
-                callback()
-
-        with patch.object(Report, "remove", intervene), self.assertRaisesRegex(ValueError, "update-ref"):
-            self.clean()
-        self.assertEqual(self.git("rev-parse", self.branch), late[0])
-        self.assertIn(self.branch, self.git("branch", cwd=self.remote))
-
-    def test_phase_reports_unmanaged_tree(self):
-        self.git("worktree", "add", "-qb", "feat/voisin", str(self.root / "voisin"))
+    def test_phase_reports_unmanaged_trees(self):
+        outside = [self.root / "voisin", self.root / ".work" / "ailleurs"]
+        for number, path in enumerate(outside):
+            self.git("worktree", "add", "-qb", f"feat/voisin{number}", str(path))
         report = self.clean(None, apply=False)
-        self.assertIn("hors de .work/worktrees", report.skipped["espace de travail voisin (feat/voisin)"])
-        self.assertNotIn("espace de travail voisin (feat/voisin)", self.clean("A", apply=False).skipped)
-        self.assertTrue((self.root / "voisin").exists())
-        self.assertEqual(sum(name.startswith("espace de travail") for name in report.skipped), 1)
+        for number, path in enumerate(outside):
+            self.assertIn("hors de", report.skipped[f"espace de travail {path} (feat/voisin{number})"])
+        self.assertFalse(any(name.startswith("espace de travail") for name in self.clean("A", apply=False).skipped))
+        self.assertTrue(all(path.exists() for path in outside))
+
+    def test_phase_reports_tree_in_place_of_managed_folder(self):
+        self.git("worktree", "remove", str(self.tree))
+        managed = self.root / ".work" / "worktrees"
+        managed.rmdir()
+        self.git("worktree", "add", "-qb", "feat/voisin", str(managed))
+        report = self.clean(None, apply=False)
+        self.assertIn(f"espace de travail {managed} (feat/voisin)", report.skipped)
+        self.assertTrue(managed.exists())
 
     def test_phase_includes_remote_only(self):
         self.git("push", "origin", "main:refs/heads/lot/B", "main:refs/heads/feat/autre")
