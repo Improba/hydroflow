@@ -9,7 +9,7 @@ what belongs on screen.
 
 Unmarked features are planned through D2. Each optional extension is marked
 **under consideration** and has a fallback. The core journeys use planned entries.
-The screen numbers follow section 3 of the [product plan](../plans/r0-produit.md).
+The screen numbers follow section 3 of the [product plan](../plans/archive/r0-produit.md).
 Studio denotes the common workspace, including the study tree, properties and
 diagnostics (F-STU-002). CLI and MCP client identify operations outside the Studio.
 
@@ -131,8 +131,8 @@ physics are excluded (F-1D-005).
 | Partial result | Show the last stored time and cause of interruption. |
 | Validation failures | Show failures alongside successes without hiding them behind a filter or collapsed section. |
 
-**Under consideration.** F-STU-008 offers manual Plan and Relief views of a 2D run.
-The ordinary map and cross-section suffice without that switch. A local 3D scene
+F-STU-008 opens the 2D run in Plan and offers a manual switch to Relief.
+The view preserves the same run and readings. A local 3D scene
 (F-LOC-002, D4a) and a bounded 3D calculation (F-LOC-004) would address different
 questions about the structure. D2 stops at the documented model limits.
 
@@ -252,7 +252,7 @@ that created neither a variant nor a run. A campaign (F-EXE-006) is outside scop
 | 6. Comparison | Lucie | Nadia, Thomas, Karim | P1, P4, P6 | F-CMP-002, F-PRJ-009, F-CMP-003 |
 | 7. Quality and limits | Hélène | Nadia, Mathieu, Lucie | P3, P4, P5 | F-QUA-003 to F-QUA-007 |
 | 8. Local 3D scene | Hélène | None in D2 | P3 | F-LOC-002 (under consideration) |
-| 9. Lightweight Plan | Nadia | Lucie, Karim | P4 | F-STU-008 (under consideration) |
+| 9. Lightweight Plan | Nadia | Lucie, Karim | P4 | F-STU-008 |
 
 Screen 4 has a planned local queue. Target selection, screen 8 and the manual
 Plan and Relief switch remain under consideration. The Instrument layout keeps

@@ -4,7 +4,7 @@
 > The [conventions](conventions.md) are authoritative and use the same numbering for sections 3 to 9. See [launch instructions](lancement.md) to start or resume agents and the [progress tracker](etat.md) for current work.
 > Plans define what to do, in what order, and with what evidence. The project owner chooses agents and how to launch them at each launch.
 > `docs/PRODUCT.md` governs product scope and takes precedence over architecture decisions in `docs/architecture/adr/`, which take precedence over phase plans.
-> This guide draws on version 1.0 of the design archive dated 29 December 2026, kept outside the repository. See the [R0 record](r0.md#13-closeout) for planning choices and remaining gates.
+> This guide draws on version 1.0 of the design archive dated 29 December 2026, kept outside the repository. See the [R0 record](archive/r0.md#13-closeout) for the gate evidence, exceptions and planning choices.
 
 ## 1. Roadmap at a glance
 
@@ -33,8 +33,9 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 | Plans | Status | Detail | Finalisation |
 |---|---|---|---|
 | [S0](archive/s0.md) | `closed` | Phase closed on 29 December 2026 with Closeout complete | Already closed |
-| [R0](r0.md), [R0 trials](r0-essais.md), [R0 product](r0-produit.md) | `active` | Work items in progress since 29 December 2026 | Already active |
-| [D0](d0.md), [D1](d1.md), [D2](d2.md) | `ready` | Costed plans with explicit entry conditions | R0 synthesis agent at the gate, checked by the independent reviewer |
+| [R0](archive/r0.md), [R0 trials](archive/r0-essais.md), [R0 product](archive/r0-produit.md) | `closed` | Closed on 29 December 2026. See the [closeout](archive/r0.md#13-closeout) | Already closed |
+| [D0](d0.md) | `active` | Entered on 29 December 2026 | R0 synthesis recorded |
+| [D1](d1.md), [D2](d2.md) | `ready` | Costed plans with explicit entry conditions | R0 synthesis recorded. Check entry for each phase |
 | [C1](c1.md), [D3](d3.md), [D5](d5.md), [D6](d6.md), [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |
 
 The [decisions](decisions.md) record decisions (T), defaults (V), decisions reserved to the project owner (X), and questions for trials (O). Closed plans move into `archive/`.
@@ -53,15 +54,15 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Gate | A 501-line code file and a broken `docs/` link each fail CI. `scripts/clean.sh` previews removals and leaves unlabelled resources in place. Record second provider availability |
 | Open | None |
 
-### R0. Consolidation ([plan](r0.md), [trials](r0-essais.md), [product](r0-produit.md))
+### R0. Consolidation ([plan](archive/r0.md), [trials](archive/r0-essais.md), [product](archive/r0-produit.md))
 
 | | |
 |---|---|
 | Goal | Set scope, support decisions with trials, prepare the validation corpus and thresholds, and review mockups. Use disposable prototypes outside the repository for this phase |
 | Work | A disposable vertical slice measures actual 2D core throughput. Confirm the 2D scheme and prepare model sheets and limits. Assemble validation cases and references, freeze thresholds before implementing the engine, and select third-party reference code. Confirm data access and quantify candidate sites. Run eight bounded technical trials. Deliver the workflow, mockups, usability tasks, and full `README.md`. Synthesis resolves open questions |
 | Entry | S0 closed |
-| Gate | Vertical slice measurements, sourced claims, twelve CI checks and one local checklist ready, frozen thresholds, quantified sources and sites, an architecture decision per trial, reviewed mockups with no blocking findings, and `README.md` read by agents unfamiliar with the project. Finalise D0 to D2 plans |
-| Open | Resolve the [remaining evidence gaps](r0.md#13-closeout), obtain independent agreement and finish cleanup |
+| Gate | Vertical slice measurements, sourced claims, twelve CI check families and the required local and measurement coverage ready, frozen thresholds, quantified sources and sites, an architecture decision per trial, reviewed mockups with no blocking findings, and `README.md` read by agents unfamiliar with the project. Finalise D0 to D2 plans |
+| Outcome | The [archived closeout](archive/r0.md#13-closeout) records the disposition of each exception |
 
 ### D0. Foundations ([plan](d0.md))
 
@@ -69,7 +70,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 |---|---|
 | Goal | Run the same dummy case through the CLI and API and produce a reproducible archive |
 | Work | Start with model, dummy engine, storage, use cases, and CLI crates. Add thin local MCP and server layers. Run through subprocesses. Add `rust` and `front` CI jobs. The case uses no physics |
-| Entry | R0 gate passed (V12) |
+| Entry | [R0 gate closed](archive/r0.md#13-closeout). D0 entered on 29 December 2026 (V12) |
 | Gate | `validate`, `run`, `inspect`, and `compare` work for the dummy case. CLI and API field and resolved-study hashes match, and manifests differ only in a defined set of fields. CI meets its budget. Deliver the CLI guide, contracts, and architecture overview |
 | Open | Verify the [selected contracts and budgets](d0.md#4-inputs-from-r0) on real project dependencies after entry |
 
@@ -81,14 +82,14 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Work | Start with the selected first-order scheme on one thread, with boundary conditions, wetting and drying, friction, and checkpoints. Add parallel threads with identical results. Add second order only if a trial justifies it. The engine author works from published papers and leaves references and thresholds to verification |
 | Entry | D0 closed. Corpus and thresholds frozen in R0 before engine results |
 | Gate | Mandatory cases pass from a clean clone. Run all preregistered cases, retain results regardless of outcome, and explain them in the limitations. Create regression baselines using the R0 procedure. Deliver the model sheet, limitations, protocol, and validation matrix |
-| Open | Obtain a frozen case set before entry. Trial second order during D1 (O8) |
+| Open | Check the frozen case set at entry. Qualify transient measurement evidence for F-2D-008. Trial second order during D1 (O8) |
 
 ### D2. Studio and first study ([plan](d2.md))
 
 | | |
 |---|---|
 | Goal | In the first demonstrator, an engineer opens an example, starts a run, reads a plot, and compares two variants |
-| Work | Import terrain with provenance and quality checks. Build the Studio approved in the mockups, with a map, time slider, synchronised plots, sections, variant comparison, and export. Supply two ready-to-run examples |
+| Work | Import terrain with provenance and quality checks. Build the Studio reviewed in the mockups, with a map, manual Plan and Relief views, time slider, synchronised plots, sections, variant comparison, and export. Supply two ready-to-run examples |
 | Entry | D1 closed. Mockups and usability tasks reviewed in R0 |
 | Gate | The CLI reruns a synthetic project and a public-data project with matching field hashes. Each screen corresponds to a feature in `docs/PRODUCT.md`. The `logiciel` profile passes. The `usage` profile meets its thresholds. Agents using two distinct models without project context first complete the ten-minute workflow using only `README.md`, then tackle the engineering tasks. Partial or unconverged results are labelled. Deliver the quick start and guided example |
 | Open | Verify the [Reyran exercise](../architecture/adr/0012-demonstrator.md) on the delivered engine and repeat the interaction tests at full scale |
@@ -218,7 +219,7 @@ GitHub CI checks repository health within five minutes. Scientific validation ru
 | `etendu` | Several hours | Before a phase gate or publication of a figure |
 | `campagne` | Several days | As decided by the coordinator and recorded in the phase plan |
 
-Evidence is a reproducible program-generated artefact. Supply validation cases as data and freeze thresholds in advance. Retain significant failures and keep thresholds fixed when a case fails. Four methods provide verification independent of the author model: a program that calculates formula residuals, established third-party code run locally, an independent agent review, and published measurements in files ([R0](r0.md), section 5). Preserve gate evidence in `validation/reports/gates/<phase>/`.
+Evidence is a reproducible program-generated artefact. Supply validation cases as data and freeze thresholds in advance. Retain significant failures and keep thresholds fixed when a case fails. Four methods provide verification independent of the author model: a program that calculates formula residuals, established third-party code run locally, an independent agent review, and published measurements in files ([R0](archive/r0.md), section 5). Preserve gate evidence in `validation/reports/gates/<phase>/`.
 
 A protocol prepared before the interface defines agent-based usability tests. It uses three personas, tasks in the users' terminology, program-verified success, testers using two main models and a small model, and retained traces. Hold one third of tasks outside the repository until the gate to avoid tuning the interface to them. Mockup reviews use the same approach. Report these results as a baseline for usability evidence.
 

@@ -1,8 +1,8 @@
 # Candidate sites for the demonstrator
 
-This note addresses Q2 and Q3 of the [product reference](../PRODUCT.md) for the R0 synthesis. The choice remains provisional. Runtime projections guide sizing, and prototype runs measure costs and identify sensitivities.
+This note addresses Q2 and Q3 of the [product reference](../PRODUCT.md) and records the evidence considered in the [Reyran decision](../architecture/adr/0012-demonstrator.md). Runtime projections guide sizing, and prototype runs measure costs and identify sensitivities. D1 and D2 verify the assumptions and timings on the delivered engine.
 
-## Proposal
+## Candidate comparison
 
 | Site | Proposed use | Main condition |
 |---|---|---|

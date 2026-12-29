@@ -3,11 +3,12 @@
 | Item | Value |
 |---|---|
 | Phase | R0, consolidation, workstream R-D |
-| Plan status | `active` |
+| Plan status | `closed` |
 | Date | 29 December 2026 |
+| Phase closed | 29 December 2026 |
 | Time limit | Both R0 waves, with at most three review iterations per wave |
 | Main plan | [R0](r0.md) covers goals, entry conditions, waves, the gate, phase cleanup, and closeout |
-| Sources | Design archive v1.0, including the implementation plan for product and mockups, repository README rules, usability tests, and mockup reviews. See the [conventions](conventions.md) and [guide](README.md), and T, V, X, and O in [decisions](decisions.md) |
+| Sources | Design archive v1.0, including the implementation plan for product and mockups, repository README rules, usability tests, and mockup reviews. See the [conventions](../conventions.md) and [guide](../README.md), and T, V, X, and O in [decisions](../decisions.md) |
 
 ## 1. Goal
 
@@ -17,8 +18,8 @@ Complete the product reference, document the reference journeys, prepare persona
 
 | In scope | Out of scope |
 |---|---|
-| Complete `docs/PRODUCT.md` through D2, with one brief `under consideration` entry per later capability | Production screens, scheduled for [D2](d2.md) |
-| Reference journeys and interface principles | Tester launcher and measurement code for the `usage` profile, scheduled for [D2](d2.md) |
+| Complete `docs/PRODUCT.md` through D2, with one brief `under consideration` entry per later capability | Production screens, scheduled for [D2](../d2.md) |
+| Reference journeys and interface principles | Tester launcher and measurement code for the `usage` profile, scheduled for [D2](../d2.md) |
 | Navigable Studio mockups in `docs/design/` | Rendering engine, UI framework, and plot library decisions from E1, E0, and E6 of the [technical trials](r0-essais.md) |
 | Personas, usability tasks, and thresholds prepared before coding screens | Undisclosed defaults or decisions made on the engineer's behalf |
 | Complete `README.md`, controlled term list, and reviews by readers unfamiliar with the project | Mandatory sessions with a person |
@@ -81,7 +82,7 @@ The selected design combines Relief's terrain view with Instrument's study contr
 1. Use the six personas in `docs/design/personas.md` to derive three test personas: a hydraulic design engineer new to the tool, a time-pressed safety engineer who needs a result and its evidence, and a curious reader who arrived through `README.md`.
 2. Write each task as data with a persona, starting point, task phrased in professional terms, questions about results, program-verified success, reference path, and action and time budgets. The five standard tasks cover the ten-minute workflow from `README.md` alone, reading a result, comparing variants, judging an unconverged run, and recovering after an error.
 3. Set thresholds before screen coding using the categories in `docs/testing.md`. Success and correct interpretation on the reference workflow are mandatory. Preregister the others. The independent reviewer challenges the thresholds, which can then change only at a phase gate.
-4. Keep one third of tasks in `usage-reserve/` in the design archive ([conventions](conventions.md), section 9) until the D2 gate to avoid tuning screens to those tasks. Cleanup leaves this directory in place.
+4. Keep one third of tasks in `usage-reserve/` in the design archive ([conventions](../conventions.md), section 9) until the D2 gate to avoid tuning screens to those tasks. Cleanup leaves this directory in place.
 5. Prepare the README rubric before review, including expected takeaways and ten questions with answers.
 6. Write the full `README.md` in up to 150 lines, following `docs/README.md` and maintaining the list of terms to define.
 7. Give only `README.md` to three fresh reader sessions spanning two main models and one small model. Use the isolation rules in `docs/testing.md`. A separate judging agent scores responses against the rubric. Revise and retest with new sessions until thresholds are met.

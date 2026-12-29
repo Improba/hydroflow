@@ -8,7 +8,7 @@ The layout follows the [reference journeys](../journeys.md) and [interface princ
 The fictional example shows a bridge series and describes the map and diagnostics.
 The [third review](../../../validation/reports/gates/r0/usage/README.md) flagged the bridge reading.
 The [targeted correction](../../../validation/reports/gates/r0/probe-review/README.md) marks its applicability as unverified.
-The [product plan](../../plans/r0-produit.md) describes the detailed mockups, review and real field trial.
+The [product plan](../../plans/archive/r0-produit.md) describes the detailed mockups, review and real field trial.
 
 The [interactive Reyran field](field/README.md) adds the local R-D3 trial. Its loopback
 server opens the real terrain extract and recorded 2D results together with synchronized
