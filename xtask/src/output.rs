@@ -5,7 +5,8 @@
 //! puis un renommage, pour ne jamais laisser un fichier à moitié écrit.
 
 use crate::fsguard::{self, Probe};
-use std::fs;
+use std::fs::{self, File};
+use std::io::Write;
 use std::path::Path;
 
 /// Vérifie que les dossiers de `rel` sont de vrais dossiers (ou absents) et que la cible
@@ -19,6 +20,22 @@ fn guard(root: &Path, rel: &str) -> Result<bool, String> {
             fsguard::explain(rel, &p)
         )),
     }
+}
+
+/// Destinations remplacées par une commande de validation.
+pub fn is_generated(rel: &str) -> bool {
+    if [crate::lock::LOCK_PATH, crate::matrix::MATRIX_PATH].contains(&rel) {
+        return true;
+    }
+    let Some(report) = rel.strip_prefix("validation/reports/") else {
+        return false;
+    };
+    if let Some(partial) = report.strip_prefix("partial/") {
+        return partial.ends_with(".json") && !partial.contains('/');
+    }
+    crate::model::PROFILES
+        .iter()
+        .any(|profile| report == format!("{profile}.json"))
 }
 
 /// Contenu d'un fichier produit, ou `None` s'il n'existe pas.
@@ -46,7 +63,12 @@ pub fn write(root: &Path, rel: &str, text: &str) -> Result<(), String> {
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let tmp = dir.join(format!(".{name}.tmp-{}", std::process::id()));
-    let result = fs::write(&tmp, text).and_then(|_| fs::rename(&tmp, &full));
+    let mut file =
+        File::create_new(&tmp).map_err(|e| format!("{rel} : fichier temporaire non créé ({e})"))?;
+    let result = file.write_all(text.as_bytes()).and_then(|_| {
+        drop(file);
+        fs::rename(&tmp, &full)
+    });
     if result.is_err() {
         let _ = fs::remove_file(&tmp);
     }
@@ -65,6 +87,16 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn fichier_temporaire_existant_non_ecrase() {
+        let dir = scratch("temporaire");
+        let temp = dir.join(format!(".report.json.tmp-{}", std::process::id()));
+        fs::write(&temp, "témoin").unwrap();
+        assert!(write(&dir, "report.json", "rapport").is_err());
+        assert_eq!(fs::read_to_string(&temp).unwrap(), "témoin");
+        assert!(!dir.join("report.json").exists());
     }
 
     #[test]

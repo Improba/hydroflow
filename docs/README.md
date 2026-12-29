@@ -30,6 +30,7 @@ Chaque information a un seul emplacement de référence. Les autres documents y 
 | Modèles, hypothèses, schéma et domaine de validité | Fiches [du modèle 2D](science/models/shallow-water-2d.md) et [du modèle 1D](science/models/saint-venant-1d.md), [modèles locaux](science/local-models.md) |
 | Ce que les modèles ne savent pas faire, et les échecs conservés | [Limites connues](science/limits.md) |
 | Comment une preuve se construit, se fige et se change | [Protocole de validation](science/protocol.md) et [matrice générée](science/validation.md) |
+| Dans quels cas faut-il enrichir la physique des vagues ? | [Précision adaptable et limites des modèles](science/precision-adaptable.md) |
 | Sources scientifiques et statut de chaque affirmation | [Bibliographie](science/bibliography.md) et [état de l’art des couplages](science/couplages-etat-de-l-art.md) |
 | Cas, missions d’usage, références et rapports de validation | `validation/` |
 | Sources de données, droits et récupération | [Sources](data/sources.md), [Malpasset](data/malpasset.md) et [cas réels mesurés](data/cas-reels.md) |

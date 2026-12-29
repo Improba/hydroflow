@@ -4,7 +4,7 @@
 schema = 1
 id = "l01-convergence-ruptures"
 title = "Convergence sur les ruptures de barrage"
-proves = "Sur les ruptures de Stoker et de Ritter, l'erreur L1 décroît de 200 à 3200 mailles au rythme mesuré par l'oracle sur les mêmes grilles."
+proves = "Sur les ruptures de Stoker et de Ritter, l'erreur L1 décroît de 200 à 3200 mailles à un ordre contrôlé sur les cinq grilles, pour chacune des deux solutions."
 family = "convergence-order"
 class = "non-negotiable"
 profile = "rapide"
@@ -18,6 +18,7 @@ cells_along = [200, 400, 800, 1600, 3200]
 rows_across = 4
 domain_length_m = 10.0
 cell_size_m = [0.05, 0.025, 0.0125, 0.00625, 0.003125]
+domain_width_rule = "rows_across * cell_size_m à chaque résolution"
 directions = ["x", "y"]
 long_side_boundaries = "wall"
 upstream_boundary = "wall"
@@ -60,7 +61,7 @@ files = [
 
 [[metric]]
 name = "order-depth-stoker"
-description = "Ordre observé log2(E_1600 / E_3200), E_N erreur L1 sur h à t = 6 s (somme de abs(h - h_ref) x dx, calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue) ; erreurs des cinq grilles rapportées ; références stoker_N.csv (stoker.csv pour 400)."
+description = "Minimum des quatre pentes log2(E_N / E_2N) entre les grilles voisines à CFL fixé. E_N est l'erreur L1 sur h à t = 6 s (somme de abs(h - h_ref) x dx), maximum sur les quatre rangées et les variantes x et y. Rapporter les cinq erreurs et les quatre pentes ; références stoker_N.csv (stoker.csv pour 400)."
 unit = "1"
 kind = "order"
 quantity = "depth"
@@ -69,7 +70,7 @@ grids = [200, 400, 800, 1600, 3200]
 
 [[metric]]
 name = "order-depth-ritter"
-description = "Ordre observé log2(E_1600 / E_3200), E_N erreur L1 sur h à t = 6 s (somme de abs(h - h_ref) x dx, calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue) ; erreurs des cinq grilles rapportées ; références ritter_N.csv (ritter.csv pour 400)."
+description = "Minimum des quatre pentes log2(E_N / E_2N) entre les grilles voisines à CFL fixé. E_N est l'erreur L1 sur h à t = 6 s (somme de abs(h - h_ref) x dx), maximum sur les quatre rangées et les variantes x et y. Rapporter les cinq erreurs et les quatre pentes ; références ritter_N.csv (ritter.csv pour 400)."
 unit = "1"
 kind = "order"
 quantity = "depth"

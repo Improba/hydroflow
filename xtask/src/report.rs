@@ -7,6 +7,7 @@ use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const REPORT_FORMAT: u32 = 1;
+pub const BUILD_INPUTS_SHA256: Option<&str> = option_env!("HYDROFLOW_XTASK_BUILD_INPUTS_SHA256");
 
 /// Chaîne JSON échappée, guillemets compris.
 pub fn js(s: &str) -> String {
@@ -184,8 +185,12 @@ pub fn run_report(profile: &str, only: Option<&str>, ctx: &Context, cases: &[&Lo
     } else {
         format!("[\n{}\n  ]", items.join(",\n"))
     };
+    let inputs_verified = BUILD_INPUTS_SHA256.is_some_and(|built| {
+        std::env::var("HYDROFLOW_XTASK_VALIDATED_INPUTS_SHA256")
+            .is_ok_and(|expected| built == expected)
+    });
     format!(
-        "{{\n  \"format\": {REPORT_FORMAT},\n  \"profile\": {},\n  \"filter\": {},\n  \"commit\": {},\n  \"worktree_dirty\": {},\n  \"lock_sha256\": {},\n  \"engine_sha256\": null,\n  \
+        "{{\n  \"format\": {REPORT_FORMAT},\n  \"profile\": {},\n  \"filter\": {},\n  \"commit\": {},\n  \"worktree_dirty\": {},\n  \"lock_sha256\": {},\n  \"xtask_build_inputs_sha256\": {},\n  \"xtask_build_inputs_verified\": {inputs_verified},\n  \"engine_sha256\": null,\n  \
          \"toolchain\": {},\n  \"machine\": {{\"cpu\": {}, \"threads\": {}}},\n  \"date_utc\": {},\n  \
          \"cases\": {cases_json}\n}}\n",
         js(profile),
@@ -193,6 +198,7 @@ pub fn run_report(profile: &str, only: Option<&str>, ctx: &Context, cases: &[&Lo
         js(&ctx.commit),
         ctx.dirty.map_or("null".to_string(), |d| d.to_string()),
         ctx.lock_sha256.as_deref().map_or("null".to_string(), js),
+        BUILD_INPUTS_SHA256.map_or("null".to_string(), js),
         js(&ctx.toolchain),
         js(&ctx.cpu),
         ctx.threads,

@@ -30,6 +30,15 @@ impl Manifest {
             if !seen.insert(d.id.as_str()) {
                 return Err(format!("le jeu « {} » est décrit deux fois", d.id));
             }
+            let mut paths = std::collections::BTreeSet::new();
+            for f in &d.file {
+                if !paths.insert(f.path.as_str()) {
+                    return Err(format!(
+                        "le chemin {} est décrit deux fois dans le jeu « {} »",
+                        f.path, d.id
+                    ));
+                }
+            }
         }
         Ok(self)
     }

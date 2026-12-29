@@ -103,6 +103,7 @@ refuse!(manifeste_identifiant_mal_forme, FILE => "{ manifest = \"Jeu Lourd\", pa
 fn with_manifest(entry: &str, manifest: &str) -> Repo {
     let repo = Repo::ready();
     repo.write("data/manifest.toml", manifest);
+    repo.add_all();
     repo.case(READY_ID, &edit(READY, FILE, entry));
     repo
 }

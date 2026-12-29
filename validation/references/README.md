@@ -27,3 +27,18 @@ Chaque module `analytic/<nom>.py` est autonome (bibliothèque standard, `numpy`,
 `python -m analytic.<nom> --cells N --time T --out fichier.csv` écrit le fichier de référence : en-tête commenté (`#`) avec la source, les paramètres et la version du module, puis une ligne par maille, en notation à 17 chiffres significatifs. Colonnes en 1D : `x_center,h,q`. En 2D : `x_center,y_center,h,qx,qy`, mailles en ordre lexicographique (y lent, x rapide).
 
 Les grandeurs comparées au moteur sont toujours des **moyennes de maille** : le moteur est un schéma de volumes finis.
+
+## Régénérer les références volumineuses
+
+Pour [les dix périodes de Thacker](../cases/l02-thacker-dix-periodes/case.toml), le cas cite les deux modules et le fichier de dépendances dans ses références. Régénérer les moyennes de maille dans un dossier de travail ignoré par Git. Depuis la racine du dépôt, avec l'environnement de `requirements.txt` activé :
+
+```sh
+mkdir -p .work/thacker
+PYTHONPATH=validation/references python -m analytic.thacker_planar \
+  --cells 200 --time 44.857014654663736 --out .work/thacker/thacker_planar_200_10p.csv
+PYTHONPATH=validation/references python -m analytic.thacker_radial \
+  --cells 200 --time 22.428507327331868 --out .work/thacker/thacker_radial_200_10p.csv
+sha256sum .work/thacker/thacker_*_200_10p.csv
+```
+
+Comparer les empreintes aux deux champs de `setup` avant tout rejeu du cas. Conserver cette vérification avec la preuve de porte. Les paramètres numériques de la commande sont ceux du cas.

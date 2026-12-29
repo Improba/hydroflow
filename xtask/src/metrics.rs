@@ -1,7 +1,7 @@
 //! Contrôle des métriques (type et champs propres) et de leurs seuils.
 
+use crate::csv::{self, Table};
 use crate::fields::*;
-use crate::fsguard;
 use crate::model::*;
 use crate::refs;
 use std::collections::BTreeMap;
@@ -45,8 +45,8 @@ pub fn check_metrics(e: &mut Vec<String>, root: &Path, c: &Case, ready: bool) {
         one_line(e, "metric.unit", &m.unit);
         if one_of(e, "metric.kind", &m.kind, METRIC_KINDS) {
             check_kind_fields(e, c, m, &at);
-            check_order(e, c, m, &at);
-            check_probe_file(e, root, c, m, &at);
+            check_order(e, m, &at);
+            check_metric_data(e, root, c, m, &at, ready);
         }
         check_thresholds(e, m, &at, ready);
     }
@@ -77,10 +77,10 @@ fn check_kind_fields(e: &mut Vec<String>, c: &Case, m: &Metric, at: &str) {
         one_of(e, "metric.norm", n, NORMS);
     }
     if let Some(g) = &m.grids
-        && (g.len() < 2 || g[0] <= 0 || g.windows(2).any(|w| w[0] >= w[1]))
+        && (g.len() < crate::order::MIN_GRIDS || g[0] <= 0 || g.windows(2).any(|w| w[0] >= w[1]))
     {
         e.push(format!(
-            "{at} : `grids` attend au moins deux entiers positifs strictement croissants"
+            "{at} : `grids` attend au moins trois entiers positifs strictement croissants"
         ));
     }
     for (field, value) in [("observable", &m.observable), ("probe", &m.probe)] {
@@ -106,10 +106,16 @@ fn check_kind_fields(e: &mut Vec<String>, c: &Case, m: &Metric, at: &str) {
         e.push(format!("{at} : `lower` et `upper` désignent le même fichier ; une enveloppe a deux bornes distinctes"));
     }
     for (field, value) in [("lower", &m.lower), ("upper", &m.upper), ("file", &m.file)] {
-        if let Some(p) = value.as_deref().filter(|p| !paths.contains(p)) {
-            e.push(format!(
-                "{at} : `{field}` {p} doit figurer dans reference.files"
-            ));
+        if let Some(p) = value {
+            match paths.iter().filter(|path| *path == p).count() {
+                0 => e.push(format!(
+                    "{at} : `{field}` {p} doit figurer dans reference.files"
+                )),
+                1 => {}
+                _ => e.push(format!(
+                    "{at} : `{field}` {p} doit désigner une entrée unique de reference.files"
+                )),
+            }
         }
     }
 }
@@ -161,20 +167,14 @@ fn check_thresholds(e: &mut Vec<String>, m: &Metric, at: &str, ready: bool) {
 }
 
 /// Une métrique `order` atteste une convergence : seuil `min` strictement positif,
-/// unité sans dimension (`1`), base `theory` ou `oracle`, et trois grilles au moins
-/// pour un cas non négociable.
-fn check_order(e: &mut Vec<String>, c: &Case, m: &Metric, at: &str) {
+/// unité sans dimension (`1`), base `theory`.
+fn check_order(e: &mut Vec<String>, m: &Metric, at: &str) {
     if m.kind != "order" {
         return;
     }
     if m.unit != "1" {
         e.push(format!(
             "{at} : un ordre de convergence est sans dimension, écrivez unit = \"1\""
-        ));
-    }
-    if c.class == "non-negotiable" && m.grids.as_ref().is_some_and(|g| g.len() < 3) {
-        e.push(format!(
-            "{at} : un cas non négociable mesure un ordre sur trois grilles au moins"
         ));
     }
     for t in &m.threshold {
@@ -184,38 +184,51 @@ fn check_order(e: &mut Vec<String>, c: &Case, m: &Metric, at: &str) {
                 t.value
             ));
         }
-        if !["theory", "oracle"].contains(&t.basis.as_str()) {
-            e.push(format!("{at} : base {} refusée pour un ordre de convergence ; bases permises : theory, oracle", t.basis));
+        if t.basis != "theory" {
+            e.push(format!(
+                "{at} : base {} refusée pour un ordre de convergence ; base exigée : theory",
+                t.basis
+            ));
         }
     }
 }
 
-/// Pour une sonde lue dans un fichier CSV suivi, `column` figure dans la ligne d'en-tête
-/// (première ligne qui ne commence pas par `#`).
-fn check_probe_file(e: &mut Vec<String>, root: &Path, c: &Case, m: &Metric, at: &str) {
-    let (Some(file), Some(column)) = (m.file.as_deref(), m.column.as_deref()) else {
-        return;
+/// Les feuilles locales sont contrôlées directement. Pour le cache, la porte
+/// conserve le contrôle des données avec l'empreinte du manifeste.
+fn check_metric_data(
+    e: &mut Vec<String>,
+    root: &Path,
+    c: &Case,
+    m: &Metric,
+    at: &str,
+    ready: bool,
+) {
+    let local = refs::local_paths(c);
+    let load = |file: &str| {
+        if !file.to_ascii_lowercase().ends_with(".csv") {
+            return Err(format!(
+                "{file} : un fichier local de sonde ou de borne doit être un CSV"
+            ));
+        }
+        Table::read(root, file)
     };
-    if !file.to_ascii_lowercase().ends_with(".csv") || !refs::local_paths(c).contains(&file) {
-        return;
-    }
-    let Ok(bytes) = fsguard::read_confined(root, file) else {
-        return;
+    let result = if let (Some(file), Some(column)) = (m.file.as_deref(), m.column.as_deref())
+        && local.contains(&file)
+        && (ready || root.join(file).is_file())
+    {
+        load(file).and_then(|table| table.check_probe(file, column))
+    } else if ready && let (Some(lo), Some(hi)) = (m.lower.as_deref(), m.upper.as_deref()) {
+        match (local.contains(&lo), local.contains(&hi)) {
+            (true, true) => load(lo)
+                .and_then(|lower| load(hi).and_then(|upper| csv::check_envelope(&lower, &upper))),
+            (true, false) => load(lo).map(|_| ()),
+            (false, true) => load(hi).map(|_| ()),
+            (false, false) => Ok(()),
+        }
+    } else {
+        Ok(())
     };
-    let text = String::from_utf8_lossy(&bytes);
-    let header = text
-        .lines()
-        .map(str::trim)
-        .find(|l| !l.is_empty() && !l.starts_with('#'));
-    let columns: Vec<&str> = header
-        .unwrap_or("")
-        .split(',')
-        .map(|h| h.trim().trim_matches('"'))
-        .collect();
-    if !columns.contains(&column) {
-        e.push(format!(
-            "{at} : la colonne « {column} » ne figure pas dans l'en-tête de {file} ({})",
-            columns.join(", ")
-        ));
+    if let Err(msg) = result {
+        e.push(format!("{at} : {msg}"));
     }
 }

@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""Pose par programme les seuils order1 des quatorze contrôles de la CI.
+"""Contrôle en lecture seule les propositions de seuils des cas A1 à A12.
 
-Règles : spécification du corpus R-B2, section 4. Le seuil est recalculé ici, sans lire
-celui de l'oracle, puis comparé à la valeur `seuil` du fichier JSON du contradicteur :
-deux calculs indépendants doivent s'accorder. Python standard seulement.
+Les règles candidates sont recalculées puis comparées au relevé de l'oracle.
+Le contrôle de cohérence est distinct de la qualification de la preuve.
 
-Usage : apply_thresholds.py ORACLE.json [--dry-run] [--ready] [--root RACINE]
+Usage : apply_thresholds.py ORACLE.json [--dry-run] [--root RACINE]
 """
 import argparse
 import hashlib
 import json
 import math
-import re
 import sys
 import tomllib
 from decimal import ROUND_CEILING, Decimal
@@ -27,9 +25,8 @@ EPS = 2.2e-16
 ZERO_METRICS = {"min-depth", "sign-changes", "non-finite-count", "hash-mismatch-count"}
 EXACT_IN_ERROR_LEVEL = {"transposition", "volume-drift"}
 SMOOTH_MODULES = {"simple_wave"}
-COVERS = ["format", "reference", "thresholds", "parameters"]
 FAMILY_BASES = {"exact-invariant": ["floating-point"], "error-level": ["oracle", "third-party"],
-                "convergence-order": ["theory", "oracle", "third-party"]}
+                "convergence-order": ["theory"]}
 JSON_RULE = {"flottant": "flottant", "erreur": "erreur", "ressaut": "ressaut", "positivite": "zero",
              "compte-exact": "zero", "ordre-lisse": "ordre-lisse", "ordre-discontinu": "ordre-discontinu"}
 RULE_TEXT = {
@@ -118,6 +115,8 @@ def threshold(case, m, o):
         ecart = f"règle « {o.get('regle')} » dans le JSON, « {rule} » selon le cas"
         raise Refus(f"métrique {m['name']} : {ecart}")
     oracle, draft = float(o["oracle"]), None
+    if not math.isfinite(oracle):
+        raise Refus(f"métrique {m['name']} : résultat non fini ({oracle})")
     if rule == "flottant":
         n = s.get("steps", o.get("pas"))
         scale = scale_for(cid, s, m["unit"])
@@ -138,8 +137,12 @@ def threshold(case, m, o):
         value, kind, basis, text = oracle - 0.15, "min", "oracle", RULE_TEXT[rule]
     allowed = FAMILY_BASES.get(case["family"], [])
     if basis not in allowed:
-        text += f" ; base {allowed[0]} imposée par la famille {case['family']} à la place de {basis}"
-        basis = allowed[0]
+        draft = draft or (
+            f"métrique {m['name']} : base {basis} incompatible avec {case['family']} "
+            f"({', '.join(allowed)})"
+        )
+    elif case["family"] == "error-level":
+        draft = draft or f"métrique {m['name']} : comparaison au code tiers à maillage égal requise"
     if o.get("sens") != kind:
         ecart = f"sens « {o.get('sens')} » dans le JSON, seuil {kind} selon le cas"
         raise Refus(f"métrique {m['name']} : {ecart}")
@@ -153,7 +156,22 @@ def crosses(kind, v, value):
     return v > value if kind == "max" else v < value
 
 
-def plan_case(case, oc, json_name, json_sha):
+def series_order(metric, records):
+    """Minimum des pentes adjacentes sur les grilles déclarées dans le cas."""
+    grids = metric["grids"]
+    counts = [r["nx_longitudinal"] for r in records]
+    if counts != grids or len(grids) < 3 or any(a >= b for a, b in zip(grids, grids[1:])):
+        raise Refus(f"série de grilles {counts}, attendue {grids} strictement croissante")
+    errors = [float(r[f"{metric['norm']}-{metric['quantity']}"]) for r in records]
+    if any(not math.isfinite(e) or e <= 0.0 for e in errors):
+        raise Refus(f"les erreurs doivent être positives et finies : {errors}")
+    return min(
+        (math.log(e1) - math.log(e2)) / math.log1p((n2 - n1) / n1)
+        for e1, e2, n1, n2 in zip(errors, errors[1:], grids, grids[1:])
+    )
+
+
+def plan_case(case, oc):
     """Calcule le plan d'un cas ; lève Refus si les deux calculs ne s'accordent pas."""
     cid = case["id"]
     names = [m["name"] for m in case["metric"]]
@@ -169,14 +187,17 @@ def plan_case(case, oc, json_name, json_sha):
         if any(t["config"] == "order1" for t in m.get("threshold", [])):
             raise Refus(f"métrique {m['name']} : un seuil order1 existe déjà")
         o = jm[m["name"]]
+        if m["kind"] == "order":
+            calculated = series_order(m, oc.get("grilles", []))
+            if not math.isclose(calculated, float(o["oracle"]), rel_tol=1e-12):
+                raise Refus(f"ordre publié {o['oracle']!r}, minimum des pentes adjacentes {calculated!r}")
         value, kind, basis, text, draft = threshold(case, m, o)
         ref = float(o["seuil"])
         if not (value == ref or math.isclose(value, ref, rel_tol=1e-12, abs_tol=0.0)):
             raise Refus(f"métrique {m['name']} : seuil recalculé {value!r}, seuil du JSON {ref!r}")
         if draft:
             drafts.append(draft)
-        just = f"Oracle {float(o['oracle'])!r} ; règle : {text} ; source {json_name} (sha256 {json_sha})."
-        rows.append((m["name"], float(o["oracle"]), value, kind, basis, just))
+        rows.append((m["name"], float(o["oracle"]), value, kind, basis, text))
         done[m["name"]] = (kind, value)
     final_time = None
     if "final_time_rule" in case["setup"] and "final_time_s" not in case["setup"]:
@@ -200,55 +221,16 @@ def plan_case(case, oc, json_name, json_sha):
     return rows, drafts, final_time
 
 
-def insert_text(text, rows, final_time):
-    lines = text.split("\n")
-    out, i, current = [], 0, None
-    by_name = {r[0]: r for r in rows}
-
-    def block(r):
-        return ["", "[[metric.threshold]]", 'config = "order1"', f'kind = "{r[3]}"', f"value = {r[2]!r}",
-                f'basis = "{r[4]}"', "justification = " + json.dumps(r[5], ensure_ascii=False)]
-
-    while i < len(lines):
-        line = lines[i]
-        if line.startswith("[") and current is not None:
-            while out and out[-1] == "":
-                out.pop()
-            out += block(by_name.pop(current)) + [""]
-            current = None
-        if line == "[[metric]]":
-            mname = re.match(r'name = "(.+)"$', lines[i + 1]).group(1)
-            current = mname if mname in by_name else None
-        if final_time is not None and line.startswith("final_time_rule = "):
-            out += [line, f"final_time_s = {final_time!r}"]
-            i += 1
-            continue
-        out.append(line)
-        i += 1
-    if by_name:
-        raise Refus(f"insertion impossible pour {', '.join(by_name)}")
-    return "\n".join(out)
-
-
-def set_covers(text):
-    m = re.search(r"^covers = (\[.*\])$", text, re.M)
-    have = set(json.loads(m.group(1))) | {"thresholds"}
-    new = [c for c in COVERS if c in have]
-    missing = [c for c in COVERS if c not in have]
-    return text[:m.start(1)] + json.dumps(new) + text[m.end(1):], missing
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="Pose les seuils order1 des contrôles de la CI à partir de l'oracle.")
+        description="Contrôle les propositions de seuils order1 de l'oracle, sans écriture.")
     ap.add_argument("oracle", type=Path, help="fichier JSON de l'oracle (oracle-seuils.json)")
-    ap.add_argument("--dry-run", action="store_true", help="affiche le tableau sans rien écrire")
-    ap.add_argument("--ready", action="store_true", help="passe à ready les cas complets")
+    ap.add_argument("--dry-run", action="store_true", help="affiche le tableau, comme par défaut")
     ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
     a = ap.parse_args(argv)
     raw = a.oracle.read_bytes()
     data, sha = json.loads(raw), hashlib.sha256(raw).hexdigest()
-    plans, refused = {}, []
+    checked, refused = 0, 0
     print(f"Oracle : {a.oracle.name} (sha256 {sha})")
     print(f"{'cas':30} {'métrique':26} {'oracle':>12} {'seuil':>10} sorte base")
     for cid in CI_CASES:
@@ -258,41 +240,20 @@ def main(argv=None):
         try:
             if cid not in data.get("cas", {}):
                 raise Refus("cas absent du JSON")
-            rows, drafts, ft = plan_case(case, data["cas"][cid], a.oracle.name, sha)
-        except Refus as r:
-            refused.append(cid)
+            rows, drafts, ft = plan_case(case, data["cas"][cid])
+        except (Refus, KeyError, TypeError, ValueError) as r:
+            refused += 1
             print(f"{cid:30} REFUSÉ : {r}")
             continue
-        for name, o, v, k, b, just in rows:
-            mark = " (imposée par la famille)" if "imposée par la famille" in just else ""
-            print(f"{cid:30} {name:26} {o:12.4g} {v:10.3g} {k:5} {b}{mark}")
+        for name, o, v, k, b, rule in rows:
+            print(f"{cid:30} {name:26} {o:12.4g} {v:10.3g} {k:5} {b} ({rule})")
         if ft is not None:
-            print(f"{cid:30} final_time_s = {ft!r}")
-        for d in drafts:
-            print(f"{cid:30} reste draft : {d}")
-        plans[cid] = (path, text, rows, drafts, ft)
-    print(f"{len(plans)} cas acceptés, {len(refused)} refusés")
-    if refused:
-        print("Rien n'est écrit tant qu'un cas est refusé.")
-        return 1
-    if a.dry_run:
-        return 0
-    for cid, (path, text, rows, drafts, ft) in plans.items():
-        new = insert_text(text, rows, ft)
-        complete = False
-        if a.ready:
-            new, missing = set_covers(new)
-            complete = not drafts and not missing
-        if complete:
-            new = new.replace('status = "draft"', 'status = "ready"', 1)
-        elif a.ready:
-            why = drafts + ([f"covers sans {', '.join(missing)} (relecture)"] if missing else [])
-            print(f"{cid} reste draft : {' ; '.join(why)}")
-        tmp = path.with_suffix(".toml.tmp")
-        tmp.write_text(new, encoding="utf-8")
-        tmp.replace(path)
-        print(f"{cid} : seuils écrits{' et état ready' if complete else ''}")
-    return 0
+            print(f"{cid:30} instant proposé : {ft!r} s")
+        for reason in drafts:
+            print(f"{cid:30} reste draft : {reason}")
+        checked += 1
+    print(f"{checked} cas contrôlés, {refused} refusés. Aucun seuil écrit.")
+    return int(bool(refused))
 
 
 if __name__ == "__main__":

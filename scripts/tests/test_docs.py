@@ -12,6 +12,8 @@ PRODUCT = "docs/PRODUCT.md"
 INDEX = "docs/README.md"
 GUIDE = "docs/guide.md"
 REPORT = "docs/preuves/rapport (essai).md"
+MODEL = "docs/science/models/canal.md"
+BIBLIOGRAPHY = "docs/science/bibliography.md"
 IDENTIFIER = "-".join(("F", "2D", "001"))
 HEADER = (
     "| Identifiant | Fonctionnalité | Statut | Phase | Surfaces | Preuve | Détail |\n"
@@ -78,6 +80,37 @@ class DocumentationTests(unittest.TestCase):
     def test_rejects_broken_link_in_unstaged_edit(self):
         self.write(GUIDE, "[Introuvable](inconnu.md)\n")
         self.assert_rejected("docs/guide.md:1: lien local cassé")
+
+    def test_requires_visible_model_verification(self):
+        self.write(INDEX, "[Catalogue](PRODUCT.md)\n[Guide](guide.md)\n[Canal](science/models/canal.md)\n")
+        self.write(MODEL, "# Canal\n")
+        self.git("add", "--", MODEL)
+        for line in ("", "Vérification : ", "<!-- Vérification : essai -->", "~~~\nVérification : x\n~~~"):
+            with self.subTest(line=line):
+                self.write(MODEL, "# Canal\n" + line + "\n")
+                self.assert_rejected(f"{MODEL}: ligne de vérification")
+        self.write(MODEL, "# Canal\nVérification : essai de référence.\n")
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_requires_status_per_bibliography_entry_and_claim(self):
+        self.write(INDEX, "[Catalogue](PRODUCT.md)\n[Guide](guide.md)\n[Biblio](science/bibliography.md)\n")
+        self.write(BIBLIOGRAPHY, "# Bibliographie\n")
+        self.git("add", "--", BIBLIOGRAPHY)
+        sections = "#### `a`\n{status}\n#### `b`\n- **Statut** : hypothèse.\n"
+        invalid = ("", "- **Statut** : ", "- **Statut** : inventé", "~~~\n- **Statut** : hypothèse\n~~~")
+        for status in invalid:
+            with self.subTest(status=status):
+                self.write(BIBLIOGRAPHY, sections.format(status=status))
+                self.assert_rejected(f"{BIBLIOGRAPHY}:1: statut")
+        valid = sections.format(status="- **Statut** : source consultée (résumé).")
+        for header in ("Clé", "Affirmation"):
+            table = f"\n| {header} | Référence | Statut |\n|---|---|---|\n| `c` | source consultée |"
+            self.write(BIBLIOGRAPHY, valid + table + " |\n")
+            self.assert_rejected(f"{BIBLIOGRAPHY}:8: statut")
+            self.write(BIBLIOGRAPHY, valid + table + " dérivation recoupée |\n")
+            result = self.run_check()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_rejects_broken_local_anchor(self):
         self.write(GUIDE, "# Sommaire\n\n[Introuvable](#inconnue)\n")

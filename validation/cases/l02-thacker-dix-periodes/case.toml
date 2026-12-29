@@ -33,7 +33,11 @@ radial_param_r0 = 0.8
 radial_period_s = 2.242850732733187
 periods = 10
 planar_final_time_s = 44.857014654663736
+planar_reference_artifact = "thacker_planar_200_10p.csv"
+planar_reference_sha256 = "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392"
 radial_final_time_s = 22.428507327331868
+radial_reference_artifact = "thacker_radial_200_10p.csv"
+radial_reference_sha256 = "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da"
 bed_sampling = "cell-center"
 initial_state_rule = "moyennes de maille du module à t = 0 (cell_average), h, qx et qy"
 output_interval_rule = "sorties tous les dixièmes de période, pour les métriques d'amplitude et de variation totale"
@@ -46,10 +50,11 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "analytic"
 source = "delestre2013swashes"
-note = "SWASHES v7 section 4.2.2, moyennes de maille à 200 x 200 mailles après dix périodes ; les deux fichiers (4,6 Mo chacun) ne sont pas versés : ils se régénèrent par la commande du module (python -m analytic.thacker_planar ou thacker_radial --cells 200 --time <final_time_s> --out ...) et se contrôlent par l'empreinte ci-dessous ; le cas ne passera ready qu'une fois réglé le stockage des grosses références."
+note = "SWASHES v7 section 4.2.2, moyennes de maille à 200 x 200 après dix périodes. Régénérer les deux CSV hors Git avec les modules et l'environnement verrouillés, puis vérifier les empreintes indiquées dans setup avant la comparaison."
 files = [
-  { path = "validation/references/analytic/data/thacker_planar_200_10p.csv", sha256 = "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392" },
-  { path = "validation/references/analytic/data/thacker_radial_200_10p.csv", sha256 = "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da" },
+  { path = "validation/references/analytic/thacker_planar.py", sha256 = "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77" },
+  { path = "validation/references/analytic/thacker_radial.py", sha256 = "57324d7630c8799230734696a1d531081c164602a46b9dd68c8628f7bbd151af" },
+  { path = "validation/references/requirements.txt", sha256 = "a60a07cd480fdc014b4e12c1ef24c01c4e7db82acbd3da2e33a5ef9c653b60c1" },
 ]
 
 [[metric]]

@@ -2,10 +2,9 @@
 # Seul point d'entrée des profils de validation (lot R-B1).
 #
 # Sans moteur, chaque cas prêt est rapporté au verdict waiting-engine et chaque brouillon au
-# verdict draft-not-counted. Quand cargo est disponible, l'exécutable xtask est toujours
-# reconstruit par cargo, qui décide de ce qui a changé, hors réseau par défaut
-# (CARGO_NET_OFFLINE=true, surchargeable). Sans cargo, le binaire existant sert, avec un
-# avertissement : il ne doit pas servir de preuve de porte.
+# verdict draft-not-counted. Avec cargo, les sources sont identifiées par leur contenu.
+# Le build est hors réseau par défaut (CARGO_NET_OFFLINE=true, surchargeable).
+# Sans cargo, le binaire existant sert, avec un avertissement.
 set -euo pipefail
 unset CDPATH
 
@@ -69,9 +68,32 @@ if [ -z "$cargo_bin" ] && [ -n "${HOME:-}" ] && [ -x "$HOME/.cargo/bin/cargo" ];
     PATH="$HOME/.cargo/bin:$PATH"
     cargo_bin="$HOME/.cargo/bin/cargo"
 fi
+source_digest() {
+    python3 - <<'PYTHON'
+import hashlib
+from pathlib import Path
+
+paths = [Path("xtask/Cargo.toml"), Path("xtask/Cargo.lock")]
+paths += Path("xtask/src").rglob("*.rs")
+paths += [p for p in (Path("rust-toolchain.toml"), Path("xtask/build.rs")) if p.is_file()]
+digest = hashlib.sha256()
+for path in sorted(paths):
+    digest.update(str(path).encode() + b"\0")
+    digest.update(hashlib.sha256(path.read_bytes()).digest())
+print(digest.hexdigest())
+PYTHON
+}
+
+unset HYDROFLOW_XTASK_VALIDATED_INPUTS_SHA256
 if [ -n "$cargo_bin" ]; then
-    CARGO_TARGET_DIR="$root/xtask/target" "$cargo_bin" build --quiet --release --locked \
-        --manifest-path xtask/Cargo.toml
+    command -v python3 >/dev/null || fail "python3 introuvable : calcul de l'empreinte des sources impossible"
+    expected="$(source_digest)"
+    HYDROFLOW_XTASK_BUILD_INPUTS_SHA256="$expected" CARGO_TARGET_DIR="$root/xtask/target" \
+        "$cargo_bin" build --quiet --release --locked --manifest-path xtask/Cargo.toml
+    if [[ "$("$xtask" --build-inputs-sha256)" != "$expected" || "$(source_digest)" != "$expected" ]]; then
+        fail "le binaire xtask ne correspond pas au contenu des sources"
+    fi
+    export HYDROFLOW_XTASK_VALIDATED_INPUTS_SHA256="$expected"
 elif [ -x "$xtask" ]; then
     echo "validate.sh : cargo introuvable, binaire non reconstruit, à ne pas employer pour une" \
         "preuve de porte" >&2

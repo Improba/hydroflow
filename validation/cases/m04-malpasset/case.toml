@@ -15,7 +15,6 @@ requires = ["swe-2d", "wet-dry", "manning", "bc-wall", "bc-outflow"]
 [setup]
 terrain_dataset = "malpasset-terrain-1931"
 terrain_rule = "terrain de 1931 téléchargé par l'utilisateur, jamais versé au dépôt"
-measurement_dataset = "malpasset-measurements"
 manning_n = 0.033
 manning_source = "chen2017reconstruction, section 5.6"
 initial_state_rule = "retenue pleine à la cote de la source des mesures, vallée sèche"
@@ -32,17 +31,33 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "measurement"
 source = "biscarini2016malpasset"
-note = "Cas à mesures : reste draft tant que ses fichiers ne sont pas au manifeste des données avec licence et empreinte. Fichiers et colonnes inconnus aujourd'hui : la métrique reste descriptive."
+note = "Mesures locales documentées dans docs/data/malpasset.md. Le relief de 1931, les droits sur les relevés d’origine et leur incertitude restent à établir avant de qualifier le cas."
 files = [
-  { manifest = "malpasset-measurements", path = "data/malpasset-measurements/measurements.csv" },
+  { path = "data/observations/malpasset/measurements.csv", sha256 = "2d38f920dce5d42e4a5f23d0e9f9becbc2596b400a0e0612b1fba063fb485c43" },
 ]
 
 [[metric]]
-name = "transformer-delays-and-peak-levels"
-description = "Écarts des délais entre coupures des transformateurs A, B et C et des cotes maximales aux laisses ; définition par colonne à fixer quand les fichiers de mesure seront au manifeste."
-unit = "s, m"
+name = "transformer-delay-a-to-b"
+description = "Écart absolu sur le délai de coupure entre A et B, pris comme indice du passage de l'eau. Temps de coupure dans power_cut_biscarini2016_s."
+unit = "s"
 kind = "scalar"
-observable = "transformer-delays-and-peak-levels"
+observable = "arrival-time-delay-a-to-b"
+target = 1140.0
+
+[[metric]]
+name = "transformer-delay-a-to-c"
+description = "Écart absolu sur le délai de coupure entre A et C, pris comme indice du passage de l'eau. Temps de coupure dans power_cut_biscarini2016_s."
+unit = "s"
+kind = "scalar"
+observable = "arrival-time-delay-a-to-c"
+target = 1320.0
+
+[[metric]]
+name = "high-water-mark-error"
+description = "Écart absolu maximal de cote de surface aux laisses P1 à P17, lignes police_high_water_mark, colonne max_level_m. Comparaison après établissement du repère et de la référence altimétrique."
+unit = "m"
+kind = "scalar"
+observable = "max-high-water-mark-deviation"
 
 [verification]
 by = "fil validation, lot R-B2"

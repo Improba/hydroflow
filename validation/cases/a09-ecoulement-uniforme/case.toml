@@ -4,7 +4,7 @@
 schema = 1
 id = "a09-ecoulement-uniforme"
 title = "Écoulement uniforme sur plan incliné"
-proves = "Sur un plan incliné avec frottement de Manning, l'état uniforme à la hauteur normale reste uniforme à l'arrondi près : la force de pente est exacte et les bords imposés n'injectent rien."
+proves = "Sur un plan incliné avec frottement de Manning, le calcul conserve l'état uniforme à la hauteur normale jusqu'aux mailles de bord, à l'arrondi près."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
@@ -44,7 +44,11 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "L'état uniforme à la hauteur normale de Manning est un point fixe exact du schéma (force de pente exacte sur un plan, bords en état de face) : l'écart ne vient que de l'arrondi ; paramètres du module analytic.uniform_flow (projet2026solutions)."
+source = "projet2026solutions"
+note = "Solution stationnaire des équations avec la hauteur normale de Manning. La référence donne le débit et la hauteur moyens sur les 50 mailles. Le point fixe du schéma aux bords reste à vérifier."
+files = [
+  { path = "validation/references/analytic/data/uniform_flow_50.csv", sha256 = "71ff365f8fec0890df25f92b180dd833363dd800467be11f675b2effec7f93ff" },
+]
 
 [[metric]]
 name = "velocity-relative-error"

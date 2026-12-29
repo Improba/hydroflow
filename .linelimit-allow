@@ -11,3 +11,5 @@ validation/references/analytic/data/thacker_planar.csv	données
 validation/references/analytic/data/thacker_radial.csv	données
 validation/reports/gates/r0/schema-2d/depart-reconstruction/batterie-sans-series.json	données
 validation/reports/gates/r0/code-tiers/serghei/qualification.json	données
+validation/reports/gates/r0/dispersion.json	données
+validation/reports/gates/r0/seuils/resultats/oracle-seuils-2.json	données

@@ -29,9 +29,9 @@ pub fn check_reference(e: &mut Vec<String>, env: &Env, c: &Case, ready: bool) {
             )),
             Ok(_) => {}
         },
-        None if ready && r.kind != "exact" => e.push(format!(
-            "champ `reference.source` absent : une référence {} prête cite sa clé de {BIBLIOGRAPHY}",
-            r.kind
+        None if ready && (r.kind != "exact" || c.family == "convergence-order") => e.push(format!(
+            "champ `reference.source` absent : une référence {} prête pour la famille {} cite sa clé de {BIBLIOGRAPHY}",
+            r.kind, c.family
         )),
         _ => {}
     }
@@ -86,6 +86,10 @@ fn check_local(
     sha: Option<&str>,
     ready: bool,
 ) {
+    if crate::output::is_generated(path) {
+        e.push(format!("`{at}.path` : {path} est une sortie réécrite ; archivez la référence sous validation/references/"));
+        return;
+    }
     if let Some(s) = sha
         && !valid_sha256(s)
     {
@@ -119,18 +123,96 @@ fn check_local(
     }
 }
 
-/// Vrai si la bibliographie porte une entrée pour `key` : un titre `#### \`key\``, ou
-/// une ligne de tableau dont la première cellule est `\`key\``. Rien d'autre ne compte.
+/// Vrai pour un titre d'entrée ou la première cellule d'un vrai tableau.
+/// Les commentaires HTML et les blocs délimités de code ne sont pas des entrées.
 pub fn has_entry(text: &str, key: &str) -> bool {
     let heading = format!("#### `{key}`");
     let cell = format!("`{key}`");
-    text.lines().any(|l| {
-        let l = l.trim_end();
-        l == heading
-            || l.strip_prefix('|')
-                .and_then(|rest| rest.split('|').next())
-                .is_some_and(|first| first.trim() == cell)
-    })
+    let (mut comment, mut fence) = (false, None);
+    let (mut header, mut table) = (None, None);
+    for line in text.lines() {
+        let line = line.trim_end();
+        let marker = line.trim_start_matches(' ');
+        let indent = line.len() - marker.len();
+        if !comment && indent <= 3 {
+            let first = marker.chars().next();
+            if let Some(ch @ ('`' | '~')) = first {
+                let count = marker.chars().take_while(|c| *c == ch).count();
+                if let Some((opening, length)) = fence {
+                    if ch == opening && count >= length && marker[count..].trim().is_empty() {
+                        fence = None;
+                        continue;
+                    }
+                } else if count >= 3 {
+                    fence = Some((ch, count));
+                    header = None;
+                    table = None;
+                    continue;
+                }
+            }
+        }
+        if fence.is_some() {
+            continue;
+        }
+
+        // Les entrées canoniques occupent une ligne à elles seules, hors commentaires.
+        if comment || line.contains("<!--") {
+            let mut rest = line;
+            loop {
+                let token = if comment { "-->" } else { "<!--" };
+                let Some((_, tail)) = rest.split_once(token) else {
+                    break;
+                };
+                comment = !comment;
+                rest = tail;
+            }
+            header = None;
+            table = None;
+            continue;
+        }
+        if line == heading {
+            return true;
+        }
+        let Some(row) = table_cells(line) else {
+            header = None;
+            table = None;
+            continue;
+        };
+        if table == Some(row.len()) && row[0] == cell {
+            return true;
+        }
+        if table != Some(row.len()) {
+            table = None;
+        }
+        if header == Some(row.len())
+            && row.iter().all(|c| {
+                let bars = c.trim_start_matches(':').trim_end_matches(':');
+                !bars.is_empty() && bars.bytes().all(|b| b == b'-')
+            })
+        {
+            table = header.take();
+        } else {
+            header = Some(row.len());
+        }
+    }
+    false
+}
+
+fn table_cells(line: &str) -> Option<Vec<&str>> {
+    let row = line.strip_prefix('|')?.strip_suffix('|')?;
+    // Les barres échappées font partie d'une cellule et non de sa structure.
+    let mut slash = false;
+    let mut cells = Vec::new();
+    let mut start = 0;
+    for (i, ch) in row.char_indices() {
+        if ch == '|' && !slash {
+            cells.push(row[start..i].trim());
+            start = i + 1;
+        }
+        slash = ch == '\\' && !slash;
+    }
+    cells.push(row[start..].trim());
+    Some(cells)
 }
 
 /// Entrées hors Git d'un cas : (identifiant du jeu, chemin dans le jeu).
@@ -176,5 +258,12 @@ mod tests {
         assert!(!has_entry("<!-- `cle` -->\nVoir `cle`.\n", "cle"));
         assert!(!has_entry("| Article | `cle` |\n", "cle"));
         assert!(!has_entry("### `cle`\n", "cle"));
+        assert!(!has_entry("<!--\n#### `cle`\n-->\n", "cle"));
+        assert!(!has_entry(
+            "```md\n| Clé | Titre |\n|---|---|\n| `cle` | Article |\n```\n",
+            "cle"
+        ));
+        assert!(!has_entry("~~~md\n#### `cle`\n~~~\n", "cle"));
+        assert!(!has_entry("| `cle` |\n", "cle"));
     }
 }

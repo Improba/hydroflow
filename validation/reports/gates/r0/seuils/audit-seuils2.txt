@@ -1,0 +1,66 @@
+Oracle : oracle-seuils-2.json (sha256 89372205dcd58e5266d9396a477fac91a373d5aef0585faec45a350472427461)
+cas                            métrique                         oracle      seuil sorte base
+a01-lac-au-repos-immerge       max-surface-deviation         1.332e-15      1e-11 max   floating-point (invariant exact, 10 x 200 pas x 2,2e-16 x échelle 2.496992991542488, puissance de dix supérieure)
+a01-lac-au-repos-immerge       max-discharge                  1.23e-14      1e-11 max   floating-point (invariant exact, 10 x 200 pas x 2,2e-16 x échelle 12.358349945992517, puissance de dix supérieure)
+a02-lac-au-repos-ile           max-surface-deviation         1.332e-15      1e-11 max   floating-point (invariant exact, 10 x 200 pas x 2,2e-16 x échelle 2.496992991542488, puissance de dix supérieure)
+a02-lac-au-repos-ile           max-discharge                 1.281e-14      1e-11 max   floating-point (invariant exact, 10 x 200 pas x 2,2e-16 x échelle 12.358349945992517, puissance de dix supérieure)
+a02-lac-au-repos-ile           min-depth                             0          0 max   floating-point (seuil 0 exact (hauteur négative ou compte entier))
+a03-conservation-volume        volume-drift                  1.806e-16      1e-11 max   floating-point (invariant exact, 10 x 500 pas x 2,2e-16 x échelle 1.0, puissance de dix supérieure)
+a03-conservation-volume        min-depth                             0          0 max   floating-point (seuil 0 exact (hauteur négative ou compte entier))
+a04-symetries                  asymmetry-transpose                   0      1e-12 max   floating-point (invariant exact, 10 x 100 pas x 2,2e-16 x échelle 2.0, puissance de dix supérieure)
+a04-symetries                  asymmetry-mirror-x                    0      1e-12 max   floating-point (invariant exact, 10 x 100 pas x 2,2e-16 x échelle 2.0, puissance de dix supérieure)
+a04-symetries                  asymmetry-mirror-y                    0      1e-12 max   floating-point (invariant exact, 10 x 100 pas x 2,2e-16 x échelle 2.0, puissance de dix supérieure)
+a05-rupture-fond-mouille       l1-depth                      0.0001637    0.00025 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a05-rupture-fond-mouille       l1-discharge                  2.622e-05      4e-05 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a05-rupture-fond-mouille       transposition                         0      1e-14 max   floating-point (invariant exact, 10 x 135 pas x 2,2e-16 x échelle 0.005, puissance de dix supérieure)
+a05-rupture-fond-mouille       reste draft : métrique l1-depth : comparaison au code tiers à maillage égal requise
+a05-rupture-fond-mouille       reste draft : métrique l1-discharge : comparaison au code tiers à maillage égal requise
+a05-rupture-fond-mouille       reste draft : métrique transposition : base floating-point incompatible avec error-level (oracle, third-party)
+a06-rupture-fond-sec           l1-depth                      0.0001863    0.00028 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a06-rupture-fond-sec           l1-discharge                  3.438e-05    5.2e-05 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a06-rupture-fond-sec           min-depth                             0          0 max   floating-point (seuil 0 exact (hauteur négative ou compte entier))
+a06-rupture-fond-sec           transposition                         0      1e-14 max   floating-point (invariant exact, 10 x 154 pas x 2,2e-16 x échelle 0.005, puissance de dix supérieure)
+a06-rupture-fond-sec           reste draft : métrique l1-depth : comparaison au code tiers à maillage égal requise
+a06-rupture-fond-sec           reste draft : métrique l1-discharge : comparaison au code tiers à maillage égal requise
+a06-rupture-fond-sec           reste draft : métrique min-depth : base floating-point incompatible avec error-level (oracle, third-party)
+a06-rupture-fond-sec           reste draft : métrique transposition : base floating-point incompatible avec error-level (oracle, third-party)
+a07-bosse-fluviale             l1-depth                         0.0364      0.055 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a07-bosse-fluviale             max-discharge-deviation         0.02652       0.04 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a07-bosse-fluviale             instant proposé : 400.0 s
+a07-bosse-fluviale             reste draft : métrique l1-depth : comparaison au code tiers à maillage égal requise
+a07-bosse-fluviale             reste draft : métrique max-discharge-deviation : comparaison au code tiers à maillage égal requise
+a07-bosse-transcritique        l1-depth                        0.04421      0.067 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a07-bosse-transcritique        max-discharge-deviation         0.01785      0.027 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a07-bosse-transcritique        outlet-froude                  0.008891      0.014 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a07-bosse-transcritique        instant proposé : 100.0 s
+a07-bosse-transcritique        reste draft : métrique l1-depth : comparaison au code tiers à maillage égal requise
+a07-bosse-transcritique        reste draft : métrique max-discharge-deviation : comparaison au code tiers à maillage égal requise
+a07-bosse-transcritique        reste draft : métrique outlet-froude : comparaison au code tiers à maillage égal requise
+a07-bosse-ressaut              l1-depth                        0.03413      0.052 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a07-bosse-ressaut              jump-position                   0.04062      0.125 max   oracle (position de ressaut, une maille (0.125 m))
+a07-bosse-ressaut              instant proposé : 700.0 s
+a07-bosse-ressaut              reste draft : métrique l1-depth : comparaison au code tiers à maillage égal requise
+a07-bosse-ressaut              reste draft : métrique jump-position : comparaison au code tiers à maillage égal requise
+a08-canal-frottement-ressaut   l1-depth                         0.3036       0.46 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a08-canal-frottement-ressaut   jump-position                    0.1667        0.5 max   oracle (position de ressaut, une maille (0.5 m))
+a08-canal-frottement-ressaut   instant proposé : 800.0 s
+a08-canal-frottement-ressaut   reste draft : métrique l1-depth : comparaison au code tiers à maillage égal requise
+a08-canal-frottement-ressaut   reste draft : métrique jump-position : comparaison au code tiers à maillage égal requise
+a09-ecoulement-uniforme        velocity-relative-error        0.004574      1e-12 max   floating-point (invariant exact, 10 x 100 pas x 2,2e-16 x échelle 1.0, puissance de dix supérieure)
+a09-ecoulement-uniforme        reste draft : velocity-relative-error : l'oracle (0.004573911492987026) ne satisfait pas son propre seuil (1e-12)
+a10-mise-au-repos              discharge-relative-error        0.08438       0.13 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a10-mise-au-repos              sign-changes                          0          0 max   floating-point (seuil 0 exact (hauteur négative ou compte entier))
+a10-mise-au-repos              reste draft : métrique discharge-relative-error : comparaison au code tiers à maillage égal requise
+a10-mise-au-repos              reste draft : métrique sign-changes : base floating-point incompatible avec error-level (oracle, third-party)
+a11-thacker-plan               l1-depth                         0.0179      0.027 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a11-thacker-plan               l1-discharge-x                  0.01211      0.019 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a11-thacker-plan               l1-discharge-y                   0.0162      0.025 max   oracle (niveau d'erreur, 1,5 x oracle arrondi au-dessus à deux chiffres significatifs)
+a11-thacker-plan               volume-drift                  1.448e-16      1e-12 max   floating-point (invariant exact, 10 x 385 pas x 2,2e-16 x échelle 1.0, puissance de dix supérieure)
+a11-thacker-plan               min-depth                             0          0 max   floating-point (seuil 0 exact (hauteur négative ou compte entier))
+a11-thacker-plan               reste draft : métrique l1-depth : comparaison au code tiers à maillage égal requise
+a11-thacker-plan               reste draft : métrique l1-discharge-x : comparaison au code tiers à maillage égal requise
+a11-thacker-plan               reste draft : métrique l1-discharge-y : comparaison au code tiers à maillage égal requise
+a11-thacker-plan               reste draft : métrique volume-drift : base floating-point incompatible avec error-level (oracle, third-party)
+a11-thacker-plan               reste draft : métrique min-depth : base floating-point incompatible avec error-level (oracle, third-party)
+a12-onde-simple                REFUSÉ : ordre publié 0.9323513944973346, minimum des pentes adjacentes 0.8804251086203344
+13 cas contrôlés, 1 refusés. Aucun seuil écrit.

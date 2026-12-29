@@ -79,17 +79,22 @@ pub fn check_family(e: &mut Vec<String>, c: &Case, ready: bool) {
             }
         }
     }
+    if fam == "intercode-envelope" && !c.metric.iter().any(|m| m.kind == "envelope") {
+        e.push("la famille intercode-envelope exige au moins une métrique de type envelope".into());
+    }
     if fam == "convergence-order" {
         let orders: Vec<_> = c.metric.iter().filter(|m| m.kind == "order").collect();
         if orders.is_empty() {
             e.push("la famille convergence-order exige au moins une métrique de type order".into());
         } else if ready
-            && !orders
-                .iter()
-                .any(|m| m.threshold.iter().any(|t| t.kind == "min"))
+            && !orders.iter().any(|m| {
+                m.threshold
+                    .iter()
+                    .any(|t| t.kind == "min" && t.config == "order1" && t.basis == "theory")
+            })
         {
             e.push(
-                "la famille convergence-order exige, pour un cas prêt, un seuil min sur une \
+                "la famille convergence-order exige, pour un cas prêt, un seuil min order1 de base theory sur une \
                  métrique de type order"
                     .into(),
             );

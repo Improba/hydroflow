@@ -95,7 +95,7 @@ fn row(c: &Case) -> String {
         cell(&c.proves),
         c.family,
         c.class,
-        cell(&reference),
+        reference,
         metrics(c),
         state
     )
@@ -128,17 +128,32 @@ fn metrics(c: &Case) -> String {
 }
 
 /// Rend un texte littéral dans une cellule de tableau Markdown : une seule ligne,
-/// `&`, `<` et `>` en entités (aucun balisage HTML actif), barres verticales et barres
-/// obliques inverses échappées.
+/// sans balisage Markdown ou HTML actif ni lien automatique.
 fn cell(s: &str) -> String {
-    s.split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('\\', "\\\\")
-        .replace('|', "\\|")
+    let text = s.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut escaped = String::new();
+    let autolink = text.contains("://") || text.contains("www.") || text.contains('@');
+    for ch in text.chars() {
+        match ch {
+            '&' => escaped.push_str("&amp;"),
+            '<' => escaped.push_str("&lt;"),
+            '>' => escaped.push_str("&gt;"),
+            '\\' | '|' => {
+                escaped.push('\\');
+                escaped.push(ch);
+            }
+            ':' | '.' | '@' if autolink => {
+                use std::fmt::Write;
+                write!(escaped, "&#{};", ch as u32).unwrap();
+            }
+            '[' | ']' | '(' | ')' | '!' | '_' | '*' | '`' | '~' => {
+                use std::fmt::Write;
+                write!(escaped, "&#{};", ch as u32).unwrap();
+            }
+            _ => escaped.push(ch),
+        }
+    }
+    escaped
 }
 
 /// Nombre de barres verticales non échappées d'une ligne de tableau.
@@ -207,7 +222,7 @@ basis = "floating-point"
         assert!(text.contains("`ecart` [m] : à fixer"), "{text}");
         assert!(text.contains("Titre \\| avec barre"));
         assert!(
-            text.contains("&lt;!-- &amp; --&gt;") && !text.contains("<!--"),
+            text.contains("&lt;&#33;-- &amp; --&gt;") && !text.contains("<!--"),
             "{text}"
         );
         assert!(text.contains("## Profil `smoke`\n\nAucun cas."));
@@ -228,7 +243,7 @@ basis = "floating-point"
         let text = render(&[loaded(&retired)]);
         assert!(
             text.contains(
-                "- `a01-essai`, Titre \\| avec barre \\\\\\\\\\| &lt;!-- &amp; --&gt; : Obsolète."
+                "- `a01-essai`, Titre \\| avec barre \\\\\\\\\\| &lt;&#33;-- &amp; --&gt; : Obsolète."
             ),
             "{text}"
         );
@@ -243,6 +258,15 @@ basis = "floating-point"
         for row in &rows {
             assert_eq!(columns(row), columns(rows[0]), "{row}");
         }
+    }
+
+    #[test]
+    fn le_texte_libre_ne_produit_pas_de_liens_ni_d_images() {
+        let text = cell("![titre](image.png) et [lien](https://example.invalid)");
+        assert_eq!(
+            text,
+            "&#33;&#91;titre&#93;&#40;image&#46;png&#41; et &#91;lien&#93;&#40;https&#58;//example&#46;invalid&#41;"
+        );
     }
 
     #[test]

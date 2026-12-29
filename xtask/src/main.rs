@@ -5,6 +5,7 @@
 //! sous-processus.
 
 mod check;
+mod csv;
 mod discover;
 mod family;
 mod fields;
@@ -15,6 +16,7 @@ mod manifest;
 mod matrix;
 mod metrics;
 mod model;
+mod order;
 mod output;
 mod refs;
 mod report;
@@ -38,6 +40,10 @@ static GLOBAL: OnceLock<(Option<String>, bool)> = OnceLock::new();
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args == ["--build-inputs-sha256"] {
+        println!("{}", report::BUILD_INPUTS_SHA256.unwrap_or(""));
+        return ExitCode::SUCCESS;
+    }
     let code = match dispatch(&args) {
         Ok(code) => code,
         Err(Failure::Usage(msg)) => {

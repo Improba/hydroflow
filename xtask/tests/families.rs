@@ -206,7 +206,7 @@ fn grilles_non_croissantes_refusees() {
     );
     assert_refused(
         &edit(&convergence(), "[100, 200, 400]", "[100]"),
-        "au moins deux entiers",
+        "au moins trois entiers",
     );
 }
 
@@ -234,6 +234,7 @@ fn repo_with_csv(metric: &str) -> (Repo, String) {
     let repo = Repo::ready();
     let mut files = String::new();
     for (name, body) in [
+        ("bas.csv", "x,h\n0,0\n"),
         ("haut.csv", "x,h\n0,1\n"),
         ("sondes.csv", "# mesures\ntemps,h_p1\n0,1\n"),
     ] {
@@ -315,7 +316,7 @@ fn sonde_colonne_absente_de_l_en_tete_csv_refusee() {
     );
 }
 
-const ENVELOPE: &str = "kind = \"envelope\"\nquantity = \"depth\"\nlower = \"validation/references/ref.txt\"\nupper = \"validation/references/haut.csv\"";
+const ENVELOPE: &str = "kind = \"envelope\"\nquantity = \"depth\"\nlower = \"validation/references/bas.csv\"\nupper = \"validation/references/haut.csv\"";
 
 #[test]
 fn metrique_d_enveloppe() {
@@ -326,9 +327,9 @@ fn metrique_d_enveloppe() {
         &edit(
             &t,
             "upper = \"validation/references/haut.csv\"",
-            "upper = \"validation/references/bas.csv\"",
+            "upper = \"validation/references/absent.csv\"",
         ),
-        "`upper` validation/references/bas.csv doit figurer dans reference.files",
+        "`upper` validation/references/absent.csv doit figurer dans reference.files",
     );
 }
 
@@ -340,7 +341,7 @@ fn enveloppe_aux_bornes_identiques_refusee() {
         &edit(
             &t,
             "upper = \"validation/references/haut.csv\"",
-            "upper = \"validation/references/ref.txt\"",
+            "upper = \"validation/references/bas.csv\"",
         ),
         "`lower` et `upper` désignent le même fichier",
     );
@@ -382,9 +383,70 @@ fn ordre_base_code_tiers_refusee() {
 fn ordre_non_negociable_sur_deux_grilles_refuse() {
     assert_refused(
         &edit(&convergence(), "[100, 200, 400]", "[100, 200]"),
-        "trois grilles au moins",
+        "au moins trois entiers",
     );
 }
 
 refuse!(niveau_d_erreur_base_theorie, "basis = \"oracle\"" => "basis = \"theory\"",
     "base theory refusée pour la famille error-level");
+
+#[test]
+fn ordre_minimal_issu_uniquement_de_l_oracle_refuse() {
+    let oracle = edit(&convergence(), "basis = \"theory\"", "basis = \"oracle\"");
+    assert_refused(&oracle, "base oracle refusée pour un ordre de convergence");
+}
+
+#[test]
+fn famille_enveloppe_sans_paire_de_bornes_refusee() {
+    let text = edit(
+        READY,
+        HEAD,
+        "family = \"intercode-envelope\"\nclass = \"pre-registered\"",
+    );
+    let text = edit(&text, "kind = \"analytic\"", "kind = \"third-party\"");
+    let text = edit(&text, "basis = \"oracle\"", "basis = \"intercode-spread\"");
+    assert_refused(
+        &text,
+        "la famille intercode-envelope exige au moins une métrique de type envelope",
+    );
+}
+
+#[test]
+fn references_de_sonde_ambigues_refusees() {
+    let (repo, text) = repo_with_csv(PROBE);
+    let text = edit(
+        &text,
+        "files = [",
+        "files = [\n  { manifest = \"jeu\", path = \"validation/references/sondes.csv\" },",
+    );
+    refused_in(
+        &repo,
+        &text,
+        "doit désigner une entrée unique de reference.files",
+    );
+}
+
+#[test]
+fn bornes_inversees_refusees_par_check() {
+    let (repo, text) = repo_with_csv(ENVELOPE);
+    let value = edit(
+        &edit(
+            &text,
+            "lower = \"validation/references/bas.csv\"",
+            "lower = \"validation/references/haut.csv\"",
+        ),
+        "upper = \"validation/references/haut.csv\"",
+        "upper = \"validation/references/bas.csv\"",
+    );
+    refused_in(&repo, &value, "bornes inversées à l'abscisse 0");
+}
+
+#[test]
+fn ordre_convergence_exacte_sans_source_refuse() {
+    let source = edit(&convergence(), "kind = \"analytic\"", "kind = \"exact\"");
+    let source = edit(&source, "source = \"cle2013\"\n", "");
+    assert_refused(
+        &source,
+        "une référence exact prête pour la famille convergence-order cite sa clé",
+    );
+}

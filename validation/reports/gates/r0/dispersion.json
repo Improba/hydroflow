@@ -1,0 +1,635 @@
+{
+  "scope": "HydroFlow R0, essai analytique en eau linéaire de profondeur constante. Aucun moteur.",
+  "verification": "Agent Codex GPT-6, 2026-12-29. Deux voies algébriques, sans relecture indépendante.",
+  "method": "docs/science/precision-adaptable.md, section 3",
+  "program_sha256": "67ad1177cf1e930408bbe8ce7f8f5e244d4f6d58907645a26e89eed22e0e5ba2",
+  "phase_request_turns": "1/8",
+  "negative_control": "kH=1, M=1, borne basse forcée au symbole hydrostatique. Accord annoncé à tort et encadrement rejeté.",
+  "reference": "x tanh(x) par série de exp(2x) au degré 300, reste borné. Tests rationnels, affichage arrondi.",
+  "cases": [
+    {
+      "kH": "1/10",
+      "periods": 1,
+      "first_certified_level": 0,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "3/301",
+          "upper": "1/100",
+          "bound_turns": "1.66528009e-3",
+          "error_turns": "1.66417188e-3",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 1,
+          "lower": "10510/1054501",
+          "upper": "1501/150600",
+          "bound_turns": "3.15894683e-10",
+          "error_turns": "3.15844569e-10",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 2,
+          "lower": "104076021/10442271001",
+          "upper": "9460501/949201500",
+          "bound_turns": "5.06128634e-18",
+          "error_turns": "5.06093249e-18",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 3,
+          "lower": "2029728393036/203648964813001",
+          "upper": "135308287801/13575901502800",
+          "bound_turns": "1.81452685e-26",
+          "error_turns": "1.81445570e-26",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 4,
+          "lower": "65564827680924055/6578323154553298501",
+          "upper": "3450673576449001/346216816083604500",
+          "bound_turns": "2.20267753e-35",
+          "error_turns": "2.20262233e-35",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "1/10",
+      "periods": 20,
+      "first_certified_level": 0,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "3/301",
+          "upper": "1/100",
+          "bound_turns": "3.33056018e-2",
+          "error_turns": "3.32834376e-2",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 1,
+          "lower": "10510/1054501",
+          "upper": "1501/150600",
+          "bound_turns": "6.31789366e-9",
+          "error_turns": "6.31689137e-9",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 2,
+          "lower": "104076021/10442271001",
+          "upper": "9460501/949201500",
+          "bound_turns": "1.01225727e-16",
+          "error_turns": "1.01218650e-16",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 3,
+          "lower": "2029728393036/203648964813001",
+          "upper": "135308287801/13575901502800",
+          "bound_turns": "3.62905370e-25",
+          "error_turns": "3.62891140e-25",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 4,
+          "lower": "65564827680924055/6578323154553298501",
+          "upper": "3450673576449001/346216816083604500",
+          "bound_turns": "4.40535507e-34",
+          "error_turns": "4.40524466e-34",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "1/4",
+      "periods": 1,
+      "first_certified_level": 0,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "3/49",
+          "upper": "1/16",
+          "bound_turns": "1.03629711e-2",
+          "error_turns": "1.03202667e-2",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 1,
+          "lower": "1690/27601",
+          "upper": "241/3936",
+          "bound_turns": "7.51671690e-8",
+          "error_turns": "7.50928512e-8",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 2,
+          "lower": "2681301/43790881",
+          "upper": "243601/3978480",
+          "bound_turns": "4.68713276e-14",
+          "error_turns": "4.68508703e-14",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 3,
+          "lower": "8371994436/136731016801",
+          "upper": "557954209/9112481728",
+          "bound_turns": "6.55396930e-21",
+          "error_turns": "6.55236415e-21",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 4,
+          "lower": "43285440369655/706935762997201",
+          "upper": "2277740440801/37199949051600",
+          "bound_turns": "3.10517313e-28",
+          "error_turns": "3.10468696e-28",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "1/4",
+      "periods": 20,
+      "first_certified_level": 1,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "3/49",
+          "upper": "1/16",
+          "bound_turns": "2.07259422e-1",
+          "error_turns": "2.06405334e-1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 1,
+          "lower": "1690/27601",
+          "upper": "241/3936",
+          "bound_turns": "1.50334338e-6",
+          "error_turns": "1.50185702e-6",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 2,
+          "lower": "2681301/43790881",
+          "upper": "243601/3978480",
+          "bound_turns": "9.37426552e-13",
+          "error_turns": "9.37017406e-13",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 3,
+          "lower": "8371994436/136731016801",
+          "upper": "557954209/9112481728",
+          "bound_turns": "1.31079386e-19",
+          "error_turns": "1.31047283e-19",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 4,
+          "lower": "43285440369655/706935762997201",
+          "upper": "2277740440801/37199949051600",
+          "bound_turns": "6.21034625e-27",
+          "error_turns": "6.20937392e-27",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "1",
+      "periods": 1,
+      "first_certified_level": 1,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "3/4",
+          "upper": "1",
+          "bound_turns": "1.54700538e-1",
+          "error_turns": "1.45877518e-1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 1,
+          "lower": "115/151",
+          "upper": "16/21",
+          "bound_turns": "2.07017909e-4",
+          "error_turns": "2.03897498e-4",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 2,
+          "lower": "11676/15331",
+          "upper": "1051/1380",
+          "bound_turns": "3.10310753e-8",
+          "error_turns": "3.08187666e-8",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 3,
+          "lower": "2304261/3025576",
+          "upper": "152839/200683",
+          "bound_turns": "1.08125406e-12",
+          "error_turns": "1.07706462e-12",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 4,
+          "lower": "749484505/984099601",
+          "upper": "39325276/51635475",
+          "bound_turns": "1.29199005e-17",
+          "error_turns": "1.28877661e-17",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "1",
+      "periods": 20,
+      "first_certified_level": 1,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "3/4",
+          "upper": "1",
+          "bound_turns": "3.09401077e+0",
+          "error_turns": "2.91755035e+0",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 1,
+          "lower": "115/151",
+          "upper": "16/21",
+          "bound_turns": "4.14035819e-3",
+          "error_turns": "4.07794997e-3",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 2,
+          "lower": "11676/15331",
+          "upper": "1051/1380",
+          "bound_turns": "6.20621506e-7",
+          "error_turns": "6.16375333e-7",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 3,
+          "lower": "2304261/3025576",
+          "upper": "152839/200683",
+          "bound_turns": "2.16250812e-11",
+          "error_turns": "2.15412923e-11",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 4,
+          "lower": "749484505/984099601",
+          "upper": "39325276/51635475",
+          "bound_turns": "2.58398010e-16",
+          "error_turns": "2.57755321e-16",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "3",
+      "periods": 1,
+      "first_certified_level": 1,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "9/4",
+          "upper": "9",
+          "bound_turns": "1.00000000e+0",
+          "error_turns": "7.36349467e-1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 1,
+          "lower": "585/197",
+          "upper": "72/23",
+          "bound_turns": "2.67329750e-2",
+          "error_turns": "2.40430477e-2",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 2,
+          "lower": "7812/2617",
+          "upper": "657/220",
+          "bound_turns": "2.12063815e-4",
+          "error_turns": "2.00869157e-4",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 3,
+          "lower": "560781/187856",
+          "upper": "107469/36001",
+          "bound_turns": "4.87476109e-7",
+          "error_turns": "4.71939089e-7",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 4,
+          "lower": "192305025/64420249",
+          "upper": "9855684/3301555",
+          "bound_turns": "4.18519687e-10",
+          "error_turns": "4.09683384e-10",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "3",
+      "periods": 20,
+      "first_certified_level": 2,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "9/4",
+          "upper": "9",
+          "bound_turns": "2.00000000e+1",
+          "error_turns": "1.47269893e+1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 1,
+          "lower": "585/197",
+          "upper": "72/23",
+          "bound_turns": "5.34659501e-1",
+          "error_turns": "4.80860953e-1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 2,
+          "lower": "7812/2617",
+          "upper": "657/220",
+          "bound_turns": "4.24127631e-3",
+          "error_turns": "4.01738314e-3",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 3,
+          "lower": "560781/187856",
+          "upper": "107469/36001",
+          "bound_turns": "9.74952218e-6",
+          "error_turns": "9.43878178e-6",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 4,
+          "lower": "192305025/64420249",
+          "upper": "9855684/3301555",
+          "bound_turns": "8.37039374e-9",
+          "error_turns": "8.19366767e-9",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "10",
+      "periods": 1,
+      "first_certified_level": 2,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "300/103",
+          "upper": "100",
+          "bound_turns": "4.85946528e+0",
+          "error_turns": "2.16227767e+0",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 1,
+          "lower": "22100/2921",
+          "upper": "2300/123",
+          "bound_turns": "5.72103027e-1",
+          "error_turns": "3.67449709e-1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 2,
+          "lower": "6927900/716579",
+          "upper": "428900/38589",
+          "bound_turns": "7.22041754e-2",
+          "error_turns": "5.42564381e-2",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 3,
+          "lower": "537416100/53854861",
+          "upper": "132952700/13174427",
+          "bound_turns": "5.63372902e-3",
+          "error_turns": "4.57580466e-3",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 4,
+          "lower": "277849036300/27786888463",
+          "upper": "11795127700/1179021177",
+          "bound_turns": "2.44177963e-4",
+          "error_turns": "2.08455386e-4",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "10",
+      "periods": 20,
+      "first_certified_level": 3,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "300/103",
+          "upper": "100",
+          "bound_turns": "9.71893055e+1",
+          "error_turns": "4.32455533e+1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 1,
+          "lower": "22100/2921",
+          "upper": "2300/123",
+          "bound_turns": "1.14420605e+1",
+          "error_turns": "7.34899418e+0",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 2,
+          "lower": "6927900/716579",
+          "upper": "428900/38589",
+          "bound_turns": "1.44408351e+0",
+          "error_turns": "1.08512876e+0",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 3,
+          "lower": "537416100/53854861",
+          "upper": "132952700/13174427",
+          "bound_turns": "1.12674580e-1",
+          "error_turns": "9.15160931e-2",
+          "certified": true,
+          "within_request": true
+        },
+        {
+          "n": 4,
+          "lower": "277849036300/27786888463",
+          "upper": "11795127700/1179021177",
+          "bound_turns": "4.88355927e-3",
+          "error_turns": "4.16910772e-3",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "30",
+      "periods": 1,
+      "first_certified_level": 4,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "900/301",
+          "upper": "900",
+          "bound_turns": "1.63493516e+1",
+          "error_turns": "4.47722558e+0",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 1,
+          "lower": "546300/56707",
+          "upper": "54900/361",
+          "bound_turns": "2.97315316e+0",
+          "error_turns": "1.25149996e+0",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 2,
+          "lower": "121029300/6691577",
+          "upper": "6036300/92807",
+          "bound_turns": "8.96330455e-1",
+          "error_turns": "4.72429173e-1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 3,
+          "lower": "14267808900/572011421",
+          "upper": "7006050900/170516801",
+          "bound_turns": "2.83443527e-1",
+          "error_turns": "1.70287129e-1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 4,
+          "lower": "25436428310700/893959121023",
+          "upper": "662915805300/19955202217",
+          "bound_turns": "8.05177002e-2",
+          "error_turns": "5.23022353e-2",
+          "certified": true,
+          "within_request": true
+        }
+      ]
+    },
+    {
+      "kH": "30",
+      "periods": 20,
+      "first_certified_level": null,
+      "levels": [
+        {
+          "n": 0,
+          "lower": "900/301",
+          "upper": "900",
+          "bound_turns": "3.26987031e+2",
+          "error_turns": "8.95445115e+1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 1,
+          "lower": "546300/56707",
+          "upper": "54900/361",
+          "bound_turns": "5.94630632e+1",
+          "error_turns": "2.50299992e+1",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 2,
+          "lower": "121029300/6691577",
+          "upper": "6036300/92807",
+          "bound_turns": "1.79266091e+1",
+          "error_turns": "9.44858346e+0",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 3,
+          "lower": "14267808900/572011421",
+          "upper": "7006050900/170516801",
+          "bound_turns": "5.66887054e+0",
+          "error_turns": "3.40574258e+0",
+          "certified": false,
+          "within_request": false
+        },
+        {
+          "n": 4,
+          "lower": "25436428310700/893959121023",
+          "upper": "662915805300/19955202217",
+          "bound_turns": "1.61035400e+0",
+          "error_turns": "1.04604471e+0",
+          "certified": false,
+          "within_request": false
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,7 @@ use std::process::Command;
 /// Lance `git <args>` dans `dir` et rend la sortie standard, ou une erreur en français.
 pub fn run(dir: &Path, args: &[&str]) -> Result<String, String> {
     let out = Command::new("git")
+        .env("GIT_OPTIONAL_LOCKS", "0")
         .args(args)
         .current_dir(dir)
         .output()
@@ -32,10 +33,21 @@ pub fn untracked(root: &Path, paths: &BTreeSet<String>) -> Result<Vec<String>, S
     args.extend(paths.iter().map(|p| format!(":(literal){p}")));
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
     let listed = run(root, &refs)?;
+    let mut diff_args = vec![
+        "diff",
+        "--name-only",
+        "--diff-filter=A",
+        "--ita-invisible-in-index",
+        "-z",
+        "--",
+    ];
+    diff_args.extend_from_slice(&refs[4..]);
+    let intent = run(root, &diff_args)?;
+    let added_only_to_worktree: BTreeSet<&str> = intent.split_terminator('\0').collect();
     let tracked: BTreeSet<&str> = listed.split('\0').filter(|s| !s.is_empty()).collect();
     Ok(paths
         .iter()
-        .filter(|p| !tracked.contains(p.as_str()))
+        .filter(|p| !tracked.contains(p.as_str()) || added_only_to_worktree.contains(p.as_str()))
         .cloned()
         .collect())
 }
@@ -51,7 +63,15 @@ pub fn head(root: &Path) -> String {
 
 /// Vrai si l'arbre de travail porte des modifications, `None` si git ne répond pas.
 pub fn dirty(root: &Path) -> Option<bool> {
-    run(root, &["status", "--porcelain"])
-        .ok()
-        .map(|s| !s.trim().is_empty())
+    run(
+        root,
+        &[
+            "status",
+            "--porcelain=v1",
+            "--untracked-files=all",
+            "--ignore-submodules=none",
+        ],
+    )
+    .ok()
+    .map(|s| !s.trim().is_empty())
 }

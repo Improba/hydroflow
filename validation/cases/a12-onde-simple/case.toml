@@ -4,7 +4,7 @@
 schema = 1
 id = "a12-onde-simple"
 title = "Ordre de précision sur une onde simple lisse"
-proves = "Sur une solution exacte lisse des équations homogènes, l'erreur décroît au moins au rythme de l'ordre 1 théorique du schéma."
+proves = "Sur une solution exacte lisse des équations homogènes, l'ordre observé sur les trois grilles atteint le minimum déduit de l'ordre théorique du schéma."
 family = "convergence-order"
 class = "non-negotiable"
 profile = "smoke"
@@ -52,7 +52,7 @@ files = [
 
 [[metric]]
 name = "order-depth"
-description = "Ordre observé log2(E_400 / E_800), E_N erreur L1 sur h (somme de abs(h - h_ref) x dx, calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue) à t = 0,5 t_b sur la grille de N mailles ; références simple_wave_200.csv, simple_wave.csv (400) et simple_wave_800.csv."
+description = "Minimum de log2(E_200 / E_400) et log2(E_400 / E_800), à CFL fixé. E_N est l'erreur L1 sur h à t = 0,5 t_b (somme de abs(h - h_ref) x dx), maximum sur les quatre rangées et les variantes x et y. Rapporter les trois erreurs et les deux pentes ; références simple_wave_200.csv, simple_wave.csv (400) et simple_wave_800.csv."
 unit = "1"
 kind = "order"
 quantity = "depth"

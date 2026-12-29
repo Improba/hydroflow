@@ -284,3 +284,79 @@ fn rapport_signale_un_arbre_modifie_et_le_verrou() {
     };
     assert_ne!(sha(&clean), sha(&dirty), "le verrou a changé");
 }
+
+#[test]
+fn intention_d_ajout_insuffisante() {
+    let repo = Repo::ready();
+    let rel = "validation/references/ref.txt";
+    untrack(&repo, rel);
+    repo.git(&["add", "-N", rel]);
+    assert_check_refuses(&repo, "ref.txt n'est pas suivi par git");
+    assert_eq!(repo.run(&["lock"]).code, 1);
+    repo.git(&["add", rel]);
+    assert_eq!(repo.run(&["check"]).code, 0);
+}
+
+#[test]
+fn manifeste_reference_doit_etre_suivi() {
+    let repo = manifest_repo();
+    untrack(&repo, "data/manifest.toml");
+    assert_check_refuses(&repo, "data/manifest.toml n'est pas suivi par git");
+}
+
+#[test]
+fn manifeste_avec_chemin_repete_dans_un_jeu_refuse() {
+    let repo = manifest_repo();
+    let duplicate = format!(
+        " }}, {{ path = \"a/b.tif\", sha256 = \"{}\" }}]",
+        "b".repeat(64)
+    );
+    repo.write(
+        "data/manifest.toml",
+        &manifest(REF_SHA, "").replace(" }]", &duplicate),
+    );
+    assert_check_refuses(&repo, "le chemin a/b.tif est décrit deux fois");
+}
+
+#[test]
+fn rapport_a_sortie_fixe_refuse_comme_reference() {
+    let repo = Repo::ready();
+    let path = "validation/reports/standard.json";
+    repo.write(path, REF_CONTENT);
+    repo.case(
+        READY_ID,
+        &edit(READY, "validation/references/ref.txt", path),
+    );
+    repo.add_all();
+    assert_check_refuses(
+        &repo,
+        "validation/reports/standard.json est une sortie réécrite",
+    );
+    assert_eq!(repo.run(&["run", "standard"]).code, 1);
+    assert_eq!(repo.read(path), REF_CONTENT);
+}
+
+#[test]
+fn espace_final_de_la_racine_conserve() {
+    let mut repo = Repo::ready();
+    let trailing = repo.dir.with_file_name(format!(
+        "{} ",
+        repo.dir.file_name().unwrap().to_string_lossy()
+    ));
+    fs::rename(&repo.dir, &trailing).unwrap();
+    repo.dir = trailing;
+    let run = repo.run(&["check"]);
+    assert_eq!(run.code, 0, "{}", run.stderr);
+}
+
+#[test]
+fn rapport_detecte_un_fichier_non_suivi_malgre_la_config_git() {
+    let repo = Repo::ready();
+    repo.git(&["commit", "-qm", "cas de test"]);
+    repo.git(&["config", "status.showUntrackedFiles", "no"]);
+    repo.write("non-suivi.txt", "preuve locale");
+    let run = repo.run(&["run", "smoke"]);
+    assert_eq!(run.code, 0, "{}", run.stderr);
+    let report = repo.read("validation/reports/smoke.json");
+    assert!(report.contains("\"worktree_dirty\": true"), "{report}");
+}

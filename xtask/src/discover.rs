@@ -61,7 +61,7 @@ pub fn resolve_root(explicit: Option<&str>, no_git: bool) -> Result<Root, String
             let top = crate::git::run(&here, &["rev-parse", "--show-toplevel"]).map_err(|e| {
                 format!("{e} ; hors d'un worktree git, donnez --root <chemin> --no-git")
             })?;
-            PathBuf::from(top.trim())
+            PathBuf::from(top.strip_suffix('\n').unwrap_or(&top))
         }
     };
     if !has_markers(&path) {

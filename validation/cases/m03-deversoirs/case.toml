@@ -37,7 +37,7 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "measurement"
 source = "zenodo-vamonos"
-note = "Cas à mesures : reste draft tant que ses fichiers ne sont pas au manifeste des données avec licence et empreinte. Données traitées du dépôt Zenodo 5062775 (CC-BY-4.0), 130 points par essai ; incertitude relative de 5 % sur la hauteur (tableau 3 de la notice)."
+note = "Cas à mesures : reste draft tant que ses fichiers ne sont pas au manifeste des données avec licence et empreinte. Données traitées du dépôt Zenodo 5062775 (CC-BY-4.0), points mesurés dans les dix-huit fichiers WxTesty_Result.txt ; incertitude relative de 5 % sur la hauteur (tableau 3 de la notice)."
 files = [
   { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1Test1_Result.txt" },
   { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1Test2_Result.txt" },
@@ -61,7 +61,7 @@ files = [
 
 [[metric]]
 name = "surface-at-points-w1-t1"
-description = "Seuil 1 (Weir1-Duckbill), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 1 (Weir1-Duckbill), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w1-t1"
@@ -72,7 +72,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w1-t2"
-description = "Seuil 1 (Weir1-Duckbill), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 1 (Weir1-Duckbill), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w1-t2"
@@ -83,7 +83,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w2-t1"
-description = "Seuil 2 (Weir2-DoubleRect), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 2 (Weir2-DoubleRect), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w2-t1"
@@ -94,7 +94,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w2-t2"
-description = "Seuil 2 (Weir2-DoubleRect), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 2 (Weir2-DoubleRect), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w2-t2"
@@ -105,7 +105,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w3-t1"
-description = "Seuil 3 (Weir3-Rect), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 3 (Weir3-Rect), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w3-t1"
@@ -116,7 +116,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w3-t2"
-description = "Seuil 3 (Weir3-Rect), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 3 (Weir3-Rect), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w3-t2"
@@ -127,7 +127,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w4-t1"
-description = "Seuil 4 (Weir4-RectSlope), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 4 (Weir4-RectSlope), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w4-t1"
@@ -138,7 +138,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w4-t2"
-description = "Seuil 4 (Weir4-RectSlope), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 4 (Weir4-RectSlope), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w4-t2"
@@ -149,7 +149,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w5-t1"
-description = "Seuil 5 (Weir5-Diag30), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 5 (Weir5-Diag30), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w5-t1"
@@ -160,7 +160,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w5-t2"
-description = "Seuil 5 (Weir5-Diag30), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 5 (Weir5-Diag30), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w5-t2"
@@ -171,7 +171,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w6-t1"
-description = "Seuil 6 (Weir6-Diag45), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 6 (Weir6-Diag45), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w6-t1"
@@ -182,7 +182,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w6-t2"
-description = "Seuil 6 (Weir6-Diag45), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 6 (Weir6-Diag45), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w6-t2"
@@ -193,7 +193,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w7-t1"
-description = "Seuil 7 (Weir7-Diag60), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 7 (Weir7-Diag60), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w7-t1"
@@ -204,7 +204,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w7-t2"
-description = "Seuil 7 (Weir7-Diag60), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 7 (Weir7-Diag60), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w7-t2"
@@ -215,7 +215,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w8-t1"
-description = "Seuil 8 (Weir8-Diag30Slope), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 8 (Weir8-Diag30Slope), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w8-t1"
@@ -226,7 +226,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w8-t2"
-description = "Seuil 8 (Weir8-Diag30Slope), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 8 (Weir8-Diag30Slope), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w8-t2"
@@ -237,7 +237,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w9-t1"
-description = "Seuil 9 (Weir9-Diag45Slope), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 9 (Weir9-Diag45Slope), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w9-t1"
@@ -248,7 +248,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w9-t2"
-description = "Seuil 9 (Weir9-Diag45Slope), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux 130 points (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Seuil 9 (Weir9-Diag45Slope), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w9-t2"

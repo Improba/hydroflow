@@ -9,8 +9,8 @@ Le plan de la phase R0 demande un code ouvert reconnu, exécuté en local dans u
 ## Décision
 
 - Premier candidat, SERGHEI-SWE (BSD 3 clauses, même famille de schéma, flux différent) : **non qualifié**. Il reste exécutable comme recoupement informatif ; ses sorties ne fondent aucun seuil.
-- Second candidat, TELEMAC-2D v9.1.2 (GPL v3, exécuté seulement, famille différente) : qualification en cours contre les fichiers de résultat de référence de ses auteurs, tolérances écrites avant exécution. Aucun fichier de ce code ni de ses exemples n'entre dans le dépôt.
-- Tant qu'aucun code n'est qualifié, le repli du plan s'applique : les niveaux d'erreur reposent sur l'oracle du contradicteur (`projet2026oracle` dans la [bibliographie](../../science/bibliography.md)), et les cas concernés portent la mention « code tiers : non qualifié ».
+- TELEMAC-2D v9.1.2, exécuté seulement sous GPL v3, reproduit les trois fichiers témoins publiés. Le retenir pour les deux cas de Ritter et le cas de Malpasset dans le [périmètre mesuré](../../../validation/reports/gates/r0/code-tiers/telemac/README.md).
+- Les autres cas restent sans comparaison qualifiée à maillage égal. Aucun seuil du corpus ne change. Aucun fichier du code ni de ses exemples n’entre dans le dépôt.
 
 ## Ce qui a été observé pour SERGHEI
 
@@ -27,6 +27,6 @@ L'écart à la table publiée n'est pas expliqué : la définition de la norme d
 
 ## Conséquences
 
-Échec conservé dans les [limites](../../science/limits.md), section 4. Si TELEMAC-2D se qualifie, il devient la référence exécutée pour les ruptures de barrage, Thacker et Malpasset, et une seconde décision le dit. Sinon, la mention « code tiers : non qualifié » reste sur les cas, et la recherche d'un code tiers reprend à l'entrée de D1 sans bloquer.
+L’échec de SERGHEI reste dans les [limites](../../science/limits.md). Sur toute nouvelle grille, produire les erreurs de l’oracle et du tiers face à la même référence avec la même métrique. Les deux tests de rupture ne couvrent pas Thacker. La comparaison aux mesures de terrain de Malpasset reste distincte.
 
-Accord du contradicteur : à demander sur ce texte.
+Accord du contradicteur à obtenir sur cette proposition. Second fournisseur : non disponible sur la reprise.

@@ -74,7 +74,7 @@ pub fn check_all(root: &Path, git: bool, found: &Discovery, with_lock: bool) -> 
 }
 
 /// Pièces d'un cas prêt qui ne sont pas suivies par git : `case.toml`, références
-/// locales, fiche de modèle, bibliographie, et le verrou quand on le compare.
+/// locales, fiche de modèle, bibliographie, manifeste référencé et verrou contrôlé.
 fn untracked(root: &Path, found: &Discovery, with_lock: bool) -> Vec<String> {
     let mut paths = BTreeSet::new();
     if with_lock {
@@ -87,17 +87,15 @@ fn untracked(root: &Path, found: &Discovery, with_lock: bool) -> Vec<String> {
             paths.insert(l.case.model.clone());
         }
         paths.insert(refs::BIBLIOGRAPHY.to_string());
+        if !refs::manifest_entries(&l.case).is_empty() {
+            paths.insert(manifest::MANIFEST_PATH.to_string());
+        }
     }
     match crate::git::untracked(root, &paths) {
         Err(m) => vec![m],
         Ok(list) => list
             .into_iter()
-            .map(|p| {
-                format!(
-                    "{p} n'est pas suivi par git : ajoutez-le (git add) ; un cas prêt ne dépend \
-                     que de fichiers du commit"
-                )
-            })
+            .map(|p| format!("{p} n'est pas suivi par git : ajoutez-le à l'index avec git add"))
             .collect(),
     }
 }
@@ -208,6 +206,10 @@ fn dash_strings(v: &toml::Value, at: &str, out: &mut Vec<String>) {
 fn check_model(e: &mut Vec<String>, root: &Path, model: &str, ready: bool) {
     if let Some(msg) = path_problem(model) {
         e.push(format!("champ `model` : {msg}"));
+        return;
+    }
+    if crate::output::is_generated(model) {
+        e.push(format!("champ `model` : {model} est une sortie réécrite"));
         return;
     }
     let p = fsguard::probe(root, model);

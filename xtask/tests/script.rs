@@ -65,11 +65,11 @@ impl Sandbox {
         }
         write_exec(
             &dir.join("xtask/target/release/xtask"),
-            "#!/bin/sh\necho \"xtask $*\"\n",
+            "#!/bin/sh\nif [ \"$1\" = --build-inputs-sha256 ]; then cat cargo.sha; else echo \"xtask $*\"; fi\n",
         );
         let bin = dir.join("outils");
         fs::create_dir_all(&bin).unwrap();
-        for tool in ["dirname", "find", "cat", "sh", "echo"] {
+        for tool in ["dirname", "find", "cat", "sh", "echo", "python3"] {
             let found = Command::new("bash")
                 .args(["-c", &format!("command -v {tool}")])
                 .output()
@@ -108,7 +108,7 @@ impl Sandbox {
     fn fake_cargo(&self, code: u8) -> PathBuf {
         let log = self.dir.join("cargo.log");
         let body = format!(
-            "#!/bin/sh\necho \"$CARGO_NET_OFFLINE $*\" > \"{}\"\nexit {code}\n",
+            "#!/bin/sh\necho \"$CARGO_NET_OFFLINE $*\" > \"{}\"\necho \"$HYDROFLOW_XTASK_BUILD_INPUTS_SHA256\" > cargo.sha\nexit {code}\n",
             log.display()
         );
         write_exec(&self.bin.join("cargo"), &body);
@@ -233,4 +233,22 @@ fn sans_cargo_ni_binaire_code_2() {
     );
     assert_eq!(out.code, 2);
     assert!(out.stderr.contains("cargo introuvable"), "{}", out.stderr);
+}
+
+#[test]
+fn un_binaire_perime_est_refuse_apres_modification_antidatee() {
+    let s = Sandbox::new();
+    s.fake_cargo(0);
+    assert_eq!(s.here(&["--list"], &[]).code, 0);
+    let source = s.dir.join("xtask/src/main.rs");
+    fs::write(&source, "source modifiée").unwrap();
+    touch(&source, "2000-01-01");
+    write_exec(&s.bin.join("cargo"), "#!/bin/sh\nexit 0\n");
+    let out = s.here(&["--list"], &[]);
+    assert_eq!(out.code, 2, "{}", out.stderr);
+    assert!(out.stdout.is_empty());
+    assert!(
+        out.stderr
+            .contains("ne correspond pas au contenu des sources")
+    );
 }
