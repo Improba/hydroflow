@@ -1,0 +1,43 @@
+name: Warm Rust cache
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - Cargo.lock
+      - '**/Cargo.toml'
+      - rust-toolchain.toml
+      - '.cargo/**'
+      - '.github/workflows/*.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warm-rust-main
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    if: github.ref == 'refs/heads/main'
+    env:
+      CARGO_INCREMENTAL: "0"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target/ci
+          key: rust-ci-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/**', '.github/workflows/*.yml') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          cargo fetch --locked
+          cargo test --frozen --workspace --profile ci --no-run
+          cargo clippy --frozen --workspace --profile ci --all-targets -- -D warnings

@@ -1,0 +1,14 @@
+//! Shared domain types for studies, execution and presentation.
+//!
+//! The model uses SI units and projected Cartesian study coordinates. Wall-clock
+//! timestamps use UTC. See [units] and [coordinates] for the numeric conventions.
+
+pub mod coordinates;
+pub mod units;
+
+mod error;
+
+pub use error::ModelError;
+
+/// Display name of the product.
+pub const PRODUCT_NAME: &str = "HydroFlow";

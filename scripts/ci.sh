@@ -31,14 +31,34 @@ run_step() {
     results+=("$(printf '%-16s %7d ms %6d s   %s' "$name" "$elapsed" "$budget" "$verdict")")
 }
 
-run_step Format 5 python3 scripts/check_files.py format
-run_step Length 5 scripts/check_lines.sh
-run_step Documentation 10 python3 scripts/check_docs.py
-run_step Secrets 5 python3 scripts/check_files.py secrets
-run_step Controls 25 python3 -m unittest discover -s scripts/tests -v
-# Check the corpus locally until D0 introduces a dedicated Rust job on GitHub.
-if [[ ${GITHUB_ACTIONS:-} != true ]]; then
-    run_step Corpus 60 scripts/check_cases.sh
+job=${1:-all}
+if [[ $# -gt 1 || ! "$job" =~ ^(hygiene|rust|all)$ ]]; then
+    echo "Usage: scripts/ci.sh [hygiene|rust|all]" >&2
+    exit 2
+fi
+if ! command -v cargo >/dev/null 2>&1 && [[ -x "${HOME:-}/.cargo/bin/cargo" ]]; then
+    PATH="$HOME/.cargo/bin:$PATH"
+fi
+export CARGO_NET_OFFLINE=true CARGO_PROFILE=ci CARGO_INCREMENTAL=0
+if [[ $job != rust ]]; then
+    run_step Format 5 python3 scripts/check_files.py format
+    run_step Length 5 scripts/check_lines.sh
+    run_step Documentation 10 python3 scripts/check_docs.py
+    run_step Secrets 5 python3 scripts/check_files.py secrets
+    run_step Controls 25 python3 -m unittest discover -s scripts/tests -v
+    run_step Policy 35 cargo run --quiet --frozen --profile ci -p xtask -- policy
+    run_step Rejections 10 cargo test --frozen --profile ci -p xtask --test policy
+fi
+if [[ $job != hygiene ]]; then
+    budget=180
+    if [[ ${CACHE_HIT:-false} != true ]]; then
+        budget=280
+    fi
+    run_step Rustfmt 10 cargo fmt --all -- --check
+    run_step Clippy "$budget" cargo clippy --workspace --profile ci --frozen --all-targets -- -D warnings
+    run_step Tests "$budget" cargo test --workspace --profile ci --frozen
+    run_step Corpus 30 scripts/check_cases.sh
+    run_step Smoke 30 scripts/validate.sh smoke
 fi
 
 printf '\n%-16s %10s %8s   %s\n' Step Duration Budget Result

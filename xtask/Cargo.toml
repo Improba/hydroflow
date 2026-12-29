@@ -6,13 +6,9 @@ rust-version = "1.93"
 publish = false
 description = "Exécutable des cas de validation de HydroFlow (lot R-B1)"
 
-# Dépendances limitées au strict nécessaire, licences permissives seulement :
-# serde (lecture typée), toml (format des cas), sha2 (empreintes des références).
-# Le JSON des rapports est écrit à la main pour ne pas ajouter de dépendance.
-# Licences acceptées : MIT, Apache-2.0, BSD, et Unicode-3.0, licence permissive acceptée
-# pour unicode-ident (dépendance de compilation de serde_derive, sous
-# « (MIT OR Apache-2.0) AND Unicode-3.0 »).
+# Keep dependencies small. The dependency policy checks their licences.
 [dependencies]
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }
 sha2 = "0.10"

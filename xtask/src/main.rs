@@ -18,6 +18,7 @@ mod metrics;
 mod model;
 mod order;
 mod output;
+mod policy;
 mod refs;
 mod report;
 
@@ -31,6 +32,7 @@ const USAGE: &str = "usage : xtask [--root <chemin> [--no-git]] <commande>
   xtask check [--allow-empty]
   xtask lock
   xtask matrix [--check] [--allow-empty]
+  xtask policy
   xtask run <profil> [--case <id>] [--allow-empty]
 profils : smoke, rapide, standard, etendu, campagne
 racine : celle du worktree git ; hors git, --root <chemin> --no-git est obligatoire";
@@ -148,6 +150,12 @@ fn dispatch(args: &[String]) -> Result<u8, Failure> {
         ["matrix", rest @ ..] => {
             let o = parse(rest, &["--check", "--allow-empty"], &[])?;
             cmd_matrix(o.has("--check"), o.has("--allow-empty"))
+        }
+        ["policy"] => {
+            let (explicit, no_git) = GLOBAL.get().cloned().unwrap_or_default();
+            let root = discover::resolve_root(explicit.as_deref(), no_git)
+                .map_err(|error| Failure::Fatal(error, 2))?;
+            policy::run(&root.path).map_err(|error| Failure::Fatal(error, 1))
         }
         ["run", profile, rest @ ..] if !profile.starts_with("--") => {
             let o = parse(rest, &["--allow-empty"], &["--case"])?;
@@ -320,7 +328,7 @@ fn cmd_matrix(check_only: bool, allow_empty: bool) -> Result<u8, Failure> {
         }
         eprintln!(
             "{} n'est pas à jour : régénérez-le avec `cargo run --locked --offline \
-             --manifest-path xtask/Cargo.toml -- matrix` et ajoutez-le au commit",
+             -p xtask -- matrix` et ajoutez-le au commit",
             matrix::MATRIX_PATH
         );
         return Ok(1);

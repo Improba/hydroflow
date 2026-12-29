@@ -12,11 +12,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  hygiene:
+  checks:
+    name: ${{ matrix.job }}
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [hygiene, rust]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - name: Start job timer
+        run: echo "CHECKS_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: scripts/ci.sh
+      - uses: actions/cache/restore@v6
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target/ci
+          key: rust-ci-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/**', '.github/workflows/*.yml') }}
+      - name: Fetch locked build dependencies
+        run: cargo fetch --locked
+      - name: Run checks
+        env:
+          CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          limit=60
+          if [[ "${{ matrix.job }}" == rust ]]; then
+            limit=180
+            if [[ "$CACHE_HIT" != true ]]; then limit=300; fi
+          fi
+          remaining=$((limit - $(date +%s) + CHECKS_START))
+          echo "Job budget ${limit}s, remaining ${remaining}s, cache hit ${CACHE_HIT:-false}"
+          test "$remaining" -gt 0
+          timeout --kill-after=1s "${remaining}s" scripts/ci.sh "${{ matrix.job }}"

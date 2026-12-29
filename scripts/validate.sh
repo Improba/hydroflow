@@ -62,7 +62,18 @@ done
 [ "$list" -eq 0 ] || [ -z "$case_id" ] || fail "--case ne se combine pas avec --list"
 
 export CARGO_NET_OFFLINE="${CARGO_NET_OFFLINE:-true}"
-xtask="$root/xtask/target/release/xtask"
+cargo_profile="${CARGO_PROFILE:-release}"
+case "$cargo_profile" in
+    dev | test) target_profile=debug ;;
+    bench) target_profile=release ;;
+    *) target_profile="$cargo_profile" ;;
+esac
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-"$root/target"}"
+case "$CARGO_TARGET_DIR" in
+    /*) target_dir="$CARGO_TARGET_DIR" ;;
+    *) target_dir="$root/$CARGO_TARGET_DIR" ;;
+esac
+xtask="$target_dir/$target_profile/xtask"
 cargo_bin="$(command -v cargo || true)"
 if [ -z "$cargo_bin" ] && [ -n "${HOME:-}" ] && [ -x "$HOME/.cargo/bin/cargo" ]; then
     PATH="$HOME/.cargo/bin:$PATH"
@@ -73,7 +84,7 @@ source_digest() {
 import hashlib
 from pathlib import Path
 
-paths = [Path("xtask/Cargo.toml"), Path("xtask/Cargo.lock")]
+paths = [Path("Cargo.toml"), Path("Cargo.lock"), Path("xtask/Cargo.toml")]
 paths += Path("xtask/src").rglob("*.rs")
 paths += [p for p in (Path("rust-toolchain.toml"), Path("xtask/build.rs")) if p.is_file()]
 digest = hashlib.sha256()
@@ -88,8 +99,8 @@ unset HYDROFLOW_XTASK_VALIDATED_INPUTS_SHA256
 if [ -n "$cargo_bin" ]; then
     command -v python3 >/dev/null || fail "python3 introuvable : calcul de l'empreinte des sources impossible"
     expected="$(source_digest)"
-    HYDROFLOW_XTASK_BUILD_INPUTS_SHA256="$expected" CARGO_TARGET_DIR="$root/xtask/target" \
-        "$cargo_bin" build --quiet --release --locked --manifest-path xtask/Cargo.toml
+    HYDROFLOW_XTASK_BUILD_INPUTS_SHA256="$expected" \
+        "$cargo_bin" build --quiet --profile "$cargo_profile" --locked -p xtask
     if [[ "$("$xtask" --build-inputs-sha256)" != "$expected" || "$(source_digest)" != "$expected" ]]; then
         fail "le binaire xtask ne correspond pas au contenu des sources"
     fi
@@ -98,7 +109,7 @@ elif [ -x "$xtask" ]; then
     echo "validate.sh : cargo introuvable, binaire non reconstruit, à ne pas employer pour une" \
         "preuve de porte" >&2
 else
-    echo "validate.sh : cargo introuvable et xtask/target/release/xtask absent ; installez Rust" \
+    echo "validate.sh : cargo introuvable et $xtask absent ; installez Rust" \
         "avec rustup ou ajoutez cargo au PATH, puis relancez" >&2
     exit 2
 fi
