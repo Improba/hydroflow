@@ -8,10 +8,16 @@ Report paths below are relative to `validation/reports/gates/r0/schema-2d/`. Sou
 
 ## Current implementation
 
-The [wet-bed kernel](models/shallow-water-2d.md) uses mirror walls and no friction.
-It refuses initial or updated depths at or below the dry threshold. This excludes
-moving shorelines, flooded land and recession. Smooth-wave convergence does not
-establish shock accuracy or validate the future adaptive error estimate.
+The [kernel](models/shallow-water-2d.md) uses mirror walls and no friction.
+It retains thin water even when the discharge is set to zero.
+First wetting is the first accepted observation above the dry-depth threshold.
+Its time is quantized by the time steps and depends on the threshold. The
+reported peak can miss extrema between observations. First-order diffusion
+can spread a sharp front over several cells. Neither arrival time at a probe
+nor shock position follows from a small integrated depth error.
+The [cutoff experiment](../../validation/reports/gates/d1/cutoff/README.md)
+is research only. Smooth-wave convergence does not establish shock accuracy
+or validate the future adaptive error estimate.
 The technical trace has [explicit size limits](../guides/cli.md).
 The following R0 analysis also covers mechanisms planned for later work.
 
@@ -33,13 +39,14 @@ These limitations follow from the assumptions in sections 3 and 4 of the [2D mod
 | ID | Limitation | Measurement or statement | Status |
 |---|---|---|---|
 | S-1 | **First-order wave and front smearing.** Error decreases slowly under grid refinement. | In flat-bed dam breaks with 200 to 800 cells, the observed order in the L1 norm ranged from 0.65 to 0.84 for depth and fell as low as 0.60 for discharge (`oracle-1d/journal.txt`). For a moving contact discontinuity in tangential velocity with nonzero numerical diffusion, the literature predicts an asymptotic order of 1/2 (`banks2008convergence`). | Measured on a prototype |
+| S-2a | **A correct global volume can hide local errors.** | The [shoreline checks](../../validation/reports/gates/d1/shoreline/README.md) show late or missed arrivals near a thin front and substantial radial amplitude error after ten periods. Report the sampling interval and wetting criterion. | Measured on the first-order kernel |
 | S-2 | **A thin film precedes the wetting front.** Each step can wet up to one additional cell in each direction to a minute depth. A bank behind a step too high to overtop remains dry. | In a dry-bed dam break with 800 cells over 10 m, the wetted edge reaches 9.95 m when the exact front is at 7.66 m. The 0.5 micrometre depth contour lags by 0.31 m, or 12% of the distance travelled (`oracle-1d/ritter.json`). Always display the depth threshold used to read inundation extent and arrival times. | Measured on a prototype |
 | S-3 | **Unresolved bed roughness leads to excessive discharge.** A sawtooth bed with only a few cells per period is poorly resolved. | With a mean slope of 5%, a four-cell period and tooth heights of 0.5 and 2 times the water depth, discharge was respectively 1.63 to 1.64 and 7.3 to 7.5 times the value on a grid 16 times finer, depending on reconstruction. In the high-amplitude case, the selected reconstruction was still transient on the coarse grid (`depart-reconstruction/DEPARTAGE.md`, T6). | Measured on a prototype |
 | S-4 | **Bed-slope force away from uniform depth on a plane.** The selected reconstruction gives the exact force for uniform depth on an inclined plane above the dry threshold with compatible traces. Open faces require the slope correction in section 6.2 of the [2D specification](models/shallow-water-2d.md). Where the bed departs from a plane over four cells, as at a break in slope or an extremum, slope limiting brings the method closer to hydrostatic reconstruction. Force error there is unquantified. | Two independent implementations gave exact uniform-flow velocity on a plane from `r = 0.05` to `r = 20`. Here `r` is the bed elevation change per cell divided by depth. In the same case the control reconstruction of Audusse et al. underestimated velocity by 5.1% at `r = 0.2`, 29.3% at `r = 1` and 77.6% at `r = 10` (`chen2017reconstruction`, `essais-du-fil-science/uniforme_frottement.txt`). The `r` diagnostic published with each run gives a rough indication of affected areas. | Measured on a prototype for a plane, expected elsewhere |
 | S-5 | **Computed discharge varies in steady flow.** The exact fixed point for uniform flow on a plane does not extend to arbitrary steady flows. | For subcritical flow over a bump, maximum cell discharge deviation was 0.6% with 200 cells and 0.3% with 400. At a hydraulic jump, the local deviation reached 22% to 28% of discharge across the two grids (`depart-reconstruction/DEPARTAGE.md`, T5). The measurement concerns cell discharge, distinct from face flux. | Measured on a prototype |
 | S-6 | **Hydraulic jump location** | With cell widths of 12.5 and 6.25 cm, the selected reconstruction placed the jump 2.6 to 2.8 cm too far downstream, compared with 1.1 to 1.2 cm for the control. Both errors were a fraction of a cell (T5). | Measured on a prototype |
 | S-7 | **Surface reconstruction oscillations near a moving shoreline** | In a frictionless parabolic basin with wave-speed variant (b) and Lu's threshold, total variation of the free-surface elevation in the basin interior at times exceeded that of the Audusse control (15.2 m versus 12.7 m after one period). After five periods, the L1 depth error was about one sixth as large (a factor of 6.5, T8). See also the comment and reply under `xia2017srm`. | Measured on a prototype |
-| S-8 | **Very shallow water.** Setting discharge to zero at and below the dry-depth threshold is a numerical convention. | Without a threshold and using dry-bed wave speeds, two of three reconstructions halted on nonzero discharge in a dry cell (T8, strictly dry variant). A D1 case will measure sensitivity to the default threshold of 1e-6 m. | Measured on a prototype |
+| S-8 | **Very shallow water.** Setting discharge to zero at and below the dry-depth threshold is a numerical convention. | Without a threshold and using dry-bed wave speeds, two of three reconstructions halted on nonzero discharge in a dry cell (T8, strictly dry variant). The [D1 sweep](../../validation/reports/gates/d1/cutoff/README.md) shows that the response depends strongly on the case and the ratio of threshold to reservoir depth. | Unscored engine experiment |
 | S-9 | **Time step and boundary regimes.** The usual step with `0 < C < 1` leaves a margin. In real arithmetic, `C = 1` suffices for interior fluxes and only the boundaries admitted in sections 5.6 and 6 of the [2D specification](models/shallow-water-2d.md). | At the limit, a resting cell with four dry neighbours can drain completely. In binary64 the deficit relative to initial depth can reach a few units of roundoff (`relecture-fiches/resultats-2.txt`). Dry-bed waves at `2c` with that same step would yield a negative depth of one third of the initial depth in magnitude (`relecture-equations/RELECTURE.md`, D1c and D1d). | Demonstrated for interior HLL fluxes. Proposed boundary proof checked numerically. |
 | S-10 | **No fully discrete entropy inequality** | Section 2.2 of `audusse2004hydrostatic` gives a counterexample for hydrostatic reconstruction. The authors saw no instability in their tests. This observation gives no guarantee for all states or for the chosen reconstruction. | Expected |
 | S-11 | **Uniform grid.** Boundaries are stair-stepped. Depending on the terrain data, a wall, levee or ditch narrower than a cell can affect its elevation while losing its shape and width. | Unmeasured | Expected |
@@ -54,7 +61,7 @@ These limitations follow from the assumptions in sections 3 and 4 of the [2D mod
 | Difference between single and double precision | Preprint `rehman2026lisflood83` (section 4.3, table 7) compares LISFLOOD-FP 8.3 FV1 on single-precision CUDA and CPU for the Alzette. Across 24 hourly outputs and cells exceeding 1 cm of water in at least one run, it reports 99.3% identical depths and a maximum difference of 5 mm. This protocol does not qualify HydroFlow. | Bounded trial before D5 (O9) |
 | Benefit of a second-order scheme | It should reduce S-1, S-2 and S-5. Cost and benefit remain unmeasured. | D1 error versus cost trial (O8) |
 | Real terrain at the native data resolution | S-3 and S-4 depend on terrain roughness at cell scale. | D2 first real-terrain run with a map of `r` |
-| Sensitivity to the dry-depth threshold | The default is a convention. | D1 sensitivity case |
+| Sensitivity to the dry-depth threshold | The default is a convention. | [D1 results](../../validation/reports/gates/d1/cutoff/summary.json), external confirmation open |
 
 ## 4. Recorded failures
 

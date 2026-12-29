@@ -8,7 +8,9 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 ## Current phase
 
 [D1](d1.md) entered on 29 December 2026. [Runner evidence](../../validation/reports/gates/d1/runner/README.md) is archived.
-The [wet-bed checks](../../validation/reports/gates/d1/wet-bed/README.md) cover six cases. The [D0 closeout](archive/d0.md#13-closeout)
+The [wet-bed checks](../../validation/reports/gates/d1/wet-bed/README.md) cover six cases.
+The [shoreline checks](../../validation/reports/gates/d1/shoreline/README.md) extend coverage to dry fronts and oscillating basins.
+The [D0 closeout](archive/d0.md#13-closeout)
 records software evidence and [work item history](archive/d0.md#work-item-history).
 See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 
@@ -17,8 +19,8 @@ See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
 | D1-1 | Connect the existing runner, add the stub control and start measurements | D0 and section 3 entry conditions | complete | [#37](https://github.com/Improba/hydroflow/pull/37) |
-| D1-2 | Implement the wet-bed single-threaded kernel and study schema | D1-1 | in progress | `feat/lot/wet` |
-| D1-3 | Add dry-front handling, positivity checks and sensitivity evidence | D1-2 | pending | |
+| D1-2 | Implement the wet-bed single-threaded kernel and study schema | D1-1 | complete | [#39](https://github.com/Improba/hydroflow/pull/39) |
+| D1-3 | Add dry-front handling, positivity checks and sensitivity evidence | D1-2 | in progress | `feat/lot/shore` |
 | D1-4 | Add closed-form Manning friction and zonal input | D1-3 | pending | |
 | D1-5 | Add boundary regimes, time series and periodic verification | D1-4 | pending | |
 | D1-6 | Add checkpoint/restart, runtime limit and diagnostics | D1-5 | pending | |

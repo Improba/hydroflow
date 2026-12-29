@@ -18,6 +18,14 @@ pub(super) struct Cell {
 }
 
 impl Cell {
+    pub fn velocity(self, dry_depth: Real) -> (Real, Real) {
+        if self.h > dry_depth {
+            (self.qx / self.h, self.qy / self.h)
+        } else {
+            (0.0, 0.0)
+        }
+    }
+
     pub fn mirror(self, axis: Axis) -> Self {
         match axis {
             Axis::X => Self {
@@ -32,6 +40,7 @@ impl Cell {
     }
 }
 
+#[derive(Clone)]
 pub(super) struct State {
     pub h: Vec<Real>,
     pub qx: Vec<Real>,
@@ -40,10 +49,26 @@ pub(super) struct State {
 
 impl State {
     pub fn initial(input: &HydraulicStudy) -> Self {
-        Self {
+        let mut state = Self {
             h: input.h.clone(),
             qx: input.qx.clone(),
             qy: input.qy.clone(),
+        };
+        for i in Grid::new(input).blocks().flatten() {
+            state.set(i, state.cell(i), input.dry_depth);
+        }
+        state
+    }
+
+    /// Retain the water mass even in inactive cells. Validate before projection.
+    pub fn set(&mut self, i: usize, cell: Cell, dry_depth: Real) {
+        self.h[i] = cell.h;
+        if cell.h > dry_depth {
+            self.qx[i] = cell.qx;
+            self.qy[i] = cell.qy;
+        } else {
+            self.qx[i] = 0.0;
+            self.qy[i] = 0.0;
         }
     }
 

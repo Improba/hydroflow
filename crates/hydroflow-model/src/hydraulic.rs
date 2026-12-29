@@ -1,11 +1,11 @@
-//! Input contract for single-threaded wet-bed verification.
+//! Input contract for single-threaded hydraulic verification.
 
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 
 use crate::contract::{ContractError, Finite, Positive, Version1};
 
-/// Maximum number of updates in a wet-bed verification run.
+/// Maximum number of updates in a hydraulic verification run.
 pub const MAX_STEPS: u64 = 100_000;
 
 /// Fully specified initial state on a rectangular Cartesian grid with mirror walls.
@@ -40,8 +40,8 @@ pub struct HydraulicStudy {
     /// Bed elevation in metres.
     #[schemars(with = "Vec<Finite>", length(min = 1))]
     pub bed: Vec<f64>,
-    /// Initial water depth in metres, above the dry-depth threshold at every cell.
-    #[schemars(with = "Vec<Positive>", length(min = 1))]
+    /// Initial water depth in metres, nonnegative even in inactive cells.
+    #[schemars(schema_with = "depths_schema")]
     pub h: Vec<f64>,
     /// Initial discharge per unit width in x, in square metres per second.
     #[schemars(with = "Vec<Finite>", length(min = 1))]
@@ -52,7 +52,7 @@ pub struct HydraulicStudy {
     pub stop: Stop,
 }
 
-/// Termination condition for wet-bed verification.
+/// Termination condition for hydraulic verification.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Stop {
@@ -60,6 +60,13 @@ pub enum Stop {
     Steps(#[schemars(range(min = 1, max = MAX_STEPS))] u64),
     /// Run to the specified elapsed time in seconds, subject to the update cap.
     Time(#[schemars(with = "Positive")] f64),
+}
+
+fn depths_schema(_: &mut SchemaGenerator) -> Schema {
+    json_schema!({
+        "type": "array", "minItems": 1,
+        "items": {"type": "number", "minimum": 0, "maximum": f64::MAX}
+    })
 }
 
 fn cfl_schema(_: &mut SchemaGenerator) -> Schema {
@@ -122,9 +129,9 @@ impl HydraulicStudy {
                 )));
             }
         }
-        if let Some(index) = self.h.iter().position(|&depth| depth <= self.dry_depth) {
+        if let Some(index) = self.h.iter().position(|&depth| depth < 0.0) {
             return Err(ContractError::new(format!(
-                "h[{index}] must be greater than dry_depth"
+                "h[{index}] must be nonnegative"
             )));
         }
         Ok(())

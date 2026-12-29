@@ -1,0 +1,55 @@
+{
+  "profile_sha256": "b33374553528fe6b1554f42999234ebdf647d4c347a16d9d14b84a6a7abddb92",
+  "reference_sha256": "c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc",
+  "module_sha256": "caaecd34d31e73017a5339ef1388a143a11c0b343052977c8bff6424b1960353",
+  "probes": [
+    {
+      "axis": "x",
+      "index": 300,
+      "distance_m": 7.5125,
+      "cutoff_m": 1e-06,
+      "reference_first_sample_s": 5.817111878709031,
+      "model_first_sample_s": null,
+      "lag_s": null,
+      "reference_peak_m": 6.646617633877778e-06,
+      "model_peak_m": 0.0,
+      "reference_terminal_m": 6.646617633877778e-06
+    },
+    {
+      "axis": "x",
+      "index": 240,
+      "distance_m": 6.0125,
+      "cutoff_m": 1e-06,
+      "reference_first_sample_s": 2.3336476145579432,
+      "model_first_sample_s": 2.8344615374696986,
+      "lag_s": 0.5008139229117554,
+      "reference_peak_m": 0.0008515593586407978,
+      "model_peak_m": 0.0008802754613353211,
+      "reference_terminal_m": 0.0008515593586407978
+    },
+    {
+      "axis": "y",
+      "index": 300,
+      "distance_m": 7.5125,
+      "cutoff_m": 1e-06,
+      "reference_first_sample_s": 5.817111878709031,
+      "model_first_sample_s": null,
+      "lag_s": null,
+      "reference_peak_m": 6.646617633877778e-06,
+      "model_peak_m": 0.0,
+      "reference_terminal_m": 6.646617633877778e-06
+    },
+    {
+      "axis": "y",
+      "index": 240,
+      "distance_m": 6.0125,
+      "cutoff_m": 1e-06,
+      "reference_first_sample_s": 2.3336476145579432,
+      "model_first_sample_s": 2.8344615374696986,
+      "lag_s": 0.5008139229117554,
+      "reference_peak_m": 0.0008515593586407978,
+      "model_peak_m": 0.0008802754613353211,
+      "reference_terminal_m": 0.0008515593586407978
+    }
+  ]
+}

@@ -8,16 +8,16 @@ hydraulic interpretation.
 
 `target/ci/hydroflow capabilities` prints the identifiers supported by this
 engine build without creating a run. The response is
-`{"capabilities":["dummy","swe-2d","bc-wall"]}`. `dummy` identifies the
-synthetic model. `swe-2d` and `bc-wall` identify the wet-bed 2D verifier
-with mirror walls.
+`{"capabilities":["dummy","swe-2d","bc-wall","wet-dry"]}`. `dummy` identifies the
+synthetic model. `swe-2d`, `bc-wall` and `wet-dry` identify the 2D verifier
+with mirror walls and moving shorelines.
 A validation case that requires an unavailable capability cannot pass.
 
-## Record a wet-bed verification trace
+## Record a hydraulic verification trace
 
 The internal command `hydroflow verify-2d STUDY_JSON OUTPUT_DIR` runs the
-single-threaded, first-order wet-bed solver with reflective walls and zero
-friction. It reads a [version 1 hydraulic study](../contracts/hydraulic-study.schema.json).
+single-threaded, first-order shallow-water solver with reflective walls and zero
+friction. It reads a [version 1 hydraulic study](../contracts/hydraulic-study.md).
 The output directory must be new and its parent must exist. On success it
 contains `trace.bin`.
 
@@ -25,7 +25,7 @@ The trace has no header. Each record contains a little-endian `u64` step
 index, a little-endian binary64 elapsed time in seconds, then the `h`, `qx`
 and `qy` arrays as little-endian binary64 values. Each array has `nx * ny`
 values, with x increasing first within each row and rows ordered south to
-north. The file starts with the initial state at index and time zero and
+north. The file starts with the projected initial state at index and time zero and
 continues with every accepted update, including the final one.
 
 The command accepts regular JSON files up to 32 MiB, at most 240,000 cells

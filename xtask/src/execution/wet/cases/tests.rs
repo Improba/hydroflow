@@ -1,10 +1,10 @@
 use super::*;
 
-fn root() -> &'static Path {
+pub(super) fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
 }
 
-fn fixture(id: &str) -> (Case, Vec<StudyRun>, Vec<Frame>) {
+pub(super) fn fixture(id: &str) -> (Case, Vec<StudyRun>, Vec<Frame>) {
     let path = root().join("validation/cases").join(id).join("case.toml");
     let case = crate::model::parse_case(&std::fs::read_to_string(path).unwrap()).unwrap();
     let runs = studies(&case).unwrap().unwrap();

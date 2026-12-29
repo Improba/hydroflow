@@ -40,7 +40,13 @@ impl Sweep {
         self.tangent[f] = flux.tangent;
     }
 
-    pub fn evaluate(&mut self, grid: &Grid, state: &State, gravity: Real) -> Result<(), String> {
+    pub fn evaluate(
+        &mut self,
+        grid: &Grid,
+        state: &State,
+        gravity: Real,
+        dry_depth: Real,
+    ) -> Result<(), String> {
         let axis = self.axis;
         for i in grid.blocks().flatten() {
             let (pos, len, stride) = grid.line(i, axis);
@@ -49,6 +55,7 @@ impl Sweep {
             if pos == 0 {
                 let wall = Face {
                     gravity,
+                    dry_depth,
                     bed: BedStep::default(),
                 };
                 let flow = flux::<true>(wall, here.mirror(axis), here, axis)
@@ -62,6 +69,7 @@ impl Sweep {
             };
             let face = Face {
                 gravity,
+                dry_depth,
                 bed: self.bed.get(i),
             };
             let flow = flux::<true>(face, here, right, axis).map_err(|why| {

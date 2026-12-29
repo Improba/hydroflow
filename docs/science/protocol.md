@@ -8,14 +8,32 @@ This protocol sets out how HydroFlow checks calculations, what evidence it requi
 
 Each case lives in `validation/cases/<id>/` as a `case.toml` data file. A single executable, `xtask`, discovers cases, checks completeness, maintains the evidence lockfile, generates the matrix and writes profile reports. It never links against the engine. The D1 verifier shares the validated input type with the CLI and invokes it in a subprocess.
 
-For wet-bed verification the [technical CLI](../guides/cli.md) writes a complete binary64 trace.
+For hydraulic verification the [technical CLI](../guides/cli.md) writes a complete binary64 trace.
 The verifier hashes both the generated [study](../contracts/hydraulic-study.md) and the raw trace,
-requires the exact initial fields and a contiguous sequence of accepted updates, and checks
+requires the exact projected initial fields and a contiguous sequence of accepted updates, and checks
 the stopping rule against the last record. It rejects trailing bytes, non-finite fields and
 missing or reordered updates. A01 and A04 use every state. The two A05 cases compare final
 strip orientations or the locked Stoker averages. A12 and L10 report all grid errors and both
 adjacent orders. The smaller order controls each verdict. A malformed run yields
 `execution-error` and a nonzero exit. Never use sparse display output for these checks.
+
+For the shoreline extension A02 checks the fixed initial wet mask and the
+initially dry region. A06 includes the lowest depth across every stored state.
+Its additional probes record the first accepted depth above the study threshold
+and the peak over all observations. These diagnostics have no acceptance threshold.
+L01 reports every adjacent order on five grids for both wet and dry strips.
+L09 checks the cell response after one step as well as the dry footprint and volume.
+
+A11 and L02 each share one trajectory per basin between the accuracy and
+invariant checks. L02 advances between successive tenth-period ticks using
+the same autonomous wall problem, restarting the interval clock at zero and
+passing the final conserved arrays to the next interval. Every accepted state
+contributes to the volume check. The report retains the first input digest,
+total update count, interval count and SHA-256 of the concatenated lowercase
+hexadecimal trace digests in tick order. See [basin inputs](../../validation/reports/gates/d1/basins/README.md)
+before running the local standard profile. L08 additionally requires real
+worker-count selection. Its frozen single-thread case requirements alone
+do not establish that the comparison ran.
 
 Run `scripts/validate.sh <profile> [--case <id>] [--list]`. In order of increasing duration, the case profiles are `smoke`, `rapide`, `standard`, `etendu` and `campagne`. Each case declares its minimum profile and runs in that profile and all later ones. See `docs/testing.md` for target durations.
 

@@ -1,16 +1,42 @@
-use super::{Setup, Stop, StudyRun, grid};
+use super::{L01, Setup, Stop, StudyRun, WAVE, grid};
 
-pub(super) fn strips(setup: &Setup, wave: bool) -> Result<Vec<StudyRun>, String> {
-    let grids = if wave {
+pub(super) fn strips(setup: &Setup, case_id: &str) -> Result<Vec<StudyRun>, String> {
+    let wave = case_id == WAVE;
+    let grids = if wave || case_id == L01 {
         setup.counts("cells_along")?
     } else {
         vec![setup.count("cells_along")?]
     };
+    let families: &[&str] = if case_id == L01 {
+        &["stoker", "ritter"]
+    } else {
+        &[""]
+    };
+    let mut runs = Vec::new();
+    for family in families {
+        append_series(&mut runs, setup, &grids, family, wave)?;
+    }
+    Ok(runs)
+}
+
+fn append_series(
+    runs: &mut Vec<StudyRun>,
+    setup: &Setup,
+    grids: &[usize],
+    family: &str,
+    wave: bool,
+) -> Result<(), String> {
     let rows = setup.count("rows_across")?;
     let length = setup.number("domain_length_m")?;
-    let time = setup.number("final_time_s")?;
-    let mut runs = Vec::new();
-    for n in grids {
+    let parameter = |key: &str| {
+        if family.is_empty() {
+            setup.number(key)
+        } else {
+            setup.number(&format!("{family}_{key}"))
+        }
+    };
+    let time = parameter("final_time_s")?;
+    for &n in grids {
         let dx = length / n as f64;
         let profile: Vec<[f64; 2]> = if wave {
             let h0 = setup.number("param_h0_m")?;
@@ -22,9 +48,9 @@ pub(super) fn strips(setup: &Setup, wave: bool) -> Result<Vec<StudyRun>, String>
                 .map(|k| wave_mean((k as f64 + 0.5) * dx, dx, h0, a, xc, w, g))
                 .collect()
         } else {
-            let dam = setup.number("dam_position_m")?;
-            let left = setup.number("depth_left_m")?;
-            let right = setup.number("depth_right_m")?;
+            let dam = parameter("dam_position_m")?;
+            let left = parameter("depth_left_m")?;
+            let right = parameter("depth_right_m")?;
             (0..n)
                 .map(|k| {
                     [
@@ -46,7 +72,11 @@ pub(super) fn strips(setup: &Setup, wave: bool) -> Result<Vec<StudyRun>, String>
                 shape,
                 dx,
                 Stop::Time(time),
-                format!("{axis}-{n}"),
+                if family.is_empty() {
+                    format!("{axis}-{n}")
+                } else {
+                    format!("{family}-{axis}-{n}")
+                },
                 |i, j| {
                     let [h, q] = profile[if along_x { i } else { j }];
                     if along_x {
@@ -58,7 +88,7 @@ pub(super) fn strips(setup: &Setup, wave: bool) -> Result<Vec<StudyRun>, String>
             )?);
         }
     }
-    Ok(runs)
+    Ok(())
 }
 
 // Eight-point Gauss-Legendre on one smooth cell, with symmetric nodes

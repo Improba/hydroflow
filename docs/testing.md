@@ -159,7 +159,9 @@ Use `CARGO_PROFILE=ci python3 -B scripts/check_smoke.py` after a CI build to che
 both the normal profile and the separate synthetic controls within the same budget.
 See the [runner evidence](../validation/reports/gates/d1/runner/README.md)
 for how to reproduce the local measurements.
-The local `logiciel` profile checks the software independently.
+For `standard` and longer profiles first generate the [local basin inputs](../validation/reports/gates/d1/basins/README.md)
+using the pinned scientific Python environment. Only the small offline inputs
+are needed for `smoke`. The local `logiciel` profile checks the software independently.
 The `usage` profile follows with production screens. Durations are targets.
 
 | Profile | Duration | When and why |
