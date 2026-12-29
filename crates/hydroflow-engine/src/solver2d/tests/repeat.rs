@@ -207,3 +207,66 @@ fn matching_walls_share_updates_and_a_signed_zero_restores_all_budgets() {
         }
     }
 }
+
+#[test]
+fn a_different_wall_flux_forces_the_budget_check_at_that_cell() {
+    use crate::solver2d::{
+        flux::Flux,
+        step::advance,
+        sweep::{Sweep, prepare_update},
+    };
+
+    for axis in [Axis::X, Axis::Y] {
+        let study = basin(7, 5);
+        let state = State::initial(&study);
+        for high in [false, true] {
+            let mut grid = Grid::new(&study);
+            grid.repeated = Some(axis);
+            let mut x = Sweep::new(&grid, Axis::X).unwrap();
+            let mut y = Sweep::new(&grid, Axis::Y).unwrap();
+            for sweep in [&mut x, &mut y] {
+                sweep
+                    .evaluate(&grid, &state, study.gravity, study.dry_depth)
+                    .unwrap();
+            }
+            // Inject an unphysical outward flux at just one end of the last line.
+            // If either wall is ignored, the high-side error can escape detection.
+            let (_, len, stride) = grid.line(0, axis);
+            let last = study.h.len() - 1;
+            let cell = if high {
+                last
+            } else {
+                last - (len - 1) * stride
+            };
+            let face = grid.faces(cell, axis)[high as usize];
+            let wall = match axis {
+                Axis::X => &mut x,
+                Axis::Y => &mut y,
+            };
+            wall.store(
+                face,
+                Flux {
+                    mass: if high { 16.0 } else { -16.0 },
+                    normal_left: 2.0,
+                    normal_right: 2.0,
+                    tangent: 0.0,
+                },
+            );
+            assert_eq!(prepare_update(&mut grid, &mut x, &mut y), Some(axis));
+            let err = advance(
+                &grid,
+                &state,
+                &mut state.clone(),
+                &x,
+                &y,
+                0.125,
+                study.dry_depth,
+            )
+            .unwrap_err();
+            assert!(
+                err.contains(&format!("cell {cell}:")) && err.contains("outflow depth=2"),
+                "{err}"
+            );
+        }
+    }
+}
