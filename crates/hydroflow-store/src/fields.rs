@@ -17,7 +17,7 @@ use hydroflow_model::{
 };
 
 use crate::{Error, FIELDS, Result, inventory};
-use layout::{FieldLayout, METADATA};
+use layout::{ArrayLayout, FieldLayout, METADATA};
 
 /// One output instant with exactly one value slice per declared field.
 ///
@@ -119,6 +119,20 @@ impl FieldWriter {
         }
         Ok(())
     }
+
+    pub(crate) fn copy_prefix(&mut self, source: &FieldReader) -> Result<()> {
+        self.layout.check_frame_count(source.frames, false)?;
+        for index in 0..source.frames {
+            for array in &self.layout.arrays {
+                let (compressed, _) = source.read_chunk(array, index)?;
+                let destination = self.root.join(array.chunk_path(index));
+                fs::create_dir_all(destination.parent().expect("chunk has a parent"))?;
+                fs::write(destination, compressed)?;
+            }
+        }
+        self.frames = source.frames;
+        Ok(())
+    }
 }
 
 /// Checked access to the field arrays of an open run archive.
@@ -196,6 +210,11 @@ impl FieldReader {
             .iter()
             .find(|array| array.field.name == field)
             .ok_or_else(|| Error::invalid(format!("field {field:?} is not in this run")))?;
+        let (_, values) = self.read_chunk(array, index)?;
+        Ok(values)
+    }
+
+    fn read_chunk(&self, array: &ArrayLayout, index: usize) -> Result<(Vec<u8>, Vec<f64>)> {
         let relative = array.chunk_path(index);
         let path = self.root.join(&relative);
         let (size, digest) = self.chunks.get(&relative).ok_or_else(|| {
@@ -205,12 +224,13 @@ impl FieldReader {
             ))
         })?;
         inventory::check_file_under(self.root.parent().unwrap_or(&self.root), &path)?;
-        chunks::read(
+        let compressed = chunks::read(&path, *size, digest)?;
+        let values = chunks::decode(
             &path,
-            *size,
-            digest,
+            &compressed,
             array.cell_count(),
             self.layout.precision,
-        )
+        )?;
+        Ok((compressed, values))
     }
 }

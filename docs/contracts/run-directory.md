@@ -16,9 +16,14 @@ are synthetic and have no hydraulic interpretation.
 | `fields/<variable>/zarr.json` | Array dimensions, units, sampling, shape and codecs |
 | `fields/<variable>/c/<time>/0/0` | One compressed horizontal frame for this variable at a zero-based output index |
 | `fields/<variable>/c/<time>` | One compressed scalar for a time-only array |
+| `checkpoints/latest.bin` | Optional latest execution checkpoint for an interrupted run, up to 128 MiB |
+| `diagnostics/maxima.json` | Optional [diagnostic maxima](diagnostics.md), up to 32 MiB |
 
-The name `checkpoints/` is reserved. The D0 writer creates no checkpoints
-and the reader rejects unexpected top-level entries.
+Hydraulic outputs use the array names `depth`, `velocity_east` and
+`velocity_north`. Their velocity values are depth averaged in metres per
+second, with positive components pointing east and north. Both optional
+payloads have inventory kind `other`. Their bytes are excluded from
+`resources.field_bytes`. D0 archives omit these entries.
 
 ## Verification
 
@@ -34,8 +39,7 @@ against replacement by an untrusted party.
 The Zarr v3 subset uses axes `time,y,x` in study row order or `time` alone.
 Each variable has one array of little-endian float64 or float32 values,
 gzip level 6 and no sharding. Conversion to float32 must preserve every
-value exactly. No valid dummy sample is missing. Although metadata declares
-NaN as the fill value, every scheduled chunk must exist. The reader derives
+value exactly. Every scheduled chunk must exist. The reader derives
 the expected layout from the study and stored time count. See the
 [independent exchange test](../../validation/reports/gates/d0/interchange/README.md).
 
@@ -53,3 +57,15 @@ For an unsuccessful terminal run, the writer can publish a contiguous
 prefix of scheduled frames or omit the field group before the first
 frame. Queued and running states are transient and cannot be published.
 The execution layer is responsible for handling stop requests.
+
+The writer replaces the staged checkpoint by syncing a temporary file,
+renaming it over the previous checkpoint and syncing the directory.
+The checkpoint is inventoried when a graceful interruption publishes the run.
+Abrupt process loss can leave staged data outside the published archive.
+Only published interrupted runs are eligible for checkpoint restart.
+
+Resume publishes a new run with `resumed_from` set to the parent run ID.
+It copies the verified compressed field chunks and series rows in their
+original order for the same resolved study and field precision, then
+appends new outputs. The child has its own events and diagnostic maxima.
+The parent remains independently readable.

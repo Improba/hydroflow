@@ -12,16 +12,25 @@ use hydroflow_engine::{
 };
 use hydroflow_model::{
     contract::{Finite, Index, Label},
-    manifest::{ExitCode, RunId, RunManifest, RunState},
-    study::{FieldName, Study},
+    manifest::{EngineProvenance, ExitCode, RunId, RunManifest, RunState},
+    study::{FieldName, Model, Study},
 };
-use hydroflow_store::{ArchiveWriter, FieldFrame, SeriesSample};
+use hydroflow_store::{ArchiveWriter, FieldFrame, RunArchive, SeriesSample};
 
 use crate::{Error, Result, RunEvent, now, write_json};
 
+mod checkpoint;
+mod diagnostics;
+mod hydraulic;
 mod stop;
 
 use stop::StopRequests;
+
+pub(crate) fn check_resume(parent: &RunArchive, engine: &EngineProvenance) -> Result<()> {
+    let study = parent.study().hydraulic_study()?;
+    checkpoint::load(parent, engine, &study)?;
+    Ok(())
+}
 
 /// Runs a queued study inside the dedicated runner process.
 pub fn execute(root: &Path, id: &RunId) -> Result<()> {
@@ -73,15 +82,18 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
         {
             output_time += started.elapsed();
         }
-        Output {
+        let mut output = Output {
             archive: &mut archive,
             live_events,
             manifest: &mut manifest,
             manifest_path: &manifest_path,
             #[cfg(feature = "measure-output")]
             output_time: &mut output_time,
+        };
+        match study.model {
+            Model::Dummy => output.run_dummy(&study, &stop)?,
+            Model::Swe2d => output.run_hydraulic(root, &study, &stop)?,
         }
-        .run(&study, &stop)?
     };
 
     let last_timestamp = manifest
@@ -95,6 +107,8 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
         || (terminal == RunState::Cancelled && manifest.timestamps.started_at.is_some())
     {
         manifest.exit_code = Some(ExitCode(0));
+    } else if terminal == RunState::Failed {
+        manifest.exit_code = Some(ExitCode(1));
     }
     #[cfg(feature = "measure-output")]
     let started = Instant::now();
@@ -117,7 +131,7 @@ struct Output<'a> {
 }
 
 impl Output<'_> {
-    fn run(&mut self, study: &Study, stop: &StopRequests) -> Result<RunState> {
+    fn run_dummy(&mut self, study: &Study, stop: &StopRequests) -> Result<RunState> {
         if let Some(state) = stop.state()? {
             return Ok(state);
         }
@@ -161,6 +175,7 @@ impl Output<'_> {
                         FieldName::DummySignal => "dummy_signal",
                         FieldName::DummyEastComponent => "dummy_east_component",
                         FieldName::DummyNorthComponent => "dummy_north_component",
+                        _ => return Err(Error::invalid("unexpected field from the dummy engine")),
                     };
                     for (statistic, value) in [("min", diagnostic.min), ("max", diagnostic.max)] {
                         self.archive.append_series(&SeriesSample {
@@ -170,7 +185,7 @@ impl Output<'_> {
                         })?;
                     }
                 }
-                self.append_event(progress.step, None)?;
+                self.append_synthetic_event(progress.step, None)?;
             }
             SyntheticEvent::Frame(frame) => {
                 let values: Vec<_> = frame
@@ -187,19 +202,26 @@ impl Output<'_> {
                     .warnings
                     .push(Label::new(SYNTHETIC_WARNING_MESSAGE)?);
                 write_json(self.manifest_path, self.manifest)?;
-                self.append_event(step, Some(SYNTHETIC_WARNING_MESSAGE.to_owned()))?;
+                self.append_synthetic_event(step, Some(SYNTHETIC_WARNING_MESSAGE.to_owned()))?;
             }
         }
         Ok(())
     }
 
-    fn append_event(&mut self, step: SyntheticStep, warning: Option<String>) -> Result<()> {
-        let event = RunEvent {
+    fn append_synthetic_event(
+        &mut self,
+        step: SyntheticStep,
+        warning: Option<String>,
+    ) -> Result<()> {
+        self.append_event(RunEvent {
             step: step.step,
             total_steps: step.total_steps,
             elapsed_s: step.elapsed_s,
             warning,
-        };
+        })
+    }
+
+    fn append_event(&mut self, event: RunEvent) -> Result<()> {
         let mut value = serde_json::to_value(event)?;
         value.sort_all_objects();
         self.archive.append_event(&value)?;

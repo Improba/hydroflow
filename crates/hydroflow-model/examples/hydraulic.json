@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "name": "Hydraulic study: synthetic lake at rest",
+  "model": "swe_2d",
+  "domain": {
+    "projected_crs": { "epsg": 2154 },
+    "vertical_datum": { "kind": "epsg", "epsg": 5720 },
+    "grid": {
+      "columns": 3,
+      "rows": 2,
+      "origin_easting_m": 700000.25,
+      "origin_northing_m": 6600000.75,
+      "origin_corner": "north_west",
+      "pixel_registration": "cell_corner",
+      "axis_order": "easting_northing",
+      "row_order": "north_to_south",
+      "cell_width_m": 5.0,
+      "cell_height_m": 3.0,
+      "missing_data": "reject"
+    },
+    "terrain": { "kind": "grid", "elevation_m": [0.0, 0.2, 0.3, 0.05, 0.1, 0.4] }
+  },
+  "conditions": {
+    "start_time_utc": "2026-01-01T00:00:00.000Z",
+    "duration_s": 4,
+    "boundaries": [
+      { "edge": "north", "start_index": 0, "end_index_exclusive": 3, "condition": { "kind": "wall" } },
+      { "edge": "east", "start_index": 0, "end_index_exclusive": 2, "condition": { "kind": "wall" } },
+      { "edge": "south", "start_index": 0, "end_index_exclusive": 3, "condition": { "kind": "wall" } },
+      { "edge": "west", "start_index": 0, "end_index_exclusive": 2, "condition": { "kind": "wall" } }
+    ],
+    "initial": {
+      "depth_m": [1.0, 0.8, 0.7, 0.95, 0.9, 0.6],
+      "qx_m2_s": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+      "qy_m2_s": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    }
+  },
+  "numerics": {
+    "gravity": 9.81,
+    "cfl": 0.9,
+    "dry_depth": 0.000001,
+    "manning": {
+      "default": { "n": 0.03, "source": "Assumed bed roughness for this synthetic example" },
+      "zones": [{ "n": 0.04, "source": "Assumed higher roughness for the southeast cell" }],
+      "zone_ids": [0, 0, 0, 0, 0, 1]
+    },
+    "threads": 1
+  },
+  "outputs": {
+    "every_steps": 2,
+    "fields": [
+      { "name": "depth", "unit": "m", "dimensions": { "kind": "horizontal_grid", "vertical": { "kind": "depth_average" } } },
+      { "name": "velocity_east", "unit": "m/s", "dimensions": { "kind": "horizontal_grid", "vertical": { "kind": "depth_average" } } },
+      { "name": "velocity_north", "unit": "m/s", "dimensions": { "kind": "horizontal_grid", "vertical": { "kind": "depth_average" } } }
+    ]
+  }
+}

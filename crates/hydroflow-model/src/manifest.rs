@@ -4,6 +4,7 @@
 //! module validates metadata, leaving file access and integrity checks to the
 //! storage layer.
 
+mod diagnostics;
 mod strings;
 
 use std::collections::BTreeSet;
@@ -13,6 +14,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::contract::{ContractError, Count, Index, Label, SafeUint, Timestamp, Version1, present};
 
+pub use diagnostics::HydraulicDiagnostics;
 pub use strings::{GitCommit, RelativePath, RunId, Sha256};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -153,6 +155,20 @@ pub struct RunManifest {
     )]
     #[schemars(with = "ExitCode")]
     pub exit_code: Option<ExitCode>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "HydraulicDiagnostics")]
+    pub diagnostics: Option<HydraulicDiagnostics>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "RunId")]
+    pub resumed_from: Option<RunId>,
     pub warnings: Vec<Label>,
     pub artefacts: Vec<RunArtefact>,
 }
@@ -161,6 +177,18 @@ impl RunManifest {
     /// Checks the lifecycle, portable file inventory and logical resource use.
     pub fn validate(&self) -> Result<(), ContractError> {
         self.validate_lifecycle()?;
+
+        if self.resumed_from.as_ref() == Some(&self.run_id) {
+            return Err(ContractError::new("a run cannot resume from itself"));
+        }
+        if let Some(summary) = &self.diagnostics {
+            if self.timestamps.started_at.is_none() {
+                return Err(ContractError::new(
+                    "hydraulic diagnostics require a started run",
+                ));
+            }
+            summary.validate()?;
+        }
 
         validate_paths(self.inputs.iter().map(|input| &input.path))?;
         validate_paths(self.artefacts.iter().map(|artefact| &artefact.path))?;
@@ -251,6 +279,8 @@ impl RunManifest {
             engine,
             resources,
             exit_code,
+            diagnostics,
+            resumed_from,
             warnings,
             artefacts,
         } = self;
@@ -262,6 +292,8 @@ impl RunManifest {
             && *engine == replay.engine
             && *resources == replay.resources
             && *exit_code == replay.exit_code
+            && *diagnostics == replay.diagnostics
+            && *resumed_from == replay.resumed_from
             && *warnings == replay.warnings
             && *artefacts == replay.artefacts
     }

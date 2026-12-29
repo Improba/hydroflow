@@ -88,3 +88,17 @@ fn rejects_nonfinite_and_truncated_traces_and_detects_transient_imbalance() {
         trace::decode(bytes.as_slice(), &run.study, &summary, 3, |_, _, _| Ok(())).unwrap_err();
     assert!(failure.contains("step 1 has nonfinite qy at cell 42"));
 }
+
+/// Supply the application diagnostic cross-check with the exact frozen input.
+/// The science runner still evaluates the independent trace separately.
+#[test]
+#[ignore = "local diagnostic replay, writes .work/a03.json"]
+fn export_water_column_for_diagnostics() {
+    use std::io::Write;
+    let study = cases::column(&parse_case(CASE).unwrap()).unwrap().study;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../.work/a03.json");
+    let bytes = serde_json::to_vec(&study).unwrap();
+    let mut file = std::fs::File::create_new(path).unwrap();
+    file.write_all(&bytes).unwrap();
+    println!("A03 study SHA-256 {}", sha256(&bytes));
+}

@@ -13,9 +13,9 @@ use hydroflow_model::{
         EngineProvenance, ExitCode, FloatPrecision, GitCommit, RunId, RunManifest, RunResources,
         RunState, RunTimestamps, Sha256,
     },
-    study::Study,
+    study::{Model, Study},
 };
-use hydroflow_store::{ArchiveWriter, resolved_study_sha256};
+use hydroflow_store::{ArchiveWriter, RunArchive, resolved_study_sha256};
 use rustix::process::{Pid, Signal, kill_process};
 #[cfg(unix)]
 use std::os::unix::process::CommandExt;
@@ -31,7 +31,37 @@ pub enum LaunchPolicy {
 
 impl Application {
     pub fn launch(&self, study: &Study, policy: LaunchPolicy) -> Result<RunId> {
+        self.enqueue(study, policy, None)
+    }
+
+    /// Resume the most recent checkpoint of this immutable interrupted run.
+    /// A continuation has a new ID and a fresh wall-clock allowance.
+    pub fn resume(&self, id: &RunId) -> Result<RunId> {
+        let parent = self.archive(id)?;
+        if parent.manifest().state != RunState::Interrupted || parent.study().model != Model::Swe2d
+        {
+            return Err(Error::Conflict(
+                "Resume requires an interrupted hydraulic run with a checkpoint.".into(),
+            ));
+        }
+        self.enqueue(parent.study(), LaunchPolicy::Fresh, Some(&parent))
+    }
+
+    fn enqueue(
+        &self,
+        study: &Study,
+        policy: LaunchPolicy,
+        parent: Option<&RunArchive>,
+    ) -> Result<RunId> {
         let hash = resolved_study_sha256(study)?;
+        let mut manifest = queued(hash)?;
+        if let Some(parent) = parent {
+            // Validate before allocating a live directory. The worker verifies
+            // everything again before it copies the prefix or steps the solver.
+            crate::worker::check_resume(parent, &manifest.engine)?;
+            manifest.resumed_from = Some(parent.manifest().run_id.clone());
+            manifest.validate()?;
+        }
         let lock = File::options()
             .create(true)
             .truncate(false)
@@ -43,13 +73,13 @@ impl Application {
                 matches!(
                     run.state,
                     RunState::Queued | RunState::Running | RunState::Completed
-                ) && run.resolved_study_sha256 == hash
-                    && run.engine.commit.as_str() == env!("HYDROFLOW_COMMIT")
+                ) && run.resumed_from.is_none()
+                    && run.resolved_study_sha256 == manifest.resolved_study_sha256
+                    && run.engine == manifest.engine
             })
         {
             return Ok(run.run_id);
         }
-        let manifest = queued(hash)?;
         let id = manifest.run_id.clone();
         let live = self.live(&id);
         fs::create_dir(&live)?;
@@ -192,9 +222,9 @@ impl Application {
         record.timestamps.finished_at =
             Some(now().max(started.unwrap_or(&record.timestamps.queued_at).clone()));
         let message = if status.is_none() && started.is_none() {
-            "Synthetic worker could not start. Check the hydroflow-runner path and permissions."
+            "Worker could not start. Check the hydroflow-runner path and permissions."
         } else {
-            "Synthetic worker exited before publication. Check available disk space and the worker installation."
+            "Worker exited before publication. Check available disk space and the worker installation."
         };
         record.warnings.push(Label::new(message)?);
         if started.is_some() && status.is_none_or(|s| s.code().is_none()) {
@@ -292,6 +322,8 @@ fn queued(resolved_study_sha256: Sha256) -> Result<RunManifest> {
             field_bytes: SafeUint::new(0)?,
         },
         exit_code: None,
+        diagnostics: None,
+        resumed_from: None,
         warnings: vec![],
         artefacts: vec![],
     };

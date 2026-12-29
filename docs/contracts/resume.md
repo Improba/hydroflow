@@ -1,0 +1,82 @@
+# Hydraulic execution and restart
+
+The shared application can execute a [resolved study](../../crates/hydroflow-model/examples/hydraulic.json)
+with `model` set to `swe_2d`. This capability is under verification.
+The CLI, HTTP and MCP launch operations still accept only `dummy` until
+[D1-8](../plans/d1.md). The [verification CLI](hydraulic-study.md) uses
+its own input order and records every accepted step for scientific tests.
+
+## Organize the input
+
+Read [Study v1](README.md) for units, grid origin and coordinates.
+The hydraulic study stores its first row in the north. Within each row,
+columns run from west to east. Give one value per cell in the same order
+for each of the following arrays.
+
+| Study field | Meaning |
+|---|---|
+| `domain.terrain.elevation_m` | Bed elevation relative to the study datum. Use terrain kind `grid` |
+| `conditions.initial.depth_m` | Nonnegative water depth in metres |
+| `conditions.initial.qx_m2_s` | Discharge per unit width, positive east |
+| `conditions.initial.qy_m2_s` | Discharge per unit width, positive north |
+| `numerics.manning.zone_ids` | Optional roughness zoning when Manning friction uses a zone grid |
+
+The adapter reverses rows for the southwest-first solver, including the
+roughness zones, and restores north-first order on output. Changing row
+order leaves the vector signs intact. Use one complete segment per edge.
+Choose `wall` or set `kind` to `hydraulic` and supply the
+[boundary prescription](hydraulic-study.md) in `value`.
+
+Give `gravity`, `cfl`, `dry_depth` and `threads` in `numerics`.
+The current execution path uses one CPU thread. Omitting `manning`
+disables friction. Omitting `max_runtime_ms` disables the wall-clock limit.
+A supplied limit must be a positive whole number of milliseconds.
+
+## Choose a sampling period
+
+For hydraulic studies, `outputs.every_steps` counts whole seconds of
+model time. It must divide `conditions.duration_s`. For the dummy model it
+continues to count fixed steps. Choose `depth` in metres and the desired
+components `velocity_east` and `velocity_north` in metres per second.
+Use horizontal grids with depth-average sampling. Stored velocities
+vanish in inactive cells. The [diagnostics](diagnostics.md) also track
+what happens between outputs.
+
+The solver clips its step to the next output, signal knot or end time
+whenever needed. A different sampling period can change the numerical
+trajectory. A view change cannot. The application allows at most 240,000
+cells, 100,000 output intervals and 24 million cell-intervals. The solver
+also caps the whole trajectory at 100,000 accepted updates across all
+continuations. A demanding study can reach this limit before its end time.
+
+## Stop and continue
+
+1. Use `Application::launch` with a validated study. Each worker writes
+   the initial state, then every scheduled output.
+2. A handled interrupt (`SIGINT` or `SIGTERM`) or a runtime limit asks
+   the worker to stop at an accepted state. The deadline runs from
+   integration start, including output work. It allows at least one
+   advance per invocation. A long step and final archive publication can
+   extend elapsed wall time beyond this limit. A completed final step
+   takes precedence. Explicit cancellation ends the run without a restart.
+3. Wait for the `interrupted` manifest and a verified
+   [checkpoint](run-directory.md). An abrupt process loss, power failure
+   or inability to write the archive may leave no resumable state.
+4. Call `Application::resume` with the interrupted run ID. It creates a new
+   run with `resumed_from` and its own runtime allowance. The parent stays
+   immutable. To continue after another interruption, use the new ID.
+
+The checkpoint contains versioned JSON in `checkpoints/latest.bin`.
+Round-trip binary64 parsing preserves the accepted clock, depth and both
+discharges, cumulative boundary volumes, warning history and diagnostic
+state. It is bound to the study digest, parent ID and recorded engine
+provenance, including compiler, machine description, precision and thread
+count. Continue on the same installation. Both the launcher and the
+worker check the archive and checkpoint before resuming. Digests detect
+damage under a trusted manifest. They do not authenticate the publisher.
+
+The successor copies verified field and series bytes up to the saved
+cursor. Its event stream describes its own execution. The restored
+state is counted once. Compare field hashes, series, maps and diagnostic
+values with an uninterrupted run. The parent link and separate events
+make a continuation distinct from an independent replay.

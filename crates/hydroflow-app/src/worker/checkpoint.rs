@@ -1,0 +1,215 @@
+use hydroflow_engine::solver2d::{BoundaryBalance, Restart};
+use hydroflow_model::{
+    contract::{Finite, Version1},
+    hydraulic::HydraulicStudy,
+    manifest::{EngineProvenance, RunId, RunManifest, RunState, Sha256},
+};
+use hydroflow_store::RunArchive;
+use serde::{Deserialize, Deserializer, Serialize};
+
+use super::{
+    diagnostics::History,
+    hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, physics_warnings},
+};
+use crate::{Error, Result};
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Payload<H> {
+    schema_version: Version1,
+    run_id: RunId,
+    resolved_study_sha256: Sha256,
+    engine: EngineProvenance,
+    frames: usize,
+    step: u64,
+    time: Finite,
+    h: Vec<Finite>,
+    qx: Vec<Finite>,
+    qy: Vec<Finite>,
+    balance: Balance,
+    history: H,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Balance {
+    inflow_m3: Finite,
+    outflow_m3: Finite,
+    backflow_m3: Finite,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    first_backflow_s: Option<Finite>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    first_approximate_outflow_s: Option<Finite>,
+}
+
+fn present<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<Option<Finite>, D::Error> {
+    Finite::deserialize(deserializer).map(Some)
+}
+
+pub(super) fn encode(
+    manifest: &RunManifest,
+    history: &History,
+    frames: usize,
+    step: u64,
+    time: f64,
+    state: [&[f64]; 3],
+    balance: BoundaryBalance,
+) -> Result<Vec<u8>> {
+    let finite = |values: &[f64]| {
+        values
+            .iter()
+            .copied()
+            .map(Finite::new)
+            .collect::<std::result::Result<_, _>>()
+    };
+    let [h, qx, qy] = state.map(finite);
+    let payload = Payload {
+        schema_version: Version1,
+        run_id: manifest.run_id.clone(),
+        resolved_study_sha256: manifest.resolved_study_sha256.clone(),
+        engine: manifest.engine.clone(),
+        frames,
+        step,
+        time: Finite::new(time)?,
+        h: h?,
+        qx: qx?,
+        qy: qy?,
+        balance: Balance {
+            inflow_m3: Finite::new(balance.inflow_m3)?,
+            outflow_m3: Finite::new(balance.outflow_m3)?,
+            backflow_m3: Finite::new(balance.backflow_m3)?,
+            first_backflow_s: balance.first_backflow_s.map(Finite::new).transpose()?,
+            first_approximate_outflow_s: balance
+                .first_approximate_outflow_s
+                .map(Finite::new)
+                .transpose()?,
+        },
+        history,
+    };
+    Ok(serde_json::to_vec(&payload)?)
+}
+
+pub(super) struct Resume {
+    pub(super) restart: Restart,
+    pub(super) history: History,
+    pub(super) frames: usize,
+}
+
+pub(super) fn load(
+    parent: &RunArchive,
+    engine: &EngineProvenance,
+    hydraulic: &HydraulicStudy,
+) -> Result<Resume> {
+    let manifest = parent.manifest();
+    if manifest.state != RunState::Interrupted {
+        return Err(Error::invalid(
+            "only an interrupted hydraulic run can be resumed",
+        ));
+    }
+    if &manifest.engine != engine {
+        return Err(Error::invalid(
+            "resume requires the original engine build, machine and settings",
+        ));
+    }
+    // The archive verifies the payload size and digest against the manifest
+    // before decoding. The identity inside the payload binds it to this run.
+    let payload: Payload<History> = serde_json::from_slice(&parent.read_checkpoint()?)
+        .map_err(|error| Error::invalid(format!("invalid hydraulic checkpoint: {error}")))?;
+    if payload.run_id != manifest.run_id
+        || payload.resolved_study_sha256 != manifest.resolved_study_sha256
+        || payload.engine != manifest.engine
+    {
+        return Err(Error::invalid(
+            "checkpoint identity differs from the parent manifest",
+        ));
+    }
+    let values = |values: Vec<Finite>| values.into_iter().map(Finite::get).collect();
+    let balance = payload.balance;
+    let restart = Restart {
+        step: payload.step,
+        time: payload.time.get(),
+        h: values(payload.h),
+        qx: values(payload.qx),
+        qy: values(payload.qy),
+        balance: BoundaryBalance {
+            inflow_m3: balance.inflow_m3.get(),
+            outflow_m3: balance.outflow_m3.get(),
+            backflow_m3: balance.backflow_m3.get(),
+            first_backflow_s: balance.first_backflow_s.map(Finite::get),
+            first_approximate_outflow_s: balance.first_approximate_outflow_s.map(Finite::get),
+        },
+    };
+    let study = parent.study();
+    let period_s = study.period_s();
+    restart
+        .validate(hydraulic, Some(period_s))
+        .map_err(Error::invalid)?;
+    let history = payload.history;
+    history.validate_restore(hydraulic, &restart)?;
+    let summary = history.summary()?;
+    if serde_json::to_vec(&manifest.diagnostics)? != serde_json::to_vec(&summary)?
+        || parent.read_maxima()? != history.maxima(hydraulic)?
+    {
+        return Err(Error::invalid(
+            "checkpoint diagnostics differ from the parent archive",
+        ));
+    }
+    let physics: Vec<_> = physics_warnings(restart.balance)
+        .map(|(_, warning)| warning)
+        .collect();
+    let mut warnings = manifest.warnings.iter().map(|warning| warning.as_str());
+    if !warnings
+        .by_ref()
+        .take(physics.len())
+        .eq(physics.iter().map(String::as_str))
+        || !matches!(warnings.next(), Some(DEADLINE_WARNING | SIGNAL_WARNING))
+        || warnings.next().is_some()
+    {
+        return Err(Error::invalid(
+            "checkpoint warnings differ from the parent manifest",
+        ));
+    }
+    let frames = payload.frames;
+    let last_tick = restart.time as u32 / period_s * period_s;
+    let expected_frames = (last_tick / period_s) as usize + 1;
+    let reader = parent
+        .fields()
+        .ok_or_else(|| Error::invalid("checkpoint requires archived fields"))?;
+    if frames != expected_frames || reader.frame_count() != frames {
+        return Err(Error::invalid(
+            "checkpoint output cursor differs from the archived field prefix",
+        ));
+    }
+    if restart.time == f64::from(last_tick) {
+        for (field, expected) in
+            field_values(study, hydraulic, [&restart.h, &restart.qx, &restart.qy])
+        {
+            let actual = reader.read_frame(field, frames - 1)?;
+            if !actual
+                .into_iter()
+                .map(f64::to_bits)
+                .eq(expected.into_iter().map(f64::to_bits))
+            {
+                return Err(Error::invalid(
+                    "checkpoint state differs from the last archived field frame",
+                ));
+            }
+        }
+    }
+    history.validate_series_prefix(period_s, frames, &parent.read_series()?)?;
+    Ok(Resume {
+        restart,
+        history,
+        frames,
+    })
+}

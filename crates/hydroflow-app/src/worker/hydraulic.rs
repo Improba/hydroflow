@@ -1,0 +1,307 @@
+use std::{
+    path::Path,
+    time::{Duration, Instant},
+};
+
+use hydroflow_engine::solver2d::{BoundaryBalance, integrate};
+use hydroflow_model::{
+    contract::Label,
+    coordinates::RowOrder,
+    hydraulic::{HydraulicStudy, MAX_STEPS},
+    manifest::RunState,
+    study::{FieldName, Study},
+};
+use hydroflow_store::{FieldFrame, RunArchive};
+
+use super::{Output, StopRequests, checkpoint, diagnostics::History};
+use crate::{Error, Result, RunEvent, write_json};
+
+pub(super) const DEADLINE_WARNING: &str =
+    "Runtime limit reached. Resume the run to continue from its latest checkpoint.";
+pub(super) const SIGNAL_WARNING: &str =
+    "Stop requested. Resume the run to continue from its latest checkpoint.";
+
+impl Output<'_> {
+    pub(super) fn run_hydraulic(
+        &mut self,
+        root: &Path,
+        study: &Study,
+        stop: &StopRequests,
+    ) -> Result<RunState> {
+        let hydraulic = study.hydraulic_study()?;
+        let (restart, history, frames) = if let Some(parent_id) = &self.manifest.resumed_from {
+            let parent = RunArchive::open(&root.join(parent_id.as_str()))?;
+            if &parent.manifest().run_id != parent_id
+                || parent.manifest().resolved_study_sha256 != self.manifest.resolved_study_sha256
+            {
+                return Err(Error::invalid("resume parent differs from the queued run"));
+            }
+            let saved = checkpoint::load(&parent, &self.manifest.engine, &hydraulic)?;
+            self.archive.copy_prefix(&parent)?;
+            self.manifest.warnings = physics_warnings(saved.restart.balance)
+                .map(|(_, warning)| Label::new(&warning))
+                .collect::<std::result::Result<_, _>>()?;
+            write_json(self.manifest_path, self.manifest)?;
+            (Some(saved.restart), saved.history, saved.frames)
+        } else {
+            (None, History::new(&hydraulic), 0)
+        };
+        let mut run = Integration {
+            output: self,
+            study,
+            hydraulic: &hydraulic,
+            stop,
+            history,
+            started: Instant::now(),
+            limit: study
+                .runtime_ms()
+                .map(|ms| Duration::from_millis(u64::from(ms))),
+            initial_step: restart.as_ref().map_or(0, |saved| saved.step),
+            restoring: restart.is_some(),
+            accepted_time: restart.as_ref().map(|saved| saved.time),
+            period_s: study.period_s(),
+            frames,
+            last_progress: None,
+            terminal: RunState::Completed,
+        };
+        let mut observer_error = None;
+        let outcome = integrate(
+            &hydraulic,
+            restart.as_ref(),
+            Some(run.period_s),
+            |step, time, h, qx, qy, balance| {
+                run.observe(step, time, [h, qx, qy], balance)
+                    .map_err(|error| {
+                        observer_error = Some(error);
+                        "hydraulic observation failed".to_owned()
+                    })
+            },
+        );
+        if let Some(error) = observer_error {
+            return run.failure(&error.to_string());
+        }
+        if run.accepted_time.is_some() {
+            run.output.manifest.diagnostics = Some(run.history.summary()?);
+            run.output
+                .archive
+                .write_maxima(&run.history.maxima(&hydraulic)?)?;
+        }
+        if let Err(message) = outcome {
+            return run.failure(&message);
+        }
+        Ok(run.terminal)
+    }
+}
+
+struct Integration<'a, 'output> {
+    output: &'a mut Output<'output>,
+    study: &'a Study,
+    hydraulic: &'a HydraulicStudy,
+    stop: &'a StopRequests,
+    history: History,
+    started: Instant,
+    limit: Option<Duration>,
+    initial_step: u64,
+    restoring: bool,
+    accepted_time: Option<f64>,
+    period_s: u32,
+    frames: usize,
+    last_progress: Option<u32>,
+    terminal: RunState,
+}
+
+impl Integration<'_, '_> {
+    fn observe(
+        &mut self,
+        step: u64,
+        time: f64,
+        state: [&[f64]; 3],
+        balance: BoundaryBalance,
+    ) -> Result<bool> {
+        let elapsed_s = time as u32;
+        if !std::mem::take(&mut self.restoring) {
+            let [h, qx, qy] = state;
+            self.history
+                .observe(self.hydraulic, step, time, h, qx, qy, balance)?;
+            self.accepted_time = Some(time);
+            self.warn(balance)?;
+            let next_tick = self.frames as u64 * u64::from(self.period_s);
+            if time == next_tick as f64 {
+                self.frame(elapsed_s, state)?;
+                self.progress(elapsed_s)?;
+            }
+        }
+
+        // The last accepted update completes the run even if a stop arrives
+        // during it. A spent global step budget is a solver failure.
+        if time == f64::from(self.study.step_count()) || step == MAX_STEPS {
+            return Ok(true);
+        }
+        let warning = match self.stop.state()? {
+            Some(RunState::Interrupted) => SIGNAL_WARNING,
+            Some(RunState::Cancelled) => {
+                self.terminal = RunState::Cancelled;
+                self.progress(elapsed_s)?;
+                return Ok(false);
+            }
+            _ if step > self.initial_step
+                && self
+                    .limit
+                    .is_some_and(|limit| self.started.elapsed() >= limit) =>
+            {
+                DEADLINE_WARNING
+            }
+            _ => return Ok(true),
+        };
+        let bytes = checkpoint::encode(
+            self.output.manifest,
+            &self.history,
+            self.frames,
+            step,
+            time,
+            state,
+            balance,
+        )?;
+        self.output.archive.write_checkpoint(&bytes)?;
+        self.output.manifest.warnings.push(Label::new(warning)?);
+        self.terminal = RunState::Interrupted;
+        self.progress(elapsed_s)?;
+        Ok(false)
+    }
+
+    fn frame(&mut self, elapsed_s: u32, state: [&[f64]; 3]) -> Result<()> {
+        let fields = field_values(self.study, self.hydraulic, state);
+        let values: Vec<_> = fields
+            .iter()
+            .map(|(field, values)| (*field, values.as_slice()))
+            .collect();
+        let samples = self.history.samples(elapsed_s)?;
+        self.output.archive.append_frame(FieldFrame {
+            elapsed_s,
+            values: &values,
+        })?;
+        for sample in samples {
+            self.output.archive.append_series(&sample)?;
+        }
+        self.frames += 1;
+        Ok(())
+    }
+
+    fn warn(&mut self, balance: BoundaryBalance) -> Result<()> {
+        let count = usize::from(balance.first_backflow_s.is_some())
+            + usize::from(balance.first_approximate_outflow_s.is_some());
+        let known = self.output.manifest.warnings.len();
+        if count == known {
+            return Ok(());
+        }
+        for (time, message) in physics_warnings(balance).skip(known) {
+            self.output.manifest.warnings.push(Label::new(&message)?);
+            self.event(time as u32, Some(message))?;
+        }
+        write_json(self.output.manifest_path, self.output.manifest)
+    }
+
+    fn progress(&mut self, elapsed_s: u32) -> Result<()> {
+        if self.last_progress != Some(elapsed_s) {
+            self.event(elapsed_s, None)?;
+            self.last_progress = Some(elapsed_s);
+        }
+        Ok(())
+    }
+
+    fn event(&mut self, elapsed_s: u32, warning: Option<String>) -> Result<()> {
+        self.output.append_event(RunEvent {
+            step: elapsed_s,
+            total_steps: self.study.step_count(),
+            elapsed_s,
+            warning,
+        })
+    }
+
+    fn failure(&mut self, message: &str) -> Result<RunState> {
+        let time = self.accepted_time.unwrap_or(0.0);
+        let context = format!("Hydraulic calculation failed at t={time:e} s. ");
+        let advice = " Review study inputs. See events for details.";
+        let available = 160 - context.len() - advice.len();
+        let cause = if message.chars().count() > available {
+            message.rsplit(": ").next().unwrap_or(message)
+        } else {
+            message
+        };
+        let label: String = cause
+            .chars()
+            .filter(|ch| !ch.is_ascii_control())
+            .take(available)
+            .collect();
+        self.output
+            .manifest
+            .warnings
+            .push(Label::new(&format!("{context}{label}{advice}"))?);
+        write_json(self.output.manifest_path, self.output.manifest)?;
+        self.event(time as u32, Some(format!("{context}{message}{advice}")))?;
+        Ok(RunState::Failed)
+    }
+}
+
+pub(super) fn physics_warnings(balance: BoundaryBalance) -> impl Iterator<Item = (f64, String)> {
+    let mut warnings = [
+        (
+            balance.first_approximate_outflow_s,
+            "Free outflow used approximate critical or subcritical extrapolation",
+            "Review the outlet prescription.",
+        ),
+        (
+            balance.first_backflow_s,
+            "Free outflow admitted backflow",
+            "Review the outlet prescription and diagnostics.backflow_m3.",
+        ),
+    ];
+    warnings.sort_by(|(a, _, _), (b, _, _)| {
+        a.unwrap_or(f64::INFINITY)
+            .total_cmp(&b.unwrap_or(f64::INFINITY))
+    });
+    warnings.into_iter().filter_map(|(time, message, advice)| {
+        time.map(|time| (time, format!("{message} from t={time:e} s. {advice}")))
+    })
+}
+
+pub(super) fn field_values(
+    study: &Study,
+    hydraulic: &HydraulicStudy,
+    [h, qx, qy]: [&[f64]; 3],
+) -> Vec<(FieldName, Vec<f64>)> {
+    let north_first = study.domain.grid.row_order == RowOrder::NorthToSouth;
+    study
+        .outputs
+        .fields
+        .iter()
+        .map(|field| {
+            let mut values = Vec::with_capacity(h.len());
+            for row in 0..hydraulic.ny {
+                let row = if north_first {
+                    hydraulic.ny - 1 - row
+                } else {
+                    row
+                };
+                let span = row * hydraulic.nx..(row + 1) * hydraulic.nx;
+                let discharge = match field.name {
+                    FieldName::Depth => {
+                        values.extend_from_slice(&h[span]);
+                        continue;
+                    }
+                    FieldName::VelocityEast => qx,
+                    FieldName::VelocityNorth => qy,
+                    _ => unreachable!("validated hydraulic field"),
+                };
+                values.extend(span.map(|i| {
+                    if h[i] <= hydraulic.dry_depth {
+                        0.0
+                    } else {
+                        discharge[i] / h[i]
+                    }
+                }));
+            }
+            (field.name, values)
+        })
+        .collect()
+}

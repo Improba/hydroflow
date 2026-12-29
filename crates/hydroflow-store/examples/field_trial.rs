@@ -2,7 +2,7 @@
 use hydroflow_model::{
     contract::Count,
     manifest::{FloatPrecision, RunManifest},
-    study::{DummyWarning, Edge, FieldName, Study},
+    study::{DummyWarning, Edge, FieldName, Numerics, Study},
 };
 use hydroflow_store::{ArchiveWriter, FieldFrame, RunArchive};
 use std::{env, error::Error, fs, path::PathBuf};
@@ -25,8 +25,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             Edge::East | Edge::West => grid.rows,
         };
     }
-    study.numerics.warning = DummyWarning::Disabled {};
-    study.numerics.time_step_s = study.conditions.duration_s;
+    study.numerics = Numerics::Dummy {
+        warning: DummyWarning::Disabled {},
+        time_step_s: study.conditions.duration_s,
+    };
     study.outputs.every_steps = Count::new(1)?;
     study.validate()?;
     let mut manifest: RunManifest =

@@ -18,7 +18,7 @@ use hydroflow_app::{
         manifest::{RunId, RunState},
         study::Study,
     },
-    validate_study, verify_2d,
+    validate_public_study, verify_2d,
 };
 use serde::Serialize;
 use signal_hook::{
@@ -171,7 +171,7 @@ fn run_id(value: &OsStr) -> Result<RunId> {
 fn study(path: &Path) -> Result<Study> {
     let bytes = fs::read(path)
         .map_err(|error| Failure::new(FAILURE, format!("read {}: {error}", path.display())))?;
-    validate_study(&bytes)
+    validate_public_study(&bytes)
         .map_err(|error| Failure::new(INVALID_STUDY, format!("{}: {error}", path.display())))
 }
 

@@ -272,6 +272,12 @@ checks each budget separately and rechecks symmetry after the update.
 
 ## 7. Diagnostics
 
+The [application diagnostics](../../contracts/diagnostics.md) accumulate over all
+accepted updates, including those between scheduled field outputs. The
+[restart contract](../../contracts/resume.md) preserves these observations
+when a run continues in a new archive. The application shortens steps at
+absolute output times. Hold the output schedule fixed when comparing runs.
+
 | Diagnostic | Definition and interpretation |
 |---|---|
 | Volume balance | `R = V_final - V_initial - V_in + V_out` in m³. Also give `abs(R) / max(V_initial, V_final, V_in, V_out)` when the denominator is positive. |

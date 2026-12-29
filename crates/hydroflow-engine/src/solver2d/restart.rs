@@ -1,0 +1,181 @@
+//! Accepted solver state, independent of the checkpoint storage format.
+
+use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Stop};
+
+use super::{BoundaryBalance, state::State};
+use crate::Real;
+
+/// A snapshot at an observation boundary. Discharges include the dry projection.
+/// The caller binds the snapshot to the same study, build and output period.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Restart {
+    pub step: u64,
+    pub time: Real,
+    pub h: Vec<Real>,
+    pub qx: Vec<Real>,
+    pub qy: Vec<Real>,
+    pub balance: BoundaryBalance,
+}
+
+impl Restart {
+    /// Check the study and the invariants of an unfinished run. This does
+    /// not authenticate the snapshot or replay the preceding trajectory.
+    pub fn validate(&self, study: &HydraulicStudy, period_s: Option<u32>) -> Result<(), String> {
+        study.validate().map_err(|error| error.to_string())?;
+        self.check(study, period_s)
+    }
+
+    pub(super) fn check(
+        &self,
+        study: &HydraulicStudy,
+        period_s: Option<u32>,
+    ) -> Result<(), String> {
+        let finished = match study.stop {
+            Stop::Steps(count) => self.step >= count,
+            Stop::Time(target) => self.time >= target,
+        };
+        if self.step >= MAX_STEPS || finished {
+            return Err(format!(
+                "restart has no remaining steps at step {}, t={}",
+                self.step, self.time
+            ));
+        }
+        // Each update must advance by at least one representable time and
+        // cannot cross an output time. Only step zero may have time zero.
+        if !self.time.is_finite()
+            || self.time.is_sign_negative()
+            || self.time.to_bits() < self.step
+            || (self.step == 0 && self.time != 0.0)
+            || period_s.is_some_and(|p| p == 0 || self.time > self.step as Real * Real::from(p))
+        {
+            return Err(format!(
+                "invalid restart clock at step {}, t={}, period={period_s:?}",
+                self.step, self.time
+            ));
+        }
+        self.check_balance(study)?;
+        self.check_fields(study)
+    }
+
+    fn check_balance(&self, study: &HydraulicStudy) -> Result<(), String> {
+        let b = self.balance;
+        let mut free = false;
+        let mut inlet = false;
+        let mut level = false;
+        if let Some(sides) = &study.boundaries {
+            for side in [&sides.west, &sides.east, &sides.south, &sides.north] {
+                free |= matches!(side, Boundary::Outflow);
+                inlet |= matches!(
+                    side,
+                    Boundary::Discharge { .. } | Boundary::SupercriticalInflow { .. }
+                );
+                level |= matches!(side, Boundary::Level { .. });
+            }
+        }
+        let volumes = [b.inflow_m3, b.outflow_m3, b.backflow_m3];
+        let warnings = [b.first_backflow_s, b.first_approximate_outflow_s];
+        if volumes
+            .iter()
+            .any(|v| !v.is_finite() || v.is_sign_negative())
+            || b.backflow_m3 > b.inflow_m3
+            || (b.backflow_m3 > 0.0) != b.first_backflow_s.is_some()
+            || (self.step == 0 && b != BoundaryBalance::default())
+            || (!inlet && !level && b.inflow_m3 != b.backflow_m3)
+            || (inlet && self.step > 0 && b.inflow_m3 == 0.0)
+            || (!free && !level && b.outflow_m3 != 0.0)
+            || warnings.into_iter().flatten().any(|t| {
+                !free
+                    || !t.is_finite()
+                    || t.is_sign_negative()
+                    || t >= self.time
+                    || (self.step == 1 && t != 0.0)
+            })
+        {
+            return Err(format!(
+                "invalid restart boundary balance at t={}: {b:?}",
+                self.time
+            ));
+        }
+        Ok(())
+    }
+
+    fn check_fields(&self, study: &HydraulicStudy) -> Result<(), String> {
+        let cells = study.bed.len();
+        for (name, values) in [("h", &self.h), ("qx", &self.qx), ("qy", &self.qy)] {
+            if values.len() != cells {
+                return Err(format!(
+                    "restart {name} must have {cells} values, found {}",
+                    values.len()
+                ));
+            }
+        }
+        for i in 0..cells {
+            let (h, x, y) = (self.h[i], self.qx[i], self.qy[i]);
+            if !h.is_finite() || h < 0.0 || !x.is_finite() || !y.is_finite() {
+                return Err(format!(
+                    "invalid restart state at cell {i}: h={h}, qx={x}, qy={y}"
+                ));
+            }
+            if h <= study.dry_depth && (x.to_bits() != 0 || y.to_bits() != 0) {
+                return Err(format!(
+                    "restart discharges must be positive zero at inactive cell {i}"
+                ));
+            }
+            if h > study.dry_depth && (!(x / h).is_finite() || !(y / h).is_finite()) {
+                return Err(format!("invalid restart velocity at cell {i}"));
+            }
+            if self.step == 0
+                && (h.to_bits() != study.h[i].to_bits()
+                    || (h > study.dry_depth
+                        && (x.to_bits() != study.qx[i].to_bits()
+                            || y.to_bits() != study.qy[i].to_bits())))
+            {
+                return Err(format!(
+                    "restart step zero differs from the initial state at cell {i}"
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn state(&self) -> State {
+        State {
+            h: self.h.clone(),
+            qx: self.qx.clone(),
+            qy: self.qy.clone(),
+        }
+    }
+}
+
+/// Clip an update to the next absolute event. Keep the CFL step itself
+/// when unclipped, and use the exact event time when shortening a step.
+pub(super) fn window(
+    time: Real,
+    stop: Stop,
+    period_s: Option<u32>,
+    knot: Option<Real>,
+    limit: Option<Real>,
+) -> (Real, Real) {
+    // With no wave speed the stationary clock advances to a time target,
+    // or by one second for a steps-only request.
+    let (mut target, stationary_dt) = match stop {
+        Stop::Time(t) => (t, Real::INFINITY),
+        Stop::Steps(_) => (Real::INFINITY, 1.0),
+    };
+    if let Some(t) = knot {
+        target = target.min(t);
+    }
+    if let Some(period) = period_s {
+        // MAX_STEPS times any u32 period is less than 2^53. Integer
+        // division avoids rounding up a time one ulp below an output.
+        let p = u64::from(period);
+        let next = (time as u64 / p + 1) * p;
+        target = target.min(next as Real);
+    }
+    let dt = limit.unwrap_or(stationary_dt);
+    if target - time <= dt {
+        (target - time, target)
+    } else {
+        (dt, time + dt)
+    }
+}

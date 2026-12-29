@@ -4,17 +4,17 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    contract::{ContractError, Count, Finite, Index, Label, Positive, Timestamp, Version1},
+    contract::{
+        ContractError, Count, Finite, Index, Label, Positive, Timestamp, Version1, present,
+    },
     coordinates::{PixelRegistration, ProjectedCrs, RowOrder, VerticalDatum},
+    hydraulic::{Boundary, Manning, cfl_schema, depths_schema},
 };
 
 mod spatial;
+mod validation;
 
 use spatial::{PixelRegistrationWire, ProjectedCrsWire, RowOrderWire, vertical_datum};
-
-const MAX_DUMMY_CELLS: u64 = 240_000;
-const MAX_DUMMY_STEPS: u32 = 100_000;
-const MAX_DUMMY_CELL_STEPS: u64 = 24_000_000;
 
 /// A resolved v1 study. All settings needed for replay are explicit.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -34,6 +34,9 @@ pub struct Study {
 pub enum Model {
     /// Deterministic synthetic values for testing the execution chain.
     Dummy,
+    /// Two-dimensional depth-averaged shallow-water flow.
+    #[serde(rename = "swe_2d")]
+    Swe2d,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -155,7 +158,14 @@ pub enum MissingData {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Terrain {
-    SyntheticFlat { elevation_m: Finite },
+    SyntheticFlat {
+        elevation_m: Finite,
+    },
+    /// One bed elevation per cell in the grid's storage order.
+    Grid {
+        #[schemars(length(min = 1))]
+        elevation_m: Vec<Finite>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -165,6 +175,28 @@ pub struct Conditions {
     pub duration_s: Count,
     /// Segments partition the four edges of the rectangular grid.
     pub boundaries: Vec<BoundarySegment>,
+    /// Initial water state for the hydraulic model.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "InitialWater")]
+    pub initial: Option<InitialWater>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct InitialWater {
+    /// Cell depths in metres.
+    #[schemars(schema_with = "depths_schema")]
+    pub depth_m: Vec<Finite>,
+    /// Discharge per unit width in m²/s, positive eastward.
+    #[schemars(length(min = 1))]
+    pub qx_m2_s: Vec<Finite>,
+    /// Discharge per unit width in m²/s, positive northward.
+    #[schemars(length(min = 1))]
+    pub qy_m2_s: Vec<Finite>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -198,20 +230,56 @@ impl Edge {
     }
 }
 
-/// Boundary metadata for the dummy model.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
+/// Boundary metadata or hydraulic condition for a segment.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum BoundaryCondition {
     Wall {},
     Open {},
+    Hydraulic { value: Boundary },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Numerics {
-    /// Fixed length of one dummy time step in whole seconds.
-    pub time_step_s: Count,
-    pub warning: DummyWarning,
+#[serde(
+    untagged,
+    deny_unknown_fields,
+    expecting = "dummy numerics with time_step_s and warning, or hydraulic numerics with gravity, cfl, dry_depth and threads"
+)]
+pub enum Numerics {
+    Dummy {
+        /// Fixed length of one dummy time step in whole seconds.
+        time_step_s: Count,
+        warning: DummyWarning,
+    },
+    Hydraulic {
+        #[schemars(with = "Positive")]
+        gravity: f64,
+        #[schemars(schema_with = "cfl_schema")]
+        cfl: f64,
+        #[schemars(with = "Positive")]
+        dry_depth: f64,
+        #[serde(
+            default,
+            deserialize_with = "present",
+            skip_serializing_if = "Option::is_none"
+        )]
+        #[schemars(with = "Manning")]
+        manning: Option<Manning>,
+        /// Maximum integration time in milliseconds per invocation.
+        #[serde(
+            default,
+            deserialize_with = "present",
+            skip_serializing_if = "Option::is_none"
+        )]
+        #[schemars(with = "Count")]
+        max_runtime_ms: Option<Count>,
+        #[schemars(schema_with = "single_thread_schema")]
+        threads: Count,
+    },
+}
+
+fn single_thread_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schemars::json_schema!({"type": "integer", "const": 1})
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -227,7 +295,7 @@ pub enum DummyWarning {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Outputs {
-    /// Store the initial state, then every N steps through the final state.
+    /// Store initial and final states with a regular interval in dummy steps or hydraulic seconds.
     pub every_steps: Count,
     pub fields: Vec<OutputField>,
 }
@@ -246,13 +314,20 @@ pub enum FieldName {
     DummySignal,
     DummyEastComponent,
     DummyNorthComponent,
+    Depth,
+    VelocityEast,
+    VelocityNorth,
 }
 
 impl FieldName {
     pub const fn unit(self) -> FieldUnit {
         match self {
             Self::DummySignal => FieldUnit::Dimensionless,
-            Self::DummyEastComponent | Self::DummyNorthComponent => FieldUnit::MetresPerSecond,
+            Self::Depth => FieldUnit::Metres,
+            Self::DummyEastComponent
+            | Self::DummyNorthComponent
+            | Self::VelocityEast
+            | Self::VelocityNorth => FieldUnit::MetresPerSecond,
         }
     }
 }
@@ -261,6 +336,8 @@ impl FieldName {
 pub enum FieldUnit {
     #[serde(rename = "1")]
     Dimensionless,
+    #[serde(rename = "m")]
+    Metres,
     #[serde(rename = "m/s")]
     MetresPerSecond,
 }
@@ -269,6 +346,7 @@ impl FieldUnit {
     const fn as_str(self) -> &'static str {
         match self {
             Self::Dimensionless => "1",
+            Self::Metres => "m",
             Self::MetresPerSecond => "m/s",
         }
     }
@@ -297,131 +375,28 @@ pub enum VerticalSampling {
 impl Study {
     /// Step count for a validated study.
     pub fn step_count(&self) -> u32 {
-        self.conditions.duration_s.get() / self.numerics.time_step_s.get()
+        match self.numerics {
+            Numerics::Dummy { time_step_s, .. } => {
+                self.conditions.duration_s.get() / time_step_s.get()
+            }
+            Numerics::Hydraulic { .. } => self.conditions.duration_s.get(),
+        }
     }
 
-    /// Check relationships that cannot be expressed as individual field constraints.
-    /// Call after deserializing and before accepting a study for execution.
-    pub fn validate(&self) -> Result<(), ContractError> {
-        self.domain.grid.validate_geometry()?;
-        self.validate_schedule()?;
-        self.validate_boundaries()?;
-        self.validate_outputs()
+    /// Time between stored frames for a validated study in whole seconds.
+    pub fn period_s(&self) -> u32 {
+        let period = self.outputs.every_steps.get();
+        match self.numerics {
+            Numerics::Dummy { time_step_s, .. } => period * time_step_s.get(),
+            Numerics::Hydraulic { .. } => period,
+        }
     }
 
-    fn validate_schedule(&self) -> Result<(), ContractError> {
-        let duration = self.conditions.duration_s.get();
-        let time_step = self.numerics.time_step_s.get();
-        if !duration.is_multiple_of(time_step) {
-            return Err(ContractError::new(
-                "conditions.duration_s must be a whole multiple of numerics.time_step_s",
-            ));
+    /// Wall-clock integration limit for this study, in milliseconds.
+    pub fn runtime_ms(&self) -> Option<u32> {
+        match self.numerics {
+            Numerics::Dummy { .. } => None,
+            Numerics::Hydraulic { max_runtime_ms, .. } => max_runtime_ms.map(Count::get),
         }
-        let steps = self.step_count();
-        if steps > MAX_DUMMY_STEPS {
-            return Err(ContractError::new(format!(
-                "the dummy model permits at most {MAX_DUMMY_STEPS} time steps"
-            )));
-        }
-        let cells = self.domain.grid.cell_count();
-        if cells > MAX_DUMMY_CELLS {
-            return Err(ContractError::new(format!(
-                "the dummy model permits at most {MAX_DUMMY_CELLS} grid cells"
-            )));
-        }
-        if cells * u64::from(steps) > MAX_DUMMY_CELL_STEPS {
-            return Err(ContractError::new(format!(
-                "the dummy model permits at most {MAX_DUMMY_CELL_STEPS} grid cells times time steps"
-            )));
-        }
-        if let DummyWarning::AtStep { step } = &self.numerics.warning
-            && step.get() > steps
-        {
-            return Err(ContractError::new(format!(
-                "numerics.warning.step must be at most {steps} for this study"
-            )));
-        }
-        if !steps.is_multiple_of(self.outputs.every_steps.get()) {
-            return Err(ContractError::new(
-                "outputs.every_steps must divide the number of time steps",
-            ));
-        }
-        Ok(())
     }
-
-    fn validate_boundaries(&self) -> Result<(), ContractError> {
-        let grid = &self.domain.grid;
-        for (edge, length) in [
-            (Edge::North, grid.columns.get()),
-            (Edge::East, grid.rows.get()),
-            (Edge::South, grid.columns.get()),
-            (Edge::West, grid.rows.get()),
-        ] {
-            let mut segments: Vec<_> = self
-                .conditions
-                .boundaries
-                .iter()
-                .filter(|segment| segment.edge == edge)
-                .collect();
-            segments.sort_unstable_by_key(|segment| segment.start_index.get());
-            let mut next_index = 0;
-            for segment in segments {
-                let end_index = segment.end_index_exclusive.get();
-                if segment.start_index.get() != next_index
-                    || end_index <= next_index
-                    || end_index > length
-                {
-                    return Err(boundary_coverage_error(edge, length));
-                }
-                next_index = end_index;
-            }
-            if next_index != length {
-                return Err(boundary_coverage_error(edge, length));
-            }
-        }
-        Ok(())
-    }
-
-    fn validate_outputs(&self) -> Result<(), ContractError> {
-        if self.outputs.fields.is_empty() {
-            return Err(ContractError::new(
-                "outputs.fields must contain at least one field",
-            ));
-        }
-        for (index, field) in self.outputs.fields.iter().enumerate() {
-            if self.outputs.fields[..index]
-                .iter()
-                .any(|previous| previous.name == field.name)
-            {
-                return Err(ContractError::new(
-                    "outputs.fields must have distinct names",
-                ));
-            }
-            if field.unit != field.name.unit() {
-                return Err(ContractError::new(format!(
-                    "outputs.fields[{index}].unit must be {} for this field",
-                    field.name.unit().as_str()
-                )));
-            }
-            if matches!(
-                field.dimensions,
-                FieldDimensions::HorizontalGrid {
-                    vertical: VerticalSampling::Elevation { .. }
-                }
-            ) && self.domain.vertical_datum == VerticalDatum::Unknown
-            {
-                return Err(ContractError::new(
-                    "outputs.fields elevation sampling requires a known domain.vertical_datum",
-                ));
-            }
-        }
-        Ok(())
-    }
-}
-
-fn boundary_coverage_error(edge: Edge, length: u32) -> ContractError {
-    ContractError::new(format!(
-        "conditions.boundaries must cover the {} edge from 0 to {length} without gaps, overlap or empty segments",
-        edge.as_str()
-    ))
 }

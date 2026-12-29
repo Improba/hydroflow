@@ -17,6 +17,9 @@ use hydroflow_store::{ArchiveWriter, FieldFrame, RunArchive, SeriesSample, resol
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256 as Hasher};
 
+#[path = "archive/restart.rs"]
+mod restart;
+
 const STUDY: &[u8] = include_bytes!("../../hydroflow-model/examples/dummy.json");
 const MANIFEST: &[u8] = include_bytes!("../../hydroflow-model/examples/manifest.json");
 const INTERRUPTED_DIR: &str = "HYDROFLOW_TEST_INTERRUPTED_ARCHIVE_DIR";

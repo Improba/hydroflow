@@ -6,7 +6,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("synthetic worker failed: {error}");
+            eprintln!("worker failed: {error}");
             ExitCode::FAILURE
         }
     }

@@ -4,6 +4,9 @@ use hydroflow_model::{
 };
 use serde_json::{Value, json};
 
+#[path = "study/hydraulic.rs"]
+mod hydraulic;
+
 const DUMMY: &str = include_str!("../examples/dummy.json");
 
 fn dummy_document() -> Value {

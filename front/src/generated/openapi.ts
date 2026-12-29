@@ -163,13 +163,54 @@ export interface components {
     schemas: {
         /** @enum {string} */
         InputAxisOrder: "easting_northing";
-        /** @description Boundary metadata for the dummy model. */
+        /** @description Boundary condition for one side of the grid. */
+        InputBoundary: "wall" | "outflow" | {
+            level: {
+                stage_m: components["schemas"]["InputSignal"];
+                /**
+                 * @default {
+                 *       "constant": 0
+                 *     }
+                 */
+                tangent_m_s?: components["schemas"]["InputSignal"];
+            };
+        } | {
+            discharge: {
+                inflow_m2_s: components["schemas"]["InputSignal"];
+                /**
+                 * @default {
+                 *       "constant": 0
+                 *     }
+                 */
+                tangent_m_s?: components["schemas"]["InputSignal"];
+            };
+        } | {
+            supercritical_inflow: {
+                depth_m: components["schemas"]["InputSignal"];
+                inflow_m2_s: components["schemas"]["InputSignal"];
+                /**
+                 * @default {
+                 *       "constant": 0
+                 *     }
+                 */
+                tangent_m_s?: components["schemas"]["InputSignal"];
+            };
+        } | {
+            periodic: {
+                bed_offset_m: components["schemas"]["InputFinite"];
+            };
+        };
+        /** @description Boundary metadata or hydraulic condition for a segment. */
         InputBoundaryCondition: {
             /** @constant */
             kind: "wall";
         } | {
             /** @constant */
             kind: "open";
+        } | {
+            /** @constant */
+            kind: "hydraulic";
+            value: components["schemas"]["InputBoundary"];
         };
         InputBoundarySegment: {
             condition: components["schemas"]["InputBoundaryCondition"];
@@ -190,6 +231,8 @@ export interface components {
             /** @description Segments partition the four edges of the rectangular grid. */
             boundaries: components["schemas"]["InputBoundarySegment"][];
             duration_s: components["schemas"]["InputCount"];
+            /** @description Initial water state for the hydraulic model. */
+            initial?: components["schemas"]["InputInitialWater"];
             start_time_utc: components["schemas"]["InputTimestamp"];
         };
         InputCount: number;
@@ -225,9 +268,9 @@ export interface components {
             sha256: components["schemas"]["InputSha256"];
         };
         /** @enum {string} */
-        InputFieldName: "dummy_signal" | "dummy_east_component" | "dummy_north_component";
+        InputFieldName: "dummy_signal" | "dummy_east_component" | "dummy_north_component" | "depth" | "velocity_east" | "velocity_north";
         /** @enum {string} */
-        InputFieldUnit: "1" | "m/s";
+        InputFieldUnit: "1" | "m" | "m/s";
         InputFinite: number;
         InputGrid: {
             /** @description Coordinates are easting then northing. Columns increase eastward. */
@@ -245,17 +288,46 @@ export interface components {
             rows: components["schemas"]["InputCount"];
         };
         InputIndex: number;
+        InputInitialWater: {
+            /** @description Cell depths in metres. */
+            depth_m: number[];
+            /** @description Discharge per unit width in m²/s, positive eastward. */
+            qx_m2_s: components["schemas"]["InputFinite"][];
+            /** @description Discharge per unit width in m²/s, positive northward. */
+            qy_m2_s: components["schemas"]["InputFinite"][];
+        };
+        /** @description Interpolation between time series knots. Both modes hold the final value. */
+        InputInterpolation: "linear" | "hold";
         InputLabel: string;
         /** ListInput */
         InputListInput: {
             state?: components["schemas"]["InputRunState"];
         };
+        /** @description Time-independent Manning roughness by cell. */
+        InputManning: {
+            /** @description Roughness used by cells with zone ID zero. */
+            default: components["schemas"]["InputRoughness"];
+            /** @description One zone ID per cell in the same row-major order as the bed. Both arrays may be empty for uniform roughness. */
+            zone_ids: number[];
+            /** @description Zone overrides ordered by ID starting at one. */
+            zones: components["schemas"]["InputRoughness"][];
+        };
         InputMissingData: "reject";
+        /** @constant */
         InputModel: "dummy";
         InputNumerics: {
             /** @description Fixed length of one dummy time step in whole seconds. */
             time_step_s: components["schemas"]["InputCount"];
             warning: components["schemas"]["InputDummyWarning"];
+        } | {
+            cfl: number;
+            dry_depth: components["schemas"]["InputPositive"];
+            gravity: components["schemas"]["InputPositive"];
+            manning?: components["schemas"]["InputManning"];
+            /** @description Maximum integration time in milliseconds per invocation. */
+            max_runtime_ms?: components["schemas"]["InputCount"];
+            /** @constant */
+            threads: 1;
         };
         /** @enum {string} */
         InputOriginCorner: "north_west" | "south_west";
@@ -265,7 +337,7 @@ export interface components {
             unit: components["schemas"]["InputFieldUnit"];
         };
         InputOutputs: {
-            /** @description Store the initial state, then every N steps through the final state. */
+            /** @description Store initial and final states with a regular interval in dummy steps or hydraulic seconds. */
             every_steps: components["schemas"]["InputCount"];
             fields: components["schemas"]["InputOutputField"][];
         };
@@ -274,6 +346,13 @@ export interface components {
         InputPositive: number;
         InputProjectedCrs: {
             epsg: components["schemas"]["InputEpsgCode"];
+        };
+        /** @description A Manning coefficient with its provenance. */
+        InputRoughness: {
+            /** @description Finite, nonnegative Manning coefficient in seconds per cube root of metre. */
+            n: number;
+            /** @description Citation or documented assumption supporting the coefficient. */
+            source: string;
         };
         /** @enum {string} */
         InputRowOrder: "north_to_south" | "south_to_north";
@@ -284,7 +363,22 @@ export interface components {
         };
         /** @enum {string} */
         InputRunState: "queued" | "running" | "completed" | "failed" | "cancelled" | "interrupted";
+        /** @description One time series knot. */
+        InputSample: {
+            time_s: number;
+            value: components["schemas"]["InputFinite"];
+        };
         InputSha256: string;
+        /** @description Constant or sampled boundary input in the units of its field. */
+        InputSignal: {
+            constant: components["schemas"]["InputFinite"];
+        } | {
+            series: {
+                interpolation: components["schemas"]["InputInterpolation"];
+                /** @description Ordered sample times, starting at zero. */
+                samples: components["schemas"]["InputSample"][];
+            };
+        };
         /**
          * Study
          * @description A resolved v1 study. All settings needed for replay are explicit.
@@ -302,6 +396,10 @@ export interface components {
             elevation_m: components["schemas"]["InputFinite"];
             /** @constant */
             kind: "synthetic_flat";
+        } | {
+            elevation_m: components["schemas"]["InputFinite"][];
+            /** @constant */
+            kind: "grid";
         };
         /** Format: date-time */
         InputTimestamp: string;
@@ -364,12 +462,36 @@ export interface components {
         };
         OutputExitCode: number;
         /** @enum {string} */
-        OutputFieldName: "dummy_signal" | "dummy_east_component" | "dummy_north_component";
+        OutputFieldName: "dummy_signal" | "dummy_east_component" | "dummy_north_component" | "depth" | "velocity_east" | "velocity_north";
         /** @enum {string} */
-        OutputFieldUnit: "1" | "m/s";
+        OutputFieldUnit: "1" | "m" | "m/s";
+        OutputFinite: number;
         /** @enum {string} */
         OutputFloatPrecision: "f32" | "f64";
         OutputGitCommit: string;
+        /** @description Diagnostics accumulated through the last observed hydraulic state. */
+        OutputHydraulicDiagnostics: {
+            affected_volume_fraction: components["schemas"]["OutputFinite"];
+            backflow_m3: components["schemas"]["OutputFinite"];
+            elapsed_s: components["schemas"]["OutputFinite"];
+            final_volume_m3: components["schemas"]["OutputFinite"];
+            inflow_m3: components["schemas"]["OutputFinite"];
+            initial_volume_m3: components["schemas"]["OutputFinite"];
+            max_abs_residual_m3: components["schemas"]["OutputFinite"];
+            max_affected_volume_fraction: components["schemas"]["OutputFinite"];
+            max_residual_scale_m3: components["schemas"]["OutputFinite"];
+            /** Format: uint32 */
+            max_residual_step: number;
+            median_dt_s?: components["schemas"]["OutputPositive"];
+            min_depth_m: components["schemas"]["OutputFinite"];
+            min_dt_s?: components["schemas"]["OutputPositive"];
+            outflow_m3: components["schemas"]["OutputFinite"];
+            relative_residual?: components["schemas"]["OutputFinite"];
+            residual_m3: components["schemas"]["OutputFinite"];
+            /** Format: uint32 */
+            step_count: number;
+            volume_scale_m3: components["schemas"]["OutputFinite"];
+        };
         OutputIndex: number;
         /** InspectedRun */
         OutputInspectedRun: {
@@ -383,6 +505,7 @@ export interface components {
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             run_id: components["schemas"]["OutputRunId"];
         };
+        OutputPositive: number;
         OutputRelativePath: string;
         OutputRunArtefact: {
             kind: components["schemas"]["OutputArtefactKind"];
@@ -412,11 +535,13 @@ export interface components {
         };
         OutputRunManifest: {
             artefacts: components["schemas"]["OutputRunArtefact"][];
+            diagnostics?: components["schemas"]["OutputHydraulicDiagnostics"];
             engine: components["schemas"]["OutputEngineProvenance"];
             exit_code?: components["schemas"]["OutputExitCode"];
             inputs: components["schemas"]["OutputRunInput"][];
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             resources: components["schemas"]["OutputRunResources"];
+            resumed_from?: components["schemas"]["OutputRunId"];
             run_id: components["schemas"]["OutputRunId"];
             schema_version: components["schemas"]["OutputVersion1"];
             state: components["schemas"]["OutputRunState"];
