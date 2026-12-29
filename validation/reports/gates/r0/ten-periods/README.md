@@ -1,5 +1,8 @@
 # Ten-period Thacker replay
 
+Codex (GPT-6.2 Sol) checked both analytical references, synthetic perturbations
+and two research reconstructions on 29 December 2026.
+
 Both 200 × 200 terminal references in [L02](../../../../cases/l02-thacker-dix-periodes/case.toml)
 matched their registered SHA-256 digests on two independent generations. The
 [results](results.json) record the source and artifact digests, the analytical
