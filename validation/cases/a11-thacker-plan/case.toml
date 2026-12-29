@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "a11-thacker-plan"
-title = "Surface plane oscillant dans un paraboloïde (Thacker)"
-proves = "Un disque d'eau à surface plane tourne dans une cuve parabolique sur une période avec un rivage mobile, au niveau d'erreur de l'oracle, en conservant son volume."
+title = "Planar oscillation in a paraboloid (Thacker)"
+proves = "A tilted planar water surface rotates in a parabolic basin for one period with a moving shoreline. The case checks depth and discharge errors and volume conservation."
 family = "error-level"
 class = "pre-registered"
 profile = "smoke"
@@ -21,14 +20,14 @@ cell_size_m = 0.04
 domain_x_m = 4.0
 domain_y_m = 4.0
 boundaries = "wall"
-coordinate_origin = "coin (0, 0) du domaine ; x, y en m aux centres des mailles"
+coordinate_origin = "Domain corner (0, 0); cell-center coordinates x and y in meters"
 gravity_m_s2 = 9.81
 param_a = 1.0
 param_eta = 0.5
 param_h0 = 0.1
-bed_formula_m = "fond paraboloïde du module thacker_planar, fonction bed(x, y), équation (17) de SWASHES"
+bed_formula_m = "Paraboloid bed from thacker_planar.bed(x, y), equation (17) in SWASHES"
 bed_sampling = "cell-center"
-initial_state_rule = "moyennes de maille du module à t = 0 (cell_average), h, qx et qy"
+initial_state_rule = "Initial cell averages of h, qx and qy from the module"
 friction = "none"
 final_time_s = 4.485701465466374
 scheme_config = "order1"
@@ -40,14 +39,14 @@ periods = 1
 [reference]
 kind = "analytic"
 source = "delestre2013swashes"
-note = "SWASHES v7 section 4.2.2, surface plane dans un paraboloïde, module analytic.thacker_planar ; moyennes de maille à 100 x 100 mailles après une période."
+note = "SWASHES v7 section 4.2.2, planar surface in a paraboloid. The analytical Thacker module supplies 100 x 100 cell averages after one period."
 files = [
   { path = "validation/references/analytic/data/thacker_planar.csv", sha256 = "d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167" },
 ]
 
 [[metric]]
 name = "l1-depth"
-description = "Erreur L1 sur la hauteur : somme sur les mailles de abs(h - h_ref) x dx x dy, après une période, grille de 100 x 100 mailles ; référence thacker_planar.csv (colonne h)."
+description = "Sum abs(h - h_ref) * dx * dy after one period on 100 x 100 cells. Reference: thacker_planar.csv column h."
 unit = "m3"
 kind = "norm"
 quantity = "depth"
@@ -55,7 +54,7 @@ norm = "l1"
 
 [[metric]]
 name = "l1-discharge-x"
-description = "Erreur L1 sur le débit qx : somme sur les mailles de abs(qx - qx_ref) x dx x dy, après une période, grille de 100 x 100 mailles ; référence thacker_planar.csv (colonne qx)."
+description = "Sum abs(qx - qx_ref) * dx * dy after one period on 100 x 100 cells. Reference: thacker_planar.csv column qx."
 unit = "m4/s"
 kind = "norm"
 quantity = "discharge-x"
@@ -63,7 +62,7 @@ norm = "l1"
 
 [[metric]]
 name = "l1-discharge-y"
-description = "Erreur L1 sur le débit qy : somme sur les mailles de abs(qy - qy_ref) x dx x dy, après une période, grille de 100 x 100 mailles ; référence thacker_planar.csv (colonne qy)."
+description = "Sum abs(qy - qy_ref) * dx * dy after one period on 100 x 100 cells. Reference: thacker_planar.csv column qy."
 unit = "m4/s"
 kind = "norm"
 quantity = "discharge-y"
@@ -71,20 +70,20 @@ norm = "l1"
 
 [[metric]]
 name = "volume-drift"
-description = "Écart relatif maximal du volume d'eau, max sur les pas de abs(V_n - V_0) / V_0, V = somme(h) x dx x dy sur tout le domaine fermé, sur toute la période."
+description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain of one period."
 unit = "1"
 kind = "scalar"
 observable = "relative-volume-drift"
 
 [[metric]]
 name = "min-depth"
-description = "Partie négative de la plus petite hauteur d'eau, max(0, -min h), sur toutes les mailles et tous les pas ; nulle tant que la hauteur reste positive ou nulle (forme choisie pour que le seuil soit un max, seule sorte admise par la famille)."
+description = "Negative part of the minimum depth, max(0, -min h) over all cells and steps."
 unit = "m"
 kind = "scalar"
 observable = "negative-depth-part"
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

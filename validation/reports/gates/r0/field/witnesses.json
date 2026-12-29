@@ -1,0 +1,85 @@
+{
+  "chrome": "159.0.8154.107",
+  "pins": {
+    "esbuild": "0.28.2",
+    "maplibre-gl": "6.23.1",
+    "@deck.gl/core": "10.0.0",
+    "@deck.gl/layers": "10.0.0",
+    "three": "0.188.0",
+    "uplot": "1.6.32",
+    "playwright-core": "1.66.1"
+  },
+  "sourceHashes": {
+    "champ.json": "001bfdd1974c6a76d1541579c4e0eb7c2698ec0cc59bb426b20c9a160d9d5bd7",
+    "sondes.json": "c85fd930b6f58e17a6ddabe7b6c1f6dc206cc189dfec74c7571e9f7f833e8712",
+    "terrain.f32": "54e2a84f3c56f0de66291a2b8c47fb4270ed4e828acd9e6bf4db4df04674a65a",
+    "champs/h_00000.f32": "a01aeb9848869b1ce62feec5e11c8482ca864a1c27e471a977e42fb22ee4ce44",
+    "champs/h_00150.f32": "fbfa04744ec07cd11bf10de850ea5491ed088479aede0e0a2d25de5eeda36789",
+    "champs/h_00420.f32": "87786c4c922ce526d79c4fefb0c66e56c2d191788e7fbc68f4fcec0918988fa0",
+    "champs/h_01800.f32": "7970c530e9cb2d5c00b70e7ec76a48cb543959646f09b758adbee27e9f48ffa1"
+  },
+  "extractedHashes": {
+    "terrain.f32": "6a97b817bfe3a1cdd126e8402a9f78670281938012c13b9d4da788fb5c91b17c",
+    "0.f32": "1b7cd914dddd24a030da3409c0539ce971a284f9c47da36b8552d5cdc600c7b4",
+    "150.f32": "c073984808694d447ab1a8deb9cdd5994dd1f071f9426dca051f28381d76b8d5",
+    "420.f32": "bd793c1b70431d9be85d72112dfe7c48fdda3f48e8af4f1a730b9012c6b35594",
+    "1800.f32": "11a4b1b52b8c084aa34e51810753413f989e569ebcd39178b15e685a878baf51"
+  },
+  "grid": {
+    "column": 50,
+    "row": 25,
+    "nx": 190,
+    "ny": 440,
+    "dx": 5
+  },
+  "frames": [
+    0,
+    150,
+    420,
+    1800
+  ],
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "selectedSeconds": 155,
+      "mapSeconds": 150,
+      "previewSeconds": 425,
+      "observedDepthMetres": 8.4298,
+      "observedSpeedMetresPerSecond": 17.2772,
+      "archivedCellDepthMetres": 8.35192584991455,
+      "plan": {
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+        "mapSha256": "210467e49e837a3b91e901bb7a18c67ce0034430876da491b1ae6bc3e573d3ba",
+        "screenshotSha256": "3b3910e4e7b94879437ea80863457d8c7a44a7e2168d7521441267486e581e79"
+      },
+      "relief": {
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+        "mapSha256": "1a1420f2121859049e868a3c99d92e030ea6536a145369e0a36410f576280308",
+        "screenshotSha256": "9d44556de5036fbb43898cc4cceba379b1f37a50206376fac13560d15db9fa38"
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "selectedSeconds": 155,
+      "mapSeconds": 150,
+      "previewSeconds": null,
+      "observedDepthMetres": 8.4298,
+      "observedSpeedMetresPerSecond": 17.2772,
+      "archivedCellDepthMetres": 8.35192584991455,
+      "plan": {
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+        "mapSha256": "24bca9efe9f21be6d5096c93841d6765ea0d9170e6361459a68ceeb0409ba4d0",
+        "screenshotSha256": "b9b822a45cfbbb7cc3c73cad203f8965110f36103948fa49a3a1e354833170af"
+      },
+      "relief": {
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+        "mapSha256": "b02980fedde3956b3f2796dc22356e5311a156d84c271a9eee6be09444ffe48d",
+        "screenshotSha256": "68650d8018aff60214b00af9a067badb1c7d31e8d8c80e5c5e2af335761e549e"
+      }
+    }
+  ],
+  "externalRequests": [],
+  "browserErrors": []
+}

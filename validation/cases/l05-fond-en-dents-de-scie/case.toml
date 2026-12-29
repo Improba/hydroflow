@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "l05-fond-en-dents-de-scie"
-title = "Fond rugueux sous-résolu"
-proves = "Mesure, sans la corriger, la surestimation du débit quand le fond porte un relief en dents de scie de quatre mailles de période (échec attendu, limite S-3)."
+title = "Under-resolved sawtooth bed"
+proves = "The case measures discharge overestimation when the sawtooth bed has a four-cell period (expected failure, limit S-3)."
 family = "error-level"
 class = "pre-registered"
 profile = "standard"
@@ -20,7 +19,7 @@ domain_length_m = 3.2
 cell_size_m = [0.1, 0.00625]
 directions = ["x", "y"]
 long_side_boundaries = "wall"
-upstream_boundary = "periodic : fond de la maille fantôme décalé de la chute totale du domaine"
+upstream_boundary = "periodic: shift the ghost-cell bed elevation by the full domain fall"
 downstream_boundary = "periodic"
 gravity_m_s2 = 9.81
 mean_bed_slope = 0.05
@@ -28,10 +27,10 @@ sawtooth_period_m = 0.4
 sawtooth_rise_fraction = 0.75
 sawtooth_amplitude_over_depth = [0.5, 2.0]
 bed_formula_m = "z = -mean_bed_slope * s + A * min(phase / 0.75, (1 - phase) / 0.25), phase = (s / sawtooth_period_m) mod 1, A = amplitude_over_depth * mean_depth_m"
-bed_sampling = "cell-center (même fond continu affine par morceaux sur les deux grilles)"
+bed_sampling = "cell-center (sample the same continuous piecewise linear bed on both grids)"
 mean_depth_m = 0.1
 manning_n = 0.033
-initial_state_rule = "h = mean_depth_m, débit nul"
+initial_state_rule = "h = mean_depth_m, zero discharge"
 final_time_s = 80.0
 scheme_config = "order1"
 precision = "double"
@@ -41,24 +40,24 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "oracle"
 source = "projet2026oracle"
-note = "Essai T6 de l'oracle : la référence de débit est la grille de 512 mailles sur le même fond ; résultats de l'oracle à verser avec les seuils."
+note = "Oracle trial T6. Use discharge on the 512-cell grid with the same bed as the reference. The oracle outputs accompany the threshold evidence."
 
 [[metric]]
 name = "discharge-ratio-to-fine-grid-a05"
-description = "Rapport du débit moyen sur la bande (moyenne des mailles) à t = 80 s, grille de 32 mailles, au même débit sur la grille de 512 mailles, pour une amplitude de 0,5 fois la hauteur moyenne ; rangées et variantes comprises, la valeur la plus éloignée de 1 est retenue."
+description = "At t = 80 s, ratio of the 32-cell mean discharge to the 512-cell mean discharge for bed amplitude 0.5 times the mean depth. Take the value farthest from 1 over rows and orientations."
 unit = "1"
 kind = "scalar"
 observable = "discharge-ratio-coarse-to-fine"
 
 [[metric]]
 name = "discharge-ratio-to-fine-grid-a2"
-description = "Rapport du débit moyen sur la bande (moyenne des mailles) à t = 80 s, grille de 32 mailles, au même débit sur la grille de 512 mailles, pour une amplitude de 2 fois la hauteur moyenne ; rangées et variantes comprises, la valeur la plus éloignée de 1 est retenue."
+description = "At t = 80 s, ratio of the 32-cell mean discharge to the 512-cell mean discharge for bed amplitude 2 times the mean depth. Take the value farthest from 1 over rows and orientations."
 unit = "1"
 kind = "scalar"
 observable = "discharge-ratio-coarse-to-fine"
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

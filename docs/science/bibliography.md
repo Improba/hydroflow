@@ -1,663 +1,676 @@
-# Bibliographie scientifique
+# Scientific bibliography
 
-Ce fichier recense les publications, codes et jeux de données sur lesquels reposent la décision de schéma 2D (lot R-A1) et les fiches de modèle (lot R-A2) de la phase R0. Il dit, pour chaque source, quelle version a été lue, à quelle adresse, et ce que le projet en tire ; puis, pour chaque affirmation dont dépend la décision de schéma, sur quoi elle repose. Les fiches de modèle et la décision d'architecture renvoient ici par la clé de chaque entrée.
+This record covers the publications, codes and datasets underlying the R0 2D scheme
+decision (R-A1) and model specifications (R-A2). It lists the version read, its
+location and its relevance, then maps the claims behind the scheme decision to their
+evidence. The model specifications and architecture decision cite individual keys.
 
-Les lectures ont été faites par des agents le 29 décembre 2026 (relevés à la source du schéma 2D, des couplages multi-échelles et des codes tiers, lectures et contrôles du contradicteur, qui relève d'un autre fournisseur de modèles), sans relecteur humain.
+Agents reviewed these sources on 29 December 2026. Work included the 2D scheme,
+multiscale coupling and third-party codes, plus readings and checks by an independent
+reviewer from another model provider. No human reviewer participated.
 
-## Statuts
+## Evidence status
 
-Chaque entrée de la partie 1 et chaque affirmation de la partie 2 porte un des quatre statuts suivants, au sens exact ci-dessous.
+Every entry in part 1 and claim in part 2 uses one of four labels.
 
-- **source consultée** : le texte a été ouvert et le passage lu par un agent ; l'adresse et l'emplacement (équation, section, page) sont donnés, pour la version effectivement ouverte.
-- **dérivation recoupée** : le résultat a été dérivé par le projet, puis recoupé par un programme (calcul symbolique, tirages, optimisation) ou par un second fournisseur de modèles ; le renvoi au recoupement est donné.
-- **relevé indirect** : le fait est cité par une source ouverte ou tiré d'une notice (page d'éditeur, base bibliographique, extrait de moteur de recherche, métadonnées d'archive) ; le texte d'origine n'a pas été lu.
-- **hypothèse** : le fait n'a été ni lu ni recoupé (déduction d'un seul agent, texte non ouvert, connaissance antérieure non confirmée).
+- **source consulted** means an agent opened the text and read the passage. The record identifies the address and location (equation, section or page) in the version actually read.
+- **cross-checked derivation** means the project derived the result and verified it with a program (symbolic calculation, sampling or optimisation) or a second model provider. The record points to that check.
+- **indirect evidence** means an accessible source cites the fact or a listing supplies it (publisher page, bibliographic database, search snippet or archive metadata). The original text was unread.
+- **hypothesis** means the fact was neither read nor cross-checked. Examples include a single agent's deduction, unopened text and unconfirmed prior knowledge.
 
-Un fait garde le statut de la lecture la plus faible qui le porte : un relevé indirect reste indirect tant que le texte d'origine n'a pas été lu. Quand deux statuts coexistent (par exemple une formule lue à la source et une conséquence dérivée), les deux sont écrits.
+Assign the weakest status on which a fact relies. Indirect evidence stays indirect
+until the original text has been read. When two statuses apply, for example to a
+published formula and a derived consequence, record both.
 
-Conventions : les clés sont en minuscules, de la forme `auteurANNEEmot` ; `sd` remplace l'année quand les relevés ne la donnent pas. « Titre non recopié dans les relevés » signifie que les agents ont noté la revue, le volume ou le DOI, mais pas le titre : il n'est pas complété ici de mémoire. Les numéros d'équation renvoient à la version lue, précisée à chaque fois ; quand un agent a lu la prépublication et le contradicteur la version publiée, les deux numérotations sont données. Les preuves du contradicteur (programmes de contrôle et leurs sorties) vivent aujourd'hui hors du dépôt : elles sont désignées comme « essai du contradicteur du 29 décembre 2026, à verser sous `validation/reports/gates/r0/` ».
+Keys follow the lowercase pattern `authorYEARword`. Use `sd` when the records supply
+no year. An unrecorded title means that agents noted the journal, volume or DOI and
+left the title blank. Never fill it from memory. Equation numbers refer to the
+specified edition. Where the initial agent read a preprint and the reviewer read
+the published version, give both sets of numbers. The original survey recorded
+reviewer programs and output outside the repository as “reviewer's experiment of
+29 December 2026, to be filed under `validation/reports/gates/r0/`”.
 
 ---
 
-## Partie 1. Références
+## Part 1. References
 
-### 1.1. Reconstruction hydrostatique, équilibre et positivité
+### 1.1. Hydrostatic reconstruction, well-balancing and positivity
 
 #### `audusse2004hydrostatic`
 
-- **Référence** : Audusse, Bouchut, Bristeau, Klein, Perthame, SIAM J. Sci. Comput. 25(6), 2050-2065, 2004, DOI 10.1137/S1064827503431090 (vérifié sur OpenAlex). Titre non recopié dans les relevés.
-- **Versions lues** : (1) prépublication NTNU 2003-044, PostScript converti en texte, https://www.math.ntnu.no/conservation/2003/044.ps.gz (page d'accueil https://www.math.ntnu.no/conservation/2003/044.html), lue par l'agent du relevé du schéma 2D ; (2) version publiée, copie hébergée par UC Santa Cruz, https://creativecoding.soe.ucsc.edu/courses/cs488/finalprojects/shallow/Reference%20Papers/file_2004_siam.pdf, et copie indexée de la Freie Universität Berlin, https://publications.imp.fu-berlin.de/478/1/file_2004_siam.pdf#page=7, lues par le contradicteur.
-- **Statut** : source consultée (les deux versions).
-- **Ce que le projet en tire** : la reconstruction hydrostatique d'ordre 1 et ses corrections de pression ; le théorème d'équilibre, de positivité et d'entropie semi-discrète ; la condition de CFL par interface sans facteur 1/2. Numérotation de la prépublication : reconstruction éq. (2.8) et (2.13), cote d'interface éq. (2.9), états éq. (2.12), flux corrigés éq. (2.14) à (2.16), théorème 2.1, proposition 2.2 éq. (2.29) à (2.32), ordre 2 au théorème 3.1, extension 2D en section 4.2. Numérotation de la version publiée : système éq. (1.1), reconstruction et corrections éq. (2.9) à (2.16), Euler explicite éq. (2.28), proposition 2.2 éq. (2.29) à (2.33).
+- **Reference**: Audusse, Bouchut, Bristeau, Klein, Perthame, SIAM J. Sci. Comput. 25(6), 2050-2065, 2004, DOI 10.1137/S1064827503431090 (verified in OpenAlex). The research notes do not record the title.
+- **Versions consulted**: (1) NTNU preprint 2003-044, converted from PostScript to text, https://www.math.ntnu.no/conservation/2003/044.ps.gz (landing page https://www.math.ntnu.no/conservation/2003/044.html), read for the 2D scheme survey. (2) Published version, copy hosted by UC Santa Cruz, https://creativecoding.soe.ucsc.edu/courses/cs488/finalprojects/shallow/Reference%20Papers/file_2004_siam.pdf, and indexed copy from Freie Universität Berlin, https://publications.imp.fu-berlin.de/478/1/file_2004_siam.pdf#page=7, both read by the independent reviewer.
+- **Status**: source consulted
+- **Use in HydroFlow**: First-order hydrostatic reconstruction and pressure corrections, well-balancing, positivity and a semidiscrete entropy theorem, and an interface CFL condition without a factor 1/2. Preprint numbering: reconstruction equations (2.8) and (2.13), interface elevation equation (2.9), states equation (2.12), corrected fluxes equations (2.14)–(2.16), theorem 2.1, proposition 2.2 equations (2.29)–(2.32), second order in theorem 3.1, and 2D extension in section 4.2. Published numbering: system equation (1.1), reconstruction and corrections equations (2.9)–(2.16), explicit Euler equation (2.28), and proposition 2.2 equations (2.29)–(2.33).
 
 #### `audusse2005bristeau`
 
-- **Référence** : Audusse et Bristeau, J. Comput. Phys. 206(1), 311-333, 2005, DOI 10.1016/j.jcp.2004.12.016. Titre non recopié dans les relevés.
-- **Version lue** : aucune. HAL inria-00070738 refusé par une protection anti-robots.
-- **Statut** : hypothèse (texte non ouvert ; référence notée par l'agent sans lecture).
-- **Ce que le projet en tire** : rien pour l'instant. Voir la partie 3.
+- **Reference**: Audusse and Bristeau, J. Comput. Phys. 206(1), 311-333, 2005, DOI 10.1016/j.jcp.2004.12.016. The research notes do not record the title.
+- **Version consulted**: None. Bot protection blocked access to HAL inria-00070738.
+- **Status**: hypothesis
+- **Use in HydroFlow**: None so far. The agent recorded the reference without opening the text. See part 3.
 
 #### `bouchut2004book`
 
-- **Référence** : livre de Bouchut (2004). Titre et éditeur non recopiés dans les relevés.
-- **Version lue** : aucune (non accessible).
-- **Statut** : hypothèse (non ouvert).
-- **Ce que le projet en tire** : rien pour l'instant. Voir la partie 3.
+- **Reference**: Bouchut's 2004 book. The research notes do not record the title or publisher.
+- **Version consulted**: None. The book was inaccessible.
+- **Status**: hypothesis
+- **Use in HydroFlow**: None so far. See part 3.
 
 #### `chen2017reconstruction`
 
-- **Référence** : Chen et Noelle, « A New Hydrostatic Reconstruction Scheme Based on Subcell Reconstructions », SIAM J. Numer. Anal. 55(2), 758-784, 2017, DOI 10.1137/15M1053074 (titre et pages vérifiés sur OpenAlex). Le titre a changé entre la prépublication et la version publiée.
-- **Versions lues** : (1) rapport IGPM 440, RWTH Aachen, décembre 2015, titre « A new hydrostatic reconstruction scheme motivated by the wet-dry front », https://www.igpm.rwth-aachen.de/Download/reports/pdf/IGPM440.pdf, lu par l'agent du relevé du schéma 2D ; (2) version publiée, lue par le contradicteur : LECTURES cite la copie de l'archive de Tsinghua, https://archive.ymsc.tsinghua.edu.cn/pacm_download/601/11911-SINUM-2017-Chen.pdf#page=1 (ouverte par la copie indexée), et RELECTURE cite le PDF de RWTH Aachen, https://www.igpm.rwth-aachen.de/Download/reports/noelle/2017.ChenNoelle_SINUM_M105307_newHR.pdf, en notant que la copie de Tsinghua n'a pas répondu en accès direct.
-- **Statut** : source consultée (les deux versions).
-- **Ce que le projet en tire** : la nouvelle cote d'interface et ses termes sources ; la fraction de gravité captée sur pente uniforme pour Audusse, Morales de Luna et Chen et Noelle ; le HLL à vitesses bornées par zéro. Numérotation du rapport IGPM 440 : interfaces éq. (2.2) et (2.3), rappel d'Audusse éq. (2.5) à (2.8), reconstruction éq. (2.15) à (2.18), positivité théorème 4.2, équilibre théorème 4.5, entropie théorème 4.8 et éq. (4.43), HLL de la preuve d'entropie remarque 4.9 éq. (4.60) et (4.61), CFL `dt/dx max(|u_i| + a_i) < 1/2` en section 5, fractions de gravité éq. (5.5) à (5.8) et figure 6 (section 5.2), Malpasset en section 5.6. Numérotation de la version publiée : interfaces et états éq. (2.2) à (2.4), reconstruction et sources éq. (2.15) à (2.18), HLL, vitesses et sens du flux de masse au contact du vide éq. (2.19) à (2.21), égalité des hauteurs avec Audusse éq. (3.36) (lue avec (3.37) et (3.38)), positivité semi-discrète sous (2.21) théorème 4.1, équilibre théorème 4.3, entropie semi-discrète théorème 4.6, CFL en section 5.1, écoulement en lame mince sur pente en section 5.3 et figures 5 à 7.
+- **Reference**: Chen and Noelle, “A New Hydrostatic Reconstruction Scheme Based on Subcell Reconstructions”, SIAM J. Numer. Anal. 55(2), 758-784, 2017, DOI 10.1137/15M1053074 (title and pages checked in OpenAlex). The title changed between the preprint and publication.
+- **Versions consulted**: (1) IGPM Report 440, RWTH Aachen, December 2015, “A new hydrostatic reconstruction scheme motivated by the wet-dry front”, https://www.igpm.rwth-aachen.de/Download/reports/pdf/IGPM440.pdf, read for the 2D scheme survey. (2) Published version, read by the independent reviewer. LECTURES cites the Tsinghua archive copy, https://archive.ymsc.tsinghua.edu.cn/pacm_download/601/11911-SINUM-2017-Chen.pdf#page=1, accessed via its indexed copy. RELECTURE cites the RWTH Aachen PDF, https://www.igpm.rwth-aachen.de/Download/reports/noelle/2017.ChenNoelle_SINUM_M105307_newHR.pdf, and notes that direct access to the Tsinghua copy failed.
+- **Status**: source consulted
+- **Use in HydroFlow**: New interface elevation and source terms, the fraction of gravity recovered on a uniform slope by the Audusse, Morales de Luna, and Chen and Noelle schemes, and HLL wave speeds bounded by zero. IGPM 440 numbering: interfaces equations (2.2) and (2.3), Audusse review equations (2.5)–(2.8), reconstruction equations (2.15)–(2.18), positivity theorem 4.2, well-balancing theorem 4.5, entropy theorem 4.8 and equation (4.43), HLL in the entropy proof in remark 4.9 equations (4.60) and (4.61), CFL `dt/dx max(|u_i| + a_i) < 1/2` in section 5, gravity fractions equations (5.5)–(5.8) and figure 6 (section 5.2), and Malpasset in section 5.6. Published numbering: interfaces and states equations (2.2)–(2.4), reconstruction and sources equations (2.15)–(2.18), HLL, wave speeds and direction of mass flux next to vacuum equations (2.19)–(2.21), equality of depths with Audusse equation (3.36) (read with (3.37) and (3.38)), semidiscrete positivity under (2.21) in theorem 4.1, well-balancing theorem 4.3, semidiscrete entropy theorem 4.6, CFL in section 5.1, and thin-layer flow down a slope in section 5.3 and figures 5–7.
 
 #### `delestre2012limitation`
 
-- **Référence** : Delestre, Cordier, Darboux, James, C. R. Math. Acad. Sci. Paris 350(13-14), 677-681, 2012, DOI 10.1016/j.crma.2012.08.004 (vérifié sur OpenAlex). Titre non recopié dans les relevés.
-- **Versions lues** : arXiv:1206.4986v2 du 12/08/2012, https://arxiv.org/pdf/1206.4986v2 (agent du relevé et contradicteur) ; édition publiée sur Numdam, https://www.numdam.org/item/CRMATH_2012__350_13-14_677_0.pdf#page=1 (contradicteur). Même numérotation dans les deux lectures.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : la réécriture de la reconstruction (éq. 8), le critère de non-validité de la proposition 2.1 (éq. 9), le mécanisme de sous-estimation de la pente apparente (section 2.2, figure 1), le cas du plan incliné et son profil stationnaire (section 3, éq. 10).
+- **Reference**: Delestre, Cordier, Darboux, James, C. R. Math. Acad. Sci. Paris 350(13-14), 677-681, 2012, DOI 10.1016/j.crma.2012.08.004 (verified in OpenAlex). The research notes do not record the title.
+- **Versions consulted**: arXiv:1206.4986v2, 12 August 2012, https://arxiv.org/pdf/1206.4986v2 (survey and independent review), and the published Numdam edition, https://www.numdam.org/item/CRMATH_2012__350_13-14_677_0.pdf#page=1 (independent review). Both versions use the same numbering.
+- **Status**: source consulted
+- **Use in HydroFlow**: Alternative form of the reconstruction (equation 8), failure criterion in proposition 2.1 (equation 9), the mechanism that underestimates apparent slope (section 2.2, figure 1), and the sloping-plane case with its steady profile (section 3, equation 10).
 
 #### `moralesdeluna2013reliability`
 
-- **Référence** : Morales de Luna, Castro Díaz, Parés, 2013. Revue et titre non recopiés dans les relevés ; l'année est celle que donnent Chen et Noelle.
-- **Versions lues** : prépublication arXiv:1210.6265, https://arxiv.org/pdf/1210.6265, sections 2.1 et 3.3, éq. (2.6) à (2.12) et (3.7) à (3.12), proposition 3.1, annexe A (contradicteur). La modification est aussi rappelée par Chen et Noelle, rapport IGPM 440, section 2.2, éq. (2.11) à (2.14).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : la reconstruction hydrostatique modifiée par un critère d'énergie, dont la fraction de gravité vaut `1/2` au-delà de `r = 1` ; la variante de Roe à source décentrée, équilibrée pour le lac mouillé mais dont les formules brutes admettent des hauteurs négatives (calcul du contradicteur, partie 2).
+- **Reference**: Morales de Luna, Castro Díaz, Parés, 2013. Chen and Noelle give the year. The research notes do not record the journal or title.
+- **Versions consulted**: arXiv:1210.6265 preprint, https://arxiv.org/pdf/1210.6265, sections 2.1 and 3.3, equations (2.6)–(2.12) and (3.7)–(3.12), proposition 3.1 and Appendix A (independent review). Chen and Noelle also summarize the modification in IGPM Report 440, section 2.2, equations (2.11)–(2.14).
+- **Status**: source consulted
+- **Use in HydroFlow**: Energy-based modification of hydrostatic reconstruction, which recovers a gravity fraction of `1/2` beyond `r = 1`. The upwind-source Roe variant balances a fully wet resting lake, but its unmodified formulas admit negative depths (independent calculation, part 2).
 
 #### `bouchut2010subsonic`
 
-- **Référence** : Bouchut et Morales de Luna, 2010, page SIAM https://epubs.siam.org/doi/10.1137/090758416 (résumé public). Revue et titre non recopiés dans les relevés.
-- **Version lue** : copie d'auteur, https://perso.math.u-pem.fr/bouchut.francois/publications/subsonic.pdf#page=1, sections 3.1 à 3.4, éq. (3.1), (3.18), (3.28), (3.45), (3.46), théorème 3.12, lue par le contradicteur dans les pages indexées (l'accès direct a échoué).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : une reconstruction subsonique qui équilibre les états stationnaires de Bernoulli ; fraction de gravité calculée par le contradicteur (partie 2).
+- **Reference**: Bouchut and Morales de Luna, 2010, SIAM page https://epubs.siam.org/doi/10.1137/090758416 (public abstract). The research notes do not record the journal or title.
+- **Version consulted**: Author copy, https://perso.math.u-pem.fr/bouchut.francois/publications/subsonic.pdf#page=1, sections 3.1–3.4, equations (3.1), (3.18), (3.28), (3.45), (3.46), and theorem 3.12. The reviewer used the indexed pages after direct access failed.
+- **Status**: source consulted
+- **Use in HydroFlow**: A subcritical reconstruction that balances steady Bernoulli states. The independent reviewer calculated its gravity fraction (part 2).
 
 #### `berthon2012upwind`
 
-- **Référence** : Berthon et Foucher, J. Comput. Phys. 231(15), 4993-5015, 2012 (référence de publication donnée par Delestre et al. 2012 : relevé indirect). Titre non recopié dans les relevés.
-- **Versions lues** : deux PDF ouverts des auteurs, dont la correspondance avec l'article publié n'est pas établie : (1) https://www.math.sciences.univ-nantes.fr/~berthon/articles/upwind_hydro.pdf, lu par l'agent du relevé : condition 1D éq. (2.11), lemme 3 (combinaison convexe de schémas 1D), théorème 4 et éq. (5.12), (5.13) sur maillages non structurés, figures 12 et 13 ; (2) https://www.math.sciences.univ-nantes.fr/~berthon/articles/hydrostatic_upwind.pdf, lu par le contradicteur : éq. (5) à (7), théorème 1, section 4 (la démonstration de la positivité est omise dans cette version).
-- **Statut** : source consultée (les deux PDF) ; relevé indirect (référence de publication).
-- **Ce que le projet en tire** : une condition suffisante de positivité sur maillage non structuré écrite avec un facteur 1/2 ; un schéma « hydrostatic upwind » qui garde la positivité et n'a pas le défaut de Delestre et al. sur l'essai du plan incliné.
+- **Reference**: Berthon and Foucher, J. Comput. Phys. 231(15), 4993-5015, 2012. The publication citation is indirect, via Delestre et al. (2012). The notes do not record its title.
+- **Versions consulted**: Two open author PDFs whose correspondence to the published article remains unconfirmed. (1) https://www.math.sciences.univ-nantes.fr/~berthon/articles/upwind_hydro.pdf, read for the survey: 1D condition equation (2.11), lemma 3 (convex combination of 1D schemes), theorem 4 and equations (5.12) and (5.13) on unstructured meshes, figures 12 and 13. (2) https://www.math.sciences.univ-nantes.fr/~berthon/articles/hydrostatic_upwind.pdf, read by the independent reviewer: equations (5)–(7), theorem 1, section 4. That version omits the positivity proof.
+- **Status**: source consulted
+- **Use in HydroFlow**: A sufficient positivity condition on unstructured grids with factor 1/2. The “hydrostatic upwind” scheme preserves positivity and avoids the defect identified by Delestre et al. in the sloping-plane test.
 
 #### `xing2010positivity`
 
-- **Référence** : Xing, Zhang, Shu, Adv. Water Resour. 33, 2010. Titre et pages non recopiés dans les relevés.
-- **Version lue** : prépublication, https://www.math.purdue.edu/~zhan1966/research/paper/XZS2010.pdf.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : positivité de l'ordre 1 avec reconstruction hydrostatique et flux de Lax-Friedrichs sous `lambda alpha <= 1` en 1D (lemme 3.1, éq. 3.4) ; condition 2D sur rectangles en somme sur les directions (proposition 5.1, éq. 5.8).
+- **Reference**: Xing, Zhang, Shu, Adv. Water Resour. 33, 2010. The research notes do not record the title or page range.
+- **Version consulted**: Preprint, https://www.math.purdue.edu/~zhan1966/research/paper/XZS2010.pdf.
+- **Status**: source consulted
+- **Use in HydroFlow**: First-order positivity with hydrostatic reconstruction and Lax–Friedrichs flux under `lambda alpha <= 1` in 1D (lemma 3.1, equation 3.4), and a 2D condition summing over directions on rectangles (proposition 5.1, equation 5.8).
 
 #### `castro2007pares`
 
-- **Référence** : Castro, Pardo, Parés, 2007. Revue et titre non recopiés dans les relevés.
-- **Version lue** : aucune ; cité dans la conclusion de Delestre et al. (2012).
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : selon Delestre et al., ce schéma n'a pas le défaut de la reconstruction hydrostatique, mais sa positivité n'est pas garantie.
+- **Reference**: Castro, Pardo, Parés, 2007. The research notes do not record the journal or title.
+- **Version consulted**: None. Delestre et al. (2012) cite it in their conclusion.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: Delestre et al. report that the scheme avoids the hydrostatic-reconstruction defect. Positivity is unproven.
 
-### 1.2. Solveurs de Riemann et vitesses d'onde
+### 1.2. Riemann solvers and wave speeds
 
 #### `toro2001shock`
 
-- **Référence** : Toro, livre de 2001, Wiley ; la notice de l'éditeur porte l'intitulé « Shock-Capturing Methods for Free-Surface Shallow Flows » et l'ISBN 978-0-471-98766-6 dans son adresse.
-- **Version lue** : notice de l'éditeur, https://www.wiley-vch.de/en/areas-interest/engineering/mechanical-engineering-10me/fluid-mechanics-10me3/shock-capturing-methods-for-free-surface-shallow-flows-978-0-471-98766-6, qui donne le sommaire (contradicteur) ; les chapitres n'étaient pas visibles. Le livre lui-même n'a pas été ouvert.
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : la formulation HLLC est lue chez Xia et al. (2017), qui renvoient à ce livre ; elle n'est pas vérifiée dans le livre.
+- **Reference**: Toro's 2001 Wiley book. The publisher's listing gives the title “Shock-Capturing Methods for Free-Surface Shallow Flows” and includes ISBN 978-0-471-98766-6 in its URL.
+- **Version consulted**: Publisher listing, https://www.wiley-vch.de/en/areas-interest/engineering/mechanical-engineering-10me/fluid-mechanics-10me3/shock-capturing-methods-for-free-surface-shallow-flows-978-0-471-98766-6, including the table of contents (independent reviewer). The chapters were unavailable and the reviewer did not open the book.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: The HLLC formulation comes from Xia et al. (2017), which cites the book. Its presentation in the book remains unchecked.
 
 #### `toro1994hllc`
 
-- **Référence** : Toro, Spruce, Speares, Shock Waves 4(1), 25-34, 1994 (article original du HLLC). Titre non recopié dans les relevés.
-- **Version lue** : aucune ; réf. [24] de la bibliographie de DiffSWE2d, https://arxiv.org/pdf/2609.11426.
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : l'origine du HLLC, citée par FullSWOF pour le décentrement de la vitesse transverse.
+- **Reference**: Toro, Spruce, Speares, Shock Waves 4(1), 25-34, 1994 (original HLLC paper). The research notes do not record the title.
+- **Version consulted**: None. Reference [24] in the DiffSWE2d bibliography, https://arxiv.org/pdf/2609.11426.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: Origin of HLLC, cited by FullSWOF for upwinding the transverse velocity.
 
 #### `toro2019hllc`
 
-- **Référence** : Toro, Shock Waves 29(8), 1065-1082, 2019 (synthèse sur le HLLC). Titre non recopié dans les relevés.
-- **Version lue** : aucune ; réf. [25] de la bibliographie de DiffSWE2d.
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : rien de plus que la référence.
+- **Reference**: Toro, Shock Waves 29(8), 1065-1082, 2019 (HLLC review). The research notes do not record the title.
+- **Version consulted**: None. Reference [25] in the DiffSWE2d bibliography.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: Bibliographic reference only.
 
 #### `liang2004quadtree`
 
-- **Référence** : Liang, Borthwick, Stelling, « Simulation of dam and dyke break hydrodynamics on dynamically adaptive quadtree grids », 2004. Revue non recopiée dans les relevés.
-- **Version lue** : copie avec transcription publique, https://www.academia.edu/115962444/Simulation_of_dam_and_dyke_break_hydrodynamics_on_dynamically_adaptive_quadtree_grids, éq. (11) à (17), recoupée par le contradicteur avec les équations de la thèse de Xia (la transcription aplatit certaines racines carrées).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : une formulation HLLC avec contact et lit sec, comparée à celle du projet (énoncé D4 de la relecture).
+- **Reference**: Liang, Borthwick, Stelling, “Simulation of dam and dyke break hydrodynamics on dynamically adaptive quadtree grids”, 2004. The research notes do not record the journal.
+- **Version consulted**: Public transcription, https://www.academia.edu/115962444/Simulation_of_dam_and_dyke_break_hydrodynamics_on_dynamically_adaptive_quadtree_grids, equations (11)–(17). The independent reviewer checked against Xia's thesis because the transcription loses some square-root notation.
+- **Status**: source consulted
+- **Use in HydroFlow**: HLLC with a contact wave and a dry bed, compared with the project formulation (review finding D4).
 
 #### `lai2012dg`
 
-- **Référence** : Lai, thèse « Modeling one and two dimensional shallow water flows with discontinuous Galerkin method », Clemson, 2012 (notice https://open.clemson.edu/all_dissertations/910/).
-- **Version lue** : transcription publique, https://www.academia.edu/84989448/Modeling_one_and_two_dimensional_shallow_water_flows_with_discontinuous_Galerkin_method, éq. (4.17), (4.20) et (4.21) (contradicteur).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : les deux couples complets de vitesses d'onde au lit sec.
+- **Reference**: Lai, “Modeling one and two dimensional shallow water flows with discontinuous Galerkin method”, PhD thesis, Clemson, 2012 (record https://open.clemson.edu/all_dissertations/910/).
+- **Version consulted**: Public transcription, https://www.academia.edu/84989448/Modeling_one_and_two_dimensional_shallow_water_flows_with_discontinuous_Galerkin_method, equations (4.17), (4.20) and (4.21) (independent reviewer).
+- **Status**: source consulted
+- **Use in HydroFlow**: Both complete wave-speed pairs at a dry bed.
 
-### 1.3. Schéma de Xia et al. et frottement
+### 1.3. Xia et al. scheme and friction
 
 #### `xia2017srm`
 
-- **Référence** : Xia, Liang, Ming, Hou, Water Resour. Res. 53(5), 3730-3759, 2017, DOI 10.1002/2016WR020055. Titre non recopié dans les relevés.
-- **Versions lues** : PDF de l'éditeur (CC BY) déposé à Loughborough, https://ndownloader.figshare.com/files/17072888 (agent du relevé ; l'extraction a altéré des signes, rétablis par l'agent, et le signe de l'éq. 29 est perdu) ; article intégral en HTML chez l'éditeur, https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2016WR020055, sections 2 et 4.2 (contradicteur, équations en images recoupées avec la thèse de Xia).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : la méthode de reconstruction de surface (SRM), éq. (24) à (34) ; la source de pente, éq. (32) ; le frottement implicite par Newton-Raphson, éq. (35) à (41) ; l'analyse des traitements antérieurs du frottement, éq. (13) à (17) ; le pas de temps, éq. (42) ; la formulation HLLC de l'annexe A1, éq. (A1) à (A8) ; les essais des sections 5.1 à 5.6. Même numérotation dans les deux lectures pour la section 4.2.
+- **Reference**: Xia, Liang, Ming, Hou, Water Resour. Res. 53(5), 3730-3759, 2017, DOI 10.1002/2016WR020055. The research notes do not record the title.
+- **Versions consulted**: CC BY publisher PDF deposited at Loughborough, https://ndownloader.figshare.com/files/17072888 (scheme survey). Extraction corrupted signs. The survey restored the signs it could, but lost the sign of equation (29). Full publisher HTML, https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2016WR020055, sections 2 and 4.2 (independent reviewer), with equation images checked against Xia's thesis.
+- **Status**: source consulted
+- **Use in HydroFlow**: Surface reconstruction method (SRM), equations (24)–(34); bed-slope source, equation (32); implicit friction solved by Newton–Raphson, equations (35)–(41); analysis of earlier friction treatments, equations (13)–(17); time step, equation (42); HLLC in Appendix A1, equations (A1)–(A8); and tests in sections 5.1–5.6. Both versions use the same numbering in section 4.2.
 
 #### `xia2017these`
 
-- **Référence** : Xia, thèse, Newcastle University, 2017, https://theses.ncl.ac.uk/jspui/bitstream/10443/3798/1/Xia%20X.%202017.pdf.
-- **Version lue** : PDF de la thèse (contradicteur), section 4.4.2, éq. (4.23) à (4.41), dont le HLLC en (4.31) à (4.38).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : les équations de la SRM et du HLLC en clair, pour recouper l'article.
+- **Reference**: Xia, PhD thesis, Newcastle University, 2017, https://theses.ncl.ac.uk/jspui/bitstream/10443/3798/1/Xia%20X.%202017.pdf.
+- **Version consulted**: Thesis PDF (independent reviewer), section 4.4.2, equations (4.23)–(4.41), including HLLC in (4.31)–(4.38).
+- **Status**: source consulted
+- **Use in HydroFlow**: Legible SRM and HLLC equations for checking the journal article.
 
 #### `xia2018friction`
 
-- **Référence** : Xia et Liang, Adv. Water Resour. 117, 87-97, 2018, DOI 10.1016/j.advwatres.2018.05.004. Titre non recopié dans les relevés.
-- **Version lue** : PDF de l'éditeur déposé, https://ndownloader.figshare.com/files/17071943.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : la solution fermée du frottement implicite, section 3.3, éq. (21) à (37), dont l'éq. (34) ; la limite `dt -> infini` (section 3.4) ; la SRM réécrite, éq. (10) à (18) ; CFL = 1,0 avec la distance centre-arête, éq. (40).
+- **Reference**: Xia and Liang, Adv. Water Resour. 117, 87-97, 2018, DOI 10.1016/j.advwatres.2018.05.004. The research notes do not record the title.
+- **Version consulted**: Deposited publisher PDF, https://ndownloader.figshare.com/files/17071943.
+- **Status**: source consulted
+- **Use in HydroFlow**: Closed-form implicit friction, section 3.3 equations (21)–(37), including (34); the `dt -> infinity` limit in section 3.4; reformulated SRM in equations (10)–(18); and CFL = 1.0 using the center-to-face distance, equation (40).
 
 #### `lu2018comment`
 
-- **Référence** : Lu et al., commentaire sur Xia et al. (2017), Water Resour. Res., DOI 10.1002/2017WR021563, 2018.
-- **Version lue** : HTML de l'éditeur, https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2017WR021563, section 3 (contradicteur).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : la SRM produit des oscillations en transitoire selon ces auteurs.
+- **Reference**: Lu et al., comment on Xia et al. (2017), Water Resour. Res., DOI 10.1002/2017WR021563, 2018.
+- **Version consulted**: Publisher HTML, https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2017WR021563, section 3 (independent reviewer).
+- **Status**: source consulted
+- **Use in HydroFlow**: The authors report transient oscillations with SRM.
 
 #### `xia2018reply`
 
-- **Référence** : Xia et al., réponse au commentaire de Lu et al., Water Resour. Res., DOI 10.1002/2017WR021696, 2018.
-- **Version lue** : HTML de l'éditeur, https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2017WR021696 (contradicteur).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : la discussion par les auteurs de l'effet observé des oscillations.
+- **Reference**: Xia et al., reply to Lu et al., Water Resour. Res., DOI 10.1002/2017WR021696, 2018.
+- **Version consulted**: Publisher HTML, https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2017WR021696 (independent reviewer).
+- **Status**: source consulted
+- **Use in HydroFlow**: The authors' discussion of the observed effects of the oscillations.
 
 #### `bristeau2001rr4282`
 
-- **Référence** : Bristeau et Coussin, rapport INRIA RR-4282, 2001. Titre non recopié dans les relevés.
-- **Version lue** : aucune (HAL refusé par une protection anti-robots) ; la formule du frottement semi-implicite est lue chez FullSWOF.
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : l'origine du frottement semi-implicite de FullSWOF.
+- **Reference**: Bristeau and Coussin, INRIA report RR-4282, 2001. The research notes do not record the title.
+- **Version consulted**: None. Bot protection blocked HAL. The survey read the semi-implicit friction formula in the FullSWOF publication.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: Origin of the FullSWOF semi-implicit friction treatment.
 
 #### `liang2009marche`
 
-- **Référence** : Liang et Marche, 2009. Revue et titre non recopiés dans les relevés.
-- **Version lue** : aucune ; cité et analysé par Xia et al. (2017), éq. (16) et (17), et par Xia et Liang (2018), section 1.
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : un fractionnement du frottement dont la vitesse d'équilibre est fausse, `u_inf = u*/2`, selon Xia et al. ; et un bornage qui ramène la vitesse vers zéro.
+- **Reference**: Liang and Marche, 2009. The research notes do not record the journal or title.
+- **Version consulted**: None. Xia et al. (2017) cite and analyze it in equations (16) and (17), and Xia and Liang (2018) in section 1.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: Xia et al. report an incorrect equilibrium velocity `u_inf = u*/2` from the friction splitting, and a limiter that drives velocity toward zero.
 
 #### `burguete2008friction`
 
-- **Référence** : Burguete et al., 2008. Revue et titre non recopiés dans les relevés.
-- **Version lue** : aucune ; cité par Xia et al. (2017), section 3.
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : le bornage du frottement, qui relaxe vers 0 au lieu de l'équilibre selon Xia et al.
+- **Reference**: Burguete et al., 2008. The research notes do not record the journal or title.
+- **Version consulted**: None. Xia et al. (2017), section 3, cite it.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: Xia et al. report that the friction limiter relaxes toward zero rather than the equilibrium state.
 
 #### `song2011friction`
 
-- **Référence** : Song et al., 2011. Revue et titre non recopiés dans les relevés.
-- **Version lue** : aucune ; cité par Xia et al. (2017), éq. (13) à (15).
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : l'« ancien implicite » reformulé explicite, dont la vitesse d'équilibre est fausse selon Xia et al.
+- **Reference**: Song et al., 2011. The research notes do not record the journal or title.
+- **Version consulted**: None. Xia et al. (2017) cite it in equations (13)–(15).
+- **Status**: indirect evidence
+- **Use in HydroFlow**: The older implicit treatment recast as an explicit update, with incorrect equilibrium velocity according to Xia et al.
 
-### 1.4. Convergence, solutions analytiques et logiciels de référence
+### 1.4. Convergence, analytical solutions and reference software
 
 #### `banks2008convergence`
 
-- **Référence** : Banks, Aslam, Rider, J. Comput. Phys. 227(14), 6985-7002, 2008. Titre non recopié dans les relevés.
-- **Version lue** : version LLNL-JRNL-402386, https://www.osti.gov/servlets/purl/945128.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : ordre 1 en L1 sur les chocs, `p/(p+1)` sur un contact mobile avec diffusion numérique non nulle pour un schéma d'ordre p, donc 1/2 à l'ordre 1 (résumé, section 2) ; taux mesurés de 0,49 à 0,515 (table 1) ; ordre 1 en L1 sur un coin (annexe A).
+- **Reference**: Banks, Aslam, Rider, J. Comput. Phys. 227(14), 6985-7002, 2008. The research notes do not record the title.
+- **Version consulted**: LLNL-JRNL-402386, https://www.osti.gov/servlets/purl/945128.
+- **Status**: source consulted
+- **Use in HydroFlow**: First-order L1 convergence at shocks. For a moving contact with nonzero numerical diffusion, order `p/(p+1)` for a scheme of order p, hence 1/2 for first order (abstract, section 2). The measured rates were 0.49–0.515 (table 1). A corner gives first-order L1 convergence (Appendix A).
 
 #### `delestre2013swashes`
 
-- **Référence** : Delestre et al., SWASHES, Int. J. Numer. Methods Fluids 72, 269-300, 2013, DOI 10.1002/fld.3741 (DOI lu sur la page arXiv, pages citées par FullSWOF 2014 : relevé indirect pour la version publiée).
-- **Version lue** : arXiv:1110.0288v7 du 21/01/2016, notice https://arxiv.org/abs/1110.0288v7 et PDF https://arxiv.org/pdf/1110.0288v7 (agent du relevé et contradicteur). La notice indique que la version publiée contient des erreurs et que la v7 est corrigée, sans liste des corrections.
-- **Statut** : source consultée (v7) ; relevé indirect (version publiée).
-- **Ce que le projet en tire** : la liste des solutions analytiques (tables 1 et 3) ; `g = 9,81` m/s² (section 2.1) ; Stoker et Ritter (sections 4.1.1 et 4.1.2, pages imprimées 22 à 24, formules sans numéro) ; Dressler, solution approchée (section 4.1.3) ; coquilles de la source MacDonald (remarque 2, section 3.5).
+- **Reference**: Delestre et al., SWASHES, Int. J. Numer. Methods Fluids 72, 269-300, 2013, DOI 10.1002/fld.3741. arXiv gives the DOI and FullSWOF 2014 cites the page numbers, so the published version is indirect evidence.
+- **Version consulted**: arXiv:1110.0288v7, 21 January 2016, record https://arxiv.org/abs/1110.0288v7 and PDF https://arxiv.org/pdf/1110.0288v7 (survey and independent reviewer). The record says the published version has errors and v7 fixes them. It does not list the corrections.
+- **Status**: source consulted
+- **Use in HydroFlow**: The analytical solution inventory (tables 1 and 3), `g = 9.81` m/s² (section 2.1), Stoker and Ritter (sections 4.1.1 and 4.1.2, printed pp. 22–24, unnumbered formulas), the approximate Dressler solution (section 4.1.3), and typos in the MacDonald source (remark 2, section 3.5).
 
 #### `swashes2025pypi`
 
-- **Référence** : paquet Python `swashes` 1.5.0 du 25/04/2025, licence déclarée CECILL-2.0, archive `swashes-1.5.0.tar.gz`, SHA-256 `dac39c32073b20d451e6bc88d8fb69e757d1bb947c91165e7247b7cd8c3ce62c`, emballé par un tiers (dépôt github.com/lrntct/swashes-python) et repris par conda-forge.
-- **Version lue** : métadonnées https://pypi.org/pypi/swashes/json et recette https://github.com/conda-forge/swashes-feedstock (`recipe/meta.yaml`). Le site officiel https://www.idpoisson.fr/swashes/ répondait HTTP 503 le 29 décembre 2026.
-- **Statut** : source consultée (métadonnées).
-- **Ce que le projet en tire** : une source téléchargeable de SWASHES ; elle n'est pas utilisée comme dépendance.
+- **Reference**: Python package `swashes` 1.5.0, 25 April 2025, declared license CECILL-2.0, archive `swashes-1.5.0.tar.gz`, SHA-256 `dac39c32073b20d451e6bc88d8fb69e757d1bb947c91165e7247b7cd8c3ce62c`. A third party packages it in github.com/lrntct/swashes-python and conda-forge distributes it.
+- **Version consulted**: Metadata https://pypi.org/pypi/swashes/json and feedstock https://github.com/conda-forge/swashes-feedstock (`recipe/meta.yaml`). The official site https://www.idpoisson.fr/swashes/ returned HTTP 503 on 29 December 2026.
+- **Status**: source consulted
+- **Use in HydroFlow**: Identifies a downloadable SWASHES distribution. HydroFlow does not depend on it.
 
 #### `delestre2014fullswof`
 
-- **Référence** : Delestre et al., « FullSWOF: A free software package for the simulation of shallow water flows », arXiv:1401.4125, version v3 du 13/02/2025.
-- **Version lue** : https://arxiv.org/pdf/1401.4125v3.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : la constante de CFL selon la dimension et l'ordre (section 4.2, éq. 12) ; le HLL à valeurs propres extrêmes (éq. 11) ; le décentrement de la vitesse transverse en 2D (fin de la section 4) ; le frottement semi-implicite en Manning et en Darcy-Weisbach (section 4.3.2) ; la licence CeCILL-V2 (section 5) ; les cas de la section 6.
+- **Reference**: Delestre et al., “FullSWOF: A free software package for the simulation of shallow water flows”, arXiv:1401.4125, v3, 13 February 2025.
+- **Version consulted**: https://arxiv.org/pdf/1401.4125v3.
+- **Status**: source consulted
+- **Use in HydroFlow**: CFL coefficients by dimension and order (section 4.2, equation 12), HLL with extremal eigenvalues (equation 11), upwinding of transverse velocity in 2D (end of section 4), semi-implicit Manning and Darcy–Weisbach friction (section 4.3.2), CeCILL-V2 license (section 5) and the cases in section 6.
 
 #### `fullswof2012arxiv`
 
-- **Référence** : article de 2012 sur FullSWOF, arXiv:1204.3210v2. Auteurs et titre non recopiés dans les relevés.
-- **Version lue** : https://arxiv.org/pdf/1204.3210v2.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : `n_CFL = 0,5` à l'ordre 2 et 1 à l'ordre 1, écrit en 1D (section III.3, éq. 18) ; frottement semi-implicite en Darcy-Weisbach (éq. 14).
+- **Reference**: 2012 FullSWOF article, arXiv:1204.3210v2. The research notes do not record the authors or title.
+- **Version consulted**: https://arxiv.org/pdf/1204.3210v2.
+- **Status**: source consulted
+- **Use in HydroFlow**: `n_CFL = 0.5` at second order and 1 at first order in the 1D formulation (section III.3, equation 18), and semi-implicit Darcy–Weisbach friction (equation 14).
 
 #### `fullswof2020code`
 
-- **Référence** : code FullSWOF_2D, dernière version officielle connue 1.09.02 du 09/07/2020 (extrait de recherche Software Heritage), licence CeCILL-V2 selon l'article de 2014.
-- **Version lue** : aucune source ; https://www.idpoisson.fr/fullswof/ répondait HTTP 503, https://sourcesup.renater.fr/projects/fullswof-2d/ ne répondait pas, l'ancienne adresse de l'université d'Orléans renvoyait 404 et Software Heritage refuse les accès automatisés (29 décembre 2026).
-- **Statut** : relevé indirect (version) ; source consultée pour la licence dans l'article (`delestre2014fullswof`), fichier LICENSE non lu.
-- **Ce que le projet en tire** : candidat oracle écarté faute de source officielle téléchargeable.
+- **Reference**: FullSWOF_2D, latest known official release 1.09.02, dated 9 July 2020 (Software Heritage search excerpt). The 2014 article specifies CeCILL-V2.
+- **Version consulted**: No source code. On 29 December 2026, https://www.idpoisson.fr/fullswof/ returned HTTP 503, https://sourcesup.renater.fr/projects/fullswof-2d/ did not respond, the previous University of Orléans address returned 404, and Software Heritage rejected automated access.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: Rejected as an oracle candidate because the official source could not be downloaded. The license was read in `delestre2014fullswof` only. The LICENSE file remains unread.
 
-### 1.5. Codes sur carte graphique et performance publiée
+### 1.5. GPU codes and published performance
 
 #### `caviedes2023serghei`
 
-- **Référence** : Caviedes-Voullième et al., SERGHEI-SWE v1.0, Geosci. Model Dev. 16, 977-1008, 2023, DOI 10.5194/gmd-16-977-2023. Titre non recopié dans les relevés.
-- **Version lue** : https://gmd.copernicus.org/articles/16/977/2023/gmd-16-977-2023.pdf (barres de fraction perdues à l'extraction, lecture par un second outil concordante).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : volumes finis d'ordre 1, Euler explicite, Roe augmenté, frottement décentré ; pas de temps par le maximum directionnel, CFL <= 0,5 (section 2, éq. 4) ; calcul en double précision ; performance (section 7) ; erreurs chiffrées des tables 2, 3, A1, A2 avec la norme non pondérée de l'éq. (A3) ; SWASHES version 1.03 (section 4) ; licence BSD 3 clauses (disponibilité du code) ; la table 1 attribue une licence BSD à LISFLOOD-FP 8.0 et à TRITON.
+- **Reference**: Caviedes-Voullième et al., SERGHEI-SWE v1.0, Geosci. Model Dev. 16, 977-1008, 2023, DOI 10.5194/gmd-16-977-2023. The research notes do not record the title.
+- **Version consulted**: https://gmd.copernicus.org/articles/16/977/2023/gmd-16-977-2023.pdf (fraction bars lost during extraction, with a consistent reading from a second tool).
+- **Status**: source consulted
+- **Use in HydroFlow**: First-order finite volumes, forward Euler, augmented Roe and off-centred friction. Time step based on the directional maximum, CFL <= 0.5 (section 2, eq. 4). Double precision. Performance in section 7. Tables 2, 3, A1 and A2 give numerical errors using the unweighted norm in eq. (A3). SWASHES version 1.03 (section 4). The code availability statement specifies the BSD 3-Clause licence. Table 1 lists a BSD licence for LISFLOOD-FP 8.0 and TRITON.
 
 #### `serghei2025code`
 
-- **Référence** : code SERGHEI-SWE, étiquette `v2.1.0` (commit du 14/02/2025) ; archives Zenodo v1.0 (7041423, MD5 `a974cc21475fe3eaf89a0e174ffadcf2`), v1.2.0 (8159947, MD5 `7383983422d62ae296e41f19af39a6b8`), v2.0.0 (13166466, MD5 `abfabfeabede7802ec0c152c33b6c5fc`) ; archive des cas de la v1.0 (Zenodo 7041392, CC-BY-4.0, MD5 `3adb4855d67123ccf254a4372e9f9815`).
-- **Version lue** : fichier `https://gitlab.com/serghei-model/serghei/-/raw/master/LICENSE`, README, API GitLab des étiquettes, API Zenodo, arbre du dépôt `serghei-model/serghei_testcases` au commit `3e009188b35708d67159c2024a09305413575cd7`.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : licence BSD 3 clauses lue dans le fichier ; premier choix de code tiers servant d'oracle (lot R-B3).
+- **Reference**: SERGHEI-SWE code, tag `v2.1.0` (commit dated 14 February 2025). Zenodo archives v1.0 (7041423, MD5 `a974cc21475fe3eaf89a0e174ffadcf2`), v1.2.0 (8159947, MD5 `7383983422d62ae296e41f19af39a6b8`), v2.0.0 (13166466, MD5 `abfabfeabede7802ec0c152c33b6c5fc`) and v1.0 case archive (Zenodo 7041392, CC-BY-4.0, MD5 `3adb4855d67123ccf254a4372e9f9815`).
+- **Version consulted**: The file `https://gitlab.com/serghei-model/serghei/-/raw/master/LICENSE`, README, GitLab tags API, Zenodo API and `serghei-model/serghei_testcases` repository tree at commit `3e009188b35708d67159c2024a09305413575cd7`.
+- **Status**: source consulted
+- **Use in HydroFlow**: The licence file specifies BSD 3-Clause. First choice of third-party oracle (R-B3).
 
 #### `sbacpad2025serghei`
 
-- **Référence** : article SERGHEI présenté à SBAC-PAD 2025. Auteurs et titre non recopiés dans les relevés.
-- **Version lue** : résumé (relevé des couplages).
-- **Statut** : source consultée (résumé).
-- **Ce que le projet en tire** : mise à l'échelle forte jusqu'à 1024 cartes graphiques avec une efficacité supérieure à 90 % (Frontier, JUWELS, JEDI, Aurora).
+- **Reference**: SERGHEI paper presented at SBAC-PAD 2025. The research notes do not record the authors or title.
+- **Version consulted**: Abstract (coupling survey).
+- **Status**: source consulted (abstract)
+- **Use in HydroFlow**: Strong scaling to 1024 GPUs at over 90% efficiency (Frontier, JUWELS, JEDI, Aurora).
 
 #### `moraleshernandez2021triton`
 
-- **Référence** : Morales-Hernández et al., TRITON, Environ. Model. Softw. 141, 105034, 2021. Titre non recopié dans les relevés.
-- **Version lue** : manuscrit accepté, https://www.osti.gov/servlets/purl/1783054 (section 2, essai sans frottement) ; le relevé des couplages n'a lu que le résumé OSTI.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : Roe augmenté, CFL <= 0,5 par le maximum directionnel, un essai à 0,45 ; Harvey (comté de Harris) à 10 m, environ 68 millions de mailles, 10 jours en moins de 30 min sur plusieurs V100 de Summit ; précision flottante non indiquée dans le manuscrit lu.
+- **Reference**: Morales-Hernández et al., TRITON, Environ. Model. Softw. 141, 105034, 2021. The research notes do not record the title.
+- **Version consulted**: Accepted manuscript, https://www.osti.gov/servlets/purl/1783054 (section 2, frictionless test). The coupling survey used only the OSTI abstract.
+- **Status**: source consulted
+- **Use in HydroFlow**: Augmented Roe, CFL <= 0.5 based on the directional maximum, one test at 0.45. Harvey (Harris County) at 10 m, about 68 million cells, 10 days in under 30 min on multiple Summit V100 GPUs. The manuscript consulted does not specify floating-point precision.
 
 #### `triton2026code`
 
-- **Référence** : code TRITON 2.1.1 du 14/08/2026, archive `triton-2.1.1.tar.gz` avec fichier `.sha256`, sous-modules Kokkos et yaml-cpp inclus, `Dockerfile` fourni.
-- **Version lue** : https://github.com/triton-hydro/triton/blob/2.1.1/LICENSE, README, `doc/introduction.rst`, `doc/papers.rst`.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : licence BSD 3 clauses lue dans le fichier ; candidat écarté (même lignée que SERGHEI, pas de chiffres écrits vérifiés).
+- **Reference**: TRITON 2.1.1 code dated 14 August 2026, archive `triton-2.1.1.tar.gz` with a `.sha256` file, Kokkos and yaml-cpp submodules, and a `Dockerfile`.
+- **Version consulted**: https://github.com/triton-hydro/triton/blob/2.1.1/LICENSE, README, `doc/introduction.rst` and `doc/papers.rst`.
+- **Status**: source consulted
+- **Use in HydroFlow**: The licence file specifies BSD 3-Clause. Ruled out because it shares SERGHEI's lineage and no documented figures were verified.
 
 #### `shaw2021lisflood`
 
-- **Référence** : Shaw et al., LISFLOOD-FP 8.0, Geosci. Model Dev. 14, 3577-3602, 2021. Titre non recopié dans les relevés.
-- **Version lue** : https://gmd.copernicus.org/articles/14/3577/2021/gmd-14-3577-2021.pdf.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : FV1 (HLL, Courant maximal 0,5 imposé par le traitement équilibré du sec et mouillé) et DG2 (Courant 0,33) (sections 2.1 et 2.2) ; calcul en double précision ; GPU V100 2,5 à 4 fois 16 cœurs au-delà d'un million d'éléments ; DG2 sur grille 2 à 4 fois plus grossière concurrence FV1 et ACC (résumé, conclusion) ; licence GPL v3.
+- **Reference**: Shaw et al., LISFLOOD-FP 8.0, Geosci. Model Dev. 14, 3577-3602, 2021. The research notes do not record the title.
+- **Version consulted**: https://gmd.copernicus.org/articles/14/3577/2021/gmd-14-3577-2021.pdf.
+- **Status**: source consulted
+- **Use in HydroFlow**: FV1 (HLL, maximum Courant number 0.5 imposed by the well-balanced wetting and drying treatment) and DG2 (Courant number 0.33) in sections 2.1 and 2.2. Double precision. Above one million elements, a V100 GPU is 2.5 to 4 times as fast as 16 CPU cores. DG2 on a grid 2 to 4 times coarser competes with FV1 and ACC (abstract and conclusion). GPL v3.
 
 #### `lisfloodfp2023v81`
 
-- **Référence** : LISFLOOD-FP 8.1, Geosci. Model Dev. 16, 2391-2413, 2023. Auteurs et titre non recopiés dans les relevés.
-- **Version lue** : résumé (relevé du schéma 2D).
-- **Statut** : source consultée (résumé).
-- **Ce que le projet en tire** : ACC (inertie locale) sur GPU, en grille uniforme et non uniforme par multi-ondelettes ; ACC GPU 2 à 28 fois le CPU, non uniforme jusqu'à 320 fois ; 8.1 n'est pas une version FV2 ; licence GPL v3. Le relevé des couplages décrit 8.1 comme une adaptativité statique par (multi)ondelettes (relevé indirect).
+- **Reference**: LISFLOOD-FP 8.1, Geosci. Model Dev. 16, 2391-2413, 2023. The research notes do not record the authors or title.
+- **Version consulted**: Abstract (2D scheme survey).
+- **Status**: source consulted (abstract)
+- **Use in HydroFlow**: GPU ACC (local inertia) on uniform and multiwavelet-based nonuniform grids. GPU ACC is 2 to 28 times as fast as the CPU version, with speedups up to 320 times on nonuniform grids. Version 8.1 is not an FV2 release. GPL v3. The coupling survey describes static (multi)wavelet adaptivity in 8.1 (indirect evidence).
 
 #### `chowdhury2025lisflood82`
 
-- **Référence** : Chowdhury et Kesserwani, LISFLOOD-FP 8.2, Geosci. Model Dev. 18, 9827-9854, 2025. Titre non recopié dans les relevés.
-- **Version lue** : https://gmd.copernicus.org/articles/18/9827/2025/ (relevé des couplages) ; le relevé du schéma 2D le cite seulement (relevé indirect).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : adaptativité dynamique MWDG2 sur carte graphique, seuil d'erreur unique, plus grande grille uniforme de départ 4096 x 4096 (environ 16,8 millions de mailles) sur A100 80 Go, accélérations de 1,2 à 4,5 ; grille adaptative unique, ni emboîtement ni couplage à sens unique ; GPL v3.
+- **Reference**: Chowdhury and Kesserwani, LISFLOOD-FP 8.2, Geosci. Model Dev. 18, 9827-9854, 2025. The research notes do not record the title.
+- **Version consulted**: https://gmd.copernicus.org/articles/18/9827/2025/ (coupling survey). The 2D scheme survey only cites it (indirect evidence).
+- **Status**: source consulted
+- **Use in HydroFlow**: Dynamic MWDG2 adaptivity on GPU with a single error threshold. The largest initial uniform grid had 4096 x 4096 cells (about 16.8 million) on an 80 GB A100. Speedups of 1.2 to 4.5. A single adaptive grid without nesting or one-way coupling. GPL v3.
 
 #### `rehman2026lisflood83`
 
-- **Référence** : Rehman, Teferle, Kesserwani, LISFLOOD-FP 8.3, prépublication EGUsphere egusphere-2026-6299, discussion ouverte le 09/12/2026. Titre non recopié dans les relevés.
-- **Version lue** : https://egusphere.copernicus.org/preprints/2026/egusphere-2026-6299/egusphere-2026-6299.pdf (résumé, section 2.4, section 4, disponibilité du code).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : FV1 de Shaw et al. inchangé (HLL, topographie équilibrée, Manning implicite) ; aucun schéma changé, gain par la mémoire ; calcul en simple précision ; chiffres de performance de l'Alzette et de l'essai EA 4 (partie 2) ; licence GPL v3.
+- **Reference**: Rehman, Teferle, Kesserwani, LISFLOOD-FP 8.3, EGUsphere preprint egusphere-2026-6299. Discussion opened 9 December 2026. The research notes do not record the title.
+- **Version consulted**: https://egusphere.copernicus.org/preprints/2026/egusphere-2026-6299/egusphere-2026-6299.pdf (abstract, sections 2.4 and 4, code availability).
+- **Status**: source consulted
+- **Use in HydroFlow**: Shaw et al.'s FV1 remains unchanged (HLL, well-balanced topography, implicit Manning friction). Performance gains come from memory improvements with no scheme changes. Single precision. Alzette and EA test 4 performance figures appear in part 2. GPL v3.
 
 #### `lisfloodfp2026zenodo`
 
-- **Référence** : notice Zenodo 13121119 « LISFLOOD-FP 8.3 hydrodynamic model » du 13/10/2026, `LISFLOOD-FP-8.3.zip`, MD5 `abaa2e41b58f6c7df4443274bf130d4a`, licence déclarée GPL-2.0.
-- **Version lue** : https://zenodo.org/api/records/13121119 (métadonnées seulement ; fichier LICENSE non lu).
-- **Statut** : source consultée (métadonnées).
-- **Ce que le projet en tire** : la notice mentionne les solveurs FV1, FV2 et DG2 et un moteur CUDA ; la licence déclarée contredit celle des articles (partie 2).
+- **Reference**: Zenodo record 13121119, “LISFLOOD-FP 8.3 hydrodynamic model”, dated 13 October 2026, `LISFLOOD-FP-8.3.zip`, MD5 `abaa2e41b58f6c7df4443274bf130d4a`, declared licence GPL-2.0.
+- **Version consulted**: https://zenodo.org/api/records/13121119 (metadata only, LICENSE file unread).
+- **Status**: source consulted (metadata)
+- **Use in HydroFlow**: The record mentions FV1, FV2 and DG2 solvers and a CUDA engine. The declared licence conflicts with the papers (part 2).
 
 #### `xia2019hipims`
 
-- **Référence** : Xia et al., HiPIMS, Adv. Water Resour. 132, 103392, 2019. Titre non recopié dans les relevés.
-- **Version lue** : manuscrit R1, https://ndownloader.figshare.com/files/17232146 (section 5.3, table 5) ; manuscrit du dépôt figshare 9592013 (ligne indiquant que la SRM est implantée).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : Godunov d'ordre 1, HLLC, SRM, frottement implicite, multi-GPU ; Eden (2500 km²) à 5 m, 100 millions de mailles, 96 h d'événement en 37,5 h sur 8 Tesla K80 ; 10 m, 25 millions de mailles en 4,5 h ; précision et licence non relevées.
+- **Reference**: Xia et al., HiPIMS, Adv. Water Resour. 132, 103392, 2019. The research notes do not record the title.
+- **Version consulted**: R1 manuscript, https://ndownloader.figshare.com/files/17232146 (section 5.3, table 5), and manuscript from figshare record 9592013 (line stating that SRM is implemented).
+- **Status**: source consulted
+- **Use in HydroFlow**: First-order Godunov, HLLC, SRM, implicit friction, multiple GPUs. At 5 m, the Eden case (2500 km²) used 100 million cells and simulated 96 h in 37.5 h on 8 Tesla K80 GPUs. At 10 m, 25 million cells took 4.5 h. Precision and licence were not recorded.
 
 #### `rim2d2024frontiers`
 
-- **Référence** : RIM2D, Frontiers in Water 2024, DOI 10.3389/frwa.2024.1310182. Auteurs et titre non recopiés dans les relevés.
-- **Version lue** : https://public-pages-files-2025.frontiersin.org/journals/water/articles/10.3389/frwa.2024.1310182/pdf.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : inertie locale en Fortran CUDA, Tesla P100, plus de 100 fois plus rapide que le temps réel sur environ 26 km² et plus d'un million de mailles ; précision et licence non relevées.
+- **Reference**: RIM2D, Frontiers in Water 2024, DOI 10.3389/frwa.2024.1310182. The research notes do not record the authors or title.
+- **Version consulted**: https://public-pages-files-2025.frontiersin.org/journals/water/articles/10.3389/frwa.2024.1310182/pdf.
+- **Status**: source consulted
+- **Use in HydroFlow**: Local inertia in CUDA Fortran on a Tesla P100, over 100 times faster than real time across about 26 km² and more than a million cells. Precision and licence were not recorded.
 
 #### `li2026inunda`
 
-- **Référence** : Z. Li, « A GPU-Native, Agent-enabled, Differentiable Solver for High-Resolution Flood Inundation Modeling » (Inunda), arXiv:2607.09614, 10/07/2026.
-- **Version lue** : https://arxiv.org/pdf/2607.09614 (sections 2 et 3), https://arxiv.org/abs/2607.09614 et https://arxiv.org/html/2607.09614.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : inertie locale conservative en PyTorch, `dt = C dx / sqrt(g h_max)` avec C = 0,4 ; Brays Bayou, 1,2 million de mailles à 10 m, 6 jours, 949 079 pas en 254 s sur A100 ; précision non indiquée ; le texte lu ne définit pas « agent-enabled ».
+- **Reference**: Z. Li, “A GPU-Native, Agent-enabled, Differentiable Solver for High-Resolution Flood Inundation Modeling” (Inunda), arXiv:2607.09614, 10 July 2026.
+- **Version consulted**: https://arxiv.org/pdf/2607.09614 (sections 2 and 3), https://arxiv.org/abs/2607.09614 and https://arxiv.org/html/2607.09614.
+- **Status**: source consulted
+- **Use in HydroFlow**: Conservative local inertia in PyTorch, `dt = C dx / sqrt(g h_max)` with C = 0.4. Brays Bayou, 1.2 million cells at 10 m, 6 days, 949 079 steps in 254 s on an A100. Precision unspecified. The text consulted does not define “agent-enabled”.
 
 #### `xu2026diffswe`
 
-- **Référence** : Z. Xu, DiffSWE2d, arXiv:2609.11426, 10/09/2026. Titre non recopié dans les relevés.
-- **Version lue** : https://arxiv.org/pdf/2609.11426 (section 2.2) et https://arxiv.org/abs/2609.11426.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : HLLC, MUSCL minmod, prédicteur-correcteur d'ordre 2, reconstruction d'Audusse puis de Chen et Noelle ; `dt = CFL / (a_x/dx + a_y/dy)` (somme sur les directions) ; aucun débit publié ; licence du code non relevée.
+- **Reference**: Z. Xu, DiffSWE2d, arXiv:2609.11426, 10 September 2026. The research notes do not record the title.
+- **Version consulted**: https://arxiv.org/pdf/2609.11426 (section 2.2) and https://arxiv.org/abs/2609.11426.
+- **Status**: source consulted
+- **Use in HydroFlow**: HLLC, MUSCL with minmod, second-order predictor-corrector, Audusse reconstruction followed by Chen and Noelle. `dt = CFL / (a_x/dx + a_y/dy)` (sum over directions). No published throughput. Code licence unrecorded.
 
 #### `backhaus2026warpflow`
 
-- **Référence** : Backhaus et Stamm (TU Dresden), WarpFlow v1.0, prépublication EGUsphere egusphere-2026-5446, discussion ouverte le 05/11/2026 ; paquet de reproductibilité Zenodo 10.5281/zenodo.22276867. Titre non recopié dans les relevés.
-- **Version lue** : https://egusphere.copernicus.org/preprints/2026/egusphere-2026-5446/egusphere-2026-5446.pdf (résumé, section 2.4, éq. 25, section 3, section 6.2, table 10) et page de discussion https://egusphere.copernicus.org/preprints/2026/egusphere-2026-5446/ (rapports des deux rapporteurs ; la réponse des auteurs en pièce jointe n'a pas été lue).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : grille décalée C sans solveur de Riemann, quantité de mouvement semi-implicite sous forme advective ; CFL de 0,95 sur une vitesse sommée ; simple précision imposée sur GPU ; chiffres de Dresde (partie 2) ; licence AGPL v3 ; critiques des rapporteurs.
+- **Reference**: Backhaus and Stamm (TU Dresden), WarpFlow v1.0, EGUsphere preprint egusphere-2026-5446. Discussion opened 5 November 2026. Zenodo reproducibility package 10.5281/zenodo.22276867. The research notes do not record the title.
+- **Version consulted**: https://egusphere.copernicus.org/preprints/2026/egusphere-2026-5446/egusphere-2026-5446.pdf (abstract, section 2.4, eq. 25, sections 3 and 6.2, table 10) and discussion page https://egusphere.copernicus.org/preprints/2026/egusphere-2026-5446/ (both reviewers' reports, attached author response unread).
+- **Status**: source consulted
+- **Use in HydroFlow**: Staggered C-grid without a Riemann solver, semi-implicit momentum in advective form. CFL 0.95 based on a sum of speeds. Single precision required on GPU. Dresden figures in part 2. AGPL v3. Reviewers' criticisms.
 
 #### `brodtkorb2019precision`
 
-- **Référence** : Brodtkorb et Holm, arXiv:1912.02457. Titre non recopié dans les relevés.
-- **Version lue** : https://arxiv.org/pdf/1912.02457 (section 3, éq. 22).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : en simple précision, formuler en `h` est inexact quand la profondeur domine l'onde ; la parade publiée est de conserver l'écart à une cote de référence ; désingularisation de Kurganov pour `u = hu/h` près du sec.
+- **Reference**: Brodtkorb and Holm, arXiv:1912.02457. The research notes do not record the title.
+- **Version consulted**: https://arxiv.org/pdf/1912.02457 (section 3, eq. 22).
+- **Status**: source consulted
+- **Use in HydroFlow**: In single precision, a formulation in `h` loses accuracy when water depth dominates wave amplitude. The published remedy stores the deviation from a reference elevation. Kurganov desingularisation for `u = hu/h` near dry conditions.
 
 #### `brodtkorbsdgpu`
 
-- **Référence** : Brodtkorb, Hagen, Lie, Natvig, « Simulation and visualization of the Saint-Venant system using GPUs ». Revue et année non recopiées dans les relevés.
-- **Version lue** : prépublication, https://andreas.folk.ntnu.no/papers/sw10.pdf (section 5.1, figure 9).
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : la simple précision viole la conservation de la masse au niveau de l'arrondi, même sur fond plat ; avec sec et bathymétrie variable, l'erreur du schéma domine.
+- **Reference**: Brodtkorb, Hagen, Lie, Natvig, “Simulation and visualization of the Saint-Venant system using GPUs”. The research notes do not record the journal or year.
+- **Version consulted**: Preprint, https://andreas.folk.ntnu.no/papers/sw10.pdf (section 5.1, figure 9).
+- **Status**: source consulted
+- **Use in HydroFlow**: Single precision violates mass conservation at the round-off level even over a flat bed. With dry areas and variable bathymetry, scheme error dominates.
 
 #### `brodtkorb2012single`
 
-- **Référence** : Brodtkorb, Sætra, Altinakar, 2012. Revue et titre non recopiés dans les relevés.
-- **Version lue** : aucune ; résultat de recherche sur la notice SINTEF https://www.sintef.no/en/publications/publication/888971.
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : l'affirmation que le matériel en simple précision suffit pour des simulations réelles.
+- **Reference**: Brodtkorb, Sætra, Altinakar, 2012. The research notes do not record the journal or title.
+- **Version consulted**: None. Search result for the SINTEF record https://www.sintef.no/en/publications/publication/888971.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: The claim that single-precision hardware suffices for real-world simulations.
 
 #### `kesserwani2012liang`
 
-- **Référence** : Kesserwani et Liang, 2012. Revue et titre non recopiés dans les relevés.
-- **Version lue** : aucune ; cité par LISFLOOD-FP 8.0, section 2.2.
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : l'origine du nombre de Courant maximal 0,5 du FV1 de LISFLOOD-FP.
+- **Reference**: Kesserwani and Liang, 2012. The research notes do not record the journal or title.
+- **Version consulted**: None. Cited by LISFLOOD-FP 8.0, section 2.2.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: Origin of the maximum Courant number of 0.5 for LISFLOOD-FP's FV1.
 
 #### `kesserwani2020sharifian`
 
-- **Référence** : Kesserwani et Sharifian, 2020. Revue et titre non recopiés dans les relevés.
-- **Version lue** : aucune ; cité par LISFLOOD-FP 8.0, section 1.
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : DG2 « 4 à 12 fois plus lent par élément » qu'un FV1 selon le cas.
+- **Reference**: Kesserwani and Sharifian, 2020. The research notes do not record the journal or title.
+- **Version consulted**: None. Cited by LISFLOOD-FP 8.0, section 1.
+- **Status**: indirect evidence
+- **Use in HydroFlow**: Depending on the case, DG2 is 4 to 12 times slower per element (“4 à 12 fois plus lent par élément”) than FV1.
 
 #### `ayog2021`
 
-- **Référence** : Ayog et al., 2021. Revue et titre non recopiés dans les relevés.
-- **Version lue** : aucune ; cité par LISFLOOD-FP 8.0 et par SERGHEI (section 2).
-- **Statut** : relevé indirect.
-- **Ce que le projet en tire** : accélérations du DG2 de 2,6 puis 2 fois ; l'ordre 1 présenté comme « choix pragmatique » aux très hautes résolutions.
+- **Reference**: Ayog et al., 2021. The research notes do not record the journal or title.
+- **Version consulted**: None. Cited by LISFLOOD-FP 8.0 and SERGHEI (section 2).
+- **Status**: indirect evidence
+- **Use in HydroFlow**: DG2 speedups of 2.6 and then 2. First order is described as a pragmatic choice (“choix pragmatique”) at very high resolutions.
 
-### 1.6. Codes tiers candidats comme oracle
+### 1.6. Candidate third-party oracles
 
-Instruits pour le lot R-B3 sans téléchargement ni installation ; seuls des README, documentations, fichiers LICENSE, fichiers de cas et articles ont été lus, aucun fichier source de solveur.
+The R-B3 survey required no downloads or installations. The agents consulted only READMEs, documentation, LICENSE files, case files and papers. They read no solver source files.
 
-| Clé | Référence | Version lue et adresse | Statut | Ce que le projet en tire |
+| Key | Reference | Version consulted and location | Status | Use in HydroFlow |
 |---|---|---|---|---|
-| `telemac2026code` | TELEMAC-MASCARET (TELEMAC-2D), étiquette `v9.1.2` du 01/10/2026 | `https://gitlab.pam-retd.fr/otm/telemac-mascaret/-/raw/v9.1.2/LICENSE.txt` ; documents `examples/telemac2d/{dambreak,thacker,bump,malpasset,friction}/doc/*.tex` ; cas `t2d_ritter-hllc.cas` | source consultée (licence, cas, documents) ; relevé indirect (construction, rôle des fichiers `f2d_*.slf`) | licence GPL v3 ; éléments finis et volumes finis (HLLC ordre 1, cinétique, Roe, WAF) sur triangles ; Malpasset avec mesures écrites P6 à P14 ; second choix d'oracle |
-| `anuga2026code` | ANUGA 4.2.0 du 13/11/2026 ; 3.2.0 du 22/09/2025 recommandée | `https://github.com/anuga-community/anuga_core/blob/4.2.0/LICENSE.txt` ; `docs/source/mathematical_background.rst` ; `docker/README.md` ; `validation_tests/` ; https://pypi.org/pypi/anuga/json ; https://anuga.readthedocs.io/en/latest/reference/validation.html | source consultée | licence Apache 2.0 ; central-upwind de Kurganov, Noelle et Petrova sur triangles ; validation rejouable en deux commandes ; un fichier `CLAUDE.md` et un dossier `claude/` présents depuis le 29 mars 2026 (historique du fichier) |
-| `clawpack2026geoclaw` | GeoClaw (Clawpack) v5.15.0 du 13/12/2026, sdist SHA-256 `5093b293660a847452d11d5ee211ef63a8e7b8c340ef7016efd358693f7cca3f` | `https://github.com/clawpack/geoclaw/blob/v5.15.0/LICENSE` ; `examples/tsunami/bowl-slosh/README.rst` ; https://www.clawpack.org/geoclaw.html | source consultée (licence, exemple, phrase sur les solveurs robustes au sec) ; relevé indirect (méthode, par les titres d'articles) | licence BSD 3 clauses ; un seul de nos contrôles (Thacker) |
-| `basilisksdcode` | Basilisk, sans version étiquetée (dépôt darcs ou archive la plus récente) | http://basilisk.fr/src/COPYING, `/src/INSTALL`, `/src/saint-venant.h` | source consultée (licence, installation, documentation) ; relevé indirect (flux de Kurganov) | licence GPL v3 ; reconstruction d'Audusse, seuil sec par défaut 1e-10, arbre adaptatif ; écarté faute de version figée |
-| `iber-sd` | Iber | recherche web | relevé indirect | gratuit après inscription, Windows ; aucune licence de code ouverte trouvée ; écarté |
+| `telemac2026code` | TELEMAC-MASCARET (TELEMAC-2D), tag `v9.1.2` dated 1 October 2026 | `https://gitlab.pam-retd.fr/otm/telemac-mascaret/-/raw/v9.1.2/LICENSE.txt`, documents `examples/telemac2d/{dambreak,thacker,bump,malpasset,friction}/doc/*.tex`, case `t2d_ritter-hllc.cas` | source consulted (licence, case and documents), indirect evidence (build and role of `f2d_*.slf`) | GPL v3. Finite elements and finite volumes (first-order HLLC, kinetic, Roe, WAF) on triangles. Malpasset measurements recorded for P6 to P14. Second choice of oracle |
+| `anuga2026code` | ANUGA 4.2.0 dated 13 November 2026, 3.2.0 dated 22 September 2025 recommended | `https://github.com/anuga-community/anuga_core/blob/4.2.0/LICENSE.txt`, `docs/source/mathematical_background.rst`, `docker/README.md`, `validation_tests/`, https://pypi.org/pypi/anuga/json, https://anuga.readthedocs.io/en/latest/reference/validation.html | source consulted | Apache 2.0. Kurganov, Noelle and Petrova central-upwind scheme on triangles. Validation can be replayed in two commands. File history shows a `CLAUDE.md` file and `claude/` directory since 29 March 2026 |
+| `clawpack2026geoclaw` | GeoClaw (Clawpack) v5.15.0 dated 13 December 2026, sdist SHA-256 `5093b293660a847452d11d5ee211ef63a8e7b8c340ef7016efd358693f7cca3f` | `https://github.com/clawpack/geoclaw/blob/v5.15.0/LICENSE`, `examples/tsunami/bowl-slosh/README.rst`, https://www.clawpack.org/geoclaw.html | source consulted (licence, example and statement on solvers robust to dry conditions), indirect evidence (method inferred from paper titles) | BSD 3-Clause. Covers just one of our checks (Thacker) |
+| `basilisksdcode` | Basilisk, no tagged version (darcs repository or latest archive) | http://basilisk.fr/src/COPYING, `/src/INSTALL`, `/src/saint-venant.h` | source consulted (licence, installation, documentation), indirect evidence (Kurganov flux) | GPL v3. Audusse reconstruction, default dry threshold 1e-10, adaptive tree. Ruled out for lack of a pinned version |
+| `iber-sd` | Iber | web search | indirect evidence | Free after registration, Windows. No open source licence found. Ruled out |
 
-### 1.7. Couplages multi-échelles et modèles locaux
+### 1.7. Multiscale coupling and local models
 
-Le détail factuel, avec les mêmes statuts, est dans `docs/science/couplages-etat-de-l-art.md`. Les entrées S1 à S22 de `docs/science/local-models.md`, section 7, y sont reprises quand elles désignent une publication, un code ou un jeu de données.
+See `docs/science/couplages-etat-de-l-art.md` for detailed findings with the same evidence labels. Entries S1 to S22 in section 7 of `docs/science/local-models.md` are included here whenever they identify a publication, code or dataset.
 
-| Clé | Référence | Version lue et adresse | Statut | Ce que le projet en tire |
+| Key | Reference | Version consulted and location | Status | Use in HydroFlow |
 |---|---|---|---|---|
-| `mintgen2018coupling` | Mintgen et Manhart, « A bi-directional coupling of 2D shallow water and 3D Reynolds-averaged Navier–Stokes models », J. Hydraul. Res. 56(6), 771-785, 2018, DOI 10.1080/00221686.2017.1419989 | résumé IAHR, http://www.iahr.org/library/infor?pid=4079 | source consultée (résumé) ; relevé indirect (méthode Dirichlet-Neumann, code shallowInterFoam) | couplage Saint-Venant 2D et RANS 3D à double sens (local-models S21) |
-| `mintgen2018these` | Mintgen, thèse « Coupling of Shallow and Non-Shallow Flow Solvers – An Open Source Framework », TUM, 2018, mediaTUM 1369622 | aucune (page anti-robot) | relevé indirect | cadre libre de couplage |
-| `zeng2020these` | Zeng (attribution par extraits), thèse « An Open Source 2D-3D Coupled Model for flood simulations », TUM, soutenance acceptée le 4 novembre 2020, mediaTUM 1546649 | aucune (page anti-robot) | relevé indirect | shallowInterFoamOL, couplage par recouvrement maille à maille (local-models S22) |
-| `espinosapelaez-sd` | Espinosa Pelaez, mémoire de master « A flexible approach to 2D-3D coupling of a Shallow-Water Equation solver to OpenFOAM », TUM, mediaTUM 1577072 | aucune (page anti-robot) | relevé indirect | couplage par preCICE ; erreurs dépendant du sens de couplage et du régime |
-| `choudhary-sd` | Choudhary et al., J. Hydraul. Eng., DOI 10.1061/JHEND8.HYENG-13631 ; volume 151(1) et année 2025 non confirmés | aucune (ASCE en erreur 403) | relevé indirect | couplage monolithique 2D et 3D hydrostatique dans AdH |
-| `miglio2005coupling` | Miglio, Perotto, Saleri, « Model coupling techniques for free-surface flow problems », parties I et II, et « A multiphysics strategy for free surface flows », 2005 | notices | relevé indirect | couplages 1D-2D hydrostatiques et hiérarchie de modèles 2D ; pas de Navier-Stokes 3D trouvé |
-| `fernandeznieto2010coupling` | Fernández-Nieto, Marin, Monnier, Computers & Fluids 39(6), 2010 | notice HAL hal-00908275 | relevé indirect | 1D global et 2D local superposés, double sens, schéma global bien équilibré |
-| `blade2012coupling` | Bladé, Gómez-Valentín, Dolz et al., Adv. Water Resour. 42, 17-29, 2012 | extraits | relevé indirect | couplage 1D-2D conservatif par les flux, double sens |
-| `moraleshernandez2013coupling` | Morales-Hernández, García-Navarro, Burguete, Brufau, Computers & Fluids 81, 26-44, 2013 | extraits | relevé indirect | couplage 1D-2D conservatif adapté au régime, double sens |
-| `nwaigwe2017horizontal` | Nwaigwe et Dedner, « Horizontal Coupling Method », arXiv:1701.02577, 2017 | https://arxiv.org/abs/1701.02577 | source consultée | couplage 1D-2D bien équilibré, double sens (déduit du texte par l'agent) |
-| `echeverribar2020hybrid` | Echeverribar, Morales-Hernández, Brufau, García-Navarro, J. Hydroinformatics, 2020 | notice https://zaguan.unizar.es/record/106750 | relevé indirect | couplage 1D sur processeur et 2D sur carte graphique, double sens |
-| `barthelemy2014mascaret` | Barthélémy et al., 2014 | extraits | relevé indirect | recouvrement MASCARET-TELEMAC, double sens en crue |
-| `qin2019geoclaw` | Qin, LeVeque, Motley, GeoClaw sur carte graphique, arXiv:1901.06798, 2019 | lien https://arxiv.org/abs/1901.06798 donné par le relevé, sans lecture | relevé indirect | 3,6 à 6,4 fois plus rapide sur une carte graphique que sur 16 cœurs |
-| `popinet2011quadtree` | Popinet, « Quadtree-adaptive tsunami modelling », Ocean Dynamics, 2011 | extraits | relevé indirect | schéma d'Audusse étendu au quadtree adaptatif (Gerris) |
-| `popinet2012tohoku` | Popinet, application au Tohoku 2011, NHESS, 2012 | extraits | relevé indirect | résolution adaptée de 250 m à 250 km |
-| `popinet2020multilayer` | Popinet, J. Comput. Phys. 418:109609, 2020 ; module multicouche de Basilisk | page du module https://basilisk.fr/src/layered/README (local-models S9) ; résumé hal-02365730 (local-models S10) | source consultée (page du module) ; relevé indirect (article : projection verticale, multigrille, reproductibilité) | modules du Saint-Venant hydrostatique à l'extension non hydrostatique |
-| `choi2022funwave` | Choi, Shi, Malej, Smith, Kirby, Grilli, FUNWAVE-TVD, Geosci. Model Dev. 15, 5441-5459, 2022 | https://gmd.copernicus.org/articles/15/5441/2022/ | source consultée | emboîtement par blocs à double sens, sans erreur de masse chiffrée au transfert |
-| `comer2017msnflood` | Comer, Olbert, Nash, Hartnett, MSN_Flood, NHESS 17, 205-224, 2017 | https://nhess.copernicus.org/articles/17/205/2017/ (résumé) | source consultée (résumé) ; relevé indirect (extrait du texte intégral sur les erreurs de bord) | cascade 90, 30, 6 et 2 m par mailles fantômes ; sens et perte de masse non dits dans le résumé |
-| `tuflow2026manual` | TUFLOW, manuel Classic/HPC 2026.0, page 2D/2D Linking | https://docs.tuflow.com/classic-hpc/manual/2026.0/TwoD2DLinking-2.html | source consultée | domaines multiples de TUFLOW Classic supplantés par le quadtree dans HPC |
-| `zijlema2011swash` | Zijlema, Stelling, Smit, SWASH, Coastal Engineering, 2011 | https://swash.sourceforge.io/ (relevé des couplages) ; manuel https://swash.sourceforge.io/online_doc/swashuse/swashuse.html (local-models S11) | relevé indirect (article) ; source consultée (manuel, pour la note sur les modèles locaux) | Saint-Venant étendu au non hydrostatique multicouche ; licence GNU GPL selon le manuel |
-| `ma2012nhwave` | Ma, Shi, Kirby, NHWAVE, Ocean Modelling, 2012 | extraits | relevé indirect | Navier-Stokes en coordonnées sigma ; licence non vérifiée |
-| `escalante2024vam` | Escalante-Sánchez, Morales-de-Luna, Cantero-Chinchilla, Castro-Orgaz, J. Comput. Phys. 504:112882, 2024 ; et Escalante, Morales de Luna, Castro, Appl. Math. Comput., 2018 | extraits | relevé indirect | modèles VAM de coût comparable à Serre-Green-Naghdi ; version carte graphique de 2018 (local-models S8) |
-| `canterochinchilla2020vam` | Cantero-Chinchilla, Bergillos, Gamero, Castro-Orgaz, Cea, Hager, Water 12(11):3232, 2020 | https://www.mdpi.com/2073-4441/12/11/3232 (local-models S7) | source consultée (note sur les modèles locaux) ; relevé indirect (relevé des couplages) | profils, équations et coût qualitatif du VAM ; ruptures de barrage |
-| `firdaus2026nonhydro` | Firdaus et Behrens, « Two-Dimensional Locally Adaptive Non-Hydrostatic Extension of Shallow Water Equations », arXiv:2606.27562, juin 2026 | https://arxiv.org/abs/2606.27562 | source consultée | correction non hydrostatique locale par indicateurs, environ 40 % de coût en moins (local-models S13) |
-| `perotto2006adaptive` | Perotto, « Adaptive modeling for free-surface flows », ESAIM: M2AN 40(3), 469-499, 2006 | https://www.numdam.org/item/M2AN_2006__40_3_469_0 | source consultée ; relevé indirect (hiérarchie de modèles) | estimateur a posteriori d'erreur de modèle orienté but, choix automatique des zones |
-| `micheletti2008mox` | Micheletti et Perotto, rapport MOX 20/2008 | extraits | relevé indirect | adaptation conjointe du modèle et du maillage |
-| `wallwork2020goal` | Wallwork et al., SN Applied Sciences, 2020 | extraits | relevé indirect | adaptation métrique de maillage orientée but pour Saint-Venant |
-| `flowscience-flow3d` | Flow Science, page « Hybrid shallow water / 3D flow model » de FLOW-3D HYDRO | https://www.flow3d.com/modeling-capabilities/hybrid-shallow-water-3d-flow-model/ | source consultée | blocs Saint-Venant et 3D à double sens (local-models S20) |
-| `jazayei2024springbank` | Jazayei, Pilechi, Mohammadian, « Comparative analysis of fully 3D and hybrid 2D/3D simulations in Flow-3D: a case study of Springbank Off-Stream Reservoir, Canada », Canadian Dam Safety Conference, 2024 | https://nrc-publications.canada.ca/eng/view/object/?id=bd4cbb29-268d-409c-bc36-3fdb9ac09341 (résumé) | source consultée (résumé) | comparaison hybride et 3D complet sans chiffres dans le résumé |
-| `li2025aquah` | AQUAH, cosigné par Z. Li, arXiv:2508.02936, août 2025 | https://arxiv.org/abs/2508.02936 | source consultée | agent de bout en bout pour un modèle hydrologique, avec rapport PDF |
-| `zhang2026agentichecras` | Zhang, Agentic HEC-RAS, licence MIT, 2026, pré-version | https://github.com/Zhonghao1995/Agentic-HEC-RAS et https://glama.ai/mcp/servers/be4q97n2d2 | source consultée | serveur MCP et manifeste de provenance par empreintes, sur un moteur tiers |
-| `clbengineering2026rascommander` | CLB Engineering, ras-commander-mcp, licence MIT, 0.4.0 d'octobre 2026 | https://pypi.org/project/ras-commander-mcp/ | source consultée | serveur MCP en lecture seule sur des projets HEC-RAS |
-| `hydrata-mcp` | Hydrata MCP Server, licence MIT | https://glama.ai/mcp/servers/l18jgtu6fk | source consultée | outils MCP pour ANUGA en nuage |
-| `bonneton2011sgn` | Bonneton et al., J. Comput. Phys. 230, 2011, arXiv:1005.1586 | aucune | relevé indirect | hypothèses de Serre-Green-Naghdi (local-models S4) |
-| `ranocha2024sgn` | Ranocha et Ricchiuto, arXiv:2408.02665 | arXiv | source consultée (forme à fond plat seulement) | équations et relaxation hyperbolique de Serre-Green-Naghdi (local-models S5) |
-| `macca2025sgn` | Macca, Boscheri, Ricchiuto, arXiv:2510.07539 | aucune | relevé indirect | coût de la forme elliptique (local-models S6) |
-| `chanson-undular` | Chanson, page sur le ressaut ondulé | https://staff.civil.uq.edu.au/h.chanson/undular.html | source consultée | ressaut ondulé pour 1 < Fr < 3 (local-models S3) |
-| `zenodo2024ressauts` | Jeu de ressauts sur obstacle gaussien, Zenodo 10581318 ; Scientific Data 11:313, 2024, DOI 10.1038/s41597-024-03135-0 | https://zenodo.org/records/10581318 | source consultée (dépôt) ; relevé indirect (article) | mesures de laboratoire publiées en fichiers (local-models S14) |
-| `zenodo-vamonos` | Jeu VAMONOS sur déversoirs, Zenodo 5062775 | https://zenodo.org/records/5062775 | source consultée | mesures de laboratoire publiées en fichiers (local-models S15) |
-| `zenodo-obstacles` | Jeu d'obstacles en série, Zenodo 16210418 | aucune (d'après l'analyse de conception) | relevé indirect | candidat de mesures (local-models S16) |
-| `openfoam2312interfoam` | OpenFOAM, documentation du solveur interFoam, version 2312 | https://doc.openfoam.com/2312/tools/processing/solvers/rtm/multiphase/interFoam/ | source consultée | deux phases, PIMPLE, `p_rgh` (local-models S17) |
-| `dualsphysics-sd` | DualSPHysics | https://dual.sphysics.org/ | source consultée | licence LGPL, cartes graphiques (local-models S18) |
+| `mintgen2018coupling` | Mintgen and Manhart, “A bi-directional coupling of 2D shallow water and 3D Reynolds-averaged Navier–Stokes models”, J. Hydraul. Res. 56(6), 771-785, 2018, DOI 10.1080/00221686.2017.1419989 | IAHR abstract, http://www.iahr.org/library/infor?pid=4079 | source consulted (abstract), indirect evidence (Dirichlet-Neumann method and shallowInterFoam code) | Two-way coupling of 2D Saint-Venant and 3D RANS models (local-models S21) |
+| `mintgen2018these` | Mintgen, doctoral thesis “Coupling of Shallow and Non-Shallow Flow Solvers – An Open Source Framework”, TUM, 2018, mediaTUM 1369622 | none (bot protection) | indirect evidence | Open source coupling framework |
+| `zeng2020these` | Zeng (attribution from snippets), doctoral thesis “An Open Source 2D-3D Coupled Model for flood simulations”, TUM, defence accepted 4 November 2020, mediaTUM 1546649 | none (bot protection) | indirect evidence | shallowInterFoamOL, overlapping cell-to-cell coupling (local-models S22) |
+| `espinosapelaez-sd` | Espinosa Pelaez, master's thesis “A flexible approach to 2D-3D coupling of a Shallow-Water Equation solver to OpenFOAM”, TUM, mediaTUM 1577072 | none (bot protection) | indirect evidence | Coupling through preCICE. Errors depend on coupling direction and flow regime |
+| `choudhary-sd` | Choudhary et al., J. Hydraul. Eng., DOI 10.1061/JHEND8.HYENG-13631, volume 151(1) and year 2025 unconfirmed | none (ASCE returned HTTP 403) | indirect evidence | Monolithic coupling of 2D and hydrostatic 3D in AdH |
+| `miglio2005coupling` | Miglio, Perotto, Saleri, “Model coupling techniques for free-surface flow problems”, parts I and II, and “A multiphysics strategy for free surface flows”, 2005 | records | indirect evidence | Hydrostatic 1D-2D coupling and a hierarchy of 2D models. No 3D Navier-Stokes found |
+| `fernandeznieto2010coupling` | Fernández-Nieto, Marin, Monnier, Computers & Fluids 39(6), 2010 | HAL record hal-00908275 | indirect evidence | Overlapping global 1D and local 2D models, two-way coupling, well-balanced global scheme |
+| `blade2012coupling` | Bladé, Gómez-Valentín, Dolz et al., Adv. Water Resour. 42, 17-29, 2012 | snippets | indirect evidence | Conservative two-way 1D-2D flux coupling |
+| `moraleshernandez2013coupling` | Morales-Hernández, García-Navarro, Burguete, Brufau, Computers & Fluids 81, 26-44, 2013 | snippets | indirect evidence | Conservative two-way 1D-2D coupling adapted to the flow regime |
+| `nwaigwe2017horizontal` | Nwaigwe and Dedner, “Horizontal Coupling Method”, arXiv:1701.02577, 2017 | https://arxiv.org/abs/1701.02577 | source consulted | Well-balanced two-way 1D-2D coupling (agent inference from the text) |
+| `echeverribar2020hybrid` | Echeverribar, Morales-Hernández, Brufau, García-Navarro, J. Hydroinformatics, 2020 | record https://zaguan.unizar.es/record/106750 | indirect evidence | Two-way coupling of 1D on CPU and 2D on GPU |
+| `barthelemy2014mascaret` | Barthélémy et al., 2014 | snippets | indirect evidence | Overlapping MASCARET and TELEMAC domains, with two-way coupling during floods |
+| `qin2019geoclaw` | Qin, LeVeque, Motley, GeoClaw on GPU, arXiv:1901.06798, 2019 | https://arxiv.org/abs/1901.06798 listed in the survey, unread | indirect evidence | A GPU runs 3.6 to 6.4 times as fast as 16 CPU cores |
+| `popinet2011quadtree` | Popinet, “Quadtree-adaptive tsunami modelling”, Ocean Dynamics, 2011 | snippets | indirect evidence | Audusse scheme extended to an adaptive quadtree (Gerris) |
+| `popinet2012tohoku` | Popinet, application to the 2011 Tohoku event, NHESS, 2012 | snippets | indirect evidence | Adaptive resolution from 250 m to 250 km |
+| `popinet2020multilayer` | Popinet, J. Comput. Phys. 418:109609, 2020, Basilisk multilayer module | module page https://basilisk.fr/src/layered/README (local-models S9), abstract hal-02365730 (local-models S10) | source consulted (module page), indirect evidence (paper on vertical projection, multigrid and reproducibility) | Modules ranging from hydrostatic Saint-Venant to the non-hydrostatic extension |
+| `choi2022funwave` | Choi, Shi, Malej, Smith, Kirby, Grilli, FUNWAVE-TVD, Geosci. Model Dev. 15, 5441-5459, 2022 | https://gmd.copernicus.org/articles/15/5441/2022/ | source consulted | Two-way block nesting without a quantified mass error at transfer |
+| `comer2017msnflood` | Comer, Olbert, Nash, Hartnett, MSN_Flood, NHESS 17, 205-224, 2017 | https://nhess.copernicus.org/articles/17/205/2017/ (abstract) | source consulted (abstract), indirect evidence (excerpt from the full text on boundary errors) | Cascade of 90, 30, 6 and 2 m grids linked by ghost cells. The abstract does not specify direction or mass loss |
+| `tuflow2026manual` | TUFLOW, Classic/HPC 2026.0 manual, 2D/2D Linking page | https://docs.tuflow.com/classic-hpc/manual/2026.0/TwoD2DLinking-2.html | source consulted | The quadtree in HPC supersedes the multiple domains of TUFLOW Classic |
+| `zijlema2011swash` | Zijlema, Stelling, Smit, SWASH, Coastal Engineering, 2011 | https://swash.sourceforge.io/ (coupling survey), manual https://swash.sourceforge.io/online_doc/swashuse/swashuse.html (local-models S11) | indirect evidence (paper), source consulted (manual for the local models note) | Multilayer non-hydrostatic extension of Saint-Venant. GNU GPL according to the manual |
+| `ma2012nhwave` | Ma, Shi, Kirby, NHWAVE, Ocean Modelling, 2012 | snippets | indirect evidence | Navier-Stokes in sigma coordinates. Licence unverified |
+| `escalante2024vam` | Escalante-Sánchez, Morales-de-Luna, Cantero-Chinchilla, Castro-Orgaz, J. Comput. Phys. 504:112882, 2024, and Escalante, Morales de Luna, Castro, Appl. Math. Comput., 2018 | snippets | indirect evidence | VAM models with a cost comparable to Serre-Green-Naghdi. GPU version in 2018 (local-models S8) |
+| `canterochinchilla2020vam` | Cantero-Chinchilla, Bergillos, Gamero, Castro-Orgaz, Cea, Hager, Water 12(11):3232, 2020 | https://www.mdpi.com/2073-4441/12/11/3232 (local-models S7) | source consulted (local models note), indirect evidence (coupling survey) | VAM profiles, equations and qualitative cost assessment. Dam breaks (local-models S7) |
+| `firdaus2026nonhydro` | Firdaus and Behrens, “Two-Dimensional Locally Adaptive Non-Hydrostatic Extension of Shallow Water Equations”, arXiv:2606.27562, June 2026 | https://arxiv.org/abs/2606.27562 | source consulted | Indicator-based local non-hydrostatic correction with about 40% lower cost (local-models S13) |
+| `perotto2006adaptive` | Perotto, “Adaptive modeling for free-surface flows”, ESAIM: M2AN 40(3), 469-499, 2006 | https://www.numdam.org/item/M2AN_2006__40_3_469_0 | source consulted, indirect evidence (model hierarchy) | Goal-oriented a posteriori model error estimator with automatic zone selection |
+| `micheletti2008mox` | Micheletti and Perotto, MOX report 20/2008 | snippets | indirect evidence | Joint model and mesh adaptation |
+| `wallwork2020goal` | Wallwork et al., SN Applied Sciences, 2020 | snippets | indirect evidence | Goal-oriented metric-based mesh adaptation for Saint-Venant |
+| `flowscience-flow3d` | Flow Science, FLOW-3D HYDRO page “Hybrid shallow water / 3D flow model” | https://www.flow3d.com/modeling-capabilities/hybrid-shallow-water-3d-flow-model/ | source consulted | Two-way coupling of Saint-Venant and 3D blocks (local-models S20) |
+| `jazayei2024springbank` | Jazayei, Pilechi, Mohammadian, “Comparative analysis of fully 3D and hybrid 2D/3D simulations in Flow-3D: a case study of Springbank Off-Stream Reservoir, Canada”, Canadian Dam Safety Conference, 2024 | https://nrc-publications.canada.ca/eng/view/object/?id=bd4cbb29-268d-409c-bc36-3fdb9ac09341 (abstract) | source consulted (abstract) | Comparison of hybrid and fully 3D models without numerical results in the abstract |
+| `li2025aquah` | AQUAH, co-authored by Z. Li, arXiv:2508.02936, August 2025 | https://arxiv.org/abs/2508.02936 | source consulted | End-to-end agent for a hydrological model, with PDF report |
+| `zhang2026agentichecras` | Zhang, Agentic HEC-RAS, MIT licence, 2026, prerelease | https://github.com/Zhonghao1995/Agentic-HEC-RAS and https://glama.ai/mcp/servers/be4q97n2d2 | source consulted | MCP server and hash-based provenance manifest for a third-party engine |
+| `clbengineering2026rascommander` | CLB Engineering, ras-commander-mcp, MIT licence, 0.4.0 dated October 2026 | https://pypi.org/project/ras-commander-mcp/ | source consulted | Read-only MCP server for HEC-RAS projects |
+| `hydrata-mcp` | Hydrata MCP Server, MIT licence | https://glama.ai/mcp/servers/l18jgtu6fk | source consulted | MCP tools for cloud-based ANUGA |
+| `bonneton2011sgn` | Bonneton et al., J. Comput. Phys. 230, 2011, arXiv:1005.1586 | none | indirect evidence | Serre-Green-Naghdi assumptions (local-models S4) |
+| `ranocha2024sgn` | Ranocha and Ricchiuto, arXiv:2408.02665 | arXiv | source consulted (flat bed formulation only) | Serre-Green-Naghdi equations and hyperbolic relaxation (local-models S5) |
+| `macca2025sgn` | Macca, Boscheri, Ricchiuto, arXiv:2510.07539 | none | indirect evidence | Cost of the elliptic formulation (local-models S6) |
+| `chanson-undular` | Chanson, page on the undular hydraulic jump | https://staff.civil.uq.edu.au/h.chanson/undular.html | source consulted | Undular hydraulic jump for 1 < Fr < 3 (local-models S3) |
+| `zenodo2024ressauts` | Dataset of hydraulic jumps over a Gaussian obstacle, Zenodo 10581318, Scientific Data 11:313, 2024, DOI 10.1038/s41597-024-03135-0 | https://zenodo.org/records/10581318 | source consulted (repository), indirect evidence (paper) | Laboratory measurements published as files (local-models S14) |
+| `zenodo-vamonos` | VAMONOS weir dataset, Zenodo 5062775 | https://zenodo.org/records/5062775 | source consulted | Laboratory measurements published as files (local-models S15) |
+| `zenodo-obstacles` | Dataset of obstacles in series, Zenodo 16210418 | none (according to the design analysis) | indirect evidence | Candidate measurement dataset (local-models S16) |
+| `openfoam2312interfoam` | OpenFOAM, interFoam solver documentation, version 2312 | https://doc.openfoam.com/2312/tools/processing/solvers/rtm/multiphase/interFoam/ | source consulted | Two phases, PIMPLE, `p_rgh` (local-models S17) |
+| `dualsphysics-sd` | DualSPHysics | https://dual.sphysics.org/ | source consulted | LGPL, GPUs (local-models S18) |
 
 ---
 
-### 1.8. Références et mesures du corpus de validation
+### 1.8. Validation corpus references and measurements
 
 #### `projet2026solutions`
 
-- **Référence** : solutions exactes dérivées par le projet pour trois cas du corpus qui ne viennent pas d'un article : écoulement uniforme sur plan incliné (hauteur normale de Manning), mise au repos d'une lame uniforme par frottement, onde simple lisse sur fond plat avant déferlement. Modules `validation/references/analytic/uniform_flow.py`, `friction_decay.py`, `simple_wave.py`.
-- **Statut** : dérivation recoupée. Chaque solution a été redérivée par le contradicteur (autre fournisseur de modèles) à partir des équations, confrontée au module et injectée dans les équations, avec un témoin négatif (`validation/references/residuals/`, 29 décembre 2026).
-- **Ce que le projet en tire** : les références des cas `a09`, `a10`, `a12` et `l04`.
+- **Reference**: The project derived exact solutions for three corpus cases with no paper as their source. These cover uniform flow down an inclined plane (Manning normal depth), a uniform sheet brought to rest by friction and a smooth simple wave over a flat bed before breaking. The modules are `validation/references/analytic/uniform_flow.py`, `friction_decay.py` and `simple_wave.py`.
+- **Status**: cross-checked derivation. The independent reviewer (another model provider) derived each solution again from the equations, compared it with the module and substituted it back into the equations, with a negative control (`validation/references/residuals/`, 29 December 2026).
+- **Use in HydroFlow**: References for cases `a09`, `a10`, `a12` and `l04`.
 
 #### `projet2026oracle`
 
-- **Référence** : oracle du contradicteur, programme 1D puis 2D écrit d'après les articles (`audusse2004hydrostatic`, `chen2017reconstruction`, `xia2017srm`, `delestre2013swashes`), sans lecture de la fiche de modèle ni du moteur. Sorties : `validation/reports/gates/r0/schema-2d/` et les niveaux d'erreur qui fondent les seuils du corpus.
-- **Statut** : dérivation recoupée. Une seconde écriture, faite séparément par le fil science, retrouve ses erreurs à sept chiffres en 1D et à trois chiffres en 2D sur le cas de Thacker ; un code tiers exécuté, d'une autre famille de flux, donne des erreurs voisines sur les ruptures de barrage (rapport sous `validation/reports/gates/r0/code-tiers/`).
-- **Ce que le projet en tire** : les niveaux d'erreur attendus à maillage égal, avec leur marge, et les références des cas `l03` et `l05`.
+- **Reference**: The independent reviewer's oracle, written first in 1D and then in 2D from the papers (`audusse2004hydrostatic`, `chen2017reconstruction`, `xia2017srm`, `delestre2013swashes`) without reading the model sheet or the engine. Outputs include `validation/reports/gates/r0/schema-2d/` and the error levels underlying the corpus thresholds.
+- **Status**: cross-checked derivation. A separate implementation by the science workstream reproduces the errors to seven digits in 1D and three digits in 2D on the Thacker case. Running a third-party code from a different flux family produces similar errors on the dam breaks (report under `validation/reports/gates/r0/code-tiers/`).
+- **Use in HydroFlow**: Expected error levels on the same mesh, with their margins, and references for cases `l03` and `l05`.
 
 #### `li2022urban`
 
-- **Référence** : Li, Erpicum, Mignot, Archambeau, Pirotton, Dewals, « Laboratory modelling of urban flooding », Scientific Data, 2022, DOI 10.1038/s41597-022-01282-w ; données : Zenodo 5254164, licence CC BY 4.0.
-- **Version lue** : notice Zenodo et article en accès ouvert, lus par l'agent du relevé des cas à mesures le 29 décembre 2026 ; les archives de données n'ont pas encore été ouvertes.
-- **Statut** : source consultée (notice et article) ; relevé indirect pour le contenu des archives.
-- **Ce que le projet en tire** : le cas `m02` (écoulement permanent dans un réseau de rues ; hauteurs à 1 mm près, débits à 0,5 % près selon l'article).
+- **Reference**: Li, Erpicum, Mignot, Archambeau, Pirotton, Dewals, “Laboratory modelling of urban flooding”, Scientific Data, 2022, DOI 10.1038/s41597-022-01282-w, data on Zenodo 5254164, CC BY 4.0.
+- **Version consulted**: The agent surveying measurement cases read the Zenodo record and open access paper on 29 December 2026. The data archives had yet to be opened.
+- **Status**: source consulted (record and paper), indirect evidence for archive contents.
+- **Use in HydroFlow**: Case `m02` (steady flow in a street network, depths accurate to 1 mm and discharge to 0.5% according to the paper).
 
 #### `biscarini2016malpasset`
 
-- **Référence** : Biscarini et al., Water 8(11), 545, 2016, https://www.mdpi.com/2073-4441/8/11/545, licence CC BY 4.0. Titre non recopié dans les relevés.
-- **Version lue** : tableaux 2 à 4 de la page de l'éditeur, extraits par programme par le fil des données le 29 décembre 2026.
-- **Statut** : source consultée pour les valeurs publiées ; les droits et l'incertitude des relevés d'origine sont inconnus.
-- **Ce que le projet en tire** : les mesures du cas `m04` (laisses de crue, sondes de la maquette, transformateurs).
+- **Reference**: Biscarini et al., Water 8(11), 545, 2016, https://www.mdpi.com/2073-4441/8/11/545, CC BY 4.0. The research notes do not record the title.
+- **Version consulted**: Tables 2 to 4 from the publisher's page, extracted programmatically by the data workstream on 29 December 2026.
+- **Status**: source consulted for published values. The rights and uncertainty of the original measurements are unknown.
+- **Use in HydroFlow**: Measurements for case `m04` (high-water marks, physical model probes and transformers).
 
 #### `qiao2022malpasset`
 
-- **Référence** : Qiao et al., Water 14(17), 2671, 2022, https://www.mdpi.com/2073-4441/14/17/2671, licence CC BY 4.0. Titre non recopié dans les relevés.
-- **Version lue** : tableau 1 de la page de l'éditeur, extrait par programme par le fil des données le 29 décembre 2026.
-- **Statut** : source consultée.
-- **Ce que le projet en tire** : les coordonnées des sondes du cas `m04`.
+- **Reference**: Qiao et al., Water 14(17), 2671, 2022, https://www.mdpi.com/2073-4441/14/17/2671, CC BY 4.0. The research notes do not record the title.
+- **Version consulted**: Table 1 from the publisher's page, extracted programmatically by the data workstream on 29 December 2026.
+- **Status**: source consulted
+- **Use in HydroFlow**: Probe coordinates for case `m04`.
 
 ---
 
-## Partie 2. Affirmations du schéma 2D
+## Part 2. Claims about the 2D scheme
 
-Chaque ligne donne le statut de l'affirmation, la ou les clés de la partie 1, l'emplacement dans la version lue, et une remarque. « RELECTURE » désigne la relecture contradictoire du lot R-A1 et « LECTURES » la note de provenance des formules de l'oracle 1D, toutes deux écrites par le contradicteur le 29 décembre 2026 ; leurs programmes de contrôle et leurs sorties constituent l'essai du contradicteur du 29 décembre 2026, à verser sous `validation/reports/gates/r0/`.
+Each row records the claim's status, its source keys from part 1, the location in the version consulted, and any notes. RELECTURE denotes the independent review of R-A1, and LECTURES denotes the note on the provenance of the 1D reference solver formulas. The independent reviewer wrote both on 29 December 2026. Preserve the verification programs and their outputs for that trial under `validation/reports/gates/r0/`.
 
-### 2.1. Reconstruction, équilibre et condition de pas
+### 2.1. Reconstruction, equilibrium, and time-step condition
 
-| Affirmation | Statut | Clé(s) | Emplacement | Remarque |
+| Claim | Status | Key(s) | Location | Note |
 |---|---|---|---|---|
-| Reconstruction d'Audusse d'ordre 1 : `z_{i+1/2} = max(z_i, z_{i+1})`, `h_{i+1/2-} = max(0, h_i + z_i - z_{i+1/2})`, `h_{i+1/2+} = max(0, h_{i+1} + z_{i+1} - z_{i+1/2})`, états `(h_{i+1/2-}, h_{i+1/2-} u_i)` et `(h_{i+1/2+}, h_{i+1/2+} u_{i+1})` | source consultée | `audusse2004hydrostatic` | prépublication éq. (2.8), (2.9), (2.12), (2.13) ; version publiée éq. (2.9), (2.12), (2.13) | Lue dans les deux versions. |
-| Flux corrigés : `F_l = F(U-, U+) + (0, g/2 h_i^2 - g/2 h_{i+1/2-}^2)`, `F_r = F(U-, U+) + (0, g/2 h_{i+1}^2 - g/2 h_{i+1/2+}^2)` ; mise à jour `dx dU_i/dt + F_l(i+1/2) - F_r(i-1/2) = 0`, puis Euler explicite | source consultée | `audusse2004hydrostatic` | prépublication éq. (2.14) à (2.16) ; version publiée éq. (2.14) à (2.16) et (2.28) | |
-| La cote d'interface centrée « n'est pas stable » | source consultée | `audusse2004hydrostatic` | prépublication, phrase qui suit (2.16) | |
-| Écriture commune `d = z_D - z_G`, `m_G = max(0, d)`, `m_D = max(0, -d)`, `h*_{G,D} = max(0, h_{G,D} - m_{G,D})`, identique à la reconstruction d'Audusse | dérivation recoupée | `audusse2004hydrostatic`, `chen2017reconstruction` | Audusse version publiée (2.9), (2.13) ; Chen et Noelle version publiée (3.36) | Dérivée dans LECTURES ; identité confirmée dans RELECTURE (note 3.1). |
-| Théorème 2.1 : si le flux homogène est consistant, préserve la positivité de h et vérifie une inégalité d'entropie dans la maille, le schéma préserve la positivité, le lac au repos, est consistant et vérifie une inégalité d'entropie semi-discrète | source consultée | `audusse2004hydrostatic` | prépublication, théorème 2.1, section 2.1 | Numéro dans la version publiée non relevé par le contradicteur. |
-| Le schéma totalement discret ne vérifie pas d'inégalité d'entropie discrète (contre-exemple `h + z` et `u` constants, `u` non nul) ; pas d'instabilité observée tant que h reste positif | source consultée | `audusse2004hydrostatic` | prépublication, section 2.2, avant la proposition 2.2 | |
-| Chen et Noelle : positivité semi-discrète si le schéma homogène la garde, équilibre du lac au repos avec fronts secs, entropie semi-discrète si le flux de masse au front vérifie `F^h(h, hu, 0, 0) - hu >= 0` et `hu - F^h(0, 0, h, hu) >= 0`, vérifié par le HLL à vitesses bornées par zéro | source consultée | `chen2017reconstruction` | IGPM 440 : théorèmes 4.2, 4.5, 4.8, éq. (4.43), remarque 4.9 ; version publiée : théorèmes 4.1, 4.3, 4.6, condition (2.21) | |
-| Condition de CFL par interface sans facteur 1/2 : si le flux homogène est positif par interface sous `sigma(U_i, U_{i+1}) dt <= min(dx_i, dx_{i+1})`, le schéma hydrostatique l'est sous `sigma(U_{i+1/2-}, U_{i+1/2+}) dt <= min(dx_i, dx_{i+1})`, vitesse évaluée sur les états reconstruits ; condition « pas plus restrictive » que celle du solveur homogène | source consultée | `audusse2004hydrostatic` | proposition 2.2 : prépublication éq. (2.29) à (2.32), version publiée éq. (2.29) à (2.33) | Le facteur 1/2 dépend de la façon dont le flux est positif ; il n'est pas dans l'énoncé d'ordre 1. |
-| Le passage de la positivité par interface à la positivité de la maille donne `sigma dt <= dx/2` en 1D, et `dt (a/dx + b/dy) <= 1/2` en 2D cartésien pour un flux seulement positif par interface (soit `dt = 0,25 dx / max(a, b)` dans le pire cas) | hypothèse | `audusse2004hydrostatic` | relevé du schéma 2D, remarque après la section 1 et conclusion de la section 2, point 3 | Déduction de l'agent, non publiée sous cette forme ; pour le HLL du projet, la ligne D1 ci-dessous établit que 0,5 suffit avec les vitesses de face. |
-| Ordre 2 : positivité sous une demi-condition CFL ; reconstruction de h et de `h + z`, seul choix qui préserve le lac au repos avec rive sèche | source consultée | `audusse2004hydrostatic` | prépublication, preuve du théorème 3.1, section 3, figure 1 | |
-| Extension 2D : flux normal 1D par arête ; le schéma 2D préserve le lac et la positivité si le solveur 1D le fait ; aucune condition de CFL 2D énoncée | source consultée | `audusse2004hydrostatic` | prépublication, section 4.2 | |
-| Les preuves de positivité 2D consultées écrivent la condition en somme sur les directions : `dt/dx \|\|(\|u\| + c)\|\| + dt/dy \|\|(\|v\| + c)\|\| <= w_1` ; et sur maillage non structuré `dt max \|lambda±\| \|l_ij\| / \|T_ij\| <= 1/2` | source consultée | `xing2010positivity`, `berthon2012upwind` | XZS proposition 5.1, éq. (5.8) ; Berthon et Foucher (PDF `upwind_hydro.pdf`) théorème 4, éq. (5.12), (5.13), condition 1D éq. (2.11) | |
-| FullSWOF : `dt = C dx / sup(\|u\| + sqrt(g h))`, C = 1 (1D, ordre 1), 0,5 (1D, ordre 2), 0,5 (2D, ordre 1), 0,25 (2D, ordre 2) | source consultée | `delestre2014fullswof`, `fullswof2012arxiv` | 2014 v3 section 4.2, éq. (12) ; 2012 section III.3, éq. (18) | |
-| Conventions de pas des codes : SERGHEI et TRITON maximum directionnel, CFL <= 0,5 ; LISFLOOD-FP FV1 Courant 0,5, DG2 0,33 ; Xia et al. `dt = CFL min(d_i / (\|u_i\| + c_i))` avec d_i distance centre-arête, CFL = 1 ; WarpFlow somme des vitesses sortantes plus `sqrt(2) c`, CFL 0,95 ; DiffSWE2d somme sur les directions | source consultée | `caviedes2023serghei`, `moraleshernandez2021triton`, `shaw2021lisflood`, `xia2017srm`, `xia2018friction`, `backhaus2026warpflow`, `xu2026diffswe` | SERGHEI éq. (4) ; TRITON section 2 ; LISFLOOD-FP 8.0 sections 2.1 et 2.2 ; Xia 2017 éq. (42) ; Xia et Liang 2018 éq. (40) ; WarpFlow éq. (25) ; DiffSWE2d section 2.2 | SERGHEI emploie les vitesses aux mailles et non aux interfaces. |
-| Limite CFL 1/2 en 2D non fractionné pour les faces intérieures HLL : avec `lambda` majorant des vitesses d'onde réellement utilisées aux faces au pas courant, `dt = 0,5 min(dx, dy) / lambda` garantit `h >= 0` en arithmétique exacte, zéro possible (D1b) ; les coefficients de sortie se bornent face par face, côtés occultés mis à zéro (D1a) ; quatre voisines sèches donnent exactement `h' = 0` à CFL 0,5 (D1c) ; un pas calculé aux centres avec le coefficient 1 devant la célérité donne `h' = -h/3` avec les vitesses de lit sec (D1d) ; pour tout CFL supérieur à 0,5, quatre voisines de hauteur `eps h` donnent `h'/h = 1 - 2 CFL (1 - eps)`, négatif pour `eps` assez petit | dérivation recoupée | `audusse2004hydrostatic`, `chen2017reconstruction` | RELECTURE, énoncés D1a à D1d et section « D1 et note 3.2, 3.3 et 3.7 » | Dérivée par le projet ; contrôlée par 60 000 tirages par mode (fond plat, relief tronqué, min/max simple, vitesses de lit sec) et par optimisation différentielle ; relue par le contradicteur : D1a et D1b « à corriger » (énoncer les bornes sur les faces actives), D1c et D1d confirmés. La fiche 2D, section 5.6, explicite les branches sèches et recalcule le majorant au pas courant. Les mesures sont conservées sous `validation/reports/gates/r0/schema-2d/relecture-equations/`. |
-| Pour les seuls états de bord admis, la sortie de masse est au plus `h_i (a + un_i)/2`. Ce majorant complète la preuve HLL aux bords ouverts avec `C <= 1` en nombres réels | hypothèse | aucune | [Fiche 2D](models/shallow-water-2d.md), sections 5.6 et 6.1 | Dérivation du projet, relecture indépendante en attente. [Contre-exemple au contrôle de la face seule et tirages](../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json). |
-| À un bord ouvert, la correction de pente `g h_i max(0, min(d, h_i - h_j + d))` conserve le repos et prolonge la force de pente à hauteur uniforme active sur un plan pour des traces compatibles | hypothèse | aucune | [Fiche 2D](models/shallow-water-2d.md), section 6.2 | Fermeture proposée par le projet et [testée avec deux témoins négatifs](../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json). Elle ne vient pas de l'article de Xia et al. |
-| Un majorant valable aux centres est `max(\|u_n\| + 2 sqrt(g h))` sur les deux directions, états de bord et vitesses après la garde sèche inclus | hypothèse | aucune | RELECTURE, section D1 | Dérivé par le contradicteur seul à partir de `h* <= h`, non recontrôlé par le projet. |
-| Recommandation du relevé : `dt = CFL / max_i((\|u_i\| + c_i)/dx + (\|v_i\| + c_i)/dy)` avec CFL = 0,5, plus un essai de positivité au front sec à CFL 0,5 et 0,9 | hypothèse | aucune | relevé du schéma 2D, conclusion de la section 2, point 5 | Recommandation initiale écartée. D1d exclut le coefficient 1 pour les ondes de lit sec à `2c`. La décision 0010 choisit d'autres ondes et la somme des maxima directionnels. |
+| Audusse's first-order reconstruction: `z_{i+1/2} = max(z_i, z_{i+1})`, `h_{i+1/2-} = max(0, h_i + z_i - z_{i+1/2})`, `h_{i+1/2+} = max(0, h_{i+1} + z_{i+1} - z_{i+1/2})`, with states `(h_{i+1/2-}, h_{i+1/2-} u_i)` and `(h_{i+1/2+}, h_{i+1/2+} u_{i+1})` | source consulted | `audusse2004hydrostatic` | Preprint equations (2.8), (2.9), (2.12), and (2.13). Published equations (2.9), (2.12), and (2.13) | Read in both versions. |
+| Corrected fluxes: `F_l = F(U-, U+) + (0, g/2 h_i^2 - g/2 h_{i+1/2-}^2)`, `F_r = F(U-, U+) + (0, g/2 h_{i+1}^2 - g/2 h_{i+1/2+}^2)`. Update equation `dx dU_i/dt + F_l(i+1/2) - F_r(i-1/2) = 0`, followed by explicit Euler | source consulted | `audusse2004hydrostatic` | Preprint equations (2.14) to (2.16). Published equations (2.14) to (2.16) and (2.28) | |
+| The centred interface elevation is reported as unstable | source consulted | `audusse2004hydrostatic` | Preprint, sentence following (2.16) | |
+| The common form `d = z_D - z_G`, `m_G = max(0, d)`, `m_D = max(0, -d)`, `h*_{G,D} = max(0, h_{G,D} - m_{G,D})` is identical to Audusse's reconstruction | cross-checked derivation | `audusse2004hydrostatic`, `chen2017reconstruction` | Audusse published equations (2.9) and (2.13), and Chen and Noelle published equation (3.36) | Derived in LECTURES and confirmed in RELECTURE (note 3.1). |
+| Theorem 2.1: If the homogeneous flux is consistent, preserves positivity of h, and satisfies a cell entropy inequality, the scheme preserves positivity and the lake at rest, is consistent, and satisfies a semidiscrete entropy inequality | source consulted | `audusse2004hydrostatic` | Preprint theorem 2.1, section 2.1 | The independent reviewer did not record the theorem number in the published version. |
+| The fully discrete scheme fails to satisfy a discrete entropy inequality. The counterexample has constant `h + z` and `u`, with nonzero `u`. No instability was observed while h remained positive | source consulted | `audusse2004hydrostatic` | Preprint section 2.2, before proposition 2.2 | |
+| Chen and Noelle preserve semidiscrete positivity if the homogeneous scheme does, and preserve the lake-at-rest equilibrium with dry fronts. The semidiscrete entropy condition requires `F^h(h, hu, 0, 0) - hu >= 0` and `hu - F^h(0, 0, h, hu) >= 0` for the front mass flux, as satisfied by HLL with speeds bounded by zero | source consulted | `chen2017reconstruction` | IGPM 440 theorems 4.2, 4.5, and 4.8, equation (4.43), and remark 4.9. Published theorems 4.1, 4.3, and 4.6 and condition (2.21) | |
+| Per-interface CFL condition without a factor of 1/2: If the homogeneous flux preserves positivity at an interface under `sigma(U_i, U_{i+1}) dt <= min(dx_i, dx_{i+1})`, the hydrostatic scheme does so under `sigma(U_{i+1/2-}, U_{i+1/2+}) dt <= min(dx_i, dx_{i+1})`, using the speed evaluated on reconstructed states. This condition is no more restrictive than the homogeneous solver's | source consulted | `audusse2004hydrostatic` | Proposition 2.2. Preprint equations (2.29) to (2.32). Published equations (2.29) to (2.33) | The 1/2 factor depends on how the flux preserves positivity. The first-order statement has no such factor. |
+| For a flux that preserves positivity at interfaces only, extending positivity to the cell gives `sigma dt <= dx/2` in 1D and `dt (a/dx + b/dy) <= 1/2` in Cartesian 2D, equivalently `dt = 0,25 dx / max(a, b)` in the worst case | hypothesis | `audusse2004hydrostatic` | 2D scheme survey, remark after section 1 and conclusion of section 2, point 3 | Agent deduction, unpublished in this form. D1 below shows that 0.5 suffices for the project's HLL flux using face speeds. |
+| Second order: positivity under half the CFL limit. Reconstructing h and `h + z` is the only choice that preserves the lake at rest with a dry shore | source consulted | `audusse2004hydrostatic` | Preprint proof of theorem 3.1, section 3, figure 1 | |
+| The 2D extension uses a 1D normal flux per edge. It preserves the lake at rest and positivity if the 1D solver does. The source states no 2D CFL condition | source consulted | `audusse2004hydrostatic` | preprint, section 4.2 | |
+| The consulted 2D positivity proofs use a sum over directions, `dt/dx \|\|(\|u\| + c)\|\| + dt/dy \|\|(\|v\| + c)\|\| <= w_1`, or, on an unstructured mesh, `dt max \|lambda±\| \|l_ij\| / \|T_ij\| <= 1/2` | source consulted | `xing2010positivity`, `berthon2012upwind` | XZS proposition 5.1, equation (5.8). Berthon and Foucher theorem 4, equations (5.12) and (5.13), and 1D condition (2.11) in `upwind_hydro.pdf` | |
+| FullSWOF: `dt = C dx / sup(\|u\| + sqrt(g h))`, C = 1 (1D, order 1), 0.5 (1D, order 2), 0.5 (2D, order 1), 0.25 (2D, order 2) | source consulted | `delestre2014fullswof`, `fullswof2012arxiv` | 2014 v3 Section 4.2, eq. (12); 2012 Section III.3, eq. (18) | |
+| Code time-step conventions: SERGHEI and TRITON use the directional maximum with CFL <= 0.5. LISFLOOD-FP uses Courant 0.5 for FV1 and 0.33 for DG2. Xia et al. use `dt = CFL min(d_i / (\|u_i\| + c_i))` with d_i the centre-to-edge distance and CFL = 1. WarpFlow uses the sum of outgoing speeds plus `sqrt(2) c`, with CFL 0.95. DiffSWE2d sums over directions | source consulted | `caviedes2023serghei`, `moraleshernandez2021triton`, `shaw2021lisflood`, `xia2017srm`, `xia2018friction`, `backhaus2026warpflow`, `xu2026diffswe` | SERGHEI equation (4), TRITON section 2, LISFLOOD-FP 8.0 sections 2.1 and 2.2, Xia 2017 equation (42), Xia and Liang 2018 equation (40), WarpFlow equation (25), DiffSWE2d section 2.2 | SERGHEI evaluates velocities at cell centres. |
+| CFL limit of 1/2 for interior HLL faces in unsplit 2D: with `lambda` bounding the actual face wave speeds at the current step, `dt = 0,5 min(dx, dy) / lambda` guarantees `h >= 0` in exact arithmetic, including possible zero (D1b). Bound outflow coefficients face by face and set blocked sides to zero (D1a). Four dry neighbours give exactly `h' = 0` at CFL 0.5 (D1c). A step based on cell-centre speeds with coefficient 1 on c gives `h' = -h/3` with dry-bed wave speeds (D1d). For any CFL above 0.5, four neighbours of depth `eps h` give `h'/h = 1 - 2 CFL (1 - eps)`, negative for sufficiently small `eps` | cross-checked derivation | `audusse2004hydrostatic`, `chen2017reconstruction` | RELECTURE, statements D1a to D1d and section “D1 et note 3.2, 3.3 et 3.7” | Project derivation, checked with 60,000 samples per mode (flat bed, clipped bed elevation, simple min/max, dry-bed wave speeds) and differential optimisation. The independent reviewer marked D1a and D1b for correction to state the bounds on active faces and confirmed D1c and D1d. The 2D model sheet, section 5.6, spells out the dry branches and recomputes the bound at the current step. Measurements are kept under `validation/reports/gates/r0/schema-2d/relecture-equations/`. |
+| For admissible boundary states only, the mass outflow is at most `h_i (a + un_i)/2`. This bound completes the HLL proof at open boundaries for `C <= 1` in real arithmetic | hypothesis | None | [2D model sheet](models/shallow-water-2d.md), sections 5.6 and 6.1 | Project derivation, independent review pending. [Counterexample to checking the face alone and random samples](../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json). |
+| At an open boundary, the bed-slope correction `g h_i max(0, min(d, h_i - h_j + d))` preserves rest and extends the slope force for active uniform-depth flow on a plane with compatible traces | hypothesis | None | [2D model sheet](models/shallow-water-2d.md), section 6.2 | The project proposed this closure and [tested it with two negative controls](../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json). Xia et al. do not propose it. |
+| A valid cell-centre upper bound is `max(\|u_n\| + 2 sqrt(g h))` in both directions, including boundary states and speeds after the dry-state guard | hypothesis | None | RELECTURE, section D1 | The independent reviewer derived this from `h* <= h`. The project has yet to check it again. |
+| The survey recommended `dt = CFL / max_i((\|u_i\| + c_i)/dx + (\|v_i\| + c_i)/dy)` with CFL = 0.5, and a dry-front positivity trial at CFL 0.5 and 0.9 | hypothesis | None | 2D scheme survey, conclusion of section 2, point 5 | The project dropped this initial recommendation. D1d rules out coefficient 1 for dry-bed waves with `2c`. Decision 0010 chooses different wave speeds and the sum of directional maxima. |
 
-### 2.2. Fraction de gravité captée sur pente uniforme
+### 2.2. Fraction of gravity captured on a uniform slope
 
-| Affirmation | Statut | Clé(s) | Emplacement | Remarque |
+| Claim | Status | Key(s) | Location | Note |
 |---|---|---|---|---|
-| Avec `r = dx \|z_x\| / h` (soit `beta = 1/r` chez Chen et Noelle), la fraction captée vaut `1 - r/2` pour `r <= 1` pour les trois reconstructions (Audusse, Morales de Luna, Chen et Noelle) ; pour `r > 1`, `1/(2r)` (Audusse), `1/2` (Morales de Luna), `1 - 1/(2r)` (Chen et Noelle) | source consultée et dérivation recoupée | `chen2017reconstruction`, `audusse2004hydrostatic`, `moralesdeluna2013reliability` | IGPM 440, section 5.2, éq. (5.5) à (5.8), figure 6 ; version publiée lue au chapitre de l'écoulement sur pente, section 5.3 et figures 5 à 7 ; RELECTURE D2a, D2b et section D2 | Source consultée : résultat publié par Chen et Noelle. Dérivation recoupée : obtenue indépendamment par les essais du projet, puis confirmée par calcul symbolique du contradicteur à partir d'Audusse (2.9), (2.13), (2.14) et de Chen et Noelle (2.15) à (2.18). La valeur `1/2` de Morales de Luna au-delà de `r = 1` est aussi recalculée par le contradicteur. |
-| Delestre et al. ne donnent que le critère qualitatif de non-validité (`dz >= h_{i+1/2-} >= 0` ou `-dz >= h_{i+1/2+} >= 0`) ; défaut particulièrement visible à l'ordre 1, encore présent à l'ordre 2, aucune erreur chiffrée ; domaine estimé `h* <= \|alpha\| dx` | source consultée | `delestre2012limitation` | proposition 2.1, éq. (9) ; section 3, figure 2 ; conclusion | |
-| À débit uniforme entretenu par le frottement de Manning, la vitesse discrète vaut `sqrt(f)` fois la vitesse normale ; écarts `-5,131670 %` à `r = 0,2` (les deux), `-29,289322 %` à `r = 1`, et à `r = 10` `-77,639320 %` (Audusse) et `-2,532057 %` (Chen et Noelle) | dérivation recoupée | `audusse2004hydrostatic`, `chen2017reconstruction` | RELECTURE D2c et section D2, « Manning » | Confirmée par le bilan discret du contradicteur, y compris au point fixe du pas fractionné. |
-| Les corrections d'Audusse ne prennent pas « toute » la pente en compte : à `d = h`, elles apportent seulement `g h d / 2` | dérivation recoupée | `audusse2004hydrostatic` | RELECTURE, note 3.4 | Correction d'une phrase de la note de schéma du projet. |
-| La SRM de Xia et al. capte toute la gravité à hauteur uniforme active sur un plan, aux faces intérieures (`0 < r <= 1`) : `db = 0`, `w_L = w_i + (b_{i+1} - b_i)`, `h_L = h_i`, source `g h_i (b_i - b_{i+1})`, sans écart de pression dans le flux | dérivation recoupée | `xia2017srm`, `xia2017these` | Xia 2017 éq. (24) à (34) ; thèse éq. (4.23) à (4.41) ; RELECTURE, section D2, « Question ouverte » | Ce n'est pas une phrase des auteurs. Déduction de l'agent du relevé à partir des éq. (24) et (32), recoupée par le calcul du contradicteur sur les mêmes formules. Les auteurs écrivent seulement que la SRM « préserve la pente d'origine quand c'est nécessaire » (section 4.2, source consultée) et le montrent sur l'écoulement uniforme sur pente (section 5.1, figure 5). Le contradicteur ajoute que pour `r > 1` avec `h < eps_h`, la branche à voisine sèche peut ramener la force formelle à `g h^2`. |
-| Formules de la SRM : `w_L = w_i + max(0, min(b_{i+1} - b_i - db, w_{i+1} - w_i))`, `w_R` symétrique, `b_f = max(b_L, b_R)`, `h_{L,R} = max(0, w_{L,R} - b_f)`, source `(1/Omega) sum (g/2)(h_i + h_{L,k})(b_i - bbar_{f,k}) n_k l_k`, modification locale du fond avec `eps_h = 1e-10 m` | source consultée | `xia2017srm`, `xia2018friction`, `xia2017these` | Xia 2017 éq. (24) à (34) ; Xia et Liang 2018 éq. (10) à (18) ; thèse éq. (4.23) à (4.41) | Le signe de l'éq. (29) est perdu dans le PDF de 2017 et lisible dans 2018, éq. (15). |
-| La SRM garde un lac au repos exact avec rive, et des hauteurs de face bornées par les hauteurs de maille ; avec le HLL du projet, D1 donne la non-négativité aux mailles intérieures | source consultée et dérivation recoupée | `xia2017srm` | Xia 2017 section 4.2 ; RELECTURE, section D2 | Lac au repos : affirmation des auteurs. Bornes et combinaison avec D1 : calcul du contradicteur sur les formules. Des oscillations en transitoire sont signalées par `lu2018comment` et discutées dans `xia2018reply`. |
-| Autres pistes : source centrée seule (fraction 1, lac au repos faux sur trois mailles mouillées) ; Berthon et Foucher (fraction 1 en branche strictement amont, `61/64` dans un exemple avec Rusanov) ; Morales de Luna et al. avec Roe à source décentrée (fraction 1, hauteur `-0,5` dans un contre-exemple à CFL 0,5) ; Bouchut et Morales de Luna (fraction 1 en supercritique, `0,976988739` et `1,330232166` dans deux exemples subsoniques) | hypothèse | `berthon2012upwind`, `moralesdeluna2013reliability`, `bouchut2010subsonic` | RELECTURE, section D2, « Question ouverte » | Calculs du contradicteur seul sur des formules lues à la source (PDF `hydrostatic_upwind.pdf`, arXiv:1210.6265, copie d'auteur de `subsonic.pdf`), non recoupés par le projet. Berthon et Foucher retrouvent le bon comportement sur l'essai de Delestre (figures 12 et 13 du PDF `upwind_hydro.pdf`, source consultée), sans fraction calculée. |
+| With `r = dx \|z_x\| / h` (`beta = 1/r` in Chen and Noelle), captured gravity is `1 - r/2` for `r <= 1` in all three reconstructions (Audusse, Morales de Luna, Chen and Noelle). For `r > 1`, the fractions are `1/(2r)`, `1/2`, and `1 - 1/(2r)`, respectively | source consulted | `chen2017reconstruction`, `audusse2004hydrostatic`, `moralesdeluna2013reliability` | IGPM 440 section 5.2, equations (5.5) to (5.8) and figure 6. Published discussion of slope flow in section 5.3 and figures 5 to 7. RELECTURE D2a, D2b, and section D2 | Chen and Noelle published the result. Project trials obtained it independently, and the independent reviewer confirmed it by symbolic calculation from Audusse (2.9), (2.13), and (2.14) and Chen and Noelle (2.15) to (2.18). The reviewer also recalculated the Morales de Luna value `1/2` beyond `r = 1`. The result is a cross-checked derivation as well as a consulted source. |
+| Delestre et al. give a qualitative invalidity criterion, `dz >= h_{i+1/2-} >= 0` or `-dz >= h_{i+1/2+} >= 0`. The effect is particularly visible at first order and persists at second order. The paper does not quantify error. Estimated range: `h* <= \|alpha\| dx` | source consulted | `delestre2012limitation` | Proposition 2.1, equation (9), section 3, figure 2, and conclusion | |
+| For uniform discharge sustained by Manning friction, the discrete velocity is `sqrt(f)` times the normal velocity. Deviations are `-5,131670 %` at `r = 0,2` (both), `-29,289322 %` at `r = 1`, and, at `r = 10`, `-77,639320 %` (Audusse) and `-2,532057 %` (Chen and Noelle) | cross-checked derivation | `audusse2004hydrostatic`, `chen2017reconstruction` | RELECTURE D2c and section D2, “Manning” | Confirmed by the independent reviewer's discrete balance, including the fixed point of the split step. |
+| Audusse's corrections capture only `g h d / 2` at `d = h` | cross-checked derivation | `audusse2004hydrostatic` | RELECTURE, note 3.4 | Corrects a sentence in the project's scheme note. |
+| The SRM of Xia et al. captures the full gravity contribution at interior faces for active uniform-depth flow on a plane with `0 < r <= 1`: `db = 0`, `w_L = w_i + (b_{i+1} - b_i)`, `h_L = h_i`, and source `g h_i (b_i - b_{i+1})`, with no pressure difference in the flux | cross-checked derivation | `xia2017srm`, `xia2017these` | Xia 2017 equations (24) to (34), thesis equations (4.23) to (4.41), and RELECTURE section D2, “Question ouverte” | The survey author derived this from equations (24) and (32), and the independent reviewer cross-checked the same formulas. The paper states that the SRM preserves the original slope when necessary (section 4.2, source consulted) and demonstrates it for uniform flow on a slope (section 5.1, figure 5). The reviewer adds that for `r > 1` with `h < eps_h`, the dry-neighbour branch can reduce the formal force to `g h^2`. |
+| SRM formulas: `w_L = w_i + max(0, min(b_{i+1} - b_i - db, w_{i+1} - w_i))`, symmetric `w_R`, `b_f = max(b_L, b_R)`, `h_{L,R} = max(0, w_{L,R} - b_f)`, source `(1/Omega) sum (g/2)(h_i + h_{L,k})(b_i - bbar_{f,k}) n_k l_k`, and a local bed modification with `eps_h = 1e-10 m` | source consulted | `xia2017srm`, `xia2018friction`, `xia2017these` | Xia 2017 equations (24) to (34), Xia and Liang 2018 equations (10) to (18), and thesis equations (4.23) to (4.41) | The sign in equation (29) is missing in the 2017 PDF and visible in equation (15) of the 2018 paper. |
+| The SRM preserves an exact lake at rest with a shoreline and bounds face depths by cell depths. In combination with the project's HLL flux, D1 gives non-negativity in interior cells | source consulted | `xia2017srm` | Xia 2017 section 4.2 and RELECTURE section D2 | The authors state the lake-at-rest result. The independent reviewer calculated the depth bounds and the combination with D1 from the formulas, a cross-checked derivation. `lu2018comment` reports transient oscillations, discussed in `xia2018reply`. |
+| Other approaches: centred source alone (fraction 1, fails the lake at rest over three wet cells), Berthon and Foucher (fraction 1 in the strictly upwind branch, `61/64` in an example with Rusanov), Morales de Luna et al. with Roe and an upwind source (fraction 1, depth `-0,5` in a counterexample at CFL 0.5), and Bouchut and Morales de Luna (fraction 1 in supercritical flow, `0,976988739` and `1,330232166` in two subsonic examples) | hypothesis | `berthon2012upwind`, `moralesdeluna2013reliability`, `bouchut2010subsonic` | RELECTURE, section D2, “Question ouverte” | Calculations by the independent reviewer from the original formulas in `hydrostatic_upwind.pdf`, arXiv:1210.6265, and the author's copy of `subsonic.pdf`. The project has yet to cross-check them. Berthon and Foucher recover the correct behaviour in the Delestre test (figures 12 and 13 in `upwind_hydro.pdf`, source consulted) without computing a fraction. |
 
-### 2.3. Flux HLL et HLLC, vitesses d'onde
+### 2.3. HLL and HLLC fluxes and wave speeds
 
-| Affirmation | Statut | Clé(s) | Emplacement | Remarque |
+| Claim | Status | Key(s) | Location | Note |
 |---|---|---|---|---|
-| Formulation HLLC reprise par Xia et al. : quatre régions ; flux intermédiaires `f*_L = (f*_1, f*_2, v_L f*_1)`, `f*_R = (f*_1, f*_2, v_R f*_1)` avec le flux HLL ; vitesse de contact `S_M` | source consultée | `xia2017srm`, `xia2017these`, `liang2004quadtree` | Xia 2017 annexe A1, éq. (A1) à (A3), (A8) ; thèse (4.31) à (4.38) ; Liang et al. (11) à (17) | Le livre de Toro (`toro2001shock`), auquel renvoient Xia et al., n'a pas été ouvert. |
-| Vitesses d'onde de Xia et al. (donc HiPIMS) : lit mouillé `S_L = min(u_L - c_L, u* - c*)`, `S_R = max(u_R + c_R, u* + c*)` ; lit sec `S_L = u_R - 2 c_R` ou `S_R = u_L + 2 c_L` ; états étoilés par l'approximation à deux détentes | source consultée | `xia2017srm`, `lai2012dg` | Xia 2017 éq. (A4) à (A7) ; Lai éq. (4.17), (4.20), (4.21) | Ce ne sont pas les vitesses d'Einfeldt. |
-| HLL de FullSWOF : `c_1 = inf(u - c)`, `c_2 = sup(u + c)` sur les deux états, sans estimation d'Einfeldt ni bornage par zéro écrit ; vitesse transverse décentrée selon le signe de `u_L + u_R` en 2D | source consultée | `delestre2014fullswof` | section 4.2, éq. (11) ; fin de la section 4 | |
-| Chen et Noelle bornent les vitesses HLL par zéro : `s- = min(u- - a-, u+ - a-, 0)`, `s+ = max(u- + a-, u+ + a+, 0)` | source consultée | `chen2017reconstruction` | IGPM 440, remarque 4.9, éq. (4.60), (4.61) ; version publiée éq. (2.19), (2.20) | |
-| Aucune source ouverte n'emploie les vitesses d'Einfeldt (moyennes de Roe) au front sec ; les vitesses d'onde de LISFLOOD-FP et de DiffSWE2d ne sont pas écrites dans les textes lus | source consultée (pour ce qui est écrit) ; hypothèse (pour le reste) | `xia2017srm`, `delestre2014fullswof`, `chen2017reconstruction`, `shaw2021lisflood`, `xu2026diffswe` | relevé du schéma 2D, section 3 | L'absence de résultat n'est pas une preuve d'absence. |
-| Identités du HLLC du projet : `U_HLL = (S_D U_D - S_G U_G - F_D + F_G)/(S_D - S_G)` ; `h_HLL = (A + B)/(S_D - S_G)` et `F_1 = (S_D A + S_G B)/(S_D - S_G)` avec `A = h*_G (u_G - S_G)`, `B = h*_D (S_D - u_D)` ; `S* = F_1 / h_HLL` ; flux tangentiel égal au débit massique multiplié par la vitesse tangentielle du donneur ; flux nul pour deux états secs | dérivation recoupée | `xia2017these`, `liang2004quadtree` | RELECTURE D4, notes 3.2 et 3.3 | Confirmées par identités et tests du contradicteur. |
-| Les vitesses min/max du flux du projet ne sont pas des bornes des ondes exactes : pour `g = 1`, `h*_G = 1`, `h*_D = 0,01`, `u_G = u_D = 0`, le choc droit va à `1,245271284` pour `S_D = 1` ; la preuve D1 reste valable car elle utilise les vitesses locales `u ± c` | hypothèse | aucune | RELECTURE, note 3.2 et section « Flux, contact et ondes » | Contre-exemple chiffré du contradicteur seul, non recontrôlé par le projet. |
-| Avec reconstruction hydrostatique, marche de fond plus haute que la surface aval et régime fluvial, le flux de masse HLLC vaut `(1/3) hu_L + (2/3) h_L sqrt(g h_L)` (effet de chute d'eau) | source consultée | `xia2017srm` | annexe A1, fin | |
-| HLLC n'est pas le choix le plus courant des codes récents : seuls HiPIMS et DiffSWE2d l'emploient parmi les codes lus ; LISFLOOD-FP FV1 et FullSWOF emploient HLL, SERGHEI et TRITON le Roe augmenté, WarpFlow, Inunda, RIM2D et ACC n'ont pas de solveur de Riemann | source consultée | `xia2017srm`, `xia2019hipims`, `xu2026diffswe`, `shaw2021lisflood`, `rehman2026lisflood83`, `delestre2014fullswof`, `caviedes2023serghei`, `moraleshernandez2021triton`, `backhaus2026warpflow`, `li2026inunda`, `rim2d2024frontiers` | relevé du schéma 2D, table des codes de la section 3 | Constat limité aux codes lus. |
+| HLLC formulation used by Xia et al.: four regions, intermediate fluxes `f*_L = (f*_1, f*_2, v_L f*_1)` and `f*_R = (f*_1, f*_2, v_R f*_1)` based on the HLL flux, and contact speed `S_M` | source consulted | `xia2017srm`, `xia2017these`, `liang2004quadtree` | Xia 2017 appendix A1, equations (A1) to (A3) and (A8). Thesis equations (4.31) to (4.38). Liang et al. equations (11) to (17) | Toro's book (`toro2001shock`), cited by Xia et al., was not consulted. |
+| Wave speeds of Xia et al. (and HiPIMS): wet bed `S_L = min(u_L - c_L, u* - c*)` and `S_R = max(u_R + c_R, u* + c*)`. Dry bed `S_L = u_R - 2 c_R` or `S_R = u_L + 2 c_L`. Star states come from the two-rarefaction approximation | source consulted | `xia2017srm`, `lai2012dg` | Xia 2017 equations (A4) to (A7), and Lai equations (4.17), (4.20), and (4.21) | These speeds differ from Einfeldt's. |
+| FullSWOF HLL: `c_1 = inf(u - c)` and `c_2 = sup(u + c)` over both states. The source gives neither Einfeldt estimates nor zero bounds. In 2D the transverse velocity is upwinded by the sign of `u_L + u_R` | source consulted | `delestre2014fullswof` | Section 4.2, eq. (11); end of section 4 | |
+| Chen and Noelle bound HLL speeds using zero: `s- = min(u- - a-, u+ - a-, 0)`,`s+ = max(u- + a-, u+ + a+, 0)` | source consulted | `chen2017reconstruction` | IGPM 440, remark 4.9, eq. (4.60), (4.61); published version eq. (2.19), (2.20) | |
+| None of the open sources examined uses Einfeldt speeds (Roe averages) at a dry front. The examined texts give no wave-speed formulas for LISFLOOD-FP or DiffSWE2d | source consulted | `xia2017srm`, `delestre2014fullswof`, `chen2017reconstruction`, `shaw2021lisflood`, `xu2026diffswe` | 2D scheme survey, section 3 | The status covers statements found in the sources. The broader absence claim remains a hypothesis. |
+| Project HLLC identities: `U_HLL = (S_D U_D - S_G U_G - F_D + F_G)/(S_D - S_G)`, `h_HLL = (A + B)/(S_D - S_G)`, and `F_1 = (S_D A + S_G B)/(S_D - S_G)`, with `A = h*_G (u_G - S_G)` and `B = h*_D (S_D - u_D)`. Then `S* = F_1 / h_HLL`. Tangential flux is mass flux times donor tangential velocity. Flux is zero for two dry states | cross-checked derivation | `xia2017these`, `liang2004quadtree` | RELECTURE D4, notes 3.2 and 3.3 | The independent reviewer confirmed these identities by calculation and tests. |
+| The project's min/max flux speeds do not bound the exact waves. For `g = 1`, `h*_G = 1`, `h*_D = 0,01`, and `u_G = u_D = 0`, the right shock travels at `1,245271284` with `S_D = 1`. D1 still holds because it uses the local speeds `u ± c` | hypothesis | None | RELECTURE, note 3.2 and section “Flux, contact et ondes” | Numerical counterexample from the independent reviewer, still awaiting a project cross-check. |
+| With hydrostatic reconstruction, a bed step above the downstream free surface, and subcritical flow, HLLC mass flux is `(1/3) hu_L + (2/3) h_L sqrt(g h_L)` (waterfall effect) | source consulted | `xia2017srm` | Annex A1, end | |
+| Among the recent codes examined only HiPIMS and DiffSWE2d use HLLC. LISFLOOD-FP FV1 and FullSWOF use HLL, SERGHEI and TRITON use augmented Roe, and WarpFlow, Inunda, RIM2D, and ACC have no Riemann solver | source consulted | `xia2017srm`, `xia2019hipims`, `xu2026diffswe`, `shaw2021lisflood`, `rehman2026lisflood83`, `delestre2014fullswof`, `caviedes2023serghei`, `moraleshernandez2021triton`, `backhaus2026warpflow`, `li2026inunda`, `rim2d2024frontiers` | 2D scheme survey, code table in section 3 | The finding covers the codes surveyed. |
 
-### 2.4. Frottement
+### 2.4. Friction
 
-| Affirmation | Statut | Clé(s) | Emplacement | Remarque |
+| Claim | Status | Key(s) | Location | Note |
 |---|---|---|---|---|
-| Frottement implicite en solution fermée : avec `m = q^n + dt A` et `tau = dt g n^2 (h^n)^{-7/3}`, `q^{n+1} = m (sqrt(1 + 4 tau \|m\|) - 1) / (2 tau \|m\|)`, écrit composante par composante ; `q^{n+1} = m` si le terme est inférieur à 1e-10 ; limite `dt -> infini` égale à l'équilibre pente et frottement | source consultée | `xia2018friction` | section 3.3, éq. (21) à (37), dont (34) ; section 3.4 | L'écoulement peut s'inverser en un pas par rapport à `q^n`, ce que les auteurs jugent physique. |
-| Le facteur `k = 2 / (1 + sqrt(1 + 4 a R))`, avec `a = dt g n^2 / h^(7/3)` et `R = \|\|q°\|\|`, annule le résidu implicite en dimension 1 ou 2, est dans `]0, 1]` et garde la direction de `m` : pas d'inversion par rapport à `m` | dérivation recoupée | `xia2018friction` | RELECTURE D3 et note 3.6 | Déduction de l'éq. (34) dans le relevé, résidu nul vérifié par SymPy par le contradicteur pour `h > 0`, `dt >= 0`. |
-| Frottement semi-implicite de FullSWOF (Bristeau et Coussin) : `q^{n+1} = q* / (1 + g n^2 dt \|q^n\| / ((h^n)^{4/3} h^{n+1}))` en Manning, forme analogue en Darcy-Weisbach ; facteur dans `]0, 1]` | source consultée (formule) ; hypothèse (non-inversion, déduction immédiate de l'agent) | `delestre2014fullswof`, `fullswof2012arxiv`, `bristeau2001rr4282` | 2014 section 4.3.2 ; 2012 éq. (14) | Le rapport INRIA d'origine n'a pas été lu. |
-| L'« ancien implicite » et le fractionnement de Liang et Marche donnent une vitesse d'équilibre fausse ; le bornage relaxe vers zéro au lieu de l'équilibre ; Newton-Raphson de Xia 2017 en 2 à 3 itérations, moins de 10 % du temps des flux | source consultée | `xia2017srm`, `xia2018friction`, `liang2009marche`, `song2011friction`, `burguete2008friction` | Xia 2017 éq. (13) à (17), section 3, section 4.3, éq. (35) à (41) ; Xia et Liang 2018 section 1 | Le « 2 » du dénominateur de Liang et Marche est lu dans un PDF aux signes altérés. Les articles cités n'ont pas été lus (relevé indirect pour leur contenu propre). |
-| LISFLOOD-FP FV1 emploie un frottement de Manning implicite, formule non donnée ; WarpFlow un semi-implicite aux faces avec plancher de hauteur de frottement de 1e-3 m ; SERGHEI attribue des écarts en régime fluvial à la discrétisation décentrée du frottement | source consultée | `rehman2026lisflood83`, `backhaus2026warpflow`, `caviedes2023serghei` | 8.3 section 2.4 ; WarpFlow section 2.4 ; SERGHEI sections 2 et 4.1 | |
-| Le DG2 sur carte graphique perd en compétitivité sur bassin avec ruissellement à cause d'une restriction de pas liée au frottement sur lames minces, à lever par un frottement de type Xia et Liang (2018) | source consultée | `shaw2021lisflood` | résumé, conclusion | |
+| Closed-form implicit friction: with `m = q^n + dt A` and `tau = dt g n^2 (h^n)^{-7/3}`, `q^{n+1} = m (sqrt(1 + 4 tau \|m\|) - 1) / (2 tau \|m\|)` componentwise. Set `q^{n+1} = m` when the term is below 1e-10. The limit `dt -> infini` is the slope-friction equilibrium | source consulted | `xia2018friction` | Section 3.3, equations (21) to (37), including (34), and section 3.4 | Flow can reverse relative to `q^n` within a time step, which the authors consider physical. |
+| The factor `k = 2 / (1 + sqrt(1 + 4 a R))`, with `a = dt g n^2 / h^(7/3)` and `R = \|\|q°\|\|`, zeros the implicit residual in one or two dimensions, belongs to `]0, 1]`, and preserves the direction of `m`, so there is no reversal relative to `m` | cross-checked derivation | `xia2018friction` | RELECTURE D3 and note 3.6 | Derived from equation (34) in the survey. The independent reviewer verified the zero residual with SymPy for `h > 0` and `dt >= 0`. |
+| FullSWOF semi-implicit friction (Bristeau and Coussin): `q^{n+1} = q* / (1 + g n^2 dt \|q^n\| / ((h^n)^{4/3} h^{n+1}))` for Manning, with an analogous form for Darcy-Weisbach. The factor belongs to `]0, 1]` | source consulted | `delestre2014fullswof`, `fullswof2012arxiv`, `bristeau2001rr4282` | 2014 section 4.3.2 and 2012 equation (14) | The formula comes from the consulted sources. Non-reversal is an immediate inference by the agent and remains a hypothesis. The original INRIA report was not read. |
+| The earlier implicit method and Liang and Marche splitting give the wrong equilibrium velocity. Clipping relaxes towards zero instead of equilibrium. Xia 2017 Newton-Raphson converges in two to three iterations and takes under 10% of the flux computation time | source consulted | `xia2017srm`, `xia2018friction`, `liang2009marche`, `song2011friction`, `burguete2008friction` | Xia 2017 equations (13) to (17), section 3, section 4.3, and equations (35) to (41). Xia and Liang 2018 section 1 | The denominator's factor 2 for Liang and Marche comes from a PDF with corrupted signs. The original cited articles were not read, so their contents are indirect evidence. |
+| LISFLOOD-FP FV1 uses implicit Manning friction without giving the formula. WarpFlow uses a semi-implicit face treatment with a friction depth floor of 1e-3 m. SERGHEI attributes differences in subcritical flow to friction discretisation | source consulted | `rehman2026lisflood83`, `backhaus2026warpflow`, `caviedes2023serghei` | 8.3 Section 2.4; WarpFlow section 2.4; SERGHEI sections 2 and 4.1 | |
+| GPU DG2 loses competitiveness in a catchment with runoff because friction in thin layers restricts time steps. A friction treatment like Xia and Liang (2018) is suggested to remove the restriction | source consulted | `shaw2021lisflood` | summary, conclusion | |
 
-### 2.5. Convergence attendue
+### 2.5. Expected convergence
 
-| Affirmation | Statut | Clé(s) | Emplacement | Remarque |
+| Claim | Status | Key(s) | Location | Note |
 |---|---|---|---|---|
-| En norme L1, ordre 1 sur les ondes vraiment non linéaires (chocs) ; `p/(p+1)` sur un contact mobile avec diffusion numérique non nulle pour un schéma d'ordre p, donc 1/2 à l'ordre 1 ; taux mesurés de 0,49 à 0,515 (N = 41 à 321, CFL 0,8) ; coin : ordre 1 en L1, 1/2 en L-infini | source consultée | `banks2008convergence` | résumé, section 2, table 1, annexe A | |
-| Saint-Venant 1D : champs `u ± c` vraiment non linéaires ; en 2D s'ajoute le champ `u` linéairement dégénéré (vitesse transverse, traceur) | hypothèse | `delestre2014fullswof` | FullSWOF section 4 (trois valeurs propres en 2D) | Partiellement consulté : le caractère des champs n'a pas été vérifié à la source. |
-| Conséquence pour les essais : taux L1 proche de 1 sur h en 1D (Stoker, Ritter) ; taux asymptotique 1/2 pour un cisaillement ou un traceur en mouvement avec diffusion numérique non nulle en 2D avec HLL et HLLC d'ordre 1 | hypothèse | `banks2008convergence` | relevé du schéma 2D, section 8 | Déduction de l'agent. |
-| SERGHEI publie pour Ritter `L1(h) = 0,00396 m` à 1000 cellules et `0,00068 m` à 10 000, taux 0,6 puis 0,76, en norme non pondérée par la taille de maille | source consultée | `caviedes2023serghei` | table 3, éq. (A3) | Conversion de convention nécessaire avant comparaison. |
+| In L1, genuinely nonlinear waves (shocks) give first order. A moving contact with nonzero numerical diffusion gives `p/(p+1)` for a scheme of order p, hence 1/2 at first order. Measured rates range from 0.49 to 0.515 (N = 41 to 321, CFL 0.8). At a corner, the rate is 1 in L1 and 1/2 in L-infinity | source consulted | `banks2008convergence` | Abstract, section 2, table 1, appendix A | |
+| The `u ± c` fields of 1D Saint-Venant are genuinely nonlinear. In 2D, the linearly degenerate `u` field adds transverse velocity or tracer transport | hypothesis | `delestre2014fullswof` | FullSWOF section 4 (three eigenvalues in 2D) | The source was consulted in part. The character of the fields was not verified there. |
+| Expected test results: L1 rate near 1 for depth in 1D (Stoker, Ritter), and asymptotic rate 1/2 for moving shear or tracer with nonzero numerical diffusion in 2D using first-order HLL or HLLC | hypothesis | `banks2008convergence` | 2D scheme survey, section 8 | Agent deduction. |
+| SERGHEI reports Ritter `L1(h) = 0,00396 m` at 1,000 cells and `0,00068 m` at 10,000, with rates of 0.6 then 0.76, in a norm unweighted by cell size | source consulted | `caviedes2023serghei` | Table 3, equation (A3) | Convert the norm convention before comparing. |
 
-### 2.6. Simple précision
+### 2.6. Single precision
 
-| Affirmation | Statut | Clé(s) | Emplacement | Remarque |
+| Claim | Status | Key(s) | Location | Note |
 |---|---|---|---|---|
-| La parade publiée à la perte de précision en simple est le choix de la variable conservée (écart à une cote de référence), pas le passage en double | source consultée | `brodtkorb2019precision` | section 3, éq. (22) | |
-| La simple précision viole la conservation de la masse au niveau de l'arrondi, même sur fond plat ; avec sec et bathymétrie variable, l'erreur du schéma domine | source consultée | `brodtkorbsdgpu` | section 5.1, figure 9 | |
-| « single precision hardware is sufficiently accurate for real-world simulations » | relevé indirect | `brodtkorb2012single` | notice SINTEF | |
-| LISFLOOD-FP 8.3 : le FV1 CUDA en simple précision donne la même profondeur que le CPU sur 99,3 % des cellules retenues de l'Alzette (24 sorties horaires, plus de 1 cm d'eau dans au moins un calcul), RMSE 0,09 mm, écart maximal 5 mm ; vérifié contre le FV1 CPU double de 8.0 sur l'essai EA 4 | source consultée | `rehman2026lisflood83` | section 4, dont §4.3 et table 7 pour l'Alzette | |
-| WarpFlow : cœur en float32, float16 pour le stockage de diagnostics seulement ; les termes de flux et de frottement ne tolèrent pas la demi-précision ; une demande de double est rétrogradée sur GPU | source consultée | `backhaus2026warpflow` | section 3 | |
-| Codes en double précision : SERGHEI (« All results ... double-precision arithmetic ») et LISFLOOD-FP 8.0 (« configured with double precision for all calculations ») | source consultée | `caviedes2023serghei`, `shaw2021lisflood` | SERGHEI section 2 ; LISFLOOD-FP 8.0 | |
-| La parade « différences de fond par face précalculées » | hypothèse | aucune | relevé du schéma 2D, section 11 | Aucune source trouvée ; Xia et al. précalculent les cotes de fond aux faces pour une autre raison (coût, éq. 26). |
-| L'ulp de float32 vaut environ 3e-5 m à 256 m d'altitude, ordre du seuil de sec ; un essai de lac au repos à grande altitude en float32 est nécessaire | hypothèse | aucune | relevé du schéma 2D, section 11 | Calcul et recommandation de l'agent. |
+| The published way to mitigate single-precision loss is to conserve elevation relative to a reference level, while retaining single precision | source consulted | `brodtkorb2019precision` | Section 3, eq. (22) | |
+| Single precision violates mass conservation at the rounding-error level, even on a flat bed. With dry areas and variable bathymetry, scheme error dominates | source consulted | `brodtkorbsdgpu` | Section 5.1, figure 9 | |
+| « single precision hardware is sufficiently accurate for real-world simulations » | indirect evidence | `brodtkorb2012single` | SINTEF record | |
+| LISFLOOD-FP 8.3 single-precision CUDA FV1 matches CPU depth in 99.3% of selected Alzette cells (24 hourly outputs, at least one run with over 1 cm of water). RMSE 0.09 mm, maximum difference 5 mm. Checked against 8.0 double-precision CPU FV1 on EA 4 | source consulted | `rehman2026lisflood83` | Section 4, including section 4.3 and table 7 for Alzette | |
+| WarpFlow uses float32 in the core and float16 only for diagnostic storage. Flux and friction terms cannot tolerate half precision. Double-precision requests are downgraded on the GPU | source consulted | `backhaus2026warpflow` | Section 3 | |
+| Double-precision codes include SERGHEI (“All results ... double-precision arithmetic”) and LISFLOOD-FP 8.0 (“configured with double precision for all calculations”) | source consulted | `caviedes2023serghei`, `shaw2021lisflood` | SERGHEI Section 2; LISFLOOD-FP 8.0 | |
+| Proposed mitigation: precompute bed differences at each face | hypothesis | None | 2D scheme survey, section 11 | No source was found. Xia et al. precompute face bed elevations to reduce cost (equation 26). |
+| A float32 ulp is about 3e-5 m at 256 m elevation, comparable with the dry threshold. Test a high-elevation lake at rest in float32 | hypothesis | None | 2D scheme survey, section 11 | Agent calculation and recommendation. |
 
-### 2.7. Performance publiée des codes sur carte graphique
+### 2.7. Published GPU performance
 
-| Affirmation | Statut | Clé(s) | Emplacement | Remarque |
+| Claim | Status | Key(s) | Location | Note |
 |---|---|---|---|---|
-| LISFLOOD-FP 8.3 FV1 (HLL) : Alzette (juillet 2021) à 10 m, 2440 x 4362 = 10 643 280 mailles dont 4 677 444 dans le bassin (soit 56 % de mailles NoData), 24 h simulées en 9,4 min sur une A100 (105 min en 8.2), 182 412 pas, simple précision ; M1 Max 33 min ; essai EA 4 : 4950 millions de mises à jour par seconde à 8 millions de mailles (A100), 1740 millions (M1 Max) | source consultée | `rehman2026lisflood83` | résumé, section 2.4, section 4 | Seul résultat publié lu qui atteint dix millions de mailles et 24 h en moins de 15 min avec un schéma de Godunov. |
-| Débits déduits pour LISFLOOD-FP 8.3 : environ 3,4e9 mises à jour par seconde en comptant toutes les mailles, 1,5e9 en ne comptant que le bassin ; le cap CAP-1 demande environ 2,0e9 mises à jour par seconde sur des mailles toutes actives avec un pas moyen de 0,47 s | hypothèse | `rehman2026lisflood83` | relevé du schéma 2D, section 10, « Lecture pour CAP-1 » | Calcul de l'agent à partir des chiffres publiés. |
-| WarpFlow v1.0 : Dresde, pluie centennale d'une heure, fenêtre de 2 h, 2 m, environ 1,66e8 mailles dont 9,1e7 de terrain, environ 14,4 min sur une RTX 4080 (15,4 h sur 24 fils CPU) ; 5 m en 51,68 s ; débit cœur 6,22 Gcells/s (dense) et 6,11 Gcells/s (tuiles) sur 99 959 004 mailles mouillées à pas fixe ; simple précision, tuiles sèches sautées, schéma non capteur de chocs | source consultée | `backhaus2026warpflow` | résumé, section 2.4, section 3, section 6.2, table 10 | Prépublication non encore relue par les pairs ; un rapporteur demande la comparaison à ACC et à un FV1 capteur de chocs, l'autre note l'absence de validation sur observations urbaines. |
-| SERGHEI-SWE v1.0 : double précision ; Malpasset à 10 m, une A100 environ 6,5 fois un nœud CPU de JUWELS, RTX 3070 2,2 fois ; rupture circulaire à 64, 256 et 552 millions de mailles, 552 millions en 95,4 s sur 128 cartes graphiques, bonne mise à l'échelle forte jusqu'à 64 A100 pour 256 millions ; pas de débit en mailles par seconde publié | source consultée | `caviedes2023serghei` | sections 2 et 7 | |
-| TRITON : Harvey à 10 m, environ 68 millions de mailles, 10 jours en moins de 30 min sur plusieurs V100 de Summit ; précision non indiquée ; valeurs de la métrique BLUPS non lues dans le texte | source consultée | `moraleshernandez2021triton` | section 2 et essais | |
-| LISFLOOD-FP 8.0 : double précision, V100, GPU 2,5 à 4 fois 16 cœurs CPU au-delà d'un million d'éléments | source consultée | `shaw2021lisflood` | sections 1, 2.2, 3 | |
-| HiPIMS : Eden à 5 m, 100 millions de mailles, 96 h en 37,5 h sur 8 Tesla K80 ; à 10 m, 25 millions de mailles en 4,5 h ; précision non relevée | source consultée | `xia2019hipims` | section 5.3, table 5 | |
-| Inunda (inertie locale) : 1,2 million de mailles à 10 m, 6 jours, 949 079 pas en 254 s sur A100 (environ 3700 pas par seconde, soit environ 4,5e9 mises à jour par seconde) ; Blackwell 3,1 fois l'A100 ; précision non indiquée | source consultée (chiffres publiés) ; hypothèse (débit en mises à jour, calcul de l'agent) | `li2026inunda` | sections 2 et 3 | |
-| RIM2D (inertie locale) : Tesla P100, plus de 100 fois plus rapide que le temps réel sur environ 26 km² et plus d'un million de mailles | source consultée | `rim2d2024frontiers` | texte de l'article | |
-| LISFLOOD-FP 8.2 : grille uniforme de départ jusqu'à 16,8 millions de mailles sur A100 80 Go, accélérations de 1,2 à 4,5 par l'adaptation ; temps absolus non relevés | source consultée | `chowdhury2025lisflood82` | article GMD | |
-| Coût et gain chiffrés d'un MUSCL-FV2 sur carte graphique | hypothèse | aucune | relevé du schéma 2D, section 12 | Non trouvé dans les sources lues ; 8.3 cite FV2 sans chiffre. DG2 « 4 à 12 fois plus lent par élément » qu'un FV1 : relevé indirect (`kesserwani2020sharifian`, cité par `shaw2021lisflood`). |
+| LISFLOOD-FP 8.3 FV1 (HLL): Alzette July 2021 at 10 m, 2,440 x 4,362 = 10,643,280 cells, 4,677,444 in the catchment (56% NoData), 24 h simulated in 9.4 min on one A100 (105 min in 8.2), 182,412 time steps in single precision. M1 Max: 33 min. EA 4: 4,950 million updates per second at 8 million cells (A100), 1,740 million (M1 Max) | source consulted | `rehman2026lisflood83` | Abstract, section 2.4, and section 4 | Only published result consulted that reaches ten million cells and simulates 24 h in under 15 min with a Godunov scheme. |
+| Derived rates for LISFLOOD-FP 8.3 are about 3.4e9 updates per second counting all cells and 1.5e9 counting the catchment only. CAP-1 requires about 2.0e9 updates per second with all cells active and a mean time step of 0.47 s | hypothesis | `rehman2026lisflood83` | 2D scheme survey, section 10, “Lecture pour CAP-1” | Agent calculation from published values. |
+| WarpFlow v1.0: Dresden, one-hour 100-year rainfall, two-hour window, 2 m, about 1.66e8 cells including 9.1e7 terrain cells, about 14.4 min on an RTX 4080 (15.4 h on 24 CPU threads). At 5 m, 51.68 s. Core rates of 6.22 Gcells/s (dense) and 6.11 Gcells/s (tiled) over 99,959,004 wet cells at fixed time step. Single precision, dry tiles skipped, scheme without shock capturing | source consulted | `backhaus2026warpflow` | Abstract, sections 2.4, 3, and 6.2, and table 10 | Preprint still under peer review. One reviewer requests a comparison with ACC and a shock-capturing FV1 scheme. The other notes missing validation against urban observations. |
+| SERGHEI-SWE v1.0 uses double precision. For Malpasset at 10 m, one A100 runs at about 6.5 times a JUWELS CPU node and one RTX 3070 at 2.2 times. Circular dam break benchmarks at 64, 256, and 552 million cells include 552 million in 95.4 s on 128 GPUs, with good strong scaling up to 64 A100 GPUs for 256 million cells. No cell throughput is published | source consulted | `caviedes2023serghei` | sections 2 and 7 | |
+| TRITON: Harvey at 10 m, about 68 million cells, ten days simulated in under 30 min on multiple Summit V100 GPUs. Floating-point precision is unspecified and BLUPS figures were not found in the text | source consulted | `moraleshernandez2021triton` | Section 2 and experiments | |
+| LISFLOOD-FP 8.0 uses double precision. On more than one million elements, a V100 is 2.5 to 4 times faster than 16 CPU cores | source consulted | `shaw2021lisflood` | sections 1, 2.2, 3 | |
+| HiPIMS: Eden at 5 m, 100 million cells, 96 h simulated in 37.5 h on eight Tesla K80 GPUs. At 10 m, 25 million cells in 4.5 h. Precision not recorded | source consulted | `xia2019hipims` | Section 5.3, table 5 | |
+| Inunda (local inertia): 1.2 million cells at 10 m, six days, 949,079 time steps in 254 s on A100 (about 3,700 steps/s or 4.5e9 updates/s). Blackwell was 3.1 times faster than A100. Precision was unspecified | source consulted | `li2026inunda` | sections 2 and 3 | The published figures were consulted directly. The rate in updates per second is a hypothesis calculated by the agent. |
+| RIM2D (local inertia): Tesla P100, more than 100 times faster than real time on about 26 km² and more than one million cells | source consulted | `rim2d2024frontiers` | text of the article | |
+| LISFLOOD-FP 8.2: initial uniform grid of up to 16.8 million cells on an 80 GB A100. Adaptation gives speedups of 1.2 to 4.5. Absolute times were not recorded | source consulted | `chowdhury2025lisflood82` | GMD article | |
+| Quantified cost and benefit of a GPU MUSCL-FV2 scheme | hypothesis | None | 2D scheme survey, section 12 | No figure was found. Version 8.3 mentions FV2 without quantifying it. DG2 is reported as 4 to 12 times slower per element than FV1, based on indirect evidence (`kesserwani2020sharifian`, cited by `shaw2021lisflood`). |
 
-### 2.8. Licences des codes tiers
+### 2.8. Third-party code licences
 
-| Affirmation | Statut | Clé(s) | Emplacement | Remarque |
+| Claim | Status | Key(s) | Location | Note |
 |---|---|---|---|---|
-| SERGHEI-SWE : BSD 3 clauses | source consultée | `serghei2025code`, `caviedes2023serghei` | fichier LICENSE ; disponibilité du code de l'article | Les archives Zenodo portent « other-open », le fichier LICENSE fait foi. |
-| TRITON : BSD 3 clauses | source consultée | `triton2026code` | fichier LICENSE de 2.1.1 | Le relevé du schéma 2D ne l'avait qu'en relevé indirect (table 1 de SERGHEI). |
-| LISFLOOD-FP : GPL v3 selon les articles 8.0 et 8.3 ; GPL-2.0 selon les métadonnées Zenodo de 8.3 ; BSD selon la table 1 de SERGHEI | source consultée (articles et métadonnées) ; relevé indirect (table de SERGHEI) | `shaw2021lisflood`, `rehman2026lisflood83`, `lisfloodfp2026zenodo`, `caviedes2023serghei` | 8.0 ; 8.3 disponibilité du code ; notice Zenodo 13121119 | Contradiction non résolue : le fichier LICENSE n'a pas été lu. |
-| TELEMAC-MASCARET : GPL v3 | source consultée | `telemac2026code` | LICENSE.txt de v9.1.2 | |
-| ANUGA : Apache 2.0 | source consultée | `anuga2026code` | LICENSE.txt de 4.2.0 | |
-| GeoClaw : BSD 3 clauses | source consultée | `clawpack2026geoclaw` | LICENSE de v5.15.0 | Le relevé des couplages l'avait en « licence non vérifiée ». |
-| Basilisk : GPL v3 | source consultée | `basilisksdcode` | `src/COPYING` | Le relevé des couplages l'avait en « licence non vérifiée » ; la note sur les modèles locaux garde la licence de Basilisk en question ouverte (L9). |
-| FullSWOF : CeCILL-V2 | source consultée (article) | `delestre2014fullswof` | section 5 | Fichier LICENSE non lu (sources officielles inaccessibles). |
-| WarpFlow : AGPL v3 | source consultée | `backhaus2026warpflow` | disponibilité du code | |
-| SWASHES (paquet PyPI) : CECILL-2.0 déclarée | source consultée (métadonnées) | `swashes2025pypi` | métadonnées PyPI | |
-| DiffSWE2d, Inunda, HiPIMS, RIM2D : licence non relevée | hypothèse | `xu2026diffswe`, `li2026inunda`, `xia2019hipims`, `rim2d2024frontiers` | | Rien n'a été lu sur leur licence. |
-| Iber : aucune licence de code ouverte trouvée | relevé indirect | `iber-sd` | recherche web | |
+| SERGHEI-SWE: BSD 3-Clause | source consulted | `serghei2025code`, `caviedes2023serghei` | LICENSE file and paper's code availability section | Zenodo archives say “other-open”. The LICENSE file governs. |
+| TRITON: BSD 3-Clause | source consulted | `triton2026code` | Version 2.1.1 LICENSE file | The 2D scheme survey had only indirect evidence from SERGHEI table 1. |
+| LISFLOOD-FP: GPL v3 in the 8.0 and 8.3 papers, GPL-2.0 in the 8.3 Zenodo metadata, and BSD in SERGHEI table 1 | source consulted | `shaw2021lisflood`, `rehman2026lisflood83`, `lisfloodfp2026zenodo`, `caviedes2023serghei` | Version 8.0, version 8.3 code availability, and Zenodo record 13121119 | The conflict remains unresolved because the LICENSE file has not been read. The articles and metadata were consulted directly. The SERGHEI table is indirect evidence. |
+| TELEMAC-MASCARET: GPL v3 | source consulted | `telemac2026code` | LICENSE.txt of v9.1.2 | |
+| ANUGA: Apache 2.0 | source consulted | `anuga2026code` | LICENSE.txt of 4.2.0 | |
+| GeoClaw: BSD 3-Clause | source consulted | `clawpack2026geoclaw` | Version 5.15.0 LICENSE file | The coupling survey treated the licence as unverified. |
+| Basilisk: GPL v3 | source consulted | `basilisksdcode` | `src/COPYING` | The coupling survey treated the licence as unverified. It remains open in the local models note (L9). |
+| FullSWOF: CeCILL-V2 | source consulted | `delestre2014fullswof` | Section 5 | Unread LICENSE file (official sources inaccessible). This status refers to the article. |
+| WarpFlow: AGPL v3 | source consulted | `backhaus2026warpflow` | Code availability | |
+| SWASHES (PyPI package): CECILL-2.0 declared | source consulted | `swashes2025pypi` | PyPI metadata | This status refers to the package metadata. |
+| DiffSWE2d, Inunda, HiPIMS, RIM2D: licence not recorded | hypothesis | `xu2026diffswe`, `li2026inunda`, `xia2019hipims`, `rim2d2024frontiers` | | No licence text was consulted. |
+| Iber: no open-source licence found | indirect evidence | `iber-sd` | web search | |
 
-### 2.9. Cas de validation
+### 2.9. Validation cases
 
-| Affirmation | Statut | Clé(s) | Emplacement | Remarque |
+| Claim | Status | Key(s) | Location | Note |
 |---|---|---|---|---|
-| Liste exacte des solutions de SWASHES v7 (bosses, MacDonald et variantes, ruptures de Stoker, Ritter et Dressler, oscillations de Thacker et de Sampson) ; Dressler est une solution approchée au premier ordre | source consultée | `delestre2013swashes` | tables 1 et 3, titres de section, section 4.1.3 | |
-| Paramètres de Stoker et Ritter : `h_L = 0,005 m` sur [0, 10] m, rupture à 5 m, comparaison à 6 s, `h_R = 0,001 m` puis 0 | source consultée | `delestre2013swashes` | sections 4.1.1 et 4.1.2 | Lus par le contradicteur (LECTURES). |
-| Plan incliné de Chen et Noelle : `z = -alpha x / 100` sur [0, 3] m, `u = 0,5` m/s, 50 mailles, t = 10 s ; `h = 0,02` m avec alpha de 16 à 21 (rapport), variante mince `h0 = 0,004` m (version publiée) | source consultée | `chen2017reconstruction` | IGPM 440 section 5, éq. (5.1), (5.2) ; version publiée section 5.3, figure 7 | |
-| Plan incliné de Delestre et al. : L = 10 m, `h0 = 0,02` m, `q0 = 0,01` m²/s, `dx = 0,1` m, pentes de 5 % et de 13 % à 18 % | source consultée | `delestre2012limitation` | section 3, éq. (10) | |
-| Malpasset : 2600 éléments, Manning 0,033, 17 points de police et 9 sondes du modèle physique au 1/400 ; écarts entre reconstructions (0,04 à 0,14 m) très inférieurs à l'écart aux mesures (RMSD de 3,0 à 4,0 m) | source consultée | `chen2017reconstruction` | IGPM 440 section 5.6, tables 1 à 3 | TELEMAC fournit aussi une table écrite des points P6 à P14 (`telemac2026code`). |
+| The full SWASHES v7 list includes bumps, MacDonald and variants, Stoker, Ritter, and Dressler dam breaks, and Thacker and Sampson oscillations. Dressler is a first-order approximate solution | source consulted | `delestre2013swashes` | tables 1 and 3, section titles, section 4.1.3 | |
+| Stoker and Ritter parameters: `h_L = 0,005 m` on [0, 10] m, dam break at 5 m, comparison at 6 s, `h_R = 0,001 m` and then 0 | source consulted | `delestre2013swashes` | Sections 4.1.1 and 4.1.2 | Read by the independent reviewer (LECTURES). |
+| Chen and Noelle's plane: `z = -alpha x / 100` on [0, 3] m, `u = 0,5` m/s, 50 cells, t = 10 s. `h = 0,02` m with alpha from 16 to 21 in the report, and thin-layer variant `h0 = 0,004` m in the published paper | source consulted | `chen2017reconstruction` | IGPM 440 section 5, equations (5.1) and (5.2). Published section 5.3, figure 7 | |
+| Delestre et al.'s plane: L = 10 m, `h0 = 0,02` m, `q0 = 0,01` m²/s, `dx = 0,1` m, slopes of 5% and 13% to 18% | source consulted | `delestre2012limitation` | Section 3, eq. (10) | |
+| Malpasset: 2,600 elements, Manning 0.033, 17 police survey points, and nine gauges in the 1:400 physical model. Differences between reconstructions (0.04 to 0.14 m) are much smaller than differences from measurements (RMSD 3.0 to 4.0 m) | source consulted | `chen2017reconstruction` | IGPM 440 section 5.6, tables 1 to 3 | TELEMAC also supplies a table listing points P6 to P14 (`telemac2026code`). |
 
-### 2.10. Affirmations de l'analyse initiale corrigées par les relevés
+### 2.10. Corrections to the initial analysis
 
-L'analyse de conception initiale, qui n'est pas versée au dépôt, portait des affirmations de mémoire ; le relevé du schéma 2D les a confrontées aux sources. Chaque point garde le statut de ce qui le corrige.
+The original design analysis remains outside the repository and made some claims from memory. The 2D scheme survey checked them against the sources. Each correction keeps its evidence status.
 
-1. « CFL inférieure ou égale à 0,5, condition de positivité avec reconstruction hydrostatique » : inexact tel quel. Audusse et al. énoncent une condition par interface sans facteur 1/2 (proposition 2.2, source consultée) ; le 1/2 dépend du flux ; en 2D, les preuves consultées sont en somme sur les directions (source consultée) ; FullSWOF emploie C = 1 en 1D et C = 0,5 en 2D à l'ordre 1 (source consultée). Pour le HLL du projet, la limite 0,5 sur les vitesses de face est une dérivation recoupée (D1).
-2. « HLLC est le choix le plus courant des codes récents » : non établi. Parmi les codes lus, seuls HiPIMS et DiffSWE2d l'emploient (source consultée).
-3. HLLC « à vitesses d'Einfeldt » : la formulation de Toro reprise par Xia et al. emploie l'approximation à deux détentes et les vitesses de lit sec `u ± 2c` (source consultée).
-4. Tableau des codes, LISFLOOD-FP 8.0 : confirmé (GPL v3, DG2 4 à 12 fois plus coûteux par élément mais valant une grille 2 à 4 fois plus fine, GPU 2,5 à 4 fois 16 cœurs au-delà du million ; source consultée, sauf le facteur 4 à 12 qui est un relevé indirect). À ajouter : 8.0 calcule en double, 8.1 à 8.3 en simple sur GPU ; 8.1 porte ACC sur GPU, pas un FV2 ; la table 1 de SERGHEI attribue à tort une licence BSD à LISFLOOD-FP 8.0 (source consultée).
-5. FullSWOF « flux HLL et MUSCL ; CeCILL » : confirmé (HLL par défaut parmi plusieurs flux ; MUSCL et ENO ; CeCILL-V2 ; source consultée). À ajouter : le frottement semi-implicite existe en Manning et en Darcy-Weisbach.
-6. Limite de Delestre et al. « lames minces sur forte pente où la marche de fond dépasse la hauteur d'eau » : confirmé, c'est le critère (9) (source consultée). Mais la fraction de gravité perdue existe aussi en régime entièrement mouillé (`1 - r/2`, Chen et Noelle éq. 5.7 ; source consultée et dérivation recoupée) : Chen et Noelle ne corrigent que le régime partiellement mouillé. Parmi les reconstructions examinées, seule la SRM de Xia et al. capte toute la gravité aux faces intérieures pour une hauteur uniforme active sur un plan (déduction de l'agent recoupée par le calcul du contradicteur : dérivation recoupée ; pas une phrase des auteurs).
-7. Chen et Noelle (2017) : référence confirmée (SIAM J. Numer. Anal. 55(2), 758-784), mais le titre publié est « A New Hydrostatic Reconstruction Scheme Based on Subcell Reconstructions » ; la version IGPM 440 de 2015 porte un autre titre (source consultée).
-8. Dressler « SWASHES section 4.1.3, solution approchée » : confirmé. Malpasset, Manning 0,033 et modèle au 1/400 avec sondes : confirmé par Chen et Noelle, section 5.6 (source consultée).
-9. « Sec et mouillé : la CFL de positivité suffit en ordre 1 » : à nuancer pour le cap GPU, car les codes rapides (LISFLOOD-FP 8.3, WarpFlow) calculent en simple précision ; Brodtkorb et al. montrent que la simple précision viole la conservation de la masse au niveau de l'arrondi, et la formulation en écart à une référence est la parade publiée (source consultée).
-10. Cap CAP-1 : la prépublication de LISFLOOD-FP 8.3 existe (egusphere-2026-6299) ; chiffres exacts : 10 643 280 mailles dont 4 677 444 actives, 24 h en 9,4 min sur A100, simple précision, FV1 HLL. WarpFlow annonce 166 millions de mailles (91 millions de terrain) pour 2 h en 14,4 min sur RTX 4080, avec un schéma non capteur de chocs critiqué par les rapporteurs (source consultée).
+1. “CFL at most 0.5 is the positivity condition for hydrostatic reconstruction.” Audusse et al. specify a per-interface condition with no factor of 1/2 (proposition 2.2, source consulted). The factor depends on the flux. The 2D proofs consulted sum over directions, and first-order FullSWOF uses C = 1 in 1D and C = 0.5 in 2D (source consulted). For the project's HLL flux, the 0.5 limit on face wave speeds is a cross-checked derivation (D1).
+2. “HLLC is the most common choice in recent codes.” The survey does not establish this. Among the codes examined, only HiPIMS and DiffSWE2d use it (source consulted).
+3. “HLLC with Einfeldt speeds.” The Toro formulation used by Xia et al. uses the two-rarefaction approximation and dry-bed speeds `u ± 2c` (source consulted).
+4. The LISFLOOD-FP 8.0 table is confirmed: GPL v3, DG2 costs 4 to 12 times as much per element but is equivalent to a grid 2 to 4 times finer, and the GPU is 2.5 to 4 times faster than 16 cores beyond one million elements (source consulted, except the 4 to 12 factor, which is indirect evidence). Version 8.0 uses double precision, and 8.1 to 8.3 use single precision on the GPU. Version 8.1 ports ACC to the GPU, rather than FV2. SERGHEI table 1 incorrectly lists LISFLOOD-FP 8.0 as BSD (source consulted).
+5. “FullSWOF uses HLL and MUSCL and is licensed under CeCILL.” Confirmed. HLL is the default among several fluxes, MUSCL and ENO are supported, and the licence is CeCILL-V2 (source consulted). Semi-implicit friction is available with both Manning and Darcy-Weisbach.
+6. Delestre et al.'s limitation for thin sheets on steep slopes where the bed step exceeds water depth is criterion (9) (source consulted). Loss of the gravity contribution also occurs in fully wet flow (`1 - r/2`, Chen and Noelle equation 5.7, source consulted and cross-checked derivation). Chen and Noelle correct only the partly wet regime. Among the reconstructions examined, only the Xia et al. SRM captures the full gravity contribution at interior faces for active uniform-depth flow on a plane. The agent derived this and the independent reviewer cross-checked it. It is not a statement by the authors.
+7. The Chen and Noelle (2017) citation is confirmed (SIAM J. Numer. Anal. 55(2), 758-784). The published title is “A New Hydrostatic Reconstruction Scheme Based on Subcell Reconstructions”. IGPM 440 from 2015 has a different title (source consulted).
+8. The Dressler solution is approximate and appears in SWASHES section 4.1.3. Chen and Noelle confirm Malpasset's Manning coefficient of 0.033 and the 1:400 physical model with gauges in section 5.6 (source consulted).
+9. “The positivity CFL condition suffices at first order for wetting and drying.” The GPU target requires a precision caveat. Fast codes such as LISFLOOD-FP 8.3 and WarpFlow use single precision. Brodtkorb et al. show this violates mass conservation at the rounding-error level, and the published mitigation is to use a deviation from a reference level (source consulted).
+10. CAP-1: the LISFLOOD-FP 8.3 preprint (egusphere-2026-6299) reports 10,643,280 cells, including 4,677,444 active cells, with 24 h simulated in 9.4 min on A100 using single-precision FV1 HLL. WarpFlow reports 166 million cells (91 million terrain cells), with 2 h simulated in 14.4 min on RTX 4080 using a scheme without shock capturing that reviewers criticised (source consulted).
 
 ---
 
-## Partie 3. Sources fermées ou non lues
+## Part 3. Inaccessible or unread sources
 
-| Source | Ce qui a été tenté | Ce qui en dépend |
+| Source | Access attempt | Affected claims |
 |---|---|---|
-| Audusse et al. (2004), copie de FU Berlin sur core.ac.uk (https://core.ac.uk/download/267950648.pdf) | défi Cloudflare, refusé | Rien : la version publiée a été lue par le contradicteur sur la copie UCSC et la copie indexée de FU Berlin. |
-| Audusse et Bristeau (2005), HAL inria-00070738 (`audusse2005bristeau`) | protection anti-robots | Aucune affirmation de la partie 2 ; la référence reste une hypothèse. |
-| Livre de Bouchut (2004) (`bouchut2004book`) | non accessible | Aucune affirmation de la partie 2. |
-| Livre de Toro (2001) (`toro2001shock`) | seule la notice de l'éditeur a été lue | La formulation HLLC repose sur Xia et al., leur thèse et Liang et al., pas sur le livre. |
-| Articles originaux du HLLC (`toro1994hllc`, `toro2019hllc`) | non ouverts | L'origine du HLLC reste un relevé indirect. |
-| Rapport INRIA RR-4282 de Bristeau et Coussin (`bristeau2001rr4282`) | HAL refusé | La formule du frottement semi-implicite est lue chez FullSWOF seulement. |
-| Thèse de Delestre (2010), https://theses.hal.science/tel-00587197/document | protection anti-robots | Aucune affirmation de la partie 2. |
-| Version publiée de Chen et Noelle, copie de Tsinghua | ouverte par fragments indexés (LECTURES), sans réponse en accès direct (RELECTURE) ; le PDF de RWTH a servi | Les numéros de la version publiée reposent sur ces deux accès partiels ; les équations de fraction (5.5) à (5.8) ne sont relevées que dans le rapport IGPM 440. |
-| Xia et al. (2017), PDF de l'éditeur (https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/2016WR020055 et https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1002/2016WR020055), notice Newcastle https://eprints.ncl.ac.uk/237772, dépôt Loughborough https://dspace.lboro.ac.uk/dspace-jspui/handle/2134/34197 | page HTML au lieu du PDF, absence de réponse, erreur 403 | Contourné par le dépôt figshare de Loughborough et par le HTML de l'éditeur avec la thèse ; le signe de l'éq. (29) est lu dans l'article de 2018. |
-| Bouchut et Morales de Luna (2010), accès direct à la copie d'auteur | échec de l'accès direct, pages indexées lues | Les calculs de fraction du contradicteur sur ce schéma. |
-| Démonstration de la positivité de Berthon et Foucher dans le PDF `hydrostatic_upwind.pdf` | omise par les auteurs dans cette version | La positivité de ce schéma repose sur l'énoncé du théorème 1 et sur l'autre PDF (`upwind_hydro.pdf`) ; la correspondance des deux PDF avec l'article publié n'est pas établie. |
-| TRITON, manuscrit chez l'éditeur (https://www.sciencedirect.com/science/article/am/pii/S1364815221000773) | page HTML au lieu du manuscrit | Contourné par OSTI ; la précision flottante et les valeurs BLUPS ne sont pas relevées. |
-| Réponse des auteurs de WarpFlow aux rapporteurs (pièce jointe AC1) | non lue | La portée des premiers bancs comparatifs avec LISFLOOD-FP 8.3 annoncés par les auteurs. |
-| Sources officielles de FullSWOF_2D et site de SWASHES (idpoisson.fr en HTTP 503, sourcesup.renater.fr sans réponse, Software Heritage refusé) | 29 décembre 2026 | FullSWOF écarté comme oracle ; fichier LICENSE de FullSWOF non lu ; SWASHES disponible seulement par un paquet tiers. |
-| Fichier LICENSE de LISFLOOD-FP 8.3 | non lu | La contradiction de licence de la partie 2.8. |
-| Dépôt `serghei-model/serghei-tests` (404 sans authentification) et contenu de l'archive Zenodo 7041392 (aperçu sans réponse) | 29 décembre 2026 | Les entrées exactes du cas de Ritter de SERGHEI ; la compatibilité des cas de la v1.0 avec la v2.1.0. |
-| Livre et articles cités par Xia et al. sur le frottement (Song et al. 2011, Liang et Marche 2009, Burguete et al. 2008) | non ouverts | Leur analyse repose sur la lecture qu'en font Xia et al. |
-| Dépôts bloqués pour les couplages : mediaTUM, theses.hal.science, portal.fis.tum.de, PubMed Central (pages anti-robots), ascelibrary.com, esaim-m2an.org, core.ac.uk (erreur 403), sedhyd.org (404) | 29 décembre 2026 | Thèses de Mintgen, Zeng et Espinosa Pelaez, article de Choudhary et al., couplage TELEMAC 2D-3D, cas du barrage de Garrison : voir `docs/science/couplages-etat-de-l-art.md`. |
-| Affirmations S12 et S19 de la note sur les modèles locaux | tirées de l'analyse de conception, non versée au dépôt | Coûts estimés, limites de SPH, condition de validité d'une interface à sens unique : hypothèses. |
+| Audusse et al. (2004), FU Berlin copy on core.ac.uk (https://core.ac.uk/download/267950648.pdf) | Cloudflare challenge denied access | The independent reviewer read the published version via the UCSC copy and the indexed FU Berlin copy |
+| Audusse and Bristeau (2005), HAL inria-00070738 (`audusse2005bristeau`) | Bot protection | No claim in part 2 depends on it. The reference remains a hypothesis |
+| Bouchut's 2004 book (`bouchut2004book`) | Inaccessible | No claim in part 2 depends on it |
+| Toro's 2001 book (`toro2001shock`) | Read the publisher's record only | HLLC is sourced to Xia et al., their thesis, and Liang et al. |
+| Original HLLC papers (`toro1994hllc`, `toro2019hllc`) | Unread | The origin of HLLC remains indirect evidence |
+| Bristeau and Coussin INRIA report RR-4282 (`bristeau2001rr4282`) | HAL denied access | The semi-implicit friction formula was read in FullSWOF only |
+| Delestre's thesis (2010), https://theses.hal.science/tel-00587197/document | Bot protection | No claim in part 2 depends on it |
+| Chen and Noelle, published version, Tsinghua copy | Indexed fragments available (LECTURES), no response to direct access (RELECTURE). The RWTH PDF was used | Published equation numbers rely on the two partial sources. Fraction equations (5.5) to (5.8) are recorded only from IGPM 440 |
+| Xia et al. (2017), publisher PDF (https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/2016WR020055 and https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1002/2016WR020055), Newcastle record https://eprints.ncl.ac.uk/237772, Loughborough repository https://dspace.lboro.ac.uk/dspace-jspui/handle/2134/34197 | HTML page instead of PDF, no response, HTTP 403 | Used Loughborough's figshare repository, the publisher's HTML, and the thesis. The sign of equation (29) comes from the 2018 paper |
+| Bouchut and Morales de Luna (2010), author copy | Direct access failed. Indexed pages were read | The independent reviewer's fraction calculations for this scheme |
+| Berthon and Foucher positivity proof in `hydrostatic_upwind.pdf` | Omitted by the authors in this version | Positivity rests on the statement of theorem 1 and on `upwind_hydro.pdf`. The correspondence between the two PDFs and the published paper is unverified |
+| TRITON manuscript at the publisher (https://www.sciencedirect.com/science/article/am/pii/S1364815221000773) | HTML page instead of manuscript | Used OSTI. Floating-point precision and BLUPS figures were not recorded |
+| WarpFlow authors' response to reviewers (supplement AC1) | Unread | Scope of the initial comparisons with LISFLOOD-FP 8.3 announced by the authors |
+| Official FullSWOF_2D source and SWASHES site (HTTP 503 from idpoisson.fr, no response from sourcesup.renater.fr, Software Heritage denied access) | 29 December 2026 | FullSWOF was ruled out as a reference solver and its LICENSE file was unread. SWASHES was available only as a third-party package |
+| LISFLOOD-FP 8.3 LICENSE file | Unread | Licence conflict in part 2.8 |
+| Repository `serghei-model/serghei-tests` (404 without authentication) and Zenodo archive 7041392 contents (no response to preview) | 29 December 2026 | Exact inputs for SERGHEI's Ritter case and compatibility of cases from v1.0 with v2.1.0 |
+| Book and papers cited by Xia et al. on friction (Song et al. 2011, Liang and Marche 2009, Burguete et al. 2008) | Unread | The analysis relies on Xia et al.'s account |
+| Repositories blocked for coupling sources: mediaTUM, theses.hal.science, portal.fis.tum.de, PubMed Central (bot protection), ascelibrary.com, esaim-m2an.org, core.ac.uk (HTTP 403), and sedhyd.org (404) | 29 December 2026 | Theses by Mintgen, Zeng, and Espinosa Pelaez, Choudhary et al., TELEMAC 2D-3D coupling, and the Garrison dam case. See `docs/science/couplages-etat-de-l-art.md` |
+| Claims S12 and S19 in the local models note | Taken from the design analysis kept outside Git | Estimated costs, SPH limits, and validity criterion for a one-way interface remain hypotheses |
 
-Vérification : compilée par un agent (Claude Opus) le 29 décembre 2026 à partir de relevés faits à la source par des agents et des lectures du contradicteur (autre fournisseur) ; non relue par un humain. Mise à jour par Codex pour les hypothèses relatives aux bords. Pour cette reprise, second fournisseur : non disponible (V4). Nouvelle vérification indépendante en attente.
+Verification: An agent (Claude Opus) compiled this on 29 December 2026 from source notes gathered by agents and reading notes from an independent reviewer using another provider. No human review was performed. Codex updated the boundary hypotheses. The second provider was unavailable for this update (V4). A further independent review is pending.

@@ -1,174 +1,172 @@
-# Fiche de modèle : Saint-Venant 1D et emboîtement à sens unique
+# Saint-Venant 1D model and one-way nesting
 
-| Élément | Valeur |
+| Item | Specification |
 |---|---|
-| Modèle | Écoulement à surface libre le long d'un bief, une dimension, sections en travers quelconques, pression hydrostatique |
-| Lignes du produit | F-1D-001 et F-1D-002 ([PRODUCT.md](../../PRODUCT.md), section 4.3). Hors de cette fiche : F-1D-003 (réseau avec confluences, non placée), F-1D-004 et F-1D-005 (écartées, section 5) |
-| Phase | Développement en D3, après le 2D et le passage sur carte graphique ([plan D3](../../plans/d3.md)) |
-| Schéma numérique | Ouvert : orientation en section 5, fixé à l'entrée de D3 (lot D3-1) |
-| État | Écrite en R0, avant tout code du 1D. Rien n'est calculé : ce qui suit est ce que le moteur devra prouver |
-| Fiche sœur | [Saint-Venant 2D](shallow-water-2d.md) ; [limites](../limits.md), [matrice de validation](../validation.md), [protocole](../protocol.md) |
+| Model | Hydrostatic free-surface flow along a single reach with arbitrary cross-sections |
+| Product scope | F-1D-001 and F-1D-002 ([product reference](../../PRODUCT.md), section 4.3). F-1D-003 (networks with junctions) is unscheduled. F-1D-004 and F-1D-005 are excluded. |
+| Phase | D3, after the 2D and GPU work ([D3 plan](../../plans/d3.md)) |
+| Numerical scheme | Section 5 sets the direction. D3-1 selects the scheme at the start of D3. |
+| Status | R0 specification, written before implementation. The properties below define what the engine must demonstrate. |
+| Related documents | [2D model](shallow-water-2d.md), [limits](../limits.md), [validation matrix](../validation.md) and [protocol](../protocol.md) |
 
-Cette fiche fixe ce que le modèle 1D calculera, ce qu'il suppose, où il est valide et, surtout, à quelles conditions l'emboîtement à sens unique entre un bief 1D et une zone 2D coïncide avec un couplage dans les deux sens. Les sources qui ne sont pas encore dans la [bibliographie](../bibliography.md) sont citées en entier avec leur statut ; elles sont listées en section 9.
+This specification defines the 1D model and the conditions under which one-way nesting between a 1D reach and a 2D domain gives the same result as reciprocal coupling. Section 9 records sources outside the [bibliography](../bibliography.md).
 
-## 1. Ce que le modèle calcule
+## 1. What the model computes
 
-Le long de l'axe d'un bief et à chaque instant : la **cote de la surface libre**, supposée la même sur toute la largeur de la section, et le **débit** qui traverse la section. Il en déduit la hauteur au point bas, l'aire mouillée, la vitesse moyenne de la section, le nombre de Froude, les maxima et les instants d'arrivée.
+The unknowns determine the water-surface elevation, uniform across each cross-section, and the discharge through that section at every time. The model derives depth at the lowest point, wetted area, section-averaged velocity, Froude number, maxima and arrival times.
 
-Il ne calcule pas ce qui varie dans la section : ni répartition des vitesses entre le lit et les berges, ni pente transversale de la surface, ni débordement vers une plaine. Il ne calcule pas non plus un réseau de biefs, un ouvrage, un écoulement en charge.
+Cross-sectional velocity variation, transverse surface slope, floodplain inundation, channel networks, hydraulic structures and pressurized flow lie outside this model.
 
-## 2. Équations
+## 2. Equations
 
-Inconnues : l'aire mouillée `A` (m²) et le débit `Q` (m³/s). Données de chaque section, en fonction de la hauteur `zeta` (m) comptée au-dessus du point bas `zb(x)` (m) : la largeur `sigma(x, zeta)` (m), d'où l'aire et la largeur au miroir `B = sigma(x, h)` (m), où `h` est la hauteur au point bas ; et le périmètre mouillé `P` (m), qui vient du profil levé complet ou d'une table séparée, parce que la largeur seule ne donne pas la longueur des deux berges. La cote de la surface est `eta = zb + h`. Forme conservative dite de Cunge et Liggett (Hodges 2019, éq. 4 à 7 ; Morales-Hernández et al. 2016, éq. 1 à 6 ; sources consultées) :
+The conserved variables are wetted area `A` (m²) and discharge `Q` (m³/s). At station `x`, let `zb(x)` denote the lowest bed elevation. The section data give width `sigma(x, zeta)` at height `zeta` above `zb(x)`, and wetted perimeter `P`. Compute `P` from the full surveyed profile or use a separate table, since width alone does not give the bank lengths. At water depth `h`, the width at the free surface is `B = sigma(x, h)` and the water-surface elevation is `eta = zb + h`. The Cunge–Liggett conservative form is given by Hodges (2019), equations 4–7, and Morales-Hernández et al. (2016), equations 1–6.
 
 ```text
 d(A)/dt + d(Q)/dx = 0
 d(Q)/dt + d(Q²/A + g I1)/dx = g I2 + g A (S0 - Sf)
 
-I1 = intégrale de 0 à h de (h - zeta) sigma(x, zeta) d(zeta)          (m³)
-I2 = intégrale de 0 à h de (h - zeta) d(sigma)/dx (x, zeta) d(zeta)   (m², dérivée à zeta fixé)
+I1 = integral from 0 to h of (h - zeta) sigma(x, zeta) d(zeta)           (m³)
+I2 = integral from 0 to h of (h - zeta) d(sigma)/dx (x, zeta) d(zeta)    (m², at fixed zeta)
 S0 = - d(zb)/dx      Sf = n² Q |Q| / (A² R^(4/3))      R = A / P
 ```
 
-`g I1` est la poussée hydrostatique sur la section divisée par la masse volumique (m⁴/s²) ; `g I2` est la réaction des berges qui s'élargissent ou se resserrent (m³/s²) ; `g A S0` est le poids projeté sur l'axe ; `g A Sf` est le frottement de Manning, `n` en s/m^(1/3), `R` le rayon hydraulique (m). Chaque terme de la seconde équation est en m³/s². Le coefficient de quantité de mouvement de Boussinesq, que Hodges écrit `beta` devant `Q²/A`, vaut 1 ici (hypothèse H3).
+`g I1` is the hydrostatic thrust divided by density (m⁴/s²). `g I2` accounts for the force from narrowing or widening banks, `g A S0` for the weight projected along the reach, and `g A Sf` for Manning friction. Here `n` has units s/m^(1/3) and `R` is hydraulic radius in meters. Every term in the momentum equation has units m³/s². The Boussinesq momentum correction factor `beta` multiplying `Q²/A` in Hodges is 1 (H3).
 
-Variantes de convention, à ne pas mélanger. (1) Si la largeur est tabulée en cote absolue `z` et non en hauteur `zeta`, la dérivée de `I2` est prise à `z` fixé et la partie géométrique du second membre devient `g I2 - g sigma_b h d(zb)/dx`, avec `sigma_b` la largeur au point bas ; le frottement `- g A Sf` reste (Balbás et Hernández-Dueñas, éq. 1 et 2, source consultée, où `g` est inclus dans `I1` et `I2`). L'équivalence des deux conventions se vérifie par dérivation sous l'intégrale ; le contradicteur l'a contrôlée par calcul formel. (2) `R = A / B` est la profondeur hydraulique, une fermeture distincte du rayon hydraulique ; Morales-Hernández et al. 2016 la prennent pour donner à `n` le même sens en 1D et en 2D (source consultée).
+When the section width uses absolute elevation `z`, take the derivative in `I2` at fixed `z`. The geometric source becomes `g I2 - g sigma_b h d(zb)/dx`, where `sigma_b` is the width at the lowest point, and the friction source remains `-g A Sf`. Balbás and Hernández-Dueñas, equations 1 and 2, absorb `g` into their integrals. Differentiation under the integral establishes the equivalence of the elevation conventions, also checked independently by symbolic calculation. The separate closure `R = A / B` uses hydraulic depth. Morales-Hernández et al. (2016) use it to give Manning `n` the same meaning in 1D and 2D.
 
-Forme équivalente en cote de surface. La dérivation sous l'intégrale donne `d(I1)/dx = A d(h)/dx + I2` (contrôlée par calcul formel par le contradicteur). La seconde équation s'écrit donc aussi `d(Q)/dt + d(Q²/A)/dx = - g A d(eta)/dx - g A Sf` (Hodges 2019, éq. 3, source consultée). Au repos (`Q = 0`), la forme de Cunge et Liggett exige l'identité `d(I1)/dx = I2 + A S0` à toute cote ; en géométrie lisse, elle équivaut à `eta` constant là où `A > 0` (Hodges 2019, éq. 12 et 13). Une rive sèche ou une discontinuité de section demandent un traitement numérique propre. **La forme en cote de surface est la plus sûre pour l'équilibre au repos** : son terme source s'annule dès que `eta` est uniforme, alors que la forme de Cunge et Liggett ne reste au repos que si la discrétisation de `I1`, `I2` et `S0` respecte l'identité à toute cote. Elle a deux défauts : toute la pression passe dans le produit non conservatif `A d(eta)/dx`, qui demande une discrétisation compatible avec les sauts, et le 1D rectangulaire ne s'y écrit plus sous la forme de flux du 2D. Le choix est ouvert (section 5).
+The free-surface form follows from `d(I1)/dx = A d(h)/dx + I2`, independently checked symbolically. It gives `d(Q)/dt + d(Q²/A)/dx = -g A d(eta)/dx - g A Sf` (Hodges, equation 3). For `Q = 0` and smooth geometry, the Cunge–Liggett rest condition `d(I1)/dx = I2 + A S0` is equivalent to constant `eta` wherever `A > 0` (Hodges, equations 12 and 13). Shorelines and discontinuous sections require their own numerical treatment. The free-surface pressure term vanishes directly at constant `eta`. The Cunge–Liggett form requires a discretization that preserves the rest-state identity at any elevation. The free-surface form places pressure in the nonconservative product `A d(eta)/dx`, which requires a jump-compatible discretization, and loses the rectangular flux form shared with 2D. Section 5 leaves the choice open.
 
-Célérité des ondes : `c = sqrt(g A / B)`. Nombre de Froude : `Fr = |Q| / (A c)`. Pour `A > 0` et `B > 0`, les vitesses caractéristiques sont `u - c` et `u + c`, avec `u = Q / A` (Balbás et Hernández-Dueñas, éq. 3 et 4 ; Morales-Hernández et al. 2016, éq. 40). La section est critique quand `Fr = 1`, soit `Q² B = g A³`.
+Wave celerity is `c = sqrt(g A / B)` and the Froude number is `Fr = |Q| / (A c)`. Where `A > 0` and `B > 0`, the characteristic speeds are `u - c` and `u + c`, with `u = Q / A` (Balbás and Hernández-Dueñas, equations 3 and 4, and Morales-Hernández et al., equation 40). A section is critical at `Fr = 1`, or `Q² B = g A³`.
 
-**Cas rectangulaire de largeur constante.** Avec `sigma = b` constant : `A = b h`, `I1 = b h²/2`, `I2 = 0`. Si `R = h` (périmètre réduit au fond, ou profondeur hydraulique `A / B`), la division par `b` donne, avec `q = Q / b` :
+**Constant-width rectangular section.** For constant `sigma = b`, `A = b h`, `I1 = b h²/2` and `I2 = 0`. Use `R = h` through the bed-only wetted perimeter or hydraulic depth `A / B`. Dividing by `b` and setting `q = Q / b` gives
 
 ```text
 d(h)/dt + d(q)/dx = 0
 d(q)/dt + d(q²/h + g h²/2)/dx = - g h dz/dx - g n² q |q| / h^(7/3)
 ```
 
-Au continu, ce sont exactement les équations de la [fiche 2D](shallow-water-2d.md) pour `qy = 0` et un écoulement sans variation selon `y`. Avec le périmètre complet `P = b + 2h`, l'identité tombe : pour `b = 2h`, `R = h/2` et le frottement vaut `2^(4/3)`, soit environ 2,52 fois celui du 2D. C'est le contrôle croisé prévu (cas « 1D contre 2D » du [plan D3](../../plans/d3.md)) : un canal rectangulaire calculé en 1D doit redonner, à l'arrondi près, le 2D sur une rangée de mailles bordée de murs. L'identité **numérique** exige en plus la même reconstruction, le même flux, le même traitement du sec, des bords compatibles, le même pas de temps et le même ordre de mise à jour. La règle de pas du 2D, `dt = C / (ax/dx + ay/dy)` (fiche 2D, section 5.6), compte la célérité dans les deux directions même sur une rangée sans flux latéral : à `h = 1 m`, eau immobile et `dx = dy = 1 m`, le pas 2D est moitié du pas 1D. Le cas de contrôle croisé impose donc au 1D le pas du calcul 2D en bande.
+These are the continuous [2D equations](shallow-water-2d.md) for `qy = 0` and no variation in `y`. Including the sidewalls gives `P = b + 2h`. At `b = 2h`, this gives `R = h/2` and Manning friction scales by `2^(4/3)`, about 2.52 relative to 2D. The [D3 cross-check](../../plans/d3.md) requires the 1D rectangular channel to reproduce the 2D one-row strip with sidewalls to roundoff. Discrete equality also requires the same flux, reconstruction, dry-state treatment, compatible boundaries, time step and update order. The 2D rule `dt = C / (ax/dx + ay/dy)` accounts for wave speeds in both directions even with zero lateral mass flux. At rest with `h = 1 m` and `dx = dy = 1 m`, the 2D time step is half the 1D step. Use the 2D strip time step in both runs.
 
-## 3. Hypothèses
+## 3. Assumptions
 
-| N° | Hypothèse | Ce qu'elle écarte |
+| ID | Assumption | Consequence |
 |---|---|---|
-| H1 | Eau incompressible de masse volumique constante ; pression hydrostatique | Comme H1 et H2 de la fiche 2D |
-| H2 | Écoulement unidirectionnel le long d'un axe ; pente de l'axe modérée | Méandres serrés, courants transversaux, recirculations |
-| H3 | Vitesse uniforme dans la section (coefficient de Boussinesq égal à 1) | Lit composé où le lit mineur va plus vite que les berges |
-| H4 | Surface horizontale dans la section | Dévers dans un coude, débordement d'un seul côté |
-| H5 | Sections décrites par la largeur en fonction de la cote et par le périmètre mouillé (profil complet ou table séparée), interpolées entre sections | Géométrie entre deux sections levées autre que celle que l'interpolation suppose |
-| H6 | Un seul bief, sans confluence ni défluence | Réseau (F-1D-003, non placée) |
-| H7 | Aucun ouvrage : ni seuil, ni vanne, ni pont | Pertes de charge singulières |
-| H8 | Pas de lit composé ni de casier : une seule section d'écoulement, tout le volume est actif | Zones de stockage, échange entre lit mineur et lit majeur |
-| H9 | Surface libre partout : pas de régime en charge | Buse, pont noyé, galerie |
-| H10 | Fond fixe et imperméable, frottement de Manning à coefficient constant, aucun apport latéral | Érosion, infiltration, pluie, affluent ponctuel |
+| H1 | Incompressible water of constant density and hydrostatic pressure | See H1 and H2 in the 2D model. |
+| H2 | Unidirectional flow along a moderately sloped axis | Excludes tight meanders, transverse currents and recirculation. |
+| H3 | Uniform velocity across the section, with Boussinesq momentum coefficient 1 | Excludes compound channels with different velocities in the main channel and on the floodplain. |
+| H4 | Horizontal free surface across each section | Excludes bend superelevation and one-sided overbank flow. |
+| H5 | Width versus elevation and wetted perimeter come from a surveyed profile or separate tables and are interpolated between stations | The description between surveys depends on the interpolant. |
+| H6 | One reach without junctions or bifurcations | Channel networks (F-1D-003) remain unscheduled. |
+| H7 | No weirs, gates or bridges | Local head losses require a structure law. |
+| H8 | Single active flow area, without compound sections or storage cells | Excludes exchange with floodplains and offline storage. |
+| H9 | Free surface throughout | Excludes pressurized culverts, submerged bridges and tunnels. |
+| H10 | Fixed impermeable bed, constant Manning coefficient, no lateral inputs | Excludes erosion, infiltration, rainfall and point tributaries. |
 
-## 4. Domaine de validité
+## 4. Applicability
 
-| Situation | Validité | Pourquoi |
+| Situation | Applicability |
+|---|---|
+| Flood confined to one channel with closely surveyed sections, or a prismatic canal | Within scope. |
+| Overbank flooding | Outside scope once overtopping starts (H3, H4, H8). Use 2D or a nested domain for the floodplain. |
+| Tight bend or junction | Qualitative only or outside scope (H2, H4, H6). |
+| Weir, bridge or gate | Outside scope at the structure (H1, H7). D3 has no structure law. |
+| Hydraulic jump or dam-break wave away from abrupt geometry changes | Conjugate depths and wave speed follow from mass and momentum jumps. The internal structure is unresolved. |
+| Hydraulic jump at an abrupt section change | Location depends on the source discretization. |
+| Survey spacing exceeds the length scale of bed variation | Interpolation controls the available volume and `I2` (H5). |
+
+## 5. Numerical scheme
+
+D3-1 will choose an explicit finite-volume scheme from the family selected for 2D in [ADR 0010](../../architecture/adr/0010-schema-2d.md), using the same numerical flux between cross-sections. The rectangular cross-check in section 2 constrains that choice. D3 excludes implicit schemes.
+
+Well-balancing in nonprismatic channels is an open choice (Hodges 2019, section 3.3).
+
+| Option | Principle | Evidence |
 |---|---|---|
-| Crue dans un lit unique, bien contenu, sections levées assez serrées | Valide | Toutes les hypothèses tiennent |
-| Canal artificiel prismatique | Valide | H4 et H5 sont exactes |
-| Rivière qui déborde en lit majeur | Hors validité dès le débordement | H3, H4 et H8 : la plaine relève du 2D ou d'un emboîtement |
-| Méandre serré, confluence | Qualitatif ou hors validité | H2, H4, H6 |
-| Seuil, pont, vanne | Hors validité sur l'ouvrage | H1 et H7 ; une loi d'ouvrage n'est pas prévue en D3 |
-| Ressaut, onde de rupture dans le lit, loin d'un changement brusque de section | Hauteurs conjuguées et célérité valides si les bilans de masse et de quantité de mouvement sont respectés ; forme interne non résolue | Relations de saut du modèle |
-| Ressaut sur un changement brusque de section | Position douteuse | Elle dépend aussi du traitement des termes sources |
-| Sections espacées de plus que la longueur des variations du lit | Douteux | H5 : le volume et le terme `I2` dépendent de l'interpolation |
+| Express `I2 + A S0` as a difference of `I1` at horizontal stage | Requires consistent hydrostatic pressure in flux and source and consistent dry treatment (Schippa and Pavan, 2008) | Indirect via Hodges |
+| Use free-surface elevation and total area with piecewise-linear geometry | Positive and well-balanced central scheme with wetting and drying (Balbás and Hernández-Dueñas, equation 12, section 2.2) | Source consulted |
+| Use piezometric-pressure finite-volume formulations without `S0` | Hodges 2019, sections 4 and 5 | Source consulted |
+| Use an upwind source treatment in irregular geometry | Vázquez-Cendón, 1999 | Indirect |
+| Extend hydrostatic reconstruction to arbitrary sections | Generalization of `audusse2004hydrostatic` | Hypothesis. The sources consulted provide no proof for arbitrary sections. |
 
-## 5. Schéma numérique : orientation, ouverte
+## 6. Boundary conditions
 
-Orientation, fixée à l'entrée de D3 (lot D3-1), dans la famille retenue pour le 2D par la [décision d'architecture 0010](../../architecture/adr/0010-schema-2d.md) : volumes finis explicites, même flux numérique que le 2D, appliqué entre sections. Le but est que le 1D rectangulaire de la section 2 reproduise le 2D sur une rangée à l'arrondi près, aux conditions de la section 2 ; un schéma implicite est hors de D3.
+Along `dx/dt = u ± c`, the characteristic relation is `du ± (g/c) dh = [g (S0 - Sf) ∓ (u c / A) d(A)/dx] dt`, with the derivative at fixed `h`. Independent review checked the signs using left eigenvectors. Freeze the geometry over the last half cell and neglect the right-hand side. Then `u ± Phi(h)` with `Phi(h) = integral from 0 to h of sqrt(g B / A) d(zeta)` uses the same reference section for the cell and face depths. In variable geometry the total derivative adds `± (u ± c) d(Phi)/dx` at fixed `h` to the right-hand side. For a rectangular section `Phi(h) = 2 sqrt(g h)`.
 
-Difficulté connue : l'équilibre au repos en canal non prismatique (Hodges 2019, section 3.3, source consultée). Options publiées, aucune n'est retenue ici :
+Apply the physical flux of the face state directly at the boundary. The 2D counterexample used a ghost state prescribing 1 m²/s against a still 1 m-deep cell and obtained 1.065 m²/s with HLLC. Assign the prescribed signed discharge directly to the mass flux. The geometric boundary source still needs a discretization, which must recover the 2D slope correction in the rectangular test. Prescribed subcritical conditions based on an invariant require both the cell and face states to be active and subcritical.
 
-| Option | Principe | Statut de la source |
-|---|---|---|
-| Remplacer `I2 + A S0` par la différence de `I1` à surface horizontale | Repos exact si la pression est calculée de la même façon au flux et à la source et si le sec est traité de façon cohérente (Schippa et Pavan 2008, rapporté par Hodges 2019) | Relevé indirect |
-| Reformuler en cote de surface et aire totale, géométrie linéaire par morceaux | Schéma central prouvé bien équilibré et positif, sec et mouillé traités (Balbás et Hernández-Dueñas, éq. 12, section 2.2) | Source consultée |
-| Formes de volumes finis en pression piézométrique, sans `S0` | Hodges 2019, sections 4 et 5 | Source consultée |
-| Traitement décentré des termes sources en géométrie irrégulière | Vázquez-Cendón 1999, J. Comput. Phys. | Relevé indirect |
-| Reconstruction hydrostatique étendue aux sections quelconques | Généralisation de `audusse2004hydrostatic` | Hypothèse : aucune source ouverte ne l'établit pour une section quelconque |
-
-## 6. Conditions aux limites
-
-Le long de `dx/dt = u ± c`, on a `du ± (g/c) dh = [g (S0 - Sf) ∓ (u c / A) d(A)/dx à h fixé] dt` (signe confirmé par le contradicteur, par projection sur les vecteurs propres à gauche). Sur la dernière demi-maille, la géométrie est gelée et le second membre négligé, comme dans la fiche 2D : on emploie alors `u ± Phi(h)`, avec `Phi(h) = intégrale de 0 à h de sqrt(g B / A) d(zeta)`, calculée sur **une même section de référence** pour `Phi(h_i)` et `Phi(h_b)`. Ce n'est un invariant qu'à géométrie gelée ; à géométrie variable, la dérivée totale de `u ± Phi(x, h)` ajoute `± (u ± c) d(Phi)/dx à h fixé` au second membre. En section rectangulaire, `Phi(h) = 2 sqrt(g h)`.
-
-**Les états de bord sont des états de face.** Le flux physique de l'état de bord est appliqué directement à la face du bord ; l'état n'est pas une maille fantôme passée dans le flux numérique. Le contradicteur montre en 2D qu'une maille fantôme au débit imposé de 1 m²/s, avec `h_i = 1 m` et eau immobile, injecte 1,065 m²/s avec HLLC, soit 6,5 % de trop. Avec un état de face, le flux de masse au bord vaut exactement `Q_b`. Comme en 2D, affecter le débit signé prescrit directement au flux de masse. Les sources géométriques de bord restent à discrétiser. Dans le contrôle rectangulaire elles doivent reproduire la correction de pente de la section 6.2 de la fiche 2D. Un calcul par invariant suppose un intérieur et une trace fluviaux actifs.
-
-| Bord | Grandeur imposée | État de face | Condition |
+| Boundary | Data | Face state | Regime |
 |---|---|---|---|
-| Amont | Débit `Q_b > 0` | `h_b` racine de `Q_b / A(h_b) - Phi(h_b) = u_i - Phi(h_i)`, puis `u_b = Q_b / A(h_b)` | Racine sur la branche fluviale |
-| Amont | Débit et cote | Les deux imposés | Régime torrentiel entrant |
-| Aval | Cote `eta_b`, d'où `h_b > 0` | `u_b = u_i + Phi(h_i) - Phi(h_b)` | Régime fluvial au bord |
-| Aval | Loi de tarage `Q = T(eta)` | `h_b` racine de `T(zb + h_b) / A(h_b) + Phi(h_b) = u_i + Phi(h_i)` | Racine sur la branche fluviale |
-| Aval | Aucune | État de face égal à l'état intérieur | Fermeture numérique pour deux familles sortantes, régime torrentiel sortant |
+| Upstream | `Q_b > 0` | Solve `Q_b / A(h_b) - Phi(h_b) = u_i - Phi(h_i)`, then set `u_b = Q_b / A(h_b)`. | Subcritical |
+| Upstream | Discharge and stage | Both prescribed | Incoming supercritical |
+| Downstream | `eta_b`, giving `h_b > 0` | `u_b = u_i + Phi(h_i) - Phi(h_b)` | Subcritical |
+| Downstream | Rating curve `Q = T(eta)` | Solve `T(zb + h_b) / A(h_b) + Phi(h_b) = u_i + Phi(h_i)`. | Subcritical |
+| Downstream | Free outflow | Copy the interior state | Outgoing supercritical, with both characteristic families leaving |
 
-Au débit amont, la dérivée de `h -> Q_b / A(h) - Phi(h)` vaut `- Q_b B / A² - g / c < 0`, et la fonction tend vers plus l'infini quand `A` tend vers zéro : la racine est unique si elle existe. Elle doit appartenir à l'image de la branche fluviale de la section tabulée, avec `A > 0` et `B > 0` ; sinon le moteur signale une donnée insuffisante. Pour la loi de tarage, la dérivée de `T / A + Phi` vaut `T' / A + (B / A) (c - u)` : si `T' >= 0`, elle est positive sur tout intervalle régulier où `u < c`. Avec une loi continue, cela donne au plus une racine **par branche fluviale connexe**, y compris par morceaux si la fonction reste continue et croissante à chaque raccord.
+The inlet function has derivative `-Q_b B / A² - g / c < 0` and tends to positive infinity as `A` tends to zero. A root, if it exists, is unique and must lie in the tabulated subcritical branch with `A > 0` and `B > 0`. For a rating curve, the derivative of `T / A + Phi` is `T' / A + (B / A) (c - u)`. A continuous nondecreasing `T` gives at most one root per connected subcritical branch, including across continuous increasing joins.
 
-Le [contre-exemple du contradicteur](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/resultats-2.txt) emploie `g = 1` et une largeur qui passe de 1 à 100 à `h = 1`. Avec `T = 0,5` constant, `T/A + Phi` vaut `0,5/h + 2 sqrt(h)` au-dessous, puis `0,5/A + 1,8 + 0,2 sqrt(A)` au-dessus, avec `A = 1 + 100(h - 1)`. L'invariant 2,45 donne deux racines fluviales séparées par une zone non fluviale. Cette géométrie sert à tester le raisonnement indépendamment des restrictions H3 et H8 de D3. Découper la table aux ruptures et points critiques, vérifier séparément les raccords et encadrer la racine sur chaque composante admissible. Si plusieurs solutions subsistent sans branche expressément choisie, arrêter sur une ambiguïté. Si aucune n'existe, rejeter la condition. Pour une loi décroissante, l'unicité tombe : en unités où `g = b = 1`, `T(1) = 0,4` et `T(1,21) = 0,242` donnent le même invariant 2,4, avec `Fr = 0,4` et `0,182` (contre-exemple du contradicteur). Dans tous les cas, le régime de la racine est contrôlé après calcul et une racine non fluviale est signalée. Le retour d'eau à un bord d'entrée, la transition critique au bord et le lit sec au bord sont des branches explicites, ouvertes, à écrire en D3.
+The [review counterexample](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/resultats-2.txt) uses `g = 1`, a width jump from 1 to 100 at `h = 1`, and `T = 0.5`. The function is `0.5/h + 2 sqrt(h)` below the jump and `0.5/A + 1.8 + 0.2 sqrt(A)` above it, with `A = 1 + 100(h - 1)`. The invariant 2.45 gives two subcritical roots separated by a supercritical region. This geometry tests the argument independently of D3 assumptions H3 and H8. Partition the table at geometry breaks and critical points, check joins and bracket each admissible component. Reject an absent root and report multiple roots unless the case specifies a branch. A decreasing rating curve can give multiple roots even in a rectangular section. With `g = b = 1`, `T(1) = 0.4` and `T(1.21) = 0.242` give invariant 2.4 at Froude numbers 0.4 and 0.182. Verify the computed root's regime. Inlet backflow, critical transitions and dry boundary states remain explicit open branches for D3.
 
-## 7. Emboîtement à sens unique
+## 7. One-way nesting
 
-Deux modèles se suivent dans le sens de l'alimentation : le modèle amont (1D ou 2D) est calculé d'abord, sans rien savoir du modèle aval, et l'histoire de son bord sert de condition d'entrée au modèle aval (2D ou 1D). C'est la ligne F-1D-002. L'interface est frontale en D3 : l'extrémité d'un bief contre une ligne de mailles. L'interface latérale (déversement par-dessus les berges) n'est pas couverte par cette fiche.
+The upstream model runs first. Its boundary history drives the downstream model. Either direction, 1D to 2D or 2D to 1D, is allowed under F-1D-002. In D3 the connection is frontal, between the end of a reach and a line of cells. Lateral overbank connections lie outside this specification.
 
-**Raisonnement par les caractéristiques.** En régime fluvial à l'interface, une caractéristique (`u + c`) entre dans le modèle aval et une autre (`u - c`) en sort pour remonter vers le modèle amont. Pour la partie acoustique, le modèle aval accepte donc une seule donnée à son bord d'entrée. Imposer deux valeurs arbitraires, cote et débit, surdétermine le problème ; des valeurs compatibles avec la caractéristique sortante pourraient coïncider des deux côtés, mais le modèle amont, calculé seul, n'a aucun moyen de les connaître. Si l'on n'impose que le débit, la cote à l'interface est fixée par le modèle aval ; le modèle amont, lui, a calculé sa propre cote avec la condition aval qu'il a fallu lui donner (cote, loi de tarage ou sortie libre, choisie par l'utilisateur). Les deux cotes peuvent différer, et le remous de l'aval n'atteint pas l'amont : c'est l'erreur de modèle de l'emboîtement. En régime torrentiel dans le sens de l'alimentation, les deux caractéristiques acoustiques entrent dans le modèle aval, qui reçoit ses deux données du modèle amont, et celui-ci n'en demande aucune à ce bord. Côté 2D, il s'y ajoute le mode tangentiel, advecté à la vitesse normale : une entrée 2D demande deux données en fluvial et trois en torrentiel. Imposer un écoulement normal à la ligne est un choix de modèle qui ferme ce mode.
+At a subcritical interface the downstream model accepts one acoustic datum because `u + c` enters and `u - c` leaves. An arbitrary pair of stage and discharge overdetermines that boundary. If the downstream model receives only discharge, it computes a stage that may differ from the stage produced by the separately chosen upstream outlet condition. Downstream backwater therefore remains a source of model error. At an incoming supercritical interface both acoustic characteristics enter the downstream model. A 2D inlet also needs the tangential mode at the normal advection speed, bringing the incoming data count to two for subcritical flow and three for supercritical flow. D3 imposes normal flow at the interface.
 
-Ce raisonnement donne un critère **local** de causalité, en écoulement régulier. Il ne suffit pas à garantir l'exactitude globale : une perturbation finie peut remonter. Témoin du contradicteur : avec `h = 1 m` et `u = 8 m/s` à l'amont (`Fr` voisin de 2,55) contre `h = 4 m` et `u = 0,572 m/s` à l'aval, les relations de Rankine-Hugoniot donnent un ressaut qui remonte à 1,905 m/s, dans un amont pourtant torrentiel.
+Local characteristic directions describe smooth infinitesimal disturbances. A finite change can still propagate upstream. The reviewer used upstream `h = 1 m`, `u = 8 m/s` (`Fr` about 2.55), and downstream `h = 4 m`, `u = 0.572 m/s`. Rankine–Hugoniot gives a jump traveling upstream at 1.905 m/s.
 
-**Condition de validité.** On ne retient l'hypothèse d'une alimentation indépendante de l'aval que si les quatre conditions suivantes tiennent pendant tout le calcul :
+One-way transfer is equivalent to reciprocal coupling only if all four conditions hold for the entire calculation.
 
-1. sur **toute** face mouillée de l'interface et à tout instant, `un - c > m c` dans le sens de l'alimentation, `un` étant la vitesse normale et `m >= 0` une marge ouverte ;
-2. aucun ressaut ni remous ne remonte jusqu'à l'interface ;
-3. les traces décrivent la même cote, section mouillée, répartition de vitesse et les mêmes flux intégrés après projection (points b et c) ;
-4. la direction tangentielle est fermée par un choix déclaré : en D3, écoulement normal à la ligne.
+1. Every wet face has `un - c > m c` in the transfer direction, with the margin `m >= 0` still open.
+2. No hydraulic jump or backwater reaches the interface from downstream.
+3. After projection both sides have compatible stage, wetted section, velocity distribution and integrated fluxes.
+4. The closure for tangential flow is explicit. D3 uses normal flow.
 
-Une section de contrôle critique (`Q² B = g A³`) est un candidat si elle est représentée, dénoyée pendant tout le calcul et si l'interface se trouve **en aval** sur la branche torrentielle. La section critique elle-même ne satisfait pas le test strict. En D3 un resserrement progressif peut convenir. Un seuil construit ou une chute avec décollement de nappe sortent des hypothèses H1 et H7. Déclarer une section de contrôle ne démontre ni sa présence ni son indépendance de l'aval.
+A represented critical control `Q² B = g A³` can isolate the upstream model if it stays unsubmerged and the interface lies on the downstream supercritical branch. The critical section itself fails the strict characteristic condition. A gradual contraction may fit D3. A built weir or a drop with a detached nappe lies outside H1 and H7.
 
-**(a) Contrôle dans le temps.** Former les intervalles communs en coupant chaque pas aval à **chaque** changement de trace de l'historique amont et à chaque changement d'état aval utilisé par le schéma. Contrôler les deux côtés face par face sur chaque intervalle non vide, y compris les limites gauche et droite aux changements d'état. Pour des traces constantes par morceaux, une évaluation par morceau suffit. En cas d'interpolation, borner sur le morceau ou le subdiviser aux franchissements des critères. Un intervalle sans borne fiable, une trace manquante ou un état sec d'un seul côté laisse la compatibilité non établie. Ces tests portent sur l'historique discret. Ils ne permettent pas d'exclure une onde entre deux observations physiques. Une moyenne peut masquer une face fluviale : deux faces de même largeur avec `h = 1 m`, à 1 et 7 m/s, ont des Froude de 0,319 et 2,235, de moyenne 1,277 (témoin du contradicteur).
+**(a) Time checks.** Split each downstream step at every upstream trace change and every downstream state change used by the scheme. Check each wet face on each nonempty common interval, including both limits at a change. One value per interval suffices for piecewise-constant traces. For interpolation, bound each interval or split it at criterion crossings. Missing traces, unreliable bounds or a dry state on one side leave compatibility unestablished. The checks cover the discrete history. They cannot rule out a wave between physical observations. Two equal-width faces at depth 1 m and speeds 1 and 7 m/s have Froude numbers 0.319 and 2.235. Their mean, 1.277, conceals the subcritical face.
 
-| Grandeur | Définition | Verdict |
-|---|---|---|
-| Causalité par face | `un - c` sur chaque face mouillée côté 2D, et à la section d'interface côté 1D | Violé dès qu'une face a `un - c <= m c` ; marge `m` ouverte |
-| Sens de l'écoulement | Signe du débit normal de chaque face, positif dans le sens de l'alimentation | Violé dès qu'une face rend de l'eau |
-| Remontée d'un ressaut | Changement de régime détecté dans les mailles voisines de l'interface, côté aval | Violé ; méthode de détection ouverte |
-| Section de contrôle | Présente dans la géométrie amont ; état critique retrouvé dans le calcul amont ; non-noyage contrôlé par la cote aval | Critère de noyage ouvert |
-| Écart de cote | Différence entre les cotes des mailles adjacentes des deux côtés, série dans le temps | Diagnostic publié dans tous les cas ; une cote commune imposée à la trace ne l'annule pas |
-| Durée de violation | Durée cumulée, plus longue période continue, part du volume transféré pendant la violation | Publiées ; seuil de tolérance ouvert |
-
-**(b) Bilan du transfert : un invariant à faire respecter.** Le modèle aval reçoit comme flux de masse entrant le volume réellement sorti du modèle amont, calculé par le flux numérique amont et pondéré par le recouvrement exact des intervalles de temps des deux modèles. Il ne reçoit pas un débit instantané échantillonné, ni un état fantôme au débit imposé, qui ne garantit pas la conservation (section 6). `V_amont` est le volume sorti par le bord amont, `V_aval` le volume entré par les faces de l'interface. L'écart doit rester à l'arrondi près, en relatif à `V_amont`, avec un seuil absolu quand `V_amont` est nul : c'est l'invariant exact du cas « bilan d'interface ».
-
-**Référence pour l'équivalence discrète.** Comparer conceptuellement au même couple 1D et 2D avec échange réciproque, mêmes états initiaux, grilles, projection de section, sous-pas, loi de flux, discrétisation des sources et ordre des opérations. Ce comparateur définit une propriété mathématique, sans proposer une fonction de couplage réciproque dans le produit. Pour obtenir les mêmes mises à jour par récurrence, il faut vérifier que le flux amont de cette référence est indépendant de l'état aval rencontré et que chaque bilan de maille reçoit les mêmes contributions sur chaque sous-pas. Cela inclut la masse, les composantes de quantité de mouvement avec pression, les sources de raccord et le mode tangentiel. La seule vérification du Froude ne démontre pas cette identité pour un flux numérique.
-
-Sur chaque recouvrement, intégrer le **flux** en le multipliant par la durée commune et la largeur de face. Une éventuelle conversion au pas aval porte sur ces intégrales. Pour `h = 1 m`, deux demi-intervalles à `q = 4` puis `8 m²/s` transportent le même volume que `q = 6 m²/s` constant. Pourtant la moyenne de `q²/h + g h²/2` excède la valeur au débit moyen de `(8 - 4)²/(4 h)`. L'[essai de transfert](../../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json) teste cet écart et un épisode fluvial masqué entre deux états torrentiels.
-
-Le calcul **tout 2D** du [plan D3](../../plans/d3.md) mesure un autre écart, celui des modèles et du raccord réunis. Publier cet écart, les résidus de flux de quantité de mouvement et les violations détectées. Si les tests échouent, signaler la perte de validité sans changer de modèle. Une violation, même brève, interdit de revendiquer l'équivalence, quel que soit le seuil pratique d'alerte retenu.
-
-**(c) D'une section 1D à une ligne de mailles 2D.** Le débit `Q` d'une section est réparti sur les faces mouillées de la ligne par des poids normalisés tenant compte des largeurs de face, ce qui garantit une somme égale à `Q`. Options, non tranchées : débit unitaire uniforme sur la largeur mouillée ; débit unitaire proportionnel à `h`, soit une vitesse uniforme ; débit unitaire proportionnel à `h^(5/3)`, répartition d'un écoulement normal de Manning à `n`, pente d'énergie et `R = h` communs (contrôlé par le contradicteur). En sens inverse, du 2D vers le 1D, `Q` est la somme des flux normaux intégrés sur les largeurs de face, et la cote transmise, si elle est requise, est une moyenne dont la pondération est ouverte. Que la section 1D et la ligne 2D décrivent la même relation entre cote et aire améliore le volume et les états d'interface. Une incompatibilité ne fait pas à elle seule bouger un lac au repos si les deux côtés partagent la cote et voient un flux nul ; le cas « repos d'interface » le vérifie.
-
-**État de l'art et prix du sens unique.** Tous les couplages 1D-2D relevés sont dans les deux sens (relevé de l'état de l'art du projet, section 3). Morales-Hernández et al. 2016 construisent deux stratégies, conservation de la masse seule et conservation de la masse et de la quantité de mouvement. Ils choisissent l'une ou l'autre par un Froude moyen sur la zone de couplage (éq. 40). La première impose une cote commune dans la zone de couplage, en répartissant le volume total de la zone entre les deux modèles par des tables cote-volume (éq. 27), dans les configurations frontale et latérale de leur article (source consultée). Cela ne garantit rien pour une interface où le régime varie d'une face à l'autre. Aucune publication trouvée ne fait du sens unique un objet d'étude avec un contrôle de validité publié. Le prix du sens unique est connu : un remous aval éventuel n'atteint pas l'amont. Le cas tout 2D mesure l'écart d'ensemble. Sa contrepartie : deux calculs indépendants, un bilan exact et simple à prouver, un calcul amont réutilisable pour plusieurs calculs aval. Le couplage dans les deux sens reste écarté (F-1D-004) ; cette fiche ne le rouvre pas.
-
-## 8. Ce qui est ouvert
-
-| Sujet | Fixé quand |
+| Diagnostic | Definition and decision |
 |---|---|
-| Schéma : flux, reconstruction, forme des équations discrétisées (Cunge et Liggett ou cote de surface), traitement du sec, des rives et des discontinuités de section | Entrée de D3, lot D3-1, dans la famille de la décision 0010 |
-| Fermeture du frottement dans le cas général (rayon hydraulique `A / P` ou profondeur hydraulique `A / B`) et source du périmètre | Entrée de D3, lot D3-1 |
-| Interpolation de la géométrie entre sections levées | Entrée de D3, lot D3-1 |
-| Branches de bord : retour d'eau, transition critique, lit sec ; existence de la racine pour une loi de tarage | Entrée de D3, lot D3-1, relu par le contradicteur |
-| Marge `m`, détection d'un ressaut qui remonte, seuil de durée de violation, critère de noyage | Entrée de D3, lot D3-2, avant le premier code du couplage |
-| Grandeur transmise en régime fluvial (débit pressenti, parce qu'il garde le bilan exact) | Entrée de D3, lot D3-2 |
-| Répartition du débit sur la ligne de mailles, moyenne de cote du 2D vers le 1D, seuil absolu du bilan | Entrée de D3, lot D3-2 |
-| Interface latérale | À l'affermissement du plan D3 (section 11 du plan) |
-| Seuils des dix cas et critère de bénéfice | Entrée de D3, lot D3-2 |
+| Face causality | Test `un - c > m c` at every wet 2D face and at the 1D section. |
+| Flow direction | Flag any outward normal discharge against the transfer direction. |
+| Upstream-traveling jump | Diagnose a regime change in the neighboring downstream cells. The detector remains open. |
+| Control section | Confirm the section exists in the geometry, the upstream solution reaches critical flow there, and the downstream stage leaves it unsubmerged. The submergence criterion remains open. |
+| Stage difference | Publish the series from the two sets of adjacent cells even if the face traces share a stage. |
+| Violation duration | Publish cumulative duration, longest continuous interval and the fraction of total volume transferred during violations. The practical alert threshold remains open. |
 
-## 9. Sources citées hors de la bibliographie
+**(b) Transfer balance and discrete equivalence.** Use the volume that the upstream numerical flux actually removes, weighted by the exact overlap of the two time grids. Integrate the flux over the common duration and face width before converting it to the downstream time step. A sampled instantaneous discharge or a ghost state cannot guarantee the balance. The interface-balance case compares upstream volume leaving the boundary with downstream volume entering the faces to roundoff, relative to the upstream volume, with an absolute check when it is zero.
 
-| Référence | Statut |
+The mathematical comparator uses the same 1D/2D pair with reciprocal exchange and the same initial states, grids, projection, substeps, flux law, source discretization and operation order. To prove equal updates by induction, check that the comparator's upstream flux is independent of the actual downstream state. Every update must also receive the same contributions to mass, pressure and momentum fluxes, interface sources and the tangential component. A Froude check alone is insufficient.
+
+At `h = 1 m`, using `q = 4` and `8 m²/s` on successive half-intervals transports the same volume as constant `q = 6 m²/s`. The mean momentum flux `q²/h + g h²/2` exceeds its value at the mean discharge by `(8 - 4)²/(4 h)`. The [transfer test](../../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json) exercises this difference and a subcritical interval between supercritical states.
+
+The [D3 full-2D comparator](../../plans/d3.md) measures the combined difference from model reduction and nesting. Publish that difference, momentum flux residuals and detected violations. Report loss of applicability without silently changing the model. Any violation invalidates a claim of equivalence, regardless of the practical alert threshold.
+
+**(c) Section-to-face projection.** Use normalized weights that account for wet face widths to distribute 1D `Q` over the 2D faces. Open choices for unit-width discharge are uniform over wet width, proportional to `h` for uniform velocity, or proportional to `h^(5/3)` for normal Manning flow with common roughness, energy slope and `R = h`. The reviewer checked the last relationship. In reverse, sum width-integrated normal fluxes to get `Q`. Stage weighting, if needed, remains open. Matching stage-area curves improves volume and interface-state consistency. Different curves alone do not disturb still water if both domains share a stage and have zero flux. The interface rest case checks this.
+
+Published 1D–2D couplings found in the project's review exchange information both ways. Morales-Hernández et al. (2016) select mass-only or mass-and-momentum exchange from a mean coupling-zone Froude number (equation 40). Their mass-only strategy imposes a common stage with stage–volume tables (equation 27) in frontal and lateral configurations. The mean gives no face-by-face regime guarantee. The review found no publication testing one-way nesting with a published validity check. One-way nesting loses feedback from downstream backwater but gives two independent runs, a direct volume balance and a reusable upstream result. F-1D-004 continues to exclude reciprocal coupling from the product.
+
+## 8. Open decisions
+
+| Topic | Decision point |
 |---|---|
-| Hodges B. R., « Conservative finite-volume forms of the Saint-Venant equations for hydrology and urban drainage », Hydrol. Earth Syst. Sci. 23, 1281-1304, 2019 | Source consultée (éq. 2 à 8, 12, 13 ; section 3.3) |
-| Balbás J., Hernández-Dueñas G., « A positivity preserving central scheme for shallow water flows in channels with wet-dry states », ESAIM: M2AN, DOI 10.1051/m2an/2013106 | Source consultée : prépublication du 4 juin 2012 (éq. 1 à 4, 12) ; version publiée relue par le contradicteur (section 2, éq. 2.1 à 2.3) |
-| Morales-Hernández M., Petaccia G., Brufau P., García-Navarro P., « Conservative 1D-2D coupled numerical strategies applied to river flooding: The Tiber (Rome) », Appl. Math. Model., DOI 10.1016/j.apm.2015.08.016 | Source consultée : manuscrit accepté (éq. 1 à 6, 26, 27, 40, sections 3 et 4) |
-| Morales-Hernández M. et al., « A conservative strategy to couple 1D and 2D models for shallow water flow simulation », Computers & Fluids 81, 26-44, 2013 | Relevé indirect |
-| Schippa L., Pavan S., 2008 ; Vázquez-Cendón M. E., « Improved treatment of source terms in upwind schemes for the shallow water equations in channels with irregular geometry », J. Comput. Phys., 1999 | Relevé indirect (cités par Hodges 2019) |
+| Flux, reconstruction, equation form, dry treatment, banks and discontinuous sections | Start of D3, D3-1, in the ADR 0010 family |
+| General friction closure `A / P` or `A / B`, wetted perimeter source and surveyed-section interpolation | Start of D3, D3-1 |
+| Boundary backflow, critical transitions, dry states and rating-curve root existence | Start of D3, D3-1, with independent review |
+| Margin `m`, upstream-traveling jump detector, practical violation duration and submergence criterion | D3-2 before coupling code |
+| Subcritical transfer datum, with discharge preferred for exact volume balance | D3-2 |
+| Distribution over wet faces, 2D-to-1D stage weighting and absolute balance tolerance | D3-2 |
+| Lateral interface | When refining the D3 plan, section 11 |
+| Thresholds for the ten cases and benefit criterion | D3-2 |
 
-Vérification : rédaction initiale par Claude Opus, deux relectures de Codex (GPT-6) le 29 décembre 2026. La [deuxième relecture](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/RELECTURE-FICHES-2.txt) a refusé son accord. Codex a repris la loi de tarage et le contrôle temporel, puis rejoué les témoins. Pour cette reprise, second fournisseur : non disponible (V4). Nouvel accord indépendant en attente.
+## 9. Sources outside the bibliography
+
+| Reference | Status |
+|---|---|
+| Hodges B. R., “Conservative finite-volume forms of the Saint-Venant equations for hydrology and urban drainage”, Hydrol. Earth Syst. Sci. 23, 1281–1304, 2019 | Consulted, equations 2–8, 12 and 13, section 3.3 |
+| Balbás J., Hernández-Dueñas G., “A positivity preserving central scheme for shallow water flows in channels with wet-dry states”, ESAIM: M2AN, DOI 10.1051/m2an/2013106 | Consulted the 4 June 2012 preprint (equations 1–4 and 12). The reviewer read the published version (section 2, equations 2.1–2.3). |
+| Morales-Hernández M., Petaccia G., Brufau P., García-Navarro P., “Conservative 1D-2D coupled numerical strategies applied to river flooding: The Tiber (Rome)”, Appl. Math. Model., DOI 10.1016/j.apm.2015.08.016 | Consulted the accepted manuscript, equations 1–6, 26, 27 and 40, sections 3 and 4 |
+| Morales-Hernández M. et al., “A conservative strategy to couple 1D and 2D models for shallow water flow simulation”, Computers & Fluids 81, 26–44, 2013 | Indirect |
+| Schippa L. and Pavan S., 2008, and Vázquez-Cendón M. E., “Improved treatment of source terms in upwind schemes for the shallow water equations in channels with irregular geometry”, J. Comput. Phys., 1999 | Indirect, cited by Hodges 2019 |
+
+Verification: Claude Opus drafted the specification. Codex (GPT-6) reviewed it twice on 29 December 2026. The [second review](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/RELECTURE-FICHES-2.txt) withheld approval. Codex revised the rating-curve and time-overlap checks and reran the witnesses. Second provider unavailable for that revision (V4). Independent acceptance is pending.

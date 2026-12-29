@@ -1,32 +1,30 @@
-# 0011. Code tiers servant d'oracle
+# 0011. Third-party solver as a reference
 
-**Statut** Proposée (point ouvert O7, à trancher à la porte R0). Numéro provisoire, à recaler à la fusion.
+**Status** Proposed for O7 at the R0 gate. The number is provisional until merge.
 
-## Contexte
+## Context
+The R0 plan calls for a recognized open-source solver to establish reference error levels. Run it locally in a pinned image. The engine agent must never read its source. Before qualification, it must reproduce a case published by its own authors within a tolerance set before execution. The assessment covered nine candidates (`validation/reports/gates/r0/code-tiers/instruction-candidats.md`).
 
-Le plan de la phase R0 demande un code ouvert reconnu, exécuté en local dans une image figée et jamais lu par l'agent du moteur, pour fournir des niveaux d'erreur de référence. Avant de servir, ce code doit reproduire un cas publié par ses propres auteurs, sous une tolérance écrite avant l'exécution. Neuf candidats ont été instruits (`validation/reports/gates/r0/code-tiers/instruction-candidats.md`).
+## Decision
 
-## Décision
+- The first candidate, SERGHEI-SWE (BSD 3-Clause, same scheme family, different flux), **did not qualify**. It remains available for informative cross-checks. Its results cannot determine any threshold.
+- TELEMAC-2D v9.1.2, run solely under GPL v3, reproduced the three published reference files. Use it for the two Ritter cases and Malpasset within the [tested scope](../../../validation/reports/gates/r0/code-tiers/telemac/README.md).
+- Other cases still lack a qualified comparison at equal grid spacing. All corpus thresholds stay unchanged. Keep all third-party solver files and examples outside the repository.
 
-- Premier candidat, SERGHEI-SWE (BSD 3 clauses, même famille de schéma, flux différent) : **non qualifié**. Il reste exécutable comme recoupement informatif ; ses sorties ne fondent aucun seuil.
-- TELEMAC-2D v9.1.2, exécuté seulement sous GPL v3, reproduit les trois fichiers témoins publiés. Le retenir pour les deux cas de Ritter et le cas de Malpasset dans le [périmètre mesuré](../../../validation/reports/gates/r0/code-tiers/telemac/README.md).
-- Les autres cas restent sans comparaison qualifiée à maillage égal. Aucun seuil du corpus ne change. Aucun fichier du code ni de ses exemples n’entre dans le dépôt.
+## SERGHEI findings
 
-## Ce qui a été observé pour SERGHEI
+See `validation/reports/gates/r0/code-tiers/serghei/RAPPORT-QUALIFICATION.md` for the report and `validation/references/oracle/serghei/` for the image definition and scripts.
 
-Rapport : `validation/reports/gates/r0/code-tiers/serghei/RAPPORT-QUALIFICATION.md`. Image et scripts : `validation/references/oracle/serghei/`.
+- The code builds and runs offline. Versions 2.1.0 and 1.0 (the version used in the paper) produce bitwise identical results from the same inputs.
+- Level 1 passed. The lake at rest with an emergent hump had zero discrepancies against a tolerance of 1e-12.
+- Level 2 failed. For the dry-bed dam break on 1,000 cells, the authors' table (`caviedes2023serghei`) reports an error of 0.00396 m. The measured error was 0.0101 m, a 156% difference against a 15% tolerance. The convergence rate was 0.63 against 0.76 ± 0.10.
+- Level 3 failed. The maximum difference from the reference files distributed with the authors' test cases was 1.4e-2 m against a tolerance of 4e-6 m.
+- Negative controls failed as expected. No tolerance changed after a run. Level 3 was specified after level 2 failed and before running the level 3 case.
+- In an exploratory cross-check, the dry-bed error on 1,000 cells was 0.87 times the independent reviewer's reference error on 800 cells, within 1% of the effect expected from the grid spacing. On a wet bed the ratio was 0.79. Two independently implemented flux families give similar errors. Qualification still requires the separate tests above.
 
-- Le code se construit et s'exécute sans réseau ; les versions 2.1.0 et 1.0 (celle de l'article) donnent des résultats identiques bit à bit sur les mêmes entrées.
-- Niveau 1, lac au repos avec bosse émergée : réussi (écarts nuls, tolérance 1e-12).
-- Niveau 2, table de l'article de ses auteurs (`caviedes2023serghei`, rupture sur fond sec à 1000 mailles) : échoué. Erreur obtenue 0,0101 m contre 0,00396 m publié (écart de 156 %, tolérance 15 %) ; taux de convergence 0,63 contre 0,76 ± 0,10.
-- Niveau 3, fichiers de résultat de référence fournis par les auteurs avec leurs cas d'essai : échoué (écart maximal 1,4e-2 m, tolérance 4e-6 m).
-- Les témoins négatifs échouent comme ils le doivent. Aucune tolérance n'a été modifiée après coup ; le niveau 3 a été écrit après l'échec du niveau 2 et avant toute exécution de son cas.
-- Recoupement informatif : sur la rupture sur fond sec, l'erreur de ce code à 1000 mailles vaut 0,87 fois celle de l'oracle du contradicteur à 800 mailles, soit à 1 % près ce que donne la différence de maillage ; sur fond mouillé, 0,79 fois. Deux familles de flux écrites séparément donnent donc des erreurs voisines. Ce recoupement ne remplace pas la qualification.
+The discrepancy with the published table remains unexplained. Applying the paper's norm definition to our outputs does not recover the reported values. The reference files do not identify the version that produced them. These findings do not establish whether the solver itself is correct.
 
-L'écart à la table publiée n'est pas expliqué : la définition de la norme de l'article ne permet pas de retrouver ses valeurs à partir de nos sorties, et les fichiers de référence ne disent pas quelle version les a produits. Ce n'est pas un jugement sur la justesse du code.
+## Consequences
+Keep the SERGHEI failure in the [limitations](../../science/limits.md). For each new grid, compare the independent reference solver and the third-party solver with the same reference solution using the same metric. The two dam-break tests do not cover Thacker. The comparison with field observations at Malpasset remains separate.
 
-## Conséquences
-
-L’échec de SERGHEI reste dans les [limites](../../science/limits.md). Sur toute nouvelle grille, produire les erreurs de l’oracle et du tiers face à la même référence avec la même métrique. Les deux tests de rupture ne couvrent pas Thacker. La comparaison aux mesures de terrain de Malpasset reste distincte.
-
-Accord du contradicteur à obtenir sur cette proposition. Second fournisseur : non disponible sur la reprise.
+Independent review of this proposal is pending. No second provider was available for the revision.

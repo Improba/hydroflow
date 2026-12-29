@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hydroflow:lignes" content="F-STU-004 F-STU-005 F-STU-006 F-STU-008 F-QUA-006">
+<meta name="hydroflow:parcours" content="P1 step 5, P2 step 9">
+<title>Reyran field · HydroFlow Studio</title>
+<link rel="stylesheet" href="uplot.css">
+<link rel="stylesheet" href="maplibre.css">
+<link rel="stylesheet" href="field.css">
+</head>
+<body>
+<header><strong>HydroFlow · Studio</strong><a href="../results.html">Results layout</a></header>
+<main>
+<h1>Reyran gorge</h1>
+<p class="notice">Unvalidated demonstration. A fictional reservoir on surveyed terrain. This result is unsuitable for historical reconstruction or engineering decisions.</p>
+<p id="status" role="status">Loading the local field extract…</p>
+<div id="workspace" hidden>
+<section aria-labelledby="map-title">
+  <div class="top"><h2 id="map-title">Water depth</h2><div role="group" aria-label="View of the 2D calculation">
+    <button type="button" id="plan" aria-pressed="true">Plan</button>
+    <button type="button" id="relief" aria-pressed="false">Relief</button>
+  </div></div>
+  <div id="map" aria-label="Archived 2D water depth"><div id="flat"></div><div id="raised" hidden></div></div>
+  <p id="projection"></p>
+  <div class="legend"><span>Water depth (m)</span><i></i><span>0.01 to ≥20</span></div>
+  <p id="frame" aria-live="polite"></p>
+  <label for="clock">Simulation time <output id="selected"></output></label>
+  <input id="clock" type="range" min="0" max="1800" value="0" step="5">
+</section>
+<section aria-labelledby="probe-title">
+  <div class="top"><h2 id="probe-title">Probe series</h2><label>Location <select id="probe"></select></label></div>
+  <h3 id="depth-title">Depth (m)</h3><div id="depth" class="chart" aria-labelledby="depth-title"></div>
+  <h3 id="speed-title">Speed (m/s)</h3><div id="speed" class="chart" aria-labelledby="speed-title"></div>
+  <p>Elapsed time (s). Point to preview a sample. Select a time on either curve or the timeline.</p>
+  <table><thead><tr><th>Observation</th><th>Time (s)</th><th>Depth (m)</th><th>Speed (m/s)</th></tr></thead>
+  <tbody><tr><th scope="row">Selected probe sample</th><td id="reading-time"></td><td id="reading-depth"></td><td id="reading-speed"></td></tr>
+  <tr><th scope="row">Preview</th><td id="hover-time"></td><td id="hover-depth"></td><td id="hover-speed"></td></tr>
+  <tr><th scope="row">Map cell at probe</th><td id="cell-time"></td><td id="cell-depth"></td><td>Unavailable</td></tr></tbody></table>
+  <p id="coordinates"></p>
+  <p>Map rule: latest included frame at or before the selection. Probe samples are recorded every 5 s. A map cell and a sample can refer to different times.</p>
+</section>
+</div>
+<footer>IGN LiDAR HD · Open Licence 2.0 · June 2022 · Lambert-93. Elevation in the river channel is the surveyed water surface. The visualization omits depths below 0.01 m.</footer>
+</main>
+<script type="module" src="field.js"></script>
+</body>
+</html>

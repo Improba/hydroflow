@@ -1,30 +1,30 @@
-# Choisir le cadre d’interface
+# Choosing the UI framework
 
-Proposition E0 pour le point O4. Relecture attendue, second fournisseur : non disponible.
+E0 proposal for O4. Review pending. No second provider was available.
 
-**Choix proposé.** Partir d’un écran Vue 3 neuf et conserver les cartes, l’horloge et les courbes
-dans des modules indépendants du cadre. Réutiliser l’expérience de l’équipe avec Vue.
-L’[inventaire](../reuse.md) compte 39 composants liés à Quasar sur 45. Reprendre le front
-de GazFlow imposerait de séparer le métier du gaz. Examiner sa fenêtre de bureau à part.
+**Proposal.** Start with a new Vue 3 screen and keep maps, the clock and plots in
+framework-independent modules. Build on the team's Vue experience.
+The [inventory](../reuse.md) found that 39 of 45 components depend on Quasar.
+Reusing the GazFlow frontend would require removing its gas network logic.
+Evaluate the desktop shell separately.
 
-Les [mesures](../../../validation/reports/gates/r0/e0-interface.json) comparent le même écran.
-Les douze parcours passent les vérifications fonctionnelles et ne présentent pas de violation
-détectée par axe. Le test vise un petit champ synthétique.
+The [measurements](../../../validation/reports/gates/r0/e0-interface.json) compare the same screen.
+All twelve workflows passed the functional checks. axe detected no violations on the small synthetic field.
 
-| Cadre | Écran en lignes | JS gzip (ko) | Fautes repérées sur 13 | Construction locale médiane (s) |
+| Framework | Screen lines | Gzipped JS (kB) | Faults detected out of 13 | Median local build (s) |
 |---|---:|---:|---:|---:|
-| React | 162 | 93,5 | 11 | 1,35 |
-| Vue | 175 | 51,3 | 12 | 2,05 |
-| Svelte | 151 | 42,8 | 9 | 2,77 |
+| React | 162 | 93.5 | 11 | 1.35 |
+| Vue | 175 | 51.3 | 12 | 2.05 |
+| Svelte | 151 | 42.8 | 9 | 2.77 |
 
-Sur les trois passes retenues, les mises à jour ciblées coûtent en médiane 1,60 ms par image pour
-Vue, 1,69 ms pour React et 1,66 ms pour Svelte sur le fil principal. Les plages se chevauchent.
-Le diagnostic HTTP retrouve une icône manquante au premier chargement, sans exception de page.
-Le compilateur React porte la charge à 95 ko. Les bibliothèques de carte et de courbes se
-construisent séparément. Les essais isolés donnent de 136 à 1 653 ko pour le rendu et de 22 à
-175 ko pour les courbes. Le maintien de ces modules hors de la boucle de rendu reste à vérifier.
+Across three retained passes, targeted updates used a median of 1.60 ms per frame
+on the main thread in Vue, 1.69 ms in React and 1.66 ms in Svelte. The ranges overlap.
+HTTP diagnostics identified a missing icon on first load, with no page exception.
+The React compiler brought the payload to 95 kB. Mapping and plotting libraries build
+separately. Isolated payloads ranged from 136 to 1,653 kB for rendering and 22 to 175 kB
+for plotting. Verify that these modules stay outside the framework render loop.
 
-**Limites.** La machine est partagée. Les coûts de construction ne mesurent pas la CI.
-Le contrôle Vue remonte cinq diagnostics, celui de React ignore les sources par défaut dans le
-dossier jetable. La copie de GazFlow manque d’une donnée de test. Conserver ces échecs.
-Rouvrir si les essais sur le champ réel, l’accessibilité ou le budget du front invalident le choix.
+**Limits.** Local builds on a shared machine do not measure CI cost. Vue checks returned
+five diagnostics. React checks skipped sources by default in the disposable directory.
+The GazFlow copy lacked a test fixture. Keep these failures. Revisit if real-field tests,
+accessibility checks or the frontend budget undermine this choice.

@@ -1,50 +1,68 @@
 # HydroFlow
 
-HydroFlow vise à montrer où va l’eau sur un terrain, à quelle hauteur elle monte et
-combien de temps elle met à arriver.
+HydroFlow aims to help engineers find out where floodwater goes, how deep it gets and when it arrives.
 
-## À quoi ça sert ?
+![A study starts with ground heights and water flows, then compares two sets of conditions.](validation/usage/readme/study.svg)
 
-HydroFlow s’adresse aux ingénieurs qui étudient les écoulements. Imaginez une rivière
-en crue près d’un village. Une étude avec HydroFlow viserait à répondre à ces questions.
+*The diagram shows how an engineer would compare two flood scenarios. It contains no calculated results.*
 
-- Où l’eau passera-t-elle ? Une carte montrerait les zones qu’elle atteint.
-- Jusqu’où montera-t-elle ? Une courbe montrerait la hauteur au fil du temps près d’une maison.
-- Quand atteindra-t-elle le village ? On suivrait l’avancée de l’eau au fil de la crue.
-- Que changerait un remblai ? On comparerait la même crue avec et sans l’aménagement.
+## What could you learn?
 
-## Comment ça marche ?
+Imagine a river rising beside a village.
 
-On décrit d’abord le relief et l’eau qui entre ou sort de la zone. Le calcul suit ensuite
-des lois physiques publiées pour faire avancer l’eau sur le terrain. On peut imaginer
-une carte qu’on regarde d’abord en entier, puis de plus près autour d’un passage étroit.
+- **Which roads would flood?** A map would show where the water spreads.
+- **How deep would it get near the school?** The map would show the greatest depth reached there.
+- **When would the water reach the bridge?** A graph would show water depth over time, starting before the water arrives.
+- **What if less water came down the river?** Two maps would show which streets would stay dry under the changed conditions.
 
-## Peut-on faire confiance aux résultats ?
+## How would it work?
 
-Le projet prévoit de comparer les calculs à des cas de référence dont on connaît déjà
-les résultats. Des programmes rejouent les vérifications et des agents d’intelligence
-artificielle relisent les preuves et essaient les parcours. Chaque résultat doit indiquer
-d’où viennent les données, quelles hypothèses ont été faites et quelles limites s’appliquent.
-Pour une décision de sûreté ou un usage réglementaire, il faut un outil qualifié pour cet usage.
+You would supply the ground heights and describe how much water enters and leaves the area over time.
+Your computer would calculate how the water moves using published laws of physics.
+For example, the calculation must account for water that enters the area but has yet to leave.
 
-## Essayer
+Think of a road map of a valley and a street map of one village.
+The aim is to calculate the whole valley, then repeat the calculation in finer detail around a narrow passage.
+Enlarging the picture alone cannot reveal more detail.
 
-Il n’y a encore rien à installer ni de résultat hydraulique à consulter.
+A **variant** is a copy of a study with a change.
+You could change the incoming water in the copy and compare the two results without losing the original.
 
-## Où en est le projet ?
+## How would you judge a result?
 
-Le dépôt se met en place. Voir [l’état du produit](docs/PRODUCT.md).
+Programs would check that the water adds up and compare answers with cases whose results are already known.
+A **software agent** is a program that follows instructions to perform a task.
+Agents would inspect the evidence and try the instructions. The physics calculation supplies all the numbers.
+Each result would identify its data sources, assumptions and limits.
+HydroFlow is for offline studies. It is unsuitable for live warnings, safety decisions or regulatory approval.
 
-## Aller plus loin
+## Try it
 
-| Vous souhaitez | Où commencer |
+There is no product to install yet. You can explore a study using fictional data.
+Open [the example screens](docs/design/mockups/index.html) from a local copy of this project in a browser.
+These pages describe the planned screens. They cannot run a calculation or display real results.
+
+1. Start with the example of a dam breaking.
+2. Open the terrain page and review the assumption about the river bed.
+3. Review the conditions, then follow the example through to the list of calculations.
+4. Read which graph would show when water reaches the bridge.
+5. Compare the original with a variant and review what changed at the dam.
+
+## Project status
+
+HydroFlow is in development. See the [product description and current status](docs/PRODUCT.md).
+
+## Where to go next
+
+| If you want to | Start here |
 |---|---|
-| Comprendre l’objectif du projet | [L’index de la documentation](docs/README.md) |
-| Voir à quelles études le projet s’adresse | [Les profils d’utilisateurs](docs/design/personas.md) |
-| Examiner les vérifications scientifiques | [Les règles de vérification](docs/testing.md) |
-| Contribuer au dépôt | [Les règles de contribution](AGENTS.md) |
-| Évaluer l’avancement des travaux | [La feuille de route](docs/plans/README.md) |
+| Explore the project | [Documentation guide](docs/README.md) |
+| Plan an engineering study | [Example studies and workflows](docs/design/journeys.md) |
+| Examine the scientific checks | [Verification methods](docs/testing.md) |
+| Contribute code or documentation | [Contributor guide](AGENTS.md) |
+| Review progress | [Roadmap](docs/plans/README.md) |
 
-## Licence
+## License and contact
 
-Aucune licence d’utilisation n’est accordée à ce stade.
+HydroFlow is a working name. No license to use the software has been granted.
+The project has no public contact address yet.

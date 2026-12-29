@@ -1,8 +1,9 @@
 .env
 .env.*
 
-# Travaux temporaires, compilation et données locales
+# Temporary work, experiments, builds and local data
 /.work/
+/essais/
 target/
 node_modules/
 dist/

@@ -1,377 +1,375 @@
-# Choisir la précision d’une étude et calculer les vagues
+# Choosing study accuracy and simulating waves
 
-Note d’instruction pour la porte R0, 29 décembre 2026. Elle éclaire Q12, Q13 et CAP-6 de la
-[référence du produit](../PRODUCT.md). Aucune ligne du catalogue ne change de statut.
+Research note for the R0 gate, 29 December 2026. It informs Q12, Q13 and CAP-6 in
+the [product reference](../PRODUCT.md). Feature statuses remain unchanged.
 
-## 1. Avis proposé à la porte
+## 1. Recommendation for the gate
 
-**Garder Saint-Venant 2D pour D1 et l’ordre des phases.** Pour une onde de rupture loin de
-l’ouvrage, vérifier le front, l’arrivée et le maximum. Pour une houle, demander aussi la
-distance ou la durée de propagation. Dans [l’essai de phase](../../validation/reports/gates/r0/dispersion.json),
-une même onde satisfait la demande avec la physique 2D sur le trajet court et la manque
-sur le trajet long. Même une résolution exacte des équations 2D laisserait cet écart.
+**Keep 2D Saint-Venant for D1 and retain the phase order.** For a dam-break wave
+far from the structure, check the front, arrival time and maximum depth. For swell,
+also ask how far or how long the wave will travel. In the [phase experiment](../../validation/reports/gates/r0/dispersion.json),
+the same wave meets the requested accuracy with 2D physics on the shorter path and
+misses it on the longer one. Even an exact solution of the 2D equations would leave this discrepancy.
 
-**Q12. Il existe une voie mathématique pour les ondes lisses.** On peut enrichir la
-description verticale d’un même écoulement et borner une erreur bien définie dans le cas
-linéaire. Rien ici n’établit qu’une même famille couvre aussi une plaine inondable avec
-rivage mobile, un mascaret et une vague qui se retourne. Garder F-ADP-001 à l’étude,
-sans phase attribuée. La piste prioritaire pour l’hydraulique locale reste le multicouche
-non hydrostatique. La hiérarchie en potentiel de la section 3 fournit un étalon analytique.
+**Q12. A mathematical route exists for smooth waves.** We can enrich the vertical
+representation of a single flow and bound a specific error in the linear case.
+Whether one family also covers a floodplain with a moving shoreline, a tidal bore
+and an overturning wave remains open. Keep F-ADP-001 under consideration and
+unscheduled. A non-hydrostatic multilayer model remains the leading candidate for
+local hydraulics. The potential hierarchy in section 3 supplies an analytical benchmark.
 
-**Q13. Distinguer les preuves demandées pour chaque vague.** D1 porte l’onde longue.
-À l’entrée de D4a, départager les modèles par la phase, l’amplitude et les mesures de canal.
-À l’entrée de D4b, borner la recherche à un cas de choc sur une paroi si ce cas est retenu.
-Le [plan de D4a](../plans/d4a.md) et le [plan de D4b](../plans/d4b.md) n’engagent pas encore
-les lignes supplémentaires sur les vagues. Les cas de la section 5 sont des candidats.
+**Q13. Each kind of wave needs its own evidence.** D1 covers long waves. At entry
+to D4a, compare models using phase, amplitude and flume measurements. At entry to
+D4b, limit the research to one wall-impact case if that case is retained. The
+[D4a](../plans/d4a.md) and [D4b](../plans/d4b.md) plans make no commitments yet to
+the additional wave features. Section 5 lists candidates.
 
-## 2. Ce que peut signifier « un seul modèle »
+## 2. What a single model could mean
 
-Il faut préciser ce qui varie lorsque l’ingénieur demande plus de précision.
+Specify what changes when the engineer asks for greater accuracy.
 
-| Choix | Justification | Objection à lever |
+| Approach | Rationale | Outstanding issue |
 |---|---|---|
-| Affiner l’espace horizontal et le temps dans les mêmes équations | Testable dès qu’on dispose des résultats de D1 sur plusieurs grilles. | Un calcul convergé conserve les hypothèses de pression et de profil de vitesse de la [fiche 2D](models/shallow-water-2d.md). |
-| Enrichir un potentiel de vitesse sur la verticale | Des espaces emboîtés donnent une hiérarchie naturelle, avec une théorie d’approximation pour les ondes régulières. | Le potentiel suppose un écoulement irrotationnel. Un champ 2D tourbillonnaire ne s’y plonge pas en ajoutant des coefficients. |
-| Résoudre les vitesses de plusieurs couches et la pression non hydrostatique | Permet de représenter à la fois le cisaillement et la dispersion. Candidat pour D4a. | Il faut fournir des profils aux bords et résoudre la pression. Une seule couche non hydrostatique peut déjà être dispersive. Revenir au 2D exige d’expliciter la fermeture hydrostatique. |
-| Suivre le volume d’eau dans des mailles 3D | Une fraction volumique peut décrire une nappe repliée. | Le coût à l’échelle de la vallée et la justesse des efforts locaux restent inconnus. La CFD généraliste est écartée. |
+| Refine horizontal space and time with the same equations | Testable once D1 results exist on several grids. | A converged calculation still makes the pressure and velocity profile assumptions in the [2D specification](models/shallow-water-2d.md). |
+| Enrich a velocity potential in the vertical direction | Nested spaces form a natural hierarchy with an approximation theory for regular waves. | A potential assumes irrotational flow. Adding coefficients cannot embed a rotational 2D field in that space. |
+| Solve for velocities in multiple layers and for non-hydrostatic pressure | Represents both shear and dispersion. Candidate for D4a. | Requires boundary profiles and a pressure solve. Even one non-hydrostatic layer can be dispersive. Returning to 2D requires an explicit hydrostatic closure. |
+| Track water volume in 3D cells | A volume fraction can describe an overturning sheet. | Valley-scale cost and local load accuracy remain unknown. General-purpose CFD is out of scope. |
 
-**Ce que dit la littérature.** Les trois derniers choix répondent à des questions différentes.
-Les [modèles locaux](local-models.md) détaillent les équations et les alternatives.
-Le [relevé multi-échelle](couplages-etat-de-l-art.md) fournit le contexte. Les travaux suivants
-précisent les limites du rapprochement, sans établir de nouveauté pour HydroFlow.
+**Literature.** The last three options answer different questions. See [local models](local-models.md)
+for equations and alternatives and the [multiscale review](couplages-etat-de-l-art.md)
+for context. These studies clarify the obstacles to unification. They establish no
+claim of novelty for HydroFlow.
 
-- [Bonaventura et al.](https://arxiv.org/pdf/1707.04647) font varier localement le nombre
-  de couches dans un cadre hydrostatique. Cela ne démontre pas la dispersion recherchée.
-  [Kowalski et Torrilhon](https://arxiv.org/pdf/1801.00046) montrent aux figures 2 et 3
-  que certaines troncatures en moments perdent l’hyperbolicité dans une partie de l’espace
-  des états. Il faut vérifier que les vitesses caractéristiques restent réelles et la base
-  de modes complète pour la fermeture choisie.
+- [Bonaventura et al.](https://arxiv.org/pdf/1707.04647) vary the layer count locally
+  within a hydrostatic framework. This leaves the required dispersion unproven.
+  [Kowalski and Torrilhon](https://arxiv.org/pdf/1801.00046) show in figures 2 and 3
+  that some moment truncations lose hyperbolicity over part of the state space.
+  Check for real characteristic speeds and a complete modal basis with the chosen closure.
 - [Perotto, section 3](https://www.numdam.org/article/M2AN_2006__40_3_469_0.pdf)
-  traite une sortie choisie par l’utilisateur à l’aide d’un problème adjoint, qui mesure
-  l’influence d’une perturbation sur cette sortie. L’exemple active ou supprime le terme
-  convectif non linéaire de Saint-Venant. La référence fine reste un modèle réduit.
-- [Firdaus et Behrens, prépublication](https://arxiv.org/html/2606.27562v1)
-  appliquent localement une correction de pression dans un modèle moyenné en profondeur,
-  avec des indicateurs de hauteur et de vitesse. Cette sélection spatiale ne fournit pas
-  de borne sur l’heure d’arrivée demandée par un utilisateur.
-- La [formulation multicouche de Popinet](https://www.sciencedirect.com/science/article/pii/S0021999120303831)
-  sépare étapes hydrostatique et non hydrostatique. Une preuve de convergence vers des
-  efforts d’impact pour le projet reste à construire.
+  uses an adjoint problem to measure how a perturbation affects a user-selected output.
+  The example switches the nonlinear convective term in Saint-Venant on or off.
+  Even the fine reference is a reduced model.
+- [Firdaus and Behrens, preprint](https://arxiv.org/html/2606.27562v1) apply a
+  pressure correction locally in a depth-averaged model, using depth and velocity
+  indicators. This spatial selection gives no bound on a user's requested arrival time.
+- [Popinet's multilayer formulation](https://www.sciencedirect.com/science/article/pii/S0021999120303831)
+  separates hydrostatic and non-hydrostatic steps. Convergence of predicted impact
+  loads for this project remains to be demonstrated.
 
-Les trois premiers points s’appuient sur les passages consultés des articles. Pour le dernier,
-seuls des extraits de la publication ont été accessibles lors de cette reprise.
+The first three points rely on passages read in the papers. Only excerpts of the
+last publication were accessible during this review.
 
-### Deux obstacles que le raffinement seul ne lève pas
+### Two obstacles that refinement alone cannot overcome
 
-**Perte d’information au transfert.** Sur une verticale de hauteur `H`, posons
-`s = z/H` depuis le fond. Les profils `u = U` et `u = U + a(2s−1)` donnent le même débit
-par unité de largeur `HU`. En intégrant le carré des vitesses, on obtient pourtant
-`HU²` et `H(U² + a²/3)` pour le flux advectif de quantité de mouvement par unité de masse
-volumique et de largeur. La moyenne sur la largeur d’une section 1D perd une information
-analogue. Un transfert qui ferme le bilan de volume peut donc se tromper sur les efforts.
-C’est un contre-exemple algébrique, valable même avant toute discrétisation.
+**Information loss during transfer.** In a water column of depth `H`, define
+`s = z/H` from the bed. The profiles `u = U` and `u = U + a(2s−1)` have the same
+discharge per unit width `HU`. Integrating their squared velocities gives different
+advective momentum fluxes per unit density and width, `HU²` and `H(U² + a²/3)`.
+Averaging across a 1D section loses similar information. A volume-conserving
+transfer can therefore give incorrect loads. This algebraic counterexample holds
+before any discretisation.
 
-**Géométrie de l’eau.** Une colonne décrite par un fond et une cote contient un seul
-intervalle vertical rempli d’eau. Si elle traverse une lame au-dessus d’une poche d’air
-et de l’eau en dessous, elle doit en représenter deux. Aucune augmentation du nombre de
-couches contiguës dans le premier intervalle ne suffit. Cela exclut cette représentation
-pour la forme du jet. On peut encore étudier des grandeurs moyennes avec une fermeture
-de dissipation, à valider séparément. Ces deux objections ne prouvent aucune impossibilité
-pour toutes les formulations 3D.
+**Water geometry.** A column described by bed and surface elevations contains
+one water-filled vertical interval. A column cutting through a sheet above an air
+pocket with water below it needs two. Adding contiguous layers within the first
+interval cannot represent the jet shape. Averaged quantities might still be studied
+with a separately validated dissipation closure. Neither objection establishes
+impossibility for all 3D formulations.
 
-## 3. Essai exécuté sur la dispersion d’une onde
+## 3. Wave dispersion experiment
 
-**Question réfutable.** Pour une longueur d’onde et un horizon connus, peut-on choisir
-le degré d’une approximation verticale sans consulter la solution exacte, puis vérifier
-qu’elle tient la demande de phase ? L’erreur retenue est le décalage d’une crête, en
-tours de phase cumulés, sans réduction modulo un tour. La référence est une onde de
-gravité linéaire en eau incompressible, non visqueuse et irrotationnelle, au repos avant
-perturbation, à fond horizontal fixe, sans capillarité. L’onde est monochromatique.
-Les variables horizontales et le temps sont continus.
+**Testable question.** Given a wavelength and a time horizon, can we choose the
+degree of a vertical approximation without consulting the exact solution and then
+verify that it meets the phase requirement? Measure crest displacement in accumulated
+phase cycles without reducing it modulo one cycle. The reference is a monochromatic
+linear gravity wave in incompressible, inviscid, irrotational water, initially at rest,
+over a fixed horizontal bed, with no surface tension. Horizontal space and time are continuous.
 
-### Référence et dérivation
+### Reference and derivation
 
-Posons `x = kH > 0`, où `k = 2π/λ`, et `D = ω² H/g`. Pour un mode horizontal sinusoïdal,
-l’équation de Laplace du potentiel devient `f'' = x² f` en la variable verticale `s`.
-L’imperméabilité impose `f'(0) = 0`. Avec la normalisation `f(1) = 1`, les conditions
-linéaires de surface `∂t η = ∂z φ` et `∂t φ = −gη` donnent `D = f'(1)`.
-Ainsi `f(s) = cosh(xs)/cosh(x)` et `D = x tanh(x)`.
+Let `x = kH > 0`, where `k = 2π/λ`, and `D = ω² H/g`. For a sinusoidal horizontal
+mode, Laplace's equation for the potential becomes `f'' = x² f` in the vertical
+coordinate `s`. Impermeability imposes `f'(0) = 0`. With `f(1) = 1`, the linear
+surface conditions `∂t η = ∂z φ` and `∂t φ = −gη` yield `D = f'(1)`.
+Hence `f(s) = cosh(xs)/cosh(x)` and `D = x tanh(x)`.
 
-[Nemoto et Iguchi, sections 1 et 2](https://arxiv.org/pdf/1705.08872) donnent la célérité
-correspondante et l’approximation de Padé obtenue avec les puissances paires dans le
-modèle d’Isobe-Kakinuma. Le [théorème 2.5 d’Iguchi](https://arxiv.org/pdf/1803.09236)
-borne aussi une erreur non linéaire en régime peu profond sous des hypothèses de régularité,
-de profondeur strictement positive et sur un intervalle de temps déterminé. La constante
-de cette estimation asymptotique ne fixe pas une tolérance d’usage.
+[Nemoto and Iguchi, sections 1 and 2](https://arxiv.org/pdf/1705.08872) give the
+corresponding phase speed and the Padé approximation obtained with even powers in
+the Isobe-Kakinuma model. [Iguchi's theorem 2.5](https://arxiv.org/pdf/1803.09236)
+also bounds a nonlinear error in shallow water under regularity and strictly positive
+depth assumptions over a specified time interval. The constant in this asymptotic
+estimate supplies no operational tolerance.
 
-**Encadrement dérivé pour cet essai.** Définissons
-`E(v) = ∫₀¹ [(v')² + x²v²] ds`, avec `v(1) = 1`.
+**Bounds derived for this experiment.** Define
+`E(v) = ∫₀¹ [(v')² + x²v²] ds` with `v(1) = 1`.
 
-1. Le minimum sans contrainte au fond est `E(f) = f'(1) = D`.
-2. En imposant aussi `v(0) = 0`, le minimum est atteint par
-   `w(s) = sinh(xs)/sinh(x)` et vaut `w'(1) = x coth(x) = x²/D`.
-   Ce second problème est un auxiliaire mathématique. La condition physique au fond reste
-   celle de la première ligne.
-3. En effet, pour chacun des deux candidats `v`, l’intégration par parties donne
-   `E(v) = [v v']₀¹`. Pour toute variation admissible `r` nulle en surface, le terme croisé
-   est nul car `v'' = x²v` et `[r v']₀¹ = 0`. Donc `E(v+r) = E(v)+E(r)`.
-4. Appelons `Uₙ` le minimum sur les puissances paires de 0 à `2n`, et `Vₙ` celui sur
-   les puissances impaires de 1 à `2n+1`. Restreindre les espaces augmente les minima.
-   Avec `Lₙ = x²/Vₙ`, on a donc `Lₙ ≤ D ≤ Uₙ`. Les intervalles se resserrent au sens
-   large par inclusion des espaces. Les séries de cosh et sinh tronquées puis normalisées
-   convergent avec leurs dérivées sur cette colonne pour chaque `x` fixé.
+1. With no constraint at the bed, the minimum is `E(f) = f'(1) = D`.
+2. With the additional constraint `v(0) = 0`, the minimiser is
+   `w(s) = sinh(xs)/sinh(x)` and the minimum is `w'(1) = x coth(x) = x²/D`.
+   This second problem is a mathematical auxiliary. The physical bed condition
+   remains the one from the first problem.
+3. For each candidate `v`, integration by parts gives `E(v) = [v v']₀¹`.
+   For an admissible variation `r` vanishing at the surface, the cross term
+   vanishes because `v'' = x²v` and `[r v']₀¹ = 0`. Thus `E(v+r) = E(v)+E(r)`.
+4. Let `Uₙ` be the minimum over even powers from 0 to `2n` and `Vₙ` the minimum
+   over odd powers from 1 to `2n+1`. Restricting the spaces can only increase
+   the minima. With `Lₙ = x²/Vₙ` this gives `Lₙ ≤ D ≤ Uₙ`. The intervals are
+   nested because the spaces are nested. The truncated and normalised cosh and
+   sinh series and their derivatives converge on this column for each fixed `x`.
 
-Au niveau zéro, `U₀ = x²` donne Saint-Venant et `L₀ = x²/(1+x²/3)` la dispersion de
-Serre-Green-Naghdi linéarisé. Ce rapprochement porte sur les fréquences.
-Pour `x` petit, `√(U₀/D)−1 = x²/6 + O(x⁴)`. Même faible, ce biais s’accumule.
+At level zero, `U₀ = x²` gives Saint-Venant and `L₀ = x²/(1+x²/3)` gives linearised
+Serre-Green-Naghdi dispersion. This correspondence concerns frequencies.
+For small `x`, `√(U₀/D)−1 = x²/6 + O(x⁴)`. Even a small bias accumulates.
 
-### Protocole, résultat et moyen de contrôle
+### Protocol, results and independent checks
 
-Pour `M` périodes de la référence, l’erreur du modèle supérieur et sa borne valent
+Over `M` reference periods, the upper model's error and bound are
 
 ```text
 eₙ = M (√(Uₙ/D) − 1)     Bₙ = M (√(Uₙ/Lₙ) − 1)     0 ≤ eₙ ≤ Bₙ
 ```
 
-Le choix emploie `M` comme paramètre d’essai, sans calculer la période exacte. Pour un
-horizon fixé en secondes `T`, on emploierait plutôt
-`T √(g/H) (√Uₙ−√Lₙ)/(2π)`. Le jeu d’essai demande un huitième de tour, soit une crête
-localisée à un huitième de longueur d’onde près. C’est une entrée synthétique destinée à
-exercer la décision, sans valeur de seuil métier.
+The selection uses `M` as a test parameter without computing the exact period.
+For a fixed horizon `T` in seconds use `T √(g/H) (√Uₙ−√Lₙ)/(2π)` instead.
+The test requests one eighth of a cycle, meaning a crest located within one
+eighth of a wavelength. This synthetic input exercises the decision rule and
+carries no engineering significance.
 
-- Entrées fixées dans le programme avant exécution, `x ∈ {1/10, 1/4, 1, 3, 10, 30}`,
-  `M ∈ {1, 20}`, `n = 0…4`. Prendre le premier niveau tel que
-  `Uₙ ≤ Lₙ (1 + 1/(8M))²`, ou indiquer « aucun niveau dans le budget ».
-- Réfutation si la référence sort de l’intervalle, si celui-ci s’élargit ou si la décision
-  accepte une phase hors demande. Le témoin fautif force les deux bornes à la valeur
-  hydrostatique pour `x = 1, M = 1`. Il doit produire une fausse acceptation détectée.
-- [Rapport calculé](../../validation/reports/gates/r0/dispersion.json). Comparer
-  `bound_turns` à `error_turns` et `certified` à `within_request`.
-  Les contrôles tiennent et le témoin est rejeté. Pour `x = 1/4`, le changement de durée
-  suffit à rendre nécessaire un enrichissement dans cette famille. Pour le cas le plus
-  court en longueur d’onde et le plus long en temps, même le dernier niveau échoue
-  face à la solution exacte. La valeur `null` conserve ce refus. En général, le seul
-  dépassement de la borne demandée laisserait la question ouverte.
+- Set inputs before the run, `x ∈ {1/10, 1/4, 1, 3, 10, 30}`, `M ∈ {1, 20}` and
+  `n = 0…4`. Take the first level satisfying `Uₙ ≤ Lₙ (1 + 1/(8M))²` or report
+  that no level fits the budget.
+- Reject the method if the interval misses the reference, widens, or accepts a
+  phase outside the requirement. The faulty control forces both bounds to the
+  hydrostatic value for `x = 1, M = 1`. The check must detect the false acceptance.
+- In the [computed report](../../validation/reports/gates/r0/dispersion.json),
+  compare `bound_turns` with `error_turns` and `certified` with `within_request`.
+  The checks pass and reject the control. For `x = 1/4`, changing duration alone
+  requires enrichment within this family. For the shortest wavelength and longest
+  duration, even the highest level fails against the exact solution. The report
+  records this refusal as `null`. In general, a bound exceeding the request alone
+  would leave actual accuracy undecided.
 
-**Recalcul sans logiciel hydraulique.** Pour chaque liste d’exposants, former la matrice
-`Aᵢⱼ = ij/(i+j−1) + x²/(i+j+1)` en posant le premier terme nul quand `ij = 0`.
-Résoudre `A y = 1` avec un vecteur de uns. Le minimum vaut `1/Σyᵢ`, car le vecteur de
-coefficients `y/Σyᵢ` minimise la forme quadratique sous la contrainte de somme unité.
-Pour la référence, prendre `a = 2x` et sommer `exp(a)` jusqu’au degré 300. Le reste est
-positif et majoré par `(a³⁰¹/301!)/(1−a/302)` par comparaison géométrique.
-Appliquer aux deux extrémités la fonction croissante `z ↦ x(z−1)/(z+1)`.
-Toutes les décisions sont alors des comparaisons rationnelles. Les décimales du rapport
-sont arrondies pour lecture.
+**Recalculation without hydraulics software.** For each list of powers construct
+`Aᵢⱼ = ij/(i+j−1) + x²/(i+j+1)`, setting the first term to zero when `ij = 0`.
+Solve `A y = 1` with a vector of ones. The minimum is `1/Σyᵢ` because the coefficient
+vector `y/Σyᵢ` minimises the quadratic form subject to a unit sum.
+For the reference, set `a = 2x` and sum `exp(a)` through degree 300. The remainder
+is positive and bounded above by `(a³⁰¹/301!)/(1−a/302)` by comparison with a
+geometric series. Apply the increasing function `z ↦ x(z−1)/(z+1)` to both endpoints.
+All decisions then use rational comparisons. Report decimals are rounded for readability.
 
-Pendant R0, depuis la racine du dépôt, le programme jetable se rejoue ainsi.
+During R0, replay the disposable program from the repository root.
 
 ```sh
 HYDROFLOW_LOT=R-A2 python3 -I -B ../conception/essais/science/multi-echelle/dispersion.py |
   cmp - validation/reports/gates/r0/dispersion.json
 ```
 
-Après nettoyage du prototype, on peut contrôler directement les fractions publiées.
-Pour chaque ligne, initialiser `v = 0` et itérer `v ← x²/(2j−1+v)` de `j = r` à 1 en
-ordre décroissant. Les fractions obtenues avec `r = 2n+1` et `r = 2n+2` doivent retrouver
-respectivement `upper` et `lower`. Cette seconde écriture a été recoupée sur le jeu fini.
-La justification des bornes repose sur les minima d’énergie.
+After prototype cleanup, check the published fractions directly. Start each row at
+`v = 0` and iterate `v ← x²/(2j−1+v)` for `j = r` down to 1. The fractions for
+`r = 2n+1` and `r = 2n+2` must reproduce `upper` and `lower` respectively.
+This second expression has been cross-checked on the finite test set.
+The energy minima justify the bounds.
 
-**Portée.** Le nombre de degrés polynomiaux diffère du nombre de couches d’un autre
-schéma. Ici la profondeur est partout la même. La formule exacte suffirait à elle seule
-pour propager cette onde. L’essai teste la possibilité de borner une erreur de troncature
-verticale. Il ne valide ni une carte de raffinement, ni l’amplitude, ni la vitesse de groupe
-d’un paquet d’ondes, ni un calcul HydroFlow. Remplacer `H` par la profondeur locale en
-fond variable et appliquer la formule maille par maille serait une conjecture supplémentaire.
+**Scope.** Polynomial degree differs from the layer count in another scheme.
+Depth is constant throughout. The exact formula alone would suffice to propagate
+this wave. The experiment tests whether vertical truncation error can be bounded.
+It leaves refinement maps, amplitude, wave packet group velocity and HydroFlow
+simulations unvalidated. Replacing `H` with local depth over a variable bed and
+applying the formula cell by cell would require an additional conjecture.
 
-### Peut-on faire varier la précision au milieu du canal ?
+### Can accuracy vary partway along a channel?
 
-**Un même modèle peut réfléchir une onde sur une frontière purement numérique.**
-Le [second essai](../../validation/reports/gates/r0/raccord-vertical.json) garde les mêmes équations
-linéaires et la même profondeur partout. Seul l’ordre de la représentation verticale change
-brusquement à l’abscisse zéro. La solution physique dans ce canal infini ne réfléchit rien.
-Le test isole ainsi le défaut du raccord, même avec une résolution horizontale continue.
+**Even one model can reflect waves at a purely numerical interface.**
+The [second experiment](../../validation/reports/gates/r0/raccord-vertical.json)
+keeps the same linear equations and depth throughout. Only the vertical approximation
+order changes abruptly at zero. The physical solution in this infinite channel has no
+reflection. This isolates interface error even with continuous horizontal resolution.
 
-Part du flux d’énergie incident renvoyée vers l’amont, en pourcentage, pour une onde venant de la gauche.
-Le paramètre de fréquence est fixé par le nombre d’onde exact, distinct des nombres d’onde calculés.
+The table gives the percentage of incident energy flux reflected upstream for a wave
+travelling from the left. The exact wavenumber sets the frequency parameter and differs
+from the computed wavenumbers.
 
-| k exact × H | Niveau 0 vers 3 | Niveau 1 vers 3 | Niveau 2 vers 3 |
+| Exact k × H | Level 0 to 3 | Level 1 to 3 | Level 2 to 3 |
 |---:|---:|---:|---:|
-| 1 | 0,442 | 0,0000017 | < 0,000001 |
-| 3 | 5,694 | 0,0374 | 0,0000038 |
-| 10 | 18,223 | 2,588 | 0,137 |
+| 1 | 0.442 | 0.0000017 | < 0.000001 |
+| 3 | 5.694 | 0.0374 | 0.0000038 |
+| 10 | 18.223 | 2.588 | 0.137 |
 
-**Conséquence pour la physique unifiée.** Pour une vague courte, garantir la phase loin du raccord
-et conserver l’énergie totale ne suffit pas. Une part de cette énergie repart dans la mauvaise direction.
-Comparer le retour au calcul uniforme avant d’accepter une zone. Proposer d’enrichir aussi l’amont
-ou de déplacer le raccord, puis mesurer à nouveau le retour. Le tableau compare deux demi-canaux,
-il ne mesure pas l’effet d’une succession de petites marches. Le test ne tranche pas le choix d’une
-fermeture non hydrostatique pour des écoulements avec cisaillement.
+**Implications for unified physics.** For short waves, even accurate far-field phase
+and conserved total energy can leave some energy travelling in the wrong direction.
+Compare reflection against a uniform calculation before accepting a region.
+Try enriching upstream or moving the interface and measure reflection again.
+The table compares two half-channels. It leaves the effect of many small steps
+unmeasured and the choice of non-hydrostatic closure for shear flows open.
 
-**Reproduction.** Longueurs en unités de profondeur, temps harmonique en exp(−iωt).
-Prendre les polynômes pairs de Legendre sur [0,1] multipliés par √(4j+1) pour les degrés 2j.
-Ce choix orthonormal est une autre base du même espace que celui de la section 3.
-Fixer D = x tanh(x) commun aux deux côtés. Pour chaque niveau diagonaliser la matrice symétrique
+**Reproduction.** Measure lengths in units of depth and use harmonic time dependence
+exp(−iωt). Use even Legendre polynomials of degree 2j on [0,1] multiplied by √(4j+1).
+This orthonormal basis spans the same space as in section 3. Set D = x tanh(x) on
+both sides. At each level diagonalise the symmetric matrix
 
 ```text
 Kᵢⱼ = ∫₀¹ pᵢ′ pⱼ′ ds − D pᵢ(1) pⱼ(1).
 ```
 
-L’intégration par parties verticale avec la condition de surface donne pour chaque amplitude
-a″ = μa, où μ est sa valeur propre. Il y a une valeur négative par côté, car la perturbation
-négative est de rang un et le mode constant donne une forme négative. Le noyau est nul pour D > 0
-(tester sur la constante puis sur le vecteur lui-même). Écrire le mode propagatif avec
-k = √(−μ) et conserver tous les modes décroissants de taux √μ pour les valeurs positives.
+Vertical integration by parts with the surface condition gives a″ = μa for each
+amplitude with eigenvalue μ. There is one negative eigenvalue per side because
+the negative perturbation has rank one and the constant mode gives a negative
+quadratic form. The kernel is trivial for D > 0 (test against the constant and
+then the vector itself). Write the propagating mode with k = √(−μ) and keep all
+decaying modes with rate √μ for positive eigenvalues.
 
-- À gauche, ajouter à exp(ik gauche X) de coefficient un le mode réfléchi et les exponentielles
-  décroissant vers −∞. À droite, ne garder que le mode sortant et les exponentielles décroissant vers +∞.
-- À X = 0, égaler les traces du potentiel dans le plus grand espace. Égaler les dérivées selon X
-  en projection sur le plus petit. Résoudre le système complexe carré ainsi formé.
-- Pour les coefficients modaux réfléchis r et transmis t, calculer R = |r|² et
-  T = (k droit / k gauche) |t|². Le flux est proportionnel à la partie imaginaire de
-  l’intégrale du potentiel conjugué fois sa dérivée horizontale. La trace commune appartient
-  au petit espace, donc le raccord conserve ce flux. Les modes évanescents s’annulent à l’infini.
+- On the left, add the reflected mode and exponentials decaying towards −∞ to
+  the unit incident mode exp(i k_left X). On the right keep only the outgoing
+  mode and exponentials decaying towards +∞.
+- At X = 0, match the potential traces in the larger space. Match their X
+  derivatives projected onto the smaller space. Solve the resulting square complex system.
+- For reflected and transmitted modal coefficients r and t, compute R = |r|² and
+  T = (k_right / k_left) |t|². Flux is proportional to the imaginary part of the
+  integral of the conjugate potential times its horizontal derivative. The common
+  trace lies in the smaller space, so the interface conserves this flux.
+  Evanescent modes vanish at infinity.
 
-Les 24 configurations respectent R + T = 1 et la réciprocité en énergie à 10⁻¹⁰ près.
-Les raccords identiques donnent R inférieur à 10⁻²⁰. En majorant de 10 % le flux reçu
-dans l’équation du raccord 0 vers 3 à x = 1, le résidu du système reste minuscule mais le
-bilan énergétique manque de 8,98 %. Ce témoin impose de contrôler les deux quantités.
+All 24 configurations satisfy R + T = 1 and energy reciprocity within 10⁻¹⁰.
+Matching identical levels gives R below 10⁻²⁰. Increasing the received flux by 10%
+in the level 0 to 3 interface equation at x = 1 leaves a tiny system residual but
+misses the energy balance by 8.98%. This control requires checking both quantities.
 
-## 4. Proposition d’essai CAP-6 sur le futur calcul 2D
+## 4. Proposed CAP-6 experiment for the future 2D solver
 
-**Définir l’erreur demandée.** Une consigne exploitable désigne une grandeur `J`, sa
-zone, son intervalle de temps, son unité, une tolérance absolue `ε` et une référence.
-Par exemple, la hauteur moyenne sur une parcelle pendant un créneau et l’heure du premier
-franchissement d’un niveau en une sonde sont deux cibles distinctes. Pour chaque sortie,
-relier par différences successives les valeurs obtenues avec
+**Define the requested error.** A usable request specifies a quantity `J`, its
+region, time window, unit, absolute tolerance `ε` and reference. Mean depth over
+a parcel during a time window and the first threshold crossing at a probe are
+distinct targets. For each output form successive differences between results using
 
-1. les entrées réelles puis les entrées disponibles,
-2. la physique de référence puis la fermeture retenue,
-3. les conditions de bord de référence puis celles transmises au zoom,
-4. les équations continues puis leur approximation en espace et en temps,
-5. le calcul discret résolu exactement puis celui arrêté à la précision numérique choisie.
+1. actual inputs and available inputs,
+2. reference physics and the chosen closure,
+3. reference boundary conditions and those transferred to a nested domain,
+4. continuous equations and their space and time approximation,
+5. the exactly solved discrete problem and the solution stopped at the chosen numerical tolerance.
 
-À sorties comparables, la somme des différences signées donne l’écart total par
-télescopage. La somme des valeurs absolues le majore si chaque terme est connu ou borné.
-L’attribution dépend de l’ordre choisi. Les données réelles et la physique de référence
-sont souvent inconnues. Une variation entre scénarios de bathymétrie exprime alors une
-sensibilité. Les termes inconnus doivent rester visibles et empêchent de conclure sur
-l’erreur totale. Raffiner la grille en changeant le terrain mélange déjà deux termes.
+For comparable outputs the signed differences telescope to the total discrepancy.
+The sum of absolute values bounds it if every term is known or bounded. Attribution
+depends on the order. Actual inputs and reference physics are often unknown.
+Differences between bathymetry scenarios then express sensitivity. Unknown terms
+must remain visible and preclude conclusions about total error. Refining the grid
+while changing the terrain already mixes two terms.
 
-### Cible chiffrable pour R-SYN, à discuter avant tout résultat du moteur
+### Quantitative target for R-SYN to discuss before seeing solver results
 
-**Essai proposé.** Sur [A12, onde simple lisse](../../validation/cases/a12-onde-simple/case.toml),
-prendre les trois résolutions et l’instant final déjà spécifiés, avant formation du choc.
-Pour chaque orientation et chaque rangée, comparer les moyennes de hauteur sur la bande.
-Définir `E₂ₙ` comme la norme L1 de l’erreur sur la grille fine divisée par la longueur de
-la bande, en mètres. Utiliser les moyennes analytiques de cette grille. Pour l’estimation,
-cacher les valeurs analytiques et prendre
+**Proposed test.** On [A12, a smooth simple wave](../../validation/cases/a12-onde-simple/case.toml),
+use the three specified resolutions and final time before shock formation.
+Compare cell-averaged depths along the strip for every orientation and row.
+Define `E₂ₙ` in metres as the L1 error norm on the fine grid divided by strip
+length. Use analytical averages on that grid. Hide those averages when estimating
+the error and set
 
 ```text
-dₙ = moyenne des |hₙ − Pₙ h₂ₙ|        Pₙ = moyenne par paires de cellules fines
-η₂ₙ = dₙ / (2ᵖ − 1)                    p = 1 fixé par le schéma envisagé
+dₙ = mean of |hₙ − Pₙ h₂ₙ|        Pₙ = average over pairs of fine cells
+η₂ₙ = dₙ / (2ᵖ − 1)               p = 1 from the proposed scheme
 ```
 
-Si le terme dominant d’erreur est une fonction lisse commune multipliée par le pas à
-la puissance `p`, la différence enlève le champ exact et laisse ce facteur. C’est une
-hypothèse asymptotique à éprouver, sensible aux annulations par projection. Conserver
-les deux paires de grilles. Aucune estimation sur une direction ne doit en masquer une autre.
+If the leading error term is a common smooth function times grid spacing raised
+to power `p`, differencing cancels the exact field and leaves this factor.
+This asymptotic assumption needs testing and is sensitive to projection cancellation.
+Keep both grid pairs and report each direction separately.
 
-**Proposition pour CAP-6 limité à ce contrôle.** Demander sur chaque paire que
-`E₂ₙ/2 ≤ η₂ₙ ≤ 2 E₂ₙ`. Le facteur deux correspond, à l’ordre un, à l’erreur attendue
-d’un cran de résolution. C’est une proposition de précision de l’estimateur, à arbitrer
-en [section 1.5 du produit](../PRODUCT.md), indépendante des seuils du corpus.
-Avec une enveloppe expérimentale `2η₂ₙ`, compter les acceptations à tort
-(`2η₂ₙ ≤ ε < E₂ₙ`), les refus à tort et les abstentions, en publiant les paires
-`(2η₂ₙ, E₂ₙ)` pour toute valeur de `ε`. Viser zéro acceptation à tort sur ces paires
-et refuser une méthode qui s’abstient partout. Si l’erreur exacte est nulle, rapporter
-les écarts absolus et tester l’invariant séparément. Ce contrôle ne qualifie ni une
-sonde ponctuelle, ni un cas réel, ni la localisation du raffinement.
+**CAP-6 proposal limited to this check.** Require `E₂ₙ/2 ≤ η₂ₙ ≤ 2 E₂ₙ` for each
+pair. At first order a factor of two corresponds to the expected error change
+over one resolution step. This estimator accuracy proposal awaits a decision in
+[product section 1.5](../PRODUCT.md) independently of corpus thresholds.
+With an experimental envelope `2η₂ₙ`, count false acceptances (`2η₂ₙ ≤ ε < E₂ₙ`),
+false rejections and abstentions. Publish the pairs `(2η₂ₙ, E₂ₙ)` for any `ε`.
+Target zero false acceptances on these pairs and reject a method that always
+abstains. If the exact error is zero, report absolute differences and test the
+invariant separately. This check cannot qualify point probes, real cases or the
+placement of refinement regions.
 
-**Témoin d’échec.** Ajouter à titre de contrôle un même biais constant de hauteur aux
-deux solutions d’une paire. La différence ne bouge pas, mais l’erreur vraie peut être
-arbitrairement grande. L’estimateur de discrétisation seul doit échouer comme estimateur
-total. Ne pas l’étendre aux autres sources d’erreur en multipliant sa marge.
+**Negative control.** Add the same constant depth bias to both solutions in a pair.
+Their difference stays fixed while the true error can become arbitrarily large.
+A discretisation estimator alone must fail as a total error estimator. Inflating
+its margin cannot extend it to other error sources.
 
-### Fronts, rivages et chocs
+### Fronts, shorelines and shocks
 
-Déplacer un saut de hauteur `a` d’une distance `δ` donne une erreur L1 de `|aδ|`
-en coupe et une erreur maximale de `|a|` pour tout déplacement non nul. Entre les deux
-positions, une sonde peut donc se tromper de toute la hauteur du saut. Même pour une
-courbe lisse, convertir une erreur de hauteur en erreur de temps par division par la pente
-demande une pente bornée loin de zéro et un franchissement isolé.
-[Une analyse de systèmes hyperboliques en une dimension](https://arxiv.org/pdf/2305.01340)
-donne des estimations sous hypothèses de stabilité, y compris en présence de discontinuités.
-La remarque 3.5 signale des constantes inaccessibles. On ne peut en déduire une garantie
-pour la 2D avec fond, frottement et zones sèches.
+Moving a depth jump of size `a` by `δ` gives a cross-sectional L1 error of `|aδ|`
+and a maximum error of `|a|` for any nonzero displacement. A probe between the two
+positions can therefore miss the full jump. Even on a smooth curve, turning a
+depth error into a timing error by dividing by the slope requires an isolated
+crossing and a slope bounded away from zero.
+[An analysis of one-dimensional hyperbolic systems](https://arxiv.org/pdf/2305.01340)
+gives estimates under stability assumptions, including discontinuities. Remark 3.5
+notes inaccessible constants. This yields no guarantee for 2D with bed topography,
+friction and dry regions.
 
-Sur A05, évaluer séparément la position du choc et l’erreur intégrée. Sur A06, le bord
-de la détente de Ritter atteint continûment la profondeur nulle. Ce front sec diffère du
-choc de Stoker sur fond mouillé. Distinguer sa position théorique du premier franchissement
-d’un seuil de hauteur positif, comparé au même seuil sur la solution exacte. Publier
-la sensibilité au seuil et à la cadence de sortie. Au voisinage d’un choc ou d’un
-assèchement, toute annonce de précision garantie par l’essai lisse est un échec du dispositif.
+On A05 assess shock position and integrated error separately. On A06 the edge of
+Ritter's rarefaction reaches zero depth continuously. This dry front differs from
+Stoker's wet-bed shock. Distinguish theoretical front position from first crossing
+of a positive depth threshold, compared at the same threshold on the exact solution.
+Publish sensitivity to the threshold and output interval. Claiming guaranteed accuracy
+near a shock or drying front on the strength of the smooth test fails the protocol.
 
-### Comment éprouver les zones proposées
+### Testing proposed refinement regions
 
-En D3, si le zoom F-2D-006 est retenu, comparer sur une même question et un même terrain
-un calcul uniforme grossier, un zoom proposé et un calcul uniformément fin. Garder la
-solution analytique si elle existe. À défaut, l’écart au fin mesure seulement un accord.
-Marquer des zones contribuant à la sortie, y compris sur le trajet amont des ondes.
-Avant recalcul, montrer la carte, le motif, le coût estimé et les hypothèses, puis laisser
-l’ingénieur accepter, déplacer ou refuser les zones. Rejouer la carte validée.
+In D3, if F-2D-006 nesting is retained, compare a uniform coarse run, a proposed
+nested region and a uniform fine run for the same question and terrain. Keep the
+analytical solution when available. Otherwise the difference from the fine run
+measures agreement only. Mark regions affecting the output, including upstream
+wave paths. Show the map, rationale, estimated cost and assumptions before rerunning.
+Let the engineer accept, move or reject regions. Replay the approved map.
 
-Comparer l’erreur sur la sortie, la mémoire maximale et le temps total, estimation comprise.
-Éloigner l’interface et répéter. Confronter les volumes transmis, les flux de quantité de
-mouvement et l’onde réfléchie. Tester un obstacle aval qui renvoie une onde vers l’amont.
-Si le retour influence la sortie et manque dans le parent, le zoom à sens unique est
-inadéquat, même à bilan fermé. La [condition sur les caractéristiques du bief](models/saint-venant-1d.md)
-concerne une interface hyperbolique. Elle ne garantit pas l’indépendance d’une résolution
-elliptique de pression. L’essai échoue si le zoom manque la demande que le fin satisfait
-ou s’il n’apporte aucun gain de coût à qualité comparable. Garder alors le calcul uniforme
-sur ce cas. Le couplage à double sens et le changement de physique silencieux restent écartés.
+Compare output error, peak memory and total runtime including estimation.
+Move the interface farther away and repeat. Compare transferred volumes, momentum
+fluxes and the reflected wave. Test a downstream obstacle reflecting a wave upstream.
+If the reflection affects the output and is missing from the parent, one-way nesting
+is inadequate even with a closed balance. The [reach characteristic condition](models/saint-venant-1d.md)
+applies to a hyperbolic interface. It cannot guarantee independence of an elliptic
+pressure solve. The test fails if nesting misses an accuracy request met by the
+fine run or offers no cost benefit for comparable quality. Keep uniform computation
+for that case. Two-way coupling and silent changes of physics remain excluded.
 
-## 5. Vagues et cas à soumettre aux portes
+## 5. Wave cases for the gates
 
-Ces propositions séparent la vérification des équations par solution connue et la
-validation physique par mesures. Aucune donnée externe n’a été importée. Pour chaque
-banc, contrôler les fichiers, les droits, la géométrie, le signal incident, les incertitudes
-et la synchronisation, puis figer au manifeste l’empreinte des données retenues et
-préenregistrer les métriques et seuils selon le [protocole](protocol.md). Les figures
-publiées seules ne suffisent pas.
+These proposals separate verification against known solutions from physical
+validation against measurements. No external data were imported. For each
+benchmark check files, rights, geometry, incident signal, uncertainty and
+synchronisation. Pin the selected data checksums in the manifest and preregister
+metrics and thresholds under the [protocol](protocol.md). Published figures alone
+are insufficient.
 
-| Ligne et échéance | Expérience candidate | Ce qui ferait échouer l’interprétation |
+| Feature and phase | Candidate experiment | What could invalidate the interpretation |
 |---|---|---|
-| F-2D-008, D1 | Après A05 et A06, essayer la rupture transitoire 1 de Cordoue, aval ouvert, [table 3 de l’article](https://www.nature.com/articles/s41597-024-03135-0) et [jeu ROLLER](https://zenodo.org/records/10581318). Comparer trajectoire du front, arrivée et maximum aux abscisses effectivement observées, en distinguant la zone de courbure forte. | Le cas M01 de la [matrice](validation.md) traite actuellement un ressaut stationnaire. Il ne couvre pas cette propagation. Si la série transitoire manque ou est insuffisante, la preuve à mesures reste ouverte. Garder le résultat même en échec. Le [Reyran actuel](../data/malpasset.md) ne reconstitue pas le fond historique. |
-| F-LOC-006, D4a, houle | Commencer par la phase sur fond plat. Puis confronter la houle régulière WC1 au-dessus de la barre d’[Aalborg](https://zenodo.org/records/15049542), partie expérimentale. Mesurer phase entre sondes, atténuation et harmoniques transmis. | Une bonne hauteur maximale peut masquer une mauvaise phase. Une sortie CFD du même jeu ne tient pas lieu de mesure. |
-| F-LOC-006, D4a, impulsion | Vérifier si le [jeu de trains d’ondes d’impulsion](https://zenodo.org/records/3444029) fournit des sondes distinctes avant la remontée sur pente. Imposer une onde incidente documentée, réserver les sondes aval pour l’arrivée de l’enveloppe et la hauteur des crêtes. | Une cote initiale seule ne fixe pas le sens de propagation. Préciser aussi la vitesse ou le potentiel compatible. Écarter le jeu pour cette question si le signal incident et les observations indépendantes ne sont pas séparables. |
-| F-LOC-008, D4a | Reprendre le principe de [l’intumescence de canal par fermeture rapide](https://staff.civil.uq.edu.au/h.chanson/reprints/Leng_Chanson_ejmbf_2017.pdf). Comparer vitesse du front, première crête et période des ondulations secondaires dans le régime ondulé. | Les fichiers ouverts restent à identifier. Un ressaut stationnaire ne vérifie pas ce train d’ondes mobile. Les oscillations doivent persister à phase convergente sous raffinement, puis correspondre aux mesures. |
-| F-LOC-007, D4b | Candidat unique pour un impact, [WALOWA, forces et pressions sur mur vertical](https://zenodo.org/records/2843140). Choisir un événement reproductible et comparer arrivée, résultante normale mesurée et intégrale temporelle de cette force sur une fenêtre fixée. | Comparer les pics seulement à bande passante documentée. Vérifier la stabilité du profil sableux avant et après essai. Si sa variation est déterminante, exclure ce cas à fond fixe. Une pression ponctuelle ne donne pas seule la force totale. |
+| F-2D-008, D1 | After A05 and A06, try Córdoba transient dam break 1 with an open downstream boundary, [paper table 3](https://www.nature.com/articles/s41597-024-03135-0) and [ROLLER dataset](https://zenodo.org/records/10581318). Compare front trajectory, arrival and peak at observed locations, separating the high-curvature region. | M01 in the [matrix](validation.md) covers a stationary hydraulic jump. It cannot establish transient propagation. If the transient record is missing or insufficient, measured evidence remains outstanding. Keep failures. The [present Reyran](../data/malpasset.md) does not reconstruct the historical bed. |
+| F-LOC-006, D4a, swell | Start with phase over a flat bed. Then compare regular wave WC1 over the [Aalborg](https://zenodo.org/records/15049542) bar using the experimental portion. Measure inter-probe phase, attenuation and transmitted harmonics. | Accurate peak depth can conceal phase error. CFD output in the same dataset cannot substitute for measurements. |
+| F-LOC-006, D4a, impulse | Check the [impulse wave train dataset](https://zenodo.org/records/3444029) for distinct probes before run-up. Prescribe a documented incident wave, reserving downstream probes for envelope arrival and crest heights. | Initial elevation alone does not determine propagation direction. Specify compatible velocity or potential too. Exclude the dataset if incident forcing and independent observations cannot be separated. |
+| F-LOC-008, D4a | Reproduce the principle of a [surge from rapid channel closure](https://staff.civil.uq.edu.au/h.chanson/reprints/Leng_Chanson_ejmbf_2017.pdf). Compare front speed, first crest and period of trailing oscillations in the undular regime. | Open files remain to be identified. A stationary hydraulic jump cannot verify this travelling wave train. Oscillations must persist with converging phase under refinement and match measurements. |
+| F-LOC-007, D4b | Single impact candidate, [WALOWA vertical wall forces and pressures](https://zenodo.org/records/2843140). Choose a repeatable event and compare arrival, measured resultant normal force and its time integral over a fixed window. | Compare peaks only with documented bandwidth. Check sand profile stability before and after the test. Exclude this fixed-bed case if profile changes dominate. One pressure reading cannot determine total force. |
 
-Les notices de Cordoue, d’Aalborg et des trains d’impulsion ont été retrouvées par extraits
-des sources primaires. L’article sur l’intumescence et la notice WALOWA ont été consultés
-directement. Aucun de ces candidats n’est qualifié ici.
+Records for Córdoba, Aalborg and the impulse trains were located through primary
+source excerpts. The surge paper and WALOWA record were consulted directly.
+None of these candidates is qualified here.
 
-**Choix restant à instruire.** En D4a, comparer le multicouche à une formulation moyennée
-de type Serre-Green-Naghdi aux mêmes longueurs d’onde, précision et durée. Faire varier
-séparément la résolution verticale, le pas horizontal, le pas de temps et la tolérance de
-pression. Mesurer la dispersion après discrétisation, les réflexions aux bords et le coût
-complet. Si l’onde incidente a déjà été dissipée par le parent 2D, imposer des conditions
-indépendantes dans l’essai local ou déclarer les données insuffisantes. Le fond reste fixe.
-La création d’une vague par un glissement exigerait de spécifier une source mobile et
-son travail sur l’eau, hors périmètre.
+**Remaining choices.** In D4a compare the multilayer approach with a depth-averaged
+Serre-Green-Naghdi formulation at the same wavelengths, accuracy and duration.
+Vary vertical resolution, horizontal spacing, time step and pressure tolerance
+separately. Measure dispersion after discretisation, boundary reflections and full
+cost. If the 2D parent has already dissipated the incident wave, supply independent
+conditions to the local trial or declare the data insufficient. The bed stays fixed.
+Generating a wave from a landslide would require a moving source and its work on the
+water, outside scope.
 
-En D4b, un calcul local de fraction volumique avec projection est le premier candidat
-pour une nappe repliée. Un accord sur l’impulsion ne prouve ni le pic d’impact ni la
-forme du déferlement. Qualifier cette forme exigerait en plus des observations
-spatio-temporelles synchronisées de la surface. Si la compression de l’air piégé gouverne
-l’effort, les hypothèses incompressibles doivent être remises en cause. Garder le statut
-de recherche du cas et ne pas généraliser aux autres ouvrages.
+In D4b a local volume-fraction calculation with projection is the first candidate
+for an overturning sheet. Agreement on impulse leaves both peak load and breaking
+shape unproven. Validating shape also requires synchronised observations of the
+surface in space and time. If compression of trapped air controls the load, revisit
+the incompressibility assumptions. Keep the case at research status and avoid
+generalising to other structures.
 
-**Vérification.** Note et essai produits par un agent Codex GPT-6 le 29 décembre 2026.
-Recoupement algébrique par programme et confrontation aux publications indiquées.
-La référence analytique est indépendante des minima d’énergie. Les deux calculs ont
-le même auteur. Un autre modèle (GPT-6.2 Astra, second fournisseur : non disponible)
-a recoupé les 120 fractions, les décisions et les 12 choix de niveau. Il a aussi retrouvé
-les deux premières réflexions à x = 3 à 10⁻¹⁴ près, en monômes pairs et par élimination
-des amplitudes modales. Aucune validation d’un moteur, aucun
-gain de vitesse mesuré et aucune garantie après choc.
+**Verification.** A Codex GPT-6 agent produced the note and experiment on 29 December
+2026. Programmatic algebra checks and comparisons with the cited publications were
+performed. The analytical reference is independent of the energy minima. Both
+calculations share an author. Another model (GPT-6.2 Astra, second provider unavailable)
+cross-checked all 120 fractions, decisions and 12 level selections. It reproduced
+the first two reflections at x = 3 within 10⁻¹⁴ using even monomials and eliminating
+modal amplitudes. The experiments establish no solver validation, measured speedup
+or post-shock guarantee.

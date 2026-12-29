@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "m01-ressauts-obstacle"
-title = "Ressauts sur un obstacle gaussien (mesures de laboratoire)"
-proves = "Le modèle place un ressaut stationnaire sur un obstacle gaussien et reproduit la ligne d'eau hors du rouleau dans l'incertitude des mesures (écarts non hydrostatiques attendus)."
+title = "Hydraulic jumps over a Gaussian obstacle (laboratory measurements)"
+proves = "The model predicts steady jump location and the water surface outside the roller within measurement uncertainty. Non-hydrostatic effects can cause discrepancies."
 family = "measurement"
 class = "pre-registered"
 profile = "etendu"
@@ -19,17 +18,17 @@ experiment_kind = "permanent"
 channel_length_m = 15.0
 channel_width_m = 0.405
 residual_bed_slope = 0.0015
-obstacle_formula_m = "z = 0.2 * exp(-0.5 * ((x - x_crest) / 0.24)^2), x_crest à lire dans la notice du jeu"
+obstacle_formula_m = "z = 0.2 * exp(-0.5 * ((x - x_crest) / 0.24)^2), read x_crest from the dataset documentation"
 obstacle_height_m = 0.2
 obstacle_sigma_m = 0.24
 manning_n = 0.01
-upstream_boundary = "discharge : débit mesuré de l'essai, réparti sur la largeur"
-downstream_boundary = "level : cote mesurée la plus en aval de l'essai"
+upstream_boundary = "discharge: distribute the measured inflow over the channel width"
+downstream_boundary = "level: prescribe the furthest downstream measured stage"
 side_boundaries = "wall"
 cell_size_m = 0.015
 boundary_treatment = "face-state"
-boundary_treatment_rule = "bord à débit ou à niveau imposé : état de face construit par l'invariant sortant un + 2c de la maille intérieure, flux physique appliqué à la maille, pas de maille fantôme ; sortie libre : flux physique de l'état intérieur ; mur : maille miroir ; vitesse tangentielle entrante nulle ; fond de la face égal à celui de la maille"
-final_time_rule = "régime permanent, même critère que a08"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
+final_time_rule = "Steady state with the same comparison-time criterion as A08"
 scheme_config = "order1"
 precision = "double"
 cfl = 0.9
@@ -38,20 +37,20 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "measurement"
 source = "zenodo2024ressauts"
-note = "Cas à mesures : reste draft tant que ses fichiers ne sont pas au manifeste des données avec licence et empreinte. Colonnes du classeur des essais permanents inconnues (archive de 2,5 Go non ouverte) : la métrique reste descriptive jusqu'à leur lecture ; position de la crête et porte-à-faux à lire dans la notice."
+note = "The draft awaits the licensed data manifest and checksum. Inspect the steady workbook to define its measurement columns, and confirm the crest position and channel contraction from the documentation."
 files = [
   { manifest = "cordoba-jumps-zenodo-10581318", path = "data/cordoba-jumps-zenodo-10581318/SCIDATA2024_SteadyExps_1_to_8_data.xlsx" },
 ]
 
 [[metric]]
 name = "free-surface-and-jump"
-description = "Écart de cote de surface libre aux points de mesure hors du rouleau et écart de position du ressaut, pour les huit essais permanents ; définition par colonne à fixer à l'ouverture du classeur."
+description = "Water-surface error at measurement points outside the roller and jump-position error for the eight steady experiments. Confirm the columns in the original workbook."
 unit = "m"
 kind = "scalar"
 observable = "free-surface-and-jump-deviation"
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

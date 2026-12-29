@@ -1,0 +1,40 @@
+id = "recover-terrain"
+persona = "engineer"
+kind = "recovery"
+start = "written_assignment"
+fixture = "invalid_terrain"
+task = """Start the study using the first supplied ground survey.
+If it is rejected, determine why.
+Use the corrected survey without making up any missing information and try the calculation again."""
+reference_path = [
+  "open_study",
+  "choose_terrain",
+  "supply_first",
+  "read_rejection",
+  "choose_terrain",
+  "supply_corrected",
+  "inspect_reference",
+  "check_study",
+  "start_corrected",
+  "open_completed_run",
+]
+
+[budget]
+actions = 30
+seconds = 600
+
+[checks]
+archives_valid = ["corrected"]
+observed_in_order = ["first_file_rejected", "reason_shown", "corrected_file_accepted", "new_run_started", "new_run_completed"]
+
+[[questions]]
+id = "cause"
+text = "What required information was missing from the first survey?"
+compare = "exact"
+expected = "rejection.missing_field"
+
+[[questions]]
+id = "source"
+text = "Which survey was used for the completed calculation?"
+compare = "exact"
+expected = "corrected.terrain.file_name"

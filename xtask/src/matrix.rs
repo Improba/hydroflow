@@ -1,26 +1,26 @@
-//! Génération de la matrice `docs/science/validation.md`.
+//! Generation of the matrix `docs/science/validation.md`.
 //!
-//! Sortie déterministe : cas triés par identifiant, aucune date ni chemin absolu.
+//! Deterministic output sorted by case ID, with no dates or absolute paths.
 
 use crate::discover::Loaded;
 use crate::model::{Case, PROFILES};
 
 pub const MATRIX_PATH: &str = "docs/science/validation.md";
 
-/// Rend le texte complet de la matrice.
+/// Render the complete matrix.
 pub fn render(cases: &[Loaded]) -> String {
     let mut out = String::new();
-    out.push_str("# Matrice de validation\n\n");
+    out.push_str("# Validation matrix\n\n");
     out.push_str(
-        "> Fichier généré, ne pas modifier à la main. Pour le régénérer, lancer \
+        "> Generated file. To regenerate it, run \
          `cargo run --locked --offline --manifest-path xtask/Cargo.toml -- matrix` \
-         depuis la racine du dépôt. Le contrôle `xtask matrix --check` échoue si ce \
-         fichier n'est pas à jour.\n\n",
+         from the repository root. The command `xtask matrix --check` detects \
+         a stale matrix.\n\n",
     );
     out.push_str(
-        "Chaque cas est rangé sous son profil minimal : il tourne dans ce profil et dans \
-         tous les profils suivants de la liste smoke, rapide, standard, etendu, campagne. \
-         Les règles du format et des seuils sont dans [le protocole](protocol.md).\n",
+        "The matrix groups cases by their minimum profile. Each case runs in that profile and in \
+         each later profile in the sequence smoke, rapide, standard, etendu, campagne. \
+         See the [protocol](protocol.md) for case format and threshold rules.\n",
     );
     let active: Vec<&Case> = cases
         .iter()
@@ -28,15 +28,15 @@ pub fn render(cases: &[Loaded]) -> String {
         .filter(|c| c.status != "retired")
         .collect();
     for profile in PROFILES {
-        out.push_str(&format!("\n## Profil `{profile}`\n\n"));
+        out.push_str(&format!("\n## Profile `{profile}`\n\n"));
         let rows: Vec<&&Case> = active.iter().filter(|c| c.profile == *profile).collect();
         if rows.is_empty() {
-            out.push_str("Aucun cas.\n");
+            out.push_str("No cases.\n");
             continue;
         }
         out.push_str(
-            "| Identifiant | Titre | Ce que le cas prouve | Famille | Classe | Référence \
-             | Métriques et seuils `order1` | État | Dernier verdict |\n",
+            "| ID | Title | What it checks | Family | Class | Reference \
+             | `order1` metrics and thresholds | Status | Latest verdict |\n",
         );
         out.push_str("|---|---|---|---|---|---|---|---|---|\n");
         for c in rows {
@@ -48,26 +48,22 @@ pub fn render(cases: &[Loaded]) -> String {
         .filter(|c| !PROFILES.contains(&c.profile.as_str()))
         .collect();
     if !others.is_empty() {
-        out.push_str("\n## Profil inconnu\n\nCes cas sont refusés par `xtask check` :\n\n");
+        out.push_str("\n## Unknown profile\n\nCases rejected by `xtask check`\n\n");
         for c in others {
-            out.push_str(&format!(
-                "- `{}` : profil « {} ».\n",
-                c.id,
-                cell(&c.profile)
-            ));
+            out.push_str(&format!("- `{}` : profile {}.\n", c.id, cell(&c.profile)));
         }
     }
-    out.push_str("\n## Cas retirés\n\n");
+    out.push_str("\n## Retired cases\n\n");
     let retired: Vec<&Case> = cases
         .iter()
         .map(|l| &l.case)
         .filter(|c| c.status == "retired")
         .collect();
     if retired.is_empty() {
-        out.push_str("Aucun cas retiré.\n");
+        out.push_str("No retired cases.\n");
     }
     for c in retired {
-        let reason = c.retired_reason.as_deref().unwrap_or("raison absente");
+        let reason = c.retired_reason.as_deref().unwrap_or("reason unavailable");
         out.push_str(&format!(
             "- `{}`, {} : {}\n",
             c.id,
@@ -83,13 +79,9 @@ fn row(c: &Case) -> String {
         Some(s) => format!("{}, `{}`", c.reference.kind, s),
         None => c.reference.kind.clone(),
     };
-    let state = match c.status.as_str() {
-        "ready" => "prêt",
-        "draft" => "brouillon",
-        other => other,
-    };
+    let verdict = crate::report::verdict(&c.status);
     format!(
-        "| `{}` | {} | {} | {} | {} | {} | {} | {} | en attente du moteur |\n",
+        "| `{}` | {} | {} | {} | {} | {} | {} | {} | {verdict} |\n",
         c.id,
         cell(&c.title),
         cell(&c.proves),
@@ -97,7 +89,7 @@ fn row(c: &Case) -> String {
         c.class,
         reference,
         metrics(c),
-        state
+        c.status
     )
 }
 
@@ -113,7 +105,7 @@ fn metrics(c: &Case) -> String {
                 .map(|t| format!("{} {:?} ({})", t.kind, t.value, t.basis))
                 .collect();
             let shown = if thresholds.is_empty() {
-                "à fixer".to_string()
+                "pending".to_string()
             } else {
                 thresholds.join(", ")
             };
@@ -121,14 +113,14 @@ fn metrics(c: &Case) -> String {
         })
         .collect();
     if parts.is_empty() {
-        "aucune".to_string()
+        "none".to_string()
     } else {
         parts.join("<br>")
     }
 }
 
-/// Rend un texte littéral dans une cellule de tableau Markdown : une seule ligne,
-/// sans balisage Markdown ou HTML actif ni lien automatique.
+/// Render literal, single-line text for a Markdown table cell
+/// without markup, HTML or autolinks.
 fn cell(s: &str) -> String {
     let text = s.split_whitespace().collect::<Vec<_>>().join(" ");
     let mut escaped = String::new();
@@ -156,7 +148,7 @@ fn cell(s: &str) -> String {
     escaped
 }
 
-/// Nombre de barres verticales non échappées d'une ligne de tableau.
+/// Number of unescaped pipes in a table row.
 #[cfg(test)]
 fn columns(line: &str) -> usize {
     let (mut count, mut backslashes) = (0, 0);
@@ -191,8 +183,8 @@ mod tests {
     const CASE: &str = r#"
 schema = 1
 id = "a01-essai"
-title = "Titre | avec barre \\\\| <!-- & -->"
-proves = "Une preuve."
+title = "Title | with pipe \\\\| <!-- & -->"
+proves = "A proof."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "rapide"
@@ -217,33 +209,34 @@ basis = "floating-point"
 "#;
 
     #[test]
-    fn un_brouillon_affiche_a_fixer_meme_avec_un_seuil() {
+    fn a_draft_shows_pending_even_if_it_has_a_threshold() {
         let text = render(&[loaded(CASE)]);
-        assert!(text.contains("`ecart` [m] : à fixer"), "{text}");
-        assert!(text.contains("Titre \\| avec barre"));
+        assert!(text.contains("`ecart` [m] : pending"), "{text}");
+        assert!(text.contains("Title \\| with pipe"));
+        assert!(text.contains("| draft | draft-not-counted |"));
         assert!(
             text.contains("&lt;&#33;-- &amp; --&gt;") && !text.contains("<!--"),
             "{text}"
         );
-        assert!(text.contains("## Profil `smoke`\n\nAucun cas."));
+        assert!(text.contains("## Profile `smoke`\n\nNo cases."));
     }
 
     #[test]
-    fn un_cas_pret_affiche_son_seuil_order1() {
+    fn a_ready_case_displays_the_order1_threshold() {
         let text = render(&[loaded(&CASE.replace("\"draft\"", "\"ready\""))]);
         assert!(text.contains("max 1e-12 (floating-point)"), "{text}");
     }
 
     #[test]
-    fn un_cas_retire_va_dans_la_liste_des_retraits() {
+    fn retired_cases_are_listed_separately() {
         let retired = CASE.replace(
             "status = \"draft\"",
-            "status = \"retired\"\nretired_reason = \"Obsolète.\"",
+            "status = \"retired\"\nretired_reason = \"Obsolete.\"",
         );
         let text = render(&[loaded(&retired)]);
         assert!(
             text.contains(
-                "- `a01-essai`, Titre \\| avec barre \\\\\\\\\\| &lt;&#33;-- &amp; --&gt; : Obsolète."
+                "- `a01-essai`, Title \\| with pipe \\\\\\\\\\| &lt;&#33;-- &amp; --&gt; : Obsolete."
             ),
             "{text}"
         );
@@ -251,7 +244,7 @@ basis = "floating-point"
     }
 
     #[test]
-    fn chaque_ligne_du_tableau_a_autant_de_colonnes_que_l_en_tete() {
+    fn each_row_has_the_same_column_count_as_the_header() {
         let text = render(&[loaded(&CASE.replace("\"draft\"", "\"ready\""))]);
         let rows: Vec<&str> = text.lines().filter(|l| l.starts_with('|')).collect();
         assert_eq!(rows.len(), 3, "{text}");
@@ -261,16 +254,16 @@ basis = "floating-point"
     }
 
     #[test]
-    fn le_texte_libre_ne_produit_pas_de_liens_ni_d_images() {
-        let text = cell("![titre](image.png) et [lien](https://example.invalid)");
+    fn free_text_does_not_render_links_or_images() {
+        let text = cell("![title](image.png) and [link](https://example.invalid)");
         assert_eq!(
             text,
-            "&#33;&#91;titre&#93;&#40;image&#46;png&#41; et &#91;lien&#93;&#40;https&#58;//example&#46;invalid&#41;"
+            "&#33;&#91;title&#93;&#40;image&#46;png&#41; and &#91;link&#93;&#40;https&#58;//example&#46;invalid&#41;"
         );
     }
 
     #[test]
-    fn le_rendu_est_stable() {
+    fn rendering_is_stable() {
         assert_eq!(render(&[loaded(CASE)]), render(&[loaded(CASE)]));
     }
 }

@@ -1,28 +1,27 @@
-# Calcul hydraulique sur carte graphique
+# Hydraulic simulation on a GPU
 
-**Statut proposé pour R0.** Quelles pistes de précision et de parcours conserver pour D5 ?
+**Proposed for R0.** Which precision and grid traversal options should proceed to D5?
 
-Le [rapport GPU](../../../validation/reports/gates/r0/gpu.json) compare sur une carte portable
-la simple et la double précision, puis un codage entier des hauteurs avec calcul en simple précision.
-Le dernier candidat parcourt toute la grille ou saute des tuiles sèches.
+The [GPU report](../../../validation/reports/gates/r0/gpu.json) compares single and double
+precision on a laptop GPU with a third approach that stores depth as integers and computes
+in single precision. The latter can process the whole grid or skip dry tiles.
 
-Retenir wgpu sur Vulkan comme piste pour D5. Sur la vallée synthétique peu mouillée,
-le saut de tuiles augmente le débit nominal. Ce débit compte aussi les cellules sautées.
-Le coût en double précision justifie de poursuivre les deux autres pistes.
-Aucune comparaison entre bibliothèques n’a eu lieu.
+Keep wgpu on Vulkan as a candidate for D5. In the mostly dry synthetic valley,
+skipping dry tiles increases nominal throughput. That measure also counts skipped cells.
+The cost of double precision warrants further study of both alternatives.
+The experiment did not compare libraries.
 
-Sur le Reyran, les trois variantes atteignent l’instant final. Des écarts locaux de hauteur
-persistent face au [fil vertical](../../../validation/reports/gates/r0/fil-vertical.json).
-Les instants intermédiaires, le traitement des murs et les arrondis diffèrent.
-La conservation du volume seule ne démontre donc pas l’équivalence.
-Le rapport conserve les échecs au repos et au bilan ainsi que l’interruption de la première suite.
-La vérification d’Audusse a abouti après recompilation et isolation des essais.
-L’origine du signal d’arrêt reste inconnue.
+All three variants reached the final time on the Reyran. Local depth differences remain
+against the [CPU vertical slice](../../../validation/reports/gates/r0/fil-vertical.json).
+Intermediate output times, wall treatments and rounding differ.
+Volume conservation alone cannot establish equivalence.
+The report retains failures in the lake-at-rest and volume balance tests and the interruption
+of the first suite. The Audusse checks ran to completion after recompilation and isolation.
+The source of the termination signal is unknown.
 
-Les mesures synthétiques couvrent des séquences courtes. Le chronomètre exclut
-la préparation des données et la récupération des champs.
-La cible CAP-1 sur une crue complète reste à mesurer.
+The synthetic measurements cover short sequences. Timings exclude data preparation
+and field retrieval. CAP-1 still requires a full flood simulation.
 
-Réexaminer à l’entrée de D5 avec des seuils physiques fixés avant essai,
-les mêmes instants et bords, des protections contre les débordements du codage entier,
-une seconde carte et les coûts de transfert, d’écriture et de calcul soutenu.
+Revisit at D5 entry with physical thresholds set in advance, identical output times
+and boundaries, integer overflow checks, a second GPU and measurements of sustained
+throughput, data transfers and output costs.

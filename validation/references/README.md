@@ -1,36 +1,34 @@
-# Références de validation
+# Validation references
 
-Ce dossier porte les références contre lesquelles le moteur est jugé. Elles sont écrites **avant et sans le moteur**, par des agents qui ne l'écrivent pas. Le protocole est dans [docs/science/protocol.md](../../docs/science/protocol.md).
+The validation team derives these references independently of the engine before its implementation. The [validation protocol](../../docs/science/protocol.md) explains how the cases use this evidence.
 
-| Dossier | Contenu | Écrit par |
+| Directory | Contents | Author |
 |---|---|---|
-| `analytic/` | Un module Python par solution analytique, réécrit d'après les articles, et les fichiers de référence qu'il génère (`analytic/data/`) | Fil validation |
-| `residuals/` | Un programme de résidu par solution : il réimplémente la formule d'après l'article, la confronte au module de `analytic/`, l'injecte dans les équations et contrôle le résidu. Chacun a un témoin négatif (formule altérée) qui doit échouer | Contradicteur, autre fournisseur de modèles |
-| `oracle/` | Définition de l'image figée du code tiers exécuté, script de lancement, résultats avec empreinte | Fil validation et agent d'exécution |
-| `requirements.txt` | Versions épinglées de l'environnement Python isolé (`.work/`) qui exécute ces programmes | Fil validation |
+| `analytic/` | One Python module per analytical solution, derived from the publications, and the reference files it generates in `analytic/data/` | Validation team |
+| `residuals/` | One independent implementation per solution that compares it with the analytical module and checks its residual in the equations. Every check uses an altered formula as a negative control. | Independent model provider |
+| `oracle/` | Definitions of pinned images for external codes, launch scripts and hashed results | Validation and execution teams |
+| `requirements.txt` | Pinned dependencies for the isolated Python environment under `.work/` | Validation team |
 
-Aucun fichier d'un code tiers n'entre ici. Les formules sont réécrites d'après les articles ; aucun fichier sous licence à copyleft n'est copié.
+The project derives its own formulas from publications and keeps third-party code and copyleft files outside this directory.
 
-## Interface d'un module de `analytic/`
+## Analytical module interface
 
-Chaque module `analytic/<nom>.py` est autonome (bibliothèque standard, `numpy`, `scipy`), sans effet à l'import, et expose :
+Each `analytic/<name>.py` is standalone apart from the standard library, NumPy and SciPy. Importing the module has no side effects.
 
-| Nom | Rôle |
+| Name | Role |
 |---|---|
-| `SOURCE` | Clé de [docs/science/bibliography.md](../../docs/science/bibliography.md), section et numéros d'équation de l'article |
-| `PARAMS` | Dictionnaire des paramètres physiques et géométriques du cas, en unités SI (dont `g`) |
-| `bed(x)` ou `bed(x, y)` | Cote du fond aux points donnés |
-| `exact(x, t)` ou `exact(x, y, t)` | Solution exacte **ponctuelle** : `(h, u)` en 1D, `(h, u, v)` en 2D, tableaux `numpy` de la forme des points |
-| `cell_average(edges, t)` ou `cell_average(x_edges, y_edges, t)` | Moyennes par maille de `h` et des débits `q = h u` (et `h v`), intégrées exactement ou par quadrature dont l'erreur est contrôlée et inférieure à `1e-12` en relatif |
-| `DISCONTINUITIES(t)` | Abscisses des discontinuités de la solution ou de ses dérivées à l'instant `t` (liste vide si la solution est lisse) |
+| `SOURCE` | Key in the [bibliography](../../docs/science/bibliography.md), section and equation numbers |
+| `PARAMS` | Physical and geometric parameters in SI units, including `g` |
+| `bed(x)` or `bed(x, y)` | Bed elevation at the supplied points |
+| `exact(x, t)` or `exact(x, y, t)` | Exact point values as NumPy arrays matching the input point shape. Returns `(h, u)` in 1D and `(h, u, v)` in 2D. |
+| `cell_average(edges, t)` or `cell_average(x_edges, y_edges, t)` | Cell averages of depth and discharge components. The module integrates exactly or uses quadrature with checked relative error below `1e-12`. |
+| `DISCONTINUITIES(t)` | Locations of discontinuities of the solution or its derivatives at time `t`. A smooth solution returns an empty list. |
 
-`python -m analytic.<nom> --cells N --time T --out fichier.csv` écrit le fichier de référence : en-tête commenté (`#`) avec la source, les paramètres et la version du module, puis une ligne par maille, en notation à 17 chiffres significatifs. Colonnes en 1D : `x_center,h,q`. En 2D : `x_center,y_center,h,qx,qy`, mailles en ordre lexicographique (y lent, x rapide).
+`python -m analytic.<name> --cells N --time T --out reference.csv` writes one row per cell at 17 significant digits after a commented header recording source, parameters and module version. The 1D columns are `x_center,h,q`. The 2D columns are `x_center,y_center,h,qx,qy` with x varying fastest. Compare the finite-volume engine to cell averages.
 
-Les grandeurs comparées au moteur sont toujours des **moyennes de maille** : le moteur est un schéma de volumes finis.
+## Regenerating large references
 
-## Régénérer les références volumineuses
-
-Pour [les dix périodes de Thacker](../cases/l02-thacker-dix-periodes/case.toml), le cas cite les deux modules et le fichier de dépendances dans ses références. Régénérer les moyennes de maille dans un dossier de travail ignoré par Git. Depuis la racine du dépôt, avec l'environnement de `requirements.txt` activé :
+The [ten-period Thacker case](../cases/l02-thacker-dix-periodes/case.toml) locks both generating modules and the dependency file. Generate the CSVs in a work directory ignored by Git. Run these commands from the repository root with the pinned Python environment active.
 
 ```sh
 mkdir -p .work/thacker
@@ -41,4 +39,4 @@ PYTHONPATH=validation/references python -m analytic.thacker_radial \
 sha256sum .work/thacker/thacker_*_200_10p.csv
 ```
 
-Comparer les empreintes aux deux champs de `setup` avant tout rejeu du cas. Conserver cette vérification avec la preuve de porte. Les paramètres numériques de la commande sont ceux du cas.
+Compare both hashes with the values in the case's `setup` before running the case. Keep the successful check with the gate evidence. The command parameters come from the case definition.

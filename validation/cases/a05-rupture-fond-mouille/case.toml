@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "a05-rupture-fond-mouille"
-title = "Rupture de barrage sur fond mouillé (Stoker)"
-proves = "Le schéma place la détente, le choc et l'état intermédiaire d'une rupture sur fond mouillé au niveau d'erreur de l'oracle, et ses deux directions donnent le même résultat."
+title = "Wet-bed dam break (Stoker)"
+proves = "The scheme reproduces the rarefaction, shock and intermediate state at the oracle error level. The two orientations give the same result."
 family = "error-level"
 class = "non-negotiable"
 profile = "smoke"
@@ -24,14 +23,14 @@ directions = ["x", "y"]
 long_side_boundaries = "wall"
 upstream_boundary = "wall"
 downstream_boundary = "wall"
-coordinate_origin = "abscisse s comptée le long de la bande depuis le bord amont (x = 0 pour la variante x, y = 0 pour la variante y)"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
 gravity_m_s2 = 9.81
 bed_formula_m = "0"
 dam_position_m = 5.0
 depth_left_m = 0.005
 depth_right_m = 0.001
 initial_velocity_m_s = 0.0
-initial_state_rule = "h = depth_left_m pour s < dam_position_m, depth_right_m au-delà (la digue tombe sur une face)"
+initial_state_rule = "h = depth_left_m for s < dam_position_m and depth_right_m elsewhere. The dam is on a face."
 friction = "none"
 final_time_s = 6.0
 scheme_config = "order1"
@@ -42,14 +41,14 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "analytic"
 source = "delestre2013swashes"
-note = "Solution de Stoker, SWASHES v7 section 4.1.1, module analytic.stoker ; moyennes de maille à 400 mailles et à t = 6 s."
+note = "Stoker solution, SWASHES v7 section 4.1.1. The analytical module supplies 400 cell averages at t = 6 s."
 files = [
   { path = "validation/references/analytic/data/stoker.csv", sha256 = "c855a7d2f01a72cac797f40a63380e9d1ffdf562b0ea0106a513211836d8c0b4" },
 ]
 
 [[metric]]
 name = "l1-depth"
-description = "Erreur L1 sur la hauteur h : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à t = 6 s, grille de 400 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence stoker.csv (colonne h)."
+description = "Depth L1 error at t = 6 s on 400 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. Reference: stoker.csv column h."
 unit = "m2"
 kind = "norm"
 quantity = "depth"
@@ -57,7 +56,7 @@ norm = "l1"
 
 [[metric]]
 name = "l1-discharge"
-description = "Erreur L1 sur le débit unitaire le long de la bande (qx ou qy selon la variante) : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à t = 6 s, grille de 400 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence stoker.csv (colonne q)."
+description = "Longitudinal unit-width discharge L1 error at t = 6 s on 400 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. Reference: stoker.csv column q."
 unit = "m3/s"
 kind = "norm"
 quantity = "discharge"
@@ -65,13 +64,13 @@ norm = "l1"
 
 [[metric]]
 name = "transposition"
-description = "Écart maximal abs(h_x(i, j) - h_y(j, i)) entre la variante selon x et la variante selon y transposée, sur toutes les mailles, à l'instant final."
+description = "Maximum abs(h_x(i, j) - h_y(j, i)) over all cells at the final time."
 unit = "m"
 kind = "scalar"
 observable = "max-transposition-gap"
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

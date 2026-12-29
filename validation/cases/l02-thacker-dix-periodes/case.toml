@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "l02-thacker-dix-periodes"
-title = "Thacker plan et radial sur dix périodes"
-proves = "Sur dix périodes d'oscillation dans une cuve parabolique, le rivage mobile ne dérive pas, le volume se conserve et la surface ne se couvre pas d'oscillations parasites au-delà du niveau de l'oracle."
+title = "Planar and radial Thacker oscillations over ten periods"
+proves = "The case checks shoreline drift, volume and spurious surface oscillations over ten periods in a parabolic basin against the analytical solution and oracle."
 family = "error-level"
 class = "pre-registered"
 profile = "standard"
@@ -20,7 +19,7 @@ cell_size_m = 0.02
 domain_x_m = 4.0
 domain_y_m = 4.0
 boundaries = "wall"
-coordinate_origin = "coin (0, 0) du domaine ; x, y en m aux centres des mailles"
+coordinate_origin = "Domain corner (0, 0); cell-center coordinates x and y in meters"
 gravity_m_s2 = 9.81
 reference_modules = ["thacker_planar", "thacker_radial"]
 planar_param_a = 1.0
@@ -39,8 +38,8 @@ radial_final_time_s = 22.428507327331868
 radial_reference_artifact = "thacker_radial_200_10p.csv"
 radial_reference_sha256 = "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da"
 bed_sampling = "cell-center"
-initial_state_rule = "moyennes de maille du module à t = 0 (cell_average), h, qx et qy"
-output_interval_rule = "sorties tous les dixièmes de période, pour les métriques d'amplitude et de variation totale"
+initial_state_rule = "Initial cell averages of h, qx and qy from the module"
+output_interval_rule = "Sample every tenth of a period for the amplitude and total variation metrics"
 friction = "none"
 scheme_config = "order1"
 precision = "double"
@@ -50,7 +49,7 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "analytic"
 source = "delestre2013swashes"
-note = "SWASHES v7 section 4.2.2, moyennes de maille à 200 x 200 après dix périodes. Régénérer les deux CSV hors Git avec les modules et l'environnement verrouillés, puis vérifier les empreintes indiquées dans setup avant la comparaison."
+note = "SWASHES v7 section 4.2.2. Regenerate the 200 x 200 cell averages after ten periods outside Git with the locked modules and dependencies. Verify both hashes in setup before comparison."
 files = [
   { path = "validation/references/analytic/thacker_planar.py", sha256 = "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77" },
   { path = "validation/references/analytic/thacker_radial.py", sha256 = "57324d7630c8799230734696a1d531081c164602a46b9dd68c8628f7bbd151af" },
@@ -59,7 +58,7 @@ files = [
 
 [[metric]]
 name = "l1-depth-planar"
-description = "Erreur L1 sur la hauteur, somme de abs(h - h_ref) x dx x dy, après dix périodes, grille de 200 x 200 mailles ; référence thacker_planar_200_10p.csv (colonne h)."
+description = "Sum abs(h - h_ref) * dx * dy after ten periods on 200 x 200 cells. Reference: thacker_planar_200_10p.csv column h."
 unit = "m3"
 kind = "norm"
 quantity = "depth"
@@ -67,14 +66,14 @@ norm = "l1"
 
 [[metric]]
 name = "volume-drift-planar"
-description = "Écart relatif maximal du volume d'eau, max sur les pas de abs(V_n - V_0) / V_0, V = somme(h) x dx x dy sur tout le domaine fermé, sur les dix périodes."
+description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain of the planar case over ten periods."
 unit = "1"
 kind = "scalar"
 observable = "relative-volume-drift"
 
 [[metric]]
 name = "l1-depth-radial"
-description = "Erreur L1 sur la hauteur, somme de abs(h - h_ref) x dx x dy, après dix périodes, grille de 200 x 200 mailles ; référence thacker_radial_200_10p.csv (colonne h)."
+description = "Sum abs(h - h_ref) * dx * dy after ten periods on 200 x 200 cells. Reference: thacker_radial_200_10p.csv column h."
 unit = "m3"
 kind = "norm"
 quantity = "depth"
@@ -82,41 +81,41 @@ norm = "l1"
 
 [[metric]]
 name = "volume-drift-radial"
-description = "Écart relatif maximal du volume d'eau, max sur les pas de abs(V_n - V_0) / V_0, V = somme(h) x dx x dy sur tout le domaine fermé, sur les dix périodes."
+description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain of the radial case over ten periods."
 unit = "1"
 kind = "scalar"
 observable = "relative-volume-drift"
 
 [[metric]]
 name = "amplitude-drift-planar"
-description = "Écart relatif abs(R - eta) / eta, R plus grande distance du centre du domaine au centre de masse de l'eau sur la dixième période (sorties tous les dixièmes de période), eta rayon exact de la trajectoire du module."
+description = "Relative error abs(R - eta) / eta. R is the largest center-of-mass excursion from the domain center in the tenth period, sampled every tenth of a period. eta is the exact orbit radius."
 unit = "1"
 kind = "scalar"
 observable = "relative-orbit-radius-drift"
 
 [[metric]]
 name = "amplitude-drift-radial"
-description = "Écart relatif entre l'étendue (max - min) de la hauteur dans la maille centrale sur la dixième période (sorties tous les dixièmes de période) et la même étendue calculée sur les moyennes de maille exactes du module aux mêmes instants."
+description = "Relative error in the central-cell depth range, max minus min, in the tenth period against exact cell averages sampled at the same tenths of a period."
 unit = "1"
 kind = "scalar"
 observable = "relative-central-depth-range-drift"
 
 [[metric]]
 name = "total-variation-excess-planar"
-description = "Excès de variation totale de la cote h + z le long de la rangée centrale (y au plus près de L/2), restreinte aux mailles où la hauteur exacte dépasse h0/2 : variation totale calculée moins variation totale des moyennes exactes sur les mêmes mailles ; maximum sur les sorties des dix périodes (limite S-7)."
+description = "At each output, compute total variation of h + z along the row nearest y = L/2, restricted to cells with reference depth greater than h0/2. Subtract the variation of the exact cell averages on those cells and report the maximum over ten periods (limit S-7)."
 unit = "m"
 kind = "scalar"
 observable = "total-variation-excess"
 
 [[metric]]
 name = "total-variation-excess-radial"
-description = "Excès de variation totale de la cote h + z le long de la rangée centrale (y au plus près de L/2), restreinte aux mailles où la hauteur exacte dépasse h0/2 : variation totale calculée moins variation totale des moyennes exactes sur les mêmes mailles ; maximum sur les sorties des dix périodes (limite S-7)."
+description = "At each output, compute total variation of h + z along the row nearest y = L/2, restricted to cells with reference depth greater than h0/2. Subtract the variation of the exact cell averages on those cells and report the maximum over ten periods (limit S-7)."
 unit = "m"
 kind = "scalar"
 observable = "total-variation-excess"
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

@@ -1,144 +1,156 @@
-# Protocole de validation
+# Validation protocol
 
-Ce document dit comment HydroFlow prouve qu'il calcule juste : quelles preuves existent, comment leurs seuils sont fixés, ce qui se passe quand un cas échoue et qui vérifie. Il s'applique avant même que le moteur existe : les cas, leurs références et leurs seuils sont écrits sans lui, puis le moteur est jugé sur eux. La liste des cas et leur état se lisent dans la [matrice de validation](validation.md), générée par programme.
+This protocol sets out how HydroFlow checks calculations, what evidence it requires, how thresholds are set, what happens on failure and who verifies the results. It applies before the engine exists. Cases, references and thresholds are defined independently of the engine, which will later be assessed against them. The generated [validation matrix](validation.md) lists the cases and their status.
 
-> Vérification : rédigé par un agent (Claude Opus) le 29 décembre 2026, lot R-B1, d'après le plan de la phase R0 et le cahier des charges du lot ; sections 3, 5, 9 et 10 reprises par le fil science (Claude Fable) après la première relecture du contradicteur (Codex, gpt-6.2-sol), qui avait refusé son accord sur cinq points. Les réponses à la troisième relecture contradictoire portent sur la convergence, la provenance des pièces et les contrôles de format. L'accord écrit figure dans la PR lorsqu'il est obtenu.
+> Claude Opus drafted this document on 29 December 2026 for R-B1 from the R0 plan and the work item specification. The science workstream (Claude Fable) revised sections 3, 5, 9 and 10 after the independent reviewer (Codex, gpt-6.2-sol) withheld approval on five points. Responses to the third independent review address convergence, provenance of evidence and format checks. Written approval goes in the PR once obtained.
 
-## 1. Un cas est une donnée
+## 1. A case is data
 
-Un cas de validation est un dossier `validation/cases/<id>/` qui contient un fichier `case.toml`, pas du code. Un seul exécutable, `xtask`, découvre les cas, contrôle qu'ils sont complets, tient le verrou des preuves, génère la matrice et écrit le rapport d'un profil. Il ne lie jamais le moteur : à partir du démonstrateur D1, il le lancera par sa ligne de commande, en sous-processus. Tant que le moteur n'existe pas, aucun cas n'a de verdict calculé.
+Each case lives in `validation/cases/<id>/` as a `case.toml` data file. A single executable, `xtask`, discovers cases, checks completeness, maintains the evidence lockfile, generates the matrix and writes profile reports. It never links against the engine. Starting with demonstrator D1, it will invoke the engine's command line in a subprocess. Until the engine exists, no case has a computed verdict.
 
-Le point d'entrée est `scripts/validate.sh <profil> [--case <id>] [--list]`. Les profils des cas sont, du plus court au plus long, `smoke`, `rapide`, `standard`, `etendu` et `campagne`. Un cas déclare son profil minimal : il tourne dans ce profil et dans tous les suivants. Les durées cibles des profils sont décrites dans `docs/testing.md`. Avec Cargo et Python 3, le script calcule l'empreinte des entrées de compilation de `xtask`, demande sa compilation à Cargo et vérifie que le binaire porte cette empreinte. Les dates de modification des sources ne suffisent donc pas à valider un binaire. Sans Cargo, le script peut utiliser un binaire existant avec un avertissement, hors preuve de porte. Les commandes de l'exécutable sont les suivantes :
+Run `scripts/validate.sh <profile> [--case <id>] [--list]`. In order of increasing duration, the case profiles are `smoke`, `rapide`, `standard`, `etendu` and `campagne`. Each case declares its minimum profile and runs in that profile and all later ones. See `docs/testing.md` for target durations.
 
-| Commande | Effet |
+With Cargo and Python 3, the script hashes the build inputs for `xtask`, asks Cargo to build it and verifies that the binary carries this digest. Source modification times alone cannot establish that the binary is current. Without Cargo the script may warn and reuse an existing binary, which cannot supply gate evidence.
+
+| Command | Effect |
 |---|---|
-| `xtask [--root <chemin> --no-git] <commande>` | Désigne la racine d'une archive hors git ; sans cette option, la racine est celle du worktree git |
-| `xtask list [--profile <p>] [--json]` | Liste les cas ; rend 2 si un `case.toml` est illisible |
-| `xtask check [--allow-empty]` | Contrôle tous les cas et le verrou des preuves ; rend 1 au premier défaut, et aussi quand aucun cas n'est trouvé, sauf avec `--allow-empty` |
-| `xtask lock` | Écrit le verrou `validation/cases.lock` après un contrôle sans défaut |
-| `xtask matrix [--check] [--allow-empty]` | Fait d'abord `check`, puis génère `docs/science/validation.md` ou, avec `--check`, vérifie qu'il est à jour |
-| `xtask run <profil> [--case <id>] [--allow-empty]` | Fait d'abord `check`, puis écrit le rapport du profil |
+| `xtask [--root <path> --no-git] <command>` | Sets the root of an archive outside Git. Defaults to the Git worktree root. |
+| `xtask list [--profile <p>] [--json]` | Lists cases. Returns 2 for an unreadable `case.toml`. |
+| `xtask check [--allow-empty]` | Checks all cases and the lockfile. Returns 1 on the first defect or if no cases exist, unless `--allow-empty` permits an empty corpus. |
+| `xtask lock` | Writes `validation/cases.lock` after successful checks. |
+| `xtask matrix [--check] [--allow-empty]` | Runs `check` first. Generates `docs/science/validation.md` or, with `--check`, verifies that it is current. |
+| `xtask run <profile> [--case <id>] [--allow-empty]` | Runs `check` first, then writes the profile report. |
 
-Un défaut de structure du corpus est une erreur de code 2 pour toutes les commandes : `validation/cases` remplacé par un fichier, lien symbolique, dossier de cas sans `case.toml`, fichier isolé dans `validation/cases`. La racine du dépôt est celle du worktree git (`git rev-parse --show-toplevel`) et doit contenir `docs/PRODUCT.md` et `validation/` ; hors git, elle se donne par `--root <chemin> --no-git`, et la sortie dit alors que le suivi git n'est pas contrôlé. Dans un worktree Git, le `case.toml` d'un cas prêt, ses références locales, sa fiche de modèle, la bibliographie, le manifeste des données s'il est cité, et le verrou doivent être suivis dans l'index. Une intention d'ajout est insuffisante. Le clone propre de la porte contrôle les octets du commit. Les fichiers produits (matrice, verrou, rapports) sont lus et écrits sans suivre de lien symbolique. L'écriture crée exclusivement un fichier temporaire dans le même dossier, puis le renomme. Une sortie réécrite ne peut servir de référence locale ni de fiche de modèle.
+All commands return 2 for structural errors. Examples include a file in place of `validation/cases`, a symbolic link, a case directory without `case.toml` or a loose file in `validation/cases`. The worktree root from `git rev-parse --show-toplevel` must contain `docs/PRODUCT.md` and `validation/`. Outside Git, supply `--root <path> --no-git`. The output states that Git tracking was unchecked.
 
-Le fichier `case.toml` porte : la famille de preuve, la classe, le profil minimal, l'état, la fiche de modèle concernée, les capacités du moteur requises, les paramètres du cas, la référence et les empreintes de ses fichiers, les métriques avec leurs seuils par configuration du schéma (ordre 1, puis ordre 2), et la ligne de vérification. Les noms de champs et les valeurs d'énumération sont en anglais ; les titres, justifications et commentaires sont en français. Un champ inconnu est refusé, pour qu'une faute de frappe ne passe pas pour un champ absent. Les textes rendus dans la matrice tiennent sur une ligne, aucun tiret cadratin n'est admis dans le fichier, et les chemins et empreintes ont une seule forme canonique : chemin relatif depuis la racine avec `/`, sans `./`, `..` ni `//` ; empreinte de 64 caractères hexadécimaux en minuscules.
+In a Git worktree, the index must track each ready case's `case.toml`, local references and model specification, as well as the bibliography, any cited data manifest and the lockfile. Intent to add is insufficient. The gate checks the committed bytes in a clean clone. Reads and writes of generated files (matrix, lockfile, reports) never follow symbolic links. Writers exclusively create a temporary file in the same directory and then rename it. No output subject to rewriting may serve as a local reference or model specification.
 
-Les champs propres à ce format sont les suivants :
+The `case.toml` file records the evidence family, class, minimum profile, status, model specification, required engine capabilities, case parameters, reference and file digests, metrics and thresholds by scheme configuration (first order, then second order), and verification record. Write field names, enumeration values, titles, rationales and comments in English. Unknown fields fail validation so a typo cannot masquerade as an omitted field. Keep matrix text on one line. The file disallows em dashes. Use root-relative paths with `/` and no `./`, `..` or `//`. Digests contain exactly 64 lowercase hexadecimal characters.
 
-- `[setup]` : paramètres physiques et numériques du cas (par exemple `manning`, `final_time_s`, `domain_m`, `cells`, `cfl`), en scalaires ou en tableaux de scalaires. Ils sont fixés avant tout calcul et font partie du contenu verrouillé.
-- `[setup]` ne contient pas de chaîne vide. Ses valeurs ne sont pas interprétées par l'exécutable : leur sens physique relève de la relecture.
-- `reference.files` : `{ path, sha256 }` pour un fichier suivi par Git, qui doit être un vrai fichier non vide sous la racine, sans lien symbolique ; `{ manifest, path }` pour un fichier d'un jeu de `data/manifest.toml`, dont l'empreinte est contrôlée par `scripts/fetch_data.sh --check`. Le manifeste doit porter `schema_version = 1`, avec des identifiants de jeu uniques et des chemins uniques dans chaque jeu. L'empreinte déclarée pour le fichier entre au verrou.
-- `reference.source` : clé de la bibliographie. Dans `docs/science/bibliography.md`, elle doit être le titre d'une entrée, de la forme ``#### `cle` ``, ou la première cellule d'une ligne de données d'un tableau Markdown avec en-tête et séparateur, sous la forme ``| `cle` |``. Les commentaires et les blocs de code sont exclus.
-- `[[metric]]` : un `name` en forme d'identifiant, et un `kind` qui fixe ses champs propres. `norm` porte `quantity` et `norm` (`l1`, `l2`, `linf`) ; `order` y ajoute `grids`, au moins trois nombres de mailles strictement croissants ; `scalar` porte `observable` et, s'il y a une cible, `target`, le seuil portant alors sur l'écart absolu à la cible ; `probe` porte `probe`, `quantity`, `file` (un fichier de `reference.files`), `column` et `uncertainty` ; `envelope` porte `quantity`, `lower` et `upper`, deux fichiers distincts de `reference.files`. Chacun des champs `file`, `lower` et `upper` désigne une seule entrée. Les grandeurs (`quantity`) sont `depth`, `surface`, `discharge`, `discharge-x`, `discharge-y`, `velocity` et `time`. Un champ propre à un autre type est refusé.
-- `[verification]` : `by`, `model`, `date` (AAAA-MM-JJ) et `covers`, liste de ce qui a été vérifié parmi `format`, `reference`, `thresholds` et `parameters`.
+The format has these specific fields.
 
-Chaque famille impose la nature de sa référence et la base de ses seuils, quel que soit l'état du cas :
+- `[setup]` holds physical and numerical parameters such as `manning`, `final_time_s`, `domain_m`, `cells` and `cfl` as scalars or arrays of scalars. Freeze them before any calculation and include them in the lockfile. Empty strings are invalid. Reviewers assess the physical meaning of values because the executable does not interpret them.
+- `reference.files` uses `{ path, sha256 }` for a tracked, nonempty regular file under the root without symbolic links. Use `{ manifest, path }` for a file in a dataset from `data/manifest.toml`. Verify its digest with `scripts/fetch_data.sh --check`. The manifest requires `schema_version = 1`, unique dataset IDs and unique paths within each dataset. The declared file digest enters the lockfile.
+- `reference.source` identifies a bibliography entry in `docs/science/bibliography.md`. Use an entry heading of the form ``#### `key` `` or the first cell of a Markdown table data row of the form ``| `key` |``. A table needs a header and separator. Comments and code blocks do not count.
+- `[[metric]]` has a `name` in identifier form and a `kind` that determines the allowed fields. A `norm` metric specifies `quantity` and `norm` (`l1`, `l2` or `linf`). An `order` metric adds `grids` with at least three strictly increasing cell counts. A `scalar` metric gives an `observable` and an optional `target`. If present, the threshold applies to absolute deviation from the target. A `probe` metric specifies `probe`, `quantity`, `file`, `column` and `uncertainty`. An `envelope` metric gives `quantity`, `lower` and `upper`, with distinct lower and upper files. Each of `file`, `lower` and `upper` identifies exactly one entry in `reference.files`. Allowed quantities are `depth`, `surface`, `discharge`, `discharge-x`, `discharge-y`, `velocity` and `time`. Fields specific to another kind are invalid.
+- `[verification]` records `by`, `model`, `date` (YYYY-MM-DD) and `covers`. List the checks performed from `format`, `reference`, `thresholds` and `parameters`.
 
-| Famille | Référence | Bases des seuils | Sorte de seuil |
+Every case, regardless of status, must use references and threshold bases compatible with its family.
+
+| Family | Reference | Threshold bases | Threshold type |
 |---|---|---|---|
-| `exact-invariant` | `exact` | `floating-point` | `max` seulement |
-| `convergence-order` | `analytic` ou `exact` | `theory`, `oracle`, `third-party` | au moins une métrique `order` avec un seuil `min` d'ordre 1 de base `theory` pour un cas prêt |
-| `error-level` | `analytic`, `oracle` ou `third-party` | `oracle`, `third-party` | `max` seulement |
-| `measurement` | `measurement` | `measurement-uncertainty`, `intercode-spread` | libre |
-| `intercode-envelope` | `third-party` | `intercode-spread` | libre, avec au moins une métrique `envelope` |
-| `regression` | `engine-archive` | `engine-archive` | libre |
+| `exact-invariant` | `exact` | `floating-point` | `max` only |
+| `convergence-order` | `analytic` or `exact` | `theory`, `oracle`, `third-party` | Ready cases require at least one `order` metric with a first-order `min` threshold based on `theory` |
+| `error-level` | `analytic`, `oracle` or `third-party` | `oracle`, `third-party` | `max` only |
+| `measurement` | `measurement` | `measurement-uncertainty`, `intercode-spread` | Either |
+| `intercode-envelope` | `third-party` | `intercode-spread` | Either, with at least one `envelope` metric |
+| `regression` | `engine-archive` | `engine-archive` | Either |
 
-Une métrique `order` a pour unité `1`. Tout seuil est un `min` strictement positif, de base `theory`. La justification cite la source de la borne dans la bibliographie. L'oracle apporte un contrôle indépendant de la série. `grids` donne au moins trois nombres de mailles par axe raffiné, sur une longueur physique fixe. En 2D, utiliser le même facteur de raffinement sur les axes raffinés et conserver le rapport des pas sur ces axes. Dans une bande 1D extrudée, le nombre de mailles longitudinales définit le raffinement. Le calcul conserve la même configuration, la même norme, la même solution de référence et le même instant physique. Pour une mesure d'ordre à CFL fixé, raffiner le pas de temps avec le pas d'espace et raccourcir le dernier pas pour atteindre cet instant. Pour isoler l'ordre spatial, prescrire et vérifier avant le rejeu une résolution temporelle qui rend son erreur négligeable.
+An `order` metric has unit `1`. Each threshold for this metric is a strictly positive `min` based on `theory`. Its rationale cites the bibliographic source for the bound. The oracle independently checks the series. Supply at least three cell counts in `grids` along each refined axis, keeping physical length fixed. In 2D use the same refinement factor along the refined axes and preserve the ratio of their grid spacings. In an extruded 1D strip, the longitudinal cell count defines refinement.
 
-Pour chaque couple de grilles voisines `n_i < n_j`, calculer `log(E_i/E_j) / log(n_j/n_i)`. La métrique retient le minimum de toutes les pentes et le rapport conserve chaque erreur et chaque pente. Une erreur nulle, négative ou non finie invalide la série. Pour un point fixe exact, utiliser une métrique d'invariant. Un seuil `max` borne un écart positif ou nul, et un `min` ne dépasse jamais le `max` de la même configuration.
+Keep the scheme configuration, norm, reference solution and physical evaluation time identical. At fixed CFL, refine the time step with the grid spacing and shorten the final step to reach the specified time. To isolate spatial order, prescribe and verify a temporal resolution with negligible time discretization error before rerunning.
 
-Pour une sonde locale, le fichier est un CSV UTF-8 avec une ligne par observation. L'en-tête est le premier enregistrement après les éventuelles lignes blanches ou commentaires introduits par `#`. Le nom de la colonne est unique, la colonne comporte au moins une mesure et ses valeurs sont des nombres finis. Le cas ou sa référence verrouillée donne la position de la sonde, les unités, l'origine des temps et la convention d'incertitude. Pour une enveloppe locale, les deux CSV ont le même en-tête (abscisse, valeur) et les mêmes abscisses strictement croissantes. À chaque abscisse, les valeurs sont finies et la borne basse est inférieure ou égale à la borne haute. Quand une pièce est hors Git, vérifier le format, la colonne ou l'alignement sur les données du cache en plus des empreintes, et conserver la sortie de ces contrôles avec la preuve de porte.
+For each adjacent grid pair `n_i < n_j`, compute `log(E_i/E_j) / log(n_j/n_i)`. Take the smallest slope as the metric and retain every error and slope in the report. A zero, negative or nonfinite error invalidates the series. Use an invariant metric for an exact fixed point. A `max` threshold bounds a nonnegative deviation. A `min` must never exceed the `max` for the same configuration.
 
-Pour une métrique `scalar` qui localise un phénomène, comme la position d'un ressaut ou d'un front, la méthode de localisation (critère, section, instant ou régime stationnaire) s'écrit dans `description`, et ses paramètres numériques dans `[setup]`.
+A local probe file is UTF-8 CSV with one row per observation. The header is the first record after any blank lines or comments beginning with `#`. The requested column name must be unique. Require at least one measurement and only finite numbers in that column. The case or its locked reference specifies probe location, units, time origin and uncertainty convention.
 
-## 2. Les six familles de preuve
+A local envelope uses two CSV files with identical headers (coordinate, value) and identical strictly increasing coordinates. At each coordinate the values must be finite and the lower bound must not exceed the upper bound. For files outside Git, check the format, column or alignment against the cached data alongside digest checks. Keep the output with gate evidence.
 
-| Famille (`family`) | Ce qu'elle prouve | Exemple |
+When a `scalar` metric locates a feature such as a hydraulic jump or a front, document the criterion, cross-section and time or steady regime in `description`. Put numerical parameters in `[setup]`.
+
+## 2. Six evidence families
+
+| Family (`family`) | What it establishes | Example |
 |---|---|---|
-| `exact-invariant` | Une propriété que la solution exacte du schéma respecte sans erreur de discrétisation : repos, conservation du volume, symétrie | Un lac au repos sur fond variable reste au repos |
-| `convergence-order` | Que l'erreur décroît avec la taille des mailles au rythme que la théorie du schéma annonce | Ordre observé sur une solution analytique régulière |
-| `error-level` | Que l'erreur sur une solution connue, à maillage fixé, reste au niveau d'un calcul de référence indépendant | Rupture de barrage sur fond mouillé |
-| `measurement` | Que le modèle reproduit des mesures publiées de laboratoire ou de terrain, dans leur incertitude | Banc expérimental avec fichiers de mesure |
-| `intercode-envelope` | Que le résultat reste dans l'enveloppe publiée de plusieurs codes reconnus sur le même cas | Cas de comparaison entre codes |
-| `regression` | Que le résultat ne change pas sans raison d'une version du moteur à la suivante | Résultat archivé du moteur |
+| `exact-invariant` | The discrete scheme preserves a property such as rest, volume conservation or symmetry without discretization error | A lake at rest over a variable bed remains at rest |
+| `convergence-order` | Error decreases under grid refinement at the rate predicted by theory | Observed order for a smooth analytical solution |
+| `error-level` | For a known solution on a fixed grid, error stays at the level of an independent reference calculation | Wet-bed dam break |
+| `measurement` | The model reproduces published laboratory or field observations within their uncertainty | Experimental setup with measurement files |
+| `intercode-envelope` | The result falls within the published envelope of several established codes for the same case | Intercomparison benchmark |
+| `regression` | Results remain consistent between engine versions unless a change is justified | Archived engine output |
 
-## 3. Les deux classes et l'échec d'un cas
+## 3. Case classes and failure handling
 
-Un cas **non négociable** (`non-negotiable`) en échec bloque : la fusion qui le fait échouer n'a pas lieu, et une phase ne franchit pas sa porte tant qu'il échoue. Les invariants exacts et les ordres de convergence sont toujours non négociables, parce qu'un schéma correct les respecte par construction. À une porte, la suite est celle des [conventions](../plans/conventions.md), section 3 : une boîte de correction, renouvelée une fois ; ensuite tout ce qui dépend du cas s'arrête, le pilote le signale au porteur du projet, et aucun seuil n'est déplacé pour repartir.
+A **non-negotiable** (`non-negotiable`) failure blocks the merge that would introduce it and prevents the phase from passing its gate. Exact invariants and convergence orders are always non-negotiable because a correct scheme respects them by construction. At a gate, section 3 of the [conventions](../plans/conventions.md) permits one correction window, renewable once. If the failure persists, stop dependent work and have the coordinator notify the project owner. Never move a threshold to resume work.
 
-Un cas **pré-enregistré** (`pre-registered`) peut échouer sans bloquer, à deux conditions : le résultat est conservé, et l'écart est expliqué dans `docs/science/limits.md`. Les cas à mesures et les enveloppes entre codes sont toujours pré-enregistrés, parce que l'écart vient aussi des données et des autres codes. Pour les niveaux d'erreur et la non-régression, la classe est choisie cas par cas et le contradicteur relit ce choix.
+A **pre-registered** (`pre-registered`) case may fail without blocking only if the result is retained and the discrepancy explained in `docs/science/limits.md`. Measurements and intercode envelopes always belong to this class because data and other codes contribute to discrepancies. For error levels and regression tests, select the class case by case and have the independent reviewer check the choice.
 
-L'exécutable refuse toute combinaison de famille et de classe contraire à ces règles. Un échec significatif se conserve, sous `validation/reports/gates/<phase>/` quand il concerne une porte. Un échec du profil `standard`, quelle que soit la classe du cas, ouvre un ticket unique et suspend les fusions du moteur jusqu'à sa correction, conformément aux [vérifications](../testing.md#cas-seuils-et-preuves).
+The executable rejects incompatible family and class combinations. Retain significant failures under `validation/reports/gates/<phase>/` when they concern a gate. Regardless of case class, a `standard` profile failure opens a single issue and suspends engine merges until resolved, under the [testing rules](../testing.md#cases-thresholds-and-evidence).
 
-Une porte de phase ne passe que si quatre conditions sont réunies (conventions, section 3) : les preuves sont des artefacts produits par des programmes ; les profils exigés ont été rejoués depuis un clone propre, sur la machine de référence ; le contradicteur n'a plus d'objection bloquante écrite ; le nettoyage de fin de phase est fait et son compte rendu est joint. Avant le rejeu, exécuter `scripts/fetch_data.sh --check` avec les identifiants des jeux utilisés par les cas prêts du profil. Conserver son résultat réussi et les contrôles de contenu à côté du JSON du profil, avec le commit et l'empreinte du verrou. Pour le binaire de validation, passer par `scripts/validate.sh` et exiger `xtask_build_inputs_verified = true` dans le JSON. Un chiffre publié hors du dépôt renvoie au rapport du profil `etendu` dans lequel le cas a réussi.
+A phase passes its gate only if all four conditions in section 3 of the conventions hold. Programs must produce the evidence, the required profiles must run again from a clean clone on the reference machine, the independent reviewer must have no outstanding written blocking objection, and end-of-phase cleanup must be complete with its report attached.
 
-## 4. Les trois états d'un cas
+Before rerunning, execute `scripts/fetch_data.sh --check` for the dataset IDs used by the profile's ready cases. Keep the successful output and content checks beside the profile JSON with the commit and lockfile digest. Use `scripts/validate.sh` for the validation binary and require `xtask_build_inputs_verified = true` in the JSON. Every figure published outside the repository must cite the `etendu` report in which the case passed.
 
-- `draft` : le cas est listé et ses champs présents sont contrôlés, mais ses seuils et ses empreintes peuvent manquer. Il ne compte dans aucun verdict, et la matrice affiche « à fixer » à la place de ses seuils.
-- `ready` : le cas est complet. Chaque métrique a au moins un seuil d'ordre 1 justifié ; chaque fichier de référence suivi existe sous la racine, non vide, et son empreinte SHA-256 est égale à celle écrite ; chaque fichier hors Git figure, avec une empreinte bien formée, dans `data/manifest.toml`, qui doit exister ; la fiche de modèle existe et n'est pas vide ; la source figure dans la bibliographie pour un ordre de convergence ou une référence autre que `exact` ; la table `[setup]` est remplie, sauf pour un invariant exact ; seule une référence `exact` d'un invariant exact peut n'avoir aucun fichier ; la ligne de vérification est remplie et `covers` nomme les quatre points ; la famille est cohérente avec la classe, la référence et les seuils.
-- Verrou des preuves : `validation/cases.lock`, fichier suivi, donne l'empreinte SHA-256 du `case.toml` de chaque cas prêt et de chacun de ses fichiers de référence suivis. `xtask lock` l'écrit et `xtask check` échoue si un cas prêt en diffère ou n'y figure pas. Il porte aussi, pour chaque fichier hors Git d'un cas prêt, l'empreinte déclarée par le manifeste sous le chemin `manifest:<jeu>/<chemin>`. Le verrou existe toujours dans le dépôt, avec son seul en-tête quand aucun cas n'est prêt : son absence fait échouer `check`. Toute modification d'un cas prêt (seuil, cible, grille, paramètre, référence) est ainsi visible dans la PR, et suit la règle de changement d'un seuil (section 9).
-- `retired` : le cas est gardé pour l'histoire, avec la raison de son retrait dans le champ `retired_reason`. Il n'est plus exécuté et la matrice le liste à part.
+## 4. Three case states
 
-## 5. Règle des seuils
+- `draft` cases appear in the list. Existing fields are checked, but thresholds and digests can be missing. Drafts contribute to no verdict. The matrix shows “pending” for their thresholds.
+- `ready` cases are complete. Each metric has at least one justified first-order threshold. Each tracked reference exists under the root, is nonempty and matches its declared SHA-256 digest. Each external file has a well-formed digest in the required `data/manifest.toml`. The model specification exists and is nonempty. The bibliography includes the source for convergence order and for any reference other than `exact`. Fill in `[setup]` unless the case is an exact invariant. Only an `exact` reference for an exact invariant may omit files. Complete the verification record with all four checks in `covers`. The family must match the class, reference and thresholds.
+- `retired` cases remain in the history. Record the reason in `retired_reason`. These cases no longer run and the matrix lists them separately.
 
-Chaque seuil est fixé par sa famille, avant tout résultat du moteur, et porte une justification écrite et une base (`basis`) :
+The tracked lockfile `validation/cases.lock` records the SHA-256 digest of each ready case's `case.toml` and each of its tracked reference files. For every external file in a ready case it also records the manifest digest under `manifest:<dataset>/<path>`. Use `xtask lock` to write the lockfile. A missing lockfile, an unlisted ready case or a discrepancy fails `xtask check`. Keep the lockfile with its header even if no cases are ready. Any change to a ready case, including a threshold, target, grid, parameter or reference, becomes visible in the PR and follows section 9.
 
-1. **Invariants exacts** (`floating-point`) : le seuil découle de l'arithmétique flottante, c'est-à-dire de la précision machine multipliée par un facteur écrit qui tient compte de la taille du calcul.
-2. **Ordres de convergence** (`theory`) : le seuil est un minimum déduit de l'ordre théorique du schéma, avec une borne sourcée dans la bibliographie.
-3. **Niveaux d'erreur** (`oracle`, `third-party`) : le seuil vient de l'erreur obtenue, à maillage égal, par le prototype d'oracle et par le code tiers, augmentée d'une marge écrite.
-4. **Mesures et enveloppes** (`measurement-uncertainty`, `intercode-spread`) : le seuil vient de l'incertitude de mesure publiée et de la dispersion publiée entre codes.
-5. **Non-régression** (`engine-archive`) : le seuil est serré et distinct des seuils scientifiques (section 8).
+## 5. Setting thresholds
 
-Les paramètres physiques d'un cas (coefficient de frottement, géométrie, conditions aux limites) sont pris dans la littérature, avec leur source, et figés dans la table `[setup]` du cas **avant tout calcul**, y compris les calculs des seuils. Ils ne sont jamais ajustés, quelle que soit la raison invoquée après avoir vu un résultat : corriger un paramètre suit la procédure de la section 9. Les chiffres des seuils ne figurent pas dans ce protocole : ils sont calculés par programme selon la règle de leur famille (pour les niveaux d'erreur, à partir des sorties de l'oracle et du code tiers), écrits dans chaque `case.toml` par le lot R-B2, et la matrice les reprend. Un seuil de niveau d'erreur n'est retenu que si une variante volontairement dégradée de l'oracle le franchit : un seuil que rien ne fait échouer ne prouve rien.
+Set each threshold according to its family before seeing any engine output. Record the rationale and `basis`.
 
-Un seuil `max` borne une erreur par le haut ; un seuil `min` borne une grandeur par le bas, comme un ordre de convergence observé.
+1. **Exact invariants** (`floating-point`) use machine precision multiplied by a documented factor accounting for calculation size.
+2. **Convergence orders** (`theory`) use a minimum derived from the scheme's theoretical order. Cite the source of the bound in the bibliography.
+3. **Error levels** (`oracle`, `third-party`) use the error obtained on the same grid by the oracle prototype and the third-party code, plus a documented margin.
+4. **Measurements and envelopes** (`measurement-uncertainty`, `intercode-spread`) use published measurement uncertainty and published spread between codes.
+5. **Regression** (`engine-archive`) uses a tight threshold separate from scientific thresholds (section 8).
 
-## 6. Témoins négatifs
+Take physical parameters, including friction coefficient, geometry and boundary conditions, from the literature and cite the source. Freeze them in `[setup]` **before any calculation**, including threshold calculations. Never tune parameters after seeing results. Corrections follow section 9.
 
-Chaque contrôle est d'abord essayé sur une entrée volontairement fausse, et doit échouer : formule altérée pour un programme de résidu, bilan déséquilibré pour un contrôle de conservation, empreinte fausse pour une référence. Un contrôle qui ne sait pas échouer ne prouve rien.
+Programs compute numerical thresholds according to the family rules. For error levels they use oracle and third-party outputs. R-B2 writes the values into each `case.toml` and the matrix displays them. Accept an error-level threshold only if a deliberately degraded oracle variant violates it. A threshold that cannot detect a failure provides no evidence.
 
-L'exécutable des cas porte ses propres témoins dans ses tests, sur des dépôts jetables créés par le test : un cas `ready` sans seuil est refusé (`temoin_cas_ready_sans_seuil_refuse`), et un cas `ready` dont un fichier de référence n'a pas la bonne empreinte est refusé (`temoin_cas_ready_empreinte_fausse_refuse`). Chaque autre règle du format a aussi un test qui la fait échouer. Ces témoins ne vivent jamais dans `validation/cases/`.
+A `max` threshold sets an upper bound on error. A `min` threshold sets a lower bound on a quantity such as observed convergence order.
 
-## 7. Forme des rapports
+## 6. Negative controls
 
-Le rapport d'un profil est écrit à un chemin fixe, `validation/reports/<profil>.json`, et remplacé à chaque rejeu. Il donne la version du format, le profil, le filtre demandé (`null` pour un profil complet), le commit, l'indication d'un arbre de travail modifié par rapport à ce commit (`worktree_dirty`, nulle hors git), l'empreinte du verrou des preuves (`lock_sha256`), l'empreinte du moteur (nulle tant qu'il n'y a pas de moteur), la chaîne d'outils, la machine (modèle de processeur et nombre de fils) et la date UTC. Pour chaque cas, il donne l'identifiant, l'état, le verdict, les métriques mesurées, les seuils et la durée. Sans moteur, un cas prêt porte le verdict `waiting-engine` et un brouillon le verdict `draft-not-counted`, puisqu'il ne compte dans aucun verdict.
+First test each check on a deliberately faulty input and require it to fail. Examples include an altered formula for a residual program, an unbalanced budget for a conservation check and a false digest for a reference. A check that cannot fail proves nothing.
 
-Le rapport indique l'empreinte des entrées de compilation (`xtask_build_inputs_sha256`, nulle pour une compilation directe sans empreinte) et le résultat de la vérification par le script (`xtask_build_inputs_verified`, faux lors du repli sans Cargo). Le résultat du contrôle de cache est conservé séparément pour les jeux publiés cités dans la preuve.
+The validation executable tests itself in disposable repositories created by its tests. It rejects a `ready` case without thresholds (`temoin_cas_ready_sans_seuil_refuse`) and a `ready` case whose reference file has an incorrect digest (`temoin_cas_ready_empreinte_fausse_refuse`). Every other format rule also has a failing test input. Keep these controls out of `validation/cases/`.
 
-Un rejeu limité à un cas (`--case <id>`) écrit `validation/reports/partial/<profil>--<id>.json`, avec le filtre dans le rapport, et ne remplace jamais le rapport complet du profil.
+## 7. Report format
 
-Le rapport du profil `standard` est versionné. Les preuves d'une porte de phase et les échecs significatifs sont conservés à part, sous `validation/reports/gates/<phase>/`, et ne sont jamais réécrits. Tout chiffre cité dans un document renvoie au rapport qui le porte.
+Each full profile run replaces `validation/reports/<profile>.json`. The report records format version, profile, requested filter (`null` for the full profile), commit, changes relative to the commit (`worktree_dirty`, null outside Git), evidence lockfile digest (`lock_sha256`), engine digest (null until an engine exists), toolchain, machine (CPU model and thread count) and UTC date. Each case records its ID, state, verdict, measured metrics, thresholds and duration. Before the engine exists, a ready case receives `waiting-engine` and a draft receives `draft-not-counted`.
 
-## 8. Créer une référence de non-régression
+The report includes the build input digest (`xtask_build_inputs_sha256`, null for a direct build without a digest) and the script's verification result (`xtask_build_inputs_verified`, false when falling back without Cargo). Keep the cache check separately for published datasets cited as evidence.
 
-Une référence de non-régression est un résultat du moteur. Elle ne peut donc être créée qu'à partir du démonstrateur D1, selon cette procédure :
+A run restricted to `--case <id>` writes `validation/reports/partial/<profile>--<id>.json` with the filter recorded. It never replaces a full profile report.
 
-1. Le cas scientifique correspondant passe d'abord ses seuils scientifiques, sur un commit identifié.
-2. Le résultat du moteur est archivé sous `validation/references/`, avec son empreinte SHA-256, le commit et la configuration qui l'ont produit.
-3. Le cas de non-régression porte `family = "regression"` et `reference.kind = "engine-archive"`. Son seuil est serré, de base `engine-archive`, et distinct des seuils scientifiques : il détecte un changement, il ne dit pas si le résultat est juste.
-4. Le contradicteur donne son accord écrit dans la PR qui crée la référence.
+Track the `standard` report in Git. Preserve gate evidence and significant failures separately under `validation/reports/gates/<phase>/` and never overwrite them. Cite the supporting report for every figure in a document.
 
-## 9. Changer la définition d'une preuve
+## 8. Creating a regression reference
 
-La définition d'une preuve est tout ce qui décide du verdict d'un cas prêt : ses seuils, mais aussi sa référence, ses métriques, sa cible, sa grille, son instant d'évaluation, ses conditions aux limites et ses paramètres physiques. Changer l'un de ces éléments a le même effet que déplacer un seuil. Rien de tout cela ne se modifie pour faire passer un cas, et tout changement exige les cinq conditions suivantes :
+Regression references come from engine results and can first be created in demonstrator D1.
 
-1. une justification écrite, qui dit ce qui était faux dans l'ancienne définition et d'où vient la nouvelle ;
-2. une comparaison avant et après : le verdict et les métriques du cas avec l'ancienne puis la nouvelle définition, sur un commit du moteur identifié, par un rejeu conservé. Avant le moteur, conserver les entrées, références, sorties d'oracle et de code tiers pertinentes, ainsi que les témoins négatifs, pour les deux définitions, avec leurs versions et dates antérieures au premier résultat du moteur ;
-3. l'accord écrit du contradicteur ;
-4. une PR distincte de celle qui fait passer le cas, et qui ne touche pas au moteur ;
-5. une mention dans la clôture de la phase.
+1. The corresponding scientific case must first pass its scientific thresholds on an identified commit.
+2. Archive the engine output under `validation/references/` with its SHA-256 digest, commit and configuration.
+3. Set `family = "regression"` and `reference.kind = "engine-archive"`. Use a tight `engine-archive` threshold separate from scientific thresholds. This detects changes without establishing correctness.
+4. Obtain written approval from the independent reviewer in the PR creating the reference.
 
-Le verrou `validation/cases.lock` rend ces changements visibles : il porte l'empreinte du `case.toml` de chaque cas prêt et de ses fichiers de référence, `xtask check` échoue dès qu'un cas prêt s'en écarte, et seule la commande `xtask lock` le met à jour. Une PR qui modifie le verrou est donc une PR qui change une preuve, y compris quand elle en retire une ligne : rétrograder un cas prêt à l'état de brouillon ou le supprimer suit la même procédure. Le verrou existe toujours dans le dépôt, même sans cas prêt. Ce que le verrou ne voit pas, parce que ce n'est pas dans le cas, reste sous la garde de la relecture : une valeur citée dans une fiche de modèle ne fait pas foi contre la table `[setup]` du cas.
+## 9. Changing the definition of evidence
 
-## 10. Qui vérifie, et comment
+The evidence definition includes everything that decides a ready case's verdict. Changing the reference, metrics, target, grid, evaluation time, boundary conditions or physical parameters has the same effect as moving a threshold. Never change any of these to make a case pass. Every change requires all five safeguards.
 
-La vérification est faite par des agents, pas par un relecteur humain. Comme deux agents du même modèle peuvent partager la même erreur, quatre moyens indépendants du modèle qui écrit remplacent la relecture :
+1. Give a written explanation of the defect in the old definition and the source of the new one.
+2. Preserve a rerun comparing verdicts and metrics under both definitions on an identified engine commit. Before the engine exists, retain inputs, references, relevant oracle and third-party outputs and negative controls for both definitions. Include versions and dates preceding the first engine result.
+3. Obtain written approval from the independent reviewer.
+4. Use a dedicated PR separate from the change that makes the case pass. Leave the engine untouched in the evidence PR.
+5. Mention the change in the phase closeout.
 
-- **Calcul, pas lecture** : chaque solution analytique est injectée dans les équations par un programme, et son résidu est contrôlé. Ce programme de résidu est écrit par le second fournisseur, d'après l'article d'origine et non d'après la fiche de modèle ni d'après le module de référence qu'il contrôle : sinon une même erreur de recopie donnerait un résidu nul. Il réécrit la formule, la confronte au module, puis contrôle le résidu et les relations de saut ; il vit sous `validation/references/residuals/`.
-- **Code tiers exécuté** : un code ouvert reconnu tourne en local dans une image figée, sans jamais être lu ni lié, et fournit les niveaux d'erreur attendus. Il reproduit d'abord un cas publié par ses propres auteurs.
-- **Second fournisseur de modèles** : l'oracle, les programmes de résidu, la relecture des équations, le challenge des seuils et l'accord sur les fusions sont confiés à un agent d'un autre fournisseur, le contradicteur. Quand ce fournisseur n'est pas disponible, appliquer le repli des conventions (section 5.4) dans son ordre : après les tentatives prévues, essayer un autre fournisseur avant un autre modèle du fournisseur de l'auteur. Inscrire « second fournisseur : non disponible » sur la ligne d'accord, le signaler au porteur, et refaire la relecture dès qu'un second fournisseur répond. Consigner ce rejeu dans la clôture.
-- **Mesures publiées** : les cas réels et de laboratoire utilisent des fichiers publiés, avec licence et empreinte ; aucune valeur n'est lue sur une figure par un modèle.
+The `validation/cases.lock` digests of ready cases and their references make changes visible. Any mismatch fails `xtask check`. Only `xtask lock` updates the file. Every PR changing the lockfile changes evidence, including removal of a line. Downgrading a ready case to draft or deleting it follows the same procedure. Keep the lockfile even when no case is ready. Reviewers remain responsible for details outside the case that the lockfile cannot detect. A value in a model specification cannot override the case's `[setup]` table.
 
-Chaque cas et chaque fiche de modèle porte une ligne de vérification : par qui, avec quel modèle, quand et sur quoi. Dans `case.toml`, ce sont les champs `by`, `model`, `date` (AAAA-MM-JJ) et `covers` du bloc `[verification]` ; un cas prêt doit couvrir le format, la référence, les seuils et les paramètres. Tout document de résultats dit en clair que la vérification a été faite par des agents, et par quels moyens.
+## 10. Who verifies the evidence and how
 
-Ce dispositif ne remplace pas le jugement d'un hydraulicien sur ce qui compte pour un métier. Si ce jugement arrive un jour d'un utilisateur réel, il entre sous forme de nouveaux cas.
+Agents perform verification. Two agents using the same model can share the same error, so the protocol requires four checks independent of the authoring model.
+
+- **Equation checks.** A program substitutes each analytical solution into the equations and checks its residual. An agent from the second provider writes it directly from the original paper. Deriving it from the model specification or reference module being checked could reproduce the same transcription error and yield a zero residual. The program independently implements the formula, compares it with the module and checks the residual and jump conditions. Keep it under `validation/references/residuals/`.
+- **Third-party execution.** Run an established open-source code locally in a pinned image without reading its source or linking against it. Before supplying expected error levels, it must reproduce a case published by its own authors.
+- **Second model provider.** Assign the oracle, residual programs, equation review, threshold challenge and merge approvals to an independent reviewer from another provider. If unavailable, follow section 5.4 of the conventions in order. After the prescribed attempts, try another provider before a different model from the author's provider. Record “second provider unavailable” on the approval line and notify the owner. Repeat the review as soon as a second provider responds and record the rerun in the closeout.
+- **Published observations.** Laboratory and field cases use published files with a licence and digest. Models never extract values from figures.
+
+Every case and model specification records who checked what, with which model and on what date. In `case.toml` these are `by`, `model`, `date` (YYYY-MM-DD) and `covers` under `[verification]`. Ready cases must cover format, reference, thresholds and parameters. Every results document must explicitly identify agent verification and the methods used.
+
+These checks cannot replace a hydraulic engineer's judgement about what matters in practice. Incorporate such feedback from real users as new cases.

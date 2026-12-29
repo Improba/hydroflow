@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "l01-convergence-ruptures"
-title = "Convergence sur les ruptures de barrage"
-proves = "Sur les ruptures de Stoker et de Ritter, l'erreur L1 décroît de 200 à 3200 mailles à un ordre contrôlé sur les cinq grilles, pour chacune des deux solutions."
+title = "Dam-break convergence"
+proves = "For both Stoker and Ritter, the case measures L1 depth error on five grids from 200 to 3200 cells and evaluates the minimum adjacent order."
 family = "convergence-order"
 class = "non-negotiable"
 profile = "rapide"
@@ -18,7 +17,7 @@ cells_along = [200, 400, 800, 1600, 3200]
 rows_across = 4
 domain_length_m = 10.0
 cell_size_m = [0.05, 0.025, 0.0125, 0.00625, 0.003125]
-domain_width_rule = "rows_across * cell_size_m à chaque résolution"
+domain_width_rule = "rows_across * cell_size_m at each resolution"
 directions = ["x", "y"]
 long_side_boundaries = "wall"
 upstream_boundary = "wall"
@@ -35,7 +34,7 @@ ritter_depth_left_m = 0.005
 ritter_depth_right_m = 0.0
 ritter_dam_position_m = 5.0
 ritter_final_time_s = 6.0
-initial_state_rule = "comme a05 (Stoker) et a06 (Ritter) : h gauche pour s < dam_position_m, h droite au-delà, vitesse nulle"
+initial_state_rule = "As in A05 (Stoker) and A06 (Ritter): left depth for s < dam_position_m, right depth elsewhere, zero velocity"
 friction = "none"
 scheme_config = "order1"
 precision = "double"
@@ -45,7 +44,7 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "analytic"
 source = "delestre2013swashes"
-note = "Modules analytic.stoker et analytic.ritter, moyennes de maille à t = 6 s sur les cinq grilles ; les fichiers à 400 mailles sont stoker.csv et ritter.csv."
+note = "The Stoker and Ritter modules give cell averages at t = 6 s on five grids. stoker.csv and ritter.csv hold the 400-cell results."
 files = [
   { path = "validation/references/analytic/data/stoker_200.csv", sha256 = "4c2d82bf80408fdb6c6c68ade2c68573562251cabd7ca163ce65f26323311420" },
   { path = "validation/references/analytic/data/stoker.csv", sha256 = "c855a7d2f01a72cac797f40a63380e9d1ffdf562b0ea0106a513211836d8c0b4" },
@@ -61,7 +60,7 @@ files = [
 
 [[metric]]
 name = "order-depth-stoker"
-description = "Minimum des quatre pentes log2(E_N / E_2N) entre les grilles voisines à CFL fixé. E_N est l'erreur L1 sur h à t = 6 s (somme de abs(h - h_ref) x dx), maximum sur les quatre rangées et les variantes x et y. Rapporter les cinq erreurs et les quatre pentes ; références stoker_N.csv (stoker.csv pour 400)."
+description = "Minimum of the four adjacent orders log2(E_N / E_2N) at fixed CFL. E_N is the largest row-wise sum of abs(h - h_ref) * dx over both orientations at t = 6 s. Report all grids and orders. Reference: stoker_N.csv, or stoker.csv for 400 cells."
 unit = "1"
 kind = "order"
 quantity = "depth"
@@ -70,7 +69,7 @@ grids = [200, 400, 800, 1600, 3200]
 
 [[metric]]
 name = "order-depth-ritter"
-description = "Minimum des quatre pentes log2(E_N / E_2N) entre les grilles voisines à CFL fixé. E_N est l'erreur L1 sur h à t = 6 s (somme de abs(h - h_ref) x dx), maximum sur les quatre rangées et les variantes x et y. Rapporter les cinq erreurs et les quatre pentes ; références ritter_N.csv (ritter.csv pour 400)."
+description = "Minimum of the four adjacent orders log2(E_N / E_2N) at fixed CFL. E_N is the largest row-wise sum of abs(h - h_ref) * dx over both orientations at t = 6 s. Report all grids and orders. Reference: ritter_N.csv, or ritter.csv for 400 cells."
 unit = "1"
 kind = "order"
 quantity = "depth"
@@ -78,7 +77,7 @@ norm = "l1"
 grids = [200, 400, 800, 1600, 3200]
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

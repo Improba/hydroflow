@@ -1,49 +1,49 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="hydroflow:lignes" content="F-PRJ-002 F-EXE-004 F-EXE-005 F-STU-003">
-<meta name="hydroflow:parcours" content="P1 étape 3, P2 étape 7">
-<title>Contrôle · Structure du studio</title>
+<meta name="hydroflow:parcours" content="P1 step 3, P2 step 7">
+<title>Checks · Studio layout</title>
 <link rel="stylesheet" href="structure.css">
 <script defer src="structure.js"></script>
 </head>
 <body>
-<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
-<nav aria-label="Écrans du studio">
-<a href="index.html">01 &nbsp; Accueil</a>
+<header><strong>Arvenne Valley · Dam-break wave</strong><span>Mockup, fictional data</span></header>
+<nav aria-label="Studio screens">
+<a href="index.html">01 &nbsp; Home</a>
 <a href="terrain.html">02 &nbsp; Terrain</a>
-<a aria-current="page" href="checks.html">03 &nbsp; Contrôle</a>
-<a href="queue.html">04 &nbsp; File des calculs</a>
-<a href="results.html">05 &nbsp; Résultats</a>
-<a href="compare.html">06 &nbsp; Variantes</a>
-<a href="evidence.html">07 &nbsp; Qualité et limites</a>
-<a href="local.html">08 &nbsp; Scène locale</a>
-<a href="plan.html">09 &nbsp; Vue plane légère</a>
+<a aria-current="page" href="checks.html">03 &nbsp; Checks</a>
+<a href="queue.html">04 &nbsp; Run queue</a>
+<a href="results.html">05 &nbsp; Results</a>
+<a href="compare.html">06 &nbsp; Variants</a>
+<a href="evidence.html">07 &nbsp; Quality and limits</a>
+<a href="local.html">08 &nbsp; Local 3D scene</a>
+<a href="plan.html">09 &nbsp; Lightweight Plan</a>
 </nav>
 <main>
-<div class="bar"><strong>03 / 09 · Contrôle</strong>
-<label>État à examiner <select>
-<option>Vue de référence</option>
-<option data-text="Importer un terrain avant le contrôle des conditions.">Vide</option>
-<option data-text="Contrôle des unités en cours. L’estimation reste indisponible.">Chargement</option>
-<option data-text="Le relief est contrôlé. Les conditions aux bords et les ressources restent à vérifier.">Partiel</option>
-<option data-text="Condition aval manquante. Choisir une sortie libre ou saisir un niveau en mètres. Lancement indisponible.">Échec</option>
-<option data-text="Aucun calcul lancé. La convergence se vérifie après le lancement.">Non convergé</option>
-<option data-text="Le contrôle de l’étude et l’estimation restent disponibles localement.">Hors ligne</option>
+<div class="bar"><strong>03 / 09 · Checks</strong>
+<label>Inspect state <select>
+<option>Reference view</option>
+<option data-text="Import terrain before checking the conditions.">Empty</option>
+<option data-text="Checking units. The estimate is pending.">Loading</option>
+<option data-text="Terrain checks passed. Boundary conditions and resources still need review.">Partial</option>
+<option data-text="Missing downstream condition. Select free outflow or supply a level in metres before launching.">Failed</option>
+<option data-text="No run yet. Check convergence after launching.">Not converged</option>
+<option data-text="The study checks and estimate remain available locally.">Offline</option>
 </select></label></div>
-<h1>Quelles hypothèses faut-il vérifier ?</h1>
+<h1>Review the assumed bed before launch</h1>
 <aside aria-live="polite" hidden></aside>
 <div id="reference">
-<section><h2>Conditions choisies</h2><p>Rupture de Roche-Noire en 15 min. Sortie libre. Aval sec sauf dans le lit, où le débit initial est de 12 m³/s.</p></section>
-<section><h2>Frottement par défaut</h2><p>Manning uniforme de 0,035 s/m⅓, valeur courante pour un lit naturel sans végétation dense. Réglage avancé inchangé, nombre de Courant de 0,5 par défaut du schéma.</p></section>
-<section><h2>Estimation avant calcul</h2><p>3,6 millions de mailles. Avec les 16 cœurs locaux choisis, compter 13 à 16 min et 3,4 Go de résultats. Limite fixée à 1 h.</p></section>
+<section><h2>Chosen conditions</h2><p>The Roche-Noire dam breaks over 15 minutes. Water can flow out freely. The downstream area starts dry except for a channel flow of 12 m³/s.</p></section>
+<section><h2>Model defaults</h2><p>Friction slows the flow. Manning’s 0.035 s/m<sup>1/3</sup> represents a natural channel with little vegetation. The example uses a Courant number of 0.5 to limit the time step.</p></section>
+<section><h2>Estimate before launch</h2><p>3.6 million cells on 16 local cores. Allow 13 to 16 minutes and 3.4 GB of results. The one-hour limit is sufficient for this estimate. Review the assumed riverbed before continuing.</p></section>
 <div class="actions">
-<a href="queue.html">Simuler le lancement</a>
-<a href="terrain.html">Revoir le terrain</a>
+<a href="queue.html">Accept assumptions and simulate a launch</a>
+<a href="terrain.html">Review or replace terrain</a>
 </div></div>
-<footer>Structure de lecture seule · P1 étape 3, P2 étape 7<br>F-PRJ-002 F-EXE-004 F-EXE-005 F-STU-003</footer>
+<footer>Read-only layout · P1 step 3, P2 step 7<br>F-PRJ-002 F-EXE-004 F-EXE-005 F-STU-003</footer>
 </main>
 </body>
 </html>

@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "a07-bosse-transcritique"
-title = "Écoulement transcritique sans choc sur une bosse"
-proves = "Le calcul franchit le point critique au sommet d'une bosse et rejoint le régime torrentiel à l'aval avec une sortie libre, au niveau d'erreur de l'oracle."
+title = "Transcritical flow over a bump without a shock"
+proves = "The flow crosses the critical point at the crest and reaches a supercritical outlet under the free-outflow condition."
 family = "error-level"
 class = "pre-registered"
 profile = "smoke"
@@ -23,20 +22,20 @@ cell_size_m = 0.125
 domain_width_m = 0.5
 directions = ["x", "y"]
 long_side_boundaries = "wall"
-upstream_boundary = "discharge : débit normal entrant imposé inflow_discharge_m2_s (invariant sortant complété)"
-downstream_boundary = "outflow : sortie libre, flux physique de l'état intérieur"
-coordinate_origin = "abscisse s comptée le long de la bande depuis le bord amont (x = 0 pour la variante x, y = 0 pour la variante y)"
+upstream_boundary = "discharge: prescribe inflow_discharge_m2_s and complete the face state with the outgoing invariant"
+downstream_boundary = "outflow: use the physical flux of the interior state"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
 gravity_m_s2 = 9.81
-bed_formula_m = "z = 0.2 - 0.05*(s - 10)^2 pour 8.0 < s < 12.0, z = 0 ailleurs (module bump, fonction bed)"
+bed_formula_m = "z = 0.2 - 0.05*(s - 10)^2 for 8.0 < s < 12.0, z = 0 elsewhere (module bump, function bed)"
 bed_sampling = "cell-center"
 inflow_discharge_m2_s = 1.53
 initial_surface_m = 0.66
 initial_wet_limit_m = 10.0
-initial_state_rule = "repos à la cote initial_surface_m pour s <= initial_wet_limit_m (amont de la crête), lit sec (h = 0) à l'aval, débit nul"
+initial_state_rule = "At rest at initial_surface_m for s <= initial_wet_limit_m upstream of the crest, dry bed (h = 0) downstream, zero discharge"
 boundary_treatment = "face-state"
-boundary_treatment_rule = "bord à débit ou à niveau imposé : état de face construit par l'invariant sortant un + 2c de la maille intérieure, flux physique appliqué à la maille, pas de maille fantôme ; sortie libre : flux physique de l'état intérieur ; mur : maille miroir ; vitesse tangentielle entrante nulle ; fond de la face égal à celui de la maille"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
 friction = "none"
-final_time_rule = "instant de comparaison du régime permanent fourni par l'oracle (premier instant, arrondi à la centaine de secondes supérieure, où la variation relative L1 de h et de q sur 10 s passe sous 1e-10), écrit en final_time_s par validation/references/thresholds/apply_thresholds.py ; le moteur calcule jusqu'à cet instant sans appliquer le critère"
+final_time_rule = "Before freezing the case, the oracle supplies final_time_s. Find the first 10 s check where the relative L1 changes in depth and discharge both fall below 1e-10, then round up to the next 100 s. Run the engine to that prescribed time without applying the stationarity detector inside the engine."
 scheme_config = "order1"
 precision = "double"
 cfl = 0.9
@@ -45,14 +44,14 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "analytic"
 source = "delestre2013swashes"
-note = "SWASHES v7 section 3.1.4, module analytic.bump cas transcritical ; l'état initial sec à l'aval de la crête sélectionne la branche torrentielle sans changer de type de bord."
+note = "SWASHES v7 section 3.1.4, analytical bump module in the transcritical regime. A dry initial bed downstream of the crest selects the supercritical branch under free outflow."
 files = [
   { path = "validation/references/analytic/data/bump_transcritical_200.csv", sha256 = "397826e217b77e2ff3be85ac4468454f136fbf14a30bd99de2ac20641141b329" },
 ]
 
 [[metric]]
 name = "l1-depth"
-description = "Erreur L1 sur la hauteur h : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à l'instant final (régime permanent), grille de 200 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence bump_transcritical_200.csv (colonne h, solution stationnaire)."
+description = "Steady depth L1 error on 200 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. Reference: bump_transcritical_200.csv column h."
 unit = "m2"
 kind = "norm"
 quantity = "depth"
@@ -60,21 +59,21 @@ norm = "l1"
 
 [[metric]]
 name = "max-discharge-deviation"
-description = "Écart maximal abs(q - q0) du débit unitaire le long de la bande à sa valeur exacte q0 = 1.53 m2/s, sur toutes les mailles, rangées et variantes, à l'instant final (limite S-5)."
+description = "Maximum abs(q - 1.53) in m2/s over all cells, rows and both orientations at the final time (limit S-5)."
 unit = "m2/s"
 kind = "scalar"
 observable = "max-discharge-deviation"
 
 [[metric]]
 name = "outlet-froude"
-description = "Nombre de Froude q / (h sqrt(g h)) de la dernière maille (aval) à l'instant final, sur chaque rangée et chaque variante, la valeur la plus éloignée de la cible étant retenue ; cible : Froude des moyennes de maille du module à la dernière maille de la grille de 200 (1.8898157004415443) ; le seuil porte sur l'écart absolu à la cible."
+description = "Largest absolute error in q / (h * sqrt(g * h)) at the final downstream cell across rows and orientations. The target 1.8898157004415443 comes from the same analytic cell averages."
 unit = "1"
 kind = "scalar"
 observable = "outlet-froude"
 target = 1.8898157004415443
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

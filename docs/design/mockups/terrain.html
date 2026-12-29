@@ -1,49 +1,49 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="hydroflow:lignes" content="F-PRJ-004 F-PRJ-005 F-PRJ-006 F-PRJ-007 F-PRJ-008 F-DIS-002">
-<meta name="hydroflow:parcours" content="P2 étape 2, P2 étape 4, P4 étape 2">
-<title>Terrain · Structure du studio</title>
+<meta name="hydroflow:parcours" content="P2 step 2, P2 step 4, P4 step 2">
+<title>Terrain · Studio layout</title>
 <link rel="stylesheet" href="structure.css">
 <script defer src="structure.js"></script>
 </head>
 <body>
-<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
-<nav aria-label="Écrans du studio">
-<a href="index.html">01 &nbsp; Accueil</a>
+<header><strong>Arvenne Valley · Dam-break wave</strong><span>Mockup, fictional data</span></header>
+<nav aria-label="Studio screens">
+<a href="index.html">01 &nbsp; Home</a>
 <a aria-current="page" href="terrain.html">02 &nbsp; Terrain</a>
-<a href="checks.html">03 &nbsp; Contrôle</a>
-<a href="queue.html">04 &nbsp; File des calculs</a>
-<a href="results.html">05 &nbsp; Résultats</a>
-<a href="compare.html">06 &nbsp; Variantes</a>
-<a href="evidence.html">07 &nbsp; Qualité et limites</a>
-<a href="local.html">08 &nbsp; Scène locale</a>
-<a href="plan.html">09 &nbsp; Vue plane légère</a>
+<a href="checks.html">03 &nbsp; Checks</a>
+<a href="queue.html">04 &nbsp; Run queue</a>
+<a href="results.html">05 &nbsp; Results</a>
+<a href="compare.html">06 &nbsp; Variants</a>
+<a href="evidence.html">07 &nbsp; Quality and limits</a>
+<a href="local.html">08 &nbsp; Local 3D scene</a>
+<a href="plan.html">09 &nbsp; Lightweight Plan</a>
 </nav>
 <main>
 <div class="bar"><strong>02 / 09 · Terrain</strong>
-<label>État à examiner <select>
-<option>Vue de référence</option>
-<option data-text="Aucun relief. Importer un fichier d’altitudes ou choisir une source publique.">Vide</option>
-<option data-text="Lecture du fichier en cours. Les zones sans valeur seront indiquées à la fin de la lecture.">Chargement</option>
-<option data-text="Il manque 0,6 % de l’emprise au niveau de la retenue. Cette zone reste hors calcul.">Partiel</option>
-<option data-text="La référence des altitudes manque. Indiquer son origine et son unité avant de poursuivre.">Échec</option>
-<option data-text="Aucun calcul à cette étape. La convergence ne s’applique pas au relevé.">Non convergé</option>
-<option data-text="Fond de carte désactivé. Choisir le relief local ou importer un fichier.">Hors ligne</option>
+<label>Inspect state <select>
+<option>Reference view</option>
+<option data-text="No terrain. Import an elevation file or choose a public source.">Empty</option>
+<option data-text="Reading the file. The map will identify areas with no data once loading finishes.">Loading</option>
+<option data-text="The reservoir has no data. This leaves 0.6% of the area outside the calculation.">Partial</option>
+<option data-text="Missing elevation reference. Specify the vertical datum and units before continuing.">Failed</option>
+<option data-text="There is no calculation at this stage. Convergence does not apply to a survey.">Not converged</option>
+<option data-text="Base map off. Use the local terrain or import a file.">Offline</option>
 </select></label></div>
-<h1>Que sait-on du fond du lit ?</h1>
+<h1>How do we know the riverbed elevation?</h1>
 <aside aria-live="polite" hidden></aside>
 <div id="reference">
-<section><h2>Relevé mesuré</h2><p>Laser aérien de 2024 sous licence ouverte. Pas de 1 m ramené à 4 m par moyenne. Retenue sans relevé sur 0,6 % de la zone, exclue du calcul.</p></section>
-<section><h2>Fond supposé</h2><p>L’utilisateur a choisi un lit creusé de 1,8 m sous la surface. Le relevé ne traverse pas l’eau. La carte et chaque résultat le rappellent.</p></section>
-<section><h2>Emprise et repères</h2><p>9,6 km sur 6 km. Trois sondes et une section dans le défilé. Import local ou source publique après accord explicite.</p></section>
+<section><h2>Measured terrain</h2><p>Fictional 2024 airborne laser survey. Survey ID and vertical datum unverified. Averaging reduces the resolution from 1 m to 4 m. The reservoir covers 0.6% of the area and has no survey data. The study excludes it.</p></section>
+<section><h2>Assumed bed</h2><p>Study author’s assumption · 1.8 m below the surveyed water surface. The laser cannot see through water. No bed measurement supports this offset.</p></section>
+<section><h2>Extent and observations</h2><p>9.6 km by 6 km. Three probes and a section in the gorge. Import a local file or explicitly approve a public data request.</p></section>
 <div class="actions">
-<a href="checks.html">Contrôler l’étude</a>
-<a href="evidence.html">Voir la provenance</a>
+<a href="checks.html">Check the study</a>
+<a href="evidence.html">Review sources and limitations</a>
 </div></div>
-<footer>Structure de lecture seule · P2 étape 2, P2 étape 4, P4 étape 2<br>F-PRJ-004 F-PRJ-005 F-PRJ-006 F-PRJ-007 F-PRJ-008 F-DIS-002</footer>
+<footer>Read-only layout · P2 step 2, P2 step 4, P4 step 2<br>F-PRJ-004 F-PRJ-005 F-PRJ-006 F-PRJ-007 F-PRJ-008 F-DIS-002</footer>
 </main>
 </body>
 </html>

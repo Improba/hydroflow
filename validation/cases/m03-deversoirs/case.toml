@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "m03-deversoirs"
-title = "Déversoirs (mesures de laboratoire) : limite du modèle hydrostatique"
-proves = "Mesure l'écart du modèle hydrostatique aux cotes mesurées autour de neuf seuils, en régimes dénoyé et partiellement noyé ; l'échec attendu sur la crête (limite P-1) est conservé."
+title = "Weirs and the limits of the hydrostatic model (laboratory measurements)"
+proves = "The case measures water-surface errors near nine weirs under free and partially submerged conditions and records the expected crest discrepancies (limit P-1)."
 family = "measurement"
 class = "pre-registered"
 profile = "etendu"
@@ -20,15 +19,15 @@ regimes = ["free", "partially-submerged"]
 channel_length_m = 15.0
 channel_width_m = 0.5
 bed_slope = 0.0
-weir_geometry_rule = "cotes des dessins Wx_Geometry.pdf transcrites à la main et relues avant tout calcul"
+weir_geometry_rule = "Transcribe the labeled dimensions from Wx_Geometry.pdf and review them before any calculations"
 friction = "none"
-upstream_boundary = "discharge : débit moyen mesuré de l'essai (en-tête du fichier)"
-downstream_boundary = "level : cote moyenne de la dernière rangée de points mesurés"
+upstream_boundary = "discharge: use the mean measured inflow from the file header"
+downstream_boundary = "level: prescribe the mean stage over the last row of measurements"
 side_boundaries = "wall"
 cell_size_m = 0.01
 boundary_treatment = "face-state"
-boundary_treatment_rule = "bord à débit ou à niveau imposé : état de face construit par l'invariant sortant un + 2c de la maille intérieure, flux physique appliqué à la maille, pas de maille fantôme ; sortie libre : flux physique de l'état intérieur ; mur : maille miroir ; vitesse tangentielle entrante nulle ; fond de la face égal à celui de la maille"
-final_time_rule = "régime permanent, même critère que a08"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
+final_time_rule = "Steady state with the same comparison-time criterion as A08"
 scheme_config = "order1"
 precision = "double"
 cfl = 0.9
@@ -37,7 +36,7 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "measurement"
 source = "zenodo-vamonos"
-note = "Cas à mesures : reste draft tant que ses fichiers ne sont pas au manifeste des données avec licence et empreinte. Données traitées du dépôt Zenodo 5062775 (CC-BY-4.0), points mesurés dans les dix-huit fichiers WxTesty_Result.txt ; incertitude relative de 5 % sur la hauteur (tableau 3 de la notice)."
+note = "Use processed data from Zenodo 5062775 (CC-BY-4.0), in the eighteen WxTesty_Result.txt files. Table 3 gives 5% relative depth uncertainty. The draft awaits the manifest entries and checksums."
 files = [
   { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1Test1_Result.txt" },
   { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1Test2_Result.txt" },
@@ -61,7 +60,7 @@ files = [
 
 [[metric]]
 name = "surface-at-points-w1-t1"
-description = "Seuil 1 (Weir1-Duckbill), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir1-Duckbill, W1Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w1-t1"
@@ -72,7 +71,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w1-t2"
-description = "Seuil 1 (Weir1-Duckbill), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir1-Duckbill, W1Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w1-t2"
@@ -83,7 +82,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w2-t1"
-description = "Seuil 2 (Weir2-DoubleRect), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir2-DoubleRect, W2Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w2-t1"
@@ -94,7 +93,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w2-t2"
-description = "Seuil 2 (Weir2-DoubleRect), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir2-DoubleRect, W2Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w2-t2"
@@ -105,7 +104,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w3-t1"
-description = "Seuil 3 (Weir3-Rect), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir3-Rect, W3Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w3-t1"
@@ -116,7 +115,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w3-t2"
-description = "Seuil 3 (Weir3-Rect), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir3-Rect, W3Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w3-t2"
@@ -127,7 +126,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w4-t1"
-description = "Seuil 4 (Weir4-RectSlope), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir4-RectSlope, W4Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w4-t1"
@@ -138,7 +137,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w4-t2"
-description = "Seuil 4 (Weir4-RectSlope), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir4-RectSlope, W4Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w4-t2"
@@ -149,7 +148,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w5-t1"
-description = "Seuil 5 (Weir5-Diag30), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir5-Diag30, W5Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w5-t1"
@@ -160,7 +159,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w5-t2"
-description = "Seuil 5 (Weir5-Diag30), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir5-Diag30, W5Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w5-t2"
@@ -171,7 +170,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w6-t1"
-description = "Seuil 6 (Weir6-Diag45), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir6-Diag45, W6Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w6-t1"
@@ -182,7 +181,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w6-t2"
-description = "Seuil 6 (Weir6-Diag45), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir6-Diag45, W6Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w6-t2"
@@ -193,7 +192,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w7-t1"
-description = "Seuil 7 (Weir7-Diag60), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir7-Diag60, W7Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w7-t1"
@@ -204,7 +203,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w7-t2"
-description = "Seuil 7 (Weir7-Diag60), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir7-Diag60, W7Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w7-t2"
@@ -215,7 +214,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w8-t1"
-description = "Seuil 8 (Weir8-Diag30Slope), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir8-Diag30Slope, W8Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w8-t1"
@@ -226,7 +225,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w8-t2"
-description = "Seuil 8 (Weir8-Diag30Slope), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir8-Diag30Slope, W8Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w8-t2"
@@ -237,7 +236,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w9-t1"
-description = "Seuil 9 (Weir9-Diag45Slope), essai 1 (dénoyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir9-Diag45Slope, W9Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w9-t1"
@@ -248,7 +247,7 @@ uncertainty = 0.05
 
 [[metric]]
 name = "surface-at-points-w9-t2"
-description = "Seuil 9 (Weir9-Diag45Slope), essai 2 (partiellement noyé) : écart relatif abs(Z_calc - Z_mes) / Z_mes de la cote moyenne aux points relevés dans le fichier (colonne Z-axis(mm)-mean, mm convertis en m) ; points de crête rapportés à part (échec attendu, limite P-1)."
+description = "Weir9-Diag45Slope, W9Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
 kind = "probe"
 probe = "vamonos-w9-t2"
@@ -258,7 +257,7 @@ column = "Z-axis(mm)-mean"
 uncertainty = 0.05
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

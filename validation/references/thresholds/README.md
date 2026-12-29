@@ -1,13 +1,13 @@
-# Vérifier les propositions de seuils
+# Audit proposed thresholds
 
-`apply_thresholds.py` contrôle les propositions de seuils d'ordre 1 des cas A1 à A12 à partir du JSON de l'oracle. Le tableau est un diagnostic avant la relecture du contradicteur. Le fichier d'entrée est identifié par son empreinte.
+`apply_thresholds.py` audits the order-one proposals for A1 through A12 against the oracle JSON. It reports the input hash and proposes no changes to the cases.
 
 ```sh
-python3 validation/references/thresholds/apply_thresholds.py <oracle-seuils.json>
+python3 validation/references/thresholds/apply_thresholds.py <oracle-thresholds.json>
 ```
 
-Le programme recalcule les propositions à partir des cas et des mesures. Il vérifie la correspondance des métriques, le sens et l'origine du seuil, l'instant proposé pour les cas stationnaires et, pour A12, l'ordre minimal sur tous les couples de grilles voisines. Pour un niveau d'erreur, il signale qu'une comparaison au code tiers à maillage égal reste requise. Il contrôle aussi qu'au moins une dégradation volontaire franchit un seuil du cas.
+The program recomputes the candidate values and checks the metric names, inequality direction, threshold basis and proposed comparison times for steady cases. For A12 it uses the minimum order across all adjacent grid pairs. For error-level cases it records whether at least one deliberately degraded oracle run crosses a candidate and calls out the missing equal-grid comparison with a third-party code.
 
-Les propositions du seul oracle ne suffisent pas à figer les seuils. Une métrique d'invariant mêlée à un cas de niveau d'erreur garde son origine flottante et demande une décision sur la définition du cas. Les simulations servant de preuve doivent utiliser les paramètres du cas, y compris les conditions de bord. Pour poser les seuils et passer un cas à `ready`, appliquer le [protocole](../../../docs/science/protocol.md), puis conserver les preuves et l'accord écrit. L'outil travaille en lecture seule.
+A mixed case retains the floating-point basis of its invariant metrics. Resolve how to represent those metrics before recording thresholds. Use the same grid, boundaries and norm as the case, collect the evidence required by the [protocol](../../../docs/science/protocol.md), and obtain written agreement before setting thresholds or marking cases ready.
 
-Python 3.11 ou plus.
+Requires Python 3.11 or later.

@@ -4,7 +4,7 @@ const select = document.querySelector('select');
 const notice = document.querySelector('aside');
 const reference = document.querySelector('#reference');
 const restore = document.createElement('button');
-restore.textContent = 'Retrouver la vue de référence';
+restore.textContent = 'Return to the reference view';
 restore.onclick = () => {
   select.selectedIndex = 0;
   refresh();
@@ -26,3 +26,33 @@ function refresh() {
 
 select.onchange = refresh;
 refresh();
+
+const choices = document.querySelectorAll('[data-view]');
+function setView(view) {
+  for (const button of choices) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === view));
+  }
+  document.querySelector('#projection').textContent = view === 'relief'
+    ? 'Relief · Terrain view of a 2D run. No 3D calculation.'
+    : 'Plan · Top-down view of a 2D run';
+}
+
+if (choices.length) {
+  let initial = 'plan';
+  try {
+    if (sessionStorage.getItem('projection') === 'relief') initial = 'relief';
+  } catch {
+    // Browsers may restrict storage for locally opened files.
+  }
+  setView(initial);
+  for (const button of choices) {
+    button.onclick = () => {
+      setView(button.dataset.view);
+      try {
+        sessionStorage.setItem('projection', button.dataset.view);
+      } catch {
+        // The current page still supports both views.
+      }
+    };
+  }
+}

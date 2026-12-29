@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "a08-canal-frottement-ressaut"
-title = "Canal court avec frottement et ressaut (MacDonald)"
-proves = "Avec frottement de Manning sur un fond variable, le calcul rejoint le régime permanent de MacDonald et place son ressaut à une fraction de maille près."
+title = "Short channel with friction and a hydraulic jump (MacDonald)"
+proves = "With Manning friction and a variable bed, the flow reaches the MacDonald steady depth profile and jump location."
 family = "error-level"
 class = "pre-registered"
 profile = "smoke"
@@ -25,21 +24,21 @@ cell_size_m = 0.5
 domain_width_m = 2.0
 directions = ["x", "y"]
 long_side_boundaries = "wall"
-upstream_boundary = "discharge : débit normal entrant imposé inflow_discharge_m2_s"
-downstream_boundary = "level : hauteur imposée outflow_depth_m (fond nul à l'aval)"
-coordinate_origin = "abscisse s comptée le long de la bande depuis le bord amont (x = 0 pour la variante x, y = 0 pour la variante y)"
+upstream_boundary = "discharge: prescribe inward normal inflow_discharge_m2_s"
+downstream_boundary = "level: prescribe the physical outlet stage from outflow_depth_m and the outlet bed elevation"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
 gravity_m_s2 = 9.81
-bed_formula_m = "z(s) du module macdonald, fonction bed(s, 'jump_100'), convention z(L) = 0"
+bed_formula_m = "macdonald.bed(s, 'jump_100') with z(L) = 0"
 bed_sampling = "cell-center"
 bed_upstream_m = 2.5956085917197766
 inflow_discharge_m2_s = 2.0
 outflow_depth_m = 2.8787086154153934
 manning_n = 0.0328
 initial_surface_m = 2.8787086154153934
-initial_state_rule = "repos à la cote aval : h = max(0, initial_surface_m - z), débit nul"
+initial_state_rule = "At rest at the downstream stage: h = max(0, initial_surface_m - z), zero discharge"
 boundary_treatment = "face-state"
-boundary_treatment_rule = "bord à débit ou à niveau imposé : état de face construit par l'invariant sortant un + 2c de la maille intérieure, flux physique appliqué à la maille, pas de maille fantôme ; sortie libre : flux physique de l'état intérieur ; mur : maille miroir ; vitesse tangentielle entrante nulle ; fond de la face égal à celui de la maille"
-final_time_rule = "instant de comparaison du régime permanent fourni par l'oracle (premier instant, arrondi à la centaine de secondes supérieure, où la variation relative L1 de h et de q sur 10 s passe sous 1e-10), écrit en final_time_s par validation/references/thresholds/apply_thresholds.py ; le moteur calcule jusqu'à cet instant sans appliquer le critère"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
+final_time_rule = "Before freezing the case, the oracle supplies final_time_s. Find the first 10 s check where the relative L1 changes in depth and discharge both fall below 1e-10, then round up to the next 100 s. Run the engine to that prescribed time without applying the stationarity detector inside the engine."
 scheme_config = "order1"
 precision = "double"
 cfl = 0.9
@@ -48,14 +47,14 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "analytic"
 source = "delestre2013swashes"
-note = "SWASHES v7 section 3.2.2, module analytic.macdonald cas jump_100 avec a4 recalculé par Rankine-Hugoniot ; solution stationnaire à 200 mailles."
+note = "SWASHES v7 section 3.2.2, analytical MacDonald module, jump_100. Rankine-Hugoniot gives a4. Steady cell averages on 200 cells."
 files = [
   { path = "validation/references/analytic/data/macdonald_jump_100_200.csv", sha256 = "2f6c143abba26e38e0f6b2895b083a333a8a7c18477d018876548fe04041a9e4" },
 ]
 
 [[metric]]
 name = "l1-depth"
-description = "Erreur L1 sur la hauteur h : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à l'instant final (régime permanent), grille de 200 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence macdonald_jump_100_200.csv (colonne h)."
+description = "Steady depth L1 error on 200 cells. Sum abs(value - reference cell average) * dx. Take the maximum over the four rows and orientations x and y. Reference: macdonald_jump_100_200.csv column h."
 unit = "m2"
 kind = "norm"
 quantity = "depth"
@@ -63,14 +62,14 @@ norm = "l1"
 
 [[metric]]
 name = "jump-position"
-description = "Position du ressaut : abscisse de la face entre deux mailles où le saut positif de hauteur h(i+1) - h(i) est le plus grand, sur tout le canal, la plus petite abscisse en cas d'égalité ; à l'instant final ; sur chaque rangée et chaque variante, la valeur la plus éloignée de la cible est retenue ; le seuil porte sur l'écart absolu à la cible ; cible : x_jump = 66.66666666666667 m du module."
+description = "At the final time, choose the face with the largest positive depth rise h(i+1) - h(i) over the full channel. Choose the first face in a tie. Report the largest absolute deviation from 66.66666666666667 m, the analytical jump location over all rows and both orientations."
 unit = "m"
 kind = "scalar"
 observable = "jump-position"
 target = 66.66666666666667
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

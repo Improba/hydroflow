@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "a12-onde-simple"
-title = "Ordre de précision sur une onde simple lisse"
-proves = "Sur une solution exacte lisse des équations homogènes, l'ordre observé sur les trois grilles atteint le minimum déduit de l'ordre théorique du schéma."
+title = "Order of accuracy for a smooth simple wave"
+proves = "The minimum observed order over both adjacent grid pairs reaches the theoretical minimum for the smooth exact solution."
 family = "convergence-order"
 class = "non-negotiable"
 profile = "smoke"
@@ -24,14 +23,14 @@ directions = ["x", "y"]
 long_side_boundaries = "wall"
 upstream_boundary = "wall"
 downstream_boundary = "wall"
-coordinate_origin = "abscisse s comptée le long de la bande depuis le bord amont (x = 0 pour la variante x, y = 0 pour la variante y)"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
 gravity_m_s2 = 9.81
 param_h0_m = 1.0
 param_a = 0.2
 param_xc_m = 7.0
 param_w_m = 1.0
 bed_formula_m = "0"
-initial_state_rule = "moyennes de maille du module à t = 0 (cell_average), h et débit le long de la bande, débit nul en travers"
+initial_state_rule = "Analytical cell averages at t = 0, with zero transverse discharge"
 breaking_time_s = 1.3128564681901336
 friction = "none"
 final_time_s = 0.6564282340950668
@@ -43,7 +42,7 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "analytic"
 source = "projet2026solutions"
-note = "Onde simple avant déferlement, dérivée par le projet des invariants de Riemann (SWASHES v7 section 2.2), module analytic.simple_wave ; à 0,5 t_b ; le fichier à 400 mailles est simple_wave.csv."
+note = "Exact simple wave before breaking, derived from the Riemann invariants. Evaluate at half the breaking time. simple_wave.csv holds the 400-cell grid."
 files = [
   { path = "validation/references/analytic/data/simple_wave_200.csv", sha256 = "80fe318607c3cc9559e5277d077b85f1ada7c97cd3eb1314fe8b38d725266e4c" },
   { path = "validation/references/analytic/data/simple_wave.csv", sha256 = "60b8589caab2b9f3cb73aa6b0615f7f4155655db90566e774c85dfa93fd68f95" },
@@ -52,7 +51,7 @@ files = [
 
 [[metric]]
 name = "order-depth"
-description = "Minimum de log2(E_200 / E_400) et log2(E_400 / E_800), à CFL fixé. E_N est l'erreur L1 sur h à t = 0,5 t_b (somme de abs(h - h_ref) x dx), maximum sur les quatre rangées et les variantes x et y. Rapporter les trois erreurs et les deux pentes ; références simple_wave_200.csv, simple_wave.csv (400) et simple_wave_800.csv."
+description = "Minimum of log2(E_200 / E_400) and log2(E_400 / E_800) at the same CFL. E_N is the largest row-wise L1 depth error over both orientations, computed by summing abs(h - h_ref) * dx at half the breaking time. Report all three errors and both orders."
 unit = "1"
 kind = "order"
 quantity = "depth"
@@ -60,7 +59,7 @@ norm = "l1"
 grids = [200, 400, 800]
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

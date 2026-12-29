@@ -1,0 +1,431 @@
+{
+  "scope": "Two separate screenshot-only sessions per iteration. Six first actions on public task scenarios from specified screens. Mouse coordinates in CSS pixels, 1440 × 900. No interaction with the app or access to the project. Excludes real-field trials and full D2 usability runs.",
+  "fallback": "V4. Both models are from OpenAI. A second provider is still needed.",
+  "round": 1,
+  "screens": {
+    "checks.png": "be4aa28d9a869944d2c509147d3e2ba8919a20b02137af8ad37649d2cd72173c",
+    "compare.png": "8cf0d0e912443856ea39983e53ecc7b8a72977d11ee8aef669170495cd62b484",
+    "evidence.png": "95fd2f353973c56b64d4e598d01604b030b4e4bcee794492f4cefc9d614f45c7",
+    "index.png": "d7f15950b9d0069cc858ac3ec2e6de99fb655a43b8db9b92564765aa6fa72249",
+    "local.png": "3df42ebf6b139a44bcda576fdd1975b85ecc9e5a83378ebe84893002da4fd8c4",
+    "plan.png": "0599fe7d06ea6fbd74d9152ef46e5f5885980615706818b077d5ee9c3bfb9ec6",
+    "queue.png": "47715a7647339e20a03f3c4534ad3f40636a1d7b64e54b600f6e62ef13f2a654",
+    "results.png": "137ab80b370acd7f649f498238413cd8bf36060a75064396ad3575fd6c93f2c2",
+    "terrain.png": "57aae94edb87b6bb8b66c78355e8caea30fc18f8b7050ebfabd4ae3200dbce75"
+  },
+  "tasks": [
+    "1. Try an example flood offline.",
+    "2. Find out if the first calculation supports a colleague's claim about a depth.",
+    "3. Find the highest water depth at the bridge for the original completed run.",
+    "4. Work out how the alternative flood compares with the original on this results screen.",
+    "5. Check where the team's assumed riverbed elevation came from.",
+    "6. Return to the preparation of ground data to correct a bad survey."
+  ],
+  "expected": {
+    "1": [
+      "index",
+      "checks.html"
+    ],
+    "2": [
+      "queue",
+      "evidence.html"
+    ],
+    "3": [
+      "queue",
+      "results.html"
+    ],
+    "4": [
+      "results",
+      "compare.html"
+    ],
+    "5": [
+      "terrain",
+      "evidence.html"
+    ],
+    "6": [
+      "checks",
+      "terrain.html"
+    ]
+  },
+  "reviews": [
+    {
+      "clicks": [
+        {
+          "screen": 1,
+          "label": "Open the example",
+          "x": 368.5,
+          "y": 464,
+          "target_rectangles": [
+            [
+              12,
+              168.75,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              442.25,
+              170.359375,
+              44
+            ]
+          ],
+          "hit": "checks.html",
+          "match": true
+        },
+        {
+          "screen": 2,
+          "label": "Read results for A",
+          "x": 365.5,
+          "y": 464,
+          "target_rectangles": [
+            [
+              12,
+              363.875,
+              215,
+              48.78125
+            ],
+            [
+              459.921875,
+              442.25,
+              162.6875,
+              44
+            ]
+          ],
+          "hit": "results.html",
+          "match": false
+        },
+        {
+          "screen": 3,
+          "label": "Read results for A",
+          "x": 365.5,
+          "y": 464,
+          "target_rectangles": [
+            [
+              12,
+              266.3125,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              442.25,
+              164.734375,
+              44
+            ]
+          ],
+          "hit": "results.html",
+          "match": true
+        },
+        {
+          "screen": 4,
+          "label": "Compare with B",
+          "x": 359,
+          "y": 639,
+          "target_rectangles": [
+            [
+              12,
+              315.09375,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              616.984375,
+              151.96875,
+              44
+            ]
+          ],
+          "hit": "compare.html",
+          "match": true
+        },
+        {
+          "screen": 5,
+          "label": "Review data sources",
+          "x": 539,
+          "y": 532,
+          "target_rectangles": [
+            [
+              12,
+              363.875,
+              215,
+              48.78125
+            ],
+            [
+              446.78125,
+              509.953125,
+              183.96875,
+              44
+            ]
+          ],
+          "hit": "evidence.html",
+          "match": true
+        },
+        {
+          "screen": 6,
+          "label": "Review terrain",
+          "x": 530.5,
+          "y": 555,
+          "target_rectangles": [
+            [
+              12,
+              119.96875,
+              215,
+              48.78125
+            ],
+            [
+              460.609375,
+              532.75,
+              139.046875,
+              44
+            ]
+          ],
+          "hit": "terrain.html",
+          "match": true
+        }
+      ],
+      "findings": [
+        {
+          "screen": 1,
+          "severity": "disruptive",
+          "issue": "The screen offers three starting paths but does not identify which example works offline or distinguish opening the example from opening the study."
+        },
+        {
+          "screen": 2,
+          "severity": "disruptive",
+          "issue": "Both runs are described as completed, but their warning is not linked directly to its location or significance. The diagnostics control is the only visible route to further detail."
+        },
+        {
+          "screen": 3,
+          "severity": "disruptive",
+          "issue": "The queue provides no depth values or bridge-specific result. The layout sketch requires navigation to results before the requested value can be assessed."
+        },
+        {
+          "screen": 4,
+          "severity": "disruptive",
+          "issue": "The sketch describes a map, timeline and probes but does not display them, so the bridge depth and wave behaviour cannot be inspected on this screen."
+        },
+        {
+          "screen": 4,
+          "severity": "minor",
+          "issue": "The Plan and Relief controls appear usable, while the accompanying text says view selection is under consideration. This can mislead users about their functionality."
+        },
+        {
+          "screen": 5,
+          "severity": "disruptive",
+          "issue": "The assumed bed is stated as 1.8 m below the water surface, but the basis for that choice and the water-surface reference are not visible."
+        },
+        {
+          "screen": 5,
+          "severity": "minor",
+          "issue": "The reservoir is said to have no survey data and to be excluded, but its location and the excluded boundary are not visible in this layout sketch."
+        },
+        {
+          "screen": 6,
+          "severity": "disruptive",
+          "issue": "The launch control is visible alongside assumptions, but the sketch does not show whether assumptions have been reviewed or whether any condition blocks a launch."
+        },
+        {
+          "screen": 6,
+          "severity": "minor",
+          "issue": "The Courant number and Manning coefficient are presented without an explanation of their effect on the calculation, making review harder for a new user."
+        }
+      ],
+      "assessment": "The screens provide a consistent numbered workflow and make several assumptions and limitations visible. They are layout sketches, so absent maps, result values and interactions should not by themselves be treated as implementation defects. Some controls nevertheless appear actionable despite text indicating that their behaviour is still under consideration.",
+      "model": "gpt-6.1-terra",
+      "role": "New design engineer",
+      "score": 5
+    },
+    {
+      "clicks": [
+        {
+          "screen": 1,
+          "label": "Open the example",
+          "x": 368.5,
+          "y": 464,
+          "target_rectangles": [
+            [
+              12,
+              168.75,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              442.25,
+              170.359375,
+              44
+            ]
+          ],
+          "hit": "checks.html",
+          "match": true
+        },
+        {
+          "screen": 2,
+          "label": "Read results for A",
+          "x": 365.5,
+          "y": 464,
+          "target_rectangles": [
+            [
+              12,
+              363.875,
+              215,
+              48.78125
+            ],
+            [
+              459.921875,
+              442.25,
+              162.6875,
+              44
+            ]
+          ],
+          "hit": "results.html",
+          "match": false
+        },
+        {
+          "screen": 3,
+          "label": "Read results for A",
+          "x": 365.5,
+          "y": 464,
+          "target_rectangles": [
+            [
+              12,
+              266.3125,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              442.25,
+              164.734375,
+              44
+            ]
+          ],
+          "hit": "results.html",
+          "match": true
+        },
+        {
+          "screen": 4,
+          "label": "Compare with B",
+          "x": 359,
+          "y": 639,
+          "target_rectangles": [
+            [
+              12,
+              315.09375,
+              215,
+              48.78125
+            ],
+            [
+              283.1875,
+              616.984375,
+              151.96875,
+              44
+            ]
+          ],
+          "hit": "compare.html",
+          "match": true
+        },
+        {
+          "screen": 5,
+          "label": "Review data sources",
+          "x": 539,
+          "y": 532,
+          "target_rectangles": [
+            [
+              12,
+              363.875,
+              215,
+              48.78125
+            ],
+            [
+              446.78125,
+              509.953125,
+              183.96875,
+              44
+            ]
+          ],
+          "hit": "evidence.html",
+          "match": true
+        },
+        {
+          "screen": 6,
+          "label": "Review terrain",
+          "x": 530.5,
+          "y": 555,
+          "target_rectangles": [
+            [
+              12,
+              119.96875,
+              215,
+              48.78125
+            ],
+            [
+              460.609375,
+              532.75,
+              139.046875,
+              44
+            ]
+          ],
+          "hit": "terrain.html",
+          "match": true
+        }
+      ],
+      "findings": [
+        {
+          "screen": 1,
+          "severity": "disruptive",
+          "issue": "The example description mentions both an offline synthetic case and a public-data case. The single Open the example button leaves its destination and network requirements unclear."
+        },
+        {
+          "screen": 1,
+          "severity": "minor",
+          "issue": "The three action buttons appear in a different order from their descriptions, making the corresponding choice harder to scan."
+        },
+        {
+          "screen": 2,
+          "severity": "disruptive",
+          "issue": "Run A is marked Completed and its warning is presented in the same prose. A reviewer scanning for completion could miss that the north slope has a quality warning."
+        },
+        {
+          "screen": 3,
+          "severity": "minor",
+          "issue": "The heading asks about calculation progress, while both displayed runs are already complete. The heading gives weak orientation for someone returning to inspect a completed run."
+        },
+        {
+          "screen": 4,
+          "severity": "blocking",
+          "issue": "The read-only sketch describes a bridge depth graph and three-hour maxima. It shows neither the bridge time series nor a numerical peak depth, so the reviewer cannot verify the claim from this screen."
+        },
+        {
+          "screen": 4,
+          "severity": "disruptive",
+          "issue": "The assumed riverbed and the areas outside the model's range appear in the Diagnostics paragraph below the result descriptions. The affected slope and the first 300 m downstream are not visibly tied to the result view."
+        },
+        {
+          "screen": 4,
+          "severity": "minor",
+          "issue": "Plan is highlighted and Relief looks selectable, while the accompanying text says view selection is under consideration. The styling makes the availability of the two views ambiguous."
+        },
+        {
+          "screen": 5,
+          "severity": "disruptive",
+          "issue": "The Assumed bed row gives a 1.8 m offset below the water surface but omits the source of the offset and the reference water-surface elevation. The sketch leaves the basis for the assumed elevation untraceable on this screen."
+        },
+        {
+          "screen": 6,
+          "severity": "disruptive",
+          "issue": "Chosen conditions and Default friction use different terms, but the Default friction row also contains the Courant number. Grouping a numerical scheme setting under a friction heading makes the assumptions harder to review."
+        },
+        {
+          "screen": 6,
+          "severity": "disruptive",
+          "issue": "Simulate a launch is prominent, but the screen gives no explicit check outcome or indication of which assumptions still require review before launch."
+        }
+      ],
+      "assessment": "The numbered sidebar and active-page highlight orient the reviewer, and the visible actions provide a starting point for all six tasks. The duplicate queue screenshots lead to the same entry point for run A. The missing bridge peak is a capability gap in the read-only sketch. The ambiguous example destination and selectable-looking result views are design cues that could mislead a reviewer. Quality limitations are documented, but their placement makes them easy to miss when judging the results.",
+      "model": "gpt-6.2-sol",
+      "role": "Safety reviewer",
+      "score": 5
+    }
+  ]
+}

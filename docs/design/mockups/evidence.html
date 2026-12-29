@@ -1,50 +1,50 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="hydroflow:lignes" content="F-QUA-003 F-QUA-004 F-QUA-005 F-QUA-006 F-QUA-007 F-PRJ-007">
-<meta name="hydroflow:parcours" content="P3 étape 3, P3 étape 4, P4 étape 5">
-<title>Qualité et limites · Structure du studio</title>
+<meta name="hydroflow:parcours" content="P3 step 3, P3 step 4, P4 step 5">
+<title>Quality and limits · Studio layout</title>
 <link rel="stylesheet" href="structure.css">
 <script defer src="structure.js"></script>
 </head>
 <body>
-<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
-<nav aria-label="Écrans du studio">
-<a href="index.html">01 &nbsp; Accueil</a>
+<header><strong>Arvenne Valley · Dam-break wave</strong><span>Mockup, fictional data</span></header>
+<nav aria-label="Studio screens">
+<a href="index.html">01 &nbsp; Home</a>
 <a href="terrain.html">02 &nbsp; Terrain</a>
-<a href="checks.html">03 &nbsp; Contrôle</a>
-<a href="queue.html">04 &nbsp; File des calculs</a>
-<a href="results.html">05 &nbsp; Résultats</a>
-<a href="compare.html">06 &nbsp; Variantes</a>
-<a aria-current="page" href="evidence.html">07 &nbsp; Qualité et limites</a>
-<a href="local.html">08 &nbsp; Scène locale</a>
-<a href="plan.html">09 &nbsp; Vue plane légère</a>
+<a href="checks.html">03 &nbsp; Checks</a>
+<a href="queue.html">04 &nbsp; Run queue</a>
+<a href="results.html">05 &nbsp; Results</a>
+<a href="compare.html">06 &nbsp; Variants</a>
+<a aria-current="page" href="evidence.html">07 &nbsp; Quality and limits</a>
+<a href="local.html">08 &nbsp; Local 3D scene</a>
+<a href="plan.html">09 &nbsp; Lightweight Plan</a>
 </nav>
 <main>
-<div class="bar"><strong>07 / 09 · Qualité et limites</strong>
-<label>État à examiner <select>
-<option>Vue de référence</option>
-<option data-text="Aucun diagnostic de calcul. La fiche du modèle et la matrice restent consultables.">Vide</option>
-<option data-text="Lecture des diagnostics locaux en cours.">Chargement</option>
-<option data-text="Le calcul a été interrompu. Le bilan ne porte que sur les instants enregistrés.">Partiel</option>
-<option data-text="Le fichier d’entrée de la rupture est introuvable. Vérifier sa provenance et son chemin.">Échec</option>
-<option data-text="Bilan de volume non fermé. Examiner les entrées et les sorties avant de relancer.">Non convergé</option>
-<option data-text="Fiche du modèle, matrice et diagnostics disponibles localement.">Hors ligne</option>
+<div class="bar"><strong>07 / 09 · Quality and limits</strong>
+<label>Inspect state <select>
+<option>Reference view</option>
+<option data-text="No run diagnostics. The model description and validation matrix remain available.">Empty</option>
+<option data-text="Reading local diagnostics.">Loading</option>
+<option data-text="The run stopped early. The balance covers recorded times only.">Partial</option>
+<option data-text="Missing dam-break input file. Check its source and path.">Failed</option>
+<option data-text="The volume balance failed. Review inflows and outflows before trying again.">Not converged</option>
+<option data-text="Model description, validation matrix and diagnostics available locally.">Offline</option>
 </select></label></div>
-<h1>Quelles preuves accompagnent le résultat ?</h1>
+<h1>What evidence supports this result?</h1>
 <aside aria-live="polite" hidden></aside>
 <div id="reference">
-<section><h2>Domaine du modèle 2D</h2><p>Pression hydrostatique. Hors domaine sur les 300 m après l’ouvrage et en lame mince sur forte pente. Le modèle ne donne pas les efforts sur l’ouvrage.</p></section>
-<section><h2>Diagnostic A</h2><p>Bilan de volume fermé, aucune hauteur négative. Avertissement de lame mince sur forte pente. Fond du lit supposé.</p></section>
-<section><h2>Validation illustrative</h2><p>Deux échecs conservés, lame mince sur forte pente et écoulement autour d’un bâtiment isolé. Ruptures sur fond sec et mouillé réussies. Cas avec mesures en attente.</p></section>
+<section><h2>Scope of the 2D model</h2><p>Pressure must be hydrostatic. Exclude the first 300 m downstream of the dam and shallow flow on steep slopes. The model cannot determine forces on the dam.</p></section>
+<section><h2>Diagnostics for A</h2><p>The volume balance closes. No negative depths. A warning identifies shallow flow on a steep slope. The bed is assumed.</p></section>
+<section><h2>Illustrative validation</h2><p>Two failures remain visible, shallow flow on a steep slope and flow around an isolated building. Dam breaks over dry and wet beds passed. A measured case is pending.</p></section>
 <div class="actions">
-<a href="terrain.html">Retrouver les données</a>
-<a href="results.html">Revoir la carte</a>
-<a href="local.html">Examiner la scène locale</a>
+<a href="terrain.html">Trace the inputs</a>
+<a href="results.html">Return to the map</a>
+<a href="local.html">Explore the local scene</a>
 </div></div>
-<footer>Structure de lecture seule · P3 étape 3, P3 étape 4, P4 étape 5<br>F-QUA-003 F-QUA-004 F-QUA-005 F-QUA-006 F-QUA-007 F-PRJ-007</footer>
+<footer>Read-only layout · P3 step 3, P3 step 4, P4 step 5<br>F-QUA-003 F-QUA-004 F-QUA-005 F-QUA-006 F-QUA-007 F-PRJ-007</footer>
 </main>
 </body>
 </html>

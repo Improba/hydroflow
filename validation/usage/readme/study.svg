@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="226" viewBox="0 0 1000 226" role="img" aria-labelledby="title description">
+  <title id="title">Comparing two flood scenarios</title>
+  <desc id="description">Use the same ground heights in two studies. Reduce the incoming water in the copy. Compare water depths and arrival times.</desc>
+  <rect width="1000" height="226" fill="#102b3e" rx="8"/>
+  <g fill="none" stroke="#81bbd3" stroke-width="2.5">
+    <path d="M239 113h52V63h50m-50 50v50h50M633 63h44v100h-44m44-50h53"/>
+    <path d="m329 55 12 8-12 8m0 84 12 8-12 8m390-66 12 8-12 8"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#f3f9ff" font-size="21">
+    <text x="34" y="84" font-size="15" font-weight="bold" letter-spacing="2" fill="#9adbed">INPUTS</text>
+    <text x="34" y="118">Ground heights</text>
+    <text x="34" y="149">and water flows</text>
+    <text x="366" y="54" font-size="15" font-weight="bold" letter-spacing="2" fill="#9adbed">ORIGINAL</text>
+    <text x="366" y="83">Water entering the valley</text>
+    <text x="366" y="152" font-size="15" font-weight="bold" letter-spacing="2" fill="#ffca86">COPY</text>
+    <text x="366" y="181">Less water coming in</text>
+    <text x="754" y="84" font-size="15" font-weight="bold" letter-spacing="2" fill="#9adbed">COMPARE</text>
+    <text x="754" y="118">Water depths</text>
+    <text x="754" y="149">and arrival times</text>
+  </g>
+</svg>

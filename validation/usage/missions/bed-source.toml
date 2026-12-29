@@ -1,0 +1,27 @@
+id = "bed-source"
+persona = "reviewer"
+kind = "provenance"
+start = "written_assignment"
+fixture = "completed_study"
+task = """The study team wants to cite the river bed elevation as field evidence.
+Inspect where the ground information came from before advising them."""
+reference_path = [
+  "open_study",
+  "open_completed_run",
+  "inspect_sources",
+  "select_river_bed",
+  "read_source",
+]
+
+[budget]
+actions = 15
+seconds = 300
+
+[checks]
+archives_valid = ["original"]
+
+[[questions]]
+id = "origin"
+text = "Was the river bed elevation surveyed, calculated or assumed?"
+compare = "exact"
+expected = "original.river_bed.origin"

@@ -1,0 +1,53 @@
+id = "first-study"
+persona = "newcomer"
+kind = "reference"
+start = "readme_only"
+fixture = "offline_example"
+task = """Starting from the README, try the example flood without an internet connection.
+Find the greatest water depth recorded at the bridge.
+Keep the original and repeat the study with the supplied reduced incoming water.
+Compare the two floods."""
+reference_path = [
+  "open_example",
+  "inspect_inputs",
+  "check_original",
+  "start_original",
+  "open_original",
+  "select_bridge",
+  "read_peak",
+  "copy_original",
+  "replace_inflow",
+  "check_copy",
+  "start_copy",
+  "compare_studies",
+  "select_bridge",
+  "read_differences",
+]
+
+[budget]
+actions = 42
+seconds = 600
+
+[checks]
+archives_valid = ["original", "copy"]
+original_unchanged = true
+fixture_inputs = { original = "offline_example.original", copy = "offline_example.reduced" }
+changed_inputs = ["incoming_flow"]
+
+[[questions]]
+id = "original_peak"
+text = "What peak depth did the bridge record originally, in metres to two decimal places?"
+compare = "depth_m"
+expected = "original.bridge.depth_peak"
+
+[[questions]]
+id = "changed"
+text = "Which physical input changed?"
+compare = "exact"
+expected = "comparison.changed_inputs"
+
+[[questions]]
+id = "worse"
+text = "Which study gave the greater peak depth at the bridge?"
+compare = "exact"
+expected = "comparison.bridge.deeper_study"

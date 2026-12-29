@@ -1,30 +1,28 @@
-# 0002. Limite de longueur des fichiers
+# 0002. File length limits
 
-**Statut** Acceptée
+**Status** Accepted
 
-## Contexte
+## Context
 
-Des fichiers courts aident à comprendre la responsabilité de chaque partie du code et
-à relire les changements.
+Short files make each part of the code easier to understand and changes easier to review.
 
-## Décision
+## Decision
 
-- Compter les lignes physiques, y compris les commentaires et les lignes vides.
-- Limiter les fichiers de code, de test et de script à 500 lignes. Le contrôle avertit
-  à 400 lignes et échoue au-delà de 500.
-- Pour les documents, 500 lignes est un repère qui donne lieu à un avertissement.
-  Les fichiers `README.md` et `AGENTS.md` de la racine ont un plafond de 150 lignes.
-- Utiliser [`.linelimit-allow`](../../../.linelimit-allow) pour les exceptions motivées, selon le format indiqué dans
-  le fichier. Reporter les nouvelles exceptions à la clôture de la phase. La règle
-  s’applique dès le premier commit, sans liste d’antériorité.
+- Count physical lines, including comments and blank lines.
+- Limit source files, tests and scripts to 500 lines. The check warns at 400 lines
+  and fails above 500.
+- Treat 500 lines as a guideline for documents. Exceeding it triggers a warning.
+  The root `README.md` and `AGENTS.md` have a hard limit of 150 lines.
+- Record justified exceptions in [`.linelimit-allow`](../../../.linelimit-allow)
+  using the format specified there. Report new exceptions at phase close.
+  The rule applies from the first commit, with no exemptions for existing files.
 
-Découper le code par responsabilité. Réserver les fichiers de module aux déclarations.
-Mettre les tests unitaires dans un fichier voisin, les tests d'intégration par comportement
-et les aides communes dans un module dédié. Séparer chaque étape du solveur et ranger les
-tables de coefficients dans les données. Prévoir un fichier par ressource de l'API.
-Pour l'interface, assembler chaque page à partir de composants.
+Split code by responsibility. Reserve module files for declarations. Put unit tests
+in a neighboring file, group integration tests by behavior and put shared helpers
+in a dedicated module. Separate solver stages and store coefficient tables as data.
+Use one file per API resource. Build each interface page from components.
 
-Le [contrôle de longueur](../../../scripts/check_lines.sh)
-s’exécute en local et dans les [contrôles automatiques](../../testing.md).
+The [length check](../../../scripts/check_lines.sh) runs locally and in
+[continuous integration](../../testing.md).
 
-Voir la [décision T8](../../plans/decisions.md).
+See [decision T8](../../plans/decisions.md).

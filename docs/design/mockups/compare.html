@@ -1,49 +1,57 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="hydroflow:lignes" content="F-CMP-002 F-PRJ-009 F-STU-005">
-<meta name="hydroflow:parcours" content="P1 étape 7, P4 étape 6">
-<title>Variantes · Structure du studio</title>
+<meta name="hydroflow:lignes" content="F-CMP-002 F-PRJ-009 F-STU-005 F-STU-008">
+<meta name="hydroflow:parcours" content="P1 step 7, P4 step 6">
+<title>Variants · Studio layout</title>
 <link rel="stylesheet" href="structure.css">
 <script defer src="structure.js"></script>
 </head>
 <body>
-<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
-<nav aria-label="Écrans du studio">
-<a href="index.html">01 &nbsp; Accueil</a>
+<header><strong>Arvenne Valley · Dam-break wave</strong><span>Mockup, fictional data</span></header>
+<nav aria-label="Studio screens">
+<a href="index.html">01 &nbsp; Home</a>
 <a href="terrain.html">02 &nbsp; Terrain</a>
-<a href="checks.html">03 &nbsp; Contrôle</a>
-<a href="queue.html">04 &nbsp; File des calculs</a>
-<a href="results.html">05 &nbsp; Résultats</a>
-<a aria-current="page" href="compare.html">06 &nbsp; Variantes</a>
-<a href="evidence.html">07 &nbsp; Qualité et limites</a>
-<a href="local.html">08 &nbsp; Scène locale</a>
-<a href="plan.html">09 &nbsp; Vue plane légère</a>
+<a href="checks.html">03 &nbsp; Checks</a>
+<a href="queue.html">04 &nbsp; Run queue</a>
+<a href="results.html">05 &nbsp; Results</a>
+<a aria-current="page" href="compare.html">06 &nbsp; Variants</a>
+<a href="evidence.html">07 &nbsp; Quality and limits</a>
+<a href="local.html">08 &nbsp; Local 3D scene</a>
+<a href="plan.html">09 &nbsp; Lightweight Plan</a>
 </nav>
 <main>
-<div class="bar"><strong>06 / 09 · Variantes</strong>
-<label>État à examiner <select>
-<option>Vue de référence</option>
-<option data-text="Une seule variante disponible. Dupliquer A, modifier la copie et lancer son calcul.">Vide</option>
-<option data-text="Les hypothèses diffèrent par la cote et l’hydrogramme. Lecture des deux séries en cours.">Chargement</option>
-<option data-text="B est interrompu. Comparer uniquement les instants enregistrés dans les deux calculs.">Partiel</option>
-<option data-text="Aucune grandeur commune. Vérifier les champs enregistrés pour chaque variante.">Échec</option>
-<option data-text="B ne converge pas. Les écarts ne peuvent pas être présentés comme valides.">Non convergé</option>
-<option data-text="Le fond de carte est indisponible. Les deux résultats restent comparables localement.">Hors ligne</option>
+<div class="bar"><strong>06 / 09 · Variants</strong>
+<label>Inspect state <select>
+<option>Reference view</option>
+<option data-text="Only one variant is available. Duplicate A, edit the copy and run it.">Empty</option>
+<option data-text="The reservoir level and inflow series differ. Reading both records.">Loading</option>
+<option data-text="Run B stopped early. Compare only the times recorded by both runs.">Partial</option>
+<option data-text="The runs share no quantities. Check which fields each variant recorded.">Failed</option>
+<option data-text="Run B did not converge. Treat all differences involving B as unreliable.">Not converged</option>
+<option data-text="Base map unavailable. Both local results remain comparable.">Offline</option>
 </select></label></div>
-<h1>Que change l’abaissement de la retenue ?</h1>
+<h1>What changes when the reservoir is lower?</h1>
 <aside aria-live="polite" hidden></aside>
 <div id="reference">
-<section><h2>A · Référence</h2><p>Cote de 412,0 m et hydrogramme de rupture de référence.</p></section>
-<section><h2>B · Retenue abaissée</h2><p>Cote de 406,0 m et hydrogramme modifié. Tout le reste est identique.</p></section>
-<section><h2>Écarts B moins A</h2><p>Cartes à temps commun et courbes de hauteur, arrivée du front, surface en eau et débit. Fond supposé et zones hors domaine dans les deux variantes.</p></section>
+<section class="view">
+<div role="group" aria-label="View of the 2D calculation">
+<button type="button" data-view="plan" aria-pressed="true">Plan</button>
+<button type="button" data-view="relief" aria-pressed="false">Relief</button>
+</div>
+<p id="projection" aria-live="polite">Plan · Top-down view of a 2D run</p>
+<small>Try the view labels here. The map is shown separately in the Reyran study.</small>
+</section>
+<section><h2>A · Original</h2><p>Reservoir level of 412.0 m and the original dam-break inflow series.</p></section>
+<section><h2>B · Lower reservoir</h2><p>Reservoir level of 406.0 m and a different inflow series. All other inputs match.</p></section>
+<section><h2>Differences, B minus A</h2><p>Bridge peak depths · A 8.80 m, B 7.07 m. B minus A is -1.73 m. Both peaks occur at 19 min. The assumed bed and model limits apply to both variants.</p></section>
 <div class="actions">
-<a href="evidence.html">Vérifier les hypothèses</a>
-<a href="results.html">Revenir à A</a>
+<a href="evidence.html">Check assumptions</a>
+<a href="results.html">Return to A</a>
 </div></div>
-<footer>Structure de lecture seule · P1 étape 7, P4 étape 6<br>F-CMP-002 F-PRJ-009 F-STU-005</footer>
+<footer>Read-only layout · P1 step 7, P4 step 6<br>F-CMP-002 F-PRJ-009 F-STU-005 F-STU-008</footer>
 </main>
 </body>
 </html>

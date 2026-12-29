@@ -1,39 +1,36 @@
-//! Ordre de convergence observé, tel que le verdict d'une métrique `order` le calculera
-//! en D1 (protocole, section 1).
+//! Evaluate the observed convergence order over consecutive refined grids.
 //!
-//! `grids` donne le nombre de mailles par axe dans la direction raffinée (taille linéaire),
-//! strictement croissant. Pour chaque couple de grilles voisines, l'ordre vaut
-//! `log(e_gros / e_fin) / log(n_fin / n_gros)` ; la valeur de la métrique est le minimum
-//! de ces ordres, si bien qu'une seule grille qui contredit la convergence fait échouer la
-//! série. Une erreur nulle ou non finie rend le calcul invalide, sans cas particulier.
+//! Grid sizes are strictly increasing positive linear cell counts in the refined
+//! direction. Each adjacent order is log(e_coarse / e_fine) / log(n_fine / n_coarse).
+//! The minimum order decides the series and every error must be finite and positive.
 
-// Le moteur n'existe pas encore : la fonction est éprouvée par ses tests et servira en D1.
+// The engine does not exist yet. The tests exercise this metric for D1.
 #![cfg_attr(not(test), allow(dead_code))]
 
-/// Nombre minimal de grilles d'une série de convergence.
+/// Minimum number of grids in a convergence series.
 pub const MIN_GRIDS: usize = 3;
 
-/// Ordre observé d'une série : le minimum des ordres entre grilles voisines.
+/// Return the minimum observed order between adjacent grids.
 pub fn observed_order(grids: &[i64], errors: &[f64]) -> Result<f64, String> {
     if grids.len() != errors.len() {
         return Err(format!(
-            "{} grilles pour {} erreurs : une erreur par grille",
+            "{} grids and {} errors; expected one error per grid",
             grids.len(),
             errors.len()
         ));
     }
     if grids.len() < MIN_GRIDS {
         return Err(format!(
-            "{MIN_GRIDS} grilles au moins, {} données",
+            "at least {MIN_GRIDS} grids required; got {}",
             grids.len()
         ));
     }
     if grids[0] <= 0 || grids.windows(2).any(|w| w[0] >= w[1]) {
-        return Err("les grilles doivent être des entiers positifs strictement croissants".into());
+        return Err("grid cell counts must be strictly increasing positive integers".into());
     }
     if let Some(e) = errors.iter().find(|e| !(e.is_finite() && **e > 0.0)) {
         return Err(format!(
-            "erreur {e} nulle, négative ou non finie : calcul invalide"
+            "convergence order requires a finite positive error; got {e}"
         ));
     }
     let orders = grids.windows(2).zip(errors.windows(2)).map(|(n, e)| {
@@ -43,7 +40,7 @@ pub fn observed_order(grids: &[i64], errors: &[f64]) -> Result<f64, String> {
     Ok(orders.fold(f64::INFINITY, f64::min))
 }
 
-/// Verdict d'une série contre un seuil `min` : faux si le calcul est invalide.
+/// Check the series against a positive finite minimum order.
 pub fn passes(grids: &[i64], errors: &[f64], min: f64) -> bool {
     min.is_finite() && min > 0.0 && observed_order(grids, errors).is_ok_and(|p| p >= min)
 }
@@ -55,26 +52,26 @@ mod tests {
     const GRIDS: [i64; 3] = [100, 200, 400];
 
     #[test]
-    fn serie_d_ordre_deux_acceptee() {
+    fn accepts_a_second_order_series() {
         let p = observed_order(&GRIDS, &[0.04, 0.01, 0.0025]).unwrap();
         assert!((p - 2.0).abs() < 1e-12, "{p}");
         assert!(passes(&GRIDS, &[0.04, 0.01, 0.0025], 1.8));
     }
 
     #[test]
-    fn temoin_contre_exemple_du_contradicteur_refuse() {
+    fn rejects_the_reviewers_counterexample() {
         let errors = [0.01, 1.0, 0.25];
         let p = observed_order(&GRIDS, &errors).unwrap();
         assert!(
             p < 0.0,
-            "ordre {p} : la grille 200 contredit la convergence"
+            "order {p}: the 200-cell grid contradicts convergence"
         );
         assert!((p + 6.643856189774724).abs() < 1e-9, "{p}");
         assert!(!passes(&GRIDS, &errors, 1.8));
     }
 
     #[test]
-    fn erreur_nulle_ou_non_finie_invalide() {
+    fn rejects_nonpositive_or_nonfinite_errors() {
         for bad in [0.0, f64::NAN, f64::INFINITY, -0.1] {
             assert!(
                 observed_order(&GRIDS, &[0.04, bad, 0.0025]).is_err(),
@@ -85,10 +82,10 @@ mod tests {
     }
 
     #[test]
-    fn grilles_mal_formees_invalides() {
+    fn rejects_invalid_grid_sequences() {
         assert!(
             observed_order(&[100, 200], &[0.04, 0.01]).is_err(),
-            "deux grilles"
+            "two grids"
         );
         assert!(observed_order(&[100, 400, 200], &[0.04, 0.01, 0.02]).is_err());
         assert!(observed_order(&GRIDS, &[0.04, 0.01]).is_err());

@@ -1,0 +1,27 @@
+id = "bridge-peak"
+persona = "engineer"
+kind = "read"
+start = "written_assignment"
+fixture = "completed_study"
+task = """The design team needs the highest water depth recorded at the bridge during this flood.
+Use the record at the bridge itself."""
+reference_path = [
+  "open_study",
+  "open_completed_run",
+  "select_bridge",
+  "inspect_series",
+  "read_peak",
+]
+
+[budget]
+actions = 15
+seconds = 300
+
+[checks]
+archives_valid = ["original"]
+
+[[questions]]
+id = "peak"
+text = "What was the greatest recorded depth, in metres to two decimal places?"
+compare = "depth_m"
+expected = "original.bridge.depth_peak"

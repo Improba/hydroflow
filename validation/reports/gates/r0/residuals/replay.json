@@ -1,0 +1,50 @@
+{
+  "method": "Run residuals/run_all.py on a disposable copy of validation/references with pinned dependencies. Preserve the original REPORT.txt. The program output is in the original language.",
+  "dependencies": [
+    "numpy==2.6.0",
+    "scipy==1.18.1",
+    "sympy==1.14.0"
+  ],
+  "inputs": {
+    "validation/references/analytic/__init__.py": "9311273c57f0f46a7d66d7330ec133b8a97bc8351445106372af0705d38140df",
+    "validation/references/analytic/bump.py": "7221215891b2616e003aa45941f1b86eb76cf7561270129b3ef6ff739c7047f2",
+    "validation/references/analytic/data/SHA256SUMS": "fcc5a0534b1916bea7897ed1b2544d604f180fe7a215bdc7b97a28cc8b0232bf",
+    "validation/references/analytic/friction_decay.py": "b90468f1e1081daa18da6d894d93c36fe9f5a36127a615a3d3dc9f3654a65e52",
+    "validation/references/analytic/macdonald.py": "bece5736e4afc4c87ae0798339cf81b6783964ec30017356042c8a39a08e12dd",
+    "validation/references/analytic/ritter.py": "caaecd34d31e73017a5339ef1388a143a11c0b343052977c8bff6424b1960353",
+    "validation/references/analytic/simple_wave.py": "185bc06c3647f95fbf262af5fbd3eeee615056c81e071db6bb249bc3a22aa33a",
+    "validation/references/analytic/stoker.py": "73485c18d4fdb8211bd26d693f8591bff677a3f9081257f5ab5adf1cf1f0844a",
+    "validation/references/analytic/thacker_planar.py": "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77",
+    "validation/references/analytic/thacker_radial.py": "57324d7630c8799230734696a1d531081c164602a46b9dd68c8628f7bbd151af",
+    "validation/references/analytic/uniform_flow.py": "0b45ce609275f9f9a22cad1a1dec1e5740c5c75c9b53412520a13fc66e273914",
+    "validation/references/requirements.txt": "a60a07cd480fdc014b4e12c1ef24c01c4e7db82acbd3da2e33a5ef9c653b60c1",
+    "validation/references/residuals/residual_bump.py": "d84ea740e154c36ea2396b2cdf08a87409a702df047be308ab7a4c3ebc2caead",
+    "validation/references/residuals/residual_friction_decay.py": "e7fb321856d97f0b7e0f3ab91fc5310bfe08a632cffb8dca27acdc5c43bf7a56",
+    "validation/references/residuals/residual_macdonald.py": "b9e3d4c854587a7d86bad79aa276ae96f038b1751baa599683e058d9797ae6ed",
+    "validation/references/residuals/residual_ritter.py": "58602a0b72f4e0512eb5d71478c74ef39eac57f52b9788094cd2ddbb7eb54ff1",
+    "validation/references/residuals/residual_simple_wave.py": "ee7c916fbdff5553c122af03b6a403d00c04674f293172d134abbae1b3250f86",
+    "validation/references/residuals/residual_stoker.py": "e5c727a7ed466524d0e120ac6fb330b81342f3c6350c49ebfad0e3fe4972228d",
+    "validation/references/residuals/residual_thacker_planar.py": "d2d49c48daff374da6f49c64c54bfdcb93d8abb13364fb0cc8c83264b23d1e6c",
+    "validation/references/residuals/residual_thacker_radial.py": "64bb0a740f53ee0224e7371e62b5267ff7d95fbc4ba99016ee57792216298c3c",
+    "validation/references/residuals/residual_uniform_flow.py": "0242f1fb4206c19a052e571f6eb776bb7eb70b5678e61aea7ec299b554e44759",
+    "validation/references/residuals/run_all.py": "19db37fb0a986e4bac579ada89cbcaa3bd7aabaa99a17abdcccbc87d57c89264"
+  },
+  "run": [
+    "OK | residual_stoker.py",
+    "OK | residual_ritter.py",
+    "OK | residual_bump.py",
+    "OK | residual_macdonald.py",
+    "OK | residual_uniform_flow.py",
+    "OK | residual_friction_decay.py",
+    "OK | residual_thacker_planar.py",
+    "OK | residual_thacker_radial.py",
+    "OK | residual_simple_wave.py",
+    "OK | empreintes CSV"
+  ],
+  "output_sha256": "adfcc00b3fb12d0d2662282b38efccbd499260a8c3e19c2b35328231ac5fcd51",
+  "original_output_sha256": "e814354e8557bd1e1d98a9da5fd4b4731a840f2a566fbba457a445eb8c0e7f5e",
+  "finding": "All nine residual checks, including negative controls, and both regenerations match the archived output byte for byte. Only the CSV inventory and hashes have expanded from 15 to 31 files. All 31 match SHA256SUMS.",
+  "original_csv_count": 15,
+  "current_csv_count": 31,
+  "approval": "Independent review of candidate thresholds is still required."
+}

@@ -1,101 +1,105 @@
-# Personas
+# Design personas
 
-> État au 29 décembre 2026. Six utilisateurs types, pour guider les maquettes, les parcours et les tests d'usage. Ils complètent le tableau des utilisateurs de [PRODUCT.md](../PRODUCT.md) (section 1.2) sans le remplacer.
-> Ces personas sont fictifs. Le premier s'inspire d'un échange réel, rendu anonyme ; les cinq autres sont des hypothèses de travail. Dans chaque fiche, « relevé » désigne ce qui vient d'un échange réel, « hypothèse » ce qui reste à confirmer auprès d'un utilisateur.
-> Une fonctionnalité ne se justifie pas par un persona : elle se justifie par une ligne de PRODUCT.md. Les personas servent à décider comment la montrer.
+These six fictional profiles expand the audience described in the
+[product catalogue](../PRODUCT.md). They guide mockups, journeys and usability tests.
+The first profile draws on an anonymised conversation. The other five are working hypotheses.
+A profile can inform how a feature appears. Only the catalogue defines scope.
 
-## Vue d'ensemble
+## Overview
 
-| Persona | Métier | Sa question type | Ce qu'il regarde d'abord | Surface principale |
+| Persona | Profession | Main question | First evidence sought | Starting point |
 |---|---|---|---|---|
-| Hélène | Experte en sûreté des ouvrages, chez un exploitant de barrages | Que se passe-t-il à l'aval si l'ouvrage cède, et que subit l'ouvrage quand il évacue une crue ? | Les preuves et les limites, avant le résultat | Interface, puis rapport |
-| Karim | Hydraulicien fluvial, en bureau d'études | Où va l'eau, à quelle hauteur, pour cette crue et pour cet aménagement ? | La carte et les courbes aux points sensibles | Interface |
-| Lucie | Ingénieure d'études, deux ans d'expérience | Laquelle de ces deux variantes est la meilleure, et pourquoi ? | La comparaison côte à côte | Interface |
-| Mathieu | Ingénieur de calcul, en recherche et développement | Puis-je rejouer cent calculs à l'identique et faire confiance au chiffre ? | Le fichier d'étude, le manifeste, les temps de calcul | Ligne de commande, API |
-| Nadia | Responsable d'études, qui signe le rapport sans lancer le calcul | Puis-je m'appuyer sur ce résultat, et que dois-je dire de ses limites ? | La synthèse, l'état de validation, les hypothèses | Interface en lecture, rapport |
-| Thomas | Ingénieur qui confie ses tâches répétitives à un agent IA | L'agent peut-il préparer, lancer et documenter l'étude sans que je perde la main ? | Ce que l'agent s'apprête à faire, puis ce qu'il a fait | MCP, puis interface |
+| Hélène | Dam safety specialist | What happens downstream if a dam fails, and what loads act on it during a release? | Evidence and limitations | Studio, then report |
+| Karim | River engineer at a consultancy | Where will water go and how deep will it get during this flood? | Maps and graphs at sensitive locations | Studio |
+| Lucie | Early-career design engineer | Which of two options is preferable and why? | Side-by-side comparison | Studio |
+| Mathieu | Research computing engineer | Can I reproduce a hundred runs and trust the numbers? | Study file, manifest and runtimes | Command line, then API |
+| Nadia | Engineering manager | Can I rely on this result and what qualifications should I include? | Overview, validation, assumptions and variants | Read-only review, then report |
+| Thomas | Engineer delegating repetitive work | Can an agent prepare and rerun a study while I retain control? | Proposed actions, then completed changes | MCP, then Studio |
 
-## Hélène, experte en sûreté des ouvrages
+## Hélène, dam safety specialist
 
-| | |
+| Topic | Design input |
 |---|---|
-| Qui | Vingt ans de métier. Elle travaille dans le centre d'ingénierie d'un exploitant de barrages hydroélectriques, et répond de la sûreté d'ouvrages en service |
-| Relevé | Son équipe fait beaucoup de calculs scientifiques complexes, par éléments finis ou en mécanique des fluides à surface libre en trois dimensions, avec des suites généralistes du commerce et un code de mécanique ouvert. Ce sont des calculs de barrage et des calculs mécaniques (vannes, turbines). Elle se dit intéressée par ce que des agents IA peuvent apporter à l'ingénierie hydraulique |
-| Ses questions (hypothèse) | L'onde de rupture et l'inondation à l'aval. La capacité d'un évacuateur de crues. L'écoulement sous une vanne et les efforts qu'il exerce. Le comportement d'un ouvrage pour une crue plus forte que prévu |
-| Ce qui la freine (hypothèse) | La préparation d'un calcul 3D prend des jours. Les calculs sont longs, donc peu de variantes. Chaque étude repart presque de zéro. Justifier un résultat dans un dossier de sûreté demande de tout retracer à la main |
-| Ce qu'elle attend | Savoir exactement ce que le modèle sait faire et ce qu'il ne sait pas faire. Un résultat qui porte ses preuves. La possibilité de passer du territoire à l'ouvrage sans changer d'outil |
-| Ce qui la ferait s'arrêter | Un outil qui présente un calcul 2D comme une étude d'ouvrage. Un rendu flatteur sans diagnostic. Une physique non qualifiée activée en silence |
-| Ce que la maquette doit lui montrer | Le domaine de validité à côté du résultat. La fiche du modèle et la matrice de validation à un clic. La distinction entre mesuré, calculé et supposé. Pour l'étude locale : coupes, sondes, surface libre |
-| Domaines de PRODUCT.md | 4.2, 4.4, 4.11 |
+| Background | Twenty years in a dam operator’s engineering centre. She studies hydraulic structures and free-surface flows in two and three dimensions. |
+| Observed | Interest in how artificial intelligence agents could help with hydraulic safety studies, including dam calculations, gates and spillways. |
+| Questions to confirm | How far will the breach wave travel? What is the spillway capacity? What happens beneath a gate? How large are the forces? What changes in a larger flood? |
+| Friction | A 3D calculation can take days to prepare. Few variants fit the schedule. Starting again and documenting the basis of every decision takes time. |
+| Expectations | State exactly which flows the model covers. Keep the evidence attached. Explain where a regional study stops and a local study begins. |
+| Reasons to stop | A 2D result presented as a structural study, an attractive rendering without diagnostics, or a silent change to the physics. |
+| Mockup priorities | Limits next to results. The model description and validation matrix one click away. Distinguish measured, calculated and assumed values. Local studies need sections, probes and a free surface. |
+| Catalogue sections | 4.2, 4.4, 4.11 |
 
-## Karim, hydraulicien fluvial
+## Karim, river engineer
 
-| | |
+| Topic | Design input |
 |---|---|
-| Qui | Douze ans en bureau d'études. Il mène des études d'inondation et d'aménagement de cours d'eau pour des collectivités |
-| Ses outils (hypothèse) | Un code 2D ouvert, un code 1D, un système d'information géographique, des tableurs. Il connaît bien les maillages et le calage du frottement |
-| Ses questions | Les hauteurs et les vitesses pour une crue donnée. L'effet d'une digue, d'un remblai, d'un recalibrage. Les durées de submersion |
-| Ce qui le freine (hypothèse) | Récupérer et nettoyer le terrain. Construire le maillage. Relancer après chaque modification. Tenir le budget d'heures de l'étude |
-| Ce qu'il attend | Partir d'une zone sur la carte et avoir un premier calcul dans l'heure. Retrouver ses repères : unités, légendes, profils en long, hydrogrammes. Exporter vers ses outils |
-| Ce qui le ferait s'arrêter | Ne pas pouvoir fixer lui-même le frottement ou les conditions aux bords. Un fond de rivière inventé sans le dire. Un export qu'il ne peut pas relire ailleurs |
-| Ce que la maquette doit lui montrer | L'import du terrain avec ses lacunes. L'hypothèse de fond du lit, visible. La carte, le curseur de temps, les courbes synchronisées, la coupe. L'estimation du temps de calcul avant de lancer |
-| Domaines de PRODUCT.md | 4.1, 4.2, 4.6, 4.7 |
+| Background | Twelve years in consultancy, preparing flood and development studies for public authorities. |
+| Likely tools | A 2D flow program, a 1D tool, geographic information systems and spreadsheets. Familiar with meshes and friction calibration. |
+| Questions | Depth, velocity, duration of inundation, the effects of a levee, fill or channel reshaping. |
+| Friction | Finding and cleaning terrain, rebuilding a mesh, repeating runs for each variant and staying within the study budget. |
+| Expectations | Reach the first result on his own terrain quickly. Use familiar units, legends, hydrographs and longitudinal profiles. Export results for colleagues. |
+| Reasons to stop | No control over friction or boundary conditions, an undeclared bed assumption, or an export he cannot open elsewhere. |
+| Mockup priorities | Terrain gaps, bed assumptions, estimate before launch, map and time, linked probe series and sections. Switching from Plan to Relief should keep his probe and time. |
+| Catalogue sections | 4.1, 4.2, 4.6, 4.7 |
 
-## Lucie, ingénieure d'études
+## Lucie, design engineer
 
-| | |
+| Topic | Design input |
 |---|---|
-| Qui | Deux ans d'expérience. Elle réalise les calculs que Karim ou Nadia cadrent, et prépare les figures du rapport |
-| Ses questions | Comparer deux variantes d'un aménagement. Savoir si un écart est réel ou dû au réglage du calcul |
-| Ce qui la freine (hypothèse) | Elle découvre encore le métier et l'outil en même temps. Elle n'ose pas toucher aux réglages avancés. Elle perd du temps à refaire les mêmes figures |
-| Ce qu'elle attend | Un parcours qui la guide sans décider à sa place. Des valeurs par défaut expliquées. Une comparaison qui dit ce qui diffère entre deux études |
-| Ce qui la ferait s'arrêter | Un message d'erreur qui ne dit pas quoi corriger. Un réglage caché dont dépend le résultat |
-| Ce que la maquette doit lui montrer | L'exemple prêt à calculer. Le contrôle de l'étude avant le lancement, avec ce qu'il faut corriger. La duplication en variante. La comparaison : côte à côte, carte d'écart, tableau des hypothèses qui diffèrent |
-| Domaines de PRODUCT.md | 4.1, 4.6, 4.7 |
+| Background | Two years in engineering. Karim or Nadia defines the scope. Lucie runs the studies and prepares figures. |
+| Questions | Which option is preferable? Does the difference come from the design or a calculation setting? |
+| Friction | Learning the job and the tool together, uncertainty around advanced settings and repeated figure preparation. |
+| Expectations | Guidance while retaining her own choices. Explain defaults. Identify the exact correction when a check fails. |
+| Reasons to stop | An error without a remedy or a hidden setting that affects results. |
+| Mockup priorities | Ready-to-run example, actionable study checks, creation of a variant, side-by-side maps, difference map and changed assumptions. |
+| Catalogue sections | 4.1, 4.6, 4.7 |
 
-C'est le persona du parcours de dix minutes : ouvrir un exemple, lancer un calcul, lire une courbe, comparer deux variantes.
+Lucie is the design persona for the ten-minute reference journey.
 
-## Mathieu, ingénieur de calcul
+## Mathieu, research computing engineer
 
-| | |
+| Topic | Design input |
 |---|---|
-| Qui | Docteur en mécanique des fluides numérique. Il travaille dans une équipe de recherche et développement, écrit des scripts, lance des campagnes sur un cluster |
-| Ses questions | Combien de mailles et combien de temps. Le résultat est-il le même sur une autre machine. Quel cas de validation couvre mon usage |
-| Ce qui le freine (hypothèse) | Des outils pilotables seulement à la souris. Des formats fermés. Des résultats impossibles à rejouer six mois plus tard |
-| Ce qu'il attend | Un fichier d'étude lisible, une ligne de commande sans question posée, des sorties dans un format ouvert, un manifeste complet. Les cas de validation, leurs seuils et leurs échecs |
-| Ce qui le ferait s'arrêter | Un écart inexpliqué entre deux exécutions. Une performance annoncée sans mesure. Un seuil de validation déplacé |
-| Ce que la maquette doit lui montrer | Peu d'écrans : il vit dans le terminal. La matrice de validation, les diagnostics d'un calcul, la file des calculs et leurs ressources |
-| Domaines de PRODUCT.md | 4.5, 4.8, 4.9, 4.11 |
+| Background | Doctorate in numerical fluid mechanics. Writes scripts and launches campaigns on a cluster. |
+| Questions | How many cells and hours? Will another machine reproduce the result? Which validation case covers this flow? |
+| Friction | Interfaces that require repeated clicks, proprietary formats and studies that cannot be replayed six months later. |
+| Expectations | Readable study file, complete manifest, non-interactive commands, open formats and validation that others can reproduce with the same thresholds and failures. |
+| Reasons to stop | An unexplained discrepancy, a claimed speed without measurements, or a moved threshold. |
+| Mockup priorities | Validation matrix, run diagnostics, queue and resources. The Instrument readings should make their units and origin explicit. |
+| Catalogue sections | 4.5, 4.8, 4.9, 4.11 |
 
-## Nadia, responsable d'études
+## Nadia, engineering manager
 
-| | |
+| Topic | Design input |
 |---|---|
-| Qui | Elle dirige une équipe d'études, relit et signe les rapports, parle au client. Elle a été hydraulicienne, elle ne lance plus de calcul |
-| Ses questions | Le résultat est-il solide. Quelles hypothèses dois-je assumer devant le client. Combien de temps et d'argent pour une variante de plus |
-| Ce qui la freine (hypothèse) | Elle dépend de ce que l'ingénieur lui résume. Elle ne voit ni les hypothèses ni les limites sans ouvrir le modèle |
-| Ce qu'elle attend | Ouvrir une étude en lecture et comprendre en quelques minutes : ce qui a été calculé, avec quelles données, ce qui est validé, ce qui ne l'est pas |
-| Ce qui la ferait s'arrêter | Un outil qui ne distingue pas un résultat partiel d'un résultat valide. Un jargon qu'elle doit faire traduire |
-| Ce que la maquette doit lui montrer | Une vue de lecture : la synthèse de l'étude, la provenance des données, l'état de validation, les avertissements, la comparaison des variantes |
-| Domaines de PRODUCT.md | 4.7, 4.11 |
+| Background | Former modelling engineer. Leads a team and reviews studies before presenting them to clients. |
+| Questions | How robust is the result? Which assumptions does she own? How long would another variant take and what would it cost? |
+| Friction | Relying on someone else’s summary and struggling to trace the basis for each claim. |
+| Expectations | Read the study without running it. Quickly identify the calculation, assumptions, validation and limitations. |
+| Reasons to stop | A partial result that looks complete, or jargon that requires an interpreter. |
+| Mockup priorities | A readable overview of sources, assumptions, warnings, validation and variants. Plan should remain available on modest hardware. |
+| Catalogue sections | 4.1, 4.5, 4.7, 4.11 |
 
-C'est aussi la lectrice type du `README.md` : elle doit comprendre à quoi sert l'outil sans connaître son vocabulaire.
+Nadia is also a typical reader of the root README.
 
-## Thomas, ingénieur qui travaille avec un agent IA
+## Thomas, engineer working with an agent
 
-| | |
+| Topic | Design input |
 |---|---|
-| Qui | Ingénieur d'études à l'aise avec les outils numériques. Il a pris l'habitude de confier à un agent IA la préparation des données, les séries de calculs et la mise en forme |
-| Ses questions | L'agent peut-il mener l'étude de bout en bout. Puis-je voir ce qu'il va faire avant qu'il le fasse. Puis-je rejouer exactement ce qu'il a fait |
-| Ce qui le freine (hypothèse) | Les logiciels de calcul ne se pilotent pas par un agent, ou alors par des détours fragiles. Il doit vérifier à la main que l'agent n'a rien inventé |
-| Ce qu'il attend | Les mêmes opérations que dans l'interface, offertes à l'agent. Un plan d'exécution visible avant tout calcul coûteux. Des résultats qui viennent du moteur, jamais du texte de l'agent |
-| Ce qui le ferait s'arrêter | Un agent qui modifie une hypothèse sans le signaler. Un calcul lancé deux fois. Un chiffre dont on ne sait pas s'il vient du calcul |
-| Ce que la maquette doit lui montrer | Le journal de ce que l'agent a fait sur l'étude. Les hypothèses modifiées. L'étude préparée par l'agent, ouverte dans le studio comme n'importe quelle autre |
-| Domaines de PRODUCT.md | 4.8 à 4.11 |
+| Background | Comfortable with digital tools and used to delegating data preparation, repetitive runs and reporting to an agent. |
+| Questions | Can the agent prepare a study without inventing values? Can he verify and repeat its work? |
+| Friction | Automation that depends on screen clicks, uncertain provenance and long jobs that an agent does not know how to monitor. |
+| Expectations | The same operations through MCP and the Studio. A visible plan before expensive runs and a trace of what changed. |
+| Reasons to stop | Undisclosed assumptions, duplicate runs, or a number without a calculation record. |
+| Mockup priorities | Open the agent’s study, inspect variants and changed assumptions. An action log remains under consideration. |
+| Catalogue sections | 4.8 to 4.11 |
 
-## Comment s'en servir
+## Applying the profiles
 
-- **Maquettes.** Chaque écran dit pour quel persona il est conçu en premier, et ce que les autres doivent y retrouver. Un écran qui ne sert aucun persona est à justifier ou à retirer.
-- **Tests d'usage.** Les missions confiées aux agents testeurs sont écrites avec les mots de ces personas. Trois d'entre eux portent les missions du premier démonstrateur : Lucie (le parcours de dix minutes), Karim (une étude sur un terrain réel), Nadia (la lecture d'une étude sans la lancer).
-- **Priorité.** En cas de conflit entre deux personas sur un écran, la règle du produit tranche : l'outil ne décide pas à la place de l'ingénieur, et un résultat ne se montre jamais sans ses limites.
-- **Révision.** Une hypothèse confirmée ou démentie par un utilisateur réel se corrige ici, avec sa date. Les personas ne remplacent pas un retour d'utilisateur.
+Each screen in [the journeys](journeys.md) identifies its primary persona and the needs
+of other readers. Explain any screen that serves none. The three
+[usability roles](../../validation/usage/README.md) combine needs from these profiles
+for a newcomer, a practising engineer and a safety reviewer.
+
+When needs conflict, preserve engineering judgment and show limits alongside results.
+Record the date and source of any real feedback that confirms or changes a hypothesis.

@@ -1,20 +1,25 @@
-# Une exception par chemin exact, suivi d'une tabulation puis du motif.
-# Motifs possibles : code généré, verrou de dépendances, données, jeu d'essai.
-validation/reports/gates/r0/e0-inventaire.json	données
-validation/reports/gates/r0/e2-rasters.json	données
-validation/reports/gates/r0/e3-archive.json	données
-validation/reports/gates/r0/e4-contrats.json	données
-validation/reports/gates/r0/e0-interface.json	données
-validation/references/analytic/data/ritter_800.csv	données
-validation/references/analytic/data/ritter_1600.csv	données
-validation/references/analytic/data/ritter_3200.csv	données
-validation/references/analytic/data/stoker_800.csv	données
-validation/references/analytic/data/stoker_1600.csv	données
-validation/references/analytic/data/stoker_3200.csv	données
-validation/references/analytic/data/simple_wave_800.csv	données
-validation/references/analytic/data/thacker_planar.csv	données
-validation/references/analytic/data/thacker_radial.csv	données
-validation/reports/gates/r0/schema-2d/depart-reconstruction/batterie-sans-series.json	données
-validation/reports/gates/r0/code-tiers/serghei/qualification.json	données
-validation/reports/gates/r0/dispersion.json	données
-validation/reports/gates/r0/seuils/resultats/oracle-seuils-2.json	données
+# One exact path per exception, followed by a tab and its reason.
+# Allowed reasons are generated code, dependency lock, data and fixture.
+validation/reports/gates/r0/e0-inventaire.json	data
+validation/reports/gates/r0/e2-rasters.json	data
+validation/reports/gates/r0/e3-archive.json	data
+validation/reports/gates/r0/e4-contrats.json	data
+validation/reports/gates/r0/e0-interface.json	data
+validation/references/analytic/data/ritter_800.csv	data
+validation/references/analytic/data/ritter_1600.csv	data
+validation/references/analytic/data/ritter_3200.csv	data
+validation/references/analytic/data/stoker_800.csv	data
+validation/references/analytic/data/stoker_1600.csv	data
+validation/references/analytic/data/stoker_3200.csv	data
+validation/references/analytic/data/simple_wave_800.csv	data
+validation/references/analytic/data/thacker_planar.csv	data
+validation/references/analytic/data/thacker_radial.csv	data
+validation/reports/gates/r0/schema-2d/depart-reconstruction/batterie-sans-series.json	data
+validation/reports/gates/r0/code-tiers/serghei/qualification.json	data
+validation/reports/gates/r0/dispersion.json	data
+validation/reports/gates/r0/seuils/resultats/oracle-seuils-2.json	data
+validation/reports/gates/r0/charts/measurements.json	data
+validation/reports/gates/r0/renderer/preflight.json	data
+validation/reports/gates/r0/renderer/renderer-desktop.json	data
+validation/reports/gates/r0/renderer/renderer-hardware.json	data
+validation/reports/gates/r0/renderer/renderer-software.json	data

@@ -1,0 +1,38 @@
+version = 1
+stage = "D2"
+review = "pending"
+public_missions = 6
+reserved_missions = 3
+
+[execution]
+providers = 2
+small_model_required = true
+passes_per_model_per_mission = 3
+max_passes_per_execution = 50
+fresh_session = true
+budget_exhaustion = "fail"
+# Each batch runs separately, keeping all three repeats for each model together.
+public_batches = [
+  ["first-study", "bridge-peak", "compare-depths"],
+  ["review-quality", "recover-terrain", "bed-source"]
+]
+
+[mandatory]
+reference_successes_per_provider = 2
+max_wrong_readings = 0
+max_unhandled_console_errors = 0
+
+[observations]
+action_ratio = 2
+revisit_count = 3
+record = [
+  "elapsed_seconds", "actions", "backtracks", "undos", "revisited_screens",
+  "help_requests", "expressed_doubts", "unfamiliar_words", "error_messages",
+  "ineffective_clicks", "failed_requests", "small_model_only_failures"
+]
+
+[reading]
+# Metres reported to the nearest centimetre. This concerns transcription, never physical accuracy.
+decimal_places_m = 2
+rounding = "nearest_ties_away_from_zero"
+missing_or_nonfinite = "fail"

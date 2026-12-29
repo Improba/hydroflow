@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "a09-ecoulement-uniforme"
-title = "Écoulement uniforme sur plan incliné"
-proves = "Sur un plan incliné avec frottement de Manning, le calcul conserve l'état uniforme à la hauteur normale jusqu'aux mailles de bord, à l'arrondi près."
+title = "Uniform flow down an inclined plane"
+proves = "Uniform flow at Manning normal depth is preserved to roundoff, including the boundary cells."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
@@ -22,20 +21,20 @@ cell_size_m = 2.0
 domain_width_m = 8.0
 directions = ["x", "y"]
 long_side_boundaries = "wall"
-upstream_boundary = "discharge : débit normal entrant imposé discharge_m2_s"
-downstream_boundary = "level : hauteur imposée normal_depth_m"
-coordinate_origin = "abscisse s comptée le long de la bande depuis le bord amont (x = 0 pour la variante x, y = 0 pour la variante y)"
+upstream_boundary = "discharge: impose the inward normal discharge_m2_s"
+downstream_boundary = "level: prescribe normal_depth_m over the last cell-center bed elevation"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
 gravity_m_s2 = 9.81
 bed_slope = 0.001
 bed_formula_m = "z = bed_slope * (domain_length_m - s)"
 bed_sampling = "cell-center"
-bed_beyond_boundaries = "même plan prolongé au-delà des deux bords"
+bed_beyond_boundaries = "Affine bed extrapolation in the longitudinal direction for the interior slope limiter"
 manning_n = 0.03
 discharge_m2_s = 1.0
 normal_depth_m = 0.9688861611972635
-initial_state_rule = "uniforme : h = normal_depth_m, débit discharge_m2_s le long de la bande, nul en travers"
+initial_state_rule = "Uniform normal_depth_m and longitudinal discharge_m2_s with zero transverse discharge"
 boundary_treatment = "face-state"
-boundary_treatment_rule = "bord à débit ou à niveau imposé : état de face construit par l'invariant sortant un + 2c de la maille intérieure, flux physique appliqué à la maille, pas de maille fantôme ; sortie libre : flux physique de l'état intérieur ; mur : maille miroir ; vitesse tangentielle entrante nulle ; fond de la face égal à celui de la maille"
+boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
 steps = 100
 scheme_config = "order1"
 precision = "double"
@@ -45,20 +44,20 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "exact"
 source = "projet2026solutions"
-note = "Solution stationnaire des équations avec la hauteur normale de Manning. La référence donne le débit et la hauteur moyens sur les 50 mailles. Le point fixe du schéma aux bords reste à vérifier."
+note = "Analytical Manning equilibrium averages on 50 cells. The discrete fixed-point diagnostic includes both open ends."
 files = [
   { path = "validation/references/analytic/data/uniform_flow_50.csv", sha256 = "71ff365f8fec0890df25f92b180dd833363dd800467be11f675b2effec7f93ff" },
 ]
 
 [[metric]]
 name = "velocity-relative-error"
-description = "Écart relatif maximal abs(u - u_n) / u_n de la vitesse le long de la bande à la vitesse normale u_n = discharge_m2_s / normal_depth_m, sur toutes les mailles, rangées et variantes, après 100 pas ; grille de 50 mailles."
+description = "Maximum relative longitudinal velocity error abs(u - u_n) / u_n after 100 steps over all cells and both orientations, with u_n = discharge_m2_s / normal_depth_m."
 unit = "1"
 kind = "scalar"
 observable = "max-relative-velocity-error"
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

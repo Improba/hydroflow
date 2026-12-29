@@ -1,0 +1,77 @@
+{
+  "readme_sha256": "620597f0333fc7c4bb14ffe62936b8ff95e3cadeca5781ed3bc02d8ff12b1bf9",
+  "rubric_sha256": "8ff132c0273128bee28c782b88014a04b604644c6a0d86016bf718790c630f8a",
+  "prompt_sha256": "04e902966e33e68f32d3ce93e6ddca6dfdbd24ff4b858de75fa093b71c8bf651",
+  "method": "Isolated ephemeral read-only sessions. Only README text, reader instructions and questions were supplied. No web, shell, files, apps or tools. A separate agent graded responses against the question keys.",
+  "judge": "Codex coordinator, separate from the author and readers. Manual content checks recorded below.",
+  "provider_count": 1,
+  "providers_required": 2,
+  "second_provider": "unavailable",
+  "readers": [
+    {
+      "model": "gpt-6-luna",
+      "provider": "OpenAI",
+      "response": "HydroFlow aims to help engineers study where floodwater goes, how deep it gets, and when it arrives. Its intended users are engineers who want to compare flood scenarios using ground heights and water entering and leaving an area over time. The project is still in development, and its example screens use fictional data and cannot run calculations or show real results. Planned calculations would use published physics, with software checks against known cases and results that identify their data sources, assumptions, and limits. HydroFlow is for offline studies, not live warnings, safety decisions, or regulatory approval; no license has been granted.\n\n**Unfamiliar terms introduced before their definition:** none.\n\n1. Engineers would use HydroFlow to study floodwater’s spread, depth, timing, and how changed conditions affect the results.\n2. The engineer supplies ground heights and describes how much water enters and leaves the area over time.\n3. Look at the graph of water depth over time. It starts before the water arrives, so it can show when the water reaches the bridge.\n4. Make a copy of the study, change the incoming water in that variant, and compare its result with the original while keeping the original unchanged.\n5. The physics calculation supplies the numbers, using published laws of physics. It is intended to run on your computer.\n6. You need to calculate the whole valley, then repeat the calculation in finer detail around the narrow passage. Enlarging the picture alone does not add detail.\n7. Programs would check that the water adds up and compare answers with cases whose results are already known. Software agents would inspect the evidence and try the instructions; the physics calculation supplies the numbers.\n8. Check the result’s data sources, assumptions, and limits.\n9. No. HydroFlow is for offline studies and is unsuitable for live warnings, safety decisions, or regulatory approval.\n10. Today, you can explore planned screens for a dam breaking study using fictional data. You can review a river bed assumption, follow example conditions to the list of calculations, see which graph would show bridge arrival time, and compare the original study with a variant. The screens cannot run calculations or show real results.",
+      "sha256": "a8b99ad6ae24a023fc46a91acda8952135bbbad97e8b1bcbc3fa7dca8d07b173",
+      "correct_questions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "misconceptions": [],
+      "unfamiliar_terms": [],
+      "score": 10
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "provider": "OpenAI",
+      "response": "HydroFlow aims to help engineers study where floodwater goes, how deep it gets and when it arrives. Engineers would use it offline to compare flood conditions and examine places such as roads, schools and bridges. The planned software would calculate water movement on the engineer’s computer using published laws of physics. HydroFlow is unsuitable for live warnings, safety decisions or regulatory approval. The project is still in development, and its fictional example screens cannot run calculations or display real results.\n\n1. Engineers would study how a flood spreads, the greatest depth it reaches at a chosen location and when water first arrives there.\n2. The engineer supplies ground heights and describes how much water enters and leaves the study area over time.\n3. On the planned graph of water depth at the bridge, start in the dry period and read the first time the depth rises above zero.\n4. Copy the original study and change only the incoming river flow. Keep the ground heights and all other conditions the same, then compare the two flood maps.\n5. The numbers should come from a calculation based on published laws of physics, run on the engineer’s own computer.\n6. Calculate water movement across the whole valley, then repeat the calculation in finer detail around the narrow passage.\n7. Programs would check that the water entering, leaving and remaining in the area adds up, and compare calculated answers with known results. Software agents would inspect the evidence and try the instructions. The physics calculation would supply the numbers.\n8. Look for the data sources, assumptions and limits attached to that particular result.\n9. No. HydroFlow is intended for offline studies and is unsuitable for live warnings, safety decisions or regulatory approval.\n10. A reader can open the example screens from a local copy in a browser and follow a fictional dam break. The walkthrough shows how to review the river-bed assumption and flow conditions, identify the graph for arrival at the bridge and compare what changed at the dam.\n\n**Unfamiliar terms introduced before their definition:** none.",
+      "sha256": "7d9f3a203289e003015326e99a9658f1897eebe8905a945b0c3e058010b74ac7",
+      "correct_questions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "misconceptions": [],
+      "unfamiliar_terms": [],
+      "score": 10
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "provider": "OpenAI",
+      "response": "HydroFlow aims to help engineers study where floodwater goes, how deep it gets and when it arrives. Engineers would use it to study questions such as which streets flood and how changing the flow in a river affects a village. The project is intended for studies carried out offline. It is unsuitable for live warnings, safety decisions or regulatory approval. HydroFlow is still in development, and readers can explore planned screens with fictional data.\n\n1. Engineers would use HydroFlow to study where floodwater spreads, how deep it gets and when it reaches places such as roads, schools and bridges.\n2. The engineer supplies the ground heights and describes how much water enters and leaves the area over time.\n3. On the graph of water depth at the bridge, look for the first time the depth rises above zero.\n4. Make a copy of the original study and change the incoming flow in the copy. Keep the ground heights and all other conditions the same, then compare the two results.\n5. The numbers should come from a calculation based on published laws of physics, run on the engineer’s own computer.\n6. Repeat the calculation in finer detail around the narrow passage after calculating water movement across the whole valley.\n7. Programs would check that the water adds up and compare the results with cases whose answers are already known. Other programs that follow instructions to perform tasks, called software agents, would inspect the evidence and try the instructions. The physics calculation would supply all the numbers.\n8. Look for the data sources, assumptions and limits reported with the result.\n9. No. HydroFlow is intended for offline studies and is unsuitable for live warnings, safety decisions or regulatory approval.\n10. A reader can open the example screens from a local copy in a browser and walk through a fictional dam break. They can review the riverbed assumption and study conditions, see which graph would show when water reaches the bridge, and compare the original study with a changed copy to see what changed at the dam. The screens cannot run calculations or display real results.\n\n**Unfamiliar terms introduced before their definition:** none.",
+      "sha256": "8b4f8dca1a660bcba69af24c7e0fc7958cee3143c711964aeb2520cc4fe77a3c",
+      "correct_questions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "misconceptions": [],
+      "unfamiliar_terms": [],
+      "score": 10
+    }
+  ],
+  "rationale": "Each reader identifies the intended audience and purpose, both inputs, the arrival graph, a fair comparison, local physics, the finer calculation, the separate roles of checks and agents, provenance, limits and the fictional walkthrough. For question 5, read the explicit distinction in answer 7 alongside the explanation of local calculation. No reader claims the software is ready or authorised for operational use.",
+  "outcome": "Comprehension target met by these three readers. Two-provider coverage pending. Repeat with another provider at the gate."
+}

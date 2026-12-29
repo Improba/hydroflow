@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "a01-lac-au-repos-immerge"
-title = "Lac au repos sur fond immergé"
-proves = "Sur un fond variable et discontinu entièrement immergé, un lac au repos reste au repos : la cote ne bouge pas et aucun débit n'apparaît."
+title = "Lake at rest over a submerged bed"
+proves = "A still lake over a fully submerged, discontinuous bed keeps its surface elevation and zero discharge."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
@@ -20,7 +19,7 @@ cell_size_m = 1.0
 domain_x_m = 64.0
 domain_y_m = 64.0
 boundaries = "wall"
-coordinate_origin = "coin (0, 0) du domaine ; x, y en m aux centres des mailles"
+coordinate_origin = "Domain corner (0, 0); cell-center coordinates x and y in meters"
 bed_formula_m = "0.5*sin(2*pi*x/64)*cos(2*pi*y/32) + 0.3*(x > 40)"
 bed_sampling = "cell-center"
 initial_surface_m = 2.0
@@ -34,24 +33,24 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "Propriété du schéma bien équilibré : la solution exacte est l'état initial, cote 2 m et débit nul partout."
+note = "A well-balanced scheme preserves the exact initial state: stage 2 m and zero discharge."
 
 [[metric]]
 name = "max-surface-deviation"
-description = "Écart maximal abs(h + z - 2) de la cote de surface à sa valeur initiale, sur toutes les mailles et tous les pas."
+description = "Maximum abs(h + z - 2) over all cells and steps."
 unit = "m"
 kind = "scalar"
 observable = "max-surface-deviation"
 
 [[metric]]
 name = "max-discharge"
-description = "Norme maximale du débit unitaire sqrt(qx^2 + qy^2), sur toutes les mailles et tous les pas."
+description = "Maximum unit-width discharge magnitude sqrt(qx^2 + qy^2) over all cells and steps."
 unit = "m2/s"
 kind = "scalar"
 observable = "max-discharge-norm"
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

@@ -1,49 +1,57 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="hydroflow:lignes" content="F-STU-008 F-STU-004 F-QUA-007">
-<meta name="hydroflow:parcours" content="P4 étape 4, P1 étape 5">
-<title>Vue plane légère · Structure du studio</title>
+<meta name="hydroflow:parcours" content="P4 step 4, P1 step 5">
+<title>Lightweight Plan · Studio layout</title>
 <link rel="stylesheet" href="structure.css">
 <script defer src="structure.js"></script>
 </head>
 <body>
-<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
-<nav aria-label="Écrans du studio">
-<a href="index.html">01 &nbsp; Accueil</a>
+<header><strong>Arvenne Valley · Dam-break wave</strong><span>Mockup, fictional data</span></header>
+<nav aria-label="Studio screens">
+<a href="index.html">01 &nbsp; Home</a>
 <a href="terrain.html">02 &nbsp; Terrain</a>
-<a href="checks.html">03 &nbsp; Contrôle</a>
-<a href="queue.html">04 &nbsp; File des calculs</a>
-<a href="results.html">05 &nbsp; Résultats</a>
-<a href="compare.html">06 &nbsp; Variantes</a>
-<a href="evidence.html">07 &nbsp; Qualité et limites</a>
-<a href="local.html">08 &nbsp; Scène locale</a>
-<a aria-current="page" href="plan.html">09 &nbsp; Vue plane légère</a>
+<a href="checks.html">03 &nbsp; Checks</a>
+<a href="queue.html">04 &nbsp; Run queue</a>
+<a href="results.html">05 &nbsp; Results</a>
+<a href="compare.html">06 &nbsp; Variants</a>
+<a href="evidence.html">07 &nbsp; Quality and limits</a>
+<a href="local.html">08 &nbsp; Local 3D scene</a>
+<a aria-current="page" href="plan.html">09 &nbsp; Lightweight Plan</a>
 </nav>
 <main>
-<div class="bar"><strong>09 / 09 · Vue plane légère</strong>
-<label>État à examiner <select>
-<option>Vue de référence</option>
-<option data-text="Terrain seul. Contrôler l’étude avant de lancer le calcul.">Vide</option>
-<option data-text="Chargement des champs en vue plane.">Chargement</option>
-<option data-text="Carte partielle. La lecture s’arrête au dernier instant enregistré.">Partiel</option>
-<option data-text="Fichier de champ illisible. Consulter les diagnostics.">Échec</option>
-<option data-text="Champ non convergé. Vérifier le bilan de volume.">Non convergé</option>
-<option data-text="Le fond de carte est indisponible. Le terrain local reste accessible.">Hors ligne</option>
+<div class="bar"><strong>09 / 09 · Lightweight Plan</strong>
+<label>Inspect state <select>
+<option>Reference view</option>
+<option data-text="Terrain only. Check the study before launching a calculation.">Empty</option>
+<option data-text="Loading fields in Plan.">Loading</option>
+<option data-text="Partial map. Playback stops at the last recorded time.">Partial</option>
+<option data-text="Unreadable field file. Review diagnostics.">Failed</option>
+<option data-text="The field did not converge. Review the volume balance.">Not converged</option>
+<option data-text="Base map unavailable. Local terrain remains available.">Offline</option>
 </select></label></div>
-<h1>Comment lire le champ sur une machine modeste ?</h1>
+<h1>How can I inspect fields on a modest computer?</h1>
 <aside aria-live="polite" hidden></aside>
 <div id="reference">
-<section><h2>À l’étude</h2><p>Vue plane allégée du calcul 2D. La carte principale reste disponible indépendamment de ce choix.</p></section>
-<section><h2>Même étude</h2><p>Même hauteur en m, même vitesse en m/s, même temps et mêmes sondes.</p></section>
-<section><h2>Mêmes limites</h2><p>Fond du lit supposé. Hachures hors domaine sur les fortes pentes et les 300 m après l’ouvrage.</p></section>
+<section class="view">
+<div role="group" aria-label="View of the 2D calculation">
+<button type="button" data-view="plan" aria-pressed="true">Plan</button>
+<button type="button" data-view="relief" aria-pressed="false">Relief</button>
+</div>
+<p id="projection" aria-live="polite">Plan · Top-down view of a 2D run</p>
+<small>Try the view labels here. The map is shown separately in the Reyran study.</small>
+</section>
+<section><h2>Under consideration</h2><p>Plan shows the 2D calculation from above. The engineer can switch manually between Plan and Relief.</p></section>
+<section><h2>Same study</h2><p>Both views keep water depth in m, speed in m/s, time and probe selection.</p></section>
+<section><h2>Same limits</h2><p>Assumed riverbed. Hatching marks the steep slopes and the first 300 m downstream of the structure.</p></section>
 <div class="actions">
-<a href="results.html">Revenir aux résultats</a>
-<a href="evidence.html">Lire les limites</a>
+<a href="results.html">Return to results</a>
+<a href="evidence.html">Review limits</a>
 </div></div>
-<footer>Structure de lecture seule · P4 étape 4, P1 étape 5<br>F-STU-008 F-STU-004 F-QUA-007</footer>
+<footer>Read-only layout · P4 step 4, P1 step 5<br>F-STU-008 F-STU-004 F-QUA-007</footer>
 </main>
 </body>
 </html>

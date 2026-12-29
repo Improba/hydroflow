@@ -1,0 +1,5 @@
+id = "reviewer"
+role = "Safety engineer under time pressure"
+brief = """A colleague asks whether a finding belongs in a study report. You have little time.
+You need a number and evidence that it is fit for the stated purpose.
+Explain any reason to withhold it. No operational decision depends on this exercise."""

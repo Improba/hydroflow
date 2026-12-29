@@ -1,28 +1,27 @@
-# Dimensionner le premier exemple avec le fil vertical
+# Sizing the first example with the vertical slice
 
-**Statut proposé pour R0.** Quel coût retenir pour une onde de rupture sur le relief actuel ?
+**Proposed for R0.** What will it cost to simulate a dam-break wave on present-day terrain?
 
-Le [tableau CPU](../../../validation/reports/gates/r0/fil-vertical.json) décrit le noyau jetable
-d’ordre un sur le Reyran. Le scénario libère une retenue fictive dans une gorge initialement sèche.
-Le terrain renseigne la surface du lit en eau le jour du vol. Les hauteurs ne reconstituent aucun accident.
+The [CPU report](../../../validation/reports/gates/r0/fil-vertical.json) covers the disposable
+first-order kernel on the Reyran. A hypothetical reservoir drains into an initially dry gorge.
+Over water the survey records the surface on the flight date. The depths represent no historical event.
 
-La section `sites` reprend le scénario du dossier des sites sur cœur P.
-La section `sites_e` décrit une seconde mesure sur cœur E. Le débit porte sur les tuiles
-parcourues par un fil en double précision, maxima et temps d’arrivée compris.
-Le pic de mémoire couvre le processus entier. L’archive brute contient hauteur et vitesses.
-Le débit de grille, lui, compte aussi les tuiles sautées.
+The `sites` section uses the same P-core scenario as the site assessment.
+The `sites_e` section reports a second measurement on an E-core. Active throughput counts
+cells in tiles processed by one double-precision thread, including maxima and arrival times.
+Peak memory covers the whole process. The raw archive contains depth and velocity components.
+Nominal grid throughput also counts cells in skipped tiles.
 
-Les séries sur cœur P et cœur E restent indicatives sur cette machine partagée.
-Le cœur E évite le partage avec un autre fil matériel. Les fenêtres simulées diffèrent,
-ce qui interdit d’en déduire un rapport de vitesse entre cœurs.
-La fraction active et le pas moyen de l’onde complète changent avec le relief et le régime.
-Reprendre ces valeurs sur une autre vallée constitue une hypothèse.
+Both series are indicative on this shared machine. The E-core has no competing hardware
+thread on the same core. The two series cover different simulation windows, so they cannot
+establish a speed ratio between cores. The active fraction and mean time step for the full
+wave depend on terrain and flow regime. Transferring them to another valley is an assumption.
 
-Le contrat doit préciser le coin de grille, le sens des lignes, les valeurs absentes et
-les bords par segments. La colonne masquée à l’ouest tient ici lieu de mur.
-La sortie libre peut imposer le pas de temps à tout le domaine.
+The contract must specify the grid corner, row order, missing values and boundary segments.
+The masked column on the west acts as a wall here. Free outflow can set the time step
+for the whole domain.
 
-Le recoupement de Xia avec un second noyau scalaire échoue encore au seuil fixé.
-Le rapport conserve les écarts de hauteur et de débit ainsi que les échecs antérieurs.
-Cette expérience ne valide pas le schéma. Refaire le banc sur machine calme en D1,
-avec le moteur, ses sorties et les conditions réelles de chaque site.
+Xia still fails the preset threshold against a second scalar kernel. The report retains
+depth and discharge discrepancies and earlier failures. This experiment does not validate
+the scheme. Repeat the benchmark in D1 on an idle machine with the engine, its outputs
+and the actual conditions at each site.

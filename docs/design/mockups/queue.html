@@ -1,49 +1,49 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="hydroflow:lignes" content="F-EXE-001 F-EXE-002 F-EXE-004 F-EXE-008">
-<meta name="hydroflow:parcours" content="P1 étape 4, P2 étape 8">
-<title>File des calculs · Structure du studio</title>
+<meta name="hydroflow:parcours" content="P1 step 4, P2 step 8">
+<title>Run queue · Studio layout</title>
 <link rel="stylesheet" href="structure.css">
 <script defer src="structure.js"></script>
 </head>
 <body>
-<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
-<nav aria-label="Écrans du studio">
-<a href="index.html">01 &nbsp; Accueil</a>
+<header><strong>Arvenne Valley · Dam-break wave</strong><span>Mockup, fictional data</span></header>
+<nav aria-label="Studio screens">
+<a href="index.html">01 &nbsp; Home</a>
 <a href="terrain.html">02 &nbsp; Terrain</a>
-<a href="checks.html">03 &nbsp; Contrôle</a>
-<a aria-current="page" href="queue.html">04 &nbsp; File des calculs</a>
-<a href="results.html">05 &nbsp; Résultats</a>
-<a href="compare.html">06 &nbsp; Variantes</a>
-<a href="evidence.html">07 &nbsp; Qualité et limites</a>
-<a href="local.html">08 &nbsp; Scène locale</a>
-<a href="plan.html">09 &nbsp; Vue plane légère</a>
+<a href="checks.html">03 &nbsp; Checks</a>
+<a aria-current="page" href="queue.html">04 &nbsp; Run queue</a>
+<a href="results.html">05 &nbsp; Results</a>
+<a href="compare.html">06 &nbsp; Variants</a>
+<a href="evidence.html">07 &nbsp; Quality and limits</a>
+<a href="local.html">08 &nbsp; Local 3D scene</a>
+<a href="plan.html">09 &nbsp; Lightweight Plan</a>
 </nav>
 <main>
-<div class="bar"><strong>04 / 09 · File des calculs</strong>
-<label>État à examiner <select>
-<option>Vue de référence</option>
-<option data-text="Aucun calcul en attente. Contrôler l’étude avant de lancer un calcul.">Vide</option>
-<option data-text="Calcul A en attente de ressources sur cette machine. Aucun instant enregistré.">Chargement</option>
-<option data-text="Calcul interrompu à la limite de durée choisie. Lire les instants disponibles dans les résultats.">Partiel</option>
-<option data-text="Mémoire locale insuffisante. Revoir l’estimation avant de relancer.">Échec</option>
-<option data-text="Calcul A terminé. Résultat non convergé, bilan de volume à examiner.">Non convergé</option>
-<option data-text="La file de calcul locale reste accessible.">Hors ligne</option>
+<div class="bar"><strong>04 / 09 · Run queue</strong>
+<label>Inspect state <select>
+<option>Reference view</option>
+<option data-text="No queued runs. Check a study before launching it.">Empty</option>
+<option data-text="Run A is waiting for local resources. No times recorded yet.">Loading</option>
+<option data-text="The chosen time limit stopped the run. Open results to see the available times.">Partial</option>
+<option data-text="Insufficient local memory. Review the estimate before trying again.">Failed</option>
+<option data-text="Run A finished but did not converge. Inspect the volume balance.">Not converged</option>
+<option data-text="All local runs remain available.">Offline</option>
 </select></label></div>
-<h1>Où en est le calcul local ?</h1>
+<h1>Which runs finished, and can I use the results?</h1>
 <aside aria-live="polite" hidden></aside>
 <div id="reference">
-<section><h2>Cible</h2><p>16 cœurs de cette machine, limite de 1 h. Choisir une autre cible reste à l’étude.</p></section>
-<section><h2>A · Référence</h2><p>Terminé en 14 min 08 s. Un avertissement sur le versant nord du défilé.</p></section>
-<section><h2>B · Retenue abaissée</h2><p>Terminé en 12 min 51 s. Un avertissement sur le même versant.</p></section>
+<section><h2>Execution target</h2><p>16 cores on this machine with a one-hour limit. Other execution targets remain under consideration.</p></section>
+<section><h2>A · Original</h2><p><strong>Warning · Review before use.</strong> Completed in 14 min 08 s. Shallow flow on the north slope lies outside the model’s range.</p></section>
+<section><h2>B · Lower reservoir</h2><p><strong>Warning · Review before use.</strong> Completed in 12 min 51 s. The same north slope is outside the model’s range.</p></section>
 <div class="actions">
-<a href="results.html">Lire la variante A</a>
-<a href="evidence.html">Ouvrir les diagnostics</a>
+<a href="results.html">Read A · Bridge depth and map</a>
+<a href="evidence.html">Check whether A is reliable</a>
 </div></div>
-<footer>Structure de lecture seule · P1 étape 4, P2 étape 8<br>F-EXE-001 F-EXE-002 F-EXE-004 F-EXE-008</footer>
+<footer>Read-only layout · P1 step 4, P2 step 8<br>F-EXE-001 F-EXE-002 F-EXE-004 F-EXE-008</footer>
 </main>
 </body>
 </html>

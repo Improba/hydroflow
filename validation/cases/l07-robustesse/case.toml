@@ -1,10 +1,9 @@
-# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
-# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+# R-B2 draft. Thresholds require independent evidence and written review.
 
 schema = 1
 id = "l07-robustesse"
-title = "Robustesse sur fonds aléatoires"
-proves = "Sur 200 fonds tirés au hasard avec zones sèches, marches et frottement, le calcul garde des hauteurs positives, des valeurs finies et son volume pendant 2000 pas."
+title = "Robustness on random beds"
+proves = "Across 200 random beds with dry areas, steps and friction, depth stays nonnegative, the state stays finite and volume is conserved for 2000 steps."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "standard"
@@ -23,7 +22,7 @@ boundaries = "wall"
 manning_n_min = 0.015
 manning_n_max = 0.08
 steps = 2000
-draw_generator_rule = "à écrire avant les seuils : marches de fond, zones sèches et vitesses initiales des deux signes, sur le modèle de l'essai T9 de l'oracle étendu en 2D ; le générateur et sa graine font partie du cas"
+draw_generator_rule = "Define the generator before deriving thresholds. Extend oracle trial T9 to 2D with bed steps, dry areas and initial velocities of both signs. Record the generator and its seed in the case."
 scheme_config = "order1"
 precision = "double"
 cfl = 0.9
@@ -31,31 +30,31 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "Propriétés exactes du schéma sous C <= 1 : positivité, valeurs finies, conservation du volume dans un domaine fermé."
+note = "The checks cover the invariants of nonnegative depth and a finite state at C <= 1, plus volume conservation in a closed domain."
 
 [[metric]]
 name = "min-depth"
-description = "Partie négative de la plus petite hauteur d'eau, max(0, -min h), sur toutes les mailles, tous les pas et tous les tirages ; nulle tant que la hauteur reste positive ou nulle (forme choisie pour que le seuil soit un max, seule sorte admise par la famille)."
+description = "Negative part of the minimum depth, max(0, -min h) over all cells and steps of every realization."
 unit = "m"
 kind = "scalar"
 observable = "negative-depth-part"
 
 [[metric]]
 name = "non-finite-count"
-description = "Nombre de valeurs non finies (NaN ou infini) de h, qx ou qy, sur toutes les mailles, tous les pas et tous les tirages."
+description = "Count nonfinite values of h, qx and qy over all cells and steps of every realization."
 unit = "1"
 kind = "scalar"
 observable = "non-finite-count"
 
 [[metric]]
 name = "volume-drift"
-description = "Écart relatif maximal du volume d'eau, max sur les pas de abs(V_n - V_0) / V_0, V = somme(h) x dx x dy sur tout le domaine fermé, maximum sur les tirages."
+description = "Maximum abs(V_n - V_0) / V_0 over all steps, with V = sum(h) * dx * dy over the closed domain, maximized over all realizations."
 unit = "1"
 kind = "scalar"
 observable = "relative-volume-drift"
 
 [verification]
-by = "fil validation, lot R-B2"
+by = "Validation team, R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

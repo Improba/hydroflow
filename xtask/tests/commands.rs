@@ -94,8 +94,8 @@ fn matrix_ecrit_puis_check_passe_puis_echoue_si_un_titre_change() {
     let run = repo.run(&["matrix"]);
     assert_eq!(run.code, 0, "{}", run.stderr);
     let text = repo.read("docs/science/validation.md");
-    assert!(text.contains("Fichier généré") && text.contains("| `a01-smoke` | Cas prêt |"));
-    assert!(text.contains("à fixer") && text.contains("en attente du moteur"));
+    assert!(text.contains("Generated file") && text.contains("| `a01-smoke` | Cas prêt |"));
+    assert!(text.contains("pending") && text.contains("draft-not-counted"));
     assert!(
         !text.contains(repo.dir.to_str().unwrap()),
         "aucun chemin absolu"

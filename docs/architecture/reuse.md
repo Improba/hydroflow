@@ -1,74 +1,74 @@
-# Ce qu'HydroFlow reprend de GazFlow
+# What HydroFlow can reuse from GazFlow
 
-Inventaire de l'essai E0, fait le 29 décembre 2026 sur la révision `1ca02397` de GazFlow. Les chemins sont relatifs à la racine de GazFlow. Les comptes viennent d'un programme : [e0-inventaire.json](../../validation/reports/gates/r0/e0-inventaire.json). Les recommandations sont un jugement après lecture du code.
+E0 inventory of GazFlow revision `1ca02397`, 29 December 2026. Paths are relative to the GazFlow root. The [inventory report](../../validation/reports/gates/r0/e0-inventaire.json) contains the machine-generated counts. The recommendations reflect a code review.
 
-## En bref
+## Summary
 
-- **À reprendre presque tel quel :** la fenêtre de bureau, son protocole avec le moteur et la protection du serveur local. Un essai l'a vérifié.
-- **À adapter :** la fabrication des installateurs, la recette de l'application installée, le budget de processeur et le banc de performance.
-- **À lire sans copier :** la file de calculs, le flux de progression, les contrats, la carte et le style.
-- **Le front n'apporte presque rien de réutilisable.** Il compte 17 786 lignes hors tests et types générés. Sur ses 45 composants, 39 dépendent de la bibliothèque Quasar, et presque tous portent des notions de réseau de gaz.
+- **Reuse with minimal changes.** The desktop shell, its protocol with the engine and local server protection worked in a trial.
+- **Adapt.** Installer builds, installed application checks, CPU budgeting and the performance benchmark.
+- **Study without copying.** The job queue, progress stream, contracts, map and styling.
+- **Little of the frontend is reusable.** It contains 17,786 lines excluding tests and generated types. Of its 45 components, 39 depend on Quasar and nearly all use gas network concepts.
 
-## Briques
+## Components
 
-« Métier » est la part des lignes non vides qui contiennent un mot du gaz ou des études de réseau. C'est un indicateur de vocabulaire : il ne voit pas un couplage écrit sans ces mots. « À toucher » compte les lignes qui portent ce vocabulaire ou le nom du produit : c'est un minimum.
+The domain column gives the percentage of nonblank lines containing a gas or network study term. This vocabulary measure misses coupling expressed without those terms. The minimum edit count includes lines with domain terms or the product name.
 
-| Brique | Chemins principaux | Lignes | Métier | À toucher | Coût estimé | Avis |
+| Component | Main paths | Lines | Domain | Minimum edits | Estimated effort | Recommendation |
 |---|---|---|---|---|---|---|
-| Fenêtre de bureau (Tauri 2) | `desktop/src/`, `desktop/tauri.conf.json`, `desktop/capabilities/` | 684 | 1,1 % | 29 | faible | **reprendre** |
-| Protection du serveur local | `back/crates/gazflow-server/src/api/site.rs`, `origin.rs` | 535 | 0,6 % | 14 | faible | **reprendre** |
-| Pont entre l'interface et la fenêtre | `front/src/services/desktop.ts`, `front/src/utils/downloadBlob.ts` | 164 | 2,0 % | 5 | faible | adapter |
-| Budget de processeur | `back/crates/gazflow-server/src/cpu_budget.rs` | 374 | 0 % | 5 | faible | adapter |
-| Banc de performance alterné | `scripts/compare-bench.py`, `scripts/bench-ci.sh` | 567 | 2,0 % | 13 | faible | adapter |
-| Installateurs Linux et Windows | `deployment/desktop/`, `.github/workflows/desktop.yml` | 563 | 10,4 % | 76 | moyen | adapter |
-| Recette de l'application installée | `deployment/desktop/try_app.py` | 263 | 11,4 % | 27 | faible | adapter |
-| Entrée du serveur et routeur | `back/crates/gazflow-server/src/main.rs`, `api/mod.rs` | 436 | 6,7 % | 58 | faible | s'inspirer |
-| File de calculs et progression | `store/jobs.rs`, `api/v2/transient/stream.rs`, `queue.rs` | 980 | 5,7 % | 54 | sous-estimé | s'inspirer |
-| Base locale et sauvegarde | `store/mod.rs`, `store/backup.rs` | 709 | 7,1 % | 48 | sous-estimé | s'inspirer |
-| Contrats | `docs/contracts/`, `scripts/check-openapi-v2.py`, `front/src/services/apiV2.ts` | 6 161 | 14,3 % | 949 | élevé | s'inspirer |
-| Carte | `front/src/components/CesiumViewer.vue`, `front/src/utils/mapCamera.ts`, `mapLod.ts` | 1 714 | 21,4 % | 336 | élevé | s'inspirer |
-| Courbes | `front/src/components/transient/AnalysisChart.vue` | 948 | 13,0 % | 117 | moyen | s'inspirer |
-| Style et coquille | `front/src/css/app.scss`, `front/src/layouts/StudiesLayout.vue` | 491 | 4,6 % | 28 | sous-estimé | s'inspirer |
-| CI et scripts | `.github/workflows/ci.yml`, `scripts/ci.sh` | 405 | 15,4 % | 79 | moyen | s'inspirer |
-| Déploiement web | `deployment/web/`, `docker/` | 193 | 5,8 % | 48 | faible | s'inspirer |
-| Ligne de temps | `front/src/components/transient/TransientTimeline.vue`, `useReplayDay.ts` | 458 | 14,5 % | 64 | moyen | ne pas reprendre |
-| Comptes et accès protégé | `api/access.rs`, `store/access.rs` | 1 169 | 1,9 % | 25 | sans objet | ne pas reprendre |
-| Bibliothèques natives du gaz | `deployment/desktop/ipopt-windows.Dockerfile`, `python-windows.json` | 128 | 23,5 % | 28 | sans objet | ne pas reprendre |
+| Desktop shell (Tauri 2) | `desktop/src/`, `desktop/tauri.conf.json`, `desktop/capabilities/` | 684 | 1.1% | 29 | low | **reuse** |
+| Local server protection | `back/crates/gazflow-server/src/api/site.rs`, `origin.rs` | 535 | 0.6% | 14 | low | **reuse** |
+| UI to desktop bridge | `front/src/services/desktop.ts`, `front/src/utils/downloadBlob.ts` | 164 | 2.0% | 5 | low | adapt |
+| CPU budget | `back/crates/gazflow-server/src/cpu_budget.rs` | 374 | 0% | 5 | low | adapt |
+| Alternating performance benchmark | `scripts/compare-bench.py`, `scripts/bench-ci.sh` | 567 | 2.0% | 13 | low | adapt |
+| Linux and Windows installers | `deployment/desktop/`, `.github/workflows/desktop.yml` | 563 | 10.4% | 76 | medium | adapt |
+| Installed application checks | `deployment/desktop/try_app.py` | 263 | 11.4% | 27 | low | adapt |
+| Server entry point and router | `back/crates/gazflow-server/src/main.rs`, `api/mod.rs` | 436 | 6.7% | 58 | low | study |
+| Job queue and progress | `store/jobs.rs`, `api/v2/transient/stream.rs`, `queue.rs` | 980 | 5.7% | 54 | underestimated | study |
+| Local database and backup | `store/mod.rs`, `store/backup.rs` | 709 | 7.1% | 48 | underestimated | study |
+| Contracts | `docs/contracts/`, `scripts/check-openapi-v2.py`, `front/src/services/apiV2.ts` | 6,161 | 14.3% | 949 | high | study |
+| Map | `front/src/components/CesiumViewer.vue`, `front/src/utils/mapCamera.ts`, `mapLod.ts` | 1,714 | 21.4% | 336 | high | study |
+| Plots | `front/src/components/transient/AnalysisChart.vue` | 948 | 13.0% | 117 | medium | study |
+| Styling and application shell | `front/src/css/app.scss`, `front/src/layouts/StudiesLayout.vue` | 491 | 4.6% | 28 | underestimated | study |
+| CI and scripts | `.github/workflows/ci.yml`, `scripts/ci.sh` | 405 | 15.4% | 79 | medium | study |
+| Web deployment | `deployment/web/`, `docker/` | 193 | 5.8% | 48 | low | study |
+| Timeline | `front/src/components/transient/TransientTimeline.vue`, `useReplayDay.ts` | 458 | 14.5% | 64 | medium | omit |
+| Accounts and access control | `api/access.rs`, `store/access.rs` | 1,169 | 1.9% | 25 | N/A | omit |
+| Native gas simulation libraries | `deployment/desktop/ipopt-windows.Dockerfile`, `python-windows.json` | 128 | 23.5% | 28 | N/A | omit |
 
-« Sous-estimé » : le compte est bas, mais la lecture montre une structure liée au gaz ou à Quasar. Il faudrait réécrire, pas renommer.
+“Underestimated” indicates a low vocabulary count where code review found structural dependencies on gas simulation or Quasar. These components require a rewrite.
 
-## Ce que l'essai de reprise a montré
+## Reuse trial
 
-La fenêtre et les deux modules de protection ont été copiés, renommés, puis branchés sur un faux moteur sans calcul. Le détail est dans `essai_de_reprise` du fichier de mesures.
+The trial copied and renamed the desktop shell and both protection modules, then connected them to a stub engine that performed no simulation. Details are under `essai_de_reprise` in the inventory report.
 
-- Les deux modules de serveur ont compilé seuls, sans changer leur logique. Leurs 6 tests passent, comme les 3 tests de la fenêtre.
-- Dans un conteneur Ubuntu 24.04 vierge, la fenêtre a lancé le moteur, reçu son port, ouvert l'interface et appelé l'API. À sa fermeture, le moteur s'est arrêté.
-- Les versions récentes d'un greffon Tauri exigent Rust 1.94. GazFlow donne à la fenêtre son propre compilateur et son propre verrou de dépendances : à garder, car le moteur ne doit pas dépendre de Tauri.
+- Both server modules compiled independently with their original logic. All six server tests and three desktop tests passed.
+- In a clean Ubuntu 24.04 container, the shell started the engine, received its port, opened the UI and called the API. Closing the window stopped the engine.
+- Recent versions of a Tauri plugin require Rust 1.94. Keep GazFlow's separate compiler and dependency lockfile for the desktop shell so the engine remains independent of Tauri.
 
-Aucun installateur n'a été construit, et rien n'a été essayé sous Windows.
+The trial did not build an installer or run on Windows.
 
-## Brique par brique
+## Component notes
 
-**Fenêtre.** Elle lance le même serveur que la version web, sur l'interface locale. Le moteur annonce son port par une ligne sur sa sortie, et la fin de son entrée standard l'arrête, même si la fenêtre s'interrompt brutalement. Un secret tiré au hasard réserve l'accès à la fenêtre. À retirer : les variables des bibliothèques numériques du gaz et la copie du réseau d'exemple.
+**Desktop shell.** The shell starts the same server as the web version on the loopback interface. The engine announces its port on stdout and stops when stdin closes, even if the shell crashes. A random secret restricts access to the shell. Remove the environment variables for gas simulation libraries and the step that copies the example gas network.
 
-**Protection du serveur local.** `site.rs` sert l'interface et vérifie le secret. `origin.rs` refuse les requêtes venues d'autres sites et les noms d'hôte inconnus. HydroFlow en a besoin dès que son API écoute sur la machine, avant même d'avoir une fenêtre.
+**Local server protection.** `site.rs` serves the UI and verifies the secret. `origin.rs` rejects cross-site requests and unknown hostnames. HydroFlow needs these safeguards as soon as the API listens locally, even before a desktop shell exists.
 
-**Installateurs.** À garder : l'image de construction ancienne, qui élargit les systèmes pris en charge, les notices de licences générées, et l'essai d'installation puis de désinstallation. À retirer dans `build.py` : IPOPT, l'interpréteur Python et l'exemple téléchargé. Le flux dure bien plus que cinq minutes : il reste hors de la CI des PR.
+**Installers.** Keep the older build image to support more systems, generated license notices and the installation and removal test. Remove IPOPT, the Python interpreter and the downloaded example from `build.py`. The workflow takes well over five minutes, so keep it outside PR checks.
 
-**File et progression.** Trois idées à reprendre : un calcul réservé pour une durée limitée et repris après une coupure, une même demande qui ne crée pas deux calculs, et un flux qui se rejoue depuis l'archive. En revanche, le flux garde tous ses messages en mémoire et chaque message contient un pas complet. Pour un champ 2D, il faut envoyer l'avancement seul et lire les champs à part.
+**Queue and progress.** Retain time-limited job leases with recovery after interruption, deduplication of repeated requests and progress replay from the archive. GazFlow stores every message in memory and each message contains a complete time step. For 2D results, stream only progress and retrieve fields separately.
 
-**Contrats.** GazFlow écrit sa description d'API à la main (4 966 lignes) et en dérive les types. HydroFlow vise l'inverse, une définition unique en Rust (essai E4). La vérification des réponses réelles du serveur contre le contrat est à garder.
+**Contracts.** GazFlow derives types from a handwritten API description of 4,966 lines. HydroFlow plans to generate contracts from a single Rust definition (E4). Keep the check that compares actual server responses with the contract.
 
-**Carte.** Le composant affiche des points et des lignes de réseau, pas un champ. Il lit directement les magasins de données du gaz. À retenir : ses précautions de destruction et de redimensionnement. À ne pas reproduire : 672 lignes dans un seul fichier.
+**Map.** The component draws network points and lines and reads the gas data stores directly. HydroFlow needs field rendering. Keep the precautions for disposal and resizing. Split the implementation into smaller files than the original 672-line component.
 
-**Courbes.** `AnalysisChart.vue` est générique, en 100 lignes de SVG, avec des points accessibles au clavier. Il ne convient pas aux séries denses. Son accès au clavier est un bon modèle.
+**Plots.** `AnalysisChart.vue` includes a generic 100-line SVG chart with keyboard-accessible points. Its keyboard interactions provide a useful model, but the chart cannot support dense series.
 
-**CI.** Celle de GazFlow a des étapes prévues pour 60 à 90 minutes : elle ne se transpose pas dans un budget de cinq minutes. À garder : les types générés comparés au dépôt et la mesure alternée des performances, à lancer hors des PR.
+**CI.** GazFlow budgets 60 to 90 minutes for some stages. These stages exceed the five-minute limit. Keep the comparison between generated types and tracked files, and run alternating performance measurements outside PR checks.
 
-## Conditions de reprise à vérifier
+## Conditions to verify before reuse
 
-Cet inventaire chiffre une option technique. Il ne vaut aucune autorisation de réutiliser le code.
-Avant toute reprise, vérifier les droits sur chaque brique et ses dépendances, les conditions
-de distribution de WebKitGTK selon le type de paquet, puis consigner la source et la révision.
-Les bibliothèques de calcul du gaz restent hors du périmètre. Aucun fichier de GazFlow
-ne fait partie du livrable.
+This inventory estimates technical effort. It grants no permission to reuse code.
+Before reusing a component, verify rights to the component and its dependencies,
+check WebKitGTK distribution terms for the chosen package format and record the
+source and revision. Gas simulation libraries remain out of scope. The deliverable
+contains no GazFlow files.

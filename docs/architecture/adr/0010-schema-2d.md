@@ -1,27 +1,28 @@
-# 0010. Schéma numérique du modèle 2D
+# 0010. Numerical scheme for the 2D model
 
-**Statut** Proposée pour le point O1 à la porte R0.
+**Status** Proposed for O1 at the R0 gate.
 
-## Décision proposée
+## Proposed decision
 
-La [fiche 2D](../../science/models/shallow-water-2d.md) donne les équations et la [bibliographie](../../science/bibliography.md) le statut des sources. Les chemins des mesures partent du [dossier du schéma](../../../validation/reports/gates/r0/schema-2d/LISEZMOI.md).
-- Volumes finis d'ordre 1 sur grille cartésienne uniforme, une maille par pixel, `h`, `qx` et `qy` au centre, double précision sur processeur.
-- Flux HLLC, avec HLL comme témoin. Vitesses extrêmes des `u ± c` des deux traces, bornées par zéro. Reconstruction de surface de Xia et al. (`xia2017srm`), en différences de cotes.
-- Euler explicite puis frottement de Manning implicite en solution fermée (`xia2018friction`). Au seuil sec ou au-dessous, annuler le débit et garder la hauteur. Le défaut de 1e-6 m est une convention à étudier en D1.
-- Calculer `dt = C / (ax/dx + ay/dy)` sur l'état courant, avec `ax` et `ay` maxima de `abs(u) + c` et `abs(v) + c` sur tous les centres et toutes les traces de bord. Retenir `0 < C < 1`, par défaut 0,9. Contrôler le budget sortant. Toute hauteur négative arrête le calcul.
-- Mur par miroir. Aux bords ouverts, flux physique et correction de pente de la fiche, section 6. Un invariant sortant ne sert qu'au niveau ou au débit fluvial avec deux états actifs fluviaux. Sinon, copie en sortie libre ou trace complète à une entrée torrentielle déclarée. Rejeter une condition imposée incompatible avant le pas.
+The [2D model specification](../../science/models/shallow-water-2d.md) gives the equations. The [bibliography](../../science/bibliography.md) records the status of each source. Evidence paths below are relative to the [scheme directory](../../../validation/reports/gates/r0/schema-2d/LISEZMOI.md).
 
-## Motifs et essais
+- Use first-order finite volumes on a uniform Cartesian grid, one cell per pixel, with cell-centered `h`, `qx` and `qy` in double precision on the CPU.
+- Use HLLC flux with HLL as a control. Take the extreme values of `u ± c` over the two reconstructed states, including zero in the bounds. Use the surface reconstruction of Xia et al. (`xia2017srm`), expressed in elevation differences.
+- Take a forward Euler step, then solve the implicit Manning friction update in closed form (`xia2018friction`). At or below the dry threshold, set discharge to zero and retain depth. The default of 1e-6 m is a convention to investigate in D1.
+- Compute `dt = C / (ax/dx + ay/dy)` from the current state. Take `ax` and `ay` as the maxima of `abs(u) + c` and `abs(v) + c` over all cell centers and boundary traces. Require `0 < C < 1`, with 0.9 as the default. Check the outflow budget. Stop on any negative depth.
+- Mirror the state at walls. At open boundaries, use the physical flux and slope correction in section 6 of the specification. Use an outgoing invariant only for prescribed subcritical stage or discharge when both active states are subcritical. Otherwise copy the interior state at a free outflow or specify the full trace at a declared supercritical inflow. Reject incompatible prescribed conditions before stepping.
 
-- Sur un plan à hauteur uniforme active, les reconstructions d'Audusse et de Chen et Noelle ne captent que `1 - r/2` de la pente pour `r <= 1` (marche absolue sur hauteur). Au-delà les fractions sont `1/(2r)` et `1 - 1/(2r)` (`chen2017reconstruction`, `essais-du-fil-science/uniforme_frottement.txt`). La reconstruction retenue garde la force entière. Voir les huit rapports et la convergence sur lame mince dans `depart-reconstruction/DEPARTAGE.md`, T2 et T3, et `essais-du-fil-science/recoupement.txt`.
-- La borne `C = 1` en nombres réels est atteinte au front sec. Le raisonnement HLL intérieur de `relecture-equations/RELECTURE.md`, D1, est contrôlé sur 60 000 configurations par mode dans `relecture-equations/resultats.txt`. Les 400 000 croix et l'optimisation distincte viennent de `relecture-fiches/resultats.txt`. Les négatifs d'arrondi à la limite motivent la marge (`relecture-fiches/resultats-2.txt`).
-- Les ondes de lit sec à `2c` invalident ce pas aux centres (D1d). T10 compare les erreurs de hauteur sur quatre ruptures à 6 s avec HLL. Le gain sur ces essais ne prouve pas la justesse du futur moteur.
-- Un fantôme HLLC ne garantit pas le débit imposé. Un flux physique sans contrôle intérieur peut vider la maille, et sans source de pente il rompt l'équilibre uniforme. La section 5.6 de la fiche démontre la borne des sorties pour les seules branches admises. Témoins dans `relecture-fiches/resultats-2.txt` et `bords-et-positivite/results.json`.
-- Le prétraitement lit jusqu'à quatre centres par face et prolonge le fond de façon affine aux extrémités. L'évolution utilise la maille et ses voisines directes. La racine de débit se résout au bord. Le portage sur carte graphique et la simple précision restent à mesurer (O9).
+## Rationale and tests
 
-## Alternatives et réserves
+- On a plane with uniform depth above the dry threshold, both Audusse’s reconstruction and that of Chen and Noelle capture only `1 - r/2` of the slope force for `r <= 1`, where `r` is the absolute bed step divided by depth. Above that limit they capture `1/(2r)` and `1 - 1/(2r)` respectively (`chen2017reconstruction`, `essais-du-fil-science/uniforme_frottement.txt`). The chosen reconstruction preserves the full force. See the eight ratios and thin-layer convergence in `depart-reconstruction/DEPARTAGE.md`, T2 and T3, and `essais-du-fil-science/recoupement.txt`.
+- At a dry front the real-arithmetic bound `C = 1` is sharp. The interior HLL argument in `relecture-equations/RELECTURE.md`, D1, was checked on 60,000 configurations per mode in `relecture-equations/resultats.txt`. The 400,000 cross-shaped stencils and separate optimization are in `relecture-fiches/resultats.txt`. Roundoff can produce negative depths at the limit, hence the margin (`relecture-fiches/resultats-2.txt`).
+- Dry-bed wave speeds of `2c` invalidate this cell-centered time step (D1d). T10 compares depth errors for four dam breaks at 6 s with HLL. Improvement on those tests does not establish the accuracy of the future engine.
+- An HLLC ghost state cannot guarantee the prescribed discharge. A physical boundary flux can drain the cell without an interior check and disrupt uniform equilibrium without a bed-slope source term. Section 5.6 proves the outflow bound only for the allowed branches. See the controls in `relecture-fiches/resultats-2.txt` and `bords-et-positivite/results.json`.
+- Preprocessing reads up to four cell centers per face and extends the bed linearly at the ends. Each update uses the cell and its immediate neighbors. Solve the discharge equation at the boundary. GPU execution and single precision still require measurements on the engine (O9).
 
-Conserver Audusse comme témoin. Écarter ici Roe augmenté (preuve supplémentaire), l'inertie locale (elle ne restitue pas les relations de saut du système complet) et l'implicite global. Reporter l'ordre 2 à l'essai erreur contre coût de D1 (O8) et suivre V14 pour le maillage.
-En D1, éprouver les régimes de bord, la stabilité, la positivité et les symétries. Voir les [limites](../../science/limits.md), dont le débit sur relief sous-résolu (T6) et les oscillations de Thacker (T8, comparaison de la variation totale et de l'erreur L1 de hauteur à Audusse avec ondes (b) et seuil de Lu).
+## Alternatives and limitations
 
-Accord du contradicteur : refusé lors des deux relectures (Codex, GPT-6, 29 décembre 2026). [Dernier refus](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/RELECTURE-FICHES-2.txt) repris par Codex. Pour cette reprise, second fournisseur : non disponible (V4). Nouvel accord indépendant en attente.
+Keep Audusse as a control. Set aside augmented Roe (additional proof required), local inertia (it fails to recover the jump conditions of the full system) and a globally implicit scheme. Defer second order to the D1 accuracy versus cost study (O8). Follow V14 for the mesh.
+In D1, test boundary regimes, stability, positivity and symmetries. See the [limitations](../../science/limits.md), including discharge over under-resolved terrain (T6) and Thacker oscillations (T8, total variation and L1 depth error compared with Audusse using wave speeds (b) and the Lu threshold).
+
+The independent reviewer withheld approval twice (Codex, GPT-6, 29 December 2026). Codex addressed the [latest objections](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/RELECTURE-FICHES-2.txt). No second provider was available for that revision (V4). Independent approval is still pending.

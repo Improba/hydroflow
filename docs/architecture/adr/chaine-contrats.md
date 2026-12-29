@@ -1,29 +1,29 @@
-# Chaîne de contrats
+# Contract generation
 
-**Statut** Proposée, à relire par le contradicteur, second fournisseur : non disponible. **Essai** E4 (O5). **Mesures** `validation/reports/gates/r0/e4-contrats.json`.
+**Status** Proposed for E4 (O5). Independent review pending. No second provider was available. See `validation/reports/gates/r0/e4-contrats.json`.
 
-**Question.** Une seule définition Rust peut-elle produire le schéma d'étude, la description OpenAPI, les types TypeScript et les outils MCP, sans divergence ? **Réponse : oui pour la forme et les bornes d'un champ**, si chaque contrainte vit dans un type. Les règles entre champs restent du code.
+**Question.** Can one Rust definition generate a consistent study schema, OpenAPI description, TypeScript types and MCP tools? **Yes for structure and field bounds**, provided each constraint belongs to a type. Cross-field rules still require code.
 
-**Candidats** (une section d’étude, 27 chemins comparés, 41 documents passés par chaque porte)
-| Chaîne | Écarts entre sorties | Documents divergents | Dépendances |
+**Candidates.** One study section, 27 paths compared and 41 documents checked at every entry point.
+| Toolchain | Output discrepancies | Documents with inconsistent outcomes | Dependencies |
 |---|---|---|---|
-| A. schemars, types bornés, registre d'opérations maison, openapi-typescript | 0 | 2 | 80 |
-| B. Types nus, utoipa et schemars | OpenAPI 7, TypeScript 3 (11 avec ts-rs) | 16 | 89 |
-| C. Types de A, aide pour OpenAPI | 0 | 2 | 87 |
+| A. schemars, constrained types, custom operation registry, openapi-typescript | 0 | 2 | 80 |
+| B. Plain types, utoipa and schemars | 7 in OpenAPI, 3 in TypeScript (11 with ts-rs) | 16 | 89 |
+| C. A's types, aide for OpenAPI | 0 | 2 | 87 |
 
-**Choix : A.** Un registre déclare chaque opération une fois ; il en tire la route HTTP, la description OpenAPI 3.1 et l'outil MCP (263 lignes d'essai). schemars est déjà exigé par le SDK MCP. En B, les bornes sont recopiées, et serde accepte ce que le schéma refuse. En C, seule une préversion d'aide lit schemars 1. Elle est le repli si le registre grossit.
+**Choose A.** Declare each operation once in a registry that generates its HTTP route, OpenAPI 3.1 description and MCP tool (263 lines in the prototype). The MCP SDK already requires schemars. B duplicates bounds and lets serde accept input that the schema rejects. C needs a prerelease of aide to read schemars 1. Keep C as a fallback if the registry grows.
 
-1. Borne, unité, longueur ou motif : dans un type qui refuse à la lecture et écrit son schéma. Jamais d'attribut de borne sur un type nu. Un motif a aussi une longueur maximale.
-2. `deny_unknown_fields` partout ; variante sans champ écrite `Wall {}`, car `Wall` laisse passer un champ inconnu.
-3. Entier plafonné à 2^53 - 1 ; au-delà, texte hexadécimal de longueur fixe. Absent et nul se distinguent par une double option.
-4. `serde_json` avec `float_roundtrip` : sans elle, 7,9 % des réels tirés changent en étant écrits puis relus, ce qui casserait le rejeu.
-5. `openapi-typescript` avec `--default-non-nullable=false` ; types d'entrée et de sortie séparés.
-6. En CI : régénérer et comparer aux fichiers versionnés (environ 1,1 s hors compilation), puis passer le lot de documents par toutes les portes (3,7 s).
+1. Encode bounds, units, lengths and patterns in types that validate on deserialization and emit their schema. Never attach a bound attribute to a plain type. Always cap the length of values checked by a pattern.
+2. Use `deny_unknown_fields` throughout. Write an empty variant as `Wall {}`, since `Wall` accepts an unknown field.
+3. Cap integers at 2^53 - 1. Encode larger values as fixed-length hexadecimal strings. Use a nested option to distinguish missing from null.
+4. Enable `float_roundtrip` in `serde_json`. Without it, 7.9% of sampled floating-point values change on a write-read cycle, breaking replay.
+5. Pass `--default-non-nullable=false` to `openapi-typescript`. Separate input and output types.
+6. In CI, regenerate and compare with tracked files (about 1.1 s excluding compilation), then check the document set at every entry point (3.7 s).
 
-**MCP.** Viser la révision testée 2026-07-28, sans état, avec rmcp 3.17.1 épinglé, **et garder les révisions antérieures que le SDK sait servir** : avec la seule révision 2026-07-28, le client TypeScript officiel est refusé en version 1.32.3, et en 2.6.0 dans son réglage par défaut. Un calcul long rend aussitôt un `run_id`, ensuite interrogé. L’extension Tasks reste hors essai.
+**MCP.** Target the tested stateless revision 2026-07-28 with rmcp pinned to 3.17.1. **Keep the earlier revisions supported by the SDK.** Restricting support to 2026-07-28 rejects the official TypeScript client at 1.32.3 and at 2.6.0 with default settings. Long runs return a `run_id` immediately for later polling. The Tasks extension was outside the trial.
 
-**À vérifier par du code.** Règles entre champs (`verifier`) ; accord entre le contrôle et le schéma de chaque nouveau type borné, par des documents aux limites, car la comparaison des sorties ne voit pas cette faute. Deux écarts connus : `42.0` pour un entier est accepté par le schéma et Ajv, refusé par Serde, HTTP et MCP ; une clé en double est refusée en HTTP et admise en MCP.
+**Checks still needed.** Implement cross-field rules (`verifier`). Test the validator and schema for each new constrained type with boundary inputs, since comparing generated files misses this error. Two discrepancies remain. Schema validators including Ajv accept `42.0` for an integer, while Serde, HTTP and MCP reject it. HTTP rejects duplicate keys and MCP accepts them.
 
-**Non mesuré.** Durée de compilation sur machine libre : les trois passes ont été perturbées (A à froid : 51 à 107 s), elles ne départagent pas les chaînes. E7 ne mesure qu’une seule configuration. Taille des binaires non comparable. Routes binaires et événements, clients MCP d'agents réels, typeshare et specta.
+**Unmeasured.** All three build passes suffered interference (51 to 107 s cold for A), so they cannot rank the toolchains. E7 measured only one configuration. Binary sizes were incomparable. Binary routes, events, real agent MCP clients, typeshare and specta remain untested.
 
-**Rouvrir si** le registre dépasse 500 lignes, si aide publie une version stable sur schemars 1, ou si le SDK MCP change de générateur de schémas.
+**Revisit** if the registry exceeds 500 lines, aide releases a stable version supporting schemars 1, or the MCP SDK changes its schema generator.

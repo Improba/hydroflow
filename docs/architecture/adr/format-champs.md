@@ -1,26 +1,28 @@
-# Conserver et échanger les champs
+# Storing and exchanging fields
 
-Proposition E3, point O5. Accord ciblé du contradicteur GPT-6.2 Sol sur les chiffres et les témoins, second fournisseur : non disponible.
+E3 proposal for O5. GPT-6.2 Sol approved the figures and controls in a focused review.
+No second provider was available.
 
-**Question.** Un champ écrit en Rust est-il relisible avec les outils de l’ingénieur ?
-Le [rapport](../../../validation/reports/gates/r0/e3-archive.json) compare les empreintes des trois
-composantes sur 61 instants du Reyran. Le calcul fictif sert ici uniquement de jeu d’échange.
+**Question.** Can engineers read a field written in Rust with their existing tools?
+The [report](../../../validation/reports/gates/r0/e3-archive.json) compares fingerprints
+for three components at 61 output times on the Reyran. The hypothetical simulation
+serves only as an exchange dataset.
 
-**Constats.** En Zarr v3 par blocs simples, gzip et Zstandard conservent 183 champs sur 183
-dans xarray, QGIS, GDAL et Chrome. Le témoin modifié n’en conserve que 182.
-Un bloc absent peut être remplacé silencieusement par une valeur de remplissage.
-QGIS refuse les fragments testés et le mélange d’octets avant gzip. Le témoin NetCDF passe
-dans xarray mais n’établit pas l’accord avec QGIS.
+**Findings.** With plain Zarr v3 chunks, both gzip and Zstandard preserved all 183 fields
+in xarray, QGIS, GDAL and Chrome. The altered control preserved 182.
+A missing chunk can silently produce a fill value. QGIS rejected the tested shards
+and byte shuffling before gzip. The NetCDF control passed in xarray.
+Agreement with QGIS remains unverified.
 
-**Choix proposé.** Conserver Zarr v3, un tableau par variable, blocs simples sans arrondi.
-Écrire les axes, l’ordre des lignes, l’absence et le repère. Contrôler la présence et l’empreinte
-des blocs avec un inventaire externe avant lecture. Commencer par gzip, sans fragmentation.
-Comparer un profil Rust restreint à zarrs avant de figer la bibliothèque.
+**Proposal.** Keep Zarr v3 with one array per variable and plain chunks without rounding.
+Record axes, row order, missing values and the coordinate reference system. Check chunk
+presence and fingerprints against an external inventory before reading. Start with gzip
+without sharding. Compare a restricted Rust implementation with zarrs before choosing a library.
 
-**Coût.** Lors du test statique musl, le prototype restreint se construit en 99 s, sans source C.
-zarrs avec filesystem, gzip, sharding et crc32c demande 333 s et 15 fichiers C.
-La configuration par défaut échoue. Ces durées isolées dépendent des caches.
-Le binaire statique restreint reproduit à l’octet près l’archive Zstandard de référence.
+**Cost.** In the static musl test, the restricted prototype built in 99 s with no C sources.
+With filesystem, gzip, sharding and crc32c, zarrs took 333 s and used 15 C files.
+The default build failed. These isolated timings depend on cache state.
+The restricted static binary reproduced the reference Zstandard archive byte for byte.
 
-**Rouvrir** si le temps d’accès à une sonde, la reprise après interruption ou le nombre de fichiers
-devient limitant. Le banc disponible ne départage pas les codecs en débit et taille.
+**Revisit** if probe access time, recovery after interruption or file counts become limiting.
+The current benchmark cannot rank codecs by throughput or size.

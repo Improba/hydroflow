@@ -1,0 +1,40 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font: 16px/1.45 system-ui, sans-serif; color: #eef4f3; background: #10181b; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+header { display: flex; justify-content: space-between; gap: 12px; padding: 14px 24px; background: #16272a; border-bottom: 1px solid #35474c; }
+a { color: #a9e5e4; }
+main { margin: auto; max-width: 1440px; padding: 20px; }
+h1, h2, h3 { margin: 0; }
+h1 { font-size: 30px; }
+h2 { font-size: 19px; }
+h3 { font-size: 15px; margin: 10px 0 2px; }
+.notice { padding: 9px 13px; border-left: 3px solid #e8bc73; background: #292523; color: #ffdfa9; }
+#workspace { display: grid; grid-template-columns: minmax(320px, 2fr) minmax(410px, 3fr); gap: 14px; }
+section { background: #172326; border: 1px solid #35474c; padding: 14px; border-radius: 12px; min-width: 0; }
+.top, .legend { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.top { min-height: 42px; }
+button, select { font: inherit; border: 1px solid #567478; background: #223437; color: inherit; border-radius: 7px; padding: 8px 12px; cursor: pointer; min-height: 42px; }
+button[aria-pressed=true] { border-color: #9af4de; background: #264f4a; }
+:focus-visible { outline: 3px solid #edc17a; outline-offset: 3px; }
+#map { position: relative; margin-top: 8px; height: clamp(330px, 49vh, 550px); background: #0e1719; }
+#map > div { position: absolute; inset: 0; }
+#map canvas { display: block; }
+.maplibregl-canvas-container { pointer-events: none; }
+.legend { justify-content: flex-start; font-size: 13px; }
+.legend i { width: 110px; height: 7px; background: linear-gradient(90deg, #ace4e8, #276bba); }
+#clock { accent-color: #9af4de; width: 100%; }
+#selected { float: right; }
+.chart { position: relative; height: 155px; }
+.u-over { cursor: crosshair; }
+table { width: 100%; text-align: left; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+td, th { padding: 5px 6px; border-bottom: 1px solid #35474c; }
+footer, section p { color: #abc2c4; font-size: 13px; }
+footer { margin-top: 12px; }
+@media (max-width: 800px) {
+  main { padding: 12px; }
+  #workspace { grid-template-columns: minmax(0, 1fr); }
+  table { table-layout: fixed; }
+  th, td { overflow-wrap: anywhere; }
+  thead th:first-child { width: 36%; }
+}

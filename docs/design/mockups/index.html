@@ -1,50 +1,50 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="hydroflow:lignes" content="F-STU-001 F-PRJ-003 F-DIS-001">
-<meta name="hydroflow:parcours" content="P1 étape 1">
-<title>Accueil · Structure du studio</title>
+<meta name="hydroflow:parcours" content="P1 step 1">
+<title>Home · Studio layout</title>
 <link rel="stylesheet" href="structure.css">
 <script defer src="structure.js"></script>
 </head>
 <body>
-<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
-<nav aria-label="Écrans du studio">
-<a aria-current="page" href="index.html">01 &nbsp; Accueil</a>
+<header><strong>Arvenne Valley · Dam-break wave</strong><span>Mockup, fictional data</span></header>
+<nav aria-label="Studio screens">
+<a aria-current="page" href="index.html">01 &nbsp; Home</a>
 <a href="terrain.html">02 &nbsp; Terrain</a>
-<a href="checks.html">03 &nbsp; Contrôle</a>
-<a href="queue.html">04 &nbsp; File des calculs</a>
-<a href="results.html">05 &nbsp; Résultats</a>
-<a href="compare.html">06 &nbsp; Variantes</a>
-<a href="evidence.html">07 &nbsp; Qualité et limites</a>
-<a href="local.html">08 &nbsp; Scène locale</a>
-<a href="plan.html">09 &nbsp; Vue plane légère</a>
+<a href="checks.html">03 &nbsp; Checks</a>
+<a href="queue.html">04 &nbsp; Run queue</a>
+<a href="results.html">05 &nbsp; Results</a>
+<a href="compare.html">06 &nbsp; Variants</a>
+<a href="evidence.html">07 &nbsp; Quality and limits</a>
+<a href="local.html">08 &nbsp; Local 3D scene</a>
+<a href="plan.html">09 &nbsp; Lightweight Plan</a>
 </nav>
 <main>
-<div class="bar"><strong>01 / 09 · Accueil</strong>
-<label>État à examiner <select>
-<option>Vue de référence</option>
-<option data-text="Aucune étude récente. Ouvrir un fichier, choisir un exemple ou créer une étude.">Vide</option>
-<option data-text="Lecture des études récentes. Vous pouvez déjà choisir un exemple.">Chargement</option>
-<option data-text="Le calcul A est interrompu. Seuls les instants enregistrés restent consultables.">Partiel</option>
-<option data-text="Impossible de lire val-arvenne.etude.toml. Le fichier ne contient aucune zone de calcul. Ouvrir un autre fichier ou délimiter une zone.">Échec</option>
-<option data-text="Le résultat A ne converge pas. Consulter le diagnostic avant toute lecture.">Non convergé</option>
-<option data-text="Service de relief indisponible. L’exemple synthétique reste accessible.">Hors ligne</option>
+<div class="bar"><strong>01 / 09 · Home</strong>
+<label>Inspect state <select>
+<option>Reference view</option>
+<option data-text="No recent studies. Open a file, choose an example or create a study.">Empty</option>
+<option data-text="Loading recent studies. You can already choose an example.">Loading</option>
+<option data-text="Run A stopped early. Only recorded times are available.">Partial</option>
+<option data-text="Cannot read val-arvenne.etude.toml. The study has no simulation area. Open another file or draw the boundary.">Failed</option>
+<option data-text="Run A did not converge. Inspect the diagnostics before using its results.">Not converged</option>
+<option data-text="Terrain service unavailable. The synthetic example remains available.">Offline</option>
 </select></label></div>
-<h1>Comment démarrer une étude ?</h1>
+<h1>How should I start a study?</h1>
 <aside aria-live="polite" hidden></aside>
 <div id="reference">
-<section><h2>Ouvrir une étude</h2><p>Reprendre le Val d’Arvenne et consulter les calculs enregistrés.</p></section>
-<section><h2>Choisir un exemple</h2><p>Onde de rupture sur terrain synthétique, disponible hors ligne. Le second exemple utilise des données publiques.</p></section>
-<section><h2>Créer une étude</h2><p>Délimiter une emprise, importer un terrain et choisir les conditions.</p></section>
+<section><h2>Open a study</h2><p>Reopen a saved Arvenne Valley study and inspect its run history.</p></section>
+<section><h2>Choose an example</h2><p>A dam break on synthetic terrain works offline. A second example uses public data.</p></section>
+<section><h2>Create a study</h2><p>Draw a boundary, import terrain and set the flow conditions.</p></section>
 <div class="actions">
-<a href="checks.html">Ouvrir l’exemple</a>
-<a href="terrain.html">Créer une étude</a>
-<a href="queue.html">Ouvrir l’étude</a>
+<a href="queue.html">Reopen saved Arvenne study</a>
+<a href="checks.html">Open offline dam-break example</a>
+<a href="terrain.html">Create a study</a>
 </div></div>
-<footer>Structure de lecture seule · P1 étape 1<br>F-STU-001 F-PRJ-003 F-DIS-001</footer>
+<footer>Read-only layout · P1 step 1<br>F-STU-001 F-PRJ-003 F-DIS-001</footer>
 </main>
 </body>
 </html>

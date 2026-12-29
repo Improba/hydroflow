@@ -1,20 +1,41 @@
-# Maquettes du studio
+# Studio mockups
 
-[Ouvrir la structure des neuf écrans](index.html) dans un navigateur local avec JavaScript activé.
-Aucun serveur, téléchargement ni calcul. Choisir un écran dans le plan de gauche, puis un
-état à examiner. Les actions relient les étapes et ne modifient aucun fichier d’étude.
+Open [the nine-screen layout](index.html) locally in a browser with JavaScript enabled.
+No server, installation, download or calculation is required. Choose a screen from the
+study menu, then inspect one of its six states. Actions link stages without modifying a study.
 
-Cette première structure illustre les [parcours](../journeys.md) et les
-[principes d’interface](../principles.md) sur une étude fictive. Les emplacements des
-cartes, courbes et diagnostics décrivent ce que le studio devra afficher. Aucun résultat
-n’est fourni. Le choix de la direction visuelle reste ouvert. Le détail des écrans,
-la confrontation au champ réel et les revues sont décrits dans le
-[plan produit](../../plans/r0-produit.md).
+The layout follows the [reference journeys](../journeys.md) and [interface principles](../principles.md).
+The fictional example shows a bridge series and describes the map and diagnostics.
+The [review](../../../validation/reports/gates/r0/usage/README.md) leaves applicability at the bridge unresolved.
+The [product plan](../../plans/r0-produit.md) describes the detailed mockups, review and real field trial.
 
-Chaque page porte dans son en-tête deux balises `meta` que vérifie
-[`scripts/check_docs.py`](../../../scripts/check_docs.py).
+The [interactive Reyran field](field/README.md) adds the local R-D3 trial. Its loopback
+server opens the real terrain extract and recorded 2D results together with synchronized
+uPlot charts.
 
-- `hydroflow:lignes` cite les identifiants du [catalogue](../../PRODUCT.md), séparés par des espaces.
-- `hydroflow:parcours` cite les étapes, par exemple `P1 étape 5, P2 étape 9`.
+## Instrument and Relief
 
-Une ligne à l’étude peut avoir une maquette. Elle conserve son statut.
+Instrument provides a stable study menu, readings and diagnostics. Relief adds a terrain
+view of the same 2D calculation. Results, comparison and the lightweight screen let the
+reader switch manually between Plan and Relief. Plan opens first on a fresh page.
+The view choice persists where the browser allows session storage. The calculation
+and its limits remain the same. The separate local 3D scene represents a different study.
+
+## References
+
+The documentation checker in [check_docs.py](../../../scripts/check_docs.py) reads two
+`meta` entries in every HTML header. The existing keys remain stable across languages.
+
+- `hydroflow:lignes` lists [catalogue](../../PRODUCT.md) identifiers separated by spaces.
+- `hydroflow:parcours` lists steps, for example `P1 step 5, P2 step 9`.
+
+A mockup may explore a feature under consideration. Its status stays in the catalogue.
+
+## Fictional bridge readings
+
+The [bridge series](bridge.csv) contains all 181 one-minute samples from probe P1 in
+the original Instrument and Relief design kit for each Arvenne scenario. The graph
+and peak labels use the stored samples. Compute differences before rounding.
+The two scenarios change both reservoir elevation and inflow. They are separate
+from the future D2 usability fixture, which changes only the inflow, and from the
+[Reyran field trial](field/README.md). No sample is an engineering result.

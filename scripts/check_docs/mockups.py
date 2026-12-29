@@ -1,4 +1,4 @@
-"""Contrôle des métadonnées des pages de maquette."""
+"""Check catalogue and journey references on every mockup page."""
 
 import re
 from collections import defaultdict
@@ -9,7 +9,7 @@ from . import markdown
 
 PAGES = PurePosixPath("docs/design/mockups")
 JOURNEYS = PAGES.parent / "journeys.md"
-STEP = re.compile(r"(P[1-9][0-9]*) étape ([1-9][0-9]*)")
+STEP = re.compile(r"(P[1-9][0-9]*) step ([1-9][0-9]*)")
 
 
 class Metadata(HTMLParser):
@@ -33,7 +33,7 @@ class Metadata(HTMLParser):
 
 
 def steps(content):
-    """Répertorier les étapes numérotées sous chaque titre de parcours."""
+    """Collect numbered steps under each journey heading."""
     current = None
     for line in markdown.prepare(content).splitlines():
         if line.startswith("## "):
@@ -51,17 +51,17 @@ def check(repository, identifiers):
         tags = Metadata(content or "").values
         features = tags["hydroflow:lignes"]
         if len(features) != 1 or not features[0].strip():
-            yield f"{path}: renvoi au catalogue absent ou multiple"
+            yield f"{path}: missing or repeated catalogue reference"
         else:
             for identifier in features[0].split():
                 if identifier not in identifiers:
-                    yield f"{path}: ligne de catalogue invalide : {identifier}"
+                    yield f"{path}: invalid catalogue entry {identifier}"
 
         routes = tags["hydroflow:parcours"]
         if len(routes) != 1 or not routes[0].strip():
-            yield f"{path}: renvoi à un parcours absent ou multiple"
+            yield f"{path}: missing or repeated journey reference"
         else:
             for item in routes[0].split(","):
                 match = STEP.fullmatch(item.strip())
                 if not match or match.groups() not in known:
-                    yield f"{path}: étape de parcours inconnue : {item.strip()}"
+                    yield f"{path}: unknown journey step {item.strip()}"
