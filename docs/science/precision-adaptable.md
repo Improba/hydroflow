@@ -258,9 +258,16 @@ between Plan and Relief never enters that sequence.
    at kH = 3 but leaves a backward packet at 16.61% of incident RMS amplitude.
    Test phase, gain and backward amplitude separately over the proposed schedule.
 
-These are two rejection tests with different units and assumptions. Neither
-converts a local flux loss into an arrival-time bound. Next test an interface
-that moves through a wave packet against a uniform detailed calculation.
+4. Test interface motion explicitly. The [moving-face experiment](../../validation/reports/gates/r0/moving-interface/README.md)
+   uses a linear two-speed surrogate. In this example the magnitude of the
+   reflected elevation triples when the interface approaches at half the
+   incident wave speed. Check the flux relative to the moving face. A fixed-face
+   law loses two thirds of the signed incident volume in the receding case,
+   despite an exact momentum budget.
+
+These tests use different units and assumptions. None converts a local flux
+loss into an arrival-time bound. Next compare a moving interface in a dispersive
+multilayer wave packet against a uniform detailed calculation.
 Record its speed, exchange of mass and momentum, phase and reflected energy.
 Keep the detailed representation wherever the requested output lacks a
 defensible estimate. An engineering accuracy guarantee remains open.
