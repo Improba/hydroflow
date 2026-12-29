@@ -41,6 +41,7 @@ que résume la feuille de route.
 - [0002. Limite de longueur](architecture/adr/0002-limite-de-longueur.md)
 - [0003. Nommage technique](architecture/adr/0003-nommage-technique.md)
 - [0004. Étiquette du projet](architecture/adr/0004-etiquette-du-projet.md)
+- [Budgets de CI](architecture/adr/budgets-ci.md)
 
 ## Tenir la documentation
 

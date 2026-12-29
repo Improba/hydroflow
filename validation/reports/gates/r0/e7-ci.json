@@ -1,0 +1,309 @@
+{
+ "essai": "E7",
+ "date": "2026-12-29",
+ "unites": "secondes entières de l'API pour les jobs et les étapes",
+ "machine": {
+  "etiquette": "ubuntu-latest",
+  "depot": "privé",
+  "cpu": [
+   "AMD EPYC 7763 64-Core Processor",
+   "AMD EPYC 9V45 96-Core Processor",
+   "AMD EPYC 9V74 80-Core Processor",
+   "INTEL(R) XEON(R) PLATINUM 8573C",
+   "Intel(R) Xeon(R) 6973P-C",
+   "Intel(R) Xeon(R) 6975P-C"
+  ],
+  "coeurs": [
+   "2"
+  ],
+  "memoire_mo": [
+   "7775",
+   "7930",
+   "7931"
+  ],
+  "disque_libre": [
+   "14G",
+   "17G"
+  ],
+  "image": [
+   "ubuntu26 20261214.36.1"
+  ],
+  "arch": [
+   "x86_64"
+  ]
+ },
+ "jobs": {
+  "front": {
+   "chaud": {"duree_s": {"valeurs": [19.0, 23.0, 21.0, 20.0], "mediane": 20.5, "min": 19.0, "max": 23.0}, "etapes_s": {"Set up job": {"valeurs": [2.0, 1.0, 1.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 2.0}, "Run actions/checkout": {"valeurs": [1.0, 1.0, 1.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Node": {"valeurs": [3.0, 2.0, 2.0, 1.0], "mediane": 2.0, "min": 1.0, "max": 3.0}, "Cache npm": {"valeurs": [1.0, 2.0, 1.0, 2.0], "mediane": 1.5, "min": 1.0, "max": 2.0}, "Installation": {"valeurs": [4.0, 5.0, 4.0, 5.0], "mediane": 4.5, "min": 4.0, "max": 5.0}, "Lint": {"valeurs": [1.0, 0.0, 0.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}, "Types": {"valeurs": [1.0, 1.0, 2.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 2.0}, "Tests": {"valeurs": [2.0, 5.0, 4.0, 4.0], "mediane": 4.0, "min": 2.0, "max": 5.0}, "Construction": {"valeurs": [1.0, 2.0, 2.0, 3.0], "mediane": 2.0, "min": 1.0, "max": 3.0}, "Post Cache npm": {"valeurs": [1.0, 0.0, 0.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}, "Post Node": {"valeurs": [0.0, 1.0, 1.0, 0.0], "mediane": 0.5, "min": 0.0, "max": 1.0}, "Complete job": {"valeurs": [0.0, 0.0, 0.0, 1.0], "mediane": 0.0, "min": 0.0, "max": 1.0}}},
+   "froid": {"duree_s": {"valeurs": [24.0, 18.0, 23.0], "mediane": 23.0, "min": 18.0, "max": 24.0}, "etapes_s": {"Set up job": {"valeurs": [1.0, 2.0, 2.0], "mediane": 2.0, "min": 1.0, "max": 2.0}, "Run actions/checkout": {"valeurs": [1.0, 1.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Node": {"valeurs": [1.0, 0.0, 1.0], "mediane": 1.0, "min": 0.0, "max": 1.0}, "Cache npm": {"valeurs": [0.0, 1.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}, "Installation": {"valeurs": [7.0, 3.0, 5.0], "mediane": 5.0, "min": 3.0, "max": 7.0}, "Lint": {"valeurs": [0.0, 1.0, 1.0], "mediane": 1.0, "min": 0.0, "max": 1.0}, "Types": {"valeurs": [2.0, 1.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 2.0}, "Tests": {"valeurs": [4.0, 2.0, 4.0], "mediane": 4.0, "min": 2.0, "max": 4.0}, "Construction": {"valeurs": [2.0, 1.0, 2.0], "mediane": 2.0, "min": 1.0, "max": 2.0}, "Post Cache npm": {"valeurs": [3.0, 2.0, 3.0], "mediane": 3.0, "min": 2.0, "max": 3.0}, "Post Node": {"valeurs": [0.0, 1.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}, "Post Run actions/checkout": {"valeurs": [1.0, 0.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}}}
+  },
+  "hygiene": {
+   "chaud": {"duree_s": {"valeurs": [6.0, 6.0, 8.0], "mediane": 6.0, "min": 6.0, "max": 8.0}, "etapes_s": {"Set up job": {"valeurs": [1.0, 0.0, 2.0], "mediane": 1.0, "min": 0.0, "max": 2.0}, "Run actions/checkout": {"valeurs": [1.0, 1.0, 2.0], "mediane": 1.0, "min": 1.0, "max": 2.0}, "Post Run actions/checkout": {"valeurs": [0.0, 1.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}}},
+   "froid": {"duree_s": {"valeurs": [6.0, 6.0, 7.0], "mediane": 6.0, "min": 6.0, "max": 7.0}, "etapes_s": {"Set up job": {"valeurs": [1.0, 2.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 2.0}, "Run actions/checkout": {"valeurs": [1.0, 1.0, 2.0], "mediane": 1.0, "min": 1.0, "max": 2.0}, "Machine": {"valeurs": [0.0, 1.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}}},
+   "partiel": {"duree_s": {"valeurs": [6.0], "mediane": 6.0, "min": 6.0, "max": 6.0}, "etapes_s": {"Set up job": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Run actions/checkout": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}}}
+  },
+  "rechauffage": {
+   "froid": {"duree_s": {"valeurs": [189.0], "mediane": 189.0, "min": 189.0, "max": 189.0}, "etapes_s": {"Set up job": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Run actions/checkout": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Machine": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Chaîne Rust": {"valeurs": [10.0], "mediane": 10.0, "min": 10.0, "max": 10.0}, "Cache Cargo": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Clippy": {"valeurs": [81.0], "mediane": 81.0, "min": 81.0, "max": 81.0}, "Compilation des tests": {"valeurs": [83.0], "mediane": 83.0, "min": 83.0, "max": 83.0}, "Post Cache Cargo": {"valeurs": [8.0], "mediane": 8.0, "min": 8.0, "max": 8.0}}, "target_mo": [898]}
+  },
+  "rust": {
+   "chaud": {"duree_s": {"valeurs": [39.0, 40.0, 37.0], "mediane": 39.0, "min": 37.0, "max": 40.0}, "etapes_s": {"Set up job": {"valeurs": [1.0, 1.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Run actions/checkout": {"valeurs": [1.0, 2.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 2.0}, "Chaîne Rust": {"valeurs": [10.0, 10.0, 10.0], "mediane": 10.0, "min": 10.0, "max": 10.0}, "Cache Cargo": {"valeurs": [6.0, 9.0, 8.0], "mediane": 8.0, "min": 6.0, "max": 9.0}, "Format": {"valeurs": [0.0, 0.0, 1.0], "mediane": 0.0, "min": 0.0, "max": 1.0}, "Clippy": {"valeurs": [4.0, 3.0, 4.0], "mediane": 4.0, "min": 3.0, "max": 4.0}, "Compilation des tests": {"valeurs": [13.0, 10.0, 8.0], "mediane": 10.0, "min": 8.0, "max": 13.0}, "Tests": {"valeurs": [1.0, 1.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Taille": {"valeurs": [0.0, 1.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}, "Post Run actions/checkout": {"valeurs": [1.0, 0.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}}, "target_mo": [898, 898, 898]},
+   "froid": {"duree_s": {"valeurs": [182.0, 172.0, 136.0], "mediane": 172.0, "min": 136.0, "max": 182.0}, "etapes_s": {"Set up job": {"valeurs": [0.0, 1.0, 2.0], "mediane": 1.0, "min": 0.0, "max": 2.0}, "Run actions/checkout": {"valeurs": [1.0, 1.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Chaîne Rust": {"valeurs": [10.0, 12.0, 9.0], "mediane": 10.0, "min": 9.0, "max": 12.0}, "Cache Cargo": {"valeurs": [1.0, 0.0, 1.0], "mediane": 1.0, "min": 0.0, "max": 1.0}, "Clippy": {"valeurs": [78.0, 73.0, 55.0], "mediane": 73.0, "min": 55.0, "max": 78.0}, "Compilation des tests": {"valeurs": [80.0, 75.0, 57.0], "mediane": 75.0, "min": 57.0, "max": 80.0}, "Tests": {"valeurs": [0.0, 1.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}, "Post Cache Cargo": {"valeurs": [10.0, 7.0, 7.0], "mediane": 7.0, "min": 7.0, "max": 10.0}}, "target_mo": [897, 897, 897]},
+   "partiel": {"duree_s": {"valeurs": [63.0], "mediane": 63.0, "min": 63.0, "max": 63.0}, "etapes_s": {"Set up job": {"valeurs": [2.0], "mediane": 2.0, "min": 2.0, "max": 2.0}, "Run actions/checkout": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Chaîne Rust": {"valeurs": [10.0], "mediane": 10.0, "min": 10.0, "max": 10.0}, "Cache Cargo": {"valeurs": [7.0], "mediane": 7.0, "min": 7.0, "max": 7.0}, "Clippy": {"valeurs": [11.0], "mediane": 11.0, "min": 11.0, "max": 11.0}, "Compilation des tests": {"valeurs": [24.0], "mediane": 24.0, "min": 24.0, "max": 24.0}, "Taille": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Post Cache Cargo": {"valeurs": [6.0], "mediane": 6.0, "min": 6.0, "max": 6.0}}, "target_mo": [1005]}
+  },
+  "rust-apres-rechauffage": {
+   "chaud": {"duree_s": {"valeurs": [37.0], "mediane": 37.0, "min": 37.0, "max": 37.0}, "etapes_s": {"Set up job": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Run actions/checkout": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Chaîne Rust": {"valeurs": [10.0], "mediane": 10.0, "min": 10.0, "max": 10.0}, "Cache Cargo": {"valeurs": [6.0], "mediane": 6.0, "min": 6.0, "max": 6.0}, "Clippy": {"valeurs": [3.0], "mediane": 3.0, "min": 3.0, "max": 3.0}, "Compilation des tests": {"valeurs": [13.0], "mediane": 13.0, "min": 13.0, "max": 13.0}, "Post Run actions/checkout": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}}, "target_mo": [898]}
+  },
+  "rust-sans-archive": {
+   "froid": {"duree_s": {"valeurs": [116.0], "mediane": 116.0, "min": 116.0, "max": 116.0}, "etapes_s": {"Set up job": {"valeurs": [2.0], "mediane": 2.0, "min": 2.0, "max": 2.0}, "Run actions/checkout": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Chaîne Rust": {"valeurs": [11.0], "mediane": 11.0, "min": 11.0, "max": 11.0}, "Cache Cargo": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Clippy": {"valeurs": [46.0], "mediane": 46.0, "min": 46.0, "max": 46.0}, "Compilation des tests": {"valeurs": [46.0], "mediane": 46.0, "min": 46.0, "max": 46.0}, "Post Cache Cargo": {"valeurs": [6.0], "mediane": 6.0, "min": 6.0, "max": 6.0}, "Complete job": {"valeurs": [1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}}, "target_mo": [466]}
+  },
+  "rust-temoin": {
+   "chaud": {"duree_s": {"valeurs": [61.0, 54.0, 49.0], "mediane": 54.0, "min": 49.0, "max": 61.0}, "etapes_s": {"Set up job": {"valeurs": [2.0, 2.0, 1.0], "mediane": 2.0, "min": 1.0, "max": 2.0}, "Run actions/checkout": {"valeurs": [2.0, 1.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 2.0}, "Chaîne Rust": {"valeurs": [10.0, 10.0, 10.0], "mediane": 10.0, "min": 10.0, "max": 10.0}, "Cache Cargo": {"valeurs": [16.0, 14.0, 12.0], "mediane": 14.0, "min": 12.0, "max": 16.0}, "Clippy": {"valeurs": [6.0, 4.0, 4.0], "mediane": 4.0, "min": 4.0, "max": 6.0}, "Compilation des tests": {"valeurs": [20.0, 17.0, 17.0], "mediane": 17.0, "min": 17.0, "max": 20.0}, "Tests": {"valeurs": [0.0, 1.0, 1.0], "mediane": 1.0, "min": 0.0, "max": 1.0}, "Installation de nextest": {"valeurs": [1.0, 0.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}, "Tests avec nextest": {"valeurs": [0.0, 1.0, 1.0], "mediane": 1.0, "min": 0.0, "max": 1.0}, "Post Run actions/checkout": {"valeurs": [1.0, 0.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 1.0}}, "target_mo": [1809, 1809, 1809]},
+   "froid": {"duree_s": {"valeurs": [164.0, 167.0, 220.0], "mediane": 167.0, "min": 164.0, "max": 220.0}, "etapes_s": {"Set up job": {"valeurs": [1.0, 1.0, 1.0], "mediane": 1.0, "min": 1.0, "max": 1.0}, "Run actions/checkout": {"valeurs": [1.0, 1.0, 3.0], "mediane": 1.0, "min": 1.0, "max": 3.0}, "Chaîne Rust": {"valeurs": [10.0, 10.0, 9.0], "mediane": 10.0, "min": 9.0, "max": 10.0}, "Cache Cargo": {"valeurs": [0.0, 0.0, 1.0], "mediane": 0.0, "min": 0.0, "max": 1.0}, "Clippy": {"valeurs": [60.0, 61.0, 84.0], "mediane": 61.0, "min": 60.0, "max": 84.0}, "Compilation des tests": {"valeurs": [79.0, 80.0, 106.0], "mediane": 80.0, "min": 79.0, "max": 106.0}, "Tests": {"valeurs": [2.0, 0.0, 0.0], "mediane": 0.0, "min": 0.0, "max": 2.0}, "Installation de nextest": {"valeurs": [1.0, 1.0, 0.0], "mediane": 1.0, "min": 0.0, "max": 1.0}, "Tests avec nextest": {"valeurs": [0.0, 0.0, 1.0], "mediane": 0.0, "min": 0.0, "max": 1.0}, "Post Cache Cargo": {"valeurs": [8.0, 9.0, 11.0], "mediane": 9.0, "min": 8.0, "max": 11.0}}, "target_mo": [1808, 1809, 1808]}
+  }
+ },
+ "duree_job_rust_par_processeur_s": [
+  {
+   "job": "rust",
+   "etat": "chaud",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "valeurs": [39.0]
+  },
+  {
+   "job": "rust",
+   "etat": "chaud",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "valeurs": [37.0]
+  },
+  {
+   "job": "rust",
+   "etat": "chaud",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "valeurs": [40.0]
+  },
+  {
+   "job": "rust",
+   "etat": "froid",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "valeurs": [182.0]
+  },
+  {
+   "job": "rust",
+   "etat": "froid",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "valeurs": [172.0]
+  },
+  {
+   "job": "rust",
+   "etat": "froid",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "valeurs": [136.0]
+  },
+  {
+   "job": "rust",
+   "etat": "partiel",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "valeurs": [63.0]
+  },
+  {
+   "job": "rust-apres-rechauffage",
+   "etat": "chaud",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "valeurs": [37.0]
+  },
+  {
+   "job": "rust-sans-archive",
+   "etat": "froid",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "valeurs": [116.0]
+  },
+  {
+   "job": "rust-temoin",
+   "etat": "chaud",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "valeurs": [61.0]
+  },
+  {
+   "job": "rust-temoin",
+   "etat": "chaud",
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "valeurs": [54.0, 49.0]
+  },
+  {
+   "job": "rust-temoin",
+   "etat": "froid",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "valeurs": [220.0]
+  },
+  {
+   "job": "rust-temoin",
+   "etat": "froid",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "valeurs": [167.0]
+  },
+  {
+   "job": "rust-temoin",
+   "etat": "froid",
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "valeurs": [164.0]
+  }
+ ],
+ "passes": [
+  {
+   "etat": "froid",
+   "debut": "2026-12-29T16:15:17Z",
+   "tentative": 1,
+   "execution": 52561433720,
+   "conclusion": "success",
+   "jobs": {"hygiene": {"duree_s": 6.0, "cache": null, "attente_s": 8.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}, "rust": {"duree_s": 182.0, "cache": "absent", "attente_s": 8.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}, "rust-temoin": {"duree_s": 164.0, "cache": "absent", "attente_s": 7.0, "cpu": "Intel(R) Xeon(R) 6973P-C", "conclusion": "success"}, "front": {"duree_s": 24.0, "cache": "absent", "attente_s": 8.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}}
+  },
+  {
+   "etat": "chaud",
+   "debut": "2026-12-29T16:19:10Z",
+   "tentative": 2,
+   "execution": 52561433720,
+   "conclusion": "success",
+   "jobs": {"hygiene": {"duree_s": 6.0, "cache": null, "attente_s": 8.0, "cpu": "AMD EPYC 9V74 80-Core Processor", "conclusion": "success"}, "front": {"duree_s": 19.0, "cache": "exact", "attente_s": 7.0, "cpu": "AMD EPYC 9V45 96-Core Processor", "conclusion": "success"}, "rust": {"duree_s": 39.0, "cache": "exact", "attente_s": 8.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}, "rust-temoin": {"duree_s": 61.0, "cache": "exact", "attente_s": 8.0, "cpu": "AMD EPYC 9V45 96-Core Processor", "conclusion": "success"}}
+  },
+  {
+   "etat": "froid",
+   "debut": "2026-12-29T16:20:31Z",
+   "tentative": 3,
+   "execution": 52561433720,
+   "conclusion": "success",
+   "jobs": {"rust": {"duree_s": 172.0, "cache": "absent", "attente_s": 8.0, "cpu": "INTEL(R) XEON(R) PLATINUM 8573C", "conclusion": "success"}, "front": {"duree_s": 18.0, "cache": "absent", "attente_s": 7.0, "cpu": "AMD EPYC 9V45 96-Core Processor", "conclusion": "success"}, "hygiene": {"duree_s": 6.0, "cache": null, "attente_s": 15.0, "cpu": "Intel(R) Xeon(R) 6975P-C", "conclusion": "success"}, "rust-temoin": {"duree_s": 167.0, "cache": "absent", "attente_s": 9.0, "cpu": "AMD EPYC 9V74 80-Core Processor", "conclusion": "success"}}
+  },
+  {
+   "etat": "chaud",
+   "debut": "2026-12-29T16:23:48Z",
+   "tentative": 4,
+   "execution": 52561433720,
+   "conclusion": "success",
+   "jobs": {"rust-temoin": {"duree_s": 54.0, "cache": "exact", "attente_s": 7.0, "cpu": "Intel(R) Xeon(R) 6973P-C", "conclusion": "success"}, "rust": {"duree_s": 40.0, "cache": "exact", "attente_s": 7.0, "cpu": "AMD EPYC 9V74 80-Core Processor", "conclusion": "success"}, "hygiene": {"duree_s": 6.0, "cache": null, "attente_s": 8.0, "cpu": "AMD EPYC 9V74 80-Core Processor", "conclusion": "success"}, "front": {"duree_s": 23.0, "cache": "exact", "attente_s": 8.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}}
+  },
+  {
+   "etat": "froid",
+   "debut": "2026-12-29T16:25:17Z",
+   "tentative": 5,
+   "execution": 52561433720,
+   "conclusion": "success",
+   "jobs": {"front": {"duree_s": 23.0, "cache": "absent", "attente_s": 9.0, "cpu": "INTEL(R) XEON(R) PLATINUM 8573C", "conclusion": "success"}, "hygiene": {"duree_s": 7.0, "cache": null, "attente_s": 9.0, "cpu": "AMD EPYC 9V74 80-Core Processor", "conclusion": "success"}, "rust": {"duree_s": 136.0, "cache": "absent", "attente_s": 8.0, "cpu": "Intel(R) Xeon(R) 6975P-C", "conclusion": "success"}, "rust-temoin": {"duree_s": 220.0, "cache": "absent", "attente_s": 11.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}}
+  },
+  {
+   "etat": "chaud",
+   "debut": "2026-12-29T16:29:26Z",
+   "tentative": 6,
+   "execution": 52561433720,
+   "conclusion": "success",
+   "jobs": {"rust-temoin": {"duree_s": 49.0, "cache": "exact", "attente_s": 8.0, "cpu": "Intel(R) Xeon(R) 6973P-C", "conclusion": "success"}, "front": {"duree_s": 21.0, "cache": "exact", "attente_s": 9.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}, "hygiene": {"duree_s": 8.0, "cache": null, "attente_s": 19.0, "cpu": "Intel(R) Xeon(R) 6975P-C", "conclusion": "success"}, "rust": {"duree_s": 37.0, "cache": "exact", "attente_s": 7.0, "cpu": "AMD EPYC 9V45 96-Core Processor", "conclusion": "success"}}
+  },
+  {
+   "etat": "partiel",
+   "debut": "2026-12-29T16:31:29Z",
+   "tentative": 1,
+   "execution": 52564474737,
+   "conclusion": "success",
+   "jobs": {"front": {"duree_s": 20.0, "cache": "exact", "attente_s": 8.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}, "hygiene": {"duree_s": 6.0, "cache": null, "attente_s": 8.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}, "rust-sans-archive": {"duree_s": 116.0, "cache": "absent", "attente_s": 8.0, "cpu": "INTEL(R) XEON(R) PLATINUM 8573C", "conclusion": "success"}, "rust": {"duree_s": 63.0, "cache": "partiel", "attente_s": 8.0, "cpu": "AMD EPYC 9V74 80-Core Processor", "conclusion": "success"}}
+  },
+  {
+   "etat": "chaud",
+   "debut": "2026-12-29T16:35:18Z",
+   "tentative": 1,
+   "execution": 52565187077,
+   "conclusion": "success",
+   "jobs": {"rechauffage": {"duree_s": 189.0, "cache": "absent", "attente_s": 8.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}, "rust-apres-rechauffage": {"duree_s": 37.0, "cache": "exact", "attente_s": 8.0, "cpu": "AMD EPYC 7763 64-Core Processor", "conclusion": "success"}}
+  }
+ ],
+ "caches": [
+  {
+   "date": "2026-12-29T16:18:40+00:00",
+   "entrees": [{"cle": "e7-rust-rust-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 266753733, "cree": "2026-12-29T16:18:27.174709Z"}, {"cle": "e7-rust-rust-temoin-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 369041468, "cree": "2026-12-29T16:18:08.162422Z"}, {"cle": "e7-npm-6379b094c23fe3c5245a5ea52f9ad3993159440a6d90b82b6ff05ef1ea658bd7", "ref": "refs/heads/essai/e7-ci", "octets": 108410960, "cree": "2026-12-29T16:15:48.329445Z"}]
+  },
+  {
+   "date": "2026-12-29T16:20:28+00:00",
+   "entrees": [{"cle": "e7-rust-rust-temoin-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 369041468, "cree": "2026-12-29T16:18:08.162422Z"}, {"cle": "e7-rust-rust-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 266753733, "cree": "2026-12-29T16:18:27.174709Z"}, {"cle": "e7-npm-6379b094c23fe3c5245a5ea52f9ad3993159440a6d90b82b6ff05ef1ea658bd7", "ref": "refs/heads/essai/e7-ci", "octets": 108410960, "cree": "2026-12-29T16:15:48.329445Z"}]
+  },
+  {
+   "date": "2026-12-29T16:23:47+00:00",
+   "entrees": [{"cle": "e7-rust-rust-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 266762305, "cree": "2026-12-29T16:23:33.500036Z"}, {"cle": "e7-rust-rust-temoin-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 369015872, "cree": "2026-12-29T16:23:27.410726Z"}, {"cle": "e7-npm-6379b094c23fe3c5245a5ea52f9ad3993159440a6d90b82b6ff05ef1ea658bd7", "ref": "refs/heads/essai/e7-ci", "octets": 108410069, "cree": "2026-12-29T16:20:56.948699Z"}]
+  },
+  {
+   "date": "2026-12-29T16:25:13+00:00",
+   "entrees": [{"cle": "e7-rust-rust-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 266762305, "cree": "2026-12-29T16:23:33.500036Z"}, {"cle": "e7-rust-rust-temoin-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 369015872, "cree": "2026-12-29T16:23:27.410726Z"}, {"cle": "e7-npm-6379b094c23fe3c5245a5ea52f9ad3993159440a6d90b82b6ff05ef1ea658bd7", "ref": "refs/heads/essai/e7-ci", "octets": 108410069, "cree": "2026-12-29T16:20:56.948699Z"}]
+  },
+  {
+   "date": "2026-12-29T16:29:24+00:00",
+   "entrees": [{"cle": "e7-rust-rust-temoin-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 369024980, "cree": "2026-12-29T16:29:07.061688Z"}, {"cle": "e7-rust-rust-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 266888980, "cree": "2026-12-29T16:27:40.510296Z"}, {"cle": "e7-npm-6379b094c23fe3c5245a5ea52f9ad3993159440a6d90b82b6ff05ef1ea658bd7", "ref": "refs/heads/essai/e7-ci", "octets": 108410423, "cree": "2026-12-29T16:25:49.005605Z"}]
+  },
+  {
+   "date": "2026-12-29T16:30:39+00:00",
+   "entrees": [{"cle": "e7-rust-rust-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 266888980, "cree": "2026-12-29T16:27:40.510296Z"}, {"cle": "e7-rust-rust-temoin-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 369024980, "cree": "2026-12-29T16:29:07.061688Z"}, {"cle": "e7-npm-6379b094c23fe3c5245a5ea52f9ad3993159440a6d90b82b6ff05ef1ea658bd7", "ref": "refs/heads/essai/e7-ci", "octets": 108410423, "cree": "2026-12-29T16:25:49.005605Z"}]
+  },
+  {
+   "date": "2026-12-29T16:33:50+00:00",
+   "entrees": [{"cle": "e7-rust-rust-sans-archive-Linux-x64-a7cf0627-f2d8a2e8", "ref": "refs/heads/essai/e7-ci", "octets": 164125774, "cree": "2026-12-29T16:33:32.658676Z"}, {"cle": "e7-rust-rust-Linux-x64-a7cf0627-f2d8a2e8", "ref": "refs/heads/essai/e7-ci", "octets": 293958365, "cree": "2026-12-29T16:32:40.099207Z"}, {"cle": "e7-rust-rust-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 266888980, "cree": "2026-12-29T16:27:40.510296Z"}, {"cle": "e7-npm-6379b094c23fe3c5245a5ea52f9ad3993159440a6d90b82b6ff05ef1ea658bd7", "ref": "refs/heads/essai/e7-ci", "octets": 108410423, "cree": "2026-12-29T16:25:49.005605Z"}, {"cle": "e7-rust-rust-temoin-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 369024980, "cree": "2026-12-29T16:29:07.061688Z"}]
+  },
+  {
+   "date": "2026-12-29T16:39:28+00:00",
+   "entrees": [{"cle": "e7-rust-ci-Linux-x64-a7cf0627-f2d8a2e8", "ref": "refs/heads/essai/e7-ci", "octets": 266895655, "cree": "2026-12-29T16:38:34.439385Z"}, {"cle": "e7-rust-rust-sans-archive-Linux-x64-a7cf0627-f2d8a2e8", "ref": "refs/heads/essai/e7-ci", "octets": 164125774, "cree": "2026-12-29T16:33:32.658676Z"}, {"cle": "e7-rust-rust-Linux-x64-a7cf0627-f2d8a2e8", "ref": "refs/heads/essai/e7-ci", "octets": 293958365, "cree": "2026-12-29T16:32:40.099207Z"}, {"cle": "e7-rust-rust-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 266888980, "cree": "2026-12-29T16:27:40.510296Z"}, {"cle": "e7-npm-6379b094c23fe3c5245a5ea52f9ad3993159440a6d90b82b6ff05ef1ea658bd7", "ref": "refs/heads/essai/e7-ci", "octets": 108410423, "cree": "2026-12-29T16:25:49.005605Z"}, {"cle": "e7-rust-rust-temoin-Linux-x64-a7cf0627-7f81e5dd", "ref": "refs/heads/essai/e7-ci", "octets": 369024980, "cree": "2026-12-29T16:29:07.061688Z"}]
+  }
+ ],
+ "minutes_arrondies_par_job_total": 50,
+ "minutes_arrondies": "calculées depuis les durées de l'API, arrondies à la minute supérieure par job ; la facturation elle-même n'a pas été lue",
+ "reserves_sous_300_s": {
+  "rust": {
+   "max_froid_s": 182.0,
+   "reserve_s": 118.0
+  },
+  "rechauffage": {
+   "max_froid_s": 189.0,
+   "reserve_s": 111.0
+  }
+ },
+ "plan_des_passes": {
+  "tentatives_par_execution": [
+   {"execution": 52561433720, "tentatives": [1, 2, 3, 4, 5, 6]},
+   {"execution": 52564474737, "tentatives": [1]},
+   {"execution": 52565187077, "tentatives": [1]}
+  ],
+  "note": "les passes froides et chaudes sont des relances d'une même exécution, sur un même commit"
+ },
+ "non_mesure": [
+  "durée de bout en bout de la CI, attente des machines comprise",
+  "crédit de minutes restant et minutes facturées",
+  "job front sans cache npm",
+  "première PR après l'effacement du cache"
+ ],
+ "canari": {
+  "commit": "325bb58e92eb34ad0d25a2ab996c890f40a0471f",
+  "crates_du_projet": 4,
+  "paquets_rust_tiers": 253,
+  "source_rust": "Cargo.lock",
+  "paquets_npm": 197,
+  "source_npm": "front/package-lock.json"
+ },
+ "nettoyage": {
+  "outil": "première version de scripts/cleanup_github.py, avant relecture",
+  "supprimes": [
+   "cache GitHub e7-rust-ci-Linux-x64-a7cf0627-f2d8a2e8 (refs/heads/essai/e7-ci)",
+   "cache GitHub e7-rust-rust-sans-archive-Linux-x64-a7cf0627-f2d8a2e8 (refs/heads/essai/e7-ci)",
+   "cache GitHub e7-rust-rust-Linux-x64-a7cf0627-f2d8a2e8 (refs/heads/essai/e7-ci)",
+   "cache GitHub e7-rust-rust-Linux-x64-a7cf0627-7f81e5dd (refs/heads/essai/e7-ci)",
+   "cache GitHub e7-npm-6379b094c23fe3c5245a5ea52f9ad3993159440a6d90b82b6ff05ef1ea658bd7 (refs/heads/essai/e7-ci)",
+   "cache GitHub e7-rust-rust-temoin-Linux-x64-a7cf0627-7f81e5dd (refs/heads/essai/e7-ci)",
+   "branche d'essai GitHub essai/e7-ci"
+  ],
+  "conserves": [],
+  "bilan": "Candidats : 7, supprimés : 7, signalés : 0.",
+  "artefacts": 0
+ },
+ "cas_partiel": "uuid ajouté à une crate ; paquet déjà verrouillé, donc cas le plus léger",
+ "mesures_locales": {
+  "editeur_de_liens": {
+   "question": "rust-lld (défaut de Rust sur cette cible) contre GNU ld",
+   "unite": "ms",
+   "valeurs": {"lld": [249, 454, 536], "bfd": [190, 692, 752]},
+   "charge_1min": 16.48,
+   "conclusion": "passe perturbée par la charge, non concluante"
+  }
+ }
+}
