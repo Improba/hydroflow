@@ -4,7 +4,7 @@ use hydroflow_model::hydraulic::{Boundaries, Boundary, HydraulicStudy};
 
 use crate::Real;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Axis {
     X,
     Y,
@@ -82,6 +82,7 @@ impl State {
 }
 
 pub(super) struct Grid<'a> {
+    pub repeated: Option<Axis>,
     pub nx: usize,
     pub ny: usize,
     pub dx: Real,
@@ -93,6 +94,7 @@ pub(super) struct Grid<'a> {
 impl<'a> Grid<'a> {
     pub fn new(input: &'a HydraulicStudy) -> Self {
         Self {
+            repeated: None,
             nx: input.nx,
             ny: input.ny,
             dx: input.dx,

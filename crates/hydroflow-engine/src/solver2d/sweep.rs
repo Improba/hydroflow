@@ -50,7 +50,7 @@ impl Sweep {
     ) -> Result<(), String> {
         let axis = self.axis;
         let [low, high] = grid.sides(axis);
-        for i in grid.blocks().flatten() {
+        for i in grid.face_cells(axis) {
             let (pos, len, stride) = grid.line(i, axis);
             let [lo, hi] = grid.faces(i, axis);
             let here = state.cell(i);
@@ -84,6 +84,16 @@ impl Sweep {
             self.store(hi, flow);
             if pos + 1 == len && matches!(high, Boundary::Periodic { .. }) {
                 self.store(grid.faces(i - pos * stride, axis)[0], flow);
+            }
+        }
+        if let Some(repeated) = grid.repeated {
+            for field in [
+                &mut self.mass,
+                &mut self.normal_left,
+                &mut self.normal_right,
+                &mut self.tangent,
+            ] {
+                repeated.replicate(grid, field, Some(axis));
             }
         }
         Ok(())

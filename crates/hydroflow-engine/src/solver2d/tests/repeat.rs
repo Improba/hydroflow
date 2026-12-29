@@ -1,0 +1,166 @@
+use hydroflow_model::hydraulic::{
+    Boundaries, Boundary, HydraulicStudy, Manning, Roughness, Signal, Stop,
+};
+
+use super::{Axis, Grid, Real, State, basin};
+use crate::solver2d::run;
+
+/// Compare every observation and warning, including signed zeros and time bits.
+fn history<const REUSE: bool>(study: &HydraulicStudy) -> Vec<u64> {
+    let mut bits = Vec::new();
+    let balance = run::<REUSE>(study, |step, t, h, x, y| {
+        bits.extend([step, t.to_bits()]);
+        bits.extend(h.iter().chain(x).chain(y).map(|v| v.to_bits()));
+        Ok(())
+    })
+    .unwrap();
+    bits.extend([balance.inflow_m3, balance.outflow_m3, balance.backflow_m3].map(Real::to_bits));
+    for warning in [
+        balance.first_backflow_s,
+        balance.first_approximate_outflow_s,
+    ] {
+        bits.push(warning.map_or(u64::MAX, Real::to_bits));
+    }
+    bits
+}
+
+fn verify(study: &HydraulicStudy, expected: Option<Axis>) {
+    let n = study.resolved_manning().unwrap();
+    let mut grid = Grid::new(study);
+    grid.repeated = grid.find_repetition(&State::initial(study), n.as_deref());
+    assert_eq!(grid.repeated, expected);
+    if let Some(axis) = expected {
+        let lines = if axis == Axis::X { grid.ny } else { grid.nx };
+        assert_eq!(grid.representative_blocks().flatten().count(), lines);
+        assert_eq!(grid.face_cells(axis).count(), 2 * lines);
+    }
+    assert_eq!(history::<true>(study), history::<false>(study));
+}
+
+fn strip(axis: Axis, count: usize, len: usize) -> HydraulicStudy {
+    let mut study = match axis {
+        Axis::X => basin(count, len),
+        Axis::Y => basin(len, count),
+    };
+    study.dx = 0.75;
+    study.dy = 1.125;
+    study.stop = Stop::Steps(9);
+    let roughness = |n| Roughness {
+        n,
+        source: "Repeated strip unit test".into(),
+    };
+    let mut zone_ids = Vec::new();
+    for i in 0..count * len {
+        let j = if axis == Axis::X { i / count } else { i % len };
+        study.h[i] = ((j * 31 + 5) % 17) as Real / 16.0;
+        study.bed[i] = ((j * 13 + 3) % 19) as Real / 64.0;
+        let q = study.h[i] * ((j % 11) as Real - 5.0) / 8.0;
+        let zero = if j % 2 == 0 { -0.0 } else { 0.0 };
+        (study.qx[i], study.qy[i]) = if axis == Axis::X {
+            (zero, q)
+        } else {
+            (q, zero)
+        };
+        zone_ids.push(j % 2);
+    }
+    study.manning = Some(Manning {
+        default: roughness(0.0),
+        zones: vec![roughness(0.035)],
+        zone_ids,
+    });
+    study
+}
+
+#[test]
+fn repeated_uneven_strips_match_every_state_in_both_orientations() {
+    for axis in [Axis::X, Axis::Y] {
+        for (copies, len) in [(2, 11), (7, 47), (263, 3), (3, 263)] {
+            let mut s = strip(axis, copies, len);
+            verify(&s, Some(axis));
+            s.boundaries = Some(match axis {
+                Axis::X => Boundaries {
+                    south: Boundary::Outflow,
+                    north: Boundary::Outflow,
+                    ..Default::default()
+                },
+                Axis::Y => Boundaries {
+                    west: Boundary::Outflow,
+                    east: Boundary::Outflow,
+                    ..Default::default()
+                },
+            });
+            verify(&s, Some(axis));
+            let periodic = |bed_offset_m| Boundary::Periodic { bed_offset_m };
+            s.boundaries = Some(match axis {
+                Axis::X => Boundaries {
+                    south: periodic(0.125),
+                    north: periodic(-0.125),
+                    ..Default::default()
+                },
+                Axis::Y => Boundaries {
+                    west: periodic(0.125),
+                    east: periodic(-0.125),
+                    ..Default::default()
+                },
+            });
+            verify(&s, Some(axis));
+        }
+    }
+}
+
+#[test]
+fn one_changed_bit_or_zone_disables_reuse() {
+    let s = strip(Axis::Y, 5, 11);
+    for field in 0..5 {
+        let mut changed = s.clone();
+        let i = changed.nx;
+        match field {
+            0 => changed.bed[i] = changed.bed[i].next_up(),
+            1 => changed.h[i] = changed.h[i].next_up(),
+            2 => changed.qx[i] = changed.qx[i].next_up(),
+            3 => changed.qy[i] = 0.0, // differs only by sign
+            _ => changed.manning.as_mut().unwrap().zone_ids[i] = 1,
+        }
+        verify(&changed, None);
+    }
+}
+
+#[test]
+fn transverse_flow_breaks_symmetry_before_friction_and_next_cfl() {
+    for axis in [Axis::X, Axis::Y] {
+        let mut s = strip(axis, 4, 9);
+        match axis {
+            Axis::X => s.qx.fill(-0.2),
+            Axis::Y => s.qy.fill(0.2),
+        }
+        verify(&s, Some(axis));
+        run::<true>(&s, |step, _, h, _, _| {
+            if step == 1 {
+                let other = if axis == Axis::X {
+                    s.nx - 1
+                } else {
+                    s.nx * (s.ny - 1)
+                };
+                assert_ne!(h[0], h[other]);
+            }
+            Ok(())
+        })
+        .unwrap();
+    }
+}
+
+#[test]
+fn prescribed_tangent_can_end_reuse_after_the_first_step() {
+    let mut s = basin(6, 5);
+    s.qx.fill(0.5);
+    s.stop = Stop::Steps(5);
+    s.boundaries = Some(Boundaries {
+        west: Boundary::Discharge {
+            inflow_m2_s: Signal::Constant(0.5),
+            tangent_m_s: Signal::Constant(0.5),
+        },
+        east: Boundary::Outflow,
+        ..Default::default()
+    });
+    verify(&s, Some(Axis::Y));
+}

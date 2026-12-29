@@ -11,6 +11,7 @@ use crate::Real;
 
 mod boundary;
 mod friction;
+mod repeat;
 
 const FLAT: Face = Face {
     gravity: 4.0,

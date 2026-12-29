@@ -5,6 +5,7 @@ mod boundary;
 mod flux;
 mod friction;
 mod reconstruction;
+mod repeat;
 mod source;
 mod state;
 mod step;
@@ -36,17 +37,27 @@ pub fn solve(
 /// As [`solve`], also returning applied open boundary volumes and warning times.
 pub fn solve_with_balance(
     study: &HydraulicStudy,
+    observer: impl FnMut(u64, Real, &[Real], &[Real], &[Real]) -> Result<(), String>,
+) -> Result<BoundaryBalance, String> {
+    run::<true>(study, observer)
+}
+
+fn run<const REUSE: bool>(
+    study: &HydraulicStudy,
     mut observer: impl FnMut(u64, Real, &[Real], &[Real], &[Real]) -> Result<(), String>,
 ) -> Result<BoundaryBalance, String> {
     let manning = study
         .resolved_manning()
         .map_err(|error| error.to_string())?
         .filter(|coefficients| coefficients.iter().any(|&n| n > 0.0));
-    let grid = Grid::new(study);
+    let mut grid = Grid::new(study);
     let mut x = Sweep::new(&grid, Axis::X)?;
     let mut y = Sweep::new(&grid, Axis::Y)?;
     let mut open = OpenFaces::new(&grid);
     let mut state = State::initial(study);
+    if REUSE {
+        grid.repeated = grid.find_repetition(&state, manning.as_deref());
+    }
     let mut next = state.clone();
     let mut time = 0.0;
     observer(0, time, &state.h, &state.qx, &state.qy)?;
@@ -85,6 +96,13 @@ pub fn solve_with_balance(
             y.evaluate(&grid, &state, study.gravity, study.dry_depth)
                 .map_err(context)?;
             advance(&grid, &state, &mut next, &x, &y, dt, study.dry_depth).map_err(context)?;
+            // Walls or prescribed tangential transport can break symmetry.
+            // Compare every bit before reusing friction or the next CFL scan.
+            if let Some(axis) = grid.repeated
+                && !axis.repeated_state(&grid, &next)
+            {
+                grid.repeated = None;
+            }
             if let Some(coefficients) = &manning {
                 friction::apply(&grid, &mut next, coefficients, dt, study.gravity);
             }

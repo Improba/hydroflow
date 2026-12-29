@@ -6,13 +6,17 @@ use libm::{cbrt, frexp, hypot, scalbn};
 
 /// Transport has already validated the state and zeroed inactive discharges.
 pub(super) fn apply(grid: &Grid, next: &mut State, coefficients: &[Real], dt: Real, gravity: Real) {
-    for i in grid.blocks().flatten() {
+    for i in grid.representative_blocks().flatten() {
         let n = coefficients[i];
         let cell = next.cell(i);
         if n == 0.0 || (cell.qx == 0.0 && cell.qy == 0.0) {
             continue;
         }
         (next.qx[i], next.qy[i]) = damp(cell, dt, gravity, n);
+    }
+    if let Some(axis) = grid.repeated {
+        axis.replicate(grid, &mut next.qx, None);
+        axis.replicate(grid, &mut next.qy, None);
     }
 }
 

@@ -17,7 +17,8 @@ pub(super) fn cfl_step(
 ) -> Result<Option<Real>, String> {
     // Mirroring only changes signs, so wall traces add no larger speeds.
     let [mut ax, mut ay] = trace_max;
-    for block in grid.blocks() {
+    // Maxima of repeated finite, nonnegative speeds are idempotent.
+    for block in grid.representative_blocks() {
         let (mut bx, mut by) = (0.0 as Real, 0.0 as Real);
         for i in block {
             let cell = state.cell(i);
