@@ -3,8 +3,8 @@
 This document defines HydroFlow. It lists every feature, whether delivered or prospective, and records its status. It is the authoritative product reference. `README.md` explains the project's purpose and audience, `AGENTS.md` sets repository contribution rules, and the rest of `docs/` provides detail.
 
 - **Location** `docs/PRODUCT.md`.
-- **Last updated** 29 December 2026, with R0 closeout decisions and D0 entry.
-- **Product state** Development has yet to begin. This document describes the intended product through the alpha release.
+- **Last updated** 29 December 2026, with D0 software evidence.
+- **Product state** The local CLI, API and MCP tools run synthetic studies. The demonstration cannot predict flooding. Hydraulic validation and production screens are still ahead.
 - **Name** HydroFlow is a working name to verify before any external demonstration.
 
 **Order of precedence.** This document takes precedence over the architecture decisions (`docs/architecture/adr/`), which take precedence over the phase plan (`docs/plans/`). Resolve any conflict in the lower-ranking document. The original design documents have been superseded and remain outside the repository.
@@ -298,8 +298,8 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-QUA-001 | Retrieve an immutable, self-contained record for each run, with the exact study, engine version, data hashes, options, resources used, warnings, and final state. | delivered | D0 | CLI, API, MCP | [CLI](../crates/hydroflow-cli/tests/workflow.rs), [API](../crates/hydroflow-server/tests/http.rs) and [MCP](../validation/reports/gates/d0/mcp/trace.json) | [Study and run contracts](contracts/README.md) |
-| F-QUA-002 | Rerun a study and obtain identical results through the CLI and API (D0) and at any core count (D1). Differences between CPU and GPU stay within a declared tolerance. | in progress | D0 | CLI, API, MCP | Matching field hashes | `docs/science/protocol.md` |
+| F-QUA-001 | Retrieve an immutable, self-contained record for each run, with the exact study, engine version, data hashes, options, resources used, warnings, and final state. | delivered | D0 | CLI, API, MCP | [Copied archive replay](../validation/reports/gates/d0/logiciel.md), [CLI](../crates/hydroflow-cli/tests/workflow.rs), [API](../crates/hydroflow-server/tests/http.rs) and [MCP](../validation/reports/gates/d0/mcp/trace.json) | [Study and run contracts](contracts/README.md) |
+| F-QUA-002 | Rerun a study and obtain identical results through the CLI and API (D0) and at any core count (D1). Differences between CPU and GPU stay within a declared tolerance. | delivered | D0 | CLI, API, MCP | [CLI/API parity and archive replay](../validation/reports/gates/d0/logiciel.md) and [MCP equivalence](../validation/reports/gates/d0/mcp/trace.json). Core counts follow in D1 | [Software checks](testing.md#software-verification) |
 | F-QUA-003 | Read run diagnostics for volume balance, preservation of depth positivity, time steps, and explained warnings (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Diagnostics cross-checked against the validation cases | `docs/science/models/` |
 | F-QUA-004 | Read each model sheet for equations, assumptions, domain of validity, and known limitations (interface in D2). | planned | D1 | Interface, CLI, MCP | Model sheet verified independently of its author | `docs/science/models/` |
 | F-QUA-005 | Inspect the validation matrix and report for what each case demonstrates, whether it passed, retained failures, and how verification was performed (interface in D2). | planned | D1 | Interface, CLI, MCP | Matrix generated from the cases and versioned report | `docs/science/validation.md` |

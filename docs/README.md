@@ -6,6 +6,8 @@
 |---|---|
 | New to HydroFlow | [Overview](../README.md) and [product at a glance](PRODUCT.md#1-product-at-a-glance) |
 | Engineer | [Main workflow](PRODUCT.md#13-main-workflow) and [user profiles](design/personas.md) |
+| First installation | [Three commands](../README.md#try-it) and [reader trials](../validation/reports/gates/d0/usage/README.md) |
+| Software verification | [Replay instructions](testing.md#software-verification) and [CLI/API evidence](../validation/reports/gates/d0/logiciel.md) |
 | Command line user | [Run and compare the synthetic example](guides/cli.md) |
 | Designer | [Principles](design/principles.md), [workflows](design/journeys.md) and [mockups](design/mockups/README.md) |
 | Scientist | [Verification](testing.md), [product principles](PRODUCT.md#2-product-principles) and [model limits](science/limits.md) |
