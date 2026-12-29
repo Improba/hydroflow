@@ -26,7 +26,10 @@ MANIFEST = ROOT / "data" / "manifest.toml"
 POINTS = ROOT / "data" / "observations" / "malpasset" / "measurements.csv"
 X_KM, Y_KM = (1000, 1006), (6264, 6280)
 TILE, STEP, NODATA, SHIFT = 2000, 0.5, -9999.0, 0.25
-LAMBERT93 = {"proj": "lcc", "lat_0": 46.5, "lon_0": 3, "lat_1": 49, "lat_2": 44, "x_0": 700000, "y_0": 6600000, "units": "m"}
+LAMBERT93 = {
+    "proj": "lcc", "lat_0": 46.5, "lon_0": 3, "lat_1": 49, "lat_2": 44,
+    "x_0": 700000, "y_0": 6600000, "units": "m",
+}
 PLAUSIBLE = (-20.0, 1000.0)
 # Extrémités du barrage dans le repère local, lues dans la documentation de TELEMAC-2D.
 DAM_LOCAL = ((4701.18, 4143.10), (4655.50, 4392.10))
@@ -93,7 +96,9 @@ def aggregate(terrain, step):
 def cell(point, step):
     """Indices de la maille qui contient le point ; peut sortir de la grille."""
     left, top = X_KM[0] * 1000 - SHIFT, Y_KM[1] * 1000 + SHIFT
-    return np.floor((top - point[..., 1]) / step).astype(int), np.floor((point[..., 0] - left) / step).astype(int)
+    rows = np.floor((top - point[..., 1]) / step).astype(int)
+    columns = np.floor((point[..., 0] - left) / step).astype(int)
+    return rows, columns
 
 
 def reservoir(terrain, step, level, extension):
@@ -120,7 +125,8 @@ def reservoir(terrain, step, level, extension):
         raise SystemExit("aucune retenue trouvée en amont du barrage")
     pool = labels == np.bincount(near).argmax()
     rows, columns = np.nonzero(pool)
-    edges = rows.min() == 0 or columns.min() == 0 or rows.max() == pool.shape[0] - 1 or columns.max() == pool.shape[1] - 1
+    first = min(rows.min(), columns.min())
+    edges = first == 0 or rows.max() == pool.shape[0] - 1 or columns.max() == pool.shape[1] - 1
     touches_hole = bool((ndimage.binary_dilation(pool) & np.isnan(terrain)).any())
     below_dam = lambert93(DAM_LOCAL[0][0] + 1000, DAM_LOCAL[0][1])
     leaks = bool(pool[cell(below_dam, step)] or edges or touches_hole)
@@ -140,7 +146,8 @@ def placement(terrain, step=5):
     shifts = np.arange(-400, 401, 10)
     east, north = np.meshgrid(shifts, shifts)
     rows, columns = cell(position[None, None] + np.stack([east, north], -1)[:, :, None, :], step)
-    if min(rows.min(), columns.min()) < 0 or rows.max() >= terrain.shape[0] or columns.max() >= terrain.shape[1]:
+    height, width = terrain.shape
+    if min(rows.min(), columns.min()) < 0 or rows.max() >= height or columns.max() >= width:
         raise SystemExit("un point déplacé sort du relief")
     gap = terrain[rows, columns] - level
     if np.isnan(gap).any():
@@ -176,13 +183,21 @@ def main():
     native, control = mosaic(listed)
     grids = {step: aggregate(native, step) for step in (2, 5, 10)}
     report = {
-        "objet": "Vallée du Reyran, relief actuel : contrôle des dalles, retenue fictive, plausibilité du repère",
+        "objet": "Vallée du Reyran, relief actuel : contrôle des dalles, retenue fictive, "
+        "plausibilité du repère",
         "commande": "python data/tools/reyran_terrain.py validation/reports/gates/r0/terrain-reyran.json",
-        "entrees_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in (MANIFEST, POINTS, Path(__file__).resolve())},
+        "entrees_sha256": {
+            str(path.relative_to(ROOT)): sha256(path)
+            for path in (MANIFEST, POINTS, Path(__file__).resolve())
+        },
         "versions": {"numpy": np.__version__, "rasterio": rasterio.__version__},
         "dalles": control,
-        "retenue_selon_pas_et_cote": [reservoir(grid, step, level, 150) for step, grid in grids.items() for level in LEVELS],
-        "retenue_selon_prolongement_du_mur": [reservoir(grids[5], 5, 100.12, length) for length in EXTENSIONS],
+        "retenue_selon_pas_et_cote": [
+            reservoir(grid, step, level, 150) for step, grid in grids.items() for level in LEVELS
+        ],
+        "retenue_selon_prolongement_du_mur": [
+            reservoir(grids[5], 5, 100.12, length) for length in EXTENSIONS
+        ],
         "repere": placement(grids[5]),
     }
     Path(sys.argv[1]).write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

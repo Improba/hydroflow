@@ -187,8 +187,11 @@ def fetch(entry, target, opener, pause):
     for attempt in range(1, ATTEMPTS + 1):
         try:
             return download(entry, target, opener)
-        except (Interrupted, urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as error:
-            permanent = isinstance(error, urllib.error.HTTPError) and error.code not in (429, 500, 502, 503, 504)
+        except (
+            Interrupted, urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError,
+        ) as error:
+            http_error = isinstance(error, urllib.error.HTTPError)
+            permanent = http_error and error.code not in (429, 500, 502, 503, 504)
             if permanent or attempt == ATTEMPTS:
                 raise DataError(f"téléchargement impossible : {error}") from error
             time.sleep(pause * 4**attempt)
@@ -245,7 +248,10 @@ def run(arguments, opener=None, pause=1.0):
             counts[outcome] += 1
             if message:
                 print(f"{entry['path']} : {message}", flush=True)
-    print(f"Conformes : {counts['present']}, téléchargés : {counts['downloaded']}, en échec : {counts['failed']}.")
+    print(
+        f"Conformes : {counts['present']}, téléchargés : {counts['downloaded']}, "
+        f"en échec : {counts['failed']}."
+    )
     return 1 if counts["failed"] else 0
 
 
