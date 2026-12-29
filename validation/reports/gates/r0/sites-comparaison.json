@@ -1,0 +1,466 @@
+{
+ "objet": "Sites candidats du démonstrateur : estimations, pas des mesures",
+ "moteur": {
+  "status": "provisoire",
+  "basis": "Diagnostic Audusse f64, Reyran avec mer initialisée sur processeur, quatre fils, calcul seul",
+  "cfl": 0.5,
+  "bytes_per_cell_per_output": 12,
+  "cells_per_second": 97001512.66240674
+ },
+ "entrees_sha256": {
+  "data/sites.toml": "cf39bd02fbe98395d583c92916e736ce9ad2ff3bc26c2314d541c3d5bb28652f",
+  "data/observations/river-axes/axes.geojson": "38fdd5e6fe751d8270c369cdb27f21278444f192c0989cb940895318d76f28e0",
+  "data/manifest.toml": "f75a9b2e6c052332d120d5fa0aafc488b6e55b6a13cd62b18c2e3481b2d3fe4b",
+  "validation/reports/gates/r0/reyran-vallee-mer.json": "0c71f86621f4e8c7c8e8b046667ae770708398d0eeaf457f7e79bbd6a454f631",
+  "data/tools/site_estimates.py": "77f86447884359bb07012d94385639737b551dcefe53acaad28016c57f1e2a07",
+  "data/tools/reyran_terrain.py": "47402db6e69da14809b736ff01f1cfc6af7f9cfb1e47089e64c9d044691701cd"
+ },
+ "sites": [
+  {
+   "id": "reyran",
+   "titre": "Vallée du Reyran, onde de rupture",
+   "emprise_km2": 96.0,
+   "dalles_absentes": [
+    "1004-6265"
+   ],
+   "dalles_sha256": {
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6265_MNT_O_0M50_LAMB93_IGN69.tif": "27fcf649caa943a3f229ea7193c476f1a91c485957d8e164b640314b284cd162",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6266_MNT_O_0M50_LAMB93_IGN69.tif": "5b7a8963f5b15faef985ffb750dec6636a1e60eb620897d95505cd8e43cc1277",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6267_MNT_O_0M50_LAMB93_IGN69.tif": "db11d6fff8a83594d5cd30e563b58321c000a2965bba019dcabec7df9260af00",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6268_MNT_O_0M50_LAMB93_IGN69.tif": "4820e17cb0f7d6d975cd3c66b8b90f877fe236d2fb4964f30c905323191e7524",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6269_MNT_O_0M50_LAMB93_IGN69.tif": "99363dd587e9ad2564126e7f5bec607133f57b2dc17de2cc1f8e7d65ef57d76b",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6270_MNT_O_0M50_LAMB93_IGN69.tif": "f0ce5d05301c5b8bca0aeabf4b813df97480195be51c0ec8ec5ce27054c5b3ad",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6271_MNT_O_0M50_LAMB93_IGN69.tif": "1d155b768891ea3c79604ac34344acf26e5c73d208d28f26af028d85ede72eb8",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6272_MNT_O_0M50_LAMB93_IGN69.tif": "15da34882987c582ad344c52d64f54423fb73b9c1e5d428637e99c99cc9b8594",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6273_MNT_O_0M50_LAMB93_IGN69.tif": "9e608b8d595b75b46a354cff28743b0f46ef9b4273b8bcee6370ed00f931a089",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6274_MNT_O_0M50_LAMB93_IGN69.tif": "8e11fc77227f48a0198ce5afc852d691a950747a17a24464d71282d0146567da",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6275_MNT_O_0M50_LAMB93_IGN69.tif": "e84cd75a16763821dc6f51ecef0ad9105aad4728a139eac7f640c3194fac26fc",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6276_MNT_O_0M50_LAMB93_IGN69.tif": "c4a8374d4455c006edaea2a5cdd65984f527637c81944cca11b7d36b1800d695",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6277_MNT_O_0M50_LAMB93_IGN69.tif": "fabd732b0efbfff1adc3e9f3c5441958b804e72924a1547462e0392adb339652",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6278_MNT_O_0M50_LAMB93_IGN69.tif": "1385c7dcfbca908f0569b1c92eba03d967ec76e079feab57881b4a6a88c45f2c",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6279_MNT_O_0M50_LAMB93_IGN69.tif": "697d7bdb1ba0a8172c1195d949809ace494b93ac640ec91029bf4bb359cee0ba",
+    "ign/lidar-hd-mnt/LHD_FXX_1000_6280_MNT_O_0M50_LAMB93_IGN69.tif": "cff786bf34dbe6f6c49fb7878799929a7db6aaf7ba97faa881ebf9af1f3481ff",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6265_MNT_O_0M50_LAMB93_IGN69.tif": "f802fbb3941ae34a24d2b2801c65d222912cdbffeb3da9bee05b4e124b3682f3",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6266_MNT_O_0M50_LAMB93_IGN69.tif": "689fd00135acd9d5b2495bea3646c5fb8c1c06cb120bd261b7733d6f9fa3e607",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6267_MNT_O_0M50_LAMB93_IGN69.tif": "2d37cda116bb6b0b3d924bd85bc9e3bca07e2129dc55ff17b9c4263716d41426",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6268_MNT_O_0M50_LAMB93_IGN69.tif": "2dcf2992586b353dd951c745478250008fd53009914a8b55763282c1bc74a2c4",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6269_MNT_O_0M50_LAMB93_IGN69.tif": "04e296dac82445a6142ad1ff7cc3a92606564ca811a399d9f95841c09d8ec36e",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6270_MNT_O_0M50_LAMB93_IGN69.tif": "de1dc3c9b6fff47db63b1190e8d1d716efd9cd7391c52a3961a577b3712feb49",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6271_MNT_O_0M50_LAMB93_IGN69.tif": "3f833808fee6e377e1e59de5775b9f9dbd72c763e9fb8150565da2cac1feddee",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6272_MNT_O_0M50_LAMB93_IGN69.tif": "aa0ca628278bf8939384bb804f32bd086c2d8584f2167f6aa07afae87e5cae3f",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6273_MNT_O_0M50_LAMB93_IGN69.tif": "3d667926d9e21dff1a0c2dfd5f3198263bb74399348425c37f48f18bce8a65ef",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6274_MNT_O_0M50_LAMB93_IGN69.tif": "8906ee870d76b2c55a5b337f2718e3acdbf4acc970462fefadf0907cc0a88888",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6275_MNT_O_0M50_LAMB93_IGN69.tif": "fe6ccaaf1cceddf23eb22a208d337e750c3dcabfe6449e29683883972904a41a",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6276_MNT_O_0M50_LAMB93_IGN69.tif": "1f72f0e958344510d42c57444598960d929a235e8301a52d9ed6b004c4157984",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6277_MNT_O_0M50_LAMB93_IGN69.tif": "ccfa39984c5553ef835f34104008bdd9a4f8dee575ca009802493b359ed7bf5a",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6278_MNT_O_0M50_LAMB93_IGN69.tif": "59a526fac7fb7bf0b69b2b315008e02971596c383046f23d59cacd3a75ba6aa6",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6279_MNT_O_0M50_LAMB93_IGN69.tif": "4b18a95e20b519b6c4e4aa6a7f226cc961fbc4a029b58e1b6f9e54e9d4eaea90",
+    "ign/lidar-hd-mnt/LHD_FXX_1001_6280_MNT_O_0M50_LAMB93_IGN69.tif": "33b198e89293951ac40684733ac7741b536c99629905bad7d90fbe53043a3a70",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6265_MNT_O_0M50_LAMB93_IGN69.tif": "3ba97635e638eb6b4c0944898640335b9c39200d63c8e5896738519c79cfd737",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6266_MNT_O_0M50_LAMB93_IGN69.tif": "7be02eb8701a472b1d92a59ac9ab41504abee26d45d61875a03eccfe608b0fc7",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6267_MNT_O_0M50_LAMB93_IGN69.tif": "044b92c5f4c48842cbdc1a5c467403c75bccd897701d5838578e3d69f5b45789",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6268_MNT_O_0M50_LAMB93_IGN69.tif": "159abd5fda054fd3f55057f373c3139a5d7c64fcb37637893d189d97f818535a",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6269_MNT_O_0M50_LAMB93_IGN69.tif": "b26c2aa08564faeec68afc446ffcd948f9ce84330f0a61474fa9683f190bb7a6",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6270_MNT_O_0M50_LAMB93_IGN69.tif": "07d1f21ec061eac422dd5e42fceebf7245601eb0ed06f8dbb309ad9e649c315f",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6271_MNT_O_0M50_LAMB93_IGN69.tif": "f5f81a4043cc50b07814ba5a08ce2baf44f74d8db68e4e0900b11372d94ced8c",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6272_MNT_O_0M50_LAMB93_IGN69.tif": "279fb0065facbc7106d19682d519fc1c09db39a5822d881f254f15fe3b6d63a3",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6273_MNT_O_0M50_LAMB93_IGN69.tif": "a7d9328cc9abe3cb7761a4e5390af0b83463f495984d1b2dc1f6e4981b0122c2",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6274_MNT_O_0M50_LAMB93_IGN69.tif": "4615effcbc6c4461090d0273915d871e93dd69fb698c5786dc90b853cde3c937",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6275_MNT_O_0M50_LAMB93_IGN69.tif": "453e0020889f1488ee7760f333ff6bd35d0702ff7a8e0be0d4e9b22c6b3c70ac",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6276_MNT_O_0M50_LAMB93_IGN69.tif": "6040d46a0f437e9c018eb8587208a0bf0a99f7981b65ad1227a88b7c91790747",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6277_MNT_O_0M50_LAMB93_IGN69.tif": "913936438652b3bdbfcd4d8117bdce70248b2e43b9e13f762cb813d71a134b08",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6278_MNT_O_0M50_LAMB93_IGN69.tif": "bf1b3a35286935d102bf24d727c09767d74f4af8bd0ba4edb5c9b4b215b8985f",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6279_MNT_O_0M50_LAMB93_IGN69.tif": "d932b39758e8718cf3de37ed3db666c3bfb2bfe4628613774e229c0fd0d1f6c7",
+    "ign/lidar-hd-mnt/LHD_FXX_1002_6280_MNT_O_0M50_LAMB93_IGN69.tif": "e20cef960c6f40eb3da1b042e97b5187d9573073e76d416ad2230cddbe271753",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6265_MNT_O_0M50_LAMB93_IGN69.tif": "88e86cdf1e1301cf93284396acc084dc6fd8d78363f171d02be1c9390d59d271",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6266_MNT_O_0M50_LAMB93_IGN69.tif": "312e73ea7afa588e796217bb2dfbe7a4845869de5779e4050a5c02cca5a2939c",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6267_MNT_O_0M50_LAMB93_IGN69.tif": "ba2d67b4e4625e83b438e92b6ec6290e63279d31cdc2e7281d7a8cded25e4570",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6268_MNT_O_0M50_LAMB93_IGN69.tif": "bd3f8188434a36254ec2af0d55a90830191aebed14286f4479bf7a884a18c928",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6269_MNT_O_0M50_LAMB93_IGN69.tif": "b78824e8c9d1755a0cc9432ef77bcee2c05d7aa6c1e7b6692f99c272a147fdaf",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6270_MNT_O_0M50_LAMB93_IGN69.tif": "96004089bb3a6af2c0596717b69c3b6a3aa42833a0ba2bf1d578caaf908bc430",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6271_MNT_O_0M50_LAMB93_IGN69.tif": "da70c5c33f181bf4d0d715a34bff0a8d4437e3b168f8319ddeb4886c1650c91b",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6272_MNT_O_0M50_LAMB93_IGN69.tif": "8e4636c1df75a6b13a50c89ed574e40f246ad6a255ea5d6eb464d61a12afc14e",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6273_MNT_O_0M50_LAMB93_IGN69.tif": "dbef6d1aa7f75bd156ed0835677c16fbb3ce2e20166d5671b9a2433161d6b62b",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6274_MNT_O_0M50_LAMB93_IGN69.tif": "fbe8675697f44810656fc83489bd7379e34a3696d24d97252a90d29a7436cc3f",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6275_MNT_O_0M50_LAMB93_IGN69.tif": "1b2466d4ed99e5cce0826ca0832155006f197f6af46bc49d09206e138eb5a95e",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6276_MNT_O_0M50_LAMB93_IGN69.tif": "5392a68b2492ef8c1d96493296b5c48dc5635c37b702829ba94ebb494dd85be2",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6277_MNT_O_0M50_LAMB93_IGN69.tif": "f8a9bf893e58617e72cc325ccca718b73d01c14d23c24d577bb97d09fe745fa4",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6278_MNT_O_0M50_LAMB93_IGN69.tif": "8854eac6eb5b6b2cb05782650d3da3798d48337089f369c0f16d4021cbfa0fca",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6279_MNT_O_0M50_LAMB93_IGN69.tif": "dcbc14295da451b98b77293f13165b0fb410d3cc6b3351f6969fab1559f264fd",
+    "ign/lidar-hd-mnt/LHD_FXX_1003_6280_MNT_O_0M50_LAMB93_IGN69.tif": "1709fda167109520b2d17c80fd84d7753857e9c0dd6682cc399ee86d65b90ef1",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6266_MNT_O_0M50_LAMB93_IGN69.tif": "12921f5b03559948843464ba6f07f9edd79f99b83fdf055e2e5dba0f7ff1b238",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6267_MNT_O_0M50_LAMB93_IGN69.tif": "dd78f78a309624db3a2f712ef96e35c9f119ddba74c03e440d6f208ed6a05376",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6268_MNT_O_0M50_LAMB93_IGN69.tif": "0df2742005a4adbcebfa6d50d765a1607aeee497923798ce42d15d531da4fa4a",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6269_MNT_O_0M50_LAMB93_IGN69.tif": "a97aed0f6e58fed9feadd0e147d073330488dff5f10c5cb1c027d8c855740165",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6270_MNT_O_0M50_LAMB93_IGN69.tif": "3aa33c157109601c4afa59a55b0463359e036e11303671fa219e3b18aa746095",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6271_MNT_O_0M50_LAMB93_IGN69.tif": "16d7ec4b4c18d526d78dc4e871ac5dd9c7184f75b3020c154f8b1a2456e3a548",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6272_MNT_O_0M50_LAMB93_IGN69.tif": "73f80e9c25e86d761c8d33d4210225c3acf702418e4e2c87a2f285811e8517bc",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6273_MNT_O_0M50_LAMB93_IGN69.tif": "9f22cb18bb29a8579366d078d98581c82acf9c3b755c8f4a12a52aecba45192a",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6274_MNT_O_0M50_LAMB93_IGN69.tif": "92324f9bfb9a5e7be084b9b789066d7ef2a82045082eeb3ce774a038127bf9ff",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6275_MNT_O_0M50_LAMB93_IGN69.tif": "e235038177dca65bf658c1536cbc6fd378abcb2555ff1bedef7b578340db28b2",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6276_MNT_O_0M50_LAMB93_IGN69.tif": "c4157dda98025cdcf01250aa18bbfda86e590ca2f2a91023815a9f025b78dc45",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6277_MNT_O_0M50_LAMB93_IGN69.tif": "1adf3ed5cf9f6f7225bb6fbb0473bcaa31346f59e8dbcdf948e947f15fc55f45",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6278_MNT_O_0M50_LAMB93_IGN69.tif": "2041011e928c3a3b9a51a6b101c3771de87d9abf00bfe83690f46873b1234703",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6279_MNT_O_0M50_LAMB93_IGN69.tif": "dd7f408ccec9308a273cf61fc8d04b1da6d265d2f095ff6f0e48567e98a5cce4",
+    "ign/lidar-hd-mnt/LHD_FXX_1004_6280_MNT_O_0M50_LAMB93_IGN69.tif": "9df6c721a7f044a70c0081e5e394ee26a7a883be8ec0a8c048119a275b8f0b9f",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6265_MNT_O_0M50_LAMB93_IGN69.tif": "35663177ef870a34e1769a1fb71897a87ff8a6eabdad1461dfa981bc7e390961",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6266_MNT_O_0M50_LAMB93_IGN69.tif": "6ecbe9d020c18a690d1012d13856ca5df88426f06b3aa0e3ffd2fb7b1d57be08",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6267_MNT_O_0M50_LAMB93_IGN69.tif": "c925153d51f1c2e20ce7bf388f3ded5a3ca1302da7fe9aa20a46a3cb63aafdeb",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6268_MNT_O_0M50_LAMB93_IGN69.tif": "796dd3b3f2bebef1d15364b325b28eb57a7793506410e7dcba0ea6914caf4fd8",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6269_MNT_O_0M50_LAMB93_IGN69.tif": "bd75e1adcb0a9a2dd6fc30afae2275291f383251dfeb7a6972e0d576c2b19811",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6270_MNT_O_0M50_LAMB93_IGN69.tif": "8796a3fdb617721eff877cad8573d9e4d7190e082136dd19bcbfc8ec5d6dcf25",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6271_MNT_O_0M50_LAMB93_IGN69.tif": "68870761a5ab7bab8c104a7c95985a4d4e2ca1dc3bb5f90cfa4cf276197407c2",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6272_MNT_O_0M50_LAMB93_IGN69.tif": "d38f01daa4bc96f7f94ce2896897cab7d1eb5a5e9f2020544caf4910c9c530cf",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6273_MNT_O_0M50_LAMB93_IGN69.tif": "833cde30c74760551e9a156ba442ee1c0aad264877eafd184454bbe1c9a6e3f4",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6274_MNT_O_0M50_LAMB93_IGN69.tif": "0d1e02e35c52b049cd111709c87c023a7a824ca0be504b5c706cbda909bb2df7",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6275_MNT_O_0M50_LAMB93_IGN69.tif": "bdf9358e87a2db59038c18963bb1c2579744689b3eda8ff7f2dc13945151bf73",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6276_MNT_O_0M50_LAMB93_IGN69.tif": "d73423bad129b4eef89dfcbcb1868f84772506f123f39c4640e454f6d013ecf5",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6277_MNT_O_0M50_LAMB93_IGN69.tif": "d96b2eeb1ffa05d79e0ef4a280e42ec60491f1ad725b474db07fb60ee2afeee1",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6278_MNT_O_0M50_LAMB93_IGN69.tif": "cbc593e22176ba381a0044a56f5041dd51b57600ad51145c07468415f129409d",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6279_MNT_O_0M50_LAMB93_IGN69.tif": "dfd108d08887d4cfe241d6c2d36b0a92f199512d3acce97720fca5c95925d5a6",
+    "ign/lidar-hd-mnt/LHD_FXX_1005_6280_MNT_O_0M50_LAMB93_IGN69.tif": "48a0b2789bc1e6ef33c3f341d59f8ece64094876902752430d93581f0fab1a5c"
+   },
+   "sources_relief": {
+    "reyran-gorge": "https://www.data.gouv.fr/datasets/mnt-lidar-hd",
+    "reyran-vallee": "https://www.data.gouv.fr/datasets/mnt-lidar-hd"
+   },
+   "duree_simulee_h": 1.0,
+   "fenetre_utc": null,
+   "vitesse_onde_m_s": 25.690277777777776,
+   "vitesse_onde_origine": "validation/reports/gates/r0/reyran-vallee-mer.json",
+   "parts_de_grille": {
+    "part_mesuree": 0.28340336809495503,
+    "grille_entiere": 1.0
+   },
+   "fond_de_vallee": {
+    "hauteur_m": 20.0,
+    "part": 0.35143255208333335
+   },
+   "passage_de_l_eau": {
+    "hauteur_de_passage_m": 3.4
+   },
+   "calculs": [
+    {
+     "pas_m": 2,
+     "mailles": 24000000,
+     "dt_s": 0.03892523111855977,
+     "pas_de_temps": 92485,
+     "minutes_de_calcul": {
+      "part_mesuree": 108.1,
+      "grille_entiere": 381.4
+     },
+     "resultats_bruts_Go": 17.6,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "part_mesuree": 787.0,
+      "grille_entiere": 2777.0
+     }
+    },
+    {
+     "pas_m": 5,
+     "mailles": 3840000,
+     "dt_s": 0.09731307779639942,
+     "pas_de_temps": 36994,
+     "minutes_de_calcul": {
+      "part_mesuree": 6.9,
+      "grille_entiere": 24.4
+     },
+     "resultats_bruts_Go": 2.8,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "part_mesuree": 50.4,
+      "grille_entiere": 177.7
+     }
+    },
+    {
+     "pas_m": 10,
+     "mailles": 960000,
+     "dt_s": 0.19462615559279883,
+     "pas_de_temps": 18497,
+     "minutes_de_calcul": {
+      "part_mesuree": 0.9,
+      "grille_entiere": 3.1
+     },
+     "resultats_bruts_Go": 0.7,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "part_mesuree": 6.3,
+      "grille_entiere": 22.2
+     }
+    }
+   ]
+  },
+  {
+   "id": "quimperle",
+   "titre": "Quimperlé, crue du 24 décembre 2013",
+   "emprise_km2": 64.0,
+   "dalles_absentes": [],
+   "dalles_sha256": {
+    "ign/lidar-hd-mnt/LHD_FXX_0210_6770_MNT_O_0M50_LAMB93_IGN69.tif": "e3a918c4e09caf527e3ebf2975332a05c6e682c97248a5173ac78a6ca41829b7",
+    "ign/lidar-hd-mnt/LHD_FXX_0210_6771_MNT_O_0M50_LAMB93_IGN69.tif": "8924adbe23c05f8cbc785367464a1625c35211688958a6f6299fdde0e4147347",
+    "ign/lidar-hd-mnt/LHD_FXX_0210_6772_MNT_O_0M50_LAMB93_IGN69.tif": "70242fd34cdf89766194a0de3545bb5b00a0bf5d6131cb456d92aa4ff985fd09",
+    "ign/lidar-hd-mnt/LHD_FXX_0210_6773_MNT_O_0M50_LAMB93_IGN69.tif": "5f8e6080a7bc51fa56a703b7af0f592e072b48e940a1b10f244dda0f38c80ab9",
+    "ign/lidar-hd-mnt/LHD_FXX_0210_6774_MNT_O_0M50_LAMB93_IGN69.tif": "18ee6055c21e1d0e40c5bc38abfe5521a459db82066e0b0738b78fcc45f4890a",
+    "ign/lidar-hd-mnt/LHD_FXX_0210_6775_MNT_O_0M50_LAMB93_IGN69.tif": "39447fa145a32a578f90f9e6fbf703a23916cdac3b04c82a3a5062cb77b13187",
+    "ign/lidar-hd-mnt/LHD_FXX_0210_6776_MNT_O_0M50_LAMB93_IGN69.tif": "a472365fc15d0ccfadfbca38a90116fc988da3c151fd333cdec660219c453f3d",
+    "ign/lidar-hd-mnt/LHD_FXX_0210_6777_MNT_O_0M50_LAMB93_IGN69.tif": "03e539db61d2134da859f8d6c2f5294e60404ea939f7ac521ae80a31b80a9638",
+    "ign/lidar-hd-mnt/LHD_FXX_0211_6770_MNT_O_0M50_LAMB93_IGN69.tif": "87447580b9d1537eb22afbe25a43892555b4da79f2c93f03b8b5ac25dadc9d88",
+    "ign/lidar-hd-mnt/LHD_FXX_0211_6771_MNT_O_0M50_LAMB93_IGN69.tif": "f6134c27434ed626aa60d6e9578b483385939bdd97e65ebafdc08704c1e17d7d",
+    "ign/lidar-hd-mnt/LHD_FXX_0211_6772_MNT_O_0M50_LAMB93_IGN69.tif": "090ec2bb2aee880c934a6f7e2e3f2f51abb2eeffee31ea7dcbbe3feb53f135eb",
+    "ign/lidar-hd-mnt/LHD_FXX_0211_6773_MNT_O_0M50_LAMB93_IGN69.tif": "b1d27179685039ee270e6b86deb35a803aec345a5e668dfbf74995c176053c59",
+    "ign/lidar-hd-mnt/LHD_FXX_0211_6774_MNT_O_0M50_LAMB93_IGN69.tif": "24285f3c3132ff1946ad960992f6f46d5372dcce33cca1a5c05e151c1911512d",
+    "ign/lidar-hd-mnt/LHD_FXX_0211_6775_MNT_O_0M50_LAMB93_IGN69.tif": "e290c20abe8278ec4a16946a97ea4d0821f8ebcddc960ce55515ba67794b95d2",
+    "ign/lidar-hd-mnt/LHD_FXX_0211_6776_MNT_O_0M50_LAMB93_IGN69.tif": "ff8dd1aeba3c1f36ce057c10416809399d05fddb6380eff59dfd0b9029be12c1",
+    "ign/lidar-hd-mnt/LHD_FXX_0211_6777_MNT_O_0M50_LAMB93_IGN69.tif": "109098b144d1175e6d9fd691dfdd7558c787320ed36526629f387400055d5074",
+    "ign/lidar-hd-mnt/LHD_FXX_0212_6770_MNT_O_0M50_LAMB93_IGN69.tif": "d9406c53f0cc13c9c58c5da6961122f2d27d478ff12e64c27a628746ae1c2988",
+    "ign/lidar-hd-mnt/LHD_FXX_0212_6771_MNT_O_0M50_LAMB93_IGN69.tif": "9cb9db6e2737e6e047ec8b25dbb786312bdaef953bb27907412bf58c33897862",
+    "ign/lidar-hd-mnt/LHD_FXX_0212_6772_MNT_O_0M50_LAMB93_IGN69.tif": "63610b751fe6fceaf6ca8edf908f9ce5f15f014f55a7bc033b22d9a58a0deb17",
+    "ign/lidar-hd-mnt/LHD_FXX_0212_6773_MNT_O_0M50_LAMB93_IGN69.tif": "0a28fe12bb787da9d624ddf320a6a18689636747f49434e1da9cf4330b0b57db",
+    "ign/lidar-hd-mnt/LHD_FXX_0212_6774_MNT_O_0M50_LAMB93_IGN69.tif": "e88aca09e40f4d4906aefa0463a56bd28f7571b7cc008eaff5e7f8c5911f8df8",
+    "ign/lidar-hd-mnt/LHD_FXX_0212_6775_MNT_O_0M50_LAMB93_IGN69.tif": "5998b5be13a8dfa4a73d9b4efe3a58036da845ee765e13b1dd7625c17fd734a3",
+    "ign/lidar-hd-mnt/LHD_FXX_0212_6776_MNT_O_0M50_LAMB93_IGN69.tif": "fd565c64b296597becdb88bb44237c6d6c18a7fb8f18b5740b514c38f8e94a5b",
+    "ign/lidar-hd-mnt/LHD_FXX_0212_6777_MNT_O_0M50_LAMB93_IGN69.tif": "a850a840f6558b869994535d5849ff9f7fdfe40aa4509d51afde0ccd549e98c3",
+    "ign/lidar-hd-mnt/LHD_FXX_0213_6770_MNT_O_0M50_LAMB93_IGN69.tif": "ddf6dbe8b37fa7aec5feddc4b7e132ff9865eeca1534d88ea5f84dc2981c53be",
+    "ign/lidar-hd-mnt/LHD_FXX_0213_6771_MNT_O_0M50_LAMB93_IGN69.tif": "d7413b4527b514638ee2328632b91110484de5e0e43619ee629ce10d031ba28a",
+    "ign/lidar-hd-mnt/LHD_FXX_0213_6772_MNT_O_0M50_LAMB93_IGN69.tif": "b8aba172bf68b57559a9557fe612bd9ec99ffd494e0ea3d6d6f7706cb395a5c6",
+    "ign/lidar-hd-mnt/LHD_FXX_0213_6773_MNT_O_0M50_LAMB93_IGN69.tif": "2e2364fffbfd20f52a203e4772dc6d3e270fdefd41373c293ef3e08a5e78f10b",
+    "ign/lidar-hd-mnt/LHD_FXX_0213_6774_MNT_O_0M50_LAMB93_IGN69.tif": "b618cb9fbf6eb382d35b9e2a25e0ebb7de89f73b128f79158e4ad18a7b335916",
+    "ign/lidar-hd-mnt/LHD_FXX_0213_6775_MNT_O_0M50_LAMB93_IGN69.tif": "ffddab25c5b572c5ab682c24f7955f4d3ddc7632c1a44bc8b976a1726feb9c1c",
+    "ign/lidar-hd-mnt/LHD_FXX_0213_6776_MNT_O_0M50_LAMB93_IGN69.tif": "afd9f4b75df687b54d51c48c41063f8cf87070fa3dfec1e0bb2b3a780ff72455",
+    "ign/lidar-hd-mnt/LHD_FXX_0213_6777_MNT_O_0M50_LAMB93_IGN69.tif": "b4dd37710c8841a43a9a07e6b0872d526803050ea71bf2fb2c9be688f96633b9",
+    "ign/lidar-hd-mnt/LHD_FXX_0214_6770_MNT_O_0M50_LAMB93_IGN69.tif": "2c08e23c055fb717230cd64989713132405dab2f3134c4b7cbe2b5b85fe2b09a",
+    "ign/lidar-hd-mnt/LHD_FXX_0214_6771_MNT_O_0M50_LAMB93_IGN69.tif": "f8eec214d36697c0baabaafc0e5d5f418c7b26411aaca9f0fffe9d4b7f40edae",
+    "ign/lidar-hd-mnt/LHD_FXX_0214_6772_MNT_O_0M50_LAMB93_IGN69.tif": "bbef5a9a061647d60c2fb3f6499931db5794babc18ad4069e3dc0be599b3c5a4",
+    "ign/lidar-hd-mnt/LHD_FXX_0214_6773_MNT_O_0M50_LAMB93_IGN69.tif": "cf46ff2a1b13adc5df7f1b980d3e241c0260f381603b5fd1ec62e68e78438d36",
+    "ign/lidar-hd-mnt/LHD_FXX_0214_6774_MNT_O_0M50_LAMB93_IGN69.tif": "60c3519c6462cd04d23f8c0fbf6e7b7d02737dd0d00ca07179160c524ea6f96b",
+    "ign/lidar-hd-mnt/LHD_FXX_0214_6775_MNT_O_0M50_LAMB93_IGN69.tif": "ef2172d818fc303c0f3e8195008b5ba74a55d9c012ddc8faaf74d72861879e1e",
+    "ign/lidar-hd-mnt/LHD_FXX_0214_6776_MNT_O_0M50_LAMB93_IGN69.tif": "c446bd499bcc004dfd2cc664dacf5be33c953cd0f671b9a39d143eaaa9c5daaf",
+    "ign/lidar-hd-mnt/LHD_FXX_0214_6777_MNT_O_0M50_LAMB93_IGN69.tif": "16cc576501534c94352fc11ff2ee06731f80eba702805c76663c722489e13824",
+    "ign/lidar-hd-mnt/LHD_FXX_0215_6770_MNT_O_0M50_LAMB93_IGN69.tif": "b82f0ae56f933313511e6fd148eaad696f31d552d34a45f59858d6514dc00449",
+    "ign/lidar-hd-mnt/LHD_FXX_0215_6771_MNT_O_0M50_LAMB93_IGN69.tif": "5294e862a9fcb6cd1ef941a44c3b30c329721e3643cab6fbb889f3fb71336d28",
+    "ign/lidar-hd-mnt/LHD_FXX_0215_6772_MNT_O_0M50_LAMB93_IGN69.tif": "25dc6fa320082ef77180df168d4b428cf711942aafcc9aa68b516c1cf79f8c23",
+    "ign/lidar-hd-mnt/LHD_FXX_0215_6773_MNT_O_0M50_LAMB93_IGN69.tif": "675012a3f750f955b03b7d4942080fdb05f89c47fc1f76e0a67656d830ce68cb",
+    "ign/lidar-hd-mnt/LHD_FXX_0215_6774_MNT_O_0M50_LAMB93_IGN69.tif": "6b7763e72b2e39c0e3e5b6f7df9c9b8961a579b765c0145f498499ce1373b2f1",
+    "ign/lidar-hd-mnt/LHD_FXX_0215_6775_MNT_O_0M50_LAMB93_IGN69.tif": "42b596ac22909109d4627d2734a384115fac0bc66bec75257b074ebc0ad7bc17",
+    "ign/lidar-hd-mnt/LHD_FXX_0215_6776_MNT_O_0M50_LAMB93_IGN69.tif": "97300589c6af34a405c7bcac92dfd3dd450008ea8e4ad1ef513e72ac133e7ded",
+    "ign/lidar-hd-mnt/LHD_FXX_0215_6777_MNT_O_0M50_LAMB93_IGN69.tif": "9b85c947cdc0a42613684975726533728756eab3fd604d4f999cc5c5e3132614",
+    "ign/lidar-hd-mnt/LHD_FXX_0216_6770_MNT_O_0M50_LAMB93_IGN69.tif": "3374bd484d0842d48b5268ad5fcbddeb7bebf9d587b0db30dff9b06ff4f125ab",
+    "ign/lidar-hd-mnt/LHD_FXX_0216_6771_MNT_O_0M50_LAMB93_IGN69.tif": "8705639d2d892e135f139e50a8af95972ae50b3bb64055cae582f9473cf8e881",
+    "ign/lidar-hd-mnt/LHD_FXX_0216_6772_MNT_O_0M50_LAMB93_IGN69.tif": "e5a0e9340f57f3a15d359b46e886443159ec9692b786335f897a379e86f6bec9",
+    "ign/lidar-hd-mnt/LHD_FXX_0216_6773_MNT_O_0M50_LAMB93_IGN69.tif": "1801e6034da1ca889cf01b9cfa280bf2daeb8ee8ae418e628780f73fd656e1a7",
+    "ign/lidar-hd-mnt/LHD_FXX_0216_6774_MNT_O_0M50_LAMB93_IGN69.tif": "79d352944ecb49eacebe2f7c81346ed0847fd2768e19b583d98fac1d1aa0a829",
+    "ign/lidar-hd-mnt/LHD_FXX_0216_6775_MNT_O_0M50_LAMB93_IGN69.tif": "19a2353e62e9662ebf1a4fc617e850b71848f73ccbc7d093c8dd0238e1ab23cd",
+    "ign/lidar-hd-mnt/LHD_FXX_0216_6776_MNT_O_0M50_LAMB93_IGN69.tif": "935e0a088171ae87992ad5a3f9dd26ed1a0f23809ea0e9e9f4fc092746141476",
+    "ign/lidar-hd-mnt/LHD_FXX_0216_6777_MNT_O_0M50_LAMB93_IGN69.tif": "9debee45bc2d1d5dc43f8d6081421a724fc46dd5155624e7a626683c1dc65e98",
+    "ign/lidar-hd-mnt/LHD_FXX_0217_6770_MNT_O_0M50_LAMB93_IGN69.tif": "3c51a9facd74839829d25f438b8a98e3333d69313c768498184e35b05930272a",
+    "ign/lidar-hd-mnt/LHD_FXX_0217_6771_MNT_O_0M50_LAMB93_IGN69.tif": "b8c4c3119002d5d0bdaceffad56d63522224ef97ac951ac7249806c58017e929",
+    "ign/lidar-hd-mnt/LHD_FXX_0217_6772_MNT_O_0M50_LAMB93_IGN69.tif": "8df726ef33ee8470b3309489c67f80a79216e23d54963786fa4fd41030549e78",
+    "ign/lidar-hd-mnt/LHD_FXX_0217_6773_MNT_O_0M50_LAMB93_IGN69.tif": "28704e6fa9f6faa1e01f90ea26c4e7cdfe12ea365e6a885eb6487ad572476764",
+    "ign/lidar-hd-mnt/LHD_FXX_0217_6774_MNT_O_0M50_LAMB93_IGN69.tif": "a086be7d38e83b4730fe9a216c12fa0568b1ad60aaa65aa32e191c38a053b8d4",
+    "ign/lidar-hd-mnt/LHD_FXX_0217_6775_MNT_O_0M50_LAMB93_IGN69.tif": "29118eeb48ecae57c88bf7da3e969d0531599e271c611de69226b641ee529ac0",
+    "ign/lidar-hd-mnt/LHD_FXX_0217_6776_MNT_O_0M50_LAMB93_IGN69.tif": "badd2f53c3092725faa38140afdf637b1d1319982209e86027d561735890eee1",
+    "ign/lidar-hd-mnt/LHD_FXX_0217_6777_MNT_O_0M50_LAMB93_IGN69.tif": "518e7a9e49cb752e550dea5326bc2ddbeefc8292fde9a107c49b283f477de8b1"
+   },
+   "sources_relief": {
+    "quimperle": "https://www.data.gouv.fr/datasets/mnt-lidar-hd"
+   },
+   "duree_simulee_h": 72.0,
+   "fenetre_utc": [
+    "2013-12-23T00:00:00Z",
+    "2013-12-26T00:00:00Z"
+   ],
+   "vitesse_onde_m_s": 12.9,
+   "vitesse_onde_origine": "supposée",
+   "parts_de_grille": {
+    "fond_de_vallee": 0.051874609375,
+    "grille_entiere": 1.0
+   },
+   "fond_de_vallee": {
+    "hauteur_m": 6.0,
+    "part": 0.051874609375
+   },
+   "passage_de_l_eau": {
+    "hauteur_de_passage_m": 3.0
+   },
+   "calculs": [
+    {
+     "pas_m": 2,
+     "mailles": 16000000,
+     "dt_s": 0.07751937984496124,
+     "pas_de_temps": 3343680,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 476.8,
+      "grille_entiere": 9192.1
+     },
+     "resultats_bruts_Go": 55.5,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 3472.1,
+      "grille_entiere": 66931.7
+     }
+    },
+    {
+     "pas_m": 5,
+     "mailles": 2560000,
+     "dt_s": 0.19379844961240308,
+     "pas_de_temps": 1337472,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 30.5,
+      "grille_entiere": 588.3
+     },
+     "resultats_bruts_Go": 8.9,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 222.2,
+      "grille_entiere": 4283.6
+     }
+    },
+    {
+     "pas_m": 10,
+     "mailles": 640000,
+     "dt_s": 0.38759689922480617,
+     "pas_de_temps": 668736,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 3.8,
+      "grille_entiere": 73.5
+     },
+     "resultats_bruts_Go": 2.2,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 27.8,
+      "grille_entiere": 535.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "liane",
+   "titre": "Basse vallée de la Liane, crue du 10 novembre 2023",
+   "emprise_km2": 40.0,
+   "dalles_absentes": [],
+   "dalles_sha256": {
+    "ign/lidar-hd-mnt/LHD_FXX_0600_7065_MNT_O_0M50_LAMB93_IGN69.tif": "7afde407d0384b9637a495946ebcbd58873d14e17a5f7fffa388199366803ae8",
+    "ign/lidar-hd-mnt/LHD_FXX_0600_7066_MNT_O_0M50_LAMB93_IGN69.tif": "684dcb770b4135a890ab824cbb16ae4a44d1ec81638ee3082371e1da7b18d5ee",
+    "ign/lidar-hd-mnt/LHD_FXX_0600_7067_MNT_O_0M50_LAMB93_IGN69.tif": "7f7ced31354886f6d0b1599348f30b769f8f43b3233c0f770932594da11e3a03",
+    "ign/lidar-hd-mnt/LHD_FXX_0600_7068_MNT_O_0M50_LAMB93_IGN69.tif": "42dcd8e17649108ec808d56433dac1fa98ddc8bf3dc6cc9fc7877224fdffdac2",
+    "ign/lidar-hd-mnt/LHD_FXX_0600_7069_MNT_O_0M50_LAMB93_IGN69.tif": "d74114960baa9dac68ef452578db75c7a6d5024fc3c1c436713a34e48a306bde",
+    "ign/lidar-hd-mnt/LHD_FXX_0600_7070_MNT_O_0M50_LAMB93_IGN69.tif": "7a0072df8bfc797b114eccf1a35e96f611ac3d56bdbf579a8bee12a72f30d309",
+    "ign/lidar-hd-mnt/LHD_FXX_0600_7071_MNT_O_0M50_LAMB93_IGN69.tif": "b1f77f2ef9fb2208d85d977136c0608ab2dbb4c32a301685bb0fa2babfb06dc0",
+    "ign/lidar-hd-mnt/LHD_FXX_0600_7072_MNT_O_0M50_LAMB93_IGN69.tif": "daaa70aa96540cefb5d40587e8eac58013c88033ca80159db332f8dec95c3788",
+    "ign/lidar-hd-mnt/LHD_FXX_0601_7065_MNT_O_0M50_LAMB93_IGN69.tif": "954dca81a5fb7a50eef59baaf565a4b1074dca20902dcb5c27e45321b26aab1e",
+    "ign/lidar-hd-mnt/LHD_FXX_0601_7066_MNT_O_0M50_LAMB93_IGN69.tif": "4654db447453546d29311f54d43865139f78aebf0a98c20eea5fe85f960865eb",
+    "ign/lidar-hd-mnt/LHD_FXX_0601_7067_MNT_O_0M50_LAMB93_IGN69.tif": "08b31096873940158a7665d2d48c3754e8395e84f9aff9ffb169de4280584d17",
+    "ign/lidar-hd-mnt/LHD_FXX_0601_7068_MNT_O_0M50_LAMB93_IGN69.tif": "7dd48b52020e869b55275bba38ec7306d2c976c803924a8975c2a2fc9ad403ac",
+    "ign/lidar-hd-mnt/LHD_FXX_0601_7069_MNT_O_0M50_LAMB93_IGN69.tif": "a93ef93df9d0e183f151e5ac8f570ca0d940f49a02ee6394167a47a1a721875a",
+    "ign/lidar-hd-mnt/LHD_FXX_0601_7070_MNT_O_0M50_LAMB93_IGN69.tif": "11121f23b233c7cad97883e73ce48833813fc2fc33b133872245bcd766f93b7c",
+    "ign/lidar-hd-mnt/LHD_FXX_0601_7071_MNT_O_0M50_LAMB93_IGN69.tif": "e9d110dc925f11e98db821f87a24f62c86456dff6634ec21d20b2c570a414e0b",
+    "ign/lidar-hd-mnt/LHD_FXX_0601_7072_MNT_O_0M50_LAMB93_IGN69.tif": "35248e124ba6db61833ad2a7ba5c20f765e183ecda75558765a1518e9bf7f616",
+    "ign/lidar-hd-mnt/LHD_FXX_0602_7065_MNT_O_0M50_LAMB93_IGN69.tif": "b4e6ae9496d4239ae7cf7164657fb54808a1bf75ffa38600a494e8458b6060aa",
+    "ign/lidar-hd-mnt/LHD_FXX_0602_7066_MNT_O_0M50_LAMB93_IGN69.tif": "c5f8283b4a5eb27206c6c4721259e16a037760d5722c98d06e5eb56c489874fd",
+    "ign/lidar-hd-mnt/LHD_FXX_0602_7067_MNT_O_0M50_LAMB93_IGN69.tif": "c7b31829729b5e15f52fd87926fff680cc24cfebfbc9ec03808a524eb80fd6d2",
+    "ign/lidar-hd-mnt/LHD_FXX_0602_7068_MNT_O_0M50_LAMB93_IGN69.tif": "d451bfbfe9eaf9491e6f960260221d530b7496753e8dc08db2c21cc5762cdf75",
+    "ign/lidar-hd-mnt/LHD_FXX_0602_7069_MNT_O_0M50_LAMB93_IGN69.tif": "4bba5731066730588ebd013ae0c3ea003e24d53bd8a7f026fa0a7dac167971b2",
+    "ign/lidar-hd-mnt/LHD_FXX_0602_7070_MNT_O_0M50_LAMB93_IGN69.tif": "0284a585bca46735728f9ada94bb6b12af47ecaae953fe7094e945b4637a0f47",
+    "ign/lidar-hd-mnt/LHD_FXX_0602_7071_MNT_O_0M50_LAMB93_IGN69.tif": "4ad476fc17958fe016bc159c9332d77744fc45e1da8b7141d9df967351edde5b",
+    "ign/lidar-hd-mnt/LHD_FXX_0602_7072_MNT_O_0M50_LAMB93_IGN69.tif": "c33e9ee82d94899015379a8fa5d230678e7dac649fbcd418353df63c3f7ecdf6",
+    "ign/lidar-hd-mnt/LHD_FXX_0603_7065_MNT_O_0M50_LAMB93_IGN69.tif": "aa7dfdbd1a66410644b5552e576b95737e1ec36ec339ee4c945b521526930be0",
+    "ign/lidar-hd-mnt/LHD_FXX_0603_7066_MNT_O_0M50_LAMB93_IGN69.tif": "f896bfbaedaa6e1fb7059ca596b99cebcd777b10959ce1a71cb3ea0261abce97",
+    "ign/lidar-hd-mnt/LHD_FXX_0603_7067_MNT_O_0M50_LAMB93_IGN69.tif": "516e4782eb1fea767694fbe14737cc1ec48d66c157949354f63e81362b250b1a",
+    "ign/lidar-hd-mnt/LHD_FXX_0603_7068_MNT_O_0M50_LAMB93_IGN69.tif": "5d69c03c390be833c2715724ff0493e2ed9e06e9fb6541ddc8f4ca5f0a040d05",
+    "ign/lidar-hd-mnt/LHD_FXX_0603_7069_MNT_O_0M50_LAMB93_IGN69.tif": "dce24e0a5222b23c1463c866c8c4720e02ca6a069b687dccb67e92c58f950332",
+    "ign/lidar-hd-mnt/LHD_FXX_0603_7070_MNT_O_0M50_LAMB93_IGN69.tif": "840d9948cb0c58eca0072867c760788811d29368728a917108ff3ce3cdbc17c9",
+    "ign/lidar-hd-mnt/LHD_FXX_0603_7071_MNT_O_0M50_LAMB93_IGN69.tif": "efa036193dbadbbf80339a46be47ab9e793b4e96e604d2e9b7c9a718679b1bf1",
+    "ign/lidar-hd-mnt/LHD_FXX_0603_7072_MNT_O_0M50_LAMB93_IGN69.tif": "22edda4cf16b618cd8401f03bd68d7b2f10a4e3a829890847be7118a764bfb99",
+    "ign/lidar-hd-mnt/LHD_FXX_0604_7065_MNT_O_0M50_LAMB93_IGN69.tif": "6684aab9c116c5bd94cae07ea3105008765486cbcd122aa007174493cb4ed9bd",
+    "ign/lidar-hd-mnt/LHD_FXX_0604_7066_MNT_O_0M50_LAMB93_IGN69.tif": "32e069a6294fc9aab75504d63edf82fef7e09fec1483ba1ff1d481396d452eb9",
+    "ign/lidar-hd-mnt/LHD_FXX_0604_7067_MNT_O_0M50_LAMB93_IGN69.tif": "77a422fdbe9a3de04620894b7bd8d97d9cca2811b031bfc45215fb3f8eef265a",
+    "ign/lidar-hd-mnt/LHD_FXX_0604_7068_MNT_O_0M50_LAMB93_IGN69.tif": "13cd9a378db46ac916e0586154228fbc8f722dd85bffb173ffcced0a7ea61f72",
+    "ign/lidar-hd-mnt/LHD_FXX_0604_7069_MNT_O_0M50_LAMB93_IGN69.tif": "0fb65d22bf0137d6f0b82a0e8ae0fbc889ca57320ecc2046ce190fd8066a8a0c",
+    "ign/lidar-hd-mnt/LHD_FXX_0604_7070_MNT_O_0M50_LAMB93_IGN69.tif": "f54c1af4ea4b6cbfed77b4579098c9101ac5b083497b93bfda7a144773cff20f",
+    "ign/lidar-hd-mnt/LHD_FXX_0604_7071_MNT_O_0M50_LAMB93_IGN69.tif": "e503011768b44858c10fbeca7839e1ae284f07f9177c25b694e167217e39aee9",
+    "ign/lidar-hd-mnt/LHD_FXX_0604_7072_MNT_O_0M50_LAMB93_IGN69.tif": "8a664ba3888c4d7981bdca19583a6dc2f0ef69050cd390ce5169a0178d91bf5a"
+   },
+   "sources_relief": {
+    "liane": "https://www.data.gouv.fr/datasets/mnt-lidar-hd"
+   },
+   "duree_simulee_h": 72.0,
+   "fenetre_utc": [
+    "2023-11-09T00:00:00Z",
+    "2023-11-12T00:00:00Z"
+   ],
+   "vitesse_onde_m_s": 10.2,
+   "vitesse_onde_origine": "supposée",
+   "parts_de_grille": {
+    "fond_de_vallee": 0.13448875,
+    "grille_entiere": 1.0
+   },
+   "fond_de_vallee": {
+    "hauteur_m": 5.0,
+    "part": 0.13448875
+   },
+   "passage_de_l_eau": {
+    "hauteur_de_passage_m": 1.5
+   },
+   "calculs": [
+    {
+     "pas_m": 2,
+     "mailles": 10000000,
+     "dt_s": 0.09803921568627452,
+     "pas_de_temps": 2643840,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 610.9,
+      "grille_entiere": 4542.6
+     },
+     "resultats_bruts_Go": 34.7,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 4448.4,
+      "grille_entiere": 33076.7
+     }
+    },
+    {
+     "pas_m": 5,
+     "mailles": 1600000,
+     "dt_s": 0.2450980392156863,
+     "pas_de_temps": 1057536,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 39.1,
+      "grille_entiere": 290.7
+     },
+     "resultats_bruts_Go": 5.5,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 284.7,
+      "grille_entiere": 2116.9
+     }
+    },
+    {
+     "pas_m": 10,
+     "mailles": 400000,
+     "dt_s": 0.4901960784313726,
+     "pas_de_temps": 528768,
+     "minutes_de_calcul": {
+      "fond_de_vallee": 4.9,
+      "grille_entiere": 36.3
+     },
+     "resultats_bruts_Go": 1.4,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 35.6,
+      "grille_entiere": 264.6
+     }
+    }
+   ]
+  }
+ ],
+ "reference_fil_vertical": {
+  "rapport": "sites-indicatif.json",
+  "rapport_sha256": "e2e2b8b77e7a85ae6acc4dbad9466ee50014e23d67b6e40ae5c559c8a48fc143",
+  "cpu": null,
+  "mesure": {
+   "cells": 240000,
+   "dx_m": 5,
+   "steps": 17011,
+   "dt_mean_s": 0.10581388513314914,
+   "simulated_s": 1800.0,
+   "active_fraction": 0.2816205984363059,
+   "threads": 1,
+   "million_active_updates_s": 13.321751668240024,
+   "precision": "f64",
+   "qualified": false,
+   "source": "p_shared_180s",
+   "throughput_sample_s": 180
+  }
+ }
+}

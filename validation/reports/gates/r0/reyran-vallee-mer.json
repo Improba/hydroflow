@@ -1,0 +1,487 @@
+{
+  "objet": "Sensibilité de préparation à 10 m sur le relief actuel, rupture fictive, prototype non validé",
+  "date": "2026-12-29",
+  "cas": {
+    "pas_m": 10,
+    "cfl": 0.5
+  },
+  "diagnostic": {
+    "cas": "reyran_vallee_mer",
+    "schema": "Audusse 2004",
+    "precision": "f64",
+    "mailles": 960000,
+    "mailles_absentes": 0,
+    "fils": 4,
+    "regle_dt": "Faces1",
+    "h_sec_m": 1e-06,
+    "h_flux_m": 0.0,
+    "t_fin_s": 3600.0,
+    "pas": 18497,
+    "pas_refaits": 10,
+    "dt_moyen_s": 0.19462615559279883,
+    "dt_min_s": 0.10670443704255324,
+    "duree_calcul_s": 51.87988803,
+    "volume_initial_m3": 50825110.70715766,
+    "volume_final_m3": 50480673.04499275,
+    "volume_sorti_m3": 344437.6621648815,
+    "volume_ecrete_m3": 0.0,
+    "mailles_ecretees": 0,
+    "residu_bilan_relatif": -4.397775327939169e-16,
+    "mailles_mouillees_fin_1cm": 181224,
+    "mailles_mouillees_fin_h_sec": 220316,
+    "mailles_non_nulles_fin": 220909,
+    "fraction_traitee_moyenne": 0.28340336809495503,
+    "volumes_m3": [
+      50825110.70715766,
+      50825110.707157694,
+      50825110.70715766,
+      50825110.70715769,
+      50825110.7071577,
+      50825110.70715769,
+      50825110.707157664,
+      50825110.70715762,
+      50825110.70715761,
+      50825110.707157634,
+      50825110.70715769,
+      50825110.70715766,
+      50825110.707157664,
+      50825110.70715766,
+      50825110.707157694,
+      50825110.70715762,
+      50825110.70715766,
+      50825110.70715769,
+      50825110.707157664,
+      50825110.70715757,
+      50825110.70715763,
+      50825110.70715756,
+      50825110.707157716,
+      50825110.707157664,
+      50825110.707157716,
+      50825110.70715764,
+      50825110.70715763,
+      50825110.70715763,
+      50825110.70715763,
+      50825110.70715766,
+      50825110.70715761,
+      50825110.707157716,
+      50825110.7071577,
+      50825110.70715759,
+      50825110.707157634,
+      50825110.707157716,
+      50825110.70715769,
+      50825110.707157694,
+      50825110.7071576,
+      50825110.70715757,
+      50825110.70715759,
+      50825110.707157634,
+      50825110.70715759,
+      50825110.7071577,
+      50825110.707157716,
+      50825110.707157664,
+      50825110.70715764,
+      50825110.70715762,
+      50825110.70715761,
+      50825110.707157776,
+      50825110.7071576,
+      50825108.560381904,
+      50823894.29480155,
+      50819866.35469169,
+      50813302.0505496,
+      50804908.2317223,
+      50795748.73771568,
+      50785329.74094328,
+      50743955.22771742,
+      50642253.07640203,
+      50480673.04499275
+    ],
+    "empreinte": "9fb5c80761d129ef"
+  },
+  "noyau_sha256": "d8ff1ee0b21068d3062efcbcfdfc68a89a62208b5f1f3a10ef0368d7066d5cbc",
+  "charge_proc_loadavg": [
+    "5.58 12.78 24.88 6/4871 12",
+    "6.76 11.93 23.89 2/4826 2218",
+    "9.72 11.79 23.21 19/4829 4381"
+  ],
+  "rejeu": {
+    "preparation": "python data/tools/reyran_coastal_case.py <cas> [--manning 0.045 | --lower-bed-m 1]",
+    "lancement": "/usr/bin/time -f '%e %M' donnees_vallee courir <cas> <sortie> --fils 4 --sauve 60",
+    "option_sondes": "--sondes 'aval_a8,1003890,6274395;aval,1002290,6267245'",
+    "binaire_local": "conception/essais/donnees/sites/calcul/donnees_vallee",
+    "resume_local": "conception/essais/donnees/sites/calcul/reyran-mer/resume_mer.py"
+  },
+  "variantes": {
+    "ref": {
+      "cas_source": {
+        "nom": "reyran_vallee_mer",
+        "nx": 600,
+        "ny": 1600,
+        "dx": 10,
+        "CFL": 0.5,
+        "x0": 999999.75,
+        "y0": 6264000.25,
+        "crs": "EPSG:2154",
+        "ordre": "ligne sud vers nord",
+        "bords": {
+          "ouest": {
+            "type": "mur"
+          },
+          "nord": {
+            "type": "mur"
+          },
+          "est": {
+            "type": "sortie_libre"
+          },
+          "sud": {
+            "type": "sortie_libre"
+          }
+        },
+        "n": 0.035,
+        "g": 9.81,
+        "h_sec": 1e-06,
+        "t_fin": 3600.0,
+        "mer_initiale": {
+          "niveau_m_NGF": 0.0,
+          "mailles": 10000,
+          "dalle_supposee": "1004-6265",
+          "fond_suppose_m_NGF": -1.0
+        },
+        "retenue_initiale_m_NGF": 100.12
+      },
+      "duree_processus_s": 53.08,
+      "rss_max_Kio": 103252,
+      "archive_brute_octets": 702720000,
+      "aire_initialement_seche_puis_mouillee_au_moins_1cm_m2": 18601000,
+      "sondes_echantillonnees_toutes_les_5_s": {
+        "aval_a8": {
+          "profondeur_max_m": 16.0122,
+          "niveau_max_sur_echantillon_mouille_m_NGF": 53.2124,
+          "premier_echantillon_h_ge_1cm_s": 95.0
+        },
+        "aval": {
+          "profondeur_max_m": 8.7241,
+          "niveau_max_sur_echantillon_mouille_m_NGF": 14.5209,
+          "premier_echantillon_h_ge_1cm_s": 1420.0
+        }
+      },
+      "entrees_sha256": {
+        "cas.json": "db883455bb551db275f625f5ed953c3169f681f90c3e0b0b9150e7011b865584",
+        "h0.f32": "a5925fe63f582ea3caee0b4a3728b7988f043d9a46b089c668bb085112dc1908",
+        "hu0.f32": "81beb57ba94e8afbf61c796a8a2438ff11c5e05c6fc156e7425b391c81369516",
+        "hv0.f32": "81beb57ba94e8afbf61c796a8a2438ff11c5e05c6fc156e7425b391c81369516",
+        "z.f32": "fc764489e6c4abccae8476993624f7a3e1ec767c2a3e0cbabfe5110bf44ce120"
+      }
+    },
+    "manning": {
+      "cas_source": {
+        "nom": "reyran_vallee_mer",
+        "nx": 600,
+        "ny": 1600,
+        "dx": 10,
+        "CFL": 0.5,
+        "x0": 999999.75,
+        "y0": 6264000.25,
+        "crs": "EPSG:2154",
+        "ordre": "ligne sud vers nord",
+        "bords": {
+          "ouest": {
+            "type": "mur"
+          },
+          "nord": {
+            "type": "mur"
+          },
+          "est": {
+            "type": "sortie_libre"
+          },
+          "sud": {
+            "type": "sortie_libre"
+          }
+        },
+        "n": 0.045,
+        "g": 9.81,
+        "h_sec": 1e-06,
+        "t_fin": 3600.0,
+        "mer_initiale": {
+          "niveau_m_NGF": 0.0,
+          "mailles": 10000,
+          "dalle_supposee": "1004-6265",
+          "fond_suppose_m_NGF": -1.0
+        },
+        "retenue_initiale_m_NGF": 100.12
+      },
+      "diagnostic_brut": {
+        "cas": "reyran_vallee_mer",
+        "schema": "Audusse 2004",
+        "precision": "f64",
+        "mailles": 960000,
+        "mailles_absentes": 0,
+        "fils": 4,
+        "regle_dt": "Faces1",
+        "h_sec_m": 1e-06,
+        "h_flux_m": 0.0,
+        "t_fin_s": 3600.0,
+        "pas": 18227,
+        "pas_refaits": 8,
+        "dt_moyen_s": 0.19750918966368575,
+        "dt_min_s": 0.10670443704255324,
+        "duree_calcul_s": 51.46459037600003,
+        "volume_initial_m3": 50825110.70715766,
+        "volume_final_m3": 50824292.551276915,
+        "volume_sorti_m3": 818.1558807064724,
+        "volume_ecrete_m3": 0.0,
+        "mailles_ecretees": 0,
+        "residu_bilan_relatif": -7.329625546565282e-16,
+        "mailles_mouillees_fin_1cm": 168235,
+        "mailles_mouillees_fin_h_sec": 206196,
+        "mailles_non_nulles_fin": 207041,
+        "fraction_traitee_moyenne": 0.2722500977972763,
+        "volumes_m3": [
+          50825110.70715766,
+          50825110.70715767,
+          50825110.70715776,
+          50825110.7071577,
+          50825110.707157664,
+          50825110.70715762,
+          50825110.70715763,
+          50825110.70715763,
+          50825110.707157634,
+          50825110.70715763,
+          50825110.70715764,
+          50825110.70715763,
+          50825110.707157664,
+          50825110.70715766,
+          50825110.70715759,
+          50825110.70715764,
+          50825110.70715769,
+          50825110.70715767,
+          50825110.707157694,
+          50825110.70715759,
+          50825110.70715764,
+          50825110.70715762,
+          50825110.7071577,
+          50825110.7071577,
+          50825110.70715766,
+          50825110.70715777,
+          50825110.70715761,
+          50825110.70715764,
+          50825110.70715763,
+          50825110.7071577,
+          50825110.70715759,
+          50825110.707157716,
+          50825110.70715762,
+          50825110.70715767,
+          50825110.70715756,
+          50825110.70715769,
+          50825110.707157664,
+          50825110.70715767,
+          50825110.70715767,
+          50825110.70715766,
+          50825110.70715763,
+          50825110.70715769,
+          50825110.707157746,
+          50825110.70715766,
+          50825110.7071576,
+          50825110.70715771,
+          50825110.707157806,
+          50825110.7071577,
+          50825110.70715763,
+          50825110.70715771,
+          50825110.70715756,
+          50825110.707157634,
+          50825110.70715774,
+          50825110.707157694,
+          50825110.70715781,
+          50825110.70715769,
+          50825110.70715766,
+          50825110.70715763,
+          50825110.70715766,
+          50825109.55100287,
+          50824292.551276915
+        ],
+        "empreinte": "725ae29f5c73c4c3"
+      },
+      "duree_processus_s": 52.71,
+      "rss_max_Kio": 103312,
+      "archive_brute_octets": 702720000,
+      "aire_initialement_seche_puis_mouillee_au_moins_1cm_m2": 17179400,
+      "sondes_echantillonnees_toutes_les_5_s": {
+        "aval_a8": {
+          "profondeur_max_m": 17.1548,
+          "niveau_max_sur_echantillon_mouille_m_NGF": 54.355,
+          "premier_echantillon_h_ge_1cm_s": 105.0
+        },
+        "aval": {
+          "profondeur_max_m": 9.06,
+          "niveau_max_sur_echantillon_mouille_m_NGF": 14.8569,
+          "premier_echantillon_h_ge_1cm_s": 1580.0
+        }
+      },
+      "entrees_sha256": {
+        "cas.json": "bd26d4d81a98dbb9b399103ee2074cf9180256b0a9310e0a1ec7898c4fac3386",
+        "h0.f32": "a5925fe63f582ea3caee0b4a3728b7988f043d9a46b089c668bb085112dc1908",
+        "hu0.f32": "81beb57ba94e8afbf61c796a8a2438ff11c5e05c6fc156e7425b391c81369516",
+        "hv0.f32": "81beb57ba94e8afbf61c796a8a2438ff11c5e05c6fc156e7425b391c81369516",
+        "z.f32": "fc764489e6c4abccae8476993624f7a3e1ec767c2a3e0cbabfe5110bf44ce120"
+      }
+    },
+    "lit": {
+      "cas_source": {
+        "nom": "reyran_vallee_mer",
+        "nx": 600,
+        "ny": 1600,
+        "dx": 10,
+        "CFL": 0.5,
+        "x0": 999999.75,
+        "y0": 6264000.25,
+        "crs": "EPSG:2154",
+        "ordre": "ligne sud vers nord",
+        "bords": {
+          "ouest": {
+            "type": "mur"
+          },
+          "nord": {
+            "type": "mur"
+          },
+          "est": {
+            "type": "sortie_libre"
+          },
+          "sud": {
+            "type": "sortie_libre"
+          }
+        },
+        "n": 0.035,
+        "g": 9.81,
+        "h_sec": 1e-06,
+        "t_fin": 3600.0,
+        "mer_initiale": {
+          "niveau_m_NGF": 0.0,
+          "mailles": 10000,
+          "dalle_supposee": "1004-6265",
+          "fond_suppose_m_NGF": -1.0
+        },
+        "retenue_initiale_m_NGF": 100.12,
+        "abaissement_lit_m": 1.0
+      },
+      "diagnostic_brut": {
+        "cas": "reyran_vallee_mer",
+        "schema": "Audusse 2004",
+        "precision": "f64",
+        "mailles": 960000,
+        "mailles_absentes": 0,
+        "fils": 4,
+        "regle_dt": "Faces1",
+        "h_sec_m": 1e-06,
+        "h_flux_m": 0.0,
+        "t_fin_s": 3600.0,
+        "pas": 18656,
+        "pas_refaits": 9,
+        "dt_moyen_s": 0.19296740994854203,
+        "dt_min_s": 0.10670443704255324,
+        "duree_calcul_s": 102.58877780599998,
+        "volume_initial_m3": 50825110.70715766,
+        "volume_final_m3": 50480540.47309172,
+        "volume_sorti_m3": 344570.23406590446,
+        "volume_ecrete_m3": 0.0,
+        "mailles_ecretees": 0,
+        "residu_bilan_relatif": -5.863700437252226e-16,
+        "mailles_mouillees_fin_1cm": 180836,
+        "mailles_mouillees_fin_h_sec": 219973,
+        "mailles_non_nulles_fin": 220547,
+        "fraction_traitee_moyenne": 0.28399176355031697,
+        "volumes_m3": [
+          50825110.70715766,
+          50825110.707157694,
+          50825110.70715759,
+          50825110.707157664,
+          50825110.70715769,
+          50825110.70715769,
+          50825110.70715762,
+          50825110.70715769,
+          50825110.70715766,
+          50825110.70715763,
+          50825110.707157664,
+          50825110.70715766,
+          50825110.70715759,
+          50825110.70715759,
+          50825110.70715764,
+          50825110.70715756,
+          50825110.70715757,
+          50825110.70715769,
+          50825110.70715771,
+          50825110.70715764,
+          50825110.707157694,
+          50825110.70715767,
+          50825110.70715763,
+          50825110.70715759,
+          50825110.70715771,
+          50825110.70715767,
+          50825110.70715759,
+          50825110.7071577,
+          50825110.70715762,
+          50825110.70715757,
+          50825110.707157746,
+          50825110.70715752,
+          50825110.70715771,
+          50825110.70715766,
+          50825110.70715764,
+          50825110.70715763,
+          50825110.70715762,
+          50825110.707157746,
+          50825110.7071576,
+          50825110.70715763,
+          50825110.707157716,
+          50825110.70715774,
+          50825110.70715769,
+          50825110.70715763,
+          50825110.70715769,
+          50825110.70715769,
+          50825110.70715761,
+          50825110.70715769,
+          50825110.70715767,
+          50825110.707157746,
+          50825110.70715758,
+          50825071.82880264,
+          50822510.529357255,
+          50816424.32826282,
+          50807909.84037189,
+          50797802.630131766,
+          50786954.01031498,
+          50775406.35199909,
+          50736993.58321764,
+          50639016.679500505,
+          50480540.47309172
+        ],
+        "empreinte": "2a65c4b59b936b1a"
+      },
+      "duree_processus_s": 104.67,
+      "rss_max_Kio": 103284,
+      "archive_brute_octets": 702720000,
+      "aire_initialement_seche_puis_mouillee_au_moins_1cm_m2": 18567400,
+      "sondes_echantillonnees_toutes_les_5_s": {
+        "aval_a8": {
+          "profondeur_max_m": 16.0348,
+          "niveau_max_sur_echantillon_mouille_m_NGF": 53.235,
+          "premier_echantillon_h_ge_1cm_s": 95.0
+        },
+        "aval": {
+          "profondeur_max_m": 9.7183,
+          "niveau_max_sur_echantillon_mouille_m_NGF": 14.5152,
+          "premier_echantillon_h_ge_1cm_s": 1410.0
+        }
+      },
+      "entrees_sha256": {
+        "cas.json": "b64dd99e5b7432d9e914993d5570ff7800cf4654eb434b77a35a90328b27b0b5",
+        "h0.f32": "a5925fe63f582ea3caee0b4a3728b7988f043d9a46b089c668bb085112dc1908",
+        "hu0.f32": "81beb57ba94e8afbf61c796a8a2438ff11c5e05c6fc156e7425b391c81369516",
+        "hv0.f32": "81beb57ba94e8afbf61c796a8a2438ff11c5e05c6fc156e7425b391c81369516",
+        "z.f32": "66f088e04f4f08d2ab1bdbe80730b82efe75b82889938bcf5ce19fa37add3e6b"
+      },
+      "mailles_abaissees": 1696
+    }
+  },
+  "limites": "Sorties libres au sud et à l’est, niveau marin initial seulement, une passe par variante.",
+  "charge_proc_loadavg_lit": [
+    "14.51 12.32 20.60 8/5036 54",
+    "14.98 13.23 20.05 9/4939 2217"
+  ],
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H"
+}
