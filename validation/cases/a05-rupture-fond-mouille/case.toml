@@ -5,7 +5,7 @@ proves = "The scheme reproduces the rarefaction, shock and intermediate state at
 family = "error-level"
 class = "non-negotiable"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "bc-wall"]
 

@@ -5,7 +5,7 @@ proves = "Implicit Manning friction preserves the sign of the longitudinal disch
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "manning", "bc-wall", "bc-outflow"]
 

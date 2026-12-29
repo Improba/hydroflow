@@ -5,7 +5,7 @@ proves = "Starting from rest on a periodic inclined plane, the flow approaches M
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "rapide"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "manning", "bc-wall", "bc-periodic"]
 

@@ -5,14 +5,14 @@ proves = "The final state is identical bit for bit with 1, 2 and 8 threads."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "rapide"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "wet-dry", "bc-wall"]
 
 [setup]
 replayed_case = "a11-thacker-plan"
 replayed_case_path = "validation/cases/a11-thacker-plan/case.toml"
-replayed_case_sha256 = "5404a56314f4b956a88e6c99f03b9e3f90e537da6419353d5b6c18d0ad33464f"
+replayed_case_sha256 = "0f3fb5d0e97a1a6778ad3c1de72fe42fbe7a0880326c61056436284508405f4b"
 replayed_setup_rule = "Use the entire digested A11 setup unchanged. At the corpus freeze bind the actual final case bytes and require the digest to match the A11 lockfile entry."
 initializer_path = "validation/references/analytic/thacker_planar.py"
 initializer_sha256 = "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77"

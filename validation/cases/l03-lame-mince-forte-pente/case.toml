@@ -5,7 +5,7 @@ proves = "A 4 mm water layer on a 21% slope reaches the oracle error level on fi
 family = "error-level"
 class = "non-negotiable"
 profile = "rapide"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "bc-wall", "bc-supercritical-inflow", "bc-outflow"]
 

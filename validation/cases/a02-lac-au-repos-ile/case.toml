@@ -5,7 +5,7 @@ proves = "A lake at rest keeps constant stage in the wet cells and zero discharg
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "wet-dry", "bc-wall"]
 

@@ -5,7 +5,7 @@ proves = "The frictional decay of longitudinal discharge follows the reference a
 family = "error-level"
 class = "non-negotiable"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "manning", "bc-wall", "bc-outflow"]
 

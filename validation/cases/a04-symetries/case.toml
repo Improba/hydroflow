@@ -5,7 +5,7 @@ proves = "Depth in the centered circular dam break preserves transposition and b
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "bc-wall"]
 

@@ -5,7 +5,7 @@ proves = "The flow crosses the critical point at the crest and reaches a supercr
 family = "error-level"
 class = "pre-registered"
 profile = "smoke"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "wet-dry", "bc-wall", "bc-discharge", "bc-outflow"]
 

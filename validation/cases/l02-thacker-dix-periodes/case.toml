@@ -5,7 +5,7 @@ proves = "The case checks depth, amplitude drift and spurious surface oscillatio
 family = "error-level"
 class = "pre-registered"
 profile = "standard"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "wet-dry", "bc-wall"]
 

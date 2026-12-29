@@ -5,7 +5,7 @@ proves = "Across 200 random beds with dry areas, steps and friction, depth stays
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "standard"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "wet-dry", "manning", "bc-wall"]
 
