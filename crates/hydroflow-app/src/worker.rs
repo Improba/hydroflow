@@ -60,6 +60,11 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
     let mut archive = ArchiveWriter::new(root, id.clone(), &study, manifest.engine.precision)?;
     #[cfg(feature = "measure-output")]
     let mut output_time = started.elapsed();
+    if study.model != manifest.model {
+        return Err(Error::invalid(
+            "queued study model differs from the manifest",
+        ));
+    }
     if archive.study_sha256() != &manifest.resolved_study_sha256 {
         return Err(Error::invalid(
             "queued study hash differs from the manifest",

@@ -505,6 +505,7 @@ export interface components {
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             run_id: components["schemas"]["OutputRunId"];
         };
+        OutputModel: "dummy" | "swe_2d";
         OutputPositive: number;
         OutputRelativePath: string;
         OutputRunArtefact: {
@@ -539,6 +540,8 @@ export interface components {
             engine: components["schemas"]["OutputEngineProvenance"];
             exit_code?: components["schemas"]["OutputExitCode"];
             inputs: components["schemas"]["OutputRunInput"][];
+            /** @description Original v1 archives predate hydraulic execution and always used Dummy. */
+            model?: components["schemas"]["OutputModel"];
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             resources: components["schemas"]["OutputRunResources"];
             resumed_from?: components["schemas"]["OutputRunId"];

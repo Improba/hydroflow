@@ -13,6 +13,7 @@ use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 
 use crate::contract::{ContractError, Count, Index, Label, SafeUint, Timestamp, Version1, present};
+use crate::study::Model;
 
 pub use diagnostics::HydraulicDiagnostics;
 pub use strings::{GitCommit, RelativePath, RunId, Sha256};
@@ -140,6 +141,9 @@ impl JsonSchema for ExitCode {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RunManifest {
+    /// Original v1 archives predate hydraulic execution and always used Dummy.
+    #[serde(default = "dummy_model", skip_serializing_if = "is_dummy")]
+    pub model: Model,
     pub schema_version: Version1,
     pub run_id: RunId,
     pub state: RunState,
@@ -173,10 +177,23 @@ pub struct RunManifest {
     pub artefacts: Vec<RunArtefact>,
 }
 
+fn dummy_model() -> Model {
+    Model::Dummy
+}
+fn is_dummy(model: &Model) -> bool {
+    *model == Model::Dummy
+}
+
 impl RunManifest {
     /// Checks the lifecycle, portable file inventory and logical resource use.
     pub fn validate(&self) -> Result<(), ContractError> {
         self.validate_lifecycle()?;
+        if self.model == Model::Dummy && (self.resumed_from.is_some() || self.diagnostics.is_some())
+        {
+            return Err(ContractError::new(
+                "synthetic runs cannot carry hydraulic diagnostics or resume provenance",
+            ));
+        }
 
         if self.resumed_from.as_ref() == Some(&self.run_id) {
             return Err(ContractError::new("a run cannot resume from itself"));
@@ -271,6 +288,7 @@ impl RunManifest {
     pub fn matches_replay(&self, replay: &Self) -> bool {
         let Self {
             schema_version,
+            model,
             run_id: _,
             state,
             timestamps: _,
@@ -285,7 +303,8 @@ impl RunManifest {
             artefacts,
         } = self;
 
-        *schema_version == replay.schema_version
+        *model == replay.model
+            && *schema_version == replay.schema_version
             && *state == replay.state
             && *resolved_study_sha256 == replay.resolved_study_sha256
             && *inputs == replay.inputs

@@ -201,6 +201,11 @@ impl ArchiveWriter {
         if self.failed_write {
             return Err(Error::invalid("an archive write failed before publication"));
         }
+        if manifest.model != self.study.model {
+            return Err(Error::invalid(
+                "manifest model differs from the writer study",
+            ));
+        }
         if manifest.run_id != self.run_id || manifest.engine.precision != self.precision {
             return Err(Error::invalid(
                 "manifest run ID or engine precision differs from the writer",
@@ -333,6 +338,11 @@ impl RunArchive {
         }
         let study: Study = serde_json::from_slice(&study_bytes)?;
         study.validate()?;
+        if manifest.model != study.model {
+            return Err(Error::invalid(
+                "manifest model differs from the resolved study",
+            ));
+        }
         let fields = open_fields(&path, &study, &manifest)?;
         let archive = Self {
             path,

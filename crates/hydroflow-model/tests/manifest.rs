@@ -269,6 +269,7 @@ fn schema_matches_key_field_constraints() {
 #[test]
 fn optional_hydraulic_summary_and_parent_are_validated_and_compared_on_replay() {
     let mut value = document();
+    value["model"] = json!("swe_2d");
     value["resumed_from"] = json!("interrupted-parent");
     value["diagnostics"] = json!({
         "step_count":0,"elapsed_s":0.0,"initial_volume_m3":0.0,"final_volume_m3":0.0,

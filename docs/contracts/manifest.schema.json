@@ -25,6 +25,10 @@
         "$ref": "#/$defs/RunInput"
       }
     },
+    "model": {
+      "description": "Original v1 archives predate hydraulic execution and always used Dummy.",
+      "$ref": "#/$defs/Model"
+    },
     "resolved_study_sha256": {
       "$ref": "#/$defs/Sha256"
     },
@@ -226,6 +230,20 @@
       "maxLength": 160,
       "minLength": 1,
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f])(?=[\\s\\S]*\\S)"
+    },
+    "Model": {
+      "oneOf": [
+        {
+          "description": "Deterministic synthetic values for testing the execution chain.",
+          "type": "string",
+          "const": "dummy"
+        },
+        {
+          "description": "Two-dimensional depth-averaged shallow-water flow.",
+          "type": "string",
+          "const": "swe_2d"
+        }
+      ]
     },
     "Positive": {
       "type": "number",

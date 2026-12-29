@@ -54,7 +54,10 @@ impl Application {
         parent: Option<&RunArchive>,
     ) -> Result<RunId> {
         let hash = resolved_study_sha256(study)?;
-        let mut manifest = queued(hash)?;
+        if self.synthetic_only && study.model != Model::Dummy {
+            return Err(Error::invalid("hydraulic launches are under verification"));
+        }
+        let mut manifest = queued(hash, study.model)?;
         if let Some(parent) = parent {
             // Validate before allocating a live directory. The worker verifies
             // everything again before it copies the prefix or steps the solver.
@@ -155,7 +158,7 @@ impl Application {
         if !self.root.join(id.as_str()).try_exists()? {
             self.publish_failure(id, None)?;
         }
-        self.archive(id)?;
+        self.open_archive(id)?;
         // Keep unexpected exit evidence separate from future discovery.
         fs::rename(
             &live,
@@ -216,7 +219,7 @@ impl Application {
         let mut writer =
             ArchiveWriter::new(&self.root, id.clone(), &study, record.engine.precision)?;
         // Keep the complete lines the host could observe, even after an abrupt exit.
-        for event in self.events(id)? {
+        for event in self.read_events(id)? {
             writer.append_event(&event)?;
         }
         record.timestamps.finished_at =
@@ -272,7 +275,7 @@ fn monitor(child: &mut Child, live: &Path) -> Result<ExitStatus> {
     }
 }
 
-fn queued(resolved_study_sha256: Sha256) -> Result<RunManifest> {
+fn queued(resolved_study_sha256: Sha256, model: Model) -> Result<RunManifest> {
     static SEQUENCE: AtomicU64 = AtomicU64::new(0);
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -299,6 +302,7 @@ fn queued(resolved_study_sha256: Sha256) -> Result<RunManifest> {
         cpu
     );
     let record = RunManifest {
+        model,
         schema_version: Version1,
         run_id,
         state: RunState::Queued,
@@ -347,7 +351,7 @@ mod tests {
         let study: Study =
             serde_json::from_str(include_str!("../../hydroflow-model/examples/dummy.json"))
                 .unwrap();
-        let record = queued(resolved_study_sha256(&study).unwrap()).unwrap();
+        let record = queued(resolved_study_sha256(&study).unwrap(), study.model).unwrap();
         let path = std::env::temp_dir().join(format!("hydroflow-{}", record.run_id.as_str()));
         fs::create_dir(&path).unwrap();
         let scratch = Scratch(path);

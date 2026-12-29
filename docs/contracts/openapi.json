@@ -1301,6 +1301,20 @@
         "title": "LaunchedRun",
         "type": "object"
       },
+      "OutputModel": {
+        "oneOf": [
+          {
+            "const": "dummy",
+            "description": "Deterministic synthetic values for testing the execution chain.",
+            "type": "string"
+          },
+          {
+            "const": "swe_2d",
+            "description": "Two-dimensional depth-averaged shallow-water flow.",
+            "type": "string"
+          }
+        ]
+      },
       "OutputPositive": {
         "exclusiveMinimum": 0,
         "maximum": 1.7976931348623157e+308,
@@ -1434,6 +1448,10 @@
               "$ref": "#/components/schemas/OutputRunInput"
             },
             "type": "array"
+          },
+          "model": {
+            "$ref": "#/components/schemas/OutputModel",
+            "description": "Original v1 archives predate hydraulic execution and always used Dummy."
           },
           "resolved_study_sha256": {
             "$ref": "#/components/schemas/OutputSha256"

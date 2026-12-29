@@ -6,6 +6,12 @@ The CLI, HTTP and MCP launch operations still accept only `dummy` until
 [D1-8](../plans/d1.md). The [verification CLI](hydraulic-study.md) uses
 its own input order and records every accepted step for scientific tests.
 
+The manifest identifies hydraulic runs with `model: "swe_2d"`.
+An omitted model denotes the original synthetic format. The reader
+checks the model against the resolved study. In a shared root the
+synthetic adapters list only dummy studies and exclude hydraulic
+runs from direct reads, streams, cancellation and comparisons.
+
 ## Organize the input
 
 Read [Study v1](README.md) for units, grid origin and coordinates.

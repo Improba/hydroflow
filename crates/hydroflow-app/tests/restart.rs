@@ -475,3 +475,5 @@ fn cancelling_a_hydraulic_run_leaves_no_resumable_checkpoint() {
 
 #[path = "restart/boundaries.rs"]
 mod boundaries;
+#[path = "restart/visibility.rs"]
+mod visibility;

@@ -58,6 +58,7 @@ macro_rules! operations {
 
             /// Dispatch a JSON operation directly from the original argument bytes.
             pub fn invoke(self, app: &Application, bytes: &[u8], policy: LaunchPolicy) -> Result<Value> {
+                let app = &app.synthetic_only();
                 match self {
                     $(Self::$variant => operations!(@invoke app, bytes, policy, $input, $output
                         $(, $decode, $handler)?)),+
@@ -273,6 +274,7 @@ fn require_object(bytes: &[u8]) -> Result<()> {
 fn summarize_runs(runs: &[RunManifest], input: ListInput) -> RunList {
     let runs = runs
         .iter()
+        .filter(|run| run.model == hydroflow_model::study::Model::Dummy)
         .filter(|run| input.state.is_none_or(|state| run.state == state))
         .map(|run| RunSummary {
             run_id: run.run_id.clone(),
