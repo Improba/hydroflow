@@ -1,0 +1,433 @@
+{
+  "archive_sha256": {
+    "Dataset 1.rar": "391eac58de57242cb3326477587646f2aa52f41a1a58c2299d7f58c1a123e4a7",
+    "ModelsParameters.rar": "fdc12c10e2e8808df42b457121c075c8af95a2b141b1819d4af463d734bb7f96"
+  },
+  "hdf5_member_sha256": {
+    "ExpDistrict_Fr0_2.h5": "a2eeca12e39626a543f85dcb9b09d99e2c609356c2d04c4ad8fc826909b06d1b",
+    "ExpDistrict_Fr0_6.h5": "5dbfab71b23c27f89a05eb09e8f92b66a3d478eccfc80db8b897655e2b83ee97",
+    "ModelGeometry.h5": "620962c6868c9b10bbeaffc4d04b607a01a68664611faebf1b6d587a447f62c5",
+    "RatingCurve.h5": "042ef4bed9f6efc49b75968e32510f1ef3b20f3c0b8528f01a2a9acb6a66a1f3"
+  },
+  "district": {
+    "ExpDistrict_Fr0_2.h5": {
+      "groups": [
+        "EV = 10",
+        "EV = 10 (P2)",
+        "EV = 12.5",
+        "EV = 12.5 (P2)",
+        "EV = 17.9",
+        "EV = 17.9 (P2)",
+        "EV = 2.3",
+        "EV = 2.3 (P2)",
+        "EV = 2.5",
+        "EV = 2.5 (P2)",
+        "EV = 25",
+        "EV = 25 (P2)",
+        "EV = 3",
+        "EV = 3 (P2)",
+        "EV = 31.25",
+        "EV = 4",
+        "EV = 4 (P2)",
+        "EV = 5",
+        "EV = 5 (P2)",
+        "EV = 6.5",
+        "EV = 6.5 (P2)",
+        "EV = 8.33",
+        "EV = 8.33 (P2)"
+      ],
+      "scalar_fields": [
+        "Diff_Q",
+        "Ev",
+        "Q1",
+        "Q2",
+        "Q3",
+        "QA",
+        "QB",
+        "QC",
+        "QR1",
+        "QR2",
+        "QR3",
+        "SD_Q1",
+        "SD_Q2",
+        "SD_Q3",
+        "SD_QA",
+        "SD_QB",
+        "SD_QC",
+        "SD_QR1",
+        "SD_QR2",
+        "SD_QR3",
+        "SD_h1",
+        "SD_h2",
+        "SD_h3",
+        "SD_hA",
+        "SD_hB",
+        "SD_hC",
+        "SD_h_Q1",
+        "SD_h_Q2",
+        "SD_h_Q3",
+        "h1",
+        "h2",
+        "h3",
+        "hA",
+        "hB",
+        "hC",
+        "h_Q1",
+        "h_Q2",
+        "h_Q3"
+      ],
+      "series_fields": [
+        "QA_i",
+        "QB_i",
+        "QC_i",
+        "h1_i",
+        "h2_i",
+        "h3_i",
+        "hA_i",
+        "hB_i",
+        "hC_i",
+        "h_Q1_i",
+        "h_Q2_i",
+        "h_Q3_i"
+      ],
+      "nonempty_series": 261,
+      "samples_per_nonempty_series_range": [
+        5943,
+        15096
+      ],
+      "timestamp_increments_range_rounded": [
+        0.01,
+        0.5
+      ],
+      "largest_outlet_share_reconstruction_difference_percentage_points": 1.4210854715202004e-14,
+      "missing_values": [
+        {
+          "fields": [
+            "SD_Q1",
+            "SD_Q2",
+            "SD_Q3",
+            "SD_QR1",
+            "SD_QR2",
+            "SD_QR3",
+            "SD_h_Q1",
+            "SD_h_Q2",
+            "SD_h_Q3",
+            "h_Q1",
+            "h_Q1_i",
+            "h_Q2",
+            "h_Q2_i",
+            "h_Q3",
+            "h_Q3_i"
+          ],
+          "groups": [
+            "EV = 17.9",
+            "EV = 17.9 (P2)",
+            "EV = 25",
+            "EV = 25 (P2)",
+            "EV = 31.25"
+          ]
+        }
+      ]
+    },
+    "ExpDistrict_Fr0_6.h5": {
+      "groups": [
+        "EV = 10",
+        "EV = 10 (P2)",
+        "EV = 17.9",
+        "EV = 17.9 (P2)",
+        "EV = 3.65",
+        "EV = 3.65 (P2)",
+        "EV = 31.25",
+        "EV = 31.25 (P2)",
+        "EV = 4",
+        "EV = 4 (P2)",
+        "EV = 4.4",
+        "EV = 5",
+        "EV = 5 (P2)",
+        "EV = 50",
+        "EV = 50 (P2)",
+        "EV = 6.2",
+        "EV = 6.2 (P2)",
+        "EV = 8.33",
+        "EV = 8.33 (P2)"
+      ],
+      "scalar_fields": [
+        "Diff_Q",
+        "Ev",
+        "Q1",
+        "Q2",
+        "Q3",
+        "QA",
+        "QB",
+        "QC",
+        "QR1",
+        "QR2",
+        "QR3",
+        "SD_Q1",
+        "SD_Q2",
+        "SD_Q3",
+        "SD_QA",
+        "SD_QB",
+        "SD_QC",
+        "SD_QR1",
+        "SD_QR2",
+        "SD_QR3",
+        "SD_h1",
+        "SD_h2",
+        "SD_h3",
+        "SD_hA",
+        "SD_hB",
+        "SD_hC",
+        "SD_h_Q1",
+        "SD_h_Q2",
+        "SD_h_Q3",
+        "h1",
+        "h2",
+        "h3",
+        "hA",
+        "hB",
+        "hC",
+        "h_Q1",
+        "h_Q2",
+        "h_Q3"
+      ],
+      "series_fields": [
+        "QA_i",
+        "QB_i",
+        "QC_i",
+        "h1_i",
+        "h2_i",
+        "h3_i",
+        "hA_i",
+        "hB_i",
+        "hC_i",
+        "h_Q1_i",
+        "h_Q2_i",
+        "h_Q3_i"
+      ],
+      "nonempty_series": 222,
+      "samples_per_nonempty_series_range": [
+        5926,
+        20077
+      ],
+      "timestamp_increments_range_rounded": [
+        0.01,
+        0.55
+      ],
+      "largest_outlet_share_reconstruction_difference_percentage_points": 1.4210854715202004e-14,
+      "missing_values": [
+        {
+          "fields": [
+            "SD_Q1",
+            "SD_Q2",
+            "SD_Q3",
+            "SD_QR1",
+            "SD_QR2",
+            "SD_QR3",
+            "SD_h_Q1",
+            "SD_h_Q2",
+            "SD_h_Q3",
+            "h_Q1",
+            "h_Q1_i",
+            "h_Q2",
+            "h_Q2_i",
+            "h_Q3",
+            "h_Q3_i"
+          ],
+          "groups": [
+            "EV = 50",
+            "EV = 50 (P2)"
+          ]
+        }
+      ]
+    }
+  },
+  "parameters": {
+    "district_xy_in_file_order": [
+      [
+        0.6,
+        1.48
+      ],
+      [
+        0.0,
+        1.48
+      ],
+      [
+        0.0,
+        1.28
+      ],
+      [
+        0.6,
+        1.28
+      ],
+      [
+        0.6,
+        0.8
+      ],
+      [
+        0.0,
+        0.8
+      ],
+      [
+        0.0,
+        0.6000000000000001
+      ],
+      [
+        0.6,
+        0.6000000000000001
+      ],
+      [
+        0.6,
+        0.0
+      ],
+      [
+        0.8,
+        0.0
+      ],
+      [
+        0.8,
+        0.6000000000000001
+      ],
+      [
+        3.36,
+        0.6000000000000001
+      ],
+      [
+        3.36,
+        0.8
+      ],
+      [
+        2.28,
+        0.8
+      ],
+      [
+        2.28,
+        2.6
+      ],
+      [
+        2.08,
+        2.6
+      ],
+      [
+        2.08,
+        1.48
+      ],
+      [
+        0.8,
+        1.48
+      ],
+      [
+        0.8,
+        2.6
+      ],
+      [
+        0.6,
+        2.6
+      ],
+      [
+        0.6,
+        1.48
+      ],
+      [
+        0.8,
+        0.8
+      ],
+      [
+        2.08,
+        0.8
+      ],
+      [
+        2.08,
+        1.28
+      ],
+      [
+        0.8,
+        1.28
+      ],
+      [
+        0.8,
+        0.8
+      ]
+    ],
+    "rating_curve_shapes": {
+      "Channel_1": {
+        "H": [
+          1,
+          32
+        ],
+        "Q": [
+          1,
+          32
+        ],
+        "SectionA(a,b,c)": [
+          3,
+          1
+        ],
+        "SectionB(a,b,c)": [
+          3,
+          1
+        ],
+        "SectionC(a,b,c)": [
+          3,
+          1
+        ],
+        "h_Q": [
+          1,
+          32
+        ]
+      },
+      "Channel_2": {
+        "H": [
+          1,
+          26
+        ],
+        "Q": [
+          1,
+          26
+        ],
+        "SectionA(a,b,c)": [
+          3,
+          1
+        ],
+        "SectionB(a,b,c)": [
+          3,
+          1
+        ],
+        "SectionC(a,b,c)": [
+          3,
+          1
+        ],
+        "h_Q": [
+          1,
+          26
+        ]
+      },
+      "Channel_3": {
+        "H": [
+          1,
+          47
+        ],
+        "Q": [
+          1,
+          47
+        ],
+        "SectionA(a,b,c)": [
+          3,
+          1
+        ],
+        "SectionB(a,b,c)": [
+          3,
+          1
+        ],
+        "SectionC(a,b,c)": [
+          3,
+          1
+        ],
+        "h_Q": [
+          1,
+          47
+        ]
+      }
+    }
+  }
+}
