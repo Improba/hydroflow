@@ -26,6 +26,11 @@ If the list is empty, the service has no runs in this directory. If the
 request fails, check the API and port and select **Retry**. Stop each
 development process with Ctrl+C.
 
+The React application uses TypeScript and Vite. It reads the same archive
+as the CLI through the local service. The view cancels any outstanding
+request when it unmounts. Refresh and Retry request the current list.
+Vite handles TSX directly. Editing a component reloads the page in development.
+
 The development proxy accepts only the list operation on the configured
 local service. A static build needs the same endpoint at the page's origin.
 No production deployment is included.

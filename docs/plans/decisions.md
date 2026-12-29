@@ -71,7 +71,7 @@ Agents resolve these questions through trials or measurements, and record each i
 | O1 | 2D numerical scheme | Science workstream and independent reviewer, R0 gate | [First-order hydrostatic limit](../architecture/adr/0010-schema-2d.md), [review](../../validation/reports/gates/r0/scheme-review/README.md) | R-A1 in the [R0 plan](archive/r0.md) |
 | O2 | Demonstrator site | Synthesis agent, R0 gate | [Reyran exercise](../architecture/adr/0012-demonstrator.md) | R-C2 and R-SYN in the [R0 plan](archive/r0.md) |
 | O3 | Rendering engine | Architecture agent, R0 gate | [Plan and optional Relief](../architecture/adr/renderer.md), [uPlot](../architecture/adr/charts.md). Windows unmeasured | E1 in the [R0 trials](archive/r0-essais.md) |
-| O4 | UI framework, React or reuse of GazFlow's Vue frontend | Architecture agent, R0 gate | [New Vue 3 frontend](../architecture/adr/cadre-interface.md) | E0 in the [R0 trials](archive/r0-essais.md) |
+| O4 | UI framework | Owner decision after D0 | [React, TypeScript and Vite](../architecture/adr/cadre-interface.md) | E0 in the [R0 trials](archive/r0-essais.md) |
 | O5 | Field format, contracts, raster reading | Architecture agent, R0 wave 1 | [GeoTIFF](../architecture/adr/lecture-rasters.md), [Zarr v3](../architecture/adr/format-champs.md), [contracts](../architecture/adr/chaine-contrats.md) | [R0 trials](archive/r0-essais.md) |
 | O6 | CI budgets and cap on the cold-cache exception | Architecture agent, R0 wave 1 | E7 trial | Decided in [CI budgets](../architecture/adr/budgets-ci.md) |
 | O7 | Third-party reference code and licence | Validation workstream, R0 wave 2 | [TELEMAC qualification](../architecture/adr/0011-code-tiers-oracle.md) within its tested scope | R-B3 in the [R0 plan](archive/r0.md) |

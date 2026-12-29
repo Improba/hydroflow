@@ -1,4 +1,3 @@
-import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import { runListPath } from './src/run-list-path.ts'
 import { isAllowedRunListRequest, readApiOrigin } from './tools/run-list-proxy.ts'
@@ -8,13 +7,12 @@ const host = '127.0.0.1'
 export default defineConfig(({ command, isPreview }) => {
   const ui = { host, port: 5173, strictPort: true }
   if (command === 'build' || isPreview) {
-    return { plugins: [vue()], preview: ui }
+    return { preview: ui }
   }
 
   const target = readApiOrigin(process.env.HYDROFLOW_API_ORIGIN)
   return {
     plugins: [
-      vue(),
       {
         name: 'local-run-list-proxy',
         configureServer(server) {
