@@ -1,0 +1,28 @@
+{
+  "objet": "Diagnostic de connexité raster au pont de l’A8 sur le Reyran, au pas de 1 m",
+  "date": "2026-12-29",
+  "route": {
+    "source": "IGN, BD TOPO, Géoplateforme https://data.geopf.fr/wfs/ows",
+    "couche": "BDTOPO_V3:troncon_de_route",
+    "filtre": "cpx_numero='A8'",
+    "bbox_epsg2154": [
+      1000000,
+      6264000,
+      1006000,
+      6280000
+    ]
+  },
+  "axes": "data/observations/river-axes/axes.geojson",
+  "relief": "MNT LiDAR HD du Reyran, dalles inscrites dans data/manifest.toml",
+  "methode": "Densifier les axes, rapprocher ceux de distance inférieure à 3 m, puis calculer la connexion à quatre voisins entre deux graines de l’axe, en haussant la cote par incréments de 0,1 m. Fenêtre de 300 m, terrain moyenné de 0,5 à 1 m.",
+  "script_local": "conception/essais/donnees/sites/a8.py",
+  "script_sha256": "dc24c9d1a65c0be5583a9f135d58241f4041c060656cc4b8b2379ea1226d7caf",
+  "stdout": [
+    "tronçons A8 56",
+    "croisements [(np.float64(1003890.0), np.float64(6274495.0), '1'), (np.float64(1003903.0), np.float64(6274488.0), '1')]",
+    "(np.float64(1003890.0), np.float64(6274495.0), '1') axe : min 30.2 max 34.2 | amont [1003745. 6274609.] aval [1003956. 6274351.]",
+    "   fond amont 33.9 aval 30.7 cote de passage 34.0 | remblai max alentour 66.2",
+    "(np.float64(1003903.0), np.float64(6274488.0), '1') axe : min 30.2 max 34.2 | amont [1003759. 6274586.] aval [1003951. 6274344.]",
+    "   fond amont 34.2 aval 30.8 cote de passage 34.2 | remblai max alentour 64.2"
+  ]
+}

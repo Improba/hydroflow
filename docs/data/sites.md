@@ -1,105 +1,139 @@
 # Sites candidats du démonstrateur
 
-> **Brouillon** : une première relecture a rendu une objection, les corrections de la note ne sont pas finies.
-> État au 29 décembre 2026. Cette note donne à la synthèse de quoi choisir le site du démonstrateur 1 (O2, V8) et la taille des exemples. Elle propose, la porte R0 tranche.
-> **Les durées reposent sur une vitesse provisoire du prototype.** La commande de la section 6 les recalcule avec la vitesse définitive.
-> Vérification : chiffres écrits par `data/tools/site_estimates.py` dans [le rapport](../../validation/reports/gates/r0/sites.json) ; relecture par un autre modèle, consignée dans la PR.
+Cette note instruit Q2 et Q3 de la [référence du produit](../PRODUCT.md) pour la synthèse R0.
+Le choix reste provisoire. Les projections de durée servent au dimensionnement. Les essais
+du prototype servent à mesurer les coûts et à repérer des sensibilités.
 
-## 1. Proposition
+## Proposition
 
-| Rang | Site | Pourquoi |
+| Site | Usage proposé | Condition principale |
 |---|---|---|
-| 1 | **Vallée du Reyran**, onde de rupture fictive | Le calcul de la vallée entière a déjà tourné, en quelques minutes. Toutes les données nécessaires sont ouvertes, et le lit presque à sec réduit le poids du fond inconnu |
-| 2 | **Quimperlé**, crue du 24 décembre 2013 | Seul site avec relief, profils du lit, débits et niveaux observés. Plus long à calculer et à préparer. Meilleur candidat pour comparer à des mesures |
-| 3 | **Basse vallée de la Liane**, crue du 10 novembre 2023 | Vallée ouverte et courte, avec des repères de crue nombreux. Pas de fond du lit, et le niveau aval manque dans les données ouvertes |
+| Vallée du Reyran | Premier candidat pour une onde de rupture fictive sur le terrain actuel | Vérifier le traitement du lit, du franchissement de l’A8 et de l’aval marin avec le schéma de D2 |
+| Quimperlé, 24 décembre 2013 | Premier candidat à instruire pour une comparaison à des mesures et repli fluvial possible | Raccorder les altitudes, qualifier les hydrogrammes, inventorier les ouvrages de 2013 et traiter la marée |
+| Basse vallée de la Liane, 10 novembre 2023 | Repli fluvial conditionnel pour un exercice de crue | Obtenir la série aval du barrage Marguet ou tester plusieurs conditions aval, puis qualifier l’état initial et les repères par pointe |
 
-Le Reyran et Quimperlé se complètent : le premier montre, le second prouve. Rien n'oblige à les faire dans la même phase.
+Malpasset 1959 reste écarté comme cas à mesures tant que les droits sur le relief historique
+ne sont pas établis. Présenter l’exercice du Reyran comme une rupture fictive sur le relief
+actuel, distincte de la catastrophe. Voir [Malpasset](malpasset.md).
 
-## 2. Données et droits
+## Données, droits et hypothèses de fond
 
 | Pièce | Reyran | Quimperlé | Liane |
 |---|---|---|---|
-| Relief à 0,5 m | MNT LiDAR HD, 95 dalles, vol de 2022 | MNT LiDAR HD, 64 dalles, vols de 2024 et 2025 | MNT LiDAR HD, 40 dalles, vols de 2023 et 2024 |
-| Fond du lit | Aucun | Profils levés, base de Bretagne ; une partie est interpolée ou sans méthode indiquée | Aucun trouvé |
-| Débit d'entrée | Sans objet : retenue fictive | Ellé et Isole, dans l'archive nationale | Isques, dans l'archive nationale |
-| Niveau aval | Mer, à supposer | Laïta à Quimperlé, dans l'archive ; marée à l'aval | Barrage Marguet : vu sur l'HydroPortail, **absent de l'archive** |
-| Niveaux observés | Aucun pour cet exercice | 41 cotes valables, dont 16 maxima | Repères sur les communes riveraines, pour trois pointes (7, 10 et 14 novembre) ; environ la moitié sans avis sur leur qualité |
-| Droits | Licence Ouverte 2.0 | Licence Ouverte 2.0 ; repères réutilisables avec mention | Licence Ouverte 2.0 ; mêmes conditions pour les repères |
+| Relief IGN à 0,5 m, Licence Ouverte 2.0 | 95 dalles, vol de 2022 | 64 dalles, vols de 2024 et 2025 | 40 dalles, vols de 2023 et 2024 |
+| Fond du lit | Hypothèse de départ, relief brut. Comparer à un lit abaissé et varier le Manning | Creuser à partir des profils levés de la banque bretonne, Licence Ouverte 2.0. Contrôler leur méthode, leur date et leur référence verticale | Lit de profondeur supposée, à varier en attendant des levés |
+| Forçages | Retenue fictive et lâcher instantané. Niveau marin et rugosité supposés | Débits Ellé et Isole et hauteur de la Laïta à la confluence dans l’archive nationale, Licence Ouverte 2.0 | Débit à Isques dans la même archive. Hauteur au barrage Marguet repérée sur HydroPortail, absente de l’archive consultée |
+| Observations | Aucune pour cet exercice | 41 cotes retenues, dont 16 maxima. Réserver les repères indépendants de la cote utilisée à l’aval | Trois pointes, les 7, 10 et 14 novembre. Qualité non renseignée pour environ la moitié des repères |
 
-Détail des sources et des licences : [sources](sources.md), [Malpasset](malpasset.md), [cas réels](cas-reels.md). Les quatre jeux de dalles sont inscrits dans `data/manifest.toml`.
+Les repères réutilisés portent la mention © VIGICRUES et la date de mise à jour. Le dossier
+n’établit pas de licence de réutilisation pour HydroPortail. Voir les [sources
+publiques](sources.md), la [fiche des cas réels](cas-reels.md) et le [manifeste](../../data/manifest.toml).
 
-## 3. Fond du lit : hypothèse par site
+À Quimperlé, expliquer également l’écart de cote de 0,8 m à Ty Nadan et les pointes douteuses
+des deux séries. L’aval sous influence de marée et les apports variables sont des prérequis
+au repli fluvial. La fenêtre de chiffrage de la Liane va du 9 novembre à 00 h UTC au
+12 novembre à 00 h UTC. Elle couvre la pointe du 10. Vérifier l’état initial après celle du 7
+et qualifier les repères associés au 10. Tester une fenêtre plus longue si l’état initial ou
+les conditions aval modifient les résultats. Quimperlé est chiffré du 23 au 26 décembre à
+00 h UTC, avec le même statut d’hypothèse.
 
-Le relief donne l'altitude de l'eau le jour du vol, pas celle du fond (question Q3 du [produit](../PRODUCT.md)).
+## Taille et coût
 
-| Site | Hypothèse proposée | Effet attendu |
+Le [rapport de comparaison](../../validation/reports/gates/r0/sites-comparaison.json) donne
+les mailles, le nombre de pas, les minutes et le volume par site à 10, 5 et 2 m. Le Reyran
+couvre 96 km² sur une heure simulée, Quimperlé 64 km² sur 72 heures et la Liane 40 km² sur
+72 heures. À 10 m, les deux lits fluviaux occupent quelques mailles en largeur. Cette
+résolution sert à préparer un essai.
+
+| Site | Scénario partiel | Scénario entier |
 |---|---|---|
-| Reyran | Garder le relief tel quel, et l'afficher | Faible devant une lame de plusieurs mètres. À vérifier par une variante au lit abaissé |
-| Quimperlé | Creuser le lit d'après les profils levés seulement, après avoir établi leur référence d'altitude | Fort : le lit porte une grande part du débit |
-| Liane | Lit creusé d'une profondeur supposée, avec deux variantes | Fort, et non contrôlable sans levé |
+| Reyran | Part de la grille traitée observée à 10 m dans le diagnostic marin, réutilisée à 5 et 2 m | Toutes les mailles à chaque pas |
+| Quimperlé | Masque connecté à l’axe, en deçà de 6 m au-dessus du voisinage du lit | Toutes les mailles à chaque pas |
+| Liane | Même méthode, avec un seuil de 5 m | Toutes les mailles à chaque pas |
 
-## 4. Taille et durée
+Les deux scénarios représentent des charges de calcul. Ils ne bornent pas le temps réel.
+La part de fond de vallée est un indicateur géométrique. Elle ne mesure pas les cellules
+traitées pendant une crue. Vérifier que tout découpage préserve les zones de débordement,
+de stockage et de confluence, puis mesurer son coût. La comparaison entre les deux crues
+s’inverse selon le scénario. Le coût des sorties dépend du nombre d’images et des champs.
+Le volume brut suppose 12 octets par maille et par image pour trois champs `f32`, sortie
+initiale comprise. Les crues ont une image toutes les quinze minutes et le Reyran toutes
+les minutes.
 
-Vitesse retenue : 74 millions de mailles traitées par seconde, sur le processeur du portable. Carte graphique non comptée.
+La commande applique un CFL de 0,5 et arrondit le nombre de pas à l’entier supérieur. Pour
+le Reyran, la vitesse d’onde effective est déduite du pas moyen et du CFL du calcul
+source. Pour les crues, elle est supposée à 12,9 m/s et 10,2 m/s, respectivement, d’après
+la somme de la vitesse maximale du courant et de la célérité gravitaire. Tester l’effet du
+schéma, du pas et des conditions aux limites.
 
-**Reyran**, 96 km², une heure simulée. Le calcul traite en moyenne 26 % de la grille, d'après le calcul fait à 10 m.
+## Reyran, essais de préparation
 
-| Pas | Mailles | Pas de temps | Durée | Durée si toute la grille est traitée | Résultats bruts, une image par minute |
-|---|---|---|---|---|---|
-| 10 m | 0,96 M | 18 497 | 1 min | 4 min | 0,7 Go |
-| 5 m | 3,84 M | 36 994 | 8 min | 32 min | 2,8 Go |
-| 2 m | 24 M | 92 485 | 2 h 10 | 8 h 20 | 17,6 Go |
+À 1 m, le contrôle local croise l’axe principal BD TOPAGE avec les tronçons A8 de la
+BD TOPO. Le [diagnostic de l’A8](../../validation/reports/gates/r0/reyran-a8.json) donne
+les deux croisements près du même pont et les cotes de connexion, proches de celles du
+lit amont. La moyenne à 1 m et la connexité donnent un indice de passage. Vérifier le
+tablier et les ouvertures, ainsi que l’effet du passage sur la grille de D2.
 
-**Mesuré** : à 10 m, le calcul a pris 142 s avec 4 fils sur un poste chargé, contre 1 min estimée. Ces conditions donnent 33 millions de mailles par seconde : doubler les durées du tableau pour un poste occupé. [Diagnostic du calcul](../../validation/reports/gates/r0/reyran-vallee-prototype.json).
+Le [diagnostic des variantes](../../validation/reports/gates/r0/reyran-vallee-mer.json)
+documente une mer initialisée à 0 m NGF avec un fond fictif à −1 m sur la dalle absente
+1004-6265. L’eau marine est initialisée sous cette cote, sur la composante reliée à la
+dalle. Le prototype utilise des murs au nord et à l’ouest et des sorties libres à l’est
+et au sud. Une condition marine évolutive ou à cote fixée reste à vérifier. Par rapport
+au cas de référence, une variante porte le Manning uniforme de 0,035 à 0,045 et une
+autre abaisse d’un mètre les mailles de l’axe BD TOPAGE au sud du barrage, hors retenue
+et mer initiale. Le rapport compare les profondeurs maximales et les temps d’arrivée à
+deux sondes, ainsi que l’emprise nouvellement mouillée. Ces sensibilités demandent à être
+rejouées avec un lit et des ouvrages qualifiés, sur la grille livrée.
 
-**Crues**, 72 heures simulées. La durée basse ne compte que le fond de vallée ; la haute compte toute la grille. Une grille bien découpée, limitée à la vallée, approche la durée basse.
+Les seuils à 5 m du rapport sont des diagnostics de connexion entre deux graines fixes à
+quatre voisins. Le minimum de cote employé pour l’axe repose sur une fenêtre carrée de
+100 m de part et d’autre. Elle peut emprunter la cote d’un méandre, d’un affluent ou d’une
+branche voisine. L’effet de la résolution et le traitement par tronçon hydraulique
+restent à évaluer pour employer ces masques dans une simulation.
 
-| Site | Pas | Mailles | Durée basse | Durée haute | Résultats bruts, une image par quart d'heure |
-|---|---|---|---|---|---|
-| Quimperlé, 64 km² | 10 m | 0,64 M | 5 min | 1 h 36 | 2,2 Go |
-| | 5 m | 2,56 M | 40 min | 12 h 51 | 8,9 Go |
-| | 2 m | 16 M | 10 h 25 | 8,4 jours | 55,5 Go |
-| Liane, 40 km² | 10 m | 0,40 M | 6 min | 48 min | 1,4 Go |
-| | 5 m | 1,60 M | 51 min | 6 h 21 | 5,5 Go |
-| | 2 m | 10 M | 13 h 21 | 4,1 jours | 34,7 Go |
+## Exemple prêt à calculer
 
-À 10 m, le lit de ces rivières ne fait que quelques mailles de large : bon pour essayer, trop grossier pour prouver.
+Proposer d’abord la vallée à 10 m, une heure de simulation, et comparer les deux variantes
+de rugosité. Viser trois minutes de calcul par variante et dix minutes pour le parcours
+de comparaison complet. Les chronos du prototype incluent lecture du cas,
+calcul et écritures brutes. Le rapport indique aussi le pic de mémoire du processus. Mesurer aussi la préparation, le chargement, l’affichage et la comparaison dans
+D2 avant de confirmer l’objectif. La vallée à 5 m reste candidate à l’étude principale
+avec un temps visé de vingt minutes. Le scénario grille entière dépasse cette cible.
+Vérifier après choix du schéma et de la configuration.
 
-## 5. Exemples proposés pour D2
+Si la vallée à 10 m dépasse son budget, examiner la gorge à 5 m. Le
+[diagnostic du repli](../../validation/reports/gates/r0/reyran-gorge-prototype.json) est
+celui d’une retenue fictive à 85 m NGF sur 240 000 mailles, pour 30 min simulées. Ce calcul
+a un domaine et une retenue distincts de ceux de la vallée. Le temps visé est d’une minute
+par variante et reste à vérifier sur la configuration livrée.
 
-Le parcours complet tient en dix minutes, avec deux variantes à calculer.
+## Rejouer le chiffrage
 
-| Exemple | Contenu | Durée | Temps visé proposé |
-|---|---|---|---|
-| Prêt à calculer | Reyran, vallée entière à 10 m, une heure simulée | 142 s mesurées, poste chargé | 3 min par variante |
-| Étude du démonstrateur | Même vallée à 5 m | 8 à 19 min estimées | 20 min |
-| Secours, si le premier est trop lent | Gorge seule à 5 m, 240 000 mailles, 30 min simulées | 25 s mesurées par le prototype | 1 min |
-
-À faire avant D2 :
-
-1. **Présenter le Reyran comme un exercice.** La catastrophe de 1959 a fait plus de 400 morts dans cette vallée. Aucun écran ne parle de reconstitution, et la vallée a changé depuis.
-2. Poser un niveau de mer. Le prototype traite la mer comme un sol sec, ce qui fausse l'aval.
-3. Refaire l'estimation si le schéma retenu change le pas de temps.
-4. Pour une crue, le moteur doit accepter un débit d'entrée et un niveau aval variables. Le prototype ne les a pas.
-
-**Malpasset 1959 comme cas à mesures** : pas dans le dépôt, tant que les droits du relief de 1931 ne sont pas établis ([détail](malpasset.md)).
-
-## 6. Méthode et limites
-
-`durée = mailles × part traitée × (durée simulée / pas de temps) / vitesse`, avec `pas de temps = 0,5 × pas / vitesse d'onde`.
+Depuis la racine, dans l’environnement de `data/tools/requirements.txt`.
 
 ```bash
 scripts/fetch_data.sh reyran-gorge reyran-vallee quimperle liane
-python data/tools/site_estimates.py validation/reports/gates/r0/sites.json --throughput 74e6
+scripts/fetch_data.sh --check reyran-gorge reyran-vallee quimperle liane
+python data/tools/test_site_estimates.py
+python data/tools/site_estimates.py validation/reports/gates/r0/sites-comparaison.json
 ```
 
-| Donnée | Origine |
-|---|---|
-| Vitesse d'onde et part traitée du Reyran | Lues dans le calcul à 10 m. Supposées valables à 5 m et à 2 m |
-| Vitesse d'onde des crues : 12,9 m/s à Quimperlé, 10,2 m/s sur la Liane | **Supposée**, pour 9 m et 6 m d'eau au plus profond avec un courant de 3,5 et 2,5 m/s environ |
-| Fond de vallée des crues | Surface reliée à la rivière et située à moins de 6 m (Quimperlé) ou 5 m (Liane) au-dessus d'elle, au pas de 5 m. **Ce n'est pas une carte d'inondation** |
-| Passage de l'eau | Contrôlé sur l'axe principal : l'eau relie l'amont à l'aval en montant de 3,3 m (Reyran), 3,0 m (Quimperlé) et 1,5 m (Liane) au-dessus du lit voisin. L'autoroute A8 ne ferme donc pas le Reyran. Les affluents et les buses n'ont pas été contrôlés |
+Ajouter `--vertical-report <chemin-vers-fil-vertical.json>` pour chiffrer une seconde
+fois avec le débit actif de la section `sites` du rapport du fil V. Cette comparaison
+fait varier le débit seul. Les pas de temps et parts de grille restent ceux des
+scénarios de la présente note.
 
-Non mesuré : mémoire par maille, archive compressée, vitesse avec tous les cœurs sur un poste calme, carte graphique, rupture à 5 m et à 2 m sur la vallée entière.
+Le rapport conserve les empreintes des terrains vérifiés, des axes dérivés BD TOPAGE, du
+manifeste, des scripts et des diagnostics utilisés. Pour une autre mesure, renseigner à
+la fois `--throughput` en mailles traitées par seconde et `--basis` avec sa référence
+et sa configuration. Garder le diagnostic [aval sec](../../validation/reports/gates/r0/reyran-vallee-prototype.json)
+et la [première projection](../../validation/reports/gates/r0/sites.json) comme traces de la
+relecture initiale.
 
-Le tracé des rivières (`data/observations/river-axes/axes.geojson`) vient de la BD TOPAGE, arrondi au mètre.
+La première projection utilisait 74 millions de mailles traitées par seconde. Le
+diagnostic à aval sec sur poste chargé implique 32,6 millions, soit un facteur de durée
+d’environ 2,3 pour les mêmes hypothèses. Le rapport révisé indique le débit retenu pour
+ses scénarios. La mesure du fil vertical qualifie le débit sur ses propres configurations.
+Une projection GPU requiert une mesure comparable sur la configuration livrée. Il
+reste à vérifier la sensibilité du coût au découpage, aux écritures, au relief et à la
+charge.

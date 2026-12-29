@@ -25,7 +25,7 @@ R0, consolidation, vague 1. S0 est close : les cinq lots et leurs preuves figure
 | R-D1 | Référence du produit, parcours et structure des écrans | 1 | à faire | | |
 | R-B3 | Code tiers servant d'oracle | 2, peut commencer en vague 1 | à faire | | |
 | R-B2 | Corpus, références et seuils | 2 | à faire | | |
-| R-C2 | Sites candidats | 2 | en cours | | |
+| R-C2 | Sites candidats | 2 | en cours | | [Note et rapports d’essai](../data/sites.md) |
 | E1 | Moteur de rendu | 2 | à faire | | |
 | E5 | Portabilité du binaire | 2 | à faire | | |
 | E6 | Bibliothèque de courbes | 2 | à faire | | |
