@@ -1,0 +1,63 @@
+# R-B2 draft. Thresholds require independent evidence and written review.
+
+schema = 1
+id = "a05-rupture-fond-mouille-invariants"
+title = "Wet-bed dam break (Stoker) (exact controls)"
+proves = "Exchanging the coordinate axes preserves depth on the transposed strip at the final time."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "bc-wall"]
+
+[setup]
+reference_module = "stoker"
+grid = "strip"
+cells_along = 400
+rows_across = 4
+domain_length_m = 10.0
+cell_size_m = 0.025
+domain_width_m = 0.1
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "wall"
+downstream_boundary = "wall"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
+gravity_m_s2 = 9.81
+bed_formula_m = "0"
+dam_position_m = 5.0
+depth_left_m = 0.005
+depth_right_m = 0.001
+initial_velocity_m_s = 0.0
+initial_state_rule = "h = depth_left_m for s < dam_position_m and depth_right_m elsewhere. The dam is on a face."
+friction = "none"
+final_time_s = 6.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "exact"
+note = "Discrete checks on the identical setup used by a05-rupture-fond-mouille."
+
+[[metric]]
+name = "transposition"
+description = "Maximum abs(h_x(i, j) - h_y(j, i)) over all cells at the final time."
+unit = "m"
+kind = "scalar"
+observable = "max-transposition-gap"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-14
+basis = "floating-point"
+justification = "Historical bound rounded up to a power of ten from 10 x 135 steps x 2.2e-16 x 0.005 m."
+
+[verification]
+by = "Validation team, R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

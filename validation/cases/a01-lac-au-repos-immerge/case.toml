@@ -33,7 +33,7 @@ dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "A well-balanced scheme preserves the exact initial state: stage 2 m and zero discharge."
+note = "Synthetic submerged-bed equilibrium with stage 2 m and zero discharge. The project fixture combines a smooth bed and a discontinuity on the same closed grid. See validation/reports/gates/r0/invariant-freeze/README.md."
 
 [[metric]]
 name = "max-surface-deviation"
