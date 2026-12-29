@@ -2,12 +2,14 @@
 
 import hashlib
 import json
+import math
 import struct
 import subprocess
 import sys
 import tempfile
 import tomllib
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,10 +27,14 @@ def require(condition, message):
 def candidate_bounds(setup):
     steps = setup["steps"]
     cells = setup["cells_x"] * setup["cells_y"]
-    ulp_at_one = Decimal(1) / 2**52
+    ulp_at_one = Fraction(1, 2**52)
     u = ulp_at_one / 2
     historical_budget = 10 * steps * Decimal("2.2e-16")
     cap = Decimal(10) ** (historical_budget.adjusted() + 1)
+
+    def ceiling(value):
+        approx = float(value)
+        return math.nextafter(approx, math.inf) if approx < value else approx
 
     def gamma(operations):
         ku = operations * u
@@ -47,9 +53,9 @@ def candidate_bounds(setup):
         "non-finite-count": {"max": 0, "unit": "1"},
         "volume-drift": {"max": float(cap), "unit": "1"},
         "roundoff": {
-            "absolute_local_update_factor": float(update),
-            "row_major_sum_relative_bound": float(summation),
-            "accumulated_relative_bound": float(bound),
+            "absolute_local_update_factor": ceiling(update),
+            "row_major_sum_relative_bound": ceiling(summation),
+            "accumulated_relative_bound": ceiling(bound),
             "historical_unrounded_allowance": float(historical_budget),
         },
     }

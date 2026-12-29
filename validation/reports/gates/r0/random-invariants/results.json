@@ -10,8 +10,8 @@
       "unit": "1"
     },
     "roundoff": {
-      "absolute_local_update_factor": 1.3322676295501884e-15,
-      "accumulated_relative_bound": 2.9202196216754683e-12,
+      "absolute_local_update_factor": 1.3322676295501886e-15,
+      "accumulated_relative_bound": 2.920219621675846e-12,
       "historical_unrounded_allowance": 4.4e-12,
       "row_major_sum_relative_bound": 2.5568436257123893e-13
     },
@@ -261,7 +261,7 @@
     "docs/science/protocol.md": "396637dfa4ab31d35e59a80240f82e8f12d16e6654ada366a1775758f1d75c34",
     "validation/cases/l07-robustesse/case.toml": "d6a6fe306db10256a8db17c5d55f64d810dc488dd6c7b5f00f1ab8ca6007e33d",
     "validation/reports/gates/r0/random-invariants/replay.c": "37dc8ac7f6c5bdc29afadc766420e4b20677ca2a4aa84bb04b948ff86f01de26",
-    "validation/reports/gates/r0/random-invariants/verify.py": "f1fe13aa27b327d2750228d215ddf011302ba67237eaf3ba9fcc08c3274ada35",
+    "validation/reports/gates/r0/random-invariants/verify.py": "e3509b61f1e638ea549713b8144e608f00c708c5f665fd036db7cc7e39a404ff",
     "validation/reports/gates/r0/reproducibility/README.md": "ac2740f4fb28a681abbc047400c02135d7b016d0dca4de6fbdee9900505ceb48",
     "validation/reports/gates/r0/reproducibility/results.json": "346f5f48a7e2a716233a5d19e7c72026e73a3a4cf934364c56093786870dde0f",
     "validation/reports/gates/r0/reproducibility/verify.py": "c95003d07428c13852d228f068d2ffc717f3a4792de6f6702ab2a1204f7073a4",

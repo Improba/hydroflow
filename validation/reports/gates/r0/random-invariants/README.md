@@ -66,6 +66,8 @@ observed step. The initial sum is exact. The two volumes lie within a
 factor of two, so their difference is exact by Sterbenz's lemma. The
 last division contributes at most one unit roundoff. The resulting
 relative budget is `2.921e-12` when rounded up in the last displayed digit.
+The replay evaluates the bound as a rational number and rounds each reported
+binary64 upper bound toward positive infinity.
 
 The [historical roundoff rule](../seuils/CHALLENGE-SEUILS-2.md#tableau-final-des-seuils)
 sets a separate allowance of `10 × 2,000 × 2.2e-16 × 1 = 4.4e-12`
