@@ -3,7 +3,7 @@
 This document defines HydroFlow. It lists every feature, whether delivered or prospective, and records its status. It is the authoritative product reference. `README.md` explains the project's purpose and audience, `AGENTS.md` sets repository contribution rules, and the rest of `docs/` provides detail.
 
 - **Location** `docs/PRODUCT.md`.
-- **Last updated** 29 December 2026, with D0 software evidence.
+- **Last updated** 29 December 2026, with D0 closeout and D1 entry.
 - **Product state** The local CLI, API and MCP tools run synthetic studies. The demonstration cannot predict flooding. Hydraulic validation and production screens are still ahead.
 - **Name** HydroFlow is a working name to verify before any external demonstration.
 

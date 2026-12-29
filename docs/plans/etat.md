@@ -7,24 +7,26 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 
 ## Current phase
 
-[D0 foundations](d0.md) entered on 29 December 2026. The synthetic engine and run archive are available. Shared operations are available. The CLI, HTTP service and MCP tools are available. The browser list is available. The final installation and replay checks are in progress.
-See the archived closeouts for [S0](archive/s0.md#12-closeout) and
-[R0](archive/r0.md#13-closeout), including the [R0 work item history](archive/r0.md#work-item-history).
+[D1](d1.md) entered on 29 December 2026. Start with the independent runner.
+No hydraulic case has passed yet. The [D0 closeout](archive/d0.md#13-closeout)
+records software evidence and [work item history](archive/d0.md#work-item-history).
+See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 
-## D0 foundations
+## D1 hydraulic verification
 
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
-| D0-1 | Workspace, domain model, and `rust` job | [R0 gate](archive/r0.md#13-closeout) | complete | [25](https://github.com/Improba/hydroflow/pull/25) |
-| D0-2 | Study file and manifest contracts | D0-1 | complete | [26](https://github.com/Improba/hydroflow/pull/26) |
-| D0-3 | Stub engine | D0-2 | complete | [27](https://github.com/Improba/hydroflow/pull/27) |
-| D0-4 | Run directory storage | D0-2 | complete | [28](https://github.com/Improba/hydroflow/pull/28) |
-| D0-5 | Use cases and subprocess execution | D0-3, D0-4 | complete | [29](https://github.com/Improba/hydroflow/pull/29) |
-| D0-6 | Command line | D0-5 | complete | [30](https://github.com/Improba/hydroflow/pull/30) |
-| D0-7 | Server and API | D0-5 | complete | [31](https://github.com/Improba/hydroflow/pull/31) |
-| D0-8 | Local MCP | D0-5 and D0-7 for HTTP integration | complete | [32](https://github.com/Improba/hydroflow/pull/32) |
-| D0-9 | Minimal frontend and `front` job | D0-7 | complete | [33](https://github.com/Improba/hydroflow/pull/33) |
-| D0-10 | `logiciel` profile, parity, and first installation | D0-6 to D0-9 | in progress | `feat/lot/logiciel` |
+| D1-1 | Connect the existing runner, add the stub control and start measurements | D0 and section 3 entry conditions | pending | |
+| D1-2 | Implement the wet-bed single-threaded kernel and study schema | D1-1 | pending | |
+| D1-3 | Add dry-front handling, positivity checks and sensitivity evidence | D1-2 | pending | |
+| D1-4 | Add closed-form Manning friction and zonal input | D1-3 | pending | |
+| D1-5 | Add boundary regimes, time series and periodic verification | D1-4 | pending | |
+| D1-6 | Add checkpoint/restart, runtime limit and diagnostics | D1-5 | pending | |
+| D1-7 | Parallelise and verify bitwise identity across core counts | D1-6 | pending | |
+| D1-8 | Connect the CLI, API and MCP to the shared model | D1-6, with final core-count integration after D1-7 | pending | |
+| D1-9 | Run full evidence profiles, establish baselines and measure the prepared site | D1-7, D1-8 | pending | |
+| D1-10 | Run the time-boxed second-order trial | D1-9 | pending | |
+| D1-11 | Implement and verify optional second order | Favourable D1-10 result, F-2D-004 `planned` and an agreed cap | pending | Conditional, no separate cap agreed |
 
 ## Later phases
 

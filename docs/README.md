@@ -26,7 +26,7 @@ Keep one authoritative account of each topic. Link to it from other documents.
 | Purpose and audience | [Project overview](../README.md) |
 | How to contribute | [Contributor guide](../AGENTS.md) |
 | Features, status, scope and open questions | [Product reference](PRODUCT.md) |
-| Phase order and work items | [Roadmap and phase plans](plans/README.md), [R0 closeout](plans/archive/r0.md#13-closeout) |
+| Phase order and work items | [Roadmap and phase plans](plans/README.md), [D0 closeout](plans/archive/d0.md#13-closeout), [R0 closeout](plans/archive/r0.md#13-closeout) |
 | Gates, roles, work items and cleanup | [Conventions](plans/conventions.md) |
 | Decisions, defaults and choices reserved for the project owner | [Decision register](plans/decisions.md) |
 | Starting or resuming work | [Launch instructions](plans/lancement.md) |

@@ -16,7 +16,7 @@
 | [Decisions](decisions.md) | Decisions (T), defaults (V), reserved decisions (X), and open questions for trials (O), referenced by identifier |
 | [S0](archive/s0.md) | Repository foundations, closed plan |
 | [R0](archive/r0.md), [R0 trials](archive/r0-essais.md), [R0 product](archive/r0-produit.md) | Consolidation of science, validation, data, and synthesis, plus technical trials, product, and mockups. Closed plans |
-| [D0](d0.md) | Foundations |
+| [D0](archive/d0.md) | Foundations |
 | [D1](d1.md) | 2D solver |
 | [D2](d2.md) | Studio and first study, forming the first demonstrator |
 | [C1](c1.md) | Campaigns |
@@ -53,7 +53,7 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 |---|---|---|---|---|
 | 1 | S0, repository foundations | [S0](archive/s0.md) | Project owner starts execution | One day (V2) |
 | 2 | R0, consolidation | [R0](archive/r0.md) | S0 closed | Two one-week waves, then three days for synthesis and gate (V2) |
-| 3 | D0, foundations | [D0](d0.md) | R0 gate passed (V12) | 14 calendar days from entry (O10) |
+| 3 | D0, foundations | [D0](archive/d0.md) | R0 gate passed (V12) | 14 calendar days from entry (O10) |
 | 4 | D1, 2D solver | [D1](d1.md) | D0 closed. Corpus and thresholds frozen | 21 calendar days from entry (O10) |
 | 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Mockups and usability tasks reviewed | 28 calendar days from entry (O10) |
 | 5a | C1, campaigns | [C1](c1.md) | D1 closed. Runs alongside D2 | Set at phase start. Proposed one week |
@@ -99,8 +99,9 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 |---|---|---|
 | S0 | `closed` on 29 December 2026 | Already closed |
 | R0 | `closed` with exceptions on 29 December 2026 | [Closeout](archive/r0.md#13-closeout) |
-| D0 | `active` since 29 December 2026 | [Entry recorded](d0.md) |
-| D1, D2 | `ready` | R-SYN planning inputs recorded. Each plan requires its own entry checks |
+| D0 | `closed` on 29 December 2026 | [Closeout](archive/d0.md#13-closeout) |
+| D1 | `active` since 29 December 2026 | [Entry evidence](archive/d0.md#d1-entry) |
+| D2 | `ready` | R-SYN planning inputs recorded. Each plan requires its own entry checks |
 | C1, D3, D5, D6, D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
 
 The coordinator updates this table in the PR that changes plan status. Present design defaults as defaults, and identify unsettled values as open with when and where they will be decided.
