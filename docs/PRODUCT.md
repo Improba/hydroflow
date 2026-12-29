@@ -153,7 +153,7 @@ After D2, the order follows the product goals in section 1.5. D5 tackles speed f
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
 | F-PRJ-001 | Describe a study in one readable file containing the terrain, assumptions, conditions, and run options, shared across every surface. | in progress | D0 | CLI, API, MCP | CLI and API accept the same file and produce matching hashes | [Study and run contracts](contracts/README.md) |
-| F-PRJ-002 | Validate a study before running it to identify missing parameters, unit issues, and inconsistencies, with a message explaining what to correct (dedicated screen in D2). | planned | D0 | Interface, CLI, API, MCP | Validation tests with invalid studies | `docs/plans/d0.md` |
+| F-PRJ-002 | Validate a study before running it to identify missing parameters, unit issues, and inconsistencies, with a message explaining what to correct (dedicated screen in D2). | in progress | D0 | Interface, CLI, API, MCP | Validation tests with invalid studies | [Shared operations](architecture/execution.md) |
 | F-PRJ-003 | Open ready-to-run examples, including a synthetic case that requires no online service and a case based on public data. | planned | D2 | Interface, CLI | Rerun both examples through the CLI and obtain matching hashes | `docs/guides/` |
 | F-PRJ-004 | Import terrain from an elevation file with its coordinate reference system and vertical datum. | planned | D2 | Interface, CLI, API, MCP | Reproducible import from a real data extract | `docs/data/sources.md` |
 | F-PRJ-005 | Retrieve terrain for an area from an initial French public source, with a local cache. | planned | D2 | Interface, CLI | Licence and hash recorded in the manifest | `docs/data/sources.md` |
@@ -212,8 +212,8 @@ The multilayer model extends 2D to short waves (D4a). Local 3D covers breaking w
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-EXE-001 | Start a run on your machine, track its actual progress and warnings, and retrieve your run list (interface in D2). | planned | D0 | Interface, CLI, API, MCP | Run the dummy case through the CLI and API | `docs/plans/d0.md` |
-| F-EXE-002 | Cancel an active run. Every run has an unambiguous state: queued, running, completed, failed, cancelled, or interrupted (interface in D2). | planned | D0 | Interface, CLI, API, MCP | State transition tests | `docs/plans/d0.md` |
+| F-EXE-001 | Start a run on your machine, track its actual progress and warnings, and retrieve your run list (interface in D2). | in progress | D0 | Interface, CLI, API, MCP | Run the dummy case through the CLI and API | [Shared operations](architecture/execution.md) |
+| F-EXE-002 | Cancel an active run. Every run has an unambiguous state: queued, running, completed, failed, cancelled, or interrupted (interface in D2). | in progress | D0 | Interface, CLI, API, MCP | State transition tests | [Shared operations](architecture/execution.md) |
 | F-EXE-003 | Resume an interrupted run from its latest checkpoint. | planned | D1 | CLI, API, MCP | Test that a resumed run yields the same fields as an uninterrupted run | `docs/plans/d1.md` |
 | F-EXE-004 | Set compute resources for a run, including core count and maximum runtime (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Test that results match from one to N cores | `docs/plans/d1.md` |
 | F-EXE-005 | Before running, estimate the number of cells and time steps, runtime, memory usage, and result size. | planned | D2 | Interface, CLI, API, MCP | Compare estimates with actual runs on the examples | `docs/plans/d2.md` |
@@ -251,7 +251,7 @@ The Studio is HydroFlow's single interface. Its design combines the Relief terra
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-CMP-001 | Compare two runs and get quantified differences for variables they share. | planned | D0 | CLI, API, MCP | Compare two runs of the dummy case | `docs/plans/d0.md` |
+| F-CMP-001 | Compare two runs and get quantified differences for variables they share. | in progress | D0 | CLI, API, MCP | Compare two runs of the dummy case | [Shared operations](architecture/execution.md) |
 | F-CMP-002 | Compare two variants in the Studio side by side or as overlays, with a shared timeline, difference map and plots, and a table of differing assumptions. | planned | D2 | Interface | Displayed differences match the CLI | `docs/design/` |
 | F-CMP-003 | Export series and plots as CSV tables. | planned | D2 | Interface, CLI, API, MCP | File read by a third-party tool | `docs/guides/` |
 | F-CMP-004 | Export computed fields in an open format readable by common scientific and mapping tools. | planned | D2 | Interface, CLI, API | File read by two third-party tools | `docs/contracts/` |
@@ -299,7 +299,7 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
 | F-QUA-001 | Retrieve an immutable, self-contained record for each run, with the exact study, engine version, data hashes, options, resources used, warnings, and final state. | in progress | D0 | CLI, API, MCP | Inspect and rerun the record without additional files | [Study and run contracts](contracts/README.md) |
-| F-QUA-002 | Rerun a study and obtain identical results through the CLI and API (D0) and at any core count (D1). Differences between CPU and GPU stay within a declared tolerance. | planned | D0 | CLI, API, MCP | Matching field hashes | `docs/science/protocol.md` |
+| F-QUA-002 | Rerun a study and obtain identical results through the CLI and API (D0) and at any core count (D1). Differences between CPU and GPU stay within a declared tolerance. | in progress | D0 | CLI, API, MCP | Matching field hashes | `docs/science/protocol.md` |
 | F-QUA-003 | Read run diagnostics for volume balance, preservation of depth positivity, time steps, and explained warnings (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Diagnostics cross-checked against the validation cases | `docs/science/models/` |
 | F-QUA-004 | Read each model sheet for equations, assumptions, domain of validity, and known limitations (interface in D2). | planned | D1 | Interface, CLI, MCP | Model sheet verified independently of its author | `docs/science/models/` |
 | F-QUA-005 | Inspect the validation matrix and report for what each case demonstrates, whether it passed, retained failures, and how verification was performed (interface in D2). | planned | D1 | Interface, CLI, MCP | Matrix generated from the cases and versioned report | `docs/science/validation.md` |
