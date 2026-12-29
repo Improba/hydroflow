@@ -61,7 +61,9 @@ pub(super) fn advance(
             "unrepresentable step ratios dt/dx={cx}, dt/dy={cy}"
         ));
     }
-    for i in grid.blocks().flatten() {
+    // A repeated stencil has bit-identical old state and both pairs
+    // of face inputs. Its outflow, dry check and update are identical too.
+    for i in grid.representative_blocks().flatten() {
         let a = x.balance(grid, i);
         let b = y.balance(grid, i);
         let cell = old.cell(i);

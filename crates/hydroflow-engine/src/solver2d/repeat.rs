@@ -1,10 +1,14 @@
-//! Reuse identical face evaluations, never the result of a volume budget.
+//! Reuse a cell update only for bit-identical stencils.
 //!
 //! Along a repeated axis bounded by walls, the transverse interior faces
 //! all see the same pair of cells and zero bed differences. The two wall
 //! stencils still run separately. In the other direction the whole line
 //! repeats, including the boundary prescription and both bed limiters.
-//! All open faces and every cell update still run in the full grid order.
+//! Before sharing the budget and Euler update, compare both wall fluxes to
+//! the transverse interior flux bit for bit. All four faces of each copy
+//! then supply identical operands. The same Manning coefficient gives the
+//! same next state, preserving the invariant by induction. Open faces and
+//! their volume sums always run in full grid order.
 
 use super::state::{Axis, Grid, State};
 use crate::Real;
@@ -74,11 +78,15 @@ impl Axis {
             && self.identical(grid, &state.qy)
     }
 
-    /// Copy the first row or column of a rectangular array. A staggered
-    /// field gains one face along its normal. Exclude both transverse walls.
-    pub fn replicate(self, grid: &Grid, field: &mut [Real], normal: Option<Axis>) {
-        let width = grid.nx + usize::from(normal == Some(Self::X));
-        let margin = usize::from(normal == Some(self));
+    /// Publish full grids, including after a frictionless step.
+    pub fn replicate(self, grid: &Grid, state: &mut State) {
+        for field in [&mut state.h, &mut state.qx, &mut state.qy] {
+            self.copy_lines(field, grid.nx, 0);
+        }
+    }
+
+    /// The margin excludes the two walls on a transverse face array.
+    pub fn copy_lines(self, field: &mut [Real], width: usize, margin: usize) {
         match self {
             Self::X => {
                 for row in field.chunks_exact_mut(width) {

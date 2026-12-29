@@ -95,16 +95,18 @@ fn run<const REUSE: bool>(
                 .map_err(context)?;
             y.evaluate(&grid, &state, study.gravity, study.dry_depth)
                 .map_err(context)?;
+            let fallback = sweep::prepare_update(&mut grid, &mut x, &mut y);
             advance(&grid, &state, &mut next, &x, &y, dt, study.dry_depth).map_err(context)?;
-            // Walls or prescribed tangential transport can break symmetry.
-            // Compare every bit before reusing friction or the next CFL scan.
-            if let Some(axis) = grid.repeated
-                && !axis.repeated_state(&grid, &next)
+            if let Some(axis) = fallback
+                && axis.repeated_state(&grid, &next)
             {
-                grid.repeated = None;
+                grid.repeated = Some(axis);
             }
             if let Some(coefficients) = &manning {
                 friction::apply(&grid, &mut next, coefficients, dt, study.gravity);
+            }
+            if let Some(axis) = grid.repeated {
+                axis.replicate(&grid, &mut next);
             }
             open.accumulate(dt).map_err(context)?;
             std::mem::swap(&mut state, &mut next);

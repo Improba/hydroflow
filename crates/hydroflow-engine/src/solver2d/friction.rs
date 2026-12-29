@@ -14,10 +14,6 @@ pub(super) fn apply(grid: &Grid, next: &mut State, coefficients: &[Real], dt: Re
         }
         (next.qx[i], next.qy[i]) = damp(cell, dt, gravity, n);
     }
-    if let Some(axis) = grid.repeated {
-        axis.replicate(grid, &mut next.qx, None);
-        axis.replicate(grid, &mut next.qy, None);
-    }
 }
 
 /// For wet moving water, write x = dt g n² |q| / h^(7/3) as m * 2^e.

@@ -164,3 +164,46 @@ fn prescribed_tangent_can_end_reuse_after_the_first_step() {
     });
     verify(&s, Some(Axis::Y));
 }
+
+#[test]
+fn matching_walls_share_updates_and_a_signed_zero_restores_all_budgets() {
+    use crate::solver2d::sweep::{Sweep, prepare_update};
+
+    for axis in [Axis::X, Axis::Y] {
+        let mut study = strip(axis, 9, 37);
+        study.bed.fill(0.0);
+        for sign in [0.0, -0.0 as Real] {
+            let transverse = match axis {
+                Axis::X => &mut study.qx,
+                Axis::Y => &mut study.qy,
+            };
+            transverse.fill(sign);
+            let mut grid = Grid::new(&study);
+            let state = State::initial(&study);
+            let coefficients = study.resolved_manning().unwrap();
+            grid.repeated = grid.find_repetition(&state, coefficients.as_deref());
+            assert_eq!(grid.repeated, Some(axis));
+            let mut x = Sweep::new(&grid, Axis::X).unwrap();
+            let mut y = Sweep::new(&grid, Axis::Y).unwrap();
+            for sweep in [&mut x, &mut y] {
+                sweep
+                    .evaluate(&grid, &state, study.gravity, study.dry_depth)
+                    .unwrap();
+            }
+            let fallback = prepare_update(&mut grid, &mut x, &mut y);
+            // The interior HLLC mass flux carries -0 for two negative
+            // zeros, but each wall sees opposite signs and yields +0.
+            if sign.is_sign_negative() {
+                assert_eq!(fallback, Some(axis));
+                assert_eq!(
+                    grid.representative_blocks().flatten().count(),
+                    study.h.len()
+                );
+            } else {
+                assert_eq!(fallback, None);
+                assert_eq!(grid.representative_blocks().flatten().count(), 37);
+            }
+            verify(&study, Some(axis));
+        }
+    }
+}
