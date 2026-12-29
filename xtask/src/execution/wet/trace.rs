@@ -32,7 +32,7 @@ pub(super) fn read(
     decode(BufReader::new(file), study, summary, max_steps, observe)
 }
 
-fn decode(
+pub(super) fn decode(
     mut reader: impl Read,
     study: &HydraulicStudy,
     summary: &Summary,

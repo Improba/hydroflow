@@ -1,7 +1,7 @@
 //! L09 model of a raised, initially dry building footprint.
 
 use super::{Setup, grid};
-use crate::execution::wet::{Frame, MetricValue, StudyRun};
+use crate::execution::wet::{Frame, MetricValue, StudyRun, compensated_sum};
 use hydroflow_model::hydraulic::Stop;
 use std::ops::Range;
 
@@ -97,7 +97,7 @@ impl Building {
     }
 
     pub(in crate::execution::wet) fn observe(&mut self, step: u64, frame: &Frame) {
-        let volume = accurate_sum(&frame.h) * self.dx * self.dx;
+        let volume = compensated_sum(frame.h.iter().copied()) * self.dx * self.dx;
         let drift = if volume.is_finite() {
             (volume - INITIAL_VOLUME).abs() / INITIAL_VOLUME
         } else {
@@ -170,20 +170,4 @@ fn cell_range(setup: &Setup<'_>, key: &str, count: usize, dx: f64) -> Result<Ran
         return Err(format!("setup.{key} must align to interior cell faces"));
     }
     Ok(lower as usize..upper as usize)
-}
-
-// Neumaier compensation retains rounding residuals in a fixed cell order.
-fn accurate_sum(values: &[f64]) -> f64 {
-    let mut sum = 0.0_f64;
-    let mut correction = 0.0;
-    for &value in values {
-        let next = sum + value;
-        correction += if sum.abs() >= value.abs() {
-            (sum - next) + value
-        } else {
-            (value - next) + sum
-        };
-        sum = next;
-    }
-    sum + correction
 }

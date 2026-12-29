@@ -187,3 +187,61 @@ printf '%s\n' '{"capabilities":["dummy","swe-2d","wet-dry","bc-wall"]}'
     assert!(case["reason"].as_str().unwrap().contains("D1-7"));
     assert!(!repo.dir.join("unexpected-launch").exists());
 }
+
+#[test]
+fn incomplete_l07_draw_reports_replay_identity_and_no_volume_verdict() {
+    let repo = Repo::plain();
+    let id = "l07-robustesse";
+    repo.case(
+        id,
+        include_str!("../../validation/cases/l07-robustesse/case.toml"),
+    );
+    repo.write(
+        "docs/science/models/shallow-water-2d.md",
+        "# Shallow water\n",
+    );
+    let lock = run(&repo, &["lock"]);
+    assert_eq!(lock.code, 0, "{}", lock.stderr);
+    cli(
+        &repo,
+        r#"#!/bin/sh
+if [ "$1" = capabilities ]; then
+    printf '%s\n' '{"capabilities":["swe-2d","wet-dry","manning","bc-wall"]}'
+elif [ "$1" = verify-2d ] && [ -f "$2" ] && mkdir "$3"; then
+    printf 'partial record' > "$3/trace.bin"
+    printf '%s\n' '{"steps":2000,"elapsed_s":12.5}'
+else
+    exit 1
+fi
+"#,
+    );
+    let result = run(
+        &repo,
+        &["run", "standard", "--case", id, "--cli", "test-cli"],
+    );
+    assert_eq!(result.code, 2, "{}", result.stderr);
+    let path = "validation/reports/partial/standard--l07-robustesse.json";
+    let report: Value = serde_json::from_str(&repo.read(path)).unwrap();
+    let case = &report["cases"][0];
+    let replay = &case["input_replay"];
+    assert_eq!(replay["seed"], 20261229);
+    assert_eq!(replay["draws"], 200);
+    assert_eq!(replay["generator"], "lcg32-grid-v1");
+    assert_eq!(
+        replay["corpus_sha256"],
+        "44ba396a8b4cf620345d27b7fda898750779767cf5adcffe47e53c9061e9a52e"
+    );
+    assert_eq!(case["verdict"], "execution-error");
+    assert_eq!(case["metrics"], serde_json::json!([]));
+    assert_eq!(case["runs"], serde_json::json!([]));
+    assert_eq!(report["scientific_evidence"], false);
+    let reason = case["reason"].as_str().unwrap();
+    for text in [
+        "seed 20261229 draw 0",
+        "input SHA-256 655c15179d882baa1da0374594de2da91a6c951612a76e2e15dd5f735961403e",
+        replay["case_sha256"].as_str().unwrap(),
+        "complete trace record for step 0",
+    ] {
+        assert!(reason.contains(text), "{reason}");
+    }
+}

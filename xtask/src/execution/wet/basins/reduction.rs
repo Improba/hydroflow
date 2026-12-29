@@ -1,5 +1,6 @@
 //! Compensated all-step volume and the 101 registered observations.
 
+use super::super::compensated_sum as sum;
 use super::{Basin, inputs::Row};
 
 pub(super) fn check_inactive(frame: &super::super::Frame, dry_depth: f64) -> Result<(), String> {
@@ -11,21 +12,6 @@ pub(super) fn check_inactive(frame: &super::super::Frame, dry_depth: f64) -> Res
         }
     }
     Ok(())
-}
-
-fn sum(values: impl Iterator<Item = f64>) -> f64 {
-    let mut total: f64 = 0.0;
-    let mut correction = 0.0;
-    for x in values {
-        let next = total + x;
-        correction += if total.abs() >= x.abs() {
-            (total - next) + x
-        } else {
-            (x - next) + total
-        };
-        total = next;
-    }
-    total + correction
 }
 
 pub(super) fn norm(reference: &[f64], measured: &[f64], area: f64) -> Result<f64, String> {

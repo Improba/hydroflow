@@ -8,7 +8,7 @@ mod tests;
 
 use super::{Frame, MetricValue, StudyRun};
 use crate::model::Case;
-use hydroflow_model::hydraulic::{HydraulicStudy, Stop};
+use hydroflow_model::hydraulic::{HydraulicStudy, Manning, Roughness, Stop};
 use std::f64::consts::PI;
 use std::path::Path;
 
@@ -97,6 +97,7 @@ fn grid(
         qx: Vec::with_capacity(count),
         qy: Vec::with_capacity(count),
         stop,
+        manning: None,
     };
     for j in 0..ny {
         for i in 0..nx {
@@ -153,14 +154,7 @@ fn square(setup: &Setup, id: &str) -> Result<StudyRun, String> {
         grid(setup, [nx, ny], dx, stop, label, |i, j| {
             let x = (i as f64 + 0.5) * dx;
             let y = (j as f64 + 0.5) * dx;
-            let mut bed = 0.5 * libm::sin(2.0 * PI * x / 64.0) * libm::cos(2.0 * PI * y / 32.0)
-                + if x > 40.0 { 0.3 } else { 0.0 };
-            if id == LAKE_ISLAND {
-                bed += (3.0 * (1.0 - libm::hypot(x - 20.0, y - 40.0) / 12.0)).max(0.0);
-                if (44.0..50.0).contains(&x) && (10.0..16.0).contains(&y) {
-                    bed = 2.5;
-                }
-            }
+            let bed = lake_bed(x, y, id == LAKE_ISLAND);
             [bed, (surface - bed).max(0.0), 0.0, 0.0]
         })
     } else {
@@ -182,6 +176,68 @@ fn square(setup: &Setup, id: &str) -> Result<StudyRun, String> {
             ]
         })
     }
+}
+
+fn lake_bed(x: f64, y: f64, island: bool) -> f64 {
+    let bed = 0.5 * libm::sin(2.0 * PI * x / 64.0) * libm::cos(2.0 * PI * y / 32.0)
+        + if x > 40.0 { 0.3 } else { 0.0 };
+    if !island {
+        return bed;
+    }
+    if (44.0..50.0).contains(&x) && (10.0..16.0).contains(&y) {
+        return 2.5;
+    }
+    bed + (3.0 * (1.0 - libm::hypot(x - 20.0, y - 40.0) / 12.0)).max(0.0)
+}
+
+pub(super) fn column(case: &Case) -> Result<StudyRun, String> {
+    let setup = Setup(case.setup.as_ref().ok_or("missing A03 setup")?);
+    let nx = setup.count("cells_x")?;
+    let ny = setup.count("cells_y")?;
+    let dx = setup.number("cell_size_m")?;
+    let stage = setup.number("initial_surface_m")?;
+    let steps = setup.count("steps")? as u64;
+    let n = setup.number("manning_n")?;
+    if (nx, ny, steps) != (64, 64, 500)
+        || dx != 1.0
+        || stage != 4.0
+        || n != 0.03
+        || setup.number("domain_x_m")? != 64.0
+        || setup.number("domain_y_m")? != 64.0
+        || setup.number("initial_velocity_m_s")? != 0.0
+        || setup.number("dry_depth_threshold_m")? != 1e-6
+        || setup.number("cfl")? != 0.9
+        || setup.gravity()? != 9.81
+        || setup.0.get("boundaries").and_then(toml::Value::as_str) != Some("wall")
+        || setup.0.get("scheme_config").and_then(toml::Value::as_str) != Some("order1")
+        || setup.0.get("precision").and_then(toml::Value::as_str) != Some("double")
+    {
+        return Err("A03 setup differs from the frozen water-column configuration".into());
+    }
+    let mut run = grid(
+        &setup,
+        [nx, ny],
+        dx,
+        Stop::Steps(steps),
+        "square-64".into(),
+        |i, j| {
+            let x = (i as f64 + 0.5) * dx;
+            let y = (j as f64 + 0.5) * dx;
+            let bed = lake_bed(x, y, true);
+            let inside = (x - 32.0) * (x - 32.0) + (y - 20.0) * (y - 20.0) < 100.0;
+            let depth = if inside { (stage - bed).max(0.0) } else { 0.0 };
+            [bed, depth, 0.0, 0.0]
+        },
+    )?;
+    run.study.manning = Some(Manning {
+        default: Roughness {
+            n,
+            source: "validation/cases/a03-conservation-volume/case.toml [setup].manning_n".into(),
+        },
+        zones: Vec::new(),
+        zone_ids: Vec::new(),
+    });
+    Ok(run)
 }
 
 fn vortex(setup: &Setup, n: usize) -> Result<StudyRun, String> {

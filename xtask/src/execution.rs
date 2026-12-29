@@ -27,6 +27,16 @@ pub struct Outcome {
     pub runs: Vec<Run>,
     pub trace_controls: Vec<crate::trace::TraceControl>,
     pub duration_s: Option<f64>,
+    pub input_replay: Option<InputReplay>,
+}
+
+#[derive(Serialize)]
+pub struct InputReplay {
+    pub generator: &'static str,
+    pub case_sha256: String,
+    pub corpus_sha256: String,
+    pub seed: u32,
+    pub draws: usize,
 }
 
 #[derive(Serialize)]

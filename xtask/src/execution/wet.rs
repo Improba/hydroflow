@@ -3,6 +3,7 @@
 mod basins;
 mod cases;
 mod invariants;
+mod manning;
 mod trace;
 
 use super::{Cli, Comparison, Measurement, Outcome, Run, Scratch, read_response, sha256};
@@ -70,6 +71,10 @@ pub struct HydraulicRun {
     intervals: Option<u32>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     wetting_probes: Vec<invariants::WettingProbe>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    input_sha256: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    conservation: Option<manning::Conservation>,
 }
 
 pub(super) fn evaluate(root: &Path, case: &Case, cli: &Cli) -> Option<Outcome> {
@@ -77,6 +82,8 @@ pub(super) fn evaluate(root: &Path, case: &Case, cli: &Cli) -> Option<Outcome> {
     let mut outcome = Outcome::default();
     let result = if basins::supports(&case.id) {
         basins::measure(root, case, cli, &mut outcome)
+    } else if matches!(case.id.as_str(), manning::A03 | manning::L07) {
+        manning::measure(root, case, cli, &mut outcome)
     } else {
         match cases::studies(case) {
             Ok(Some(studies)) => measure(root, case, cli, studies, &mut outcome),
@@ -163,6 +170,22 @@ fn step_cap(id: &str) -> u64 {
         cases::STOKER | cases::TRANSPOSE | cases::A06 | cases::A06_INVARIANTS => 900,
         _ => MAX_STEPS,
     }
+}
+
+// Neumaier compensation retains roundoff residuals in iteration order.
+fn compensated_sum(values: impl Iterator<Item = f64>) -> f64 {
+    let mut total: f64 = 0.0;
+    let mut correction = 0.0;
+    for value in values {
+        let next = total + value;
+        correction += if total.abs() >= value.abs() {
+            (total - next) + value
+        } else {
+            (value - next) + total
+        };
+        total = next;
+    }
+    total + correction
 }
 
 fn attach_measurements(
@@ -276,6 +299,8 @@ fn run_with_observer(
             trace_sha256,
             intervals: None,
             wetting_probes: Vec::new(),
+            input_sha256: None,
+            conservation: None,
         },
         frame,
     ))
