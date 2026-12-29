@@ -70,7 +70,6 @@ En clair : la vitesse des meilleurs codes publiés, une preuve que chacun peut r
 | Longue | Onde de rupture d'un ouvrage, crue rapide, submersion par un tsunami | Modèle 2D | Dès le premier solveur | F-2D-008 |
 | Courte | Houle, vague d'impulsion dans une retenue, intumescence et mascaret ondulé dans un canal | Modèle en couches, non hydrostatique. Le produit calcule la propagation de la vague ; sa création par un glissement de terrain demande un fond mobile, aujourd'hui hors périmètre | Palier 3 | F-LOC-006, F-LOC-008 |
 | Qui déferle ou qui frappe | Déferlement, impact sur un ouvrage, efforts subis | 3D local | Palier 4, le plus lointain | F-LOC-007 |
-| F-LOC-008 | Calculer une intumescence ou un mascaret ondulé dans un canal. | à l'étude | D4a | Interface, CLI, API, MCP | | |
 
 **Les objectifs mesurables.**
 
@@ -213,6 +212,7 @@ Deux chantiers distincts, à ne pas confondre : un modèle en couches qui prolon
 | F-LOC-005 | Offrir une CFD 3D généraliste, à parité avec les suites industrielles. | écarté | aucune | | | Section 5 |
 | F-LOC-006 | Calculer la propagation d'une vague courte, que le modèle 2D ne sait pas porter : houle, vague d'impulsion dans une retenue. La vague est donnée au départ : sa création par un glissement de terrain n'est pas calculée (section 5). | à l'étude | D4a | Interface, CLI, API, MCP | | |
 | F-LOC-007 | Calculer en 3D local une vague qui déferle ou qui frappe un ouvrage, avec les efforts qu'il subit. | à l'étude | D4b | CLI | | |
+| F-LOC-008 | Calculer une intumescence ou un mascaret ondulé dans un canal. | à l'étude | D4a | Interface, CLI, API, MCP | | |
 
 ### 4.5. Exécution et campagnes
 

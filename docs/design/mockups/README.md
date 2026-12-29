@@ -1,26 +1,20 @@
 # Maquettes du studio
 
-> État au 29 décembre 2026. Page d'entrée provisoire : elle sera complétée quand la direction visuelle sera retenue.
+[Ouvrir la structure des neuf écrans](index.html) dans un navigateur local avec JavaScript activé.
+Aucun serveur, téléchargement ni calcul. Choisir un écran dans le plan de gauche, puis un
+état à examiner. Les actions relient les étapes et ne modifient aucun fichier d’étude.
 
-## Ce que sont les maquettes
+Cette première structure illustre les [parcours](../journeys.md) et les
+[principes d’interface](../principles.md) sur une étude fictive. Les emplacements des
+cartes, courbes et diagnostics décrivent ce que le studio devra afficher. Aucun résultat
+n’est fourni. Le choix de la direction visuelle reste ouvert. Le détail des écrans,
+la confrontation au champ réel et les revues sont décrits dans le
+[plan produit](../../plans/r0-produit.md).
 
-Des pages navigables qui montrent le studio avant qu'il soit développé. Elles s'ouvrent directement dans un navigateur, sans étape de construction ni serveur. Leurs fichiers HTML, CSS et JavaScript sont du code : la limite de 500 lignes par fichier y est bloquante.
+Chaque page porte dans son en-tête deux balises `meta` que vérifie
+[`scripts/check_docs.py`](../../../scripts/check_docs.py).
 
-Elles couvrent les neuf écrans de [r0-produit.md](../../plans/r0-produit.md), section 3, chacun dans ses états : vide, chargement, partiel, échec, non convergé, hors ligne. Les écrans 4, 8 et 9 touchent des lignes `à l'étude` : ils sont maquettés pour instruire, pas pour engager.
+- `hydroflow:lignes` cite les identifiants du [catalogue](../../PRODUCT.md), séparés par des espaces.
+- `hydroflow:parcours` cite les étapes, par exemple `P1 étape 5, P2 étape 9`.
 
-## Une étude fictive
-
-Toutes les pages montrent la même étude, fictive : le site, les données, les résultats et les versions sont inventés. Chaque page le dit par une mention visible sans défilement, « Maquette, données fictives ». Aucun chiffre d'une maquette n'est un résultat du produit.
-
-## La direction visuelle
-
-Plusieurs directions visuelles sont en cours de comparaison, hors du dépôt. La direction retenue par le porteur du projet sera détaillée ici : principes de mise en page, couleurs et palettes, typographie, composants.
-
-## La règle des renvois
-
-Chaque page de maquette renvoie :
-
-1. à au moins une ligne de [PRODUCT.md](../../PRODUCT.md), par son identifiant ;
-2. à au moins un parcours de [journeys.md](../journeys.md), par son numéro et son étape (par exemple « P1, étape 5 »).
-
-Une page sans ces deux renvois n'a pas sa place ici. Un contrôle automatique le vérifiera (lot R-D1 de r0-produit.md). Chaque page respecte aussi les [principes d'interface](../principles.md).
+Une ligne à l’étude peut avoir une maquette. Elle conserve son statut.

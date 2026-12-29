@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hydroflow:lignes" content="F-PRJ-002 F-EXE-004 F-EXE-005 F-STU-003">
+<meta name="hydroflow:parcours" content="P1 étape 3, P2 étape 7">
+<title>Contrôle · Structure du studio</title>
+<link rel="stylesheet" href="structure.css">
+<script defer src="structure.js"></script>
+</head>
+<body>
+<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
+<nav aria-label="Écrans du studio">
+<a href="index.html">01 &nbsp; Accueil</a>
+<a href="terrain.html">02 &nbsp; Terrain</a>
+<a aria-current="page" href="checks.html">03 &nbsp; Contrôle</a>
+<a href="queue.html">04 &nbsp; File des calculs</a>
+<a href="results.html">05 &nbsp; Résultats</a>
+<a href="compare.html">06 &nbsp; Variantes</a>
+<a href="evidence.html">07 &nbsp; Qualité et limites</a>
+<a href="local.html">08 &nbsp; Scène locale</a>
+<a href="plan.html">09 &nbsp; Vue plane légère</a>
+</nav>
+<main>
+<div class="bar"><strong>03 / 09 · Contrôle</strong>
+<label>État à examiner <select>
+<option>Vue de référence</option>
+<option data-text="Importer un terrain avant le contrôle des conditions.">Vide</option>
+<option data-text="Contrôle des unités en cours. L’estimation reste indisponible.">Chargement</option>
+<option data-text="Le relief est contrôlé. Les conditions aux bords et les ressources restent à vérifier.">Partiel</option>
+<option data-text="Condition aval manquante. Choisir une sortie libre ou saisir un niveau en mètres. Lancement indisponible.">Échec</option>
+<option data-text="Aucun calcul lancé. La convergence se vérifie après le lancement.">Non convergé</option>
+<option data-text="Le contrôle de l’étude et l’estimation restent disponibles localement.">Hors ligne</option>
+</select></label></div>
+<h1>Quelles hypothèses faut-il vérifier ?</h1>
+<aside aria-live="polite" hidden></aside>
+<div id="reference">
+<section><h2>Conditions choisies</h2><p>Rupture de Roche-Noire en 15 min. Sortie libre. Aval sec sauf dans le lit, où le débit initial est de 12 m³/s.</p></section>
+<section><h2>Frottement par défaut</h2><p>Manning uniforme de 0,035 s/m⅓, valeur courante pour un lit naturel sans végétation dense. Réglage avancé inchangé, nombre de Courant de 0,5 par défaut du schéma.</p></section>
+<section><h2>Estimation avant calcul</h2><p>3,6 millions de mailles. Avec les 16 cœurs locaux choisis, compter 13 à 16 min et 3,4 Go de résultats. Limite fixée à 1 h.</p></section>
+<div class="actions">
+<a href="queue.html">Simuler le lancement</a>
+<a href="terrain.html">Revoir le terrain</a>
+</div></div>
+<footer>Structure de lecture seule · P1 étape 3, P2 étape 7<br>F-PRJ-002 F-EXE-004 F-EXE-005 F-STU-003</footer>
+</main>
+</body>
+</html>

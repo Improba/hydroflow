@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hydroflow:lignes" content="F-QUA-003 F-QUA-004 F-QUA-005 F-QUA-006 F-QUA-007 F-PRJ-007">
+<meta name="hydroflow:parcours" content="P3 étape 3, P3 étape 4, P4 étape 5">
+<title>Qualité et limites · Structure du studio</title>
+<link rel="stylesheet" href="structure.css">
+<script defer src="structure.js"></script>
+</head>
+<body>
+<header><strong>Val d’Arvenne · Onde de rupture</strong><span>Maquette, données fictives</span></header>
+<nav aria-label="Écrans du studio">
+<a href="index.html">01 &nbsp; Accueil</a>
+<a href="terrain.html">02 &nbsp; Terrain</a>
+<a href="checks.html">03 &nbsp; Contrôle</a>
+<a href="queue.html">04 &nbsp; File des calculs</a>
+<a href="results.html">05 &nbsp; Résultats</a>
+<a href="compare.html">06 &nbsp; Variantes</a>
+<a aria-current="page" href="evidence.html">07 &nbsp; Qualité et limites</a>
+<a href="local.html">08 &nbsp; Scène locale</a>
+<a href="plan.html">09 &nbsp; Vue plane légère</a>
+</nav>
+<main>
+<div class="bar"><strong>07 / 09 · Qualité et limites</strong>
+<label>État à examiner <select>
+<option>Vue de référence</option>
+<option data-text="Aucun diagnostic de calcul. La fiche du modèle et la matrice restent consultables.">Vide</option>
+<option data-text="Lecture des diagnostics locaux en cours.">Chargement</option>
+<option data-text="Le calcul a été interrompu. Le bilan ne porte que sur les instants enregistrés.">Partiel</option>
+<option data-text="Le fichier d’entrée de la rupture est introuvable. Vérifier sa provenance et son chemin.">Échec</option>
+<option data-text="Bilan de volume non fermé. Examiner les entrées et les sorties avant de relancer.">Non convergé</option>
+<option data-text="Fiche du modèle, matrice et diagnostics disponibles localement.">Hors ligne</option>
+</select></label></div>
+<h1>Quelles preuves accompagnent le résultat ?</h1>
+<aside aria-live="polite" hidden></aside>
+<div id="reference">
+<section><h2>Domaine du modèle 2D</h2><p>Pression hydrostatique. Hors domaine sur les 300 m après l’ouvrage et en lame mince sur forte pente. Le modèle ne donne pas les efforts sur l’ouvrage.</p></section>
+<section><h2>Diagnostic A</h2><p>Bilan de volume fermé, aucune hauteur négative. Avertissement de lame mince sur forte pente. Fond du lit supposé.</p></section>
+<section><h2>Validation illustrative</h2><p>Deux échecs conservés, lame mince sur forte pente et écoulement autour d’un bâtiment isolé. Ruptures sur fond sec et mouillé réussies. Cas avec mesures en attente.</p></section>
+<div class="actions">
+<a href="terrain.html">Retrouver les données</a>
+<a href="results.html">Revoir la carte</a>
+<a href="local.html">Examiner la scène locale</a>
+</div></div>
+<footer>Structure de lecture seule · P3 étape 3, P3 étape 4, P4 étape 5<br>F-QUA-003 F-QUA-004 F-QUA-005 F-QUA-006 F-QUA-007 F-PRJ-007</footer>
+</main>
+</body>
+</html>

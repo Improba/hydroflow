@@ -2,6 +2,8 @@
 
 from pathlib import PurePosixPath
 
+from .mockups import PAGES
+
 INDEX = PurePosixPath("docs/README.md")
 
 
@@ -19,5 +21,8 @@ def check(repository, documents):
                 pending.append(path)
 
     for path in sorted(repository.files.keys() - reached):
+        if PAGES in path.parents and path.suffix.lower() not in {".md", ".markdown"}:
+            if path != PAGES / "index.html":
+                continue
         if path.parts[0] == "docs":
             yield f"{path}: fichier inaccessible depuis {INDEX}"
