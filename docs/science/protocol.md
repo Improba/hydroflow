@@ -101,6 +101,28 @@ Set each threshold according to its family before seeing any engine output. Reco
 
 Take physical parameters, including friction coefficient, geometry and boundary conditions, from the literature and cite the source. Freeze them in `[setup]` **before any calculation**, including threshold calculations. Never tune parameters after seeing results. Corrections follow section 9.
 
+Distinguish a physical experiment from a synthetic verification problem.
+For the latter, cite the published governing equations and the registered
+mathematical construction that defines its scales, geometry, initial state and
+boundary data. For example, `projet2026solutions` and `projet2026vortex` in
+the [bibliography](bibliography.md) define analytical solutions rather than
+reconstructions of an actual site. Retain the original settings and challenge
+the identity independently. Never present project choices as measurements
+or substitute them for a missing physical parameter in a field or laboratory
+case. Preserve the same advance registration and change controls for both.
+
+For comparisons between a Cartesian and an unstructured calculation, record
+both meshes. Use identical physical cell footprints, evaluation times,
+coordinate conventions and metric reductions for both error series.
+Document and check the projection of the native fields and the initial state.
+This compares observables. It does not imply identical control volumes,
+timesteps, boundary closures or discretizations. Record a failure on either
+side even when only one solver exceeds a limit. An existing limit cannot
+be loosened to accommodate a larger third-party error. Document the signed
+margin to each solver and why the test discriminates the stated fault.
+Treat any unmatched setup or unavailable quantity as a limitation, never
+as a passing comparison.
+
 Programs compute numerical thresholds according to the family rules. For error levels they use oracle and third-party outputs. R-B2 writes the values into each `case.toml` and the matrix displays them. Accept an error-level threshold only if a deliberately degraded oracle variant violates it. A threshold that cannot detect a failure provides no evidence.
 
 A `max` threshold sets an upper bound on error. A `min` threshold sets a lower bound on a quantity such as observed convergence order.
