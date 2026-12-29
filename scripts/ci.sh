@@ -6,7 +6,7 @@ export PYTHONDONTWRITEBYTECODE=1
 # Les budgets cumulés laissent une marge pour le démarrage du job.
 # Sur un poste chargé par d'autres sessions, CI_BUDGET_FACTOR (2 à 9) les multiplie.
 # GitHub garde toujours les budgets de référence.
-factor=${CI_BUDGET_FACTOR:-1}
+factor=${CI_BUDGET_FACTOR-1}
 if [[ ! $factor =~ ^[1-9]$ || ( ${GITHUB_ACTIONS:-} == true && $factor != 1 ) ]]; then
     echo "CI_BUDGET_FACTOR : entier de 1 à 9, et 1 sur GitHub" >&2
     exit 2

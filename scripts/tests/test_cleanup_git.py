@@ -162,6 +162,19 @@ class GitCleanup(unittest.TestCase):
         self.assertIn(f"espace de travail {managed} (feat/voisin)", report.skipped)
         self.assertTrue(managed.exists())
 
+    def test_reports_managed_tree_without_usable_branch(self):
+        dotted = self.root / ".work" / "worktrees" / "A.1"
+        orphan = self.root / ".work" / "worktrees" / "B"
+        self.git("worktree", "add", "-qb", "feat/lot/A.1", str(dotted))
+        self.git("worktree", "add", "-q", "--detach", str(orphan))
+        self.git("switch", "-q", "--orphan", "feat/lot/B", cwd=orphan)
+        for scope, names in ((None, ("A.1", "B")), ("B", ("B",))):
+            report = self.clean(scope, apply=True)
+            for name in names:
+                reason = report.skipped[f".work/worktrees/{name}"]
+                self.assertIn("sans commit ou identifiant invalide", reason)
+        self.assertTrue(dotted.exists() and orphan.exists())
+
     def test_phase_includes_remote_only(self):
         self.git("push", "origin", "main:refs/heads/lot/B", "main:refs/heads/feat/autre")
         self.git("worktree", "lock", str(self.tree))

@@ -122,8 +122,12 @@ def clean_git(root, lot, report):
             path = Path(tree["worktree"])
             managed = root / ".work" / "worktrees"
             if path.parent == managed and lot in (None, path.name):
-                if tree.get("branch") not in (LOCAL + "lot/" + path.name, LOCAL + "feat/lot/" + path.name):
+                branch = tree.get("branch", "")
+                if branch not in (LOCAL + "lot/" + path.name, LOCAL + "feat/lot/" + path.name):
                     report.skip(str(path.relative_to(root)), "branche du lot absente ou inattendue")
+                elif branch not in heads or not BRANCH.fullmatch(branch[len(LOCAL):]):
+                    # Sans commit ou sans identifiant valide, la boucle des branches ne le verrait pas.
+                    report.skip(str(path.relative_to(root)), "branche sans commit ou identifiant invalide")
             elif lot is None and path != root and path.parent != managed:
                 # Un listage de phase vide ne doit pas cacher un espace que le script ne gère pas.
                 branch = tree.get("branch", "tête détachée").removeprefix(LOCAL)
