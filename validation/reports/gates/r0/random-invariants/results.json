@@ -1,0 +1,270 @@
+{
+  "candidates": {
+    "basis": "floating-point",
+    "min-depth": {
+      "max": 0,
+      "unit": "m"
+    },
+    "non-finite-count": {
+      "max": 0,
+      "unit": "1"
+    },
+    "roundoff": {
+      "absolute_local_update_factor": 1.3322676295501884e-15,
+      "accumulated_relative_bound": 2.9202196216754683e-12,
+      "historical_unrounded_allowance": 4.4e-12,
+      "row_major_sum_relative_bound": 2.5568436257123893e-13
+    },
+    "volume-drift": {
+      "max": 1e-11,
+      "unit": "1"
+    }
+  },
+  "corpus_sha256": "44ba396a8b4cf620345d27b7fda898750779767cf5adcffe47e53c9061e9a52e",
+  "evidence": "pre-engine synthetic metric replay",
+  "replay": {
+    "controls": {
+      "above_volume_cap": {
+        "crossed": [
+          "volume-drift"
+        ],
+        "drift_step": 1000,
+        "first_nonfinite_cell": -1,
+        "first_nonfinite_component": -1,
+        "first_nonfinite_step": -1,
+        "frames": 2001,
+        "initial_volume_m3": 26.81597900390625,
+        "invalid": null,
+        "max_volume_drift": 1.0999960556371237e-11,
+        "negative_cell": -1,
+        "negative_depth_m": 0,
+        "negative_step": -1,
+        "nonfinite_count": 0
+      },
+      "below_volume_cap": {
+        "crossed": [],
+        "drift_step": 1000,
+        "first_nonfinite_cell": -1,
+        "first_nonfinite_component": -1,
+        "first_nonfinite_step": -1,
+        "frames": 2001,
+        "initial_volume_m3": 26.81597900390625,
+        "invalid": null,
+        "max_volume_drift": 8.999967727940103e-12,
+        "negative_cell": -1,
+        "negative_depth_m": 0,
+        "negative_step": -1,
+        "nonfinite_count": 0
+      },
+      "duplicate_step": {
+        "crossed": [
+          "trajectory"
+        ],
+        "drift_step": null,
+        "first_nonfinite_cell": -1,
+        "first_nonfinite_component": -1,
+        "first_nonfinite_step": -1,
+        "frames": 1000,
+        "initial_volume_m3": 26.81597900390625,
+        "invalid": "invalid frame index or shape",
+        "max_volume_drift": null,
+        "negative_cell": -1,
+        "negative_depth_m": 0,
+        "negative_step": -1,
+        "nonfinite_count": 0
+      },
+      "infinite_qy": {
+        "crossed": [
+          "non-finite-count"
+        ],
+        "drift_step": null,
+        "first_nonfinite_cell": 2,
+        "first_nonfinite_component": 2,
+        "first_nonfinite_step": 2000,
+        "frames": 2001,
+        "initial_volume_m3": 26.81597900390625,
+        "invalid": null,
+        "max_volume_drift": null,
+        "negative_cell": -1,
+        "negative_depth_m": 0,
+        "negative_step": -1,
+        "nonfinite_count": 1
+      },
+      "missing_final_step": {
+        "crossed": [
+          "trajectory"
+        ],
+        "drift_step": null,
+        "first_nonfinite_cell": -1,
+        "first_nonfinite_component": -1,
+        "first_nonfinite_step": -1,
+        "frames": 2000,
+        "initial_volume_m3": 26.81597900390625,
+        "invalid": "incomplete trajectory",
+        "max_volume_drift": null,
+        "negative_cell": -1,
+        "negative_depth_m": 0,
+        "negative_step": -1,
+        "nonfinite_count": 0
+      },
+      "nan_qx": {
+        "crossed": [
+          "non-finite-count"
+        ],
+        "drift_step": null,
+        "first_nonfinite_cell": 1,
+        "first_nonfinite_component": 1,
+        "first_nonfinite_step": 1000,
+        "frames": 2001,
+        "initial_volume_m3": 26.81597900390625,
+        "invalid": null,
+        "max_volume_drift": null,
+        "negative_cell": -1,
+        "negative_depth_m": 0,
+        "negative_step": -1,
+        "nonfinite_count": 1
+      },
+      "outward_overrun": {
+        "crossed": [
+          "min-depth"
+        ],
+        "drift_step": 0,
+        "first_nonfinite_cell": -1,
+        "first_nonfinite_component": -1,
+        "first_nonfinite_step": -1,
+        "frames": 2001,
+        "initial_volume_m3": 26.81597900390625,
+        "invalid": null,
+        "max_volume_drift": 0,
+        "negative_cell": 1,
+        "negative_depth_m": 2.3283064365386963e-10,
+        "negative_step": 1000,
+        "nonfinite_count": 0
+      },
+      "truncated_frame": {
+        "crossed": [
+          "trajectory"
+        ],
+        "drift_step": null,
+        "first_nonfinite_cell": -1,
+        "first_nonfinite_component": -1,
+        "first_nonfinite_step": -1,
+        "frames": 1000,
+        "initial_volume_m3": 26.81597900390625,
+        "invalid": "invalid frame index or shape",
+        "max_volume_drift": null,
+        "negative_cell": -1,
+        "negative_depth_m": 0,
+        "negative_step": -1,
+        "nonfinite_count": 0
+      },
+      "two_nonfinite_values": {
+        "crossed": [
+          "non-finite-count"
+        ],
+        "drift_step": null,
+        "first_nonfinite_cell": 1,
+        "first_nonfinite_component": 1,
+        "first_nonfinite_step": 1000,
+        "frames": 2001,
+        "initial_volume_m3": 26.81597900390625,
+        "invalid": null,
+        "max_volume_drift": null,
+        "negative_cell": -1,
+        "negative_depth_m": 0,
+        "negative_step": -1,
+        "nonfinite_count": 2
+      },
+      "wall_leak": {
+        "crossed": [
+          "volume-drift"
+        ],
+        "drift_step": 1000,
+        "first_nonfinite_cell": -1,
+        "first_nonfinite_component": -1,
+        "first_nonfinite_step": -1,
+        "frames": 2001,
+        "initial_volume_m3": 26.81597900390625,
+        "invalid": null,
+        "max_volume_drift": 3.4730135136211657e-11,
+        "negative_cell": -1,
+        "negative_depth_m": 0,
+        "negative_step": -1,
+        "nonfinite_count": 0
+      }
+    },
+    "controls_draw": 199,
+    "frames": 400200,
+    "max_drift_draw": 0,
+    "worst_nominal_draw": {
+      "drift_step": 0,
+      "first_nonfinite_cell": -1,
+      "first_nonfinite_component": -1,
+      "first_nonfinite_step": -1,
+      "frames": 2001,
+      "initial_volume_m3": 27.672119140625,
+      "invalid": null,
+      "max_volume_drift": 0,
+      "negative_cell": -1,
+      "negative_depth_m": 0,
+      "negative_step": -1,
+      "nonfinite_count": 0
+    }
+  },
+  "setup": {
+    "bed_levels_m": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      1.75
+    ],
+    "boundaries": "wall",
+    "cell_size_m": 0.25,
+    "cells_x": 48,
+    "cells_y": 48,
+    "cfl": 0.9,
+    "depth_tick_m": 0.0009765625,
+    "draw_generator": "lcg32-grid-v1",
+    "draw_generator_rule": "Use one continuous unsigned 32-bit stream and six words per cell, x fastest, with fixed wet and dry anchors in every draw.",
+    "draw_generator_spec": "validation/reports/gates/r0/reproducibility/README.md",
+    "draws": 200,
+    "dry_depth_threshold_m": 1e-06,
+    "gravity_m_s2": 9.81,
+    "grid": "square",
+    "manning_denominator": 1000,
+    "manning_n_max": 0.08,
+    "manning_n_min": 0.015,
+    "manning_ticks": [
+      15,
+      80
+    ],
+    "precision": "double",
+    "random_seed": 20261229,
+    "scheme_config": "order1",
+    "steps": 2000,
+    "velocity_tick_m_s": 0.00390625,
+    "velocity_ticks": [
+      -512,
+      511
+    ],
+    "wet_depth_ticks": [
+      1,
+      512
+    ]
+  },
+  "sources_sha256": {
+    "docs/science/models/shallow-water-2d.md": "9ae2cdbe7b46a347cc74104f2e302862e3b06d8a18f40de5070daf3690d8d6b7",
+    "docs/science/protocol.md": "396637dfa4ab31d35e59a80240f82e8f12d16e6654ada366a1775758f1d75c34",
+    "validation/cases/l07-robustesse/case.toml": "d6a6fe306db10256a8db17c5d55f64d810dc488dd6c7b5f00f1ab8ca6007e33d",
+    "validation/reports/gates/r0/random-invariants/replay.c": "37dc8ac7f6c5bdc29afadc766420e4b20677ca2a4aa84bb04b948ff86f01de26",
+    "validation/reports/gates/r0/random-invariants/verify.py": "f1fe13aa27b327d2750228d215ddf011302ba67237eaf3ba9fcc08c3274ada35",
+    "validation/reports/gates/r0/reproducibility/README.md": "ac2740f4fb28a681abbc047400c02135d7b016d0dca4de6fbdee9900505ceb48",
+    "validation/reports/gates/r0/reproducibility/results.json": "346f5f48a7e2a716233a5d19e7c72026e73a3a4cf934364c56093786870dde0f",
+    "validation/reports/gates/r0/reproducibility/verify.py": "c95003d07428c13852d228f068d2ffc717f3a4792de6f6702ab2a1204f7073a4",
+    "validation/reports/gates/r0/seuils/CHALLENGE-SEUILS-2.md": "d861ea00625a38516beb58ce2f3b5e32b0606f76d0aaf2ab909f16f59ea02f6c"
+  }
+}
