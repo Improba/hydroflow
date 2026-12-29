@@ -9,7 +9,7 @@ Chaque cas est rangé sous son profil minimal : il tourne dans ce profil et dans
 | Identifiant | Titre | Ce que le cas prouve | Famille | Classe | Référence | Métriques et seuils `order1` | État | Dernier verdict |
 |---|---|---|---|---|---|---|---|---|
 | `a01-lac-au-repos-immerge` | Lac au repos sur fond immergé | Un lac au repos sur un fond variable entièrement immergé reste au repos : la cote de surface ne bouge pas et aucun débit n'apparaît. | exact-invariant | non-negotiable | exact | `max-surface-deviation` [m] : à fixer<br>`max-discharge` [m2/s] : à fixer | brouillon | en attente du moteur |
-| `a05-rupture-fond-mouille` | Rupture de barrage sur fond mouillé (Stoker) | Vitesse et hauteur d'un choc et d'une détente, sans terme source. | error-level | pre-registered | analytic, `delestre2013swashes` | `l1-height` [m] : à fixer<br>`l1-velocity` [m/s] : à fixer | brouillon | en attente du moteur |
+| `a05-rupture-fond-mouille` | Rupture de barrage sur fond mouillé (Stoker) | Vitesse et hauteur d'un choc et d'une détente, sans terme source. | error-level | pre-registered | analytic, `delestre2013swashes` | `l1-depth` [m] : à fixer<br>`l1-discharge` [m2/s] : à fixer | brouillon | en attente du moteur |
 
 ## Profil `rapide`
 

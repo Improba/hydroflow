@@ -129,8 +129,17 @@ pub fn utc_iso(secs: u64) -> String {
     )
 }
 
-/// Rapport d'un profil : tous les cas au verdict `waiting-engine` tant qu'il n'y a pas de moteur.
-pub fn run_report(profile: &str, ctx: &Context, cases: &[&Loaded]) -> String {
+/// Verdict d'un cas sans moteur : un brouillon ne compte dans aucun verdict.
+pub fn verdict(status: &str) -> &'static str {
+    if status == "ready" {
+        "waiting-engine"
+    } else {
+        "draft-not-counted"
+    }
+}
+
+/// Rapport d'un profil, éventuellement filtré sur un cas (`only`).
+pub fn run_report(profile: &str, only: Option<&str>, ctx: &Context, cases: &[&Loaded]) -> String {
     let mut items = Vec::new();
     for l in cases {
         let c = &l.case;
@@ -148,10 +157,11 @@ pub fn run_report(profile: &str, ctx: &Context, cases: &[&Loaded]) -> String {
             }
         }
         items.push(format!(
-            "    {{\n      \"id\": {},\n      \"status\": {},\n      \"verdict\": \"waiting-engine\",\n      \
+            "    {{\n      \"id\": {},\n      \"status\": {},\n      \"verdict\": {},\n      \
              \"metrics\": [],\n      \"thresholds\": [{}],\n      \"duration_s\": null\n    }}",
             js(&c.id),
             js(&c.status),
+            js(verdict(&c.status)),
             thresholds.join(", ")
         ));
     }
@@ -161,10 +171,11 @@ pub fn run_report(profile: &str, ctx: &Context, cases: &[&Loaded]) -> String {
         format!("[\n{}\n  ]", items.join(",\n"))
     };
     format!(
-        "{{\n  \"format\": {REPORT_FORMAT},\n  \"profile\": {},\n  \"commit\": {},\n  \"engine_sha256\": null,\n  \
+        "{{\n  \"format\": {REPORT_FORMAT},\n  \"profile\": {},\n  \"filter\": {},\n  \"commit\": {},\n  \"engine_sha256\": null,\n  \
          \"toolchain\": {},\n  \"machine\": {{\"cpu\": {}, \"threads\": {}}},\n  \"date_utc\": {},\n  \
          \"cases\": {cases_json}\n}}\n",
         js(profile),
+        only.map_or("null".to_string(), |id| format!("{{\"case\": {}}}", js(id))),
         js(&ctx.commit),
         js(&ctx.toolchain),
         js(&ctx.cpu),
@@ -200,7 +211,14 @@ mod tests {
             threads: 1,
             date_utc: utc_iso(0),
         };
-        let text = run_report("smoke", &ctx, &[]);
+        let text = run_report("smoke", None, &ctx, &[]);
         assert!(text.contains("\"cases\": []") && text.contains("\"engine_sha256\": null"));
+        assert!(text.contains("\"filter\": null"));
+        let partial = run_report("smoke", Some("a01-x"), &ctx, &[]);
+        assert!(
+            partial.contains("\"filter\": {\"case\": \"a01-x\"}"),
+            "{partial}"
+        );
+        assert_eq!(verdict("draft"), "draft-not-counted");
     }
 }

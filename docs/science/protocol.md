@@ -2,15 +2,46 @@
 
 Ce document dit comment HydroFlow prouve qu'il calcule juste : quelles preuves existent, comment leurs seuils sont fixés, ce qui se passe quand un cas échoue et qui vérifie. Il s'applique avant même que le moteur existe : les cas, leurs références et leurs seuils sont écrits sans lui, puis le moteur est jugé sur eux. La liste des cas et leur état se lisent dans la [matrice de validation](validation.md), générée par programme.
 
-> Vérification : rédigé par un agent (modèle : Claude Opus) le 29 décembre 2026, lot R-B1, d'après le plan de la phase R0 et le cahier des charges du lot. Reste à relire par le contradicteur.
+> Vérification : rédigé par un agent (Claude Opus) le 29 décembre 2026, lot R-B1, d'après le plan de la phase R0 et le cahier des charges du lot ; sections 3, 5, 9 et 10 reprises par le fil science (Claude Fable) après la première relecture du contradicteur (Codex, gpt-6.2-sol), qui avait refusé son accord sur cinq points. Seconde relecture : voir la ligne d'accord de la PR.
 
 ## 1. Un cas est une donnée
 
-Un cas de validation est un dossier `validation/cases/<id>/` qui contient un fichier `case.toml`, pas du code. Un seul exécutable, `xtask`, découvre les cas, contrôle qu'ils sont complets, génère la matrice et écrit le rapport d'un profil. Il ne lie jamais le moteur : à partir du démonstrateur D1, il le lancera par sa ligne de commande, en sous-processus. Tant que le moteur n'existe pas, chaque cas est rapporté au verdict « en attente du moteur ».
+Un cas de validation est un dossier `validation/cases/<id>/` qui contient un fichier `case.toml`, pas du code. Un seul exécutable, `xtask`, découvre les cas, contrôle qu'ils sont complets, tient le verrou des preuves, génère la matrice et écrit le rapport d'un profil. Il ne lie jamais le moteur : à partir du démonstrateur D1, il le lancera par sa ligne de commande, en sous-processus. Tant que le moteur n'existe pas, aucun cas n'a de verdict calculé.
 
-Le point d'entrée est `scripts/validate.sh <profil> [--case <id>] [--list]`. Les profils des cas sont, du plus court au plus long, `smoke`, `rapide`, `standard`, `etendu` et `campagne`. Un cas déclare son profil minimal : il tourne dans ce profil et dans tous les suivants. Les durées cibles des profils sont décrites dans `docs/testing.md`.
+Le point d'entrée est `scripts/validate.sh <profil> [--case <id>] [--list]`. Les profils des cas sont, du plus court au plus long, `smoke`, `rapide`, `standard`, `etendu` et `campagne`. Un cas déclare son profil minimal : il tourne dans ce profil et dans tous les suivants. Les durées cibles des profils sont décrites dans `docs/testing.md`. Les commandes de l'exécutable sont les suivantes :
 
-Le fichier `case.toml` porte : la famille de preuve, la classe, le profil minimal, l'état, la fiche de modèle concernée, les capacités du moteur requises, la référence et les empreintes de ses fichiers, les métriques avec leurs seuils par configuration du schéma (ordre 1, puis ordre 2), et la ligne de vérification. Les noms de champs et les valeurs d'énumération sont en anglais ; les titres, justifications et commentaires sont en français. Un champ inconnu est refusé, pour qu'une faute de frappe ne passe pas pour un champ absent.
+| Commande | Effet |
+|---|---|
+| `xtask list [--profile <p>] [--json]` | Liste les cas ; rend 2 si un `case.toml` est illisible |
+| `xtask check [--allow-empty]` | Contrôle tous les cas et le verrou des preuves ; rend 1 au premier défaut, et aussi quand aucun cas n'est trouvé, sauf avec `--allow-empty` |
+| `xtask lock` | Écrit le verrou `validation/cases.lock` après un contrôle sans défaut |
+| `xtask matrix [--check] [--allow-empty]` | Fait d'abord `check`, puis génère `docs/science/validation.md` ou, avec `--check`, vérifie qu'il est à jour |
+| `xtask run <profil> [--case <id>] [--allow-empty]` | Fait d'abord `check`, puis écrit le rapport du profil |
+
+Un défaut de structure du corpus est une erreur de code 2 pour toutes les commandes : `validation/cases` remplacé par un fichier, lien symbolique, dossier de cas sans `case.toml`, fichier isolé dans `validation/cases`. La racine du dépôt est le premier dossier parent qui contient à la fois `docs/PRODUCT.md` et `validation/`.
+
+Le fichier `case.toml` porte : la famille de preuve, la classe, le profil minimal, l'état, la fiche de modèle concernée, les capacités du moteur requises, les paramètres du cas, la référence et les empreintes de ses fichiers, les métriques avec leurs seuils par configuration du schéma (ordre 1, puis ordre 2), et la ligne de vérification. Les noms de champs et les valeurs d'énumération sont en anglais ; les titres, justifications et commentaires sont en français. Un champ inconnu est refusé, pour qu'une faute de frappe ne passe pas pour un champ absent. Les textes rendus dans la matrice tiennent sur une ligne, aucun tiret cadratin n'est admis dans le fichier, et les chemins et empreintes ont une seule forme canonique : chemin relatif depuis la racine avec `/`, sans `./`, `..` ni `//` ; empreinte de 64 caractères hexadécimaux en minuscules.
+
+Les champs propres à ce format sont les suivants :
+
+- `[setup]` : paramètres physiques et numériques du cas (par exemple `manning`, `final_time_s`, `domain_m`, `cells`, `cfl`), en scalaires ou en tableaux de scalaires. Ils sont fixés avant tout calcul et font partie du contenu verrouillé.
+- `reference.files` : `{ path, sha256 }` pour un fichier suivi par Git, qui doit être un vrai fichier non vide sous la racine, sans lien symbolique ; `{ manifest, path }` pour un fichier d'un jeu de `data/manifest.toml`, dont l'empreinte est contrôlée par `scripts/fetch_data.sh --check`.
+- `reference.source` : clé de la bibliographie, écrite entre accents graves dans `docs/science/bibliography.md`.
+- `[[metric]]` : un `name` en forme d'identifiant, et un `kind` qui fixe ses champs propres. `norm` porte `quantity` et `norm` (`l1`, `l2`, `linf`) ; `order` y ajoute `grids`, au moins deux tailles de grille strictement croissantes ; `scalar` porte `observable` et, s'il y a une cible, `target`, le seuil portant alors sur l'écart absolu à la cible ; `probe` porte `probe`, `quantity`, `column` (colonne d'un fichier de référence) et `uncertainty` ; `envelope` porte `quantity`, `lower` et `upper`, deux fichiers de `reference.files`. Les grandeurs (`quantity`) sont `depth`, `surface`, `discharge`, `discharge-x`, `discharge-y`, `velocity` et `time`. Un champ propre à un autre type est refusé.
+- `[verification]` : `by`, `model`, `date` (AAAA-MM-JJ) et `covers`, liste de ce qui a été vérifié parmi `format`, `reference`, `thresholds` et `parameters`.
+
+Chaque famille impose la nature de sa référence et la base de ses seuils, quel que soit l'état du cas :
+
+| Famille | Référence | Bases des seuils | Sorte de seuil |
+|---|---|---|---|
+| `exact-invariant` | `exact` | `floating-point` | `max` seulement |
+| `convergence-order` | `analytic` ou `exact` | `theory`, `oracle`, `third-party` | au moins une métrique `order` avec un seuil `min` |
+| `error-level` | `analytic`, `oracle` ou `third-party` | `oracle`, `third-party`, `theory` | `max` seulement |
+| `measurement` | `measurement` | `measurement-uncertainty`, `intercode-spread` | libre |
+| `intercode-envelope` | `third-party` | `intercode-spread` | libre |
+| `regression` | `engine-archive` | `engine-archive` | libre |
+
+Une métrique de type `order` ne porte que des seuils `min`. Un seuil `max` n'est jamais négatif, et un `min` ne dépasse jamais le `max` de la même configuration.
 
 ## 2. Les six familles de preuve
 
@@ -25,16 +56,19 @@ Le fichier `case.toml` porte : la famille de preuve, la classe, le profil minima
 
 ## 3. Les deux classes et l'échec d'un cas
 
-Un cas **non négociable** (`non-negotiable`) en échec bloque : la fusion qui le fait échouer n'a pas lieu, et une phase ne franchit pas sa porte tant qu'il échoue. Les invariants exacts et les ordres de convergence sont toujours non négociables, parce qu'un schéma correct les respecte par construction.
+Un cas **non négociable** (`non-negotiable`) en échec bloque : la fusion qui le fait échouer n'a pas lieu, et une phase ne franchit pas sa porte tant qu'il échoue. Les invariants exacts et les ordres de convergence sont toujours non négociables, parce qu'un schéma correct les respecte par construction. À une porte, la suite est celle des [conventions](../plans/conventions.md), section 3 : une boîte de correction, renouvelée une fois ; ensuite tout ce qui dépend du cas s'arrête, le pilote le signale au porteur du projet, et aucun seuil n'est déplacé pour repartir.
 
 Un cas **pré-enregistré** (`pre-registered`) peut échouer sans bloquer, à deux conditions : le résultat est conservé, et l'écart est expliqué dans `docs/science/limits.md`. Les cas à mesures et les enveloppes entre codes sont toujours pré-enregistrés, parce que l'écart vient aussi des données et des autres codes. Pour les niveaux d'erreur et la non-régression, la classe est choisie cas par cas et le contradicteur relit ce choix.
 
-L'exécutable refuse toute combinaison de famille et de classe contraire à ces règles. Un échec significatif se conserve, sous `validation/reports/gates/<phase>/` quand il concerne une porte.
+L'exécutable refuse toute combinaison de famille et de classe contraire à ces règles. Un échec significatif se conserve, sous `validation/reports/gates/<phase>/` quand il concerne une porte. Un échec du profil `standard`, quelle que soit la classe du cas, ouvre un ticket unique et suspend les fusions du moteur jusqu'à sa correction ou son explication écrite.
+
+Une porte de phase ne passe que si quatre conditions sont réunies (conventions, section 3) : les preuves sont des artefacts produits par des programmes ; les profils exigés ont été rejoués depuis un clone propre, sur la machine de référence ; le contradicteur n'a plus d'objection bloquante écrite ; le nettoyage de fin de phase est fait. Un verdict ou une déclaration d'agent, sans le rapport rejouable qui le porte, ne vaut pas preuve.
 
 ## 4. Les trois états d'un cas
 
 - `draft` : le cas est listé et ses champs présents sont contrôlés, mais ses seuils et ses empreintes peuvent manquer. Il ne compte dans aucun verdict, et la matrice affiche « à fixer » à la place de ses seuils.
-- `ready` : le cas est complet. Chaque métrique a au moins un seuil d'ordre 1 justifié, chaque fichier de référence existe et son empreinte SHA-256 est égale à celle écrite, la fiche de modèle existe, la ligne de vérification est remplie, et la famille est cohérente avec la classe.
+- `ready` : le cas est complet. Chaque métrique a au moins un seuil d'ordre 1 justifié ; chaque fichier de référence suivi existe sous la racine, non vide, et son empreinte SHA-256 est égale à celle écrite ; chaque fichier hors Git figure, avec une empreinte bien formée, dans `data/manifest.toml`, qui doit exister ; la fiche de modèle existe et n'est pas vide ; la source figure dans la bibliographie dès que la référence n'est pas `exact` ; la table `[setup]` est remplie, sauf pour un invariant exact ; seule une référence `exact` d'un invariant exact peut n'avoir aucun fichier ; la ligne de vérification est remplie et `covers` nomme les quatre points ; la famille est cohérente avec la classe, la référence et les seuils.
+- Verrou des preuves : `validation/cases.lock`, fichier suivi, donne l'empreinte SHA-256 du `case.toml` de chaque cas prêt et de chacun de ses fichiers de référence suivis. `xtask lock` l'écrit et `xtask check` échoue si un cas prêt en diffère ou n'y figure pas. Toute modification d'un cas prêt (seuil, cible, grille, paramètre, référence) est ainsi visible dans la PR, et suit la règle de changement d'un seuil (section 9).
 - `retired` : le cas est gardé pour l'histoire, avec la raison de son retrait dans le champ `retired_reason`. Il n'est plus exécuté et la matrice le liste à part.
 
 ## 5. Règle des seuils
@@ -47,7 +81,7 @@ Chaque seuil est fixé par sa famille, avant tout résultat du moteur, et porte 
 4. **Mesures et enveloppes** (`measurement-uncertainty`, `intercode-spread`) : le seuil vient de l'incertitude de mesure publiée et de la dispersion publiée entre codes.
 5. **Non-régression** (`engine-archive`) : le seuil est serré et distinct des seuils scientifiques (section 8).
 
-Les paramètres physiques d'un cas (coefficient de frottement, géométrie, conditions aux limites) sont pris dans la littérature avant tout calcul. Ils ne sont jamais ajustés pour faire passer un cas. Les chiffres des seuils ne figurent pas dans ce protocole : ils sont fixés dans chaque `case.toml` par le lot R-B2, et la matrice les reprend.
+Les paramètres physiques d'un cas (coefficient de frottement, géométrie, conditions aux limites) sont pris dans la littérature, avec leur source, et figés dans la table `[setup]` du cas **avant tout calcul du moteur**. Ils ne sont jamais ajustés, quelle que soit la raison invoquée après avoir vu un résultat : corriger un paramètre suit la procédure de la section 9. Les chiffres des seuils ne figurent pas dans ce protocole : ils sont calculés par programme à partir des sorties de l'oracle et du code tiers, écrits dans chaque `case.toml` par le lot R-B2, et la matrice les reprend.
 
 Un seuil `max` borne une erreur par le haut ; un seuil `min` borne une grandeur par le bas, comme un ordre de convergence observé.
 
@@ -59,7 +93,9 @@ L'exécutable des cas porte ses propres témoins dans ses tests, sur des dépôt
 
 ## 7. Forme des rapports
 
-Le rapport d'un profil est écrit à un chemin fixe, `validation/reports/<profil>.json`, et remplacé à chaque rejeu. Il donne la version du format, le commit, l'empreinte du moteur (nulle tant qu'il n'y a pas de moteur), la chaîne d'outils, la machine (modèle de processeur et nombre de fils) et la date UTC. Pour chaque cas, il donne l'identifiant, l'état, le verdict, les métriques mesurées, les seuils et la durée.
+Le rapport d'un profil est écrit à un chemin fixe, `validation/reports/<profil>.json`, et remplacé à chaque rejeu. Il donne la version du format, le profil, le filtre demandé (`null` pour un profil complet), le commit, l'empreinte du moteur (nulle tant qu'il n'y a pas de moteur), la chaîne d'outils, la machine (modèle de processeur et nombre de fils) et la date UTC. Pour chaque cas, il donne l'identifiant, l'état, le verdict, les métriques mesurées, les seuils et la durée. Sans moteur, un cas prêt porte le verdict `waiting-engine` et un brouillon le verdict `draft-not-counted`, puisqu'il ne compte dans aucun verdict.
+
+Un rejeu limité à un cas (`--case <id>`) écrit `validation/reports/partial/<profil>--<id>.json`, avec le filtre dans le rapport, et ne remplace jamais le rapport complet du profil.
 
 Le rapport du profil `standard` est versionné. Les preuves d'une porte de phase et les échecs significatifs sont conservés à part, sous `validation/reports/gates/<phase>/`, et ne sont jamais réécrits. Tout chiffre cité dans un document renvoie au rapport qui le porte.
 
@@ -72,24 +108,27 @@ Une référence de non-régression est un résultat du moteur. Elle ne peut donc
 3. Le cas de non-régression porte `family = "regression"` et `reference.kind = "engine-archive"`. Son seuil est serré, de base `engine-archive`, et distinct des seuils scientifiques : il détecte un changement, il ne dit pas si le résultat est juste.
 4. Le contradicteur donne son accord écrit dans la PR qui crée la référence.
 
-## 9. Changer un seuil
+## 9. Changer la définition d'une preuve
 
-Un seuil ne se déplace pas pour faire passer un cas. Le changer exige les quatre conditions suivantes :
+La définition d'une preuve est tout ce qui décide du verdict d'un cas prêt : ses seuils, mais aussi sa référence, ses métriques, sa cible, sa grille, son instant d'évaluation, ses conditions aux limites et ses paramètres physiques. Changer l'un de ces éléments a le même effet que déplacer un seuil. Rien de tout cela ne se modifie pour faire passer un cas, et tout changement exige les cinq conditions suivantes :
 
-1. une justification écrite, qui dit ce qui était faux dans l'ancien seuil et d'où vient le nouveau ;
-2. l'accord écrit du contradicteur ;
-3. une PR distincte de celle qui fait passer le cas, et qui ne touche pas au moteur ;
-4. une mention dans la clôture de la phase.
+1. une justification écrite, qui dit ce qui était faux dans l'ancienne définition et d'où vient la nouvelle ;
+2. une comparaison avant et après : le verdict et les métriques du cas avec l'ancienne puis la nouvelle définition, sur un commit du moteur identifié, par un rejeu conservé ;
+3. l'accord écrit du contradicteur ;
+4. une PR distincte de celle qui fait passer le cas, et qui ne touche pas au moteur ;
+5. une mention dans la clôture de la phase.
+
+Le verrou `validation/cases.lock` rend ces changements visibles : il porte l'empreinte du `case.toml` de chaque cas prêt et de ses fichiers de référence, `xtask check` échoue dès qu'un cas prêt s'en écarte, et seule la commande `xtask lock` le met à jour. Une PR qui modifie le verrou est donc une PR qui change une preuve. Ce que le verrou ne voit pas, parce que ce n'est pas dans le cas, reste sous la garde de la relecture : une valeur citée dans une fiche de modèle ne fait pas foi contre la table `[setup]` du cas.
 
 ## 10. Qui vérifie, et comment
 
 La vérification est faite par des agents, pas par un relecteur humain. Comme deux agents du même modèle peuvent partager la même erreur, quatre moyens indépendants du modèle qui écrit remplacent la relecture :
 
-- **Calcul, pas lecture** : chaque solution analytique est injectée dans les équations par un programme, et son résidu est contrôlé.
+- **Calcul, pas lecture** : chaque solution analytique est injectée dans les équations par un programme, et son résidu est contrôlé. Ce programme de résidu est écrit par le second fournisseur, d'après l'article d'origine et non d'après la fiche de modèle ni d'après le module de référence qu'il contrôle : sinon une même erreur de recopie donnerait un résidu nul. Il réécrit la formule, la confronte au module, puis contrôle le résidu et les relations de saut ; il vit sous `validation/references/residuals/`.
 - **Code tiers exécuté** : un code ouvert reconnu tourne en local dans une image figée, sans jamais être lu ni lié, et fournit les niveaux d'erreur attendus. Il reproduit d'abord un cas publié par ses propres auteurs.
-- **Second fournisseur de modèles** : l'oracle, la relecture des équations, le challenge des seuils et l'accord sur les fusions sont confiés à un agent d'un autre fournisseur, le contradicteur. Quand ce fournisseur n'est pas disponible, le document concerné le dit.
+- **Second fournisseur de modèles** : l'oracle, les programmes de résidu, la relecture des équations, le challenge des seuils et l'accord sur les fusions sont confiés à un agent d'un autre fournisseur, le contradicteur. Quand ce fournisseur n'est pas disponible, le repli des conventions (section 5.4) s'applique : relecture par un modèle différent de celui de l'auteur, mention « second fournisseur : non disponible » sur la ligne d'accord, signalement au porteur, et relecture à refaire dès qu'un second fournisseur répond.
 - **Mesures publiées** : les cas réels et de laboratoire utilisent des fichiers publiés, avec licence et empreinte ; aucune valeur n'est lue sur une figure par un modèle.
 
-Chaque cas et chaque fiche de modèle porte une ligne de vérification : par qui, avec quel modèle, quand et sur quoi. Dans `case.toml`, ce sont les champs `by`, `model`, `date` (AAAA-MM-JJ) et `scope` du bloc `[verification]`. Tout document de résultats dit en clair que la vérification a été faite par des agents, et par quels moyens.
+Chaque cas et chaque fiche de modèle porte une ligne de vérification : par qui, avec quel modèle, quand et sur quoi. Dans `case.toml`, ce sont les champs `by`, `model`, `date` (AAAA-MM-JJ) et `covers` du bloc `[verification]` ; un cas prêt doit couvrir le format, la référence, les seuils et les paramètres. Tout document de résultats dit en clair que la vérification a été faite par des agents, et par quels moyens.
 
 Ce dispositif ne remplace pas le jugement d'un hydraulicien sur ce qui compte pour un métier. Si ce jugement arrive un jour d'un utilisateur réel, il entre sous forme de nouveaux cas.

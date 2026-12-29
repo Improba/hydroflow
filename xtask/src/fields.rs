@@ -1,4 +1,13 @@
 //! Formes élémentaires des champs : identifiants, chemins, empreintes, dates, énumérations.
+//!
+//! Les formes sont canoniques et strictes : une seule écriture est acceptée pour une
+//! même valeur, et le message d'erreur la donne.
+
+/// Forme canonique d'un chemin, rappelée dans les messages.
+pub const PATH_FORM: &str = "forme canonique : chemin relatif depuis la racine du dépôt, \
+     séparateur /, sans / initial, sans ./ ni .. ni //";
+/// Forme canonique d'une empreinte, rappelée dans les messages.
+pub const SHA_FORM: &str = "forme canonique : 64 caractères hexadécimaux en minuscules";
 
 /// Classe imposée par la famille, ou `None` si les deux classes sont permises.
 pub fn required_class(family: &str) -> Option<&'static str> {
@@ -20,28 +29,35 @@ pub fn one_of(e: &mut Vec<String>, field: &str, value: &str, allowed: &[&str]) -
     ok
 }
 
-pub fn not_empty(e: &mut Vec<String>, field: &str, value: &str) {
+/// Texte non vide et sur une seule ligne (il est rendu dans une cellule de tableau).
+pub fn one_line(e: &mut Vec<String>, field: &str, value: &str) {
     if value.trim().is_empty() {
         e.push(format!("champ `{field}` vide : remplissez-le"));
+    } else if value.contains(['\n', '\r']) {
+        e.push(format!(
+            "champ `{field}` sur plusieurs lignes : écrivez-le sur une seule ligne"
+        ));
     }
 }
 
-pub fn path_problem(p: &str) -> Option<&'static str> {
-    if p.trim().is_empty() {
-        Some("chemin vide")
-    } else if p.starts_with('/')
+pub fn path_problem(p: &str) -> Option<String> {
+    let bad = p.is_empty()
+        || p.starts_with('/')
         || p.contains('\\')
-        || p.split('/').any(|s| s == ".." || s == "." || s.is_empty())
-    {
-        Some("donnez un chemin relatif à la racine du dépôt, avec des /, sans .. ni /. ni //")
-    } else {
-        None
-    }
+        || p.contains(['\n', '\r'])
+        || p.split('/').any(|s| s == ".." || s == "." || s.is_empty());
+    bad.then(|| format!("chemin « {p} » refusé ({PATH_FORM})"))
 }
 
+/// Identifiant de cas : `^[a-z0-9][a-z0-9-]{2,63}$`.
 pub fn valid_id(id: &str) -> bool {
-    let b = id.as_bytes();
-    (3..=64).contains(&b.len())
+    id.len() >= 3 && valid_name(id)
+}
+
+/// Nom court : minuscules, chiffres et tirets, 64 caractères au plus, sans tiret initial.
+pub fn valid_name(s: &str) -> bool {
+    let b = s.as_bytes();
+    (1..=64).contains(&b.len())
         && (b[0].is_ascii_lowercase() || b[0].is_ascii_digit())
         && b.iter()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'-')
@@ -56,10 +72,20 @@ pub fn valid_capability(s: &str) -> bool {
         })
 }
 
-pub fn valid_manifest_key(s: &str) -> bool {
+/// Clé bibliographique : lettres, chiffres, `_`, `.`, `:` et `-`.
+pub fn valid_source_key(s: &str) -> bool {
     !s.is_empty()
         && s.bytes()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || b"-_./".contains(&c))
+            .all(|c| c.is_ascii_alphanumeric() || b"_.:-".contains(&c))
+}
+
+/// Clé de `[setup]` : minuscule initiale, puis minuscules, chiffres et `_`.
+pub fn valid_setup_key(s: &str) -> bool {
+    let b = s.as_bytes();
+    !b.is_empty()
+        && b[0].is_ascii_lowercase()
+        && b.iter()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'_')
 }
 
 pub fn valid_sha256(s: &str) -> bool {
@@ -107,16 +133,31 @@ mod tests {
     }
 
     #[test]
-    fn identifiants() {
+    fn identifiants_et_noms() {
         assert!(valid_id("a01-lac-au-repos-immerge"));
         assert!(!valid_id("A01") && !valid_id("-ab") && !valid_id("ab") && !valid_id("a_b-c"));
+        assert!(valid_name("l1-depth") && !valid_name("hauteur|débit") && !valid_name(""));
+        assert!(valid_setup_key("final_time_s") && !valid_setup_key("Final"));
+        assert!(valid_source_key("delestre2013swashes") && !valid_source_key("a`b"));
     }
 
     #[test]
-    fn empreintes_et_chemins() {
+    fn empreintes_et_chemins_canoniques() {
         assert!(valid_sha256(&"a".repeat(64)) && !valid_sha256(&"A".repeat(64)));
         assert!(path_problem("docs/a.md").is_none());
-        assert!(path_problem("/etc/a").is_some() && path_problem("a/../b").is_some());
+        for bad in ["/etc/a", "a/../b", "./a", "a//b", "a\\b", ""] {
+            let msg = path_problem(bad).expect(bad);
+            assert!(msg.contains("forme canonique"), "{msg}");
+        }
+    }
+
+    #[test]
+    fn une_seule_ligne() {
+        let mut e = Vec::new();
+        one_line(&mut e, "title", "a\nb");
+        one_line(&mut e, "title", " ");
+        one_line(&mut e, "title", "ok");
+        assert_eq!(e.len(), 2);
     }
 
     #[test]

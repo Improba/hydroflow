@@ -18,14 +18,20 @@ note = "Propriété intrinsèque du schéma bien équilibré : la solution exact
 name = "max-surface-deviation"
 description = "Écart maximal de la cote de surface libre à sa valeur initiale, sur tout le domaine et toute la durée du calcul."
 unit = "m"
+kind = "norm"
+quantity = "surface"
+norm = "linf"
 
 [[metric]]
 name = "max-discharge"
 description = "Norme maximale du débit unitaire, sur tout le domaine et toute la durée du calcul."
 unit = "m2/s"
+kind = "norm"
+quantity = "discharge"
+norm = "linf"
 
 [verification]
 by = "fil validation, lot R-B1"
 model = "Claude Opus"
 date = "2026-12-29"
-scope = "format du cas seulement, aucun seuil ni aucune référence relus"
+covers = ["format"]

@@ -1,28 +1,30 @@
-//! Une règle du format, un test qui la fait échouer : chaque test part du cas `READY`,
-//! qui passe, et n'y change qu'une chose.
+//! Une règle du format, un test qui la fait échouer : chaque test part du cas `READY`
+//! verrouillé, qui passe, et n'y change qu'une chose. En-tête, référence, manifeste,
+//! vérification et lecture.
 
+#[macro_use]
 mod common;
 use common::*;
 
-macro_rules! refuse {
-    ($name:ident, $from:expr => $to:expr, $fragment:expr) => {
-        #[test]
-        fn $name() {
-            assert_refused(&edit(READY, $from, $to), $fragment);
-        }
-    };
+const MANIFEST_FILE: &str = "{ manifest = \"jeu\", path = \"a/b.tif\" }";
+
+fn manifest_text(sha: &str) -> String {
+    format!(
+        "schema_version = 1\n[[dataset]]\nid = \"jeu\"\ntitle = \"t\"\n\
+         file = [{{ path = \"a/b.tif\", bytes = 3, sha256 = \"{sha}\", url = \"u\" }}]\n"
+    )
 }
 
-const THRESHOLD: &str = "[[metric.threshold]]\nconfig = \"order1\"";
-const FILE: &str = "{ path = \"validation/references/ref.txt\", sha256 = \"4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a\" }";
-
-// Champs de tête.
+// En-tête.
 refuse!(schema_autre_que_1, "schema = 1" => "schema = 2", "seule la valeur 1 existe");
 refuse!(id_mal_forme, "id = \"t01-cas-pret\"" => "id = \"T01_cas\"", "ne suit pas la forme");
 refuse!(id_different_du_dossier, "id = \"t01-cas-pret\"" => "id = \"t02-autre\"", "diffère du nom du dossier");
 refuse!(titre_vide, "title = \"Cas prêt\"" => "title = \" \"", "champ `title` vide");
+refuse!(titre_sur_deux_lignes, "title = \"Cas prêt\"" => "title = \"\"\"Cas\n\nprêt\"\"\"", "champ `title` sur plusieurs lignes");
 refuse!(preuve_vide, "proves = \"Un cas complet passe le contrôle.\"" => "proves = \"\"", "champ `proves` vide");
-refuse!(tiret_cadratin, "title = \"Cas prêt\"" => "title = \"Cas \u{2014} prêt\"", "tiret cadratin");
+refuse!(preuve_sur_deux_lignes, "proves = \"Un cas complet passe le contrôle.\"" => "proves = \"a\\nb\"", "champ `proves` sur plusieurs lignes");
+refuse!(tiret_cadratin_dans_le_titre, "title = \"Cas prêt\"" => "title = \"Cas \u{2014} prêt\"", "ligne 3 : remplacez le tiret cadratin");
+refuse!(tiret_cadratin_dans_le_verificateur, "by = \"test\"" => "by = \"test \u{2014} validation\"", "remplacez le tiret cadratin");
 refuse!(famille_inconnue, "family = \"error-level\"" => "family = \"errors\"", "champ `family` : valeur « errors »");
 refuse!(classe_inconnue, "class = \"pre-registered\"" => "class = \"libre\"", "champ `class` : valeur « libre »");
 refuse!(profil_inconnu, "profile = \"smoke\"" => "profile = \"logiciel\"", "champ `profile` : valeur « logiciel »");
@@ -31,116 +33,125 @@ refuse!(invariant_exact_exige_non_negociable, "family = \"error-level\"" => "fam
     "exige la classe non-negotiable");
 refuse!(convergence_exige_non_negociable, "family = \"error-level\"" => "family = \"convergence-order\"",
     "exige la classe non-negotiable");
+refuse!(mesure_exige_pre_enregistre, "family = \"error-level\"\nclass = \"pre-registered\"" =>
+    "family = \"measurement\"\nclass = \"non-negotiable\"", "la famille measurement exige la classe pre-registered");
 refuse!(enveloppe_exige_pre_enregistre, "family = \"error-level\"\nclass = \"pre-registered\"" =>
     "family = \"intercode-envelope\"\nclass = \"non-negotiable\"", "exige la classe pre-registered");
-refuse!(fiche_de_modele_absente, "models/m.md" => "models/absente.md", "la fiche docs/science/models/absente.md n'existe pas");
-refuse!(fiche_de_modele_chemin_absolu, "model = \"docs/science/models/m.md\"" => "model = \"/etc/m.md\"", "chemin relatif");
+refuse!(fiche_de_modele_absente, "models/m.md" => "models/absente.md", "docs/science/models/absente.md n'existe pas");
+refuse!(fiche_de_modele_chemin_absolu, "model = \"docs/science/models/m.md\"" => "model = \"/etc/m.md\"", "forme canonique");
 refuse!(requires_vide, "requires = [\"swe-2d\"]" => "requires = []", "champ `requires` vide");
 refuse!(requires_mal_forme, "requires = [\"swe-2d\"]" => "requires = [\"SWE 2D\"]", "minuscules et tirets");
 refuse!(retire_sans_raison, "status = \"ready\"" => "status = \"retired\"", "champ `retired_reason` absent");
 refuse!(raison_sans_retrait, "status = \"ready\"" => "status = \"ready\"\nretired_reason = \"x\"",
     "alors que le cas n'est pas retiré");
 
+// Paramètres [setup].
+refuse!(setup_absent_pour_un_cas_pret, "[setup]\nfinal_time_s = 6.0\ncells = [100, 200]\n" => "", "table [setup] absente ou vide");
+refuse!(setup_vide_pour_un_cas_pret, "final_time_s = 6.0\ncells = [100, 200]\n" => "", "table [setup] absente ou vide");
+refuse!(setup_table_imbriquee, "cells = [100, 200]" => "cells = { x = 1 }", "`setup.cells` : attendu un scalaire");
+refuse!(setup_tableau_vide, "cells = [100, 200]" => "cells = []", "`setup.cells` : attendu un scalaire");
+refuse!(setup_tableau_de_tableaux, "cells = [100, 200]" => "cells = [[1], [2]]", "`setup.cells` : attendu un scalaire");
+refuse!(setup_nombre_non_fini, "final_time_s = 6.0" => "final_time_s = nan", "`setup.final_time_s` : attendu un scalaire");
+refuse!(setup_cle_mal_formee, "final_time_s = 6.0" => "FinalTime = 6.0", "`setup.FinalTime` : clé refusée");
+
 // Référence.
 refuse!(nature_de_reference_inconnue, "kind = \"analytic\"" => "kind = \"paper\"", "champ `reference.kind` : valeur « paper »");
-refuse!(archive_du_moteur_hors_regression, "kind = \"analytic\"" => "kind = \"engine-archive\"",
-    "engine-archive n'est permis qu'avec family = \"regression\"");
-refuse!(reference_non_exacte_sans_fichier, &format!("{FILE},") => "", "une référence analytic prête exige au moins un fichier");
-refuse!(entree_sans_chemin_ni_manifeste, FILE => "{ sha256 = \"4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a\" }",
-    "soit { path, sha256 }, soit { manifest }");
-refuse!(entree_chemin_et_manifeste, "{ path =" => "{ manifest = \"jeu\", path =", "pas les deux ni aucun");
-refuse!(empreinte_mal_formee, "sha256 = \"4151" => "sha256 = \"XX51", "64 caractères hexadécimaux");
-refuse!(empreinte_absente_pour_un_cas_pret, ", sha256 = \"4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a\"" => "",
-    "sha256` absent");
-refuse!(fichier_de_reference_absent, "references/ref.txt" => "references/absent.txt", "n'existe pas ou ne se lit pas");
-refuse!(cle_manifeste_mal_formee, FILE => "{ manifest = \"Jeu Lourd\" }", "clé manifest « Jeu Lourd » invalide");
-refuse!(manifeste_avec_empreinte, FILE => "{ manifest = \"jeu\", sha256 = \"4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a\" }",
-    "retirez sha256");
-refuse!(source_vide, "source = \"cle2013\"" => "source = \"\"", "champ `reference.source` vide");
+refuse!(source_absente_pour_un_cas_pret, "source = \"cle2013\"\n" => "", "champ `reference.source` absent");
+refuse!(source_inventee, "source = \"cle2013\"" => "source = \"inconnue\"", "la clé `inconnue` n'apparaît pas");
+refuse!(source_mal_formee, "source = \"cle2013\"" => "source = \"cle 2013\"", "n'est pas une clé bibliographique");
+refuse!(note_sur_deux_lignes, "source = \"cle2013\"" => "source = \"cle2013\"\nnote = \"a\\n\\nb\"", "champ `reference.note` sur plusieurs lignes");
+refuse!(reference_non_exacte_sans_fichier, &format!("  {FILE},\n") => "", "seule une référence exact de la famille exact-invariant");
+refuse!(entree_sans_chemin, FILE => &format!("{{ sha256 = \"{REF_SHA}\" }}"), "path` absent");
+refuse!(empreinte_mal_formee, "sha256 = \"4151" => "sha256 = \"XX51", "forme canonique : 64 caractères hexadécimaux en minuscules");
+refuse!(empreinte_en_majuscules, REF_SHA => &REF_SHA.to_uppercase(), "forme canonique : 64 caractères hexadécimaux en minuscules");
+refuse!(chemin_avec_point_initial, "path = \"validation/" => "path = \"./validation/", "forme canonique");
+refuse!(empreinte_absente_pour_un_cas_pret, &format!(", sha256 = \"{REF_SHA}\"") => "", "sha256` absent");
+refuse!(fichier_de_reference_absent, "references/ref.txt" => "references/absent.txt", "n'existe pas");
 
-// Métriques et seuils.
-refuse!(nom_de_metrique_en_double, "[[metric.threshold]]" =>
-    "[[metric]]\nname = \"l1-height\"\ndescription = \"d\"\nunit = \"m\"\n\n[[metric.threshold]]", "nom déjà employé");
-refuse!(unite_vide, "unit = \"m\"" => "unit = \"\"", "champ `metric.unit` vide");
-refuse!(seuil_order2_seulement, "config = \"order1\"" => "config = \"order2\"", "aucun seuil order1");
-refuse!(configuration_inconnue, "config = \"order1\"" => "config = \"order3\"", "valeur « order3 »");
-refuse!(sorte_de_seuil_inconnue, "kind = \"max\"" => "kind = \"lt\"", "champ `metric.threshold.kind` : valeur « lt »");
-refuse!(seuil_non_fini, "value = 0.5" => "value = nan", "non fini");
-refuse!(seuil_infini, "value = 0.5" => "value = inf", "non fini");
-refuse!(justification_vide, "justification = \"Valeur de test.\"" => "justification = \"\"", "justification` vide");
-refuse!(base_inconnue, "basis = \"oracle\"" => "basis = \"intuition\"", "valeur « intuition »");
-refuse!(deux_seuils_identiques, THRESHOLD =>
-    "[[metric.threshold]]\nconfig = \"order1\"\nkind = \"max\"\nvalue = 1.0\njustification = \"j\"\nbasis = \"oracle\"\n\n\
-     [[metric.threshold]]\nconfig = \"order1\"", "deux seuils order1 max");
+#[test]
+fn bibliographie_absente_refusee() {
+    let repo = Repo::ready();
+    std::fs::remove_file(repo.dir.join("docs/science/bibliography.md")).unwrap();
+    assert_check_refuses(
+        &repo,
+        "docs/science/bibliography.md n'existe pas ; un cas prêt cite sa source",
+    );
+}
+
+// Manifeste des données (fichiers hors Git).
+refuse!(manifeste_absent_refuse_un_cas_pret, FILE => MANIFEST_FILE, "data/manifest.toml absent");
+refuse!(manifeste_avec_empreinte, FILE => &format!("{{ manifest = \"jeu\", path = \"a/b.tif\", sha256 = \"{REF_SHA}\" }}"),
+    "retirez sha256");
+refuse!(manifeste_identifiant_mal_forme, FILE => "{ manifest = \"Jeu Lourd\", path = \"a/b.tif\" }", "n'est pas un identifiant de jeu");
+
+fn with_manifest(entry: &str, manifest: &str) -> Repo {
+    let repo = Repo::ready();
+    repo.write("data/manifest.toml", manifest);
+    repo.case(READY_ID, &edit(READY, FILE, entry));
+    repo
+}
+
+#[test]
+fn manifeste_jeu_inconnu_refuse() {
+    let repo = with_manifest(
+        "{ manifest = \"autre\", path = \"a/b.tif\" }",
+        &manifest_text(REF_SHA),
+    );
+    assert_check_refuses(&repo, "le jeu « autre » ne figure pas");
+}
+
+#[test]
+fn manifeste_fichier_inconnu_refuse() {
+    let repo = with_manifest(
+        "{ manifest = \"jeu\", path = \"a/c.tif\" }",
+        &manifest_text(REF_SHA),
+    );
+    assert_check_refuses(
+        &repo,
+        "le fichier a/c.tif ne figure pas dans le jeu « jeu »",
+    );
+}
+
+#[test]
+fn manifeste_empreinte_mal_formee_refusee() {
+    let repo = with_manifest(MANIFEST_FILE, &manifest_text("abc"));
+    assert_check_refuses(&repo, "contrôlée par scripts/fetch_data.sh --check");
+}
+
+#[test]
+fn manifeste_complet_accepte() {
+    let repo = with_manifest(MANIFEST_FILE, &manifest_text(REF_SHA));
+    assert_eq!(repo.run(&["lock"]).code, 0);
+    let run = repo.run(&["check"]);
+    assert_eq!(run.code, 0, "{}", run.stderr);
+}
 
 // Vérification.
-refuse!(verification_absente, "[verification]\nby = \"test\"\nmodel = \"aucun\"\ndate = \"2026-12-29\"\nscope = \"test\"\n" => "",
-    "bloc [verification] absent");
+refuse!(verification_absente, "[verification]\nby = \"test\"\nmodel = \"aucun\"\ndate = \"2026-12-29\"\n\
+    covers = [\"format\", \"reference\", \"thresholds\", \"parameters\"]\n" => "", "bloc [verification] absent");
 refuse!(verification_champ_absent, "by = \"test\"\n" => "", "champ `verification.by` absent");
-refuse!(verification_champ_vide, "scope = \"test\"" => "scope = \"\"", "champ `verification.scope` vide");
+refuse!(verification_champ_vide, "model = \"aucun\"" => "model = \"\"", "champ `verification.model` vide");
 refuse!(date_mal_formee, "date = \"2026-12-29\"" => "date = \"29/12/2026\"", "n'est pas une date AAAA-MM-JJ");
 refuse!(date_impossible, "date = \"2026-12-29\"" => "date = \"2026-02-30\"", "n'est pas une date AAAA-MM-JJ");
+refuse!(covers_absent, "covers = [\"format\", \"reference\", \"thresholds\", \"parameters\"]\n" => "", "champ `verification.covers` absent");
+refuse!(covers_incomplet, "covers = [\"format\", \"reference\", \"thresholds\", \"parameters\"]" => "covers = [\"format\"]",
+    "il manque reference, thresholds, parameters");
+refuse!(covers_valeur_inconnue, "\"parameters\"]" => "\"parameters\", \"tout\"]", "valeur « tout » inconnue");
+refuse!(covers_vide, "covers = [\"format\", \"reference\", \"thresholds\", \"parameters\"]" => "covers = []", "covers` vide");
+refuse!(scope_n_existe_plus, "covers = [" => "scope = \"format\"\ncovers = [", "champ inconnu `scope`");
 
 // Champs inconnus et lecture.
 refuse!(champ_inconnu_en_tete, "profile = \"smoke\"" => "profile = \"smoke\"\nprofil = \"smoke\"", "champ inconnu `profil`");
 refuse!(champ_inconnu_dans_un_seuil, "basis = \"oracle\"" => "basis = \"oracle\"\nmarge = 2.0", "champ inconnu `marge`");
 refuse!(champ_inconnu_dans_une_entree, "{ path =" => "{ chemin = \"x\", path =", "champ inconnu `chemin`");
 refuse!(champ_obligatoire_absent, "proves = \"Un cas complet passe le contrôle.\"\n" => "", "champ obligatoire `proves` absent");
-refuse!(aucune_metrique, "[[metric]]\nname = \"l1-height\"\ndescription = \"Erreur L1 sur la hauteur.\"\nunit = \"m\"\n\n\
-    [[metric.threshold]]\nconfig = \"order1\"\nkind = \"max\"\nvalue = 0.5\njustification = \"Valeur de test.\"\nbasis = \"oracle\"\n" => "",
-    "aucune métrique");
-
-#[test]
-fn mesure_avec_classe_non_negociable_refusee() {
-    let text = edit(
-        READY,
-        "family = \"error-level\"\nclass = \"pre-registered\"",
-        "family = \"measurement\"\nclass = \"non-negotiable\"",
-    );
-    assert_refused(
-        &text,
-        "la famille measurement exige la classe pre-registered",
-    );
-}
 
 #[test]
 fn identifiant_en_double_refuse() {
-    let repo = Repo::new();
-    repo.case(READY_ID, READY);
+    let repo = Repo::ready();
     repo.case("t01-cas-copie", READY);
-    let run = repo.run(&["check"]);
-    assert_eq!(run.code, 1);
-    assert!(
-        run.stderr
-            .contains("identifiant « t01-cas-pret » utilisé par plusieurs cas"),
-        "{}",
-        run.stderr
+    assert_check_refuses(
+        &repo,
+        "identifiant « t01-cas-pret » utilisé par plusieurs cas",
     );
-}
-
-#[test]
-fn entree_manifeste_refusee_pour_un_cas_pret_quand_le_manifeste_existe() {
-    let repo = Repo::new();
-    repo.case(READY_ID, &edit(READY, FILE, "{ manifest = \"jeu\" }"));
-    assert_eq!(
-        repo.run(&["check"]).code,
-        0,
-        "sans data/manifest.toml, la forme seule est contrôlée"
-    );
-    repo.write("data/manifest.toml", "");
-    let run = repo.run(&["check"]);
-    assert_eq!(run.code, 1);
-    assert!(
-        run.stderr.contains("son contrôle n'est pas encore écrit"),
-        "{}",
-        run.stderr
-    );
-}
-
-#[test]
-fn reference_exacte_sans_fichier_acceptee() {
-    let text = edit(READY, "kind = \"analytic\"", "kind = \"exact\"");
-    let repo = Repo::new();
-    repo.case(READY_ID, &edit(&text, &format!("{FILE},"), ""));
-    assert_eq!(repo.run(&["check"]).code, 0);
 }

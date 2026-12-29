@@ -1,22 +1,32 @@
 #!/usr/bin/env bash
 # Seul point d'entrée des profils de validation (lot R-B1).
 #
-#   scripts/validate.sh --list                  liste tous les cas
-#   scripts/validate.sh <profil> --list         liste les cas qui tournent dans ce profil
-#   scripts/validate.sh <profil> [--case <id>]  contrôle les cas puis écrit validation/reports/<profil>.json
-#
-# Profils : smoke, rapide, standard, etendu, campagne. Sans moteur, chaque cas est rapporté
-# au verdict waiting-engine. L'exécutable xtask est construit en mode optimisé si besoin,
-# sans réseau quand ses dépendances sont déjà dans le cache de cargo.
+# Sans moteur, chaque cas prêt est rapporté au verdict waiting-engine et chaque brouillon au
+# verdict draft-not-counted. L'exécutable xtask n'est reconstruit que s'il est absent ou plus
+# ancien que ses sources ; cargo travaille alors hors réseau par défaut (CARGO_NET_OFFLINE=true,
+# surchargeable).
 set -euo pipefail
+unset CDPATH
 
 usage() {
-    sed -n '4,6p' "$0" | sed 's/^# \{0,1\}//' >&2
+    cat <<'EOF'
+usage :
+  scripts/validate.sh --list                  liste tous les cas
+  scripts/validate.sh <profil> --list         liste les cas qui tournent dans ce profil
+  scripts/validate.sh <profil> [--case <id>]  contrôle les cas, puis écrit le rapport
+profils : smoke, rapide, standard, etendu, campagne
+rapports : validation/reports/<profil>.json, ou validation/reports/partial/ avec --case
+EOF
+}
+
+fail() {
+    echo "validate.sh : $1" >&2
+    usage >&2
     exit 2
 }
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$root"
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." > /dev/null && pwd -P)"
+cd -- "$root"
 
 profile=""
 case_id=""
@@ -25,35 +35,51 @@ while [ "$#" -gt 0 ]; do
     case "$1" in
         --list) list=1 ;;
         --case)
-            [ "$#" -ge 2 ] || { echo "validate.sh : --case attend un identifiant de cas" >&2; usage; }
+            [ "$#" -ge 2 ] || fail "--case attend un identifiant de cas"
+            [ -n "$2" ] || fail "--case attend un identifiant non vide"
             case_id="$2"
             shift
             ;;
-        -h | --help) usage ;;
-        -*) echo "validate.sh : option inconnue : $1" >&2; usage ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        -*) fail "option inconnue : $1" ;;
         *)
-            [ -z "$profile" ] || { echo "validate.sh : un seul profil à la fois" >&2; usage; }
+            [ -n "$1" ] || fail "profil vide"
+            [ -z "$profile" ] || fail "un seul profil à la fois"
             profile="$1"
             ;;
     esac
     shift
 done
 
-if [ "$list" -eq 0 ] && [ -z "$profile" ]; then
-    echo "validate.sh : donnez un profil ou --list" >&2
-    usage
-fi
-if [ "$list" -eq 1 ] && [ -n "$case_id" ]; then
-    echo "validate.sh : --case ne se combine pas avec --list" >&2
-    usage
-fi
+[ "$list" -eq 1 ] || [ -n "$profile" ] || fail "donnez un profil ou --list"
+[ "$list" -eq 0 ] || [ -z "$case_id" ] || fail "--case ne se combine pas avec --list"
 
-if ! command -v cargo > /dev/null 2>&1 && [ -x "$HOME/.cargo/bin/cargo" ]; then
-    PATH="$HOME/.cargo/bin:$PATH"
+export CARGO_NET_OFFLINE="${CARGO_NET_OFFLINE:-true}"
+xtask="$root/xtask/target/release/xtask"
+sources=(xtask/Cargo.toml xtask/Cargo.lock xtask/src)
+[ -e rust-toolchain.toml ] && sources+=(rust-toolchain.toml)
+stale=1
+if [ -x "$xtask" ]; then
+    newer="$(find "${sources[@]}" -newer "$xtask" -print -quit 2> /dev/null || echo erreur)"
+    [ -n "$newer" ] || stale=0
 fi
-export CARGO_TARGET_DIR="$root/xtask/target"
-cargo build --quiet --release --locked --manifest-path xtask/Cargo.toml
-xtask="$CARGO_TARGET_DIR/release/xtask"
+if [ "$stale" -eq 1 ]; then
+    cargo_bin="$(command -v cargo || true)"
+    if [ -z "$cargo_bin" ] && [ -n "${HOME:-}" ] && [ -x "$HOME/.cargo/bin/cargo" ]; then
+        PATH="$HOME/.cargo/bin:$PATH"
+        cargo_bin="$HOME/.cargo/bin/cargo"
+    fi
+    if [ -z "$cargo_bin" ]; then
+        echo "validate.sh : cargo introuvable, et xtask/target/release/xtask est absent ou plus ancien" \
+            "que ses sources ; installez Rust avec rustup ou ajoutez cargo au PATH, puis relancez" >&2
+        exit 2
+    fi
+    CARGO_TARGET_DIR="$root/xtask/target" "$cargo_bin" build --quiet --release --locked \
+        --manifest-path xtask/Cargo.toml
+fi
 
 if [ "$list" -eq 1 ]; then
     if [ -n "$profile" ]; then

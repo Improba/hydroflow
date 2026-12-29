@@ -17,17 +17,23 @@ source = "delestre2013swashes"
 note = "Solution de Stoker, d'après la version corrigée de l'article ; la section exacte et le programme de référence sont à fixer par le lot R-B2."
 
 [[metric]]
-name = "l1-height"
+name = "l1-depth"
 description = "Erreur L1 sur la hauteur d'eau à l'instant final, sur la grille fixée par le lot R-B2."
 unit = "m"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
 
 [[metric]]
-name = "l1-velocity"
-description = "Erreur L1 sur la vitesse à l'instant final, sur la grille fixée par le lot R-B2."
-unit = "m/s"
+name = "l1-discharge"
+description = "Erreur L1 sur le débit unitaire à l'instant final, sur la grille fixée par le lot R-B2."
+unit = "m2/s"
+kind = "norm"
+quantity = "discharge"
+norm = "l1"
 
 [verification]
 by = "fil validation, lot R-B1"
 model = "Claude Opus"
 date = "2026-12-29"
-scope = "format du cas seulement, aucun seuil ni aucune référence relus"
+covers = ["format"]

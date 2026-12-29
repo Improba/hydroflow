@@ -37,6 +37,18 @@ pub const BASES: &[&str] = &[
     "intercode-spread",
     "engine-archive",
 ];
+pub const METRIC_KINDS: &[&str] = &["norm", "order", "scalar", "probe", "envelope"];
+pub const QUANTITIES: &[&str] = &[
+    "depth",
+    "surface",
+    "discharge",
+    "discharge-x",
+    "discharge-y",
+    "velocity",
+    "time",
+];
+pub const NORMS: &[&str] = &["l1", "l2", "linf"];
+pub const COVERS: &[&str] = &["format", "reference", "thresholds", "parameters"];
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -53,6 +65,9 @@ pub struct Case {
     pub requires: Vec<String>,
     #[serde(default)]
     pub retired_reason: Option<String>,
+    /// Paramètres physiques et numériques : scalaires ou tableaux de scalaires.
+    #[serde(default)]
+    pub setup: Option<toml::Table>,
     pub reference: Reference,
     #[serde(default)]
     pub metric: Vec<Metric>,
@@ -72,7 +87,8 @@ pub struct Reference {
     pub files: Vec<FileEntry>,
 }
 
-/// Une entrée est soit `{ path, sha256 }`, soit `{ manifest }` : `check.rs` le contrôle.
+/// `{ path, sha256 }` pour un fichier suivi par Git ; `{ manifest, path }` pour un
+/// fichier d'un jeu décrit dans `data/manifest.toml`.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FileEntry {
@@ -90,8 +106,48 @@ pub struct Metric {
     pub name: String,
     pub description: String,
     pub unit: String,
+    pub kind: String,
+    #[serde(default)]
+    pub quantity: Option<String>,
+    #[serde(default)]
+    pub norm: Option<String>,
+    #[serde(default)]
+    pub grids: Option<Vec<i64>>,
+    #[serde(default)]
+    pub observable: Option<String>,
+    #[serde(default)]
+    pub target: Option<f64>,
+    #[serde(default)]
+    pub probe: Option<String>,
+    #[serde(default)]
+    pub column: Option<String>,
+    #[serde(default)]
+    pub uncertainty: Option<f64>,
+    #[serde(default)]
+    pub lower: Option<String>,
+    #[serde(default)]
+    pub upper: Option<String>,
     #[serde(default)]
     pub threshold: Vec<Threshold>,
+}
+
+impl Metric {
+    /// Noms des champs propres à un type de métrique qui sont présents.
+    pub fn kind_fields(&self) -> Vec<&'static str> {
+        let flags = [
+            ("quantity", self.quantity.is_some()),
+            ("norm", self.norm.is_some()),
+            ("grids", self.grids.is_some()),
+            ("observable", self.observable.is_some()),
+            ("target", self.target.is_some()),
+            ("probe", self.probe.is_some()),
+            ("column", self.column.is_some()),
+            ("uncertainty", self.uncertainty.is_some()),
+            ("lower", self.lower.is_some()),
+            ("upper", self.upper.is_some()),
+        ];
+        flags.iter().filter(|f| f.1).map(|f| f.0).collect()
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -114,7 +170,7 @@ pub struct Verification {
     #[serde(default)]
     pub date: Option<String>,
     #[serde(default)]
-    pub scope: Option<String>,
+    pub covers: Option<Vec<String>>,
 }
 
 /// Lit un `case.toml`. L'erreur rendue est en français et donne la ligne fautive.
@@ -176,13 +232,24 @@ kind = "exact"
 name = "m"
 description = "d"
 unit = "m"
+kind = "norm"
+quantity = "surface"
+norm = "linf"
 "#;
 
     #[test]
     fn lit_un_cas_minimal() {
         let case = parse_case(MINIMAL).expect("cas lisible");
         assert_eq!(case.id, "a01-essai");
-        assert!(case.verification.is_none());
+        assert!(case.verification.is_none() && case.setup.is_none());
+        assert_eq!(case.metric[0].kind_fields(), vec!["quantity", "norm"]);
+    }
+
+    #[test]
+    fn lit_une_table_setup() {
+        let text = MINIMAL.replace("[reference]", "[setup]\ncells = [100, 200]\n[reference]");
+        let case = parse_case(&text).expect("cas lisible");
+        assert_eq!(case.setup.unwrap().len(), 1);
     }
 
     #[test]

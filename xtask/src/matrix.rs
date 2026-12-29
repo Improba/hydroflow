@@ -117,7 +117,7 @@ fn metrics(c: &Case) -> String {
             } else {
                 thresholds.join(", ")
             };
-            format!("`{}` [{}] : {}", m.name, cell(&m.unit), shown)
+            format!("`{}` [{}] : {}", cell(&m.name), cell(&m.unit), shown)
         })
         .collect();
     if parts.is_empty() {
@@ -127,12 +127,31 @@ fn metrics(c: &Case) -> String {
     }
 }
 
-/// Rend un texte sûr dans une cellule de tableau Markdown.
+/// Rend un texte sûr dans une cellule de tableau Markdown : une seule ligne, barres
+/// verticales et barres obliques inverses échappées.
 fn cell(s: &str) -> String {
     s.split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+        .replace('\\', "\\\\")
         .replace('|', "\\|")
+}
+
+/// Nombre de barres verticales non échappées d'une ligne de tableau.
+#[cfg(test)]
+fn columns(line: &str) -> usize {
+    let (mut count, mut backslashes) = (0, 0);
+    for ch in line.chars() {
+        if ch == '\\' {
+            backslashes += 1;
+            continue;
+        }
+        if ch == '|' && backslashes % 2 == 0 {
+            count += 1;
+        }
+        backslashes = 0;
+    }
+    count
 }
 
 #[cfg(test)]
@@ -145,6 +164,7 @@ mod tests {
         Loaded {
             dir_name: case.id.clone(),
             rel_path: String::new(),
+            text: text.to_string(),
             case,
         }
     }
@@ -152,9 +172,8 @@ mod tests {
     const CASE: &str = r#"
 schema = 1
 id = "a01-essai"
-title = "Titre | avec barre"
-proves = """Une preuve
-sur deux lignes."""
+title = "Titre | avec barre \\\\|"
+proves = "Une preuve."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "rapide"
@@ -167,6 +186,9 @@ kind = "exact"
 name = "ecart"
 description = "d"
 unit = "m"
+kind = "norm"
+quantity = "surface"
+norm = "linf"
 [[metric.threshold]]
 config = "order1"
 kind = "max"
@@ -180,7 +202,6 @@ basis = "floating-point"
         let text = render(&[loaded(CASE)]);
         assert!(text.contains("`ecart` [m] : à fixer"), "{text}");
         assert!(text.contains("Titre \\| avec barre"));
-        assert!(text.contains("Une preuve sur deux lignes."));
         assert!(text.contains("## Profil `smoke`\n\nAucun cas."));
     }
 
@@ -198,10 +219,20 @@ basis = "floating-point"
         );
         let text = render(&[loaded(&retired)]);
         assert!(
-            text.contains("- `a01-essai`, Titre \\| avec barre : Obsolète."),
+            text.contains("- `a01-essai`, Titre \\| avec barre \\\\\\\\\\| : Obsolète."),
             "{text}"
         );
         assert!(!text.contains("| `a01-essai` |"));
+    }
+
+    #[test]
+    fn chaque_ligne_du_tableau_a_autant_de_colonnes_que_l_en_tete() {
+        let text = render(&[loaded(&CASE.replace("\"draft\"", "\"ready\""))]);
+        let rows: Vec<&str> = text.lines().filter(|l| l.starts_with('|')).collect();
+        assert_eq!(rows.len(), 3, "{text}");
+        for row in &rows {
+            assert_eq!(columns(row), columns(rows[0]), "{row}");
+        }
     }
 
     #[test]

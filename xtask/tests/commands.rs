@@ -1,4 +1,4 @@
-//! Les quatre sous-commandes, leurs sorties et leurs codes de sortie.
+//! Les sous-commandes, leurs sorties et leurs codes de sortie, et le verrou des preuves.
 
 mod common;
 use common::*;
@@ -73,6 +73,12 @@ fn profil_inconnu_et_arguments_faux_rendent_2() {
     let repo = two_cases();
     assert_eq!(repo.run(&["list", "--profile", "logiciel"]).code, 2);
     assert_eq!(repo.run(&["run", "logiciel"]).code, 2);
+    assert_eq!(
+        repo.run(&["run", "smoke", "--case", ""]).code,
+        2,
+        "identifiant vide refusé"
+    );
+    assert_eq!(repo.run(&["run", "smoke", "--case"]).code, 2);
     assert_eq!(repo.run(&["lister"]).code, 2);
     assert_eq!(repo.run(&[]).code, 2);
 }
@@ -110,6 +116,26 @@ fn matrix_ecrit_puis_check_passe_puis_echoue_si_un_titre_change() {
 }
 
 #[test]
+fn matrix_echoue_si_check_echoue() {
+    let repo = two_cases();
+    assert_eq!(repo.run(&["matrix"]).code, 0);
+    repo.case(
+        "a01-smoke",
+        &edit(&draft("a01-smoke", "smoke"), "\"draft\"", "\"reday\""),
+    );
+    for args in [&["matrix"][..], &["matrix", "--check"]] {
+        let run = repo.run(args);
+        assert_eq!(run.code, 1, "{args:?}");
+        assert!(
+            run.stderr.contains("valeur « reday » inconnue"),
+            "{}",
+            run.stderr
+        );
+        assert!(run.stderr.contains("tant que check échoue"));
+    }
+}
+
+#[test]
 fn matrix_est_deterministe() {
     let repo = two_cases();
     repo.run(&["matrix"]);
@@ -119,29 +145,41 @@ fn matrix_est_deterministe() {
 }
 
 #[test]
-fn run_ecrit_le_rapport_en_attente_du_moteur() {
+fn run_ecrit_le_rapport_du_profil() {
     let repo = two_cases();
     let run = repo.run(&["run", "smoke"]);
     assert_eq!(run.code, 0, "{}", run.stderr);
     let report = repo.read("validation/reports/smoke.json");
     assert!(report.contains("\"format\": 1") && report.contains("\"engine_sha256\": null"));
+    assert!(report.contains("\"filter\": null") && report.contains("\"metrics\": []"));
     assert!(
-        report.contains("\"verdict\": \"waiting-engine\"") && report.contains("\"metrics\": []")
+        report.contains("\"verdict\": \"draft-not-counted\""),
+        "un brouillon ne compte pas"
     );
     assert!(report.contains("\"id\": \"a01-smoke\"") && !report.contains("b02-standard"));
-    assert!(report.contains("\"commit\": ") && report.contains("\"threads\": "));
 }
 
 #[test]
-fn run_avec_un_seul_cas() {
-    let repo = two_cases();
+fn run_avec_un_seul_cas_ecrit_un_rapport_partiel() {
+    let repo = Repo::ready();
+    repo.case("b02-standard", &draft("b02-standard", "standard"));
+    assert_eq!(repo.run(&["run", "standard"]).code, 0);
+    let full = repo.read("validation/reports/standard.json");
+    let run = repo.run(&["run", "standard", "--case", "t01-cas-pret"]);
+    assert_eq!(run.code, 0, "{}", run.stderr);
     assert_eq!(
-        repo.run(&["run", "standard", "--case", "b02-standard"])
-            .code,
-        0
+        repo.read("validation/reports/standard.json"),
+        full,
+        "rapport du profil intact"
     );
-    let report = repo.read("validation/reports/standard.json");
-    assert!(report.contains("b02-standard") && !report.contains("a01-smoke"));
+    let partial = repo.read("validation/reports/partial/standard--t01-cas-pret.json");
+    assert!(
+        partial.contains("\"filter\": {\"case\": \"t01-cas-pret\"}"),
+        "{partial}"
+    );
+    assert!(
+        partial.contains("\"verdict\": \"waiting-engine\"") && !partial.contains("b02-standard")
+    );
     let absent = repo.run(&["run", "smoke", "--case", "b02-standard"]);
     assert_eq!(absent.code, 1);
     assert!(absent.stderr.contains("ne tourne pas dans le profil smoke"));
@@ -154,8 +192,7 @@ fn run_echoue_si_check_echoue() {
         "a01-smoke",
         &edit(&draft("a01-smoke", "smoke"), "schema = 1", "schema = 3"),
     );
-    let run = repo.run(&["run", "smoke"]);
-    assert_eq!(run.code, 1);
+    assert_eq!(repo.run(&["run", "smoke"]).code, 1);
     assert!(!repo.dir.join("validation/reports/smoke.json").exists());
 }
 
@@ -180,4 +217,76 @@ fn les_cas_retires_ne_tournent_pas() {
         repo.read("docs/science/validation.md")
             .contains("- `a01-smoke`, Cas prêt : Jeu sans géométrie.")
     );
+}
+
+// Verrou des preuves.
+
+#[test]
+fn verrou_ecrit_le_cas_pret_et_sa_reference() {
+    let repo = Repo::ready();
+    let lock = repo.read("validation/cases.lock");
+    assert!(
+        lock.contains(&format!("{REF_SHA}  validation/references/ref.txt")),
+        "{lock}"
+    );
+    assert!(lock.contains("  validation/cases/t01-cas-pret/case.toml"));
+    repo.case("b02-brouillon", &draft("b02-brouillon", "smoke"));
+    assert_eq!(repo.run(&["lock"]).code, 0);
+    assert!(
+        !repo.read("validation/cases.lock").contains("b02-brouillon"),
+        "brouillon hors verrou"
+    );
+}
+
+#[test]
+fn verrou_absent_refuse_un_cas_pret() {
+    let repo = Repo::new();
+    repo.case(READY_ID, READY);
+    assert_check_refuses(
+        &repo,
+        "validation/cases.lock absent alors que des cas sont prêts",
+    );
+}
+
+#[test]
+fn seuil_modifie_apres_verrou_refuse_avec_la_regle() {
+    let repo = Repo::ready();
+    repo.case(READY_ID, &edit(READY, "value = 0.5", "value = 0.6"));
+    assert_check_refuses(
+        &repo,
+        "validation/cases/t01-cas-pret/case.toml diffère du verrou ou n'y figure pas",
+    );
+    assert_check_refuses(&repo, "l'accord du contradicteur et une PR distincte");
+}
+
+#[test]
+fn parametre_modifie_apres_verrou_refuse() {
+    let repo = Repo::ready();
+    repo.case(
+        READY_ID,
+        &edit(READY, "final_time_s = 6.0", "final_time_s = 7.0"),
+    );
+    assert_check_refuses(&repo, "diffère du verrou");
+}
+
+#[test]
+fn cas_pret_absent_du_verrou_refuse() {
+    let repo = Repo::ready();
+    let second = edit(READY, "id = \"t01-cas-pret\"", "id = \"t02-second\"");
+    repo.case("t02-second", &second);
+    assert_check_refuses(
+        &repo,
+        "validation/cases/t02-second/case.toml diffère du verrou ou n'y figure pas",
+    );
+}
+
+#[test]
+fn verrou_non_ecrit_si_un_cas_est_faux() {
+    let repo = Repo::ready();
+    let before = repo.read("validation/cases.lock");
+    repo.case(READY_ID, &edit(READY, "schema = 1", "schema = 2"));
+    let run = repo.run(&["lock"]);
+    assert_eq!(run.code, 1);
+    assert!(run.stderr.contains("verrou non écrit"));
+    assert_eq!(repo.read("validation/cases.lock"), before);
 }

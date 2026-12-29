@@ -1,17 +1,45 @@
-//! Contrôle des cas : format (section 2 du cahier des charges) et états (section 3).
+//! Contrôle des cas : format, états, cohérence par famille et verrou des preuves.
 //!
 //! Chaque message dit quel champ corriger ; `check_all` le préfixe du fichier.
 
 use crate::discover::{Discovery, Loaded};
 use crate::fields::*;
+use crate::fsguard::{self, Probe};
+use crate::manifest::{self, Manifest};
 use crate::model::*;
-use sha2::{Digest, Sha256};
+use crate::{family, lock, metrics, refs};
 use std::collections::BTreeMap;
 use std::path::Path;
 
-/// Contrôle tous les cas découverts. Rend la liste des erreurs, vide si tout passe.
-pub fn check_all(root: &Path, found: &Discovery) -> Vec<String> {
-    let manifest_exists = root.join("data/manifest.toml").is_file();
+/// Contexte commun aux cas : racine, manifeste des données et bibliographie.
+pub struct Env<'a> {
+    pub root: &'a Path,
+    pub manifest: Option<Result<Manifest, String>>,
+    pub bibliography: Result<String, String>,
+}
+
+impl<'a> Env<'a> {
+    pub fn load(root: &'a Path) -> Env<'a> {
+        let bibliography = fsguard::read_confined(root, refs::BIBLIOGRAPHY)
+            .map(|b| String::from_utf8_lossy(&b).into_owned())
+            .map_err(|m| {
+                format!(
+                    "{m} ; un cas prêt cite sa source dans {}",
+                    refs::BIBLIOGRAPHY
+                )
+            });
+        Env {
+            root,
+            manifest: manifest::load(root),
+            bibliography,
+        }
+    }
+}
+
+/// Contrôle tous les cas découverts ; `with_lock` ajoute la comparaison au verrou.
+/// Rend la liste des erreurs, vide si tout passe.
+pub fn check_all(root: &Path, found: &Discovery, with_lock: bool) -> Vec<String> {
+    let env = Env::load(root);
     let mut errors: Vec<String> = found
         .unreadable
         .iter()
@@ -22,7 +50,7 @@ pub fn check_all(root: &Path, found: &Discovery) -> Vec<String> {
         seen.entry(loaded.case.id.as_str())
             .or_default()
             .push(&loaded.rel_path);
-        for e in check_case(root, loaded, manifest_exists) {
+        for e in check_case(&env, loaded) {
             errors.push(format!("{} : {e}", loaded.rel_path));
         }
     }
@@ -32,11 +60,14 @@ pub fn check_all(root: &Path, found: &Discovery) -> Vec<String> {
             files.join(", ")
         ));
     }
+    if with_lock {
+        errors.extend(lock::compare(root, found));
+    }
     errors
 }
 
 /// Contrôle un cas. Les messages ne portent pas le nom du fichier.
-pub fn check_case(root: &Path, loaded: &Loaded, manifest_exists: bool) -> Vec<String> {
+pub fn check_case(env: &Env, loaded: &Loaded) -> Vec<String> {
     let c = &loaded.case;
     let mut e = Vec::new();
     if c.schema != 1 {
@@ -58,17 +89,13 @@ pub fn check_case(root: &Path, loaded: &Loaded, manifest_exists: bool) -> Vec<St
             c.id, loaded.dir_name
         ));
     }
-    let texts = [("title", &c.title), ("proves", &c.proves)];
-    for (field, value) in texts {
-        not_empty(&mut e, field, value);
-    }
-    let families_ok = one_of(&mut e, "family", &c.family, FAMILIES);
+    one_line(&mut e, "title", &c.title);
+    one_line(&mut e, "proves", &c.proves);
+    let family_ok = one_of(&mut e, "family", &c.family, FAMILIES);
     let class_ok = one_of(&mut e, "class", &c.class, CLASSES);
     one_of(&mut e, "profile", &c.profile, PROFILES);
     let status_ok = one_of(&mut e, "status", &c.status, STATUSES);
-    if families_ok
-        && class_ok
-        && let Some(needed) = required_class(&c.family)
+    if let (true, true, Some(needed)) = (family_ok, class_ok, required_class(&c.family))
         && c.class != needed
     {
         e.push(format!(
@@ -79,20 +106,13 @@ pub fn check_case(root: &Path, loaded: &Loaded, manifest_exists: bool) -> Vec<St
     let ready = status_ok && c.status == "ready";
     match (&c.retired_reason, status_ok && c.status == "retired") {
         (None, true) => e.push("champ `retired_reason` absent : un cas retiré dit pourquoi".into()),
-        (Some(r), true) => not_empty(&mut e, "retired_reason", r),
+        (Some(r), true) => one_line(&mut e, "retired_reason", r),
         (Some(_), false) => e.push(
             "champ `retired_reason` présent alors que le cas n'est pas retiré : retirez-le".into(),
         ),
         (None, false) => {}
     }
-    if let Some(msg) = path_problem(&c.model) {
-        e.push(format!("champ `model` : {msg}"));
-    } else if ready && !root.join(&c.model).is_file() {
-        e.push(format!(
-            "champ `model` : la fiche {} n'existe pas ; un cas prêt exige sa fiche de modèle",
-            c.model
-        ));
-    }
+    check_model(&mut e, env.root, &c.model, ready);
     if c.requires.is_empty() {
         e.push("champ `requires` vide : nommez au moins une capacité du moteur".into());
     }
@@ -101,185 +121,94 @@ pub fn check_case(root: &Path, loaded: &Loaded, manifest_exists: bool) -> Vec<St
             "champ `requires` : « {r} » doit être en minuscules et tirets (ex. swe-2d)"
         ));
     }
-    check_reference(&mut e, root, c, ready, manifest_exists);
-    check_metrics(&mut e, c, ready);
+    check_setup(&mut e, c, ready);
+    refs::check_reference(&mut e, env, c, ready);
+    metrics::check_metrics(&mut e, c, ready);
+    family::check_family(&mut e, c, ready);
     check_verification(&mut e, c, ready);
-    for (field, value) in all_texts(c) {
-        if value.contains('\u{2014}') {
-            e.push(format!(
-                "champ `{field}` : remplacez le tiret cadratin par une virgule ou deux points"
-            ));
-        }
+    let dashes = loaded
+        .text
+        .lines()
+        .enumerate()
+        .filter(|(_, l)| l.contains('\u{2014}'));
+    for (n, _) in dashes {
+        e.push(format!(
+            "ligne {} : remplacez le tiret cadratin par une virgule ou deux points",
+            n + 1
+        ));
     }
     e
 }
 
-fn check_reference(e: &mut Vec<String>, root: &Path, c: &Case, ready: bool, manifest: bool) {
-    let r = &c.reference;
-    if one_of(e, "reference.kind", &r.kind, REF_KINDS)
-        && r.kind == "engine-archive"
-        && c.family != "regression"
-    {
+fn check_model(e: &mut Vec<String>, root: &Path, model: &str, ready: bool) {
+    if let Some(msg) = path_problem(model) {
+        e.push(format!("champ `model` : {msg}"));
+        return;
+    }
+    let p = fsguard::probe(root, model);
+    let bad = match p {
+        Probe::File => false,
+        Probe::Symlink(_) | Probe::NotRegular(_) => true,
+        Probe::Missing(_) | Probe::Empty => ready,
+    };
+    if bad {
+        e.push(format!(
+            "champ `model` : {} ; un cas prêt exige sa fiche de modèle, non vide",
+            fsguard::explain(model, &p)
+        ));
+    }
+}
+
+fn check_setup(e: &mut Vec<String>, c: &Case, ready: bool) {
+    let empty = c.setup.as_ref().is_none_or(|s| s.is_empty());
+    if ready && c.family != "exact-invariant" && empty {
         e.push(
-            "champ `reference.kind` : engine-archive n'est permis qu'avec family = \"regression\""
+            "table [setup] absente ou vide : un cas prêt hors exact-invariant donne ses \
+             paramètres physiques et numériques"
                 .into(),
         );
     }
-    for (field, value) in [("reference.source", &r.source), ("reference.note", &r.note)] {
-        if let Some(v) = value {
-            not_empty(e, field, v);
+    for (key, value) in c.setup.iter().flatten() {
+        if !valid_setup_key(key) {
+            e.push(format!(
+                "`setup.{key}` : clé refusée (minuscule initiale, puis minuscules, chiffres et _)"
+            ));
         }
-    }
-    if ready && r.kind != "exact" && r.files.is_empty() {
-        e.push(format!(
-            "champ `reference.files` vide : une référence {} prête exige au moins un fichier",
-            r.kind
-        ));
-    }
-    for (i, f) in r.files.iter().enumerate() {
-        let at = format!("reference.files[{}]", i + 1);
-        match (&f.path, &f.manifest) {
-            (Some(path), None) => check_file(e, root, &at, path, f.sha256.as_deref(), ready),
-            (None, Some(key)) => {
-                if f.sha256.is_some() {
-                    e.push(format!("`{at}` : l'empreinte d'une entrée manifest est dans data/manifest.toml, retirez sha256"));
-                }
-                if !valid_manifest_key(key) {
-                    e.push(format!("`{at}` : clé manifest « {key} » invalide (minuscules, chiffres, - _ . /)"));
-                } else if ready && manifest {
-                    e.push(format!(
-                        "`{at}` : data/manifest.toml existe mais son contrôle n'est pas encore écrit \
-                         dans xtask ; complétez xtask avant de passer ce cas à ready"
-                    ));
-                }
-            }
-            _ => e.push(format!("`{at}` : donnez soit {{ path, sha256 }}, soit {{ manifest }}, pas les deux ni aucun")),
+        let ok = match value {
+            toml::Value::Array(items) => !items.is_empty() && items.iter().all(scalar_ok),
+            other => scalar_ok(other),
+        };
+        if !ok {
+            e.push(format!(
+                "`setup.{key}` : attendu un scalaire (texte d'une ligne, entier, nombre fini, \
+                 booléen) ou un tableau non vide de scalaires"
+            ));
         }
     }
 }
 
-fn check_file(
-    e: &mut Vec<String>,
-    root: &Path,
-    at: &str,
-    path: &str,
-    sha: Option<&str>,
-    ready: bool,
-) {
-    if let Some(msg) = path_problem(path) {
-        e.push(format!("`{at}.path` : {msg}"));
-        return;
-    }
-    if let Some(s) = sha
-        && !valid_sha256(s)
-    {
-        e.push(format!(
-            "`{at}.sha256` : attendu 64 caractères hexadécimaux en minuscules"
-        ));
-        return;
-    }
-    if !ready {
-        return;
-    }
-    let Some(expected) = sha else {
-        e.push(format!(
-            "`{at}.sha256` absent : un cas prêt donne l'empreinte de {path} (sha256sum)"
-        ));
-        return;
-    };
-    match std::fs::read(root.join(path)) {
-        Err(_) => e.push(format!(
-            "`{at}.path` : le fichier {path} n'existe pas ou ne se lit pas"
-        )),
-        Ok(bytes) => {
-            let actual = hex(&Sha256::digest(&bytes));
-            if actual != expected {
-                e.push(format!(
-                    "`{at}.sha256` : empreinte fausse pour {path} (attendue {expected}, calculée {actual}) ; \
-                     le fichier a changé ou l'empreinte est mal recopiée"
-                ));
-            }
-        }
-    }
-}
-
-fn check_metrics(e: &mut Vec<String>, c: &Case, ready: bool) {
-    if c.metric.is_empty() {
-        e.push("aucune métrique : ajoutez au moins un bloc [[metric]]".into());
-    }
-    let mut names = BTreeMap::new();
-    for m in &c.metric {
-        let at = format!("metric « {} »", m.name);
-        if *names
-            .entry(m.name.as_str())
-            .and_modify(|n| *n += 1)
-            .or_insert(1)
-            == 2
-        {
-            e.push(format!(
-                "{at} : nom déjà employé dans ce cas, chaque métrique a un nom unique"
-            ));
-        }
-        for (field, value) in [
-            ("name", &m.name),
-            ("description", &m.description),
-            ("unit", &m.unit),
-        ] {
-            not_empty(e, &format!("metric.{field}"), value);
-        }
-        let mut pairs = BTreeMap::new();
-        for t in &m.threshold {
-            let ok_cfg = one_of(e, "metric.threshold.config", &t.config, CONFIGS);
-            let ok_kind = one_of(e, "metric.threshold.kind", &t.kind, THRESHOLD_KINDS);
-            one_of(e, "metric.threshold.basis", &t.basis, BASES);
-            if !t.value.is_finite() {
-                e.push(format!(
-                    "{at} : seuil {} non fini, donnez un nombre",
-                    t.config
-                ));
-            }
-            not_empty(e, "metric.threshold.justification", &t.justification);
-            if ok_cfg
-                && ok_kind
-                && pairs
-                    .insert((t.config.as_str(), t.kind.as_str()), ())
-                    .is_some()
-            {
-                e.push(format!(
-                    "{at} : deux seuils {} {} ; gardez-en un seul",
-                    t.config, t.kind
-                ));
-            }
-        }
-        if ready && !m.threshold.iter().any(|t| t.config == "order1") {
-            e.push(format!(
-                "{at} : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique"
-            ));
-        }
+fn scalar_ok(v: &toml::Value) -> bool {
+    match v {
+        toml::Value::String(s) => !s.contains(['\n', '\r']),
+        toml::Value::Float(f) => f.is_finite(),
+        toml::Value::Integer(_) | toml::Value::Boolean(_) => true,
+        _ => false,
     }
 }
 
 fn check_verification(e: &mut Vec<String>, c: &Case, ready: bool) {
-    let v = c.verification.clone().unwrap_or_default();
     if ready && c.verification.is_none() {
-        e.push("bloc [verification] absent : un cas prêt porte by, model, date et scope".into());
+        e.push("bloc [verification] absent : un cas prêt porte by, model, date et covers".into());
         return;
     }
-    let fields = [
-        ("by", &v.by),
-        ("model", &v.model),
-        ("date", &v.date),
-        ("scope", &v.scope),
-    ];
-    for (field, value) in fields {
+    let v = c.verification.clone().unwrap_or_default();
+    for (field, value) in [("by", &v.by), ("model", &v.model), ("date", &v.date)] {
         match value {
-            Some(s) if s.trim().is_empty() => {
-                e.push(format!("champ `verification.{field}` vide : remplissez-le"))
-            }
+            Some(s) => one_line(e, &format!("verification.{field}"), s),
             None if ready => e.push(format!(
                 "champ `verification.{field}` absent : un cas prêt le remplit"
             )),
-            _ => {}
+            None => {}
         }
     }
     if let Some(d) = v
@@ -291,24 +220,33 @@ fn check_verification(e: &mut Vec<String>, c: &Case, ready: bool) {
             "champ `verification.date` : « {d} » n'est pas une date AAAA-MM-JJ valide"
         ));
     }
-}
-
-fn all_texts(c: &Case) -> Vec<(&'static str, &str)> {
-    let mut out = vec![("title", c.title.as_str()), ("proves", c.proves.as_str())];
-    out.extend(c.retired_reason.as_deref().map(|s| ("retired_reason", s)));
-    out.extend(c.reference.note.as_deref().map(|s| ("reference.note", s)));
-    for m in &c.metric {
-        out.push(("metric.description", m.description.as_str()));
-        out.extend(
-            m.threshold
+    match &v.covers {
+        None if ready => e.push(format!(
+            "champ `verification.covers` absent : un cas prêt couvre {}",
+            COVERS.join(", ")
+        )),
+        None => {}
+        Some(list) => {
+            if list.is_empty() {
+                e.push("champ `verification.covers` vide : nommez ce qui a été vérifié".into());
+            }
+            for item in list {
+                one_of(e, "verification.covers", item, COVERS);
+            }
+            let missing: Vec<&str> = COVERS
                 .iter()
-                .map(|t| ("metric.threshold.justification", t.justification.as_str())),
-        );
+                .copied()
+                .filter(|x| !list.iter().any(|i| i == x))
+                .collect();
+            if ready && !missing.is_empty() {
+                e.push(format!(
+                    "champ `verification.covers` : un cas prêt est vérifié sur les quatre points, \
+                     il manque {}",
+                    missing.join(", ")
+                ));
+            }
+        }
     }
-    if let Some(v) = &c.verification {
-        out.extend(v.scope.as_deref().map(|s| ("verification.scope", s)));
-    }
-    out
 }
 
 #[cfg(test)]
@@ -319,31 +257,51 @@ mod tests {
     const DRAFT: &str = "schema = 1\nid = \"a01-essai\"\ntitle = \"T\"\nproves = \"P\"\n\
         family = \"exact-invariant\"\nclass = \"non-negotiable\"\nprofile = \"smoke\"\n\
         status = \"draft\"\nmodel = \"docs/absente.md\"\nrequires = [\"swe-2d\"]\n\
-        [reference]\nkind = \"exact\"\n[[metric]]\nname = \"m\"\ndescription = \"d\"\nunit = \"m\"\n";
+        [reference]\nkind = \"exact\"\n[[metric]]\nname = \"m\"\ndescription = \"d\"\n\
+        unit = \"m\"\nkind = \"norm\"\nquantity = \"surface\"\nnorm = \"linf\"\n";
 
-    fn errors(text: &str, dir_name: &str) -> Vec<String> {
+    fn errors(text: &str) -> Vec<String> {
+        let root = Path::new("/nonexistent");
+        let env = Env {
+            root,
+            manifest: None,
+            bibliography: Err("absente".into()),
+        };
         let case = parse_case(text).unwrap();
         let loaded = Loaded {
-            dir_name: dir_name.into(),
+            dir_name: "a01-essai".into(),
             rel_path: String::new(),
+            text: text.into(),
             case,
         };
-        check_case(Path::new("/nonexistent"), &loaded, false)
+        check_case(&env, &loaded)
     }
 
     #[test]
     fn un_brouillon_n_exige_ni_fiche_ni_verification() {
-        assert!(errors(DRAFT, "a01-essai").is_empty());
+        assert_eq!(errors(DRAFT), Vec::<String>::new());
     }
 
     #[test]
     fn le_meme_cas_pret_est_refuse() {
-        let found = errors(&DRAFT.replace("\"draft\"", "\"ready\""), "a01-essai");
+        let found = errors(&DRAFT.replace("\"draft\"", "\"ready\""));
         assert!(
-            found.iter().any(|e| e.contains("fiche docs/absente.md")),
+            found
+                .iter()
+                .any(|e| e.contains("docs/absente.md n'existe pas")),
             "{found:?}"
         );
         assert!(found.iter().any(|e| e.contains("[verification] absent")));
         assert!(found.iter().any(|e| e.contains("aucun seuil order1")));
+    }
+
+    #[test]
+    fn le_tiret_cadratin_est_refuse_partout_avec_sa_ligne() {
+        let found = errors(&format!("# commentaire \u{2014} interdit\n{DRAFT}"));
+        assert!(
+            found
+                .iter()
+                .any(|e| e.starts_with("ligne 1 : remplacez le tiret cadratin"))
+        );
     }
 }

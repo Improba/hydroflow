@@ -1,25 +1,33 @@
 //! Exécutable des cas de validation de HydroFlow.
 //!
-//! Il découvre les cas, les contrôle, génère la matrice et écrit le rapport d'un profil.
-//! Il ne lie jamais le moteur : en D1, il le lancera en sous-processus.
+//! Il découvre les cas, les contrôle, tient le verrou des preuves, génère la matrice et
+//! écrit le rapport d'un profil. Il ne lie jamais le moteur : en D1, il le lancera en
+//! sous-processus.
 
 mod check;
 mod discover;
+mod family;
 mod fields;
+mod fsguard;
+mod lock;
+mod manifest;
 mod matrix;
+mod metrics;
 mod model;
+mod refs;
 mod report;
 
 use discover::{Discovery, Loaded};
 use model::{PROFILES, profile_rank};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage :
   xtask list [--profile <profil>] [--json]
-  xtask check
-  xtask matrix [--check]
-  xtask run <profil> [--case <id>]
+  xtask check [--allow-empty]
+  xtask lock
+  xtask matrix [--check] [--allow-empty]
+  xtask run <profil> [--case <id>] [--allow-empty]
 profils : smoke, rapide, standard, etendu, campagne";
 
 fn main() -> ExitCode {
@@ -43,19 +51,75 @@ enum Failure {
     Fatal(String, u8),
 }
 
+/// Options lues après la commande.
+#[derive(Default)]
+struct Opts<'a> {
+    flags: Vec<&'a str>,
+    profile: Option<&'a str>,
+    case: Option<&'a str>,
+}
+
+impl Opts<'_> {
+    fn has(&self, flag: &str) -> bool {
+        self.flags.contains(&flag)
+    }
+}
+
+/// Lit `rest`, qui ne peut contenir que les drapeaux `flags` et les options `options`.
+fn parse<'a>(rest: &[&'a str], flags: &[&str], options: &[&str]) -> Result<Opts<'a>, Failure> {
+    let mut o = Opts::default();
+    let mut i = 0;
+    while i < rest.len() {
+        let word = rest[i];
+        if flags.contains(&word) && !o.flags.contains(&word) {
+            o.flags.push(word);
+            i += 1;
+            continue;
+        }
+        let value = rest
+            .get(i + 1)
+            .copied()
+            .filter(|v| !v.is_empty() && !v.starts_with("--"));
+        let slot = match word {
+            "--profile" if options.contains(&word) => &mut o.profile,
+            "--case" if options.contains(&word) => &mut o.case,
+            _ => {
+                return Err(Failure::Usage(format!(
+                    "option non reconnue ou répétée : « {word} »"
+                )));
+            }
+        };
+        match (value, slot.is_none()) {
+            (Some(v), true) => *slot = Some(v),
+            _ => {
+                return Err(Failure::Usage(format!(
+                    "{word} attend une valeur non vide, une seule fois"
+                )));
+            }
+        }
+        i += 2;
+    }
+    Ok(o)
+}
+
 fn dispatch(args: &[String]) -> Result<u8, Failure> {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
         ["list", rest @ ..] => {
-            let profile = option(rest, "--profile", &["--json"])?;
-            list(profile, rest.contains(&"--json"))
+            let o = parse(rest, &["--json"], &["--profile"])?;
+            list(o.profile, o.has("--json"))
         }
-        ["check"] => cmd_check(),
-        ["matrix"] => cmd_matrix(false),
-        ["matrix", "--check"] => cmd_matrix(true),
+        ["check", rest @ ..] => {
+            cmd_check(parse(rest, &["--allow-empty"], &[])?.has("--allow-empty"))
+        }
+        ["lock"] => cmd_lock(),
+        ["matrix", rest @ ..] => {
+            let o = parse(rest, &["--check", "--allow-empty"], &[])?;
+            cmd_matrix(o.has("--check"), o.has("--allow-empty"))
+        }
         ["run", profile, rest @ ..] if !profile.starts_with("--") => {
-            let case = option(rest, "--case", &[])?;
-            cmd_run(profile, case)
+            let o = parse(rest, &["--allow-empty"], &["--case"])?;
+            cmd_run(profile, o.case, o.has("--allow-empty"))
         }
         [] => Err(Failure::Usage("aucune commande donnée".into())),
         _ => Err(Failure::Usage(format!(
@@ -65,29 +129,18 @@ fn dispatch(args: &[String]) -> Result<u8, Failure> {
     }
 }
 
-/// Lit `<name> <valeur>` parmi `rest`, qui ne doit contenir que cette option et `flags`.
-fn option<'a>(rest: &[&'a str], name: &str, flags: &[&str]) -> Result<Option<&'a str>, Failure> {
-    let mut value = None;
-    let mut i = 0;
-    while i < rest.len() {
-        if rest[i] == name && i + 1 < rest.len() && value.is_none() {
-            value = Some(rest[i + 1]);
-            i += 2;
-        } else if flags.contains(&rest[i]) {
-            i += 1;
-        } else {
-            return Err(Failure::Usage(format!(
-                "option non reconnue ou incomplète : {}",
-                rest[i]
-            )));
+/// Racine et cas découverts. Un défaut de structure est fatal (code 2).
+fn load() -> Result<(PathBuf, Discovery), Failure> {
+    let root = discover::find_root().map_err(|m| Failure::Fatal(m, 2))?;
+    let found = discover::discover(&root).map_err(|errs| {
+        for e in &errs {
+            eprintln!("{e}");
         }
-    }
-    Ok(value)
-}
-
-fn load(unreadable_code: u8) -> Result<(std::path::PathBuf, Discovery), Failure> {
-    let root = discover::find_root().map_err(|m| Failure::Fatal(m, unreadable_code))?;
-    let found = discover::discover(&root).map_err(|m| Failure::Fatal(m, unreadable_code))?;
+        Failure::Fatal(
+            format!("{} défaut(s) de structure dans validation/", errs.len()),
+            2,
+        )
+    })?;
     Ok((root, found))
 }
 
@@ -111,7 +164,7 @@ fn in_profile(cases: &[Loaded], rank: usize) -> Vec<&Loaded> {
 
 fn list(profile: Option<&str>, json: bool) -> Result<u8, Failure> {
     let rank = profile.map(rank_of).transpose()?;
-    let (_, found) = load(2)?;
+    let (_, found) = load()?;
     if !found.unreadable.is_empty() {
         for u in &found.unreadable {
             eprintln!("{} : {}", u.rel_path, u.message);
@@ -155,12 +208,20 @@ fn list(profile: Option<&str>, json: bool) -> Result<u8, Failure> {
     Ok(0)
 }
 
-fn run_check(root: &Path, found: &Discovery) -> bool {
-    let errors = check::check_all(root, found);
+/// Contrôle complet (verrou compris). Faux si une erreur est trouvée ou si le corpus est vide.
+fn run_check(root: &Path, found: &Discovery, allow_empty: bool) -> bool {
+    let mut errors = check::check_all(root, found, true);
+    let total = found.cases.len() + found.unreadable.len();
+    if total == 0 && !allow_empty {
+        errors.push(
+            "aucun cas trouvé sous validation/cases : le corpus a disparu ou n'est pas à sa place ; \
+             ajoutez --allow-empty seulement si c'est voulu"
+                .into(),
+        );
+    }
     for e in &errors {
         eprintln!("{e}");
     }
-    let total = found.cases.len() + found.unreadable.len();
     if errors.is_empty() {
         println!("xtask check : {total} cas contrôlé(s), aucune erreur");
         true
@@ -173,21 +234,46 @@ fn run_check(root: &Path, found: &Discovery) -> bool {
     }
 }
 
-fn cmd_check() -> Result<u8, Failure> {
-    let (root, found) = load(1)?;
-    Ok(if run_check(&root, &found) { 0 } else { 1 })
+fn cmd_check(allow_empty: bool) -> Result<u8, Failure> {
+    let (root, found) = load()?;
+    Ok(if run_check(&root, &found, allow_empty) {
+        0
+    } else {
+        1
+    })
 }
 
-fn cmd_matrix(check_only: bool) -> Result<u8, Failure> {
-    let (root, found) = load(1)?;
-    if !found.unreadable.is_empty() {
-        for u in &found.unreadable {
-            eprintln!("{} : {}", u.rel_path, u.message);
+fn cmd_lock() -> Result<u8, Failure> {
+    let (root, found) = load()?;
+    let errors = check::check_all(&root, &found, false);
+    if !errors.is_empty() {
+        for e in &errors {
+            eprintln!("{e}");
         }
         return Err(Failure::Fatal(
-            "matrice non générée : corrigez d'abord les fichiers cités".into(),
+            "verrou non écrit : corrigez d'abord les cas cités".into(),
             1,
         ));
+    }
+    write(
+        &root.join(lock::LOCK_PATH),
+        &lock::render(&root, &found),
+        lock::LOCK_PATH,
+    )?;
+    let ready = found
+        .cases
+        .iter()
+        .filter(|l| l.case.status == "ready")
+        .count();
+    println!("{} écrit ({ready} cas prêt(s))", lock::LOCK_PATH);
+    Ok(0)
+}
+
+fn cmd_matrix(check_only: bool, allow_empty: bool) -> Result<u8, Failure> {
+    let (root, found) = load()?;
+    if !run_check(&root, &found, allow_empty) {
+        eprintln!("xtask matrix : la matrice n'est ni générée ni comparée tant que check échoue");
+        return Ok(1);
     }
     let text = matrix::render(&found.cases);
     let path = root.join(matrix::MATRIX_PATH);
@@ -209,33 +295,37 @@ fn cmd_matrix(check_only: bool) -> Result<u8, Failure> {
     Ok(0)
 }
 
-fn cmd_run(profile: &str, only: Option<&str>) -> Result<u8, Failure> {
+fn cmd_run(profile: &str, only: Option<&str>, allow_empty: bool) -> Result<u8, Failure> {
     let rank = rank_of(profile)?;
-    let (root, found) = load(1)?;
-    if !run_check(&root, &found) {
+    let (root, found) = load()?;
+    if !run_check(&root, &found, allow_empty) {
         return Ok(1);
     }
     let mut selected = in_profile(&found.cases, rank);
-    if let Some(id) = only {
-        selected.retain(|l| l.case.id == id);
-        if selected.is_empty() {
-            return Err(Failure::Fatal(
-                format!(
-                    "le cas « {id} » n'existe pas, est retiré ou ne tourne pas dans le profil {profile}"
-                ),
-                1,
-            ));
+    let rel = match only {
+        None => format!("validation/reports/{profile}.json"),
+        Some(id) => {
+            selected.retain(|l| l.case.id == id);
+            if selected.is_empty() {
+                return Err(Failure::Fatal(
+                    format!(
+                        "le cas « {id} » n'existe pas, est retiré ou ne tourne pas dans le profil {profile}"
+                    ),
+                    1,
+                ));
+            }
+            format!("validation/reports/partial/{profile}--{id}.json")
         }
-    }
+    };
     let ctx = report::Context::collect(&root);
-    let rel = format!("validation/reports/{profile}.json");
     write(
         &root.join(&rel),
-        &report::run_report(profile, &ctx, &selected),
+        &report::run_report(profile, only, &ctx, &selected),
         &rel,
     )?;
+    let counted = selected.iter().filter(|l| l.case.status == "ready").count();
     println!(
-        "{} cas au verdict waiting-engine (aucun moteur) ; rapport écrit : {rel}",
+        "{} cas, dont {counted} prêt(s) au verdict waiting-engine (aucun moteur) ; rapport écrit : {rel}",
         selected.len()
     );
     Ok(0)
