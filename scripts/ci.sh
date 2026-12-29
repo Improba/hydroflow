@@ -64,6 +64,8 @@ fi
 
 if [[ $job == front || $job == all ]]; then
     # CI starts without an npm cache. Only install dependencies from the lock.
+    earlier_status=$status
+    status=0
     run_step Install 55 npm --prefix front ci --ignore-scripts --no-audit --no-fund
     if (( status == 0 )); then
         run_step Bindings 10 npm --prefix front run check:types
@@ -71,6 +73,7 @@ if [[ $job == front || $job == all ]]; then
         run_step Lint 15 npm --prefix front run lint
         run_step Unit 10 npm --prefix front test
     fi
+    status=$((status | earlier_status))
 fi
 
 printf '\n%-16s %10s %8s   %s\n' Step Duration Budget Result
