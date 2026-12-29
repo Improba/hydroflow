@@ -1,30 +1,30 @@
-id,kind,x_local_m,y_local_m,bank,max_level_m,arrival_biscarini_s,arrival_qiao_s,source
-P1,police_high_water_mark,4913.1,4244.0,right,79.15,,,"Biscarini et al. 2016, tableau 3"
-P2,police_high_water_mark,5159.7,4369.6,left,87.2,,,"Biscarini et al. 2016, tableau 3"
-P3,police_high_water_mark,5790.6,4177.7,right,54.9,,,"Biscarini et al. 2016, tableau 3"
-P4,police_high_water_mark,5886.5,4503.9,left,64.7,,,"Biscarini et al. 2016, tableau 3"
-P5,police_high_water_mark,6763.0,3429.6,right,51.1,,,"Biscarini et al. 2016, tableau 3"
-P6,police_high_water_mark,6929.9,3591.8,left,43.75,,,"Biscarini et al. 2016, tableau 3"
-P7,police_high_water_mark,7326.0,2948.7,right,44.35,,,"Biscarini et al. 2016, tableau 3"
-P8,police_high_water_mark,7451,3232.1,left,38.6,,,"Biscarini et al. 2016, tableau 3"
-P9,police_high_water_mark,8735.9,3264.6,right,31.9,,,"Biscarini et al. 2016, tableau 3"
-P10,police_high_water_mark,8628.6,3604.6,left,40.75,,,"Biscarini et al. 2016, tableau 3"
-P11,police_high_water_mark,9761.1,3480.3,left,24.15,,,"Biscarini et al. 2016, tableau 3"
-P12,police_high_water_mark,9832.9,2414.7,right,24.9,,,"Biscarini et al. 2016, tableau 3"
-P13,police_high_water_mark,10957.2,2651.9,right,17.25,,,"Biscarini et al. 2016, tableau 3"
-P14,police_high_water_mark,11115.7,3800.7,left,20.7,,,"Biscarini et al. 2016, tableau 3"
-P15,police_high_water_mark,11689,2592.3,right,18.6,,,"Biscarini et al. 2016, tableau 3"
-P16,police_high_water_mark,11626,3406.8,left,17.25,,,"Biscarini et al. 2016, tableau 3"
-P17,police_high_water_mark,12333.7,2269.7,right,14,,,"Biscarini et al. 2016, tableau 3"
-S6,physical_model_gauge,4947.46,4289.71,,84.2,10.2,9,"Qiao et al. 2022, tableau 1 ; Biscarini et al. 2016, tableau 4"
-S7,physical_model_gauge,5717.30,4407.61,,49.1,102,100,"Qiao et al. 2022, tableau 1 ; Biscarini et al. 2016, tableau 4"
-S8,physical_model_gauge,6775.14,3869.23,,54,182,180,"Qiao et al. 2022, tableau 1 ; Biscarini et al. 2016, tableau 4"
-S9,physical_model_gauge,7128.20,3162.00,,40.2,263,270,"Qiao et al. 2022, tableau 1 ; Biscarini et al. 2016, tableau 4"
-S10,physical_model_gauge,8585.30,3443.08,,34.9,404,400,"Qiao et al. 2022, tableau 1 ; Biscarini et al. 2016, tableau 4"
-S11,physical_model_gauge,9674.97,3085.89,,27.4,600,600,"Qiao et al. 2022, tableau 1 ; Biscarini et al. 2016, tableau 4"
-S12,physical_model_gauge,10939.15,3044.78,,21.5,845,850,"Qiao et al. 2022, tableau 1 ; Biscarini et al. 2016, tableau 4"
-S13,physical_model_gauge,11724.3,2810.41,,16.1,972,970,"Qiao et al. 2022, tableau 1 ; Biscarini et al. 2016, tableau 4"
-S14,physical_model_gauge,12723.70,2485.08,,12.9,1139,1130,"Qiao et al. 2022, tableau 1 ; Biscarini et al. 2016, tableau 4"
-A,power_transformer,5500,4400,,,100,,"Biscarini et al. 2016, tableau 2"
-B,power_transformer,11900,3250,,,1240,,"Biscarini et al. 2016, tableau 2"
-C,power_transformer,13000,2700,,,1420,,"Biscarini et al. 2016, tableau 2"
+id,kind,id_biscarini2016,id_qiao2022,x_local_m,y_local_m,x_biscarini2016_m,y_biscarini2016_m,position_source,bank,max_level_m,arrival_biscarini2016_s,arrival_qiao2022_s,power_cut_biscarini2016_s
+P1,police_high_water_mark,P1,,4913.1,4244.0,4913.1,4244.0,biscarini2016,right,79.15,,,
+P2,police_high_water_mark,P2,,5159.7,4369.6,5159.7,4369.6,biscarini2016,left,87.2,,,
+P3,police_high_water_mark,P3,,5790.6,4177.7,5790.6,4177.7,biscarini2016,right,54.9,,,
+P4,police_high_water_mark,P4,,5886.5,4503.9,5886.5,4503.9,biscarini2016,left,64.7,,,
+P5,police_high_water_mark,P5,,6763.0,3429.6,6763.0,3429.6,biscarini2016,right,51.1,,,
+P6,police_high_water_mark,P6,,6929.9,3591.8,6929.9,3591.8,biscarini2016,left,43.75,,,
+P7,police_high_water_mark,P7,,7326.0,2948.7,7326.0,2948.7,biscarini2016,right,44.35,,,
+P8,police_high_water_mark,P8,,7451,3232.1,7451,3232.1,biscarini2016,left,38.6,,,
+P9,police_high_water_mark,P9,,8735.9,3264.6,8735.9,3264.6,biscarini2016,right,31.9,,,
+P10,police_high_water_mark,P10,,8628.6,3604.6,8628.6,3604.6,biscarini2016,left,40.75,,,
+P11,police_high_water_mark,P11,,9761.1,3480.3,9761.1,3480.3,biscarini2016,left,24.15,,,
+P12,police_high_water_mark,P12,,9832.9,2414.7,9832.9,2414.7,biscarini2016,right,24.9,,,
+P13,police_high_water_mark,P13,,10957.2,2651.9,10957.2,2651.9,biscarini2016,right,17.25,,,
+P14,police_high_water_mark,P14,,11115.7,3800.7,11115.7,3800.7,biscarini2016,left,20.7,,,
+P15,police_high_water_mark,P15,,11689,2592.3,11689,2592.3,biscarini2016,right,18.6,,,
+P16,police_high_water_mark,P16,,11626,3406.8,11626,3406.8,biscarini2016,left,17.25,,,
+P17,police_high_water_mark,P17,,12333.7,2269.7,12333.7,2269.7,biscarini2016,right,14,,,
+S6,scale_model_gauge,G6,6,4947.46,4289.71,4947.4,4289.7,qiao2022,,84.2,10.2,9,
+S7,scale_model_gauge,G7,7,5717.30,4407.61,5717.3,4407.6,qiao2022,,49.1,102,100,
+S8,scale_model_gauge,G8,8,6775.14,3869.23,6775.1,3869.2,qiao2022,,54,182,180,
+S9,scale_model_gauge,G9,9,7128.20,3162.00,7128.2,3162,qiao2022,,40.2,263,270,
+S10,scale_model_gauge,G10,10,8585.30,3443.08,8585.3,3443.1,qiao2022,,34.9,404,400,
+S11,scale_model_gauge,G11,11,9674.97,3085.89,9675,3085.9,qiao2022,,27.4,600,600,
+S12,scale_model_gauge,G12,12,10939.15,3044.78,10939.1,3044.8,qiao2022,,21.5,845,850,
+S13,scale_model_gauge,G13,13,11724.3,2810.41,11724.4,2810.4,qiao2022,,16.1,972,970,
+S14,scale_model_gauge,G14,14,12723.70,2485.08,12723.7,2485.1,qiao2022,,12.9,1139,1130,
+A,power_transformer,A,,5500,4400,5500,4400,biscarini2016,,,,,100
+B,power_transformer,B,,11900,3250,11900,3250,biscarini2016,,,,,1240
+C,power_transformer,C,,13000,2700,13000,2700,biscarini2016,,,,,1420

@@ -129,6 +129,48 @@ class FetchData(unittest.TestCase):
             fetch_data.SameHostRedirect().redirect_request(
                 None, None, 302, "", {}, "https://example.test/a")
 
+    def test_symbolic_links_are_refused(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        (outside / "a.tif").write_bytes(CONTENT)
+        self.cache.mkdir()
+        self.target.parent.symlink_to(outside)
+        for arguments in ((), ("--check",)):
+            code, output = self.run_tool(*arguments)
+            self.assertEqual(code, 1)
+            self.assertIn("lien symbolique", output)
+        self.assertEqual(self.calls, 0)
+
+    def test_cut_transfer_is_retried(self):
+        def cut(request, timeout):
+            self.calls += 1
+            return io.BytesIO(CONTENT[:50] if self.calls == 1 else CONTENT)
+        self.assertEqual(self.run_tool(opener=cut)[0], 0)
+        self.assertEqual(self.calls, 2)
+
+    def test_disk_error_is_reported(self):
+        self.cache.mkdir()
+        (self.cache / "essai").write_text("fichier à la place du dossier")
+        code, output = self.run_tool()
+        self.assertEqual(code, 1)
+        self.assertIn("en échec : 1", output)
+
+    def test_wrong_types_are_refused(self):
+        self.refused("schema_version = 1", "schema_version = true", "schema_version")
+        self.refused("default = true", 'default = "false"', "default")
+        self.refused('id = "essai"', "id = [1]", "id")
+        self.refused("essai/a.tif", ".", "hors du cache")
+        self.refused("https://data.geopf.fr/a", "https://data.geopf.fr:8443/a", "autorisés")
+        self.refused("https://data.geopf.fr/a", "https://u:p@data.geopf.fr/a", "autorisés")
+        self.refused("https://data.geopf.fr/a", "https://[x/a", "mal formée")
+
+    def test_file_and_folder_conflict_is_refused(self):
+        text = MANIFEST.format(digest=DIGEST)
+        block = text[text.index("[[dataset.file]]"):].replace("essai/a.tif", "essai/a.tif/b.tif")
+        self.write(text + block)
+        with self.assertRaisesRegex(fetch_data.DataError, "déjà pris"):
+            self.run_tool("--lint")
+
     def test_unknown_dataset_is_refused(self):
         with self.assertRaisesRegex(fetch_data.DataError, "inconnu"):
             self.run_tool("autre")
