@@ -3,6 +3,7 @@ members = [
     "crates/hydroflow-app",
     "crates/hydroflow-cli",
     "crates/hydroflow-engine",
+    "crates/hydroflow-mcp",
     "crates/hydroflow-model",
     "crates/hydroflow-server",
     "crates/hydroflow-store",

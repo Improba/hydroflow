@@ -387,3 +387,6 @@ fn runs_synthetic_studies_streams_events_and_rebuilds_the_index() {
 
 #[path = "http/controls.rs"]
 mod controls;
+
+#[path = "http/mcp.rs"]
+mod mcp;

@@ -64,6 +64,8 @@ fn term(tokens: &mut Tokens<'_>, allow: &[String], depth: usize) -> Result<bool,
         }
         Some(id) if allow.iter().any(|approved| approved == id) => Ok(true),
         // These alternatives may occur alongside a permitted MIT grant.
+        // r-efi also offers MIT or Apache. Never select its LGPL option.
+        Some("LGPL-2.1-or-later") => Ok(false),
         Some("Unlicense" | "0BSD" | "Zlib") => Ok(false),
         Some(id) => Err(format!("unapproved or unsupported term `{id}`")),
         None => Err("missing licence term".into()),

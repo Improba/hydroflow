@@ -10,6 +10,7 @@
 | Designer | [Principles](design/principles.md), [workflows](design/journeys.md) and [mockups](design/mockups/README.md) |
 | Scientist | [Verification](testing.md), [product principles](PRODUCT.md#2-product-principles) and [model limits](science/limits.md) |
 | API user | [Local HTTP workflow](contracts/http.md) and [OpenAPI document](contracts/openapi.json) |
+| Agent developer | [Local MCP tools](contracts/mcp.md) and [client replay](../validation/reports/gates/d0/mcp/README.md) |
 | Contributor | [Contributor guide](../AGENTS.md), [conventions](plans/conventions.md) and [architecture decisions](#architecture-decisions) |
 | Reviewer | [Roadmap](plans/README.md), [progress tracker](plans/etat.md) and [verification](testing.md) |
 
