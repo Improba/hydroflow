@@ -1,0 +1,51 @@
+# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
+# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+
+schema = 1
+id = "m04-malpasset"
+title = "Rupture du barrage de Malpasset (cas réel)"
+proves = "Le modèle reproduit les délais de coupure des transformateurs et les cotes maximales relevées après la rupture de Malpasset, dans l'incertitude des mesures."
+family = "measurement"
+class = "pre-registered"
+profile = "etendu"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "manning", "bc-wall", "bc-outflow"]
+
+[setup]
+terrain_dataset = "malpasset-terrain-1931"
+terrain_rule = "terrain de 1931 téléchargé par l'utilisateur, jamais versé au dépôt"
+measurement_dataset = "malpasset-measurements"
+manning_n = 0.033
+manning_source = "chen2017reconstruction, section 5.6"
+initial_state_rule = "retenue pleine à la cote de la source des mesures, vallée sèche"
+sea_boundary = "outflow"
+boundary_treatment = "face-state"
+boundary_treatment_rule = "bord à débit ou à niveau imposé : état de face construit par l'invariant sortant un + 2c de la maille intérieure, flux physique appliqué à la maille, pas de maille fantôme ; sortie libre : flux physique de l'état intérieur ; mur : maille miroir ; vitesse tangentielle entrante nulle ; fond de la face égal à celui de la maille"
+other_boundaries = "wall"
+cell_size_m = 10.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "measurement"
+source = "biscarini2016malpasset"
+note = "Cas à mesures : reste draft tant que ses fichiers ne sont pas au manifeste des données avec licence et empreinte. Fichiers et colonnes inconnus aujourd'hui : la métrique reste descriptive."
+files = [
+  { manifest = "malpasset-measurements", path = "data/malpasset-measurements/measurements.csv" },
+]
+
+[[metric]]
+name = "transformer-delays-and-peak-levels"
+description = "Écarts des délais entre coupures des transformateurs A, B et C et des cotes maximales aux laisses ; définition par colonne à fixer quand les fichiers de mesure seront au manifeste."
+unit = "s, m"
+kind = "scalar"
+observable = "transformer-delays-and-peak-levels"
+
+[verification]
+by = "fil validation, lot R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

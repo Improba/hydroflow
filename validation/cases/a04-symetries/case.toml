@@ -1,0 +1,66 @@
+# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
+# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+
+schema = 1
+id = "a04-symetries"
+title = "Symétries d'une rupture circulaire"
+proves = "Une rupture circulaire centrée garde les symétries du problème (transposition, miroirs en x et en y) à l'arrondi près."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "bc-wall"]
+
+[setup]
+grid = "square"
+cells_x = 100
+cells_y = 100
+cell_size_m = 0.2
+domain_x_m = 20.0
+domain_y_m = 20.0
+boundaries = "wall"
+coordinate_origin = "indices de maille i (selon x) et j (selon y) de 0 à 99"
+bed_formula_m = "0"
+disk_radius_m = 4.0
+disk_depth_m = 2.0
+outer_depth_m = 0.5
+initial_depth_rule = "h = disk_depth_m si (i - 49.5)^2 + (j - 49.5)^2 < 400 (disque de rayon disk_radius_m centré, test en indices exact), h = outer_depth_m ailleurs"
+initial_velocity_m_s = 0.0
+friction = "none"
+steps = 100
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "exact"
+note = "Le problème initial est invariant par transposition et par les miroirs x et y : la solution exacte du schéma aussi, à l'arrondi près (limite S-12)."
+
+[[metric]]
+name = "asymmetry-transpose"
+description = "Écart maximal abs(h(i, j) - h(j, i)) sur toutes les mailles et tous les pas."
+unit = "m"
+kind = "scalar"
+observable = "max-transpose-asymmetry"
+
+[[metric]]
+name = "asymmetry-mirror-x"
+description = "Écart maximal abs(h(i, j) - h(99 - i, j)) sur toutes les mailles et tous les pas."
+unit = "m"
+kind = "scalar"
+observable = "max-mirror-x-asymmetry"
+
+[[metric]]
+name = "asymmetry-mirror-y"
+description = "Écart maximal abs(h(i, j) - h(i, 99 - j)) sur toutes les mailles et tous les pas."
+unit = "m"
+kind = "scalar"
+observable = "max-mirror-y-asymmetry"
+
+[verification]
+by = "fil validation, lot R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

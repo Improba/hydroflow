@@ -1,0 +1,91 @@
+# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
+# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+
+schema = 1
+id = "l03-lame-mince-forte-pente"
+title = "Lame mince sur un plan à 21 %"
+proves = "Une lame d'eau de 4 mm sur un plan à 21 %, où la marche de fond par maille dépasse la hauteur d'eau, reste au niveau d'erreur de l'oracle sur chacune des cinq grilles."
+family = "error-level"
+class = "non-negotiable"
+profile = "rapide"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "bc-wall", "bc-supercritical-inflow", "bc-outflow"]
+
+[setup]
+grid = "strip"
+cells_along = [50, 100, 200, 400, 800]
+rows_across = 4
+domain_length_m = 3.0
+cell_size_m = [0.06, 0.03, 0.015, 0.0075, 0.00375]
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "supercritical-inflow : hauteur inflow_depth_m et débit inflow_discharge_m2_s imposés"
+downstream_boundary = "outflow : sortie libre (état extrapolé)"
+gravity_m_s2 = 9.81
+bed_slope = 0.21
+bed_formula_m = "z = -bed_slope * s"
+bed_sampling = "cell-center"
+inflow_depth_m = 0.004
+inflow_velocity_m_s = 0.5
+inflow_discharge_m2_s = 0.002
+initial_state_rule = "uniforme : h = inflow_depth_m, débit inflow_discharge_m2_s le long de la bande"
+boundary_treatment = "face-state"
+boundary_treatment_rule = "bord à débit ou à niveau imposé : état de face construit par l'invariant sortant un + 2c de la maille intérieure, flux physique appliqué à la maille, pas de maille fantôme ; sortie libre : flux physique de l'état intérieur ; mur : maille miroir ; vitesse tangentielle entrante nulle ; fond de la face égal à celui de la maille"
+friction = "none"
+final_time_s = 10.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "projet2026oracle"
+note = "Plan incliné de Chen et Noelle (variante mince h0 = 0,004 m) repris par l'essai T3 de l'oracle ; solution stationnaire de Bernoulli torrentielle ; aucun module sous analytic/ ni fichier de référence aujourd'hui, à écrire avant les seuils."
+
+[[metric]]
+name = "l1-depth-50"
+description = "Erreur L1 sur la hauteur h : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à t = 10 s, grille de 50 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence moyennes de maille de la solution de Bernoulli (fichier à générer)."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "l1-depth-100"
+description = "Erreur L1 sur la hauteur h : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à t = 10 s, grille de 100 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence moyennes de maille de la solution de Bernoulli (fichier à générer)."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "l1-depth-200"
+description = "Erreur L1 sur la hauteur h : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à t = 10 s, grille de 200 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence moyennes de maille de la solution de Bernoulli (fichier à générer)."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "l1-depth-400"
+description = "Erreur L1 sur la hauteur h : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à t = 10 s, grille de 400 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence moyennes de maille de la solution de Bernoulli (fichier à générer)."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "l1-depth-800"
+description = "Erreur L1 sur la hauteur h : somme sur les mailles de abs(valeur - moyenne de maille de référence) x dx, à t = 10 s, grille de 800 mailles ; calculée sur chacune des quatre rangées et pour chacune des deux variantes (x et y) ; la plus grande valeur est retenue ; référence moyennes de maille de la solution de Bernoulli (fichier à générer)."
+unit = "m2"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[verification]
+by = "fil validation, lot R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

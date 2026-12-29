@@ -1,0 +1,69 @@
+# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
+# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+
+schema = 1
+id = "a10-mise-au-repos"
+title = "Mise au repos d'une lame mince par frottement"
+proves = "Le frottement implicite ralentit une lame uniforme selon la loi exacte, sans jamais inverser le débit."
+family = "error-level"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "manning", "bc-wall", "bc-outflow"]
+
+[setup]
+reference_module = "friction_decay"
+grid = "strip"
+cells_along = 8
+rows_across = 4
+domain_length_m = 10.0
+cell_size_m = 1.25
+domain_width_m = 5.0
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "outflow : sortie libre"
+downstream_boundary = "outflow : sortie libre"
+coordinate_origin = "abscisse s comptée le long de la bande depuis le bord amont (x = 0 pour la variante x, y = 0 pour la variante y)"
+gravity_m_s2 = 9.81
+bed_formula_m = "0"
+depth_m = 0.05
+initial_discharge_m2_s = 0.05
+initial_state_rule = "uniforme : h = depth_m, débit initial_discharge_m2_s le long de la bande, nul en travers"
+boundary_treatment = "face-state"
+boundary_treatment_rule = "bord à débit ou à niveau imposé : état de face construit par l'invariant sortant un + 2c de la maille intérieure, flux physique appliqué à la maille, pas de maille fantôme ; sortie libre : flux physique de l'état intérieur ; mur : maille miroir ; vitesse tangentielle entrante nulle ; fond de la face égal à celui de la maille"
+manning_n = 0.03
+final_time_s = 10.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "projet2026solutions"
+note = "Solution q(t) = q0 / (1 + k q0 t) dérivée par le projet du système (2) et de la loi de Manning de SWASHES v7 (module analytic.friction_decay, paramètres hors article)."
+files = [
+  { path = "validation/references/analytic/data/friction_decay_8.csv", sha256 = "02ca1d9690d082fc49d4897b9156605fb682162b32b8639b7c83ccd18b453a5f" },
+]
+
+[[metric]]
+name = "discharge-relative-error"
+description = "Écart relatif maximal abs(q - q_ref) / q_ref du débit le long de la bande au débit exact à t = 10 s (friction_decay_8.csv, colonne q), sur toutes les mailles, rangées et variantes."
+unit = "1"
+kind = "scalar"
+observable = "max-relative-discharge-error"
+
+[[metric]]
+name = "sign-changes"
+description = "Nombre de couples (maille, pas) où le débit le long de la bande change de signe par rapport au pas précédent, sur tout le calcul, rangées et variantes comprises."
+unit = "1"
+kind = "scalar"
+observable = "discharge-sign-changes"
+target = 0.0
+
+[verification]
+by = "fil validation, lot R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]

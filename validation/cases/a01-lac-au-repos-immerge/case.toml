@@ -1,37 +1,57 @@
-# Cas témoin du format (lot R-B1). Aucun seuil : le lot R-B2 les fixe avant tout résultat du moteur.
+# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
+# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+
 schema = 1
 id = "a01-lac-au-repos-immerge"
 title = "Lac au repos sur fond immergé"
-proves = "Un lac au repos sur un fond variable entièrement immergé reste au repos : la cote de surface ne bouge pas et aucun débit n'apparaît."
+proves = "Sur un fond variable et discontinu entièrement immergé, un lac au repos reste au repos : la cote ne bouge pas et aucun débit n'apparaît."
 family = "exact-invariant"
 class = "non-negotiable"
 profile = "smoke"
 status = "draft"
 model = "docs/science/models/shallow-water-2d.md"
-requires = ["swe-2d"]
+requires = ["swe-2d", "bc-wall"]
+
+[setup]
+grid = "square"
+cells_x = 64
+cells_y = 64
+cell_size_m = 1.0
+domain_x_m = 64.0
+domain_y_m = 64.0
+boundaries = "wall"
+coordinate_origin = "coin (0, 0) du domaine ; x, y en m aux centres des mailles"
+bed_formula_m = "0.5*sin(2*pi*x/64)*cos(2*pi*y/32) + 0.3*(x > 40)"
+bed_sampling = "cell-center"
+initial_surface_m = 2.0
+initial_velocity_m_s = 0.0
+friction = "none"
+steps = 200
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
 
 [reference]
 kind = "exact"
-note = "Propriété intrinsèque du schéma bien équilibré : la solution exacte est l'état initial."
+note = "Propriété du schéma bien équilibré : la solution exacte est l'état initial, cote 2 m et débit nul partout."
 
 [[metric]]
 name = "max-surface-deviation"
-description = "Écart maximal de la cote de surface libre à sa valeur initiale, sur tout le domaine et toute la durée du calcul."
+description = "Écart maximal abs(h + z - 2) de la cote de surface à sa valeur initiale, sur toutes les mailles et tous les pas."
 unit = "m"
-kind = "norm"
-quantity = "surface"
-norm = "linf"
+kind = "scalar"
+observable = "max-surface-deviation"
 
 [[metric]]
 name = "max-discharge"
-description = "Norme maximale du débit unitaire, sur tout le domaine et toute la durée du calcul."
+description = "Norme maximale du débit unitaire sqrt(qx^2 + qy^2), sur toutes les mailles et tous les pas."
 unit = "m2/s"
-kind = "norm"
-quantity = "discharge"
-norm = "linf"
+kind = "scalar"
+observable = "max-discharge-norm"
 
 [verification]
-by = "fil validation, lot R-B1"
+by = "fil validation, lot R-B2"
 model = "Claude Opus"
 date = "2026-12-29"
 covers = ["format"]

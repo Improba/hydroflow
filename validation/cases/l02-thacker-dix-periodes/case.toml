@@ -1,0 +1,117 @@
+# Lot R-B2 : cas écrit à l'état draft, sans seuil. Les seuils seront calculés par programme
+# à partir de l'oracle indépendant, puis relus (spécification du corpus, section 4).
+
+schema = 1
+id = "l02-thacker-dix-periodes"
+title = "Thacker plan et radial sur dix périodes"
+proves = "Sur dix périodes d'oscillation dans une cuve parabolique, le rivage mobile ne dérive pas, le volume se conserve et la surface ne se couvre pas d'oscillations parasites au-delà du niveau de l'oracle."
+family = "error-level"
+class = "pre-registered"
+profile = "standard"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+grid = "square"
+cells_x = 200
+cells_y = 200
+cell_size_m = 0.02
+domain_x_m = 4.0
+domain_y_m = 4.0
+boundaries = "wall"
+coordinate_origin = "coin (0, 0) du domaine ; x, y en m aux centres des mailles"
+gravity_m_s2 = 9.81
+reference_modules = ["thacker_planar", "thacker_radial"]
+planar_param_a = 1.0
+planar_param_eta = 0.5
+planar_param_h0 = 0.1
+planar_period_s = 4.485701465466374
+radial_param_a = 1.0
+radial_param_h0 = 0.1
+radial_param_r0 = 0.8
+radial_period_s = 2.242850732733187
+periods = 10
+planar_final_time_s = 44.857014654663736
+radial_final_time_s = 22.428507327331868
+bed_sampling = "cell-center"
+initial_state_rule = "moyennes de maille du module à t = 0 (cell_average), h, qx et qy"
+output_interval_rule = "sorties tous les dixièmes de période, pour les métriques d'amplitude et de variation totale"
+friction = "none"
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "analytic"
+source = "delestre2013swashes"
+note = "SWASHES v7 section 4.2.2, moyennes de maille à 200 x 200 mailles après dix périodes ; les deux fichiers (4,6 Mo chacun) ne sont pas versés : ils se régénèrent par la commande du module (python -m analytic.thacker_planar ou thacker_radial --cells 200 --time <final_time_s> --out ...) et se contrôlent par l'empreinte ci-dessous ; le cas ne passera ready qu'une fois réglé le stockage des grosses références."
+files = [
+  { path = "validation/references/analytic/data/thacker_planar_200_10p.csv", sha256 = "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392" },
+  { path = "validation/references/analytic/data/thacker_radial_200_10p.csv", sha256 = "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da" },
+]
+
+[[metric]]
+name = "l1-depth-planar"
+description = "Erreur L1 sur la hauteur, somme de abs(h - h_ref) x dx x dy, après dix périodes, grille de 200 x 200 mailles ; référence thacker_planar_200_10p.csv (colonne h)."
+unit = "m3"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "volume-drift-planar"
+description = "Écart relatif maximal du volume d'eau, max sur les pas de abs(V_n - V_0) / V_0, V = somme(h) x dx x dy sur tout le domaine fermé, sur les dix périodes."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[[metric]]
+name = "l1-depth-radial"
+description = "Erreur L1 sur la hauteur, somme de abs(h - h_ref) x dx x dy, après dix périodes, grille de 200 x 200 mailles ; référence thacker_radial_200_10p.csv (colonne h)."
+unit = "m3"
+kind = "norm"
+quantity = "depth"
+norm = "l1"
+
+[[metric]]
+name = "volume-drift-radial"
+description = "Écart relatif maximal du volume d'eau, max sur les pas de abs(V_n - V_0) / V_0, V = somme(h) x dx x dy sur tout le domaine fermé, sur les dix périodes."
+unit = "1"
+kind = "scalar"
+observable = "relative-volume-drift"
+
+[[metric]]
+name = "amplitude-drift-planar"
+description = "Écart relatif abs(R - eta) / eta, R plus grande distance du centre du domaine au centre de masse de l'eau sur la dixième période (sorties tous les dixièmes de période), eta rayon exact de la trajectoire du module."
+unit = "1"
+kind = "scalar"
+observable = "relative-orbit-radius-drift"
+
+[[metric]]
+name = "amplitude-drift-radial"
+description = "Écart relatif entre l'étendue (max - min) de la hauteur dans la maille centrale sur la dixième période (sorties tous les dixièmes de période) et la même étendue calculée sur les moyennes de maille exactes du module aux mêmes instants."
+unit = "1"
+kind = "scalar"
+observable = "relative-central-depth-range-drift"
+
+[[metric]]
+name = "total-variation-excess-planar"
+description = "Excès de variation totale de la cote h + z le long de la rangée centrale (y au plus près de L/2), restreinte aux mailles où la hauteur exacte dépasse h0/2 : variation totale calculée moins variation totale des moyennes exactes sur les mêmes mailles ; maximum sur les sorties des dix périodes (limite S-7)."
+unit = "m"
+kind = "scalar"
+observable = "total-variation-excess"
+
+[[metric]]
+name = "total-variation-excess-radial"
+description = "Excès de variation totale de la cote h + z le long de la rangée centrale (y au plus près de L/2), restreinte aux mailles où la hauteur exacte dépasse h0/2 : variation totale calculée moins variation totale des moyennes exactes sur les mêmes mailles ; maximum sur les sorties des dix périodes (limite S-7)."
+unit = "m"
+kind = "scalar"
+observable = "total-variation-excess"
+
+[verification]
+by = "fil validation, lot R-B2"
+model = "Claude Opus"
+date = "2026-12-29"
+covers = ["format"]
