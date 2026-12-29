@@ -28,7 +28,7 @@ Chaque information a un seul emplacement de référence. Les autres documents y 
 | Choix d’architecture en vigueur | [Décisions d’architecture](#décisions-darchitecture) |
 | Guides, fiches de modèle, contrats et conception de l’interface | `docs/` |
 | Cas, missions d’usage, références et rapports de validation | `validation/` |
-| Sources de données, droits et récupération | [Sources](data/sources.md), [Malpasset](data/malpasset.md) et [cas réels mesurés](data/cas-reels.md) |
+| Sources de données, droits et récupération | [Sources](data/sources.md), [Malpasset](data/malpasset.md), [cas réels mesurés](data/cas-reels.md) et [sites candidats](data/sites.md) |
 | Manifestes et petits jeux d’essai | `data/` |
 
 La [référence du produit](PRODUCT.md) prévaut sur les décisions d’architecture, qui

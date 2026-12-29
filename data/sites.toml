@@ -1,0 +1,51 @@
+# Sites candidats du démonstrateur. Lu par data/tools/site_estimates.py ; commenté dans docs/data/sites.md.
+# `wave_speed_m_per_s` et `bottom_height_m` sont des hypothèses ; un site qui a un calcul (`run`) lit sa vitesse d'onde dedans.
+schema_version = 1
+
+[engine]
+# Vitesse du prototype. À remplacer par le rapport du fil vertical dès sa parution (option --throughput).
+cells_per_second = 74e6
+status = "provisoire"
+basis = "Prototype du fil vertical, processeur, double précision, 6 fils, portable chargé, 29 décembre 2026"
+cfl = 0.5
+bytes_per_cell_per_output = 12
+
+[[site]]
+id = "reyran"
+title = "Vallée du Reyran, onde de rupture"
+x_km = [1000, 1006]
+y_km = [6264, 6280]
+steps_m = [2, 5, 10]
+simulated_hours = 1.0
+output_minutes = 1
+bottom_height_m = 20.0
+upstream = [1003635, 6274915]
+downstream = [1002290, 6267245]
+# Vitesse d'onde et part traitée lues dans ce calcul.
+run = "validation/reports/gates/r0/reyran-vallee-prototype.json"
+
+[[site]]
+id = "quimperle"
+title = "Quimperlé, crue du 24 décembre 2013"
+x_km = [210, 218]
+y_km = [6769, 6777]
+steps_m = [2, 5, 10]
+simulated_hours = 72.0
+output_minutes = 15
+bottom_height_m = 6.0
+upstream = [217218, 6775772]
+downstream = [212250, 6769655]
+wave_speed_m_per_s = 12.9
+
+[[site]]
+id = "liane"
+title = "Basse vallée de la Liane, crue du 10 novembre 2023"
+x_km = [600, 605]
+y_km = [7064, 7072]
+steps_m = [2, 5, 10]
+simulated_hours = 72.0
+output_minutes = 15
+bottom_height_m = 5.0
+upstream = [603239, 7065715]
+downstream = [601025, 7070472]
+wave_speed_m_per_s = 10.2

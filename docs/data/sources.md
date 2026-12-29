@@ -13,7 +13,7 @@
 | Tracé des cours d'eau | BD TOPAGE (Sandre) | Licence Ouverte 2.0 | Oui, mais la réponse change d'ordre à chaque appel |
 | Débit et hauteur du dernier mois | Hub'Eau, temps réel | Licence Ouverte | Oui |
 | Débit moyen et maximum par jour, sur la durée de vie de la station | Hub'Eau, observations élaborées | Licence Ouverte | Oui |
-| Déroulé détaillé d'une crue passée | Archive nationale des stations hydrométriques | Licence Ouverte 2.0 | Oui, par archives entières ; téléchargement non essayé |
+| Déroulé détaillé d'une crue passée | Archive nationale des stations hydrométriques | Licence Ouverte 2.0 | Oui, par archives de 0,2 à 1,1 Go ; essayé sur trois d'entre elles |
 | Fond des rivières | **Aucune source nationale ouverte trouvée** ; des bases locales existent, dont la Bretagne | À lire base par base | Selon la base |
 | Occupation du sol, pour estimer le frottement | OCS GE ou CoSIA (IGN) | Licence Ouverte 2.0 | Licence lue ; accès non essayé |
 | Relief côtier et petits fonds | Litto3D PACA 2015 (Shom) | Licence Ouverte 2.0 | Licence lue ; accès non essayé |
@@ -67,7 +67,7 @@ Repli : RGE ALTI ([fiche](https://www.data.gouv.fr/datasets/rge-alti-r), Licence
 
 **HydroPortail** ([mentions légales](https://hydro.eaufrance.fr/edito/mentions-legales)). La consultation est libre et sans compte, et la page « Série de mesures » d'une station propose l'export CSV de ce qu'elle affiche. L'essai, du 30 novembre au 3 décembre 2019, a rendu 68 débits instantanés pour le Reyran (`Y532501001`) et 70 pour l'Argens (`Y531201001`), à pas variable. La page s'alimente à une adresse interne, qui répond aussi à un programme mais n'est ni documentée ni garantie. Le site n'affiche pas de licence de réutilisation : elle est inconnue. Règle : s'en servir pour repérer une crue, et prendre les valeurs à conserver dans l'archive ci-dessous.
 
-**Archive nationale** ([Données aux stations hydrométriques](https://www.data.gouv.fr/datasets/donnees-aux-stations-hydrometriques), Licence Ouverte 2.0). Elle contient, pour chaque station publique, les hauteurs et débits instantanés par année, tels qu'ils étaient en base le 12 mai 2026. Elle se télécharge par gros paquets, selon la première lettre du code de la station. Sa fiche a été lue ; son contenu n'a pas encore été ouvert.
+**Archive nationale** ([Données aux stations hydrométriques](https://www.data.gouv.fr/datasets/donnees-aux-stations-hydrometriques), Licence Ouverte 2.0). Elle contient, pour chaque station publique, les hauteurs et débits instantanés par année, tels qu'ils étaient en base le 12 mai 2026. Elle se télécharge par gros paquets, selon la première lettre du code de la station. Ouverte pour trois des sept paquets : un dossier par station, un fichier CSV compressé par année, hauteurs en mm et débits en l/s, avec leur qualification. Les crues de Quimperlé (2013), de la Liane (2023), du Reyran et de l'Argens (2019) s'y trouvent. Les premiers liens de la fiche sont morts : prendre ceux dont la description donne les lettres des stations. Une station vue sur l'HydroPortail peut y manquer, comme celle du barrage Marguet.
 
 ## 6. Ce qui manque
 
@@ -94,4 +94,4 @@ L'empreinte prouve que le fichier est celui qui a été inscrit, pas que le reli
 
 Ajouter un hôte demande de l'instruire ici d'abord : la liste des hôtes autorisés est dans `scripts/fetch_data.py`.
 
-Voir aussi : [Malpasset et la vallée du Reyran](malpasset.md), [cas réels mesurés](cas-reels.md).
+Voir aussi : [Malpasset et la vallée du Reyran](malpasset.md), [cas réels mesurés](cas-reels.md), [sites candidats](sites.md).
