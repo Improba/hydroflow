@@ -10,7 +10,9 @@
  "entrees_sha256": {
   "data/sites.toml": "ef91b9271a6ce9d19d52acdacc55bdf2e7087770642de92051c75cca5fc35ffe",
   "data/observations/river-axes/axes.geojson": "38fdd5e6fe751d8270c369cdb27f21278444f192c0989cb940895318d76f28e0",
-  "data/tools/site_estimates.py": "1ad7b7820c74b2dd7488eedbe458acea6f4f302547b163e791315039cd6e32e6",
+  "data/manifest.toml": "260980bebe0d296807d5cdd68b97d34388b91fde2ea6b69ac9104be5d2473c22",
+  "validation/reports/gates/r0/reyran-vallee-prototype.json": "6922b42129f76af3157216b930ca94e990e05d7cbf5b0193882d710844ca6d34",
+  "data/tools/site_estimates.py": "34c49db3a4860e10e9735d128717dfbab1d4e31bfe45103450192d4ff3bf6898",
   "data/tools/reyran_terrain.py": "47402db6e69da14809b736ff01f1cfc6af7f9cfb1e47089e64c9d044691701cd"
  },
  "sites": [

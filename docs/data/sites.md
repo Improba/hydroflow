@@ -1,5 +1,6 @@
 # Sites candidats du démonstrateur
 
+> **Brouillon** : une première relecture a rendu une objection, les corrections de la note ne sont pas finies.
 > État au 29 décembre 2026. Cette note donne à la synthèse de quoi choisir le site du démonstrateur 1 (O2, V8) et la taille des exemples. Elle propose, la porte R0 tranche.
 > **Les durées reposent sur une vitesse provisoire du prototype.** La commande de la section 6 les recalcule avec la vitesse définitive.
 > Vérification : chiffres écrits par `data/tools/site_estimates.py` dans [le rapport](../../validation/reports/gates/r0/sites.json) ; relecture par un autre modèle, consignée dans la PR.

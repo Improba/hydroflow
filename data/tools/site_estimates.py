@@ -13,7 +13,7 @@ import tomllib
 from pathlib import Path
 
 import numpy as np
-from reyran_terrain import CACHE, ROOT, SHIFT, read_tile, tile_name
+from reyran_terrain import CACHE, MANIFEST, ROOT, SHIFT, read_tile, tile_name
 from scipy import ndimage
 
 SITES = ROOT / "data" / "sites.toml"
@@ -70,9 +70,9 @@ def height_above_river(grid, river):
     return grid - bed[tuple(nearest)]
 
 
-def on_river(site, river, point):
+def on_river(site, river, height, point):
     """Maille de l'axe la plus proche du point donné."""
-    rows, columns = np.nonzero(river)
+    rows, columns = np.nonzero(river & np.isfinite(height))
     row, column = cell(site, *point)
     index = np.hypot(rows - row, columns - column).argmin()
     return int(rows[index]), int(columns[index])
@@ -80,17 +80,15 @@ def on_river(site, river, point):
 
 def connected(height, level, start):
     labels, _ = ndimage.label(np.nan_to_num(height, nan=np.inf) <= level)
-    near = labels[start[0] - 4:start[0] + 5, start[1] - 4:start[1] + 5]
-    near = near[near > 0]
-    return labels == np.bincount(near).argmax() if near.size else np.zeros(height.shape, bool)
+    return labels == labels[start] if labels[start] else np.zeros(height.shape, bool)
 
 
 def passage(site, height, river):
     """Hauteur à atteindre au-dessus du lit pour relier l'amont à l'aval, et endroit du dernier blocage."""
-    start, end = (on_river(site, river, site[key]) for key in ("upstream", "downstream"))
+    start, end = (on_river(site, river, height, site[key]) for key in ("upstream", "downstream"))
 
     def reached(level):
-        return connected(height, level, start)[end[0] - 4:end[0] + 5, end[1] - 4:end[1] + 5].any()
+        return connected(height, level, start)[end]
 
     low, high = 0.0, 60.0
     if not reached(high):
@@ -114,7 +112,7 @@ def wave(site, engine):
     if "run" not in site:
         return site["wave_speed_m_per_s"], None, "supposée"
     run = json.loads((ROOT / site["run"]).read_text(encoding="utf-8"))
-    speed = engine["cfl"] * run["cas"]["pas_m"] / run["diagnostic"]["dt_moyen_s"]
+    speed = run["cas"]["cfl"] * run["cas"]["pas_m"] / run["diagnostic"]["dt_moyen_s"]
     return speed, run["diagnostic"]["fraction_traitee_moyenne"], site["run"]
 
 
@@ -127,7 +125,7 @@ def estimates(site, engine, throughput, area_m2, speed, shares):
         dt = engine["cfl"] * step / speed
         rows.append({
             "pas_m": step, "mailles_millions": round(cells / 1e6, 2), "dt_s": round(dt, 3),
-            "pas_de_temps": round(seconds / dt),
+            "pas_de_temps": int(np.ceil(seconds / dt - 1e-6)),
             "minutes_de_calcul": {
                 name: round(cells * share * seconds / dt / throughput / 60, 1)
                 for name, share in shares.items()
@@ -144,8 +142,11 @@ def main():
     options = parser.parse_args()
     settings = tomllib.loads(SITES.read_text(encoding="utf-8"))
     engine = settings["engine"]
-    throughput = options.throughput or engine["cells_per_second"]
-    inputs = (SITES, AXES, Path(__file__).resolve(), Path(__file__).with_name("reyran_terrain.py").resolve())
+    throughput = engine["cells_per_second"] if options.throughput is None else options.throughput
+    if not (np.isfinite(throughput) and throughput > 0):
+        raise SystemExit("la vitesse doit être un nombre positif")
+    runs = [ROOT / site["run"] for site in settings["site"] if "run" in site]
+    inputs = (SITES, AXES, MANIFEST, *runs, Path(__file__).resolve(), Path(__file__).with_name("reyran_terrain.py").resolve())
     report = {
         "objet": "Sites candidats du démonstrateur : estimations, pas des mesures",
         "moteur": {**engine, "cells_per_second": throughput,
@@ -159,7 +160,7 @@ def main():
         grid, missing = terrain(site)
         river = river_mask(site, grid.shape)
         height = height_above_river(grid, river)
-        bottom = connected(height, site["bottom_height_m"], on_river(site, river, site["upstream"]))
+        bottom = connected(height, site["bottom_height_m"], on_river(site, river, height, site["upstream"]))
         area = grid.size * GRID**2
         speed, treated, origin = wave(site, engine)
         shares = {"fond_de_vallee": float(bottom.mean()), "grille_entiere": 1.0}
