@@ -1,0 +1,115 @@
+{
+  "image_id": "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7",
+  "sha256": {
+    "cutoff.py": "0dfdaa0104b38d11320347fe6d66b71a10eaefdad9a9f74e83d40227f5164705",
+    "replay.py": "157c50939dc6f8d8e1184e2312bbe678fa6918748e2d3eaa82aa401da1c0eb0f",
+    "a06.toml": "678df48b11bbd64f7b60b0a866463d08fa3dbf089b671108b888be5cfd01aaaf",
+    "l06.toml": "9bf917b0f148d64f5adcbe6654106505610cebf2adf16e2c12c7fd23fcd71308",
+    "ritter.csv": "c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc"
+  },
+  "cases": [
+    {
+      "minimum_value_of_depth_keyword_m": 1e-09,
+      "h_clipping": "NO",
+      "time_s": 6.0,
+      "stored_steps": 6,
+      "solver_steps": 369,
+      "row_l1_depth_m2": [
+        0.00021815968231683348,
+        0.00022391374561504525,
+        0.00022452313342664527,
+        0.00023171084025639164
+      ],
+      "row_l1_discharge_m3_s": [
+        3.86778143519835e-05,
+        3.774890960904758e-05,
+        3.8354760408220154e-05,
+        3.999743512914998e-05
+      ],
+      "every_step_saved": false,
+      "min_saved_nodal_depth_m": 0.0,
+      "min_saved_projected_depth_m": 0.0,
+      "final_projected_volume_m3": 0.0025,
+      "sha256": {
+        "grid.slf": "6a7e5d2ae4f4e96f8b59c1b4b01eaf18d657a5722786a0640abf1eef2c6a345c",
+        "walls.cli": "0aa55719f1509f2afdc59793048f2bbe93e45045e2874e85d4ba09ddc30f0dc1",
+        "initial.slf": "e1f698437d389b67c676930eb08680d59f0b5794799fbfcf1f5fc557fed433b3",
+        "strip.cas": "a918d3b5feef7b1827f6f2355d44711560dadb0f7c5629e8ea5857e56f67e6c3",
+        "result.slf": "bd5b0a41455e70f76db7fab4605f1dd0afe9aaec355245d03ff6d8f45e2e449d"
+      }
+    },
+    {
+      "minimum_value_of_depth_keyword_m": 1e-06,
+      "h_clipping": "NO",
+      "time_s": 6.0,
+      "stored_steps": 6,
+      "solver_steps": 369,
+      "row_l1_depth_m2": [
+        0.00021815968231683348,
+        0.00022391374561504525,
+        0.00022452313342664527,
+        0.00023171084025639164
+      ],
+      "row_l1_discharge_m3_s": [
+        3.86778143519835e-05,
+        3.774890960904758e-05,
+        3.8354760408220154e-05,
+        3.999743512914998e-05
+      ],
+      "every_step_saved": false,
+      "min_saved_nodal_depth_m": 0.0,
+      "min_saved_projected_depth_m": 0.0,
+      "final_projected_volume_m3": 0.0025,
+      "sha256": {
+        "grid.slf": "6a7e5d2ae4f4e96f8b59c1b4b01eaf18d657a5722786a0640abf1eef2c6a345c",
+        "walls.cli": "0aa55719f1509f2afdc59793048f2bbe93e45045e2874e85d4ba09ddc30f0dc1",
+        "initial.slf": "e1f698437d389b67c676930eb08680d59f0b5794799fbfcf1f5fc557fed433b3",
+        "strip.cas": "903601d81d60a991741ab906cee1222b3da5cd2cc414552c2eb92a183e5c37f0",
+        "result.slf": "bd5b0a41455e70f76db7fab4605f1dd0afe9aaec355245d03ff6d8f45e2e449d"
+      }
+    },
+    {
+      "minimum_value_of_depth_keyword_m": 0.001,
+      "h_clipping": "NO",
+      "time_s": 6.0,
+      "stored_steps": 6,
+      "solver_steps": 369,
+      "row_l1_depth_m2": [
+        0.00021815968231683348,
+        0.00022391374561504525,
+        0.00022452313342664527,
+        0.00023171084025639164
+      ],
+      "row_l1_discharge_m3_s": [
+        3.86778143519835e-05,
+        3.774890960904758e-05,
+        3.8354760408220154e-05,
+        3.999743512914998e-05
+      ],
+      "every_step_saved": false,
+      "min_saved_nodal_depth_m": 0.0,
+      "min_saved_projected_depth_m": 0.0,
+      "final_projected_volume_m3": 0.0025,
+      "sha256": {
+        "grid.slf": "6a7e5d2ae4f4e96f8b59c1b4b01eaf18d657a5722786a0640abf1eef2c6a345c",
+        "walls.cli": "0aa55719f1509f2afdc59793048f2bbe93e45045e2874e85d4ba09ddc30f0dc1",
+        "initial.slf": "e1f698437d389b67c676930eb08680d59f0b5794799fbfcf1f5fc557fed433b3",
+        "strip.cas": "c2ecd42b2826b962e87bd3c26baf938542ef4a7036b9c2e3236def634206646f",
+        "result.slf": "bd5b0a41455e70f76db7fab4605f1dd0afe9aaec355245d03ff6d8f45e2e449d"
+      }
+    },
+    {
+      "minimum_value_of_depth_keyword_m": 0.001,
+      "h_clipping": "YES",
+      "comparison_rejected": "Initial output differs from the intended restart fields",
+      "sha256": {
+        "grid.slf": "6a7e5d2ae4f4e96f8b59c1b4b01eaf18d657a5722786a0640abf1eef2c6a345c",
+        "initial.slf": "e1f698437d389b67c676930eb08680d59f0b5794799fbfcf1f5fc557fed433b3",
+        "walls.cli": "0aa55719f1509f2afdc59793048f2bbe93e45045e2874e85d4ba09ddc30f0dc1",
+        "strip.cas": "eca370e6049b8b2693e48e4bb08e31fa6c0d20b1b8b0b234e4f691bf0ff0a824",
+        "result.slf": "0968a5b67df8cc484c44de0fb284769a82e45b1b7d32de4960db75e3d1f489ae",
+        "solver.log": "59276f3c52a5e768cfc75a1c6c494d74dbbb4fca51baaebf3672b01227e8ef6f"
+      }
+    }
+  ]
+}

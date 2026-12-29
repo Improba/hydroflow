@@ -1,0 +1,355 @@
+{
+ "sha256": {
+  "replay.py": "b738b942576dde9c169294d4f4195166887ecca9da4edc4d779c9adda9a4bfcb",
+  "oracle1d.py": "88971768d3df0b03805db36fe7bbd0e0fb3ba682194e629c837fcfae30b9c298",
+  "oracle2d.py": "020abe5b88110d8a94fd41bc1fbb481393748ed62cb8415c10563bdf1d5f8a26"
+ },
+ "setup": {
+  "grid": "strip",
+  "cells_along": [
+   32,
+   512
+  ],
+  "rows_across": 4,
+  "domain_length_m": 3.2,
+  "cell_size_m": [
+   0.1,
+   0.00625
+  ],
+  "directions": [
+   "x",
+   "y"
+  ],
+  "long_side_boundaries": "wall",
+  "upstream_boundary": "periodic: shift the ghost-cell bed elevation by the full domain fall",
+  "downstream_boundary": "periodic",
+  "gravity_m_s2": 9.81,
+  "mean_bed_slope": 0.05,
+  "sawtooth_period_m": 0.4,
+  "sawtooth_rise_fraction": 0.75,
+  "sawtooth_amplitude_over_depth": [
+   0.5,
+   2.0
+  ],
+  "bed_formula_m": "z = -mean_bed_slope * s + A * min(phase / 0.75, (1 - phase) / 0.25), phase = (s / sawtooth_period_m) mod 1, A = amplitude_over_depth * mean_depth_m",
+  "bed_sampling": "cell-center (sample the same continuous piecewise linear bed on both grids)",
+  "mean_depth_m": 0.1,
+  "manning_n": 0.033,
+  "initial_state_rule": "h = mean_depth_m, zero discharge",
+  "final_time_s": 80.0,
+  "scheme_config": "order1",
+  "precision": "double",
+  "cfl": 0.9,
+  "dry_depth_threshold_m": 1e-06
+ },
+ "evaluated_variants": [
+  "nominal",
+  "audusse"
+ ],
+ "results": {
+  "0.5": {
+   "nominal": {
+    "grids": {
+     "32": [
+      {
+       "axis": "x",
+       "steps": 2816,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.0729245043498057,
+       "max_relative_volume_change": 6.938893903907227e-16,
+       "row_mean_discharge_m2_s": [
+        0.09651067278933724,
+        0.09651067278933724,
+        0.09651067278933724,
+        0.09651067278933724
+       ]
+      },
+      {
+       "axis": "y",
+       "steps": 2816,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.0729245043498057,
+       "max_relative_volume_change": 6.938893903907227e-16,
+       "row_mean_discharge_m2_s": [
+        0.09651067278933724,
+        0.09651067278933724,
+        0.09651067278933724,
+        0.09651067278933724
+       ]
+      }
+     ],
+     "512": [
+      {
+       "axis": "x",
+       "steps": 43741,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.043323681700119604,
+       "max_relative_volume_change": 1.804112415015879e-15,
+       "row_mean_discharge_m2_s": [
+        0.05892441680549942,
+        0.05892441680549942,
+        0.05892441680549942,
+        0.05892441680549942
+       ]
+      },
+      {
+       "axis": "y",
+       "steps": 43741,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.043323681700119604,
+       "max_relative_volume_change": 1.804112415015879e-15,
+       "row_mean_discharge_m2_s": [
+        0.05892441680549942,
+        0.05892441680549942,
+        0.05892441680549942,
+        0.05892441680549942
+       ]
+      }
+     ]
+    },
+    "row_coarse_fine_ratios": {
+     "x": [
+      1.637872345990362,
+      1.637872345990362,
+      1.637872345990362,
+      1.637872345990362
+     ],
+     "y": [
+      1.637872345990362,
+      1.637872345990362,
+      1.637872345990362,
+      1.637872345990362
+     ]
+    },
+    "max_deviation_from_one": 0.6378723459903619
+   },
+   "audusse": {
+    "grids": {
+     "32": [
+      {
+       "axis": "x",
+       "steps": 2784,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.07323550378131737,
+       "max_relative_volume_change": 9.714451465470118e-16,
+       "row_mean_discharge_m2_s": [
+        0.09570752635513674,
+        0.09570752635513674,
+        0.09570752635513674,
+        0.09570752635513674
+       ]
+      },
+      {
+       "axis": "y",
+       "steps": 2784,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.07323550378131737,
+       "max_relative_volume_change": 9.714451465470118e-16,
+       "row_mean_discharge_m2_s": [
+        0.09570752635513674,
+        0.09570752635513674,
+        0.09570752635513674,
+        0.09570752635513674
+       ]
+      }
+     ],
+     "512": [
+      {
+       "axis": "x",
+       "steps": 43623,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.043831905198427924,
+       "max_relative_volume_change": 4.857225732735059e-15,
+       "row_mean_discharge_m2_s": [
+        0.05872780487972405,
+        0.05872780487972405,
+        0.05872780487972405,
+        0.05872780487972405
+       ]
+      },
+      {
+       "axis": "y",
+       "steps": 43623,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.043831905198427924,
+       "max_relative_volume_change": 4.857225732735059e-15,
+       "row_mean_discharge_m2_s": [
+        0.05872780487972405,
+        0.05872780487972405,
+        0.05872780487972405,
+        0.05872780487972405
+       ]
+      }
+     ]
+    },
+    "row_coarse_fine_ratios": {
+     "x": [
+      1.6296799540038664,
+      1.6296799540038664,
+      1.6296799540038664,
+      1.6296799540038664
+     ],
+     "y": [
+      1.6296799540038664,
+      1.6296799540038664,
+      1.6296799540038664,
+      1.6296799540038664
+     ]
+    },
+    "max_deviation_from_one": 0.6296799540038664
+   }
+  },
+  "2.0": {
+   "nominal": {
+    "grids": {
+     "32": [
+      {
+       "axis": "x",
+       "steps": 2378,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.02998442747373319,
+       "max_relative_volume_change": 2.6367796834847464e-15,
+       "row_mean_discharge_m2_s": [
+        0.016308274416302674,
+        0.016308274416302674,
+        0.016308274416302674,
+        0.016308274416302674
+       ]
+      },
+      {
+       "axis": "y",
+       "steps": 2378,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.02998442747373319,
+       "max_relative_volume_change": 2.6367796834847464e-15,
+       "row_mean_discharge_m2_s": [
+        0.016308274416302674,
+        0.016308274416302674,
+        0.016308274416302674,
+        0.016308274416302674
+       ]
+      }
+     ],
+     "512": [
+      {
+       "axis": "x",
+       "steps": 39338,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.00025916852197606805,
+       "max_relative_volume_change": 1.249000902703301e-15,
+       "row_mean_discharge_m2_s": [
+        0.0022067321394992493,
+        0.0022067321394992493,
+        0.0022067321394992493,
+        0.0022067321394992493
+       ]
+      },
+      {
+       "axis": "y",
+       "steps": 39338,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.00025916852197606805,
+       "max_relative_volume_change": 1.249000902703301e-15,
+       "row_mean_discharge_m2_s": [
+        0.0022067321394992493,
+        0.0022067321394992493,
+        0.0022067321394992493,
+        0.0022067321394992493
+       ]
+      }
+     ]
+    },
+    "row_coarse_fine_ratios": {
+     "x": [
+      7.390237412322884,
+      7.390237412322884,
+      7.390237412322884,
+      7.390237412322884
+     ],
+     "y": [
+      7.390237412322884,
+      7.390237412322884,
+      7.390237412322884,
+      7.390237412322884
+     ]
+    },
+    "max_deviation_from_one": 6.390237412322884
+   },
+   "audusse": {
+    "grids": {
+     "32": [
+      {
+       "axis": "x",
+       "steps": 2388,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.032051115223767565,
+       "max_relative_volume_change": 5.551115123125782e-16,
+       "row_mean_discharge_m2_s": [
+        0.0164151310565307,
+        0.0164151310565307,
+        0.0164151310565307,
+        0.0164151310565307
+       ]
+      },
+      {
+       "axis": "y",
+       "steps": 2388,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.032051115223767565,
+       "max_relative_volume_change": 5.551115123125782e-16,
+       "row_mean_discharge_m2_s": [
+        0.0164151310565307,
+        0.0164151310565307,
+        0.0164151310565307,
+        0.0164151310565307
+       ]
+      }
+     ],
+     "512": [
+      {
+       "axis": "x",
+       "steps": 39332,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.0002647230726506514,
+       "max_relative_volume_change": 1.1102230246251563e-15,
+       "row_mean_discharge_m2_s": [
+        0.0022020815288023247,
+        0.0022020815288023247,
+        0.0022020815288023247,
+        0.0022020815288023247
+       ]
+      },
+      {
+       "axis": "y",
+       "steps": 39332,
+       "time_s": 80.0,
+       "minimum_depth_m": 0.0002647230726506514,
+       "max_relative_volume_change": 1.1102230246251563e-15,
+       "row_mean_discharge_m2_s": [
+        0.0022020815288023247,
+        0.0022020815288023247,
+        0.0022020815288023247,
+        0.0022020815288023247
+       ]
+      }
+     ]
+    },
+    "row_coarse_fine_ratios": {
+     "x": [
+      7.454370259151402,
+      7.454370259151402,
+      7.454370259151402,
+      7.454370259151402
+     ],
+     "y": [
+      7.454370259151402,
+      7.454370259151402,
+      7.454370259151402,
+      7.454370259151402
+     ]
+    },
+    "max_deviation_from_one": 6.454370259151402
+   }
+  }
+ }
+}

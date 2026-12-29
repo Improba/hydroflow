@@ -27,7 +27,7 @@ cfl = 0.9
 [reference]
 kind = "analytic"
 source = "delestre2013swashes"
-note = "Use the Ritter and Thacker references from A06 and A11. Vary only the dry-depth threshold."
+note = "Use the Ritter and Thacker references from A06 and A11. At each cutoff, keep depth and suppress discharge only below the cutoff. Vary only the dry-depth threshold. A zero or nonfinite baseline L1 error invalidates the corresponding metric."
 files = [
   { path = "validation/references/analytic/data/ritter.csv", sha256 = "c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc" },
   { path = "validation/references/analytic/data/thacker_planar.csv", sha256 = "d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167" },
