@@ -81,9 +81,11 @@ def file_errors(entry, seen):
         errors.append("empreinte SHA-256 mal formée")
     if type(entry["bytes"]) is not int or entry["bytes"] <= 0:
         errors.append("taille invalide")
-    hosts = ALLOWED_HOSTS
+    stage_only = entry.get("stage_only", False)
+    if type(stage_only) is not bool:
+        errors.append("stage_only must be a boolean")
+    hosts = ARCHIVE_HOSTS if stage_only is True or "archive_member" in entry else ALLOWED_HOSTS
     if "archive_member" in entry:
-        hosts = ARCHIVE_HOSTS
         member = entry["archive_member"]
         if not is_text(member) or not member.isprintable() or "\\" in member or not is_relative_path(member):
             errors.append("invalid archive member path")
@@ -219,6 +221,8 @@ def handle(entry, cache, check, opener, pause):
             return "failed", reason
         if "archive_member" in entry:
             return "failed", f"{reason}. Stage the archived member using docs/data/sources.md."
+        if entry.get("stage_only"):
+            return "failed", f"{reason}. Stage the original file using docs/data/sources.md."
         try:
             fetch(entry, target, opener, pause)
         finally:

@@ -3,7 +3,7 @@
 schema = 1
 id = "m03-deversoirs"
 title = "Weirs and the limits of the hydrostatic model (laboratory measurements)"
-proves = "The case measures water-surface errors near nine weirs under free and partially submerged conditions and records the expected crest discrepancies (limit P-1)."
+proves = "The case measures water-surface errors near nine weirs under free and partially submerged conditions and reports crest discrepancies separately (limit P-1)."
 family = "measurement"
 class = "pre-registered"
 profile = "etendu"
@@ -16,13 +16,14 @@ dataset = "vamonos-zenodo-5062775"
 tests = 18
 weirs = 9
 regimes = ["free", "partially-submerged"]
-channel_length_m = 15.0
+facility_channel_length_m = 15.0
 channel_width_m = 0.5
 bed_slope = 0.0
 weir_geometry_rule = "Transcribe the labeled dimensions from Wx_Geometry.pdf and review them before any calculations"
-friction = "none"
+friction_rule = "Review and document a friction treatment before calculations"
 upstream_boundary = "discharge: use the mean measured inflow from the file header"
-downstream_boundary = "level: prescribe the mean stage over the last row of measurements"
+downstream_boundary = "Draft candidate: truncate at the low-Y downstream survey section and convert the reported Y=0 depth to stage after checking the local bed and datum. A boundary at the physical outlet requires a justified level transfer."
+scoring_rule = "Hold out the downstream survey section used for boundary forcing. Define section membership, a coordinate transform and the crest mask before scoring. Report crest points separately (limit P-1)."
 side_boundaries = "wall"
 cell_size_m = 0.01
 boundary_treatment = "face-state"
@@ -36,8 +37,18 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "measurement"
 source = "zenodo-vamonos"
-note = "Use processed data from Zenodo 5062775 (CC-BY-4.0), in the eighteen WxTesty_Result.txt files. Table 3 gives 5% relative depth uncertainty. The draft awaits the manifest entries and checksums."
+note = "Compare Z-axis(mm)-mean in a reconciled survey datum after conversion to metres. Table 3 gives a sampling design bound from Weir 4, with per-test observation uncertainty and aggregation pending review."
 files = [
+  { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Data_package_description.pdf" },
+  { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1_Geometry.pdf" },
+  { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir2-DoubleRect/W2_Geometry.pdf" },
+  { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir3-Rect/W3_Geometry.pdf" },
+  { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir4-RectSlope/W4_Geometry.pdf" },
+  { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir5-Diag30/W5_Geometry.pdf" },
+  { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir6-Diag45/W6_Geometry.pdf" },
+  { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir7-Diag60/W7_Geometry.pdf" },
+  { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir8-Diag30Slope/W8_Geometry.pdf" },
+  { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir9-Diag45Slope/W9_Geometry.pdf" },
   { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1Test1_Result.txt" },
   { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1Test2_Result.txt" },
   { manifest = "vamonos-zenodo-5062775", path = "data/vamonos-zenodo-5062775/Processed_data/Weir2-DoubleRect/W2Test1_Result.txt" },
@@ -62,199 +73,127 @@ files = [
 name = "surface-at-points-w1-t1"
 description = "Weir1-Duckbill, W1Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w1-t1"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1Test1_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w1-t1-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w1-t2"
 description = "Weir1-Duckbill, W1Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w1-t2"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1Test2_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w1-t2-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w2-t1"
 description = "Weir2-DoubleRect, W2Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w2-t1"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir2-DoubleRect/W2Test1_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w2-t1-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w2-t2"
 description = "Weir2-DoubleRect, W2Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w2-t2"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir2-DoubleRect/W2Test2_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w2-t2-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w3-t1"
 description = "Weir3-Rect, W3Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w3-t1"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir3-Rect/W3Test1_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w3-t1-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w3-t2"
 description = "Weir3-Rect, W3Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w3-t2"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir3-Rect/W3Test2_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w3-t2-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w4-t1"
 description = "Weir4-RectSlope, W4Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w4-t1"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir4-RectSlope/W4Test1_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w4-t1-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w4-t2"
 description = "Weir4-RectSlope, W4Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w4-t2"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir4-RectSlope/W4Test2_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w4-t2-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w5-t1"
 description = "Weir5-Diag30, W5Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w5-t1"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir5-Diag30/W5Test1_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w5-t1-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w5-t2"
 description = "Weir5-Diag30, W5Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w5-t2"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir5-Diag30/W5Test2_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w5-t2-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w6-t1"
 description = "Weir6-Diag45, W6Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w6-t1"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir6-Diag45/W6Test1_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w6-t1-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w6-t2"
 description = "Weir6-Diag45, W6Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w6-t2"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir6-Diag45/W6Test2_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w6-t2-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w7-t1"
 description = "Weir7-Diag60, W7Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w7-t1"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir7-Diag60/W7Test1_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w7-t1-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w7-t2"
 description = "Weir7-Diag60, W7Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w7-t2"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir7-Diag60/W7Test2_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w7-t2-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w8-t1"
 description = "Weir8-Diag30Slope, W8Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w8-t1"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir8-Diag30Slope/W8Test1_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w8-t1-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w8-t2"
 description = "Weir8-Diag30Slope, W8Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w8-t2"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir8-Diag30Slope/W8Test2_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w8-t2-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w9-t1"
 description = "Weir9-Diag45Slope, W9Test1 (free flow). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w9-t1"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir9-Diag45Slope/W9Test1_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w9-t1-surface-deviation"
 
 [[metric]]
 name = "surface-at-points-w9-t2"
 description = "Weir9-Diag45Slope, W9Test2 (partially submerged). Relative water-surface error abs(Z_calc - Z_meas) / Z_meas at recorded points. Convert Z-axis(mm)-mean to meters. Report crest points separately (expected discrepancy, limit P-1)."
 unit = "1"
-kind = "probe"
-probe = "vamonos-w9-t2"
-quantity = "surface"
-file = "data/vamonos-zenodo-5062775/Processed_data/Weir9-Diag45Slope/W9Test2_Result.txt"
-column = "Z-axis(mm)-mean"
-uncertainty = 0.05
+kind = "scalar"
+observable = "vamonos-w9-t2-surface-deviation"
 
 [verification]
 by = "Validation team, R-B2"

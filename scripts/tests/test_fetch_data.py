@@ -111,6 +111,21 @@ class FetchData(unittest.TestCase):
         with self.assertRaisesRegex(fetch_data.DataError, "invalid archive member path"):
             self.run_tool("--lint")
 
+    def test_stage_only_original_requires_local_copy(self):
+        manifest = MANIFEST.replace("https://data.geopf.fr/a", "https://zenodo.org/archive.zip")
+        self.write(manifest.format(digest=DIGEST) + "stage_only = true\n")
+        code, output = self.run_tool("essai")
+        self.assertEqual(code, 1)
+        self.assertIn("Stage the original file", output)
+        self.assertFalse(self.cache.exists())
+        self.target.parent.mkdir(parents=True)
+        self.target.write_bytes(CONTENT)
+        self.assertEqual(self.run_tool("--check", "essai")[0], 0)
+        self.assertEqual(self.calls, 0)
+
+    def test_stage_only_requires_boolean(self):
+        self.refused("bytes = 700", 'bytes = 700\nstage_only = "true"', "stage_only must be a boolean")
+
     def test_changed_source_keeps_previous_file(self):
         self.run_tool()
         self.write(MANIFEST.format(digest="0" * 64))

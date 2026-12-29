@@ -18,6 +18,8 @@
 | Land cover for estimating roughness | IGN OCS GE or CoSIA | Open Licence 2.0 | Licence reviewed. Access untested |
 | Coastal terrain and shallow bathymetry | Litto3D PACA 2015 (Shom) | Open Licence 2.0 | Licence reviewed. Access untested |
 | Laboratory free-surface and bed profiles | ROLLER v.2, University of Córdoba | CC BY 4.0 | Pinned ZIP members with offline workbook checks |
+| Laboratory urban district depths and outlet shares | Liège urban district, Zenodo 5254164 | CC BY 4.0 | Offline checks of the two deposited RAR files |
+| Laboratory weir surface profiles | VAMONOS v3, Zenodo 5062775 | CC BY 4.0 | Offline checks of the archive, description, and selected ZIP members |
 
 ## 2. Conventions
 
@@ -151,5 +153,45 @@ cordoba_baseline=$(mktemp -d .work/cordoba-baseline.XXXXXX)
 git archive 79d2d4cf0688c93a1e3a948d4bf61265fa77de18 | tar -x -C "$cordoba_baseline"
 python3 -B "$cordoba_baseline/validation/reports/gates/r0/corpus-review/verify.py"
 ```
+
+## 9. Liège district and VAMONOS weir measurements
+
+The [data manifest](../../data/manifest.toml) pins two additional laboratory datasets by
+file size and SHA-256. Both use CC BY 4.0. Preserve the manifest attribution and licence,
+and identify any changes when reusing the files. [Liège deposit](https://doi.org/10.5281/zenodo.5254164) ·
+[VAMONOS deposit](https://doi.org/10.5281/zenodo.5062775) · [Licence](https://creativecommons.org/licenses/by/4.0/)
+
+| Dataset | Pinned inputs | Draft case |
+|---|---|---|
+| `liege-urban-zenodo-5254164` | `Dataset 1.rar` contains both district HDF5 scenarios. `ModelsParameters.rar` contains geometry and rating curves. | M02 compares inlet depths in metres and outlet shares after dividing the reported percentages by 100. |
+| `vamonos-zenodo-5062775` | `Processed_data.zip`, its 18 result files and nine geometry PDFs, and the deposited `Data_package_description.pdf`. | M03 compares free-surface measurements. The low-Y survey section is downstream and is the candidate location for the stage prescription. |
+
+These registrations use local staging. From the repository root, set `district_originals` and
+`weir_originals` to directories containing the verified originals. The cache paths below
+preserve the exact member names and directory structure. Use a fresh cache when replacing
+unverified files.
+
+```sh
+district_originals=/path/to/liege-originals
+weir_originals=/path/to/vamonos-originals
+measurement_cache=${DATA_CACHE:-data/cache}
+district_cache="$measurement_cache/data/liege-urban-zenodo-5254164"
+weir_cache="$measurement_cache/data/vamonos-zenodo-5062775"
+mkdir -p "$district_cache" "$weir_cache"
+cp "$district_originals/Dataset 1.rar" "$district_originals/ModelsParameters.rar" "$district_cache/"
+cp "$weir_originals/Processed_data.zip" "$weir_originals/Data_package_description.pdf" "$weir_cache/"
+unzip -n "$weir_cache/Processed_data.zip" 'Processed_data/*/*_Result.txt' \
+  'Processed_data/*/*_Geometry.pdf' -d "$weir_cache"
+scripts/fetch_data.sh --check --cache "$measurement_cache" \
+  liege-urban-zenodo-5254164 vamonos-zenodo-5062775
+```
+
+In the district data, a shared sample index cannot synchronize the time series, and
+seven groups lack some time series and dispersions. Review the group selection, aggregation
+and target uncertainty before freezing M02. For M03, check the bed and datum at the
+downstream survey section and hold that section out if it supplies the stage. Using the
+physical outlet requires a justified level transfer. The survey transform, crest masks and
+observation uncertainties also require review. The 5% value in the package description is
+a sampling design bound studied on Weir 4. [Measurement coverage and offline inspection](../../validation/reports/gates/r0/measurement-coverage/README.md)
 
 See also [Malpasset and the Reyran Valley](malpasset.md), [field cases with measurements](cas-reels.md) and [candidate sites](sites.md).
