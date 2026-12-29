@@ -26,3 +26,5 @@ Sous 300 s, la réserve est de 118 s pour `rust` et de 111 s pour le réchauffag
 **Non mesuré.** Durée de bout en bout de la CI, attente comprise ; crédit restant et minutes facturées ; code du projet et profil `smoke` ; `hygiene` avec les licences ; dépendance nouvelle au verrou ; `front` sans cache npm ; relecture par une PR du cache de `main` ; absence d'écriture du cache par un job interrompu, qui motive le plafond de 15 minutes ; éditeur de liens (passe perturbée).
 
 **À rouvrir si** `rust` dépasse 2 minutes à chaud ou 4 minutes à froid. Premier levier : sortir l'archive des membres par défaut.
+
+Relecture E7 par Codex GPT-6.2 Sol sur `59ef456`. Accord sur les budgets du canari et le contrôle des PR ouvertes en source et en cible.
