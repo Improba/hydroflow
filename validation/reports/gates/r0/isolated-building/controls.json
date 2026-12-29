@@ -1,0 +1,127 @@
+{
+  "case": "l09-batiment-isole",
+  "case_sha256": "fd54d8c5c3c28865d90621a55642f225727a45d401ae9e354b0ed10cd177c206",
+  "conforming_fixture": {
+    "first-step-flank-depth-error": 0.0,
+    "negative-depth": 0.0,
+    "roof-depth": 0.0,
+    "roof-discharge": 0.0,
+    "volume-drift": 0.0
+  },
+  "negative_controls": {
+    "balanced-negative-depth": {
+      "failed_metrics": [
+        "negative-depth"
+      ],
+      "observed": {
+        "first-step-flank-depth-error": 0.0,
+        "negative-depth": 0.125,
+        "roof-depth": 0.0,
+        "roof-discharge": 0.0,
+        "volume-drift": 0.0
+      },
+      "step": 2
+    },
+    "closed-volume-loss": {
+      "failed_metrics": [
+        "volume-drift"
+      ],
+      "observed": {
+        "first-step-flank-depth-error": 0.0,
+        "negative-depth": 0.0,
+        "roof-depth": 0.0,
+        "roof-discharge": 0.0,
+        "volume-drift": 0.002717391304347826
+      },
+      "step": 2
+    },
+    "first-step-no-obstacle-response": {
+      "failed_metrics": [
+        "first-step-flank-depth-error"
+      ],
+      "observed": {
+        "first-step-flank-depth-error": 0.01663171811622116,
+        "negative-depth": 0.0,
+        "roof-depth": 0.0,
+        "roof-discharge": 0.0,
+        "volume-drift": 0.0
+      },
+      "step": 1
+    },
+    "spurious-roof-momentum": {
+      "failed_metrics": [
+        "roof-discharge"
+      ],
+      "observed": {
+        "first-step-flank-depth-error": 0.0,
+        "negative-depth": 0.0,
+        "roof-depth": 0.0,
+        "roof-discharge": 2.384185791015625e-07,
+        "volume-drift": 0.0
+      },
+      "step": 2
+    },
+    "subcutoff-roof-leak": {
+      "failed_metrics": [
+        "roof-depth"
+      ],
+      "observed": {
+        "first-step-flank-depth-error": 0.0,
+        "negative-depth": 0.0,
+        "roof-depth": 2.384185791015625e-07,
+        "roof-discharge": 0.0,
+        "volume-drift": 0.0
+      },
+      "step": 2
+    }
+  },
+  "reference": {
+    "area": 1.0,
+    "cells": 192,
+    "east": [
+      73,
+      89,
+      105,
+      121
+    ],
+    "first_flank_depths": {
+      "70": 0.26663171811622116,
+      "73": 0.23336828188377887,
+      "86": 0.26663171811622116,
+      "89": 0.23336828188377887,
+      "102": 0.26663171811622116,
+      "105": 0.23336828188377887,
+      "118": 0.26663171811622116,
+      "121": 0.23336828188377887
+    },
+    "first_step_s": 0.2661074898595382,
+    "floor_depth": 0.25,
+    "floor_discharge_x": 0.0625,
+    "minimum_roof_clearance": 18.0,
+    "roof": [
+      71,
+      72,
+      87,
+      88,
+      103,
+      104,
+      119,
+      120
+    ],
+    "volume": 46.0,
+    "west": [
+      70,
+      86,
+      102,
+      118
+    ]
+  },
+  "scope": "exact setup and metric fixtures; no hydraulic trajectory or engine verdict",
+  "threshold_candidates": {
+    "first-step-flank-depth-error": 1e-14,
+    "negative-depth": 0.0,
+    "roof-depth": 0.0,
+    "roof-discharge": 0.0,
+    "volume-drift": 1e-13
+  }
+}

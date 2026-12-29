@@ -19,3 +19,23 @@ verifiable. Use these English accounts to interpret them.
 | What did the independent agents accept? | [Starting equations](scheme-review/README.md) and [validation tooling](tooling-review/README.md) |
 | Can thresholds be frozen? | [Draft invariants and A02 dry mask](corpus-review/README.md), [order analysis](order-review/README.md) and [TELEMAC on the same spacing](equal-grid/README.md) |
 | What measured data can be retrieved? | [Córdoba, Liège and VAMONOS](measurements/README.md) with separate steady and transient records |
+| How can the draft inputs be replayed? | [L07 random beds and L08 final state bytes](reproducibility/README.md) |
+| What do the supplemental cases test? | [Isolated raised building](isolated-building/README.md) and [manufactured steady vortex pair](manufactured/README.md) |
+| Is the A12 candidate supported on its actual grids? | [Conditional finite-grid proof](order-certificate/README.md) for identical rows and specified arithmetic |
+| Do orders transfer from a smooth wave to a shock? | [Wet shock](wet-shock/README.md) and [the dry-front cutoff](ritter-tail/README.md) require distinct arguments |
+
+## Replaying the original 26-case audit
+
+The original corpus review deliberately checks the exact inventory, case files,
+bibliography and manifest, including their recorded hashes. To reproduce it
+after the supplemental drafts and data registrations, check the original tree.
+
+```sh
+mkdir -p .work
+baseline=$(mktemp -d .work/corpus-baseline.XXXXXX)
+git archive 79d2d4cf0688c93a1e3a948d4bf61265fa77de18 | tar -x -C "$baseline"
+python3 -B "$baseline/validation/reports/gates/r0/corpus-review/verify.py"
+```
+
+Run `scripts/check_cases.sh --tests` for the current inventory. The new
+records are drafts. No archived digest, case verdict or limit has been replaced.

@@ -1,0 +1,57 @@
+{
+  "case_sha256": "8378343bc526a914bc9becac62339e4ed5ae3b29d4542b604098461073fa0969",
+  "front_m": [
+    "7.65766815084201210359747427",
+    "7.65766815084201210359747428"
+  ],
+  "left_m": "7.6",
+  "mass_per_width_m2": [
+    "0.00000002011281250187210145",
+    "0.00000002011281250187210146"
+  ],
+  "integrated_discharge_m3_s": [
+    "0.00000000881220780957916623",
+    "0.00000000881220780957916624"
+  ],
+  "grids": [
+    {
+      "N": 200,
+      "positive_inactive_cells": 2,
+      "csv_max_abs_depth_gap_upper_m": "0.00000000000000000000129648",
+      "csv_max_abs_discharge_gap_upper_m2_s": "0.00000000000000000000057752",
+      "joint_error_lower_m2": "0.00000001989460077652031870"
+    },
+    {
+      "N": 400,
+      "positive_inactive_cells": 3,
+      "csv_max_abs_depth_gap_upper_m": "0.00000000000000000001996225",
+      "csv_max_abs_discharge_gap_upper_m2_s": "0.00000000000000000000864095",
+      "joint_error_lower_m2": "0.00000001217725810217144037"
+    },
+    {
+      "N": 800,
+      "positive_inactive_cells": 5,
+      "csv_max_abs_depth_gap_upper_m": "0.00000000000000000003348834",
+      "csv_max_abs_discharge_gap_upper_m2_s": "0.00000000000000000001450251",
+      "joint_error_lower_m2": "0.00000001163327574441264096"
+    },
+    {
+      "N": 1600,
+      "positive_inactive_cells": 10,
+      "csv_max_abs_depth_gap_upper_m": "0.00000000000000000001346465",
+      "csv_max_abs_discharge_gap_upper_m2_s": "0.00000000000000000000584917",
+      "joint_error_lower_m2": "0.00000001095570585877231727"
+    },
+    {
+      "N": 3200,
+      "positive_inactive_cells": 19,
+      "csv_max_abs_depth_gap_upper_m": "0.00000000000000000002820879",
+      "csv_max_abs_discharge_gap_upper_m2_s": "0.00000000000000000001232496",
+      "joint_error_lower_m2": "0.00000001095570585877225153"
+    }
+  ],
+  "rejected": [
+    "zero discharge in tip cell on each grid",
+    "center sampling at N=200"
+  ]
+}

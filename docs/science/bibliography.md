@@ -472,6 +472,24 @@ See `docs/science/couplages-etat-de-l-art.md` for detailed findings with the sam
 - **Status**: cross-checked derivation. The independent reviewer (another model provider) derived each solution again from the equations, compared it with the module and substituted it back into the equations, with a negative control (`validation/references/residuals/`, 29 December 2026).
 - **Use in HydroFlow**: References for cases `a09`, `a10`, `a12` and `l04`.
 
+#### `projet2026vortex`
+
+- **Reference**: Original synthetic construction of a steady pair of vortices. The prescribed velocity fixes a balancing bed, without extra forcing. See the [manufactured reference](../../validation/reports/gates/r0/manufactured/README.md).
+- **Status**: cross-checked derivation by same-author symbolic substitution with altered inputs. A separate reviewer checked the acceleration and first cell means. This checks the continuous equations. It supplies no minimum convergence order.
+- **Use in HydroFlow**: Supplemental manufactured solution for L10. Physical representativeness and numerical thresholds are outside this derivation.
+
+#### `projet2026strip`
+
+- **Reference**: Original [finite-grid certificate for A12](../../validation/reports/gates/r0/order-certificate/README.md), including the arithmetic assumptions and independent analytical integration.
+- **Status**: cross-checked derivation. One agent derived and evaluated the intervals, a second reviewed the proof and the coordinator reproduced the recorded endpoints. All used one provider. Check the actual implementation against these assumptions before relying on the result.
+- **Use in HydroFlow**: Conditional evidence for the historical first-order configuration candidate on the three fixed grids of the simple wave. The proof does not transfer to shocks or the manufactured vortex.
+
+#### `projet2026shock`
+
+- **Reference**: [Wet-bed grid enclosures](../../validation/reports/gates/r0/wet-shock/README.md) using the exact Stoker reference from `delestre2013swashes` and the interval construction of `projet2026strip`.
+- **Status**: cross-checked derivation. The reviewer identified a missing range in the rounding allowance and checked its correction. The program encloses the orders separately on four grid pairs. This evidence depends on the specified arithmetic, active flow and symmetry.
+- **Use in HydroFlow**: L01 Stoker research. The [Ritter tail calculation](../../validation/reports/gates/r0/ritter-tail/README.md) addresses a different, combined error and leaves the dry front depth order open.
+
 #### `projet2026oracle`
 
 - **Reference**: The independent reviewer's oracle, written first in 1D and then in 2D from the papers (`audusse2004hydrostatic`, `chen2017reconstruction`, `xia2017srm`, `delestre2013swashes`) without reading the model sheet or the engine. Outputs include `validation/reports/gates/r0/schema-2d/` and the error levels underlying the corpus thresholds.

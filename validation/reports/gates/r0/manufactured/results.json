@@ -1,0 +1,74 @@
+{
+  "sympy": "1.14.0",
+  "case_sha256": "2b5e21fd7be1e2942402e43f1cacd8217a1157a65e28d99f5203d300d7fae1cc",
+  "reference_sha256": "c63b4797a988f36400abe7639e8223c01d309ae74947cbcd425223a63133b236",
+  "identities": {
+    "altered_residuals_at_L_over_6_L_over_12": {
+      "flat_bed": [
+        "0",
+        "sqrt(3)*H*U**2*k/4",
+        "sqrt(3)*H*U**2*k/8"
+      ],
+      "reversed_bed": [
+        "0",
+        "sqrt(3)*H*U**2*k/2",
+        "sqrt(3)*H*U**2*k/4"
+      ],
+      "missing_mixed_flux": [
+        "0",
+        "sqrt(3)*H*U**2*k/8",
+        "sqrt(3)*H*U**2*k/16"
+      ],
+      "reversed_qy": [
+        "3*H*U*k/2",
+        "sqrt(3)*H*U**2*k/4",
+        "sqrt(3)*H*U**2*k/8"
+      ]
+    },
+    "shifted_qx_at_origin": "H*U/2",
+    "conservative_residuals": [
+      "0",
+      "0",
+      "0"
+    ],
+    "wall_normal_discharges": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "projection": "both harmonics integrated exactly"
+  },
+  "samples": [
+    {
+      "N": 16,
+      "cell_0_0_h_qx_qy_z_SI": [
+        "1.00000000000000000",
+        "0.0597376914421175292",
+        "-0.0603228567241386437",
+        "-0.000382448364689478618"
+      ],
+      "mean_over_center_discharge": "0.991991541176290604"
+    },
+    {
+      "N": 32,
+      "cell_0_0_h_qx_qy_z_SI": [
+        "1.00000000000000000",
+        "0.0305275101557885828",
+        "-0.0306013649394672652",
+        "-0.0000961895322699550147"
+      ],
+      "mean_over_center_discharge": "0.997993490911716838"
+    },
+    {
+      "N": 64,
+      "cell_0_0_h_qx_qy_z_SI": [
+        "1.00000000000000000",
+        "0.0153468528397521017",
+        "-0.0153561069649302895",
+        "-0.0000240836212677838572"
+      ],
+      "mean_over_center_discharge": "0.999498097679431653"
+    }
+  ]
+}
