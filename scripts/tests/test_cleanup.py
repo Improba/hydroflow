@@ -80,7 +80,11 @@ class CleanupTests(unittest.TestCase):
     def test_proof_and_symlink(self):
         (self.files / "validation").mkdir()
         (self.files.parent / "B").symlink_to(self.repo)
+        (self.work / "gate-clone").mkdir()
+        self.assertNotIn("gate-clone", self.clean("lot", "A"))
         result = self.clean("phase", "--apply")
+        self.assertIn("Conservé : .work/gate-clone (emplacement non géré", result)
+        self.assertTrue((self.work / "gate-clone").is_dir())
         self.assertIn("validation protégé", result)
         self.assertTrue((self.files / "temp").exists())
         self.assertTrue((self.files.parent / "B").is_symlink())

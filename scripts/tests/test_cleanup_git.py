@@ -133,6 +133,52 @@ class GitCleanup(unittest.TestCase):
         self.assertNotIn(self.branch, self.git("branch", cwd=self.remote))
         self.assertFalse(self.clean().removed)
 
+    def squash(self):
+        (self.tree / "apport").write_text("contenu", encoding="utf-8")
+        self.git("add", "apport", cwd=self.tree)
+        self.git("commit", "-qm", "Apport", cwd=self.tree)
+        self.git("merge", "--squash", self.branch)
+        self.git("commit", "-qm", "Apport écrasé")
+        (self.root / "suite").write_text("autre lot", encoding="utf-8")
+        self.git("add", "suite")
+        self.git("commit", "-qm", "Suite")
+        self.git("push", "origin", "main", self.branch)
+
+    def test_squash_merged(self):
+        self.squash()
+        with self.assertRaises(AssertionError):
+            self.git("merge-base", "--is-ancestor", self.branch, "main")
+        preview = self.clean(apply=False)
+        self.assertFalse(preview.skipped)
+        self.assertEqual(len(preview.removed), 1)
+        self.assertTrue(self.tree.exists())
+        self.clean()
+        self.assertFalse(self.tree.exists())
+        self.assertNotIn(self.branch, self.git("branch"))
+        self.assertNotIn(self.branch, self.git("branch", cwd=self.remote))
+        self.assertEqual((self.root / "apport").read_text(encoding="utf-8"), "contenu")
+
+    def test_squash_then_new_work(self):
+        self.squash()
+        (self.tree / "apport").write_text("travail postérieur", encoding="utf-8")
+        self.git("commit", "-qam", "Après la fusion", cwd=self.tree)
+        self.git("push", "origin", self.branch)
+        self.preserved("non prouvée")
+
+    def test_squash_then_main_rewrites(self):
+        self.squash()
+        (self.root / "apport").write_text("réécrit sur main", encoding="utf-8")
+        self.git("commit", "-qam", "Réécriture")
+        self.git("push", "origin", "main")
+        self.preserved("non prouvée")
+
+    def test_phase_reports_unmanaged_tree(self):
+        self.git("worktree", "add", "-qb", "feat/voisin", str(self.root / "voisin"))
+        report = self.clean(None, apply=False)
+        self.assertIn("hors de .work/worktrees", report.skipped["espace de travail voisin (feat/voisin)"])
+        self.assertNotIn("espace de travail voisin (feat/voisin)", self.clean("A", apply=False).skipped)
+        self.assertTrue((self.root / "voisin").exists())
+
     def test_phase_includes_remote_only(self):
         self.git("push", "origin", "main:refs/heads/lot/B", "main:refs/heads/feat/autre")
         self.git("worktree", "lock", str(self.tree))

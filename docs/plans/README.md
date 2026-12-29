@@ -32,7 +32,8 @@ D4a modèle non hydrostatique (après D6)      D4b CFD 3D : essai de recherche b
 
 | Plans | État | Niveau de détail | Affermi quand, par qui |
 |---|---|---|---|
-| [s0.md](s0.md) ; [r0.md](r0.md), [r0-essais.md](r0-essais.md), [r0-produit.md](r0-produit.md) | `prêt` | Lots prêts à exécuter : ce sont les prochaines phases | Sans objet |
+| [s0.md](archive/s0.md) | `clos` | Phase close le 29 décembre 2026, section « Clôture » remplie | Sans objet |
+| [r0.md](r0.md), [r0-essais.md](r0-essais.md), [r0-produit.md](r0-produit.md) | `actif` | Lots en cours d'exécution depuis le 29 décembre 2026 | Sans objet |
 | [d0.md](d0.md), [d1.md](d1.md), [d2.md](d2.md) | `prêt, à affermir à la porte R0` | Lots détaillés, écrits sur les valeurs par défaut de la conception ; paramètres ouverts nommés | À la porte R0, par l'agent de synthèse de R0, relu par le contradicteur |
 | [c1.md](c1.md), [d3.md](d3.md), [d5.md](d5.md), [d6.md](d6.md), [d4a.md](d4a.md), [d4b.md](d4b.md) | `esquisse` | But, périmètre, entrée, passage, lots pressentis, risques ; tout le détail est ouvert | À l'entrée de la phase, par le pilote, relu par le contradicteur |
 
@@ -42,7 +43,7 @@ Durées : S0 a une journée, R0 deux vagues d'une semaine puis trois jours de sy
 
 ## 2. Phase par phase
 
-### S0. Socle du dépôt ([plan](s0.md))
+### S0. Socle du dépôt ([plan clos](archive/s0.md))
 
 | | |
 |---|---|
