@@ -11,6 +11,8 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 The [wet-bed checks](../../validation/reports/gates/d1/wet-bed/README.md) cover six cases.
 The [shoreline checks](../../validation/reports/gates/d1/shoreline/README.md) extend coverage to dry fronts and oscillating basins.
 The [friction checks](../../validation/reports/gates/d1/friction/README.md) cover the water column and all 200 random beds.
+The [open and periodic boundary checks](../../validation/reports/gates/d1/boundaries/README.md)
+cover all 19 smoke cases.
 At D1 closeout, revisit [adaptive accuracy](../science/precision-adaptable.md)
 under Q12 using the paired D1-9 outputs. Keep the 2D reference separate
 from display choices and record which vertical effects remain unverified.

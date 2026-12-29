@@ -257,6 +257,13 @@ The project term `g h_i s` extrapolates the limited surface rise of section 5.2 
 - At uniform active depth on a plane, `s = max(0,d)`. For the corresponding extended interior face `db = 0`, both reconstructed depths equal `h_i` and `DbG = 0` in the outward frame, giving the same correction. If the boundary traces reproduce the state, the plane slope is therefore recovered at the ends of any row with at least two cells. With `g h S = g n² q²/h^(7/3)` for longitudinal downhill flow on slope `S`, the implicit Manning step restores the initial discharge for any admissible step.
 - For other profiles the one-sided closure is approximate. The [boundary trials](../../../validation/reports/gates/r0/schema-2d/bords-et-positivite/essais.md) compare it with omission of the correction, which loses the uniform-flow equilibrium, and a slope-only correction, which loses lake rest. Transient stability remains unproven by these trials.
 
+The [boundary checks](../../../validation/reports/gates/d1/boundaries/README.md)
+cover both orientations, all three bump regimes, friction, a steep bed
+and the shifted periodic seam. When bed, roughness and the complete
+state repeat bitwise along a wall-bounded axis, the CPU solver can reuse
+identical face evaluations. Both walls, every open face and each cell
+budget are evaluated separately. It stops reuse on any loss of symmetry.
+
 ## 7. Diagnostics
 
 | Diagnostic | Definition and interpretation |
