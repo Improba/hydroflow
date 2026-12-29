@@ -30,3 +30,4 @@ Cargo.lock	dependency lock
 docs/contracts/openapi.json	generated code
 front/package-lock.json	dependency lock
 front/src/generated/openapi.ts	generated code
+validation/reports/gates/d1/giro3d/package-lock.json	dependency lock

@@ -1,29 +1,25 @@
 # Studio renderer
 
-**Status** Accepted for D2 (O3).
+**Status** Start D2 with Giro3D for both views, at the owner's request (O3).
 
-Use MapLibre GL JS for the georeferenced plan view and deck.gl for the hydraulic field
-layer. Make the basemap optional so the study opens with its own terrain and results offline.
-Use three.js for scenes that have only local coordinates. Treat relief as a separate
-experiment for F-STU-008. The plan view remains the entry point, with no automatic
-switch to relief.
+Mount the map in React. Open in a top-down orthographic Plan with an optional
+basemap. Let the user switch to Relief and back without changing time, probe,
+model or archive. Relief drapes a 2D result over terrain. Keep a lightweight
+local Plan when WebGL is unavailable and keep charts and the timeline usable.
 
-The [E1 bench](../../../validation/reports/gates/r0/renderer/README.md) compares the
-three candidates with the same archived Reyran frames, camera path and application
-selection logic. MapLibre and deck.gl offer the geographic context required by the
-studio. three.js works in metres directly. The candidates had similar frame intervals
-on the tested scene. Revisit CesiumJS if a later phase requires a globe or tiled 3D terrain.
+The [Giro3D trial](../../../validation/reports/gates/d1/giro3d/README.md)
+uses the archived Reyran extract offline in Lambert-93. Use CPU ray intersections
+for selection. GPU picking returned neighbouring cells at this scale.
+Resolve values from the original grid, never from colours or the rendered mesh.
+Keep time, palettes, masks, probes and sections independent of React and Giro3D.
+Distinguish dry and missing cells. Label any future interpolation.
 
-Keep the archive clock, palette, masks, probes and sections independent of the renderer
-and interface framework. Each renderer projects and unprojects display coordinates.
-Resolve the cell in the study grid and read the archived value for curves and section
-samples. Distinguish dry and missing cells and label any future time interpolation.
+Before production integration, review the dependency graph and notices, measure
+startup and frame times at demonstrator scale, and verify registration at actual
+grid edges, local coordinates, optional basemaps and fallback behaviour.
+Windows, the full Tauri shell and production performance remain unverified.
 
-The Reyran fixture is unvalidated and the georeferenced adapters approximate the grid
-around its centre. Before D2, verify registration and cell selection against independent
-control points and actual grid edges. Test the optional basemap and the local synthetic
-example in the studio, then measure at demonstrator scale. Relief has its own visual
-witness and needs a separate performance assessment if approved.
-
-Both finalists rendered in WebKitGTK. The full Tauri shell and Windows installers remain
-to be checked. Windows performance also remains unmeasured.
+The [earlier E1 comparison](../../../validation/reports/gates/r0/renderer/README.md)
+covered MapLibre GL JS with deck.gl, three.js and CesiumJS. Keep the first two
+approaches as alternatives if the new candidate fails the D2 checks.
+E1 timings do not transfer to Giro3D.

@@ -58,14 +58,14 @@ precedence over phase plans. The conventions govern the rules summarised in the 
 - [CI budgets](architecture/adr/budgets-ci.md)
 - [Reyran vertical slice](architecture/adr/fil-vertical.md) and [first display](../validation/reports/gates/r0/affichage/README.md)
 - [GPU computing](architecture/adr/calcul-gpu.md), research
-- [User interface framework](architecture/adr/cadre-interface.md), proposed
+- [React interface](architecture/adr/cadre-interface.md), adopted
 - [GazFlow reuse inventory](architecture/reuse.md)
 - [Raster reader](architecture/adr/lecture-rasters.md), proposed
 - [Field format](architecture/adr/format-champs.md), proposed
 - [Contract pipeline](architecture/adr/chaine-contrats.md), proposed
 - [0010. 2D numerical scheme](architecture/adr/0010-schema-2d.md), proposed
 - [0011. Independent reference solver](architecture/adr/0011-code-tiers-oracle.md), proposed
-- [Studio renderer](architecture/adr/renderer.md), trial
+- [Giro3D for Plan and Relief](architecture/adr/renderer.md), D2 candidate
 - [Static Linux binary](architecture/adr/static-binary.md), trial
 - [Time series charts](architecture/adr/charts.md), trial
 
