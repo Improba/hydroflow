@@ -10,7 +10,7 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 R0 is active. The [scientific gate](r0.md#13-closeout) is open. S0 closed in
 [PR 2](https://github.com/Improba/hydroflow/pull/2). See its [evidence](archive/s0.md#12-closeout).
 [PR 13](https://github.com/Improba/hydroflow/pull/13) integrated the initial studies,
-including PRs 5 and 9 through 12. The plans and follow-ups in PRs 14 through 18
+including PRs 5 and 9 through 12. The plans and follow-ups in PRs 14 through 19
 are also on main. Completed studies may have negative results or limited scope.
 D0 requires a separate gate decision.
 
@@ -44,6 +44,8 @@ See the [plan](r0.md), [technical trials](r0-essais.md) and [product work](r0-pr
 | R-D3 | Detailed interactive mockups and review | 2 | complete | [13](https://github.com/Improba/hydroflow/pull/13) | [Plan and Relief on the Reyran](../../validation/reports/gates/r0/field/README.md), [review](../../validation/reports/gates/r0/usage/README.md) and [probe correction](../../validation/reports/gates/r0/probe-review/README.md), bridge finding closed, real masks required for D2 |
 | R-D2 | Review the public mission fixtures and boundaries | Follow-up | complete | [18](https://github.com/Improba/hydroflow/pull/18) | [Independent audit](../../validation/reports/gates/r0/usage-audit/README.md). [Fixture controls](../../validation/reports/gates/r0/fixture-controls/README.md). Live D2 study checks outstanding |
 | R-SYN | Decision record and plan refinement | Synthesis | complete | [14](https://github.com/Improba/hydroflow/pull/14) | [Decisions and evidence gaps](r0.md#13-closeout). Gate open |
+| R-B2 | Test conditional orders and verify measurement coverage | Follow-up | complete | [19](https://github.com/Improba/hydroflow/pull/19) | [Follow-up reports](../../validation/reports/gates/r0/README.md#follow-up-evidence). Limited to the recorded configurations |
+| R-B2 | Register Liège and VAMONOS, test ten-period references | Follow-up | in progress | `feat/measurement-inputs` | [Source registration](../data/sources.md), [ten-period replay](../../validation/reports/gates/r0/ten-periods/README.md). Qualification remains open |
 
 ## Later phases
 
