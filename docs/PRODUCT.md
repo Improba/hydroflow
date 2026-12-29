@@ -3,7 +3,7 @@
 Ce document dit **quoi** est HydroFlow : toutes ses fonctionnalités, livrées ou à venir, avec leur statut. C'est la référence absolue du produit. `README.md` explique pourquoi et pour qui, `AGENTS.md` dit comment travailler dans le dépôt, et le reste de `docs/` porte le détail.
 
 - **Emplacement :** `docs/PRODUCT.md`.
-- **Dernière mise à jour :** 29 décembre 2026 (ajout du cap, section 1.5, et des personas).
+- **Dernière mise à jour :** 29 décembre 2026 (ajout des vagues et du modèle à précision adaptable).
 - **État du produit :** rien n'est encore développé. Ce document décrit le produit visé jusqu'à la version alpha.
 - **Nom :** « HydroFlow » est un nom de travail, à vérifier avant toute démonstration externe.
 
@@ -61,6 +61,17 @@ Cette section dit jusqu'où le produit doit aller. Elle donne une direction, pas
 
 En clair : la vitesse des meilleurs codes publiés, une preuve que chacun peut refaire chez soi, et le chemin le plus court entre le terrain et la comparaison. Un effet visuel sans calcul à la hauteur ne compte pas : le cap commence par le code de calcul.
 
+**L'ambition scientifique.** Un seul modèle mathématique qui suit l'écoulement à grande et à petite échelle, avec une précision adaptable. L'utilisateur choisit une précision plutôt qu'un modèle 1D, 2D ou 3D. L'outil propose alors les zones à affiner, les montre et les justifie ; l'ingénieur les valide ou les corrige. L'erreur estimée est affichée, avec le domaine où cette estimation est fiable. Après un choc, comme un front de rupture, l'erreur ne se garantit pas : le produit le dit au lieu de l'afficher comme acquise. C'est une cible, pas un acquis : sa faisabilité est étudiée en R0, et le premier solveur reste le 2D. Les paliers ci-dessous ne l'attendent pas, et aucun choix fait pour eux ne doit la fermer.
+
+**Les vagues.** Le produit doit savoir calculer une vague, sous trois formes. Les trois font partie de la cible ; elles arrivent l'une après l'autre. L'étude peut changer le moyen, pas l'intention.
+
+| Vague | Exemples | Moyen envisagé | Quand | Lignes |
+|---|---|---|---|---|
+| Longue | Onde de rupture d'un ouvrage, crue rapide, submersion par un tsunami | Modèle 2D | Dès le premier solveur | F-2D-008 |
+| Courte | Houle, vague d'impulsion dans une retenue, intumescence et mascaret ondulé dans un canal | Modèle en couches, non hydrostatique. Le produit calcule la propagation de la vague ; sa création par un glissement de terrain demande un fond mobile, aujourd'hui hors périmètre | Palier 3 | F-LOC-006, F-LOC-008 |
+| Qui déferle ou qui frappe | Déferlement, impact sur un ouvrage, efforts subis | 3D local | Palier 4, le plus lointain | F-LOC-007 |
+| F-LOC-008 | Calculer une intumescence ou un mascaret ondulé dans un canal. | à l'étude | D4a | Interface, CLI, API, MCP | | |
+
 **Les objectifs mesurables.**
 
 | N° | Objectif | Cible | Mesure |
@@ -68,8 +79,9 @@ En clair : la vitesse des meilleurs codes publiés, une preuve que chacun peut r
 | CAP-1 | Vitesse et taille | Dix millions de mailles et une crue de 24 heures en moins de 15 minutes sur une station à une carte graphique ; un million de mailles en moins d'une heure sur un portable sans carte graphique ; cent millions de mailles en une nuit sur une seule machine | Rapport de mesure versionné |
 | CAP-2 | Justesse prouvée | Tous les cas applicables des corpus publics retenus réussis avec des seuils fixés d'avance, dont au moins deux cas réels avec mesures ; toute la validation rejouée par l'utilisateur en une commande | Matrice de validation, échecs conservés |
 | CAP-3 | Du terrain au résultat | D'une zone tracée sur la carte à la comparaison de deux variantes en moins de 30 minutes, dont moins de 10 minutes de gestes, sans manuel | Parcours chronométré sur la machine de référence |
-| CAP-4 | Plusieurs échelles | Dans la même étude, un zoom local au moins quatre fois plus fin, alimenté par le calcul d'ensemble, avec le bilan du transfert ; une étude locale confrontée à des mesures de laboratoire publiées | Bilan de transfert, erreur chiffrée |
+| CAP-4 | Plusieurs échelles | Dans la même étude, un zoom local au moins quatre fois plus fin, alimenté par le calcul d'ensemble, avec le bilan du transfert ; une étude locale confrontée à des mesures de laboratoire publiées. C'est le premier pas vers le modèle à précision adaptable | Bilan de transfert, erreur chiffrée |
 | CAP-5 | Étude menée par un agent | À partir d'une zone, de conditions et d'une question : au moins vingt variantes préparées, calculées et comparées, et une synthèse dont chaque chiffre renvoie à un dossier de calcul | Rejeu par un tiers, contrôle de l'origine de chaque chiffre |
+| CAP-6 | Précision choisie | L'utilisateur fixe une précision ; l'outil propose où affiner, à grande comme à petite échelle, l'ingénieur valide, et le calcul affiche l'erreur estimée, avec son domaine de fiabilité. Cible chiffrée à fixer à la porte R0, d'après l'étude de faisabilité | Erreur estimée confrontée à l'erreur réelle, sur des cas à solution connue, écoulements lisses et écoulements avec choc séparés |
 
 D'où viennent ces cibles. Dix millions de mailles en un quart d'heure, c'est le niveau qu'un code de recherche publie fin 2026 sur une carte graphique : la cible est la parité avec l'état de l'art, pas un dépassement. Les autres seuils (portable, cent millions de mailles, quatre fois plus fin, vingt variantes, trente minutes) sont des propositions : ils seront confirmés ou corrigés par une mesure sur le premier solveur, puis par l'essai sur carte graphique.
 
@@ -77,11 +89,11 @@ D'où viennent ces cibles. Dix millions de mailles en un quart d'heure, c'est le
 
 | Palier | Ce que vit l'utilisateur | Objectifs servis |
 |---|---|---|
-| Premier démonstrateur | Une étude sur un terrain réel, prouvée et rejouable | CAP-2 en partie, CAP-3 sur un exemple |
+| Premier démonstrateur | Une étude sur un terrain réel, prouvée et rejouable, dont une vague longue (onde de rupture) | CAP-2 en partie, CAP-3 sur un exemple |
 | 1. La vallée au mètre | Un calcul dix fois plus grand en quelques minutes, sur son terrain, avec ses ouvrages et son terrain modifié, face aux mesures | CAP-1, CAP-2, CAP-3 |
 | 2. Cent variantes dans la nuit | Une étude menée par un agent, une campagne lue comme un tout, une synthèse qui renvoie à ses calculs | CAP-5 |
-| 3. Le zoom local prouvé | Une zone plus fine dans la même étude, puis une étude locale confrontée à des mesures de laboratoire | CAP-4 |
-| Horizon : l'ouvrage en 3D | Un cas d'ouvrage borné (évacuateur, écoulement sous vanne) calculé en 3D complet et confronté à des mesures, avec un statut de recherche | Aucun objectif chiffré tant que le palier 3 n'est pas atteint |
+| 3. Le zoom local prouvé | Une zone plus fine dans la même étude, puis une étude locale confrontée à des mesures de laboratoire, dont la propagation d'une vague courte (houle, vague d'impulsion, intumescence) | CAP-4, CAP-6 selon l'étude de faisabilité |
+| 4. La vague sur l'ouvrage | Une vague qui déferle ou qui frappe un ouvrage, un évacuateur, un écoulement sous vanne, calculés en 3D local et confrontés à des mesures. C'est le palier le plus lointain : il commence par un essai borné, et son statut de recherche reste affiché tant qu'il n'est pas prouvé | Aucun objectif chiffré tant que le palier 3 n'est pas atteint |
 
 **Ce que le cap ne change pas.** Les cinq constantes et le hors périmètre restent entiers. Le cap ne fait entrer aucune ligne en `prévu` par lui-même : il aide à choisir, à chaque porte de phase, les lignes `à l'étude` à engager. Une idée qui ne sert aucun objectif CAP et ne sert pas le parcours principal reste `à l'étude` ou est écartée.
 
@@ -92,7 +104,7 @@ Cinq invariants. Une idée qui en casse un est refusée ou repensée.
 1. **Un seul moteur, un seul fichier d'étude.** L'interface, la CLI, l'API et le MCP appellent le même calcul avec le même contrat. La même étude donne les mêmes résultats partout.
 2. **Les chiffres viennent du calcul.** Un agent IA peut préparer, lancer et lire une étude. Il ne produit jamais un résultat hydraulique à la place du moteur.
 3. **Tout résultat dit d'où il vient et ce qui le prouve.** Données, hypothèses, version du moteur, cas de validation et limites sont attachés au résultat. Un résultat partiel ou invalide n'est jamais montré comme un résultat valide.
-4. **L'outil ne décide pas à la place de l'ingénieur.** Rien n'est prérempli sans le dire. Les valeurs par défaut sont visibles, justifiées et modifiables. Aucune donnée n'est corrigée en silence, aucune physique n'est changée automatiquement.
+4. **L'outil ne décide pas à la place de l'ingénieur.** Rien n'est prérempli sans le dire. Les valeurs par défaut sont visibles, justifiées et modifiables. Aucune donnée n'est corrigée en silence, aucune physique n'est changée à son insu : quand le calcul adapte sa précision, c'est à sa demande, sur une proposition qu'il a vue et validée.
 5. **Le moteur est indépendant et fonctionne en local.** Aucun logiciel hydraulique tiers, aucun compte et aucun service externe ne sont nécessaires pour calculer.
 
 ## 3. Lire le catalogue
@@ -176,6 +188,7 @@ Le modèle 2D calcule l'eau sur un terrain en supposant la pression hydrostatiqu
 | F-2D-005 | Représenter des ouvrages par des lois (seuils, vannes, ponts). | à l'étude | D5 | Interface, CLI | | |
 | F-2D-006 | Calculer une zone locale plus fine dans la même étude (blocs emboîtés), alimentée par le calcul d'ensemble, avec le bilan du transfert. | à l'étude | D3 | Interface, CLI | | |
 | F-2D-007 | Utiliser un maillage non structuré ou adaptatif. | à l'étude | non placée | Interface, CLI | | |
+| F-2D-008 | Calculer une vague longue : onde de rupture d'un ouvrage, crue rapide, submersion par un tsunami, avec son front, son temps d'arrivée et sa hauteur maximale (interface en D2). | prévu | D1 | Interface, CLI, API, MCP | Ruptures de barrage sur fond mouillé et sur fond sec réussies ; un cas avec mesures conservé, réussi ou non | `docs/science/models/` |
 
 ### 4.3. Modèle 1D et emboîtement
 
@@ -185,11 +198,11 @@ Le modèle 2D calcule l'eau sur un terrain en supposant la pression hydrostatiqu
 | F-1D-002 | Emboîter un bief 1D et une zone 2D dans un seul sens : un calcul fournit les conditions de bord de l'autre, avec un contrôle de validité de l'interface et un bilan du transfert. | à l'étude | D3 | Interface, CLI, API, MCP | | |
 | F-1D-003 | Calculer un réseau de biefs avec confluences. | à l'étude | non placée | Interface, CLI | | |
 | F-1D-004 | Coupler deux modèles dans les deux sens, avec des échanges à chaque pas de temps. | écarté | aucune | | | Section 5 |
-| F-1D-005 | Laisser l'outil choisir seul le niveau de modèle, ou basculer d'une physique à l'autre. | écarté | aucune | | | Section 5 |
+| F-1D-005 | Laisser l'outil changer de modèle ou de physique à l'insu de l'ingénieur. | écarté | aucune | | | Section 5 |
 
 ### 4.4. Modèles locaux
 
-Deux chantiers distincts, à ne pas confondre : un modèle en couches qui prolonge le 2D (D4a), et une CFD 3D complète, limitée à un essai de recherche borné (D4b). Aucun ne démarre avant que le modèle 2D ait passé ses preuves.
+Deux chantiers distincts, à ne pas confondre : un modèle en couches qui prolonge le 2D (D4a), et un calcul 3D local, qui commence par un essai de recherche borné (D4b). Aucun ne démarre avant que le modèle 2D ait passé ses preuves. Les vagues courtes relèvent du premier, les vagues qui déferlent ou frappent un ouvrage du second.
 
 | Identifiant | Fonctionnalité | Statut | Phase | Surfaces | Preuve | Détail |
 |---|---|---|---|---|---|---|
@@ -198,6 +211,8 @@ Deux chantiers distincts, à ne pas confondre : un modèle en couches qui prolon
 | F-LOC-003 | Alimenter une étude locale par les résultats d'un calcul 2D, dans un seul sens. | à l'étude | D4a | Interface, CLI | | |
 | F-LOC-004 | Calculer en 3D complet un cas borné (jet, nappe décollée, écoulement sous vanne), avec un statut de recherche affiché sur chaque résultat. | à l'étude | D4b | CLI | | |
 | F-LOC-005 | Offrir une CFD 3D généraliste, à parité avec les suites industrielles. | écarté | aucune | | | Section 5 |
+| F-LOC-006 | Calculer la propagation d'une vague courte, que le modèle 2D ne sait pas porter : houle, vague d'impulsion dans une retenue. La vague est donnée au départ : sa création par un glissement de terrain n'est pas calculée (section 5). | à l'étude | D4a | Interface, CLI, API, MCP | | |
+| F-LOC-007 | Calculer en 3D local une vague qui déferle ou qui frappe un ouvrage, avec les efforts qu'il subit. | à l'étude | D4b | CLI | | |
 
 ### 4.5. Exécution et campagnes
 
@@ -311,6 +326,14 @@ Le MCP est la surface par laquelle un agent IA utilise HydroFlow. Il offre les m
 | F-DIS-006 | Ouvrir un service public en ligne, avec inscription, facturation ou place de marché. | écarté | aucune | | | Section 5 |
 | F-DIS-007 | Travailler à plusieurs en même temps sur une même étude. | écarté | aucune | | | Section 5 |
 
+### 4.13. Modèle à précision adaptable
+
+C'est l'ambition scientifique du cap (section 1.5) : un seul modèle, de la grande à la petite échelle. Sa faisabilité est étudiée en R0. Tant qu'elle n'est pas établie, cette ligne ne se développe pas, et les modèles des domaines 4.2 à 4.4 restent le chemin du produit.
+
+| Identifiant | Fonctionnalité | Statut | Phase | Surfaces | Preuve | Détail |
+|---|---|---|---|---|---|---|
+| F-ADP-001 | Choisir une précision plutôt qu'un modèle : un seul modèle suit l'écoulement à grande et à petite échelle ; l'outil propose les zones à affiner, les montre et les justifie, l'ingénieur valide ou corrige, et l'erreur estimée est affichée avec son domaine de fiabilité. | à l'étude | non placée | Interface, CLI, API, MCP | | |
+
 ## 5. Hors périmètre
 
 Ces refus sont explicites, pour qu'aucun agent ne les rouvre par inadvertance. Tous sont datés du 29 décembre 2026. Un refus ne se lève que par décision du porteur, qui change alors la ligne et sa date.
@@ -321,7 +344,7 @@ Ces refus sont explicites, pour qu'aucun agent ne les rouvre par inadvertance. T
 |---|---|---|
 | Ajustement automatique des données ou des paramètres | F-PRJ-012 | L'outil ne décide pas à la place de l'ingénieur (constante 4). Un calage silencieux fausse la preuve. Une correction faite à la main et documentée reste possible. |
 | Couplage dans les deux sens | F-1D-004 | L'emboîtement à sens unique doit d'abord être prouvé. Conservation et stabilité à l'interface sont un sujet scientifique à part entière. |
-| Choix automatique du niveau de modèle | F-1D-005 | Sujet de recherche ouvert, gardé comme vision. Aucune physique non qualifiée ne s'active seule. |
+| Changement de modèle ou de physique à l'insu de l'ingénieur | F-1D-005 | Aucune physique non qualifiée ne s'active seule, et l'outil ne raffine pas de lui-même. Ce qui reste permis et visé : une précision choisie par l'ingénieur, des zones à affiner proposées, montrées et justifiées, qu'il valide ou corrige (F-ADP-001). |
 | CFD 3D généraliste | F-LOC-005 | Chantier d'une tout autre ampleur, qui absorberait le projet. Seul un cas borné, en recherche, est à l'étude (F-LOC-004). |
 | Ordonnanceur de calcul maison | F-EXE-011 | Les ordonnanceurs des centres de calcul rendent déjà ce service. |
 | Eau photoréaliste | F-STU-011 | Une eau photoréaliste n'est pas un calcul hydraulique. Le rendu ne doit pas suggérer une finesse qui n'a pas été calculée. |
@@ -338,6 +361,7 @@ Ces refus sont explicites, pour qu'aucun agent ne les rouvre par inadvertance. T
 | Réseaux en charge et coups de bélier | Physique distincte de la surface libre. |
 | Écoulements souterrains | Physique distincte. |
 | Transport de sédiments et évolution du lit | Physique supplémentaire, qui demanderait ses propres preuves. |
+| Fond mobile pendant le calcul, dont la création d'une vague par un glissement de terrain | Le fond est fixe pendant un calcul. La vague d'impulsion se calcule à partir d'une vague donnée au départ (F-LOC-006). |
 | Qualité et chimie de l'eau | Physique supplémentaire, qui demanderait ses propres preuves. |
 | Cavitation, aérodynamique, interaction avancée entre fluide et structure | Hors du domaine initial : eau liquide, incompressible, à surface libre. |
 | Pilotage en temps réel, décisions de sûreté, qualification réglementaire | Le produit sert des études hors ligne et n'est pas validé pour ces usages. |
@@ -362,6 +386,8 @@ Aucune de ces questions ne bloque le travail : chacune a une valeur par défaut 
 | Q9 | Essai sur un cluster réel. Par défaut : preuve sur un ordonnanceur local, cluster réel sur décision du porteur. | F-EXE-007 | Sans échéance |
 | Q10 | Systèmes pris en charge par l'application de bureau et signature des installateurs. | F-DIS-003, F-DIS-004 | Avant D6 |
 | Q11 | Licence, dépôt public ou privé, nom public du produit. | Tout le produit | Avant toute démonstration externe |
+| Q12 | Modèle unique à précision adaptable : faisabilité, famille mathématique, et ce qu'il changerait à l'ordre des phases. | F-ADP-001, domaines 4.2 à 4.4, CAP-6 | Porte R0, d'après l'étude du fil science |
+| Q13 | Vagues : moyen retenu pour les vagues courtes et pour les vagues qui déferlent, cas de validation de chacune, et place du fond mobile si la création d'une vague d'impulsion doit un jour être calculée. | F-2D-008, F-LOC-006 à F-LOC-008 | Porte R0 pour les vagues longues ; entrée de D4a et de D4b pour les autres |
 
 ## 7. Règles de tenue
 

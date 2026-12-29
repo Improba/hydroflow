@@ -3,7 +3,7 @@
 | Élément | Valeur |
 |---|---|
 | Phase | R0, consolidation : essais E0 à E7 |
-| État du plan | `prêt` |
+| État du plan | `actif` |
 | Date | 29 décembre 2026 |
 | Plafond (V2) | Deux jours par essai. À l'échéance, le choix le plus simple est retenu et la question est rouverte plus tard |
 | Plan principal | [r0.md](r0.md) : but, conditions d'entrée, vagues, porte, nettoyage de phase et clôture |

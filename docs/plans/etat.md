@@ -5,25 +5,14 @@
 
 ## Phase en cours
 
-Aucune : l'exécution n'est pas encore lancée. Le cadrage est terminé (guide, plans, référence du produit). La première phase à lancer est S0.
-
-## S0, socle du dépôt ([plan](s0.md))
-
-| Lot | Titre | État | PR | Preuve |
-|---|---|---|---|---|
-| S0-5 | Relevé des accès, du second fournisseur et de la machine de référence | à faire | | |
-| S0-1 | Contrôle de la référence du produit et index | à faire | | |
-| S0-2 | Contrôles et job `hygiene` | à faire | | |
-| S0-3 | Fichiers de tête et règles écrites | à faire | | |
-| S0-4 | Script de nettoyage et étiquette du projet | à faire | | |
-
-Les lots sont listés dans l'ordre où ils s'exécutent : S0-5 passe en premier, puis S0-1, puis S0-2, puis S0-3 et S0-4.
+R0, consolidation, vague 1. S0 est close : les cinq lots et leurs preuves figurent dans la
+[clôture du socle](archive/s0.md#12-clôture) et la [PR n° 2](https://github.com/Improba/hydroflow/pull/2).
 
 ## R0, consolidation ([plan](r0.md), [essais](r0-essais.md), [produit](r0-produit.md))
 
 | Lot | Titre | Vague | État | PR | Preuve |
 |---|---|---|---|---|---|
-| R-C1 | Accès aux données et extrait réel | 1 | à faire | | |
+| R-C1 | Accès aux données et extrait réel | 1 | fait | [n° 6](https://github.com/Improba/hydroflow/pull/6) | [Rapport du Reyran](../../validation/reports/gates/r0/terrain-reyran.json) |
 | V | Fil vertical jetable | 1 | à faire | | |
 | R-A1 | Schéma 2D et prototype d'oracle | 1 | à faire | | |
 | R-A2 | Fiches de modèle, limites et trajectoire 3D | 1 et 2 | à faire | | |

@@ -15,7 +15,7 @@
 | [lancement.md](lancement.md) | Comment lancer et reprendre les agents, les cas d'arrêt, ce qui remonte au porteur |
 | [etat.md](etat.md) | L'avancement, une ligne par lot des phases ouvertes |
 | [decisions.md](decisions.md) | Décisions prises (T), valeurs par défaut (V), décisions réservées au porteur du projet (X), points tranchés par essai (O). Les plans y renvoient par numéro |
-| [s0.md](s0.md) | Socle du dépôt |
+| [archive/s0.md](archive/s0.md) | Socle du dépôt, plan clos |
 | [r0.md](r0.md), [r0-essais.md](r0-essais.md), [r0-produit.md](r0-produit.md) | Consolidation : science, validation, données et synthèse ; essais techniques ; produit et maquettes |
 | [d0.md](d0.md) | Fondations |
 | [d1.md](d1.md) | Solveur 2D |
@@ -52,7 +52,7 @@ D4a modèle non hydrostatique (après D6)      D4b CFD 3D : essai de recherche b
 
 | Rang | Phase | Plan | Condition d'entrée | Plafond |
 |---|---|---|---|---|
-| 1 | S0, socle du dépôt | [s0.md](s0.md) | Lancement par le porteur du projet | Une journée (V2) |
+| 1 | S0, socle du dépôt | [s0.md](archive/s0.md) | Lancement par le porteur du projet | Une journée (V2) |
 | 2 | R0, consolidation | [r0.md](r0.md) | S0 close | Deux vagues d'une semaine, puis trois jours de synthèse et de porte (V2) |
 | 3 | D0, fondations | [d0.md](d0.md) | Porte R0 passée (V12) | Ouvert, fixé à la porte R0 (O10). Repère proposé : deux semaines |
 | 4 | D1, solveur 2D | [d1.md](d1.md) | D0 close ; corpus et seuils figés | Ouvert, fixé à la porte R0 (O10). Repère proposé : trois semaines |
@@ -99,7 +99,8 @@ C'est le seul arrêt prévu : la chaîne s'arrête d'elle-même plutôt que d'av
 
 | Plan | État au 29 décembre 2026 | Affermi quand, par qui |
 |---|---|---|
-| S0, R0 | `prêt` | Sans objet |
+| S0 | `clos` le 29 décembre 2026 | Sans objet |
+| R0 | `actif` depuis le 29 décembre 2026 | Sans objet |
 | D0, D1, D2 | `prêt, à affermir à la porte R0` | À la porte R0, par l'agent de synthèse (lot R-SYN de [r0.md](r0.md)). D0 ne reçoit que les valeurs issues des essais et la charge de ses lots |
 | C1, D3, D5, D6, D4a, D4b | `esquisse` | À l'entrée de la phase, par le pilote, relu par le contradicteur |
 

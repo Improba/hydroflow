@@ -3,7 +3,7 @@
 | Élément | Valeur |
 |---|---|
 | Phase | R0, consolidation : fil R-D |
-| État du plan | `prêt` |
+| État du plan | `actif` |
 | Date | 29 décembre 2026 |
 | Plafond | Celui des deux vagues de R0. Trois itérations de revue au plus par vague |
 | Plan principal | [r0.md](r0.md) : but, conditions d'entrée, vagues, porte, nettoyage de phase et clôture |
