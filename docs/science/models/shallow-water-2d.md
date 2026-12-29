@@ -160,6 +160,10 @@ even when the multiplier alone would underflow. Inactive cells have zero
 discharge before this calculation. A zero coefficient leaves both
 components unchanged.
 
+The [friction checks](../../../validation/reports/gates/d1/friction/README.md)
+cover the sourced zone map, momentum balance and conservation on uneven
+beds. They do not validate local roughness values for a real site.
+
 ### 5.6. Time step
 
 ```text

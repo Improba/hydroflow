@@ -10,6 +10,10 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 [D1](d1.md) entered on 29 December 2026. [Runner evidence](../../validation/reports/gates/d1/runner/README.md) is archived.
 The [wet-bed checks](../../validation/reports/gates/d1/wet-bed/README.md) cover six cases.
 The [shoreline checks](../../validation/reports/gates/d1/shoreline/README.md) extend coverage to dry fronts and oscillating basins.
+The [friction checks](../../validation/reports/gates/d1/friction/README.md) cover the water column and all 200 random beds.
+At D1 closeout, revisit [adaptive accuracy](../science/precision-adaptable.md)
+under Q12 using the paired D1-9 outputs. Keep the 2D reference separate
+from display choices and record which vertical effects remain unverified.
 The [D0 closeout](archive/d0.md#13-closeout)
 records software evidence and [work item history](archive/d0.md#work-item-history).
 See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
