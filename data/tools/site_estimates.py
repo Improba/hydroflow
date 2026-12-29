@@ -189,7 +189,7 @@ def main():
             parser.error("le débit actif du fil V doit être strictement positif et fini")
         report["reference_fil_vertical"] = {
             "rapport": options.vertical_report.name, "rapport_sha256": digest(options.vertical_report),
-            "cpu": source["cpu"], "mesure": rates,
+            "cpu": source.get("cpu"), "mesure": rates,
         }
     report["moteur"].update(cells_per_second=throughput, basis=options.basis or engine["basis"])
     for site in settings["site"]:

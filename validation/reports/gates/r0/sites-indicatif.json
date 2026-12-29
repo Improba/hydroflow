@@ -1,0 +1,21 @@
+{
+  "sites": {
+    "cells": 240000,
+    "dx_m": 5,
+    "steps": 17011,
+    "dt_mean_s": 0.10581388513314914,
+    "simulated_s": 1800.0,
+    "active_fraction": 0.2816205984363059,
+    "threads": 1,
+    "million_active_updates_s": 13.321751668240024,
+    "precision": "f64",
+    "qualified": false,
+    "source": "p_shared_180s",
+    "throughput_sample_s": 180
+  },
+  "passes": [
+    9.704693465008837,
+    13.321751668240024,
+    14.101408382798173
+  ]
+}

@@ -12,7 +12,7 @@
   "data/observations/river-axes/axes.geojson": "38fdd5e6fe751d8270c369cdb27f21278444f192c0989cb940895318d76f28e0",
   "data/manifest.toml": "f75a9b2e6c052332d120d5fa0aafc488b6e55b6a13cd62b18c2e3481b2d3fe4b",
   "validation/reports/gates/r0/reyran-vallee-mer.json": "0c71f86621f4e8c7c8e8b046667ae770708398d0eeaf457f7e79bbd6a454f631",
-  "data/tools/site_estimates.py": "09cd4b30e330850de87f22024cf326ecec4c90ab27550d5161cb30b8efe4c7f6",
+  "data/tools/site_estimates.py": "77f86447884359bb07012d94385639737b551dcefe53acaad28016c57f1e2a07",
   "data/tools/reyran_terrain.py": "47402db6e69da14809b736ff01f1cfc6af7f9cfb1e47089e64c9d044691701cd"
  },
  "sites": [
@@ -149,7 +149,11 @@
       "part_mesuree": 108.1,
       "grille_entiere": 381.4
      },
-     "resultats_bruts_Go": 17.6
+     "resultats_bruts_Go": 17.6,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "part_mesuree": 787.0,
+      "grille_entiere": 2777.0
+     }
     },
     {
      "pas_m": 5,
@@ -160,7 +164,11 @@
       "part_mesuree": 6.9,
       "grille_entiere": 24.4
      },
-     "resultats_bruts_Go": 2.8
+     "resultats_bruts_Go": 2.8,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "part_mesuree": 50.4,
+      "grille_entiere": 177.7
+     }
     },
     {
      "pas_m": 10,
@@ -171,7 +179,11 @@
       "part_mesuree": 0.9,
       "grille_entiere": 3.1
      },
-     "resultats_bruts_Go": 0.7
+     "resultats_bruts_Go": 0.7,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "part_mesuree": 6.3,
+      "grille_entiere": 22.2
+     }
     }
    ]
   },
@@ -277,7 +289,11 @@
       "fond_de_vallee": 476.8,
       "grille_entiere": 9192.1
      },
-     "resultats_bruts_Go": 55.5
+     "resultats_bruts_Go": 55.5,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 3472.1,
+      "grille_entiere": 66931.7
+     }
     },
     {
      "pas_m": 5,
@@ -288,7 +304,11 @@
       "fond_de_vallee": 30.5,
       "grille_entiere": 588.3
      },
-     "resultats_bruts_Go": 8.9
+     "resultats_bruts_Go": 8.9,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 222.2,
+      "grille_entiere": 4283.6
+     }
     },
     {
      "pas_m": 10,
@@ -299,7 +319,11 @@
       "fond_de_vallee": 3.8,
       "grille_entiere": 73.5
      },
-     "resultats_bruts_Go": 2.2
+     "resultats_bruts_Go": 2.2,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 27.8,
+      "grille_entiere": 535.5
+     }
     }
    ]
   },
@@ -381,7 +405,11 @@
       "fond_de_vallee": 610.9,
       "grille_entiere": 4542.6
      },
-     "resultats_bruts_Go": 34.7
+     "resultats_bruts_Go": 34.7,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 4448.4,
+      "grille_entiere": 33076.7
+     }
     },
     {
      "pas_m": 5,
@@ -392,7 +420,11 @@
       "fond_de_vallee": 39.1,
       "grille_entiere": 290.7
      },
-     "resultats_bruts_Go": 5.5
+     "resultats_bruts_Go": 5.5,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 284.7,
+      "grille_entiere": 2116.9
+     }
     },
     {
      "pas_m": 10,
@@ -403,9 +435,32 @@
       "fond_de_vallee": 4.9,
       "grille_entiere": 36.3
      },
-     "resultats_bruts_Go": 1.4
+     "resultats_bruts_Go": 1.4,
+     "minutes_de_calcul_debit_fil_vertical": {
+      "fond_de_vallee": 35.6,
+      "grille_entiere": 264.6
+     }
     }
    ]
   }
- ]
+ ],
+ "reference_fil_vertical": {
+  "rapport": "sites-indicatif.json",
+  "rapport_sha256": "e2e2b8b77e7a85ae6acc4dbad9466ee50014e23d67b6e40ae5c559c8a48fc143",
+  "cpu": null,
+  "mesure": {
+   "cells": 240000,
+   "dx_m": 5,
+   "steps": 17011,
+   "dt_mean_s": 0.10581388513314914,
+   "simulated_s": 1800.0,
+   "active_fraction": 0.2816205984363059,
+   "threads": 1,
+   "million_active_updates_s": 13.321751668240024,
+   "precision": "f64",
+   "qualified": false,
+   "source": "p_shared_180s",
+   "throughput_sample_s": 180
+  }
+ }
 }

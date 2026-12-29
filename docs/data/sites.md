@@ -115,13 +115,19 @@ Depuis la racine, dans l’environnement de `data/tools/requirements.txt`.
 scripts/fetch_data.sh reyran-gorge reyran-vallee quimperle liane
 scripts/fetch_data.sh --check reyran-gorge reyran-vallee quimperle liane
 python data/tools/test_site_estimates.py
-python data/tools/site_estimates.py validation/reports/gates/r0/sites-comparaison.json
+python data/tools/site_estimates.py validation/reports/gates/r0/sites-comparaison.json \
+  --vertical-report validation/reports/gates/r0/sites-indicatif.json
 ```
 
-Ajouter `--vertical-report <chemin-vers-fil-vertical.json>` pour chiffrer une seconde
-fois avec le débit actif de la section `sites` du rapport du fil V. Cette comparaison
-fait varier le débit seul. Les pas de temps et parts de grille restent ceux des
-scénarios de la présente note.
+L’[extrait indicatif du fil V](../../validation/reports/gates/r0/sites-indicatif.json)
+donne le débit mesuré sur trois passes Xia `f64` sur un cœur P, pendant les 180 premières
+secondes simulées du cas de la gorge à 5 m. Le pas moyen et la fraction active de
+l’extrait proviennent du calcul complet de la gorge. La charge externe invalide la
+qualification des chronos. Le rapport de comparaison utilise la médiane de débit
+comme scénario de sensibilité. Le débit est
+le seul paramètre changé. Les pas de temps et parts de grille restent ceux des
+configurations de la présente note. Les temps extrapolés restent à confirmer par un
+calcul complet sur le schéma et la machine retenus.
 
 Le rapport conserve les empreintes des terrains vérifiés, des axes dérivés BD TOPAGE, du
 manifeste, des scripts et des diagnostics utilisés. Pour une autre mesure, renseigner à
@@ -133,7 +139,6 @@ relecture initiale.
 La première projection utilisait 74 millions de mailles traitées par seconde. Le
 diagnostic à aval sec sur poste chargé implique 32,6 millions, soit un facteur de durée
 d’environ 2,3 pour les mêmes hypothèses. Le rapport révisé indique le débit retenu pour
-ses scénarios. La mesure du fil vertical qualifie le débit sur ses propres configurations.
-Une projection GPU requiert une mesure comparable sur la configuration livrée. Il
-reste à vérifier la sensibilité du coût au découpage, aux écritures, au relief et à la
-charge.
+ses scénarios. Une projection GPU requiert une mesure comparable sur la configuration
+livrée. Il reste à vérifier la sensibilité du coût au découpage, aux écritures, au
+relief et à la charge.
