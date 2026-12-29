@@ -142,6 +142,14 @@ the verifier with the same input digest for the tests and smoke profile.
 The validation script still verifies both the executable digest binding and
 the live files before accepting a run.
 
+Full scientific `smoke` runs schedule up to four independent cases at once.
+Each hydraulic study still has one solver thread and its own temporary
+directory. Paired checks stay together on the same worker. The report
+preserves corpus order. Case durations overlap, so use elapsed wall time
+for the budget. The other scientific profiles and the negative control
+remain sequential. Allow up to 4 GiB of temporary space for concurrent
+traces, in addition to the build files.
+
 The `front` job starts without a restored npm cache. It runs a locked installation,
 checks generated types against OpenAPI, type-checks the TypeScript sources including React TSX,
 runs ESLint, checks hook order and effect dependencies with Oxlint and runs
