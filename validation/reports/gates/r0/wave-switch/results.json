@@ -1,0 +1,193 @@
+{
+  "zero_dwell": {
+    "carrier_kH": 1,
+    "hydrostatic_carrier_periods_per_dwell": 0,
+    "dwells": 1,
+    "carrier": {
+      "phase_turns": 0.0,
+      "forward_amplitude_ratio": 1.0,
+      "backward_amplitude_ratio": 2.7755575615628914e-17,
+      "energy_ratio": 1.0,
+      "downgrade_jump": -0.11920292202211757,
+      "upgrade_jump": 0.11920292202211757,
+      "forward_complex_error": 8.326672684688674e-17,
+      "budget_residual": 0.0
+    },
+    "max_abs_phase_turns": 0.0,
+    "max_forward_gain": 0.0,
+    "backward_rms_amplitude_ratio": 2.102122347441067e-17,
+    "forward_rms_complex_error": 6.712737864787685e-17,
+    "energy_ratio": 1.0,
+    "downgrade_jump": -0.11911172700704666,
+    "upgrade_jump": 0.11911172700704666,
+    "max_budget_residual": 0.0,
+    "single_dwell_bounds": {
+      "phase_turns": 0.0,
+      "backward_amplitude_ratio": 0.0,
+      "forward_gain": 0.01884623920278572
+    }
+  },
+  "long_wave": {
+    "carrier_kH": 0.25,
+    "hydrostatic_carrier_periods_per_dwell": 0.25,
+    "dwells": 1,
+    "carrier": {
+      "phase_turns": 0.0025537116848844436,
+      "forward_amplitude_ratio": 1.000052709971234,
+      "backward_amplitude_ratio": 0.010267556710771786,
+      "energy_ratio": 1.0002108454416176,
+      "downgrade_jump": -0.010162675192581738,
+      "upgrade_jump": 0.010373520634199607,
+      "forward_complex_error": 0.01604578105579488,
+      "budget_residual": 2.220446049250313e-16
+    },
+    "max_abs_phase_turns": 0.004926962050923086,
+    "max_forward_gain": 0.00010810112849268805,
+    "backward_rms_amplitude_ratio": 0.010404160424536407,
+    "forward_rms_complex_error": 0.01706970625165603,
+    "energy_ratio": 1.000216493108279,
+    "downgrade_jump": -0.010242534019926018,
+    "upgrade_jump": 0.010459027128204942,
+    "max_budget_residual": 3.3306690738754696e-16,
+    "single_dwell_bounds": {
+      "phase_turns": 0.004944165950058781,
+      "backward_amplitude_ratio": 0.015915727777338295,
+      "forward_gain": 0.00012664717558763527
+    }
+  },
+  "short_wave": {
+    "carrier_kH": 3,
+    "hydrostatic_carrier_periods_per_dwell": 0.25,
+    "dwells": 1,
+    "carrier": {
+      "phase_turns": 0.10601976743846554,
+      "forward_amplitude_ratio": 1.156135198391244,
+      "backward_amplitude_ratio": 0.5802142681451062,
+      "energy_ratio": 1.6732971939183225,
+      "downgrade_jump": -0.3341575410522116,
+      "upgrade_jump": 1.0074547349705338,
+      "forward_complex_error": 0.7202184314125456,
+      "budget_residual": 4.440892098500626e-16
+    },
+    "max_abs_phase_turns": 0.14053734850685598,
+    "max_forward_gain": 0.19630928720512886,
+    "backward_rms_amplitude_ratio": 0.5748023489955385,
+    "forward_rms_complex_error": 0.7239546235881542,
+    "energy_ratio": 1.6607954808215777,
+    "downgrade_jump": -0.33283598930763325,
+    "upgrade_jump": 0.9936314701292108,
+    "max_budget_residual": 4.440892098500626e-16,
+    "single_dwell_bounds": {
+      "phase_turns": 0.169266087877769,
+      "backward_amplitude_ratio": 0.7107253829199397,
+      "forward_gain": 0.22683762981361744
+    }
+  },
+  "carrier_cancellation": {
+    "carrier_kH": 3,
+    "hydrostatic_carrier_periods_per_dwell": 0.5,
+    "dwells": 1,
+    "carrier": {
+      "phase_turns": 0.21203953487693109,
+      "forward_amplitude_ratio": 1.0,
+      "backward_amplitude_ratio": 1.2412670766236366e-16,
+      "energy_ratio": 1.0000000000000002,
+      "downgrade_jump": -0.3341575410522116,
+      "upgrade_jump": 0.3341575410522116,
+      "forward_complex_error": 1.2359145345937523,
+      "budget_residual": 2.220446049250313e-16
+    },
+    "max_abs_phase_turns": 0.31858649256000776,
+    "max_forward_gain": 0.11918063107049304,
+    "backward_rms_amplitude_ratio": 0.16608464482777294,
+    "forward_rms_complex_error": 1.2580945473987668,
+    "energy_ratio": 1.055168218495135,
+    "downgrade_jump": -0.33283598930763325,
+    "upgrade_jump": 0.38800420780276823,
+    "max_budget_residual": 2.220446049250313e-16,
+    "single_dwell_bounds": {
+      "phase_turns": 0.3204810107234946,
+      "backward_amplitude_ratio": 0.7107253829199397,
+      "forward_gain": 0.22683762981361744
+    }
+  },
+  "long_dwell": {
+    "carrier_kH": 1,
+    "hydrostatic_carrier_periods_per_dwell": 4,
+    "dwells": 1,
+    "carrier": {
+      "phase_turns": 0.5092255164086815,
+      "forward_amplitude_ratio": 1.0,
+      "backward_amplitude_ratio": 1.6883057536160649e-16,
+      "energy_ratio": 1.0,
+      "downgrade_jump": -0.11920292202211757,
+      "upgrade_jump": 0.11920292202211757,
+      "forward_complex_error": 1.9991600552581552,
+      "budget_residual": 0.0
+    },
+    "max_abs_phase_turns": 0.881059262486257,
+    "max_forward_gain": 0.0,
+    "backward_rms_amplitude_ratio": 1.4964458974080344e-16,
+    "forward_rms_complex_error": 1.8663283487833955,
+    "energy_ratio": 1.0,
+    "downgrade_jump": -0.11911172700704666,
+    "upgrade_jump": 0.11911172700704663,
+    "max_budget_residual": 2.220446049250313e-16,
+    "single_dwell_bounds": {
+      "phase_turns": 0.8825589985501645,
+      "backward_amplitude_ratio": 0.19505809170003707,
+      "forward_gain": 0.01884623920278572
+    }
+  },
+  "four_pulses": {
+    "carrier_kH": 1,
+    "hydrostatic_carrier_periods_per_dwell": 0.25,
+    "dwells": 4,
+    "carrier": {
+      "phase_turns": 0.12730637910217038,
+      "forward_amplitude_ratio": 1.1520436596761423,
+      "backward_amplitude_ratio": 0.5720180012901683,
+      "energy_ratio": 1.6544091875999982,
+      "downgrade_jump": -0.33178511780695885,
+      "upgrade_jump": 0.9861943054069571,
+      "forward_complex_error": 0.8495581122336591,
+      "budget_residual": 0.0
+    },
+    "max_abs_phase_turns": 0.1998895211640788,
+    "max_forward_gain": 0.1520436596761423,
+    "backward_rms_amplitude_ratio": 0.5008855089409796,
+    "forward_rms_complex_error": 0.8376357311755437,
+    "energy_ratio": 1.5017725861341285,
+    "downgrade_jump": -0.37686460190415616,
+    "upgrade_jump": 0.8786371880382845,
+    "max_budget_residual": 5.551115123125783e-16
+  },
+  "single_pulse": {
+    "carrier_kH": 1,
+    "hydrostatic_carrier_periods_per_dwell": 0.25,
+    "dwells": 1,
+    "carrier": {
+      "phase_turns": 0.03182659477554258,
+      "forward_amplitude_ratio": 1.0092855692834284,
+      "backward_amplitude_ratio": 0.13659194838559863,
+      "energy_ratio": 1.0373147207275482,
+      "downgrade_jump": -0.11920292202211757,
+      "upgrade_jump": 0.15651764274966573,
+      "forward_complex_error": 0.20077893788103607,
+      "budget_residual": 0.0
+    },
+    "max_abs_phase_turns": 0.054022534317594476,
+    "max_forward_gain": 0.016108118489901013,
+    "backward_rms_amplitude_ratio": 0.13701556974049162,
+    "forward_rms_complex_error": 0.2085816540535455,
+    "energy_ratio": 1.037546532702623,
+    "downgrade_jump": -0.11911172700704666,
+    "upgrade_jump": 0.15665825970966968,
+    "max_budget_residual": 2.220446049250313e-16,
+    "single_dwell_bounds": {
+      "phase_turns": 0.05656593996929885,
+      "backward_amplitude_ratio": 0.19505809170003707,
+      "forward_gain": 0.01884623920278572
+    }
+  }
+}
