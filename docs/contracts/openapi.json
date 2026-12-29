@@ -1118,6 +1118,35 @@
         "pattern": "^[0-9a-f]{64}$",
         "type": "string"
       },
+      "OutputStreamError": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "OutputTerminalEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "enum": [
+              "completed",
+              "cancelled",
+              "failed",
+              "interrupted"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "type": "object"
+      },
       "OutputTimestamp": {
         "format": "date-time",
         "maxLength": 24,
@@ -1445,7 +1474,28 @@
                   "description": "SSE progress and warning events use the linked JSON data schema. A terminal state or error event closes the stream.",
                   "type": "string",
                   "x-event-data": {
-                    "$ref": "#/components/schemas/OutputRunEvent"
+                    "error": {
+                      "$ref": "#/components/schemas/OutputStreamError"
+                    },
+                    "progress": {
+                      "$ref": "#/components/schemas/OutputRunEvent"
+                    },
+                    "state": {
+                      "$ref": "#/components/schemas/OutputTerminalEvent"
+                    },
+                    "warning": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/OutputRunEvent"
+                        },
+                        {
+                          "required": [
+                            "warning"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    }
                   }
                 }
               }

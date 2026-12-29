@@ -470,3 +470,32 @@ fn cancel_does_not_wait_for_a_long_run() {
     let described = server.get("/api/v1/openapi.json").json(200);
     assert_eq!(described, hydroflow_server::openapi::document());
 }
+
+#[test]
+fn archived_event_batches_have_no_gaps_or_duplicates() {
+    let root = TestRoot::new();
+    let server = root.start();
+    let mut study: Value = serde_json::from_str(STUDY).unwrap();
+    study["conditions"]["duration_s"] = json!(513);
+    study["outputs"]["every_steps"] = json!(513);
+    let response = server.post(RUNS, &study.to_string()).json(202);
+    let id = response["run_id"].as_str().unwrap();
+    let path = format!("{RUNS}/{id}/events");
+    for _ in 0..2 {
+        let reply = server.get(&path);
+        reply.assert_status(200);
+        let text = String::from_utf8(reply.body).unwrap();
+        let data: Vec<Value> = text
+            .lines()
+            .filter_map(|line| line.strip_prefix("data:"))
+            .map(|payload| serde_json::from_str(payload).unwrap())
+            .collect();
+        let steps: Vec<u64> = data
+            .iter()
+            .filter(|v| v.get("warning").is_none())
+            .filter_map(|v| v["step"].as_u64())
+            .collect();
+        assert_eq!(steps, (1..=513).collect::<Vec<_>>());
+        assert_eq!(data.last().unwrap()["state"], "completed");
+    }
+}

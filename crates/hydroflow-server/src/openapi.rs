@@ -5,6 +5,20 @@ use serde_json::{Map, Value, json};
 pub fn document() -> Value {
     let mut schemas = Map::new();
     let mut paths = json!({});
+    schemas.insert(
+        "OutputTerminalEvent".into(),
+        json!({
+            "type":"object","additionalProperties":false,"required":["state"],
+            "properties":{"state":{"enum":["completed","cancelled","failed","interrupted"]}}
+        }),
+    );
+    schemas.insert(
+        "OutputStreamError".into(),
+        json!({
+            "type":"object","additionalProperties":false,"required":["message"],
+            "properties":{"message":{"type":"string"}}
+        }),
+    );
     for op in Operation::ALL {
         let input = register(op.input_schema(), "Input", &mut schemas);
         let output = register(op.output_schema(), "Output", &mut schemas);
@@ -19,7 +33,12 @@ pub fn document() -> Value {
                 json!({
                     "type":"string",
                     "description":"SSE progress and warning events use the linked JSON data schema. A terminal state or error event closes the stream.",
-                    "x-event-data":output
+                    "x-event-data":{
+                        "progress":output,
+                        "warning":{"allOf":[output,{"type":"object","required":["warning"]}]},
+                        "state":{"$ref":"#/components/schemas/OutputTerminalEvent"},
+                        "error":{"$ref":"#/components/schemas/OutputStreamError"}
+                    }
                 }),
             ),
             Operation::Field => ("application/octet-stream", output),

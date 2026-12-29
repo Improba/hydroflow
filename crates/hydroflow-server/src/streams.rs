@@ -78,12 +78,13 @@ pub async fn events(app: Application, id: RunId) -> Result<Response, ApiError> {
 }
 
 const POLL_INTERVAL: Duration = Duration::from_millis(100);
-const LIVE_BATCH_SIZE: usize = 256;
+const BATCH_SIZE: usize = 256;
 
-#[derive(Clone, Copy, Default)]
+#[derive(Default)]
 struct Cursor {
     bytes: u64,
     lines: usize,
+    archive: Option<(BufReader<File>, RunState)>,
 }
 
 struct Batch {
@@ -154,6 +155,9 @@ async fn next_batch(app: Application, id: RunId, cursor: Cursor) -> Result<Batch
 }
 
 fn read_batch(app: &Application, id: &RunId, cursor: Cursor) -> Result<Batch, ApiError> {
+    if cursor.archive.is_some() {
+        return terminal_batch(app, id, cursor);
+    }
     let published = app.root().join(id.as_str());
     if published.try_exists()? || app.inspect(id)?.state.is_terminal() {
         return terminal_batch(app, id, cursor);
@@ -177,7 +181,7 @@ fn read_batch(app: &Application, id: &RunId, cursor: Cursor) -> Result<Batch, Ap
     let mut cursor = cursor;
     let mut line = Vec::new();
     let mut events = Vec::new();
-    while events.len() < LIVE_BATCH_SIZE {
+    while events.len() < BATCH_SIZE {
         line.clear();
         let size = reader.read_until(b'\n', &mut line)?;
         if !line.ends_with(b"\n") {
@@ -196,19 +200,53 @@ fn read_batch(app: &Application, id: &RunId, cursor: Cursor) -> Result<Batch, Ap
     })
 }
 
-fn terminal_batch(app: &Application, id: &RunId, cursor: Cursor) -> Result<Batch, ApiError> {
-    let archive = app.archive(id)?;
-    let mut events: Vec<RunEvent> = archive.read_events()?;
-    if events.len() < cursor.lines {
-        return Err(io::Error::other("archive is missing published run events").into());
+fn terminal_batch(app: &Application, id: &RunId, mut cursor: Cursor) -> Result<Batch, ApiError> {
+    if cursor.archive.is_none() {
+        let archive = app.archive(id)?;
+        let log = archive
+            .manifest()
+            .artefacts
+            .iter()
+            .find(|a| a.path.as_str() == "events.jsonl")
+            .ok_or_else(|| io::Error::other("missing event inventory"))?;
+        let mut file = open_regular(archive.path(), Path::new("events.jsonl"))?;
+        let mut digest = Hasher::new();
+        let size = io::copy(
+            &mut std::io::Read::by_ref(&mut file).take(log.size_bytes.get() + 1),
+            &mut digest,
+        )?;
+        if size != log.size_bytes.get() || format!("{:x}", digest.finalize()) != log.sha256.as_str()
+        {
+            return Err(hydroflow_store::Error::Invalid("event digest changed".into()).into());
+        }
+        file.rewind()?;
+        let mut reader = BufReader::new(file);
+        // Delivery order is stable across publication. Skip the already delivered lines.
+        for _ in 0..cursor.lines {
+            if reader.skip_until(b'\n')? == 0 {
+                return Err(io::Error::other("archive is missing published run events").into());
+            }
+        }
+        cursor.archive = Some((reader, archive.manifest().state));
     }
-    // The worker writes the same events to both logs in emission order, and
-    // unexpected-exit recovery preserves the complete live lines in that order.
-    events.drain(..cursor.lines);
+    let (reader, terminal) = cursor.archive.as_mut().expect("verified event log");
+    let mut events = Vec::new();
+    let mut line = Vec::new();
+    let mut state = None;
+    while events.len() < BATCH_SIZE {
+        line.clear();
+        if reader.read_until(b'\n', &mut line)? == 0 {
+            state = Some(*terminal);
+            break;
+        }
+        let event = serde_json::from_slice(&line)
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+        events.push(event);
+    }
     Ok(Batch {
         events,
         cursor,
-        state: Some(archive.manifest().state),
+        state,
     })
 }
 
