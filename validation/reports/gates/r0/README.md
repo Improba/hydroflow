@@ -13,5 +13,8 @@ verifiable. Use these English accounts to interpret them.
 | Are the analytical references reproducible? | [Nine checks and CSV inventory](residuals/replay.json) and [raw replay](residuals/output.txt) |
 | Can a faulty result pass? | [Threshold review and targeted replays](threshold-review/README.md) |
 | How do the technical trials compare? | [Architecture decisions](../../../../docs/README.md#architecture-decisions), [chart measurements](charts/README.md) and [Linux portability](portability/comparison.json) |
-| Do the views and readings agree? | [Reyran integration](field/README.md) and [mockup review](usage/README.md) with an open finding on probe applicability |
+| Do the views and readings agree? | [Reyran integration](field/README.md) and [mockup review](usage/README.md) and [probe correction](probe-review/README.md) |
 | Did readers understand the overview? | [Responses and grades](usage/readers.json) from three isolated OpenAI models, with only one provider available |
+| When does one multilayer column recover the 2D flux? | [Exact reduction and two counterexamples](column-limit/README.md) |
+| What did the independent agents accept? | [Starting equations](scheme-review/README.md) and [validation tooling](tooling-review/README.md) |
+| Can thresholds be frozen? | [Draft invariants and A02 dry mask](corpus-review/README.md), [order analysis](order-review/README.md) and [TELEMAC on the same spacing](equal-grid/README.md) |

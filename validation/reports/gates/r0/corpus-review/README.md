@@ -46,7 +46,7 @@ have zero allowance. The thresholds are independent of observed error.
 
 ### A02, missing dry-area check
 
-The [current case](../../../../cases/a02-lac-au-repos-ile/case.toml) describes dry
+The original draft of [A02](../../../../cases/a02-lac-au-repos-ile/case.toml) described dry
 banks. Its outermost cells are wet. Initially dry cells lie on the exposed cone
 and block. The wet stage, discharge and negative-depth checks all miss water
 added there with zero momentum. The [paired replay](shore.json) records both
@@ -104,8 +104,15 @@ solution. The urban district in M02 does not supply an isolated-building test.
 
 ## Replay and scope
 
-From the repository root at the reviewed revision with this evidence directory
-present, run the following read-only check with Python 3.11 or later.
+The [integration record](integrated.json) binds the reviewed inventory to the six
+updated drafts, regenerated matrix and review notes in the protocol and model
+at `366cdbfc5b2862d573cfe1a7e794933823a41d26`. Applying both previews to the
+original inputs reproduced all case and matrix bytes at that revision.
+The original inventory and controls remain intact. None of these candidates
+is frozen.
+
+From the repository root, run the following read-only check with Python 3.11
+or later against those integrated inputs.
 
 ```sh
 python3 -B validation/reports/gates/r0/corpus-review/verify.py
@@ -113,8 +120,10 @@ python3 -B validation/reports/gates/r0/corpus-review/verify.py
 
 The [checker](verify.py) checks snapshot hashes, local reference digests, the
 invariant bounds and their witnesses, and all adjacent orders from archived
-errors. It makes no writes and needs no research environment. A later change
-to a hashed input requires checking out the reviewed bytes for this replay.
+errors. It makes no writes and needs no research environment. For a later
+checkout, pass `--root` with the directory of the integrated revision.
+Use `--original --root` followed by the directory of the pre-preview revision
+to verify the original inputs instead.
 
 The [controls](controls.json) identify the original research scripts and the
 case digests. The disposable drivers in `.work/corpus/` ran with the scientific

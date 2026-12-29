@@ -1,0 +1,15 @@
+{
+  "draft_commit": "366cdbfc5b2862d573cfe1a7e794933823a41d26",
+  "candidate_inventory_sha256": "bb985f5d2d33e20b97719a03ad532444d57f1017ea33fd638bbcd32e45938388",
+  "integrated_digests": {
+    "docs/science/validation.md": "ffed0d15ef2dd53a941f51b9fead03ac26f01ab0c34919e2ef4abc98d40da9fe",
+    "validation/cases/a01-lac-au-repos-immerge/case.toml": "fb982718277eef360474cde2f099771d0378252dbecc679df1da28b6fea839ed",
+    "validation/cases/a02-lac-au-repos-ile/case.toml": "effe720a831737186b329ce32e6588bb0321466f4bd28c43c5e629582c2202ba",
+    "validation/cases/a03-conservation-volume/case.toml": "852fc072dca698ca7563231d88d5391a8156fe7d35bcaf0abff92cf8d4e3d767",
+    "validation/cases/a04-symetries/case.toml": "3f0c5cba780d7075a4e01eada81686a8038348286b0ead631c9647adb538ee62",
+    "validation/cases/a09-ecoulement-uniforme/case.toml": "38ce4f1321702ede5ee13fffeaafaf89b61c7670dc4aaeeaccfc000462c99d4c",
+    "validation/cases/l08-identite-fils/case.toml": "836d8e71baa86e18c1e1713ee8e31037e312c79a1095a79a598b6817dd11f43e",
+    "docs/science/protocol.md": "396637dfa4ab31d35e59a80240f82e8f12d16e6654ada366a1775758f1d75c34",
+    "docs/science/models/shallow-water-2d.md": "9ae2cdbe7b46a347cc74104f2e302862e3b06d8a18f40de5070daf3690d8d6b7"
+  }
+}

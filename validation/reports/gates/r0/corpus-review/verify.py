@@ -1,5 +1,6 @@
 """Recompute the invariant preview and convergence reductions on the reviewed snapshot."""
 
+import argparse
 import hashlib
 import json
 import math
@@ -35,7 +36,8 @@ def invariant(case, recorded, sample, shore, history):
     metrics = list(case["metric"])
     extra = "max-depth-initially-dry"
     if key == "a02":
-        metrics.append({"name": extra, "unit": "m"})
+        if extra not in [m["name"] for m in metrics]:
+            metrics.append({"name": extra, "unit": "m"})
         require(shore["dry_perimeter_cells"] == 0, "wet perimeter")
         require(shore["dry_block_cells"] + shore["dry_cone_cells"] == sample["dry_cells"], "mask")
         require(shore["candidate_max"] == recorded, "shore thresholds")
@@ -78,24 +80,45 @@ def convergence(case, entry, sample):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT, help="directory with the reviewed inputs")
+    parser.add_argument("--original", action="store_true", help="check the pre-preview snapshot")
+    args = parser.parse_args()
+    root = args.root.resolve()
     report = read("candidates.json")
-    for path, sha in report["inputs_sha256"].items():
-        require(digest(ROOT / path) == sha, path)
+    integrated = read("integrated.json")
+    require(digest(REPORT / "candidates.json") == integrated["candidate_inventory_sha256"], "inventory")
+    changes = {} if args.original else integrated["integrated_digests"]
+    for path, sha in (report["inputs_sha256"] | changes).items():
+        source = REPORT / Path(path).name if "r0/corpus-review/" in path else root / path
+        require(digest(source) == sha, path)
+    auditor = Path(rules.__file__)
+    require(digest(auditor) == digest(root / auditor.relative_to(ROOT)), "threshold auditor")
     cases = report["cases"]
-    paths = sorted((ROOT / "validation/cases").glob("*/case.toml"))
+    paths = sorted((root / "validation/cases").glob("*/case.toml"))
     require(sorted(cases) == [p.parent.name for p in paths], "inventory")
     controls = read("controls.json")
-    history = read("../seuils/resultats/oracle-seuils-2.json")["cas"]
+    oracle = root / "validation/reports/gates/r0/seuils/resultats/oracle-seuils-2.json"
+    history = json.loads(oracle.read_text())["cas"]
     for path in paths:
         cid = path.parent.name
         entry = cases[cid]
-        require(digest(path) == entry["case_sha256"], cid)
+        expected = changes.get(str(path.relative_to(root)), entry["case_sha256"])
+        require(digest(path) == expected, cid)
         case = tomllib.loads(path.read_text())
         require(case["id"] == cid and case["status"] == entry["status"] == "draft", cid)
-        require(all("threshold" not in m for m in case["metric"]), cid)
+        if args.original or "order1_max" not in entry:
+            require(all("threshold" not in m for m in case["metric"]), cid)
+        else:
+            require({m["name"] for m in case["metric"]} == set(entry["order1_max"]), cid)
+            for metric in case["metric"]:
+                threshold, = metric["threshold"]
+                require(threshold["config"] == "order1" and threshold["kind"] == "max", cid)
+                require(threshold["basis"] == "floating-point", cid)
+                require(threshold["value"] == entry["order1_max"][metric["name"]], cid)
         for ref in case["reference"].get("files", []):
             if "manifest" not in ref:
-                require(digest(ROOT / ref["path"]) == ref["sha256"], ref["path"])
+                require(digest(root / ref["path"]) == ref["sha256"], ref["path"])
         if "order1_max" in entry:
             invariant(case, entry["order1_max"], controls[cid[:3]], read("shore.json"), history)
         if "order_checks" in entry:
