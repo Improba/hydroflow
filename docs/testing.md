@@ -94,7 +94,7 @@ are allowed. GitHub rejects overrides.
 | Rustfmt | 10 s | `cargo fmt --all -- --check` |
 | Clippy and Tests | Within Rust job | All targets, warnings as errors, then workspace tests with the frozen lock and `ci` profile |
 | Corpus | 30 s | Check the validation definitions, the evidence lock and generated matrix |
-| Smoke | 30 s | Run the registered `smoke` cases through `scripts/validate.sh` |
+| Smoke | 30 s | Run `scripts/check_smoke.py` including the negative controls |
 
 CI fetches pinned build dependencies before starting the offline checks.
 It runs one configuration with small tracked fixtures. Hydraulic datasets,
@@ -153,9 +153,13 @@ alternating rounds) never block PRs.
 ## Validation profiles
 
 Run `scripts/validate.sh --list` to see the corpus or `scripts/validate.sh <profile> --list`
-to inspect a selection. The R0 runner supports the five scientific profiles below.
-Without an engine, `scripts/validate.sh <profile>` records `draft-not-counted` for
-drafts and `waiting-engine` for ready cases. The local `logiciel` profile checks the software independently.
+to inspect a selection. The scientific profiles use the CLI's declared capabilities.
+A draft cannot count. A missing capability yields `skipped` and never a pass.
+Use `CARGO_PROFILE=ci python3 -B scripts/check_smoke.py` after a CI build to check
+both the normal profile and the separate synthetic controls within the same budget.
+See the [runner evidence](../validation/reports/gates/d1/runner/README.md)
+for how to reproduce the local measurements.
+The local `logiciel` profile checks the software independently.
 The `usage` profile follows with production screens. Durations are targets.
 
 | Profile | Duration | When and why |

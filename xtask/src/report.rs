@@ -1,7 +1,11 @@
 //! Rapport de `run` et sortie JSON de `list`. Le JSON est écrit à la main.
 
-use crate::discover::Loaded;
+use crate::{
+    discover::Loaded,
+    execution::{self, Cli, Outcome},
+};
 use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -44,7 +48,8 @@ pub fn list_json(cases: &[&Loaded]) -> String {
         .map(|l| {
             let c = &l.case;
             format!(
-                "  {{\"id\": {}, \"title\": {}, \"family\": {}, \"class\": {}, \"profile\": {}, \"status\": {}}}",
+                "  {{\"id\": {}, \"title\": {}, \"family\": {}, \"class\": {}, \
+                 \"profile\": {}, \"status\": {}}}",
                 js(&c.id),
                 js(&c.title),
                 js(&c.family),
@@ -68,6 +73,7 @@ pub struct Context {
     pub dirty: Option<bool>,
     /// Empreinte de `validation/cases.lock` au moment du rejeu.
     pub lock_sha256: Option<String>,
+    pub engine_sha256: Option<String>,
     pub toolchain: String,
     pub cpu: String,
     pub threads: usize,
@@ -75,12 +81,12 @@ pub struct Context {
 }
 
 impl Context {
-    pub fn collect(root: &Path, git: bool) -> Context {
+    pub fn collect(root: &Path, git: bool) -> Result<Context, String> {
         let threads = std::thread::available_parallelism().map_or(0, |n| n.get());
         let secs = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
-        Context {
+        Ok(Context {
             commit: if git {
                 crate::git::head(root)
             } else {
@@ -91,11 +97,12 @@ impl Context {
                 .ok()
                 .flatten()
                 .map(|t| crate::fields::hex(&Sha256::digest(t.as_bytes()))),
+            engine_sha256: execution::engine_source_sha256(root)?,
             toolchain: run_text(root, "rustc", &["--version"]),
             cpu: cpu_model(),
             threads,
             date_utc: utc_iso(secs),
-        }
+        })
     }
 }
 
@@ -144,7 +151,7 @@ pub fn utc_iso(secs: u64) -> String {
     )
 }
 
-/// Verdict d'un cas sans moteur : un brouillon ne compte dans aucun verdict.
+/// A matrix entry has not been executed.
 pub fn verdict(status: &str) -> &'static str {
     if status == "ready" {
         "waiting-engine"
@@ -153,10 +160,18 @@ pub fn verdict(status: &str) -> &'static str {
     }
 }
 
-/// Rapport d'un profil, éventuellement filtré sur un cas (`only`).
-pub fn run_report(profile: &str, only: Option<&str>, ctx: &Context, cases: &[&Loaded]) -> String {
+/// Report a profile, optionally limited to a case or running negative controls.
+pub fn run_report(
+    profile: &str,
+    only: Option<&str>,
+    ctx: &Context,
+    cases: &[&Loaded],
+    outcomes: &[Outcome],
+    cli: Option<&Cli>,
+    control: Option<&BTreeSet<String>>,
+) -> String {
     let mut items = Vec::new();
-    for l in cases {
+    for (l, result) in cases.iter().zip(outcomes) {
         let c = &l.case;
         let mut thresholds = Vec::new();
         for m in &c.metric {
@@ -173,11 +188,19 @@ pub fn run_report(profile: &str, only: Option<&str>, ctx: &Context, cases: &[&Lo
         }
         items.push(format!(
             "    {{\n      \"id\": {},\n      \"status\": {},\n      \"verdict\": {},\n      \
-             \"metrics\": [],\n      \"thresholds\": [{}],\n      \"duration_s\": null\n    }}",
+             \"metrics\": {},\n      \"thresholds\": [{}],\n      \"duration_s\": {},\n      \
+             \"reason\": {},\n      \"missing_capabilities\": {},\n      \"runs\": {},\n      \
+             \"trace_controls\": {}\n    }}",
             js(&c.id),
             js(&c.status),
-            js(verdict(&c.status)),
-            thresholds.join(", ")
+            js(result.verdict),
+            serde_json::json!(result.metrics),
+            thresholds.join(", "),
+            serde_json::json!(result.duration_s),
+            serde_json::json!(result.reason),
+            serde_json::json!(result.missing_capabilities),
+            serde_json::json!(result.runs),
+            serde_json::json!(result.trace_controls),
         ));
     }
     let cases_json = if items.is_empty() {
@@ -189,16 +212,45 @@ pub fn run_report(profile: &str, only: Option<&str>, ctx: &Context, cases: &[&Lo
         std::env::var("HYDROFLOW_XTASK_VALIDATED_INPUTS_SHA256")
             .is_ok_and(|expected| built == expected)
     });
+    let mode = if control.is_some() {
+        "negative-control"
+    } else {
+        "scientific"
+    };
+    let scientific_evidence = control.is_none()
+        && outcomes
+            .iter()
+            .any(|outcome| matches!(outcome.verdict, "pass" | "fail"));
+    let control_setup = control.map(|_| {
+        serde_json::json!({
+            "reference": "exact zero, dimensionless synthetic signal",
+            "geometry": "single row, 4 columns except for the frozen counts in order metrics",
+            "time": "one 1 s dummy step with initial and final frames",
+            "threshold_use": "first-order numeric comparator only",
+            "trace_source": "separate synthetic accepted-update fixtures"
+        })
+    });
     format!(
-        "{{\n  \"format\": {REPORT_FORMAT},\n  \"profile\": {},\n  \"filter\": {},\n  \"commit\": {},\n  \"worktree_dirty\": {},\n  \"lock_sha256\": {},\n  \"xtask_build_inputs_sha256\": {},\n  \"xtask_build_inputs_verified\": {inputs_verified},\n  \"engine_sha256\": null,\n  \
+        "{{\n  \"format\": {REPORT_FORMAT},\n  \"profile\": {},\n  \"mode\": {},\n  \
+         \"scientific_evidence\": {scientific_evidence},\n  \"filter\": {},\n  \"commit\": {},\n  \
+         \"worktree_dirty\": {},\n  \"lock_sha256\": {},\n  \"xtask_build_inputs_sha256\": {},\n  \
+         \"xtask_build_inputs_verified\": {inputs_verified},\n  \"engine_sha256\": {},\n  \
+         \"cli_sha256\": {},\n  \
+         \"cli_capabilities\": {},\n  \"control_capabilities\": {},\n  \"control_setup\": {},\n  \
          \"toolchain\": {},\n  \"machine\": {{\"cpu\": {}, \"threads\": {}}},\n  \"date_utc\": {},\n  \
          \"cases\": {cases_json}\n}}\n",
         js(profile),
+        js(mode),
         only.map_or("null".to_string(), |id| format!("{{\"case\": {}}}", js(id))),
         js(&ctx.commit),
         ctx.dirty.map_or("null".to_string(), |d| d.to_string()),
         ctx.lock_sha256.as_deref().map_or("null".to_string(), js),
         BUILD_INPUTS_SHA256.map_or("null".to_string(), js),
+        serde_json::json!(ctx.engine_sha256),
+        serde_json::json!(cli.map(|cli| &cli.sha256)),
+        serde_json::json!(cli.map(|cli| &cli.capabilities)),
+        serde_json::json!(control),
+        serde_json::json!(control_setup),
         js(&ctx.toolchain),
         js(&ctx.cpu),
         ctx.threads,
@@ -230,22 +282,22 @@ mod tests {
             commit: "unknown".into(),
             dirty: Some(true),
             lock_sha256: None,
+            engine_sha256: None,
             toolchain: "rustc".into(),
             cpu: "cpu".into(),
             threads: 1,
             date_utc: utc_iso(0),
         };
-        let text = run_report("smoke", None, &ctx, &[]);
+        let text = run_report("smoke", None, &ctx, &[], &[], None, None);
         assert!(text.contains("\"cases\": []") && text.contains("\"engine_sha256\": null"));
         assert!(text.contains("\"filter\": null"));
         assert!(
             text.contains("\"worktree_dirty\": true") && text.contains("\"lock_sha256\": null")
         );
-        let partial = run_report("smoke", Some("a01-x"), &ctx, &[]);
+        let partial = run_report("smoke", Some("a01-x"), &ctx, &[], &[], None, None);
         assert!(
             partial.contains("\"filter\": {\"case\": \"a01-x\"}"),
             "{partial}"
         );
-        assert_eq!(verdict("draft"), "draft-not-counted");
     }
 }

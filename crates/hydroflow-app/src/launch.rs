@@ -138,6 +138,13 @@ impl Application {
 
     fn supervise(&self, id: &RunId) -> Result<()> {
         let live = self.live(id);
+        let stderr = if cfg!(feature = "measure-output")
+            && std::env::var_os("HYDROFLOW_MEASURE_OUTPUT").is_some_and(|value| value == "1")
+        {
+            Stdio::inherit()
+        } else {
+            Stdio::null()
+        };
         let mut command = Command::new(&self.worker);
         command
             .arg(&self.root)
@@ -145,7 +152,7 @@ impl Application {
             .env_clear()
             .stdin(Stdio::null())
             .stdout(Stdio::null())
-            .stderr(Stdio::null());
+            .stderr(stderr);
         // The supervisor forwards terminal stops once the worker has installed handlers.
         #[cfg(unix)]
         command.process_group(0);

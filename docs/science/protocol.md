@@ -19,7 +19,7 @@ With Cargo and Python 3, the script hashes the build inputs for `xtask`, asks Ca
 | `xtask check [--allow-empty]` | Checks all cases and the lockfile. Returns 1 on the first defect or if no cases exist, unless `--allow-empty` permits an empty corpus. |
 | `xtask lock` | Writes `validation/cases.lock` after successful checks. |
 | `xtask matrix [--check] [--allow-empty]` | Runs `check` first. Generates `docs/science/validation.md` or, with `--check`, verifies that it is current. |
-| `xtask run <profile> [--case <id>] [--allow-empty]` | Runs `check` first, then writes the profile report. |
+| `xtask run <profile> [--case <id>] [--allow-empty] [--cli <path>]` | Runs `check` first, then writes the profile report. |
 
 All commands return 2 for structural errors. Examples include a file in place of `validation/cases`, a symbolic link, a case directory without `case.toml` or a loose file in `validation/cases`. The worktree root from `git rev-parse --show-toplevel` must contain `docs/PRODUCT.md` and `validation/`. Outside Git, supply `--root <path> --no-git`. The output states that Git tracking was unchecked.
 
@@ -135,7 +135,15 @@ The validation executable tests itself in disposable repositories created by its
 
 ## 7. Report format
 
-Each full profile run replaces `validation/reports/<profile>.json`. The report records format version, profile, requested filter (`null` for the full profile), commit, changes relative to the commit (`worktree_dirty`, null outside Git), evidence lockfile digest (`lock_sha256`), engine digest (null until an engine exists), toolchain, machine (CPU model and thread count) and UTC date. Each case records its ID, state, verdict, measured metrics, thresholds and duration. Before the engine exists, a ready case receives `waiting-engine` and a draft receives `draft-not-counted`.
+Each full profile run replaces `validation/reports/<profile>.json`. The report records format version, profile, requested filter (`null` for the full profile), commit, changes relative to the commit (`worktree_dirty`, null outside Git), evidence lockfile digest (`lock_sha256`), engine source digest, CLI digest and capabilities when available, toolchain, machine (CPU model and thread count) and UTC date. Each case records its ID, state, verdict, measured metrics, thresholds and duration. A draft receives `draft-not-counted`. A ready case receives `waiting-engine` without a CLI and `skipped` for missing capabilities. Neither counts as a pass.
+
+The wrapper supplies the CLI path. The verifier runs it out of process. Only the
+verifier's separate `control-smoke` command simulates full capability coverage.
+It checks a deliberately wrong synthetic archive against a zero control and checks
+all-step evidence on separate trace fixtures. These tests establish failure detection
+only. A scientific claim requires the actual case study, independent reference,
+specified metrics and, where required, the actual solver trace. Never substitute
+the [synthetic controls](../../validation/reports/gates/d1/runner/README.md) for them.
 
 The report includes the build input digest (`xtask_build_inputs_sha256`, null for a direct build without a digest) and the script's verification result (`xtask_build_inputs_verified`, false when falling back without Cargo). Keep the cache check separately for published datasets cited as evidence.
 

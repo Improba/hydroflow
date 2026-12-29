@@ -27,6 +27,7 @@ use signal_hook::{
 };
 
 const USAGE: &str = "Usage:
+  hydroflow capabilities
   hydroflow validate FILE
   hydroflow --root PATH run FILE
   hydroflow --root PATH inspect ID
@@ -102,6 +103,9 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
         [help] if help == "--help" || help == "-h" => {
             io::stderr().write_all(USAGE.as_bytes())?;
             Ok(0)
+        }
+        [command] if command == "capabilities" => {
+            json(&serde_json::json!({"capabilities": hydroflow_app::CAPABILITIES}))
         }
         [command, file] if command == "validate" => json(&study(Path::new(file))?),
         [option, root, command, args @ ..] if option == "--root" => {

@@ -59,7 +59,7 @@ if [[ $job == rust || $job == all ]]; then
     run_step Clippy "$budget" cargo clippy --workspace --profile ci --frozen --all-targets -- -D warnings
     run_step Tests "$budget" cargo test --workspace --profile ci --frozen
     run_step Corpus 30 scripts/check_cases.sh
-    run_step Smoke 30 scripts/validate.sh smoke
+    run_step Smoke 30 python3 -B scripts/check_smoke.py
 fi
 
 if [[ $job == front || $job == all ]]; then

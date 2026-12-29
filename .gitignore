@@ -14,7 +14,7 @@ __pycache__/
 # Local validation runs. Gate evidence lives in validation/reports/gates/.
 /validation/reports/smoke.json
 /validation/reports/rapide.json
-/validation/reports/standard.json
 /validation/reports/etendu.json
 /validation/reports/campagne.json
 /validation/reports/partial/
+/validation/reports/control/

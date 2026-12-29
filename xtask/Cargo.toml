@@ -8,6 +8,7 @@ description = "Exécutable des cas de validation de HydroFlow (lot R-B1)"
 
 # Keep dependencies small. The dependency policy checks their licences.
 [dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }

@@ -1,12 +1,9 @@
-//! Exécutable des cas de validation de HydroFlow.
-//!
-//! Il découvre les cas, les contrôle, tient le verrou des preuves, génère la matrice et
-//! écrit le rapport d'un profil. Il ne lie jamais le moteur : en D1, il le lancera en
-//! sous-processus.
+//! Independent case verification. The engine is accessed through the CLI only.
 
 mod check;
 mod csv;
 mod discover;
+mod execution;
 mod family;
 mod fields;
 mod fsguard;
@@ -21,9 +18,12 @@ mod output;
 mod policy;
 mod refs;
 mod report;
+mod trace;
 
 use discover::{Discovery, Loaded, Root};
 use model::{PROFILES, profile_rank};
+use std::collections::BTreeSet;
+use std::path::Path;
 use std::process::ExitCode;
 use std::sync::OnceLock;
 
@@ -33,7 +33,8 @@ const USAGE: &str = "usage : xtask [--root <chemin> [--no-git]] <commande>
   xtask lock
   xtask matrix [--check] [--allow-empty]
   xtask policy
-  xtask run <profil> [--case <id>] [--allow-empty]
+  xtask run <profil> [--case <id>] [--cli <path>] [--allow-empty]
+  xtask control-smoke --cli <path>
 profils : smoke, rapide, standard, etendu, campagne
 racine : celle du worktree git ; hors git, --root <chemin> --no-git est obligatoire";
 
@@ -71,6 +72,7 @@ struct Opts<'a> {
     flags: Vec<&'a str>,
     profile: Option<&'a str>,
     case: Option<&'a str>,
+    cli: Option<&'a str>,
 }
 
 impl Opts<'_> {
@@ -97,6 +99,7 @@ fn parse<'a>(rest: &[&'a str], flags: &[&str], options: &[&str]) -> Result<Opts<
         let slot = match word {
             "--profile" if options.contains(&word) => &mut o.profile,
             "--case" if options.contains(&word) => &mut o.case,
+            "--cli" if options.contains(&word) => &mut o.cli,
             _ => {
                 return Err(Failure::Usage(format!(
                     "option non reconnue ou répétée : « {word} »"
@@ -158,8 +161,15 @@ fn dispatch(args: &[String]) -> Result<u8, Failure> {
             policy::run(&root.path).map_err(|error| Failure::Fatal(error, 1))
         }
         ["run", profile, rest @ ..] if !profile.starts_with("--") => {
-            let o = parse(rest, &["--allow-empty"], &["--case"])?;
-            cmd_run(profile, o.case, o.has("--allow-empty"))
+            let o = parse(rest, &["--allow-empty"], &["--case", "--cli"])?;
+            cmd_run(profile, o.case, o.has("--allow-empty"), o.cli, false)
+        }
+        ["control-smoke", rest @ ..] => {
+            let o = parse(rest, &[], &["--cli"])?;
+            let cli = o
+                .cli
+                .ok_or_else(|| Failure::Usage("control-smoke requires --cli".into()))?;
+            cmd_run("smoke", None, false, Some(cli), true)
         }
         [] => Err(Failure::Usage("aucune commande donnée".into())),
         _ => Err(Failure::Usage(format!(
@@ -338,21 +348,29 @@ fn cmd_matrix(check_only: bool, allow_empty: bool) -> Result<u8, Failure> {
     Ok(0)
 }
 
-fn cmd_run(profile: &str, only: Option<&str>, allow_empty: bool) -> Result<u8, Failure> {
+fn cmd_run(
+    profile: &str,
+    only: Option<&str>,
+    allow_empty: bool,
+    cli: Option<&str>,
+    control: bool,
+) -> Result<u8, Failure> {
     let rank = rank_of(profile)?;
     let (root, found) = load()?;
     if !run_check(&root, &found, allow_empty) {
-        return Ok(1);
+        return Ok(if control { 2 } else { 1 });
     }
     let mut selected = in_profile(&found.cases, rank);
     let rel = match only {
+        None if control => execution::CONTROL_REPORT.into(),
         None => format!("validation/reports/{profile}.json"),
         Some(id) => {
             selected.retain(|l| l.case.id == id);
             if selected.is_empty() {
                 return Err(Failure::Fatal(
                     format!(
-                        "le cas « {id} » n'existe pas, est retiré ou ne tourne pas dans le profil {profile}"
+                        "le cas « {id} » n'existe pas, est retiré ou ne tourne pas \
+                         dans le profil {profile}"
                     ),
                     1,
                 ));
@@ -360,18 +378,57 @@ fn cmd_run(profile: &str, only: Option<&str>, allow_empty: bool) -> Result<u8, F
             format!("validation/reports/partial/{profile}--{id}.json")
         }
     };
-    let ctx = report::Context::collect(&root.path, root.git);
-    write(
-        &root,
+    let ctx =
+        report::Context::collect(&root.path, root.git).map_err(|error| Failure::Fatal(error, 2))?;
+    let cli = cli
+        .map(|path| execution::Cli::open(Path::new(path)))
+        .transpose()
+        .map_err(|error| Failure::Fatal(error, 2))?;
+    let control_capabilities: Option<BTreeSet<String>> = control.then(|| {
+        selected
+            .iter()
+            .filter(|l| l.case.status == "ready")
+            .flat_map(|l| l.case.requires.iter().cloned())
+            .collect()
+    });
+    let outcomes: Vec<_> = selected
+        .iter()
+        .map(|l| execution::evaluate(&l.case, cli.as_ref(), control_capabilities.as_ref()))
+        .collect();
+    output::write(
+        &root.path,
         &rel,
-        &report::run_report(profile, only, &ctx, &selected),
-    )?;
-    let counted = selected.iter().filter(|l| l.case.status == "ready").count();
+        &report::run_report(
+            profile,
+            only,
+            &ctx,
+            &selected,
+            &outcomes,
+            cli.as_ref(),
+            control_capabilities.as_ref(),
+        ),
+    )
+    .map_err(|error| Failure::Fatal(error, if control { 2 } else { 1 }))?;
+    let failures = outcomes
+        .iter()
+        .filter(|outcome| outcome.verdict == "fail")
+        .count();
+    let ready = selected.iter().filter(|l| l.case.status == "ready").count();
+    let skipped = outcomes
+        .iter()
+        .filter(|outcome| matches!(outcome.verdict, "skipped" | "waiting-engine"))
+        .count();
     println!(
-        "{} cas, dont {counted} prêt(s) au verdict waiting-engine (aucun moteur) ; rapport écrit : {rel}",
+        "{} cases, {ready} ready, {skipped} skipped, {failures} failed. Report {rel}",
         selected.len()
     );
-    Ok(0)
+    if control && (failures != ready || ready == 0) {
+        return Err(Failure::Fatal(
+            "negative-control evidence is incomplete".into(),
+            2,
+        ));
+    }
+    Ok(u8::from(failures > 0))
 }
 
 fn write(root: &Root, rel: &str, text: &str) -> Result<(), Failure> {

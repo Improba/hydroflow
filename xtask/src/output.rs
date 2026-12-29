@@ -24,7 +24,13 @@ fn guard(root: &Path, rel: &str) -> Result<bool, String> {
 
 /// Destinations remplacées par une commande de validation.
 pub fn is_generated(rel: &str) -> bool {
-    if [crate::lock::LOCK_PATH, crate::matrix::MATRIX_PATH].contains(&rel) {
+    if [
+        crate::lock::LOCK_PATH,
+        crate::matrix::MATRIX_PATH,
+        crate::execution::CONTROL_REPORT,
+    ]
+    .contains(&rel)
+    {
         return true;
     }
     let Some(report) = rel.strip_prefix("validation/reports/") else {

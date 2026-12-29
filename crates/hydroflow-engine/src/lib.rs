@@ -14,6 +14,9 @@ use hydroflow_model::{
 
 pub use hydroflow_model::units::Real;
 
+/// Capabilities supported by this engine build.
+pub const CAPABILITIES: &[&str] = &["dummy"];
+
 /// Display label for dummy model results.
 pub const SYNTHETIC_LABEL: &str = "Synthetic dummy model";
 /// Message for the study's configured synthetic warning.

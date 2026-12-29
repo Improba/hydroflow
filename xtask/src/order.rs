@@ -12,6 +12,13 @@ pub const MIN_GRIDS: usize = 3;
 
 /// Return the minimum observed order between adjacent grids.
 pub fn observed_order(grids: &[i64], errors: &[f64]) -> Result<f64, String> {
+    Ok(adjacent_orders(grids, errors)?
+        .into_iter()
+        .fold(f64::INFINITY, f64::min))
+}
+
+/// Return every adjacent observed order so the full series can be retained.
+pub fn adjacent_orders(grids: &[i64], errors: &[f64]) -> Result<Vec<f64>, String> {
     if grids.len() != errors.len() {
         return Err(format!(
             "{} grids and {} errors; expected one error per grid",
@@ -37,7 +44,7 @@ pub fn observed_order(grids: &[i64], errors: &[f64]) -> Result<f64, String> {
         let log_refinement = (((n[1] - n[0]) as f64) / (n[0] as f64)).ln_1p();
         (e[0].ln() - e[1].ln()) / log_refinement
     });
-    Ok(orders.fold(f64::INFINITY, f64::min))
+    Ok(orders.collect())
 }
 
 /// Check the series against a positive finite minimum order.

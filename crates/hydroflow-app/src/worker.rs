@@ -4,6 +4,9 @@ use std::{
     path::Path,
 };
 
+#[cfg(feature = "measure-output")]
+use std::time::{Duration, Instant};
+
 use hydroflow_engine::{
     RunError, SYNTHETIC_WARNING_MESSAGE, SyntheticEvent, SyntheticStep, run_dummy,
 };
@@ -43,7 +46,11 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
         ));
     }
     let study: Study = serde_json::from_slice(&fs::read(live.join("study.json"))?)?;
+    #[cfg(feature = "measure-output")]
+    let started = Instant::now();
     let mut archive = ArchiveWriter::new(root, id.clone(), &study, manifest.engine.precision)?;
+    #[cfg(feature = "measure-output")]
+    let mut output_time = started.elapsed();
     if archive.study_sha256() != &manifest.resolved_study_sha256 {
         return Err(Error::invalid(
             "queued study hash differs from the manifest",
@@ -53,6 +60,8 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
     let terminal = if stop.queued_cancelled()? {
         RunState::Cancelled
     } else {
+        #[cfg(feature = "measure-output")]
+        let started = Instant::now();
         let live_events = OpenOptions::new()
             .append(true)
             .open(live.join("events.jsonl"))?;
@@ -60,11 +69,17 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
         manifest.timestamps.started_at = Some(now().max(manifest.timestamps.queued_at.clone()));
         manifest.resources.cpu_threads = Index::new(manifest.engine.threads.get())?;
         write_json(&manifest_path, &manifest)?;
+        #[cfg(feature = "measure-output")]
+        {
+            output_time += started.elapsed();
+        }
         Output {
             archive: &mut archive,
             live_events,
             manifest: &mut manifest,
             manifest_path: &manifest_path,
+            #[cfg(feature = "measure-output")]
+            output_time: &mut output_time,
         }
         .run(&study, &stop)?
     };
@@ -81,7 +96,14 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
     {
         manifest.exit_code = Some(ExitCode(0));
     }
+    #[cfg(feature = "measure-output")]
+    let started = Instant::now();
     archive.finish(manifest)?;
+    #[cfg(feature = "measure-output")]
+    {
+        output_time += started.elapsed();
+        eprintln!("hydroflow-output-nanos={}", output_time.as_nanos());
+    }
     Ok(())
 }
 
@@ -90,6 +112,8 @@ struct Output<'a> {
     live_events: File,
     manifest: &'a mut RunManifest,
     manifest_path: &'a Path,
+    #[cfg(feature = "measure-output")]
+    output_time: &'a mut Duration,
 }
 
 impl Output<'_> {
@@ -101,7 +125,16 @@ impl Output<'_> {
         let mut requested = Ok(None);
         let outcome = run_dummy(
             study,
-            |event| self.consume(event),
+            |event| {
+                #[cfg(feature = "measure-output")]
+                let started = Instant::now();
+                let result = self.consume(event);
+                #[cfg(feature = "measure-output")]
+                {
+                    *self.output_time += started.elapsed();
+                }
+                result
+            },
             || {
                 requested = stop.state();
                 !matches!(requested, Ok(None))
