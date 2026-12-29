@@ -1,0 +1,201 @@
+use std::{
+    env,
+    ffi::{OsStr, OsString},
+    fs,
+    io::{self, Write},
+    path::Path,
+    process::ExitCode,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::Duration,
+};
+
+use hydroflow_app::{
+    Application, Error, LaunchPolicy, SYNTHETIC_LABEL,
+    model::{
+        manifest::{RunId, RunState},
+        study::Study,
+    },
+    validate_study,
+};
+use serde::Serialize;
+use signal_hook::{
+    consts::{SIGINT, SIGTERM},
+    flag,
+};
+
+const USAGE: &str = "Usage:
+  hydroflow validate FILE
+  hydroflow --root PATH run FILE
+  hydroflow --root PATH inspect ID
+  hydroflow --root PATH compare LEFT_ID RIGHT_ID
+  hydroflow --root PATH list
+  hydroflow --root PATH events ID
+  hydroflow --root PATH cancel ID
+  hydroflow --help
+";
+
+const FAILURE: u8 = 1;
+const USAGE_ERROR: u8 = 2;
+const INVALID_STUDY: u8 = 3;
+const NOT_FOUND: u8 = 4;
+const CONFLICT: u8 = 5;
+const CANCELLED: u8 = 6;
+const INTERRUPTED: u8 = 130;
+
+struct Failure {
+    code: u8,
+    message: String,
+}
+
+impl Failure {
+    fn new(code: u8, error: impl std::fmt::Display) -> Self {
+        Self {
+            code,
+            message: error.to_string(),
+        }
+    }
+
+    fn usage() -> Self {
+        Self::new(USAGE_ERROR, "invalid arguments")
+    }
+}
+
+impl From<Error> for Failure {
+    fn from(error: Error) -> Self {
+        let code = match error {
+            Error::NotFound(_) => NOT_FOUND,
+            Error::Conflict(_) => CONFLICT,
+            _ => FAILURE,
+        };
+        Self::new(code, error)
+    }
+}
+
+impl From<io::Error> for Failure {
+    fn from(error: io::Error) -> Self {
+        Self::new(FAILURE, error)
+    }
+}
+
+type Result<T> = std::result::Result<T, Failure>;
+
+fn main() -> ExitCode {
+    let args: Vec<OsString> = env::args_os().skip(1).collect();
+    ExitCode::from(match dispatch(&args) {
+        Ok(code) => code,
+        Err(error) => {
+            let mut stderr = io::stderr().lock();
+            let _ = writeln!(stderr, "hydroflow: {}", error.message);
+            if error.code == USAGE_ERROR {
+                let _ = stderr.write_all(USAGE.as_bytes());
+            }
+            error.code
+        }
+    })
+}
+
+fn dispatch(args: &[OsString]) -> Result<u8> {
+    match args {
+        [help] if help == "--help" || help == "-h" => {
+            io::stderr().write_all(USAGE.as_bytes())?;
+            Ok(0)
+        }
+        [command, file] if command == "validate" => json(&study(Path::new(file))?),
+        [option, root, command, args @ ..] if option == "--root" => {
+            in_root(Path::new(root), command, args)
+        }
+        _ => Err(Failure::usage()),
+    }
+}
+
+fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
+    match (command.to_str(), args) {
+        (Some("run"), [file]) => run(root, &study(Path::new(file))?),
+        (Some("inspect"), [id]) => {
+            let id = run_id(id)?;
+            json(&Application::local(root)?.inspect(&id)?)
+        }
+        (Some("compare"), [left, right]) => {
+            let (left, right) = (run_id(left)?, run_id(right)?);
+            let report = Application::local(root)?
+                .compare(&left, &right)
+                .map_err(|error| match error {
+                    Error::Invalid(_) => Failure::new(CONFLICT, error),
+                    _ => error.into(),
+                })?;
+            json(&report)
+        }
+        (Some("list"), []) => json(&Application::local(root)?.list()?),
+        (Some("events"), [id]) => {
+            let id = run_id(id)?;
+            json(&Application::local(root)?.events(&id)?)
+        }
+        (Some("cancel"), [id]) => {
+            let id = run_id(id)?;
+            Application::local(root)?.cancel(&id)?;
+            json(&serde_json::json!({ "run_id": id, "cancel_requested": true }))
+        }
+        _ => Err(Failure::usage()),
+    }
+}
+
+fn run_id(value: &OsStr) -> Result<RunId> {
+    let text = value
+        .to_str()
+        .ok_or_else(|| Failure::new(USAGE_ERROR, "run ID must be UTF-8"))?;
+    RunId::new(text).map_err(|error| Failure::new(USAGE_ERROR, error))
+}
+
+fn study(path: &Path) -> Result<Study> {
+    let bytes = fs::read(path)
+        .map_err(|error| Failure::new(FAILURE, format!("read {}: {error}", path.display())))?;
+    validate_study(&bytes)
+        .map_err(|error| Failure::new(INVALID_STUDY, format!("{}: {error}", path.display())))
+}
+
+fn run(root: &Path, study: &Study) -> Result<u8> {
+    let app = Application::local(root)?;
+    let interrupted = Arc::new(AtomicBool::new(false));
+    for signal in [SIGINT, SIGTERM] {
+        flag::register(signal, Arc::clone(&interrupted))?;
+    }
+    let id = app.launch(study, LaunchPolicy::Fresh)?;
+    {
+        let mut stderr = io::stderr().lock();
+        let _ = writeln!(stderr, "run_id={}\n{SYNTHETIC_LABEL}", id.as_str());
+    }
+
+    let mut interrupt_requested = false;
+    let manifest = loop {
+        if !interrupt_requested && interrupted.load(Ordering::Relaxed) {
+            match app.interrupt(&id) {
+                // A worker can finish while the interrupt request is being recorded.
+                Ok(()) | Err(Error::Conflict(_)) => interrupt_requested = true,
+                Err(error) => return Err(error.into()),
+            }
+        }
+        match app.wait(&id, Duration::from_millis(25)) {
+            Ok(manifest) => break manifest,
+            Err(Error::Timeout) => (),
+            Err(error) => return Err(Failure::new(FAILURE, error)),
+        }
+    };
+    json(&manifest)?;
+    Ok(match manifest.state {
+        RunState::Completed => 0,
+        RunState::Cancelled => CANCELLED,
+        RunState::Interrupted => INTERRUPTED,
+        RunState::Failed | RunState::Queued | RunState::Running => FAILURE,
+    })
+}
+
+fn json(value: &impl Serialize) -> Result<u8> {
+    let mut stdout = io::stdout().lock();
+    serde_json::to_writer(&mut stdout, value).map_err(|error| Failure::new(FAILURE, error))?;
+    stdout.write_all(b"\n")?;
+    stdout.flush()?;
+    Ok(0)
+}

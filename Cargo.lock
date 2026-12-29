@@ -267,6 +267,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "hydroflow-cli"
+version = "0.1.0"
+dependencies = [
+ "hydroflow-app",
+ "rustix",
+ "serde",
+ "serde_json",
+ "signal-hook",
+]
+
+[[package]]
 name = "hydroflow-engine"
 version = "0.1.0"
 dependencies = [
