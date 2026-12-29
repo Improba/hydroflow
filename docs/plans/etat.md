@@ -7,9 +7,9 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 
 ## Current phase
 
-R0, consolidation, wave 2. S0 is closed. See the [five work items and supporting evidence](archive/s0.md#12-closeout)
-and [PR 2](https://github.com/Improba/hydroflow/pull/2). The integration branch
-`feat/r0-wave-two` brings together the five open study PRs and the second wave.
+R0, consolidation, synthesis in progress. S0 is closed. See the [five work items and supporting evidence](archive/s0.md#12-closeout)
+and [PR 2](https://github.com/Improba/hydroflow/pull/2). The integration draft
+[PR 13](https://github.com/Improba/hydroflow/pull/13) brings together the five study PRs and the second wave.
 It does not authorise the R0 gate or the start of product development.
 
 ## R0 consolidation
@@ -37,7 +37,7 @@ See the [plan](r0.md), [technical trials](r0-essais.md) and [product work](r0-pr
 | E6 | Chart library | 2 | in progress | wave 2 | [Chart trial](../architecture/adr/charts.md) |
 | R-D2 | Personas, usability tasks and full README | 1 and 2 | in progress | wave 2 | [Tasks](../../validation/usage/README.md) and [reading test](../../validation/reports/gates/r0/usage/readers.json), second provider pending |
 | R-D3 | Detailed interactive mockups and review | 2 | in progress | wave 2 | [Plan and Relief on the Reyran](../../validation/reports/gates/r0/field/README.md), [review](../../validation/reports/gates/r0/usage/README.md) blocked on probe applicability in the fictional study |
-| R-SYN | Decision record and plan refinement | Synthesis | pending | | |
+| R-SYN | Decision record and plan refinement | Synthesis | in progress | `feat/r0-synthesis` | [D0 inputs and estimates](d0.md#4-inputs-from-r0). Gate checks and independent review pending |
 
 ## Later phases
 
