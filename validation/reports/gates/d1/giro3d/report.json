@@ -1,0 +1,106 @@
+{
+  "manifest": "7ee08562f15e1132bc356e85c305bcc48cf151acb47acacd10b5a1c7e09ca870",
+  "bounds": {
+    "xmin": 1003249.75,
+    "xmax": 1004199.75,
+    "ymin": 6273125.25,
+    "ymax": 6275325.25
+  },
+  "probes": [
+    {
+      "nom": "gorge",
+      "r": 417,
+      "c": 167,
+      "e": 1003837.25,
+      "n": 6275087.75,
+      "z": 42.7822265625
+    },
+    {
+      "nom": "confluence",
+      "r": 290,
+      "c": 188,
+      "e": 1003942.25,
+      "n": 6274452.75,
+      "z": 30.34765625
+    },
+    {
+      "nom": "aval",
+      "r": 63,
+      "c": 81,
+      "e": 1003407.25,
+      "n": 6273317.75,
+      "z": 21.9599609375
+    }
+  ],
+  "captures": {
+    "plan": "fc857f14e25b297858321b92c7d0fb546e0ac38d7e5968c2fe99dccccfc0a55d",
+    "relief": "32bccfeb651b6928a3f8b0653fb6dd86b49d8bec678d837bae076474c3bca57c"
+  },
+  "offsite": [],
+  "problems": [],
+  "checks": [
+    {"i":0,"time":150,"mode":"plan","depth":19.641403198242188,"picked":{"column":167,"row":417},"gpu":{"column":167,"row":416},"elevation":42.781875,"overlay":"#356ec6","exactGpu":false,"exactPick":true},
+    {"i":0,"time":150,"mode":"relief","depth":19.641403198242188,"picked":{"column":167,"row":417},"gpu":{"column":168,"row":416},"elevation":42.782000000000004,"overlay":"#356ec6","exactGpu":false,"exactPick":true},
+    {"i":0,"time":0,"mode":"plan","depth":0,"picked":{"column":167,"row":417},"gpu":{"column":167,"row":416},"elevation":42.782000000000004,"overlay":null,"exactGpu":false,"exactPick":true},
+    {"i":0,"time":0,"mode":"relief","depth":0,"picked":{"column":167,"row":417},"gpu":{"column":168,"row":416},"elevation":42.782000000000004,"overlay":null,"exactGpu":false,"exactPick":true},
+    {"i":0,"time":420,"mode":"plan","depth":17.438493728637695,"picked":{"column":167,"row":417},"gpu":{"column":167,"row":416},"elevation":42.782000000000004,"overlay":"#356ec6","exactGpu":false,"exactPick":true},
+    {"i":0,"time":420,"mode":"relief","depth":17.438493728637695,"picked":{"column":167,"row":417},"gpu":{"column":168,"row":416},"elevation":42.782000000000004,"overlay":"#356ec6","exactGpu":false,"exactPick":true},
+    {"i":0,"time":1800,"mode":"plan","depth":2.7291505336761475,"picked":{"column":167,"row":417},"gpu":{"column":167,"row":416},"elevation":42.782000000000004,"overlay":"#49d5bd","exactGpu":false,"exactPick":true},
+    {"i":0,"time":1800,"mode":"relief","depth":2.7291505336761475,"picked":{"column":167,"row":417},"gpu":{"column":168,"row":416},"elevation":42.782000000000004,"overlay":"#49d5bd","exactGpu":false,"exactPick":true},
+    {"i":1,"time":150,"mode":"plan","depth":8.35192584991455,"picked":{"column":188,"row":290},"gpu":{"column":188,"row":289},"elevation":30.347,"overlay":"#26a3bd","exactGpu":false,"exactPick":true},
+    {"i":1,"time":150,"mode":"relief","depth":8.35192584991455,"picked":{"column":188,"row":290},"gpu":{"column":189,"row":289},"elevation":30.347,"overlay":"#26a3bd","exactGpu":false,"exactPick":true},
+    {"i":1,"time":0,"mode":"plan","depth":0,"picked":{"column":188,"row":290},"gpu":{"column":188,"row":289},"elevation":30.347,"overlay":null,"exactGpu":false,"exactPick":true},
+    {"i":1,"time":0,"mode":"relief","depth":0,"picked":{"column":188,"row":290},"gpu":{"column":189,"row":289},"elevation":30.347,"overlay":null,"exactGpu":false,"exactPick":true},
+    {"i":1,"time":420,"mode":"plan","depth":18.106592178344727,"picked":{"column":188,"row":290},"gpu":{"column":188,"row":289},"elevation":30.347,"overlay":"#356ec6","exactGpu":false,"exactPick":true},
+    {"i":1,"time":420,"mode":"relief","depth":18.106592178344727,"picked":{"column":188,"row":290},"gpu":{"column":189,"row":289},"elevation":30.347,"overlay":"#356ec6","exactGpu":false,"exactPick":true},
+    {"i":1,"time":1800,"mode":"plan","depth":7.775858402252197,"picked":{"column":188,"row":290},"gpu":{"column":188,"row":289},"elevation":30.347,"overlay":"#26a3bd","exactGpu":false,"exactPick":true},
+    {"i":1,"time":1800,"mode":"relief","depth":7.775858402252197,"picked":{"column":188,"row":290},"gpu":{"column":189,"row":289},"elevation":30.347,"overlay":"#26a3bd","exactGpu":false,"exactPick":true},
+    {"i":2,"time":150,"mode":"plan","depth":0,"picked":{"column":81,"row":63},"gpu":{"column":81,"row":62},"elevation":21.993000000000002,"overlay":null,"exactGpu":false,"exactPick":true},
+    {"i":2,"time":150,"mode":"relief","depth":0,"picked":{"column":81,"row":63},"gpu":{"column":82,"row":62},"elevation":21.993000000000002,"overlay":null,"exactGpu":false,"exactPick":true},
+    {"i":2,"time":0,"mode":"plan","depth":0,"picked":{"column":81,"row":63},"gpu":{"column":81,"row":62},"elevation":21.993000000000002,"overlay":null,"exactGpu":false,"exactPick":true},
+    {"i":2,"time":0,"mode":"relief","depth":0,"picked":{"column":81,"row":63},"gpu":{"column":82,"row":62},"elevation":21.993000000000002,"overlay":null,"exactGpu":false,"exactPick":true},
+    {"i":2,"time":420,"mode":"plan","depth":11.4706392288208,"picked":{"column":81,"row":63},"gpu":{"column":81,"row":62},"elevation":21.993000000000002,"overlay":"#26a3bd","exactGpu":false,"exactPick":true},
+    {"i":2,"time":420,"mode":"relief","depth":11.4706392288208,"picked":{"column":81,"row":63},"gpu":{"column":82,"row":62},"elevation":21.993000000000002,"overlay":"#26a3bd","exactGpu":false,"exactPick":true},
+    {"i":2,"time":1800,"mode":"plan","depth":9.656816482543945,"picked":{"column":81,"row":63},"gpu":{"column":81,"row":62},"elevation":21.993000000000002,"overlay":"#26a3bd","exactGpu":false,"exactPick":true},
+    {"i":2,"time":1800,"mode":"relief","depth":9.656816482543945,"picked":{"column":81,"row":63},"gpu":{"column":82,"row":62},"elevation":21.993000000000002,"overlay":"#26a3bd","exactGpu":false,"exactPick":true}
+  ],
+  "browser": "159.0.8154.107",
+  "initial": {
+    "mode": "plan",
+    "time": 150,
+    "cell": {
+      "column": 167,
+      "row": 417
+    },
+    "renders": 3,
+    "loading": false,
+    "bounds": {
+      "xmin": 1003249.75,
+      "ymin": 6273125.25,
+      "xmax": 1004199.75,
+      "ymax": 6275325.25
+    },
+    "crs": "EPSG:2154",
+    "terrainEnabled": false,
+    "camera": {
+      "projection": "orthographic",
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "renderer": {
+      "frame": 10,
+      "calls": 2,
+      "triangles": 65536,
+      "points": 0,
+      "lines": 0
+    }
+  },
+  "webgl": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "mobileOverflow": 0,
+  "remainingCanvases": 0,
+  "exactPicks": 24,
+  "exactGpu": 0
+}

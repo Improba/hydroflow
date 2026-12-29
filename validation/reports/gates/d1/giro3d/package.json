@@ -1,0 +1,27 @@
+{
+  "name": "hydroflow-giro-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4178 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4178 --strictPort"
+  },
+  "dependencies": {
+    "@giro3d/giro3d": "3.1.0",
+    "ol": "10.10.0",
+    "proj4": "2.19.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.185.0",
+    "playwright": "1.61.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}
