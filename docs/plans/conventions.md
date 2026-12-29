@@ -46,7 +46,7 @@ D2  Studio et première étude  import du terrain, interface, comparaison de var
 C1  Campagnes                 lots de calculs, Slurm local (dès D1 close, en parallèle de D2)
         |
     Ordre par défaut de la suite (décision V13) :
-D3  1D et emboîtement  ->  D5  passage à l'échelle  ->  D6  alpha intégrée
+D5  passage à l'échelle  ->  D3  1D et emboîtement  ->  D6  alpha intégrée
 D4a modèle non hydrostatique (après D6)      D4b CFD 3D : essai de recherche borné (après D4a)
 ```
 
@@ -58,8 +58,8 @@ D4a modèle non hydrostatique (après D6)      D4b CFD 3D : essai de recherche b
 | 4 | D1, solveur 2D | [d1.md](d1.md) | D0 close ; corpus et seuils figés | Ouvert, fixé à la porte R0 (O10). Repère proposé : trois semaines |
 | 5 | D2, studio et première étude | [d2.md](d2.md) | D1 close ; maquettes et missions d'usage passées en revue | Ouvert, fixé à la porte R0 (O10). Repère proposé : quatre semaines |
 | 5 bis | C1, campagnes | [c1.md](c1.md) | D1 close ; avance en parallèle de D2 | Ouvert, fixé à l'entrée de la phase. Repère proposé : une semaine |
-| 6 | D3, 1D et emboîtement | [d3.md](d3.md) | D2 close ; cas du 1D et du couplage figés | Ouvert, fixé à l'entrée de la phase. Repère proposé : trois semaines |
-| 7 | D5, passage à l'échelle | [d5.md](d5.md) | D3 close ; besoin mesuré, sinon la phase se réduit à son lot de mesures | Ouvert, fixé à l'entrée de la phase. Repère proposé : deux semaines |
+| 6 | D5, passage à l'échelle | [d5.md](d5.md) | D2 close ; cible CAP-1 non atteinte sur processeur, sinon la phase se réduit à son lot de mesures | Ouvert, fixé à l'entrée de la phase. Repère proposé : deux semaines |
+| 7 | D3, 1D et emboîtement | [d3.md](d3.md) | D5 close ; cas du 1D et du couplage figés | Ouvert, fixé à l'entrée de la phase. Repère proposé : trois semaines |
 | 8 | D6, alpha intégrée | [d6.md](d6.md) | D3 et D5 closes | Ouvert, fixé à l'entrée de la phase. Repère proposé : trois semaines |
 | 9 | D4a, modèle non hydrostatique | [d4a.md](d4a.md) | D6 close ; corpus et seuils figés avant le premier code | Ouvert, fixé à l'entrée de la phase. Repère proposé : quatre semaines |
 | 10 | D4b, CFD 3D | [d4b.md](d4b.md) | D4a close | Ouvert, fixé à l'entrée de la phase. Repère proposé : deux semaines, essai borné |

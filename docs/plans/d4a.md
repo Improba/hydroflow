@@ -98,7 +98,7 @@ Risque d'ensemble : modéré à élevé.
 
 | Événement | Effet |
 |---|---|
-| Un avis du porteur du projet, ou le retour d'un utilisateur réel, confirme le besoin « ouvrages » | D4a passe avant [D5](d5.md) |
+| Un avis du porteur du projet, ou le retour d'un utilisateur réel, confirme le besoin « ouvrages » | D4a passe avant [D3](d3.md) |
 | La carte graphique de la machine de référence n'est pas utilisable par les agents | [D5](d5.md) passe après D4a |
 | D4a se clôt en mode dégradé | Les lignes non prouvées restent `à l'étude` ; [D4b](d4b.md) garde sa condition d'entrée |
 

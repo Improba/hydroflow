@@ -139,7 +139,7 @@ Aujourd'hui aucune ligne n'est `livré` ni `en cours`. Les lignes `prévu` de ce
 | D5 | Passage à l'échelle |
 | D6 | Version alpha intégrée |
 
-Après D2, l'ordre suit les paliers du cap (section 1.5) : d'abord la vitesse (D5, avec C1 en parallèle), puis le zoom local (D3, D4a), l'alpha (D6) se plaçant dès qu'un palier est atteint, et D4b restant un essai de recherche. Le porteur peut changer cet ordre. La valeur `non placée` désigne une capacité qu'aucune phase ne porte encore. La valeur `aucune` va avec le statut `écarté`.
+Après D2, l'ordre suit le cap (section 1.5) : d'abord la vitesse (D5, avec C1 en parallèle de D2), puis D3, l'alpha (D6), D4a, et D4b en essai de recherche. Le porteur peut changer cet ordre. La valeur `non placée` désigne une capacité qu'aucune phase ne porte encore. La valeur `aucune` va avec le statut `écarté`.
 
 ## 4. Catalogue des fonctionnalités
 
@@ -351,7 +351,7 @@ Aucune de ces questions ne bloque le travail : chacune a une valeur par défaut 
 | Q3 | Site du premier démonstrateur et hypothèse de bathymétrie retenue. | F-PRJ-003, F-PRJ-006 | Porte R0 |
 | Q4 | Moteur de rendu, cadre d'interface et bibliothèque de courbes, tranchés par essais. | F-STU-002 à F-STU-010 | Porte R0 |
 | Q5 | Format des champs calculés, tranché par essai. | F-CMP-004, F-API-003 | Porte R0 |
-| Q6 | Ordre des phases après D2. Le cap (section 1.5) place la vitesse en premier : D5 et C1, puis D3 et D4a, D6 dès qu'un palier est atteint, D4b en essai. Les plans de `docs/plans/` portent encore l'ordre précédent et sont à reprendre à la clôture de D2. | Domaines 4.3 à 4.5 et 4.12 | Clôture de D2 |
+| Q6 | Ordre des phases après D2. Décidé le 29 décembre 2026 : D5 (carte graphique) avant D3 (1D), puis D6, D4a et D4b. La place du zoom local (F-2D-006) dans D3 reste à fixer. | Domaines 4.3 à 4.5 et 4.12 | Révisable à chaque entrée de phase |
 | Q7 | Maillage après D1. Par défaut : grille uniforme, jusqu'à mesure contraire. | F-2D-006 | Rouvert par un essai si le démonstrateur se révèle infaisable |
 | Q8 | Accélération par carte graphique : bibliothèque et précision, sur essai borné. Un premier essai dès R0 permettrait de remplacer les cibles estimées de CAP-1 par des mesures. | F-EXE-009 | R0 pour l'essai, entrée de D5 pour le choix |
 | Q9 | Essai sur un cluster réel. Par défaut : preuve sur un ordonnanceur local, cluster réel sur décision du porteur. | F-EXE-007 | Sans échéance |

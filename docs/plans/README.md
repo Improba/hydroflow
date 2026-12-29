@@ -24,11 +24,11 @@ D2  Studio et première étude  terrain réel, interface, comparaison de variant
 C1  Campagnes                 dès D1 close, en parallèle de D2
         |
     Ordre par défaut de la suite (V13) :
-D3  1D et emboîtement  ->  D5  passage à l'échelle  ->  D6  alpha intégrée
+D5  passage à l'échelle  ->  D3  1D et emboîtement  ->  D6  alpha intégrée
 D4a modèle non hydrostatique (après D6)      D4b CFD 3D : essai de recherche borné (après D4a)
 ```
 
-**Le cap du produit.** `docs/PRODUCT.md` (section 1.5) dit jusqu'où le produit doit aller : une vallée réelle calculée au pas des données de terrain, sur sa propre machine, à la vitesse des meilleurs codes publiés, avec une preuve rejouable. Ce cap place la vitesse en premier après le démonstrateur 1 : la carte graphique (D5) et les campagnes (C1), puis le zoom local (D3, D4a). L'ordre ci-dessus est l'ordre écrit avant le cap ; les esquisses de D3, D5 et D6 seront reprises dans ce sens à la clôture de D2. Rien ne change jusqu'à D2, sauf deux lignes passées à `prévu` (carte des maxima, fond de carte).
+**Le cap du produit.** `docs/PRODUCT.md` (section 1.5) dit jusqu'où le produit doit aller : une vallée réelle calculée au pas des données de terrain, sur sa propre machine, à la vitesse des meilleurs codes publiés, avec une preuve rejouable. Ce cap commence par la vitesse : après le démonstrateur 1, la carte graphique (D5) passe donc avant le 1D (D3), sur décision du porteur du 29 décembre 2026 (V13). Les esquisses des phases lointaines ne sont pas détaillées davantage : elles seront affermies à leur entrée.
 
 | Plans | État | Niveau de détail | Affermi quand, par qui |
 |---|---|---|---|
@@ -102,25 +102,25 @@ Durées : S0 a une journée, R0 deux vagues d'une semaine puis trois jours de sy
 | Passage | Soumission, suivi, annulation, collecte et rejeu démontrés sur le Slurm local. L'essai sur un cluster réel est noté « non fait » tant qu'aucun accès n'existe (V16, X8) |
 | Ouvert | Tout le détail des lots : fixé à l'entrée de la phase |
 
-### D3. Modèle 1D et emboîtement ([plan](d3.md))
-
-| | |
-|---|---|
-| But | Un bief 1D de la même famille que le 2D, relié au 2D dans un seul sens, avec un bénéfice mesuré |
-| Contenu | Solveur 1D d'un bief. Emboîtement à sens unique, avec sa condition de validité. Mesure du bénéfice : coût du 1D plus 2D contre coût du tout 2D, à précision égale |
-| Entrée | D2 close ; cas du 1D et du couplage figés avant le code |
-| Passage | Le 2D prouvé sert d'oracle ; les solutions analytiques 1D passent. Le critère de bénéfice est mesuré : s'il échoue, l'échec est conservé, le 1D reste `à l'étude`, et la suite continue |
-| Ouvert | Cas, seuils et critère de bénéfice : figés à l'entrée de la phase, avant le code. Détail des lots : entrée de la phase |
-
 ### D5. Passage à l'échelle ([plan](d5.md))
 
 | | |
 |---|---|
 | But | Tenir dans le temps visé un calcul que la machine de référence ne tient plus, sans perdre la preuve |
 | Contenu | Carte graphique d'abord. Calcul distribué seulement si un cas réel dépasse un nœud. Le moteur CPU prouvé reste l'oracle |
-| Entrée | D3 close, et besoin mesuré : un exemple du démonstrateur dépasse le temps visé sur la machine de référence. Sinon D5 se réduit à son lot de mesures |
+| Entrée | D2 close. C'est la première phase après le démonstrateur 1 : elle porte l'objectif de vitesse du cap (CAP-1 de `docs/PRODUCT.md`). Si le moteur sur processeur atteint déjà cette cible, D5 se réduit à son lot de mesures |
 | Passage | Comparaison au moteur CPU, à une tolérance par norme et par cas, fixée avant l'essai. Jamais l'identité |
 | Ouvert | Existence même du besoin : mesurée à l'entrée. Bibliothèque et simple précision (O9) : essai borné à l'entrée. Détail des lots : entrée de la phase |
+
+### D3. Modèle 1D et emboîtement ([plan](d3.md))
+
+| | |
+|---|---|
+| But | Un bief 1D de la même famille que le 2D, relié au 2D dans un seul sens, avec un bénéfice mesuré |
+| Contenu | Solveur 1D d'un bief. Emboîtement à sens unique, avec sa condition de validité. Mesure du bénéfice : coût du 1D plus 2D contre coût du tout 2D, à précision égale |
+| Entrée | D5 close ; cas du 1D et du couplage figés avant le code |
+| Passage | Le 2D prouvé sert d'oracle ; les solutions analytiques 1D passent. Le critère de bénéfice est mesuré : s'il échoue, l'échec est conservé, le 1D reste `à l'étude`, et la suite continue |
+| Ouvert | Cas, seuils et critère de bénéfice : figés à l'entrée de la phase, avant le code. Détail des lots : entrée de la phase |
 
 ### D6. Alpha intégrée ([plan](d6.md))
 
@@ -277,11 +277,11 @@ Tout ce qu'un agent crée hors de git porte l'étiquette du projet. Le script ne
 
 | Événement | Effet |
 |---|---|
-| Un avis du porteur, ou le retour d'un utilisateur réel s'il en sollicite un | L'ordre change à la phase suivante. Par exemple, D4a passe avant D5 si le besoin « ouvrages » se confirme |
-| D2 et C1 montrent que le démonstrateur se calcule dans le temps visé | D5 réduite à son lot de mesures, D6 avancée |
+| Un avis du porteur, ou le retour d'un utilisateur réel s'il en sollicite un | L'ordre change à la phase suivante. Par exemple, D4a passe avant D3 si le besoin « ouvrages » se confirme |
+| Le moteur sur processeur atteint déjà la cible de vitesse du cap | D5 réduite à son lot de mesures, D3 avancée |
 | D2 montre que la grille uniforme rend le démonstrateur infaisable | Un essai « maillage » passe avant D3 |
 | Le critère de bénéfice de D3 échoue | Échec conservé ; le 1D reste `à l'étude`, la suite continue |
-| La carte graphique de la machine de référence n'est pas utilisable par les agents | D5 passe après D4a ; ce report écrit tient lieu de condition sur D5 pour l'entrée de D6 |
+| La carte graphique de la machine de référence n'est pas utilisable par les agents | D5 passe après D3 et D4a ; ce report écrit tient lieu de condition sur D5 pour l'entrée de D6 |
 
 ## 9. Ce qui reste hors du dépôt
 
