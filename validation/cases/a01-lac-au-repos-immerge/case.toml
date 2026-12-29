@@ -1,0 +1,31 @@
+# Cas témoin du format (lot R-B1). Aucun seuil : le lot R-B2 les fixe avant tout résultat du moteur.
+schema = 1
+id = "a01-lac-au-repos-immerge"
+title = "Lac au repos sur fond immergé"
+proves = "Un lac au repos sur un fond variable entièrement immergé reste au repos : la cote de surface ne bouge pas et aucun débit n'apparaît."
+family = "exact-invariant"
+class = "non-negotiable"
+profile = "smoke"
+status = "draft"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d"]
+
+[reference]
+kind = "exact"
+note = "Propriété intrinsèque du schéma bien équilibré : la solution exacte est l'état initial."
+
+[[metric]]
+name = "max-surface-deviation"
+description = "Écart maximal de la cote de surface libre à sa valeur initiale, sur tout le domaine et toute la durée du calcul."
+unit = "m"
+
+[[metric]]
+name = "max-discharge"
+description = "Norme maximale du débit unitaire, sur tout le domaine et toute la durée du calcul."
+unit = "m2/s"
+
+[verification]
+by = "fil validation, lot R-B1"
+model = "Claude Opus"
+date = "2026-12-29"
+scope = "format du cas seulement, aucun seuil ni aucune référence relus"
