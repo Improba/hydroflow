@@ -190,7 +190,8 @@ def run(root, output, key, nominal_dt):
     setup = case["setup"]
     if (setup["grid"], setup["bed_formula_m"], setup["friction"], setup["initial_velocity_m_s"],
         setup["upstream_boundary"], setup["downstream_boundary"], setup["long_side_boundaries"],
-        setup["precision"], setup["scheme_config"]) != ("strip", "0", "none", 0, "wall", "wall", "wall", "double", "order1"):
+        setup["precision"], setup["scheme_config"]) != (
+            "strip", "0", "none", 0, "wall", "wall", "wall", "double", "order1"):
         raise ValueError("Case no longer represents the expected first-order flat-bed wall-bounded test")
     reference = case["reference"]["files"][0]
     csv_path = root / reference["path"]
@@ -231,7 +232,8 @@ def run(root, output, key, nominal_dt):
         oracle = historical[metric]["oracle"]
         candidate = historical[metric]["seuil"]
         comparison[metric] = {"telemac_error": error, "research_oracle_error": oracle,
-                              "historical_candidate": candidate, "inside_historical_candidate": error <= candidate}
+                              "historical_candidate": candidate,
+                              "inside_historical_candidate": error <= candidate}
     result["comparison"] = comparison
     return result
 

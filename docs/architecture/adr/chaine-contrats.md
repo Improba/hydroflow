@@ -15,7 +15,7 @@
 
 1. Encode bounds, units, lengths and patterns in types that validate on deserialization and emit their schema. Never attach a bound attribute to a plain type. Always cap the length of values checked by a pattern.
 2. Use `deny_unknown_fields` throughout. Write an empty variant as `Wall {}`, since `Wall` accepts an unknown field.
-3. Cap integers at 2^53 - 1. Encode larger values as fixed-length hexadecimal strings. Use a nested option to distinguish missing from null.
+3. Cap integers at 2^53 - 1. Encode larger values as fixed-length hexadecimal strings. Use explicit three-state deserialization for missing, null and present fields. Test all three through JSON, HTTP and MCP.
 4. Enable `float_roundtrip` in `serde_json`. Without it, 7.9% of sampled floating-point values change on a write-read cycle, breaking replay.
 5. Pass `--default-non-nullable=false` to `openapi-typescript`. Separate input and output types.
 6. In CI, regenerate and compare with tracked files (about 1.1 s excluding compilation), then check the document set at every entry point (3.7 s).
