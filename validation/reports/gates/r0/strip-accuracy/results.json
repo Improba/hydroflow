@@ -1,0 +1,248 @@
+{
+  "source_sha256": {
+    "oracle-seuils-2.json": "89372205dcd58e5266d9396a477fac91a373d5aef0585faec45a350472427461",
+    "results.json": "752605ce9509df4e34263a15bfd7e84b0063ad61189a2ff6f354c8e1e691d34a",
+    "capped-step.json": "6054b57dbcee1d0d28215dbb9df55ff1d060b5e6d6d28a7c1e62209f7e91eca7",
+    "oracle.py": "c5bd53786692b7af1181746871aba81a75b334e000fa3e9cb0df615b269d6d59",
+    "oracle1d.py": "88971768d3df0b03805db36fe7bbd0e0fb3ba682194e629c837fcfae30b9c298",
+    "oracle2d.py": "020abe5b88110d8a94fd41bc1fbb481393748ed62cb8415c10563bdf1d5f8a26",
+    "direct.json": "a7a2baa9b41338d841f3a0a05ac694412ecebc5b5093e377c7af6f6ffc349ff7",
+    "extended.json": "ad646e31be916e9157dec735b4f5767c3301e067482fb690f3f95d960b6c0382",
+    "steps.json": "57c4ced400317cc9b701e8d06f840c4925795e9bae250a806cea22eff4a98fcf"
+  },
+  "cases": {
+    "a05": {
+      "metrics": {
+        "l1-depth": {
+          "cap": 0.00025,
+          "external_primary_and_sensitivity": [
+            0.00021089982714801492,
+            0.00022245533509093093
+          ],
+          "headroom_above_worst_nominal": 2.754466490906908e-05
+        },
+        "l1-discharge": {
+          "cap": 4e-05,
+          "external_primary_and_sensitivity": [
+            3.503781891450213e-05,
+            3.671957021432697e-05
+          ],
+          "headroom_above_worst_nominal": 3.280429785673036e-06
+        }
+      },
+      "oracle_runs": {
+        "nominal": {
+          "x": {
+            "l1-depth": 0.00016368232789229156,
+            "l1-discharge": 2.6224980464935208e-05
+          },
+          "y": {
+            "l1-depth": 0.00016368232789229156,
+            "l1-discharge": 2.6224980464935208e-05
+          }
+        },
+        "audusse": {
+          "x": {
+            "l1-depth": 0.00016368232789229156,
+            "l1-discharge": 2.6224980464935208e-05
+          },
+          "y": {
+            "l1-depth": 0.00016368232789229156,
+            "l1-discharge": 2.6224980464935208e-05
+          }
+        },
+        "dry-1e-3": {
+          "x": {
+            "l1-depth": 0.00016368232789229156,
+            "l1-discharge": 2.6224980464935208e-05
+          },
+          "y": {
+            "l1-depth": 0.00016368232789229156,
+            "l1-discharge": 2.6224980464935208e-05
+          }
+        },
+        "cfl-0.45": {
+          "x": {
+            "l1-depth": 0.00019260459252962942,
+            "l1-discharge": 3.088806658638399e-05
+          },
+          "y": {
+            "l1-depth": 0.00019260459252962942,
+            "l1-discharge": 3.088806658638399e-05
+          }
+        },
+        "pressure-1.05": {
+          "x": {
+            "l1-depth": 0.00018913647435086337,
+            "l1-discharge": 3.729135182414225e-05
+          },
+          "y": {
+            "l1-depth": 0.00018913647435086337,
+            "l1-discharge": 3.729135182414225e-05
+          }
+        },
+        "omit-pressure": {
+          "x": {
+            "l1-depth": 0.0033955138376514206,
+            "l1-discharge": 0.0007063199999999999
+          },
+          "y": {
+            "l1-depth": 0.0033955138376514206,
+            "l1-discharge": 0.0007063199999999999
+          }
+        }
+      },
+      "reference": {
+        "path": "validation/references/analytic/data/stoker.csv",
+        "sha256": "c855a7d2f01a72cac797f40a63380e9d1ffdf562b0ea0106a513211836d8c0b4"
+      },
+      "setup_sha256": "19e667af23ddbea6fc85043df511db039cb4ec4f1edb344d89babcf89f179758"
+    },
+    "a06": {
+      "metrics": {
+        "l1-depth": {
+          "cap": 0.00028,
+          "external_primary_and_sensitivity": [
+            0.00023171084025639164,
+            0.0002364864126840929
+          ],
+          "headroom_above_worst_nominal": 4.351358731590708e-05
+        },
+        "l1-discharge": {
+          "cap": 5.2e-05,
+          "external_primary_and_sensitivity": [
+            3.999743512914998e-05,
+            4.1198675241889395e-05
+          ],
+          "headroom_above_worst_nominal": 1.0801324758110602e-05
+        }
+      },
+      "oracle_runs": {
+        "nominal": {
+          "x": {
+            "l1-depth": 0.00018631353212152595,
+            "l1-discharge": 3.4376417723166405e-05
+          },
+          "y": {
+            "l1-depth": 0.00018631353212152595,
+            "l1-discharge": 3.4376417723166405e-05
+          }
+        },
+        "audusse": {
+          "x": {
+            "l1-depth": 0.00018631353212152595,
+            "l1-discharge": 3.4376417723166405e-05
+          },
+          "y": {
+            "l1-depth": 0.00018631353212152595,
+            "l1-discharge": 3.4376417723166405e-05
+          }
+        },
+        "dry-1e-3": {
+          "x": {
+            "l1-depth": 0.0011483213735099744,
+            "l1-discharge": 0.00020319851011615985
+          },
+          "y": {
+            "l1-depth": 0.0011483213735099744,
+            "l1-discharge": 0.00020319851011615985
+          }
+        },
+        "cfl-0.45": {
+          "x": {
+            "l1-depth": 0.00020142206050150657,
+            "l1-discharge": 3.714740538072553e-05
+          },
+          "y": {
+            "l1-depth": 0.00020142206050150657,
+            "l1-discharge": 3.714740538072553e-05
+          }
+        },
+        "pressure-1.05": {
+          "x": {
+            "l1-depth": 0.00022020359966029124,
+            "l1-discharge": 5.271327365545322e-05
+          },
+          "y": {
+            "l1-depth": 0.00022020359966029124,
+            "l1-discharge": 5.271327365545322e-05
+          }
+        },
+        "omit-pressure": {
+          "x": {
+            "l1-depth": 0.003343163545452539,
+            "l1-discharge": 0.0007357499999999999
+          },
+          "y": {
+            "l1-depth": 0.003343163545452539,
+            "l1-discharge": 0.0007357499999999999
+          }
+        }
+      },
+      "reference": {
+        "path": "validation/references/analytic/data/ritter.csv",
+        "sha256": "c6636142fe1a78ed99cb982c9dc91ad98b05d26d358e49a99991d6a51bcdaebc"
+      },
+      "setup_sha256": "0ac461631ad0a186cfc7853a0383cdaebc48dd5fcf5d983f0940fb9197bedaf2"
+    },
+    "a10": {
+      "metrics": {
+        "discharge-relative-error": {
+          "cap": 0.13,
+          "external_primary_and_sensitivity": [
+            4.0197835528161297e-16,
+            6.029675329224195e-16
+          ],
+          "headroom_above_worst_nominal": 0.04562103655122682
+        }
+      },
+      "oracle_runs": {
+        "nominal": {
+          "x": {
+            "discharge-relative-error": 0.08437896344877319
+          },
+          "y": {
+            "discharge-relative-error": 0.08437896344877319
+          }
+        },
+        "audusse": {
+          "x": {
+            "discharge-relative-error": 0.08437896344877319
+          },
+          "y": {
+            "discharge-relative-error": 0.08437896344877319
+          }
+        },
+        "dry-1e-3": {
+          "x": {
+            "discharge-relative-error": 0.08437896344877319
+          },
+          "y": {
+            "discharge-relative-error": 0.08437896344877319
+          }
+        },
+        "cfl-0.45": {
+          "x": {
+            "discharge-relative-error": 0.043221257031501883
+          },
+          "y": {
+            "discharge-relative-error": 0.043221257031501883
+          }
+        },
+        "pressure-1.05": {
+          "x": {
+            "discharge-relative-error": 0.1642055289188622
+          },
+          "y": {
+            "discharge-relative-error": 0.1642055289188622
+          }
+        }
+      },
+      "reference": {
+        "path": "validation/references/analytic/data/friction_decay_8.csv",
+        "sha256": "02ca1d9690d082fc49d4897b9156605fb682162b32b8639b7c83ccd18b453a5f"
+      },
+      "setup_sha256": "0b223981de29f26e90d04f1aa7c7e5546691c9405e4a39eaf58beb9c12340829"
+    }
+  }
+}
