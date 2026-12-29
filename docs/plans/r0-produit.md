@@ -52,7 +52,7 @@ The selected design combines Relief's terrain view with Instrument's study contr
 | Field | Contents |
 |---|---|
 | Goal | Define what the Studio must let users do before designing details |
-| Proposed agent | Product and interface (Opus), with reviewers from two providers |
+| Proposed agent | Product and interface (Opus), with reviewers using different models |
 | Depends on | S0 |
 | Files | `docs/PRODUCT.md`, `docs/design/principles.md`, `docs/design/journeys.md`, `docs/design/mockups/` (navigable skeleton), `scripts/check_docs.py` |
 | Serves | `technical` |
@@ -84,14 +84,14 @@ The selected design combines Relief's terrain view with Instrument's study contr
 4. Keep one third of tasks in `usage-reserve/` in the design archive ([conventions](conventions.md), section 9) until the D2 gate to avoid tuning screens to those tasks. Cleanup leaves this directory in place.
 5. Prepare the README rubric before review, including expected takeaways and ten questions with answers.
 6. Write the full `README.md` in up to 150 lines, following `docs/README.md` and maintaining the list of terms to define.
-7. Give only `README.md` to three fresh reader sessions spanning two model providers and one small model. Launch each using the isolated session command recorded in S0 and documented in `docs/testing.md`. A separate judging agent scores responses against the rubric. Revise and retest with new sessions until thresholds are met.
+7. Give only `README.md` to three fresh reader sessions spanning two main models and one small model. Use the isolation rules in `docs/testing.md`. A separate judging agent scores responses against the rubric. Revise and retest with new sessions until thresholds are met.
 
 ### R-D3. Detailed mockups, interactive mockup, and review
 
 | Field | Contents |
 |---|---|
 | Goal | Design the Studio in detail with realistic volumes and all states, and review it using agents |
-| Proposed agent | Product and interface (Opus), two reviewers from different providers distinct from the author, first-click usability testers, and Execution (Sonnet) for tool-based measurements |
+| Proposed agent | Product and interface (Opus), two reviewers from different models distinct from the author's, first-click usability testers, and Execution (Sonnet) for tool-based measurements |
 | Depends on | R-D1, R-D2, V (real result field) |
 | Files | `docs/design/mockups/`, `docs/design/principles.md`, `.linelimit-allow` (field extract, data), `validation/reports/gates/r0/` (review report) |
 | Serves | `technical` |
@@ -101,7 +101,7 @@ The selected design combines Relief's terrain view with Instrument's study contr
 1. Detail the nine Studio areas in section 3, with all states and realistic volumes.
 2. Build an interactive page using a small field extract from the vertical slice. Use the leading renderer candidate from E1 when starting that work and use the page as a benchmark for E6.
 3. Check that every screen links to a catalogue entry and journey, depicts every state, and discloses all defaults.
-4. Have two agents from different providers critique screenshots, one persona per reader, using a fixed rubric for orientation, professional terminology, feedback, error prevention, and readability of quality and limitations.
+4. Have two agents using different models critique screenshots, one persona per reader, using a fixed rubric for orientation, professional terminology, feedback, error prevention, and readability of quality and limitations.
 5. In isolated sessions, give testers only screenshots and record where they would click first for each task.
 6. Measure contrast, target size, and layout across several window sizes using tools.
 7. Allow at most three iterations per wave. Close the review once no blocking findings remain. List unresolved findings in the report and R0 closeout.
@@ -111,7 +111,7 @@ The selected design combines Relief's terrain view with Instrument's study contr
 | Method | Verification | Who |
 |---|---|---|
 | Conformity | Links to `docs/PRODUCT.md` and journeys, all states depicted, defaults disclosed | Script for links and author for the remaining checks |
-| Screenshot critique | Fixed rubric from R-D3 step 4 | Two agents from different providers, independent of the author |
+| Screenshot critique | Fixed rubric from R-D3 step 4 | Two agents using different models, independent of the author |
 | First click | First click for each task against the expected area | Usability testers viewing the mockup |
 | Tool measurements | Contrast, target size, and fit across window sizes | Program |
 
@@ -135,7 +135,7 @@ A model may understand hydraulics terms that a general reader would find unfamil
 |---|---|
 | The catalogue expands during completion | Detail only through D2. Use one `under consideration` entry per later capability. Agents can add entries only at that status |
 | The interface is tuned to the tasks | The product agent writes the tasks and holds one third outside the repository. The developer leaves the tasks unchanged |
-| Reviewers share blind spots | Use two providers, a small model, and tool-based measurements |
+| Reviewers share blind spots | Use two different models, a small model, and tool-based measurements |
 | The review fails to converge | Allow at most three iterations per wave and list unresolved findings |
 | The interactive mockup waits for the rendering trial | Proceed with the leading candidate |
 

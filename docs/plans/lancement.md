@@ -7,7 +7,7 @@
 | The project owner chooses at each launch | Required for reliable evidence |
 |---|---|
 | Number of agents and their models | The implementer does not set reference values, thresholds, or usability tasks |
-| One agent per phase, workstream, or work item | An independent review uses a different model from the author, from another provider where possible |
+| One agent per phase, workstream, or work item | An independent review uses a different model from the author in a fresh session |
 | Which work runs concurrently | The engine author reads no third-party source code |
 | How agents are launched and coordinated | Evidence is a reproducible artefact produced by a program |
 | Whether to proceed directly to the next phase or stop after each phase | Every work item ends with cleanup and an update to the [progress tracker](etat.md) |
@@ -21,7 +21,7 @@ These five prerequisites apply to every launch method. S0-5 checks them and reco
 | Prerequisite | Purpose | If missing |
 |---|---|---|
 | GitHub API access for opening PRs, reading CI results, and merging | Each work item has a PR and merges when CI passes. Access comes from `GH_TOKEN` in the `.env` file in the parent directory of the clone, outside Git | Agents can push branches, but must report that they cannot open PRs or read CI |
-| A second model provider available to agents | Independent review by another model provider | Mark affected items “second provider unavailable” and continue |
+| Fresh independent reviewer sessions | Review without the author’s context | Provide the permitted inputs to a new agent using another model |
 | Docker available without confirmation | Third-party reference code, analysis tools missing from the machine, and the local scheduler | Defer dependent items and record the deviation in the closeout |
 | Sessions that accept commands in the project directory without confirmation | Agents can proceed independently | Agents cannot proceed unattended |
 | Reference machine powered on during long validation runs | It runs the long profiles | Resume validation at the next startup, one run at a time |

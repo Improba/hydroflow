@@ -75,7 +75,7 @@ Add a labelled research specification in `docs/science/models/`, verdict and lim
 
 ## 8. Defaults used
 
-T2 (no human scientific reviewer), V2 (time box), V3 (no spending), V4 (second provider), V5 (reference machine), V11 (promotion to `planned`) and V13 (time-boxed D4b research trial). Apply the interim defaults for X1, X5 and X7.
+T2 (no human scientific reviewer), V2 (time box), V3 (no spending), V4 (independent review), V5 (reference machine), V11 (promotion to `planned`) and V13 (time-boxed D4b research trial). Apply the interim defaults for X1, X5 and X7.
 
 ## 9. Phase-specific risks
 

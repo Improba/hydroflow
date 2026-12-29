@@ -132,12 +132,12 @@ after submission without charging executor verification time.
 Run each batch separately. With two main models and a smaller model, three repeats
 of three missions give 27 passes per batch. Split further if necessary to stay within
 50 passes per execution. Aggregate every scheduled pass, including failures.
-Score the two main providers separately. The reference threshold is at least two of
-three successes per provider, with the separate zero-wrong-readings and
+Score the two main models separately. The reference threshold is at least two of
+three successes per main model, with the separate zero-wrong-readings and
 zero-unhandled-console-errors requirements in the protocol. Report the other
 missions individually without a new aggregate success threshold. Keep the small
 model comparison separate.
-Disclose any unavailable second provider and apply the documented fallback.
+Use fresh contexts throughout. The models may share one provider.
 The reserve is a separate batch held outside the repository until the D2 gate.
 After that gate, import it and write a fresh reserve for the next screen delivery.
 

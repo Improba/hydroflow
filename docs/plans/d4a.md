@@ -78,7 +78,7 @@ Add the layered-model specification in `docs/science/models/`, limitations in `d
 
 ## 8. Defaults used
 
-T2 (no human scientific reviewer), V2 (phase budget), V3 (no spending), V4 (second provider), V5 (reference machine), V9 (validation before merges), V11 (promotion to `planned`), V13 (order after the first demonstrator) and O3 (scene trial). Apply the interim defaults for X1, X5 and X12.
+T2 (no human scientific reviewer), V2 (phase budget), V3 (no spending), V4 (independent review), V5 (reference machine), V9 (validation before merges), V11 (promotion to `planned`), V13 (order after the first demonstrator) and O3 (scene trial). Apply the interim defaults for X1, X5 and X12.
 
 ## 9. Phase-specific risks
 

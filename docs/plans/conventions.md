@@ -73,7 +73,7 @@ Agents can clear gates without human approval when all four conditions are met.
 
 1. Program-generated evidence exists, such as a validation report, CI log, or usability report.
 2. Required profiles have run from a clean clone on the reference machine (V5). Place the clone under `.work/gate-clone/` so it carries the project label and is removed during cleanup.
-3. An independent reviewer using a different model and, where possible, a different provider has reviewed the evidence and resolved all written blocking objections. Without a second provider, use and document the fallback in section 5.4.
+3. An independent reviewer using a different model in a fresh session has reviewed the evidence and resolved all written blocking objections. See section 5.4.
 4. Phase cleanup is complete and its report is attached.
 
 | Gate issue | Action |
@@ -151,19 +151,27 @@ The table and each work item's proposed agent are defaults. The project owner ch
 | Coordinator | Maintain plans, apply defaults, check gates, and write closeouts | Fable |
 | Science | Model sheets, numerical schemes, and derivations | Fable |
 | Verification | References, thresholds, and cases prepared before and independently of the engine | Fable for design, Opus for writing |
-| Independent reviewer | Look for counterexamples before each gate. Write the reference implementation and residual program. Approve engine and `validation/` merges | High effort, a different model from the author, and a different provider where possible (V4) |
+| Independent reviewer | Look for counterexamples before each gate. Write the reference implementation and residual program. Approve engine and `validation/` merges | High effort, a different model from the author in a fresh session (V4) |
 | Architecture | Contracts, boundaries, decisions, and technical trials | Fable for decisions, Opus for implementation |
 | Development | Implement approved work items and refactor code | Opus |
 | Execution | Run tests and validation, replay gates, triage failures and usability findings, and clean up | Sonnet |
 | Product and interface | `docs/PRODUCT.md`, workflow, usability tasks, and mockups | Opus |
-| Usability testers and readers unfamiliar with the project | Use the application or read `README.md` without project context | Sonnet, a model from another provider, and a small model, each in a fresh session per pass |
+| Usability testers and readers unfamiliar with the project | Use the application or read `README.md` without project context | Two main models and a small model, each in a fresh session per pass |
 
 1. The implementer does not set reference values, thresholds, or usability tasks.
 2. The engine author works from published papers and never reads or copies third-party code. Third-party code may be executed.
-3. Independent review comes from a different model and, where possible, a different provider. The reviewer writes the reference implementation and residual program from the paper independently of the model sheet.
+3. Independent review comes from a different model in a fresh session. The reviewer writes the reference implementation and residual program from the paper independently of the model sheet.
 4. Evidence comes from a program. Usability testers and readers unfamiliar with the project use an isolated session without access to the code, mockups, or `docs/PRODUCT.md`.
 
-If the second provider is unavailable or still saturated after two retries an hour apart, try the other provider, Codex or Gemini. If neither is available, use a different model from the author, by default Opus for a Fable author and Fable for an Opus author. Record “second provider unavailable” in the approval, tell the project owner, and list reviews to repeat in the closeout once a second provider is available. Work continues and the statement satisfies gate condition 3.
+The owner revised V4 on 29 December 2026. A single provider is sufficient.
+Use an independent agent with a fresh context and a different model. Supply the
+revision, task, allowed evidence and evaluation criteria without the author's
+conversation. Record the model, scope, reproduced checks, objections and
+disposition. A reviewer can request missing inputs or a correction. Technical
+reviewers may read the relevant sources and run isolated replays. The stricter
+blind reader and tester rules above still apply. Earlier provider availability
+notes describe the original runs. No provider retry or repeat review is due
+solely because two models share a provider.
 
 ### 5.5. Defaults
 
@@ -206,7 +214,7 @@ Paste the script's report of removals, warnings, reasons, and reclaimed space in
 
 - The project owner starts plan execution and chooses the agents and launch approach. Work proceeds independently afterwards. See section 5.4 and the [launch instructions](lancement.md).
 - Before launch, the owner sets session permissions for the commands the plans need. Agents leave those permissions in place. If a command requires authorisation, report it and work on another item.
-- Report every phase closeout, stop condition, or second provider outage to the owner.
+- Report every phase closeout or stop condition to the owner.
 - The owner can change defaults, phase order, product catalogue rows, or mockups at any time. Apply the change from the next work item. Address merged work in a new item.
 - The owner makes decisions that commit the company externally (X in [decisions](decisions.md)). Agents proceed with the interim approach.
 

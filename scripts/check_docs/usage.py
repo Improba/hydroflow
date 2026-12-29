@@ -65,8 +65,10 @@ def strings(values):
 
 
 def rubric_errors(data):
+    if data.get("version") != 2 or "providers" in data:
+        yield f"{RUBRIC}: expected independent model criteria, version 2"
     required = {
-        "readers": 3, "providers": 2, "small_model_required": True, "summary_sentences": 5,
+        "readers": 3, "main_models": 2, "small_model_required": True, "summary_sentences": 5,
         "min_correct_per_reader": 8, "max_misconceptions_per_reader": 0, "max_undefined_terms": 0,
     }
     if any(data.get(k) != v for k, v in required.items()) or not strings(data.get("summary_ideas")):
@@ -145,7 +147,9 @@ def protocol_errors(data, missions):
     if not isinstance(execution, dict):
         yield f"{PROTOCOL}: missing execution policy"
         return
-    required = {"providers": 2, "small_model_required": True, "passes_per_model_per_mission": 3,
+    if data.get("version") != 2 or "providers" in execution:
+        yield f"{PROTOCOL}: expected independent model criteria, version 2"
+    required = {"main_models": 2, "small_model_required": True, "passes_per_model_per_mission": 3,
                 "max_passes_per_execution": 50, "fresh_session": True, "budget_exhaustion": "fail"}
     if any(execution.get(key) != value for key, value in required.items()):
         yield f"{PROTOCOL}: invalid execution policy"
@@ -156,7 +160,7 @@ def protocol_errors(data, missions):
         yield f"{PROTOCOL}: schedule every public mission exactly once"
     elif any(len(batch) * 9 > 50 for batch in batches):
         yield f"{PROTOCOL}: batch exceeds 50 passes"
-    if data.get("mandatory") != dict(reference_successes_per_provider=2, max_wrong_readings=0,
+    if data.get("mandatory") != dict(reference_successes_per_main_model=2, max_wrong_readings=0,
                                      max_unhandled_console_errors=0):
         yield f"{PROTOCOL}: missing mandatory thresholds"
     if data.get("reading") != dict(decimal_places_m=2, rounding="nearest_ties_away_from_zero",

@@ -90,7 +90,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Goal | In the first demonstrator, an engineer opens an example, starts a run, reads a plot, and compares two variants |
 | Work | Import terrain with provenance and quality checks. Build the Studio approved in the mockups, with a map, time slider, synchronised plots, sections, variant comparison, and export. Supply two ready-to-run examples |
 | Entry | D1 closed. Mockups and usability tasks reviewed in R0 |
-| Gate | The CLI reruns a synthetic project and a public-data project with matching field hashes. Each screen corresponds to a feature in `docs/PRODUCT.md`. The `logiciel` profile passes. The `usage` profile meets its thresholds. Agents from two providers without project context first complete the ten-minute workflow using only `README.md`, then tackle the engineering tasks. Partial or unconverged results are labelled. Deliver the quick start and guided example |
+| Gate | The CLI reruns a synthetic project and a public-data project with matching field hashes. Each screen corresponds to a feature in `docs/PRODUCT.md`. The `logiciel` profile passes. The `usage` profile meets its thresholds. Agents using two distinct models without project context first complete the ten-minute workflow using only `README.md`, then tackle the engineering tasks. Partial or unconverged results are labelled. Deliver the quick start and guided example |
 | Open | Verify the [Reyran exercise](../architecture/adr/0012-demonstrator.md) on the delivered engine and repeat the interaction tests at full scale |
 
 ### C1. Campaigns ([plan](c1.md))
@@ -161,7 +161,7 @@ A gate passes without human approval when:
 
 1. Program-generated evidence exists, such as a validation report, CI log, or usability report.
 2. Required profiles have run from a clean clone on the reference machine (V5).
-3. An independent reviewer using a different model and, where possible, a different provider has reviewed the evidence and resolved all written blocking objections.
+3. An independent reviewer using a different model in a fresh session has reviewed the evidence and resolved all written blocking objections.
 4. Phase cleanup is complete and its report is attached.
 
 | Gate issue | Action |
@@ -218,9 +218,9 @@ GitHub CI checks repository health within five minutes. Scientific validation ru
 | `etendu` | Several hours | Before a phase gate or publication of a figure |
 | `campagne` | Several days | As decided by the coordinator and recorded in the phase plan |
 
-Evidence is a reproducible program-generated artefact. Supply validation cases as data and freeze thresholds in advance. Retain significant failures and keep thresholds fixed when a case fails. Four methods provide verification independent of the author model: a program that calculates formula residuals, established third-party code run locally, a second model provider, and published measurements in files ([R0](r0.md), section 5). Preserve gate evidence in `validation/reports/gates/<phase>/`.
+Evidence is a reproducible program-generated artefact. Supply validation cases as data and freeze thresholds in advance. Retain significant failures and keep thresholds fixed when a case fails. Four methods provide verification independent of the author model: a program that calculates formula residuals, established third-party code run locally, an independent agent review, and published measurements in files ([R0](r0.md), section 5). Preserve gate evidence in `validation/reports/gates/<phase>/`.
 
-A protocol prepared before the interface defines agent-based usability tests. It uses three personas, tasks in the users' terminology, program-verified success, testers from two providers and a small model, and retained traces. Hold one third of tasks outside the repository until the gate to avoid tuning the interface to them. Mockup reviews use the same approach. Report these results as a baseline for usability evidence.
+A protocol prepared before the interface defines agent-based usability tests. It uses three personas, tasks in the users' terminology, program-verified success, testers using two main models and a small model, and retained traces. Hold one third of tasks outside the repository until the gate to avoid tuning the interface to them. Mockup reviews use the same approach. Report these results as a baseline for usability evidence.
 
 ### 5.4. Roles and models
 
@@ -231,14 +231,14 @@ The proposed agent in each work item and the roles in the [conventions](conventi
 | Coordinator | Plans, defaults, gates, closeouts | Fable |
 | Science | Model sheets, schemes, derivations | Fable |
 | Verification | References, thresholds, and cases prepared independently of the engine | Fable for design, Opus for writing |
-| Independent reviewer | Search for counterexamples, write the reference and residual programs, approve engine and `validation/` merges | High effort, a different model from the author, and a different provider where possible (V4) |
+| Independent reviewer | Search for counterexamples, write the reference and residual programs, approve engine and `validation/` merges | High effort, a different model from the author in a fresh session (V4) |
 | Architecture | Contracts, boundaries, decisions, technical trials | Fable for decisions, Opus for implementation |
 | Development | Implement work items and refactor code | Opus |
 | Execution | Run tests, validation, and gates, triage failures, and clean up | Sonnet |
 | Product and interface | Product reference, workflows, usability tasks, mockups | Opus |
-| Usability testers and readers unfamiliar with the project | Use the application or read `README.md` without project context | Sonnet, a model from another provider, and a small model, in fresh sessions |
+| Usability testers and readers unfamiliar with the project | Use the application or read `README.md` without project context | Two main models and a small model, in fresh sessions |
 
-Implementers do not set references, thresholds, or usability tasks. The engine author works from published papers and may execute third-party code without reading it. A different model and, where possible, provider does the independent review and writes the residual and reference programs. Evidence comes from a program, and a usability tester works without access to code or mockups. If no second provider is available, a different model reviews, the approval records “second provider unavailable,” and the coordinator reports the fallback while work continues.
+Implementers do not set references, thresholds, or usability tasks. The engine author works from published papers and may execute third-party code without reading it. A different model in a fresh session does the independent review and writes the residual and reference programs. Evidence comes from a program, and a usability tester works without access to code or mockups.
 
 ### 5.5. Defaults
 
