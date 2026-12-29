@@ -129,6 +129,18 @@ reference for this test. The 80 s comparison is a timed snapshot.
 
 Within each run every row and both orientations have the same mean.
 The archived grid and row series cover the nominal and Audusse variants.
+The [full control sweep](l05-controls.json) also removes Manning friction
+and omits the periodic bed shift, one fault per run. Without the shift,
+the coarse and fine mean discharges fall to 5.679e-9 and 2.662e-6 m²/s for
+amplitude 0.5. At amplitude 2 the coarse mean reverses to -4.708e-5 m²/s,
+while the fine mean is 7.436e-6 m²/s. The signed ratios expose this reversal,
+and the small positive denominators show why absolute discharges are retained
+alongside a relative metric. Without friction, the smaller-amplitude coarse
+mean rises to 3.403 m²/s and its coarse-to-fine ratio reaches 53.39.
+The [control replay patch](l05-controls.patch) recovers the first run's exact
+script from the current replay. Apply it only to a disposable replay copy.
+The case inputs and the nominal and Audusse measurements are identical to
+the pinned reference.
 
 The separate [T6 study](../schema-2d/depart-reconstruction/DEPARTAGE.md)
 documents a transient coarse solution at the larger amplitude. A third
@@ -165,6 +177,7 @@ This control changes depth and fails the restart equality check.
 The executable trial and keyword description do not establish an
 equivalent momentum-only cutoff. L06 remains a sensitivity study with
 thresholds pending. [External cutoff settings and results](cutoff-comparison.json),
+[TELEMAC volume log extracts](cutoff-volumes.txt),
 [TELEMAC keyword manual, section 7](https://www.opentelemac.com/downloads/Archive/v6p0/telemac2d_user_manual_v6p0.pdf).
 
 ## Replay
