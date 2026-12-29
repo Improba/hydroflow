@@ -284,6 +284,61 @@ archive_member = "Package1/SCIDATA2024_UnsteadyExps_1_to_8_data.xlsx"
 bytes = 868520
 sha256 = "9d3317721242f717da710260e46fd8394a267af1af64867dce508f451d1fb803"
 
+[[dataset]]
+id = "liege-urban-zenodo-5254164"
+default = false
+title = "Liège laboratory urban district"
+source = "Laboratory modelling of urban flooding v1, DOI 10.5281/zenodo.5254164"
+license = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+attribution = "Xuefang Li, Sébastien Erpicum, Emmanuel Mignot, Pierre Archambeau, Michel Pirotton and Benjamin Dewals"
+retrieved = "2026-12-29"
+file = [
+  { path = "data/liege-urban-zenodo-5254164/Dataset 1.rar", url = "https://zenodo.org/api/records/5254164/files/Dataset%201.rar/content", stage_only = true, bytes = 14173153, sha256 = "391eac58de57242cb3326477587646f2aa52f41a1a58c2299d7f58c1a123e4a7" },
+  { path = "data/liege-urban-zenodo-5254164/ModelsParameters.rar", url = "https://zenodo.org/api/records/5254164/files/ModelsParameters.rar/content", stage_only = true, bytes = 5962, sha256 = "fdc12c10e2e8808df42b457121c075c8af95a2b141b1819d4af463d734bb7f96" },
+]
+
+[[dataset]]
+id = "vamonos-zenodo-5062775"
+default = false
+title = "VAMONOS laboratory weir measurements"
+source = "VAMONOS data v3, DOI 10.5281/zenodo.5062775"
+license = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+attribution = "García-Alén, García-Fonte, Pena, Puertas and Cea, University of A Coruña VAMONOS project"
+retrieved = "2026-12-29"
+file = [
+  { path = "data/vamonos-zenodo-5062775/Processed_data.zip", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", stage_only = true, bytes = 1449014, sha256 = "a457eda5160f3de3c0ba4f9215dab7e30ab4e5c0e0e85441d0e6f3c530d96c58" },
+  { path = "data/vamonos-zenodo-5062775/Data_package_description.pdf", url = "https://zenodo.org/api/records/5062775/files/Data_package_description.pdf/content", stage_only = true, bytes = 1253055, sha256 = "bd2987b477104f0ba349aba124a469e7ac7fa712479e57fcdb35edf4a6f8c194" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1Test1_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir1-Duckbill/W1Test1_Result.txt", bytes = 6633, sha256 = "7e9e204d05619bf538f5a4b0e73b04417a104789bf3d492be8d5a862c8e25676" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1Test2_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir1-Duckbill/W1Test2_Result.txt", bytes = 6636, sha256 = "278dd27c94ac2598617230823a7e6a608d6a7a7f29db0ff25e4d997af491e6ad" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir1-Duckbill/W1_Geometry.pdf", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir1-Duckbill/W1_Geometry.pdf", bytes = 203544, sha256 = "3e557bfafaef7b0670539bccc7e67d98d85261a915381817764741c9d096009f" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir2-DoubleRect/W2Test1_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir2-DoubleRect/W2Test1_Result.txt", bytes = 6595, sha256 = "c0aaacbd1d70f1cf0877fda2d33eb60c1849086cdfb4efb5bf5786f8799881b7" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir2-DoubleRect/W2Test2_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir2-DoubleRect/W2Test2_Result.txt", bytes = 6650, sha256 = "fa1893ae8682adb55e6e58e4b71c60f3f7346f188dcac4438f85c656d1eb1ffd" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir2-DoubleRect/W2_Geometry.pdf", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir2-DoubleRect/W2_Geometry.pdf", bytes = 190175, sha256 = "e5cdfa5b93c05d71822049ace23eb08e25e9ad25de618871e845efaad6fdffbc" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir3-Rect/W3Test1_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir3-Rect/W3Test1_Result.txt", bytes = 6523, sha256 = "19558135ab2e963ac1e26aa5b58c134a7287e0f1314780e5013c6c23a7475c19" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir3-Rect/W3Test2_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir3-Rect/W3Test2_Result.txt", bytes = 6533, sha256 = "057557c175f0586fd7e7a4850b07c34c4ba6fffd17b1d75d595a6512d9812a0b" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir3-Rect/W3_Geometry.pdf", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir3-Rect/W3_Geometry.pdf", bytes = 175782, sha256 = "a38bcc70b7b85c356b40a902430b0b385945d160ecbf516a2c11535928719ea5" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir4-RectSlope/W4Test1_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir4-RectSlope/W4Test1_Result.txt", bytes = 6515, sha256 = "7496036730f91cf5f098e8ede16fbd86fc447aee81493c59c78b7848c23cad1a" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir4-RectSlope/W4Test2_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir4-RectSlope/W4Test2_Result.txt", bytes = 6542, sha256 = "fa2ac85b21726be19c6696456aa22142ba70857bffcf6594826b7884def70f0a" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir4-RectSlope/W4_Geometry.pdf", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir4-RectSlope/W4_Geometry.pdf", bytes = 185157, sha256 = "668e1d159e03c4950fb15445ee9a79093da8c3ca4cf5379ce85eee91c13d45e5" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir5-Diag30/W5Test1_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir5-Diag30/W5Test1_Result.txt", bytes = 6276, sha256 = "55a2eb4e39dd34f1d5d46fe621ebf04edc236d36092ec71728845eb4e3239076" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir5-Diag30/W5Test2_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir5-Diag30/W5Test2_Result.txt", bytes = 6342, sha256 = "a8bf6775934f2c5308e1f6c44c1cd56938f6f63f1d80e67c2de0080eb96b92a7" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir5-Diag30/W5_Geometry.pdf", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir5-Diag30/W5_Geometry.pdf", bytes = 176241, sha256 = "b745273696c06ae234b9c035e7f3fa7dbb36a82e1f23f4aaaa624d0ad6abec86" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir6-Diag45/W6Test1_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir6-Diag45/W6Test1_Result.txt", bytes = 6326, sha256 = "efb825ba10813743da81b83427a8b74014cff52c595cfc1bf5236c597d0b9ddf" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir6-Diag45/W6Test2_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir6-Diag45/W6Test2_Result.txt", bytes = 6341, sha256 = "fadfef3e020f45d6e782411f388d4a1f2e89dcd71b29cfebfe53f4ac5439b9b2" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir6-Diag45/W6_Geometry.pdf", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir6-Diag45/W6_Geometry.pdf", bytes = 175089, sha256 = "8ea6e9079256152a8b7cc61647db49be2d21ab34c52f97a069958688141e2c70" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir7-Diag60/W7Test1_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir7-Diag60/W7Test1_Result.txt", bytes = 6294, sha256 = "83d3bc5b2ba4c116785fdaa9688e89e214b69dc0b2d8cc5dcd8a9c72f94f9761" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir7-Diag60/W7Test2_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir7-Diag60/W7Test2_Result.txt", bytes = 6334, sha256 = "7f38f1fa2c3ad89093b2ee7bc57e420029c2212a258f672f4a23d5f9223c9419" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir7-Diag60/W7_Geometry.pdf", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir7-Diag60/W7_Geometry.pdf", bytes = 174933, sha256 = "7ab8fc3b979d3b5423fa61e4725fbfbcb5588596bde4a0e510e40fb4484fbce0" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir8-Diag30Slope/W8Test1_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir8-Diag30Slope/W8Test1_Result.txt", bytes = 6296, sha256 = "363e6c17f56146bf298dc101ddb6c72bafa6cc5b3aa6aab35e175e0cb84ec065" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir8-Diag30Slope/W8Test2_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir8-Diag30Slope/W8Test2_Result.txt", bytes = 6354, sha256 = "b27e1872730693f898bd5e8cf406a51aef9ed9b1c6594fb81817346f704f37f0" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir8-Diag30Slope/W8_Geometry.pdf", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir8-Diag30Slope/W8_Geometry.pdf", bytes = 189682, sha256 = "f3b944e47866f94f13f5bfa208d841f4e57cf30e3b69052ddfdf4df54062de12" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir9-Diag45Slope/W9Test1_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir9-Diag45Slope/W9Test1_Result.txt", bytes = 6254, sha256 = "4d3e147d6b9c03024d29214735da31722fae52d9d9eac4615a11e3236911d31e" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir9-Diag45Slope/W9Test2_Result.txt", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir9-Diag45Slope/W9Test2_Result.txt", bytes = 6367, sha256 = "f09538ae449284d7c4bdbdd1352b626e28aca17a86bedd5ce33e972f160fa301" },
+  { path = "data/vamonos-zenodo-5062775/Processed_data/Weir9-Diag45Slope/W9_Geometry.pdf", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir9-Diag45Slope/W9_Geometry.pdf", bytes = 191024, sha256 = "241ee570e662e0cb2cecda5014777918af4bf750b647b97053cb67784e38769e" },
+]
+
 # Extrait dérivé, conservé dans le dépôt. La récupération ne le télécharge pas.
 [[local_dataset]]
 id = "river-axes"

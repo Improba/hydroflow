@@ -3,7 +3,7 @@
 schema = 1
 id = "m02-carrefours-urbains"
 title = "Steady flow through a street network (laboratory measurements)"
-proves = "The model reproduces depths and outlet discharge splits in a four-intersection district within measurement uncertainty."
+proves = "The case compares predicted inlet depths and outlet discharge shares in a four-intersection district with laboratory observations."
 family = "measurement"
 class = "pre-registered"
 profile = "etendu"
@@ -19,8 +19,8 @@ bed_roughness_height_m = 5e-05
 friction_rule = "Derive Manning n from published roughness before any calculations and record its source"
 inflows = 3
 outflows = 3
-upstream_boundary = "discharge: prescribe the measured inflows at the three inlets"
-downstream_boundary = "level: prescribe the measured depths at the three outlets"
+upstream_boundary = "discharge: prescribe the measured inflows QA, QB and QC at the three inlets"
+downstream_boundary = "level: prescribe the measured outlet depths h1, h2 and h3 after checking the local bed and datum"
 side_boundaries = "wall"
 cell_size_m = 0.02
 boundary_treatment = "face-state"
@@ -34,18 +34,25 @@ dry_depth_threshold_m = 1e-06
 [reference]
 kind = "measurement"
 source = "li2022urban"
-note = "The draft awaits the licensed data manifest and checksum. Inspect the archives to finish the metric definitions."
+note = "Use the two DistrictModel HDF5 files in Dataset 1.rar and the geometry and rating curves in ModelsParameters.rar. Boundary locations, polygon connectivity, roughness conversion, handling of repeats and missing uncertainty, and aggregation remain pending review."
 files = [
   { manifest = "liege-urban-zenodo-5254164", path = "data/liege-urban-zenodo-5254164/Dataset 1.rar" },
   { manifest = "liege-urban-zenodo-5254164", path = "data/liege-urban-zenodo-5254164/ModelsParameters.rar" },
 ]
 
 [[metric]]
-name = "depths-and-outflow-split"
-description = "Errors in depths at the surveyed points and discharge shares at three outlets for each dataset 1 configuration. Confirm the columns in the original archives."
-unit = "m, 1"
+name = "inlet-depth-error"
+description = "For each selected experimental group, compare inlet depths with the reported hA, hB and hC scalars at their observed locations. Express the errors in metres."
+unit = "m"
 kind = "scalar"
-observable = "depths-and-outflow-split-deviation"
+observable = "inlet-depth-deviation"
+
+[[metric]]
+name = "outlet-share-error"
+description = "Compare each outlet flow divided by total outlet flow with the corresponding reported QR1, QR2 or QR3 divided by 100 for each selected experimental group."
+unit = "1"
+kind = "scalar"
+observable = "outlet-share-deviation"
 
 [verification]
 by = "Validation team, R-B2"
