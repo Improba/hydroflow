@@ -33,6 +33,13 @@ kind = "scalar"
 observable = "hash-mismatch-count"
 target = 0.0
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0
+basis = "floating-point"
+justification = "An exact integer count of differing final-state hashes must be zero. No bit may differ."
+
 [verification]
 by = "Validation team, R-B2"
 model = "Claude Opus"

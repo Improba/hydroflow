@@ -23,6 +23,8 @@ select, button { font: inherit; padding: .45rem; color: inherit; cursor: pointer
 select { background: white; border: 1px solid #526c7e; margin-left: .4rem }
 h1 { margin: 1.4rem 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2 }
 h2 { font-size: 1.08rem; margin: 0 }
+.applicability { color: #7a330e }
+#mask-outcome { font-weight: 650 }
 section, aside { background: white; margin-bottom: .5rem; padding: 1.1rem 1.3rem }
 aside { border-left: 4px solid #a04318 }
 p { margin: .45rem 0 0; max-width: 84ch }
@@ -46,6 +48,7 @@ footer { margin-top: 1.5rem; color: #41576b; font-size: .9rem }
   main { padding: 1rem 2rem }
   h1 { margin: .75rem 0 1rem }
   section { padding: .7rem 1rem }
+  .mask-check { padding-block: .35rem }
   .actions, footer { margin: .75rem 0 0 }
 }
 @media (max-width: 800px) {

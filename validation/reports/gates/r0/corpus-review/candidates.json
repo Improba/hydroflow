@@ -1,0 +1,397 @@
+{
+  "source_commit": "9d7b803c01785f4403e4e97bdc8fa8371fafaad4",
+  "script_sha256": "30589f1612e450505a20a10ee8a6642e813d03163e9ca3a332fe2315b1dada13",
+  "inputs_sha256": {
+    "validation/cases.lock": "9eb832d7533ed7b8bb936c8d0c6632a19f0fd1c216cb228d6266dfe3b9fd4ebf",
+    "validation/references/thresholds/apply_thresholds.py": "4e61caf80c07958a7a14236dcda0a8c34a3784ec7be8e4bcaf8fc5a88be80fa1",
+    "docs/science/protocol.md": "9d9f6031841e97ee4e4864691f7fdd526a8b0afb645beeeec81b359e3940bf89",
+    "docs/science/bibliography.md": "ed4a7896b4195a3bf5cae079b7a74ad72202f4bc467cca0d6377a8666562d25a",
+    "docs/science/models/shallow-water-2d.md": "8a8cd051698e722450e063fc407587b3a1fa456cc11feb907686133d78e49420",
+    "data/manifest.toml": "f75a9b2e6c052332d120d5fa0aafc488b6e55b6a13cd62b18c2e3481b2d3fe4b",
+    "validation/reports/gates/r0/corpus-review/controls.json": "c2f6bd1d4cdd69d1bdb5dc45e50948b866d712df0205602f38af3ddd894aee55",
+    "validation/reports/gates/r0/corpus-review/shore.json": "f95e44e3fc4b0f7af8bc24200c0db279f077ce543821e828920d92cf51fac638",
+    "validation/reports/gates/r0/seuils/resultats/oracle-seuils-2.json": "89372205dcd58e5266d9396a477fac91a373d5aef0585faec45a350472427461",
+    "validation/reports/gates/r0/threshold-review/targeted-replay.json": "2574b2bc0b2ad191a6fc7059c1c293f4b3c95e353e903336dd90ac933ba100bb",
+    "validation/reports/gates/r0/residuals/replay.json": "10c1317c349c5e5a696467f7bc45539cf525c98716835e30712fc858f80da0cf",
+    "validation/reports/gates/r0/residuals/output.txt": "adfcc00b3fb12d0d2662282b38efccbd499260a8c3e19c2b35328231ac5fcd51"
+  },
+  "preview_sha256": {
+    "invariants.patch": "4b0009cac090065dbef88d777eca6345582d5162cde0e0b417476fc67b108d7f",
+    "shore.patch": "f886323175804d59a9d7bb512541f69350ca6f0e07a4e80560fc59be783c022a"
+  },
+  "draft_copy_checks": {
+    "git_apply_check": "ok",
+    "xtask_build_inputs": "3bc32364c49d1fd6a35d2b5f2d84e1cff07874b6238633c52a09e35ac2b14f2e",
+    "xtask_check": "ok",
+    "xtask_matrix_check": "ok",
+    "git_tracking_checked": false,
+    "lock_unchanged": true
+  },
+  "decisions": {
+    "review-invariants": 5,
+    "review-shore": 1,
+    "hold": 20
+  },
+  "families": {
+    "exact-invariant": 7,
+    "error-level": 13,
+    "convergence-order": 2,
+    "measurement": 4
+  },
+  "cases": {
+    "a01-lac-au-repos-immerge": {
+      "case_sha256": "7ae4cba0e223b8cebbd875b50662bcd2a5df2a4b58ca1d0be0913572823aa473",
+      "family": "exact-invariant",
+      "status": "draft",
+      "metrics": 2,
+      "decision": "review-invariants",
+      "local_sha256_verified": 0,
+      "order1_max": {
+        "max-surface-deviation": 1e-11,
+        "max-discharge": 1e-11
+      }
+    },
+    "a02-lac-au-repos-ile": {
+      "case_sha256": "d09bde75315e679bb35557a1ff871eb8d1a4ea631667e98f384b34bcc87cb34e",
+      "family": "exact-invariant",
+      "status": "draft",
+      "metrics": 3,
+      "decision": "review-shore",
+      "local_sha256_verified": 0,
+      "order1_max": {
+        "max-surface-deviation": 1e-11,
+        "max-discharge": 1e-11,
+        "min-depth": 0.0,
+        "max-depth-initially-dry": 1e-11
+      }
+    },
+    "a03-conservation-volume": {
+      "case_sha256": "001a13b66843aa3e01f79754e806e9a6cc12adf868bcc0d132baaddbd2b93ef0",
+      "family": "exact-invariant",
+      "status": "draft",
+      "metrics": 2,
+      "decision": "review-invariants",
+      "local_sha256_verified": 0,
+      "order1_max": {
+        "volume-drift": 1e-11,
+        "min-depth": 0.0
+      }
+    },
+    "a04-symetries": {
+      "case_sha256": "fd5b94114464930e7d3a5c0a5f8e82f382125f6616edc417959378db6b541646",
+      "family": "exact-invariant",
+      "status": "draft",
+      "metrics": 3,
+      "decision": "review-invariants",
+      "local_sha256_verified": 0,
+      "order1_max": {
+        "asymmetry-transpose": 1e-12,
+        "asymmetry-mirror-x": 1e-12,
+        "asymmetry-mirror-y": 1e-12
+      }
+    },
+    "a05-rupture-fond-mouille": {
+      "case_sha256": "5c2b1092fe447108c6186b2fabbf9a4584e0d2e50de6a7ef8b45754b58acb333",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 3,
+      "decision": "hold",
+      "local_sha256_verified": 1,
+      "needs_invariant_basis": [
+        "transposition"
+      ],
+      "historical_degraded_crossings": {
+        "l1-depth": [
+          "pression-hllc-1.05"
+        ],
+        "l1-discharge": [
+          "pression-hllc-1.05"
+        ],
+        "transposition": []
+      }
+    },
+    "a06-rupture-fond-sec": {
+      "case_sha256": "678df48b11bbd64f7b60b0a866463d08fa3dbf089b671108b888be5cfd01aaaf",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 4,
+      "decision": "hold",
+      "local_sha256_verified": 1,
+      "needs_invariant_basis": [
+        "min-depth",
+        "transposition"
+      ],
+      "historical_degraded_crossings": {
+        "l1-depth": [
+          "sec-1e-3",
+          "pression-hllc-1.05"
+        ],
+        "l1-discharge": [
+          "sec-1e-3",
+          "pression-hllc-1.05"
+        ],
+        "min-depth": [],
+        "transposition": []
+      }
+    },
+    "a07-bosse-fluviale": {
+      "case_sha256": "7e4a930e0bea45f399c2002feb5bf27c0c6563e37ac3f79cffd80e8a84ecc86b",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 2,
+      "decision": "hold",
+      "local_sha256_verified": 1,
+      "needs_invariant_basis": [],
+      "historical_unapproved_time_s": 400.0,
+      "historical_degraded_crossings": {
+        "l1-depth": [
+          "pression-hllc-1.05"
+        ],
+        "max-discharge-deviation": [
+          "pression-hllc-1.05"
+        ]
+      }
+    },
+    "a07-bosse-ressaut": {
+      "case_sha256": "d938b85b33c5da2ce7de4389cf4613cc9eefd9bae4cc9940125dba51a45f11f4",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 2,
+      "decision": "hold",
+      "local_sha256_verified": 1,
+      "needs_invariant_basis": [],
+      "historical_unapproved_time_s": 700.0,
+      "historical_degraded_crossings": {
+        "l1-depth": [
+          "pression-hllc-1.05"
+        ],
+        "jump-position": []
+      }
+    },
+    "a07-bosse-transcritique": {
+      "case_sha256": "b55d8d8bffa945ada44bcabb672763d9b600cecc5486d0a290ac9c842e4edc75",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 3,
+      "decision": "hold",
+      "local_sha256_verified": 1,
+      "needs_invariant_basis": [],
+      "historical_unapproved_time_s": 100.0,
+      "historical_degraded_crossings": {
+        "l1-depth": [
+          "pression-hllc-1.05"
+        ],
+        "max-discharge-deviation": [
+          "pression-hllc-1.05"
+        ],
+        "outlet-froude": [
+          "audusse",
+          "pression-hllc-1.05"
+        ]
+      }
+    },
+    "a08-canal-frottement-ressaut": {
+      "case_sha256": "a4d709af47ca1bd917528d5b0d00aa811304cb5d70f38ec2a55615898e5fbb86",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 2,
+      "decision": "hold",
+      "local_sha256_verified": 1,
+      "needs_invariant_basis": [],
+      "historical_unapproved_time_s": 800.0,
+      "historical_degraded_crossings": {
+        "l1-depth": [
+          "pression-hllc-1.05"
+        ],
+        "jump-position": [
+          "pression-hllc-1.05"
+        ]
+      }
+    },
+    "a09-ecoulement-uniforme": {
+      "case_sha256": "01e2837cb353d5b7708bedf5df8e5cea733c6ab2785f1681740ab2628760dad0",
+      "family": "exact-invariant",
+      "status": "draft",
+      "metrics": 1,
+      "decision": "review-invariants",
+      "local_sha256_verified": 1,
+      "order1_max": {
+        "velocity-relative-error": 1e-12
+      }
+    },
+    "a10-mise-au-repos": {
+      "case_sha256": "2de31fe22e9d8a571a8d1632bdecfe2aca2a217c854066b5b94a80a50d176cf6",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 2,
+      "decision": "hold",
+      "local_sha256_verified": 1,
+      "needs_invariant_basis": [
+        "sign-changes"
+      ],
+      "historical_degraded_crossings": {
+        "discharge-relative-error": [
+          "pression-hllc-1.05"
+        ],
+        "sign-changes": []
+      }
+    },
+    "a11-thacker-plan": {
+      "case_sha256": "00d7dbf5c5d02971a502a1a8cbee6a4f54a58108eb5001b7a335255f93f06782",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 5,
+      "decision": "hold",
+      "local_sha256_verified": 1,
+      "needs_invariant_basis": [
+        "volume-drift",
+        "min-depth"
+      ],
+      "historical_degraded_crossings": {
+        "l1-depth": [
+          "audusse"
+        ],
+        "l1-discharge-x": [
+          "audusse"
+        ],
+        "l1-discharge-y": [
+          "audusse"
+        ],
+        "volume-drift": [],
+        "min-depth": []
+      }
+    },
+    "a12-onde-simple": {
+      "case_sha256": "bb1a815b8eccaab30f8d46892b14691c9d4e42e17d5d17629b6dec64f1271a92",
+      "family": "convergence-order",
+      "status": "draft",
+      "metrics": 1,
+      "decision": "hold",
+      "local_sha256_verified": 3,
+      "order_checks": {
+        "order-depth": 0.8804251086203344
+      },
+      "historical_unapproved_min": 0.8
+    },
+    "l01-convergence-ruptures": {
+      "case_sha256": "8378343bc526a914bc9becac62339e4ed5ae3b29d4542b604098461073fa0969",
+      "family": "convergence-order",
+      "status": "draft",
+      "metrics": 2,
+      "decision": "hold",
+      "local_sha256_verified": 10,
+      "order_checks": {
+        "order-depth-stoker": 0.7425545063975868,
+        "order-depth-ritter": 0.6317484315938239
+      }
+    },
+    "l02-thacker-dix-periodes": {
+      "case_sha256": "4d6da6b56e027415aaa9688252e6320d831e89c16c082e68a50ad1bda0c051ea",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 8,
+      "decision": "hold",
+      "local_sha256_verified": 3,
+      "needs_invariant_basis": [
+        "volume-drift-planar",
+        "volume-drift-radial"
+      ]
+    },
+    "l03-lame-mince-forte-pente": {
+      "case_sha256": "0e5853c434899f40c5b259acffb9f7a3d7e721db0653184d72b9a4d4ab508f50",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 5,
+      "decision": "hold",
+      "local_sha256_verified": 0,
+      "needs_invariant_basis": []
+    },
+    "l04-pente-uniforme-rapports": {
+      "case_sha256": "910bee09ea57bbe2a37750d8323ac3d4147fcba295ef7159bd973e229c7e4ffd",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 1,
+      "decision": "hold",
+      "local_sha256_verified": 1,
+      "needs_invariant_basis": []
+    },
+    "l05-fond-en-dents-de-scie": {
+      "case_sha256": "840c0e57e35884c49c9c08963eb9845ddffa8374e8695d68d55029ea380af1f4",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 2,
+      "decision": "hold",
+      "local_sha256_verified": 0,
+      "needs_invariant_basis": []
+    },
+    "l06-sensibilite-seuil-sec": {
+      "case_sha256": "95de94b4bce8628c37eea7668464add0e68e22a9d8bd5ed70b2bdf21ed420d7d",
+      "family": "error-level",
+      "status": "draft",
+      "metrics": 2,
+      "decision": "hold",
+      "local_sha256_verified": 2,
+      "needs_invariant_basis": []
+    },
+    "l07-robustesse": {
+      "case_sha256": "b70607eeed2e9ec5346d33155ec0d26fb8bbb8fad3e225fd910bd820df5f3dab",
+      "family": "exact-invariant",
+      "status": "draft",
+      "metrics": 3,
+      "decision": "hold",
+      "local_sha256_verified": 0
+    },
+    "l08-identite-fils": {
+      "case_sha256": "a9ccca76b73dc61a2a2a4bcf2ae494696c330ddbc5bafb494e431955709c5063",
+      "family": "exact-invariant",
+      "status": "draft",
+      "metrics": 1,
+      "decision": "review-invariants",
+      "local_sha256_verified": 0,
+      "order1_max": {
+        "hash-mismatch-count": 0.0
+      }
+    },
+    "m01-ressauts-obstacle": {
+      "case_sha256": "18dd8f63a3330d44b409018a2298c3ef33c079401f9ab0b082899c6d0e02a1e7",
+      "family": "measurement",
+      "status": "draft",
+      "metrics": 1,
+      "decision": "hold",
+      "local_sha256_verified": 0,
+      "missing_manifest_ids": [
+        "cordoba-jumps-zenodo-10581318"
+      ]
+    },
+    "m02-carrefours-urbains": {
+      "case_sha256": "dccb9f31e8b9c6501d0cb12a61fd2b846dbe2d6829662bb9fe159352490411e7",
+      "family": "measurement",
+      "status": "draft",
+      "metrics": 1,
+      "decision": "hold",
+      "local_sha256_verified": 0,
+      "missing_manifest_ids": [
+        "liege-urban-zenodo-5254164"
+      ]
+    },
+    "m03-deversoirs": {
+      "case_sha256": "311489788a456ca2fda06bbce6e0b4ef2abb047f90b6c51409fa41129b05b804",
+      "family": "measurement",
+      "status": "draft",
+      "metrics": 18,
+      "decision": "hold",
+      "local_sha256_verified": 0,
+      "missing_manifest_ids": [
+        "vamonos-zenodo-5062775"
+      ]
+    },
+    "m04-malpasset": {
+      "case_sha256": "1569da8ba0b1df8f56cc27a91687ca2160f96ddd150a4e768b92c17d07fdb699",
+      "family": "measurement",
+      "status": "draft",
+      "metrics": 3,
+      "decision": "hold",
+      "local_sha256_verified": 1
+    }
+  }
+}

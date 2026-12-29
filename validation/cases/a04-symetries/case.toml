@@ -44,6 +44,13 @@ unit = "m"
 kind = "scalar"
 observable = "max-transpose-asymmetry"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-12
+basis = "floating-point"
+justification = "Round 10 x 100 steps x 2.2e-16 x 2.0 (initial height H above the lowest bed point) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
+
 [[metric]]
 name = "asymmetry-mirror-x"
 description = "Maximum abs(h(i, j) - h(99 - i, j)) over all cells and steps."
@@ -51,12 +58,26 @@ unit = "m"
 kind = "scalar"
 observable = "max-mirror-x-asymmetry"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-12
+basis = "floating-point"
+justification = "Round 10 x 100 steps x 2.2e-16 x 2.0 (initial height H above the lowest bed point) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
+
 [[metric]]
 name = "asymmetry-mirror-y"
 description = "Maximum abs(h(i, j) - h(i, 99 - j)) over all cells and steps."
 unit = "m"
 kind = "scalar"
 observable = "max-mirror-y-asymmetry"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-12
+basis = "floating-point"
+justification = "Round 10 x 100 steps x 2.2e-16 x 2.0 (initial height H above the lowest bed point) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
 
 [verification]
 by = "Validation team, R-B2"

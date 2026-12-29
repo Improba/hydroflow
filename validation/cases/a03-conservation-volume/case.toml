@@ -43,12 +43,26 @@ unit = "1"
 kind = "scalar"
 observable = "relative-volume-drift"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round 10 x 500 steps x 2.2e-16 x 1.0 (unit scale) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
+
 [[metric]]
 name = "min-depth"
 description = "Negative part of the minimum depth, max(0, -min h) over all cells and steps."
 unit = "m"
 kind = "scalar"
 observable = "negative-depth-part"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.0
+basis = "floating-point"
+justification = "Nonnegative depth requires the negative part of the minimum to be exactly zero."
 
 [verification]
 by = "Validation team, R-B2"

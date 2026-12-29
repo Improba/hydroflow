@@ -42,12 +42,26 @@ unit = "m"
 kind = "scalar"
 observable = "max-surface-deviation"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round 10 x 200 steps x 2.2e-16 x 2.496992991542488 (initial height H above the lowest bed point) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
+
 [[metric]]
 name = "max-discharge"
 description = "Maximum unit-width discharge magnitude sqrt(qx^2 + qy^2) over all cells and steps."
 unit = "m2/s"
 kind = "scalar"
 observable = "max-discharge-norm"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1e-11
+basis = "floating-point"
+justification = "Round 10 x 200 steps x 2.2e-16 x 12.358349945992517 (H sqrt(g H) with H the initial stage above the lowest bed point and g = 9.81 m/s^2) up to a power of ten. The factor ten allows for multiple binary64 operations per update."
 
 [verification]
 by = "Validation team, R-B2"
