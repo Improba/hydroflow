@@ -160,6 +160,8 @@ def series_order(metric, records):
     """Minimum des pentes adjacentes sur les grilles déclarées dans le cas."""
     grids = metric["grids"]
     counts = [r["nx_longitudinal"] for r in records]
+    if any(type(n) is not int or n <= 0 for series in (grids, counts) for n in series):
+        raise Refus("les tailles de grille doivent être des entiers strictement positifs")
     if counts != grids or len(grids) < 3 or any(a >= b for a, b in zip(grids, grids[1:])):
         raise Refus(f"série de grilles {counts}, attendue {grids} strictement croissante")
     errors = [float(r[f"{metric['norm']}-{metric['quantity']}"]) for r in records]
