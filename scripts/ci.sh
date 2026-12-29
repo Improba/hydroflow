@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+export PYTHONDONTWRITEBYTECODE=1
+
+# Les budgets cumulés laissent une marge pour le démarrage du job.
+results=()
+status=0
+run_step() {
+    local name=$1 budget=$2 start=$EPOCHREALTIME code=0
+    shift 2
+    printf '\n> %s\n' "$name"
+    timeout --kill-after=1s "${budget}s" "$@" || code=$?
+    local elapsed=$(( (10#${EPOCHREALTIME/./} - 10#${start/./}) / 1000 ))
+    local verdict=OK
+    if (( code != 0 )); then
+        verdict="échec ($code)"
+        if (( code == 124 || code == 137 )); then verdict="délai dépassé"; fi
+        status=1
+    fi
+    results+=("$(printf '%-16s %7d ms %6d s   %s' "$name" "$elapsed" "$budget" "$verdict")")
+}
+
+run_step Format 5 python3 scripts/check_files.py format
+run_step Longueur 5 scripts/check_lines.sh
+run_step Documentation 10 python3 scripts/check_docs.py
+run_step Secrets 5 python3 scripts/check_files.py secrets
+run_step Témoins 25 python3 -m unittest discover -s scripts/tests -v
+
+printf '\n%-16s %10s %8s   %s\n' Étape Durée Budget Résultat
+printf '%s\n' "${results[@]}"
+exit "$status"
