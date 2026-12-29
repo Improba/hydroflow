@@ -35,7 +35,8 @@ initial_state_rule = "At rest: h = max(0, initial_surface_m - z), zero discharge
 boundary_treatment = "face-state"
 boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
 friction = "none"
-final_time_rule = "Before freezing the case, the oracle supplies final_time_s. Find the first 10 s check where the relative L1 changes in depth and discharge both fall below 1e-10, then round up to the next 100 s. Run the engine to that prescribed time without applying the stationarity detector inside the engine."
+final_time_s = 700.0
+final_time_rule = "Round the first 10 s oracle check with both relative depth and discharge L1 changes below 1e-10 up to a multiple of 100 s. Run directly to final_time_s without intermediate stops."
 scheme_config = "order1"
 precision = "double"
 cfl = 0.9
@@ -57,6 +58,13 @@ kind = "norm"
 quantity = "depth"
 norm = "l1"
 
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.052
+basis = "oracle"
+justification = "Round 1.5 times the larger error up to two significant digits, capped by the historical oracle proposal. The oracle with a 5% high pressure term fails. See validation/reports/gates/r0/steady-strips/shock.json."
+
 [[metric]]
 name = "jump-position"
 description = "At the final time, choose the face with the largest positive depth rise h(i+1) - h(i) strictly downstream of the crest (s > 10 m). Choose the first face in a tie. Report the largest absolute deviation from 11.665618384315364 m, the analytical jump location over all rows and both orientations."
@@ -64,6 +72,13 @@ unit = "m"
 kind = "scalar"
 observable = "jump-position"
 target = 11.665618384315364
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 0.125
+basis = "oracle"
+justification = "One grid cell covers the face uncertainty in both projections. The oracle with a 10% high prescribed stage fails. See validation/reports/gates/r0/steady-strips/shock.json."
 
 [verification]
 by = "Validation team, R-B2"
