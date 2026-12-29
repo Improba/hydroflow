@@ -1,4 +1,4 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
+# Finite-grid limits proposed for independent review before the collective freeze.
 
 schema = 1
 id = "l01-convergence-ruptures"
@@ -67,6 +67,13 @@ quantity = "depth"
 norm = "l1"
 grids = [200, 400, 800, 1600, 3200]
 
+[[metric.threshold]]
+config = "order1"
+kind = "min"
+value = 0.7
+basis = "theory"
+justification = "projet2026shock encloses all four wet-shock depth slopes under the symmetric active-strip recurrence. The largest certified tenth is 0.7. See validation/reports/gates/r0/order-minima/README.md."
+
 [[metric]]
 name = "order-depth-ritter"
 description = "Minimum of the four adjacent orders log2(E_N / E_2N) at fixed CFL. E_N is the largest row-wise sum of abs(h - h_ref) * dx over both orientations at t = 6 s. Report all grids and orders. Reference: ritter_N.csv, or ritter.csv for 400 cells."
@@ -75,6 +82,13 @@ kind = "order"
 quantity = "depth"
 norm = "l1"
 grids = [200, 400, 800, 1600, 3200]
+
+[[metric.threshold]]
+config = "order1"
+kind = "min"
+value = 0.6
+basis = "theory"
+justification = "projet2026dryfront bounds all four dry-front depth slopes for the specified binary64 recurrence with momentum resets. The largest certified tenth is 0.6. See validation/reports/gates/r0/order-minima/README.md."
 
 [verification]
 by = "Validation team, R-B2"

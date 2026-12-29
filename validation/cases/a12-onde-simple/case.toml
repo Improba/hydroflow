@@ -1,4 +1,4 @@
-# R-B2 draft. Thresholds require independent evidence and written review.
+# Finite-grid limits proposed for independent review before the collective freeze.
 
 schema = 1
 id = "a12-onde-simple"
@@ -57,6 +57,13 @@ kind = "order"
 quantity = "depth"
 norm = "l1"
 grids = [200, 400, 800]
+
+[[metric.threshold]]
+config = "order1"
+kind = "min"
+value = 0.8
+basis = "theory"
+justification = "projet2026strip certifies both wall-strip depth ratios above 2^0.8, the prior smooth first-order criterion, under its symmetry, CFL and rounding assumptions. See validation/reports/gates/r0/order-minima/README.md."
 
 [verification]
 by = "Validation team, R-B2"

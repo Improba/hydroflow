@@ -1,4 +1,4 @@
-# Synthetic parameter choices for analytical checks only. Independent review pending.
+# Finite-grid limits proposed for independent review before the collective freeze.
 schema = 1
 id = "l10-manufactured-vortex"
 title = "Manufactured vortex pair over a curved bed"
@@ -49,6 +49,13 @@ quantity = "depth"
 norm = "l1"
 grids = [16, 32, 64]
 
+[[metric.threshold]]
+config = "order1"
+kind = "min"
+value = 0.8
+basis = "theory"
+justification = "projet2026vortexorders certifies both depth slopes above the smooth first-order minimum of 0.8 for the specified binary64 curved-bed recurrence. See validation/reports/gates/r0/order-minima/README.md."
+
 [[metric]]
 name = "order-discharge-x"
 description = "Minimum adjacent log2(E_N / E_2N) for area-integrated absolute qx cell-mean error at final time."
@@ -58,6 +65,13 @@ quantity = "discharge-x"
 norm = "l1"
 grids = [16, 32, 64]
 
+[[metric.threshold]]
+config = "order1"
+kind = "min"
+value = 0.8
+basis = "theory"
+justification = "projet2026vortexorders certifies both x discharge slopes above the smooth first-order minimum of 0.8 for the specified binary64 curved-bed recurrence. See validation/reports/gates/r0/order-minima/README.md."
+
 [[metric]]
 name = "order-discharge-y"
 description = "Minimum adjacent log2(E_N / E_2N) for area-integrated absolute qy cell-mean error at final time."
@@ -66,6 +80,13 @@ kind = "order"
 quantity = "discharge-y"
 norm = "l1"
 grids = [16, 32, 64]
+
+[[metric.threshold]]
+config = "order1"
+kind = "min"
+value = 0.8
+basis = "theory"
+justification = "projet2026vortexorders certifies both y discharge slopes above the smooth first-order minimum of 0.8 for the specified binary64 curved-bed recurrence. See validation/reports/gates/r0/order-minima/README.md."
 
 [verification]
 by = "Codex, author checks only"
