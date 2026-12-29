@@ -7,7 +7,7 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 
 ## Current phase
 
-[D0 foundations](d0.md) entered on 29 December 2026. The model contracts follow the Rust workspace and dependency checks.
+[D0 foundations](d0.md) entered on 29 December 2026. The synthetic execution and run storage items can proceed in parallel.
 See the archived closeouts for [S0](archive/s0.md#12-closeout) and
 [R0](archive/r0.md#13-closeout), including the [R0 work item history](archive/r0.md#work-item-history).
 
@@ -16,9 +16,9 @@ See the archived closeouts for [S0](archive/s0.md#12-closeout) and
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
 | D0-1 | Workspace, domain model, and `rust` job | [R0 gate](archive/r0.md#13-closeout) | complete | [25](https://github.com/Improba/hydroflow/pull/25) |
-| D0-2 | Study file and manifest contracts | D0-1 | in progress | `feat/lot/contracts` |
-| D0-3 | Stub engine | D0-2 | pending | |
-| D0-4 | Run directory storage | D0-2 | pending | |
+| D0-2 | Study file and manifest contracts | D0-1 | complete | [26](https://github.com/Improba/hydroflow/pull/26) |
+| D0-3 | Stub engine | D0-2 | in progress | `feat/lot/stub` |
+| D0-4 | Run directory storage | D0-2 | in progress | `feat/lot/archive` |
 | D0-5 | Use cases and subprocess execution | D0-3, D0-4 | pending | |
 | D0-6 | Command line | D0-5 | pending | |
 | D0-7 | Server and API | D0-5 | pending | |
