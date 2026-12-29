@@ -262,3 +262,7 @@ Verification: Claude Fable drafted the specification for the science track. Code
 For the first implementation, agents replayed the [wet-bed checks](../../../validation/reports/gates/d1/wet-bed/README.md)
 against the locked analytical and invariant cases. The reports include complete
 trace hashes and both adjacent orders for each convergence check.
+
+The [shoreline checks](../../../validation/reports/gates/d1/shoreline/README.md)
+show that the first-order scheme can miss a very thin front and damp
+oscillations substantially despite excellent volume conservation.
