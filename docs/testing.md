@@ -151,15 +151,15 @@ alternating rounds) never block PRs.
 Run `scripts/validate.sh --list` to see the corpus or `scripts/validate.sh <profile> --list`
 to inspect a selection. The R0 runner supports the five scientific profiles below.
 Without an engine, `scripts/validate.sh <profile>` records `draft-not-counted` for
-drafts and `waiting-engine` for ready cases. The software and usability profiles
-(`logiciel` and `usage`) are planned separately. Durations are targets.
+drafts and `waiting-engine` for ready cases. The local `logiciel` profile checks the software independently.
+The `usage` profile follows with production screens. Durations are targets.
 
 | Profile | Duration | When and why |
 |---|---|---|
 | `smoke` | 30 s | Every PR in CI, exact invariants and known solutions on small grids |
 | `rapide` | 5 min | Before pushing physics changes, analytical cases on coarse grids |
 | `standard` | 45 min | Daily when the solver changes, convergence, positivity, steady states and first measurements |
-| `logiciel` | 15 min | With `standard` and before merging UI or API PRs, full workflow, CLI/API comparison, browser and cleanup |
+| `logiciel` | 15 min | With `standard` and before merging CLI, UI or API PRs. Full workflow, CLI/API comparison and cleanup. Browser workflow from D2 |
 | `usage` | 30 to 90 min | Changes to reference workflows and before closing a phase that delivers a screen |
 | `etendu` | Several hours | Before a phase gate or published result, experimental benchmarks, fine grids and real case |
 | `campagne` | Several days | As recorded by the coordinator in the plan, with manifest and compute budget |
@@ -285,12 +285,29 @@ removes labelled Docker objects and branches without unique commits. Phase previ
 reports worktrees outside `.work/worktrees/<lot>/` and unknown `.work/` directories
 such as the gate clone, leaving them intact.
 
-The local CI control uses a test repository and simulated Docker. It checks that
-modified work, evidence, an external file and an unregistered process survive.
-Also run `scripts/tests/docker.sh` on the reference machine with Docker and a local
-`alpine:3` image. It creates two offline containers, verifies that cleanup removes
-only the labelled one and removes the other at the end. The `logiciel` profile will
-repeat these checks in D0.
+### Software verification
+
+Run `scripts/validate.sh logiciel` with the locked Rust dependencies already
+available, Python 3.11+, Docker and the local `alpine:3` image. Allow a
+loopback listener. Use `--list` to see the checks. The profile builds the
+workspace binaries under the `ci` profile and runs all checks in sequence.
+It replaces `validation/reports/logiciel.md` on success. A nonzero exit
+invalidates the attempt even if a previous report is still present.
+The [D0 gate](../validation/reports/gates/d0/logiciel.md) retains the measured run.
+
+The [parity test](../crates/hydroflow-server/tests/parity.py) checks distinct
+CLI and HTTP runs, resolves and hashes files, compares the full manifests
+apart from IDs and timestamps, changes one parameter and verifies that the
+zero-difference check fails. It removes the original inputs and archive root
+before replaying the copied study. Use a clean clone under `.work/gate-clone`
+for phase evidence.
+
+The [Git controls](../scripts/software/test_cleanup.py) protect modified work,
+external files, evidence and unregistered processes. Two Docker trials
+exercise [lot](../scripts/software/docker.sh) and isolated
+[phase](../scripts/software/docker_phase.sh) cleanup. Each verifies that
+a labelled container is removed and a control survives. The trials stop
+their own controls on exit. Simulated tests still run in GitHub CI.
 
 When a frozen comparison depends on a local Docker image, run
 `scripts/clean.sh phase --keep-image sha256:<64 lowercase hex digits>`.

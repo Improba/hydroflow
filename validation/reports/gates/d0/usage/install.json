@@ -1,0 +1,105 @@
+{
+  "commit": "0d410e8b17187b40c9dc8516f472603d7d1c753f",
+  "readme_sha256": "dc55f47050cd9c0c78b437d3ed7c2ff2bac40113116c72cf5af5407dfdd4109a",
+  "packet_sha256": "68b076cf3457618be2a106f91861023f9d0b6d876230cbc8bfebc888f2e5e4b0",
+  "commands": [
+    "cargo build --locked --profile ci -p hydroflow-app -p hydroflow-cli --bins",
+    "target/ci/hydroflow validate crates/hydroflow-model/examples/dummy.json",
+    "target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/dummy.json"
+  ],
+  "installations": [
+    {
+      "reader": "d",
+      "container": "e2564c59d772027576feaf53d98c69e9ff7c7789b49e187556e68da1a28aa775",
+      "image": "sha256:5738ddb39d7f2420a5d43b86be907de09eed5c0751a034f233b3a0aa2d5cbebe",
+      "preflight": "Clean checkout, target and .work absent, empty build cache, offline sources",
+      "run_id": "run-18f5d6c856a363d2-68f-0",
+      "state": "completed",
+      "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "study": "5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063",
+      "verified_files": 16,
+      "field_sha256": {
+        "fields/dummy_east_component/c/0/0/0": "db4627885ed9b6bd69a6315d4f91ec4d3d51e1dccc12577509be2b2e73388b9a",
+        "fields/dummy_east_component/c/1/0/0": "4d4e83246a976647656cf5d66199c3b992bbafaf0efa31700a3ac837e81dc4f2",
+        "fields/dummy_east_component/c/2/0/0": "6427a6c6fcd316afbaefebe79988174b1a088171fdb3112ea04106175f6a2082",
+        "fields/dummy_east_component/zarr.json": "bdf19ad65db8f2b2080e477e5c3158d4506ea3bf12a2c68bdf5172631b5498e8",
+        "fields/dummy_north_component/c/0/0/0": "43e7078243a7d1507cf84a1362b5ced189381b4855467480553405c0facd618c",
+        "fields/dummy_north_component/c/1/0/0": "d8b6d909548b081ede7b025c23699d61575093e94ddabbc8b17ece027ce45492",
+        "fields/dummy_north_component/c/2/0/0": "a7f6911342ff1e0abc49d0c0735174ade395fdfe5990a7aa26822d6366368b99",
+        "fields/dummy_north_component/zarr.json": "f7ded71eb907758e6e000b15c6ed3208bc172ad10b431beebb76fb53da3eb203",
+        "fields/dummy_signal/c/0/0/0": "fed8a5711d863901aa684cc2f96de486d25535a7b92b564eb7dab6ab07c55490",
+        "fields/dummy_signal/c/1/0/0": "80317df44bddb5a331671bbd8381f9b57ca628c64eb808723c807f94e71f9e4e",
+        "fields/dummy_signal/c/2/0/0": "28139eeb4e5d89beb277a6ec2fbe500ec422a84b58079287abf08e4b756ea050",
+        "fields/dummy_signal/zarr.json": "2c96ad4650e9989d497eea1b6bf73ef5f12efa935ac5e85930f8d75cc72d029e",
+        "fields/zarr.json": "08bbdcc16172fbec89c2e122c38764de7ecc742ad667302cc2e0845565776050"
+      }
+    },
+    {
+      "reader": "e",
+      "container": "a9791262ecfefc5f4d3767deed322c081eac8230b0b408ed14f3ba37ebdf3f60",
+      "image": "sha256:5738ddb39d7f2420a5d43b86be907de09eed5c0751a034f233b3a0aa2d5cbebe",
+      "preflight": "Clean checkout, target and .work absent, empty build cache, offline sources",
+      "run_id": "run-18f5d6c93509ef91-68f-0",
+      "state": "completed",
+      "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "study": "5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063",
+      "verified_files": 16,
+      "field_sha256": {
+        "fields/dummy_east_component/c/0/0/0": "db4627885ed9b6bd69a6315d4f91ec4d3d51e1dccc12577509be2b2e73388b9a",
+        "fields/dummy_east_component/c/1/0/0": "4d4e83246a976647656cf5d66199c3b992bbafaf0efa31700a3ac837e81dc4f2",
+        "fields/dummy_east_component/c/2/0/0": "6427a6c6fcd316afbaefebe79988174b1a088171fdb3112ea04106175f6a2082",
+        "fields/dummy_east_component/zarr.json": "bdf19ad65db8f2b2080e477e5c3158d4506ea3bf12a2c68bdf5172631b5498e8",
+        "fields/dummy_north_component/c/0/0/0": "43e7078243a7d1507cf84a1362b5ced189381b4855467480553405c0facd618c",
+        "fields/dummy_north_component/c/1/0/0": "d8b6d909548b081ede7b025c23699d61575093e94ddabbc8b17ece027ce45492",
+        "fields/dummy_north_component/c/2/0/0": "a7f6911342ff1e0abc49d0c0735174ade395fdfe5990a7aa26822d6366368b99",
+        "fields/dummy_north_component/zarr.json": "f7ded71eb907758e6e000b15c6ed3208bc172ad10b431beebb76fb53da3eb203",
+        "fields/dummy_signal/c/0/0/0": "fed8a5711d863901aa684cc2f96de486d25535a7b92b564eb7dab6ab07c55490",
+        "fields/dummy_signal/c/1/0/0": "80317df44bddb5a331671bbd8381f9b57ca628c64eb808723c807f94e71f9e4e",
+        "fields/dummy_signal/c/2/0/0": "28139eeb4e5d89beb277a6ec2fbe500ec422a84b58079287abf08e4b756ea050",
+        "fields/dummy_signal/zarr.json": "2c96ad4650e9989d497eea1b6bf73ef5f12efa935ac5e85930f8d75cc72d029e",
+        "fields/zarr.json": "08bbdcc16172fbec89c2e122c38764de7ecc742ad667302cc2e0845565776050"
+      }
+    },
+    {
+      "reader": "f",
+      "container": "128672270ce8e4354164fbb7a1f15e27996de9dff1b59ee787554b9a9f4c1efb",
+      "image": "sha256:5738ddb39d7f2420a5d43b86be907de09eed5c0751a034f233b3a0aa2d5cbebe",
+      "preflight": "Clean checkout, target and .work absent, empty build cache, offline sources",
+      "run_id": "run-18f5d6ca55bc9bf3-690-0",
+      "state": "completed",
+      "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "study": "5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063",
+      "verified_files": 16,
+      "field_sha256": {
+        "fields/dummy_east_component/c/0/0/0": "db4627885ed9b6bd69a6315d4f91ec4d3d51e1dccc12577509be2b2e73388b9a",
+        "fields/dummy_east_component/c/1/0/0": "4d4e83246a976647656cf5d66199c3b992bbafaf0efa31700a3ac837e81dc4f2",
+        "fields/dummy_east_component/c/2/0/0": "6427a6c6fcd316afbaefebe79988174b1a088171fdb3112ea04106175f6a2082",
+        "fields/dummy_east_component/zarr.json": "bdf19ad65db8f2b2080e477e5c3158d4506ea3bf12a2c68bdf5172631b5498e8",
+        "fields/dummy_north_component/c/0/0/0": "43e7078243a7d1507cf84a1362b5ced189381b4855467480553405c0facd618c",
+        "fields/dummy_north_component/c/1/0/0": "d8b6d909548b081ede7b025c23699d61575093e94ddabbc8b17ece027ce45492",
+        "fields/dummy_north_component/c/2/0/0": "a7f6911342ff1e0abc49d0c0735174ade395fdfe5990a7aa26822d6366368b99",
+        "fields/dummy_north_component/zarr.json": "f7ded71eb907758e6e000b15c6ed3208bc172ad10b431beebb76fb53da3eb203",
+        "fields/dummy_signal/c/0/0/0": "fed8a5711d863901aa684cc2f96de486d25535a7b92b564eb7dab6ab07c55490",
+        "fields/dummy_signal/c/1/0/0": "80317df44bddb5a331671bbd8381f9b57ca628c64eb808723c807f94e71f9e4e",
+        "fields/dummy_signal/c/2/0/0": "28139eeb4e5d89beb277a6ec2fbe500ec422a84b58079287abf08e4b756ea050",
+        "fields/dummy_signal/zarr.json": "2c96ad4650e9989d497eea1b6bf73ef5f12efa935ac5e85930f8d75cc72d029e",
+        "fields/zarr.json": "08bbdcc16172fbec89c2e122c38764de7ecc742ad667302cc2e0845565776050"
+      }
+    }
+  ]
+}

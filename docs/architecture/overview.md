@@ -58,5 +58,13 @@ as tested by the [independent reader](../../validation/reports/gates/d0/intercha
 
 All entry points use the same synchronous application layer. The host
 selects a trusted local root. A dedicated worker publishes each terminal
-archive. The MCP adapter reuses a matching active or completed study for the same revision. The Studio
+archive. The MCP adapter reuses a matching active or completed study for the same revision. The [browser list](../guides/run-list.md)
+uses the generated HTTP contract to read those run summaries. The Studio
 follows in D2.
+
+The [software profile](../testing.md#software-verification) executes the
+CLI and server as separate processes. It verifies study and field bytes
+from the archive without trusting either interface's digest alone. The
+[recorded comparison](../../validation/reports/gates/d0/logiciel.md)
+establishes single-threaded synthetic replay. Checks across thread counts
+and hydraulic accuracy belong to D1.
