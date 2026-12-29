@@ -1,2 +1,11 @@
 .env
 .env.*
+
+# Travaux temporaires, compilation et données locales
+/.work/
+target/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+/data/cache/
