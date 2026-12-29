@@ -38,9 +38,30 @@ HydroFlow is for offline studies. It is unsuitable for live warnings, safety dec
 
 ## Try it
 
-There is no product to install yet. You can explore a study using fictional data.
+You can run a small example on Linux to check that the software works.
+It produces invented numbers so you can test how a study is saved. It cannot predict a flood.
+
+Start with a local copy made with Git, a tool that keeps track of project versions.
+You need Rust 1.93.1 and its build tool, Cargo, plus the usual Linux tools for compiling C programs.
+The first command downloads missing packages and builds the programs in this folder.
+The second checks the example. The third runs it.
+
+Open a terminal, where you type commands, in the top folder of the project. Run these commands in order.
+
+```sh
+cargo build --locked --profile ci -p hydroflow-app -p hydroflow-cli --bins
+target/ci/hydroflow validate crates/hydroflow-model/examples/dummy.json
+target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/dummy.json
+```
+
+Look for `completed` beside `state` in the last command's output.
+Each run has its own folder under `.work/runs`, with the study, results and a record of how it ran.
+The [step-by-step guide](docs/guides/cli.md) shows how to compare two runs.
+
+### Explore the planned screens
+
 Open [the example screens](docs/design/mockups/index.html) from a local copy of this project in a browser.
-These pages describe the planned screens. They cannot run a calculation or display real results.
+These pages use fictional data. They cannot run a calculation or display real results.
 
 1. Start with the example of a dam breaking.
 2. Open the terrain page and review the assumption about the river bed.
