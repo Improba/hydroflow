@@ -1,0 +1,2547 @@
+{
+ "essai": "E4",
+ "question": "Une seule définition Rust peut-elle produire tous les contrats sans divergence ?",
+ "date": "2026-12-29",
+ "chaines": {
+  "A": "serde et schemars, types bornés, registre d'opérations écrit à la main ; OpenAPI, puis openapi-typescript",
+  "B": "types nus ; utoipa pour OpenAPI, schemars pour MCP et l'étude ; openapi-typescript ou ts-rs",
+  "C": "types bornés de A ; aide (préversion) pour OpenAPI"
+ },
+ "versions": {
+  "serde": "1.0.230",
+  "serde_json": "1.0.157",
+  "schemars": "1.2.3",
+  "utoipa": "6.0.0",
+  "aide": "0.16.0-alpha.4",
+  "ts-rs": "12.0.1",
+  "axum": "0.8.9",
+  "rmcp": "3.17.1",
+  "jsonschema": "0.68.0",
+  "ajv": "8.21.0",
+  "openapi-typescript": "7.13.0",
+  "typescript": "5.9.3"
+ },
+ "comparaison_des_sorties": {
+  "A openapi": {
+   "chemins": 27,
+   "ecarts": []
+  },
+  "A mcp": {
+   "chemins": 27,
+   "ecarts": []
+  },
+  "A typescript": {
+   "chemins": 27,
+   "ecarts": []
+  },
+  "A typescript, réglage par défaut": {
+   "chemins": 27,
+   "ecarts": [
+    {
+     "chemin": "Study.boundaries[].condition{imposed_discharge}.ramp_s",
+     "fait": "obligatoire",
+     "reference": false,
+     "obtenu": true
+    },
+    {
+     "chemin": "Study.manning_s_m13",
+     "fait": "obligatoire",
+     "reference": false,
+     "obtenu": true
+    },
+    {
+     "chemin": "Study.outputs",
+     "fait": "obligatoire",
+     "reference": false,
+     "obtenu": true
+    },
+    {
+     "chemin": "Study.outputs.interval_s",
+     "fait": "obligatoire",
+     "reference": false,
+     "obtenu": true
+    },
+    {
+     "chemin": "Study.outputs.velocity",
+     "fait": "obligatoire",
+     "reference": false,
+     "obtenu": true
+    }
+   ]
+  },
+  "B openapi (utoipa)": {
+   "chemins": 27,
+   "ecarts": [
+    {
+     "chemin": "Study.boundaries[].condition{wall}",
+     "fait": "inconnus_refuses",
+     "reference": true,
+     "obtenu": false
+    },
+    {
+     "chemin": "Study.boundaries[].condition{free_outflow}",
+     "fait": "inconnus_refuses",
+     "reference": true,
+     "obtenu": false
+    },
+    {
+     "chemin": "Study.boundaries[].condition{imposed_level}",
+     "fait": "inconnus_refuses",
+     "reference": true,
+     "obtenu": false
+    },
+    {
+     "chemin": "Study.boundaries[].condition{imposed_discharge}",
+     "fait": "inconnus_refuses",
+     "reference": true,
+     "obtenu": false
+    },
+    {
+     "chemin": "Study.boundaries[].condition{imposed_discharge}.ramp_s",
+     "fait": "defaut",
+     "reference": 0,
+     "obtenu": null
+    },
+    {
+     "chemin": "Study.manning_s_m13",
+     "fait": "defaut",
+     "reference": 0.035,
+     "obtenu": null
+    },
+    {
+     "chemin": "Study.outputs",
+     "fait": "defaut",
+     "reference": {
+      "interval_s": 60,
+      "velocity": true
+     },
+     "obtenu": null
+    }
+   ]
+  },
+  "B mcp": {
+   "chemins": 27,
+   "ecarts": []
+  },
+  "B typescript (openapi-typescript)": {
+   "chemins": 27,
+   "ecarts": [
+    {
+     "chemin": "Study.boundaries[].condition{imposed_discharge}.ramp_s",
+     "fait": "defaut",
+     "reference": 0,
+     "obtenu": null
+    },
+    {
+     "chemin": "Study.manning_s_m13",
+     "fait": "defaut",
+     "reference": 0.035,
+     "obtenu": null
+    },
+    {
+     "chemin": "Study.outputs",
+     "fait": "defaut",
+     "reference": {
+      "interval_s": 60,
+      "velocity": true
+     },
+     "obtenu": null
+    }
+   ]
+  },
+  "B typescript (ts-rs)": {
+   "chemins": 27,
+   "ecarts": [
+    {
+     "chemin": "Study.boundaries[].condition{imposed_discharge}.ramp_s",
+     "fait": "obligatoire",
+     "reference": false,
+     "obtenu": true
+    },
+    {
+     "chemin": "Study.boundaries[].condition{imposed_discharge}.ramp_s",
+     "fait": "defaut",
+     "reference": 0,
+     "obtenu": null
+    },
+    {
+     "chemin": "Study.manning_s_m13",
+     "fait": "obligatoire",
+     "reference": false,
+     "obtenu": true
+    },
+    {
+     "chemin": "Study.manning_s_m13",
+     "fait": "defaut",
+     "reference": 0.035,
+     "obtenu": null
+    },
+    {
+     "chemin": "Study.outputs",
+     "fait": "obligatoire",
+     "reference": false,
+     "obtenu": true
+    },
+    {
+     "chemin": "Study.outputs",
+     "fait": "defaut",
+     "reference": {
+      "interval_s": 60,
+      "velocity": true
+     },
+     "obtenu": null
+    },
+    {
+     "chemin": "Study.outputs.interval_s",
+     "fait": "obligatoire",
+     "reference": false,
+     "obtenu": true
+    },
+    {
+     "chemin": "Study.outputs.interval_s",
+     "fait": "defaut",
+     "reference": 60,
+     "obtenu": null
+    },
+    {
+     "chemin": "Study.outputs.velocity",
+     "fait": "obligatoire",
+     "reference": false,
+     "obtenu": true
+    },
+    {
+     "chemin": "Study.outputs.velocity",
+     "fait": "defaut",
+     "reference": true,
+     "obtenu": null
+    },
+    {
+     "chemin": "Study.seed",
+     "fait": "type",
+     "reference": "number",
+     "obtenu": "bigint"
+    }
+   ]
+  },
+  "C openapi (aide)": {
+   "chemins": 27,
+   "ecarts": []
+  },
+  "C mcp": {
+   "chemins": 27,
+   "ecarts": []
+  },
+  "C typescript (openapi-typescript)": {
+   "chemins": 27,
+   "ecarts": []
+  }
+ },
+ "comportement": {
+  "documents": 41,
+  "dont_regles_de_code": 2,
+  "A": [
+   {
+    "document": "graine écrite 42.0",
+    "attendu": null,
+    "verdicts": {
+     "a_serde": "refusé",
+     "a_schema": "accepté",
+     "a_ajv_etude": "accepté",
+     "a_ajv_openapi": "accepté",
+     "a_ajv_mcp": "accepté",
+     "a_http": "refusé",
+     "a_mcp_http": "refusé",
+     "a_mcp_stdio": "refusé"
+    }
+   },
+   {
+    "document": "clé en double",
+    "attendu": null,
+    "verdicts": {
+     "a_serde": "refusé",
+     "a_schema": "accepté",
+     "a_ajv_etude": "accepté",
+     "a_ajv_openapi": "accepté",
+     "a_ajv_mcp": "accepté",
+     "a_http": "refusé",
+     "a_mcp_http": "accepté",
+     "a_mcp_stdio": "accepté"
+    }
+   }
+  ],
+  "A_regles_de_code": [],
+  "A_regles_de_code_vues_par_le_schema": 2,
+  "B": [
+   {
+    "document": "titre vide",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "titre de 201 caractères",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "version de schéma 2",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "champ inconnu dans un débit imposé",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "refusé",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "accepté",
+     "b_http": "refusé",
+     "b_mcp_http": "refusé"
+    }
+   },
+   {
+    "document": "champ inconnu dans un mur",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "accepté",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "débit négatif",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "niveau hors bornes",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "durée nulle (borne stricte)",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "pas maximal négatif",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "Manning hors bornes",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "liste de bords vide",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "graine 2^53+1",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "accepté",
+     "b_schema_utoipa": "accepté",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "empreinte en majuscules",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "empreinte suivie d'un saut de ligne",
+    "attendu": false,
+    "verdicts": {
+     "b_serde": "accepté",
+     "b_schema_schemars": "refusé",
+     "b_schema_utoipa": "refusé",
+     "b_http": "accepté",
+     "b_mcp_http": "accepté"
+    }
+   },
+   {
+    "document": "graine écrite 42.0",
+    "attendu": null,
+    "verdicts": {
+     "b_serde": "refusé",
+     "b_schema_schemars": "accepté",
+     "b_schema_utoipa": "accepté",
+     "b_http": "refusé",
+     "b_mcp_http": "refusé"
+    }
+   },
+   {
+    "document": "clé en double",
+    "attendu": null,
+    "verdicts": {
+     "b_serde": "refusé",
+     "b_schema_schemars": "accepté",
+     "b_schema_utoipa": "accepté",
+     "b_http": "refusé",
+     "b_mcp_http": "accepté"
+    }
+   }
+  ],
+  "C": [
+   {
+    "document": "graine écrite 42.0",
+    "attendu": null,
+    "verdicts": {
+     "a_serde": "refusé",
+     "a_schema": "accepté",
+     "c_http": "refusé",
+     "c_mcp_http": "refusé"
+    }
+   },
+   {
+    "document": "clé en double",
+    "attendu": null,
+    "verdicts": {
+     "a_serde": "refusé",
+     "a_schema": "accepté",
+     "c_http": "refusé",
+     "c_mcp_http": "accepté"
+    }
+   }
+  ],
+  "C_regles_de_code_acceptees": 2,
+  "formes_de_refus_mcp": {
+   "a": [
+    [
+     "erreur d'outil",
+     29
+    ],
+    [
+     "erreur de protocole",
+     2
+    ]
+   ],
+   "b": [
+    [
+     "erreur d'outil",
+     14
+    ],
+    [
+     "erreur de protocole",
+     2
+    ]
+   ],
+   "c": [
+    [
+     "erreur d'outil",
+     27
+    ],
+    [
+     "erreur de protocole",
+     2
+    ]
+   ]
+  },
+  "sorties_A": {
+   "total": 9,
+   "conformes": 9,
+   "http_egal_mcp": 9
+  },
+  "verdicts": [
+   {
+    "document": "minimal",
+    "attendu": true,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": true,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": true,
+     "a_mcp_http": true,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": true
+    }
+   },
+   {
+    "document": "complet",
+    "attendu": true,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": true,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": true,
+     "a_mcp_http": true,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": true
+    }
+   },
+   {
+    "document": "note nulle",
+    "attendu": true,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": true,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": true,
+     "a_mcp_http": true,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": true
+    }
+   },
+   {
+    "document": "pas maximal nul",
+    "attendu": true,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": true,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": true,
+     "a_mcp_http": true,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": true
+    }
+   },
+   {
+    "document": "options de sortie vides",
+    "attendu": true,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": true,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": true,
+     "a_mcp_http": true,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": true
+    }
+   },
+   {
+    "document": "mur",
+    "attendu": true,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": true,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": true,
+     "a_mcp_http": true,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": true
+    }
+   },
+   {
+    "document": "niveau à la borne basse",
+    "attendu": true,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": true,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": true,
+     "a_mcp_http": true,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": true
+    }
+   },
+   {
+    "document": "graine 2^53-1",
+    "attendu": true,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": true,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": true,
+     "a_mcp_http": true,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": true
+    }
+   },
+   {
+    "document": "titre de 200 caractères accentués",
+    "attendu": true,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": true,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": true,
+     "a_mcp_http": true,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": true
+    }
+   },
+   {
+    "document": "titre absent",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "titre vide",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "titre de 201 caractères",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "version de schéma 2",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "version absente",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "champ inconnu à la racine",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "champ inconnu dans les sorties",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "champ inconnu dans un débit imposé",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": true,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "champ inconnu dans un mur",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "nature de bord inconnue",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "nature de bord absente",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "débit manquant",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "débit négatif",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "niveau hors bornes",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "durée nulle (borne stricte)",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "pas maximal négatif",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "Manning nul au sens JSON",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "Manning hors bornes",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "durée en texte",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "liste de bords vide",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "graine négative",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "graine fractionnaire",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "graine 2^53+1",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "empreinte en nombre",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "empreinte en majuscules",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "empreinte suivie d'un saut de ligne",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": true,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "graine écrite 42.0",
+    "attendu": null,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": true,
+     "a_serde": false,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": false,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "clé en double",
+    "attendu": null,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": true,
+     "a_serde": false,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": false,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": false,
+     "a_mcp_http": true,
+     "b_http": false,
+     "b_mcp_http": true,
+     "c_http": false,
+     "c_mcp_http": true,
+     "a_mcp_stdio": true
+    }
+   },
+   {
+    "document": "nombre trop grand 1e999",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "JSON tronqué",
+    "attendu": false,
+    "regle_de_code": false,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": false,
+     "a_serde": false,
+     "b_schema_schemars": false,
+     "b_schema_utoipa": false,
+     "b_serde": false,
+     "a_ajv_etude": false,
+     "a_ajv_openapi": false,
+     "a_ajv_mcp": false,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": false,
+     "b_mcp_http": false,
+     "c_http": false,
+     "c_mcp_http": false,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "intervalle plus long que la durée",
+    "attendu": false,
+    "regle_de_code": true,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": false
+    }
+   },
+   {
+    "document": "même côté décrit deux fois",
+    "attendu": false,
+    "regle_de_code": true,
+    "verdicts": {
+     "a_porte": false,
+     "a_schema": true,
+     "a_serde": true,
+     "b_schema_schemars": true,
+     "b_schema_utoipa": true,
+     "b_serde": true,
+     "a_ajv_etude": true,
+     "a_ajv_openapi": true,
+     "a_ajv_mcp": true,
+     "a_http": false,
+     "a_mcp_http": false,
+     "b_http": true,
+     "b_mcp_http": true,
+     "c_http": true,
+     "c_mcp_http": true,
+     "a_mcp_stdio": false
+    }
+   }
+  ]
+ },
+ "protocole_mcp": {
+  "revision": "2026-07-28",
+  "decouverte": {
+   "statut": 200,
+   "corps": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "resultType": "complete",
+     "supportedVersions": [
+      "2026-07-28"
+     ],
+     "capabilities": {
+      "tools": {}
+     },
+     "ttlMs": 0,
+     "cacheScope": "private",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "rmcp",
+       "version": "3.17.1"
+      }
+     }
+    }
+   }
+  },
+  "outils": [
+   "validate_study",
+   "start_run",
+   "get_run"
+  ],
+  "outils_egaux_au_fichier": true,
+  "double_soumission_meme_identifiant": true,
+  "autre_etude_autre_identifiant": true,
+  "suivre_http": 200,
+  "suivre_http_identifiant_faux": 422,
+  "client_ancienne_revision": {
+   "statut": 200,
+   "corps": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "error": {
+     "code": -32022,
+     "message": "Unsupported protocol version",
+     "data": {
+      "requested": "2025-11-25",
+      "supported": [
+       "2026-07-28"
+      ]
+     }
+    }
+   }
+  },
+  "requete_sans_meta": {
+   "statut": 400,
+   "corps": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "error": {
+     "code": -32602,
+     "message": "Invalid params: request _meta is missing or has malformed required fields: io.modelcontextprotocol/protocolVersion, io.modelcontextprotocol/clientCapabilities"
+    }
+   }
+  }
+ },
+ "clients_mcp_officiels": [
+  {
+   "client": "SDK TypeScript 1.32.3",
+   "transport": "http",
+   "serveur": "2026-07-28 seule",
+   "ok": false,
+   "erreur": "MCP error -32022: Unsupported protocol version"
+  },
+  {
+   "client": "SDK TypeScript 1.32.3",
+   "transport": "stdio",
+   "serveur": "2026-07-28 seule",
+   "ok": false,
+   "erreur": "MCP error -32022: Unsupported protocol version"
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, réglage par défaut",
+   "transport": "http",
+   "serveur": "2026-07-28 seule",
+   "ok": false,
+   "erreur": "Unsupported protocol version"
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, réglage par défaut",
+   "transport": "stdio",
+   "serveur": "2026-07-28 seule",
+   "ok": false,
+   "erreur": "Unsupported protocol version"
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, négociation automatique",
+   "transport": "http",
+   "serveur": "2026-07-28 seule",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "2026-07-28",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, négociation automatique",
+   "transport": "stdio",
+   "serveur": "2026-07-28 seule",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "2026-07-28",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, révision 2026-07-28 imposée",
+   "transport": "http",
+   "serveur": "2026-07-28 seule",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "2026-07-28",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, révision 2026-07-28 imposée",
+   "transport": "stdio",
+   "serveur": "2026-07-28 seule",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "2026-07-28",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 1.32.3",
+   "transport": "http",
+   "serveur": "toutes les révisions du SDK",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "non exposée",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 1.32.3",
+   "transport": "stdio",
+   "serveur": "toutes les révisions du SDK",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "non exposée",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, réglage par défaut",
+   "transport": "http",
+   "serveur": "toutes les révisions du SDK",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "2025-11-25",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, réglage par défaut",
+   "transport": "stdio",
+   "serveur": "toutes les révisions du SDK",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "2025-11-25",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, négociation automatique",
+   "transport": "http",
+   "serveur": "toutes les révisions du SDK",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "2026-07-28",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, négociation automatique",
+   "transport": "stdio",
+   "serveur": "toutes les révisions du SDK",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "2026-07-28",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, révision 2026-07-28 imposée",
+   "transport": "http",
+   "serveur": "toutes les révisions du SDK",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "2026-07-28",
+   "ok": true
+  },
+  {
+   "client": "SDK TypeScript 2.6.0, révision 2026-07-28 imposée",
+   "transport": "stdio",
+   "serveur": "toutes les révisions du SDK",
+   "outils": 3,
+   "parcours": true,
+   "refus": "boundaries[0].condition: -1 m3/s hors bornes : attendu >= 0 et <= 1000000",
+   "revision": "2026-07-28",
+   "ok": true
+  }
+ ],
+ "validateur_tiers": {
+  "validateur": "jsonschema (Python) 4.26.0",
+  "schema_officiel": "https://spec.openapis.org/oas/3.1/schema/2025-11-23",
+  "openapi": {
+   "a": [],
+   "b": [],
+   "c": []
+  },
+  "temoin_sans_info_refuse": true,
+  "ecarts_avec_l_attendu": []
+ },
+ "temoins": {
+  "alterations": {
+   "total": 26,
+   "detectees": 26,
+   "detail": [
+    {
+     "sortie": "openapi",
+     "alteration": "nom",
+     "detectee": true,
+     "ecarts": 2
+    },
+    {
+     "sortie": "openapi",
+     "alteration": "type",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "openapi",
+     "alteration": "nul",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "openapi",
+     "alteration": "obligatoire",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "openapi",
+     "alteration": "defaut",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "openapi",
+     "alteration": "bornes",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "openapi",
+     "alteration": "inconnus_refuses",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "openapi",
+     "alteration": "valeurs",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "openapi",
+     "alteration": "description",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "openapi",
+     "alteration": "variante",
+     "detectee": true,
+     "ecarts": 4
+    },
+    {
+     "sortie": "mcp",
+     "alteration": "nom",
+     "detectee": true,
+     "ecarts": 2
+    },
+    {
+     "sortie": "mcp",
+     "alteration": "type",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "mcp",
+     "alteration": "nul",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "mcp",
+     "alteration": "obligatoire",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "mcp",
+     "alteration": "defaut",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "mcp",
+     "alteration": "bornes",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "mcp",
+     "alteration": "inconnus_refuses",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "mcp",
+     "alteration": "valeurs",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "mcp",
+     "alteration": "description",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "mcp",
+     "alteration": "variante",
+     "detectee": true,
+     "ecarts": 4
+    },
+    {
+     "sortie": "typescript",
+     "alteration": "nom",
+     "detectee": true,
+     "ecarts": 2
+    },
+    {
+     "sortie": "typescript",
+     "alteration": "type",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "typescript",
+     "alteration": "obligatoire",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "typescript",
+     "alteration": "nul",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "typescript",
+     "alteration": "defaut",
+     "detectee": true,
+     "ecarts": 1
+    },
+    {
+     "sortie": "typescript",
+     "alteration": "description",
+     "detectee": true,
+     "ecarts": 1
+    }
+   ]
+  },
+  "regles": {
+   "au_depart": [],
+   "temoins": [
+    {
+     "alteration": "suffixe d'unité faux",
+     "detectee": true,
+     "message": "end_time_h : attendu un nom en _s"
+    },
+    {
+     "alteration": "suffixe ambigu",
+     "detectee": true,
+     "message": "duree_m3_s : attendu un nom en _s"
+    },
+    {
+     "alteration": "réel sans unité",
+     "detectee": true,
+     "message": "end_time_s : réel sans unité"
+    },
+    {
+     "alteration": "objet ouvert",
+     "detectee": true,
+     "message": "Study : objet ouvert"
+    },
+    {
+     "alteration": "entier sans plafond",
+     "detectee": true,
+     "message": "Study.seed : entier sans plafond 2^53-1"
+    },
+    {
+     "alteration": "champ sans description",
+     "detectee": true,
+     "message": "Study.title : sans description"
+    }
+   ]
+  },
+  "typescript": {
+   "A": {
+    "valides_acceptes": 9,
+    "valides": 9,
+    "invalides_refuses": 13,
+    "invalides": 28,
+    "valides_refuses": [],
+    "invalides_acceptes": [
+     "titre vide",
+     "titre de 201 caractères",
+     "débit négatif",
+     "niveau hors bornes",
+     "durée nulle (borne stricte)",
+     "pas maximal négatif",
+     "Manning hors bornes",
+     "liste de bords vide",
+     "graine négative",
+     "graine fractionnaire",
+     "graine 2^53+1",
+     "empreinte en majuscules",
+     "empreinte suivie d'un saut de ligne",
+     "intervalle plus long que la durée",
+     "même côté décrit deux fois"
+    ]
+   },
+   "A_reglage_par_defaut": {
+    "valides_acceptes": 1,
+    "valides": 9,
+    "invalides_refuses": 28,
+    "invalides": 28,
+    "valides_refuses": [
+     "minimal",
+     "note nulle",
+     "pas maximal nul",
+     "options de sortie vides",
+     "mur",
+     "niveau à la borne basse",
+     "graine 2^53-1",
+     "titre de 200 caractères accentués"
+    ],
+    "invalides_acceptes": []
+   },
+   "B_ts_rs": {
+    "valides_acceptes": 0,
+    "valides": 9,
+    "invalides_refuses": 28,
+    "invalides": 28,
+    "valides_refuses": [
+     "minimal",
+     "complet",
+     "note nulle",
+     "pas maximal nul",
+     "options de sortie vides",
+     "mur",
+     "niveau à la borne basse",
+     "graine 2^53-1",
+     "titre de 200 caractères accentués"
+    ],
+    "invalides_acceptes": []
+   }
+  },
+  "entier_64_bits": {
+   "texte": "9007199254740993",
+   "relu_par_javascript": "9007199254740992"
+  }
+ },
+ "temoins_dans_les_sources": [
+  {
+   "faute": "borne changée dans le type borné (chaîne A)",
+   "fichiers_generes_perimes": 3,
+   "ecarts_nouveaux_entre_sorties": 0,
+   "documents_nouvellement_divergents": []
+  },
+  {
+   "faute": "borne changée dans la seule copie utoipa (chaîne B)",
+   "fichiers_generes_perimes": 1,
+   "ecarts_nouveaux_entre_sorties": 1,
+   "documents_nouvellement_divergents": []
+  },
+  {
+   "faute": "contrôle d'un type texte relâché sans toucher son schéma (chaîne A)",
+   "fichiers_generes_perimes": 0,
+   "ecarts_nouveaux_entre_sorties": 0,
+   "documents_nouvellement_divergents": [
+    "empreinte en majuscules"
+   ]
+  }
+ ],
+ "relecture_des_reels": {
+  "sans_option": {
+   "tirages": 1000000,
+   "valeurs_changees": 78557,
+   "exemple": "9342.536945028225"
+  },
+  "avec_float_roundtrip": {
+   "tirages": 1000000,
+   "valeurs_changees": 0,
+   "exemple": ""
+  }
+ },
+ "cout": {
+  "machine": {
+   "processeur": "Intel(R) Core(TM) Ultra 7 155H",
+   "fils": 22,
+   "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+   "taches_de_compilation": 8,
+   "debut": {
+    "charge_1min": 36.2109375,
+    "secteur": true
+   },
+   "fin": {
+    "charge_1min": 13.40966796875,
+    "secteur": true
+   }
+  },
+  "compilation": {
+   "modele": {
+    "dev_froid": {
+     "passes_retenues": 0,
+     "mediane_s": 29.038,
+     "min_s": 9.817,
+     "max_s": 50.758,
+     "cpu_median_s": 41.74,
+     "passes": [
+      {
+       "s": 50.758,
+       "occupation_avant": 0.997,
+       "perturbee": true,
+       "cpu_s": 41.74
+      },
+      {
+       "s": 9.817,
+       "occupation_avant": 0.369,
+       "perturbee": true,
+       "cpu_s": 31.04
+      },
+      {
+       "s": 29.038,
+       "occupation_avant": 0.986,
+       "perturbee": true,
+       "cpu_s": 47.88
+      }
+     ]
+    },
+    "dev_chaud": {
+     "passes_retenues": 0,
+     "mediane_s": 1.751,
+     "min_s": 0.425,
+     "max_s": 1.955,
+     "cpu_median_s": 0.73,
+     "passes": [
+      {
+       "s": 1.955,
+       "occupation_avant": 0.999,
+       "perturbee": true,
+       "cpu_s": 0.73
+      },
+      {
+       "s": 0.425,
+       "occupation_avant": 0.341,
+       "perturbee": true,
+       "cpu_s": 0.46
+      },
+      {
+       "s": 1.751,
+       "occupation_avant": 0.994,
+       "perturbee": true,
+       "cpu_s": 0.93
+      }
+     ]
+    },
+    "release_froid": null,
+    "dependances": 17,
+    "licences": {
+     "MIT OR Apache-2.0": 12,
+     "Unlicense OR MIT": 1,
+     "MIT": 3,
+     "(MIT OR Apache-2.0) AND Unicode-3.0": 1
+    }
+   },
+   "serveur-a": {
+    "dev_froid": {
+     "passes_retenues": 0,
+     "mediane_s": 98.547,
+     "min_s": 50.559,
+     "max_s": 107.03,
+     "cpu_median_s": 211.74,
+     "passes": [
+      {
+       "s": 107.03,
+       "occupation_avant": 1.0,
+       "perturbee": true,
+       "cpu_s": 211.74
+      },
+      {
+       "s": 50.559,
+       "occupation_avant": 0.382,
+       "perturbee": true,
+       "cpu_s": 178.45
+      },
+      {
+       "s": 98.547,
+       "occupation_avant": 0.989,
+       "perturbee": true,
+       "cpu_s": 268.41
+      }
+     ]
+    },
+    "dev_chaud": {
+     "passes_retenues": 0,
+     "mediane_s": 2.827,
+     "min_s": 2.363,
+     "max_s": 5.083,
+     "cpu_median_s": 4.26,
+     "passes": [
+      {
+       "s": 5.083,
+       "occupation_avant": 0.854,
+       "perturbee": true,
+       "cpu_s": 4.71
+      },
+      {
+       "s": 2.363,
+       "occupation_avant": 0.342,
+       "perturbee": true,
+       "cpu_s": 3.64
+      },
+      {
+       "s": 2.827,
+       "occupation_avant": 0.81,
+       "perturbee": true,
+       "cpu_s": 4.26
+      }
+     ]
+    },
+    "release_froid": {
+     "passes_retenues": 0,
+     "mediane_s": 126.744,
+     "min_s": 118.558,
+     "max_s": 179.291,
+     "cpu_median_s": 673.77,
+     "passes": [
+      {
+       "s": 179.291,
+       "occupation_avant": 0.999,
+       "perturbee": true,
+       "cpu_s": 673.77
+      },
+      {
+       "s": 118.558,
+       "occupation_avant": 0.332,
+       "perturbee": true,
+       "cpu_s": 656.93
+      },
+      {
+       "s": 126.744,
+       "occupation_avant": 0.676,
+       "perturbee": true,
+       "cpu_s": 690.13
+      }
+     ]
+    },
+    "binaire_release_octets": 7606184,
+    "dependances": 80,
+    "licences": {
+     "MIT OR Apache-2.0": 43,
+     "MIT": 22,
+     "Apache-2.0": 3,
+     "(MIT OR Apache-2.0) AND Unicode-3.0": 2,
+     "Apache-2.0 OR MIT": 5,
+     "MIT AND BSD-3-Clause": 1,
+     "Unlicense OR MIT": 3,
+     "Zlib OR Apache-2.0 OR MIT": 1
+    }
+   },
+   "serveur-b": {
+    "dev_froid": {
+     "passes_retenues": 0,
+     "mediane_s": 79.684,
+     "min_s": 51.55,
+     "max_s": 87.515,
+     "cpu_median_s": 333.84,
+     "passes": [
+      {
+       "s": 87.515,
+       "occupation_avant": 0.924,
+       "perturbee": true,
+       "cpu_s": 340.8
+      },
+      {
+       "s": 51.55,
+       "occupation_avant": 0.458,
+       "perturbee": true,
+       "cpu_s": 237.93
+      },
+      {
+       "s": 79.684,
+       "occupation_avant": 0.696,
+       "perturbee": true,
+       "cpu_s": 333.84
+      }
+     ]
+    },
+    "dev_chaud": {
+     "passes_retenues": 0,
+     "mediane_s": 2.605,
+     "min_s": 1.947,
+     "max_s": 2.737,
+     "cpu_median_s": 3.83,
+     "passes": [
+      {
+       "s": 2.605,
+       "occupation_avant": 0.625,
+       "perturbee": true,
+       "cpu_s": 3.83
+      },
+      {
+       "s": 1.947,
+       "occupation_avant": 0.307,
+       "perturbee": true,
+       "cpu_s": 3.42
+      },
+      {
+       "s": 2.737,
+       "occupation_avant": 0.77,
+       "perturbee": true,
+       "cpu_s": 4.2
+      }
+     ]
+    },
+    "release_froid": {
+     "passes_retenues": 0,
+     "mediane_s": 99.655,
+     "min_s": 97.116,
+     "max_s": 256.583,
+     "cpu_median_s": 633.41,
+     "passes": [
+      {
+       "s": 99.655,
+       "occupation_avant": 0.7,
+       "perturbee": true,
+       "cpu_s": 581.84
+      },
+      {
+       "s": 256.583,
+       "occupation_avant": 0.507,
+       "perturbee": true,
+       "cpu_s": 977.66
+      },
+      {
+       "s": 97.116,
+       "occupation_avant": 0.72,
+       "perturbee": true,
+       "cpu_s": 633.41
+      }
+     ]
+    },
+    "binaire_release_octets": 6244392,
+    "dependances": 89,
+    "licences": {
+     "MIT OR Apache-2.0": 46,
+     "MIT": 26,
+     "Apache-2.0": 4,
+     "(MIT OR Apache-2.0) AND Unicode-3.0": 2,
+     "Apache-2.0 OR MIT": 5,
+     "MIT AND BSD-3-Clause": 1,
+     "Unlicense OR MIT": 3,
+     "Zlib OR Apache-2.0 OR MIT": 1,
+     "MIT/Apache-2.0": 1
+    }
+   },
+   "serveur-c": {
+    "dev_froid": {
+     "passes_retenues": 0,
+     "mediane_s": 63.82,
+     "min_s": 63.493,
+     "max_s": 293.324,
+     "cpu_median_s": 261.77,
+     "passes": [
+      {
+       "s": 63.82,
+       "occupation_avant": 0.937,
+       "perturbee": true,
+       "cpu_s": 246.59
+      },
+      {
+       "s": 293.324,
+       "occupation_avant": 0.991,
+       "perturbee": true,
+       "cpu_s": 635.16
+      },
+      {
+       "s": 63.493,
+       "occupation_avant": 0.546,
+       "perturbee": true,
+       "cpu_s": 261.77
+      }
+     ]
+    },
+    "dev_chaud": {
+     "passes_retenues": 0,
+     "mediane_s": 2.564,
+     "min_s": 2.304,
+     "max_s": 5.139,
+     "cpu_median_s": 3.84,
+     "passes": [
+      {
+       "s": 2.564,
+       "occupation_avant": 0.496,
+       "perturbee": true,
+       "cpu_s": 3.84
+      },
+      {
+       "s": 5.139,
+       "occupation_avant": 0.982,
+       "perturbee": true,
+       "cpu_s": 4.0
+      },
+      {
+       "s": 2.304,
+       "occupation_avant": 0.506,
+       "perturbee": true,
+       "cpu_s": 3.65
+      }
+     ]
+    },
+    "release_froid": {
+     "passes_retenues": 0,
+     "mediane_s": 85.865,
+     "min_s": 81.062,
+     "max_s": 155.967,
+     "cpu_median_s": 563.27,
+     "passes": [
+      {
+       "s": 81.062,
+       "occupation_avant": 0.525,
+       "perturbee": true,
+       "cpu_s": 522.97
+      },
+      {
+       "s": 155.967,
+       "occupation_avant": 0.98,
+       "perturbee": true,
+       "cpu_s": 617.91
+      },
+      {
+       "s": 85.865,
+       "occupation_avant": 0.556,
+       "perturbee": true,
+       "cpu_s": 563.27
+      }
+     ]
+    },
+    "binaire_release_octets": 6156520,
+    "dependances": 87,
+    "licences": {
+     "MIT OR Apache-2.0": 44,
+     "MIT": 26,
+     "Apache-2.0": 4,
+     "(MIT OR Apache-2.0) AND Unicode-3.0": 2,
+     "Apache-2.0 OR MIT": 5,
+     "MIT AND BSD-3-Clause": 1,
+     "Unlicense OR MIT": 3,
+     "Zlib OR Apache-2.0 OR MIT": 1,
+     "MIT/Apache-2.0": 1
+    }
+   }
+  },
+  "dependances_ajoutees": {
+   "utoipa": [
+    "darling 0.24.1",
+    "darling_core 0.24.1",
+    "darling_macro 0.24.1",
+    "ident_case 1.0.1",
+    "rmcp-macros 3.17.1",
+    "strsim 0.11.1",
+    "utoipa 6.0.0",
+    "utoipa-axum 0.3.0",
+    "utoipa-gen 6.0.1"
+   ],
+   "aide": [
+    "aide 0.16.0-alpha.4",
+    "darling 0.24.1",
+    "darling_core 0.24.1",
+    "darling_macro 0.24.1",
+    "ident_case 1.0.1",
+    "rmcp-macros 3.17.1",
+    "strsim 0.11.1"
+   ]
+  },
+  "paquets_npm_banc": {
+   "MIT": 27,
+   "Python-2.0": 1,
+   "BSD-3-Clause": 1,
+   "ISC": 3,
+   "(MIT OR CC0-1.0)": 1,
+   "Apache-2.0": 2
+  },
+  "controle_a_jour": {
+   "generer_rust": {
+    "passes_retenues": 0,
+    "mediane_s": 0.016,
+    "min_s": 0.013,
+    "max_s": 0.033,
+    "cpu_median_s": 0.02,
+    "passes": [
+     {
+      "s": 0.013,
+      "occupation_avant": 0.37,
+      "perturbee": true,
+      "cpu_s": 0.01
+     },
+     {
+      "s": 0.03,
+      "occupation_avant": 0.323,
+      "perturbee": true,
+      "cpu_s": 0.03
+     },
+     {
+      "s": 0.015,
+      "occupation_avant": 0.334,
+      "perturbee": true,
+      "cpu_s": 0.01
+     },
+     {
+      "s": 0.016,
+      "occupation_avant": 0.316,
+      "perturbee": true,
+      "cpu_s": 0.02
+     },
+     {
+      "s": 0.033,
+      "occupation_avant": 0.336,
+      "perturbee": true,
+      "cpu_s": 0.03
+     }
+    ]
+   },
+   "generer_typescript": {
+    "passes_retenues": 0,
+    "mediane_s": 1.11,
+    "min_s": 0.925,
+    "max_s": 1.212,
+    "cpu_median_s": 1.41,
+    "passes": [
+     {
+      "s": 1.212,
+      "occupation_avant": 0.318,
+      "perturbee": true,
+      "cpu_s": 1.43
+     },
+     {
+      "s": 1.179,
+      "occupation_avant": 0.372,
+      "perturbee": true,
+      "cpu_s": 1.41
+     },
+     {
+      "s": 0.925,
+      "occupation_avant": 0.36,
+      "perturbee": true,
+      "cpu_s": 1.13
+     },
+     {
+      "s": 1.11,
+      "occupation_avant": 0.33,
+      "perturbee": true,
+      "cpu_s": 1.5
+     },
+     {
+      "s": 0.993,
+      "occupation_avant": 0.34,
+      "perturbee": true,
+      "cpu_s": 1.18
+     }
+    ]
+   },
+   "comparer_quatre_sorties": {
+    "passes_retenues": 0,
+    "mediane_s": 0.586,
+    "min_s": 0.557,
+    "max_s": 1.056,
+    "cpu_median_s": 0.68,
+    "passes": [
+     {
+      "s": 1.056,
+      "occupation_avant": 0.32,
+      "perturbee": true,
+      "cpu_s": 1.15
+     },
+     {
+      "s": 0.586,
+      "occupation_avant": 0.439,
+      "perturbee": true,
+      "cpu_s": 0.68
+     },
+     {
+      "s": 0.557,
+      "occupation_avant": 0.373,
+      "perturbee": true,
+      "cpu_s": 0.64
+     },
+     {
+      "s": 0.654,
+      "occupation_avant": 0.338,
+      "perturbee": true,
+      "cpu_s": 0.71
+     },
+     {
+      "s": 0.564,
+      "occupation_avant": 0.293,
+      "perturbee": true,
+      "cpu_s": 0.67
+     }
+    ]
+   },
+   "lot_de_documents": {
+    "passes_retenues": 0,
+    "mediane_s": 3.683,
+    "min_s": 3.458,
+    "max_s": 3.798,
+    "cpu_median_s": 2.45,
+    "passes": [
+     {
+      "s": 3.491,
+      "occupation_avant": 0.266,
+      "perturbee": true,
+      "cpu_s": 2.15
+     },
+     {
+      "s": 3.458,
+      "occupation_avant": 0.401,
+      "perturbee": true,
+      "cpu_s": 2.11
+     },
+     {
+      "s": 3.683,
+      "occupation_avant": 0.343,
+      "perturbee": true,
+      "cpu_s": 2.45
+     },
+     {
+      "s": 3.798,
+      "occupation_avant": 0.413,
+      "perturbee": true,
+      "cpu_s": 2.54
+     },
+     {
+      "s": 3.748,
+      "occupation_avant": 0.376,
+      "perturbee": true,
+      "cpu_s": 2.52
+     }
+    ]
+   },
+   "fichiers_identiques": true
+  },
+  "lignes_de_code": {
+   "modele/src/bornes.rs": 173,
+   "modele/src/lib.rs": 196,
+   "serveur-a/src/lib.rs": 263,
+   "serveur-b/src/lib.rs": 52,
+   "serveur-c/src/lib.rs": 53
+  }
+ }
+}

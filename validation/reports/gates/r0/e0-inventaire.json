@@ -1,0 +1,1482 @@
+{
+ "essai": "E0",
+ "objet": "inventaire des briques de GazFlow",
+ "origine": "mesuré par programme sur git archive de main",
+ "revision_gazflow": "1ca023977515bd9e6f1b73d01ef6ad711cced306",
+ "date_revision": "2026-12-28",
+ "regles": {
+  "part_metier_pct": "part des lignes non vides contenant un mot du vocabulaire gazier ou des études de réseau. Indicateur lexical : il surestime les mots généraux comme network et ignore un couplage sans mot du métier.",
+  "a_toucher": "lignes contenant ce vocabulaire ou le nom du produit. Minorant des lignes à relire.",
+  "cout_de_reprise": "faible si au plus 60 lignes à toucher et moins de 15 % de métier ; moyen si au plus 200 lignes et moins de 30 % ; sinon élevé. Estimation, sans durée.",
+  "recommandation": "jugement après lecture, pas une mesure"
+ },
+ "licence": {
+  "identifiant": "LicenseRef-GazFlow-Public-1.0",
+  "nature": "code source visible, usage en entreprise soumis à licence commerciale, non ouverte au sens de l'OSI",
+  "auteurs_distincts_dans_l_historique": 3,
+  "marques_de_code_tiers_dans_les_briques": [
+   "deployment/desktop/build.py:238"
+  ]
+ },
+ "vue_d_ensemble_du_front": {
+  "lignes_front_hors_tests_et_types_generes": 17786,
+  "composants_vue": 45,
+  "composants_vue_utilisant_quasar": 39,
+  "composants_vue_sous_10_pct_metier": [
+   {
+    "chemin": "front/src/App.vue",
+    "lignes": 83,
+    "part_metier_pct": 0.0
+   },
+   {
+    "chemin": "front/src/components/Pair40Outcome.vue",
+    "lignes": 98,
+    "part_metier_pct": 2.2
+   },
+   {
+    "chemin": "front/src/components/StudyOutcome.vue",
+    "lignes": 59,
+    "part_metier_pct": 0.0
+   },
+   {
+    "chemin": "front/src/components/transient/ActiveDayBanner.vue",
+    "lignes": 46,
+    "part_metier_pct": 4.7
+   },
+   {
+    "chemin": "front/src/components/transient/AnalysisChart.vue",
+    "lignes": 100,
+    "part_metier_pct": 2.1
+   },
+   {
+    "chemin": "front/src/components/transient/DemandEditor.vue",
+    "lignes": 68,
+    "part_metier_pct": 3.2
+   },
+   {
+    "chemin": "front/src/components/transient/Plan49Comparison.vue",
+    "lignes": 126,
+    "part_metier_pct": 5.0
+   },
+   {
+    "chemin": "front/src/components/transient/ReferenceCard.vue",
+    "lignes": 40,
+    "part_metier_pct": 8.1
+   },
+   {
+    "chemin": "front/src/components/transient/ShiftResults.vue",
+    "lignes": 188,
+    "part_metier_pct": 2.7
+   },
+   {
+    "chemin": "front/src/components/transient/TimelineInstant.vue",
+    "lignes": 57,
+    "part_metier_pct": 3.7
+   },
+   {
+    "chemin": "front/src/components/transient/TransientAnalysis.vue",
+    "lignes": 343,
+    "part_metier_pct": 6.1
+   },
+   {
+    "chemin": "front/src/components/workspace/NetworkDraftGraph.vue",
+    "lignes": 167,
+    "part_metier_pct": 8.8
+   },
+   {
+    "chemin": "front/src/components/workspace/PressureDeclaration.vue",
+    "lignes": 47,
+    "part_metier_pct": 6.8
+   },
+   {
+    "chemin": "front/src/layouts/StudiesLayout.vue",
+    "lignes": 132,
+    "part_metier_pct": 9.3
+   },
+   {
+    "chemin": "front/src/pages/DesktopSettingsPage.vue",
+    "lignes": 108,
+    "part_metier_pct": 1.0
+   },
+   {
+    "chemin": "front/src/pages/StudyArchivesV2Page.vue",
+    "lignes": 398,
+    "part_metier_pct": 6.4
+   }
+  ],
+  "composants_vue_sans_quasar_et_sous_10_pct_metier": [
+   "front/src/components/Pair40Outcome.vue",
+   "front/src/components/StudyOutcome.vue",
+   "front/src/components/transient/AnalysisChart.vue",
+   "front/src/components/workspace/NetworkDraftGraph.vue",
+   "front/src/components/workspace/PressureDeclaration.vue"
+  ],
+  "composants_vue_plus_de_500_lignes": [
+   "front/src/components/CesiumViewer.vue",
+   "front/src/pages/StudiesV2Page.vue",
+   "front/src/pages/StudyRequestsV2Page.vue",
+   "front/src/pages/TransientV2Page.vue",
+   "front/src/pages/TransportPlanPage.vue"
+  ]
+ },
+ "essai_de_reprise": {
+  "objet": "fenêtre et modules de serveur sortis de GazFlow, renommés, branchés sur un faux moteur sans calcul",
+  "fenetre": {
+   "fichiers": {
+    "src/engine.rs": {
+     "lignes_changees": 6,
+     "lignes": 129
+    },
+    "src/main.rs": {
+     "lignes_changees": 6,
+     "lignes": 348
+    },
+    "src/settings.rs": {
+     "lignes_changees": 0,
+     "lignes": 84
+    },
+    "tauri.conf.json": {
+     "lignes_changees": 6,
+     "lignes": 30
+    },
+    "Cargo.toml": {
+     "lignes_changees": 8,
+     "lignes": 36
+    },
+    "ui/index.html": {
+     "lignes_changees": 2,
+     "lignes": 14
+    },
+    "capabilities/window.json": {
+     "lignes_changees": 0,
+     "lignes": 15
+    }
+   },
+   "lignes_changees": 28,
+   "lignes": 656,
+   "tests": {
+    "reussis": 3,
+    "echecs": 0
+   }
+  },
+  "modules_de_serveur": {
+   "fichiers": {
+    "origin.rs": {
+     "lignes_changees": 9,
+     "lignes": 368
+    },
+    "site.rs": {
+     "lignes_changees": 2,
+     "lignes": 167
+    }
+   },
+   "tests": {
+    "reussis": 6,
+    "echecs": 0
+   }
+  },
+  "execution_en_conteneur": {
+   "systeme": "Ubuntu 24.04, écran virtuel, rendu logiciel",
+   "requetes_recues_par_le_moteur": [
+    "/window 303",
+    "/ 200",
+    "/app.js 200",
+    "/api 200"
+   ],
+   "moteurs_en_vie_pendant": 1,
+   "moteurs_en_vie_apres_fermeture": 0
+  },
+  "versions": {
+   "rustc": "1.93.1",
+   "tauri": "2.12.7",
+   "tauri-plugin-dialog": "2.8.4"
+  },
+  "remarque": "Les versions récentes du greffon de dialogue exigent Rust 1.94 : la version stable de la machine a imposé une version antérieure. Aucun installateur n'a été construit et Windows n'a pas été essayé."
+ },
+ "briques": [
+  {
+   "brique": "enveloppe-bureau",
+   "recommandation": "reprendre",
+   "fichiers": 10,
+   "lignes": 684,
+   "non_vides": 635,
+   "tests": 52,
+   "metier": 7,
+   "nom_du_produit": 22,
+   "a_toucher": 29,
+   "part_metier_pct": 1.1,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "anyhow",
+    "getrandom",
+    "percent_encoding",
+    "serde",
+    "serde_json",
+    "tauri",
+    "tauri_plugin_dialog",
+    "tauri_plugin_opener",
+    "tauri_plugin_single_instance"
+   ],
+   "couplages_internes": [
+    "super"
+   ],
+   "commits_sur_main": 2,
+   "detail": [
+    {
+     "chemin": "desktop/Cargo.toml",
+     "lignes": 36,
+     "non_vides": 30,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 2,
+     "a_toucher": 2
+    },
+    {
+     "chemin": "desktop/build.rs",
+     "lignes": 12,
+     "non_vides": 12,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "desktop/capabilities/window.json",
+     "lignes": 15,
+     "non_vides": 15,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "desktop/rust-toolchain.toml",
+     "lignes": 6,
+     "non_vides": 6,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "desktop/src/engine.rs",
+     "lignes": 135,
+     "non_vides": 126,
+     "tests": 0,
+     "metier": 2,
+     "nom_du_produit": 9,
+     "a_toucher": 11
+    },
+    {
+     "chemin": "desktop/src/main.rs",
+     "lignes": 348,
+     "non_vides": 325,
+     "tests": 18,
+     "metier": 2,
+     "nom_du_produit": 6,
+     "a_toucher": 8
+    },
+    {
+     "chemin": "desktop/src/settings.rs",
+     "lignes": 84,
+     "non_vides": 73,
+     "tests": 34,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "desktop/tauri.conf.json",
+     "lignes": 31,
+     "non_vides": 31,
+     "tests": 0,
+     "metier": 3,
+     "nom_du_produit": 3,
+     "a_toucher": 6
+    },
+    {
+     "chemin": "desktop/ui/index.html",
+     "lignes": 14,
+     "non_vides": 14,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 2,
+     "a_toucher": 2
+    },
+    {
+     "chemin": "desktop/ui/start.css",
+     "lignes": 3,
+     "non_vides": 3,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    }
+   ]
+  },
+  {
+   "brique": "installateurs",
+   "recommandation": "adapter",
+   "fichiers": 7,
+   "lignes": 563,
+   "non_vides": 510,
+   "tests": 76,
+   "metier": 53,
+   "nom_du_produit": 28,
+   "a_toucher": 76,
+   "part_metier_pct": 10.4,
+   "cout_de_reprise": "moyen",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [],
+   "couplages_internes": [],
+   "commits_sur_main": 5,
+   "detail": [
+    {
+     "chemin": ".github/workflows/desktop.yml",
+     "lignes": 105,
+     "non_vides": 98,
+     "tests": 0,
+     "metier": 13,
+     "nom_du_produit": 5,
+     "a_toucher": 16
+    },
+    {
+     "chemin": "deployment/desktop/Dockerfile",
+     "lignes": 20,
+     "non_vides": 19,
+     "tests": 0,
+     "metier": 1,
+     "nom_du_produit": 0,
+     "a_toucher": 1
+    },
+    {
+     "chemin": "deployment/desktop/build-linux.sh",
+     "lignes": 18,
+     "non_vides": 17,
+     "tests": 0,
+     "metier": 1,
+     "nom_du_produit": 5,
+     "a_toucher": 6
+    },
+    {
+     "chemin": "deployment/desktop/build.py",
+     "lignes": 316,
+     "non_vides": 276,
+     "tests": 0,
+     "metier": 32,
+     "nom_du_produit": 12,
+     "a_toucher": 41
+    },
+    {
+     "chemin": "deployment/desktop/ci-step.ps1",
+     "lignes": 28,
+     "non_vides": 27,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "deployment/desktop/test-linux.sh",
+     "lignes": 41,
+     "non_vides": 40,
+     "tests": 41,
+     "metier": 5,
+     "nom_du_produit": 2,
+     "a_toucher": 7
+    },
+    {
+     "chemin": "deployment/desktop/test-windows.ps1",
+     "lignes": 35,
+     "non_vides": 33,
+     "tests": 35,
+     "metier": 1,
+     "nom_du_produit": 4,
+     "a_toucher": 5
+    }
+   ]
+  },
+  {
+   "brique": "recette-installee",
+   "recommandation": "adapter",
+   "fichiers": 1,
+   "lignes": 263,
+   "non_vides": 229,
+   "tests": 0,
+   "metier": 26,
+   "nom_du_produit": 1,
+   "a_toucher": 27,
+   "part_metier_pct": 11.4,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [],
+   "couplages_internes": [],
+   "commits_sur_main": 3,
+   "detail": [
+    {
+     "chemin": "deployment/desktop/try_app.py",
+     "lignes": 263,
+     "non_vides": 229,
+     "tests": 0,
+     "metier": 26,
+     "nom_du_produit": 1,
+     "a_toucher": 27
+    }
+   ]
+  },
+  {
+   "brique": "natif-gaz-a-laisser",
+   "recommandation": "ne pas reprendre",
+   "fichiers": 3,
+   "lignes": 128,
+   "non_vides": 119,
+   "tests": 0,
+   "metier": 28,
+   "nom_du_produit": 1,
+   "a_toucher": 28,
+   "part_metier_pct": 23.5,
+   "cout_de_reprise": "moyen",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [],
+   "couplages_internes": [],
+   "commits_sur_main": 7,
+   "detail": [
+    {
+     "chemin": "deployment/desktop/ipopt-windows.Dockerfile",
+     "lignes": 73,
+     "non_vides": 67,
+     "tests": 0,
+     "metier": 23,
+     "nom_du_produit": 0,
+     "a_toucher": 23
+    },
+    {
+     "chemin": "deployment/desktop/python-windows.json",
+     "lignes": 37,
+     "non_vides": 37,
+     "tests": 0,
+     "metier": 2,
+     "nom_du_produit": 0,
+     "a_toucher": 2
+    },
+    {
+     "chemin": "docker/Dockerfile.ipopt",
+     "lignes": 18,
+     "non_vides": 15,
+     "tests": 0,
+     "metier": 3,
+     "nom_du_produit": 1,
+     "a_toucher": 3
+    }
+   ]
+  },
+  {
+   "brique": "serveur-frontiere",
+   "recommandation": "reprendre",
+   "fichiers": 2,
+   "lignes": 535,
+   "non_vides": 494,
+   "tests": 208,
+   "metier": 3,
+   "nom_du_produit": 11,
+   "a_toucher": 14,
+   "part_metier_pct": 0.6,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "anyhow",
+    "axum",
+    "serde_json",
+    "subtle",
+    "tokio",
+    "tower",
+    "tower_http",
+    "tracing"
+   ],
+   "couplages_internes": [
+    "super"
+   ],
+   "commits_sur_main": 2,
+   "detail": [
+    {
+     "chemin": "back/crates/gazflow-server/src/api/origin.rs",
+     "lignes": 368,
+     "non_vides": 341,
+     "tests": 128,
+     "metier": 2,
+     "nom_du_produit": 9,
+     "a_toucher": 11
+    },
+    {
+     "chemin": "back/crates/gazflow-server/src/api/site.rs",
+     "lignes": 167,
+     "non_vides": 153,
+     "tests": 80,
+     "metier": 1,
+     "nom_du_produit": 2,
+     "a_toucher": 3
+    }
+   ]
+  },
+  {
+   "brique": "serveur-entree",
+   "recommandation": "s'inspirer",
+   "fichiers": 2,
+   "lignes": 436,
+   "non_vides": 403,
+   "tests": 0,
+   "metier": 27,
+   "nom_du_produit": 36,
+   "a_toucher": 58,
+   "part_metier_pct": 6.7,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "anyhow",
+    "axum",
+    "serde",
+    "serde_json",
+    "tokio",
+    "tracing",
+    "tracing_subscriber"
+   ],
+   "couplages_internes": [
+    "crate",
+    "gazflow_server",
+    "gazflow_study"
+   ],
+   "commits_sur_main": 19,
+   "detail": [
+    {
+     "chemin": "back/crates/gazflow-server/src/api/mod.rs",
+     "lignes": 125,
+     "non_vides": 114,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 2,
+     "a_toucher": 2
+    },
+    {
+     "chemin": "back/crates/gazflow-server/src/main.rs",
+     "lignes": 311,
+     "non_vides": 289,
+     "tests": 0,
+     "metier": 27,
+     "nom_du_produit": 34,
+     "a_toucher": 56
+    }
+   ]
+  },
+  {
+   "brique": "budget-processeur",
+   "recommandation": "adapter",
+   "fichiers": 2,
+   "lignes": 374,
+   "non_vides": 352,
+   "tests": 111,
+   "metier": 0,
+   "nom_du_produit": 5,
+   "a_toucher": 5,
+   "part_metier_pct": 0.0,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "anyhow",
+    "libc",
+    "rayon",
+    "tracing"
+   ],
+   "couplages_internes": [
+    "gazflow_server",
+    "super"
+   ],
+   "commits_sur_main": 3,
+   "detail": [
+    {
+     "chemin": "back/crates/gazflow-server/src/cpu_budget.rs",
+     "lignes": 265,
+     "non_vides": 252,
+     "tests": 2,
+     "metier": 0,
+     "nom_du_produit": 5,
+     "a_toucher": 5
+    },
+    {
+     "chemin": "back/crates/gazflow-server/src/cpu_budget/tests.rs",
+     "lignes": 109,
+     "non_vides": 100,
+     "tests": 109,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    }
+   ]
+  },
+  {
+   "brique": "file-et-progression",
+   "recommandation": "s'inspirer",
+   "fichiers": 3,
+   "lignes": 980,
+   "non_vides": 933,
+   "tests": 171,
+   "metier": 53,
+   "nom_du_produit": 2,
+   "a_toucher": 54,
+   "part_metier_pct": 5.7,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "anyhow",
+    "axum",
+    "rusqlite",
+    "serde",
+    "serde_json",
+    "sha2",
+    "tokio",
+    "tracing"
+   ],
+   "couplages_internes": [
+    "crate",
+    "gazflow_core",
+    "super"
+   ],
+   "commits_sur_main": 13,
+   "detail": [
+    {
+     "chemin": "back/crates/gazflow-server/src/api/v2/transient/queue.rs",
+     "lignes": 392,
+     "non_vides": 376,
+     "tests": 37,
+     "metier": 31,
+     "nom_du_produit": 2,
+     "a_toucher": 32
+    },
+    {
+     "chemin": "back/crates/gazflow-server/src/api/v2/transient/stream.rs",
+     "lignes": 301,
+     "non_vides": 282,
+     "tests": 63,
+     "metier": 10,
+     "nom_du_produit": 0,
+     "a_toucher": 10
+    },
+    {
+     "chemin": "back/crates/gazflow-server/src/store/jobs.rs",
+     "lignes": 287,
+     "non_vides": 275,
+     "tests": 71,
+     "metier": 12,
+     "nom_du_produit": 0,
+     "a_toucher": 12
+    }
+   ]
+  },
+  {
+   "brique": "base-et-sauvegarde",
+   "recommandation": "s'inspirer",
+   "fichiers": 2,
+   "lignes": 709,
+   "non_vides": 661,
+   "tests": 136,
+   "metier": 47,
+   "nom_du_produit": 1,
+   "a_toucher": 48,
+   "part_metier_pct": 7.1,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "anyhow",
+    "rusqlite",
+    "serde",
+    "serde_json",
+    "sha2",
+    "tempfile",
+    "tracing"
+   ],
+   "couplages_internes": [
+    "super"
+   ],
+   "commits_sur_main": 12,
+   "detail": [
+    {
+     "chemin": "back/crates/gazflow-server/src/store/backup.rs",
+     "lignes": 239,
+     "non_vides": 222,
+     "tests": 0,
+     "metier": 4,
+     "nom_du_produit": 1,
+     "a_toucher": 5
+    },
+    {
+     "chemin": "back/crates/gazflow-server/src/store/mod.rs",
+     "lignes": 470,
+     "non_vides": 439,
+     "tests": 136,
+     "metier": 43,
+     "nom_du_produit": 0,
+     "a_toucher": 43
+    }
+   ]
+  },
+  {
+   "brique": "acces-protege",
+   "recommandation": "ne pas reprendre",
+   "fichiers": 3,
+   "lignes": 1169,
+   "non_vides": 1082,
+   "tests": 33,
+   "metier": 21,
+   "nom_du_produit": 4,
+   "a_toucher": 25,
+   "part_metier_pct": 1.9,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "anyhow",
+    "axum",
+    "rusqlite",
+    "serde",
+    "serde_json",
+    "sha2",
+    "subtle",
+    "tokio",
+    "tracing"
+   ],
+   "couplages_internes": [
+    "crate",
+    "super"
+   ],
+   "commits_sur_main": 7,
+   "detail": [
+    {
+     "chemin": "back/crates/gazflow-server/src/api/access.rs",
+     "lignes": 396,
+     "non_vides": 367,
+     "tests": 0,
+     "metier": 16,
+     "nom_du_produit": 1,
+     "a_toucher": 17
+    },
+    {
+     "chemin": "back/crates/gazflow-server/src/api/v2/access.rs",
+     "lignes": 273,
+     "non_vides": 250,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "back/crates/gazflow-server/src/store/access.rs",
+     "lignes": 500,
+     "non_vides": 465,
+     "tests": 33,
+     "metier": 5,
+     "nom_du_produit": 3,
+     "a_toucher": 8
+    }
+   ]
+  },
+  {
+   "brique": "contrats",
+   "recommandation": "s'inspirer",
+   "fichiers": 7,
+   "lignes": 6161,
+   "non_vides": 6083,
+   "tests": 162,
+   "metier": 868,
+   "nom_du_produit": 85,
+   "a_toucher": 949,
+   "part_metier_pct": 14.3,
+   "cout_de_reprise": "élevé",
+   "fichiers_de_plus_de_500_lignes": [
+    "docs/contracts/openapi-v2.yaml"
+   ],
+   "dependances_externes": [
+    "axios",
+    "check",
+    "jsonschema",
+    "openapi_spec_validator",
+    "yaml"
+   ],
+   "couplages_internes": [
+    "./access",
+    "./apiV2.generated"
+   ],
+   "commits_sur_main": 75,
+   "detail": [
+    {
+     "chemin": "docs/contracts/openapi-v2.yaml",
+     "lignes": 4966,
+     "non_vides": 4966,
+     "tests": 0,
+     "metier": 594,
+     "nom_du_produit": 74,
+     "a_toucher": 666
+    },
+    {
+     "chemin": "docs/contracts/study-v1/check.py",
+     "lignes": 139,
+     "non_vides": 117,
+     "tests": 0,
+     "metier": 2,
+     "nom_du_produit": 3,
+     "a_toucher": 5
+    },
+    {
+     "chemin": "docs/contracts/study-v1/schema.template.json",
+     "lignes": 94,
+     "non_vides": 94,
+     "tests": 0,
+     "metier": 6,
+     "nom_du_produit": 1,
+     "a_toucher": 7
+    },
+    {
+     "chemin": "docs/contracts/study-v1/test_contract.py",
+     "lignes": 162,
+     "non_vides": 141,
+     "tests": 162,
+     "metier": 11,
+     "nom_du_produit": 4,
+     "a_toucher": 14
+    },
+    {
+     "chemin": "front/src/services/apiTypes.ts",
+     "lignes": 127,
+     "non_vides": 113,
+     "tests": 0,
+     "metier": 37,
+     "nom_du_produit": 0,
+     "a_toucher": 37
+    },
+    {
+     "chemin": "front/src/services/apiV2.ts",
+     "lignes": 329,
+     "non_vides": 319,
+     "tests": 0,
+     "metier": 72,
+     "nom_du_produit": 0,
+     "a_toucher": 72
+    },
+    {
+     "chemin": "scripts/check-openapi-v2.py",
+     "lignes": 344,
+     "non_vides": 333,
+     "tests": 0,
+     "metier": 146,
+     "nom_du_produit": 3,
+     "a_toucher": 148
+    }
+   ]
+  },
+  {
+   "brique": "carte",
+   "recommandation": "s'inspirer",
+   "fichiers": 11,
+   "lignes": 1714,
+   "non_vides": 1558,
+   "tests": 192,
+   "metier": 334,
+   "nom_du_produit": 2,
+   "a_toucher": 336,
+   "part_metier_pct": 21.4,
+   "cout_de_reprise": "élevé",
+   "fichiers_de_plus_de_500_lignes": [
+    "front/src/components/CesiumViewer.vue"
+   ],
+   "dependances_externes": [
+    "axios",
+    "cesium",
+    "quasar",
+    "quasar (composants)",
+    "vitest",
+    "vue",
+    "vue-router"
+   ],
+   "couplages_internes": [
+    "./importMapLayout",
+    "./mapCamera",
+    "./mapLod",
+    "src/components/CesiumViewer.vue",
+    "src/components/HydraulicResultsV2.vue",
+    "src/components/workspace/NetworkRevisionEditor.vue",
+    "src/components/workspace/SchematicView.vue",
+    "src/composables/studyNetwork",
+    "src/composables/useNetworkMapColors",
+    "src/services/access",
+    "src/services/apiV2",
+    "src/stores/editor",
+    "src/stores/network",
+    "src/stores/simulate",
+    "src/utils/contractMarginColor",
+    "src/utils/downloadBlob",
+    "src/utils/equipmentLabels",
+    "src/utils/escapeHtml",
+    "src/utils/importError",
+    "src/utils/mapCamera",
+    "src/utils/mapLod",
+    "src/utils/novaDeficitSinks",
+    "src/utils/pipeDescription",
+    "src/utils/pressureColor",
+    "src/utils/studyLabels",
+    "src/utils/transientComparison"
+   ],
+   "commits_sur_main": 26,
+   "detail": [
+    {
+     "chemin": "front/src/boot/cesium.ts",
+     "lignes": 12,
+     "non_vides": 10,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "front/src/components/CesiumViewer.vue",
+     "lignes": 672,
+     "non_vides": 613,
+     "tests": 0,
+     "metier": 133,
+     "nom_du_produit": 0,
+     "a_toucher": 133
+    },
+    {
+     "chemin": "front/src/composables/useNetworkMapColors.ts",
+     "lignes": 157,
+     "non_vides": 142,
+     "tests": 0,
+     "metier": 57,
+     "nom_du_produit": 0,
+     "a_toucher": 57
+    },
+    {
+     "chemin": "front/src/pages/StudyMapV2Page.vue",
+     "lignes": 335,
+     "non_vides": 317,
+     "tests": 0,
+     "metier": 74,
+     "nom_du_produit": 2,
+     "a_toucher": 76
+    },
+    {
+     "chemin": "front/src/utils/importMapLayout.spec.ts",
+     "lignes": 36,
+     "non_vides": 32,
+     "tests": 36,
+     "metier": 5,
+     "nom_du_produit": 0,
+     "a_toucher": 5
+    },
+    {
+     "chemin": "front/src/utils/importMapLayout.ts",
+     "lignes": 109,
+     "non_vides": 94,
+     "tests": 0,
+     "metier": 12,
+     "nom_du_produit": 0,
+     "a_toucher": 12
+    },
+    {
+     "chemin": "front/src/utils/mapCamera.spec.ts",
+     "lignes": 78,
+     "non_vides": 70,
+     "tests": 78,
+     "metier": 7,
+     "nom_du_produit": 0,
+     "a_toucher": 7
+    },
+    {
+     "chemin": "front/src/utils/mapCamera.ts",
+     "lignes": 132,
+     "non_vides": 121,
+     "tests": 0,
+     "metier": 10,
+     "nom_du_produit": 0,
+     "a_toucher": 10
+    },
+    {
+     "chemin": "front/src/utils/mapLod.spec.ts",
+     "lignes": 78,
+     "non_vides": 67,
+     "tests": 78,
+     "metier": 11,
+     "nom_du_produit": 0,
+     "a_toucher": 11
+    },
+    {
+     "chemin": "front/src/utils/mapLod.ts",
+     "lignes": 80,
+     "non_vides": 69,
+     "tests": 0,
+     "metier": 22,
+     "nom_du_produit": 0,
+     "a_toucher": 22
+    },
+    {
+     "chemin": "front/src/utils/pressureColor.ts",
+     "lignes": 25,
+     "non_vides": 23,
+     "tests": 0,
+     "metier": 3,
+     "nom_du_produit": 0,
+     "a_toucher": 3
+    }
+   ]
+  },
+  {
+   "brique": "courbes",
+   "recommandation": "s'inspirer",
+   "fichiers": 4,
+   "lignes": 948,
+   "non_vides": 897,
+   "tests": 174,
+   "metier": 117,
+   "nom_du_produit": 0,
+   "a_toucher": 117,
+   "part_metier_pct": 13.0,
+   "cout_de_reprise": "moyen",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "quasar (composants)",
+    "vitest",
+    "vue"
+   ],
+   "couplages_internes": [
+    "../services/apiV2",
+    "./AnalysisChart.vue",
+    "./AnalysisTopology.vue",
+    "./transientAnalysis",
+    "./transientComparison",
+    "src/utils/downloadBlob",
+    "src/utils/transientAnalysis",
+    "src/utils/transientComparison"
+   ],
+   "commits_sur_main": 3,
+   "detail": [
+    {
+     "chemin": "front/src/components/transient/AnalysisChart.vue",
+     "lignes": 100,
+     "non_vides": 97,
+     "tests": 0,
+     "metier": 2,
+     "nom_du_produit": 0,
+     "a_toucher": 2
+    },
+    {
+     "chemin": "front/src/components/transient/TransientAnalysis.vue",
+     "lignes": 343,
+     "non_vides": 328,
+     "tests": 0,
+     "metier": 20,
+     "nom_du_produit": 0,
+     "a_toucher": 20
+    },
+    {
+     "chemin": "front/src/utils/transientAnalysis.spec.ts",
+     "lignes": 174,
+     "non_vides": 166,
+     "tests": 174,
+     "metier": 44,
+     "nom_du_produit": 0,
+     "a_toucher": 44
+    },
+    {
+     "chemin": "front/src/utils/transientAnalysis.ts",
+     "lignes": 331,
+     "non_vides": 306,
+     "tests": 0,
+     "metier": 51,
+     "nom_du_produit": 0,
+     "a_toucher": 51
+    }
+   ]
+  },
+  {
+   "brique": "ligne-de-temps",
+   "recommandation": "ne pas reprendre",
+   "fichiers": 5,
+   "lignes": 458,
+   "non_vides": 435,
+   "tests": 80,
+   "metier": 63,
+   "nom_du_produit": 1,
+   "a_toucher": 64,
+   "part_metier_pct": 14.5,
+   "cout_de_reprise": "moyen",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "quasar (composants)",
+    "vitest",
+    "vue"
+   ],
+   "couplages_internes": [
+    "../services/apiV2",
+    "./TimelineCommand.vue",
+    "./TimelineInstant.vue",
+    "./activeDay",
+    "./activeDayReplay",
+    "src/services/access",
+    "src/services/apiV2",
+    "src/utils/activeDay",
+    "src/utils/activeDayReplay",
+    "src/utils/gasDay",
+    "src/utils/importError",
+    "src/utils/transientComparison",
+    "src/utils/transientSchedule"
+   ],
+   "commits_sur_main": 4,
+   "detail": [
+    {
+     "chemin": "front/src/components/transient/TimelineInstant.vue",
+     "lignes": 57,
+     "non_vides": 54,
+     "tests": 0,
+     "metier": 2,
+     "nom_du_produit": 0,
+     "a_toucher": 2
+    },
+    {
+     "chemin": "front/src/components/transient/TransientTimeline.vue",
+     "lignes": 199,
+     "non_vides": 194,
+     "tests": 0,
+     "metier": 27,
+     "nom_du_produit": 0,
+     "a_toucher": 27
+    },
+    {
+     "chemin": "front/src/composables/useReplayDay.ts",
+     "lignes": 81,
+     "non_vides": 75,
+     "tests": 0,
+     "metier": 6,
+     "nom_du_produit": 0,
+     "a_toucher": 6
+    },
+    {
+     "chemin": "front/src/utils/activeDayReplay.spec.ts",
+     "lignes": 80,
+     "non_vides": 74,
+     "tests": 80,
+     "metier": 21,
+     "nom_du_produit": 1,
+     "a_toucher": 22
+    },
+    {
+     "chemin": "front/src/utils/activeDayReplay.ts",
+     "lignes": 41,
+     "non_vides": 38,
+     "tests": 0,
+     "metier": 7,
+     "nom_du_produit": 0,
+     "a_toucher": 7
+    }
+   ]
+  },
+  {
+   "brique": "style-et-coquille",
+   "recommandation": "s'inspirer",
+   "fichiers": 5,
+   "lignes": 491,
+   "non_vides": 453,
+   "tests": 0,
+   "metier": 21,
+   "nom_du_produit": 7,
+   "a_toucher": 28,
+   "part_metier_pct": 4.6,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "quasar",
+    "quasar (composants)",
+    "vite-plugin-static-copy",
+    "vue",
+    "vue-router"
+   ],
+   "couplages_internes": [
+    "./services/access",
+    "src/composables/studyNetwork",
+    "src/services/access",
+    "src/services/desktop"
+   ],
+   "commits_sur_main": 17,
+   "detail": [
+    {
+     "chemin": "front/index.html",
+     "lignes": 14,
+     "non_vides": 14,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 1,
+     "a_toucher": 1
+    },
+    {
+     "chemin": "front/quasar.config.ts",
+     "lignes": 48,
+     "non_vides": 41,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "front/src/App.vue",
+     "lignes": 83,
+     "non_vides": 76,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 1,
+     "a_toucher": 1
+    },
+    {
+     "chemin": "front/src/css/app.scss",
+     "lignes": 214,
+     "non_vides": 193,
+     "tests": 0,
+     "metier": 9,
+     "nom_du_produit": 0,
+     "a_toucher": 9
+    },
+    {
+     "chemin": "front/src/layouts/StudiesLayout.vue",
+     "lignes": 132,
+     "non_vides": 129,
+     "tests": 0,
+     "metier": 12,
+     "nom_du_produit": 5,
+     "a_toucher": 17
+    }
+   ]
+  },
+  {
+   "brique": "pont-bureau-front",
+   "recommandation": "adapter",
+   "fichiers": 3,
+   "lignes": 164,
+   "non_vides": 150,
+   "tests": 0,
+   "metier": 3,
+   "nom_du_produit": 3,
+   "a_toucher": 5,
+   "part_metier_pct": 2.0,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [
+    "@tauri-apps/api",
+    "quasar",
+    "quasar (composants)",
+    "vue"
+   ],
+   "couplages_internes": [
+    "src/services/desktop"
+   ],
+   "commits_sur_main": 5,
+   "detail": [
+    {
+     "chemin": "front/src/pages/DesktopSettingsPage.vue",
+     "lignes": 108,
+     "non_vides": 100,
+     "tests": 0,
+     "metier": 1,
+     "nom_du_produit": 2,
+     "a_toucher": 3
+    },
+    {
+     "chemin": "front/src/services/desktop.ts",
+     "lignes": 31,
+     "non_vides": 27,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "front/src/utils/downloadBlob.ts",
+     "lignes": 25,
+     "non_vides": 23,
+     "tests": 0,
+     "metier": 2,
+     "nom_du_produit": 1,
+     "a_toucher": 2
+    }
+   ]
+  },
+  {
+   "brique": "ci",
+   "recommandation": "s'inspirer",
+   "fichiers": 3,
+   "lignes": 405,
+   "non_vides": 370,
+   "tests": 0,
+   "metier": 57,
+   "nom_du_produit": 34,
+   "a_toucher": 79,
+   "part_metier_pct": 15.4,
+   "cout_de_reprise": "moyen",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [],
+   "couplages_internes": [],
+   "commits_sur_main": 58,
+   "detail": [
+    {
+     "chemin": ".github/workflows/ci.yml",
+     "lignes": 175,
+     "non_vides": 165,
+     "tests": 0,
+     "metier": 18,
+     "nom_du_produit": 6,
+     "a_toucher": 23
+    },
+    {
+     "chemin": "scripts/ci.sh",
+     "lignes": 179,
+     "non_vides": 155,
+     "tests": 0,
+     "metier": 32,
+     "nom_du_produit": 23,
+     "a_toucher": 44
+    },
+    {
+     "chemin": "scripts/validation.sh",
+     "lignes": 51,
+     "non_vides": 50,
+     "tests": 0,
+     "metier": 7,
+     "nom_du_produit": 5,
+     "a_toucher": 12
+    }
+   ]
+  },
+  {
+   "brique": "banc-de-performance",
+   "recommandation": "adapter",
+   "fichiers": 3,
+   "lignes": 567,
+   "non_vides": 500,
+   "tests": 195,
+   "metier": 10,
+   "nom_du_produit": 4,
+   "a_toucher": 13,
+   "part_metier_pct": 2.0,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [],
+   "couplages_internes": [],
+   "commits_sur_main": 5,
+   "detail": [
+    {
+     "chemin": "scripts/bench-ci.sh",
+     "lignes": 96,
+     "non_vides": 88,
+     "tests": 0,
+     "metier": 3,
+     "nom_du_produit": 4,
+     "a_toucher": 6
+    },
+    {
+     "chemin": "scripts/compare-bench.py",
+     "lignes": 276,
+     "non_vides": 243,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "scripts/test_compare_bench.py",
+     "lignes": 195,
+     "non_vides": 169,
+     "tests": 195,
+     "metier": 7,
+     "nom_du_produit": 0,
+     "a_toucher": 7
+    }
+   ]
+  },
+  {
+   "brique": "deploiement-web",
+   "recommandation": "s'inspirer",
+   "fichiers": 7,
+   "lignes": 193,
+   "non_vides": 171,
+   "tests": 0,
+   "metier": 10,
+   "nom_du_produit": 40,
+   "a_toucher": 48,
+   "part_metier_pct": 5.8,
+   "cout_de_reprise": "faible",
+   "fichiers_de_plus_de_500_lignes": [],
+   "dependances_externes": [],
+   "couplages_internes": [],
+   "commits_sur_main": 13,
+   "detail": [
+    {
+     "chemin": "deployment/web/.env.example",
+     "lignes": 25,
+     "non_vides": 20,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 8,
+     "a_toucher": 8
+    },
+    {
+     "chemin": "deployment/web/Dockerfile",
+     "lignes": 36,
+     "non_vides": 34,
+     "tests": 0,
+     "metier": 4,
+     "nom_du_produit": 11,
+     "a_toucher": 14
+    },
+    {
+     "chemin": "deployment/web/Dockerfile.dockerignore",
+     "lignes": 7,
+     "non_vides": 7,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    },
+    {
+     "chemin": "deployment/web/compose.yml",
+     "lignes": 27,
+     "non_vides": 25,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 11,
+     "a_toucher": 11
+    },
+    {
+     "chemin": "docker-compose.yml",
+     "lignes": 57,
+     "non_vides": 55,
+     "tests": 0,
+     "metier": 2,
+     "nom_du_produit": 9,
+     "a_toucher": 11
+    },
+    {
+     "chemin": "docker/Dockerfile.back",
+     "lignes": 29,
+     "non_vides": 23,
+     "tests": 0,
+     "metier": 4,
+     "nom_du_produit": 1,
+     "a_toucher": 4
+    },
+    {
+     "chemin": "docker/Dockerfile.front",
+     "lignes": 12,
+     "non_vides": 7,
+     "tests": 0,
+     "metier": 0,
+     "nom_du_produit": 0,
+     "a_toucher": 0
+    }
+   ]
+  }
+ ]
+}
