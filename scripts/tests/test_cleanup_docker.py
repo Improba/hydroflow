@@ -120,6 +120,19 @@ class CleanDockerTest(unittest.TestCase):
         self.assertTrue(docker.objects["container"]["c" * 64][".State.Running"])
         self.assertTrue(all(command[0] in ("version", "container") for command in docker.commands))
 
+    def test_pinned_reference_skips_only_the_exact_image(self):
+        for apply in (False, True):
+            docker, report = Docker(), Report(apply)
+            pinned = "sha256:" + "a" * 64
+            other = pinned[:-1] + "b"
+            for identifier in (pinned, other):
+                docker.add("image", identifier, {"project": "hydroflow"})
+            with patch.object(cleanup, "_docker", side_effect=docker):
+                cleanup.clean_docker(None, report, keep_image=pinned)
+            self.assertIn(f"image Docker {pinned}", report.skipped)
+            self.assertEqual(list(report.planned), [f"image Docker {other}"])
+            self.assertEqual(docker.removed, [("image", other)] if apply else [])
+
     def test_phase_removes_only_resources_with_the_project_label(self):
         docker = Docker()
         owned = {"container": "a" * 64, "image": "sha256:" + "b" * 64, "volume": "owned", "network": "c" * 64}
