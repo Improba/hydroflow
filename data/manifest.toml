@@ -250,6 +250,40 @@ file = [
   { path = "ign/lidar-hd-mnt/LHD_FXX_0604_7072_MNT_O_0M50_LAMB93_IGN69.tif", bytes = 16000513, sha256 = "8a664ba3888c4d7981bdca19583a6dc2f0ef69050cd390ce5169a0178d91bf5a", url = "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=603999.75,7071000.25,604999.75,7072000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_0604_7072_MNT_O_0M50_LAMB93_IGN69.tif" },
 ]
 
+[[dataset]]
+id = "cordoba-jumps-zenodo-10581318"
+default = false
+title = "Córdoba steady hydraulic jumps, experiments 1 to 8"
+source = "ROLLER v.2, DOI 10.5281/zenodo.10581318"
+license = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+attribution = "Francisco Nicolás Cantero-Chinchilla and Óscar Castro-Orgaz, University of Córdoba"
+retrieved = "2026-12-29"
+
+[[dataset.file]]
+path = "data/cordoba-jumps-zenodo-10581318/SCIDATA2024_SteadyExps_1_to_8_data.xlsx"
+url = "https://zenodo.org/api/records/10581318/files/ROLLER_dataset.zip/content"
+archive_member = "Package1/SCIDATA2024_SteadyExps_1_to_8_data.xlsx"
+bytes = 224291
+sha256 = "9efbc8d28353e93806b60ddfad51baa6f1730e764d9f48e65c575ac59d06310c"
+
+[[dataset]]
+id = "cordoba-transient-zenodo-10581318"
+default = false
+title = "Córdoba transient dam breaks, experiments 1 to 8"
+source = "ROLLER v.2, DOI 10.5281/zenodo.10581318"
+license = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+attribution = "Francisco Nicolás Cantero-Chinchilla and Óscar Castro-Orgaz, University of Córdoba"
+retrieved = "2026-12-29"
+
+[[dataset.file]]
+path = "data/cordoba-transient-zenodo-10581318/SCIDATA2024_UnsteadyExps_1_to_8_data.xlsx"
+url = "https://zenodo.org/api/records/10581318/files/ROLLER_dataset.zip/content"
+archive_member = "Package1/SCIDATA2024_UnsteadyExps_1_to_8_data.xlsx"
+bytes = 868520
+sha256 = "9d3317721242f717da710260e46fd8394a267af1af64867dce508f451d1fb803"
+
 # Extrait dérivé, conservé dans le dépôt. La récupération ne le télécharge pas.
 [[local_dataset]]
 id = "river-axes"
