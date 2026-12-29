@@ -1,0 +1,110 @@
+{
+  "attribution": {
+    "attribution": "Francisco Nicol\u00e1s Cantero-Chinchilla and \u00d3scar Castro-Orgaz, University of C\u00f3rdoba",
+    "doi": "10.5281/zenodo.10581318",
+    "version": "v.2",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "workbooks": {
+    "cordoba-transient-zenodo-10581318": {
+      "member": "Package1/SCIDATA2024_UnsteadyExps_1_to_8_data.xlsx",
+      "sha256": "9d3317721242f717da710260e46fd8394a267af1af64867dce508f451d1fb803"
+    },
+    "cordoba-jumps-zenodo-10581318": {
+      "member": "Package1/SCIDATA2024_SteadyExps_1_to_8_data.xlsx",
+      "sha256": "9efbc8d28353e93806b60ddfad51baa6f1730e764d9f48e65c575ac59d06310c"
+    }
+  },
+  "sheet": "Exp1",
+  "dataset_used_for_observations": "cordoba-transient-zenodo-10581318",
+  "comparison_window_s": [
+    0,
+    16
+  ],
+  "spatial_gaps": {
+    "joins": [
+      {
+        "source_rows": [
+          22,
+          23
+        ],
+        "present_samples": 17,
+        "width_min_m": 0.6556351999999999,
+        "width_max_m": 0.6585501000000002
+      },
+      {
+        "source_rows": [
+          55,
+          56
+        ],
+        "present_samples": 17,
+        "width_min_m": 0.1125607000000004,
+        "width_max_m": 0.11733759999999993
+      },
+      {
+        "source_rows": [
+          117,
+          118
+        ],
+        "present_samples": 16,
+        "width_min_m": 0.11453399999999903,
+        "width_max_m": 0.1174930000000014
+      }
+    ],
+    "largest_local_spacing_m": 0.06282500000000013
+  },
+  "gate_location_m": 9.275,
+  "outlet_location_m": 15.0,
+  "arrival_intervals": "Conditional on the published initially dry setup and its alignment with t = 0 s",
+  "probes": [
+    {
+      "x_m": 10.0,
+      "observed_count": 16,
+      "positive_depth_recorded_by_s": 1,
+      "initial_condition_interval": {
+        "open_lower_s": 0,
+        "closed_upper_s": 1
+      },
+      "last_explicit_dry_sample_s": null,
+      "sampled_peak_time_s": 8,
+      "sampled_peak_depth_m": 0.2528653755320866
+    },
+    {
+      "x_m": 12.0,
+      "observed_count": 16,
+      "positive_depth_recorded_by_s": 1,
+      "initial_condition_interval": {
+        "open_lower_s": 0,
+        "closed_upper_s": 1
+      },
+      "last_explicit_dry_sample_s": null,
+      "sampled_peak_time_s": 8,
+      "sampled_peak_depth_m": 0.23371323153232337
+    },
+    {
+      "x_m": 13.0,
+      "observed_count": 15,
+      "positive_depth_recorded_by_s": 2,
+      "initial_condition_interval": {
+        "open_lower_s": 0,
+        "closed_upper_s": 2
+      },
+      "last_explicit_dry_sample_s": null,
+      "sampled_peak_time_s": 9,
+      "sampled_peak_depth_m": 0.22262528593170905
+    },
+    {
+      "x_m": 14.0,
+      "observed_count": 15,
+      "positive_depth_recorded_by_s": 2,
+      "initial_condition_interval": {
+        "open_lower_s": 0,
+        "closed_upper_s": 2
+      },
+      "last_explicit_dry_sample_s": null,
+      "sampled_peak_time_s": 9,
+      "sampled_peak_depth_m": 0.2112339003864132
+    }
+  ]
+}
