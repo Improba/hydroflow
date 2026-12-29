@@ -1,6 +1,6 @@
 'use strict';
 
-const select = document.querySelector('select');
+const select = document.querySelector('.bar select');
 const notice = document.querySelector('aside');
 const reference = document.querySelector('#reference');
 const restore = document.createElement('button');

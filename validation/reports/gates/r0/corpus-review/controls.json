@@ -1,0 +1,262 @@
+{
+  "environment": {
+    "numpy": "2.6.0",
+    "scipy": "1.18.1"
+  },
+  "sha256": {
+    "replay.py": "21da4efab8d0bda9c419f23567473d6ddbbf13408780efb4cf5b16d0e6b79ca5",
+    "oracle1d.py": "88971768d3df0b03805db36fe7bbd0e0fb3ba682194e629c837fcfae30b9c298",
+    "oracle2d.py": "020abe5b88110d8a94fd41bc1fbb481393748ed62cb8415c10563bdf1d5f8a26",
+    "oracle-seuils-2.json": "89372205dcd58e5266d9396a477fac91a373d5aef0585faec45a350472427461",
+    "controls.py": "6e95e2a9aa11585c5d93c82eda70d98e76b503858c8c2860dced91b647ae69b8"
+  },
+  "l01": {
+    "stoker": {
+      "grids": [
+        {
+          "cells": 200,
+          "spacing_m": 0.05,
+          "steps": [
+            67,
+            67
+          ],
+          "l1_depth": 0.00029429849722402716
+        },
+        {
+          "cells": 400,
+          "spacing_m": 0.025,
+          "steps": [
+            135,
+            135
+          ],
+          "l1_depth": 0.0001636823278922915
+        },
+        {
+          "cells": 800,
+          "spacing_m": 0.0125,
+          "steps": [
+            270,
+            270
+          ],
+          "l1_depth": 9.782967553043148e-05
+        },
+        {
+          "cells": 1600,
+          "spacing_m": 0.00625,
+          "steps": [
+            540,
+            540
+          ],
+          "l1_depth": 5.460304704637856e-05
+        },
+        {
+          "cells": 3200,
+          "spacing_m": 0.003125,
+          "steps": [
+            1080,
+            1080
+          ],
+          "l1_depth": 3.179961177884293e-05
+        }
+      ],
+      "adjacent_orders": [
+        0.8463816070953434,
+        0.7425545063975868,
+        0.8412906958972851,
+        0.7799723082882437
+      ],
+      "minimum_order": 0.7425545063975868
+    },
+    "ritter": {
+      "grids": [
+        {
+          "cells": 200,
+          "spacing_m": 0.05,
+          "steps": [
+            75,
+            75
+          ],
+          "l1_depth": 0.0002957182826083147
+        },
+        {
+          "cells": 400,
+          "spacing_m": 0.025,
+          "steps": [
+            154,
+            154
+          ],
+          "l1_depth": 0.00018631353212152603
+        },
+        {
+          "cells": 800,
+          "spacing_m": 0.0125,
+          "steps": [
+            317,
+            317
+          ],
+          "l1_depth": 0.00011552745194491417
+        },
+        {
+          "cells": 1600,
+          "spacing_m": 0.00625,
+          "steps": [
+            649,
+            649
+          ],
+          "l1_depth": 7.168937236643047e-05
+        },
+        {
+          "cells": 3200,
+          "spacing_m": 0.003125,
+          "steps": [
+            1318,
+            1318
+          ],
+          "l1_depth": 4.626787467790469e-05
+        }
+      ],
+      "adjacent_orders": [
+        0.6664909776452748,
+        0.6894967528723238,
+        0.6884045427592341,
+        0.6317484315938239
+      ],
+      "minimum_order": 0.6317484315938239
+    }
+  },
+  "a12": {
+    "grids": [
+      {
+        "cells": 200,
+        "spacing_m": 0.1,
+        "steps": [
+          54,
+          54
+        ],
+        "l1_depth": 0.04233875288382948
+      },
+      {
+        "cells": 400,
+        "spacing_m": 0.05,
+        "steps": [
+          109,
+          109
+        ],
+        "l1_depth": 0.0229987215301832
+      },
+      {
+        "cells": 800,
+        "spacing_m": 0.025,
+        "steps": [
+          218,
+          218
+        ],
+        "l1_depth": 0.01205141268521915
+      }
+    ],
+    "adjacent_orders": [
+      0.8804251086203344,
+      0.9323513944973353
+    ],
+    "minimum_order": 0.8804251086203344,
+    "control_equal_first_two_errors": [
+      0.0,
+      0.9323513944973353
+    ]
+  },
+  "a09": {
+    "historical_xy": [
+      0.004573911492987017,
+      0.004573911492987017
+    ],
+    "corrected_xy": [
+      2.5816313385645187e-15,
+      2.5816313385645187e-15
+    ],
+    "nominal": {
+      "velocity-relative-error": 2.5816313385645187e-15
+    },
+    "omitted_slope": {
+      "velocity-relative-error": 0.004573911492987017
+    }
+  },
+  "l08": {
+    "identical_buffers": {
+      "hash-mismatch-count": 0
+    },
+    "one_sign_bit_changed": {
+      "hash-mismatch-count": 1
+    }
+  },
+  "a01": {
+    "nominal": {
+      "max-surface-deviation": 1.3322676295501878e-15,
+      "max-discharge": 1.2300239213765873e-14
+    },
+    "altered_state": {
+      "max-surface-deviation": 1.0,
+      "max-discharge": 1.0
+    },
+    "steps": 200
+  },
+  "a02": {
+    "nominal": {
+      "max-surface-deviation": 1.1102230246251565e-15,
+      "max-discharge": 1.2811321142620236e-14,
+      "min-depth": 0.0
+    },
+    "altered_state": {
+      "max-surface-deviation": 2.8790949180381045,
+      "max-discharge": 1.0,
+      "min-depth": 1.0
+    },
+    "water_added_on_dry_block": {
+      "max-surface-deviation": 2.220446049250313e-16,
+      "max-discharge": 0.0,
+      "min-depth": 0.0
+    },
+    "dry_cells": 94,
+    "dry_edge_cells": 0,
+    "max_depth_initially_dry_m": 0.0,
+    "steps": 200
+  },
+  "a03": {
+    "nominal": {
+      "volume-drift": 1.8056994555529865e-16,
+      "min-depth": 0.0
+    },
+    "altered_state": {
+      "volume-drift": 0.0,
+      "min-depth": 1.0
+    },
+    "one_wet_cell_removed": {
+      "volume-drift": 0.003164259766890681,
+      "min-depth": 0.0
+    },
+    "steps": 500
+  },
+  "a04": {
+    "nominal": {
+      "asymmetry-transpose": 0.0,
+      "asymmetry-mirror-x": 0.0,
+      "asymmetry-mirror-y": 0.0
+    },
+    "altered_state": {
+      "asymmetry-transpose": 1.0,
+      "asymmetry-mirror-x": 1.0,
+      "asymmetry-mirror-y": 1.0
+    },
+    "steps": 100
+  },
+  "case_sha256": {
+    "l01": "8378343bc526a914bc9becac62339e4ed5ae3b29d4542b604098461073fa0969",
+    "a12": "bb1a815b8eccaab30f8d46892b14691c9d4e42e17d5d17629b6dec64f1271a92",
+    "a09": "01e2837cb353d5b7708bedf5df8e5cea733c6ab2785f1681740ab2628760dad0",
+    "l08": "a9ccca76b73dc61a2a2a4bcf2ae494696c330ddbc5bafb494e431955709c5063",
+    "a11-thacker-plan": "00d7dbf5c5d02971a502a1a8cbee6a4f54a58108eb5001b7a335255f93f06782",
+    "a01": "7ae4cba0e223b8cebbd875b50662bcd2a5df2a4b58ca1d0be0913572823aa473",
+    "a02": "d09bde75315e679bb35557a1ff871eb8d1a4ea631667e98f384b34bcc87cb34e",
+    "a03": "001a13b66843aa3e01f79754e806e9a6cc12adf868bcc0d132baaddbd2b93ef0",
+    "a04": "fd5b94114464930e7d3a5c0a5f8e82f382125f6616edc417959378db6b541646"
+  }
+}

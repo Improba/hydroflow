@@ -8,6 +8,7 @@
 <title>Variants · Studio layout</title>
 <link rel="stylesheet" href="structure.css">
 <script defer src="structure.js"></script>
+<script defer src="mask-demo.js"></script>
 </head>
 <body>
 <header><strong>Arvenne Valley · Dam-break wave</strong><span>Mockup, fictional data</span></header>
@@ -31,7 +32,7 @@
 <option data-text="Run B stopped early. Compare only the times recorded by both runs.">Partial</option>
 <option data-text="The runs share no quantities. Check which fields each variant recorded.">Failed</option>
 <option data-text="Run B did not converge. Treat all differences involving B as unreliable.">Not converged</option>
-<option data-text="Base map unavailable. Both local results remain comparable.">Offline</option>
+<option data-text="Base map unavailable. Local run records are available. Probe comparison remains blocked until both locations are checked.">Offline</option>
 </select></label></div>
 <h1>What changes when the reservoir is lower?</h1>
 <aside aria-live="polite" hidden></aside>
@@ -46,7 +47,21 @@
 </section>
 <section><h2>A · Original</h2><p>Reservoir level of 412.0 m and the original dam-break inflow series.</p></section>
 <section><h2>B · Lower reservoir</h2><p>Reservoir level of 406.0 m and a different inflow series. All other inputs match.</p></section>
-<section><h2>Differences, B minus A</h2><p>Bridge peak depths · A 8.80 m, B 7.07 m. B minus A is -1.73 m. Both peaks occur at 19 min. The assumed bed and model limits apply to both variants.</p></section>
+<section><h2>Recorded bridge peaks · P1</h2><div>
+<p>A · 8.80 m at 19 min <strong class="applicability">Unverified: exclusion mask unavailable.</strong></p>
+<p>B · 7.07 m at 19 min <strong class="applicability">Unverified: exclusion mask unavailable.</strong></p>
+<p><strong>Bridge comparison blocked.</strong> Exclude both readings from engineering comparisons.</p>
+</div></section>
+<section class="mask-check"><h2>Synthetic mask check</h2><div>
+<p>Unitless test grid. The excluded square spans 1 to 3 on both axes. Test point A is at (4, 2).</p>
+<label for="mask-case">Test point B <select id="mask-case">
+<option value="missing">Mask missing · (2, 2)</option>
+<option value="inside">Inside · (2, 2)</option>
+<option value="edge">Edge · (3, 2)</option>
+<option value="outside">Outside · (4, 2)</option>
+</select></label>
+<p id="mask-outcome" role="status"></p>
+</div></section>
 <div class="actions">
 <a href="evidence.html">Check assumptions</a>
 <a href="results.html">Return to A</a>

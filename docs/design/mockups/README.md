@@ -6,7 +6,8 @@ study menu, then inspect one of its six states. Actions link stages without modi
 
 The layout follows the [reference journeys](../journeys.md) and [interface principles](../principles.md).
 The fictional example shows a bridge series and describes the map and diagnostics.
-The [review](../../../validation/reports/gates/r0/usage/README.md) leaves applicability at the bridge unresolved.
+The [third review](../../../validation/reports/gates/r0/usage/README.md) flagged the bridge reading.
+The [targeted correction](../../../validation/reports/gates/r0/probe-review/README.md) marks its applicability as unverified.
 The [product plan](../../plans/r0-produit.md) describes the detailed mockups, review and real field trial.
 
 The [interactive Reyran field](field/README.md) adds the local R-D3 trial. Its loopback
@@ -35,7 +36,11 @@ A mockup may explore a feature under consideration. Its status stays in the cata
 
 The [bridge series](bridge.csv) contains all 181 one-minute samples from probe P1 in
 the original Instrument and Relief design kit for each Arvenne scenario. The graph
-and peak labels use the stored samples. Compute differences before rounding.
+and peak labels use the stored samples. The readings are unverified because no
+exclusion mask accompanies either run. The Variants page withholds the bridge
+difference. Its separate synthetic mask check lets you test a point inside,
+outside and on the edge of a unitless square, or without a mask. Only a pair
+outside the mask passes this one check. The edge is treated as excluded.
 The two scenarios change both reservoir elevation and inflow. They are separate
 from the future D2 usability fixture, which changes only the inflow, and from the
 [Reyran field trial](field/README.md). No sample is an engineering result.

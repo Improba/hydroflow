@@ -22,7 +22,8 @@
     <button type="button" id="plan" aria-pressed="true">Plan</button>
     <button type="button" id="relief" aria-pressed="false">Relief</button>
   </div></div>
-  <div id="map" aria-label="Archived 2D water depth"><div id="flat"></div><div id="raised" hidden></div></div>
+  <p id="map-probe-status" class="applicability">Selected probe applicability unverified · Exclusion mask unavailable.</p>
+  <div id="map" aria-label="Archived 2D water depth" aria-describedby="map-probe-status"><div id="flat"></div><div id="raised" hidden></div></div>
   <p id="projection"></p>
   <div class="legend"><span>Water depth (m)</span><i></i><span>0.01 to ≥20</span></div>
   <p id="frame" aria-live="polite"></p>
@@ -31,13 +32,14 @@
 </section>
 <section aria-labelledby="probe-title">
   <div class="top"><h2 id="probe-title">Probe series</h2><label>Location <select id="probe"></select></label></div>
-  <h3 id="depth-title">Depth (m)</h3><div id="depth" class="chart" aria-labelledby="depth-title"></div>
-  <h3 id="speed-title">Speed (m/s)</h3><div id="speed" class="chart" aria-labelledby="speed-title"></div>
+  <p class="applicability">Applicability unverified · Exclusion mask unavailable for all probes. Do not use these readings for engineering decisions.</p>
+  <h3 id="depth-title">Unverified depth (m)</h3><div id="depth" class="chart" aria-labelledby="depth-title"></div>
+  <h3 id="speed-title">Unverified speed (m/s)</h3><div id="speed" class="chart" aria-labelledby="speed-title"></div>
   <p>Elapsed time (s). Point to preview a sample. Select a time on either curve or the timeline.</p>
   <table><thead><tr><th>Observation</th><th>Time (s)</th><th>Depth (m)</th><th>Speed (m/s)</th></tr></thead>
-  <tbody><tr><th scope="row">Selected probe sample</th><td id="reading-time"></td><td id="reading-depth"></td><td id="reading-speed"></td></tr>
-  <tr><th scope="row">Preview</th><td id="hover-time"></td><td id="hover-depth"></td><td id="hover-speed"></td></tr>
-  <tr><th scope="row">Map cell at probe</th><td id="cell-time"></td><td id="cell-depth"></td><td>Unavailable</td></tr></tbody></table>
+  <tbody><tr><th scope="row">Selected sample<br><small class="applicability">Unverified</small></th><td id="reading-time"></td><td id="reading-depth"></td><td id="reading-speed"></td></tr>
+  <tr><th scope="row">Preview<br><small class="applicability">Unverified</small></th><td id="hover-time"></td><td id="hover-depth"></td><td id="hover-speed"></td></tr>
+  <tr><th scope="row">Map cell at probe<br><small class="applicability">Unverified</small></th><td id="cell-time"></td><td id="cell-depth"></td><td>Unavailable</td></tr></tbody></table>
   <p id="coordinates"></p>
   <p>Map rule: latest included frame at or before the selection. Probe samples are recorded every 5 s. A map cell and a sample can refer to different times.</p>
 </section>

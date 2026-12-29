@@ -34,7 +34,7 @@ for (const [name, file] of Object.entries({
   'maplibre-gl-shared.mjs': path.join(packages, 'maplibre-gl/dist/maplibre-gl-shared.mjs')
 })) assets.set(route + name, await readFile(file));
 for (const file of ['index.html', 'checks.html', 'compare.html', 'evidence.html', 'local.html', 'plan.html',
-  'queue.html', 'results.html', 'terrain.html', 'structure.css', 'structure.js']) {
+  'queue.html', 'results.html', 'terrain.html', 'structure.css', 'structure.js', 'mask-demo.js']) {
   assets.set('/mockups/' + file, await readFile(path.join(here, '..', file)));
 }
 const manifest = JSON.parse(await readFile(path.join(input, 'manifest.json')));
@@ -84,9 +84,10 @@ if (!process.argv[2]) {
 
 async function verify(output) {
   const { chromium } = await import(path.join(packages, 'playwright-core/index.mjs'));
+  const angle = process.env.HYDROFLOW_CHROME_ANGLE ?? 'gl-egl';
   const browser = await chromium.launch({
     executablePath: process.env.HYDROFLOW_CHROME ?? '/usr/bin/google-chrome',
-    args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-gl=angle', '--use-angle=gl-egl', '--ozone-platform=headless']
+    args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-gl=angle', '--use-angle=' + angle, '--ozone-platform=headless']
   });
   const errors = [];
   const blocked = [];
@@ -140,9 +141,21 @@ async function verify(output) {
       assert.equal(await page.locator('#plan').getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('#clock').inputValue(), '155');
       assert.equal(await page.locator('#cell-depth').textContent(), String(expected));
+      const probeApplicability = [];
+      for (const view of ['plan', 'relief']) {
+        await page.locator('#' + view).click();
+        for (const [index, sensor] of probes.sondes.entries()) {
+          await page.locator('#probe').selectOption(String(index));
+          assert.equal(await page.locator('#reading-depth').textContent(), String(sensor.h_m[31]));
+          assert.equal(await page.locator('#reading-speed').textContent(), String(sensor.vitesse_m_s[31]));
+          assert.equal(await page.locator('#cell-depth').textContent(),
+            String(manifest.independentProbeDepthsAt150SecondsMetres[sensor.nom]));
+          probeApplicability.push({ view, probe: sensor.nom, ...await inspectApplicability(page) });
+        }
+      }
       evidence.viewports.push({ width, height, selectedSeconds: 155, mapSeconds: 150, previewSeconds: width >= 800 ? 425 : null,
         observedDepthMetres: probe.h_m[31], observedSpeedMetresPerSecond: probe.vitesse_m_s[31],
-        archivedCellDepthMetres: expected, plan, relief });
+        archivedCellDepthMetres: expected, plan, relief, probeApplicability });
       await page.close();
     }
     assert.deepEqual(blocked, []);
@@ -153,6 +166,20 @@ async function verify(output) {
   } finally {
     await browser.close();
   }
+}
+
+async function inspectApplicability(page) {
+  const map = page.locator('#map-probe-status');
+  const results = page.locator('#probe-title').locator('../..').locator('p.applicability');
+  assert(await map.isVisible());
+  assert(await results.isVisible());
+  assert.match(await map.innerText(), /unverified.*Exclusion mask unavailable/);
+  assert.match(await results.innerText(), /unverified.*Do not use these readings for engineering decisions/);
+  const readouts = await page.locator('tbody th .applicability:visible').allTextContents();
+  assert.deepEqual(readouts, ['Unverified', 'Unverified', 'Unverified']);
+  assert.match(await page.locator('#depth-title').innerText(), /^Unverified/);
+  assert.match(await page.locator('#speed-title').innerText(), /^Unverified/);
+  return { map: await map.innerText(), results: await results.innerText(), readouts };
 }
 
 async function inspectView(page, output, width, name) {
