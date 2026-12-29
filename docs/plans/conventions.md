@@ -91,7 +91,6 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 | State | Meaning |
 |---|---|
 | `ready` | Detailed and executable once entry conditions are met |
-| `ready` | Detailed using design defaults, with open parameters identified. The R0 synthesis agent settles parameters, revises affected work items, and estimates each item |
 | `outline` | Future phase with goal, scope, entry conditions, evidence, candidate items, and risks. The coordinator finalises details at phase start and the independent reviewer checks them |
 | `active` | Phase in progress |
 | `closed` | Closeout completed and plan archived |

@@ -16,7 +16,7 @@ representation of a single flow and bound a specific error in the linear case.
 Whether one family also covers a floodplain with a moving shoreline, a tidal bore
 and an overturning wave remains open. Keep F-ADP-001 under consideration and
 unscheduled. A non-hydrostatic multilayer model remains the leading candidate for
-local hydraulics. The potential hierarchy in section 3 supplies an analytical benchmark.
+local hydraulics. The [column test](../../validation/reports/gates/r0/column-limit/README.md) shows exactly which shear and pressure terms are lost in a depth average. The potential hierarchy in section 3 supplies an analytical benchmark.
 
 **Q13. Each kind of wave needs its own evidence.** D1 covers long waves. At entry
 to D4a, compare models using phase, amplitude and flume measurements. At entry to

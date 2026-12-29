@@ -27,4 +27,4 @@ The discrepancy with the published table remains unexplained. Applying the paper
 ## Consequences
 Keep the SERGHEI failure in the [limitations](../../science/limits.md). For each new grid, compare the independent reference solver and the third-party solver with the same reference solution using the same metric. The two dam-break tests do not cover Thacker. The comparison with field observations at Malpasset remains separate.
 
-Independent review of this proposal is pending. No second provider was available for the revision.
+The independent V4 review accepted this scope for planning at `8822827`. Second provider unavailable. No corpus thresholds were approved.
