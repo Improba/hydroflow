@@ -15,7 +15,7 @@ summary_ideas = [
   "A study starts with a description of the land and the water entering or leaving the area.",
   "Published physical laws drive the calculation. An engineer can compare alternatives.",
   "Checks and records help engineers judge results. Safety and regulatory decisions are excluded.",
-  "The project is in development. The example screens use fictional data."
+  "The project is in development. An installable example runs locally with synthetic values and provides no hydraulic predictions. The workflow mockups use fictional data."
 ]
 grading = """Give one point for each complete answer in substance. Give zero for missing or incomplete answers.
 Record an explicit contradiction of a key idea anywhere in the response as a misconception, even if the score passes.
@@ -71,4 +71,4 @@ answer = "No. It is for offline studies and is not qualified for safety or regul
 [[questions]]
 id = 10
 question = "What can a reader actually try today, and what can they learn from it?"
-answer = "Open the local mockup in a browser to explore the workflow with fictional data. There is no product to install or real calculation to run."
+answer = "Install HydroFlow and run the example on your computer to see how to run a study. The example produces synthetic values and provides no hydraulic predictions. Open the browser mockups to explore the planned workflow with fictional data."
