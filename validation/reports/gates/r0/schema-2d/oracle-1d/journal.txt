@@ -1,0 +1,12 @@
+Stoker, 200 mailles, L1(h)=3.047503e-04, L1(q)=4.876719e-05, sans ordre, min h=1.000000e-03 m, front exact=6.259780 m, iso num./exacte=6.261198/6.259780 m, bord mouillé=10.000000 m
+Stoker, 400 mailles, L1(h)=1.698073e-04, L1(q)=2.718036e-05, ordres 0.844, 0.843, min h=1.000000e-03 m, front exact=6.259780 m, iso num./exacte=6.258440/6.259780 m, bord mouillé=10.000000 m
+Stoker, 800 mailles, L1(h)=1.012034e-04, L1(q)=1.668789e-05, ordres 0.747, 0.704, min h=1.000000e-03 m, front exact=6.259780 m, iso num./exacte=6.257957/6.259780 m, bord mouillé=10.000000 m
+Ritter, 200 mailles, L1(h)=2.956453e-04, L1(q)=5.222267e-05, sans ordre, min h=0.000000e+00 m, front exact=7.657668 m, iso num./exacte=7.318878/7.617803 m, bord mouillé=9.500000 m
+Ritter, 400 mailles, L1(h)=1.881313e-04, L1(q)=3.446058e-05, ordres 0.652, 0.600, min h=0.000000e+00 m, front exact=7.657668 m, iso num./exacte=7.287425/7.617803 m, bord mouillé=9.725000 m
+Ritter, 800 mailles, L1(h)=1.168386e-04, L1(q)=2.165582e-05, ordres 0.687, 0.670, min h=0.000000e+00 m, front exact=7.657668 m, iso num./exacte=7.304281/7.617803 m, bord mouillé=9.950000 m
+Lame mince, 50 mailles, audusse, marche=1.260000e-02 m, h moyen=2.235348e-03 m (réf. 9.779978e-04), q moyen=2.000000e-03 m²/s (réf. 2.000000e-03), L1(h)=3.772051e-03, L1(q)=6.036838e-18, max |dh/dt|=7.228e-18, max |dq/dt|=7.228e-18
+Lame mince, 50 mailles, chen_noelle, marche=1.260000e-02 m, h moyen=9.894306e-04 m (réf. 9.779978e-04), q moyen=2.000000e-03 m²/s (réf. 2.000000e-03), L1(h)=8.693470e-05, L1(q)=5.022024e-18, max |dh/dt|=2.168e-17, max |dq/dt|=2.168e-17
+Lame mince, 100 mailles, audusse, marche=6.300000e-03 m, h moyen=1.872623e-03 m (réf. 9.779978e-04), q moyen=2.000000e-03 m²/s (réf. 2.000000e-03), L1(h)=2.683876e-03, L1(q)=6.635317e-18, max |dh/dt|=1.446e-17, max |dq/dt|=2.168e-17
+Lame mince, 100 mailles, chen_noelle, marche=6.300000e-03 m, h moyen=1.026232e-03 m (réf. 9.779978e-04), q moyen=2.000000e-03 m²/s (réf. 2.000000e-03), L1(h)=1.564124e-04, L1(q)=5.412337e-17, max |dh/dt|=4.337e-17, max |dq/dt|=5.060e-17
+Lame mince, 200 mailles, audusse, marche=3.150000e-03 m, h moyen=1.543271e-03 m (réf. 9.779978e-04), q moyen=2.000000e-03 m²/s (réf. 2.000000e-03), L1(h)=1.696831e-03, L1(q)=2.569559e-17, max |dh/dt|=5.782e-17, max |dq/dt|=5.782e-17
+Lame mince, 200 mailles, chen_noelle, marche=3.150000e-03 m, h moyen=1.117074e-03 m (réf. 9.779978e-04), q moyen=2.000000e-03 m²/s (réf. 2.000000e-03), L1(h)=4.182412e-04, L1(q)=1.293497e-16, max |dh/dt|=8.674e-17, max |dq/dt|=8.674e-17

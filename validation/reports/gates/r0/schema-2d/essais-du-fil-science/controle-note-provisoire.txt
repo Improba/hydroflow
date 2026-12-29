@@ -1,0 +1,5 @@
+1. lac au repos avec île : max|q|=4.38e-15  max|eta-1|=2.22e-16
+2. rupture circulaire (HLLC) : dérive relative du volume=+1.89e-16  min(h)=0.00e+00  nan=False
+2. rupture circulaire (HLL) : dérive relative du volume=+1.88e-16  min(h)=0.00e+00  nan=False
+3. symétrie x/y : max|h - h_T|=3.33e-16  max|qx - qy_T|=7.26e-16
+4. Ritter : L1(h) 200 mailles=6.7328e-02  400 mailles=4.1818e-02  ordre=0.69  min(h)=0.0e+00  max|qy|=0.0e+00

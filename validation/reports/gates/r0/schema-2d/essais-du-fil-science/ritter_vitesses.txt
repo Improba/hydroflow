@@ -1,0 +1,13 @@
+einfeldt_cfl045  n= 200  L1(h)=2.956453e-04  L1(q)=5.222267e-05  min h=0.0e+00  front à 1e-4 hl : 7.3000 m (exact 7.6178)
+einfeldt_cfl045  n= 400  L1(h)=1.881313e-04  L1(q)=3.446058e-05  min h=0.0e+00  front à 1e-4 hl : 7.2750 m (exact 7.6178)
+einfeldt_cfl045  n= 800  L1(h)=1.168386e-04  L1(q)=2.165582e-05  min h=0.0e+00  front à 1e-4 hl : 7.3000 m (exact 7.6178)
+lit_sec_cfl045   n= 200  L1(h)=3.020203e-04  L1(q)=5.337324e-05  min h=0.0e+00  front à 1e-4 hl : 7.3000 m (exact 7.6178)
+lit_sec_cfl045   n= 400  L1(h)=1.904512e-04  L1(q)=3.496016e-05  min h=0.0e+00  front à 1e-4 hl : 7.2750 m (exact 7.6178)
+lit_sec_cfl045   n= 800  L1(h)=1.176830e-04  L1(q)=2.185055e-05  min h=0.0e+00  front à 1e-4 hl : 7.3000 m (exact 7.6178)
+einfeldt_cfl090  n= 200  L1(h)=2.685398e-04  L1(q)=4.618584e-05  min h=0.0e+00  front à 1e-4 hl : 7.1000 m (exact 7.6178)
+einfeldt_cfl090  n= 400  L1(h)=1.603844e-04  L1(q)=2.885336e-05  min h=0.0e+00  front à 1e-4 hl : 7.1750 m (exact 7.6178)
+einfeldt_cfl090  n= 800  L1(h)=9.608075e-05  L1(q)=1.754751e-05  min h=0.0e+00  front à 1e-4 hl : 7.2625 m (exact 7.6178)
+lit_sec_cfl090   n= 200  L1(h)=2.905998e-04  L1(q)=5.062950e-05  min h=0.0e+00  front à 1e-4 hl : 7.0500 m (exact 7.6178)
+lit_sec_cfl090   n= 400  L1(h)=1.702184e-04  L1(q)=3.078909e-05  min h=0.0e+00  front à 1e-4 hl : 7.1500 m (exact 7.6178)
+lit_sec_cfl090   n= 800  L1(h)=1.004218e-04  L1(q)=1.842008e-05  min h=0.0e+00  front à 1e-4 hl : 7.2625 m (exact 7.6178)
+oracle du contradicteur : {"cas": "Ritter", "longueur_m": 10.0, "barrage_m": 5.0, "temps_s": 6.0, "gravite_m_s2": 9.81, "cfl": 0.45, "h_amont_m": 0.005, "h_aval_m": 0.0, "reconstructions_identiques_sur_fond_plat": true, "mesures": [{"mailles": 200, "dx_m": 0.05, "pas": 90, "L1_h_m2": 0.00029564525782757134, "L1_q_m3_s": 5.222266924939332e-05, "ordre_h": null, "ordre_q": null, "front_exact_m": 7.657668150842012, "seuil_front_m": 5.000000000000001e-07, "position_iso_exacte_m": 7.617803128579382, "position_iso_numerique_m": 7.318877972538047, "erreur_position_iso_m": -0.29892515604133507, "bord_derniere_maille_strictement

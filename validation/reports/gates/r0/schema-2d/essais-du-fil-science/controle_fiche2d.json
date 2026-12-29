@@ -1,0 +1,31 @@
+{
+ "a01": {
+  "max_surface_deviation": 8.881784197001252e-16,
+  "max_discharge": 1.1305703741366263e-14,
+  "min_depth": 1.2030070084575115
+ },
+ "a02": {
+  "max_surface_deviation": 8.881784197001252e-16,
+  "max_discharge": 7.21860397034305e-15,
+  "min_depth": 0.0
+ },
+ "a03": {
+  "volume_drift": 3.668986123506269e-16,
+  "min_depth": 0.0,
+  "nan": false
+ },
+ "a04": {
+  "asymmetry_transpose": 1.3322676295501878e-15,
+  "asymmetry_mirror_x": 0.0,
+  "asymmetry_mirror_y": 0.0
+ },
+ "a11": {
+  "pas": 384,
+  "l1_depth": 0.01789631536956873,
+  "l1_discharge_x": 0.012125723009758494,
+  "l1_discharge_y": 0.01618951422936196,
+  "volume_drift": 1.447505775030507e-16,
+  "min_depth": 0.0,
+  "periode_s": 4.485701465466374
+ }
+}

@@ -1,0 +1,15 @@
+lac au repos audusse      max|q|=1.92e-15  écart de cote=0.00e+00  min h=0.0e+00
+lac au repos chen_noelle  max|q|=3.50e-15  écart de cote=0.00e+00  min h=0.0e+00
+lac au repos srm          max|q|=2.74e-15  écart de cote=0.00e+00  min h=0.0e+00
+pente uniforme : r, puis vitesse/vitesse normale pour audusse, chen_noelle, srm
+  r= 0.05  0.987421  0.987421  1.000000
+  r= 0.20  0.948683  0.948683  1.000000
+  r= 0.50  0.866025  0.866025  1.000000
+  r= 1.00  0.707107  0.707107  1.000000
+  r= 2.00  0.500000  0.866025  1.000000
+  r= 4.00  0.353553  0.935414  1.000000
+  r=10.00  0.223607  0.974679  1.000000
+  r=20.00  0.158114  0.987421  1.000000
+dents de scie (période 4 mailles) : débit moyen / débit normal du plan moyen, grille grossière puis 16 fois plus fine
+  amplitude 0.5 h : audusse_x1=0.8322  chen_noelle_x1=0.8322  srm_x1=0.9376  audusse_x16=0.9492  chen_noelle_x16=0.9492  srm_x16=0.9578
+  amplitude 2 h : audusse_x1=0.5272  chen_noelle_x1=0.6289  srm_x1=0.5373  audusse_x16=0.2980  chen_noelle_x16=0.2980  srm_x16=0.3022
