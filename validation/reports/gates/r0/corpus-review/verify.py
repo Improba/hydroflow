@@ -82,13 +82,17 @@ def convergence(case, entry, sample):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT, help="directory with the reviewed inputs")
-    parser.add_argument("--original", action="store_true", help="check the pre-preview snapshot")
+    snapshot = parser.add_mutually_exclusive_group()
+    snapshot.add_argument("--invariants", action="store_true", help="check the six invariant changes alone")
+    snapshot.add_argument("--original", action="store_true", help="check the pre-preview snapshot")
     args = parser.parse_args()
     root = args.root.resolve()
     report = read("candidates.json")
     integrated = read("integrated.json")
     require(digest(REPORT / "candidates.json") == integrated["candidate_inventory_sha256"], "inventory")
     changes = {} if args.original else integrated["integrated_digests"]
+    if not (args.original or args.invariants):
+        changes.update(read("measured.json")["measured_digests"])
     for path, sha in (report["inputs_sha256"] | changes).items():
         source = REPORT / Path(path).name if "r0/corpus-review/" in path else root / path
         require(digest(source) == sha, path)
