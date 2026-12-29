@@ -57,3 +57,24 @@ the direct run 5.62 s ([report](xtask-1.json)) and the synthetic negative
 control 0.70 s ([report](control-1.json)). See the
 [measurement log](../../../../measurements.jsonl) for the corresponding
 synthetic worker throughput sample.
+
+## Hosted scratch location
+
+The [third hosted check](https://github.com/Improba/hydroflow/actions/runs/52637886409/job/162892040120)
+used two workers. The hydraulic jump alone took 23.64 s, and the full
+check reached its 30 s limit. The earlier host measurements do not
+explain the difference between machines.
+
+Keep the records in a private temporary directory. On GitHub prefer
+`/dev/shm` if it has 1 GiB per worker plus 128 MiB free, with the
+ordinary temporary area as fallback. The files are still flushed, synced,
+read, hashed and verified in full. Retain reports on disk. Print child
+user and system CPU time and separate CLI time including writes from
+verification time. Paired checks can share a trajectory, so times
+in the log are not additive.
+
+In a local run of the hosted path at `6b3df2e`, the same two logical
+CPUs took 13.69 s including the controls. All 19 results match
+the initial smoke run. See the [log](scratch.log), [report](scratch.json)
+and [controls](scratch-control.json). The change concerns the smoke
+wrapper alone. The solver and verifier are unchanged.

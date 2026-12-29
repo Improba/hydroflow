@@ -154,6 +154,10 @@ preserves corpus order. Case durations overlap, so use elapsed wall time
 for the budget. The other scientific profiles and the negative control
 remain sequential. Allow up to 4 GiB of temporary space for concurrent
 traces, in addition to the build files.
+On GitHub the wrapper uses a private directory under `/dev/shm` if
+there is space for the maximum concurrent traces and a 128 MiB margin.
+Otherwise it uses the usual temporary area. Only disposable scratch
+files use this location. Reports remain in `validation/reports/`.
 
 The `front` job starts without a restored npm cache. It runs a locked installation,
 checks generated types against OpenAPI, type-checks the TypeScript sources including React TSX,
