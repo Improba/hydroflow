@@ -1,6 +1,7 @@
 //! Loopback HTTP adapter. Run directories remain the source of truth.
 mod errors;
 mod index;
+mod mcp;
 pub mod openapi;
 mod runs;
 mod streams;
@@ -54,7 +55,8 @@ pub async fn serve(app: Application, port: u16) -> io::Result<()> {
             "/api/v1/openapi.json",
             get(|| async { axum::Json(openapi::document()) }),
         )
-        .with_state(state)
+        .with_state(state.clone())
+        .merge(mcp::router(state.app))
         .layer(DefaultBodyLimit::max(2 * 1024 * 1024))
         .layer(middleware::from_fn(local_request));
     println!("http://{address}");
