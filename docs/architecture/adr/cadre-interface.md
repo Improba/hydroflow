@@ -1,12 +1,12 @@
 # Choosing the UI framework
 
-E0 accepted for O4. Independently reviewed for planning at `8822827`. No second provider was available.
+**Decision (O4).** On 29 December 2026 the owner selected React, TypeScript
+and Vite after D0. Start with the [local run list](../../guides/run-list.md).
+Keep maps, time and plots independent of React. Retain the HTTP contract.
 
-**Proposal.** Start with a new Vue 3 screen and keep maps, the clock and plots in
-framework-independent modules. Build on the team's Vue experience.
-The [inventory](../reuse.md) found that 39 of 45 components depend on Quasar.
-Reusing the GazFlow frontend would require removing its gas network logic.
-Evaluate the desktop shell separately.
+**Earlier trial.** E0 initially selected Vue for team experience and download size.
+The [inventory](../reuse.md) found 39 of 45 GazFlow components tied to Quasar.
+D0 started fresh. The review at `8822827` covered E0, before the React migration.
 
 The [measurements](../../../validation/reports/gates/r0/e0-interface.json) compare the same screen.
 All twelve workflows passed the functional checks. axe detected no violations on the small synthetic field.
@@ -26,5 +26,5 @@ for plotting. Verify that these modules stay outside the framework render loop.
 
 **Limits.** Local builds on a shared machine do not measure CI cost. Vue checks returned
 five diagnostics. React checks skipped sources by default in the disposable directory.
-The GazFlow copy lacked a test fixture. Keep these failures. Revisit if real-field tests,
-accessibility checks or the frontend budget undermine this choice.
+The GazFlow copy lacked a test fixture. Keep these failures. The React migration explicitly checks TSX coverage.
+Recheck real-field performance and accessibility during D2.

@@ -3,7 +3,7 @@
 This document defines HydroFlow. It lists every feature, whether delivered or prospective, and records its status. It is the authoritative product reference. `README.md` explains the project's purpose and audience, `AGENTS.md` sets repository contribution rules, and the rest of `docs/` provides detail.
 
 - **Location** `docs/PRODUCT.md`.
-- **Last updated** 29 December 2026, with D0 closeout and D1 entry.
+- **Last updated** 29 December 2026, with D0 closeout, D1 entry and the React frontend decision.
 - **Product state** The local CLI, API and MCP tools run synthetic studies. The demonstration cannot predict flooding. Hydraulic validation and production screens are still ahead.
 - **Name** HydroFlow is a working name to verify before any external demonstration.
 
@@ -372,7 +372,7 @@ The [R0 closeout](plans/archive/r0.md#13-closeout) records planning choices, evi
 | Q1 | Combine Instrument and Relief. Plan opens first. The engineer selects either view manually. Keep probe applicability visible and withhold unsupported differences. | F-STU-008 and the related Studio rows | Project owner decision for [D2-5 and D2-7](plans/d2.md#5-work-items) |
 | Q2 | Use a fictional dam-break wave for the public-data study. Keep the offline tutorial synthetic. | F-PRJ-003, F-PRJ-005 | [Demonstrator](architecture/adr/0012-demonstrator.md) |
 | Q3 | Use present-day Reyran terrain unchanged. Test a lowered bed, varied roughness, the A8 crossing and sea level. Quimperlé is a conditional fallback. | F-PRJ-003, F-PRJ-006 | [Site assessment](data/sites.md), recheck in D1 and D2 |
-| Q4 | Use Vue 3, TypeScript and Vite, MapLibre GL JS with deck.gl in Plan, three.js for local scenes and relief, and uPlot for curves. | F-STU-002 to F-STU-010 | [D2 trials and limits](plans/d2.md#4-selected-parameters-and-sizing) |
+| Q4 | Use React, TypeScript and Vite, MapLibre GL JS with deck.gl in Plan, three.js for local scenes and relief, and uPlot for curves. | F-STU-002 to F-STU-010 | [D2 trials and limits](plans/d2.md#4-selected-parameters-and-sizing) |
 | Q5 | Use Zarr v3 with unsharded gzip chunks per variable and external hashes. | F-CMP-004, F-API-003 | [Field format](architecture/adr/format-champs.md), verify in D0 |
 | Q6 | Phase order after D2. The decision on 29 December 2026 put D5 (GPU) ahead of D3 (1D), followed by D6, D4a, and D4b. Placement of local refinement (F-2D-006) within D3 remains open. | Areas 4.3 to 4.5 and 4.12 | May be revised at each phase start |
 | Q7 | Mesh after D1. The default is a uniform grid until measurements show otherwise. | F-2D-006, F-2D-007 | Reopen with a trial if the demonstrator proves infeasible |

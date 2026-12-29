@@ -135,8 +135,12 @@ never bypasses lint, policy or unit tests. Use an empty target directory
 to check compilation locally with `CARGO_TARGET_DIR=$(mktemp -d) scripts/ci.sh rust`.
 
 The `front` job starts without a restored npm cache. It runs a locked installation,
-checks generated types against OpenAPI, type-checks the Vue and TypeScript sources,
-lints the package and runs unit tests. Browser and rendering checks stay local.
+checks generated types against OpenAPI, type-checks the TypeScript sources including React TSX,
+runs ESLint, checks hook order and effect dependencies with Oxlint and runs
+unit tests. Browser and rendering checks stay local. For the migration, a
+deliberate type mismatch in `App.tsx` failed TypeScript with TS1360. A
+conditional state hook and a missing effect dependency each failed lint.
+The restored file passed all three checks.
 Keep heavy dependencies at the leaves of the graph and give the
 desktop application a separate Rust workspace. Exclude mutation tests. Move long
 tests to local profiles in the same PR when approaching a budget.
