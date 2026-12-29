@@ -235,6 +235,36 @@ Matching identical levels gives R below 10⁻²⁰. Increasing the received flux
 in the level 0 to 3 interface equation at x = 1 leaves a tiny system residual but
 misses the energy balance by 8.98%. This control requires checking both quantities.
 
+### When can a study reduce vertical detail?
+
+Treat the proposed sequence of changes as part of the accuracy question.
+An engineer may approve a cheaper region only after seeing the affected
+observable, error allowance and evidence for the entire sequence. Switching
+between Plan and Relief never enters that sequence.
+
+1. For a vertically partitioned velocity field, use overlap-weighted transfer.
+   In the [layer study](../../validation/reports/gates/r0/layer-transfer/README.md)
+   all 1,365 partition pairs conserve mass and both components of momentum.
+   Only 364 preserve every velocity jump in the test. Check the full directional
+   flux defect and account for any pressure change. Refuse an unsupported
+   reduction. Adding layers later cannot reconstruct discarded shear.
+2. Keep the error accumulated since the last trusted state. In the passive-shear
+   fan, eight forced changes remove 255/256 of the shear energy. The second
+   change already exceeds the example's cumulative allowance. The depth
+   solution alone cannot reveal this failure.
+3. For waves, check the relevant frequency band. In the [temporal switch
+   study](../../validation/reports/gates/r0/wave-switch/README.md), dropping
+   dispersion for half a hydrostatic period cancels the backward carrier
+   at kH = 3 but leaves a backward packet at 16.61% of incident RMS amplitude.
+   Test phase, gain and backward amplitude separately over the proposed schedule.
+
+These are two rejection tests with different units and assumptions. Neither
+converts a local flux loss into an arrival-time bound. Next test an interface
+that moves through a wave packet against a uniform detailed calculation.
+Record its speed, exchange of mass and momentum, phase and reflected energy.
+Keep the detailed representation wherever the requested output lacks a
+defensible estimate. An engineering accuracy guarantee remains open.
+
 ## 4. Proposed CAP-6 experiment for the future 2D solver
 
 **Define the requested error.** A usable request specifies a quantity `J`, its

@@ -19,3 +19,4 @@ verifiable. Use these English accounts to interpret them.
 | What did the independent agents accept? | [Starting equations](scheme-review/README.md) and [validation tooling](tooling-review/README.md) |
 | Can thresholds be frozen? | [Draft invariants and A02 dry mask](corpus-review/README.md), [order analysis](order-review/README.md) and [TELEMAC on the same spacing](equal-grid/README.md) |
 | What measured data can be retrieved? | [Córdoba, Liège and VAMONOS](measurements/README.md) with separate steady and transient records |
+| When is dropping detail unsafe? | [Conservative layer transfer and accumulated shear loss](layer-transfer/README.md) and [backward waves after changing pressure closure](wave-switch/README.md) |
