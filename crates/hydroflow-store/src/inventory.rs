@@ -1,0 +1,204 @@
+use std::{
+    collections::BTreeSet,
+    fs::{self, File},
+    io::Read,
+    path::{Component, Path},
+};
+
+use hydroflow_model::{
+    contract::SafeUint,
+    manifest::{ArtefactKind, RelativePath, RunArtefact, RunInput, Sha256},
+};
+use sha2::{Digest, Sha256 as Hasher};
+
+use crate::{EVENTS, Error, FIELDS, INPUTS, MANIFEST, Result, SERIES, STUDY, staging};
+
+pub(crate) fn digest(bytes: &[u8]) -> Sha256 {
+    digest_hex(Hasher::digest(bytes))
+}
+
+fn digest_hex(digest: impl std::fmt::LowerHex) -> Sha256 {
+    Sha256::new(&format!("{digest:x}")).expect("SHA-256 emits 64 lowercase hex digits")
+}
+
+pub(crate) fn check_file(path: &Path) -> Result<()> {
+    if !fs::symlink_metadata(path)?.is_file() {
+        return Err(Error::invalid(format!(
+            "expected a regular file at {}",
+            path.display()
+        )));
+    }
+    Ok(())
+}
+
+pub(crate) fn check_directory(path: &Path) -> Result<()> {
+    if !fs::symlink_metadata(path)?.is_dir() {
+        return Err(Error::invalid(format!(
+            "expected a directory at {}",
+            path.display()
+        )));
+    }
+    Ok(())
+}
+
+pub(crate) fn check_file_under(root: &Path, path: &Path) -> Result<()> {
+    let relative = path
+        .strip_prefix(root)
+        .map_err(|_| Error::invalid("file is outside the archive directory"))?;
+    let mut directory = root.to_path_buf();
+    check_directory(&directory)?;
+    for component in relative.parent().into_iter().flat_map(Path::components) {
+        let Component::Normal(name) = component else {
+            return Err(Error::invalid("archive file must have a relative path"));
+        };
+        directory.push(name);
+        check_directory(&directory)?;
+    }
+    check_file(path)
+}
+
+pub(crate) fn collect(root: &Path, sync: bool) -> Result<Vec<RunArtefact>> {
+    let mut artefacts = Vec::new();
+    visit(root, "", sync, &mut artefacts)?;
+    artefacts.sort_unstable_by(|left, right| left.path.cmp(&right.path));
+
+    for path in [STUDY, EVENTS, SERIES] {
+        if !artefacts.iter().any(|entry| entry.path.as_str() == path) {
+            return Err(Error::invalid(format!("missing archive file {path}")));
+        }
+    }
+    Ok(artefacts)
+}
+
+fn visit(root: &Path, prefix: &str, sync: bool, artefacts: &mut Vec<RunArtefact>) -> Result<()> {
+    let directory = root.join(prefix);
+    check_directory(&directory)?;
+    let mut names = BTreeSet::new();
+    for entry in fs::read_dir(&directory)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let name = name
+            .to_str()
+            .ok_or_else(|| Error::invalid("archive path is not UTF-8"))?;
+        let path = if prefix.is_empty() {
+            RelativePath::new(name)?
+        } else {
+            RelativePath::new(&format!("{prefix}/{name}"))?
+        };
+        if !names.insert(name.to_ascii_lowercase()) {
+            return Err(Error::invalid(format!(
+                "ambiguous case in archive path {}",
+                path.as_str()
+            )));
+        }
+        let file_type = entry.file_type()?;
+        if file_type.is_dir() {
+            if prefix.is_empty() && !matches!(name, FIELDS | INPUTS) {
+                return Err(Error::invalid(format!(
+                    "unexpected archive directory {name}"
+                )));
+            }
+            visit(root, path.as_str(), sync, artefacts)?;
+        } else if file_type.is_file() {
+            if prefix.is_empty() {
+                match name {
+                    MANIFEST => continue,
+                    STUDY | EVENTS | SERIES => (),
+                    _ => return Err(Error::invalid(format!("unexpected archive file {name}"))),
+                }
+            }
+            artefacts.push(file_artefact(root, path, sync)?);
+        } else {
+            return Err(Error::invalid(format!(
+                "archive path must be a regular file or directory: {}",
+                path.as_str()
+            )));
+        }
+    }
+    if sync {
+        staging::sync_directory(&directory)?;
+    }
+    Ok(())
+}
+
+fn file_artefact(root: &Path, path: RelativePath, sync: bool) -> Result<RunArtefact> {
+    let full_path = root.join(path.as_str());
+    check_file(&full_path)?;
+    let mut file = File::options().read(true).write(sync).open(full_path)?;
+    if sync {
+        file.sync_all()?;
+    }
+    let mut hasher = Hasher::new();
+    let mut size = 0;
+    let mut buffer = [0; 32 * 1024];
+    loop {
+        let length = file.read(&mut buffer)?;
+        if length == 0 {
+            break;
+        }
+        size += length as u64;
+        hasher.update(&buffer[..length]);
+    }
+    let kind = if under(&path, FIELDS) {
+        ArtefactKind::Field
+    } else {
+        ArtefactKind::Other
+    };
+    Ok(RunArtefact {
+        path,
+        kind,
+        size_bytes: SafeUint::new(size)?,
+        sha256: digest_hex(hasher.finalize()),
+    })
+}
+
+pub(crate) fn under(path: &RelativePath, directory: &str) -> bool {
+    path.as_str()
+        .split_once('/')
+        .is_some_and(|(first, _)| first == directory)
+}
+
+pub(crate) fn inputs(artefacts: &[RunArtefact]) -> Vec<RunInput> {
+    artefacts
+        .iter()
+        .filter(|artefact| under(&artefact.path, INPUTS))
+        .map(|artefact| RunInput {
+            path: artefact.path.clone(),
+            sha256: artefact.sha256.clone(),
+        })
+        .collect()
+}
+
+pub(crate) fn verify(expected: &[RunArtefact], actual: &[RunArtefact]) -> Result<()> {
+    let mut actual = actual.iter();
+    for expected in expected {
+        match actual.next() {
+            Some(found) if expected == found => (),
+            Some(found) if found.path < expected.path => {
+                return Err(Error::invalid(format!(
+                    "unlisted archive artefact {}",
+                    found.path.as_str()
+                )));
+            }
+            Some(found) if expected.path == found.path => {
+                return Err(Error::invalid(format!(
+                    "artefact integrity check failed for {}",
+                    expected.path.as_str()
+                )));
+            }
+            _ => {
+                return Err(Error::invalid(format!(
+                    "missing archive artefact {}",
+                    expected.path.as_str()
+                )));
+            }
+        }
+    }
+    if let Some(extra) = actual.next() {
+        return Err(Error::invalid(format!(
+            "unlisted archive artefact {}",
+            extra.path.as_str()
+        )));
+    }
+    Ok(())
+}

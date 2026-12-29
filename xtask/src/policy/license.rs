@@ -54,9 +54,17 @@ fn term(tokens: &mut Tokens<'_>, allow: &[String], depth: usize) -> Result<bool,
             }
             Ok(accepted)
         }
+        // rustix and linux-raw-sys offer separate plain Apache and MIT
+        // alternatives. The exception itself is not an approved choice.
+        Some("Apache-2.0") if tokens.next_if_eq(&"WITH").is_some() => {
+            if tokens.next_if_eq(&"LLVM-exception").is_none() {
+                return Err("unsupported licence exception".into());
+            }
+            Ok(false)
+        }
         Some(id) if allow.iter().any(|approved| approved == id) => Ok(true),
-        // memchr offers Unlicense OR MIT. Select the approved MIT option.
-        Some("Unlicense") => Ok(false),
+        // These alternatives may occur alongside a permitted MIT grant.
+        Some("Unlicense" | "0BSD" | "Zlib") => Ok(false),
         Some(id) => Err(format!("unapproved or unsupported term `{id}`")),
         None => Err("missing licence term".into()),
     }

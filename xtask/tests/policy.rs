@@ -259,3 +259,33 @@ fn rejects_a_stale_lockfile() {
     fixture.reject(&["cargo metadata failed", "Cargo.lock", "--locked"]);
     assert_eq!(fs::read(lock).unwrap(), original);
 }
+
+#[test]
+fn compression_and_filesystem_packages_still_require_a_permitted_choice() {
+    for (expression, success) in [
+        ("0BSD OR MIT OR Apache-2.0", true),
+        ("MIT OR Zlib OR Apache-2.0", true),
+        ("Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT", true),
+        ("MIT AND Zlib", false),
+        ("0BSD", false),
+        ("Apache-2.0 WITH LLVM-exception", false),
+        ("Apache-2.0 WITH unknown OR MIT", false),
+    ] {
+        let fixture = Fixture::new(
+            "",
+            "[dependencies]\ncodec = { path = \"../../vendor/codec\" }",
+        );
+        fixture.package(
+            "vendor/codec",
+            "codec",
+            &format!("license = {expression:?}"),
+            "",
+        );
+        fixture.lock();
+        let output = fixture.check();
+        assert_eq!(output.status.success(), success, "{expression}: {output:?}");
+        if !success {
+            assert!(String::from_utf8_lossy(&output.stderr).contains(expression));
+        }
+    }
+}
