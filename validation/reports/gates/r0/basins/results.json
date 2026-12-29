@@ -1,0 +1,358 @@
+{
+  "pinned_sources": {
+    "validation/references/analytic/thacker_planar.py": "fcc2b73e1b24e6fb5945aba4310fdd7c0c8df3899ccf49c915d959fc8fed9d77",
+    "validation/references/analytic/thacker_radial.py": "57324d7630c8799230734696a1d531081c164602a46b9dd68c8628f7bbd151af",
+    "validation/references/requirements.txt": "a60a07cd480fdc014b4e12c1ef24c01c4e7db82acbd3da2e33a5ef9c653b60c1"
+  },
+  "dependencies": {
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "sympy": "1.14.0"
+  },
+  "python": "3.12.3",
+  "oracle_sha256": {
+    "oracle1d.py": "88971768d3df0b03805db36fe7bbd0e0fb3ba682194e629c837fcfae30b9c298",
+    "oracle2d.py": "020abe5b88110d8a94fd41bc1fbb481393748ed62cb8415c10563bdf1d5f8a26"
+  },
+  "archive_sha256": {
+    "validation/reports/gates/r0/ten-periods/results.json": "3498960b7158ebfd5a9a96087e4cd15822985a497ee9a4ef6cfa0cdcc07fe6cf",
+    "validation/reports/gates/r0/seuils/resultats/oracle-seuils-2.json": "89372205dcd58e5266d9396a477fac91a373d5aef0585faec45a350472427461",
+    "validation/reports/gates/r0/equal-grid/replay.py": "157c50939dc6f8d8e1184e2312bbe678fa6918748e2d3eaa82aa401da1c0eb0f",
+    "validation/reports/gates/r0/ten-periods/replay.py": "2c9595419d54065528cd95f50cb76759b80a5eb725e320df5adb853d79f0421b",
+    "validation/reports/gates/r0/basins/replay.py": "dda25cad93647edf9e463dbd553a05ea9ad252916a33aba9ff7fe3b852fad7bf"
+  },
+  "short": {
+    "id": "a11-thacker-plan",
+    "setup_sha256": "d7aa186b79fedd5ff1273ef1a84de270022d942c93e81ea19fe9d53373780f66",
+    "oracle": {
+      "omit-bed": {
+        "steps": 346,
+        "metrics": {
+          "l1-depth": 0.2723560476712866,
+          "l1-discharge-x": 0.02450719329111595,
+          "l1-discharge-y": 0.14538027782551796
+        },
+        "terminal_sha256": "3eed4fae9f46babbb3c81cdd2fef7fd2f3e37878ae0de357b66dad5d27c2700c"
+      },
+      "audusse": {
+        "steps": 349,
+        "metrics": {
+          "l1-depth": 0.0355730366220957,
+          "l1-discharge-x": 0.024136497341207947,
+          "l1-discharge-y": 0.028055652118720527
+        },
+        "terminal_sha256": "f5b8d327e766f27460252938be4726176caf78fd3032d02302e9f3382e01241b"
+      },
+      "srm": {
+        "steps": 385,
+        "metrics": {
+          "l1-depth": 0.0178953291807123,
+          "l1-discharge-x": 0.012112069347073071,
+          "l1-discharge-y": 0.016198079998544265
+        },
+        "terminal_sha256": "b4e4f9042667c5bbddd8656411b8498f336779a26007aee662c5fae2c86a5535"
+      }
+    },
+    "reference_sha256": "d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167",
+    "telemac": {
+      "image": "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7",
+      "steps": 793,
+      "frames": 11,
+      "initial_error": {
+        "l1-depth": 0.0003178287927483432,
+        "l1-discharge-x": 0.0,
+        "l1-discharge-y": 0.00018519072376285483
+      },
+      "metrics": {
+        "l1-depth": 0.04732858522021161,
+        "l1-discharge-x": 0.01893225964763907,
+        "l1-discharge-y": 0.037847465398751806
+      },
+      "sha256": {
+        "basin.cas": "a166412ef03425be61eb0e7e75d428bff83b5645493e0a3d3b9d8e3c88ab5d8e",
+        "initial.slf": "77ad2dd73be3a2a12a0a83ed84ebbde2023d0e3cdb05c1e01143508551764261",
+        "grid.slf": "bf7f50429b666d1c50ab0dc27788352299e00811d7f6baab2d3102033f839c6b",
+        "walls.cli": "529576fd051a5d29d150594f73722af7092b780ba22c3ec1af24ef333e2dbcca",
+        "result.slf": "0bb7307276b3bc5f426dfff8c383bb0040762556e06feef64d4026705b2f294b"
+      },
+      "bilinear": {
+        "l1-depth": 0.0473330956801603,
+        "l1-discharge-x": 0.01889579675013246,
+        "l1-discharge-y": 0.037834355875652516
+      }
+    },
+    "thresholds": {
+      "l1-depth": {
+        "joint_envelope": 0.071,
+        "basis": "oracle",
+        "rejected_variants": [
+          "omit-bed",
+          "audusse"
+        ],
+        "cap": 0.027,
+        "telemac_inside": false,
+        "bilinear_inside": false,
+        "audusse_inside": false
+      },
+      "l1-discharge-x": {
+        "joint_envelope": 0.029,
+        "basis": "oracle",
+        "rejected_variants": [
+          "omit-bed",
+          "audusse"
+        ],
+        "cap": 0.019,
+        "telemac_inside": true,
+        "bilinear_inside": true,
+        "audusse_inside": false
+      },
+      "l1-discharge-y": {
+        "joint_envelope": 0.057,
+        "basis": "oracle",
+        "rejected_variants": [
+          "omit-bed",
+          "audusse"
+        ],
+        "cap": 0.025,
+        "telemac_inside": false,
+        "bilinear_inside": false,
+        "audusse_inside": false
+      }
+    }
+  },
+  "radial": {
+    "id": "l02-thacker-dix-periodes",
+    "setup_sha256": "c5a6a14c6fa4a08c17d1aafdff9df8dd61cded9b05314b4525011c8e2f81c37a",
+    "oracle": {
+      "omit-bed": {
+        "steps": 1846,
+        "metrics": {
+          "l1-depth-radial": 0.24977538675337146,
+          "amplitude-drift-radial": 0.9215588667510005,
+          "total-variation-excess-radial": 0.14507241178574964
+        },
+        "terminal_sha256": "9e1e9281492174ac43e0508517d081d5868cf3e66e2a50bbdc7c9b2e62f1b7e4"
+      },
+      "swapped-bed-lanes": {
+        "steps": 2525,
+        "metrics": {
+          "l1-depth-radial": 0.03730102873766048,
+          "amplitude-drift-radial": 0.9321899353571735,
+          "total-variation-excess-radial": 0.19780127340965678
+        },
+        "terminal_sha256": "afa0158e6c71bfc241770e495458ee873542f4bfe0d2152bda8ec5de81e8195e"
+      },
+      "restart-depth-only": {
+        "steps": 2513,
+        "metrics": {
+          "l1-depth-radial": 0.03487920573174805,
+          "amplitude-drift-radial": 0.9999999982436042,
+          "total-variation-excess-radial": 0.01902418292650907
+        },
+        "terminal_sha256": "53137309b4b55a3860ed14f6b5d4257457e9e00532836cf11f1f0f78771da750"
+      },
+      "audusse": {
+        "steps": 2526,
+        "metrics": {
+          "l1-depth-radial": 0.03778776384968351,
+          "amplitude-drift-radial": 0.8749389825895596,
+          "total-variation-excess-radial": 0.008543647987858297
+        }
+      },
+      "srm": {
+        "steps": 2538,
+        "metrics": {
+          "l1-depth-radial": 0.041675792383868135,
+          "amplitude-drift-radial": 0.5399048855360549,
+          "total-variation-excess-radial": 0.01992215637530103
+        }
+      }
+    },
+    "reference_sha256": "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da",
+    "telemac": {
+      "image": "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7",
+      "steps": 4915,
+      "frames": 101,
+      "initial_error": {
+        "l1-depth": 0.0001029006538436466,
+        "l1-discharge-x": 0.0,
+        "l1-discharge-y": 0.0
+      },
+      "metrics": {
+        "l1-depth-radial": 0.03686441852463584,
+        "amplitude-drift-radial": 0.9376441810862006,
+        "total-variation-excess-radial": 0.005551415967048105
+      },
+      "sha256": {
+        "basin.cas": "13a64f0b6a33e506047b29664052498f375a1031886f81a4f1ada273ca4ca311",
+        "initial.slf": "72006502645eab35631eae84dfd75306764e73d36298df7eae7bc1e0729d1680",
+        "grid.slf": "9e5cd71f172a1c999ddb806bcb62bc51afd000b615dc02532f85e1aa38ef837f",
+        "walls.cli": "1c2c1cee404cebe4ba73900ad8ef53b62b827e473f2a08f98f9d2acf746f8b8f",
+        "result.slf": "c0001aadf139e5698f2c9a03ec9e3266c2afd2c5d87e5654007e60cf7f51c8c8"
+      },
+      "bilinear": {
+        "l1-depth-radial": 0.0368644343162685,
+        "amplitude-drift-radial": 0.9376453224296546,
+        "total-variation-excess-radial": 0.005551241130348973
+      },
+      "samples_sha256": "c7d5e8913e36b36b0165390492d426186157b9a745630f1db5dad8dee6007968"
+    },
+    "thresholds": {
+      "l1-depth-radial": {
+        "joint_envelope": 0.063,
+        "degenerate_motion_error": 0.06894437952000002,
+        "basis": "oracle",
+        "rejected_variants": [
+          "omit-bed"
+        ],
+        "cap": 0.063,
+        "telemac_inside": true,
+        "bilinear_inside": true,
+        "audusse_inside": true
+      },
+      "amplitude-drift-radial": {
+        "joint_envelope": 1.5,
+        "degenerate_motion_error": 1.0,
+        "basis": "oracle",
+        "rejected_variants": [
+          "omit-bed",
+          "swapped-bed-lanes",
+          "restart-depth-only",
+          "audusse"
+        ],
+        "cap": 0.77,
+        "telemac_inside": false,
+        "bilinear_inside": false,
+        "audusse_inside": false
+      },
+      "total-variation-excess-radial": {
+        "joint_envelope": 0.03,
+        "basis": "oracle",
+        "rejected_variants": [
+          "omit-bed",
+          "swapped-bed-lanes"
+        ],
+        "cap": 0.03,
+        "telemac_inside": true,
+        "bilinear_inside": true,
+        "audusse_inside": true
+      }
+    }
+  },
+  "planar": {
+    "id": "l02-thacker-dix-periodes",
+    "setup_sha256": "c5a6a14c6fa4a08c17d1aafdff9df8dd61cded9b05314b4525011c8e2f81c37a",
+    "oracle": {
+      "omit-bed": {
+        "steps": 3838,
+        "metrics": {
+          "l1-depth-planar": 0.25941257094900794,
+          "amplitude-drift-planar": 0.7022211754513938,
+          "total-variation-excess-planar": 0.04015785221155412
+        },
+        "terminal_sha256": "92a3635d3d86a88b6edefe08a011421090418302a4453080ca575b1f3d3d70f6"
+      },
+      "swapped-bed-lanes": {
+        "steps": 6904,
+        "metrics": {
+          "l1-depth-planar": 0.14421954865156125,
+          "amplitude-drift-planar": 0.016040915686101,
+          "total-variation-excess-planar": 0.22954840974360466
+        },
+        "terminal_sha256": "321f1a813e476503226058fa2784fca63d7be6a7c239505d2c69c5c51fcd7bc2"
+      },
+      "restart-depth-only": {
+        "steps": 5052,
+        "metrics": {
+          "l1-depth-planar": 0.12920206928405825,
+          "amplitude-drift-planar": 0.999863393144482,
+          "total-variation-excess-planar": 0.03289349183115817
+        },
+        "terminal_sha256": "5e0408e176cf966aa2dc89a96b50123bde21c952dc81a7e38404e236fd403b59"
+      },
+      "audusse": {
+        "steps": 6667,
+        "metrics": {
+          "l1-depth-planar": 0.125118720425405,
+          "amplitude-drift-planar": 0.38709924736476053,
+          "total-variation-excess-planar": 0.032201739988918246
+        }
+      },
+      "srm": {
+        "steps": 7504,
+        "metrics": {
+          "l1-depth-planar": 0.06756765178843357,
+          "amplitude-drift-planar": 0.007988209539210755,
+          "total-variation-excess-planar": 0.03978166675067166
+        }
+      }
+    },
+    "reference_sha256": "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392",
+    "telemac": {
+      "image": "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7",
+      "steps": 14359,
+      "frames": 101,
+      "initial_error": {
+        "l1-depth": 7.970626498634671e-05,
+        "l1-discharge-x": 0.0,
+        "l1-discharge-y": 4.781078971382023e-05
+      },
+      "metrics": {
+        "l1-depth-planar": 0.1216969666918943,
+        "amplitude-drift-planar": 0.37415894680848494,
+        "total-variation-excess-planar": 0.014698602042912734
+      },
+      "sha256": {
+        "basin.cas": "284b317fe1d5ef3b7b6f0120cf77dceeee88e2081e777da568b2b8acc8011325",
+        "initial.slf": "e9edf0b06f90cd627a014ada2c1979097dab3dd409aff16a28947c1630bad1d8",
+        "grid.slf": "9e5cd71f172a1c999ddb806bcb62bc51afd000b615dc02532f85e1aa38ef837f",
+        "walls.cli": "1c2c1cee404cebe4ba73900ad8ef53b62b827e473f2a08f98f9d2acf746f8b8f",
+        "result.slf": "d948fe1f949f3fb51aeddbcb6c1b0923ad28360dd5520fee478ccec2e0528be3"
+      },
+      "bilinear": {
+        "l1-depth-planar": 0.1216991867296406,
+        "amplitude-drift-planar": 0.37415894680848494,
+        "total-variation-excess-planar": 0.014698292501805835
+      },
+      "samples_sha256": "a2c22bc465dce029aa505cd91ac3bfba826aa06c19a0912c7adf4b066e2628b8"
+    },
+    "thresholds": {
+      "l1-depth-planar": {
+        "joint_envelope": 0.19,
+        "degenerate_motion_error": 0.23462356568732567,
+        "basis": "third-party",
+        "rejected_variants": [
+          "omit-bed"
+        ],
+        "cap": 0.19,
+        "telemac_inside": true,
+        "bilinear_inside": true,
+        "audusse_inside": true
+      },
+      "amplitude-drift-planar": {
+        "joint_envelope": 0.57,
+        "degenerate_motion_error": 1.0,
+        "basis": "third-party",
+        "rejected_variants": [
+          "omit-bed",
+          "restart-depth-only"
+        ],
+        "cap": 0.57,
+        "telemac_inside": true,
+        "bilinear_inside": true,
+        "audusse_inside": true
+      },
+      "total-variation-excess-planar": {
+        "joint_envelope": 0.06,
+        "basis": "oracle",
+        "rejected_variants": [
+          "swapped-bed-lanes"
+        ],
+        "cap": 0.06,
+        "telemac_inside": true,
+        "bilinear_inside": true,
+        "audusse_inside": true
+      }
+    }
+  }
+}
