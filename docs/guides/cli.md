@@ -7,9 +7,31 @@ hydraulic interpretation.
 ## Discover available models
 
 `target/ci/hydroflow capabilities` prints the identifiers supported by this
-engine build without creating a run. At D1 entry the response is
-`{"capabilities":["dummy"]}`. This supports synthetic output only.
+engine build without creating a run. The response is
+`{"capabilities":["dummy","swe-2d","bc-wall"]}`. `dummy` identifies the
+synthetic model. `swe-2d` and `bc-wall` identify the wet-bed 2D verifier
+with mirror walls.
 A validation case that requires an unavailable capability cannot pass.
+
+## Record a wet-bed verification trace
+
+The internal command `hydroflow verify-2d STUDY_JSON OUTPUT_DIR` runs the
+single-threaded, first-order wet-bed solver with reflective walls and zero
+friction. It reads a [version 1 hydraulic study](../contracts/hydraulic-study.schema.json).
+The output directory must be new and its parent must exist. On success it
+contains `trace.bin`.
+
+The trace has no header. Each record contains a little-endian `u64` step
+index, a little-endian binary64 elapsed time in seconds, then the `h`, `qx`
+and `qy` arrays as little-endian binary64 values. Each array has `nx * ny`
+values, with x increasing first within each row and rows ordered south to
+north. The file starts with the initial state at index and time zero and
+continues with every accepted update, including the final one.
+
+The command accepts regular JSON files up to 32 MiB, at most 240,000 cells
+and at most 100,000 updates. It caps the trace at 1 GiB, including the
+initial state. It publishes the trace after the solver reaches the requested
+stop and completes the write.
 
 ## Run and compare the example
 
@@ -81,6 +103,7 @@ publishes a failed, cancelled or interrupted manifest still prints it.
 | Command | JSON result |
 |---|---|
 | `validate FILE` | Validated version 1 [study object](../contracts/study.schema.json) |
+| `verify-2d STUDY_JSON OUTPUT_DIR` | Object with integer `steps` and numeric `elapsed_s` for the final update |
 | `run FILE` | Terminal version 1 [run manifest](../contracts/manifest.schema.json) |
 | `inspect ID` | Current version 1 [run manifest](../contracts/manifest.schema.json) |
 | `list` | Array of run manifests, newest queued timestamp first and descending ID for ties |

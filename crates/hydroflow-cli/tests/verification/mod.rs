@@ -1,0 +1,183 @@
+use std::io::{Cursor, Read};
+
+use super::*;
+
+fn wet_study(stop: Value) -> Value {
+    json!({
+        "schema_version": 1,
+        "nx": 2,
+        "ny": 2,
+        "dx": 1.0,
+        "dy": 1.0,
+        "gravity": 9.81,
+        "cfl": 0.9,
+        "dry_depth": 1e-6,
+        "bed": [0.0, 0.0, 0.0, 0.0],
+        "h": [1.0000000000000002, 1.25, 1.5, 1.75],
+        "qx": [0.01, -0.02, 0.03, -0.04],
+        "qy": [-0.05, 0.06, -0.07, 0.08],
+        "stop": stop,
+    })
+}
+
+fn write_study(workspace: &Workspace, study: &Value) {
+    fs::write(workspace.0.join("wet.json"), study.to_string()).unwrap();
+}
+
+fn verify(workspace: &Workspace) -> Output {
+    workspace.execute(&["verify-2d", "wet.json", "trace output"])
+}
+
+fn read_word(bytes: &mut impl Read) -> [u8; 8] {
+    let mut word = [0; 8];
+    bytes.read_exact(&mut word).unwrap();
+    word
+}
+
+#[test]
+fn trace_contains_initial_and_every_accepted_state_in_wire_order() {
+    let workspace = Workspace::new();
+    let study = wet_study(json!({"steps": 3}));
+    write_study(&workspace, &study);
+
+    let result = verify(&workspace);
+    let summary = output_json(&result, 0);
+    assert!(result.stderr.is_empty());
+    assert_eq!(summary.as_object().unwrap().len(), 2);
+    assert_eq!(summary["steps"], 3);
+
+    let output = workspace.0.join("trace output");
+    assert_eq!(fs::read_dir(&output).unwrap().count(), 1);
+    let trace = fs::read(output.join("trace.bin")).unwrap();
+    let mut reader = Cursor::new(trace.as_slice());
+    let mut previous_time = 0.0;
+    let mut state = [0.0; 12];
+    let initial: Vec<_> = ["h", "qx", "qy"]
+        .into_iter()
+        .flat_map(|key| study[key].as_array().unwrap())
+        .map(|value| value.as_f64().unwrap())
+        .collect();
+    for expected_index in 0..=3 {
+        let index = u64::from_le_bytes(read_word(&mut reader));
+        let elapsed = f64::from_le_bytes(read_word(&mut reader));
+        assert_eq!(index, expected_index);
+        assert!(elapsed.is_finite());
+        state.fill_with(|| f64::from_le_bytes(read_word(&mut reader)));
+        assert!(state.iter().all(|value| value.is_finite()));
+        if index == 0 {
+            assert_eq!(elapsed.to_bits(), 0);
+            assert_eq!(state.as_slice(), initial.as_slice());
+        } else {
+            assert!(elapsed > previous_time);
+            assert_ne!(state.as_slice(), initial.as_slice());
+        }
+        previous_time = elapsed;
+    }
+    assert_eq!(reader.position() as usize, trace.len());
+    assert_eq!(summary["elapsed_s"].as_f64().unwrap(), previous_time);
+    assert!(!workspace.0.join("run records").exists());
+}
+
+#[test]
+fn time_stop_includes_the_shortened_step_and_exact_end_time() {
+    let workspace = Workspace::new();
+    let end = 0.1;
+    let mut study = wet_study(json!({"time": end}));
+    study["h"] = json!([1.0, 1.0, 1.0, 1.0]);
+    study["qx"] = json!([0.0, 0.0, 0.0, 0.0]);
+    study["qy"] = json!([0.0, 0.0, 0.0, 0.0]);
+    write_study(&workspace, &study);
+    assert_eq!(
+        output_json(&verify(&workspace), 0),
+        json!({"steps": 1, "elapsed_s": end})
+    );
+
+    let trace = fs::read(workspace.0.join("trace output/trace.bin")).unwrap();
+    let expected_record_bytes = 16 + 4 * 3 * 8;
+    assert_eq!(trace.len(), 2 * expected_record_bytes);
+    let mut final_record = &trace[expected_record_bytes..];
+    assert_eq!(u64::from_le_bytes(read_word(&mut final_record)), 1);
+    assert_eq!(f64::from_le_bytes(read_word(&mut final_record)), end);
+    for expected in [1.0; 4].into_iter().chain([0.0; 8]) {
+        assert_eq!(f64::from_le_bytes(read_word(&mut final_record)), expected);
+    }
+    assert!(final_record.is_empty());
+}
+
+#[test]
+fn rejects_invalid_studies_without_creating_output() {
+    let workspace = Workspace::new();
+    let original = wet_study(json!({"steps": 1}));
+    for (field, replacement, hint) in [
+        ("nx", json!(3), "bed must have 6 values"),
+        ("cfl", json!(1.0), "cfl"),
+        ("stop", json!({"time": 0.0}), "stop.time"),
+        ("h", json!([0.0, 1.0, 1.0, 1.0]), "dry_depth"),
+        ("extra", json!(true), "extra"),
+    ] {
+        let mut study = original.clone();
+        study[field] = replacement;
+        write_study(&workspace, &study);
+        diagnostic(&verify(&workspace), 3, hint);
+        assert!(!workspace.0.join("trace output").exists());
+    }
+    for (study, hint) in [
+        ("[]".to_owned(), "JSON object"),
+        (format!("{original}{{}}"), "trailing characters"),
+        (
+            original
+                .to_string()
+                .replace("\"nx\":2", "\"nx\":1,\"nx\":2"),
+            "duplicate key",
+        ),
+    ] {
+        fs::write(workspace.0.join("wet.json"), study).unwrap();
+        diagnostic(&verify(&workspace), 3, hint);
+        assert!(!workspace.0.join("trace output").exists());
+    }
+}
+
+#[test]
+fn refuses_to_overwrite_an_existing_trace_directory() {
+    let workspace = Workspace::new();
+    write_study(&workspace, &wet_study(json!({"steps": 1})));
+    let output = workspace.0.join("trace output");
+    fs::create_dir(&output).unwrap();
+    let trace = output.join("trace.bin");
+    let sentinel = b"existing trace";
+    fs::write(&trace, sentinel).unwrap();
+
+    diagnostic(&verify(&workspace), 1, "trace output");
+    assert_eq!(fs::read(trace).unwrap(), sentinel);
+    assert_eq!(fs::read_dir(output).unwrap().count(), 1);
+}
+
+#[test]
+fn solver_failure_leaves_no_published_trace() {
+    let workspace = Workspace::new();
+    let mut study = wet_study(json!({"steps": 1}));
+    study["gravity"] = json!(1e308);
+    study["h"] = json!([2.0, 2.0, 2.0, 2.0]);
+    write_study(&workspace, &study);
+
+    diagnostic(&verify(&workspace), 1, "wet.json");
+    assert!(!workspace.0.join("trace output").exists());
+}
+
+#[test]
+fn bounds_study_size_and_projected_trace_before_solving() {
+    let workspace = Workspace::new();
+    let oversized_study = fs::File::create(workspace.0.join("wet.json")).unwrap();
+    oversized_study.set_len(32 * 1024 * 1024 + 1).unwrap();
+    diagnostic(&verify(&workspace), 3, "study JSON exceeds");
+
+    let mut study = wet_study(json!({"steps": 100_000}));
+    study["nx"] = json!(24);
+    study["ny"] = json!(24);
+    for (field, value) in [("h", 1.0), ("bed", 0.0), ("qx", 0.0), ("qy", 0.0)] {
+        study[field] = json!(vec![value; 24 * 24]);
+    }
+    write_study(&workspace, &study);
+    diagnostic(&verify(&workspace), 3, "verification limit");
+    assert!(!workspace.0.join("trace output").exists());
+}

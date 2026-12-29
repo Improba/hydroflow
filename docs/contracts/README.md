@@ -2,7 +2,7 @@
 
 A study describes what to run. A manifest records what happened. Both files
 are UTF-8 JSON. D0 uses a deterministic dummy model throughout. Its numbers
-have no hydraulic interpretation.
+have no hydraulic interpretation. D1 adds a separate [wet-bed verification input](hydraulic-study.md).
 
 | Contract | Example | Generated schema |
 |---|---|---|

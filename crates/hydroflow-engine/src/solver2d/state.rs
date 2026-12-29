@@ -1,0 +1,104 @@
+use std::ops::Range;
+
+use hydroflow_model::hydraulic::HydraulicStudy;
+
+use crate::Real;
+
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Axis {
+    X,
+    Y,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Cell {
+    pub h: Real,
+    pub qx: Real,
+    pub qy: Real,
+}
+
+impl Cell {
+    pub fn mirror(self, axis: Axis) -> Self {
+        match axis {
+            Axis::X => Self {
+                qx: -self.qx,
+                ..self
+            },
+            Axis::Y => Self {
+                qy: -self.qy,
+                ..self
+            },
+        }
+    }
+}
+
+pub(super) struct State {
+    pub h: Vec<Real>,
+    pub qx: Vec<Real>,
+    pub qy: Vec<Real>,
+}
+
+impl State {
+    pub fn initial(input: &HydraulicStudy) -> Self {
+        Self {
+            h: input.h.clone(),
+            qx: input.qx.clone(),
+            qy: input.qy.clone(),
+        }
+    }
+
+    pub fn cell(&self, i: usize) -> Cell {
+        Cell {
+            h: self.h[i],
+            qx: self.qx[i],
+            qy: self.qy[i],
+        }
+    }
+}
+
+pub(super) struct Grid<'a> {
+    pub nx: usize,
+    pub ny: usize,
+    pub dx: Real,
+    pub dy: Real,
+    pub bed: &'a [Real],
+}
+
+impl<'a> Grid<'a> {
+    pub fn new(input: &'a HydraulicStudy) -> Self {
+        Self {
+            nx: input.nx,
+            ny: input.ny,
+            dx: input.dx,
+            dy: input.dy,
+            bed: &input.bed,
+        }
+    }
+
+    pub fn blocks(&self) -> impl Iterator<Item = Range<usize>> {
+        const BLOCK: usize = 256;
+        let n = self.bed.len();
+        (0..n)
+            .step_by(BLOCK)
+            .map(move |start| start..(start + BLOCK).min(n))
+    }
+
+    /// Position, line length and stride in the chosen direction.
+    pub fn line(&self, i: usize, axis: Axis) -> (usize, usize, usize) {
+        match axis {
+            Axis::X => (i % self.nx, self.nx, 1),
+            Axis::Y => (i / self.nx, self.ny, self.nx),
+        }
+    }
+
+    /// Low and high face indices in the staggered face arrays.
+    pub fn faces(&self, i: usize, axis: Axis) -> [usize; 2] {
+        match axis {
+            Axis::X => {
+                let west = i + i / self.nx;
+                [west, west + 1]
+            }
+            Axis::Y => [i, i + self.nx],
+        }
+    }
+}

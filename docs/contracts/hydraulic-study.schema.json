@@ -1,0 +1,147 @@
+{
+  "$id": "urn:study-contract:hydraulic-study:1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HydraulicStudy",
+  "description": "Fully specified initial state on a rectangular Cartesian grid with mirror walls.\n\nEach field array is row-major from the southwest, with x increasing first.",
+  "type": "object",
+  "properties": {
+    "bed": {
+      "description": "Bed elevation in metres.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Finite"
+      },
+      "minItems": 1
+    },
+    "cfl": {
+      "description": "Courant number, strictly between zero and one.",
+      "type": "number",
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0
+    },
+    "dry_depth": {
+      "description": "Dry-depth threshold in metres.",
+      "$ref": "#/$defs/Positive"
+    },
+    "dx": {
+      "description": "Cell width in metres.",
+      "$ref": "#/$defs/Positive"
+    },
+    "dy": {
+      "description": "Cell height in metres.",
+      "$ref": "#/$defs/Positive"
+    },
+    "gravity": {
+      "description": "Gravitational acceleration in metres per square second.",
+      "$ref": "#/$defs/Positive"
+    },
+    "h": {
+      "description": "Initial water depth in metres, above the dry-depth threshold at every cell.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Positive"
+      },
+      "minItems": 1
+    },
+    "nx": {
+      "description": "Number of cells in the x direction.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 1
+    },
+    "ny": {
+      "description": "Number of cells in the y direction.",
+      "type": "integer",
+      "format": "uint",
+      "minimum": 1
+    },
+    "qx": {
+      "description": "Initial discharge per unit width in x, in square metres per second.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Finite"
+      },
+      "minItems": 1
+    },
+    "qy": {
+      "description": "Initial discharge per unit width in y, in square metres per second.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Finite"
+      },
+      "minItems": 1
+    },
+    "schema_version": {
+      "$ref": "#/$defs/Version1"
+    },
+    "stop": {
+      "$ref": "#/$defs/Stop"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "nx",
+    "ny",
+    "dx",
+    "dy",
+    "gravity",
+    "cfl",
+    "dry_depth",
+    "bed",
+    "h",
+    "qx",
+    "qy",
+    "stop"
+  ],
+  "$defs": {
+    "Finite": {
+      "type": "number",
+      "maximum": 1.7976931348623157e+308,
+      "minimum": -1.7976931348623157e+308
+    },
+    "Positive": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1.7976931348623157e+308
+    },
+    "Stop": {
+      "description": "Termination condition for wet-bed verification.",
+      "oneOf": [
+        {
+          "description": "Run for the specified number of accepted updates.",
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "integer",
+              "format": "uint64",
+              "maximum": 100000,
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "steps"
+          ]
+        },
+        {
+          "description": "Run to the specified elapsed time in seconds, subject to the update cap.",
+          "type": "object",
+          "properties": {
+            "time": {
+              "$ref": "#/$defs/Positive"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "time"
+          ]
+        }
+      ]
+    },
+    "Version1": {
+      "type": "integer",
+      "const": 1
+    }
+  }
+}

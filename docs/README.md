@@ -33,7 +33,7 @@ Keep one authoritative account of each topic. Link to it from other documents.
 | Status of each work item | [Progress tracker](plans/etat.md) |
 | Checks, commands, budgets and verification protocols | [Verification](testing.md) |
 | Architecture | [Workspace and data flow](architecture/overview.md), [architecture decisions](#architecture-decisions) |
-| Study and run formats | [Versioned contracts](contracts/README.md) |
+| Study and run formats | [Versioned contracts](contracts/README.md) and [wet-bed verification input](contracts/hydraulic-study.md) |
 | Guides, model descriptions and interface design | `docs/` |
 | Equations, assumptions, numerical schemes and validity | [2D shallow water](science/models/shallow-water-2d.md), [1D Saint-Venant](science/models/saint-venant-1d.md) and [local models](science/local-models.md) |
 | Known limitations and retained failures | [Model limits](science/limits.md) |
@@ -64,6 +64,7 @@ precedence over phase plans. The conventions govern the rules summarised in the 
 - [Field format](architecture/adr/format-champs.md), proposed
 - [Contract pipeline](architecture/adr/chaine-contrats.md), proposed
 - [0010. 2D numerical scheme](architecture/adr/0010-schema-2d.md), proposed
+- [Numerical determinism](architecture/adr/determinism.md), D1 kernel rules
 - [0011. Independent reference solver](architecture/adr/0011-code-tiers-oracle.md), proposed
 - [Giro3D for Plan and Relief](architecture/adr/renderer.md), D2 candidate
 - [Static Linux binary](architecture/adr/static-binary.md), trial

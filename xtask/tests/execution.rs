@@ -113,3 +113,43 @@ fn a_broken_lock_cannot_signal_completed_negative_controls() {
     assert_eq!(result.code, 2, "{}", result.stderr);
     assert!(!repo.dir.join(CONTROL).exists());
 }
+
+#[test]
+fn an_incomplete_wet_trace_fails_the_scientific_command() {
+    let repo = Repo::plain();
+    let id = "a01-lac-au-repos-immerge";
+    repo.case(
+        id,
+        include_str!("../../validation/cases/a01-lac-au-repos-immerge/case.toml"),
+    );
+    repo.write("docs/science/models/shallow-water-2d.md", "# Wet solver\n");
+    let lock = run(&repo, &["lock"]);
+    assert_eq!(lock.code, 0, "{}", lock.stderr);
+    cli(
+        &repo,
+        r#"#!/bin/sh
+if [ "$1" = capabilities ]; then
+    printf '%s\n' '{"capabilities":["dummy","swe-2d","bc-wall"]}'
+elif [ "$1" = verify-2d ] && [ -f "$2" ] && mkdir "$3"; then
+    printf 'partial record' > "$3/trace.bin"
+    printf '%s\n' '{"steps":200,"elapsed_s":12.5}'
+else
+    exit 1
+fi
+"#,
+    );
+    let result = run(&repo, &["run", "smoke", "--cli", "test-cli"]);
+    assert_eq!(result.code, 2, "{}", result.stderr);
+    let evidence: Value = serde_json::from_str(&repo.read(NORMAL)).unwrap();
+    let case = &evidence["cases"][0];
+    assert_eq!(case["verdict"], "execution-error");
+    assert!(
+        case["reason"]
+            .as_str()
+            .unwrap()
+            .contains("complete trace record for step 0"),
+        "{case}"
+    );
+    assert_eq!(case["metrics"], serde_json::json!([]));
+    assert_eq!(evidence["scientific_evidence"], false);
+}

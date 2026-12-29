@@ -7,6 +7,8 @@ use std::{
 
 use serde_json::{Value, json};
 
+mod verification;
+
 const DUMMY: &str = include_str!("../../hydroflow-model/examples/dummy.json");
 
 struct Workspace(PathBuf);
@@ -416,7 +418,10 @@ mod stops {
 fn discovery_reports_only_real_capabilities_without_enabling_controls() {
     let workspace = Workspace::new();
     let result = workspace.execute(&["capabilities"]);
-    assert_eq!(output_json(&result, 0), json!({"capabilities": ["dummy"]}));
+    assert_eq!(
+        output_json(&result, 0),
+        json!({"capabilities": ["dummy", "swe-2d", "bc-wall"]})
+    );
     assert!(result.stderr.is_empty());
     assert_exit(&workspace.execute(&["capabilities", "--all"]), 2);
     assert_exit(&workspace.execute(&["control-smoke"]), 2);

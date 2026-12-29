@@ -1,0 +1,145 @@
+use std::{
+    fs::{self, File},
+    io::{self, BufWriter, Read, Write},
+    path::Path,
+};
+
+use hydroflow_engine::solver2d::solve;
+use hydroflow_model::hydraulic::{HydraulicStudy, Stop};
+use rustix::fs::{Mode, OFlags};
+use serde::Serialize;
+
+use crate::{Error, Result, decode_json};
+
+const MAX_STUDY_BYTES: u64 = 32 * 1024 * 1024;
+const MAX_CELLS: usize = 240_000;
+const MAX_TRACE_BYTES: u64 = 1024 * 1024 * 1024;
+
+#[derive(Clone, Copy, Debug, Serialize)]
+pub struct VerificationSummary {
+    pub steps: u64,
+    pub elapsed_s: f64,
+}
+
+/// Solve an isolated wet-bed study and publish its complete binary64 trace.
+pub fn verify_2d(study_path: &Path, output_dir: &Path) -> Result<VerificationSummary> {
+    let study = read_study(study_path)?;
+    study.validate()?;
+    let cells = study
+        .nx
+        .checked_mul(study.ny)
+        .filter(|cells| *cells <= MAX_CELLS)
+        .ok_or_else(|| Error::invalid(format!("verification permits at most {MAX_CELLS} cells")))?;
+    let record_size = 16 + 24 * cells as u64;
+    let max_records = MAX_TRACE_BYTES / record_size;
+    if let Stop::Steps(steps) = study.stop
+        && steps >= max_records
+    {
+        return Err(Error::invalid(trace_limit()));
+    }
+
+    fs::create_dir(output_dir)?;
+    let partial = output_dir.join("trace.bin.part");
+    let file = match File::create_new(&partial) {
+        Ok(file) => file,
+        Err(error) => {
+            let _ = fs::remove_dir(output_dir);
+            return Err(error.into());
+        }
+    };
+    let result = write_trace(&study, cells, max_records, file).and_then(|summary| {
+        fs::rename(&partial, output_dir.join("trace.bin"))?;
+        Ok(summary)
+    });
+    if result.is_err() {
+        let _ = fs::remove_file(&partial);
+        let _ = fs::remove_dir(output_dir);
+    }
+    result
+}
+
+fn read_study(path: &Path) -> Result<HydraulicStudy> {
+    // Nonblocking open lets us reject pipes without waiting for a writer.
+    let flags = OFlags::RDONLY | OFlags::NONBLOCK | OFlags::CLOEXEC;
+    let file = File::from(rustix::fs::open(path, flags, Mode::empty()).map_err(io::Error::from)?);
+    let metadata = file.metadata()?;
+    if !metadata.is_file() {
+        return Err(Error::invalid("provide the study as a regular JSON file"));
+    }
+    let mut bytes = Vec::new();
+    let size_error = || Error::invalid(format!("study JSON exceeds {MAX_STUDY_BYTES} bytes"));
+    if metadata.len() > MAX_STUDY_BYTES {
+        return Err(size_error());
+    }
+    file.take(MAX_STUDY_BYTES + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > MAX_STUDY_BYTES {
+        return Err(size_error());
+    }
+    if !bytes.trim_ascii_start().starts_with(b"{") {
+        return Err(Error::invalid("provide a JSON object with named fields"));
+    }
+    decode_json(&bytes)
+}
+
+fn write_trace(
+    study: &HydraulicStudy,
+    cells: usize,
+    max_records: u64,
+    file: File,
+) -> Result<VerificationSummary> {
+    let mut output = BufWriter::with_capacity(64 * 1024, file);
+    let mut last: Option<VerificationSummary> = None;
+    solve(study, |index, elapsed_s, h, qx, qy| {
+        if index >= max_records {
+            return Err(trace_limit());
+        }
+        let expected = last.map_or(0, |previous| previous.steps + 1);
+        let valid_time = last.map_or(elapsed_s == 0.0, |previous| elapsed_s > previous.elapsed_s);
+        if index != expected || !elapsed_s.is_finite() || !valid_time {
+            return Err(format!(
+                "invalid index or elapsed time for trace record {index}"
+            ));
+        }
+        if [h, qx, qy].iter().any(|field| field.len() != cells) {
+            return Err(format!("incorrect array length for trace record {index}"));
+        }
+        write_record(&mut output, index, elapsed_s, [h, qx, qy])
+            .map_err(|error| format!("write trace record {index}: {error}"))?;
+        last = Some(VerificationSummary {
+            steps: index,
+            elapsed_s,
+        });
+        Ok(())
+    })
+    .map_err(io::Error::other)?;
+
+    let last = last
+        .filter(|summary| match study.stop {
+            Stop::Steps(steps) => summary.steps == steps,
+            Stop::Time(time) => summary.elapsed_s == time,
+        })
+        .ok_or_else(|| io::Error::other("trace ended before the requested stop"))?;
+    output.flush()?;
+    output.get_ref().sync_all()?;
+    Ok(last)
+}
+
+fn write_record(
+    output: &mut impl Write,
+    index: u64,
+    elapsed_s: f64,
+    fields: [&[f64]; 3],
+) -> io::Result<()> {
+    output.write_all(&index.to_le_bytes())?;
+    output.write_all(&elapsed_s.to_le_bytes())?;
+    for field in fields {
+        for value in field {
+            output.write_all(&value.to_le_bytes())?;
+        }
+    }
+    Ok(())
+}
+
+fn trace_limit() -> String {
+    format!("trace exceeds the {MAX_TRACE_BYTES}-byte verification limit")
+}

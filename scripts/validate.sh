@@ -93,6 +93,9 @@ from pathlib import Path
 
 paths = [Path("Cargo.toml"), Path("Cargo.lock"), Path("xtask/Cargo.toml")]
 paths += Path("xtask/src").rglob("*.rs")
+model = Path("crates/hydroflow-model")
+paths.append(model / "Cargo.toml")
+paths += (model / "src").rglob("*.rs")
 paths += [p for p in (Path("rust-toolchain.toml"), Path("xtask/build.rs")) if p.is_file()]
 digest = hashlib.sha256()
 for path in sorted(paths):

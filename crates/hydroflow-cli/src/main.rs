@@ -18,7 +18,7 @@ use hydroflow_app::{
         manifest::{RunId, RunState},
         study::Study,
     },
-    validate_study,
+    validate_study, verify_2d,
 };
 use serde::Serialize;
 use signal_hook::{
@@ -29,6 +29,7 @@ use signal_hook::{
 const USAGE: &str = "Usage:
   hydroflow capabilities
   hydroflow validate FILE
+  hydroflow verify-2d STUDY_JSON OUTPUT_DIR
   hydroflow --root PATH run FILE
   hydroflow --root PATH inspect ID
   hydroflow --root PATH compare LEFT_ID RIGHT_ID
@@ -108,6 +109,20 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
             json(&serde_json::json!({"capabilities": hydroflow_app::CAPABILITIES}))
         }
         [command, file] if command == "validate" => json(&study(Path::new(file))?),
+        [command, file, output] if command == "verify-2d" => {
+            let (file, output) = (Path::new(file), Path::new(output));
+            let summary = verify_2d(file, output).map_err(|error| {
+                let code = match error {
+                    Error::Invalid(_) => INVALID_STUDY,
+                    _ => FAILURE,
+                };
+                Failure::new(
+                    code,
+                    format!("{} to {}: {error}", file.display(), output.display()),
+                )
+            })?;
+            json(&summary)
+        }
         [option, root, command, args @ ..] if option == "--root" => {
             in_root(Path::new(root), command, args)
         }

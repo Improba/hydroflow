@@ -2,6 +2,7 @@
 
 mod archive;
 mod control;
+mod wet;
 
 use crate::fields::{hex, valid_capability};
 use crate::model::{Case, Threshold};
@@ -67,7 +68,14 @@ impl Comparison {
 }
 
 #[derive(Serialize)]
-pub struct Run {
+#[serde(untagged)]
+pub enum Run {
+    Archive(ArchiveRun),
+    Hydraulic(wet::HydraulicRun),
+}
+
+#[derive(Serialize)]
+pub struct ArchiveRun {
     pub run_id: String,
     pub cells: usize,
     pub elapsed_s: u64,
@@ -96,7 +104,7 @@ impl Cli {
             .arg("capabilities")
             .output()
             .map_err(|error| format!("query CLI capabilities: {error}"))?;
-        let response = read_response(output)?;
+        let response: Value = read_response(output)?;
         let capabilities = response["capabilities"]
             .as_array()
             .ok_or("CLI capability response must contain an array")?;
@@ -130,7 +138,9 @@ impl Cli {
     }
 }
 
-fn read_response(output: std::process::Output) -> Result<Value, String> {
+fn read_response<T: serde::de::DeserializeOwned>(
+    output: std::process::Output,
+) -> Result<T, String> {
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         return Err(format!(
@@ -143,6 +153,7 @@ fn read_response(output: std::process::Output) -> Result<Value, String> {
 }
 
 pub fn evaluate(
+    root: &Path,
     case: &Case,
     cli: Option<&Cli>,
     control_capabilities: Option<&BTreeSet<String>>,
@@ -179,13 +190,11 @@ pub fn evaluate(
     if control_capabilities.is_some() {
         return control::evaluate(case, cli);
     }
-    // D0 declares only dummy. Supported hydraulic adapters arrive with their study
-    // models and registered reference readers. Keep this explicit if the CLI gets ahead.
-    Outcome {
+    wet::evaluate(root, case, cli).unwrap_or_else(|| Outcome {
         verdict: "skipped",
         reason: Some("no scientific study and metric adapter is registered for this case".into()),
         ..Outcome::default()
-    }
+    })
 }
 
 pub fn engine_source_sha256(root: &Path) -> Result<Option<String>, String> {

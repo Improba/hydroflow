@@ -14,5 +14,6 @@ pub use error::ModelError;
 pub const PRODUCT_NAME: &str = "HydroFlow";
 
 pub mod contract;
+pub mod hydraulic;
 pub mod manifest;
 pub mod study;

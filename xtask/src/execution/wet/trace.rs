@@ -1,0 +1,162 @@
+//! Decode and verify the external CLI's little-endian binary64 trace.
+
+use super::{Frame, Summary};
+use crate::{fields::hex, fsguard};
+use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Stop};
+use sha2::{Digest, Sha256};
+use std::fs::File;
+use std::io::{BufReader, ErrorKind, Read};
+use std::path::Path;
+
+const HEADER_BYTES: usize = 16;
+
+pub(super) fn read(
+    scratch: &Path,
+    output_name: &str,
+    study: &HydraulicStudy,
+    summary: &Summary,
+    observe: impl FnMut(&Frame),
+) -> Result<(Frame, String), String> {
+    let relative = format!("{output_name}/trace.bin");
+    let probe = fsguard::probe(scratch, &relative);
+    if probe != fsguard::Probe::File {
+        return Err(fsguard::explain(&relative, &probe));
+    }
+    let file = File::open(scratch.join(&relative))
+        .map_err(|error| format!("open accepted-step trace: {error}"))?;
+    decode(BufReader::new(file), study, summary, observe)
+}
+
+fn decode(
+    mut reader: impl Read,
+    study: &HydraulicStudy,
+    summary: &Summary,
+    mut observe: impl FnMut(&Frame),
+) -> Result<(Frame, String), String> {
+    check_summary(study, summary)?;
+    let cells = study.h.len();
+    let mut record = vec![0_u8; HEADER_BYTES + 24 * cells];
+    let mut frame = Frame {
+        h: vec![0.0; cells],
+        qx: vec![0.0; cells],
+        qy: vec![0.0; cells],
+    };
+    let mut digest = Sha256::new();
+    let mut previous = 0.0;
+    for step in 0..=summary.steps {
+        reader
+            .read_exact(&mut record)
+            .map_err(|error| format!("read complete trace record for step {step}: {error}"))?;
+        digest.update(&record);
+        let index = u64::from_le_bytes(record[..8].try_into().unwrap());
+        if index != step {
+            return Err(format!("expected trace step {step}, found {index}"));
+        }
+        let time = f64::from_le_bytes(record[8..HEADER_BYTES].try_into().unwrap());
+        check_time(step, time, previous, summary)?;
+        decode_frame(&record[HEADER_BYTES..], &mut frame, step)?;
+        if step == 0 {
+            check_initial(study, &frame)?;
+        }
+        observe(&frame);
+        previous = time;
+    }
+    match reader.read_exact(&mut [0_u8; 1]) {
+        Ok(()) => return Err("trailing bytes after final trace record".into()),
+        Err(error) if error.kind() == ErrorKind::UnexpectedEof => (),
+        Err(error) => return Err(format!("check trace EOF: {error}")),
+    }
+    Ok((frame, hex(&digest.finalize())))
+}
+
+fn check_summary(study: &HydraulicStudy, summary: &Summary) -> Result<(), String> {
+    if !(1..=MAX_STEPS).contains(&summary.steps) {
+        return Err(format!(
+            "CLI reported {} accepted steps outside 1..={MAX_STEPS}",
+            summary.steps
+        ));
+    }
+    if !summary.elapsed_s.is_finite() || summary.elapsed_s <= 0.0 {
+        return Err("CLI reported invalid elapsed time".into());
+    }
+    match study.stop {
+        Stop::Steps(required) if summary.steps != required => Err(format!(
+            "expected {required} steps, CLI reported {}",
+            summary.steps
+        )),
+        Stop::Time(required) if summary.elapsed_s != required => Err(format!(
+            "expected exact final time {required} s, CLI reported {} s",
+            summary.elapsed_s
+        )),
+        _ => Ok(()),
+    }
+}
+
+fn check_time(step: u64, time: f64, previous: f64, summary: &Summary) -> Result<(), String> {
+    if step == 0 {
+        return if time.to_bits() == 0 {
+            Ok(())
+        } else {
+            Err("expected trace initialization at time 0".into())
+        };
+    }
+    if !time.is_finite() || time <= previous {
+        return Err(format!("step {step} has nonfinite or non-increasing time"));
+    }
+    if step == summary.steps && time != summary.elapsed_s {
+        return Err(format!(
+            "trace ended at {time} s, CLI reported {} s",
+            summary.elapsed_s
+        ));
+    }
+    if step < summary.steps && time >= summary.elapsed_s {
+        return Err(format!(
+            "step {step} reached or overshot the final time early"
+        ));
+    }
+    Ok(())
+}
+
+fn decode_frame(bytes: &[u8], frame: &mut Frame, step: u64) -> Result<(), String> {
+    let mut values = bytes.chunks_exact(8);
+    for (name, field) in [
+        ("h", &mut frame.h),
+        ("qx", &mut frame.qx),
+        ("qy", &mut frame.qy),
+    ] {
+        for (cell, slot) in field.iter_mut().enumerate() {
+            let bytes = values.next().expect("record sized for all three fields");
+            let value = f64::from_le_bytes(bytes.try_into().unwrap());
+            if !value.is_finite() {
+                return Err(format!("step {step} has nonfinite {name} at cell {cell}"));
+            }
+            *slot = value;
+        }
+    }
+    Ok(())
+}
+
+fn check_initial(study: &HydraulicStudy, frame: &Frame) -> Result<(), String> {
+    for (name, expected, actual) in [
+        ("h", &study.h, &frame.h),
+        ("qx", &study.qx, &frame.qx),
+        ("qy", &study.qy, &frame.qy),
+    ] {
+        if expected.len() != actual.len() {
+            return Err(format!("invalid initialization width for {name}"));
+        }
+        if let Some(cell) = expected
+            .iter()
+            .zip(actual)
+            .position(|(expected, actual)| expected.to_bits() != actual.to_bits())
+        {
+            return Err(format!(
+                "trace initialization differs for {name} at cell {cell}"
+            ));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;

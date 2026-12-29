@@ -393,7 +393,14 @@ fn cmd_run(
     });
     let outcomes: Vec<_> = selected
         .iter()
-        .map(|l| execution::evaluate(&l.case, cli.as_ref(), control_capabilities.as_ref()))
+        .map(|l| {
+            execution::evaluate(
+                &root.path,
+                &l.case,
+                cli.as_ref(),
+                control_capabilities.as_ref(),
+            )
+        })
         .collect();
     output::write(
         &root.path,
@@ -413,13 +420,22 @@ fn cmd_run(
         .iter()
         .filter(|outcome| outcome.verdict == "fail")
         .count();
+    let passed = outcomes
+        .iter()
+        .filter(|outcome| outcome.verdict == "pass")
+        .count();
     let ready = selected.iter().filter(|l| l.case.status == "ready").count();
+    let execution_errors = outcomes
+        .iter()
+        .filter(|outcome| outcome.verdict == "execution-error")
+        .count();
     let skipped = outcomes
         .iter()
         .filter(|outcome| matches!(outcome.verdict, "skipped" | "waiting-engine"))
         .count();
     println!(
-        "{} cases, {ready} ready, {skipped} skipped, {failures} failed. Report {rel}",
+        "{} cases, {ready} ready, {passed} passed, {skipped} skipped, {failures} failed, \
+         {execution_errors} execution errors. Report {rel}",
         selected.len()
     );
     if control && (failures != ready || ready == 0) {
@@ -427,6 +443,9 @@ fn cmd_run(
             "negative-control evidence is incomplete".into(),
             2,
         ));
+    }
+    if execution_errors > 0 {
+        return Ok(2);
     }
     Ok(u8::from(failures > 0))
 }
