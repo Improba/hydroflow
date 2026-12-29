@@ -5,8 +5,8 @@
 
 ## Phase en cours
 
-S0 est terminée. Les cinq lots et leurs preuves figurent dans la
-[clôture du socle](s0.md#12-clôture) et la [PR n° 2](https://github.com/Improba/hydroflow/pull/2).
+R0, consolidation, vague 1. S0 est close : les cinq lots et leurs preuves figurent dans la
+[clôture du socle](archive/s0.md#12-clôture) et la [PR n° 2](https://github.com/Improba/hydroflow/pull/2).
 
 ## R0, consolidation ([plan](r0.md), [essais](r0-essais.md), [produit](r0-produit.md))
 

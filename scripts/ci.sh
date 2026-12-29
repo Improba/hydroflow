@@ -4,20 +4,30 @@ cd "$(git rev-parse --show-toplevel)"
 export PYTHONDONTWRITEBYTECODE=1
 
 # Les budgets cumulés laissent une marge pour le démarrage du job.
+# Sur un poste chargé par d'autres sessions, CI_BUDGET_FACTOR (2 à 9) les multiplie.
+# GitHub garde toujours les budgets de référence.
+factor=${CI_BUDGET_FACTOR-1}
+if [[ ! $factor =~ ^[1-9]$ || ( ${GITHUB_ACTIONS:-} == true && $factor != 1 ) ]]; then
+    echo "CI_BUDGET_FACTOR : entier de 1 à 9, et 1 sur GitHub" >&2
+    exit 2
+fi
 results=()
 status=0
 run_step() {
-    local name=$1 budget=$2 start=$EPOCHREALTIME code=0
+    # Le séparateur décimal suit la langue du poste : seuls les chiffres sont gardés.
+    local name=$1 budget=$(( $2 * factor )) start=${EPOCHREALTIME//[!0123456789]/} code=0
     shift 2
     printf '\n> %s\n' "$name"
     timeout --kill-after=1s "${budget}s" "$@" || code=$?
-    local elapsed=$(( (10#${EPOCHREALTIME/[.,]/} - 10#${start/[.,]/}) / 1000 ))
+    # Le verdict est acquis avant tout calcul : une durée illisible ne masque pas un échec.
     local verdict=OK
     if (( code != 0 )); then
         verdict="échec ($code)"
         if (( code == 124 || code == 137 )); then verdict="délai dépassé"; fi
         status=1
     fi
+    local now=${EPOCHREALTIME//[!0123456789]/}
+    local elapsed=$(( (10#$now - 10#$start) / 1000 ))
     results+=("$(printf '%-16s %7d ms %6d s   %s' "$name" "$elapsed" "$budget" "$verdict")")
 }
 

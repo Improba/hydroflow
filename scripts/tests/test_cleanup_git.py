@@ -133,6 +133,48 @@ class GitCleanup(unittest.TestCase):
         self.assertNotIn(self.branch, self.git("branch", cwd=self.remote))
         self.assertFalse(self.clean().removed)
 
+    def test_squash_merge_is_kept_and_reported(self):
+        (self.tree / "apport").write_text("contenu", encoding="utf-8")
+        self.git("add", "apport", cwd=self.tree)
+        self.git("commit", "-qm", "Apport", cwd=self.tree)
+        self.git("merge", "--squash", self.branch)
+        self.git("commit", "-qm", "Apport écrasé")
+        self.git("push", "origin", "main", self.branch)
+        self.preserved("non prouvée par ascendance")
+
+    def test_phase_reports_unmanaged_trees(self):
+        outside = [self.root / "voisin", self.root / ".work" / "ailleurs"]
+        for number, path in enumerate(outside):
+            self.git("worktree", "add", "-qb", f"feat/voisin{number}", str(path))
+        report = self.clean(None, apply=False)
+        for number, path in enumerate(outside):
+            self.assertIn("hors de", report.skipped[f"espace de travail {path} (feat/voisin{number})"])
+        lot = self.clean("A", apply=False)
+        self.assertFalse(any(name.startswith("espace de travail") for name in lot.skipped))
+        self.assertTrue(all(path.exists() for path in outside))
+
+    def test_phase_reports_tree_in_place_of_managed_folder(self):
+        self.git("worktree", "remove", str(self.tree))
+        managed = self.root / ".work" / "worktrees"
+        managed.rmdir()
+        self.git("worktree", "add", "-qb", "feat/voisin", str(managed))
+        report = self.clean(None, apply=False)
+        self.assertIn(f"espace de travail {managed} (feat/voisin)", report.skipped)
+        self.assertTrue(managed.exists())
+
+    def test_reports_managed_tree_without_usable_branch(self):
+        dotted = self.root / ".work" / "worktrees" / "A.1"
+        orphan = self.root / ".work" / "worktrees" / "B"
+        self.git("worktree", "add", "-qb", "feat/lot/A.1", str(dotted))
+        self.git("worktree", "add", "-q", "--detach", str(orphan))
+        self.git("switch", "-q", "--orphan", "feat/lot/B", cwd=orphan)
+        for scope, names in ((None, ("A.1", "B")), ("B", ("B",))):
+            report = self.clean(scope, apply=True)
+            for name in names:
+                reason = report.skipped[f".work/worktrees/{name}"]
+                self.assertIn("sans commit ou identifiant invalide", reason)
+        self.assertTrue(dotted.exists() and orphan.exists())
+
     def test_phase_includes_remote_only(self):
         self.git("push", "origin", "main:refs/heads/lot/B", "main:refs/heads/feat/autre")
         self.git("worktree", "lock", str(self.tree))
