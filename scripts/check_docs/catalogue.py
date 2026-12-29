@@ -13,7 +13,7 @@ PHASES = {"S0", "R0", "D0", "D1", "D2", "D3", "D4a", "D4b", "D5", "D6", "C1", "n
 
 
 def cells(line):
-    return [cell.strip().strip("`") for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+    return [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
 
 
 def check(repository, documents):
@@ -24,7 +24,7 @@ def check(repository, documents):
     identifiers = set()
     errors = []
     in_table = False
-    for number, line in enumerate(markdown.without_code_blocks(content).splitlines(), start=1):
+    for number, line in enumerate(markdown.prepare(content).splitlines(), start=1):
         fields = cells(line)
         if fields == COLUMNS:
             in_table = True
@@ -34,7 +34,7 @@ def check(repository, documents):
         if "|" not in line:
             in_table = False
             continue
-        if all(re.fullmatch(r":?-{3,}:?", field) for field in fields):
+        if all(re.fullmatch(r":?-+:?", field) for field in fields):
             continue
 
         prefix = f"{CATALOGUE}:{number}"
@@ -43,6 +43,7 @@ def check(repository, documents):
             continue
 
         identifier, _, status, phase, _, proof, _ = fields
+        identifier, status, phase = (value.strip("`") for value in (identifier, status, phase))
         if not re.fullmatch(IDENTIFIER_FORMAT, identifier):
             errors.append(f"{prefix}: identifiant mal formé : {identifier!r}")
         elif identifier in identifiers:

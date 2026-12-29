@@ -73,8 +73,8 @@ def without_code_blocks(content):
 
 
 def prepare(content):
-    without_comments = re.sub(r"<!--.*?(?:-->|$)", lambda m: mask(m.group()), content, flags=re.DOTALL)
-    return without_code_blocks(without_comments)
+    content = without_code_blocks(content)
+    return re.sub(r"<!--.*?(?:-->|$)", lambda m: mask(m.group()), content, flags=re.DOTALL)
 
 
 def clean_target(target):
@@ -97,7 +97,7 @@ def definitions(content):
 def links(content, references):
     content = DEFINITION.sub(lambda m: mask(m.group()), content)
     content = INLINE_CODE.sub(lambda m: mask(m.group()), content)
-    balises = Tags(content)
+    tags = Tags(content)
     for match in LINK_SYNTAX.finditer(content):
         target = match["target"]
         if target is not None:
@@ -108,7 +108,7 @@ def links(content, references):
             yield Link(target, content.count("\n", 0, match.start()) + 1, bool(match["image"]))
     for match in AUTOLINK.finditer(content):
         yield Link(match[1], content.count("\n", 0, match.start()) + 1)
-    yield from balises.links
+    yield from tags.links
 
 
 def headings(content):

@@ -108,11 +108,15 @@ class DocumentationTests(unittest.TestCase):
                 self.assert_rejected(message)
 
     def test_requires_valid_link_to_proof(self):
-        for proof in ("", "Témoignage", "[Rapport](absent.md)", "[Dossier](preuves/)", "[Ancre](#absente)"):
+        for proof in (
+            "", "Témoignage", "[Rapport](absent.md)", "[Dossier](preuves/)", "[Ancre](#absente)",
+            "`[Guide](guide.md)`",
+        ):
             with self.subTest(proof=proof):
                 self.write(PRODUCT, HEADER + row(status="livré", proof=proof))
                 self.assert_rejected("preuve liée valide requise")
-        self.write(PRODUCT, HEADER + row(status="livré", proof="[Rapport](preuves/rapport%20%28essai%29.md)"))
+        proof = "[Rapport](preuves/rapport%20%28essai%29.md)"
+        self.write(PRODUCT, HEADER + row(status="livré", proof=proof))
         result = self.run_check()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
