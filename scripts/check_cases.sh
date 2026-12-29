@@ -12,6 +12,11 @@ fi
 export CARGO_NET_OFFLINE=${CARGO_NET_OFFLINE-true}
 cargo_profile="${CARGO_PROFILE:-dev}"
 xtask=(cargo run --quiet --locked --profile "$cargo_profile" -p xtask --)
+# Keep the workspace feature graph used by cargo test and scientific smoke.
+if [[ $cargo_profile == ci ]]; then
+    cargo build --quiet --locked --profile ci --workspace --bins
+    xtask=("${CARGO_TARGET_DIR:-target}/ci/xtask")
+fi
 "${xtask[@]}" check
 "${xtask[@]}" matrix --check
 if [[ ${1-} == --tests ]]; then

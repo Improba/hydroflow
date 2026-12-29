@@ -45,7 +45,7 @@ impl Setup<'_> {
             .ok_or_else(|| format!("missing finite setup parameter {key}"))
     }
 
-    fn count(&self, key: &str) -> Result<usize, String> {
+    pub(super) fn count(&self, key: &str) -> Result<usize, String> {
         self.0
             .get(key)
             .and_then(toml::Value::as_integer)
@@ -98,6 +98,7 @@ fn grid(
         qy: Vec::with_capacity(count),
         stop,
         manning: None,
+        boundaries: None,
     };
     for j in 0..ny {
         for i in 0..nx {

@@ -1,4 +1,4 @@
-//! Evaluate each face once, including both mirror walls.
+//! Evaluate each face once, sharing a single flux across each periodic seam.
 
 use super::{
     flux::{Face, Flux, flux},
@@ -6,6 +6,7 @@ use super::{
     state::{Axis, Grid, State},
 };
 use crate::Real;
+use hydroflow_model::hydraulic::Boundary;
 
 pub(super) struct Sweep {
     axis: Axis,
@@ -33,7 +34,7 @@ impl Sweep {
         })
     }
 
-    fn store(&mut self, f: usize, flux: Flux) {
+    pub fn store(&mut self, f: usize, flux: Flux) {
         self.mass[f] = flux.mass;
         self.normal_left[f] = flux.normal_left;
         self.normal_right[f] = flux.normal_right;
@@ -48,11 +49,15 @@ impl Sweep {
         dry_depth: Real,
     ) -> Result<(), String> {
         let axis = self.axis;
-        for i in grid.blocks().flatten() {
+        if grid.repeated == Some(axis) && axis.positive_zero_normals(grid, state) {
+            return self.still_transverse(grid, state, gravity, dry_depth);
+        }
+        let [low, high] = grid.sides(axis);
+        for i in grid.face_cells(axis) {
             let (pos, len, stride) = grid.line(i, axis);
             let [lo, hi] = grid.faces(i, axis);
             let here = state.cell(i);
-            if pos == 0 {
+            if pos == 0 && matches!(low, Boundary::Wall) {
                 let wall = Face {
                     gravity,
                     dry_depth,
@@ -63,7 +68,11 @@ impl Sweep {
                 self.store(lo, flow);
             }
             let right = if pos + 1 == len {
-                here.mirror(axis)
+                match high {
+                    Boundary::Wall => here.mirror(axis),
+                    Boundary::Periodic { .. } => state.cell(i - pos * stride),
+                    _ => continue, // Physical open flux already set before the CFL scan.
+                }
             } else {
                 state.cell(i + stride)
             };
@@ -76,8 +85,94 @@ impl Sweep {
                 format!("{why} at high {axis:?} face, cell {i}: {face:?}, {here:?}, {right:?}")
             })?;
             self.store(hi, flow);
+            if pos + 1 == len && matches!(high, Boundary::Periodic { .. }) {
+                self.store(grid.faces(i - pos * stride, axis)[0], flow);
+            }
         }
         Ok(())
+    }
+
+    /// One actual HLLC solve per position for three bit-equivalent stencils.
+    /// The low wall is first in the ordinary sweep, preserving error context.
+    ///
+    /// Equal beds give dz = db = +0. Both reconstructed depths equal h.
+    /// At zero depth all three take the same emergent-step branch. Inactive
+    /// layers use zero velocities, including after reflection. Otherwise
+    /// the low wall, interior and high wall have normal discharges
+    /// (-0,+0), (+0,+0), (+0,-0) respectively, with speeds (-c,+c).
+    /// In each case sr*qL - sl*qR = +0. Adding sl*sr*(h-h) leaves +0.
+    /// Thus all three carry the same signed tangential flux (+0)*v.
+    ///
+    /// The normal momentum flux on either side is (+0) + pressure.
+    /// Its HLL numerator before the jump is positive or +0, so adding
+    /// the signed zero from sl*sr*(qR-qL) has the same bits in all three.
+    /// Both bed corrections use identical operands. Any failed trace,
+    /// overflow or nonfinite flux occurs in the low-wall solve too.
+    /// Negative zero in the interior would invalidate the mass argument.
+    fn still_transverse(
+        &mut self,
+        grid: &Grid,
+        state: &State,
+        gravity: Real,
+        dry_depth: Real,
+    ) -> Result<(), String> {
+        let axis = self.axis;
+        let face = Face {
+            gravity,
+            dry_depth,
+            bed: BedStep::default(),
+        };
+        let (_, len, stride) = grid.line(0, axis);
+        let offset = (len - 1) * stride;
+        for i in grid.representative_blocks().flatten() {
+            let here = state.cell(i);
+            let flow = flux::<true>(face, here.mirror(axis), here, axis)
+                .map_err(|why| format!("{why} at {axis:?} wall, cell {i}: {here:?}"))?;
+            let [low, inside] = grid.faces(i, axis);
+            self.store(low, flow);
+            self.store(inside, flow);
+            self.store(grid.faces(i + offset, axis)[1], flow);
+        }
+        Ok(())
+    }
+
+    /// Check both walls against the interior flux, including each side's normal
+    /// momentum and the signed mass flux used by the outflow budget.
+    fn identical_wall_fluxes(&self, grid: &Grid) -> bool {
+        debug_assert_eq!(grid.repeated, Some(self.axis));
+        let (_, len, stride) = grid.line(0, self.axis);
+        let offset = (len - 1) * stride;
+        for i in grid.representative_blocks().flatten() {
+            let [low, inside] = grid.faces(i, self.axis);
+            let high = grid.faces(i + offset, self.axis)[1];
+            for values in [
+                &self.mass,
+                &self.normal_left,
+                &self.normal_right,
+                &self.tangent,
+            ] {
+                let bits = values[inside].to_bits();
+                if values[low].to_bits() != bits || values[high].to_bits() != bits {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+
+    /// On a mismatch retain both transverse walls and expand only the
+    /// faces whose HLLC or open boundary stencils were identical.
+    fn expand(&mut self, grid: &Grid, repeated: Axis) {
+        let width = grid.nx + usize::from(self.axis == Axis::X);
+        let margin = usize::from(self.axis == repeated);
+        for field in [
+            &mut self.mass,
+            &mut self.normal_left,
+            &mut self.normal_right,
+            &mut self.tangent,
+        ] {
+            repeated.copy_lines(field, width, margin);
+        }
     }
 
     pub fn balance(&self, grid: &Grid, i: usize) -> Balance {
@@ -89,6 +184,23 @@ impl Sweep {
             tangent: self.tangent[hi] - self.tangent[lo],
         }
     }
+}
+
+/// Retain representative updates only when every flux agrees. On
+/// fallback, restore the full budget loop and return the axis for a
+/// fresh symmetry check before applying Manning.
+pub(super) fn prepare_update(grid: &mut Grid, x: &mut Sweep, y: &mut Sweep) -> Option<Axis> {
+    let repeated = grid.repeated?;
+    let transverse = match repeated {
+        Axis::X => &*x,
+        Axis::Y => &*y,
+    };
+    if transverse.identical_wall_fluxes(grid) {
+        return None;
+    }
+    x.expand(grid, repeated);
+    y.expand(grid, repeated);
+    grid.repeated.take()
 }
 
 #[derive(Debug)]

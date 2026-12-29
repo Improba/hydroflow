@@ -1,5 +1,7 @@
 //! Input contract for single-threaded hydraulic verification.
 
+mod boundary;
+
 use std::fmt;
 
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
@@ -7,10 +9,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::contract::{ContractError, Finite, Positive, Version1, present};
 
+pub use boundary::{Boundaries, Boundary, Interpolation, Sample, Signal};
+
 /// Maximum number of updates in a hydraulic verification run.
 pub const MAX_STEPS: u64 = 100_000;
 
-/// Fully specified initial state on a rectangular Cartesian grid with mirror walls.
+/// Initial state and boundary conditions on a rectangular Cartesian grid.
 ///
 /// Each field array is row-major from the southwest, with x increasing first.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -59,6 +63,14 @@ pub struct HydraulicStudy {
     )]
     #[schemars(with = "Manning")]
     pub manning: Option<Manning>,
+    /// Boundary conditions by grid side. Omit for four mirror walls.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "Boundaries")]
+    pub boundaries: Option<Boundaries>,
     pub stop: Stop,
 }
 
@@ -199,6 +211,9 @@ impl HydraulicStudy {
         }
         if let Some(manning) = &self.manning {
             manning.validate(cells)?;
+        }
+        if let Some(boundaries) = &self.boundaries {
+            boundaries.validate(self)?;
         }
         Ok(cells)
     }

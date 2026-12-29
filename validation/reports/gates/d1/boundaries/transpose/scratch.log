@@ -1,0 +1,48 @@
+    Finished `ci` profile [unoptimized] target(s) in 7.43s
+Smoke scratch: /dev/shm
+xtask check : 33 cas contrôlé(s), aucune erreur
+Smoke workers: 2
+a07-bosse-ressaut pass (7.248 s)
+a07-bosse-fluviale pass (8.845 s)
+a07-bosse-transcritique pass (1.720 s)
+a05-rupture-fond-mouille pass (0.068 s)
+a05-rupture-fond-mouille-invariants pass (0.065 s)
+a06-rupture-fond-sec pass (0.064 s)
+a06-rupture-fond-sec-invariants pass (0.064 s)
+a10-mise-au-repos pass (0.003 s)
+a10-mise-au-repos-invariants pass (0.003 s)
+a08-canal-frottement-ressaut pass (3.846 s)
+a01-lac-au-repos-immerge pass (0.276 s)
+a02-lac-au-repos-ile pass (0.298 s)
+a04-symetries pass (0.365 s)
+a09-ecoulement-uniforme pass (0.012 s)
+a03-conservation-volume pass (0.905 s)
+a12-onde-simple pass (0.301 s)
+l10-manufactured-vortex pass (0.069 s)
+a11-thacker-plan pass (0.848 s)
+a11-thacker-plan-invariants pass (0.005 s)
+19 cases, 19 ready, 19 passed, 0 skipped, 0 failed, 0 execution errors. Report validation/reports/smoke.json
+Scientific run: 12.973 s elapsed, 22.344 s user CPU, 3.004 s system CPU
+xtask check : 33 cas contrôlé(s), aucune erreur
+19 cases, 19 ready, 0 passed, 0 skipped, 19 failed, 0 execution errors. Report validation/reports/control/smoke.json
+a01-lac-au-repos-immerge: CLI with writes 0.227 s, trace verification 0.041 s
+a02-lac-au-repos-ile: CLI with writes 0.243 s, trace verification 0.046 s
+a03-conservation-volume: CLI with writes 0.817 s, trace verification 0.077 s
+a04-symetries: CLI with writes 0.311 s, trace verification 0.042 s
+a05-rupture-fond-mouille: CLI with writes 0.048 s, trace verification 0.014 s
+a05-rupture-fond-mouille-invariants: CLI with writes 0.046 s, trace verification 0.016 s
+a06-rupture-fond-sec: CLI with writes 0.042 s, trace verification 0.018 s
+a06-rupture-fond-sec-invariants: CLI with writes 0.042 s, trace verification 0.019 s
+a07-bosse-fluviale: CLI with writes 6.503 s, trace verification 2.113 s
+a07-bosse-ressaut: CLI with writes 5.349 s, trace verification 1.737 s
+a07-bosse-transcritique: CLI with writes 1.263 s, trace verification 0.412 s
+a08-canal-frottement-ressaut: CLI with writes 2.942 s, trace verification 0.806 s
+a09-ecoulement-uniforme: CLI with writes 0.009 s, trace verification 0.001 s
+a10-mise-au-repos: CLI with writes 0.003 s, trace verification 0.000 s
+a10-mise-au-repos-invariants: CLI with writes 0.002 s, trace verification 0.000 s
+a11-thacker-plan: CLI with writes 0.725 s, trace verification 0.096 s
+a11-thacker-plan-invariants: CLI with writes 0.725 s, trace verification 0.096 s
+a12-onde-simple: CLI with writes 0.211 s, trace verification 0.064 s
+l10-manufactured-vortex: CLI with writes 0.048 s, trace verification 0.004 s
+Verified the rejection of 19 synthetic controls, separate from physics.
+wall_s 13.693814379977994

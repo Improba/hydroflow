@@ -2,6 +2,7 @@ use super::{decode as decode_with_cap, *};
 use crate::execution::{sha256, wet::invariants::AllSteps};
 
 const SUMMARY: Summary = Summary {
+    boundary_balance: None,
     steps: 2,
     elapsed_s: 0.75,
 };
@@ -36,6 +37,7 @@ fn study(stop: Stop) -> HydraulicStudy {
         qy: vec![0.0; CELLS],
         stop,
         manning: None,
+        boundaries: None,
     }
 }
 

@@ -2,6 +2,7 @@
 
 mod archive;
 mod control;
+pub mod smoke;
 mod wet;
 
 use crate::fields::{hex, valid_capability};
@@ -293,8 +294,10 @@ impl Scratch {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
             .as_nanos();
+        static SERIAL: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let serial = SERIAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let dir = temp.join(format!(
-            "hydroflow-validation-{}-{tick}",
+            "hydroflow-validation-{}-{tick}-{serial}",
             std::process::id()
         ));
         builder.create(&dir)?;

@@ -2,7 +2,7 @@
   "$id": "urn:study-contract:hydraulic-study:1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "HydraulicStudy",
-  "description": "Fully specified initial state on a rectangular Cartesian grid with mirror walls.\n\nEach field array is row-major from the southwest, with x increasing first.",
+  "description": "Initial state and boundary conditions on a rectangular Cartesian grid.\n\nEach field array is row-major from the southwest, with x increasing first.",
   "type": "object",
   "properties": {
     "bed": {
@@ -12,6 +12,10 @@
         "$ref": "#/$defs/Finite"
       },
       "minItems": 1
+    },
+    "boundaries": {
+      "description": "Boundary conditions by grid side. Omit for four mirror walls.",
+      "$ref": "#/$defs/Boundaries"
     },
     "cfl": {
       "description": "Courant number, strictly between zero and one.",
@@ -101,10 +105,176 @@
     "stop"
   ],
   "$defs": {
+    "Boundaries": {
+      "description": "Conditions that apply along each full side of the grid.",
+      "type": "object",
+      "properties": {
+        "east": {
+          "$ref": "#/$defs/Boundary"
+        },
+        "north": {
+          "$ref": "#/$defs/Boundary"
+        },
+        "south": {
+          "$ref": "#/$defs/Boundary"
+        },
+        "west": {
+          "$ref": "#/$defs/Boundary"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "west",
+        "east",
+        "south",
+        "north"
+      ]
+    },
+    "Boundary": {
+      "description": "Boundary condition for one side of the grid.",
+      "oneOf": [
+        {
+          "description": "Mirror wall.",
+          "type": "string",
+          "const": "wall"
+        },
+        {
+          "description": "Free outflow with constant extrapolation of the interior state.",
+          "type": "string",
+          "const": "outflow"
+        },
+        {
+          "description": "Subcritical prescribed free-surface elevation in metres.",
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "object",
+              "properties": {
+                "stage_m": {
+                  "$ref": "#/$defs/Signal"
+                },
+                "tangent_m_s": {
+                  "$ref": "#/$defs/Signal",
+                  "default": {
+                    "constant": 0.0
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "stage_m"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "level"
+          ]
+        },
+        {
+          "description": "Subcritical inflow with positive discharge per unit width in m²/s.",
+          "type": "object",
+          "properties": {
+            "discharge": {
+              "type": "object",
+              "properties": {
+                "inflow_m2_s": {
+                  "$ref": "#/$defs/Signal"
+                },
+                "tangent_m_s": {
+                  "$ref": "#/$defs/Signal",
+                  "default": {
+                    "constant": 0.0
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "inflow_m2_s"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "discharge"
+          ]
+        },
+        {
+          "description": "Supercritical inflow with prescribed depth and discharge per unit width.",
+          "type": "object",
+          "properties": {
+            "supercritical_inflow": {
+              "type": "object",
+              "properties": {
+                "depth_m": {
+                  "$ref": "#/$defs/Signal"
+                },
+                "inflow_m2_s": {
+                  "$ref": "#/$defs/Signal"
+                },
+                "tangent_m_s": {
+                  "$ref": "#/$defs/Signal",
+                  "default": {
+                    "constant": 0.0
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "depth_m",
+                "inflow_m2_s"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "supercritical_inflow"
+          ]
+        },
+        {
+          "description": "Couple to the opposite side and add the given offset to its bed elevation.",
+          "type": "object",
+          "properties": {
+            "periodic": {
+              "type": "object",
+              "properties": {
+                "bed_offset_m": {
+                  "$ref": "#/$defs/Finite"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bed_offset_m"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "periodic"
+          ]
+        }
+      ]
+    },
     "Finite": {
       "type": "number",
       "maximum": 1.7976931348623157e+308,
       "minimum": -1.7976931348623157e+308
+    },
+    "Interpolation": {
+      "description": "Interpolation between time series knots. Both modes hold the final value.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "linear"
+          ]
+        },
+        {
+          "description": "Right-continuous hold of the most recent sample.",
+          "type": "string",
+          "const": "hold"
+        }
+      ]
     },
     "Manning": {
       "description": "Time-independent Manning roughness by cell.",
@@ -163,6 +333,72 @@
       "required": [
         "n",
         "source"
+      ]
+    },
+    "Sample": {
+      "description": "One time series knot.",
+      "type": "object",
+      "properties": {
+        "time_s": {
+          "type": "number",
+          "maximum": 1.7976931348623157e+308,
+          "minimum": 0
+        },
+        "value": {
+          "$ref": "#/$defs/Finite"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "time_s",
+        "value"
+      ]
+    },
+    "Signal": {
+      "description": "Constant or sampled boundary input in the units of its field.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "constant": {
+              "$ref": "#/$defs/Finite"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "constant"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "series": {
+              "type": "object",
+              "properties": {
+                "interpolation": {
+                  "$ref": "#/$defs/Interpolation"
+                },
+                "samples": {
+                  "description": "Ordered sample times, starting at zero.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Sample"
+                  },
+                  "minItems": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "interpolation",
+                "samples"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "series"
+          ]
+        }
       ]
     },
     "Stop": {

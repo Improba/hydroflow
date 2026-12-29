@@ -134,10 +134,30 @@ A new key permits a cold check without evicting other runs. A cache miss
 never bypasses lint, policy or unit tests. Use an empty target directory
 to check compilation locally with `CARGO_TARGET_DIR=$(mktemp -d) scripts/ci.sh rust`.
 
-The CI profile optimizes the numerical kernel, `libm` and the independent
-`xtask` verifier. The latter decodes every state, including dense friction
+The CI profile optimizes the numerical kernel, `libm`, the trace writer,
+SHA-256 and the independent `xtask` verifier. The latter decodes every state, including dense friction
 runs, under the same smoke budget. The [shoreline timings](../validation/reports/gates/d1/shoreline/README.md)
-precede the verifier and math-library optimization.
+precede the verifier and math-library optimization. The Rust job compiles
+the verifier with the same input digest for the tests and smoke profile.
+Corpus and smoke reuse the workspace binary targets so Cargo keeps one
+dependency feature set throughout the job.
+The validation script still verifies both the executable digest binding and
+the live files before accepting a run.
+
+Full scientific `smoke` runs schedule up to four independent cases at once.
+Longer strips start first using a size estimate from the study setup.
+The [timing replay](../validation/reports/gates/d1/boundaries/transpose/README.md)
+covers the CI build with the optimized observer and step loop.
+Each hydraulic study still has one solver thread and its own temporary
+directory. Paired checks stay together on the same worker. The report
+preserves corpus order. Case durations overlap, so use elapsed wall time
+for the budget. The other scientific profiles and the negative control
+remain sequential. Allow up to 4 GiB of temporary space for concurrent
+traces, in addition to the build files.
+On GitHub the wrapper uses a private directory under `/dev/shm` if
+there is space for the maximum concurrent traces and a 128 MiB margin.
+Otherwise it uses the usual temporary area. Only disposable scratch
+files use this location. Reports remain in `validation/reports/`.
 
 The `front` job starts without a restored npm cache. It runs a locked installation,
 checks generated types against OpenAPI, type-checks the TypeScript sources including React TSX,

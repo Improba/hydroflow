@@ -291,3 +291,18 @@ fn un_binaire_perime_est_refuse_apres_modification_antidatee() {
         );
     }
 }
+
+#[test]
+fn ci_and_scientific_runs_compile_the_same_verified_inputs() {
+    let sandbox = Sandbox::new();
+    let cargo_log = sandbox.fake_cargo(0);
+    let digest = sandbox.here(&["--build-inputs-sha256"], &[]);
+    assert_eq!(digest.code, 0, "{}", digest.stderr);
+    assert!(!cargo_log.exists());
+    assert_eq!(digest.stdout.trim().len(), 64);
+    assert_eq!(sandbox.here(&["--list"], &[]).code, 0);
+    assert_eq!(
+        digest.stdout,
+        fs::read_to_string(sandbox.dir.join("cargo.sha")).unwrap()
+    );
+}

@@ -5,13 +5,13 @@
 | Model | Hydrostatic shallow-water flow with a free surface in two horizontal dimensions |
 | Product scope | F-2D-001 to F-2D-003, F-QUA-003 and F-QUA-004 ([product reference](../../PRODUCT.md)) |
 | Numerical scheme | [ADR 0010](../../architecture/adr/0010-schema-2d.md) |
-| Status | D1 reference implementation with moving shorelines and zonal friction. The full R0 specification below includes later stages. |
+| Status | D1 reference implementation with moving shorelines, zonal friction and prescribed boundaries. The full R0 specification below includes later stages. |
 | Related documents | [Limits](../limits.md), [validation matrix](../validation.md) and [protocol](../protocol.md) |
 
 The [bibliography](../bibliography.md) records the source and status of claims from the literature.
 
 The [verification input](../../contracts/hydraulic-study.md) currently covers
-nonnegative depth, optional zonal Manning friction, mirror walls,
+nonnegative depth, optional zonal Manning friction, walls, open and periodic boundaries,
 first-order HLLC and one CPU thread. HLL is a flux control. See the
 [determinism rules](../../architecture/adr/determinism.md). Changing the view
 has no effect on the hydrostatic reference for [adaptive physics](../precision-adaptable.md).
@@ -234,6 +234,12 @@ For imposed inflow, the scalar function increases strictly from negative to posi
 
 Free outflow can copy an interior state even under backflow, including its tangential velocity. Flag backflow from the first return and report its inflow volume. This constant extrapolation can represent uniform Manning decay. An actual external inflow requires its own data. For an imposed inflow, including incoming flow under prescribed stage, exterior tangential velocity defaults to zero and remains visible and configurable.
 
+Use constant values or a time series starting at zero. Linear interpolation
+and right-continuous holds both preserve the last value after the final
+sample. Shorten steps at every knot to evaluate the next interval with
+the correct data. Each side has one prescription across its full width.
+The tangential direction is the positive grid axis along the side.
+
 ### 6.2. Open-face flux and slope source
 
 Assign the prescribed mass flux directly as `f = -q_b`, including at a supercritical inlet. Multiplying `h_b un_b` can lose a bit. Other open faces use `f = h_b un_b`. Use the same `f` in the physical face flux and diagnostics. The [ghost-state witness](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/resultats.txt) shows that HLLC with a prescribed-discharge ghost state can return a different mass flux.
@@ -250,6 +256,19 @@ The project term `g h_i s` extrapolates the limited surface rise of section 5.2 
 - At rest, a wet neighbor gives `(h_i - h_j) + d = 0`. A dry neighbor next to a wet interior cell gives `d <= 0`. A dry interior cell gives `h_i s = 0`. The correction therefore vanishes at lake rest including a shoreline. The trace must preserve that rest state.
 - At uniform active depth on a plane, `s = max(0,d)`. For the corresponding extended interior face `db = 0`, both reconstructed depths equal `h_i` and `DbG = 0` in the outward frame, giving the same correction. If the boundary traces reproduce the state, the plane slope is therefore recovered at the ends of any row with at least two cells. With `g h S = g n² q²/h^(7/3)` for longitudinal downhill flow on slope `S`, the implicit Manning step restores the initial discharge for any admissible step.
 - For other profiles the one-sided closure is approximate. The [boundary trials](../../../validation/reports/gates/r0/schema-2d/bords-et-positivite/essais.md) compare it with omission of the correction, which loses the uniform-flow equilibrium, and a slope-only correction, which loses lake rest. Transient stability remains unproven by these trials.
+
+The [boundary checks](../../../validation/reports/gates/d1/boundaries/README.md)
+cover both orientations, all three bump regimes, friction, a steep bed
+and the shifted periodic seam. When bed, roughness and the complete
+state repeat bitwise along a wall-bounded axis, the CPU solver can reuse
+identical face evaluations. If every transverse discharge is positive
+zero, [one wall evaluation](../../../validation/reports/gates/d1/boundaries/transpose/README.md)
+also supplies the opposite wall and the interior across that axis.
+Otherwise the walls are evaluated separately. Every open face is always
+evaluated individually. The [budget guard](../../../validation/reports/gates/d1/boundaries/replay/README.md)
+shares equal updates only after all four flux components agree bitwise
+between both walls and the transverse interior. Otherwise the solver
+checks each budget separately and rechecks symmetry after the update.
 
 ## 7. Diagnostics
 

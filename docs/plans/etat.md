@@ -11,6 +11,8 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 The [wet-bed checks](../../validation/reports/gates/d1/wet-bed/README.md) cover six cases.
 The [shoreline checks](../../validation/reports/gates/d1/shoreline/README.md) extend coverage to dry fronts and oscillating basins.
 The [friction checks](../../validation/reports/gates/d1/friction/README.md) cover the water column and all 200 random beds.
+The [open and periodic boundary checks](../../validation/reports/gates/d1/boundaries/README.md)
+cover all 19 smoke cases.
 At D1 closeout, revisit [adaptive accuracy](../science/precision-adaptable.md)
 under Q12 using the paired D1-9 outputs. Keep the 2D reference separate
 from display choices and record which vertical effects remain unverified.
@@ -25,8 +27,8 @@ See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 | D1-1 | Connect the existing runner, add the stub control and start measurements | D0 and section 3 entry conditions | complete | [#37](https://github.com/Improba/hydroflow/pull/37) |
 | D1-2 | Implement the wet-bed single-threaded kernel and study schema | D1-1 | complete | [#39](https://github.com/Improba/hydroflow/pull/39) |
 | D1-3 | Add dry-front handling, positivity checks and sensitivity evidence | D1-2 | complete | [#40](https://github.com/Improba/hydroflow/pull/40) |
-| D1-4 | Add closed-form Manning friction and zonal input | D1-3 | in progress | `feat/lot/rough` |
-| D1-5 | Add boundary regimes, time series and periodic verification | D1-4 | pending | |
+| D1-4 | Add closed-form Manning friction and zonal input | D1-3 | complete | [#41](https://github.com/Improba/hydroflow/pull/41) |
+| D1-5 | Add boundary regimes, time series and periodic verification | D1-4 | in progress | `feat/lot/edges` |
 | D1-6 | Add checkpoint/restart, runtime limit and diagnostics | D1-5 | pending | |
 | D1-7 | Parallelise and verify bitwise identity across core counts | D1-6 | pending | |
 | D1-8 | Connect the CLI, API and MCP to the shared model | D1-6, with final core-count integration after D1-7 | pending | |

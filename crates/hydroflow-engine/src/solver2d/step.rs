@@ -13,10 +13,12 @@ pub(super) fn cfl_step(
     gravity: Real,
     cfl: Real,
     dry_depth: Real,
+    trace_max: [Real; 2],
 ) -> Result<Option<Real>, String> {
     // Mirroring only changes signs, so wall traces add no larger speeds.
-    let (mut ax, mut ay) = (0.0 as Real, 0.0 as Real);
-    for block in grid.blocks() {
+    let [mut ax, mut ay] = trace_max;
+    // Maxima of repeated finite, nonnegative speeds are idempotent.
+    for block in grid.representative_blocks() {
         let (mut bx, mut by) = (0.0 as Real, 0.0 as Real);
         for i in block {
             let cell = state.cell(i);
@@ -59,7 +61,9 @@ pub(super) fn advance(
             "unrepresentable step ratios dt/dx={cx}, dt/dy={cy}"
         ));
     }
-    for i in grid.blocks().flatten() {
+    // A repeated stencil has bit-identical old state and both pairs
+    // of face inputs. Its outflow, dry check and update are identical too.
+    for i in grid.representative_blocks().flatten() {
         let a = x.balance(grid, i);
         let b = y.balance(grid, i);
         let cell = old.cell(i);

@@ -31,6 +31,16 @@ Each draw starts its own trajectory. Neither invariant test can establish
 that discharge decays at the right rate. A separate [CLI control](../../crates/hydroflow-cli/tests/verification/mod.rs)
 checks the implicit momentum balance against the same step without friction.
 
+A07 and A08 reach their registered stop time without intermediate stops.
+The [analytical bed](../../validation/reports/gates/d1/channel-bed/README.md)
+supplies A08 center elevations separately from cell-averaged depths.
+A09 checks velocity through the two end cells. A10 checks discharge at
+the end and sign reversals across all records, including intermediate zeros.
+L03 compares five resolutions. L04 checks the shifted seam against the
+implicit scalar recurrence using the elapsed time between successive records.
+Each strip runs along both axes. Preserve the observed boundary volumes
+and first warning times. A free outlet can admit return flow.
+
 A11 and L02 each share one trajectory per basin between the accuracy and
 invariant checks. L02 advances between successive tenth-period ticks using
 the same autonomous wall problem, restarting the interval clock at zero and

@@ -8,21 +8,35 @@ hydraulic interpretation.
 
 `target/ci/hydroflow capabilities` prints the identifiers supported by this
 engine build without creating a run. The response is
-`{"capabilities":["dummy","swe-2d","bc-wall","wet-dry","manning"]}`. `dummy` identifies the
-synthetic model. `swe-2d`, `bc-wall`, `wet-dry` and `manning` identify the 2D verifier
-with mirror walls, moving shorelines and optional zonal bed friction.
+
+```json
+{"capabilities":["dummy","swe-2d","bc-wall","wet-dry","manning","bc-discharge","bc-level","bc-supercritical-inflow","bc-outflow","bc-periodic"]}
+```
+
+`dummy` identifies the synthetic model. `swe-2d` identifies the depth-averaged
+solver with moving shorelines and optional zonal friction. The `bc-` entries
+describe wall, inflow, stage, free outflow and shifted periodic boundaries.
 A validation case that requires an unavailable capability cannot pass.
 
 ## Record a hydraulic verification trace
 
 The internal command `hydroflow verify-2d STUDY_JSON OUTPUT_DIR` runs the
-single-threaded, first-order shallow-water solver with reflective walls and optional
-Manning friction. It reads a [version 1 hydraulic study](../contracts/hydraulic-study.md).
+single-threaded, first-order shallow-water solver with configurable boundaries
+and optional Manning friction. It reads a [version 1 hydraulic study](../contracts/hydraulic-study.md).
 Omit `manning` for frictionless flow. Otherwise supply the default
 coefficient, its source and any overrides. Retain the study with the
 trace to preserve the zone map and sources.
 The output directory must be new and its parent must exist. On success it
 contains `trace.bin`.
+
+If the study supplies `boundaries`, the summary also includes `boundary_balance`.
+Read `inflow_m3` and `outflow_m3` as positive gross volumes. `backflow_m3`
+is the part of inflow entering through free outlets. Do not count it twice.
+The optional events `first_backflow_s` and `first_approximate_outflow_s`
+give the start time of the first affected step, or `null` if none.
+Free outflow under subcritical or critical conditions uses an approximate
+extrapolation. A specified boundary outside its admitted flow regime
+stops the calculation and leaves no published trace.
 
 The trace has no header. Each record contains a little-endian `u64` step
 index, a little-endian binary64 elapsed time in seconds, then the `h`, `qx`
@@ -106,7 +120,7 @@ publishes a failed, cancelled or interrupted manifest still prints it.
 | Command | JSON result |
 |---|---|
 | `validate FILE` | Validated version 1 [study object](../contracts/study.schema.json) |
-| `verify-2d STUDY_JSON OUTPUT_DIR` | Object with integer `steps` and numeric `elapsed_s` for the final update |
+| `verify-2d STUDY_JSON OUTPUT_DIR` | Object with integer `steps` and numeric `elapsed_s` for the final update, plus `boundary_balance` when boundaries are specified |
 | `run FILE` | Terminal version 1 [run manifest](../contracts/manifest.schema.json) |
 | `inspect ID` | Current version 1 [run manifest](../contracts/manifest.schema.json) |
 | `list` | Array of run manifests, newest queued timestamp first and descending ID for ties |
