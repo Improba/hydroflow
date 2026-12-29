@@ -1,0 +1,686 @@
+{
+ "baseline_exit": 0,
+ "hypothetical_exit": 1,
+ "classes": {
+  "convergence-order/non-negotiable": 3,
+  "error-level/non-negotiable": 5,
+  "error-level/pre-registered": 8,
+  "exact-invariant/non-negotiable": 8,
+  "measurement/pre-registered": 4
+ },
+ "cases": {
+  "a01-lac-au-repos-immerge": {
+   "sha256": "fb982718277eef360474cde2f099771d0378252dbecc679df1da28b6fea839ed",
+   "family": "exact-invariant",
+   "case_class": "non-negotiable",
+   "missing_order1": [],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    0
+   ]
+  },
+  "a02-lac-au-repos-ile": {
+   "sha256": "effe720a831737186b329ce32e6588bb0321466f4bd28c43c5e629582c2202ba",
+   "family": "exact-invariant",
+   "case_class": "non-negotiable",
+   "missing_order1": [],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    0
+   ]
+  },
+  "a03-conservation-volume": {
+   "sha256": "852fc072dca698ca7563231d88d5391a8156fe7d35bcaf0abff92cf8d4e3d767",
+   "family": "exact-invariant",
+   "case_class": "non-negotiable",
+   "missing_order1": [],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    0
+   ]
+  },
+  "a04-symetries": {
+   "sha256": "3f0c5cba780d7075a4e01eada81686a8038348286b0ead631c9647adb538ee62",
+   "family": "exact-invariant",
+   "case_class": "non-negotiable",
+   "missing_order1": [],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    0
+   ]
+  },
+  "a05-rupture-fond-mouille": {
+   "sha256": "5c2b1092fe447108c6186b2fabbf9a4584e0d2e50de6a7ef8b45754b58acb333",
+   "family": "error-level",
+   "case_class": "non-negotiable",
+   "missing_order1": [
+    "l1-depth",
+    "l1-discharge",
+    "transposition"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    1,
+    2,
+    3,
+    0
+   ]
+  },
+  "a06-rupture-fond-sec": {
+   "sha256": "678df48b11bbd64f7b60b0a866463d08fa3dbf089b671108b888be5cfd01aaaf",
+   "family": "error-level",
+   "case_class": "non-negotiable",
+   "missing_order1": [
+    "l1-depth",
+    "l1-discharge",
+    "min-depth",
+    "transposition"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    1,
+    2,
+    4,
+    3,
+    0
+   ]
+  },
+  "a07-bosse-fluviale": {
+   "sha256": "7e4a930e0bea45f399c2002feb5bf27c0c6563e37ac3f79cffd80e8a84ecc86b",
+   "family": "error-level",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "l1-depth",
+    "max-discharge-deviation"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    1,
+    5,
+    0
+   ]
+  },
+  "a07-bosse-ressaut": {
+   "sha256": "d938b85b33c5da2ce7de4389cf4613cc9eefd9bae4cc9940125dba51a45f11f4",
+   "family": "error-level",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "l1-depth",
+    "jump-position"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    1,
+    6,
+    0
+   ]
+  },
+  "a07-bosse-transcritique": {
+   "sha256": "b55d8d8bffa945ada44bcabb672763d9b600cecc5486d0a290ac9c842e4edc75",
+   "family": "error-level",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "l1-depth",
+    "max-discharge-deviation",
+    "outlet-froude"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    1,
+    5,
+    7,
+    0
+   ]
+  },
+  "a08-canal-frottement-ressaut": {
+   "sha256": "a4d709af47ca1bd917528d5b0d00aa811304cb5d70f38ec2a55615898e5fbb86",
+   "family": "error-level",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "l1-depth",
+    "jump-position"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    1,
+    6,
+    0
+   ]
+  },
+  "a09-ecoulement-uniforme": {
+   "sha256": "38ce4f1321702ede5ee13fffeaafaf89b61c7670dc4aaeeaccfc000462c99d4c",
+   "family": "exact-invariant",
+   "case_class": "non-negotiable",
+   "missing_order1": [],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    0
+   ]
+  },
+  "a10-mise-au-repos": {
+   "sha256": "2de31fe22e9d8a571a8d1632bdecfe2aca2a217c854066b5b94a80a50d176cf6",
+   "family": "error-level",
+   "case_class": "non-negotiable",
+   "missing_order1": [
+    "discharge-relative-error",
+    "sign-changes"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    8,
+    9,
+    0
+   ]
+  },
+  "a11-thacker-plan": {
+   "sha256": "00d7dbf5c5d02971a502a1a8cbee6a4f54a58108eb5001b7a335255f93f06782",
+   "family": "error-level",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "l1-depth",
+    "l1-discharge-x",
+    "l1-discharge-y",
+    "volume-drift",
+    "min-depth"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    1,
+    10,
+    11,
+    12,
+    4,
+    0
+   ]
+  },
+  "a12-onde-simple": {
+   "sha256": "bb1a815b8eccaab30f8d46892b14691c9d4e42e17d5d17629b6dec64f1271a92",
+   "family": "convergence-order",
+   "case_class": "non-negotiable",
+   "missing_order1": [
+    "order-depth"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    13,
+    14,
+    0
+   ]
+  },
+  "l01-convergence-ruptures": {
+   "sha256": "8378343bc526a914bc9becac62339e4ed5ae3b29d4542b604098461073fa0969",
+   "family": "convergence-order",
+   "case_class": "non-negotiable",
+   "missing_order1": [
+    "order-depth-stoker",
+    "order-depth-ritter"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    15,
+    16,
+    14,
+    0
+   ]
+  },
+  "l02-thacker-dix-periodes": {
+   "sha256": "4d6da6b56e027415aaa9688252e6320d831e89c16c082e68a50ad1bda0c051ea",
+   "family": "error-level",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "l1-depth-planar",
+    "volume-drift-planar",
+    "l1-depth-radial",
+    "volume-drift-radial",
+    "amplitude-drift-planar",
+    "amplitude-drift-radial",
+    "total-variation-excess-planar",
+    "total-variation-excess-radial"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    0
+   ]
+  },
+  "l03-lame-mince-forte-pente": {
+   "sha256": "0e5853c434899f40c5b259acffb9f7a3d7e721db0653184d72b9a4d4ab508f50",
+   "family": "error-level",
+   "case_class": "non-negotiable",
+   "missing_order1": [
+    "l1-depth-50",
+    "l1-depth-100",
+    "l1-depth-200",
+    "l1-depth-400",
+    "l1-depth-800"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    0
+   ]
+  },
+  "l04-pente-uniforme-rapports": {
+   "sha256": "910bee09ea57bbe2a37750d8323ac3d4147fcba295ef7159bd973e229c7e4ffd",
+   "family": "error-level",
+   "case_class": "non-negotiable",
+   "missing_order1": [
+    "velocity-relative-error"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    31,
+    0
+   ]
+  },
+  "l05-fond-en-dents-de-scie": {
+   "sha256": "840c0e57e35884c49c9c08963eb9845ddffa8374e8695d68d55029ea380af1f4",
+   "family": "error-level",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "discharge-ratio-to-fine-grid-a05",
+    "discharge-ratio-to-fine-grid-a2"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    25,
+    32,
+    33,
+    0
+   ]
+  },
+  "l06-sensibilite-seuil-sec": {
+   "sha256": "95de94b4bce8628c37eea7668464add0e68e22a9d8bd5ed70b2bdf21ed420d7d",
+   "family": "error-level",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "ritter-l1-depth-spread",
+    "thacker-l1-depth-spread"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    34,
+    35,
+    0
+   ]
+  },
+  "l07-robustesse": {
+   "sha256": "d6a6fe306db10256a8db17c5d55f64d810dc488dd6c7b5f00f1ab8ca6007e33d",
+   "family": "exact-invariant",
+   "case_class": "non-negotiable",
+   "missing_order1": [
+    "min-depth",
+    "non-finite-count",
+    "volume-drift"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    4,
+    36,
+    12,
+    0
+   ]
+  },
+  "l08-identite-fils": {
+   "sha256": "5d00d660cc4fc30424c81f99cdd7a9db45ca28aef7ad4f1c1a6fba544778eeb0",
+   "family": "exact-invariant",
+   "case_class": "non-negotiable",
+   "missing_order1": [],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    0
+   ]
+  },
+  "l09-batiment-isole": {
+   "sha256": "fd54d8c5c3c28865d90621a55642f225727a45d401ae9e354b0ed10cd177c206",
+   "family": "exact-invariant",
+   "case_class": "non-negotiable",
+   "missing_order1": [],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    0
+   ]
+  },
+  "l10-manufactured-vortex": {
+   "sha256": "2b5e21fd7be1e2942402e43f1cacd8217a1157a65e28d99f5203d300d7fae1cc",
+   "family": "convergence-order",
+   "case_class": "non-negotiable",
+   "missing_order1": [
+    "order-depth",
+    "order-discharge-x",
+    "order-discharge-y"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    13,
+    37,
+    38,
+    14,
+    0
+   ]
+  },
+  "m01-ressauts-obstacle": {
+   "sha256": "8ddc9eebff6896eb6ab42408d7f18bba10866927bbba2eccd42a388592e13f85",
+   "family": "measurement",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "free-surface-and-jump"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    39,
+    0
+   ]
+  },
+  "m02-carrefours-urbains": {
+   "sha256": "dccb9f31e8b9c6501d0cb12a61fd2b846dbe2d6829662bb9fe159352490411e7",
+   "family": "measurement",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "depths-and-outflow-split"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    40,
+    41,
+    42,
+    0
+   ]
+  },
+  "m03-deversoirs": {
+   "sha256": "311489788a456ca2fda06bbce6e0b4ef2abb047f90b6c51409fa41129b05b804",
+   "family": "measurement",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "surface-at-points-w1-t1",
+    "surface-at-points-w1-t2",
+    "surface-at-points-w2-t1",
+    "surface-at-points-w2-t2",
+    "surface-at-points-w3-t1",
+    "surface-at-points-w3-t2",
+    "surface-at-points-w4-t1",
+    "surface-at-points-w4-t2",
+    "surface-at-points-w5-t1",
+    "surface-at-points-w5-t2",
+    "surface-at-points-w6-t1",
+    "surface-at-points-w6-t2",
+    "surface-at-points-w7-t1",
+    "surface-at-points-w7-t2",
+    "surface-at-points-w8-t1",
+    "surface-at-points-w8-t2",
+    "surface-at-points-w9-t1",
+    "surface-at-points-w9-t2"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    0
+   ]
+  },
+  "m04-malpasset": {
+   "sha256": "1569da8ba0b1df8f56cc27a91687ca2160f96ddd150a4e768b92c17d07fdb699",
+   "family": "measurement",
+   "case_class": "pre-registered",
+   "missing_order1": [
+    "transformer-delay-a-to-b",
+    "transformer-delay-a-to-c",
+    "high-water-mark-error"
+   ],
+   "covers": [
+    "format"
+   ],
+   "issues": [
+    79,
+    80,
+    81,
+    0
+   ]
+  }
+ },
+ "issue_dictionary": [
+  "champ `verification.covers` : un cas prêt est vérifié sur les quatre points, il manque reference, thresholds, parameters",
+  "metric « l1-depth » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « l1-discharge » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « transposition » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « min-depth » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « max-discharge-deviation » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « jump-position » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « outlet-froude » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « discharge-relative-error » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « sign-changes » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « l1-discharge-x » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « l1-discharge-y » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « volume-drift » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « order-depth » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "la famille convergence-order exige, pour un cas prêt, un seuil min order1 de base theory sur une métrique de type order",
+  "metric « order-depth-stoker » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « order-depth-ritter » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « l1-depth-planar » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « volume-drift-planar » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « l1-depth-radial » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « volume-drift-radial » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « amplitude-drift-planar » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « amplitude-drift-radial » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « total-variation-excess-planar » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « total-variation-excess-radial » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "champ `reference.files` vide : seule une référence exact de la famille exact-invariant peut n'avoir aucun fichier",
+  "metric « l1-depth-50 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « l1-depth-100 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « l1-depth-200 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « l1-depth-400 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « l1-depth-800 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « velocity-relative-error » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « discharge-ratio-to-fine-grid-a05 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « discharge-ratio-to-fine-grid-a2 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « ritter-l1-depth-spread » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « thacker-l1-depth-spread » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « non-finite-count » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « order-discharge-x » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « order-discharge-y » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « free-surface-and-jump » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "`reference.files[1]` : le jeu « liege-urban-zenodo-5254164 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[2]` : le jeu « liege-urban-zenodo-5254164 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "metric « depths-and-outflow-split » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "`reference.files[1]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[2]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[3]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[4]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[5]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[6]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[7]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[8]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[9]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[10]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[11]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[12]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[13]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[14]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[15]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[16]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[17]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "`reference.files[18]` : le jeu « vamonos-zenodo-5062775 » ne figure pas dans data/manifest.toml : corrigez l'identifiant",
+  "metric « surface-at-points-w1-t1 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w1-t2 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w2-t1 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w2-t2 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w3-t1 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w3-t2 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w4-t1 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w4-t2 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w5-t1 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w5-t2 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w6-t1 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w6-t2 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w7-t1 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w7-t2 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w8-t1 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w8-t2 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w9-t1 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « surface-at-points-w9-t2 » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « transformer-delay-a-to-b » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « transformer-delay-a-to-c » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique",
+  "metric « high-water-mark-error » : aucun seuil order1 ; un cas prêt exige au moins un seuil order1 justifié par métrique"
+ ],
+ "lock_messages": [
+  "validation/references/analytic/data/bump_subcritical_200.csv diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/friction_decay_8.csv diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/stoker_800.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/a03-conservation-volume/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/uniform_flow.py diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/ritter_800.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/l07-robustesse/case.toml diffère du verrou ou n'y figure pas",
+  "data/observations/malpasset/measurements.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/l06-sensibilite-seuil-sec/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/macdonald_jump_100_200.csv diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/simple_wave_800.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/a06-rupture-fond-sec/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/bump_transcritical_200.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/a11-thacker-plan/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/stoker_200.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/l10-manufactured-vortex/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/thacker_radial.py diffère du verrou ou n'y figure pas",
+  "validation/cases/a07-bosse-fluviale/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/a02-lac-au-repos-ile/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/a01-lac-au-repos-immerge/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/a12-onde-simple/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/l03-lame-mince-forte-pente/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/simple_wave.csv diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/ritter_1600.csv diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/ritter_3200.csv diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/uniform_flow_50.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/a10-mise-au-repos/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/m04-malpasset/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/simple_wave_200.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/a07-bosse-transcritique/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/l01-convergence-ruptures/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/m02-carrefours-urbains/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/ritter_200.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/m01-ressauts-obstacle/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/stoker_3200.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/a07-bosse-ressaut/case.toml diffère du verrou ou n'y figure pas",
+  "manifest:cordoba-jumps-zenodo-10581318/data/cordoba-jumps-zenodo-10581318/SCIDATA2024_SteadyExps_1_to_8_data.xlsx diffère du verrou ou n'y figure pas",
+  "validation/cases/a08-canal-frottement-ressaut/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/bump_shock_200.csv diffère du verrou ou n'y figure pas",
+  "validation/references/requirements.txt diffère du verrou ou n'y figure pas",
+  "validation/cases/m03-deversoirs/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/l04-pente-uniforme-rapports/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/a05-rupture-fond-mouille/case.toml diffère du verrou ou n'y figure pas",
+  "validation/reports/gates/r0/manufactured/balance.py diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/ritter.csv diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/stoker.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/l02-thacker-dix-periodes/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/thacker_planar.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/l08-identite-fils/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/a04-symetries/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/l05-fond-en-dents-de-scie/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/data/stoker_1600.csv diffère du verrou ou n'y figure pas",
+  "validation/cases/l09-batiment-isole/case.toml diffère du verrou ou n'y figure pas",
+  "validation/cases/a09-ecoulement-uniforme/case.toml diffère du verrou ou n'y figure pas",
+  "validation/references/analytic/thacker_planar.py diffère du verrou ou n'y figure pas",
+  "rappel de la règle : un cas prêt (seuil, cible, grille, paramètre, référence) ne change qu'avec une justification écrite, l'accord du contradicteur et une PR distincte de celle qui fait passer le cas ; après accord, lancez `xtask lock` et joignez le verrou à la PR"
+ ],
+ "other_messages": [
+  "xtask check : 182 erreur(s) sur 28 cas ; corrigez les fichiers cités"
+ ]
+}
