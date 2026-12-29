@@ -6,6 +6,7 @@
 |---|---|
 | New to HydroFlow | [Overview](../README.md) and [product at a glance](PRODUCT.md#1-product-at-a-glance) |
 | Engineer | [Main workflow](PRODUCT.md#13-main-workflow) and [user profiles](design/personas.md) |
+| Command line user | [Run and compare the synthetic example](guides/cli.md) |
 | Designer | [Principles](design/principles.md), [workflows](design/journeys.md) and [mockups](design/mockups/README.md) |
 | Scientist | [Verification](testing.md), [product principles](PRODUCT.md#2-product-principles) and [model limits](science/limits.md) |
 | Contributor | [Contributor guide](../AGENTS.md), [conventions](plans/conventions.md) and [architecture decisions](#architecture-decisions) |

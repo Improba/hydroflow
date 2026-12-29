@@ -17,6 +17,8 @@ use hydroflow_model::{
 };
 use hydroflow_store::{ArchiveWriter, resolved_study_sha256};
 use rustix::process::{Pid, Signal, kill_process};
+#[cfg(unix)]
+use std::os::unix::process::CommandExt;
 
 use crate::{Application, Error, Result, now, write_json};
 
@@ -144,6 +146,9 @@ impl Application {
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
+        // The supervisor forwards terminal stops once the worker has installed handlers.
+        #[cfg(unix)]
+        command.process_group(0);
         let status = match command.spawn() {
             Err(_) => None,
             Ok(mut child) => {

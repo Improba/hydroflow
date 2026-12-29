@@ -128,7 +128,7 @@ A feature is a capability that a user can identify in the interface, CLI, API, o
 | `under consideration` | A candidate described in one short line without further detail. Development is not authorised |
 | `excluded` | Declined, with the reason in section 5. Only the project owner can exclude or reopen a row |
 
-No rows are currently `delivered` or `in progress`. Agents can proceed with the current `planned` rows, and the project owner can change them at any time.
+The catalogue records each surface at its first delivery. Follow the [progress tracker](plans/etat.md) for active work and submitted changes.
 
 | Phase | Product outcome |
 |---|---|
@@ -267,8 +267,8 @@ The other areas list capabilities available through the CLI in the Surfaces colu
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-CLI-001 | Complete the main workflow without a server or interface: validate, run, inspect, and compare, with estimation and export added in D2. | planned | D0 | CLI | All four commands work on the dummy case | `docs/guides/` |
-| F-CLI-002 | Use the CLI in scripts, with machine-readable standard output, separate logs, documented exit codes, and no prompts. | planned | D0 | CLI | Output and exit code tests | `docs/guides/` |
+| F-CLI-001 | Complete the main workflow without a server or interface: validate, run, inspect, and compare, with estimation and export added in D2. | delivered | D0 | CLI | [Command and exit code tests](../crates/hydroflow-cli/tests/workflow.rs) | [CLI guide](guides/cli.md) |
+| F-CLI-002 | Use the CLI in scripts, with machine-readable standard output, separate logs, documented exit codes, and no prompts. | delivered | D0 | CLI | [Command and exit code tests](../crates/hydroflow-cli/tests/workflow.rs) | [CLI guide](guides/cli.md) |
 | F-CLI-003 | Rerun a study prepared in the interface and reproduce it exactly from the CLI. | planned | D2 | CLI | Field hashes match between the interface and CLI | `docs/plans/d2.md` |
 
 ### 4.9. API
