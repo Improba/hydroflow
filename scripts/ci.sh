@@ -32,24 +32,25 @@ run_step() {
 }
 
 job=${1:-all}
-if [[ $# -gt 1 || ! "$job" =~ ^(hygiene|rust|all)$ ]]; then
-    echo "Usage: scripts/ci.sh [hygiene|rust|all]" >&2
+if [[ $# -gt 1 || ! "$job" =~ ^(hygiene|rust|front|all)$ ]]; then
+    echo "Usage: scripts/ci.sh [hygiene|rust|front|all]" >&2
     exit 2
 fi
 if ! command -v cargo >/dev/null 2>&1 && [[ -x "${HOME:-}/.cargo/bin/cargo" ]]; then
     PATH="$HOME/.cargo/bin:$PATH"
 fi
 export CARGO_NET_OFFLINE=true CARGO_PROFILE=ci CARGO_INCREMENTAL=0
-if [[ $job != rust ]]; then
+if [[ $job == hygiene || $job == all ]]; then
     run_step Format 5 python3 scripts/check_files.py format
     run_step Length 5 scripts/check_lines.sh
     run_step Documentation 10 python3 scripts/check_docs.py
     run_step Secrets 5 python3 scripts/check_files.py secrets
+    run_step NpmPolicy 5 python3 scripts/check_npm.py
     run_step Controls 25 python3 -m unittest discover -s scripts/tests -v
     run_step Policy 35 cargo run --quiet --frozen --profile ci -p xtask -- policy
     run_step Rejections 10 cargo test --frozen --profile ci -p xtask --test policy
 fi
-if [[ $job != hygiene ]]; then
+if [[ $job == rust || $job == all ]]; then
     budget=180
     if [[ ${CACHE_HIT:-false} != true ]]; then
         budget=280
@@ -59,6 +60,20 @@ if [[ $job != hygiene ]]; then
     run_step Tests "$budget" cargo test --workspace --profile ci --frozen
     run_step Corpus 30 scripts/check_cases.sh
     run_step Smoke 30 scripts/validate.sh smoke
+fi
+
+if [[ $job == front || $job == all ]]; then
+    # CI starts without an npm cache. Only install dependencies from the lock.
+    earlier_status=$status
+    status=0
+    run_step Install 55 npm --prefix front ci --ignore-scripts --no-audit --no-fund
+    if (( status == 0 )); then
+        run_step Bindings 10 npm --prefix front run check:types
+        run_step Typecheck 25 npm --prefix front run typecheck
+        run_step Lint 15 npm --prefix front run lint
+        run_step Unit 10 npm --prefix front test
+    fi
+    status=$((status | earlier_status))
 fi
 
 printf '\n%-16s %10s %8s   %s\n' Step Duration Budget Result
