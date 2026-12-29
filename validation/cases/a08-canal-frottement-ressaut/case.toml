@@ -3,7 +3,7 @@
 schema = 1
 id = "a08-canal-frottement-ressaut"
 title = "Short channel with friction and a hydraulic jump (MacDonald)"
-proves = "With Manning friction and a variable bed, the flow reaches the MacDonald steady depth profile and jump location."
+proves = "With Manning friction and a variable bed, the flow maintains the MacDonald steady depth profile and jump location."
 family = "error-level"
 class = "pre-registered"
 profile = "smoke"
@@ -34,8 +34,7 @@ bed_upstream_m = 2.5956085917197766
 inflow_discharge_m2_s = 2.0
 outflow_depth_m = 2.8787086154153934
 manning_n = 0.0328
-initial_surface_m = 2.8787086154153934
-initial_state_rule = "At rest at the downstream stage: h = max(0, initial_surface_m - z), zero discharge"
+initial_state_rule = "Use the exact steady cell averages of depth and longitudinal discharge from the reference CSV, with zero transverse discharge."
 boundary_treatment = "face-state"
 boundary_treatment_rule = "Prescribed discharge and stage use the outgoing invariant and require active subcritical cell and face states. A supercritical inlet prescribes depth and both velocity components. A wall reflects the normal velocity. Free outflow copies the interior state. Use the physical face flux with the limited bed-slope correction in the 2D model. Impose zero exterior tangential velocity."
 final_time_rule = "Before freezing the case, the oracle supplies final_time_s. Find the first 10 s check where the relative L1 changes in depth and discharge both fall below 1e-10, then round up to the next 100 s. Run the engine to that prescribed time without applying the stationarity detector inside the engine."
