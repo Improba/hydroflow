@@ -87,6 +87,7 @@ les budgets, de 2 à 9 fois. GitHub refuse ce réglage et garde les budgets ci-d
 | Documentation | 10 s | `python3 scripts/check_docs.py`, liens locaux, index transitif, catalogue et références. Les sites externes ne sont pas contactés. |
 | Secrets | 5 s | Aucun fichier nommé `.env` ou commençant par `.env.` suivi à quelque profondeur que ce soit |
 | Témoins | 25 s | `python3 -B -m unittest discover -s scripts/tests -v`, y compris les refus attendus dans des dépôts jetables |
+| Corpus | 60 s | `scripts/check_cases.sh` : format des cas de validation, verrou des cas prêts et matrice à jour. En local seulement, tant que le job `rust` n'existe pas (D0) |
 
 Une seule configuration, sans installation de dépendances, Docker, mesure de performance,
 appel à un modèle de langage ou production d'installateur. Les petites données de contrôle

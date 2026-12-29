@@ -25,7 +25,8 @@ class MacDonaldTest(unittest.TestCase):
             p = m.params(case)
             L = p["L"]
             x = 0.37 * L
-            e = lambda s: p["q"] ** 2 / (2 * p["g"] * float(m.height(s, case)) ** 2) + float(m.height(s, case))
+            hs = lambda s: float(m.height(s, case))
+            e = lambda s: p["q"] ** 2 / (2 * p["g"] * hs(s) ** 2) + hs(s)
             sf = lambda s: p["n"] ** 2 * p["q"] ** 2 / float(m.height(s, case)) ** (10 / 3)
             ref = e(L) - e(x) + quad(sf, x, L, epsabs=1e-14, epsrel=1e-13, limit=200)[0]
             self.assertAlmostEqual(float(m.bed(np.array([x]), case)[0]), ref, delta=1e-12)

@@ -2,7 +2,7 @@
 
 29 décembre 2026, Codex (GPT-6). Relecture du worktree en lecture seule. Les calculs ont été écrits pour cette relecture, à partir des équations, sans reprise de code tiers. Les chiffres historiques ont été vérifiés dans les traces conservées. Les mesures de prototypes sont attribuées au protocole effectivement utilisé.
 
-Le [programme](controles_fiches.py) et sa [sortie réelle](resultats.txt) se reproduisent depuis ce dossier avec `OPENBLAS_NUM_THREADS=1 ../.venv/bin/python -Bu controles_fiches.py > resultats.txt`. La comparaison des variantes de Xia utilise le même HLLC du projet dans les deux branches pour isoler la reconstruction et la pente. La croix comporte cinq états hydrauliques et quatre cotes supplémentaires pour reproduire exactement les stencils minmod. Les essais utilisent `g=9,81 m/s²` et le seuil du texte `h_sec=10⁻⁶ m`, sauf mention contraire.
+Le programme `controles_fiches.py` (gardé hors du dépôt avec les programmes du contradicteur) et sa [sortie réelle](resultats.txt) se reproduisent depuis ce dossier avec `OPENBLAS_NUM_THREADS=1 ../.venv/bin/python -Bu controles_fiches.py > resultats.txt`. La comparaison des variantes de Xia utilise le même HLLC du projet dans les deux branches pour isoler la reconstruction et la pente. La croix comporte cinq états hydrauliques et quatre cotes supplémentaires pour reproduire exactement les stencils minmod. Les essais utilisent `g=9,81 m/s²` et le seuil du texte `h_sec=10⁻⁶ m`, sauf mention contraire.
 
 ## Tableau des verdicts
 

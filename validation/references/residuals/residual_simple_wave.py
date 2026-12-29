@@ -177,7 +177,8 @@ def main():
     tolerance, floor = 3e-7, 1e-10
     checks.extend(residual_checks(evaluate, tolerance, floor))
     checks.append(check("temps de déferlement", abs(module.breaking_time()-breaking), 3e-11))
-    checks.append(check("témoin, vitesse majorée de 10 %", maximum(evaluate(.25, velocity_mutation(module.exact))),
+    mutated = maximum(evaluate(.25, velocity_mutation(module.exact)))
+    checks.append(check("témoin, vitesse majorée de 10 %", mutated,
                         tolerance, lower=True))
     return all(checks)
 

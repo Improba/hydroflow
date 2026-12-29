@@ -1,6 +1,6 @@
 # Départage des reconstructions, lot R-A1, étape 4
 
-Les mesures sont en unités SI, avec le débit par unité de largeur. L’erreur L1 est l’intégrale discrète de l’écart absolu aux moyennes de maille, sauf pour la cuve où la référence est échantillonnée aux centres. La batterie se rejoue avec `OPENBLAS_NUM_THREADS=1 ../.venv/bin/python batterie.py --processus 7`. Les valeurs complètes et les arrêts sont consignés dans [batterie.json](resultats/batterie.json) et [journal.txt](resultats/journal.txt). Les dérivations et les coûts par face figurent dans [LECTURES.md](LECTURES.md).
+Les mesures sont en unités SI, avec le débit par unité de largeur. L’erreur L1 est l’intégrale discrète de l’écart absolu aux moyennes de maille, sauf pour la cuve où la référence est échantillonnée aux centres. La batterie se rejoue avec `OPENBLAS_NUM_THREADS=1 ../.venv/bin/python batterie.py --processus 7`. Les valeurs complètes et les arrêts sont consignés dans `batterie-sans-series.json` (même dossier) et `journal.txt` (même dossier). Les dérivations et les coûts par face figurent dans [LECTURES.md](LECTURES.md).
 
 ## Protocole
 

@@ -77,7 +77,8 @@ def height_scale(cid, s):
     if cid[:3] in ("a01", "a02", "a03"):
         bed = bed_a01 if cid.startswith("a01") else bed_a02
         dx = s["cell_size_m"]
-        zmin = min(bed((i + 0.5) * dx, (j + 0.5) * dx) for i in range(s["cells_x"]) for j in range(s["cells_y"]))
+        centres = ((i, j) for i in range(s["cells_x"]) for j in range(s["cells_y"]))
+        zmin = min(bed((i + 0.5) * dx, (j + 0.5) * dx) for i, j in centres)
         return s["initial_surface_m"] - zmin
     if cid.startswith("a04"):
         return max(s["disk_depth_m"], s["outer_depth_m"])
@@ -101,7 +102,8 @@ def rule_for(case, m):
     if m["name"] in ZERO_METRICS:
         return "zero"
     if m["kind"] == "order":
-        return "ordre-lisse" if case["setup"].get("reference_module") in SMOOTH_MODULES else "ordre-discontinu"
+        lisse = case["setup"].get("reference_module") in SMOOTH_MODULES
+        return "ordre-lisse" if lisse else "ordre-discontinu"
     if m["name"] == "jump-position":
         return "ressaut"
     if case["family"] == "exact-invariant" or m["name"] in EXACT_IN_ERROR_LEVEL:
@@ -113,7 +115,8 @@ def threshold(case, m, o):
     """Rend (valeur, sorte, base, règle en clair, raison de rester draft ou None)."""
     cid, s, rule = case["id"], case["setup"], rule_for(case, m)
     if JSON_RULE.get(o.get("regle")) != rule:
-        raise Refus(f"métrique {m['name']} : règle « {o.get('regle')} » dans le JSON, « {rule} » selon le cas")
+        ecart = f"règle « {o.get('regle')} » dans le JSON, « {rule} » selon le cas"
+        raise Refus(f"métrique {m['name']} : {ecart}")
     oracle, draft = float(o["oracle"]), None
     if rule == "flottant":
         n = s.get("steps", o.get("pas"))
@@ -138,7 +141,8 @@ def threshold(case, m, o):
         text += f" ; base {allowed[0]} imposée par la famille {case['family']} à la place de {basis}"
         basis = allowed[0]
     if o.get("sens") != kind:
-        raise Refus(f"métrique {m['name']} : sens « {o.get('sens')} » dans le JSON, seuil {kind} selon le cas")
+        ecart = f"sens « {o.get('sens')} » dans le JSON, seuil {kind} selon le cas"
+        raise Refus(f"métrique {m['name']} : {ecart}")
     ok = oracle <= value if kind == "max" else oracle >= value
     if not ok and draft is None:
         draft = f"{m['name']} : l'oracle ({oracle!r}) ne satisfait pas son propre seuil ({value!r})"
@@ -235,7 +239,8 @@ def set_covers(text):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Pose les seuils order1 des contrôles de la CI à partir de l'oracle.")
+    ap = argparse.ArgumentParser(
+        description="Pose les seuils order1 des contrôles de la CI à partir de l'oracle.")
     ap.add_argument("oracle", type=Path, help="fichier JSON de l'oracle (oracle-seuils.json)")
     ap.add_argument("--dry-run", action="store_true", help="affiche le tableau sans rien écrire")
     ap.add_argument("--ready", action="store_true", help="passe à ready les cas complets")
