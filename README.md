@@ -42,11 +42,20 @@ You can run a small example on Linux to check that the software works.
 It produces invented numbers so you can test how a study is saved. It cannot predict a flood.
 
 Start with a local copy made with Git, a tool that keeps track of project versions.
-You need Rust 1.93.1 and its build tool, Cargo, plus the usual Linux tools for compiling C programs.
+Rust is the language used to write HydroFlow. Use version 1.93.1 with Cargo, its tool for building programs.
+You also need the usual Linux tools for compiling C programs.
 The first command downloads missing packages and builds the programs in this folder.
 The second checks the example. The third runs it.
 
-Open a terminal, where you type commands, in the top folder of the project. Run these commands in order.
+Open a terminal, where you type commands, in the top folder of the project.
+The options select what to build and where to save your study.
+
+- `--locked` keeps the package versions chosen by the project.
+- `--profile ci` uses the project's test settings.
+- Each `-p` selects a package. `--bins` builds the programs you can run.
+- `--root` sets the folder for saved runs.
+
+Run these commands in order.
 
 ```sh
 cargo build --locked --profile ci -p hydroflow-app -p hydroflow-cli --bins
