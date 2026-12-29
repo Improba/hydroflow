@@ -265,10 +265,18 @@ between Plan and Relief never enters that sequence.
    law loses two thirds of the signed incident volume in the receding case,
    despite an exact momentum budget.
 
+5. Check the work done by a moving interface and the admissible wave modes.
+   In the [five-tone dispersive study](../../validation/reports/gates/r0/dispersive-interface/README.md)
+   the receding interface at dimensionless speed 0.23 reflects only about
+   six parts per million of the incident power, yet adds 73.6% through
+   interface work. Two transmitted frequencies cannot propagate ahead
+   of this interface under the exact linear dispersion relation.
+   A reflection check alone would miss both problems.
+
 These tests use different units and assumptions. None converts a local flux
-loss into an arrival-time bound. Next compare a moving interface in a dispersive
-multilayer wave packet against a uniform detailed calculation.
-Record its speed, exchange of mass and momentum, phase and reflected energy.
+loss into an arrival-time bound. Next use a finite incident packet, common
+upstream forcing and a resolved pressure field. Compare against both a
+uniform detailed calculation and an independent physical reference.
 Keep the detailed representation wherever the requested output lacks a
 defensible estimate. An engineering accuracy guarantee remains open.
 

@@ -94,8 +94,12 @@ this evidence a format and classification check.
 Treat the split as one evidence change for written review. Before the
 collective freeze, ratify the mapping and require both cases in each pair to
 be selected at the declared profile and evaluated from the same verified
-settings and inputs. Preserve common setup provenance when the exact case
-initializes from a module or data referenced by the accuracy case. Carry
+settings and inputs.
+Refresh the A11 digest for L08 in the same change and repeat the
+[byte comparison controls](../reproducibility/README.md). The preview alone
+changes the A11 digest and cannot be applied verbatim.
+Preserve common setup provenance when the exact case initializes from a
+module or data referenced by the accuracy case. Carry
 each exact verdict into the mandatory gate checks even when the paired
 accuracy discrepancy qualifies for pre-registered treatment. Review the
 paired selection and missing-case behavior when D1 wires the execution.

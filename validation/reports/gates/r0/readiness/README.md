@@ -72,9 +72,15 @@ parameters before those checks can be entered in its verification record.
 
 ## Reproduce the status-only check
 
-From the repository root with Python 3.11+, the repository toolchain and cached Cargo dependencies:
+Use the archived inputs with Python 3.11+, the repository toolchain and cached Cargo dependencies.
+From the repository root with full history, first export the exact cases and checker used here.
+Omit the export to diagnose the current working tree instead. Differences are expected after case edits.
 
 ```sh
+mkdir -p .work
+snapshot=$(mktemp -d "$PWD/.work/readiness-XXXXXX")
+git archive 83d480d8926d04ff8181e6d53e55149798210b82 | tar x -C "$snapshot"
+cd "$snapshot"
 cargo build --offline --locked --manifest-path xtask/Cargo.toml --target-dir .work/readiness/target
 python3 validation/reports/gates/r0/readiness/replay.py |
   diff -u validation/reports/gates/r0/readiness/results.json -

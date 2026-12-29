@@ -288,7 +288,8 @@ def dry_run(root, executable, records, changes):
     with tempfile.TemporaryDirectory(prefix="hydroflow-mixed-") as directory:
         scratch = Path(directory)
         for item in ("docs", "data", "validation/cases", "validation/references"):
-            shutil.copytree(root / item, scratch / item)
+            skip = shutil.ignore_patterns("cache") if item == "data" else None
+            shutil.copytree(root / item, scratch / item, ignore=skip)
         lockfile = scratch / "validation/cases.lock"
         shutil.copyfile(root / "validation/cases.lock", lockfile)
         for path, (_, content) in changes.items():
