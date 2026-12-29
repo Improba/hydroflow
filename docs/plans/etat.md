@@ -37,7 +37,7 @@ See the [plan](r0.md), [technical trials](r0-essais.md) and [product work](r0-pr
 | E6 | Chart library | 2 | in progress | wave 2 | [Chart trial](../architecture/adr/charts.md) |
 | R-D2 | Personas, usability tasks and full README | 1 and 2 | in progress | wave 2 | [Tasks](../../validation/usage/README.md) and [reading test](../../validation/reports/gates/r0/usage/readers.json), second provider pending |
 | R-D3 | Detailed interactive mockups and review | 2 | in progress | wave 2 | [Plan and Relief on the Reyran](../../validation/reports/gates/r0/field/README.md), [review](../../validation/reports/gates/r0/usage/README.md) and [probe correction](../../validation/reports/gates/r0/probe-review/README.md), real masks missing |
-| R-D2 | Review the public mission fixtures and boundaries | Follow-up | in progress | `feat/usage-review` | [Independent audit](../../validation/reports/gates/r0/usage-audit/README.md). Protocol clarification in progress |
+| R-D2 | Review the public mission fixtures and boundaries | Follow-up | in progress | [18](https://github.com/Improba/hydroflow/pull/18) | [Independent audit](../../validation/reports/gates/r0/usage-audit/README.md). [Fixture controls](../../validation/reports/gates/r0/fixture-controls/README.md). Live D2 study checks outstanding |
 | R-SYN | Decision record and plan refinement | Synthesis | in progress | [14](https://github.com/Improba/hydroflow/pull/14) | [Decisions and evidence gaps](r0.md#13-closeout). Gate open |
 
 ## Later phases
