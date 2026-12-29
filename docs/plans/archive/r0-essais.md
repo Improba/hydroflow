@@ -3,11 +3,12 @@
 | Item | Value |
 |---|---|
 | Phase | R0, consolidation, trials E0 to E7 |
-| Plan status | `active` |
+| Plan status | `closed` |
 | Date | 29 December 2026 |
+| Phase closed | 29 December 2026 |
 | Time cap (V2) | Two days per trial. At the deadline, use the simplest option and reopen the question later |
 | Main plan | [R0](r0.md) covers goals, entry conditions, waves, the gate, phase cleanup, and closeout |
-| Sources | Design archive v1.0, implementation plan for technical trials and architecture analysis. See the [conventions](conventions.md), [guide](README.md), and T, V, X, and O in [decisions](decisions.md) |
+| Sources | Design archive v1.0, implementation plan for technical trials and architecture analysis. See the [conventions](../conventions.md), [guide](../README.md), and T, V, X, and O in [decisions](../decisions.md) |
 
 ## 1. Goal
 
@@ -179,7 +180,7 @@ Resolve open technical decisions through bounded trials.
 
 ## 5. Evidence required at the R0 gate
 
-Merge one architecture decision per trial with independent review recorded and measurements retained. If the trial is inconclusive at the deadline, use its default and record that decision. R-SYN applies decisions to the [D0](d0.md), [D1](d1.md), and [D2](d2.md) plans.
+Merge one architecture decision per trial with independent review recorded and measurements retained. If the trial is inconclusive at the deadline, use its default and record that decision. R-SYN applies decisions to the [D0](../d0.md), [D1](../d1.md), and [D2](../d2.md) plans.
 
 ## 6. Trial risks
 

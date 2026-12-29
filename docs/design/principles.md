@@ -15,8 +15,7 @@ selecting a probe must never trigger a change of view.
 Keep the selected quantity, time, probe, section, variants, units, scale, warning
 state and hatching when the view changes. Label Relief as a terrain view of a 2D run.
 Show vertical exaggeration when it applies. Plan remains available without a graphics
-accelerator. The visual choice does not determine the rendering library or alter
-the catalogue status of F-STU-008, currently under consideration.
+accelerator. F-STU-008 starts in Plan and provides a manual switch to Relief.
 
 ## 1. Leave decisions to the engineer
 
@@ -90,8 +89,7 @@ photorealistic water. Changing the view cannot create new physical information.
 A 2D run cannot answer a structural load question. Keep the separate local 3D
 scene distinct from Relief.
 
-**Basis** · F-STU-005 and the product goals in section 1.5. F-STU-008 is under
-consideration and F-STU-011 is excluded.
+**Basis** · F-STU-005 and the product goals in section 1.5. F-STU-008 specifies the view switch. F-STU-011 is excluded.
 
 ## 8. Use the language of hydraulic engineering
 
@@ -134,6 +132,6 @@ hiding a warning. A shorter workflow cannot justify an unexplained default.
 Document any deliberate exception and its reason on the mockup.
 
 Review orientation, terminology, state feedback, error prevention and visibility
-of evidence and limits using the [review plan](../plans/r0-produit.md).
+of evidence and limits using the [review plan](../plans/archive/r0-produit.md).
 Change a principle through a pull request citing the product entry or persona
 that motivates the change.
