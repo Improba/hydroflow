@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "run_id": "dummy-run-01",
+  "state": "completed",
+  "timestamps": {
+    "queued_at": "2026-01-01T00:00:00.000Z",
+    "started_at": "2026-01-01T00:00:01.000Z",
+    "finished_at": "2026-01-01T00:00:02.000Z"
+  },
+  "resolved_study_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "inputs": [],
+  "engine": {
+    "version": "0.1.0",
+    "commit": "2222222222222222222222222222222222222222",
+    "toolchain": "rustc 1.93.0",
+    "machine": "example x86_64 machine",
+    "threads": 1,
+    "precision": "f64"
+  },
+  "resources": {
+    "cpu_threads": 1,
+    "field_bytes": 64
+  },
+  "exit_code": 0,
+  "warnings": ["Dummy model output for workflow demonstration"],
+  "artefacts": [
+    {
+      "path": "fields/depth.bin",
+      "kind": "field",
+      "size_bytes": 64,
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    }
+  ]
+}

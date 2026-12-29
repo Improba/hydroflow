@@ -152,7 +152,7 @@ After D2, the order follows the product goals in section 1.5. D5 tackles speed f
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-PRJ-001 | Describe a study in one readable file containing the terrain, assumptions, conditions, and run options, shared across every surface. | planned | D0 | CLI, API, MCP | CLI and API accept the same file and produce matching hashes | `docs/contracts/` |
+| F-PRJ-001 | Describe a study in one readable file containing the terrain, assumptions, conditions, and run options, shared across every surface. | in progress | D0 | CLI, API, MCP | CLI and API accept the same file and produce matching hashes | [Study and run contracts](contracts/README.md) |
 | F-PRJ-002 | Validate a study before running it to identify missing parameters, unit issues, and inconsistencies, with a message explaining what to correct (dedicated screen in D2). | planned | D0 | Interface, CLI, API, MCP | Validation tests with invalid studies | `docs/plans/d0.md` |
 | F-PRJ-003 | Open ready-to-run examples, including a synthetic case that requires no online service and a case based on public data. | planned | D2 | Interface, CLI | Rerun both examples through the CLI and obtain matching hashes | `docs/guides/` |
 | F-PRJ-004 | Import terrain from an elevation file with its coordinate reference system and vertical datum. | planned | D2 | Interface, CLI, API, MCP | Reproducible import from a real data extract | `docs/data/sources.md` |
@@ -298,7 +298,7 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-QUA-001 | Retrieve an immutable, self-contained record for each run, with the exact study, engine version, data hashes, options, resources used, warnings, and final state. | planned | D0 | CLI, API, MCP | Inspect and rerun the record without additional files | `docs/contracts/` |
+| F-QUA-001 | Retrieve an immutable, self-contained record for each run, with the exact study, engine version, data hashes, options, resources used, warnings, and final state. | in progress | D0 | CLI, API, MCP | Inspect and rerun the record without additional files | [Study and run contracts](contracts/README.md) |
 | F-QUA-002 | Rerun a study and obtain identical results through the CLI and API (D0) and at any core count (D1). Differences between CPU and GPU stay within a declared tolerance. | planned | D0 | CLI, API, MCP | Matching field hashes | `docs/science/protocol.md` |
 | F-QUA-003 | Read run diagnostics for volume balance, preservation of depth positivity, time steps, and explained warnings (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Diagnostics cross-checked against the validation cases | `docs/science/models/` |
 | F-QUA-004 | Read each model sheet for equations, assumptions, domain of validity, and known limitations (interface in D2). | planned | D1 | Interface, CLI, MCP | Model sheet verified independently of its author | `docs/science/models/` |

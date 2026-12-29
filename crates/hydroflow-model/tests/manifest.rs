@@ -1,0 +1,267 @@
+use hydroflow_model::manifest::{RelativePath, RunManifest, RunState};
+use schemars::schema_for;
+use serde_json::{Value, json};
+
+const EXAMPLE: &str = include_str!("../examples/manifest.json");
+
+fn document() -> Value {
+    serde_json::from_str(EXAMPLE).unwrap()
+}
+
+fn decode(document: Value) -> RunManifest {
+    serde_json::from_value(document).unwrap()
+}
+
+#[test]
+fn example_round_trips() {
+    let manifest: RunManifest = serde_json::from_str(EXAMPLE).unwrap();
+    manifest.validate().unwrap();
+    assert_eq!(serde_json::to_value(manifest).unwrap(), document());
+}
+
+#[test]
+fn rejects_malformed_fields() {
+    for (field, invalid) in [
+        ("/schema_version", json!(2)),
+        ("/schema_version", json!(1.0)),
+        ("/run_id", json!("../run")),
+        ("/run_id", json!("run--01")),
+        ("/run_id", json!("a".repeat(65))),
+        ("/state", json!("aborted")),
+        ("/timestamps/queued_at", json!("2026-01-01T00:00:00+01:00")),
+        ("/timestamps/started_at", Value::Null),
+        ("/timestamps/finished_at", Value::Null),
+        ("/resolved_study_sha256", json!("A".repeat(64))),
+        ("/resolved_study_sha256", json!("a".repeat(63))),
+        ("/engine/commit", json!("0".repeat(39))),
+        ("/engine/precision", json!("float")),
+        ("/engine/threads", json!(0)),
+        ("/resources/cpu_threads", json!(-1)),
+        ("/resources/field_bytes", json!(9_007_199_254_740_992_u64)),
+        ("/exit_code", Value::Null),
+        ("/exit_code", json!(2_147_483_648_i64)),
+        ("/warnings", json!([""])),
+        ("/artefacts/0/path", json!("fields/../secret")),
+        ("/artefacts/0/size_bytes", json!(9_007_199_254_740_992_u64)),
+        ("/artefacts/0/sha256", json!("invalid")),
+    ] {
+        let mut value = document();
+        let unsupported_version = field == "/schema_version" && invalid == json!(2);
+        *value.pointer_mut(field).unwrap() = invalid;
+        let error = serde_json::from_value::<RunManifest>(value).unwrap_err();
+        if unsupported_version {
+            assert!(error.to_string().contains("version"), "{error}");
+        }
+    }
+}
+
+#[test]
+fn rejects_unknown_fields_at_each_object_boundary() {
+    for path in [
+        "",
+        "/timestamps",
+        "/engine",
+        "/resources",
+        "/inputs/0",
+        "/artefacts/0",
+    ] {
+        let mut value = document();
+        value["inputs"] = json!([{
+            "path": "inputs/elevation.tif",
+            "sha256": "a".repeat(64)
+        }]);
+        value
+            .pointer_mut(path)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .insert("extra".into(), Value::Null);
+        let error = serde_json::from_value::<RunManifest>(value).unwrap_err();
+        assert!(
+            error.to_string().contains("unknown field"),
+            "{path}: {error}"
+        );
+    }
+}
+
+#[test]
+fn portable_path_boundaries() {
+    assert!(RelativePath::new("fields/a/F_12.0.npy").is_ok());
+    assert!(RelativePath::new(&"a".repeat(240)).is_ok());
+    assert!(RelativePath::new(&"a".repeat(241)).is_err());
+
+    for path in [
+        "",
+        "/absolute",
+        "a//b",
+        "a/b/",
+        "a/./b",
+        "a/../b",
+        "a\\b",
+        "C:/file",
+        "abc.txt:stream",
+        "a/CON.txt",
+        "a/Lpt1/b",
+        "file.",
+        "a/%2e%2e/b",
+        "a/white space",
+        "a/b\n",
+        "a/é",
+    ] {
+        assert!(RelativePath::new(path).is_err(), "{path:?}");
+    }
+}
+
+#[test]
+fn validates_each_run_state() {
+    for (state, started, finished, exit, valid) in [
+        ("queued", false, false, None, true),
+        ("queued", true, false, None, false),
+        ("running", true, false, None, true),
+        ("running", false, false, None, false),
+        ("running", true, false, Some(1), false),
+        ("completed", true, true, Some(0), true),
+        ("completed", true, true, Some(1), false),
+        ("completed", true, false, Some(0), false),
+        ("completed", false, true, Some(0), false),
+        ("failed", false, true, None, true),
+        ("failed", true, true, Some(1), true),
+        ("failed", true, true, Some(0), false),
+        ("failed", false, true, Some(1), false),
+        ("cancelled", false, true, None, true),
+        ("cancelled", true, true, Some(0), true),
+        ("cancelled", false, true, Some(1), false),
+        ("interrupted", true, true, None, true),
+        ("interrupted", true, true, Some(1), false),
+        ("interrupted", false, true, None, false),
+    ] {
+        let mut value = document();
+        value["state"] = json!(state);
+        if !started {
+            value["timestamps"]
+                .as_object_mut()
+                .unwrap()
+                .remove("started_at");
+            value["resources"] = json!({"cpu_threads": 0, "field_bytes": 0});
+            value["artefacts"] = json!([]);
+        }
+        if !finished {
+            value["timestamps"]
+                .as_object_mut()
+                .unwrap()
+                .remove("finished_at");
+        }
+        if let Some(exit) = exit {
+            value["exit_code"] = json!(exit);
+        } else {
+            value.as_object_mut().unwrap().remove("exit_code");
+        }
+
+        let result = decode(value).validate();
+        assert_eq!(result.is_ok(), valid, "{state}: {result:?}");
+    }
+}
+
+#[test]
+fn permits_only_the_documented_transitions() {
+    use RunState::*;
+    let states = [Queued, Running, Completed, Failed, Cancelled, Interrupted];
+    let expected = [
+        (Queued, Running),
+        (Queued, Failed),
+        (Queued, Cancelled),
+        (Running, Completed),
+        (Running, Failed),
+        (Running, Cancelled),
+        (Running, Interrupted),
+    ];
+    for from in states {
+        for to in states {
+            assert_eq!(
+                from.can_transition_to(to),
+                expected.contains(&(from, to)),
+                "{from:?} to {to:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn validates_time_and_resources_and_file_inventory() {
+    for (field, invalid) in [
+        ("/timestamps/started_at", json!("2025-12-31T23:59:59.999Z")),
+        ("/timestamps/finished_at", json!("2026-01-01T00:00:00.999Z")),
+        ("/resources/cpu_threads", json!(2)),
+        ("/resources/field_bytes", json!(63)),
+        ("/artefacts/0/path", json!("Manifest.json/a")),
+    ] {
+        let mut value = document();
+        *value.pointer_mut(field).unwrap() = invalid;
+        assert!(decode(value).validate().is_err(), "{field}");
+    }
+
+    for path in ["fields", "fields/Depth.bin", "fields/depth.bin/a"] {
+        let mut value = document();
+        let other =
+            json!({ "path": path, "kind": "other", "size_bytes": 5, "sha256": "0".repeat(64) });
+        value["artefacts"].as_array_mut().unwrap().push(other);
+        assert!(decode(value).validate().is_err(), "{path}");
+    }
+
+    let mut value = document();
+    value["artefacts"].as_array_mut().unwrap().push(json!({
+        "path": "series.csv", "kind": "other", "size_bytes": 5, "sha256": "0".repeat(64)
+    }));
+    decode(value).validate().unwrap();
+}
+
+#[test]
+fn replay_ignores_only_id_and_timestamps() {
+    let manifest = decode(document());
+    let mut replay = document();
+    replay["run_id"] = json!("dummy-run-02");
+    replay["timestamps"] = json!({
+        "queued_at": "2026-01-02T00:00:00.000Z",
+        "started_at": "2026-01-02T00:00:20.000Z",
+        "finished_at": "2026-01-02T00:01:00.000Z"
+    });
+    let matching = decode(replay.clone());
+    matching.validate().unwrap();
+    assert_ne!(manifest, matching);
+    assert!(manifest.matches_replay(&matching));
+
+    for (field, difference) in [
+        ("/resolved_study_sha256", json!("e".repeat(64))),
+        ("/engine/threads", json!(2)),
+        ("/resources/field_bytes", json!(63)),
+        ("/warnings", json!([])),
+        ("/artefacts/0/sha256", json!("f".repeat(64))),
+    ] {
+        let mut value = replay.clone();
+        *value.pointer_mut(field).unwrap() = difference;
+        assert!(!manifest.matches_replay(&decode(value)), "{field}");
+    }
+}
+
+#[test]
+fn schema_matches_key_field_constraints() {
+    let schema = serde_json::to_value(schema_for!(RunManifest)).unwrap();
+    assert_eq!(schema["additionalProperties"], false);
+    assert_eq!(schema["$defs"]["ExitCode"]["type"], "integer");
+    assert_eq!(schema["$defs"]["ExitCode"]["minimum"], i32::MIN);
+    assert_eq!(schema["$defs"]["ExitCode"]["maximum"], i32::MAX);
+    assert!(
+        !schema["required"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("exit_code"))
+    );
+    assert_eq!(schema["$defs"]["RelativePath"]["maxLength"], 240);
+    assert_eq!(schema["$defs"]["Sha256"]["minLength"], 64);
+    assert_eq!(schema["$defs"]["GitCommit"]["maxLength"], 40);
+    assert_eq!(schema["$defs"]["RunId"]["maxLength"], 64);
+    assert_eq!(
+        schema["$defs"]["SafeUint"]["maximum"],
+        9_007_199_254_740_991_u64
+    );
+}

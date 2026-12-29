@@ -113,6 +113,12 @@ and [report](../validation/reports/gates/r0/e7-ci.json). The trial contained no 
 | `rust` | 3 min | 5 min | D0 |
 | `front` | 2 min | n/a | D0 |
 
+The [first workspace check](https://github.com/Improba/hydroflow/actions/runs/52606786849)
+ran on a cache miss. After the [main warm-up](https://github.com/Improba/hydroflow/actions/runs/52607002001),
+[the same main commit](https://github.com/Improba/hydroflow/actions/runs/52607001861/attempts/2)
+recorded cache hits in both jobs. Each took 28 s including setup and teardown
+on `689978e`. Recheck these timings as dependencies change.
+
 The [V10 cold-cache exception](plans/decisions.md) applies only to `rust`. Its
 ceiling rises to five minutes (`timeout-minutes: 5`) after a toolchain or dependency
 change. E7 also observed a cold start when GitHub evicted a cache after seven days

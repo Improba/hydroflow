@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "name": "Dummy study: synthetic flat grid",
+  "model": "dummy",
+  "domain": {
+    "projected_crs": { "epsg": 2154 },
+    "vertical_datum": { "kind": "epsg", "epsg": 5720 },
+    "grid": {
+      "columns": 4,
+      "rows": 3,
+      "origin_easting_m": 700000.25,
+      "origin_northing_m": 6600000.75,
+      "origin_corner": "north_west",
+      "pixel_registration": "cell_corner",
+      "axis_order": "easting_northing",
+      "row_order": "north_to_south",
+      "cell_width_m": 2.5,
+      "cell_height_m": 2.5,
+      "missing_data": "reject"
+    },
+    "terrain": { "kind": "synthetic_flat", "elevation_m": 120.0 }
+  },
+  "conditions": {
+    "start_time_utc": "2026-01-01T00:00:00.000Z",
+    "duration_s": 4,
+    "boundaries": [
+      { "edge": "north", "start_index": 0, "end_index_exclusive": 4, "condition": { "kind": "wall" } },
+      { "edge": "east", "start_index": 0, "end_index_exclusive": 3, "condition": { "kind": "open" } },
+      { "edge": "south", "start_index": 0, "end_index_exclusive": 4, "condition": { "kind": "wall" } },
+      { "edge": "west", "start_index": 0, "end_index_exclusive": 3, "condition": { "kind": "wall" } }
+    ]
+  },
+  "numerics": {
+    "time_step_s": 1,
+    "warning": { "kind": "at_step", "step": 2 }
+  },
+  "outputs": {
+    "every_steps": 2,
+    "fields": [
+      {
+        "name": "dummy_signal",
+        "unit": "1",
+        "dimensions": { "kind": "horizontal_grid", "vertical": { "kind": "surface" } }
+      },
+      {
+        "name": "dummy_east_component",
+        "unit": "m/s",
+        "dimensions": { "kind": "horizontal_grid", "vertical": { "kind": "depth_average" } }
+      },
+      {
+        "name": "dummy_north_component",
+        "unit": "m/s",
+        "dimensions": { "kind": "horizontal_grid", "vertical": { "kind": "elevation", "elevation_m": 121.0 } }
+      }
+    ]
+  }
+}
