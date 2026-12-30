@@ -54,3 +54,4 @@ validation/reports/gates/d5/cpu-timing.json	data
 validation/reports/gates/d5/oracle-etendu.json	data
 validation/reports/gates/d5/transport.json	data
 validation/reports/gates/d5/contraction.json	data
+validation/reports/gates/d5/valley-capacity.json	data
