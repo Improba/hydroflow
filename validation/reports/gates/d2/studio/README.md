@@ -31,7 +31,7 @@ The final engineer pass included the visual comparison.
 - **Final disposition, accepted with observations.** Front tree
   `3f4de28348e2415cc430ce38e75aab34c1c2fb4d`, [46 reviewed image hashes](reviewed.sha256).
   The full capture sets are retained outside Git under `.hydroflow-evidence/studio/`
-  beside the shared checkout. The initial directory is `studio-check-iyVzom`
+  beside the shared checkout. The later terrain integration in `front/` changed only generated API types. The initial directory is `studio-check-iyVzom`
   and the accepted directory is `studio-check-Rp7bjp`. Check each inventory
   with `sha256sum -c` in its corresponding directory.
 
@@ -78,7 +78,7 @@ wet and dry cells. Treating every zero as a wet reading misrepresented the
 flooded area. The corrected [Giro3D](giro3d-velocity-only.png) and
 [Canvas](canvas-velocity-only.png) views show terrain, retain the raw point
 value and unit and explain why wetness is unknown. Both independent screenshot
-reviewers accepted these two additional states at `ed2463d`. The technical
+reviewers accepted these two additional states at the velocity correction (rebased as `7a4482e`). The technical
 reviewer independently checked the saved field hashes and approved the fix.
 
 The [latest replay](checks.json) also requires that imagery changes a dry
