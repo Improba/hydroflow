@@ -83,6 +83,7 @@ def freeze(work, core):
                        model=next(s.split(":", 1)[1].strip() for s in Path("/proc/cpuinfo").read_text()
                                   .splitlines() if s.startswith("model name")),
                        nice=10, observer_core=0, measured_core=core, workers=1,
-                       python=sys.version, numpy=np.__version__, rss="summed process tree, sampled every 5 ms",
+                       python=sys.version, numpy=np.__version__,
+                       rss="summed process tree, sampled every 5 ms",
                        clock="monotonic_ns", build_sha256=digest(work / "build.json"))
     write(work / "environment.json", environment)
