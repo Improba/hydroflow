@@ -265,11 +265,17 @@ fn plan_cancels_the_active_run_it_described() {
     let input = target.to_string();
     let deadline = std::time::Instant::now() + Duration::from_secs(8);
     loop {
-        let progress = plans::structured(client.call("monitor", &input));
+        // The fixture publishes its step-two warning after entering Running.
+        // That write changes the manifest digest bound to a cancellation plan.
+        let inspected = plans::structured(client.call("inspect", &input));
+        let progress = &inspected["manifest"];
         if progress["state"] == "running" {
-            break;
+            if !progress["warnings"].as_array().unwrap().is_empty() {
+                break;
+            }
+        } else {
+            assert_eq!(progress["state"], "queued", "{progress}");
         }
-        assert_eq!(progress["state"], "queued", "{progress}");
         assert!(std::time::Instant::now() < deadline, "{progress}");
         thread::sleep(Duration::from_millis(10));
     }
@@ -278,6 +284,9 @@ fn plan_cancels_the_active_run_it_described() {
     let plan = plans::structured(client.call("plan", &plan_input.to_string()));
     assert_eq!(plan["preview"]["source"]["run_id"], started["run_id"]);
     assert_eq!(plan["preview"]["source"]["state"], "running");
+    let pending = plans::structured(client.call("plan", &plan_input.to_string()));
+    assert_eq!(pending["preview"], plan["preview"]);
+    assert_ne!(pending["plan_id"], plan["plan_id"]);
     let confirmed =
         plans::structured(client.call("cancel", &plans::execute_args(&plan, &target).to_string()));
     assert_eq!(confirmed["cancellation_requested"], true);
@@ -291,6 +300,12 @@ fn plan_cancels_the_active_run_it_described() {
         assert!(std::time::Instant::now() < deadline, "{progress}");
         thread::sleep(Duration::from_millis(10));
     }
+    // A distinct, unconsumed plan loses validity when its target terminates.
+    let stale = plans::assert_tool_error(client.call(
+        "cancel",
+        &plans::execute_args(&pending, &target).to_string(),
+    ));
+    assert!(stale.contains("stale"), "{stale}");
 }
 
 #[path = "stdio/campaign.rs"]
