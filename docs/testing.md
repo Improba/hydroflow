@@ -391,6 +391,15 @@ It replaces `validation/reports/logiciel.md` on success. A nonzero exit
 invalidates the attempt even if a previous report is still present.
 The [D0 gate](../validation/reports/gates/d0/logiciel.md) retains the measured run.
 
+The software profile also runs the [local Slurm workflow](../scripts/software/slurm_trial.py).
+Prepare the [pinned scheduler and static build images](../validation/reports/gates/c1/scheduler/README.md)
+before starting the profile, and fetch the locked Cargo dependencies.
+Use a clean committed revision. The container rebuilds the executable
+pair from the Git archive at HEAD with its network disabled. The host
+requires a local Docker socket and `readelf`. No site account is used.
+The reported machine evidence is written to a fresh `.work/slurm-*`
+directory. Keep this directory until the evidence has been archived.
+
 The [parity test](../crates/hydroflow-server/tests/parity.py) checks distinct
 CLI and HTTP runs, resolves and hashes files, compares the full manifests
 apart from IDs and timestamps, changes one parameter and verifies that the
