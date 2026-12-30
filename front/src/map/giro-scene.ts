@@ -7,8 +7,9 @@ import GiroMap from '@giro3d/giro3d/entities/Map.js'
 import { LinearFilter, NearestFilter, OrthographicCamera, Plane, Raycaster, Vector2, Vector3, WebGLRenderer } from 'three'
 import { cellAtLocalPoint, gridSize, keyboardCell } from './grid.ts'
 import type { MapCell, MapGrid, MapMode, Samples } from './grid.ts'
-import { basemapOpacity, elevationRange, mapBackground } from './rasters.ts'
+import { basemapOpacity, elevationRange, mapBackground, rasterSize } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
+import { basemapSize } from './basemap.ts'
 import { navigation } from './giro-camera.ts'
 import { colourTexture, elevationTexture, GridImage } from './giro-layers.ts'
 
@@ -18,10 +19,14 @@ interface SceneInputs {
   groundRaster: ColourRaster | null
 }
 
-export interface SceneView {
+export interface SceneContent {
   fieldRaster: ColourRaster | null
   basemapRaster: ColourRaster | null
   mode: MapMode
+}
+
+export interface SceneView {
+  content: SceneContent
   selectedCell: MapCell | null
 }
 
@@ -31,6 +36,7 @@ export function createScene(
   { grid, ground, groundRaster }: SceneInputs,
   view: SceneView,
   onPick: (cell: MapCell) => void,
+  onPainted: (content: SceneContent) => void,
   onUnavailable: () => void,
 ) {
   const { width, height } = gridSize(grid)
@@ -53,16 +59,16 @@ export function createScene(
   const maxTextureSize = Math.min(2048, instance.renderer.capabilities.maxTextureSize)
   const elevation = ground && range ? new ElevationLayer({
     name: 'Archived terrain elevation',
-    source: new GridImage(extent, elevationTexture(grid, ground, range.min, maxTextureSize), true),
+    source: new GridImage(extent, elevationTexture(grid, ground, range.min, maxTextureSize), { elevation: true }),
     minmax: { min: 0, max: reliefHeight },
   }) : null
   const landSource = new GridImage(extent, colourTexture(groundRaster, true))
-  const basemapSource = new GridImage(extent, colourTexture(view.basemapRaster, true))
-  const fieldSource = new GridImage(extent, colourTexture(view.fieldRaster, false))
+  const basemapSource = new GridImage(extent, colourTexture(view.content.basemapRaster, true), { size: basemapSize(grid) })
+  const fieldSource = new GridImage(extent, colourTexture(view.content.fieldRaster, false), { size: rasterSize(grid, 2048) })
   const basemapLayer = new ColorLayer({
     name: 'Plan IGN', source: basemapSource, opacity: basemapOpacity, minFilter: LinearFilter, magFilter: LinearFilter,
   })
-  basemapLayer.visible = Boolean(view.basemapRaster)
+  basemapLayer.visible = Boolean(view.content.basemapRaster)
   const layers = [
     ...(elevation ? [elevation] : []),
     new ColorLayer({ name: 'Terrain hillshade', source: landSource, minFilter: LinearFilter, magFilter: LinearFilter }),
@@ -80,8 +86,9 @@ export function createScene(
   const pointer = new Vector2()
   let disposed = false
   let added = false
-  let mode = view.mode
+  let mode = view.content.mode
   let renderedMode: MapMode | null = null
+  let painted: SceneContent | null = null
   let selectedCell = view.selectedCell
   let resolveFirst: () => void
   const firstRender = new Promise<void>(resolve => { resolveFirst = resolve })
@@ -112,7 +119,24 @@ export function createScene(
     return result ? cellAtLocalPoint(grid, result.point.x, result.point.y) : null
   }
 
+  function reportPainted() {
+    if (!added || painted === view.content) return
+    let complete = true
+    let visibleTile = false
+    map.traverseTiles(tile => {
+      if (!tile.visible || !tile.material.visible) return
+      visibleTile = true
+      complete &&= layers.every(layer => !layer.visible || layer.isLoaded(tile.id))
+    })
+    if (complete && (visibleTile || painted)) {
+      painted = view.content
+      resolveFirst()
+      onPainted(painted)
+    }
+  }
+
   function afterRender() {
+    reportPainted()
     renderedMode = mode
     marker.hidden = true
     if (!selectedCell || !added) return
@@ -171,9 +195,7 @@ export function createScene(
     event.preventDefault()
   }, listen)
 
-  const finish = () => { if (added) resolveFirst() }
   instance.addEventListener('after-render', afterRender)
-  map.addEventListener('paint-complete', finish)
   setMode(mode)
   const attached = new Set<typeof layers[number]>()
   const registration = (async () => {
@@ -196,16 +218,19 @@ export function createScene(
   return {
     ready,
     update(next: SceneView) {
-      if (next.fieldRaster !== view.fieldRaster) fieldSource.replace(colourTexture(next.fieldRaster, false))
-      if (next.basemapRaster !== view.basemapRaster) {
-        basemapLayer.visible = Boolean(next.basemapRaster)
-        basemapSource.replace(colourTexture(next.basemapRaster, true))
+      const previous = view.content
+      const { content } = next
+      view = next
+      // Queue one frame before changing sources, which can otherwise trigger an immediate draw.
+      render()
+      if (content.fieldRaster !== previous.fieldRaster) fieldSource.replace(colourTexture(content.fieldRaster, false))
+      if (content.basemapRaster !== previous.basemapRaster) {
+        basemapSource.replace(colourTexture(content.basemapRaster, true))
+        basemapLayer.visible = Boolean(content.basemapRaster)
       }
-      if (next.mode !== mode) setMode(next.mode)
+      if (content.mode !== mode) setMode(content.mode)
       if (next.selectedCell?.index !== selectedCell?.index) marker.hidden = true
       selectedCell = next.selectedCell
-      view = next
-      render()
     },
     dispose() {
       if (disposed) return
@@ -213,7 +238,6 @@ export function createScene(
       resolveFirst()
       listeners.abort()
       instance.removeEventListener('after-render', afterRender)
-      map.removeEventListener('paint-complete', finish)
       nav.dispose()
       const release = () => {
         instance.dispose()

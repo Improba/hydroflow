@@ -6,18 +6,27 @@ import type { MapGrid, Samples } from './grid.ts'
 import { rasterSize } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
 
+interface RasterSize { width: number; height: number }
+
 export class GridImage extends ImageSource {
   private revision = 0
+  private readonly size: RasterSize
 
-  constructor(private readonly extent: Extent, private texture: DataTexture, elevation = false) {
+  constructor(
+    private readonly extent: Extent,
+    private texture: DataTexture,
+    { elevation = false, size = texture.image as RasterSize }: { elevation?: boolean; size?: RasterSize } = {},
+  ) {
     super({ is8bit: !elevation, flipY: false, synchronous: true, transparent: !elevation })
+    // Giro3D keeps each tile's render-target dimensions when the source changes.
+    this.size = size
   }
 
   getCrs() { return this.extent.crs }
   getExtent() { return this.extent }
 
   adjustExtentAndPixelSize(request: Extent): GridExtent {
-    const { width, height } = this.texture.image as { width: number; height: number }
+    const { width, height } = this.size
     return request.fitToGrid(this.extent, width, height)
   }
 

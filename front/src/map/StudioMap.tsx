@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { Scene, SceneView } from './giro-scene.ts'
+import type { Scene, SceneContent, SceneView } from './giro-scene.ts'
 import type { FieldKind, MapCell, MapGrid, MapMode, Samples } from './grid.ts'
 import { fieldRaster, terrainRaster } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
@@ -36,6 +36,7 @@ function MapScene({
   mode, selectedCell, onSelectCell, onEffectiveModeChange,
 }: StudioMapProps) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
+  const [paintedContent, setPaintedContent] = useState<SceneContent | null>(null)
   const [basemap, setBasemap] = useState<ColourRaster | null>(null)
   const groundRaster = useMemo(() => terrainRaster(grid, terrain), [grid, terrain])
   const resultRaster = useMemo(() => fieldRaster(grid, field, wetMask, fieldKind), [grid, field, wetMask, fieldKind])
@@ -43,13 +44,15 @@ function MapScene({
   const marker = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
   const sceneMode = groundRaster ? mode : 'plan'
-  const view = useMemo<SceneView>(() => ({
-    mode: sceneMode, selectedCell, fieldRaster: resultRaster, basemapRaster: mode === 'plan' ? basemap : null,
-  }), [sceneMode, selectedCell, resultRaster, mode, basemap])
+  const content = useMemo<SceneContent>(() => ({
+    mode: sceneMode, fieldRaster: resultRaster, basemapRaster: mode === 'plan' ? basemap : null,
+  }), [sceneMode, resultRaster, mode, basemap])
+  const view = useMemo<SceneView>(() => ({ content, selectedCell }), [content, selectedCell])
   const currentView = useRef(view)
   const select = useRef(onSelectCell)
   const ready = status === 'ready'
-  const effectiveMode = ready ? sceneMode : 'plan'
+  const painted = status === 'unavailable' || (ready && paintedContent === content)
+  const effectiveMode = ready && paintedContent ? paintedContent.mode : 'plan'
 
   useEffect(() => { onEffectiveModeChange?.(effectiveMode) }, [effectiveMode, onEffectiveModeChange])
 
@@ -65,6 +68,7 @@ function MapScene({
     const dot = marker.current
     if (!element || !dot) return
     setStatus('loading')
+    setPaintedContent(null)
     function unavailable() {
       if (!active) return
       scene.current?.dispose()
@@ -74,7 +78,7 @@ function MapScene({
     void import('./giro-scene.ts').then(async ({ createScene }) => {
       if (!active) return
       const created = createScene(element, dot, { grid, ground: terrain, groundRaster }, currentView.current,
-        cell => select.current(cell), unavailable)
+        cell => select.current(cell), setPaintedContent, unavailable)
       scene.current = created
       await created.ready
       if (active && scene.current === created) setStatus('ready')
@@ -86,16 +90,16 @@ function MapScene({
     }
   }, [grid, terrain, groundRaster])
 
-  const description = mode === 'relief'
+  const description = !painted ? 'Rendering map…' : mode === 'relief'
     ? !groundRaster ? 'Relief unavailable. This archive has no terrain elevations. Showing Plan.'
       : status === 'unavailable' ? 'Relief unavailable. This device could not render the terrain. Showing Plan.'
-        : ready ? 'Relief · Terrain view · Vertical scale 1×' : 'Loading Relief. Showing Plan.'
+        : 'Relief · Terrain view · Vertical scale 1×'
     : status === 'unavailable' ? 'Plan · Local rendering' : null
 
   return (
-    <div className="studio-map" data-product="F-STU-008" data-view={effectiveMode} aria-label="Study map">
+    <div className="studio-map" data-product="F-STU-008" data-view={effectiveMode} data-painted={painted} aria-label="Study map">
       {!ready && <PlanCanvas grid={grid} groundRaster={groundRaster} fieldRaster={resultRaster}
-        basemapRaster={view.basemapRaster} selectedCell={selectedCell} onSelectCell={onSelectCell} />}
+        basemapRaster={content.basemapRaster} selectedCell={selectedCell} onSelectCell={onSelectCell} />}
       <div className="studio-map-giro" data-renderer={ready ? 'giro3d' : undefined} aria-hidden={!ready} inert={!ready}>
         <div className="studio-map-giro-target" ref={host} />
         <div className="studio-map-pin" ref={marker} hidden aria-hidden />

@@ -78,6 +78,16 @@
 }
 
 .studio-basemap span { display: block; margin-block-start: .25rem; }
-.studio-basemap button { font: inherit; }
+.studio-basemap button {
+  padding: .3rem .5rem;
+  border: 1px solid #8196a3;
+  border-radius: 4px;
+  background: #354b5a;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.studio-basemap button:hover { background: #486474; }
+.studio-basemap button:focus-visible { outline: 2px solid #9deccd; outline-offset: 2px; }
 .studio-basemap summary { cursor: pointer; }
 .studio-basemap-extent { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

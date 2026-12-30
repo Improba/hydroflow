@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { cellAtLocalPoint, gridSize, keyboardCell } from './grid.ts'
 import type { MapCell, MapGrid } from './grid.ts'
@@ -82,7 +82,7 @@ export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, sel
     draw()
   }, [draw])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = canvas.current
     if (!element) return
     const observer = new ResizeObserver(draw)
