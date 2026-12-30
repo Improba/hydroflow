@@ -237,7 +237,9 @@ async function replay(renderer, id, study, velocityId) {
       await page.getByText(/Depth was not saved/).waitFor()
       await page.locator(`.studio-map[data-painted="true"] [data-renderer="${renderer}"]`).waitFor()
       await page.locator('.studio-map').click()
-      await page.getByText('0 m/s', { exact: true }).waitFor()
+      for (const name of ['Selected grid cell', 'Point time series']) {
+        await page.getByLabel(name, { exact: true }).getByText('0 m/s', { exact: true }).waitFor()
+      }
       assert.equal(await page.locator('.studio-map-legend-values').count(), 0)
       await capture('velocity-only')
       assert.equal(requests.length, 2)
