@@ -108,12 +108,20 @@ def direct_workers(server_pid, expected):
         if not proc.name.isdecimal():
             continue
         pid = int(proc.name)
+        handle = None
         try:
+            # Pin the process before trusting its parent and executable.
+            handle = os.pidfd_open(pid)
             parent, _ = proc_identity(pid)
-            if parent == server_pid and Path(os.readlink(proc / 'exe')) == expected:
-                yield os.pidfd_open(pid)
+            if parent != server_pid or Path(os.readlink(proc / 'exe')) != expected:
+                continue
+            owned, handle = handle, None
+            yield owned
         except (FileNotFoundError, ProcessLookupError, PermissionError):
             continue
+        finally:
+            if handle is not None:
+                os.close(handle)
 
 
 def cleanup(child, worker, pid_handle, phase):

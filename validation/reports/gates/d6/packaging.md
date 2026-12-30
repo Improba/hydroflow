@@ -1,8 +1,32 @@
 # D6-2 packaging and service preflight
 
-**Status** Read-only inventory and proposed trial. No build, installer, service
-or runtime checks have been executed. Inventory taken on 30 December 2026 from
-revision `0af37b0576c59f5b0a1bf399148d0680adf9f0c8`.
+**Partial result, 30 December 2026.** The staged Linux service passed.
+The original inventory below was taken at `0af37b0`. See the
+[decision](../../../../docs/architecture/adr/packaging.md) and
+[guide](../../../../docs/guides/packaging.md).
+
+## Observed staged trial
+
+One offline release build at `2048eb3787e8406b7744c222f4091e8a44970fb8`
+on Ubuntu 24.04.5 x86-64 used Rust 1.93.1 and GCC 13.3.0. The first
+sandboxed attempt was denied permission to bind a port. A fresh directory
+(`check2`) received the same AppDir and manifest. The preflight verified
+all five hashes, observed only the loopback listener, checked disallowed
+hosts, origins and paths, and compared the CLI and HTTP resolved study
+and field hashes. The cancelled worker exited without forced cleanup.
+The server terminated on SIGTERM and its listener closed. The
+[preflight log](packaging-linux.json) records the observations. This run
+predates the integration of #101. It makes no claim about later binaries.
+
+SHA-256 of the staged files from `scripts/software/packaging/linux.sh first`
+
+```text
+080158a795694d00b38e088d8498502e1f5719a994876ac4f28b278857c94e3e  AppRun
+e8bdb4f3230a192d113881e2ce2ed6be11dcd03e8d38c06d7008586d39296f3a  usr/bin/hydroflow
+115eb209f232bf3aa3e53496e7261eccd58cbcf8a79c7cb777615c5dab76aaf8  usr/bin/hydroflow-server
+9b936bf07427a3b4bb5f2145dbf72357e4389329652ea9bec36b7bc41582e7a9  usr/bin/hydroflow-runner
+4ccf7b7c8a8dafcdcd89045e7b4f8bbe70a0d0b0e3a8fb099260a95495a0752e  usr/bin/hydroflow-mcp
+```
 
 ## Scope
 
@@ -11,7 +35,7 @@ execution path and the [synthetic lake-at-rest example](../../../../crates/hydro
 The [D1 report](../d1/interfaces/logiciel.md#hydraulic-parity) documents the
 extended parity case derived from the same example. Keep the Tauri
 experiment in a separate workspace under the project's disposable
-`.work/lots/package-probe/` root. Build the application binaries from the
+`.work/packaging/` root. Build the application binaries from the
 existing Rust workspace. The packaging launcher exercises installed sidecars
 without creating a window. Assemble a minimal AppDir and a per-user NSIS
 recipe around the same payload layout. Evaluate the Tauri build prerequisites
@@ -178,7 +202,7 @@ the same Rust toolchain and locked dependencies, then runs the offline build
 and staged preflight on the Ubuntu 24.04 hosted image. It records that
 runner's actual OS and native versions. Native desktop qualification,
 AppImage assembly and Windows installation require separate evidence.
-The commands and workflow remain unrun.
+The second clean build and the manual workflow remain unrun.
 
 ### Per-user installer trial preparation
 
@@ -265,9 +289,9 @@ only generated fixtures under `.work/packaging`.
 
 ## Outstanding qualification
 
-Linux staged-payload launch, AppImage assembly and installation, Windows NSIS
-build and native install, process lifetime and reproducible installer hashes
-are all pending. The independent review, clean-clone `logiciel` checks and
+AppImage assembly and installation, Windows NSIS build and native install,
+installed process lifetime and reproducible installer hashes are pending.
+The full clean-clone `logiciel` checks and
 rehearsal belong to the technical handoff. Desktop and Studio integration,
 per-user installs of the frozen alpha, four-surface parity and usage evidence
 remain due under D6-3 and D6-7.

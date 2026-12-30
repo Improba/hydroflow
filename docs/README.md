@@ -69,6 +69,7 @@ precedence over phase plans. The conventions govern the rules summarised in the 
 - [Numerical determinism](architecture/adr/determinism.md), D1 kernel rules
 - [0011. Independent reference solver](architecture/adr/0011-code-tiers-oracle.md), proposed
 - [Giro3D for Plan and Relief](architecture/adr/renderer.md), D2 candidate
+- [Per-user packaging](architecture/adr/packaging.md), [headless trial guide](guides/packaging.md)
 - [Static Linux binary](architecture/adr/static-binary.md), trial
 - [Time series charts](architecture/adr/charts.md), trial
 
