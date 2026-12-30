@@ -105,6 +105,9 @@ at uniform order four for this test set. Local transitions remain unverified.
 
 ### U4. Test whether local detail pays for itself
 
+See the [shared-state equations](../science/patch-physics.md) and
+the [prospective verification protocol](../science/patch-protocol.md).
+
 1. Immediately after U3, verification freezes a finite wave packet, two
    patch positions, probe locations on both sides, a time step, saved times,
    observation windows and limits for reflection, phase, amplitude, pressure,
