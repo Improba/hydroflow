@@ -40,6 +40,10 @@ const USAGE: &str = "Usage:
   hydroflow --root PATH campaign run FILE
   hydroflow campaign slurm prepare CAMPAIGN_FILE BATCH_DIR
   hydroflow campaign slurm verify BATCH_DIR
+  hydroflow campaign slurm submit BATCH_DIR [--hold]
+  hydroflow campaign slurm status BATCH_DIR
+  hydroflow campaign slurm cancel BATCH_DIR
+  hydroflow campaign slurm collect BATCH_DIR DESTINATION
   hydroflow campaign slurm task BATCH_DIR INDEX
   hydroflow --root PATH resume ID
   hydroflow --root PATH inspect ID

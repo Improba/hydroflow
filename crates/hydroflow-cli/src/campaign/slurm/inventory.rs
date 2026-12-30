@@ -48,7 +48,7 @@ impl Directory {
         &self.root
     }
 
-    fn file(&self, path: &RelativePath) -> Result<File> {
+    pub fn file(&self, path: &RelativePath) -> Result<File> {
         let mut parent = self.file.try_clone()?;
         let mut segments = path.as_str().split('/').peekable();
         while let Some(segment) = segments.next() {
