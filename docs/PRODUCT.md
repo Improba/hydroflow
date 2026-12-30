@@ -232,16 +232,16 @@ The Studio is HydroFlow's single interface. Its design combines the Relief terra
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-STU-001 | From the home screen, open an existing study, choose an example, or create a study. | planned | D2 | Interface | An agent completes the workflow in a browser | `docs/design/` |
-| F-STU-002 | Work in one Studio with a central view, study tree, properties and diagnostics panel, and results panel with a timeline. | planned | D2 | Interface | Each screen matches its reviewed mockup | `docs/design/` |
+| F-STU-001 | From the home screen, open an existing study, choose an example, or create a study. | in progress | D2 | Interface | An agent completes the workflow in a browser | `docs/design/` |
+| F-STU-002 | Work in one Studio with a central view, study tree, properties and diagnostics panel, and results panel with a timeline. | in progress | D2 | Interface | Each screen matches its reviewed mockup | `docs/design/` |
 | F-STU-003 | See and edit every default and read its rationale. Advanced settings remain accessible in collapsible sections. | planned | D2 | Interface | Test that every default has a visible rationale | `docs/design/` |
 | F-STU-004 | Read water depth, velocity, and inundation extent on the map with units, a legend, and an accessible colour palette. | planned | D2 | Interface | End-to-end test on both examples | `docs/design/` |
 | F-STU-005 | Scrub through time with a slider and animate the results. Label any display interpolation. | planned | D2 | Interface | End-to-end test | `docs/design/` |
 | F-STU-006 | Read plots synchronised with the map and timeline, showing depth and velocity at a point or discharge through a section. | planned | D2 | Interface | Plots match exported series | `docs/design/` |
 | F-STU-007 | Draw a cross-section and a longitudinal profile. | planned | D2 | Interface | End-to-end test | `docs/design/` |
-| F-STU-008 | Switch manually between a lightweight Plan view and Relief at any time. Open in Plan. Keep the same run, time, variables and probes. Label the physics separately from the terrain view. | planned | D2 | Interface | Switch both ways without changing any reading in D2-5 and D2-7 | [Reviewed mockups](design/mockups/README.md) |
+| F-STU-008 | Switch manually between a lightweight Plan view and Relief at any time. Open in Plan. Keep the same run, time, variables and probes. Label the physics separately from the terrain view. | in progress | D2 | Interface | Switch both ways without changing any reading in D2-5 and D2-7 | [Reviewed mockups](design/mockups/README.md) |
 | F-STU-009 | Display a map of peak depth and velocity over the run. | planned | D2 | Interface | Map matches maxima computed from the exported fields | `docs/design/` |
-| F-STU-010 | Display a basemap from an external service that can be turned off in one action. | planned | D2 | Interface | Test that the Studio is usable with the service disabled | `docs/design/` |
+| F-STU-010 | Display a basemap from an external service that can be turned off in one action. | in progress | D2 | Interface | Test that the Studio is usable with the service disabled | `docs/design/` |
 | F-STU-011 | Render photorealistic water. | excluded | none |  |  | Section 5 |
 | F-STU-012 | Display velocity vectors and find a place by name. | under consideration | D2 | Interface |  |  |
 | F-STU-013 | Show water arrival time and inundation duration on the map. | under consideration | D2 | Interface |  |  |
@@ -312,8 +312,8 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-DIS-001 | Use the Studio in a browser, served by the engine on your own machine, without an account and with remote network access disabled by default. | planned | D2 | Interface | Test that access from another machine is refused | `docs/guides/` |
-| F-DIS-002 | Work without external services once the data is available. Third parties receive geometry, measurements, or coordinates only with explicit consent. | planned | D2 | Interface, CLI | Rerun the synthetic example with networking disabled | `docs/guides/` |
+| F-DIS-001 | Use the Studio in a browser, served by the engine on your own machine, without an account and with remote network access disabled by default. | in progress | D2 | Interface | Test that access from another machine is refused | `docs/guides/` |
+| F-DIS-002 | Work without external services once the data is available. Third parties receive geometry, measurements, or coordinates only with explicit consent. | in progress | D2 | Interface, CLI | Rerun the synthetic example with networking disabled | `docs/guides/` |
 | F-DIS-003 | Install a desktop application on Linux or Windows, without an account or container, with the same Studio and engine. | under consideration | D6 | Interface |  |  |
 | F-DIS-004 | Obtain an installable, reproducible alpha release with its validation report and limitations. | under consideration | D6 | Interface, CLI, API, MCP |  |  |
 | F-DIS-005 | Share a server within an organisation, with authentication, private studies, and quotas. | under consideration | unscheduled | Interface, API |  |  |
