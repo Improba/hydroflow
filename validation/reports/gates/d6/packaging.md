@@ -7,9 +7,9 @@ revision `0af37b0576c59f5b0a1bf399148d0680adf9f0c8`.
 ## Scope
 
 Prepare the F-DIS-003 and F-DIS-004 non-UI handoff. Use the existing CPU
-execution path and the one-thread synthetic wet-front study from the
-[existing parity harness](../../../../crates/hydroflow-server/tests/parity.py)
-and its [D1 report](../d1/interfaces/logiciel.md#hydraulic-parity). Keep the Tauri
+execution path and the [synthetic lake-at-rest example](../../../../crates/hydroflow-model/examples/hydraulic.json).
+The [D1 report](../d1/interfaces/logiciel.md#hydraulic-parity) documents the
+extended parity case derived from the same example. Keep the Tauri
 experiment in a separate workspace under the project's disposable
 `.work/lots/package-probe/` root. Build the application binaries from the
 existing Rust workspace. The packaging launcher exercises installed sidecars
@@ -157,6 +157,28 @@ and [worker path](../../../../crates/hydroflow-app/src/repository.rs).
    short independently reviewed ADR and guide. Remove the trial packages,
    installations, stores and services after preserving evidence. Use the
    scoped cleanup preview at work-item closeout.
+
+## Local commands
+
+Run the following from the clean worktree in the assigned reference-machine
+slot. Each run label creates a fresh work directory. The scripts stage the
+headless AppDir and produce the input, payload and preflight evidence on
+Ubuntu 24.04 x86-64. The stage lacks the desktop metadata, branding and
+notices required for distribution.
+
+```sh
+scripts/software/packaging/linux.sh first
+python3 -B scripts/software/packaging/preflight.py .work/packaging/first
+scripts/software/packaging/linux.sh second
+diff -u .work/packaging/first/payload.sha256 .work/packaging/second/payload.sha256
+```
+
+[The manual workflow](../../../../.github/workflows/desktop.yml) prepares
+the same Rust toolchain and locked dependencies, then runs the offline build
+and staged preflight on the Ubuntu 24.04 hosted image. It records that
+runner's actual OS and native versions. Native desktop qualification,
+AppImage assembly and Windows installation require separate evidence.
+The commands and workflow remain unrun.
 
 ## Outstanding qualification
 
