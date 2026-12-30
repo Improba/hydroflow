@@ -55,9 +55,9 @@ logs, cleanup previews and the finished archive under `archives/<run_id>/`.
 | `703346a` | Slurm reached idle. The CLI rejected the study because the public SWE format requires north-first rows. | Reversed the exported A03 rows for the public study while preserving the geometry and values. |
 | `dda9738` | The job and archive verification passed. The phase preview included the intended foreign control because Docker inherited the image's project label. | Assigned the control its own project label and repeated the real job and both cleanup checks. |
 
-The failed program reports and logs remain under the scheduler worktree
-in `.work/evidence/scheduler-583fd71ff817/` and
-`.work/evidence/scheduler-a829a317969c/`. The stopped setup rehearsal
+The failed program reports and logs are retained outside Git in
+`.hydroflow-evidence/slurm/` beside the shared checkout, under
+`scheduler-583fd71ff817/` and `scheduler-a829a317969c/`. The stopped setup rehearsal
 `scheduler-6d6d6817adbe` produced no scheduler result. Its scratch files
 were removed, and the subsequent probes used worktree-local scratch.
 The abandoned draft image, state volumes and internal network were
