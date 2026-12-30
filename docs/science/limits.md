@@ -70,7 +70,7 @@ These limitations follow from the assumptions in sections 3 and 4 of the [2D mod
 |---|---|---|
 | Positivity, stability and symmetry of the 2D engine | [Wet-bed](../../validation/reports/gates/d1/wet-bed/README.md) and [shoreline](../../validation/reports/gates/d1/shoreline/README.md) checks cover specific beds, releases and basins. Stability and symmetry for arbitrary states remain unproven. | D1 reference checks |
 | Difference between single and double precision | Preprint `rehman2026lisflood83` (section 4.3, table 7) compares LISFLOOD-FP 8.3 FV1 on single-precision CUDA and CPU for the Alzette. Across 24 hourly outputs and cells exceeding 1 cm of water in at least one run, it reports 99.3% identical depths and a maximum difference of 5 mm. This protocol does not qualify HydroFlow. | Bounded trial before D5 (O9) |
-| Benefit of a second-order scheme | It should reduce S-1, S-2 and S-5. Cost and benefit remain unmeasured. | D1 error versus cost trial (O8) |
+| Benefit of a second-order scheme | The [wet-bed trial](../../validation/reports/gates/d1/order/README.md) reduced smooth errors but missed both strip timing criteria. Fronts, shocks and improvement against laboratory water levels remain unverified. | [O8 decision](../architecture/adr/0014-second-order.md) |
 | Real terrain at the native data resolution | S-3 and S-4 depend on terrain roughness at cell scale. | D2 first real-terrain run with a map of `r` |
 | Sensitivity to the dry-depth threshold | The default is a convention. | [D1 results](../../validation/reports/gates/d1/cutoff/summary.json), external confirmation open |
 

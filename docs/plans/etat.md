@@ -21,7 +21,7 @@ include the eight steady Córdoba experiments and regression archives.
 [Transient evidence](../../validation/reports/gates/d1/evidence/scope.md)
 remains insufficient for F-2D-008. The [prepared valley](../../validation/reports/gates/d1/evidence/site.md)
 exceeded the provisional run budget. D2 must measure the smaller gorge option.
-The second-order trial uses a separate disposable implementation.
+The [second-order trial](../../validation/reports/gates/d1/order/README.md) missed both wave timing criteria.
 The reference solver and all previously registered case definitions remain fixed.
 At D1 closeout, revisit [adaptive accuracy](../science/precision-adaptable.md)
 under Q12 using the paired D1-9 outputs. Keep the 2D reference separate
@@ -43,8 +43,8 @@ See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 | D1-7 | Parallelise and verify bitwise identity across core counts | D1-6 | complete | [#44](https://github.com/Improba/hydroflow/pull/44) |
 | D1-8 | Connect the CLI, API and MCP to the shared model | D1-6, with final core-count integration after D1-7 | complete | [#45](https://github.com/Improba/hydroflow/pull/45) |
 | D1-9 | Run full evidence profiles, establish baselines and measure the prepared site | D1-7, D1-8 | complete | [#46](https://github.com/Improba/hydroflow/pull/46) |
-| D1-10 | Run the time-boxed second-order trial | D1-9 | in progress | `feat/lot/order` |
-| D1-11 | Implement and verify optional second order | Favourable D1-10 result, F-2D-004 `planned` and an agreed cap | pending | Conditional, no separate cap agreed |
+| D1-10 | Run the time-boxed second-order trial | D1-9 | complete | [#47](https://github.com/Improba/hydroflow/pull/47) |
+| D1-11 | Implement and verify optional second order | Favourable D1-10 result, F-2D-004 `planned` and an agreed cap | pending | Closed under [O8](../architecture/adr/0014-second-order.md). No separate cap agreed |
 
 ## Later phases
 

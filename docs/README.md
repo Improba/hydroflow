@@ -51,6 +51,7 @@ precedence over phase plans. The conventions govern the rules summarised in the 
 
 - [0012. Demonstrator](architecture/adr/0012-demonstrator.md)
 - [0013. Workload](architecture/adr/0013-workload.md)
+- [0014. Second-order trial](architecture/adr/0014-second-order.md)
 - [0001. Repository language](architecture/adr/0001-langue.md)
 - [0002. File length](architecture/adr/0002-limite-de-longueur.md)
 - [0003. Technical naming](architecture/adr/0003-nommage-technique.md)
