@@ -36,6 +36,7 @@ const USAGE: &str = "usage : xtask [--root <chemin> [--no-git]] <commande>
   xtask run <profil> [--case <id>] [--cli <path>] [--allow-empty]
   xtask control-smoke --cli <path>
   xtask check-worker-identity STUDY REFERENCE_CLI CANDIDATE_CLI
+  xtask oracle-inputs OUTPUT_DIR
 profils : smoke, rapide, standard, etendu, campagne
 racine : celle du worktree git ; hors git, --root <chemin> --no-git est obligatoire";
 
@@ -167,6 +168,15 @@ fn dispatch(args: &[String]) -> Result<u8, Failure> {
         }
         ["check-worker-identity", study, reference, candidate] => {
             execution::check_identity(Path::new(study), Path::new(reference), Path::new(candidate))
+                .map_err(|why| Failure::Fatal(why, 1))?;
+            Ok(0)
+        }
+        ["oracle-inputs", output] if !output.is_empty() && !output.starts_with("--") => {
+            let (root, found) = load()?;
+            if !run_check(&root, &found, false) {
+                return Ok(1);
+            }
+            execution::export_oracle_inputs(&root.path, &found.cases, Path::new(output))
                 .map_err(|why| Failure::Fatal(why, 1))?;
             Ok(0)
         }

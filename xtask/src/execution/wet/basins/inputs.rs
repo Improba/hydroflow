@@ -39,46 +39,66 @@ pub(super) struct Data {
 
 impl Data {
     pub(super) fn load(root: &Path, basin: Basin) -> Result<Self, String> {
-        let manifest = read_verified(root, &format!("{DIR}/SHA256SUMS"), MANIFEST_SHA)?;
-        let manifest = std::str::from_utf8(&manifest).map_err(|e| e.to_string())?;
-        let derived = |dir: &str, name: &str| {
-            let hash = manifest
-                .lines()
-                .filter_map(|line| line.split_once("  "))
-                .find_map(|(hash, file)| (file == name).then_some(hash))
-                .ok_or_else(|| format!("missing derived input digest for {name}"))?;
-            read_verified(root, &format!("{dir}/{name}"), hash)
-        };
-        let (initial, reference_path, digest) = match basin {
+        let derived = Derived::load(root)?;
+        let study = derived.initial(basin)?;
+        let (reference_path, digest) = match basin {
             Basin::OnePeriod => (
-                derived(DIR, "a11-initial.f64le")?,
                 "validation/references/analytic/data/thacker_planar.csv",
                 "d34ae4fd618496a552924bf2ba8c5de982969c459c528d2883431877a629c167",
             ),
             Basin::Planar => (
-                derived(".work/thacker", "l02-planar-initial.f64le")?,
                 ".work/thacker/thacker_planar_200_10p.csv",
                 "8fcc066fe5c4d631e449887de92da6a15e54b88c4eaefe4510fe20dfa9c0e392",
             ),
             Basin::Radial => (
-                derived(".work/thacker", "l02-radial-initial.f64le")?,
                 ".work/thacker/thacker_radial_200_10p.csv",
                 "b406171f9b2f0a0a9451e5c657260e3509c52b52f6006070039a81ed377c07da",
             ),
         };
-        let study = decode_initial(&initial, basin)?;
         let terminal = read_verified(root, reference_path, digest)?;
         let terminal = decode_terminal(&terminal, basin)?;
         let rows = if basin == Basin::OnePeriod {
             Vec::new()
         } else {
-            decode_rows(&derived(DIR, "l02-rows.csv")?, basin)?
+            decode_rows(&derived.read(DIR, "l02-rows.csv")?, basin)?
         };
         Ok(Self {
             study,
             terminal,
             rows,
         })
+    }
+}
+
+pub(super) struct Derived<'a> {
+    root: &'a Path,
+    manifest: String,
+}
+
+impl<'a> Derived<'a> {
+    pub(super) fn load(root: &'a Path) -> Result<Self, String> {
+        let manifest = read_verified(root, &format!("{DIR}/SHA256SUMS"), MANIFEST_SHA)?;
+        let manifest = String::from_utf8(manifest).map_err(|e| e.to_string())?;
+        Ok(Self { root, manifest })
+    }
+
+    fn read(&self, dir: &str, name: &str) -> Result<Vec<u8>, String> {
+        let hash = self
+            .manifest
+            .lines()
+            .filter_map(|line| line.split_once("  "))
+            .find_map(|(hash, file)| (file == name).then_some(hash))
+            .ok_or_else(|| format!("missing derived input digest for {name}"))?;
+        read_verified(self.root, &format!("{dir}/{name}"), hash)
+    }
+
+    pub(super) fn initial(&self, basin: Basin) -> Result<HydraulicStudy, String> {
+        let (dir, name) = match basin {
+            Basin::OnePeriod => (DIR, "a11-initial.f64le"),
+            Basin::Planar => (".work/thacker", "l02-planar-initial.f64le"),
+            Basin::Radial => (".work/thacker", "l02-radial-initial.f64le"),
+        };
+        decode_initial(&self.read(dir, name)?, basin)
     }
 }
 

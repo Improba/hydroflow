@@ -5,6 +5,7 @@ mod control;
 mod cordoba;
 pub mod smoke;
 mod wet;
+pub(crate) use wet::oracle_inputs::export as export_oracle_inputs;
 pub(crate) use wet::workers::check_identity;
 
 use crate::fields::{hex, valid_capability};
