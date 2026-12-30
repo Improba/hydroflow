@@ -316,7 +316,7 @@ assume savings. A new U4 decision needs the full shared-state protocol.
 
 #### Finite region with two transitions
 
-Q12-P tests the two transitions together before considering a new U4
+[Q12-P](../science/region-protocol.md) tests the two transitions together before considering a new U4
 trial. Use the same high-band packet and its scorer. This is a two-day
 technical screen. Its only positive outcome would be a reason to run
 the full balance and cost experiment.
