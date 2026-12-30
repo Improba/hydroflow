@@ -210,6 +210,12 @@ records why the sensitivity study includes this source term.
 
 ### 5.7. Properties and evidence
 
+The optional [CUDA implementation](../../../validation/reports/gates/d5/resident.md)
+uses this same one-layer scheme. D1 remains the CPU reference. Device
+agreement uses [separate numerical limits](../device-agreement.md).
+It does not establish physical accuracy or validate adaptive layers.
+Periodic seams remain CPU-only.
+
 | Property | Statement | Evidence at R0 | Engine validation |
 |---|---|---|---|
 | Volume conservation | In exact arithmetic the sum of depths changes only through boundaries. Measure the residual in binary64. | Shared mass flux at each face | Volume conservation |

@@ -47,6 +47,15 @@ exercise both dependency directions. Keep device buffers and precision
 selection out of the study's physical state. The [transport trial](../../validation/reports/gates/d5/trial-protocol.md)
 uses a disposable workspace. It adds no GPU dependency to the root lock.
 
+The [resident CUDA backend](../../accelerators/cuda/Cargo.toml) has
+a separate lock and an empty default feature set. Enable `cuda` only
+on the reference host for the [comparison](../../validation/reports/gates/d5/resident.md).
+D1 provides the physical clock, edge reconstruction and ordered balance
+updates. The backend owns the resident grid, dispatch, failure checks
+and selective downloads. Run records can distinguish CPU and CUDA
+execution without changing the physical study. CPU workers refuse
+queued GPU work. Product target selection follows in D5-5.
+
 The pinned crates.io package `rayon-core` 1.13.0 uses `links` for a
 single scheduler version. Its reviewed build script emits only a rebuild
 instruction, with no native library. The checker verifies the package

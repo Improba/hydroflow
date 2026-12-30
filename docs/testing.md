@@ -253,6 +253,10 @@ Use `etendu` for fine grids, the long transient cases, both supported
 examples and precision stress at large bed elevations. Publish each
 attempt's target and precision, including refusals. Keep CPU validation
 and historical exceptions independent of hardware availability.
+Use the [resident protocol](../validation/reports/gates/d5/resident-protocol.md)
+and [replay commands](../validation/reports/gates/d5/resident.md#controls-and-reproduction)
+for the optional binary64 backend. Use a single long validation at a time.
+The sample-output solver timing excludes full product diagnostics.
 Local `logiciel` checks cover CLI and API target selection at D5-5.
 Fresh screen assessments wait for [final integration](plans/conventions.md#studio-last).
 

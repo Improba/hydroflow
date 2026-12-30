@@ -33,7 +33,7 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 | D5-1 | [CPU baseline, capacity and branch decision](../../validation/reports/gates/d5/cpu-results.md) | D5 entry | complete | [#87](https://github.com/Improba/hydroflow/pull/87), full branch. Valley and CAP-1 open |
 | D5-2 | [Freeze CPU comparisons and negative controls](../../validation/reports/gates/d5/agreement.md) | D5-1 full branch | complete | [#90](https://github.com/Improba/hydroflow/pull/90), no device trial yet |
 | D5-3 | [Bounded GPU trial](../../validation/reports/gates/d5/trial-protocol.md) and architecture decision | D5-2 | complete | [#91](https://github.com/Improba/hydroflow/pull/91), [CUDA candidate only](../../validation/reports/gates/d5/transport.md) |
-| D5-4 | [Reversible opt-in backend](../../validation/reports/gates/d5/resident-protocol.md) | D5-3 and Q12 disposition | in progress | `feat/lot/resident-gpu` |
+| D5-4 | [Reversible opt-in backend](../../validation/reports/gates/d5/resident-protocol.md) | D5-3 and Q12 disposition | in progress | [#93](https://github.com/Improba/hydroflow/pull/93), [resident comparison](../../validation/reports/gates/d5/resident.md), dependency review pending |
 | D5-5 | CLI and API execution target | D5-4 | pending | |
 | D5-6 | Conditional distributed trial | D5-1 node capacity evidence | pending | |
 

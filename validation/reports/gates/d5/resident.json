@@ -1,0 +1,1499 @@
+{
+  "adapter": {
+    "backend": "CUDA",
+    "compute_capability": "8.9",
+    "driver_api": 13000,
+    "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "ordinal": 0,
+    "total_memory_bytes": 8184463360
+  },
+  "affinity": [
+    0,
+    1,
+    3,
+    6,
+    8,
+    10
+  ],
+  "cases": [
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "d83c4e2b0ca5c6c91475205c2f8eeb1093de58ac141bd3874355cdcbc90aaef1",
+      "input_sha256": "689b02c3e2dad5a6a404da463944a8205611cad88a6123e6f1db015ea691f7ab",
+      "key": "a02",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.11382496706210077,
+      "returncode": 0,
+      "score_sha256": "4fd2472fbcd8f2b536f155b2c7adee30ae2bfdb09306916d5eace08e3078e8a1",
+      "start_unix": 1798648997.825689,
+      "stats": null,
+      "steps": 200,
+      "wall_s": 0.069574554,
+      "write_s": 0.004353718
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "d83c4e2b0ca5c6c91475205c2f8eeb1093de58ac141bd3874355cdcbc90aaef1",
+      "input_sha256": "689b02c3e2dad5a6a404da463944a8205611cad88a6123e6f1db015ea691f7ab",
+      "key": "a02",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 2.367974655935541,
+      "returncode": 0,
+      "score_sha256": "4fd2472fbcd8f2b536f155b2c7adee30ae2bfdb09306916d5eace08e3078e8a1",
+      "start_unix": 1798648998.086131,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 1561600.0145673752,
+          "kernel": 9216671.973466873,
+          "upload": 2114879.9979127944
+        },
+        "download_bytes": 28163072,
+        "full_state_download_bytes": 26345472,
+        "host_ns": {
+          "save_wall": 5470253,
+          "setup_wall": 2218571222,
+          "step_wall": 14935199
+        },
+        "initial_upload_bytes": 311296,
+        "kernel_ns": 9216671.973466873,
+        "launch_count": 200,
+        "perimeter_upload_bytes": 1638400,
+        "precision": "f64",
+        "summary_download_bytes": 1817600,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 1949696
+      },
+      "steps": 200,
+      "wall_s": 2.298869581,
+      "write_s": 0.0039999
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "c7a6b0eb0b6f8540e0141c3139c2a49c80f4c562558fb29a73136ccb46203a54",
+      "input_sha256": "caf5ffab3dd71ac3f8b935d6f27e2540175f5f5290bc261c01877ddea895090a",
+      "key": "a03",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.2644147960236296,
+      "returncode": 0,
+      "score_sha256": "f22524a516f33bee459aefc6b1d6cd18b1ff36834c947c37cf0e6d04f13beef2",
+      "start_unix": 1798649000.5893579,
+      "stats": null,
+      "steps": 500,
+      "wall_s": 0.231783308,
+      "write_s": 0.01067179
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "1bfbfec8207de862559011d3cc24a09b391723a17f5fb3d1969c849cadca000b",
+      "input_sha256": "caf5ffab3dd71ac3f8b935d6f27e2540175f5f5290bc261c01877ddea895090a",
+      "key": "a03",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.5148257260443643,
+      "returncode": 0,
+      "score_sha256": "7f1d8c51fc70e5c43af8b31d6cc2ad20faf78b1d1ef9a0088c35b65daab48314",
+      "start_unix": 1798649001.0649605,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 3857376.0385625064,
+          "kernel": 24418271.984905005,
+          "upload": 4341151.99232474
+        },
+        "download_bytes": 70211072,
+        "full_state_download_bytes": 65667072,
+        "host_ns": {
+          "save_wall": 13687873,
+          "setup_wall": 322321312,
+          "step_wall": 37756409
+        },
+        "initial_upload_bytes": 311296,
+        "kernel_ns": 24418271.984905005,
+        "launch_count": 500,
+        "perimeter_upload_bytes": 4096000,
+        "precision": "f64",
+        "summary_download_bytes": 4544000,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 4407296
+      },
+      "steps": 500,
+      "wall_s": 0.445688949,
+      "write_s": 0.010215031
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "8cfb912c02d715f17b884043c22b07637c0cec6cc3c990404d54aca7001f53f5",
+      "input_sha256": "2c30f915c2174e90d9b0619cc912ca9de1202b294b27c9d647952f971d95fa6c",
+      "key": "a09-x",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.00383952003903687,
+      "returncode": 0,
+      "score_sha256": "f8327470152fff2929b5bd6aec81bcb509318d6bd8d1903a6539bb0b52122867",
+      "start_unix": 1798649001.7901793,
+      "stats": null,
+      "steps": 100,
+      "wall_s": 0.00085247,
+      "write_s": 0.000214549
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "8cfb912c02d715f17b884043c22b07637c0cec6cc3c990404d54aca7001f53f5",
+      "input_sha256": "2c30f915c2174e90d9b0619cc912ca9de1202b294b27c9d647952f971d95fa6c",
+      "key": "a09-x",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.46451391105074435,
+      "returncode": 0,
+      "score_sha256": "f8327470152fff2929b5bd6aec81bcb509318d6bd8d1903a6539bb0b52122867",
+      "start_unix": 1798649001.810601,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 1044767.9935023189,
+          "kernel": 4985023.982822895,
+          "upload": 1057695.9997415543
+        },
+        "download_bytes": 998400,
+        "full_state_download_bytes": 646400,
+        "host_ns": {
+          "save_wall": 821242,
+          "setup_wall": 322485868,
+          "step_wall": 8101467
+        },
+        "initial_upload_bytes": 15200,
+        "kernel_ns": 4985023.982822895,
+        "launch_count": 100,
+        "perimeter_upload_bytes": 345600,
+        "precision": "f64",
+        "summary_download_bytes": 352000,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 360800
+      },
+      "steps": 100,
+      "wall_s": 0.392456173,
+      "write_s": 0.00027034
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "7a7bfc68a700d980c34adb00c53211a059951a4d8e309122149cd8074d7ca375",
+      "input_sha256": "a5e0358cc78ca1100afbd91d483ed245180cb924eba818b02c2a98b0ed547d26",
+      "key": "a09-y",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.0035635989625006914,
+      "returncode": 0,
+      "score_sha256": "3843487267ba23e948c70bf77e357035c49724b04d74057b6143a21ada6ac512",
+      "start_unix": 1798649002.2909596,
+      "stats": null,
+      "steps": 100,
+      "wall_s": 0.001802251,
+      "write_s": 0.000390723
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "7a7bfc68a700d980c34adb00c53211a059951a4d8e309122149cd8074d7ca375",
+      "input_sha256": "a5e0358cc78ca1100afbd91d483ed245180cb924eba818b02c2a98b0ed547d26",
+      "key": "a09-y",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.4647600291064009,
+      "returncode": 0,
+      "score_sha256": "3843487267ba23e948c70bf77e357035c49724b04d74057b6143a21ada6ac512",
+      "start_unix": 1798649002.3104093,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 989024.0058302879,
+          "kernel": 5069888.029247522,
+          "upload": 1075679.9997761846
+        },
+        "download_bytes": 998400,
+        "full_state_download_bytes": 646400,
+        "host_ns": {
+          "save_wall": 793503,
+          "setup_wall": 305459057,
+          "step_wall": 8135076
+        },
+        "initial_upload_bytes": 15200,
+        "kernel_ns": 5069888.029247522,
+        "launch_count": 100,
+        "perimeter_upload_bytes": 345600,
+        "precision": "f64",
+        "summary_download_bytes": 352000,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 360800
+      },
+      "steps": 100,
+      "wall_s": 0.364301968,
+      "write_s": 0.00029208
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "61fd8168a88bcead3e982e3e75d251d71897892dd07f44c07926a93d76c336c4",
+      "input_sha256": "49c132aab479df53592d4016ffe5c76c4ba2aa59a74e1673d3ead45f4c5f3755",
+      "key": "r02-x",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.007781736087054014,
+      "returncode": 0,
+      "score_sha256": "b8454ccc8301ac0de285314fd6cd6c57ac7349ab3472f011f8f3612d7cfb2355",
+      "start_unix": 1798649002.7920341,
+      "stats": null,
+      "steps": 154,
+      "wall_s": 0.004025932,
+      "write_s": 5.4298e-05
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "61fd8168a88bcead3e982e3e75d251d71897892dd07f44c07926a93d76c336c4",
+      "input_sha256": "49c132aab479df53592d4016ffe5c76c4ba2aa59a74e1673d3ead45f4c5f3755",
+      "key": "r02-x",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.41445453895721585,
+      "returncode": 0,
+      "score_sha256": "b8454ccc8301ac0de285314fd6cd6c57ac7349ab3472f011f8f3612d7cfb2355",
+      "start_unix": 1798649002.805138,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 1458367.9987117648,
+          "kernel": 7843263.980001211,
+          "upload": 1434751.9986331463
+        },
+        "download_bytes": 4128576,
+        "full_state_download_bytes": 102400,
+        "host_ns": {
+          "save_wall": 60402,
+          "setup_wall": 295741844,
+          "step_wall": 13015499
+        },
+        "initial_upload_bytes": 121600,
+        "kernel_ns": 7843263.980001211,
+        "launch_count": 154,
+        "perimeter_upload_bytes": 3981824,
+        "precision": "f64",
+        "summary_download_bytes": 4026176,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 4103424
+      },
+      "steps": 154,
+      "wall_s": 0.361114514,
+      "write_s": 8.9307e-05
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "0b3ee9962212b1729dd4f88c2ea467de88d1cacea9bc53033bf260f87a348fe6",
+      "input_sha256": "7e92b51574178909ec7d01a339f53ed93a1ee9e09a89f77fe16e0fd92a24768d",
+      "key": "r02-y",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.007538893027231097,
+      "returncode": 0,
+      "score_sha256": "efeb41a774ffd79b182809391157cf10dcaf1e58f73739a7ca7861a76b8806f7",
+      "start_unix": 1798649003.2246308,
+      "stats": null,
+      "steps": 154,
+      "wall_s": 0.006082825,
+      "write_s": 9.9804e-05
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "0b3ee9962212b1729dd4f88c2ea467de88d1cacea9bc53033bf260f87a348fe6",
+      "input_sha256": "7e92b51574178909ec7d01a339f53ed93a1ee9e09a89f77fe16e0fd92a24768d",
+      "key": "r02-y",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.46448145306203514,
+      "returncode": 0,
+      "score_sha256": "efeb41a774ffd79b182809391157cf10dcaf1e58f73739a7ca7861a76b8806f7",
+      "start_unix": 1798649003.2358685,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 1504063.990432769,
+          "kernel": 7905695.997178555,
+          "upload": 1526175.994426012
+        },
+        "download_bytes": 4128576,
+        "full_state_download_bytes": 102400,
+        "host_ns": {
+          "save_wall": 57306,
+          "setup_wall": 295455081,
+          "step_wall": 13328227
+        },
+        "initial_upload_bytes": 121600,
+        "kernel_ns": 7905695.997178555,
+        "launch_count": 154,
+        "perimeter_upload_bytes": 3981824,
+        "precision": "f64",
+        "summary_download_bytes": 4026176,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 4103424
+      },
+      "steps": 154,
+      "wall_s": 0.364411242,
+      "write_s": 8.4434e-05
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "0cf1d21e6bc202f97e8d7fbc86ca6530e6717d882a77cf583faf6c3f5345bd70",
+      "input_sha256": "23531007141091cac68f2a41195ce913f263e65e7a4a40327b98aa334915ed55",
+      "key": "l01-stoker-x",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.3143329450394958,
+      "returncode": 0,
+      "score_sha256": "4166c0c75b445aa9cf904619fbdc43340add3c6d278f7857195329239a042969",
+      "start_unix": 1798649003.707981,
+      "stats": null,
+      "steps": 1080,
+      "wall_s": 0.31066124,
+      "write_s": 0.000217998
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "0cf1d21e6bc202f97e8d7fbc86ca6530e6717d882a77cf583faf6c3f5345bd70",
+      "input_sha256": "23531007141091cac68f2a41195ce913f263e65e7a4a40327b98aa334915ed55",
+      "key": "l01-stoker-x",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.8653242459986359,
+      "returncode": 0,
+      "score_sha256": "4166c0c75b445aa9cf904619fbdc43340add3c6d278f7857195329239a042969",
+      "start_unix": 1798649004.0299783,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 24649248.05238843,
+          "kernel": 138600129.00829315,
+          "upload": 31361727.975308895
+        },
+        "download_bytes": 225597440,
+        "full_state_download_bytes": 819200,
+        "host_ns": {
+          "save_wall": 203037,
+          "setup_wall": 302113993,
+          "step_wall": 244752388
+        },
+        "initial_upload_bytes": 972800,
+        "kernel_ns": 138600129.00829315,
+        "launch_count": 1080,
+        "perimeter_upload_bytes": 221460480,
+        "precision": "f64",
+        "summary_download_bytes": 224778240,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 222433280
+      },
+      "steps": 1080,
+      "wall_s": 0.828331363,
+      "write_s": 0.000201294
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "fd2df3993081455f1f154a30125ca78be00f6a6e85ad40c63db96755546c3096",
+      "input_sha256": "b3c8c99827939ae01103116f89003bc8385261682591734489fb47afe0d4c438",
+      "key": "l01-stoker-y",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.31434136896859854,
+      "returncode": 0,
+      "score_sha256": "9f0e0d4f89950511de2e3d0a5f23142548e90fb39ad3f028fcde78113e8e3425",
+      "start_unix": 1798649004.9027967,
+      "stats": null,
+      "steps": 1080,
+      "wall_s": 0.302235991,
+      "write_s": 0.000225626
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "fd2df3993081455f1f154a30125ca78be00f6a6e85ad40c63db96755546c3096",
+      "input_sha256": "b3c8c99827939ae01103116f89003bc8385261682591734489fb47afe0d4c438",
+      "key": "l01-stoker-y",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.8654472810449079,
+      "returncode": 0,
+      "score_sha256": "9f0e0d4f89950511de2e3d0a5f23142548e90fb39ad3f028fcde78113e8e3425",
+      "start_unix": 1798649005.225019,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 24109279.990196228,
+          "kernel": 147963359.89236832,
+          "upload": 31639583.999291062
+        },
+        "download_bytes": 225597440,
+        "full_state_download_bytes": 819200,
+        "host_ns": {
+          "save_wall": 199945,
+          "setup_wall": 302366399,
+          "step_wall": 255029825
+        },
+        "initial_upload_bytes": 972800,
+        "kernel_ns": 147963359.89236832,
+        "launch_count": 1080,
+        "perimeter_upload_bytes": 221460480,
+        "precision": "f64",
+        "summary_download_bytes": 224778240,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 222433280
+      },
+      "steps": 1080,
+      "wall_s": 0.828772238,
+      "write_s": 0.000235144
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "845edd3a6b695a7a5ff9e327ece5eaf86b7214a2cc1951a99a5b8522d3a2d788",
+      "input_sha256": "e7b3de97d7459c9a9786da8c64b2905a95e73d0653fad865e66a47417da7dddf",
+      "key": "l01-ritter-x",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.31464390899054706,
+      "returncode": 0,
+      "score_sha256": "1bb2f77db152e621d98b868f0dac655ec0f24d0a30d2a159afd481cc58b6612e",
+      "start_unix": 1798649006.097816,
+      "stats": null,
+      "steps": 1318,
+      "wall_s": 0.307068935,
+      "write_s": 0.000230034
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "845edd3a6b695a7a5ff9e327ece5eaf86b7214a2cc1951a99a5b8522d3a2d788",
+      "input_sha256": "e7b3de97d7459c9a9786da8c64b2905a95e73d0653fad865e66a47417da7dddf",
+      "key": "l01-ritter-x",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.9158726379973814,
+      "returncode": 0,
+      "score_sha256": "1bb2f77db152e621d98b868f0dac655ec0f24d0a30d2a159afd481cc58b6612e",
+      "start_unix": 1798649006.4193854,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 31219104.05345261,
+          "kernel": 156446144.2232132,
+          "upload": 38661600.03840923
+        },
+        "download_bytes": 275131904,
+        "full_state_download_bytes": 819200,
+        "host_ns": {
+          "save_wall": 210449,
+          "setup_wall": 298298634,
+          "step_wall": 282611333
+        },
+        "initial_upload_bytes": 972800,
+        "kernel_ns": 156446144.2232132,
+        "launch_count": 1318,
+        "perimeter_upload_bytes": 270263808,
+        "precision": "f64",
+        "summary_download_bytes": 274312704,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 271236608
+      },
+      "steps": 1318,
+      "wall_s": 0.840260636,
+      "write_s": 0.000207077
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "aefd0199a24155816dd2345b596478803f9209fd17712c6be34cbfc6287f4766",
+      "input_sha256": "f8f41dd85fbeb727efaedb030786e16a255768b9fea54658e64a25e526b4e1b5",
+      "key": "l01-ritter-y",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.36455897602718323,
+      "returncode": 0,
+      "score_sha256": "60fd9e7a29cba296ae020ba5f3532d54b5acc6b0470617beeb842e1644a25c55",
+      "start_unix": 1798649007.3420074,
+      "stats": null,
+      "steps": 1318,
+      "wall_s": 0.329058665,
+      "write_s": 0.000197753
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "aefd0199a24155816dd2345b596478803f9209fd17712c6be34cbfc6287f4766",
+      "input_sha256": "f8f41dd85fbeb727efaedb030786e16a255768b9fea54658e64a25e526b4e1b5",
+      "key": "l01-ritter-y",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.8655251269228756,
+      "returncode": 0,
+      "score_sha256": "60fd9e7a29cba296ae020ba5f3532d54b5acc6b0470617beeb842e1644a25c55",
+      "start_unix": 1798649007.7135684,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 29236031.940206885,
+          "kernel": 116014335.65467596,
+          "upload": 38248352.002352476
+        },
+        "download_bytes": 275131904,
+        "full_state_download_bytes": 819200,
+        "host_ns": {
+          "save_wall": 203835,
+          "setup_wall": 295901284,
+          "step_wall": 242843126
+        },
+        "initial_upload_bytes": 972800,
+        "kernel_ns": 116014335.65467596,
+        "launch_count": 1318,
+        "perimeter_upload_bytes": 270263808,
+        "precision": "f64",
+        "summary_download_bytes": 274312704,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 271236608
+      },
+      "steps": 1318,
+      "wall_s": 0.803368218,
+      "write_s": 0.000217802
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "d4f9005185180f6f0ce75d8e214fc02e3ce9516284c46cc835d0296185a82080",
+      "input_sha256": "a47d68e86ae4b42a783ba795b0dff584589c26e325d6815830d56e875796ff2e",
+      "key": "l02-planar",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 16.998756364104338,
+      "returncode": 0,
+      "schedule_sha256": "4843366dd1bb3b7f17ee9362359cfa08f1682f4f92b9425adc68293878184bda",
+      "score_sha256": "baeecc9661e241627e7fe2c2d13b95722fdcdb4631f0db68899d541341e2f8f8",
+      "start_unix": 1798649008.5871358,
+      "stats": null,
+      "steps": 7571,
+      "wall_s": 16.983350029,
+      "write_s": 0.024374784
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "d4f9005185180f6f0ce75d8e214fc02e3ce9516284c46cc835d0296185a82080",
+      "input_sha256": "a47d68e86ae4b42a783ba795b0dff584589c26e325d6815830d56e875796ff2e",
+      "key": "l02-planar",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 4.121748836012557,
+      "returncode": 0,
+      "schedule_sha256": "4843366dd1bb3b7f17ee9362359cfa08f1682f4f92b9425adc68293878184bda",
+      "score_sha256": "baeecc9661e241627e7fe2c2d13b95722fdcdb4631f0db68899d541341e2f8f8",
+      "start_unix": 1798649025.9039836,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 79395391.77622646,
+          "kernel": 1323625632.6436996,
+          "upload": 72830112.07543314
+        },
+        "download_bytes": 397959648,
+        "full_state_download_bytes": 129280000,
+        "host_ns": {
+          "save_wall": 27090274,
+          "setup_wall": 2239629623,
+          "step_wall": 1611543319
+        },
+        "initial_upload_bytes": 3040000,
+        "kernel_ns": 1323625632.6436996,
+        "launch_count": 7571,
+        "perimeter_upload_bytes": 193817600,
+        "precision": "f64",
+        "summary_download_bytes": 268679648,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 196857600
+      },
+      "steps": 7571,
+      "wall_s": 4.043983156,
+      "write_s": 0.022125507
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "1faf09f77063361a5d6785686f298dfc84b5e163caa6d2e7fa1001f63f7c9f33",
+      "input_sha256": "8829f37d3865c11c6102122dc256b0a224fc3cedacb01ab7bbd61d0c43297600",
+      "key": "l02-radial",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 4.773761641001329,
+      "returncode": 0,
+      "schedule_sha256": "3f2339504bf63546ececed9087aced0dd330395a79c53ad5bf93cedebd01a888",
+      "score_sha256": "5add0391b1c7694f76fd435c37241f3b4cd703aea089d625a7e5e4eb12b5e68c",
+      "start_unix": 1798649030.3477116,
+      "stats": null,
+      "steps": 2538,
+      "wall_s": 4.745541282,
+      "write_s": 0.023225077
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "1faf09f77063361a5d6785686f298dfc84b5e163caa6d2e7fa1001f63f7c9f33",
+      "input_sha256": "8829f37d3865c11c6102122dc256b0a224fc3cedacb01ab7bbd61d0c43297600",
+      "key": "l02-radial",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.9657258939696476,
+      "returncode": 0,
+      "schedule_sha256": "3f2339504bf63546ececed9087aced0dd330395a79c53ad5bf93cedebd01a888",
+      "score_sha256": "5add0391b1c7694f76fd435c37241f3b4cd703aea089d625a7e5e4eb12b5e68c",
+      "start_unix": 1798649035.4434917,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 27038303.97874117,
+          "kernel": 342352512.11375,
+          "upload": 23902367.98953265
+        },
+        "download_bytes": 219348544,
+        "full_state_download_bytes": 129280000,
+        "host_ns": {
+          "save_wall": 24600958,
+          "setup_wall": 300280579,
+          "step_wall": 442624543
+        },
+        "initial_upload_bytes": 3040000,
+        "kernel_ns": 342352512.11375,
+        "launch_count": 2538,
+        "perimeter_upload_bytes": 64972800,
+        "precision": "f64",
+        "summary_download_bytes": 90068544,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 68012800
+      },
+      "steps": 2538,
+      "wall_s": 0.880741453,
+      "write_s": 0.020699854
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "c9e6239d9d5ddc1a1ee83171163797a6ffbbb239569f2221ec2766f8d4a71b1c",
+      "input_sha256": "5c1fa9bb3402fecf2dc64a600fd3e32981a5c48aa49e602b2f4bfff4ea88509f",
+      "key": "high-lake",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.11389951698947698,
+      "returncode": 0,
+      "score_sha256": "0d0de19ba36a83f5038857129c18cc9cb50e9521274bdfc36d83e69f8b7de10d",
+      "start_unix": 1798649036.7316756,
+      "stats": null,
+      "steps": 200,
+      "wall_s": 0.066033507,
+      "write_s": 0.004384964
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "c9e6239d9d5ddc1a1ee83171163797a6ffbbb239569f2221ec2766f8d4a71b1c",
+      "input_sha256": "5c1fa9bb3402fecf2dc64a600fd3e32981a5c48aa49e602b2f4bfff4ea88509f",
+      "key": "high-lake",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.41467648302204907,
+      "returncode": 0,
+      "score_sha256": "0d0de19ba36a83f5038857129c18cc9cb50e9521274bdfc36d83e69f8b7de10d",
+      "start_unix": 1798649036.9758637,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 1469343.9942784607,
+          "kernel": 8104672.025889158,
+          "upload": 1568255.9926062822
+        },
+        "download_bytes": 28163072,
+        "full_state_download_bytes": 26345472,
+        "host_ns": {
+          "save_wall": 5381665,
+          "setup_wall": 282265477,
+          "step_wall": 13218157
+        },
+        "initial_upload_bytes": 311296,
+        "kernel_ns": 8104672.025889158,
+        "launch_count": 200,
+        "perimeter_upload_bytes": 1638400,
+        "precision": "f64",
+        "summary_download_bytes": 1817600,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 1949696
+      },
+      "steps": 200,
+      "wall_s": 0.354715044,
+      "write_s": 0.004021946
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "3cc8b969fb352201a5b7be6fee4de342f1939325648dbcd4e552970b3c4d0318",
+      "input_sha256": "d3d4120ae8f4cddbdf98b69f275de6455e67b74b2d1cea9c6fb134de3a53de91",
+      "key": "bridge",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.16420858295168728,
+      "returncode": 0,
+      "score_sha256": "dff082e54f0707bb8dc392bb42eb005a65b8a563d30bfaa378bfa1ab6d694d9d",
+      "start_unix": 1798649037.5133917,
+      "stats": null,
+      "steps": 776,
+      "wall_s": 0.123799988,
+      "write_s": 0.000878103
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "eb21a9d209cd76c15b0000c6db085f9f639b1dae8e729abee8c6a94f0bbbd702",
+      "input_sha256": "d3d4120ae8f4cddbdf98b69f275de6455e67b74b2d1cea9c6fb134de3a53de91",
+      "key": "bridge",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.46478453592862934,
+      "returncode": 0,
+      "score_sha256": "02463920ce94d613f94645dc1e51181b8ee14f3b34e60b8529dad70386628a4b",
+      "start_unix": 1798649037.694488,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 5020255.996380001,
+          "kernel": 33531936.045736074,
+          "upload": 7368576.014880091
+        },
+        "download_bytes": 8273920,
+        "full_state_download_bytes": 2810880,
+        "host_ns": {
+          "save_wall": 919938,
+          "setup_wall": 290589606,
+          "step_wall": 54468604
+        },
+        "initial_upload_bytes": 109440,
+        "kernel_ns": 33531936.045736074,
+        "launch_count": 776,
+        "perimeter_upload_bytes": 4171776,
+        "precision": "f64",
+        "summary_download_bytes": 5463040,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 4281216
+      },
+      "steps": 776,
+      "wall_s": 0.404498047,
+      "write_s": 0.000942408
+    },
+    {
+      "effective_threads": 1,
+      "failed": [],
+      "fields_sha256": "5af7d6774b14b3b84346c5d8820b7a0f77b5d372cd14697f6f6bd31b776bfabb",
+      "input_sha256": "952ff3f7dcc40cfbb7d2ecad8bdf67848aab3699f986f51a9f060e097aa6a61b",
+      "key": "reduced-inflow",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 0.11393369198776782,
+      "returncode": 0,
+      "score_sha256": "dbe9d31ece104a6fd0bca2f6ac4af30f58d21f5173e742c2a4588178f4b2835f",
+      "start_unix": 1798649038.178645,
+      "stats": null,
+      "steps": 730,
+      "wall_s": 0.104974464,
+      "write_s": 0.000976317
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "103b5b98b413f0d9d8864d63fb695fc3a4e9cc4337fdbb8f3d99e4a2935b40f9",
+      "input_sha256": "952ff3f7dcc40cfbb7d2ecad8bdf67848aab3699f986f51a9f060e097aa6a61b",
+      "key": "reduced-inflow",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 0.5147938890149817,
+      "returncode": 0,
+      "score_sha256": "c718635672160a7b6db4a16a6d63b743f53e34219a887beea3bf30bace1e0bdc",
+      "start_unix": 1798649038.3101377,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 4428031.988441944,
+          "kernel": 35142304.11499739,
+          "upload": 7857504.010666162
+        },
+        "download_bytes": 7950080,
+        "full_state_download_bytes": 2810880,
+        "host_ns": {
+          "save_wall": 932985,
+          "setup_wall": 298204762,
+          "step_wall": 55863227
+        },
+        "initial_upload_bytes": 109440,
+        "kernel_ns": 35142304.11499739,
+        "launch_count": 730,
+        "perimeter_upload_bytes": 3924480,
+        "precision": "f64",
+        "summary_download_bytes": 5139200,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 4033920
+      },
+      "steps": 730,
+      "wall_s": 0.424040071,
+      "write_s": 0.000893791
+    },
+    {
+      "effective_threads": 6,
+      "failed": [],
+      "fields_sha256": "53970c678f7ac4a3032f1577bc25418384f8695ad21c137e4bdcbdf204505cc2",
+      "input_sha256": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8",
+      "key": "gorge",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 43.141953708953224,
+      "returncode": 0,
+      "score_sha256": "817b2cce4447e5dad0ea634e93ba9077609eb45d699a44d4375e3e467583c5d6",
+      "start_unix": 1798649038.84837,
+      "stats": null,
+      "steps": 30383,
+      "wall_s": 43.13228764,
+      "write_s": 0.043903283
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "c0eb1a0fc9e2daa29596bf3be6741091f0911ca098ef9f509caa4869f6774ebe",
+      "input_sha256": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8",
+      "key": "gorge",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 23.357325182063505,
+      "returncode": 0,
+      "score_sha256": "1e409438501bdc9738e3d0d1a5c51ee64500f589999c360e32708aa54feb19c9",
+      "start_unix": 1798649082.6171665,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 706636097.2821712,
+          "kernel": 16238932130.664587,
+          "upload": 406395649.0904093
+        },
+        "download_bytes": 5424093504,
+        "full_state_download_bytes": 238080000,
+        "host_ns": {
+          "save_wall": 37637640,
+          "setup_wall": 2264776518,
+          "step_wall": 18591490986
+        },
+        "initial_upload_bytes": 18240000,
+        "kernel_ns": 16238932130.664587,
+        "launch_count": 30383,
+        "perimeter_upload_bytes": 1944512000,
+        "precision": "f64",
+        "summary_download_bytes": 5186013504,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 1962752000
+      },
+      "steps": 30383,
+      "wall_s": 23.286317616,
+      "write_s": 0.969366241
+    },
+    {
+      "effective_threads": 6,
+      "failed": [],
+      "fields_sha256": "0371c115f74d23e424aeb9da0396ca90768ea2fece60c455b1c405a49afafbf1",
+      "input_sha256": "5df2c882de617148e29fd6434bb003f1fa6f6eb7e0787e3c0610d65c3eef8e97",
+      "key": "rougher",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 45.5521003670292,
+      "returncode": 0,
+      "score_sha256": "68a5f56c49ca136a7ca708519781560fa6d8dc317952c4f68a4bb7be65ab64e0",
+      "start_unix": 1798649106.6133468,
+      "stats": null,
+      "steps": 29956,
+      "wall_s": 45.546138543,
+      "write_s": 0.046632617
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "8b32e6d68fdaa5a63d6e40a32253282971498c314d36efe49ae944d8679acbe7",
+      "input_sha256": "5df2c882de617148e29fd6434bb003f1fa6f6eb7e0787e3c0610d65c3eef8e97",
+      "key": "rougher",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 22.25554767495487,
+      "returncode": 0,
+      "score_sha256": "11433d7bb29d4be4fa324b897619206d5fd53ffe10a7ec67cec23a859eb64b84",
+      "start_unix": 1798649152.7606428,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 698005441.4439946,
+          "kernel": 15899782466.262579,
+          "upload": 403112320.8133504
+        },
+        "download_bytes": 5351209728,
+        "full_state_download_bytes": 238080000,
+        "host_ns": {
+          "save_wall": 36477200,
+          "setup_wall": 2250436305,
+          "step_wall": 18322871627
+        },
+        "initial_upload_bytes": 18240000,
+        "kernel_ns": 15899782466.262579,
+        "launch_count": 29956,
+        "perimeter_upload_bytes": 1917184000,
+        "precision": "f64",
+        "summary_download_bytes": 5113129728,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 1935424000
+      },
+      "steps": 29956,
+      "wall_s": 22.162334452,
+      "write_s": 0.039482485
+    }
+  ],
+  "commit": "7ff90860ef8f0a63f48e417fa1f49397fff8a65c",
+  "compiler": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+  "complete": true,
+  "cpu_over_gpu": [
+    2.1251637209037737,
+    2.4836098737861287,
+    2.156929197476969
+  ],
+  "executable_sha256": "decc8108a9ce837836a08a2d0753611946b5845bc895bc0ebef55365a4dbd1ac",
+  "lock_sha256": "d3b42019caba2281ec27fbb1ed125209909a32d7f1557a89411448f95f722024",
+  "matrix_sha256": "88756763ce8ad343183470516d091839a0017ae941357aec7148287ecc7cd5ce",
+  "median_speedup": 2.156929197476969,
+  "nice": 10,
+  "pilot": null,
+  "profiles": {
+    "cpu_etendu": {
+      "sha256": "c846765dbef01a91b2a6d34193b47ede25fbb945e01cbd47c37609beea4bc4da",
+      "status": "pass"
+    },
+    "cpu_standard": {
+      "sha256": "7b274135d27ded34895b91305de1aa5bfd041baec50ec853ad5094ffcfa869a5",
+      "status": "pass"
+    },
+    "gpu_etendu": {
+      "sha256": "ee19b480c0fac436ca06c4080e6a7bdcabfb26dbad807836243645629913ea5d",
+      "status": "pass"
+    },
+    "gpu_standard": {
+      "sha256": "8f740bea7e51e5394aaf6a12cf6916ae57c0a9e165c44cef123d832ee620b5db",
+      "status": "pass"
+    }
+  },
+  "raw_sha256": "5dc1e43b21541a3db3343886a76935f967281bc8fc64d2f71caac5e1a0728189",
+  "timed": [
+    {
+      "effective_threads": 6,
+      "failed": [],
+      "fields_sha256": "53970c678f7ac4a3032f1577bc25418384f8695ad21c137e4bdcbdf204505cc2",
+      "input_sha256": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8",
+      "key": "gorge",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 47.95930938899983,
+      "returncode": 0,
+      "score_sha256": "817b2cce4447e5dad0ea634e93ba9077609eb45d699a44d4375e3e467583c5d6",
+      "start_unix": 1798649179.7306552,
+      "stats": null,
+      "steps": 30383,
+      "wall_s": 47.937865807,
+      "write_s": 0.051541066
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "c0eb1a0fc9e2daa29596bf3be6741091f0911ca098ef9f509caa4869f6774ebe",
+      "input_sha256": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8",
+      "key": "gorge",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 22.65671748004388,
+      "returncode": 0,
+      "score_sha256": "1e409438501bdc9738e3d0d1a5c51ee64500f589999c360e32708aa54feb19c9",
+      "start_unix": 1798649228.3065975,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 707122657.4108005,
+          "kernel": 16241634560.465813,
+          "upload": 407716416.8525487
+        },
+        "download_bytes": 5424093504,
+        "full_state_download_bytes": 238080000,
+        "host_ns": {
+          "save_wall": 38000791,
+          "setup_wall": 2256682109,
+          "step_wall": 18657206726
+        },
+        "initial_upload_bytes": 18240000,
+        "kernel_ns": 16241634560.465813,
+        "launch_count": 30383,
+        "perimeter_upload_bytes": 1944512000,
+        "precision": "f64",
+        "summary_download_bytes": 5186013504,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 1962752000
+      },
+      "steps": 30383,
+      "wall_s": 22.557257747,
+      "write_s": 0.040181459
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "c0eb1a0fc9e2daa29596bf3be6741091f0911ca098ef9f509caa4869f6774ebe",
+      "input_sha256": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8",
+      "key": "gorge",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 21.152535491040908,
+      "returncode": 0,
+      "score_sha256": "1e409438501bdc9738e3d0d1a5c51ee64500f589999c360e32708aa54feb19c9",
+      "start_unix": 1798649251.5928497,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 693506529.1058272,
+          "kernel": 16218287493.437529,
+          "upload": 412530624.41851944
+        },
+        "download_bytes": 5424093504,
+        "full_state_download_bytes": 238080000,
+        "host_ns": {
+          "save_wall": 36095670,
+          "setup_wall": 322795852,
+          "step_wall": 18769371916
+        },
+        "initial_upload_bytes": 18240000,
+        "kernel_ns": 16218287493.437529,
+        "launch_count": 30383,
+        "perimeter_upload_bytes": 1944512000,
+        "precision": "f64",
+        "summary_download_bytes": 5186013504,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 1962752000
+      },
+      "steps": 30383,
+      "wall_s": 21.067219007,
+      "write_s": 0.044635586
+    },
+    {
+      "effective_threads": 6,
+      "failed": [],
+      "fields_sha256": "53970c678f7ac4a3032f1577bc25418384f8695ad21c137e4bdcbdf204505cc2",
+      "input_sha256": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8",
+      "key": "gorge",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 52.32784076500684,
+      "returncode": 0,
+      "score_sha256": "817b2cce4447e5dad0ea634e93ba9077609eb45d699a44d4375e3e467583c5d6",
+      "start_unix": 1798649273.3921397,
+      "stats": null,
+      "steps": 30383,
+      "wall_s": 52.322753139,
+      "write_s": 0.054685378
+    },
+    {
+      "effective_threads": 6,
+      "failed": [],
+      "fields_sha256": "53970c678f7ac4a3032f1577bc25418384f8695ad21c137e4bdcbdf204505cc2",
+      "input_sha256": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8",
+      "key": "gorge",
+      "mode": "cpu",
+      "passed": true,
+      "process_s": 48.9118288900936,
+      "returncode": 0,
+      "score_sha256": "817b2cce4447e5dad0ea634e93ba9077609eb45d699a44d4375e3e467583c5d6",
+      "start_unix": 1798649326.3583493,
+      "stats": null,
+      "steps": 30383,
+      "wall_s": 48.876824377,
+      "write_s": 0.049206616
+    },
+    {
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "c0eb1a0fc9e2daa29596bf3be6741091f0911ca098ef9f509caa4869f6774ebe",
+      "input_sha256": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8",
+      "key": "gorge",
+      "mode": "gpu",
+      "passed": true,
+      "process_s": 22.75415112101473,
+      "returncode": 0,
+      "score_sha256": "1e409438501bdc9738e3d0d1a5c51ee64500f589999c360e32708aa54feb19c9",
+      "start_unix": 1798649375.8732045,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "driver_api": 13000,
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "total_memory_bytes": 8184463360
+        },
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "download": 700700129.3953508,
+          "kernel": 16239646979.957819,
+          "upload": 405530048.8034263
+        },
+        "download_bytes": 5424093504,
+        "full_state_download_bytes": 238080000,
+        "host_ns": {
+          "save_wall": 39208227,
+          "setup_wall": 2268366420,
+          "step_wall": 18688578701
+        },
+        "initial_upload_bytes": 18240000,
+        "kernel_ns": 16239646979.957819,
+        "launch_count": 30383,
+        "perimeter_upload_bytes": 1944512000,
+        "precision": "f64",
+        "summary_download_bytes": 5186013504,
+        "timing_source": "CUDA stream events and host monotonic clock",
+        "upload_bytes": 1962752000
+      },
+      "steps": 30383,
+      "wall_s": 22.66037496,
+      "write_s": 0.03827426
+    }
+  ]
+}
