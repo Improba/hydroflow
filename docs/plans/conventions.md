@@ -47,14 +47,15 @@ Q12 Unified physics research in parallel from D2, with a D4a decision
          |  == First demonstrator. End-to-end workflow tested by agents ==
          |
     Default order after the first demonstrator (V13)
-D5  Scaling  ->  D3  1D and nesting  ->  D6  Integrated alpha
-D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (after D4a)
+D5  Scaling  ->  D6  Integrated alpha  ->  D4a  Local model  ->  D4b  3D trial
+          |
+          +-->  D3  Zoom trial, 1D and nesting (separate gate)
 ```
 
 [Unified physics](adaptive-physics.md) starts during D2. U1 tests what depth
-averaging loses. U2 and U3 specify and test a vertical hierarchy before GPU
-specialisation. U4 checks transfers during D3. U5 tests the error estimate
-before the D6 decision. D4a is the first conditional delivery target for
+averaging loses. Run U2, U3 and U4 in sequence now. Review the returning
+wave and the cost of the fixed patch before D5-4. Start U5 after U4 passes.
+The D6 gate reviews the error evidence independently of alpha readiness. D4a is the first conditional delivery target for
 F-ADP-001. The demonstrator and alpha use qualified capabilities only.
 
 | Order | Phase | Plan | Entry condition | Time cap |
@@ -65,13 +66,20 @@ F-ADP-001. The demonstrator and alpha use qualified capabilities only.
 | 4 | D1, 2D solver | [D1](archive/d1.md) | D0 closed. Corpus and thresholds frozen | 21 calendar days from entry (O10) |
 | 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Mockups and usability tasks reviewed | 28 calendar days from entry (O10) |
 | 5a | C1, campaigns | [C1](archive/c1.md) | D1 closed. Runs alongside D2 | Seven calendar days from entry |
-| 6 | D5, scaling | [D5](d5.md) | D2 closed. If the CPU already meets CAP-1, do only the benchmark item | Set at phase start. Proposed two weeks |
-| 7 | D3, 1D and nesting | [D3](d3.md) | D5 closed. 1D and coupling cases frozen | Set at phase start. Proposed three weeks |
-| 8 | D6, integrated alpha | [D6](d6.md) | D3 and D5 closed | Set at phase start. Proposed three weeks |
-| 9 | D4a, non-hydrostatic model | [D4a](d4a.md) | D6 closed. Corpus and thresholds frozen before coding | Set at phase start. Proposed four weeks |
-| 10 | D4b, 3D CFD | [D4b](d4b.md) | D4a closed | Set at phase start. Proposed two weeks for a bounded trial |
+| 6 | D5, scaling | [D5](d5.md) | D2 closed. Run the benchmark item alone only if the CPU meets CAP-1 and every example target | Set at phase start. Proposed two weeks |
+| 7a | D3, zoom trial, 1D and nesting | [D3](d3.md) | D5 closed or formally deferred. Freeze cases before coding | Set at phase start. Proposed three weeks |
+| 7b | D6, integrated alpha | [D6](d6.md) | D5 closed or formally deferred. D3 is independent | Set at phase start. Proposed three weeks |
+| 8 | D4a, non-hydrostatic model | [D4a](d4a.md) | D6 closed. Corpus and thresholds frozen before coding | Set at phase start. Proposed four weeks |
+| 9 | D4b, 3D CFD | [D4b](d4b.md) | D4a closed | Set at phase start. Proposed two weeks for a bounded trial |
 
 A phase closes as soon as its evidence is ready. The design archive sets caps only for S0, R0, and the trials. The other figures are tentative. Set D0 to D2 caps at the R0 gate using measured throughput (O10), and the rest when finalising each outline. Each technical trial has two days. At the deadline, use the simplest option and reopen the question later.
+
+D3 and D6 use separate worktrees, release scopes and evidence. Serialise
+long runs on the reference machine (V5). Reserve disjoint unseen missions
+for each screen gate before either assessment. Keep them sealed until their
+respective gates. Preserve shared resources until all their consumers finish.
+Recheck shared changes against the exact alpha revision. An unresolved
+mandatory failure affecting that revision still blocks the alpha.
 
 Phases after D2 require D1 to have passed its checks. D4b stops after its trial unless the project owner requests more work.
 
@@ -236,10 +244,10 @@ Extend first where the verified engine can act as a reference. Deliver an alpha 
 | Event | Effect |
 |---|---|
 | Project owner direction or real user feedback they solicit | Reorder at the next phase. For example, move D4a ahead of D5 if demand for structures is confirmed |
-| D2 and C1 show the demonstrator meets its runtime target | Reduce D5 to its benchmark item and bring D6 forward |
+| CPU meets CAP-1 and all example targets | Reduce D5 to its benchmark item and advance both D3 and D6 |
 | D2 shows the uniform grid makes the demonstrator infeasible | Run a nested-block or unstructured mesh trial before D3 |
 | D3 fails its benefit criterion | Retain the failure, leave 1D `under consideration`, and continue |
-| Agents cannot use the reference GPU | Move D5 after D4a and let the recorded deferral satisfy D6's D5 entry condition |
+| Agents cannot use the reference GPU | Record a D5 deferral after the CPU baseline and hardware probe. D3 and D6 can start. Retry D5 after D4a |
 
 The coordinator reviews this table at each phase start and records the conclusion at the top of the plan being finalised.
 

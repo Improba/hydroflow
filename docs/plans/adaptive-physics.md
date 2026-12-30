@@ -29,12 +29,27 @@ One non-hydrostatic layer can still be dispersive.
 
 ## 2. Research sequence
 
-U1 starts now. Start U2 when U1 merges. Start U3 on its reviewed inputs.
-Use available time alongside the demonstrator. Each item has its own branch,
-evidence and review. Prioritise the short mathematics and reference checks
-before making GPU storage decisions. A missing research result leaves the
-GPU benchmark on the D1 reference and the storage choice reversible.
-Observe V5 and keep scored usage sessions isolated.
+[U1](https://github.com/Improba/hydroflow/pull/71) is complete. U1a revises
+the schedule. The next three trials start in sequence alongside D2. They
+have a combined cap of six trial days, excluding review and CI waits.
+Actual dates depend on review and trial outcomes. Each has a separate branch, evidence
+and review. Stop a dependent trial if its input is rejected or inconclusive.
+
+| Trial | Lead | Time cap | Decision artefact |
+|---|---|---|---|
+| U2 | Science and independent verification | Two days | Equations, signed profiles, frozen tests and residual controls |
+| U3 | Science, independent verification replay | Two days | Error and cost by vertical order, one surviving candidate at most |
+| U4 | Numerical development, independent reduction | Two days | Fixed-patch time history, balances, returning signal and cost at matched error |
+
+U3 can identify a useful vertical approximation. Only U4 tests a shared
+state over time. Waiting until D3 for that test would leave the first GPU
+layout decision without interface or pressure evidence. Moving all of D4a
+forward would commit to a solver and screens before demonstrating benefit.
+Instead, review U2 to U4 at D5-3 and record the disposition before D5-4.
+A pending, failed or inconclusive result permits a D1-only backend behind a reversible
+boundary. It cannot justify a common layout. D5-1 can run as soon as D2
+closes. On the measurements-only or deferred branch, record the same
+research disposition at the D5 decision without waiting for a GPU trial. Observe V5 and keep scored usage sessions isolated.
 
 ### U1. Determine what information is missing
 
@@ -82,16 +97,24 @@ Observe V5 and keep scored usage sessions isolated.
 
 ### U4. Test whether local detail pays for itself
 
-1. After U3, during [D3](d3.md) research, verification freezes a finite wave
-   packet, interface positions, observation windows and acceptance tests.
-   Compare an all-coarse, all-enriched and fixed enriched patch on the same
-   flat channel. Repeat with a downstream reflector and move the patch.
-2. Science tests restriction, reconstruction and a common face flux. Track
+1. Immediately after U3, verification freezes a finite wave packet, two
+   patch positions, probe locations on both sides, a time step, saved times,
+   observation windows and limits for reflection, phase, amplitude, pressure,
+   balances and cost. Use the same forcing and output cadence in every run.
+   Include a deliberately dropped return signal and a mismatched face flux.
+2. In an isolated CPU prototype, advance **one state** in a fully wet flat
+   channel. First disable enrichment and compare a complete step with D1.
+   Compare coarse everywhere, enriched everywhere and a fixed patch. First
+   let the outgoing wave cross the patch without a physical reflection.
+   Then add a downstream reflector. Repeat with the second fixed placement.
+   Do not move the interface during a run. Replaying a boundary file fails
+   the shared-state requirement.
+3. Science tests restriction, reconstruction and a common face flux. Track
    volume, both horizontal momenta including source impulses, pressure work,
    energy losses and reflected and transmitted waves in both directions.
    Close budgets against independent reductions, including the return signal.
    Test whether coarsening destroys signed information on re-entry.
-3. Record phase, amplitude, upstream reflection, peak error and end-to-end
+4. Record phase, amplitude, upstream reflection, peak error and end-to-end
    time relative to uniform enrichment. Reject an artificial source, lost
    return signal, unacceptable reflection or lack of benefit at equal accuracy.
    A fixed patch precedes any moving boundary. D3 one-way nesting remains a
@@ -99,7 +122,7 @@ Observe V5 and keep scored usage sessions isolated.
 
 ### U5. Make the accuracy decision falsifiable
 
-1. After U4, verification reserves independent cases before science tunes an
+1. Immediately after U4 passes, verification reserves independent cases before science tunes an
    indicator. Include smooth flows, coarse and fine runs sharing a bias,
    unknown profiles, dry fronts, shocks and sparse output times. Use the
    [D1 false acceptance](../../validation/reports/gates/d1/evidence/adaptive.md)
@@ -111,7 +134,7 @@ Observe V5 and keep scored usage sessions isolated.
    Require zero false acceptances on the frozen set and a successful, useful
    decision on supported cases. Abstaining everywhere fails. Retain the
    existing CAP-6 limits for A12. Do not extrapolate them to other outputs.
-3. At [D6](d6.md) closeout, publish an evidence table for each candidate output.
+3. Publish the evidence as soon as it exists. At [D6](d6.md) closeout, review the table for each candidate output.
    If a test is missing or fails, keep the relevant claim unavailable. The
    alpha ships only established capabilities. Record the decision separately
    from the alpha verdict.
