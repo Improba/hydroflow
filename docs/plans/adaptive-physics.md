@@ -421,7 +421,7 @@ These results do not open U5.
 
 #### Uniform cost at matched requirements
 
-Q12-T is a two-day technical trial. Measure the reduced, cubic and
+[Q12-T](../science/cost-protocol.md) is a two-day technical trial. Measure the reduced, cubic and
 quintic columns from Q12-R in the same native physical-space solver.
 Keep the three packets and the original regression separate. Run
 both geometries with the same full histories, time steps, endpoint
