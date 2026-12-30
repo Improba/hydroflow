@@ -1,0 +1,2720 @@
+{
+  "controls": {
+    "absent_return": {
+      "checks": {
+        "amplitude_rejected": true,
+        "history_rejected": true,
+        "outbound_passages_pass": true,
+        "rejected": true
+      },
+      "injection": {
+        "direction": "left",
+        "passage": "return_transmitted",
+        "probe": "U",
+        "window_s": [
+          236.625,
+          341.875
+        ]
+      },
+      "score": {
+        "geometry": "W",
+        "passages": [
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 0.9999999999999998,
+              "carrier_phase_rad": 2.3249015660225566e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.000995907264609352
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093523
+              },
+              "relative_l2": 7.546216479207742e-16,
+              "search_limit_s": 35.125,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "incident",
+            "passed": true,
+            "probe": "U",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 28.0,
+                "value": 1.0009880513529208
+              },
+              "reference_maximum": {
+                "time_s": 28.0,
+                "value": 1.0009880513529208
+              }
+            },
+            "raw_p": {
+              "reference_rms": 0.00010885249964659045,
+              "relative_l2": 2.1172951495092575e-15,
+              "rms": 0.00010885249964659057,
+              "rms_absolute_error": 1.2197274440461925e-19
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0006831691678142914
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.000683169167814292
+              }
+            },
+            "samples": 562,
+            "window_s": [
+              0.0,
+              70.125
+            ]
+          },
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 1.0000000000000002,
+              "carrier_phase_rad": 4.514797262265805e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0009775224061872982
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000977522406187298
+              },
+              "relative_l2": 3.096403076948119e-15,
+              "search_limit_s": 52.625,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "outbound_transmitted",
+            "passed": true,
+            "probe": "D",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 100.0,
+                "value": 1.000996808495101
+              },
+              "reference_maximum": {
+                "time_s": 100.0,
+                "value": 1.000996808495101
+              }
+            },
+            "raw_p": {
+              "reference_rms": 9.303774953697605e-05,
+              "relative_l2": 3.90478798095474e-15,
+              "rms": 9.303774953697598e-05,
+              "rms_absolute_error": 6.776263578034403e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0006509997138719595
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.0006509997138719596
+              }
+            },
+            "samples": 843,
+            "window_s": [
+              56.125,
+              161.375
+            ]
+          },
+          {
+            "direction": "left",
+            "directional_eta": {
+              "amplitude_ratio": 1.0000000000000007,
+              "carrier_phase_rad": -7.218223729250185e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 185.375,
+                "value": 0.0009343625950717532
+              },
+              "reference_peak": {
+                "time_s": 185.375,
+                "value": 0.0009343625950717525
+              },
+              "relative_l2": 3.974202275910598e-15,
+              "search_limit_s": 52.625,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "wall_reflected",
+            "passed": true,
+            "probe": "D",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 185.375,
+                "value": 1.0008903771338156
+              },
+              "reference_maximum": {
+                "time_s": 185.375,
+                "value": 1.0008903771338156
+              }
+            },
+            "raw_p": {
+              "reference_rms": 8.897777373059232e-05,
+              "relative_l2": 4.7418754252761515e-15,
+              "rms": 8.897777373059241e-05,
+              "rms_absolute_error": 9.486769009248164e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 185.375,
+                "value": -0.0006682049375419006
+              },
+              "reference_peak": {
+                "time_s": 185.375,
+                "value": -0.0006682049375419006
+              }
+            },
+            "samples": 842,
+            "window_s": [
+              152.5,
+              257.625
+            ]
+          },
+          {
+            "direction": "left",
+            "directional_eta": {
+              "amplitude_ratio": 0.0,
+              "carrier_phase_rad": null,
+              "lag_cycles": null,
+              "lag_s": null,
+              "peak": {
+                "time_s": 236.625,
+                "value": 0.0
+              },
+              "reference_peak": {
+                "time_s": 257.5,
+                "value": 0.0008767262544747545
+              },
+              "relative_l2": 1.0,
+              "search_limit_s": 52.625,
+              "status": "zero_series"
+            },
+            "gates": {
+              "amplitude": false,
+              "depth_maximum": true,
+              "directional_history": false,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": false
+            },
+            "name": "return_transmitted",
+            "passed": false,
+            "probe": "U",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 261.875,
+                "value": 1.0008906478470696
+              },
+              "reference_maximum": {
+                "time_s": 261.875,
+                "value": 1.0008906478470696
+              }
+            },
+            "raw_p": {
+              "reference_rms": 9.310766321166614e-05,
+              "relative_l2": 1.1106574125675204e-15,
+              "rms": 9.310766321166616e-05,
+              "rms_absolute_error": 1.3552527156068805e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 255.25,
+                "value": 0.0006032692942425534
+              },
+              "reference_peak": {
+                "time_s": 255.25,
+                "value": 0.0006032692942425531
+              }
+            },
+            "samples": 843,
+            "window_s": [
+              236.625,
+              341.875
+            ]
+          }
+        ],
+        "passed": false,
+        "spatial_means": {
+          "extended_mean_eta": {
+            "time_s": 131.125,
+            "value": 1.3151163851831383e-19
+          },
+          "extended_mean_q": {
+            "time_s": 128.375,
+            "value": 2.5020050134280873e-21
+          },
+          "mean_eta": {
+            "time_s": 131.125,
+            "value": 1.3229351508501012e-19
+          },
+          "mean_q": {
+            "time_s": 141.625,
+            "value": 1.0103450429097476e-05
+          }
+        },
+        "spurious_reflection": {
+          "direction": "right",
+          "passed": true,
+          "peak_error": {
+            "time_s": 278.0,
+            "value": 2.9290399316053706e-18
+          },
+          "peak_error_over_a": 2.9290399316053706e-15,
+          "probe": "D",
+          "window_s": [
+            180.5,
+            290.0
+          ]
+        },
+        "status": "failed",
+        "whole_horizon": {
+          "probes": {
+            "D": {
+              "eta": {
+                "peak": {
+                  "time_s": 97.75,
+                  "value": -0.0010032594214422173
+                },
+                "peak_error": {
+                  "time_s": 340.25,
+                  "value": 3.889575293791747e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.75,
+                  "value": -0.0010032594214422182
+                },
+                "relative_l2": 6.165892741913587e-15,
+                "rms_error": 1.750449222080531e-18
+              },
+              "left": {
+                "peak": {
+                  "time_s": 185.375,
+                  "value": 0.0009343625950717532
+                },
+                "peak_error": {
+                  "time_s": 45.25,
+                  "value": 4.950060543754131e-18
+                },
+                "reference_peak": {
+                  "time_s": 185.375,
+                  "value": 0.0009343625950717525
+                },
+                "relative_l2": 9.489196867158489e-15,
+                "rms_error": 1.907475889032347e-18
+              },
+              "p": {
+                "peak": {
+                  "time_s": 97.75,
+                  "value": -0.00025175942430563343
+                },
+                "peak_error": {
+                  "time_s": 312.375,
+                  "value": -9.50370966819325e-19
+                },
+                "reference_peak": {
+                  "time_s": 97.75,
+                  "value": -0.00025175942430563365
+                },
+                "relative_l2": 5.954559792797392e-15,
+                "rms_error": 4.225160017765583e-19
+              },
+              "q": {
+                "peak": {
+                  "time_s": 185.375,
+                  "value": -0.0006682049375419006
+                },
+                "peak_error": {
+                  "time_s": 49.625,
+                  "value": -3.4118487115403218e-18
+                },
+                "reference_peak": {
+                  "time_s": 185.375,
+                  "value": -0.0006682049375419006
+                },
+                "relative_l2": 5.695177035692822e-15,
+                "rms_error": 1.106925031351325e-18
+              },
+              "right": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0009775224061872982
+                },
+                "peak_error": {
+                  "time_s": 34.125,
+                  "value": 3.8963515573697816e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 7.065916294080104e-15,
+                "rms_error": 1.4214333926489995e-18
+              }
+            },
+            "U": {
+              "eta": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009955048645694281
+                },
+                "peak_error": {
+                  "time_s": 199.75,
+                  "value": 2.4462311516704194e-18
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009955048645694268
+                },
+                "relative_l2": 2.892462769061796e-15,
+                "rms_error": 8.484144173089176e-19
+              },
+              "left": {
+                "peak": {
+                  "time_s": 234.875,
+                  "value": 0.0003848124595931616
+                },
+                "peak_error": {
+                  "time_s": 257.5,
+                  "value": -0.0008767262544747545
+                },
+                "reference_peak": {
+                  "time_s": 257.5,
+                  "value": 0.0008767262544747545
+                },
+                "relative_l2": 0.9615662178557034,
+                "rms_error": 0.00019319431012822098
+              },
+              "p": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.00024468484810179496
+                },
+                "peak_error": {
+                  "time_s": 199.75,
+                  "value": 5.590417451878382e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0002446848481017946
+                },
+                "relative_l2": 2.6798031677322806e-15,
+                "rms_error": 1.9670995975687884e-19
+              },
+              "q": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006831691678142914
+                },
+                "peak_error": {
+                  "time_s": 12.375,
+                  "value": 1.3552527156068805e-18
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.000683169167814292
+                },
+                "relative_l2": 2.480516346685838e-15,
+                "rms_error": 4.986233449228892e-19
+              },
+              "right": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.000995907264609352
+                },
+                "peak_error": {
+                  "time_s": 288.375,
+                  "value": 1.4094628242311558e-18
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 2.0703836595216017e-15,
+                "rms_error": 4.419320644974759e-19
+              }
+            }
+          },
+          "window_s": [
+            0.0,
+            341.875
+          ]
+        }
+      },
+      "verified": true
+    },
+    "clean_O": {
+      "checks": {
+        "all_signal_gates_pass": true,
+        "reflection_roundoff_only": true,
+        "unique_zero_lags": true
+      },
+      "injection": {},
+      "score": {
+        "geometry": "O",
+        "passages": [
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 1.0000000000000004,
+              "carrier_phase_rad": 9.299606264090228e-17,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093527
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093523
+              },
+              "relative_l2": 4.138717211811928e-16,
+              "search_limit_s": 35.125,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "incident",
+            "passed": true,
+            "probe": "U",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 28.0,
+                "value": 1.000985477379669
+              },
+              "reference_maximum": {
+                "time_s": 28.0,
+                "value": 1.000985477379669
+              }
+            },
+            "raw_p": {
+              "reference_rms": 0.00010943663014366686,
+              "relative_l2": 3.12155924483981e-16,
+              "rms": 0.00010943663014366685,
+              "rms_absolute_error": 1.3552527156068805e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0006809133700233531
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0006809133700233529
+              }
+            },
+            "samples": 562,
+            "window_s": [
+              0.0,
+              70.125
+            ]
+          },
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 0.9999999999999998,
+              "carrier_phase_rad": -5.869236440945549e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0009775224061872978
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000977522406187298
+              },
+              "relative_l2": 2.400416996168101e-15,
+              "search_limit_s": 52.625,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "outbound_transmitted",
+            "passed": true,
+            "probe": "D",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 100.0,
+                "value": 1.0009702284586282
+              },
+              "reference_maximum": {
+                "time_s": 100.0,
+                "value": 1.0009702284586282
+              }
+            },
+            "raw_p": {
+              "reference_rms": 8.95940099694002e-05,
+              "relative_l2": 1.7081915857120657e-15,
+              "rms": 8.959400996940018e-05,
+              "rms_absolute_error": 2.710505431213761e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0006683379528310278
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000668337952831028
+              }
+            },
+            "samples": 843,
+            "window_s": [
+              56.125,
+              161.375
+            ]
+          }
+        ],
+        "passed": true,
+        "spatial_means": {
+          "extended_mean_eta": {
+            "time_s": 16.375,
+            "value": 6.200281173901479e-20
+          },
+          "extended_mean_q": {
+            "time_s": 14.125,
+            "value": -4.077486295321086e-20
+          },
+          "mean_eta": {
+            "time_s": 16.375,
+            "value": 6.200281173901479e-20
+          },
+          "mean_q": {
+            "time_s": 14.125,
+            "value": -4.077486295321086e-20
+          }
+        },
+        "spurious_reflection": {
+          "direction": "left",
+          "passed": true,
+          "peak_error": {
+            "time_s": 29.75,
+            "value": 3.7040867969697943e-19
+          },
+          "peak_error_over_a": 3.7040867969697942e-16,
+          "probe": "U",
+          "window_s": [
+            0.0,
+            179.5
+          ]
+        },
+        "status": "passed",
+        "whole_horizon": {
+          "probes": {
+            "D": {
+              "eta": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "peak_error": {
+                  "time_s": 163.625,
+                  "value": 2.1819568721270777e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 3.166438706507298e-15,
+                "rms_error": 8.76114162292259e-19
+              },
+              "left": {
+                "peak": {
+                  "time_s": 25.25,
+                  "value": -1.0671539893922873e-18
+                },
+                "peak_error": {
+                  "time_s": 25.25,
+                  "value": -1.0671539893922873e-18
+                },
+                "reference_peak": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "relative_l2": null,
+                "rms_error": 4.829940457221049e-19
+              },
+              "p": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.00024351970350699532
+                },
+                "peak_error": {
+                  "time_s": 159.125,
+                  "value": 5.38712954453735e-19
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.0002435197035069954
+                },
+                "relative_l2": 3.0248482090579732e-15,
+                "rms_error": 2.0836284085453824e-19
+              },
+              "q": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0006683379528310278
+                },
+                "peak_error": {
+                  "time_s": 161.375,
+                  "value": -1.480613591800517e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000668337952831028
+                },
+                "relative_l2": 3.135811815252105e-15,
+                "rms_error": 5.923054592348235e-19
+              },
+              "right": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0009775224061872978
+                },
+                "peak_error": {
+                  "time_s": 161.375,
+                  "value": -3.1712913545201005e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 4.402489924724975e-15,
+                "rms_error": 1.2180274321957341e-18
+              }
+            },
+            "U": {
+              "eta": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.000995907264609352
+                },
+                "peak_error": {
+                  "time_s": 177.75,
+                  "value": 8.427977825180288e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 7.613640859588281e-16,
+                "rms_error": 2.0995724581497035e-19
+              },
+              "left": {
+                "peak": {
+                  "time_s": 29.75,
+                  "value": 3.7040867969697943e-19
+                },
+                "peak_error": {
+                  "time_s": 29.75,
+                  "value": 3.7040867969697943e-19
+                },
+                "reference_peak": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "relative_l2": null,
+                "rms_error": 1.1020950758223246e-19
+              },
+              "p": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.00024811772887344447
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -2.0413494028828638e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0002481177288734444
+                },
+                "relative_l2": 7.430176680388536e-16,
+                "rms_error": 5.1026550614453114e-20
+              },
+              "q": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006809133700233531
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -5.548065804515667e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006809133700233529
+                },
+                "relative_l2": 7.677932249853598e-16,
+                "rms_error": 1.4404771406631645e-19
+              },
+              "right": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093527
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -1.1756817307889689e-18
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 9.97451661285154e-16,
+                "rms_error": 2.7533352501514456e-19
+              }
+            }
+          },
+          "window_s": [
+            0.0,
+            179.5
+          ]
+        }
+      },
+      "verified": true
+    },
+    "clean_W": {
+      "checks": {
+        "all_signal_gates_pass": true,
+        "reflection_roundoff_only": true,
+        "unique_zero_lags": true
+      },
+      "injection": {},
+      "score": {
+        "geometry": "W",
+        "passages": [
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 0.9999999999999998,
+              "carrier_phase_rad": 2.3249015660225566e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.000995907264609352
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093523
+              },
+              "relative_l2": 7.546216479207742e-16,
+              "search_limit_s": 35.125,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "incident",
+            "passed": true,
+            "probe": "U",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 28.0,
+                "value": 1.0009880513529208
+              },
+              "reference_maximum": {
+                "time_s": 28.0,
+                "value": 1.0009880513529208
+              }
+            },
+            "raw_p": {
+              "reference_rms": 0.00010885249964659045,
+              "relative_l2": 2.1172951495092575e-15,
+              "rms": 0.00010885249964659057,
+              "rms_absolute_error": 1.2197274440461925e-19
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0006831691678142914
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.000683169167814292
+              }
+            },
+            "samples": 562,
+            "window_s": [
+              0.0,
+              70.125
+            ]
+          },
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 1.0000000000000002,
+              "carrier_phase_rad": 4.514797262265805e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0009775224061872982
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000977522406187298
+              },
+              "relative_l2": 3.096403076948119e-15,
+              "search_limit_s": 52.625,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "outbound_transmitted",
+            "passed": true,
+            "probe": "D",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 100.0,
+                "value": 1.000996808495101
+              },
+              "reference_maximum": {
+                "time_s": 100.0,
+                "value": 1.000996808495101
+              }
+            },
+            "raw_p": {
+              "reference_rms": 9.303774953697605e-05,
+              "relative_l2": 3.90478798095474e-15,
+              "rms": 9.303774953697598e-05,
+              "rms_absolute_error": 6.776263578034403e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0006509997138719595
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.0006509997138719596
+              }
+            },
+            "samples": 843,
+            "window_s": [
+              56.125,
+              161.375
+            ]
+          },
+          {
+            "direction": "left",
+            "directional_eta": {
+              "amplitude_ratio": 1.0000000000000007,
+              "carrier_phase_rad": -7.218223729250185e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 185.375,
+                "value": 0.0009343625950717532
+              },
+              "reference_peak": {
+                "time_s": 185.375,
+                "value": 0.0009343625950717525
+              },
+              "relative_l2": 3.974202275910598e-15,
+              "search_limit_s": 52.625,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "wall_reflected",
+            "passed": true,
+            "probe": "D",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 185.375,
+                "value": 1.0008903771338156
+              },
+              "reference_maximum": {
+                "time_s": 185.375,
+                "value": 1.0008903771338156
+              }
+            },
+            "raw_p": {
+              "reference_rms": 8.897777373059232e-05,
+              "relative_l2": 4.7418754252761515e-15,
+              "rms": 8.897777373059241e-05,
+              "rms_absolute_error": 9.486769009248164e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 185.375,
+                "value": -0.0006682049375419006
+              },
+              "reference_peak": {
+                "time_s": 185.375,
+                "value": -0.0006682049375419006
+              }
+            },
+            "samples": 842,
+            "window_s": [
+              152.5,
+              257.625
+            ]
+          },
+          {
+            "direction": "left",
+            "directional_eta": {
+              "amplitude_ratio": 1.0000000000000004,
+              "carrier_phase_rad": 6.570565422091073e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 257.5,
+                "value": 0.0008767262544747548
+              },
+              "reference_peak": {
+                "time_s": 257.5,
+                "value": 0.0008767262544747545
+              },
+              "relative_l2": 2.2467075573912447e-15,
+              "search_limit_s": 52.625,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "return_transmitted",
+            "passed": true,
+            "probe": "U",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 261.875,
+                "value": 1.0008906478470696
+              },
+              "reference_maximum": {
+                "time_s": 261.875,
+                "value": 1.0008906478470696
+              }
+            },
+            "raw_p": {
+              "reference_rms": 9.310766321166614e-05,
+              "relative_l2": 1.1106574125675204e-15,
+              "rms": 9.310766321166616e-05,
+              "rms_absolute_error": 1.3552527156068805e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 255.25,
+                "value": 0.0006032692942425534
+              },
+              "reference_peak": {
+                "time_s": 255.25,
+                "value": 0.0006032692942425531
+              }
+            },
+            "samples": 843,
+            "window_s": [
+              236.625,
+              341.875
+            ]
+          }
+        ],
+        "passed": true,
+        "spatial_means": {
+          "extended_mean_eta": {
+            "time_s": 131.125,
+            "value": 1.3151163851831383e-19
+          },
+          "extended_mean_q": {
+            "time_s": 128.375,
+            "value": 2.5020050134280873e-21
+          },
+          "mean_eta": {
+            "time_s": 131.125,
+            "value": 1.3229351508501012e-19
+          },
+          "mean_q": {
+            "time_s": 141.625,
+            "value": 1.0103450429097476e-05
+          }
+        },
+        "spurious_reflection": {
+          "direction": "right",
+          "passed": true,
+          "peak_error": {
+            "time_s": 278.0,
+            "value": 2.9290399316053706e-18
+          },
+          "peak_error_over_a": 2.9290399316053706e-15,
+          "probe": "D",
+          "window_s": [
+            180.5,
+            290.0
+          ]
+        },
+        "status": "passed",
+        "whole_horizon": {
+          "probes": {
+            "D": {
+              "eta": {
+                "peak": {
+                  "time_s": 97.75,
+                  "value": -0.0010032594214422173
+                },
+                "peak_error": {
+                  "time_s": 340.25,
+                  "value": 3.889575293791747e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.75,
+                  "value": -0.0010032594214422182
+                },
+                "relative_l2": 6.165892741913587e-15,
+                "rms_error": 1.750449222080531e-18
+              },
+              "left": {
+                "peak": {
+                  "time_s": 185.375,
+                  "value": 0.0009343625950717532
+                },
+                "peak_error": {
+                  "time_s": 45.25,
+                  "value": 4.950060543754131e-18
+                },
+                "reference_peak": {
+                  "time_s": 185.375,
+                  "value": 0.0009343625950717525
+                },
+                "relative_l2": 9.489196867158489e-15,
+                "rms_error": 1.907475889032347e-18
+              },
+              "p": {
+                "peak": {
+                  "time_s": 97.75,
+                  "value": -0.00025175942430563343
+                },
+                "peak_error": {
+                  "time_s": 312.375,
+                  "value": -9.50370966819325e-19
+                },
+                "reference_peak": {
+                  "time_s": 97.75,
+                  "value": -0.00025175942430563365
+                },
+                "relative_l2": 5.954559792797392e-15,
+                "rms_error": 4.225160017765583e-19
+              },
+              "q": {
+                "peak": {
+                  "time_s": 185.375,
+                  "value": -0.0006682049375419006
+                },
+                "peak_error": {
+                  "time_s": 49.625,
+                  "value": -3.4118487115403218e-18
+                },
+                "reference_peak": {
+                  "time_s": 185.375,
+                  "value": -0.0006682049375419006
+                },
+                "relative_l2": 5.695177035692822e-15,
+                "rms_error": 1.106925031351325e-18
+              },
+              "right": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0009775224061872982
+                },
+                "peak_error": {
+                  "time_s": 34.125,
+                  "value": 3.8963515573697816e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 7.065916294080104e-15,
+                "rms_error": 1.4214333926489995e-18
+              }
+            },
+            "U": {
+              "eta": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009955048645694281
+                },
+                "peak_error": {
+                  "time_s": 199.75,
+                  "value": 2.4462311516704194e-18
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009955048645694268
+                },
+                "relative_l2": 2.892462769061796e-15,
+                "rms_error": 8.484144173089176e-19
+              },
+              "left": {
+                "peak": {
+                  "time_s": 257.5,
+                  "value": 0.0008767262544747548
+                },
+                "peak_error": {
+                  "time_s": 14.75,
+                  "value": 2.6783181792180977e-18
+                },
+                "reference_peak": {
+                  "time_s": 257.5,
+                  "value": 0.0008767262544747545
+                },
+                "relative_l2": 5.09469742032152e-15,
+                "rms_error": 1.0235431367105811e-18
+              },
+              "p": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.00024468484810179496
+                },
+                "peak_error": {
+                  "time_s": 199.75,
+                  "value": 5.590417451878382e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0002446848481017946
+                },
+                "relative_l2": 2.6798031677322806e-15,
+                "rms_error": 1.9670995975687884e-19
+              },
+              "q": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006831691678142914
+                },
+                "peak_error": {
+                  "time_s": 12.375,
+                  "value": 1.3552527156068805e-18
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.000683169167814292
+                },
+                "relative_l2": 2.480516346685838e-15,
+                "rms_error": 4.986233449228892e-19
+              },
+              "right": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.000995907264609352
+                },
+                "peak_error": {
+                  "time_s": 288.375,
+                  "value": 1.4094628242311558e-18
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 2.0703836595216017e-15,
+                "rms_error": 4.419320644974759e-19
+              }
+            }
+          },
+          "window_s": [
+            0.0,
+            341.875
+          ]
+        }
+      },
+      "verified": true
+    },
+    "constant_native_discharge": {
+      "checks": {
+        "amplitude_and_history_rejected": true,
+        "pressure_and_elevation_unchanged": true,
+        "rejected": true
+      },
+      "injection": {
+        "q": 1.0
+      },
+      "score": {
+        "geometry": "O",
+        "passages": [
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 0.500000000000021,
+              "carrier_phase_rad": 9.764586577295153e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0004979536323046971
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093523
+              },
+              "relative_l2": 0.5000000000000001,
+              "search_limit_s": 35.125,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": false,
+              "depth_maximum": true,
+              "directional_history": false,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "incident",
+            "passed": false,
+            "probe": "U",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 28.0,
+                "value": 1.000985477379669
+              },
+              "reference_maximum": {
+                "time_s": 28.0,
+                "value": 1.000985477379669
+              }
+            },
+            "raw_p": {
+              "reference_rms": 0.00010943663014366686,
+              "relative_l2": 3.12155924483981e-16,
+              "rms": 0.00010943663014366685,
+              "rms_absolute_error": 1.3552527156068805e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 0.0,
+                "value": 1.0
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0006809133700233529
+              }
+            },
+            "samples": 562,
+            "window_s": [
+              0.0,
+              70.125
+            ]
+          },
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 0.5000000000000095,
+              "carrier_phase_rad": -9.481074250758368e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0004887612030936583
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000977522406187298
+              },
+              "relative_l2": 0.5,
+              "search_limit_s": 52.625,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": false,
+              "depth_maximum": true,
+              "directional_history": false,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "outbound_transmitted",
+            "passed": false,
+            "probe": "D",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 100.0,
+                "value": 1.0009702284586282
+              },
+              "reference_maximum": {
+                "time_s": 100.0,
+                "value": 1.0009702284586282
+              }
+            },
+            "raw_p": {
+              "reference_rms": 8.95940099694002e-05,
+              "relative_l2": 1.7081915857120657e-15,
+              "rms": 8.959400996940018e-05,
+              "rms_absolute_error": 2.710505431213761e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 56.125,
+                "value": 1.0
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000668337952831028
+              }
+            },
+            "samples": 843,
+            "window_s": [
+              56.125,
+              161.375
+            ]
+          }
+        ],
+        "passed": false,
+        "spatial_means": {
+          "extended_mean_eta": {
+            "time_s": 16.375,
+            "value": 6.200281173901479e-20
+          },
+          "extended_mean_q": {
+            "time_s": 0.0,
+            "value": 1.0
+          },
+          "mean_eta": {
+            "time_s": 16.375,
+            "value": 6.200281173901479e-20
+          },
+          "mean_q": {
+            "time_s": 0.0,
+            "value": 1.0
+          }
+        },
+        "spurious_reflection": {
+          "direction": "left",
+          "passed": false,
+          "peak_error": {
+            "time_s": 25.75,
+            "value": -0.0004979536323046552
+          },
+          "peak_error_over_a": 0.4979536323046552,
+          "probe": "U",
+          "window_s": [
+            0.0,
+            179.5
+          ]
+        },
+        "status": "failed",
+        "whole_horizon": {
+          "probes": {
+            "D": {
+              "eta": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "peak_error": {
+                  "time_s": 163.625,
+                  "value": 2.1819568721270777e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 3.166438706507298e-15,
+                "rms_error": 8.76114162292259e-19
+              },
+              "left": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0004887612030936396
+                },
+                "peak_error": {
+                  "time_s": 97.875,
+                  "value": -0.0004887612030936396
+                },
+                "reference_peak": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "relative_l2": null,
+                "rms_error": 0.00013833958840750858
+              },
+              "p": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.00024351970350699532
+                },
+                "peak_error": {
+                  "time_s": 159.125,
+                  "value": 5.38712954453735e-19
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.0002435197035069954
+                },
+                "relative_l2": 3.0248482090579732e-15,
+                "rms_error": 2.0836284085453824e-19
+              },
+              "q": {
+                "peak": {
+                  "time_s": 0.0,
+                  "value": 1.0
+                },
+                "peak_error": {
+                  "time_s": 97.875,
+                  "value": 1.000668337952831
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000668337952831028
+                },
+                "relative_l2": 5293.207218931475,
+                "rms_error": 0.9999999326354331
+              },
+              "right": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0004887612030936583
+                },
+                "peak_error": {
+                  "time_s": 97.875,
+                  "value": 0.0004887612030936397
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 0.5,
+                "rms_error": 0.00013833958840750864
+              }
+            },
+            "U": {
+              "eta": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.000995907264609352
+                },
+                "peak_error": {
+                  "time_s": 177.75,
+                  "value": 8.427977825180288e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 7.613640859588281e-16,
+                "rms_error": 2.0995724581497035e-19
+              },
+              "left": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0004979536323046552
+                },
+                "peak_error": {
+                  "time_s": 25.75,
+                  "value": -0.0004979536323046552
+                },
+                "reference_peak": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "relative_l2": null,
+                "rms_error": 0.00013791238894583067
+              },
+              "p": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.00024811772887344447
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -2.0413494028828638e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0002481177288734444
+                },
+                "relative_l2": 7.430176680388536e-16,
+                "rms_error": 5.1026550614453114e-20
+              },
+              "q": {
+                "peak": {
+                  "time_s": 0.0,
+                  "value": 1.0
+                },
+                "peak_error": {
+                  "time_s": 25.75,
+                  "value": 1.0006809133700234
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006809133700233529
+                },
+                "relative_l2": 5309.465000037011,
+                "rms_error": 0.9999995086678445
+              },
+              "right": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0004979536323046971
+                },
+                "peak_error": {
+                  "time_s": 25.75,
+                  "value": 0.0004979536323046552
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 0.5,
+                "rms_error": 0.00013791238894583064
+              }
+            }
+          },
+          "window_s": [
+            0.0,
+            179.5
+          ]
+        }
+      },
+      "verified": true
+    },
+    "hydrostatic_pressure": {
+      "checks": {
+        "pressure_rejected": true,
+        "rejected": true
+      },
+      "injection": {},
+      "score": {
+        "geometry": "O",
+        "passages": [
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 1.0000000000000004,
+              "carrier_phase_rad": 9.299606264090228e-17,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093527
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093523
+              },
+              "relative_l2": 4.138717211811928e-16,
+              "search_limit_s": 35.125,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": false,
+              "pressure_rms": false,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "incident",
+            "passed": false,
+            "probe": "U",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 28.0,
+                "value": 1.000985477379669
+              },
+              "reference_maximum": {
+                "time_s": 28.0,
+                "value": 1.000985477379669
+              }
+            },
+            "raw_p": {
+              "reference_rms": 0.00010943663014366686,
+              "relative_l2": 3.0285972720136365,
+              "rms": 0.0004397813535679037,
+              "rms_absolute_error": 0.00033034472342423685
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0006809133700233531
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0006809133700233529
+              }
+            },
+            "samples": 562,
+            "window_s": [
+              0.0,
+              70.125
+            ]
+          },
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 0.9999999999999998,
+              "carrier_phase_rad": -5.869236440945549e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0009775224061872978
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000977522406187298
+              },
+              "relative_l2": 2.400416996168101e-15,
+              "search_limit_s": 52.625,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": false,
+              "pressure_rms": false,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "outbound_transmitted",
+            "passed": false,
+            "probe": "D",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 100.0,
+                "value": 1.0009702284586282
+              },
+              "reference_maximum": {
+                "time_s": 100.0,
+                "value": 1.0009702284586282
+              }
+            },
+            "raw_p": {
+              "reference_rms": 8.95940099694002e-05,
+              "relative_l2": 3.030005465769024,
+              "rms": 0.00036007463335088936,
+              "rms_absolute_error": 0.00027048062338148914
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0006683379528310278
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000668337952831028
+              }
+            },
+            "samples": 843,
+            "window_s": [
+              56.125,
+              161.375
+            ]
+          }
+        ],
+        "passed": false,
+        "spatial_means": {
+          "extended_mean_eta": {
+            "time_s": 16.375,
+            "value": 6.200281173901479e-20
+          },
+          "extended_mean_q": {
+            "time_s": 14.125,
+            "value": -4.077486295321086e-20
+          },
+          "mean_eta": {
+            "time_s": 16.375,
+            "value": 6.200281173901479e-20
+          },
+          "mean_q": {
+            "time_s": 14.125,
+            "value": -4.077486295321086e-20
+          }
+        },
+        "spurious_reflection": {
+          "direction": "left",
+          "passed": true,
+          "peak_error": {
+            "time_s": 29.75,
+            "value": 3.7040867969697943e-19
+          },
+          "peak_error_over_a": 3.7040867969697942e-16,
+          "probe": "U",
+          "window_s": [
+            0.0,
+            179.5
+          ]
+        },
+        "status": "failed",
+        "whole_horizon": {
+          "probes": {
+            "D": {
+              "eta": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "peak_error": {
+                  "time_s": 163.625,
+                  "value": 2.1819568721270777e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 3.166438706507298e-15,
+                "rms_error": 8.76114162292259e-19
+              },
+              "left": {
+                "peak": {
+                  "time_s": 25.25,
+                  "value": -1.0671539893922873e-18
+                },
+                "peak_error": {
+                  "time_s": 25.25,
+                  "value": -1.0671539893922873e-18
+                },
+                "reference_peak": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "relative_l2": null,
+                "rms_error": 4.829940457221049e-19
+              },
+              "p": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "peak_error": {
+                  "time_s": 97.875,
+                  "value": -0.0007340027026803026
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.0002435197035069954
+                },
+                "relative_l2": 3.0278920653770487,
+                "rms_error": 0.0002085786055230476
+              },
+              "q": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0006683379528310278
+                },
+                "peak_error": {
+                  "time_s": 161.375,
+                  "value": -1.480613591800517e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000668337952831028
+                },
+                "relative_l2": 3.135811815252105e-15,
+                "rms_error": 5.923054592348235e-19
+              },
+              "right": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0009775224061872978
+                },
+                "peak_error": {
+                  "time_s": 161.375,
+                  "value": -3.1712913545201005e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 4.402489924724975e-15,
+                "rms_error": 1.2180274321957341e-18
+              }
+            },
+            "U": {
+              "eta": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.000995907264609352
+                },
+                "peak_error": {
+                  "time_s": 177.75,
+                  "value": 8.427977825180288e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 7.613640859588281e-16,
+                "rms_error": 2.0995724581497035e-19
+              },
+              "left": {
+                "peak": {
+                  "time_s": 29.75,
+                  "value": 3.7040867969697943e-19
+                },
+                "peak_error": {
+                  "time_s": 29.75,
+                  "value": 3.7040867969697943e-19
+                },
+                "reference_peak": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "relative_l2": null,
+                "rms_error": 1.1020950758223246e-19
+              },
+              "p": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.000995907264609352
+                },
+                "peak_error": {
+                  "time_s": 25.75,
+                  "value": -0.0007477895357359077
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0002481177288734444
+                },
+                "relative_l2": 3.028948628987241,
+                "rms_error": 0.00020789842323438683
+              },
+              "q": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006809133700233531
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -5.548065804515667e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006809133700233529
+                },
+                "relative_l2": 7.677932249853598e-16,
+                "rms_error": 1.4404771406631645e-19
+              },
+              "right": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093527
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -1.1756817307889689e-18
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 9.97451661285154e-16,
+                "rms_error": 2.7533352501514456e-19
+              }
+            }
+          },
+          "window_s": [
+            0.0,
+            179.5
+          ]
+        }
+      },
+      "verified": true
+    },
+    "out_of_band_reflection": {
+      "checks": {
+        "passages_pass": true,
+        "reflection_rejected": true,
+        "rejected": true
+      },
+      "injection": {
+        "left_going_over_a": 0.05,
+        "mode": 73,
+        "time_s": 60.0
+      },
+      "score": {
+        "geometry": "O",
+        "passages": [
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 1.0000000000000004,
+              "carrier_phase_rad": 9.299606264090228e-17,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093527
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093523
+              },
+              "relative_l2": 4.136912174265294e-16,
+              "search_limit_s": 35.125,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "incident",
+            "passed": true,
+            "probe": "U",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 28.0,
+                "value": 1.000985477379669
+              },
+              "reference_maximum": {
+                "time_s": 28.0,
+                "value": 1.000985477379669
+              }
+            },
+            "raw_p": {
+              "reference_rms": 0.00010943663014366686,
+              "relative_l2": 3.12155924483981e-16,
+              "rms": 0.00010943663014366685,
+              "rms_absolute_error": 1.3552527156068805e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0006809133700233531
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0006809133700233529
+              }
+            },
+            "samples": 562,
+            "window_s": [
+              0.0,
+              70.125
+            ]
+          },
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 0.9999999999999998,
+              "carrier_phase_rad": -5.869236440945549e-16,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0009775224061872978
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000977522406187298
+              },
+              "relative_l2": 2.400477319816437e-15,
+              "search_limit_s": 52.625,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "outbound_transmitted",
+            "passed": true,
+            "probe": "D",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 100.0,
+                "value": 1.0009702284586282
+              },
+              "reference_maximum": {
+                "time_s": 100.0,
+                "value": 1.0009702284586282
+              }
+            },
+            "raw_p": {
+              "reference_rms": 8.95940099694002e-05,
+              "relative_l2": 1.7081915857120657e-15,
+              "rms": 8.959400996940018e-05,
+              "rms_absolute_error": 2.710505431213761e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0006683379528310278
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000668337952831028
+              }
+            },
+            "samples": 843,
+            "window_s": [
+              56.125,
+              161.375
+            ]
+          }
+        ],
+        "passed": false,
+        "spatial_means": {
+          "extended_mean_eta": {
+            "time_s": 16.375,
+            "value": 6.200281173901479e-20
+          },
+          "extended_mean_q": {
+            "time_s": 14.125,
+            "value": -4.077486295321086e-20
+          },
+          "mean_eta": {
+            "time_s": 16.375,
+            "value": 6.200281173901479e-20
+          },
+          "mean_q": {
+            "time_s": 14.125,
+            "value": -4.077486295321086e-20
+          }
+        },
+        "spurious_reflection": {
+          "direction": "left",
+          "passed": false,
+          "peak_error": {
+            "time_s": 60.0,
+            "value": 4.9696388099032945e-05
+          },
+          "peak_error_over_a": 0.04969638809903294,
+          "probe": "U",
+          "window_s": [
+            0.0,
+            179.5
+          ]
+        },
+        "status": "failed",
+        "whole_horizon": {
+          "probes": {
+            "D": {
+              "eta": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "peak_error": {
+                  "time_s": 60.0,
+                  "value": -8.366736865987275e-06
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 0.0007977214163748796,
+                "rms_error": 2.2071290481031134e-07
+              },
+              "left": {
+                "peak": {
+                  "time_s": 60.0,
+                  "value": -8.366736865987794e-06
+                },
+                "peak_error": {
+                  "time_s": 60.0,
+                  "value": -8.366736865987794e-06
+                },
+                "reference_peak": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "relative_l2": null,
+                "rms_error": 2.2071290481032502e-07
+              },
+              "p": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.00024351970350699532
+                },
+                "peak_error": {
+                  "time_s": 159.125,
+                  "value": 5.38712954453735e-19
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.0002435197035069954
+                },
+                "relative_l2": 3.0248482090579732e-15,
+                "rms_error": 2.0836284085453824e-19
+              },
+              "q": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0006683379528310278
+                },
+                "peak_error": {
+                  "time_s": 60.0,
+                  "value": 4.450431822825327e-06
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000668337952831028
+                },
+                "relative_l2": 0.0006214306844852315,
+                "rms_error": 1.174015331197008e-07
+              },
+              "right": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0009775224061872978
+                },
+                "peak_error": {
+                  "time_s": 161.375,
+                  "value": -3.1712913545201005e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 4.402522604772391e-15,
+                "rms_error": 1.218036456704624e-18
+              }
+            },
+            "U": {
+              "eta": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.000995907264609352
+                },
+                "peak_error": {
+                  "time_s": 60.0,
+                  "value": 4.969638809903278e-05
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 0.004752949111392008,
+                "rms_error": 1.3109811329800692e-06
+              },
+              "left": {
+                "peak": {
+                  "time_s": 60.0,
+                  "value": 4.9696388099032945e-05
+                },
+                "peak_error": {
+                  "time_s": 60.0,
+                  "value": 4.9696388099032945e-05
+                },
+                "reference_peak": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "relative_l2": null,
+                "rms_error": 1.3109811329800734e-06
+              },
+              "p": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.00024811772887344447
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -2.0413494028828638e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0002481177288734444
+                },
+                "relative_l2": 7.430176680388536e-16,
+                "rms_error": 5.1026550614453114e-20
+              },
+              "q": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006809133700233531
+                },
+                "peak_error": {
+                  "time_s": 60.0,
+                  "value": -2.643448582379722e-05
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006809133700233529
+                },
+                "relative_l2": 0.0037024862894303066,
+                "rms_error": 6.973366375433174e-07
+              },
+              "right": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093527
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -1.1756817307889689e-18
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 9.97377210677921e-16,
+                "rms_error": 2.7530845594411995e-19
+              }
+            }
+          },
+          "window_s": [
+            0.0,
+            179.5
+          ]
+        }
+      },
+      "verified": true
+    },
+    "shifted_cycle": {
+      "checks": {
+        "history_or_travel_rejected": true,
+        "rejected": true
+      },
+      "injection": {
+        "direction": "right",
+        "lag_s": 4.375,
+        "passage": "outbound_transmitted",
+        "probe": "D",
+        "window_s": [
+          56.125,
+          161.375
+        ]
+      },
+      "score": {
+        "geometry": "O",
+        "passages": [
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 1.0000000000000004,
+              "carrier_phase_rad": 9.299606264090228e-17,
+              "lag_cycles": 0.0,
+              "lag_s": 0.0,
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093527
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0009959072646093523
+              },
+              "relative_l2": 4.138717211811928e-16,
+              "search_limit_s": 35.125,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": true
+            },
+            "name": "incident",
+            "passed": true,
+            "probe": "U",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 28.0,
+                "value": 1.000985477379669
+              },
+              "reference_maximum": {
+                "time_s": 28.0,
+                "value": 1.000985477379669
+              }
+            },
+            "raw_p": {
+              "reference_rms": 0.00010943663014366686,
+              "relative_l2": 3.12155924483981e-16,
+              "rms": 0.00010943663014366685,
+              "rms_absolute_error": 1.3552527156068805e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 25.75,
+                "value": -0.0006809133700233531
+              },
+              "reference_peak": {
+                "time_s": 25.75,
+                "value": -0.0006809133700233529
+              }
+            },
+            "samples": 562,
+            "window_s": [
+              0.0,
+              70.125
+            ]
+          },
+          {
+            "direction": "right",
+            "directional_eta": {
+              "amplitude_ratio": 0.9999999999999998,
+              "carrier_phase_rad": 0.08186897559553168,
+              "lag_cycles": 0.9882084073593644,
+              "lag_s": 4.375,
+              "peak": {
+                "time_s": 102.25,
+                "value": -0.0009775224061872978
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000977522406187298
+              },
+              "relative_l2": 0.23819126590396575,
+              "search_limit_s": 52.625,
+              "status": "ok"
+            },
+            "gates": {
+              "amplitude": true,
+              "depth_maximum": true,
+              "directional_history": true,
+              "pressure_history": true,
+              "pressure_rms": true,
+              "reference_peak": true,
+              "travel": false
+            },
+            "name": "outbound_transmitted",
+            "passed": false,
+            "probe": "D",
+            "raw_depth": {
+              "absolute_error": 0.0,
+              "maximum": {
+                "time_s": 100.0,
+                "value": 1.0009702284586282
+              },
+              "reference_maximum": {
+                "time_s": 100.0,
+                "value": 1.0009702284586282
+              }
+            },
+            "raw_p": {
+              "reference_rms": 8.95940099694002e-05,
+              "relative_l2": 1.7081915857120657e-15,
+              "rms": 8.959400996940018e-05,
+              "rms_absolute_error": 2.710505431213761e-20
+            },
+            "raw_q": {
+              "peak": {
+                "time_s": 97.875,
+                "value": -0.0006683379528310278
+              },
+              "reference_peak": {
+                "time_s": 97.875,
+                "value": -0.000668337952831028
+              }
+            },
+            "samples": 843,
+            "window_s": [
+              56.125,
+              161.375
+            ]
+          }
+        ],
+        "passed": false,
+        "spatial_means": {
+          "extended_mean_eta": {
+            "time_s": 16.375,
+            "value": 6.200281173901479e-20
+          },
+          "extended_mean_q": {
+            "time_s": 14.125,
+            "value": -4.077486295321086e-20
+          },
+          "mean_eta": {
+            "time_s": 16.375,
+            "value": 6.200281173901479e-20
+          },
+          "mean_q": {
+            "time_s": 14.125,
+            "value": -4.077486295321086e-20
+          }
+        },
+        "spurious_reflection": {
+          "direction": "left",
+          "passed": true,
+          "peak_error": {
+            "time_s": 29.75,
+            "value": 3.7040867969697943e-19
+          },
+          "peak_error_over_a": 3.7040867969697942e-16,
+          "probe": "U",
+          "window_s": [
+            0.0,
+            179.5
+          ]
+        },
+        "status": "failed",
+        "whole_horizon": {
+          "probes": {
+            "D": {
+              "eta": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "peak_error": {
+                  "time_s": 163.625,
+                  "value": 2.1819568721270777e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 3.166438706507298e-15,
+                "rms_error": 8.76114162292259e-19
+              },
+              "left": {
+                "peak": {
+                  "time_s": 25.25,
+                  "value": -1.0671539893922873e-18
+                },
+                "peak_error": {
+                  "time_s": 25.25,
+                  "value": -1.0671539893922873e-18
+                },
+                "reference_peak": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "relative_l2": null,
+                "rms_error": 4.829940457221049e-19
+              },
+              "p": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.00024351970350699532
+                },
+                "peak_error": {
+                  "time_s": 159.125,
+                  "value": 5.38712954453735e-19
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.0002435197035069954
+                },
+                "relative_l2": 3.0248482090579732e-15,
+                "rms_error": 2.0836284085453824e-19
+              },
+              "q": {
+                "peak": {
+                  "time_s": 97.875,
+                  "value": -0.0006683379528310278
+                },
+                "peak_error": {
+                  "time_s": 161.375,
+                  "value": -1.480613591800517e-18
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000668337952831028
+                },
+                "relative_l2": 3.135811815252105e-15,
+                "rms_error": 5.923054592348235e-19
+              },
+              "right": {
+                "peak": {
+                  "time_s": 102.25,
+                  "value": -0.0009775224061872978
+                },
+                "peak_error": {
+                  "time_s": 82.5,
+                  "value": -0.00019899984430983857
+                },
+                "reference_peak": {
+                  "time_s": 97.875,
+                  "value": -0.000977522406187298
+                },
+                "relative_l2": 0.23742545997210304,
+                "rms_error": 6.56906808200083e-05
+              }
+            },
+            "U": {
+              "eta": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.000995907264609352
+                },
+                "peak_error": {
+                  "time_s": 177.75,
+                  "value": 8.427977825180288e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 7.613640859588281e-16,
+                "rms_error": 2.0995724581497035e-19
+              },
+              "left": {
+                "peak": {
+                  "time_s": 29.75,
+                  "value": 3.7040867969697943e-19
+                },
+                "peak_error": {
+                  "time_s": 29.75,
+                  "value": 3.7040867969697943e-19
+                },
+                "reference_peak": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "relative_l2": null,
+                "rms_error": 1.1020950758223246e-19
+              },
+              "p": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.00024811772887344447
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -2.0413494028828638e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0002481177288734444
+                },
+                "relative_l2": 7.430176680388536e-16,
+                "rms_error": 5.1026550614453114e-20
+              },
+              "q": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006809133700233531
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -5.548065804515667e-19
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0006809133700233529
+                },
+                "relative_l2": 7.677932249853598e-16,
+                "rms_error": 1.4404771406631645e-19
+              },
+              "right": {
+                "peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093527
+                },
+                "peak_error": {
+                  "time_s": 179.5,
+                  "value": -1.1756817307889689e-18
+                },
+                "reference_peak": {
+                  "time_s": 25.75,
+                  "value": -0.0009959072646093523
+                },
+                "relative_l2": 9.97451661285154e-16,
+                "rms_error": 2.7533352501514456e-19
+              }
+            }
+          },
+          "window_s": [
+            0.0,
+            179.5
+          ]
+        }
+      },
+      "verified": true
+    }
+  },
+  "passed": true,
+  "status": "passed"
+}

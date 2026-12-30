@@ -1,0 +1,762 @@
+{
+  "accepted": true,
+  "carrier_period_s": 4.427203783552734,
+  "eligible": true,
+  "group_speed_m_s": {
+    "j28": 0.5413363057936408,
+    "j43": 0.38590513566948587
+  },
+  "identities": {
+    "bed_pressure_momentum_absolute": 1.1102230246251565e-16,
+    "bed_pressure_vertical_integral_absolute": 4.718447854656915e-16,
+    "bed_vertical_velocity_absolute": 0.0,
+    "discharge_integral_absolute": 2.220446049250313e-16,
+    "dispersion_absolute": 4.440892098500626e-16,
+    "eta_cell_average_error": 2.2768245622195593e-15,
+    "normalized_weights": 0.0,
+    "p_cell_average_error": 4.607859233063394e-16,
+    "q_cell_average_error": 1.2468324983583301e-15,
+    "surface_kinematic_absolute": 2.220446049250313e-16,
+    "wall_discharge_over_Ac": 1.2218038537569105e-14,
+    "wall_pressure_gradient_over_rhogAk0": 4.435525519916392e-15
+  },
+  "identity_limit": 1e-10,
+  "observation_checks": {
+    "O": {
+      "eta_probe_error": 2.1819568721270777e-15,
+      "extended_mean_discharge_over_Ac": 4.077486295321086e-17,
+      "left_probe_error": 1.0671539893922873e-15,
+      "mean_elevation_over_A": 6.200281173901478e-17,
+      "p_probe_error": 5.38712954453735e-16,
+      "q_probe_error": 1.480613591800517e-15,
+      "right_probe_error": 3.1712913545201005e-15,
+      "split_error_over_A": 1.0401564592282808e-14,
+      "split_recomposition_error_over_A": 6.505213034913027e-16,
+      "spurious_reflection_error_over_a": 3.7040867969697942e-16
+    },
+    "W": {
+      "eta_probe_error": 3.889575293791747e-15,
+      "extended_mean_discharge_over_Ac": 2.502005013428087e-18,
+      "left_probe_error": 4.950060543754131e-15,
+      "mean_elevation_over_A": 1.3229351508501013e-16,
+      "p_probe_error": 9.50370966819325e-16,
+      "q_probe_error": 3.4118487115403218e-15,
+      "right_probe_error": 3.8963515573697816e-15,
+      "split_error_over_A": 1.677802861921318e-14,
+      "split_recomposition_error_over_A": 6.505213034913027e-16,
+      "spurious_reflection_error_over_a": 2.9290399316053706e-15
+    }
+  },
+  "passages": {
+    "O": [
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.9687289582011545,
+          "maximizing_lags_s": [
+            0.0
+          ],
+          "runner_up_ratio": 0.9842008041124491,
+          "search_limit_s": 35.125,
+          "unique_interior_zero": true
+        },
+        "direction": "right",
+        "directional_contour_at_window_edges": [
+          false,
+          false
+        ],
+        "directional_envelope_at_edges_over_a": [
+          0.1896262552434238,
+          0.09043804303511133
+        ],
+        "directional_envelope_support_s": [
+          [
+            0.375,
+            51.75
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.0,
+        "name": "incident",
+        "opposite_envelope_at_directional_peak_over_a": 0.0,
+        "opposite_envelope_at_edges_over_a": [
+          0.0,
+          0.0
+        ],
+        "opposite_envelope_peak_over_a": 0.0,
+        "opposite_envelope_support_s": [],
+        "partial_window": true,
+        "probe": "U",
+        "reference_norms_l2": {
+          "directional_eta": 0.010425693889984582,
+          "directional_p": 0.0025943637604752684,
+          "raw_p": 0.0025943637604752684
+        },
+        "reference_peak_abs": 0.0009959072646093523,
+        "reference_peak_over_a": 0.9959072646093523,
+        "reference_peak_time_s": 25.75,
+        "samples": 562,
+        "signed_elevation_at_edges_over_a": [
+          -0.06700744116631532,
+          0.08463154940763457
+        ],
+        "simultaneous_envelope_support_in_window_s": [],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          0.0,
+          70.125
+        ]
+      },
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.971325453674588,
+          "maximizing_lags_s": [
+            0.0
+          ],
+          "runner_up_ratio": 0.9842040778607486,
+          "search_limit_s": 52.625,
+          "unique_interior_zero": true
+        },
+        "direction": "right",
+        "directional_contour_at_window_edges": [
+          false,
+          false
+        ],
+        "directional_envelope_at_edges_over_a": [
+          0.10409666439753196,
+          0.06748931298895902
+        ],
+        "directional_envelope_support_s": [
+          [
+            72.0,
+            126.5
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.0,
+        "name": "outbound_transmitted",
+        "opposite_envelope_at_directional_peak_over_a": 0.0,
+        "opposite_envelope_at_edges_over_a": [
+          0.0,
+          0.0
+        ],
+        "opposite_envelope_peak_over_a": 0.0,
+        "opposite_envelope_support_s": [],
+        "partial_window": true,
+        "probe": "D",
+        "reference_norms_l2": {
+          "directional_eta": 0.010454573360701113,
+          "directional_p": 0.002601313903142152,
+          "raw_p": 0.002601313903142152
+        },
+        "reference_peak_abs": 0.000977522406187298,
+        "reference_peak_over_a": 0.9775224061872979,
+        "reference_peak_time_s": 97.875,
+        "samples": 843,
+        "signed_elevation_at_edges_over_a": [
+          -0.10253941641961822,
+          -0.034985320081862364
+        ],
+        "simultaneous_envelope_support_in_window_s": [],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          56.125,
+          161.375
+        ]
+      }
+    ],
+    "W": [
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.9687289582011545,
+          "maximizing_lags_s": [
+            0.0
+          ],
+          "runner_up_ratio": 0.9842008041124491,
+          "search_limit_s": 35.125,
+          "unique_interior_zero": true
+        },
+        "direction": "right",
+        "directional_contour_at_window_edges": [
+          false,
+          false
+        ],
+        "directional_envelope_at_edges_over_a": [
+          0.1896262552434238,
+          0.09043804303511133
+        ],
+        "directional_envelope_support_s": [
+          [
+            0.375,
+            51.75
+          ],
+          [
+            316.25,
+            341.875
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.04890760134140075,
+        "name": "incident",
+        "opposite_envelope_at_directional_peak_over_a": 0.004976173941414812,
+        "opposite_envelope_at_edges_over_a": [
+          0.010162739769454024,
+          0.029414924490899316
+        ],
+        "opposite_envelope_peak_over_a": 0.04890760134140075,
+        "opposite_envelope_support_s": [
+          [
+            217.5,
+            301.5
+          ]
+        ],
+        "partial_window": true,
+        "probe": "U",
+        "reference_norms_l2": {
+          "directional_eta": 0.010425693889984582,
+          "directional_p": 0.0025943637604752684,
+          "raw_p": 0.002580516047958774
+        },
+        "reference_peak_abs": 0.0009959072646093523,
+        "reference_peak_over_a": 0.9959072646093523,
+        "reference_peak_time_s": 25.75,
+        "samples": 562,
+        "signed_elevation_at_edges_over_a": [
+          -0.06700744116631532,
+          0.08463154940763457
+        ],
+        "simultaneous_envelope_support_in_window_s": [],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          0.0,
+          70.125
+        ]
+      },
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.971325453674588,
+          "maximizing_lags_s": [
+            0.0
+          ],
+          "runner_up_ratio": 0.9842040778607486,
+          "search_limit_s": 52.625,
+          "unique_interior_zero": true
+        },
+        "direction": "right",
+        "directional_contour_at_window_edges": [
+          false,
+          false
+        ],
+        "directional_envelope_at_edges_over_a": [
+          0.10409666439753196,
+          0.06748931298895902
+        ],
+        "directional_envelope_support_s": [
+          [
+            72.0,
+            126.5
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.12201122454888247,
+        "name": "outbound_transmitted",
+        "opposite_envelope_at_directional_peak_over_a": 0.046548787283651666,
+        "opposite_envelope_at_edges_over_a": [
+          0.0010428892924984824,
+          0.30726926134433963
+        ],
+        "opposite_envelope_peak_over_a": 0.30726926134433963,
+        "opposite_envelope_support_s": [
+          [
+            155.5,
+            225.75
+          ]
+        ],
+        "partial_window": true,
+        "probe": "D",
+        "reference_norms_l2": {
+          "directional_eta": 0.010454573360701113,
+          "directional_p": 0.002601313903142152,
+          "raw_p": 0.002701301029725674
+        },
+        "reference_peak_abs": 0.000977522406187298,
+        "reference_peak_over_a": 0.9775224061872979,
+        "reference_peak_time_s": 97.875,
+        "samples": 843,
+        "signed_elevation_at_edges_over_a": [
+          -0.10253941641961822,
+          -0.034985320081862364
+        ],
+        "simultaneous_envelope_support_in_window_s": [],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          56.125,
+          161.375
+        ]
+      },
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.9706587905620471,
+          "maximizing_lags_s": [
+            0.0
+          ],
+          "runner_up_ratio": 0.984188574204845,
+          "search_limit_s": 52.625,
+          "unique_interior_zero": true
+        },
+        "direction": "left",
+        "directional_contour_at_window_edges": [
+          false,
+          false
+        ],
+        "directional_envelope_at_edges_over_a": [
+          0.18172056953222918,
+          0.05445495128589477
+        ],
+        "directional_envelope_support_s": [
+          [
+            155.5,
+            225.75
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.06886935059543335,
+        "name": "wall_reflected",
+        "opposite_envelope_at_directional_peak_over_a": 0.04747569092276461,
+        "opposite_envelope_at_edges_over_a": [
+          0.030520886466614175,
+          0.023352563282389018
+        ],
+        "opposite_envelope_peak_over_a": 0.06886935059543335,
+        "opposite_envelope_support_s": [
+          [
+            72.0,
+            126.5
+          ]
+        ],
+        "partial_window": true,
+        "probe": "D",
+        "reference_norms_l2": {
+          "directional_eta": 0.010401857065169134,
+          "directional_p": 0.0025804540620377814,
+          "raw_p": 0.002581889081970833
+        },
+        "reference_peak_abs": 0.0009343625950717525,
+        "reference_peak_over_a": 0.9343625950717525,
+        "reference_peak_time_s": 185.375,
+        "samples": 842,
+        "signed_elevation_at_edges_over_a": [
+          0.10615577465381526,
+          0.040452551549958644
+        ],
+        "simultaneous_envelope_support_in_window_s": [],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          152.5,
+          257.625
+        ]
+      },
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.9610697691307925,
+          "maximizing_lags_s": [
+            0.0
+          ],
+          "runner_up_ratio": 0.9836459786869907,
+          "search_limit_s": 52.625,
+          "unique_interior_zero": true
+        },
+        "direction": "left",
+        "directional_contour_at_window_edges": [
+          true,
+          false
+        ],
+        "directional_envelope_at_edges_over_a": [
+          0.42903031138884,
+          0.04779332501037608
+        ],
+        "directional_envelope_support_s": [
+          [
+            217.5,
+            301.5
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.114546497011381,
+        "name": "return_transmitted",
+        "opposite_envelope_at_directional_peak_over_a": 0.013573728953295046,
+        "opposite_envelope_at_edges_over_a": [
+          0.02750857188911356,
+          0.5081486920539188
+        ],
+        "opposite_envelope_peak_over_a": 0.5081486920539188,
+        "opposite_envelope_support_s": [
+          [
+            0.375,
+            51.75
+          ],
+          [
+            316.25,
+            341.875
+          ]
+        ],
+        "partial_window": true,
+        "probe": "U",
+        "reference_norms_l2": {
+          "directional_eta": 0.01010537369179166,
+          "directional_p": 0.0024703208764636055,
+          "raw_p": 0.0027033309356764546
+        },
+        "reference_peak_abs": 0.0008767262544747545,
+        "reference_peak_over_a": 0.8767262544747545,
+        "reference_peak_time_s": 257.5,
+        "samples": 843,
+        "signed_elevation_at_edges_over_a": [
+          -0.33678142598868716,
+          0.024975295243940446
+        ],
+        "simultaneous_envelope_support_in_window_s": [],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          236.625,
+          341.875
+        ]
+      }
+    ]
+  },
+  "reference_verified": true,
+  "scope": "analytical reference and eligibility",
+  "source": "https://arxiv.org/pdf/1311.1073",
+  "spectrum": {
+    "carrier_index": 43,
+    "complete_band": true,
+    "disjoint_wavenumbers_from_Q12C_and_Q12H": true,
+    "index": [
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49
+    ],
+    "kH": [
+      1.7882912028126514,
+      1.8366233974832635,
+      1.8849555921538759,
+      1.933287786824488,
+      1.9816199814951,
+      2.0299521761657124,
+      2.078284370836325,
+      2.1266165655069367,
+      2.174948760177549,
+      2.2232809548481614,
+      2.2716131495187737,
+      2.3199453441893856,
+      2.368277538859998
+    ],
+    "launch_amplitude_m": [
+      4.337788157271352e-05,
+      5.6565787077021456e-05,
+      7.028753793536939e-05,
+      8.322270510533702e-05,
+      9.38954021220004e-05,
+      0.00010094523538024785,
+      0.00010341090161462043,
+      0.00010094523538024789,
+      9.389540212200047e-05,
+      8.322270510533707e-05,
+      7.028753793536939e-05,
+      5.6565787077021584e-05,
+      4.337788157271358e-05
+    ],
+    "nearest_control_wavenumber_distance_rad_m": 0.012083048667653085,
+    "nearest_index_to_kH_2_1": 43,
+    "omega_rad_s": [
+      1.3003738981642972,
+      1.3212325357054786,
+      1.3416415943904552,
+      1.3616239362955234,
+      1.3812012665440827,
+      1.4003941554545885,
+      1.4192220675546738,
+      1.4377033958899288,
+      1.4558555002838074,
+      1.4736947484096155,
+      1.4912365587172303,
+      1.508495444417269,
+      1.525485057865381
+    ],
+    "sigma_rad_m": 0.22
+  },
+  "spurious_reflection": {
+    "O": {
+      "analytic_directional_peak_over_a": 0.0,
+      "analytic_directional_peak_time_s": 0.0,
+      "analytic_subtracted_error_over_a": 3.7040867969697942e-16,
+      "analytic_subtracted_error_time_s": 29.75,
+      "direction": "left",
+      "probe": "U",
+      "samples": 1437,
+      "window_s": [
+        0.0,
+        179.5
+      ]
+    },
+    "W": {
+      "analytic_directional_peak_over_a": 0.05068012333840566,
+      "analytic_directional_peak_time_s": 189.5,
+      "analytic_subtracted_error_over_a": 2.9290399316053706e-15,
+      "analytic_subtracted_error_time_s": 278.0,
+      "direction": "right",
+      "probe": "D",
+      "samples": 877,
+      "window_s": [
+        180.5,
+        290.0
+      ]
+    }
+  },
+  "status": "eligible",
+  "time_stretch": 1.4027704110610133,
+  "timing": {
+    "O": {
+      "complete_cadence": true,
+      "complete_grid": true,
+      "dt_s": 0.03125,
+      "dx_m": 0.0625,
+      "horizon_s": 179.5,
+      "length_m": 130.0,
+      "native_shape": [
+        1437,
+        2080
+      ],
+      "rounding": [
+        {
+          "edge": "horizon",
+          "nearest_save": true,
+          "q12c_s": 128.0,
+          "rounded_s": 179.5,
+          "save_index": 1436,
+          "unrounded_s": 179.5546126158097,
+          "wall_delay_s": 0.0
+        },
+        {
+          "edge": "incident_start",
+          "nearest_save": true,
+          "q12c_s": 0.0,
+          "rounded_s": 0.0,
+          "save_index": 0,
+          "unrounded_s": 0.0,
+          "wall_delay_s": 0.0
+        },
+        {
+          "edge": "incident_end",
+          "nearest_save": true,
+          "q12c_s": 50.0,
+          "rounded_s": 70.125,
+          "save_index": 561,
+          "unrounded_s": 70.13852055305067,
+          "wall_delay_s": 0.0
+        },
+        {
+          "edge": "outbound_transmitted_start",
+          "nearest_save": true,
+          "q12c_s": 40.0,
+          "rounded_s": 56.125,
+          "save_index": 449,
+          "unrounded_s": 56.11081644244053,
+          "wall_delay_s": 0.0
+        },
+        {
+          "edge": "outbound_transmitted_end",
+          "nearest_save": true,
+          "q12c_s": 115.0,
+          "rounded_s": 161.375,
+          "save_index": 1291,
+          "unrounded_s": 161.31859727201652,
+          "wall_delay_s": 0.0
+        },
+        {
+          "edge": "spurious_reflection_start",
+          "nearest_save": true,
+          "q12c_s": 0.0,
+          "rounded_s": 0.0,
+          "save_index": 0,
+          "unrounded_s": 0.0,
+          "wall_delay_s": 0.0
+        },
+        {
+          "edge": "spurious_reflection_end",
+          "nearest_save": true,
+          "q12c_s": 128.0,
+          "rounded_s": 179.5,
+          "save_index": 1436,
+          "unrounded_s": 179.5546126158097,
+          "wall_delay_s": 0.0
+        }
+      ],
+      "saved_dt_s": 0.125,
+      "steps": 5744,
+      "verified": true
+    },
+    "W": {
+      "complete_cadence": true,
+      "complete_grid": true,
+      "dt_s": 0.03125,
+      "dx_m": 0.0625,
+      "horizon_s": 341.875,
+      "length_m": 65.0,
+      "native_shape": [
+        2736,
+        1040
+      ],
+      "rounding": [
+        {
+          "edge": "horizon",
+          "nearest_save": true,
+          "q12c_s": 240.0,
+          "rounded_s": 341.875,
+          "save_index": 2735,
+          "unrounded_s": 341.8475194988315,
+          "wall_delay_s": 5.182620844188323
+        },
+        {
+          "edge": "incident_start",
+          "nearest_save": true,
+          "q12c_s": 0.0,
+          "rounded_s": 0.0,
+          "save_index": 0,
+          "unrounded_s": 0.0,
+          "wall_delay_s": 0.0
+        },
+        {
+          "edge": "incident_end",
+          "nearest_save": true,
+          "q12c_s": 50.0,
+          "rounded_s": 70.125,
+          "save_index": 561,
+          "unrounded_s": 70.13852055305067,
+          "wall_delay_s": 0.0
+        },
+        {
+          "edge": "outbound_transmitted_start",
+          "nearest_save": true,
+          "q12c_s": 40.0,
+          "rounded_s": 56.125,
+          "save_index": 449,
+          "unrounded_s": 56.11081644244053,
+          "wall_delay_s": 0.0
+        },
+        {
+          "edge": "outbound_transmitted_end",
+          "nearest_save": true,
+          "q12c_s": 115.0,
+          "rounded_s": 161.375,
+          "save_index": 1291,
+          "unrounded_s": 161.31859727201652,
+          "wall_delay_s": 0.0
+        },
+        {
+          "edge": "wall_reflected_start",
+          "nearest_save": true,
+          "q12c_s": 105.0,
+          "rounded_s": 152.5,
+          "save_index": 1220,
+          "unrounded_s": 152.47351400559472,
+          "wall_delay_s": 5.182620844188323
+        },
+        {
+          "edge": "wall_reflected_end",
+          "nearest_save": true,
+          "q12c_s": 180.0,
+          "rounded_s": 257.625,
+          "save_index": 2061,
+          "unrounded_s": 257.6812948351707,
+          "wall_delay_s": 5.182620844188323
+        },
+        {
+          "edge": "return_transmitted_start",
+          "nearest_save": true,
+          "q12c_s": 165.0,
+          "rounded_s": 236.625,
+          "save_index": 1893,
+          "unrounded_s": 236.63973866925554,
+          "wall_delay_s": 5.182620844188323
+        },
+        {
+          "edge": "return_transmitted_end",
+          "nearest_save": true,
+          "q12c_s": 240.0,
+          "rounded_s": 341.875,
+          "save_index": 2735,
+          "unrounded_s": 341.8475194988315,
+          "wall_delay_s": 5.182620844188323
+        },
+        {
+          "edge": "spurious_reflection_start",
+          "nearest_save": true,
+          "q12c_s": 125.0,
+          "rounded_s": 180.5,
+          "save_index": 1444,
+          "unrounded_s": 180.52892222681498,
+          "wall_delay_s": 5.182620844188323
+        },
+        {
+          "edge": "spurious_reflection_end",
+          "nearest_save": true,
+          "q12c_s": 203.0,
+          "rounded_s": 290.0,
+          "save_index": 2320,
+          "unrounded_s": 289.94501428957403,
+          "wall_delay_s": 5.182620844188323
+        }
+      ],
+      "saved_dt_s": 0.125,
+      "steps": 10940,
+      "verified": true
+    }
+  },
+  "wall_delay_s": 5.182620844188323
+}

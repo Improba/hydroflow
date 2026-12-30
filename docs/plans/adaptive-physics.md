@@ -378,7 +378,7 @@ error over the full journey. Retain the uniform quintic as a control.
 
 #### Reduced vertical space
 
-Q12-R is a prospective, two-day **uniform** screen. Use just one new
+[Q12-R](../science/reduced-protocol.md) is a prospective, two-day **uniform** screen. Use just one new
 two-coefficient subspace of the [junction basis](../science/wave-junction.md).
 Keep the same balances, launch, pressure recovery and observations.
 Choose span {b₀, b₁ + λ b₂} with λ = 1287/8870. This ratio comes from

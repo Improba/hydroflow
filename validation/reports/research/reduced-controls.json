@@ -1,0 +1,89 @@
+{
+  "column": {
+    "adverse": {
+      "cubic": {
+        "G": "107/1007",
+        "R": "1007/155",
+        "S": "-11/31"
+      },
+      "exact_G": 0.004957473893560379,
+      "exact_S": 0.02974520888087616,
+      "kappa": 6,
+      "passed": true,
+      "quintic": {
+        "G": "-155/18493",
+        "R": "18493/3073",
+        "S": "55/439"
+      },
+      "reduced": {
+        "G": "2043311/22286219",
+        "R": "423438161/67432085",
+        "S": "-2386582/9633155"
+      }
+    },
+    "anchor": {
+      "X": "117/20",
+      "lambda_from_last_row": "1287/8870",
+      "passed": true,
+      "quintic": {
+        "G": "38008805/215339504",
+        "R": "13458719/5476940",
+        "S": "136805/312968"
+      },
+      "quintic_free_residuals": [
+        "0",
+        "0"
+      ],
+      "reduced": {
+        "G": "38008805/215339504",
+        "R": "13458719/5476940",
+        "S": "136805/312968"
+      }
+    },
+    "explicit_zero_shear": true,
+    "lambda": "1287/8870",
+    "long_wave": {
+      "passed": true,
+      "reduced_minus_cubic": {
+        "G_X2": "-6721/4548406",
+        "R_X2": "20449/79597105",
+        "S_X": "180609/9096812",
+        "speed_X2": "-20449/159194210"
+      }
+    },
+    "sign_status": "passed",
+    "signs": {
+      "X_interval": [
+        "0",
+        "729/100"
+      ],
+      "min_L": "745020661/6294152000",
+      "min_P": "31207227091/251766080000",
+      "passed": true,
+      "positive_denominator_coefficients": true
+    },
+    "status": "passed"
+  },
+  "original_controls": {
+    "absent_return": true,
+    "clean_O": true,
+    "clean_W": true,
+    "constant_native_discharge": true,
+    "hydrostatic_pressure": true,
+    "shifted_cycle": true
+  },
+  "sha256": {
+    "crossing-controls.json": "cc54fd0bd0019b47b1739bddcac11570af16fdaa10b342bcb019dd8d650a566b",
+    "crossing-protocol.md": "6c5ef8f62574cda8a16157a31e1d8de65fc8e06b911797f1319d33098b72dcda",
+    "crossing-reference.json": "ca741a149d8d514cbaddc0c2360c773c6b045e29a674209afb4456e28195b910",
+    "crossing_reference.py": "53a3c7945b746884da751221c658abbdd7c8e34eadfedfffa0920de8bf83fd15",
+    "crossing_scoring.py": "9d3bf181e478b80892924de2d7e1f14d73b8c147f65c0253daa3ff75c53c033a",
+    "detail-results.json": "2ee6cb28a131589969e4ca4b83a6b46ff5b2ee341862be7e504d6d5134d01a4d",
+    "packet-results.json": "a3e4bb71d0cc97b686ff5ec8f8b6f431fd110fac326d128b5c0e4b3d690a385d",
+    "reduced-column.md": "3dea3572b4b0b68ea4957106b182ad1efb76408e70598ae5d6d8e08f7f16c3ad",
+    "reduced-protocol.md": "b2dfb21dff0a5a21b1b66ef23c3a3a970555a5c112745412199d2f31769f6162",
+    "reduced_column.py": "ca61752d3a885d82fd8d61821ad4ea697f6f01cc1590bacade160df592943d07",
+    "reduced_preflight.py": "b918eec5bb4aacf77891edd2cd60029f60e48a76449e88c1a8d1e6fd5c207b0b"
+  },
+  "unsupported_shear_refused": true
+}
