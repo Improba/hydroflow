@@ -419,6 +419,31 @@ on the lower band. Measure total native cost against all qualifying
 uniform alternatives before considering any further local candidate.
 These results do not open U5.
 
+#### Uniform cost at matched requirements
+
+Q12-T is a two-day technical trial. Measure the reduced, cubic and
+quintic columns from Q12-R in the same native physical-space solver.
+Keep the three packets and the original regression separate. Run
+both geometries with the same full histories, time steps, endpoint
+pressure and archived fields. Preserve all Q12-R observations and
+misses. Keep the zero-shear restriction and the adverse sign check.
+
+1. Before timing, freeze the protocol, solver, external checks and
+   environment. Require complete native replay against Q12-R to
+   `1e-10` in its natural scales, exact saved times, repeatable bytes,
+   the same signal decisions and deliberate corruption detection.
+2. Follow the [paired cost rule](../science/patch-protocol.md#sentinels-timing-and-decision)
+   on one pinned CPU. Count setup, physical-space solves, diagnostics
+   and complete result writes. Compare the reduced space with every
+   qualifying alternative for each packet, including the cubic where
+   eligible. Require a median ratio at most 0.90 and a strict win in
+   four of five rounds for each comparator in both geometries.
+3. Restrict conclusions to the successful requests. Keep a miss on
+   any primary request as a failure of a general saving. Missing or
+   inconsistent evidence leaves the conclusion open. Neither a cost
+   advantage nor agreement on these waves qualifies an adaptive
+   region, reopens U4 or starts U5.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
