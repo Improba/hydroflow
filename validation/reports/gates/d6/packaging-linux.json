@@ -1,0 +1,33 @@
+{
+  "fixture_sha256": "e49ebb004ab3166923f27326b1cb1060284d68b28f7cfe5a4e2bd1078a7610b4",
+  "forced_worker_cleanup": false,
+  "host_and_origin": "passed",
+  "http_and_cli_archive": {
+    "fields": {
+      "fields/depth/c/0/0/0": "5975c920d58142a8777a322fc44e3480bc62b71bf60f4985f4b262992be4b07e",
+      "fields/depth/c/1/0/0": "5975c920d58142a8777a322fc44e3480bc62b71bf60f4985f4b262992be4b07e",
+      "fields/depth/c/2/0/0": "5975c920d58142a8777a322fc44e3480bc62b71bf60f4985f4b262992be4b07e",
+      "fields/depth/zarr.json": "8b7c98de8b2b47540246d72809d4559f45b4cf2e835820d97e16624ccc00498d",
+      "fields/velocity_east/c/0/0/0": "14eafaa3fbe519efa451b52b1c86548124fd138f1a42929552c6667d845f7727",
+      "fields/velocity_east/c/1/0/0": "308696e1193d66aba7fea5ea194da112a82076aef54bc8e57a693a7ae6f4cf05",
+      "fields/velocity_east/c/2/0/0": "725592f118c04ae3a475db9f92d7b90b8bebaa4b945f829a6a2ebbf753c727ee",
+      "fields/velocity_east/zarr.json": "4b105db8fc5f7c12f3c21b21ee4c2fa5a7bcd9d5eae9862f78ed1db00f691803",
+      "fields/velocity_north/c/0/0/0": "14eafaa3fbe519efa451b52b1c86548124fd138f1a42929552c6667d845f7727",
+      "fields/velocity_north/c/1/0/0": "887b24c66e54e3e598bf4171e3f9611eebe315382ac448ec98d7bb48064225cd",
+      "fields/velocity_north/c/2/0/0": "dcb73012d92072045f2b766f8bb5424ab1aa5d459f1f1079221d5a9e5c177d7d",
+      "fields/velocity_north/zarr.json": "4b105db8fc5f7c12f3c21b21ee4c2fa5a7bcd9d5eae9862f78ed1db00f691803",
+      "fields/zarr.json": "3a828fa82bbebed0e8a7576b2a8a855dcc2fe4a4875b85046dc9dbecee5480d7"
+    },
+    "study.resolved.json": "8ec8e7690e51b76564f901a3f5b1ff8f49cabe53de3bb31393afeeefb40d2703"
+  },
+  "listener": "tcp LISTEN 0      128                                   127.0.0.1:35761 0.0.0.0:* users:((\"hydroflow-serve\",pid=4145,fd=11))",
+  "listener_closed": true,
+  "path_and_root_isolation": "passed",
+  "server_exit_status": -15,
+  "status": "passed",
+  "worker": {
+    "exit": "observed via pidfd after cancellation",
+    "path": "usr/bin/hydroflow-runner",
+    "pid": 4158
+  }
+}

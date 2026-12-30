@@ -62,7 +62,8 @@ Defer Studio changes, new screen trials and the alpha gate under T10.
 | D3-5 | Transfer a one-way history with volume and return checks | D3-4 | pending | |
 | D3-6 | Connect study contracts, service tools and trace provenance | D3-5 | pending | |
 | D3-7 | Review technical evidence and compare full costs | D3-6 | pending | |
-| D6-2 | Trial user-level packaging and service lifetime | D5 review | pending | |
+| D6-2a | Stage the Linux service and prepare installer trials | D5 review | complete | [#102](https://github.com/Improba/hydroflow/pull/102), [partial evidence](../../validation/reports/gates/d6/packaging.md) |
+| D6-2 | Qualify native package trials and verify repeat builds | D6-2a | pending | Linux AppImage and Windows NSIS remain open |
 | D6-4 | Produce a study summary with traceable sources | D6 technical entry | complete | [#100](https://github.com/Improba/hydroflow/pull/100), [CLI and MCP](../../validation/reports/gates/d6/summary.md). Studio pending |
 | D6-5 | Record study-scoped agent activity | D6 technical entry | complete | [#101](https://github.com/Improba/hydroflow/pull/101), [local MCP activity](../../validation/reports/gates/d6/activity.md). Studio pending |
 | D6-6 | Rehearse release builds and review Q12 by output | D6-2, D6-4, D6-5 | pending | |
