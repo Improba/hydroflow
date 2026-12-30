@@ -1,0 +1,88 @@
+   Compiling hydroflow-model v0.1.0 (<clone>/crates/hydroflow-model)
+   Compiling hydroflow-app v0.1.0 (<clone>/crates/hydroflow-app)
+   Compiling hydroflow-engine v0.1.0 (<clone>/crates/hydroflow-engine)
+   Compiling hydroflow-store v0.1.0 (<clone>/crates/hydroflow-store)
+   Compiling hydroflow-geo v0.1.0 (<clone>/crates/hydroflow-geo)
+   Compiling xtask v0.1.0 (<clone>/xtask)
+   Compiling hydroflow-mcp v0.1.0 (<clone>/crates/hydroflow-mcp)
+   Compiling hydroflow-server v0.1.0 (<clone>/crates/hydroflow-server)
+   Compiling hydroflow-cli v0.1.0 (<clone>/crates/hydroflow-cli)
+    Finished `ci` profile [unoptimized] target(s) in 18.03s
+test_invalid_arguments (test_cleanup.CleanupTests.test_invalid_arguments) ... ok
+test_old_build_with_new_content (test_cleanup.CleanupTests.test_old_build_with_new_content) ... ok
+test_preview_then_apply (test_cleanup.CleanupTests.test_preview_then_apply) ... ok
+test_proof_and_symlink (test_cleanup.CleanupTests.test_proof_and_symlink) ... ok
+test_prototype_from_linked_tree (test_cleanup.CleanupTests.test_prototype_from_linked_tree) ... ok
+test_trial_leaves_everything_else (test_cleanup.CleanupTests.test_trial_leaves_everything_else)
+Témoin contrôlé : la portée générale retire ensuite ce que l'essai a laissé. ... ok
+test_require_exactly_one_passing_workflow_at_head (test_scheduler_report.SchedulerProof.test_require_exactly_one_passing_workflow_at_head) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.803s
+
+OK
+Listage seul, aucune suppression
+Candidat : processus A/1883507
+Candidat : lots/A
+Conservé : feat/lot/A (espace de travail modifié, fichiers non suivis ou ignorés)
+Conservé : Docker (commande Docker introuvable)
+Candidats : 2, supprimés : 0, signalés : 2.
+Espace rendu estimé (fichiers mesurés) : 0 octets.
+Nettoyage demandé
+Candidat : processus A/1883507
+Supprimé : processus A/1883507
+Candidat : lots/A
+Supprimé : lots/A
+Conservé : feat/lot/A (espace de travail modifié, fichiers non suivis ou ignorés)
+Conservé : Docker (commande Docker introuvable)
+Candidats : 2, supprimés : 2, signalés : 2.
+Espace rendu estimé (fichiers mesurés) : 4096 octets.
+Intacts : arbre modifié, fichier externe, autre lot, preuve, PID non inscrit.
+Listage seul, aucune suppression
+Candidat : conteneur Docker 61d38cf9b5c1a00edc6d3f054e69a1e76df554a3c5070601e077283591c0690e
+Candidats : 1, supprimés : 0, signalés : 0.
+Espace rendu estimé (fichiers mesurés) : 0 octets.
+Nettoyage demandé
+Candidat : conteneur Docker 61d38cf9b5c1a00edc6d3f054e69a1e76df554a3c5070601e077283591c0690e
+Supprimé : conteneur Docker 61d38cf9b5c1a00edc6d3f054e69a1e76df554a3c5070601e077283591c0690e
+Candidats : 1, supprimés : 1, signalés : 0.
+Espace rendu estimé (fichiers mesurés) : 0 octets.
+Conteneur sans étiquette toujours actif après application. Fin du témoin.
+Nettoyage demandé
+Candidat : conteneur Docker c654706354b84bf080d02f0aa5ce3dbbb99a61c6d64daf66dde9d354148801be
+Supprimé : conteneur Docker c654706354b84bf080d02f0aa5ce3dbbb99a61c6d64daf66dde9d354148801be
+Candidats : 1, supprimés : 1, signalés : 0.
+Espace rendu estimé (fichiers mesurés) : 0 octets.
+Phase isolée réussie. Seul le conteneur témoin étiqueté a été supprimé.
+
+added 195 packages in 3s
+
+added 2 packages in 368ms
+
+> hydroflow-front@0.0.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 271 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                       0.45 kB │ gzip:   0.29 kB
+dist/THIRD-PARTY-NOTICES.md          11.97 kB
+dist/assets/StudioMap-iICCrTKL.css    2.31 kB │ gzip:   0.89 kB
+dist/assets/index-km2fVyjQ.css       23.67 kB │ gzip:   6.22 kB
+dist/assets/StudioMap-BG7q9zKw.js    13.13 kB │ gzip:   5.61 kB
+dist/assets/index-DCNlw11h.js       264.77 kB │ gzip:  83.14 kB
+dist/assets/giro-scene-D5WjWYjS.js  995.04 kB │ gzip: 275.01 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.47s
+Studio evidence at .work/studio-check-HkuIc8
+Studio checks passed with local imagery fixtures and external requests blocked.
+Slurm workflow evidence will be saved to <clone>/.work/slurm-pb52qpu5/dispatch-ddc018053916
+Slurm workflow passed. Evidence at <clone>/.work/slurm-pb52qpu5/dispatch-ddc018053916/report.json
+Scheduler report at .work/slurm-pb52qpu5/dispatch-ddc018053916/report.json
+Software checks passed. See validation/reports/logiciel.md.
