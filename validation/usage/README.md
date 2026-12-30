@@ -1,8 +1,8 @@
 # Studio missions
 
 These files define future D2 checks. They supply no measured results. The
-[testing protocol](../../docs/testing.md) governs execution. This proposal needs
-independent review before use. After approval, revisit thresholds only at a phase gate.
+[testing protocol](../../docs/testing.md) governs execution. The [independent review](../../docs/plans/archive/d1.md#d2-entry)
+approved the public protocol before screen development. Revisit thresholds only at a phase gate.
 
 ## What the tester sees
 
