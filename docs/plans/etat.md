@@ -8,15 +8,15 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 ## Current phases
 
 The owner moved all remaining Studio work to the end on 30 December
-2026. [D5](d5.md) starts on that date, using the merged D1 engine, D2 examples
-and C1 infrastructure. See [the order decision](decisions.md#1-decisions-in-force-t).
+2026. [D5 closed with exceptions](archive/d5.md#13-closeout) on the same
+date. [D3](d3.md) and [D6](d6.md) start independently on their non-UI scopes. See [the order decision](decisions.md#1-decisions-in-force-t).
 [D2](d2.md) is on hold after ten merged items. Resume the draft,
 including fresh usage evidence and the full gate, only after the
 non-Studio work. The first demonstrator remains unqualified.
 
 The [D1 closeout](archive/d1.md#13-closeout) records the missing transient comparison,
 the failed M01 comparison and the [adaptive physics review](archive/d1.md#adaptive-physics).
-Use the 2D reference for the fictional exercise. Measure the gorge before committing to its runtime.
+Use the 2D reference for the fictional exercise. The complete gorge comparison missed 60 s on both targets.
 On final integration, start Studio in Plan with optional Relief. Screen changes never select equations.
 Verify both run fingerprints against the external fixture before scoring usability.
 [C1 closed](archive/c1.md#13-closeout) on 30 December 2026 with local Slurm evidence.
@@ -37,17 +37,37 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 | D5-4 | [Reversible opt-in backend](../../validation/reports/gates/d5/resident-protocol.md) | D5-3 and Q12 disposition | complete | [#93](https://github.com/Improba/hydroflow/pull/93), [direct CUDA results](../../validation/reports/gates/d5/driver.md), CLI and API pending |
 | D5-5 | [CLI and API execution target](../../validation/reports/gates/d5/execution-protocol.md) | D5-4 | complete | [#95](https://github.com/Improba/hydroflow/pull/95), [agreement and slowdown](../../validation/reports/gates/d5/execution.md) |
 | D5 observation | [Lossless transfer trial](../../validation/reports/gates/d5/observation-protocol.md) | D5-5 product slowdown | complete | [#97](https://github.com/Improba/hydroflow/pull/97), [CPU wins both product pairs](../../validation/reports/gates/d5/observation.md) |
-| D5-6 | Conditional distributed trial | D5-1 node capacity evidence | pending | |
+| D5-6 | Conditional distributed trial | Single-node exhaustion | deferred | No qualifying case at the [capacity review](archive/d5.md#13-closeout) |
 
-D5 closeout is in progress on `feat/lot/scaling-close`. D3 and D6
-entry remains conditional on the independent gate review.
+## D3 and D6 technical work
+
+[D3](d3.md) and [D6](d6.md) proceed independently after the D5 review.
+A one-way horizontal replay cannot qualify an adaptive vertical closure.
+Defer Studio changes, new screen trials and the alpha gate under T10.
+
+| ID | Work item | Depends on | Status | PR or branch |
+|---|---|---|---|---|
+| D3-0 | Freeze and test a fixed fourfold horizontal zoom | D5 review | pending | |
+| D3-1 | Specify one reach and a frontal interface | D3-0 decision | pending | |
+| D3-2 | Freeze independent cases, admissibility and benefit tests | D3-1 | pending | |
+| D3-3 | Check shared flux and unchanged D1 results | D3-2 | pending | |
+| D3-4 | Implement and check a single reach | D3-3 | pending | |
+| D3-5 | Transfer a one-way history with volume and return checks | D3-4 | pending | |
+| D3-6 | Connect study contracts, service tools and trace provenance | D3-5 | pending | |
+| D3-7 | Review technical evidence and compare full costs | D3-6 | pending | |
+| D6-2 | Trial user-level packaging and service lifetime | D5 review | pending | |
+| D6-4 | Produce a study summary with traceable sources | D6 technical entry | pending | |
+| D6-5 | Record study-scoped agent activity | D6 technical entry | pending | |
+| D6-6 | Rehearse release builds and review Q12 by output | D6-2, D6-4, D6-5 | pending | |
+| D6-1 | Freeze desktop usage missions before screen work | Final Studio integration | pending | |
+| D6-3 | Integrate desktop and replay common studies | D6-1, D6 technical work | pending | |
+| D6-7 | Check the exact alpha revision | D6-3 and applicable final gates | pending | |
 
 ## Unified physics research
 
-[Q12 research](adaptive-physics.md) continues alongside D5. F-ADP-001 remains under consideration.
+[Q12 research](adaptive-physics.md) has no qualifying shared-state result at the D5 handoff. F-ADP-001 remains under consideration.
 D2 stays on D1. [U4 rejected the fixed patch](../science/patch-trial.md#decision-on-30-december-2026).
-Keep pressure and storage choices reversible at D5-4.
-Benchmark D1 independently. After D5, D3 and D6 have separate
+Keep the reversible D1 backend. The fixed mixed response passed both probes but missed the cost target. After D5, D3 and D6 have separate
 scopes. D4a follows the D6 technical review. See [the dependency rules](conventions.md).
 
 | ID | Work item | Depends on | Status | PR or branch |

@@ -1,6 +1,6 @@
 # CPU capacity and timing protocol
 
-The [D5 decision](../../../../docs/plans/d5.md#measurement-rules) requires a
+The [D5 decision](../../../../docs/plans/archive/d5.md#measurement-rules) requires a
 supported replay and an honest inventory of limits. Use the reference Intel
 Core Ultra 7 155H on Linux, logical CPUs 0 to 21, at niceness 10. Run only
 one long validation or timing process. No GPU or network is needed for the
@@ -78,5 +78,5 @@ Require positive evidence on every CAP-1 and example target for the
 measurements-only branch. Retain a measured miss on a supported case
 as a reason to run the full branch, subject to verified device access.
 A blocked request alone cannot select distributed execution. The
-[capacity rule](../../../../docs/plans/d5.md#capacity-branch-of-d5-1)
+[capacity rule](../../../../docs/plans/archive/d5.md#capacity-branch-of-d5-1)
 governs inconclusive results. Never infer pressure-model speed from D1.

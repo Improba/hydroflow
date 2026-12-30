@@ -242,7 +242,7 @@ locked crates cached. The extra build stays in `target/reduction-control`.
 
 ### Scaling checks
 
-[D5](plans/d5.md) measures the CPU first. Run the hardware probe locally
+[D5](plans/archive/d5.md) measures the CPU first. Run the hardware probe locally
 only. A positive result requires an actual device operation. Missing
 access in a sandbox is distinct from a missing device on the host.
 

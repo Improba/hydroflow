@@ -118,7 +118,7 @@ Overall risk is moderate to high.
 | Event | Effect |
 |---|---|
 | The project owner or real user confirms that hydraulic structures are a priority | Move D4a ahead of [D3](d3.md) |
-| Agents cannot use the reference GPU | Move [D5](d5.md) after D4a |
+| Agents cannot use the reference GPU | Move [D5](archive/d5.md) after D4a |
 | D4a closes with unresolved requirements | Leave unproven rows `under consideration`. The [D4b](d4b.md) prerequisite still applies |
 
 ## 11. Plan finalization

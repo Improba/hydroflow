@@ -23,7 +23,7 @@ listed in the report. An optional `--device` selects a different visible ordinal
   with `CUDA_ERROR_NO_DEVICE` at `cuInit`. The session needed access outside its
   sandbox for the native run.
 
-The [D5 hardware check](../../../../docs/plans/d5.md#3-entry-requirements)
+The [D5 hardware check](../../../../docs/plans/archive/d5.md#3-entry-requirements)
 covers driver access and device memory transfers. Backend selection, solver
 agreement and performance have separate evidence requirements in the D5 plan.
 Run the CPU-only controls with `python3 -B -m unittest discover -s scripts/tests -p test_probe_gpu.py`.

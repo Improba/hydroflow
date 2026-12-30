@@ -22,7 +22,7 @@
 | [C1](archive/c1.md) | Campaigns |
 | [Unified physics](adaptive-physics.md) | Technical research alongside delivery, starting in D2 |
 | [D3](d3.md) | 1D model and nesting |
-| [D5](d5.md) | Scaling |
+| [D5](archive/d5.md) | Scaling |
 | [D6](d6.md) | Integrated alpha release |
 | [D4a](d4a.md) | Local non-hydrostatic model |
 | [D4b](d4b.md) | Bounded 3D CFD research trial |
@@ -76,9 +76,9 @@ review decides D4a eligibility independently of screen readiness.
 | 4 | D1, 2D solver | [D1](archive/d1.md) | D0 closed. Corpus and thresholds frozen | 21 calendar days from entry (O10) |
 | 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Remaining work parked until final integration | 28 active calendar days, paused under T10 |
 | 5a | C1, campaigns | [C1](archive/c1.md) | D1 closed. Runs alongside D2 | Seven calendar days from entry |
-| 6 | D5, scaling | [D5](d5.md) | D1, C1 and D2-10 complete. Run only the benchmark if all targets pass | 14 calendar days, three on the reduced branch |
-| 7a | D3, zoom trial, 1D and nesting | [D3](d3.md) | D5 closed or formally deferred. Freeze cases before coding | Set at phase start. Proposed three weeks |
-| 7b | D6, integrated alpha | [D6](d6.md) | D5 closed or formally deferred. D3 is independent | Set at phase start. Proposed three weeks |
+| 6 | D5, scaling | [D5](archive/d5.md) | D1, C1 and D2-10 complete. Run only the benchmark if all targets pass | 14 calendar days, three on the reduced branch |
+Q calendar days for technical work |
+L days for technical work, seven at final integration |
 | 8 | D4a, non-hydrostatic model | [D4a](d4a.md) | D6 technical review. Freeze corpus and thresholds before coding | Set at phase start. Proposed four weeks |
 | 9 | D4b, 3D CFD | [D4b](d4b.md) | D4a scientific review | Set at phase start. Proposed two weeks for a bounded trial |
 | 10 | Studio integration | [Return to D2](d2.md) | All non-UI work accounted for under T10 | Reconcile remaining caps at restart |
@@ -156,9 +156,10 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 | D0 | `closed` on 29 December 2026 | [Closeout](archive/d0.md#13-closeout) |
 | D1 | `closed` with an exception on 30 December 2026 | [Closeout](archive/d1.md#13-closeout) |
 | D2 | `on hold` since 30 December 2026 | [Studio last](#studio-last) |
-| D5 | `active` from 30 December 2026 | [Scaling plan](d5.md) |
+| D5 | `closed` with exceptions on 30 December 2026 | [Closeout](archive/d5.md#13-closeout) |
 | C1 | `closed` on 30 December 2026 | [Closeout](archive/c1.md#13-closeout) |
-| D3, D6, D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
+| D3 and D6 | `active` from 30 December 2026, non-UI scope | [D3](d3.md) and [D6](d6.md) |
+| D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
 
 The coordinator updates this table in the PR that changes plan status. Present design defaults as defaults, and identify unsettled values as open with when and where they will be decided.
 
@@ -289,7 +290,7 @@ Extend first where the verified engine can act as a reference. Deliver an alpha 
 | D2 shows the uniform grid makes the demonstrator infeasible | Run a nested-block or unstructured mesh trial before D3 |
 | D3 fails its benefit criterion | Retain the failure, leave 1D `under consideration`, and continue |
 | GPU needed but unavailable | Record a D5 deferral after the CPU baseline and hardware probe. D3 and D6 can start. Retry D5 after D4a |
-| Capacity blocks measurements with no observed miss | Follow the [two-day D5-1 decision](d5.md#capacity-branch-of-d5-1). A reviewed deferral permits only the verified CPU scope. Keep CAP-1 open |
+| Capacity blocks measurements with no observed miss | Follow the [two-day D5-1 decision](archive/d5.md#capacity-branch-of-d5-1). A reviewed deferral permits only the verified CPU scope. Keep CAP-1 open |
 
 The coordinator reviews this table at each phase start and records the conclusion at the top of the plan being finalised.
 

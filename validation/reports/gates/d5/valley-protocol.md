@@ -1,6 +1,6 @@
 # Capacity of the supplied coastal study
 
-This is the separate [D5 capacity trial](../../../../docs/plans/d5.md#capacity-branch-of-d5-1).
+This is the separate [D5 capacity trial](../../../../docs/plans/archive/d5.md#capacity-branch-of-d5-1).
 Use the CPU application from `6242568`. Preserve every production limit.
 The [D5-1 refusals](cpu-capacity.md) and [D1 direct run](../d1/evidence/site.md)
 remain distinct. The supplied terrain uses the five pinned files of the

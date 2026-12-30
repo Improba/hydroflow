@@ -39,7 +39,7 @@ has been measured by this diagnostic.
 Preserve both safeguards. A separate capacity trial must review the
 terrain footprint, input size, working memory, disk space and output
 limits together before raising either cap. Repeat the affected comparisons
-after a reviewed correction, as required by the [capacity rule](../../../../docs/plans/d5.md#capacity-branch-of-d5-1).
+after a reviewed correction, as required by the [capacity rule](../../../../docs/plans/archive/d5.md#capacity-branch-of-d5-1).
 
 ## Reproduce
 

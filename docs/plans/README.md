@@ -22,7 +22,7 @@ D1  2D solver                Core verified case by case
 C1  Campaigns                Closed with local Slurm evidence
 D2  Terrain and studies      Ten items merged, Studio completion held
          |
-D5  CPU capacity, then GPU if needed     Q12 unified physics in parallel
+D5  Scaling review complete with limits. Q12 mixed cost test failed.
          |
          +--> D3   Zoom, 1D and nesting
          +--> D6   Non-UI integration and scientific review
@@ -55,9 +55,11 @@ review decides D4a eligibility independently of screen readiness.
 | [D0](archive/d0.md) | `closed` | Closed on 29 December 2026 | [Closeout](archive/d0.md#13-closeout) |
 | [D1](archive/d1.md) | `closed` | Closed with a transient measurement exception on 30 December 2026 | [Closeout](archive/d1.md#13-closeout) |
 | [D2](d2.md) | `on hold` | Studio resumes last, including the demonstrator gate | [Owner decision](decisions.md) |
-| [D5](d5.md) | `active` | Entered on 30 December 2026 | [Scaling entry](d5.md#3-entry-requirements) |
+| [D5](archive/d5.md) | `closed` | With exceptions on 30 December 2026 | [Closeout](archive/d5.md#13-closeout) |
 | [C1](archive/c1.md) | `closed` | 30 December 2026, local campaigns and Slurm | [Closeout](archive/c1.md#13-closeout) |
-| [D3](d3.md), [D6](d6.md), [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |
+| [D3](d3.md) | `active` | 30 December 2026, technical scope | Fixed horizontal zoom before the reach |
+| [D6](d6.md) | `active` | 30 December 2026, technical scope | Packaging preparation and service contracts |
+| [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |
 
 The [decisions](decisions.md) record decisions (T), defaults (V), decisions reserved to the project owner (X), and questions for trials (O). Closed plans move into `archive/`.
 
@@ -125,7 +127,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Gate | Demonstrate submission, monitoring, cancellation, collection, and reruns on local Slurm. Record the real cluster trial as outstanding until access is available (V16, X8) |
 | Open | The real cluster trial needs owner approval and access |
 
-### D5. Scaling ([plan](d5.md))
+### D5. Scaling ([plan](archive/d5.md))
 
 | | |
 |---|---|
@@ -133,7 +135,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Work | Start with GPU. Use distributed computing only if a real case exceeds one node. The verified CPU engine serves as the reference |
 | Entry | D1, C1 and D2-10 complete. Measure against CAP-1 and example targets. Preserve blocked requests |
 | Gate | Compare with the CPU engine against a tolerance set before the trial for each norm and case. Exact identity is not required |
-| Open | Measure whether acceleration is needed at phase start, run a bounded trial for the library and single precision (O9), and define detailed items |
+| Open | Whole-valley capacity and CAP-1. CPU remains the default after both product comparisons |
 
 ### D3. 1D model and nesting ([plan](d3.md))
 
@@ -307,7 +309,7 @@ The [Studio-last order](conventions.md#studio-last) applies immediately, includi
 | D2 shows the uniform grid makes the demonstrator infeasible | Run a mesh trial before D3 |
 | D3 fails its benefit criterion | Retain the failure, leave 1D `under consideration`, and continue |
 | GPU needed but unavailable | Record a D5 deferral after the CPU baseline and hardware probe. D3 and D6 can start. Retry D5 after D4a |
-| Capacity blocks measurements with no observed miss | Follow the [two-day D5-1 decision](d5.md#capacity-branch-of-d5-1). A reviewed deferral permits only the verified CPU scope. Keep CAP-1 open |
+| Capacity blocks measurements with no observed miss | Follow the [two-day D5-1 decision](archive/d5.md#capacity-branch-of-d5-1). A reviewed deferral permits only the verified CPU scope. Keep CAP-1 open |
 
 ## 9. Material outside the repository
 
