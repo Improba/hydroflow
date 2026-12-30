@@ -1,7 +1,7 @@
 # Deterministic terrain imports
 
 The [software profile excerpt](parity.md) preserves the evidence from
-`c73df98` before later runs replace the current report. The
+`9b08c7f` before later runs replace the current report. The
 [driver](../../../../../crates/hydroflow-server/tests/terrain_parity.py)
 loads the registered source after checking length and SHA-256, imports it
 twice through the CLI and once each over HTTP and MCP, compares every

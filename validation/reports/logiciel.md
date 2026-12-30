@@ -2,14 +2,14 @@
 
 ## Synthetic CLI and API parity and independent replay
 
-- UTC: 2026-12-30T02:35:25.991166+00:00
+- UTC: 2026-12-30T02:43:30.356042+00:00
 - Machine: Linux-7.0.0-44-generic-x86_64-with-glibc2.39, Python 3.12.3
-- CLI SHA-256: `e1c9075bfcd58a7f1e3ead5f695feec6ba55f83fbc1186eebf102edb2fa59a38`
-- Server SHA-256: `595ac9fcd6e6c6a90be203e345c1b8c6bc7614f8398544eb0716c41936f84489`
-- Runner SHA-256: `7ee6a42db5520155b62ba943070114ef08524e2936e43abb951af1e7ffcdc360`
-- Source commit: `c73df98443fdd5f3ebc325a4d31cb7235a6dfd21`
+- CLI SHA-256: `c38b8d7ee8e9a58fa27f0937aa4100f011f06e254c4ea9e0be9fe605a5c68f50`
+- Server SHA-256: `7513170737393e46d9c8768db89de74b97aa6ea0240d578279a6950757bb4250`
+- Runner SHA-256: `33cb0dc97e9589779a29267672fac3bcbb4381bc265f0cfea75421a300cfe34b`
+- Source commit: `9b08c7f6d8f245ad0c63f1c16ac53001da03a3eb`
 - Toolchain: `rustc 1.93.1 (01f6ddf75 2026-02-11)`
-- Engine provenance: `{"commit": "c73df98443fdd5f3ebc325a4d31cb7235a6dfd21", "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H", "precision": "f64", "threads": 1, "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)", "version": "0.1.0"}`
+- Engine provenance: `{"commit": "9b08c7f6d8f245ad0c63f1c16ac53001da03a3eb", "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H", "precision": "f64", "threads": 1, "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)", "version": "0.1.0"}`
 - Recorded CPU threads: 1
 - Resolved study SHA-256: `5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063`
 - Negative study SHA-256: `9dde5a64fefacc3fce02a00e31ca76004714fc94f4c7cf3c5f3c9866557134e3`
@@ -17,7 +17,7 @@
 - CLI and API comparisons returned zero; elevation +4 m produced differences of 1.0.
 - Deliberately wrong zero comparison failed: `comparison differs: {'max_absolute_difference': 1.0, 'mean_absolute_difference': 1.0, 'name': 'dummy_signal', 'sample_count': 36, 'signed_bias': 1.0, 'unit': '1'}`
 - Copied archive replayed after removing original source and run root; field hashes match.
-- Duration: 0.679 s
+- Duration: 0.645 s
 
 | Field path | Original SHA-256 | Changed SHA-256 |
 |---|---|---|
@@ -37,7 +37,7 @@
 
 ## Hydraulic parity
 
-- MCP binary SHA-256: `181644252261aa84ed0848d351654cb57f6ecd6567e42dd90ba901c73028be5f`
+- MCP binary SHA-256: `9e91c09919c285d1acb478bc4f1af701e57104f697e93e0309da4ec0b54d4f5f`
 - The 48 × 48 study repeats the example bed and starts with its east half dry.
 - At 4 s, 96 initially dry cells are wet.
 - Separate run roots and distinct run IDs for all nine executions.
@@ -46,15 +46,15 @@
 
 | Protocol | CPU threads | Run ID | Resolved study SHA-256 |
 |---|---:|---|---|
-| CLI | 1 | `run-18f5e777953706fb-16b62e-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| HTTP | 1 | `run-18f5e7779d9b5253-16b525-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| MCP | 1 | `run-18f5e777a67e8180-16b565-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| CLI | 2 | `run-18f5e777bbd36a7d-16b650-0` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| HTTP | 2 | `run-18f5e777c35a9bc0-16b525-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| MCP | 2 | `run-18f5e777ca484f7a-16b565-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| CLI | 8 | `run-18f5e777e287bb00-16b670-0` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
-| HTTP | 8 | `run-18f5e777e9f3ab1c-16b525-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
-| MCP | 8 | `run-18f5e777f25a08d9-16b565-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| CLI | 1 | `run-18f5e7e85174b3f9-177430-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| HTTP | 1 | `run-18f5e7e858c6d812-1772db-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| MCP | 1 | `run-18f5e7e8611f1dbd-1772ed-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| CLI | 2 | `run-18f5e7e876b21f69-1774d4-0` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| HTTP | 2 | `run-18f5e7e8805d710b-1772db-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| MCP | 2 | `run-18f5e7e88c03f1cd-1772ed-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| CLI | 8 | `run-18f5e7e8a7b99a2e-17798a-0` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| HTTP | 8 | `run-18f5e7e8b3f8a7e1-1772db-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| MCP | 8 | `run-18f5e7e8bd4b751f-1772ed-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
 
 | Verified output | SHA-256 |
 |---|---|
@@ -144,8 +144,8 @@ Repeated CLI imports, HTTP and MCP produced artefact `db650621e43db96e9d9d7f66ff
 Run `scripts/validate.sh logiciel` with locked dependencies and local Docker.
 The hydraulic runs check software reproducibility. See the [validation matrix](../../docs/science/validation.md) for accuracy.
 
-- Build passed in 19.135 s.
-- Isolated Git cleanup passed in 2.673 s.
-- Docker lot cleanup passed in 1.354 s.
-- Docker phase cleanup passed in 1.121 s.
-- Total time including parity was 39.260 s.
+- Build passed in 36.438 s.
+- Isolated Git cleanup passed in 1.494 s.
+- Docker lot cleanup passed in 1.081 s.
+- Docker phase cleanup passed in 0.995 s.
+- Total time including parity was 55.797 s.
