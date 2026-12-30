@@ -28,6 +28,15 @@ const calls = [
   ['POST', '/api/v1/runs/list'],
   ['POST', '/api/v1/document'],
   ['GET', '/api/v1/runs/run-1'],
+  ['GET', '/api/v1/runs/run-1/monitor'],
+  ['POST', '/api/v1/runs/run-1/cancel'],
+  ['POST', '/api/v1/terrain/upload-chunk'],
+  ['POST', '/api/v1/terrain/import'],
+  ['POST', '/api/v1/studio/validate'],
+  ['POST', '/api/v1/studio/estimate'],
+  ['POST', '/api/v1/studio/launch'],
+  ['POST', '/api/v1/studio/terrain/domain'],
+  ['POST', '/api/v1/studio/terrain/ign'],
   ['GET', '/api/v1/studio/examples'],
   ['GET', '/api/v1/studio/examples/fictional-wave'],
   ['GET', '/api/v1/studio/studies'],
@@ -60,7 +69,15 @@ test('the dev proxy rejects other methods, hosts, and browser origins before for
       assert.equal(studioProxyAccess({ method, url, headersDistinct }, authority), 'denied', url)
     }
   }
-  for (const [method, url] of [['GET', '/api/v1/document'], ['POST', '/api/v1/runs/run-1'], ['GET', '/api/v1/runs/list']]) {
+  for (const [method, url] of [
+    ['GET', '/api/v1/document'],
+    ['POST', '/api/v1/runs/run-1'],
+    ['GET', '/api/v1/runs/list'],
+    ['GET', '/api/v1/runs/run-1/cancel'],
+    ['POST', '/api/v1/runs/run-1/monitor'],
+    ['GET', '/api/v1/studio/launch'],
+    ['GET', '/api/v1/studio/terrain/ign'],
+  ]) {
     assert.equal(studioProxyAccess({ method, url, headersDistinct: sameOrigin }, authority), 'denied', url)
   }
 })
@@ -72,12 +89,19 @@ test('the dev proxy excludes neighbouring operations, suffixes, and malformed ID
     '/api/v1/document\n',
     '/api/v1/runs',
     '/api/v1/runs/',
-    '/api/v1/runs/run-1/cancel',
     '/api/v1/runs/run-1/events',
-    '/api/v1/runs/run-1/monitor',
+    '/api/v1/runs/run-1/resume',
+    '/api/v1/runs/run--1/monitor',
+    '/api/v1/runs/run-1/cancel?force=true',
     '/api/v1/runs/run%2d1',
     '/api/v1/runs/run--1',
     `/api/v1/runs/${'a'.repeat(65)}`,
+    '/api/v1/studies/validate',
+    '/api/v1/studies/estimate',
+    '/api/v1/studio/launch/',
+    '/api/v1/studio/terrain/import',
+    '/api/v1/studio/terrain/ign?cache=off',
+    '/api/v1/terrain/upload',
     '/api/v1/studio/runs/run-1/frames/00/depth',
     '/api/v1/studio/runs/run-1/frames/0/other',
   ]) {
