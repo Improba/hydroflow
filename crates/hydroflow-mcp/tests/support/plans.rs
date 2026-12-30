@@ -1,17 +1,15 @@
 use serde_json::{Value, json};
 
-const RESULT_LIMIT: usize = 128 * 1024;
+const RESPONSE_LIMIT: usize = 128 * 1024;
 const STUDY: &str = include_str!("../../../hydroflow-model/examples/dummy.json");
 
-pub fn assert_result_size(response: &Value) {
-    if let Some(result) = response.get("result") {
-        let size = serde_json::to_vec(result).unwrap().len();
-        assert!(size <= RESULT_LIMIT, "MCP result occupied {size} bytes");
-    }
+pub fn assert_response_size(response: &Value) {
+    let size = serde_json::to_vec(response).unwrap().len();
+    assert!(size <= RESPONSE_LIMIT, "MCP response occupied {size} bytes");
 }
 
 pub fn structured(response: Value) -> Value {
-    assert_result_size(&response);
+    assert_response_size(&response);
     let result = &response["result"];
     assert_ne!(result["isError"], true, "{response}");
     assert!(result["structuredContent"].is_object(), "{response}");
@@ -19,7 +17,7 @@ pub fn structured(response: Value) -> Value {
 }
 
 pub fn assert_tool_error(response: Value) -> String {
-    assert_result_size(&response);
+    assert_response_size(&response);
     assert_eq!(response["result"]["isError"], true, "{response}");
     response["result"]["content"][0]["text"]
         .as_str()
@@ -110,7 +108,56 @@ pub fn assert_launch_gate(
 }
 
 pub fn assert_oversized_error(mut call: impl FnMut(&str, &str) -> Value) {
-    let huge = json!({"document": "\\\"\n".repeat(RESULT_LIMIT / 2)});
+    let huge = json!({"document": "\\\"\n".repeat(RESPONSE_LIMIT / 2)});
     let message = assert_tool_error(call("document", &huge.to_string()));
     assert!(message.contains("MCP size limit"), "{message}");
+}
+
+// Exercise the entire envelope with an escaped ID exactly at the input limit,
+// and verify that an ID two serialized bytes longer cannot dispatch a tool.
+pub fn assert_request_id_budget(mut rpc: impl FnMut(&Value, u16) -> Value) {
+    let admitted_id = json!("\\".repeat(511));
+    let oversized_id = json!("\\".repeat(512));
+    let call = |tool: &str, arguments: &Value| json!({"name":tool, "arguments":arguments});
+    let request = |id: &Value, method: &str, params: &Value| json!({"jsonrpc":"2.0", "id":id, "method":method, "params":params});
+    let mut admitted = |method, params: &Value| {
+        let response = rpc(&request(&admitted_id, method, params), 200);
+        assert_response_size(&response);
+        assert_eq!(response["id"], admitted_id);
+        response
+    };
+
+    let discovery = admitted("tools/list", &json!({}));
+    let tools = discovery["result"]["tools"].as_array().unwrap();
+    assert!(tools.iter().any(|tool| tool["name"] == "plan"));
+    let study: Value = serde_json::from_str(STUDY).unwrap();
+    let valid = call("validate", &study);
+    assert!(structured(admitted("tools/call", &valid))["resolved_study_sha256"].is_string());
+    let invalid = call("document", &json!({"document":"x".repeat(130_500)}));
+    let diagnostic = assert_tool_error(admitted("tools/call", &invalid));
+    assert!(diagnostic.contains("MCP size limit"));
+    let plan = structured(admitted(
+        "tools/call",
+        &call("plan", &plan_args("launch", &study)),
+    ));
+    let launch = call("launch", &execute_args(&plan, &study));
+
+    for (method, params) in [
+        ("tools/list", json!({})),
+        ("tools/call", valid),
+        ("tools/call", invalid),
+        ("tools/call", launch.clone()),
+    ] {
+        let response = rpc(&request(&oversized_id, method, &params), 400);
+        assert_response_size(&response);
+        assert_eq!(response["error"]["code"], -32600);
+        assert!(response.get("id").is_none());
+    }
+
+    let list = call("list", &json!({}));
+    let response = rpc(&request(&admitted_id, "tools/call", &list), 200);
+    assert_eq!(structured(response)["runs"], json!([]));
+    let response = rpc(&request(&admitted_id, "tools/call", &launch), 200);
+    assert_eq!(response["id"], admitted_id);
+    assert!(structured(response)["run_id"].is_string());
 }

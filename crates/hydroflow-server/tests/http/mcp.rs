@@ -82,9 +82,20 @@ fn http_mcp_protocol_errors_fit_the_wire_budget() {
     );
     let response = rpc(&server, &request);
     assert!(response.body.len() <= 128 * 1024);
-    let error = response.json(200);
-    assert_eq!(error["error"]["code"], -32601);
+    let error = response.json(400);
+    assert_eq!(error["error"]["code"], -32600);
     assert!(error.get("id").is_none());
+}
+
+#[test]
+fn http_mcp_enforces_request_id_and_response_budgets_before_launch() {
+    let root = TestRoot::new();
+    let server = root.start();
+    plans::assert_request_id_budget(|request, status| {
+        let response = rpc(&server, &request.to_string());
+        assert!(response.body.len() <= 128 * 1024);
+        response.json(status)
+    });
 }
 
 #[test]
@@ -126,7 +137,7 @@ fn http_mcp_discovery_and_oversized_errors_fit_the_wire_budget() {
     let root = TestRoot::new();
     let server = root.start();
     let discovery = rpc(&server, r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#).json(200);
-    plans::assert_result_size(&discovery);
+    plans::assert_response_size(&discovery);
     let tools = discovery["result"]["tools"].as_array().unwrap();
     for name in ["validate", "plan", "launch", "cancel", "document"] {
         assert!(tools.iter().any(|tool| tool["name"] == name), "{name}");

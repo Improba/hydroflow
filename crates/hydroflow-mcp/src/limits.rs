@@ -4,12 +4,16 @@ use std::io::{self, Write};
 use hydroflow_app::{Error, Result};
 use rmcp::{
     ErrorData,
-    model::{CallToolResult, ContentBlock, JsonRpcError},
+    model::{CallToolResult, ContentBlock, JsonRpcError, RequestId},
 };
 use serde::Serialize;
 use serde_json::Value;
 
 pub const MCP_RESPONSE_LIMIT: usize = 128 * 1024;
+const REQUEST_ID_LIMIT: usize = 1024;
+// Reserve the complete success envelope and the largest admitted serialized ID.
+const RESULT_LIMIT: usize =
+    MCP_RESPONSE_LIMIT - br#"{"jsonrpc":"2.0","id":,"result":}"#.len() - REQUEST_ID_LIMIT;
 const OVERSIZED: &str =
     "Result exceeds the MCP size limit. Use the local HTTP API or CLI for details.";
 
@@ -30,14 +34,22 @@ impl Write for Budget {
 }
 
 pub(crate) fn fits(value: &impl Serialize) -> bool {
-    serde_json::to_writer(Budget(MCP_RESPONSE_LIMIT), value).is_ok()
+    fits_within(value, MCP_RESPONSE_LIMIT)
+}
+
+pub(crate) fn fits_result(value: &impl Serialize) -> bool {
+    fits_within(value, RESULT_LIMIT)
+}
+
+fn fits_within(value: &impl Serialize, budget: usize) -> bool {
+    serde_json::to_writer(Budget(budget), value).is_ok()
 }
 
 pub(crate) fn structured(value: Value) -> Result<CallToolResult> {
     // Avoid allocating an unbounded text representation before measuring the envelope.
-    if fits(&value) {
+    if fits_result(&value) {
         let response = CallToolResult::structured(value);
-        if fits(&response) {
+        if fits_result(&response) {
             return Ok(response);
         }
     }
@@ -47,11 +59,29 @@ pub(crate) fn structured(value: Value) -> Result<CallToolResult> {
 pub(crate) fn failure(message: impl Into<String>) -> CallToolResult {
     let error = |message| CallToolResult::error(vec![ContentBlock::text(message)]);
     let response = error(message.into());
-    if fits(&response) {
+    if fits_result(&response) {
         response
     } else {
         error(OVERSIZED.into())
     }
+}
+
+/// Reject an ID that would consume the space reserved for the result.
+pub fn request_id_error(id: &RequestId) -> Option<JsonRpcError> {
+    (!fits_within(id, REQUEST_ID_LIMIT)).then(|| {
+        JsonRpcError::new(
+            None,
+            ErrorData::invalid_request("MCP request ID exceeds the 1024-byte JSON limit", None),
+        )
+    })
+}
+
+/// Produce a bounded fallback when an SDK response exceeds the reserved budget.
+pub fn oversized_rpc_response(id: Option<RequestId>) -> JsonRpcError {
+    bound_rpc_error(JsonRpcError::new(
+        id,
+        ErrorData::internal_error(OVERSIZED, None),
+    ))
 }
 
 /// Bound the complete JSON-RPC error, including the escaped diagnostic and request ID.
@@ -72,6 +102,25 @@ pub fn bound_rpc_error(mut response: JsonRpcError) -> JsonRpcError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn result_budget_accounts_for_the_serialized_rpc_envelope() {
+        use rmcp::model::{JsonRpcResponse, JsonRpcVersion2_0};
+
+        let id = RequestId::String("\\".repeat((REQUEST_ID_LIMIT - 2) / 2).into());
+        let result = "x".repeat(RESULT_LIMIT - 2);
+        assert!(request_id_error(&id).is_none());
+        assert!(fits_result(&result));
+        let response = JsonRpcResponse {
+            jsonrpc: JsonRpcVersion2_0,
+            id,
+            result,
+        };
+        assert_eq!(
+            serde_json::to_vec(&response).unwrap().len(),
+            MCP_RESPONSE_LIMIT
+        );
+    }
 
     #[test]
     fn measured_limit_includes_escaped_text_and_structured_content() {

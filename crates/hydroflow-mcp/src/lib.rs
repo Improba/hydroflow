@@ -17,12 +17,12 @@ use rmcp::{
     model::{
         CallToolRequestParams, CallToolResponse, CallToolResult, ErrorCode, Implementation,
         JsonObject, ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig,
-        Tool,
+        ServerResult, Tool,
     },
     service::RequestContext,
 };
 
-pub use limits::{MCP_RESPONSE_LIMIT, bound_rpc_error};
+pub use limits::{MCP_RESPONSE_LIMIT, bound_rpc_error, oversized_rpc_response, request_id_error};
 use plans::Plans;
 use schema::RegisteredTool;
 pub use stdio::serve_stdio;
@@ -132,7 +132,10 @@ fn list_tools(tools: &[RegisteredTool]) -> std::result::Result<ListToolsResult, 
             .map(|registered| registered.tool.clone())
             .collect(),
     );
-    if limits::fits(&response) {
+    // Measure the SDK's largest shape, including current protocol cache hints.
+    let mut current = ServerResult::ListToolsResult(response.clone());
+    current.fill_missing_cache_hints();
+    if limits::fits_result(&current) {
         Ok(response)
     } else {
         Err(ErrorData::internal_error(

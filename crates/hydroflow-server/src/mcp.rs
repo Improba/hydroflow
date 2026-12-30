@@ -10,7 +10,9 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use hydroflow_app::{Application, decode_json};
-use hydroflow_mcp::{HydroTools, MCP_RESPONSE_LIMIT, bound_rpc_error};
+use hydroflow_mcp::{
+    HydroTools, MCP_RESPONSE_LIMIT, bound_rpc_error, oversized_rpc_response, request_id_error,
+};
 use rmcp::{
     ErrorData,
     model::{JsonRpcError, RequestId},
@@ -54,20 +56,27 @@ async fn check_envelope(req: Request, next: Next) -> Response {
     let Ok(bytes) = to_bytes(body, LIMIT).await else {
         return StatusCode::PAYLOAD_TOO_LARGE.into_response();
     };
+    let id = envelope_id(&bytes);
+    if let Some(error) = id.as_ref().and_then(request_id_error) {
+        return (StatusCode::BAD_REQUEST, Json(error)).into_response();
+    }
     if let Err(why) = decode_json::<serde::de::IgnoredAny>(&bytes) {
-        let id = serde_json::from_slice::<Envelope>(&bytes)
-            .ok()
-            .and_then(|envelope| envelope.id);
         let error = JsonRpcError::new(id, ErrorData::invalid_request(why.to_string(), None));
         return (StatusCode::BAD_REQUEST, Json(bound_rpc_error(error))).into_response();
     }
     let response = next
         .run(Request::from_parts(parts, Body::from(bytes)))
         .await;
-    bound_sdk_error(response).await
+    bound_sdk_response(response).await
 }
 
-async fn bound_sdk_error(response: Response) -> Response {
+fn envelope_id(bytes: &[u8]) -> Option<RequestId> {
+    serde_json::from_slice::<Envelope>(bytes)
+        .ok()
+        .and_then(|envelope| envelope.id)
+}
+
+async fn bound_sdk_response(response: Response) -> Response {
     // The SDK emits JSON responses as fixed-size bodies. Leave streams and
     // responses already within budget alone.
     let Some(size) = response.body().size_hint().exact() else {
@@ -85,10 +94,11 @@ async fn bound_sdk_error(response: Response) -> Response {
     let Ok(bytes) = to_bytes(body, size as usize).await else {
         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
     };
-    let Ok(error) = serde_json::from_slice::<JsonRpcError>(&bytes) else {
-        return Response::from_parts(parts, Body::from(bytes));
+    let error = match serde_json::from_slice::<JsonRpcError>(&bytes) {
+        Ok(error) => bound_rpc_error(error),
+        Err(_) => oversized_rpc_response(envelope_id(&bytes)),
     };
     parts.headers.remove(header::CONTENT_LENGTH);
-    let body = Json(bound_rpc_error(error)).into_response().into_body();
+    let body = Json(error).into_response().into_body();
     Response::from_parts(parts, body)
 }

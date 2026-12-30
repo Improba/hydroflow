@@ -16,7 +16,7 @@ use tokio::{
     task::JoinHandle,
 };
 
-use crate::{HydroTools, bound_rpc_error};
+use crate::{HydroTools, bound_rpc_error, limits, oversized_rpc_response, request_id_error};
 
 pub async fn serve_stdio(tools: HydroTools) -> io::Result<()> {
     let (reader, writer) = stdio_pipes();
@@ -89,6 +89,9 @@ where
             ServerJsonRpcMessage::Error(error) => {
                 ServerJsonRpcMessage::Error(bound_rpc_error(error))
             }
+            ServerJsonRpcMessage::Response(response) if !limits::fits(&response) => {
+                ServerJsonRpcMessage::Error(oversized_rpc_response(Some(response.id)))
+            }
             item => item,
         };
         self.writer.send(item)
@@ -118,10 +121,15 @@ where
                 decode_json(line).map_err(|error| invalid_message(line, error.to_string()))
             };
             self.line.clear();
-            match parsed {
+            let response = match parsed {
+                Ok(ClientJsonRpcMessage::Request(request)) => match request_id_error(&request.id) {
+                    Some(error) => ServerJsonRpcMessage::Error(error),
+                    None => return Some(ClientJsonRpcMessage::Request(request)),
+                },
                 Ok(message) => return Some(message),
-                Err(response) => self.pending_error = Some(tokio::spawn(self.send(response))),
-            }
+                Err(response) => response,
+            };
+            self.pending_error = Some(tokio::spawn(self.send(response)));
         }
     }
 
@@ -145,7 +153,10 @@ fn invalid_message(line: &[u8], message: String) -> ServerJsonRpcMessage {
     let id = serde_json::from_slice::<Envelope>(line)
         .ok()
         .and_then(|envelope| envelope.id);
-    ServerJsonRpcMessage::error(ErrorData::invalid_request(message, None), id)
+    match id.as_ref().and_then(request_id_error) {
+        Some(error) => ServerJsonRpcMessage::Error(error),
+        None => ServerJsonRpcMessage::error(ErrorData::invalid_request(message, None), id),
+    }
 }
 
 #[cfg(test)]

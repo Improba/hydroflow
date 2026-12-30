@@ -76,7 +76,7 @@ impl Session {
         );
         let response = self.request(&raw);
         assert_eq!(response["id"], 9);
-        plans::assert_result_size(&response);
+        plans::assert_response_size(&response);
         response
     }
 
@@ -145,7 +145,7 @@ fn stdio_protocol_errors_fit_the_wire_budget() {
         r#"{{"jsonrpc":"2.0","id":{id},"method":"tools/call","params":{{"name":"unknown"}}}}"#,
     );
     let response = client.request(&request);
-    assert_eq!(response["error"]["code"], -32601);
+    assert_eq!(response["error"]["code"], -32600);
     assert!(response.get("id").is_none());
     assert!(serde_json::to_vec(&response).unwrap().len() <= 128 * 1024);
 
@@ -155,10 +155,16 @@ fn stdio_protocol_errors_fit_the_wire_budget() {
 }
 
 #[test]
+fn stdio_enforces_request_id_and_response_budgets_before_launch() {
+    let mut client = Session::start("request-id-budget");
+    plans::assert_request_id_budget(|request, _| client.request(&request.to_string()));
+}
+
+#[test]
 fn hydraulic_tool_discovery_exposes_reviewed_documents() {
     let mut client = Session::start("discovery");
     let list = client.request(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#);
-    plans::assert_result_size(&list);
+    plans::assert_response_size(&list);
     let tools = list["result"]["tools"].as_array().unwrap();
     let tool = |name| tools.iter().find(|tool| tool["name"] == name).unwrap();
     let models: Vec<_> = tool("validate")["inputSchema"]["$defs"]["Model"]["oneOf"]

@@ -102,11 +102,13 @@ shows both counters.
 ## Size and retrieval
 
 Tools return structured JSON and a text representation. A tool error
-sets `isError`. The entire serialized tool result, including both
-representations and any error text, fits within 128 KiB. Tool discovery and
-JSON-RPC error responses use the same cap. Oversized protocol errors keep
-their code and return a short diagnostic. The request ID is included when
-it fits. Use the local HTTP API or CLI for details beyond the cap.
+sets `isError`. Every serialized JSON-RPC response fits within 128 KiB,
+including the envelope, request ID, structured result and escaped text.
+This limit also covers tool discovery and protocol errors. Use a request
+ID whose JSON serialization fits within 1024 bytes, including any string
+quotes and escapes. The host rejects larger IDs before dispatch. Oversized
+protocol error details are replaced with a short diagnostic and keep their
+error code. Use the local HTTP API or CLI for details beyond the cap.
 
 For `document`, retrieve the exact `content` from
 `target/ci/hydroflow document NAME` or `POST /api/v1/document` with

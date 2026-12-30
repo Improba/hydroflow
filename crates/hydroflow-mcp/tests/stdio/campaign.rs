@@ -9,7 +9,7 @@ const CAMPAIGN: &str = r#"{"schema_version":1,"max_parallel":1,"runs":[{"id":"ba
 fn campaign_tools_preflight_the_bundle_and_return_fresh_runs() {
     let mut client = Session::start("campaign");
     let discovery = client.request(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#);
-    plans::assert_result_size(&discovery);
+    plans::assert_response_size(&discovery);
     let tools = discovery["result"]["tools"].as_array().unwrap();
     let tool = |name| tools.iter().find(|entry| entry["name"] == name).unwrap();
     assert_eq!(
