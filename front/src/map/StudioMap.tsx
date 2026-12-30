@@ -17,6 +17,7 @@ export interface StudioMapProps {
   terrain: Samples | null
   field: Samples | null
   wetMask?: Uint8Array | null
+  cellStates?: Uint8Array | null
   fieldKind?: FieldKind
   fieldLabel?: string
   fieldUnits?: string
@@ -36,14 +37,15 @@ export function StudioMap(props: StudioMapProps) {
 }
 
 function MapScene({
-  grid, terrain, field, wetMask = null, fieldKind = 'depth', fieldLabel, fieldUnits,
+  grid, terrain, field, wetMask = null, cellStates, fieldKind = 'depth', fieldLabel, fieldUnits,
   mode, selectedCell, onSelectCell, onEffectiveModeChange, geometry, cropPreview,
 }: StudioMapProps) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const [paintedContent, setPaintedContent] = useState<SceneContent | null>(null)
   const [basemap, setBasemap] = useState<ColourRaster | null>(null)
   const groundRaster = useMemo(() => terrainRaster(grid, terrain), [grid, terrain])
-  const resultRaster = useMemo(() => fieldRaster(grid, field, wetMask, fieldKind), [grid, field, wetMask, fieldKind])
+  const resultRaster = useMemo(() => fieldRaster(grid, field, wetMask, fieldKind, undefined, cellStates),
+    [grid, field, wetMask, fieldKind, cellStates])
   const host = useRef<HTMLDivElement>(null)
   const marker = useRef<HTMLDivElement>(null)
   const annotations = useRef<HTMLCanvasElement>(null)

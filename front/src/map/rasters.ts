@@ -1,4 +1,4 @@
-import { sampleState } from './grid.ts'
+import { fieldCellStates, sampleState } from './grid.ts'
 import type { FieldKind, MapGrid, Samples } from './grid.ts'
 
 export interface ColourRaster {
@@ -11,12 +11,16 @@ export const mapBackground = '#26323a'
 export const basemapOpacity = 0.62
 
 // Palette breaks are expressed in the displayed field's SI unit.
-export const depthBands = { breaks: [0.25, 1, 3], colours: ['#a7ecd2', '#56d5c7', '#258dba', '#2e60a9'] }
-export const velocityBands = {
-  breaks: [-3, -1.5, -0.5, 0.5, 1.5, 3],
-  colours: ['#ad4f4a', '#db8569', '#efb388', '#e7e5d4', '#99c4dd', '#5b9ac9', '#4266ab'],
+export const fieldBands = {
+  depth: { breaks: [0.25, 1, 3], colours: ['#a7ecd2', '#56d5c7', '#258dba', '#2e60a9'] },
+  velocity: {
+    breaks: [-3, -1.5, -0.5, 0.5, 1.5, 3],
+    colours: ['#ad4f4a', '#db8569', '#efb388', '#e7e5d4', '#99c4dd', '#5b9ac9', '#4266ab'],
+  },
+  scalar: { breaks: [0], colours: ['#c187b5', '#e7e5d4', '#67c8c0'] },
+  speed: { breaks: [0.5, 1.5, 3], colours: ['#ead9fa', '#bc98e5', '#9062c6', '#673b9b'] },
+  extent: { breaks: [], colours: ['#62d8ef'] },
 }
-export const scalarBands = { breaks: [0], colours: ['#c187b5', '#e7e5d4', '#67c8c0'] }
 
 export function rasterSize(grid: MapGrid, limit: number) {
   const ratio = Math.min(1, limit / Math.max(grid.rows, grid.columns))
@@ -105,9 +109,12 @@ export function terrainRaster(grid: MapGrid, ground: Samples | null, limit = 204
   return { ...raster, contourInterval }
 }
 
-export function fieldRaster(grid: MapGrid, field: Samples | null, wetMask: Uint8Array | null, kind: FieldKind, limit = 2048) {
-  if (!field || (kind === 'velocity' && !wetMask)) return null
-  const { breaks, colours } = { depth: depthBands, velocity: velocityBands, scalar: scalarBands }[kind]
+export function fieldRaster(
+  grid: MapGrid, field: Samples | null, wetMask: Uint8Array | null, kind: FieldKind, limit = 2048,
+  cellStates?: Uint8Array | null,
+) {
+  if (!field || ((kind === 'velocity' || kind === 'speed') && !wetMask && !cellStates)) return null
+  const { breaks, colours } = fieldBands[kind]
   const palette = colours.map(colour => {
     const rgb = Number.parseInt(colour.slice(1), 16)
     return [rgb >> 16, (rgb >> 8) & 255, rgb & 255, 242]
@@ -115,7 +122,8 @@ export function fieldRaster(grid: MapGrid, field: Samples | null, wetMask: Uint8
   return makeRaster(grid, limit, (row, column, pixels, offset) => {
     const index = row * grid.columns + column
     const value = field[index]
-    const state = sampleState(value, wetMask?.[index], kind)
+    const cellState = cellStates ? cellStates[index] ?? fieldCellStates.missing : undefined
+    const state = sampleState(value, wetMask?.[index], kind, cellState)
     if (state === 'missing') paintHatch(row, column, pixels, offset)
     if (state === 'wet') {
       const bound = kind === 'scalar' ? Math.sign(value!) + 1 : breaks.findIndex(limit => value! < limit)
