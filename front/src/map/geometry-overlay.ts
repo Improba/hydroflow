@@ -69,13 +69,31 @@ export function paintGeometry(
     context.stroke()
   }
 
-  function label(name: string, [x, y]: XY, colour: string) {
+  const labels: { name: string; anchor: XY; colour: string }[] = []
+  function label(name: string, anchor: XY, colour: string) {
+    labels.push({ name, anchor, colour })
+  }
+
+  function paintLabels() {
+    // All coordinates are CSS pixels. Reserve marker centres, then try nearby slots.
+    const scale = context.getTransform()
+    const width = context.canvas.width / scale.a
+    const height = context.canvas.height / scale.d
+    const blocked = labels.map(({ anchor: [x, y] }) => [x - 6, y - 6, x + 6, y + 6] as const)
     context.font = '600 12px system-ui, sans-serif'
     context.lineWidth = 3
     context.strokeStyle = outline
-    context.fillStyle = colour
-    context.strokeText(name, x + 8, y - 6, 160)
-    context.fillText(name, x + 8, y - 6, 160)
+    for (const { name, anchor: [x, y], colour } of labels) {
+      if (!(x >= 0 && x < width && y >= 0 && y < height)) continue
+      const length = Math.min(160, context.measureText(name).width)
+      const position = labelSlot(x, y, length, width, height, blocked)
+      if (!position) continue
+      const [left, baseline] = position
+      blocked.push([left - 4, baseline - 14, left + length + 4, baseline + 5])
+      context.strokeText(name, left, baseline, 160)
+      context.fillStyle = colour
+      context.fillText(name, left, baseline, 160)
+    }
   }
 
   context.save()
@@ -102,5 +120,22 @@ export function paintGeometry(
     dot(centre, 5, probeColour)
     label(id, centre, probeColour)
   }
+  paintLabels()
   context.restore()
+}
+
+export function labelSlot(x: number, y: number, length: number, width: number, height: number,
+  blocked: (readonly [number, number, number, number])[]): XY | null {
+  for (const offset of [-9, 21, -30, 42, -51, 63]) {
+    const baseline = y + offset
+    for (const left of [x + 9, x - 9 - length, x - length / 2]) {
+      if (left < 4 || left + length + 4 > width || baseline < 14 || baseline + 5 > height) continue
+      if (blocked.every(([x0, y0, x1, y1]) =>
+        left - 3 >= x1 || left + length + 3 <= x0 || baseline - 13 >= y1 || baseline + 4 <= y0)) {
+        return [left, baseline]
+      }
+    }
+  }
+  // Keep the marker and the complete named selector when no text slot is free.
+  return null
 }
