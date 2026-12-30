@@ -82,3 +82,29 @@ links the seeds across cell faces. Separately count cells below 34 m NGF in the
 rectangle, near the earlier connection level. A path can remain connected even
 when less area is available for flow. These terrain checks alone establish
 neither conveyance nor the actual opening.
+
+## Measure the sensitivity runs
+
+With the six checked inputs, use the same release CLI and matching worker.
+This separate command uses GNU time on Linux. It writes one archive per
+study and preserves the logs. Start with a new destination.
+
+```sh
+nice -n 10 python3 -B data/examples/reyran/sensitivity.py target/release/hydroflow .work/reyran .work/control-runs
+```
+
+Read `sensitivity.json` together with the per-run logs and manifests.
+Each admissible probe uses all 31 saved times. Its peak time is the first
+saved occurrence. The largest absolute depth change compares matching
+times. Peak surface elevation also accounts for changes in bed elevation.
+The footprint counts cells dry initially and wet at least once on a saved
+frame. It includes the full grid and serves only as a numerical diagnostic.
+
+**The fully open west control exhausted the 100,000-step budget.** Free
+outflow exposed the initial reservoir and admitted unrealistic inflow.
+The script records this specific non-convergence, finishes the independent
+controls, writes its report and exits unsuccessfully. It leaves no probe
+series or inundation footprint for the incomplete control. Do not compare
+its stopping volume with final volumes at 1,800 s. Other unexpected failures
+stop the script immediately. A small balance residual can coexist with
+unphysical boundary exchange.

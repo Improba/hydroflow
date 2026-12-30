@@ -35,12 +35,25 @@ def run(cli, source, study, destination, tag):
     runs = work / "runs"
     start = time.monotonic()
     with (work / "log").open("wb") as err, (work / "result.json").open("wb") as output:
-        subprocess.run(["/usr/bin/time", "-v", "-o", work / "time.log",
-                        cli, "--root", runs, "run", source], stdout=output, stderr=err,
-                       check=True, timeout=900)
+        result = subprocess.run(
+            ["/usr/bin/time", "-v", "-o", work / "time.log", cli, "--root", runs, "run", source],
+            stdout=output, stderr=err, timeout=900,
+        )
     elapsed = time.monotonic() - start
+    return inspect_run(work, tag, study, elapsed, result.returncode)
+
+
+def inspect_run(work, tag, study, elapsed, status):
+    runs = work / "runs"
     manifest = json.loads((work / "result.json").read_bytes())
-    require(manifest["state"] == "completed", f"incomplete run for {tag}")
+    diag = manifest["diagnostics"]
+    complete = manifest["state"] == "completed" and status == 0
+    exhausted = (
+        tag == "west-open" and status == 1 and manifest["state"] == "failed"
+        and diag["step_count"] == 100_000 and 0 < diag["elapsed_s"] < 1800
+        and "result_quality=unconverged" in (work / "log").read_text()
+    )
+    require(complete or exhausted, f"unexpected run outcome for {tag}")
     require(manifest["resolved_study_sha256"] == SPECS[tag]["resolved_study_sha256"],
             f"wrong study for {tag}")
     archive = runs / manifest["run_id"]
@@ -51,10 +64,15 @@ def run(cli, source, study, destination, tag):
     for key, digest in recorded.items():
         path = (archive / key).resolve()
         require(path.is_relative_to(archive.resolve()) and sha(path.read_bytes()) == digest, key)
-    diag = manifest["diagnostics"]
-    require(diag["elapsed_s"] == 1800 and diag["min_depth_m"] >= 0, "invalid final state")
-    series, footprint = sample(study, archive, recorded)
+    require(diag["min_depth_m"] >= 0, "negative depth")
+    if exhausted:
+        # Keep the actual stopping data, never draw peaks or extents from a truncated interval.
+        series, footprint = {}, None
+    else:
+        require(diag["elapsed_s"] == 1800, "invalid final time")
+        series, footprint = sample(study, archive, recorded)
     return {
+        "state": manifest["state"], "quality": "unconverged" if exhausted else "complete",
         "study_sha256": manifest["resolved_study_sha256"], "manifest_sha256": sha(
             (archive / "manifest.json").read_bytes()),
         "run_id": manifest["run_id"], "engine": manifest["engine"], "elapsed_s": elapsed,
@@ -134,9 +152,12 @@ def main():
         source = args.inputs / f"{tag}.json"
         study = load(source, tag)
         results[tag] = run(args.cli, source, study, args.destination, tag)
-        print(f"Completed {tag} in {results[tag]['elapsed_s']:.3f} s", flush=True)
+        state = results[tag]["quality"]
+        print(f"{tag} {state} in {results[tag]['elapsed_s']:.3f} s", flush=True)
     compare(results)
     (args.destination / "sensitivity.json").write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
+    if any(row["quality"] != "complete" for row in results.values()):
+        raise SystemExit("Unconverged control. The report excludes it from all full-interval comparisons.")
 
 
 if __name__ == "__main__":
