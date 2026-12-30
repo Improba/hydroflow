@@ -11,6 +11,7 @@ import { paintedDepths } from './pixels.mjs'
 import { journey } from './journey.mjs'
 import { inspectHistory } from './history.mjs'
 import { replayPreparation } from './prepare.mjs'
+import { replayReadings } from './read-check.mjs'
 
 const target = process.argv[2] ?? 'target/ci'
 const catalogue = await readFile('docs/PRODUCT.md', 'utf8')
@@ -266,6 +267,7 @@ try {
   const { id, study, velocityId } = await prepare()
   const records = []
   for (const renderer of ['giro3d', 'canvas']) records.push(await replay(renderer, id, study, velocityId))
+  await replayReadings({ chromium, base, checkCatalogue, evidence, local, revision, id, study })
   const browser = await chromium.launch({
     channel: 'chrome', args: ['--disable-background-networking', '--disable-webgl'],
   })
