@@ -1,6 +1,8 @@
 //! Verified, immutable downloads shared by local and remote adapters.
 
 mod bundle;
+pub mod peaks;
+pub mod readings;
 mod series;
 mod storage;
 
