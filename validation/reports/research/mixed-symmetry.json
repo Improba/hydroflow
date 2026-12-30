@@ -1,0 +1,13 @@
+{
+  "mask_sha256": "5df21b8b1d2e1f9254d7af2e85e9334e895b7878d9e3a3726d8ebf91cdd20a87",
+  "old_reflection_wrong": 2430,
+  "fixed_faces": [
+    3488,
+    7584
+  ],
+  "even": 7426,
+  "odd": 7423,
+  "M": 0.0,
+  "B": 0.0,
+  "midpoint": 0.0
+}

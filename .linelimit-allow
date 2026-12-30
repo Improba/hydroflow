@@ -62,3 +62,5 @@ validation/reports/gates/d5/valley-capacity.json	data
 validation/reports/gates/d5/driver.json	data
 validation/reports/gates/d5/driver-scores.json	data
 validation/reports/gates/d5/driver-replay.json	data
+validation/reports/research/mixed-qualification.json	data
+validation/reports/research/mixed-cost.json	data
