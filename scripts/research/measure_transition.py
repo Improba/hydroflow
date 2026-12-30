@@ -74,6 +74,8 @@ def run(record):
     modes = cert.build_modes()
     require(len(modes) == 111 and tuple(cert.score_steps()) == tuple(range(3840, 7169, 4)),
             "wrong modal support or sampling")
+    require(all(m.a.is_finite() and m.a > 0 for m in modes), "invalid modal weights")
+    require(cert.norm([arb("0 +/- 1e-40"), arb(1)]).contains(1), "zero-crossing square")
     record["scalar_controls"] = scalar_controls(modes)
     record["weak_form"] = local_row_tests()
     record["observation"] = beta_check()

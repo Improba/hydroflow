@@ -84,8 +84,10 @@ def build_modes():
              (range(72, 153), p["short_center"], p["short_width"]))
     for indices, center, width in bands:
         wave_numbers = [2 * arb.pi() * j / p["period"] for j in indices]
-        weights = [(-((k - center) / width)**2 / 2).exp()
-                   for k in wave_numbers]
+        # General Arb powers can be indeterminate on intervals crossing
+        # zero, including the short band's exact centre at j=112.
+        offsets = [(k - center) / width for k in wave_numbers]
+        weights = [(-(z * z) / 2).exp() for z in offsets]
         normalization = sum(weights, arb(0))
         for j, k, weight in zip(indices, wave_numbers, weights):
             a = p["amplitude"] * weight / normalization
@@ -181,7 +183,8 @@ def beta0(x):
 
 def norm(values):
     _precision()
-    result = sum((_real(v)**2 for v in values), arb(0)).sqrt()
+    terms = (_real(v) for v in values)
+    result = sum((x*x for x in terms), arb(0)).sqrt()
     if not result.is_finite():
         raise ArithmeticError("nonfinite norm enclosure")
     return result
