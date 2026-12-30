@@ -33,19 +33,19 @@ export function MapLegend({ kind, label, units, contourInterval, applicability }
   if (!kind && !contourInterval && !applicability) return null
   const unitLabel = units ?? (kind ? unitsByKind[kind] : '')
   return (
-    <div className="studio-map-legend" aria-label="Map legend">
-      {kind && <>
+    <div className="studio-map-legend" role="group" aria-label="Map legend">
+      {kind ? <div className="studio-map-field-legend">
         <b>{label ?? titles[kind]}{unitLabel ? ` (${unitLabel})` : ''}</b>
         <span className="studio-map-legend-values">
           {fieldBands[kind].colours.map((colour, index) => <span key={colour}><i style={{ backgroundColor: colour }} />{labels[kind][index]}</span>)}
         </span>
-      </>}
-      <span className="studio-map-legend-values">
-        {kind && kind !== 'scalar' && <span><i className="studio-map-key-dry" />Dry</span>}
-        {kind && <span><i className="studio-map-key-missing" />Missing</span>}
-        {contourInterval && <span>Terrain contours every {contourInterval} m</span>}
-      </span>
-      {applicability && <span className="studio-map-legend-values"><ApplicabilityKey applicability={applicability} /></span>}
+        <span className="studio-map-legend-values">
+          {kind !== 'scalar' && <span><i className="studio-map-key-dry" />Dry</span>}
+          <span><i className="studio-map-key-missing" />Missing</span>
+          {contourInterval && <span>Terrain contours every {contourInterval} m</span>}
+        </span>
+      </div> : contourInterval && <div className="studio-map-field-legend">Terrain contours every {contourInterval} m</div>}
+      {applicability && <ApplicabilityKey applicability={applicability} />}
     </div>
   )
 }
