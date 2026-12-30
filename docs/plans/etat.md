@@ -47,7 +47,7 @@ Defer Studio changes, new screen trials and the alpha gate under T10.
 
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
-| D3-0 | Freeze and test a fixed fourfold horizontal zoom | D5 review | pending | |
+| D3-0 | Freeze and test a fixed fourfold horizontal zoom | D5 review | in progress | `feat/lot/fixed-zoom` |
 | D3-1 | Specify one reach and a frontal interface | D3-0 decision | pending | |
 | D3-2 | Freeze independent cases, admissibility and benefit tests | D3-1 | pending | |
 | D3-3 | Check shared flux and unchanged D1 results | D3-2 | pending | |
