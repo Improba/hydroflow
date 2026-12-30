@@ -107,6 +107,7 @@ at uniform order four for this test set. Local transitions remain unverified.
 
 See the [shared-state equations](../science/patch-physics.md) and
 the [prospective verification protocol](../science/patch-protocol.md).
+See also the [trial procedure](../science/patch-trial.md).
 
 1. Immediately after U3, verification freezes a finite wave packet, two
    patch positions, probe locations on both sides, a time step, saved times,
