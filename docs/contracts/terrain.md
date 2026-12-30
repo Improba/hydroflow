@@ -80,6 +80,9 @@ and row-major `elevations_m` with `null` values and a quality report. A
 runnable study requires complete elevations and a documented bed choice.
 The output is limited to 8,000,000 cells.
 
+See the [registered cache and run replay report](../../validation/reports/gates/d2/terrain-cache/README.md)
+for the live fill, offline reuse and archived bed declaration checks.
+
 ## HTTP and MCP
 
 Use the [local HTTP API](http.md) or either [MCP transport](mcp.md).
