@@ -221,7 +221,7 @@ Each plan contains a header, goal, scope, entry conditions, open parameters, wor
 
 A work item is the smallest unit assigned to an agent. A `ready` plan gives its goal, proposed author and verifier, dependencies, file paths, feature IDs or `technical`, program-generated evidence and the command that produces it, cleanup, and numbered steps. An outline gets this detail when finalised.
 
-1. Use one branch, worktree, and PR per item. Open a draft PR at the first step to claim the item and track its progress. Push a commit per covered step. Run `scripts/ci.sh` locally before pushing.
+1. Use one branch, worktree and PR per coherent item. Claim work with the branch and publish substantive changes together. Follow the [feasibility and budget rules](conventions.md#feasibility-and-cost-before-implementation) and [select checks by risk](../testing.md#checks-on-every-change).
 2. The PR names the feature or `technical`, used defaults, evidence, and cleanup report.
 3. CI governs merges without human approval or branch protection. Engine changes and changes to cases, references, usability tasks, or thresholds under `validation/` also need written independent reviewer approval in the PR, with role, model, and reviewed commit. With a single GitHub identity, this is a documented practice (V6).
 4. Update the product status in the PR that delivers the capability, with its evidence.

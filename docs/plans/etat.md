@@ -2,8 +2,15 @@
 
 Read this first when [resuming work](lancement.md). Update each row in the corresponding PR.
 Under [section 11 of the conventions](conventions.md), the states are `pending` before a
-branch or PR exists, `in progress` for a draft or open PR, `complete` after merge and
+branch or PR exists, `in progress` for a branch or open PR, `complete` after merge and
 `deferred` when a PR is closed with a reason. State explicitly if the work was abandoned.
+
+## Handoff on 30 December 2026
+
+Autonomous development is paused after consolidation. Keep Studio last.
+When work resumes, start with the [feasibility review](adaptive-physics.md#feasibility-review-before-the-next-trial)
+under [T11](decisions.md). Preserve previous measurements and failed
+thresholds. No new campaign or production change is scheduled.
 
 ## Current phases
 

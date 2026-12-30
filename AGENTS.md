@@ -23,7 +23,8 @@ Original design documents stay outside the repository.
    In a fresh session also read the startup guide and progress tracker. Only implement
    features in the catalogue. Identify each PR by a feature ID or the word “technical”.
 2. Read the relevant model specifications and decisions before editing.
-   Run `scripts/ci.sh` locally after making changes.
+   Apply [feasibility and cost rules](docs/plans/conventions.md#feasibility-and-cost-before-implementation).
+   [Choose local checks by risk](docs/testing.md#checks-on-every-change) before pushing.
 3. When physics changes, update the model specification, limitations and validation cases
    in the same PR. Run the local `smoke` profile.
 4. Limit each code, test and script file to 500 physical lines.

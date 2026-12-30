@@ -67,11 +67,27 @@ by that file's contents or `INACCESSIBLE`. Both Codex models returned exactly
 
 ## Checks on every change
 
+Choose checks that can affect the decision. State the change, the risk,
+the checks run and any outstanding verification in the PR.
+
+| Change or milestone | Local checks |
+|---|---|
+| Documentation, links or tracking only | Check the diff and affected documents with `git diff --check` and `python3 -B scripts/check_docs.py`. Add format and length checks when relevant. |
+| Isolated code or script | Run the affected tests with an adverse control and relevant format or lint checks. |
+| Physics or numerical behavior | Check the derivation, limiting cases, independent reference and affected examples. Run `smoke` and the profiles required by the phase plan. |
+| Shared contracts, cross-component integration, release candidate or phase gate | Run the full local `scripts/ci.sh` at the integration milestone, plus the required phase checks. |
+
+Reuse recorded results when the tested inputs, implementation, dependencies
+and environment remain applicable. After a focused fix, repeat the failed
+check and any affected checks. Rerun a full suite when the impact is broad
+or unclear. Keep required clean builds, replication counts, independent
+reviews and phase gates. Do not skip a failed measurement or change its
+threshold. GitHub CI remains mandatory for each merge.
+
 From the root of a Linux clone with Git, Bash 5, Python 3.11+, Node.js 24 with npm and GNU `timeout`,
 install the toolchain pinned in `rust-toolchain.toml` through rustup. Run
-`cargo fetch --locked` on first use and after dependency changes, then
-**`scripts/ci.sh`** before pushing. Rust checks run offline. The frontend installs the npm lock on every run. Stage new files first. The script reads
-the working copies of files listed in the Git index. GitHub runs the same command
+`cargo fetch --locked` on first use and after dependency changes. Rust checks run offline. The frontend installs the npm lock on every run. Stage new files first. The script reads
+the working copies of files listed in the Git index. GitHub runs the full suite
 on PRs and pushes to `main`, cancels superseded runs and caps each job at five minutes.
 
 Use `scripts/ci.sh hygiene`, `scripts/ci.sh rust`, `scripts/ci.sh rust-unit` or
