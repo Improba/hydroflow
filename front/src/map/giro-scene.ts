@@ -12,11 +12,14 @@ import type { ColourRaster } from './rasters.ts'
 import { basemapSize } from './basemap.ts'
 import { navigation } from './giro-camera.ts'
 import { colourTexture, elevationTexture, GridImage } from './giro-layers.ts'
+import { paintGeometry } from './geometry-overlay.ts'
+import type { MapBounds, MapGeometry } from './geometry-overlay.ts'
 
 interface SceneInputs {
   grid: MapGrid
   ground: Samples | null
   groundRaster: ColourRaster | null
+  overlay: HTMLCanvasElement
 }
 
 export interface SceneContent {
@@ -28,12 +31,14 @@ export interface SceneContent {
 export interface SceneView {
   content: SceneContent
   selectedCell: MapCell | null
+  geometry?: MapGeometry
+  cropPreview?: MapBounds | null
 }
 
 export function createScene(
   host: HTMLDivElement,
   marker: HTMLDivElement,
-  { grid, ground, groundRaster }: SceneInputs,
+  { grid, ground, groundRaster, overlay }: SceneInputs,
   view: SceneView,
   onPick: (cell: MapCell) => void,
   onPainted: (content: SceneContent) => void,
@@ -83,6 +88,7 @@ export function createScene(
   const plane = new Plane(new Vector3(0, 0, 1), 0)
   const intersection = new Vector3()
   const markerPosition = new Vector3()
+  const geometryPosition = new Vector3()
   const pointer = new Vector2()
   let disposed = false
   let added = false
@@ -138,6 +144,7 @@ export function createScene(
   function afterRender() {
     reportPainted()
     renderedMode = mode
+    paintAnnotations()
     marker.hidden = true
     if (!selectedCell || !added) return
     const x = (selectedCell.column + 0.5) * grid.cellWidth
@@ -151,6 +158,32 @@ export function createScene(
     marker.style.top = `${(1 - point.y) * editor.clientHeight / 2}px`
     marker.dataset.cellIndex = String(selectedCell.index)
     marker.hidden = false
+  }
+
+  function paintAnnotations() {
+    const { geometry, cropPreview } = view
+    if (!added || (!geometry && !cropPreview)) return
+    const { clientWidth, clientHeight } = editor
+    const ratio = Math.min(2, window.devicePixelRatio || 1)
+    const widthPx = Math.max(1, Math.round(clientWidth * ratio))
+    const heightPx = Math.max(1, Math.round(clientHeight * ratio))
+    if (overlay.width !== widthPx) overlay.width = widthPx
+    if (overlay.height !== heightPx) overlay.height = heightPx
+    const context = overlay.getContext('2d')
+    if (!context) return
+    context.setTransform(ratio, 0, 0, ratio, 0, 0)
+    context.clearRect(0, 0, clientWidth, clientHeight)
+    paintGeometry(context, geometry, cropPreview, (easting, northing) => {
+      const x = easting - grid.west
+      const y = northing - grid.south
+      const column = Math.max(0, Math.min(grid.columns - 1, Math.floor(x / grid.cellWidth)))
+      const row = Math.max(0, Math.min(grid.rows - 1, Math.floor((height - y) / grid.cellHeight)))
+      const archived = ground?.[row * grid.columns + column]
+      const heightAtCell = range && archived !== undefined && Number.isFinite(archived) ? archived - range.min : 0
+      const z = mode === 'plan' ? 0 : (map.getElevationFast(x, y)?.elevation ?? heightAtCell)
+      const point = geometryPosition.set(x, y, z).project(camera)
+      return [(point.x + 1) * clientWidth / 2, (1 - point.y) * clientHeight / 2]
+    }, mode === 'plan' ? 1 : 24)
   }
 
   let gesture: { id: number; x: number; y: number; dragged: boolean } | null = null

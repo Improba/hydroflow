@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Scene, SceneContent, SceneView } from './giro-scene.ts'
 import type { FieldKind, MapCell, MapGrid, MapMode, Samples } from './grid.ts'
+import type { MapBounds, MapGeometry } from './geometry-overlay.ts'
 import { fieldRaster, terrainRaster } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
 import { BasemapControl } from './BasemapControl.tsx'
@@ -9,6 +10,7 @@ import { PlanCanvas } from './PlanCanvas.tsx'
 import './studio-map.css'
 
 export type { MapCell, MapGrid, MapMode } from './grid.ts'
+export type { MapBounds, MapGeometry } from './geometry-overlay.ts'
 
 export interface StudioMapProps {
   grid: MapGrid
@@ -22,6 +24,8 @@ export interface StudioMapProps {
   selectedCell: MapCell | null
   onSelectCell: (cell: MapCell) => void
   onEffectiveModeChange?: (mode: MapMode) => void
+  geometry?: MapGeometry
+  cropPreview?: MapBounds | null
 }
 
 export function StudioMap(props: StudioMapProps) {
@@ -33,7 +37,7 @@ export function StudioMap(props: StudioMapProps) {
 
 function MapScene({
   grid, terrain, field, wetMask = null, fieldKind = 'depth', fieldLabel, fieldUnits,
-  mode, selectedCell, onSelectCell, onEffectiveModeChange,
+  mode, selectedCell, onSelectCell, onEffectiveModeChange, geometry, cropPreview,
 }: StudioMapProps) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const [paintedContent, setPaintedContent] = useState<SceneContent | null>(null)
@@ -42,12 +46,13 @@ function MapScene({
   const resultRaster = useMemo(() => fieldRaster(grid, field, wetMask, fieldKind), [grid, field, wetMask, fieldKind])
   const host = useRef<HTMLDivElement>(null)
   const marker = useRef<HTMLDivElement>(null)
+  const annotations = useRef<HTMLCanvasElement>(null)
   const scene = useRef<Scene | null>(null)
   const sceneMode = groundRaster ? mode : 'plan'
   const content = useMemo<SceneContent>(() => ({
     mode: sceneMode, fieldRaster: resultRaster, basemapRaster: mode === 'plan' ? basemap : null,
   }), [sceneMode, resultRaster, mode, basemap])
-  const view = useMemo<SceneView>(() => ({ content, selectedCell }), [content, selectedCell])
+  const view = useMemo<SceneView>(() => ({ content, selectedCell, geometry, cropPreview }), [content, selectedCell, geometry, cropPreview])
   const currentView = useRef(view)
   const select = useRef(onSelectCell)
   const ready = status === 'ready'
@@ -66,7 +71,8 @@ function MapScene({
     let active = true
     const element = host.current
     const dot = marker.current
-    if (!element || !dot) return
+    const overlay = annotations.current
+    if (!element || !dot || !overlay) return
     setStatus('loading')
     setPaintedContent(null)
     function unavailable() {
@@ -77,7 +83,7 @@ function MapScene({
     }
     void import('./giro-scene.ts').then(async ({ createScene }) => {
       if (!active) return
-      const created = createScene(element, dot, { grid, ground: terrain, groundRaster }, currentView.current,
+      const created = createScene(element, dot, { grid, ground: terrain, groundRaster, overlay }, currentView.current,
         cell => select.current(cell), setPaintedContent, unavailable)
       scene.current = created
       await created.ready
@@ -99,9 +105,11 @@ function MapScene({
   return (
     <div className="studio-map" data-product="F-STU-008" data-view={effectiveMode} data-painted={painted} aria-label="Study map">
       {!ready && <PlanCanvas grid={grid} groundRaster={groundRaster} fieldRaster={resultRaster}
-        basemapRaster={content.basemapRaster} selectedCell={selectedCell} onSelectCell={onSelectCell} />}
+        basemapRaster={content.basemapRaster} selectedCell={selectedCell} onSelectCell={onSelectCell}
+        geometry={geometry} cropPreview={cropPreview} />}
       <div className="studio-map-giro" data-renderer={ready ? 'giro3d' : undefined} aria-hidden={!ready} inert={!ready}>
         <div className="studio-map-giro-target" ref={host} />
+        <canvas className="studio-map-annotations" ref={annotations} hidden={!geometry && !cropPreview} aria-hidden />
         <div className="studio-map-pin" ref={marker} hidden aria-hidden />
       </div>
       {description && <span className="studio-map-view" role="status">{description}</span>}
