@@ -1,5 +1,5 @@
 {
-  "revision": "d34d3c404e6b954f9df8fbaead974b113b5da59e",
+  "revision": "d3fe686d9f3484aded72e1471f6fbf61be51d191",
   "records": [
     {
       "renderer": "giro3d",
@@ -26,7 +26,8 @@
         "consent": "F-STU-002 F-STU-008 F-STU-010",
         "fixture": "F-STU-002 F-STU-008 F-STU-010",
         "outage": "F-STU-002 F-STU-008 F-STU-010",
-        "last": "F-STU-002 F-STU-008 F-STU-010"
+        "last": "F-STU-002 F-STU-008 F-STU-010",
+        "velocity-only": "F-STU-002 F-STU-008 F-STU-010"
       },
       "samples": {
         "point": {
@@ -61,7 +62,9 @@
             77,
             0
           ]
-        }
+        },
+        "localPatch": "efa1e7e93d5338ce23dd379e14609c4c15022df7bdd728b9dea22d9300a80823",
+        "imageryPatch": "23869431ef25ec3d67194304870a18822f8cafd7ad3aaac6169154e0a82fb2d2"
       },
       "intercepted": 2
     },
@@ -90,7 +93,8 @@
         "consent": "F-STU-002 F-STU-008 F-STU-010",
         "fixture": "F-STU-002 F-STU-008 F-STU-010",
         "outage": "F-STU-002 F-STU-008 F-STU-010",
-        "last": "F-STU-002 F-STU-008 F-STU-010"
+        "last": "F-STU-002 F-STU-008 F-STU-010",
+        "velocity-only": "F-STU-002 F-STU-008 F-STU-010"
       },
       "samples": {
         "point": {
@@ -131,7 +135,9 @@
             77,
             0
           ]
-        }
+        },
+        "localPatch": "53cbee8c4ba130e2702f641e523aecab513967bd59e4e37f1a9555b103a7a536",
+        "imageryPatch": "a24c2264d42eee300cd5aa0efefc961538dd011ce919daaa06ef4c6f96478b0a"
       },
       "intercepted": 2
     }
