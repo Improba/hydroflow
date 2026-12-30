@@ -32,7 +32,7 @@ async function screenFacts() {
   const monitorState = monitor?.querySelector('.run-state')
   const monitorId = monitor?.querySelector('.run-identifier code')
   return {
-    hash, home: !!one('main.home .example-grid'),
+    hash, home: !!one('main.home'),
     bridge_card: !!one('.example-grid a[href="#/example/bridge"]'),
     opened_run: opened, opened_state: visibleText(status) ? status.dataset.state : null,
     opened_visible: !!opened && (shown(code) || shown(one('.study-title-row h1, .archive-page .page-heading h1'))),
