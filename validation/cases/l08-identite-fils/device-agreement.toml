@@ -1,0 +1,21 @@
+# Companion to the same-device reproducibility test. Different devices use norm limits.
+schema = 1
+model = "swe_2d"
+standard = ["a02", "a03", "a09-x", "a09-y", "r02-x", "r02-y"]
+etendu_additions = [
+    "l01-stoker-x", "l01-stoker-y", "l01-ritter-x", "l01-ritter-y",
+    "l02-planar", "l02-radial", "high-lake",
+    "bridge", "reduced-inflow", "gorge", "rougher",
+]
+step_samples = ["a02", "a03", "a09-x", "a09-y", "high-lake"]
+examples = ["bridge", "reduced-inflow", "gorge", "rougher"]
+fields = ["h", "qx", "qy"]
+units = ["m", "m2/s", "m2/s"]
+
+[limits]
+mean = 1e-5
+maximum = 1e-4
+depth_cap_m = 0.001
+lake_speed_m_s = 0.01
+volume = 1e-5
+clock = 1e-5
