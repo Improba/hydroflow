@@ -1,0 +1,170 @@
+{
+  "amplitude_per_band_m": 0.001,
+  "check_limit": 1e-10,
+  "continuous_short_envelope": {
+    "eta": {
+      "interpolation_margin": 0.00010527637523880421,
+      "sample_distance_m": 160.0,
+      "sample_maximum": 0.049209117651802435,
+      "sample_replay_error": 2.1510571102112408e-16,
+      "sample_time_s": 224.0,
+      "upper_bound": 0.04931439412704124,
+      "verified": true
+    },
+    "p": {
+      "interpolation_margin": 5.200458428091737e-05,
+      "sample_distance_m": 160.0,
+      "sample_maximum": 0.03290209616475235,
+      "sample_replay_error": 1.1102230246251565e-16,
+      "sample_time_s": 224.0,
+      "upper_bound": 0.03295410084903327,
+      "verified": true
+    },
+    "q": {
+      "interpolation_margin": 8.47321664152784e-05,
+      "sample_distance_m": 160.0,
+      "sample_maximum": 0.043315355730150516,
+      "sample_replay_error": 1.5265566588595902e-16,
+      "sample_time_s": 224.0,
+      "upper_bound": 0.0434000879965658,
+      "verified": true
+    }
+  },
+  "far_distance_m": [
+    160.0,
+    256.0
+  ],
+  "far_step_m": 0.125,
+  "identities": {
+    "long": {
+      "errors": {
+        "discharge": 4.440892098500626e-16,
+        "far": 4.440892098500626e-16,
+        "left_transfer": 1.6653345369377348e-16,
+        "near": 6.140921104957897e-16,
+        "periodic_phase": 2.1558735510086122e-14,
+        "pressure": 2.220446049250313e-16,
+        "surface_kinematics": 5.551115123125783e-17,
+        "wavenumbers": 0.0,
+        "weight_sum": 1.1102230246251565e-16,
+        "weights": 0.0
+      },
+      "modes": [
+        6,
+        35
+      ],
+      "verified": true
+    },
+    "short": {
+      "errors": {
+        "discharge": 4.440892098500626e-16,
+        "far": 6.245004513516506e-17,
+        "left_transfer": 2.220446049250313e-16,
+        "near": 5.551115123125783e-16,
+        "periodic_phase": 9.407268155488755e-14,
+        "pressure": 2.7755575615628914e-16,
+        "surface_kinematics": 2.220446049250313e-16,
+        "wavenumbers": 0.0,
+        "weight_sum": 2.220446049250313e-16,
+        "weights": 3.469446951953614e-18
+      },
+      "modes": [
+        72,
+        152
+      ],
+      "verified": true
+    }
+  },
+  "observations": {
+    "samples": 833,
+    "step_s": 0.125,
+    "window_s": [
+      120.0,
+      224.0
+    ]
+  },
+  "probes": {
+    "far": {
+      "checks": {
+        "group_arrival_in_window": true,
+        "observable_peak": true,
+        "small_short_history": true,
+        "stable_peak": true,
+        "unchanged_lag": true,
+        "unique_zero_lag": true
+      },
+      "edges_over_A": [
+        -0.023334519325883638,
+        -0.04994683042802984
+      ],
+      "eligible": true,
+      "group_arrival_s": 164.99087446372607,
+      "long_only_lag_steps": 0,
+      "peak_abs_over_A": 0.9772528859747236,
+      "peak_s": 162.125,
+      "relative_peak_change": 0.00024569028302656726,
+      "rms": {
+        "eta": 0.37621107902570794,
+        "p": 0.3643614103468084,
+        "q": 0.3722244731894523
+      },
+      "short_rms": {
+        "eta": 0.009510537700638868,
+        "p": 0.006554899880580299,
+        "q": 0.008447418784233282
+      },
+      "short_to_full_rms": {
+        "eta": 0.025279791667137418,
+        "p": 0.017990104589674247,
+        "q": 0.0226944206861266
+      },
+      "x_m": 170.0
+    },
+    "near": {
+      "checks": {
+        "group_arrival_in_window": true,
+        "observable_peak": true,
+        "short_required": true,
+        "unique_zero_lag": true
+      },
+      "edges_over_A": [
+        0.16882709720229344,
+        -0.04235140702153248
+      ],
+      "eligible": true,
+      "group_arrival_s": 166.25524472823426,
+      "peak_abs_over_A": 0.6218262228156807,
+      "peak_s": 167.375,
+      "rms": {
+        "eta": 0.27499602197349515,
+        "p": 0.13329527798788546,
+        "q": 0.22020365556230206
+      },
+      "short_rms": {
+        "eta": 0.2736096220211073,
+        "p": 0.13056119614590053,
+        "q": 0.2185024022329864
+      },
+      "short_to_full_rms": {
+        "eta": 0.9949584726992106,
+        "p": 0.9794885319025823,
+        "q": 0.9922741821657255
+      },
+      "x_m": 100.0
+    }
+  },
+  "scope": "Airy reference only",
+  "status": "eligible",
+  "synthetic_controls": {
+    "edge_peak_rejected": true,
+    "intersample_breach_detected": true,
+    "nonfinite_rejected": true,
+    "replicas_rejected": true,
+    "shift_detected": true,
+    "short_excess_far": true,
+    "short_missing_near": true,
+    "tied_peak_rejected": true,
+    "tiny_pressure_rejected": true,
+    "zero_rejected": true
+  }
+}

@@ -471,6 +471,30 @@ timing and uncertainty evidence. A conditional load test could use a
 measured surface wave as input. Such a test cannot qualify propagation
 or a return from a rigid wall.
 
+### Spatial need
+
+Q12-S asks whether two requests on one two-band launch justify different
+vertical detail. Limit this analytical screening to two days.
+
+1. Preregister the spectrum, window, probes and controls. Verify the
+   independent Airy reference and bound the short component across the
+   entire distant region. Abstain on failed or inconclusive eligibility.
+2. Freeze the scoring rules and adverse controls independently of the
+   candidate implementation. Obtain independent review before scoring.
+3. At identical initial elevation and discharge, test one, two and three
+   coefficients in uniform space, with analytical horizontal propagation
+   and time evolution. Require one coefficient to fail near and pass far
+   while the same two-coefficient choice passes both. Retain all outcomes.
+   A positive result permits a subsequent cost test only. Otherwise stop
+   without adjusting the launch or windows. Leave D1, U4 and U5 unchanged.
+
+[The analytical comparison](../science/spacing-results.md) met the
+preregistered pattern. Next compare the measured cost of one coefficient
+with **every** qualifying uniform alternative on this launch. Recheck
+both probes under the numerical discretisation used for timing. Stop if
+the accuracy pattern disappears or no saving survives against the
+cheapest qualifying uniform control. Keep any transition out of this test.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an

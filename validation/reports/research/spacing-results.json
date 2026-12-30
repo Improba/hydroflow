@@ -1,0 +1,320 @@
+{
+  "check_limit": 1e-10,
+  "controls": {
+    "broadcast_refused": true,
+    "invalid_shear_refused": true,
+    "missing_eta_detected": true,
+    "retuned_q_detected": true,
+    "scaled_far_left_fault": true,
+    "scaled_imaginary_pressure_fault": true
+  },
+  "controls_sha256": "55f307fad18046ff6fe8facdfef89c0b107086e0ed7ee7d040f66631ed25b8a2",
+  "decision": {
+    "common_two": [
+      "reduced",
+      "cubic"
+    ],
+    "probe_passes": {
+      "cubic": {
+        "far": true,
+        "near": true
+      },
+      "one": {
+        "far": true,
+        "near": false
+      },
+      "quintic": {
+        "far": true,
+        "near": true
+      },
+      "reduced": {
+        "far": true,
+        "near": true
+      }
+    },
+    "status": "cost_test_warranted"
+  },
+  "error_units": "maximum absolute difference in single-band units",
+  "failures": {},
+  "frozen_protocol": "8f23d5a5e645e78b789ef293aa1a6aac65fd8473",
+  "launch_errors": {
+    "cubic": {
+      "eta": 1.3552527156068805e-17,
+      "q": 2.710505431213761e-17
+    },
+    "one": {
+      "eta": 1.3552527156068805e-17,
+      "q": 2.710505431213761e-17
+    },
+    "quintic": {
+      "eta": 1.3552527156068805e-17,
+      "q": 1.3552527156068805e-17
+    },
+    "reduced": {
+      "eta": 1.3552527156068805e-17,
+      "q": 1.3552527156068805e-17
+    }
+  },
+  "reference_sha256": "3164432a93f06ba927354703de3766eac1d9c1b64bbc441aa15031ba6d986118",
+  "replay_errors": {
+    "cubic": {
+      "far_eta": 5.7592819402429996e-15,
+      "far_left": 6.795186823471656e-17,
+      "far_p": 4.274358644806853e-15,
+      "far_q": 5.259681579161679e-15,
+      "far_right": 5.773159728050814e-15,
+      "mode_eta": 2.3530056926318884e-15,
+      "mode_p": 1.219259133152585e-15,
+      "mode_q": 1.925047066440614e-15,
+      "near_eta": 5.925815393936773e-15,
+      "near_left": 8.440513912799652e-17,
+      "near_p": 3.930883396563445e-15,
+      "near_q": 5.190292640122607e-15,
+      "near_right": 5.9396931817445875e-15
+    },
+    "one": {
+      "far_eta": 6.841749389252527e-15,
+      "far_left": 1.604890265821668e-16,
+      "far_p": 3.840677775812651e-15,
+      "far_q": 5.762751387194953e-15,
+      "far_right": 6.817463260588852e-15,
+      "mode_eta": 2.5763139455281794e-15,
+      "mode_p": 1.1491920133246995e-15,
+      "mode_q": 2.0459502624776654e-15,
+      "near_eta": 8.770761894538737e-15,
+      "near_left": 1.3617579286417936e-16,
+      "near_p": 4.808653475407709e-15,
+      "near_q": 7.049916206369744e-15,
+      "near_right": 8.659739592076221e-15
+    },
+    "quintic": {
+      "far_eta": 6.328271240363392e-15,
+      "far_left": 6.73043858893982e-17,
+      "far_p": 4.135580766728708e-15,
+      "far_q": 5.662137425588298e-15,
+      "far_right": 6.439293542825908e-15,
+      "mode_eta": 2.459679255881656e-15,
+      "mode_p": 1.0985282596565659e-15,
+      "mode_q": 1.933909594772388e-15,
+      "near_eta": 8.694434061595757e-15,
+      "near_left": 7.140006543372157e-17,
+      "near_p": 4.638650574761982e-15,
+      "near_q": 7.0637939941775585e-15,
+      "near_right": 8.625045122556685e-15
+    },
+    "reduced": {
+      "far_eta": 6.44883452194378e-15,
+      "far_left": 8.224413308642419e-17,
+      "far_p": 4.038436252074007e-15,
+      "far_q": 5.591881124811238e-15,
+      "far_right": 6.3803129446426965e-15,
+      "mode_eta": 2.0759545484138355e-15,
+      "mode_p": 1.0995518664073807e-15,
+      "mode_q": 1.6039190083735534e-15,
+      "near_eta": 7.466249840604178e-15,
+      "near_left": 6.785072720685847e-17,
+      "near_p": 4.3576253716537394e-15,
+      "near_q": 6.2450045135165055e-15,
+      "near_right": 7.494005416219807e-15
+    }
+  },
+  "scope": "Uniform vertical error only. No transition or cost measurement.",
+  "scores": {
+    "cubic": {
+      "probes": {
+        "far": {
+          "amplitude_ratio": 1.0000324704793986,
+          "depth_max_difference_over_A": 3.181803176277587e-05,
+          "elevation_relative_l2": 0.00016314120164833898,
+          "gates": {
+            "amplitude": true,
+            "depth": true,
+            "elevation_history": true,
+            "lag": true,
+            "left": true,
+            "pressure_history": true,
+            "pressure_rms": true
+          },
+          "lag_cycles": 0.0,
+          "lag_s": 0.0,
+          "lag_status": "ok",
+          "lag_steps": 0,
+          "left_peak_over_A": 2.4422011783101693e-07,
+          "passed": true,
+          "pressure_relative_l2": 5.1590498540255335e-05,
+          "pressure_rms_difference_over_scale": 7.11279052323377e-09
+        },
+        "near": {
+          "amplitude_ratio": 0.9989134057152546,
+          "depth_max_difference_over_A": 0.0009513012491277895,
+          "elevation_relative_l2": 0.010028101763479704,
+          "gates": {
+            "amplitude": true,
+            "depth": true,
+            "elevation_history": true,
+            "lag": true,
+            "left": true,
+            "pressure_history": true,
+            "pressure_rms": true
+          },
+          "lag_cycles": 0.0,
+          "lag_s": 0.0,
+          "lag_status": "ok",
+          "lag_steps": 0,
+          "left_peak_over_A": 1.506494792033575e-05,
+          "passed": true,
+          "pressure_relative_l2": 0.008306233003445187,
+          "pressure_rms_difference_over_scale": 0.000197504436864393
+        }
+      },
+      "space": "cubic"
+    },
+    "one": {
+      "probes": {
+        "far": {
+          "amplitude_ratio": 0.9955334589958407,
+          "depth_max_difference_over_A": 0.004381516607663616,
+          "elevation_relative_l2": 0.02124208519791071,
+          "gates": {
+            "amplitude": true,
+            "depth": true,
+            "elevation_history": true,
+            "lag": true,
+            "left": true,
+            "pressure_history": true,
+            "pressure_rms": true
+          },
+          "lag_cycles": 0.0,
+          "lag_s": 0.0,
+          "lag_status": "ok",
+          "lag_steps": 0,
+          "left_peak_over_A": 8.33661479900874e-05,
+          "passed": true,
+          "pressure_relative_l2": 0.01512382051105397,
+          "pressure_rms_difference_over_scale": 4.973310867850689e-05
+        },
+        "near": {
+          "amplitude_ratio": 0.8549413298280215,
+          "depth_max_difference_over_A": 0.08464636511691737,
+          "elevation_relative_l2": 1.5403186467813914,
+          "gates": {
+            "amplitude": false,
+            "depth": true,
+            "elevation_history": false,
+            "lag": false,
+            "left": true,
+            "pressure_history": false,
+            "pressure_rms": true
+          },
+          "lag_cycles": 4.747025345229457,
+          "lag_s": 27.125,
+          "lag_status": "ok",
+          "lag_steps": 217,
+          "left_peak_over_A": 0.0059942053761363814,
+          "passed": false,
+          "pressure_relative_l2": 1.499337087185927,
+          "pressure_rms_difference_over_scale": 0.010005414881322713
+        }
+      },
+      "space": "one"
+    },
+    "quintic": {
+      "probes": {
+        "far": {
+          "amplitude_ratio": 1.0000000253125119,
+          "depth_max_difference_over_A": 2.4800592468565696e-08,
+          "elevation_relative_l2": 1.2529880026819578e-07,
+          "gates": {
+            "amplitude": true,
+            "depth": true,
+            "elevation_history": true,
+            "lag": true,
+            "left": true,
+            "pressure_history": true,
+            "pressure_rms": true
+          },
+          "lag_cycles": 0.0,
+          "lag_s": 0.0,
+          "lag_status": "ok",
+          "lag_steps": 0,
+          "left_peak_over_A": 1.6695856977900195e-10,
+          "passed": true,
+          "pressure_relative_l2": 1.3005375135719965e-07,
+          "pressure_rms_difference_over_scale": 1.771083280033281e-11
+        },
+        "near": {
+          "amplitude_ratio": 0.9999991067004318,
+          "depth_max_difference_over_A": 7.314316059492398e-07,
+          "elevation_relative_l2": 4.530111059718282e-06,
+          "gates": {
+            "amplitude": true,
+            "depth": true,
+            "elevation_history": true,
+            "lag": true,
+            "left": true,
+            "pressure_history": true,
+            "pressure_rms": true
+          },
+          "lag_cycles": 0.0,
+          "lag_s": 0.0,
+          "lag_status": "ok",
+          "lag_steps": 0,
+          "left_peak_over_A": 6.519878110043813e-09,
+          "passed": true,
+          "pressure_relative_l2": 1.617346101584053e-05,
+          "pressure_rms_difference_over_scale": 1.490866519432421e-06
+        }
+      },
+      "space": "quintic"
+    },
+    "reduced": {
+      "probes": {
+        "far": {
+          "amplitude_ratio": 0.999992577377968,
+          "depth_max_difference_over_A": 6.975004332110402e-06,
+          "elevation_relative_l2": 0.00022558120652459274,
+          "gates": {
+            "amplitude": true,
+            "depth": true,
+            "elevation_history": true,
+            "lag": true,
+            "left": true,
+            "pressure_history": true,
+            "pressure_rms": true
+          },
+          "lag_cycles": 0.0,
+          "lag_s": 0.0,
+          "lag_status": "ok",
+          "lag_steps": 0,
+          "left_peak_over_A": 1.2483734362580545e-06,
+          "passed": true,
+          "pressure_relative_l2": 0.00015846103516480842,
+          "pressure_rms_difference_over_scale": 2.328995306777326e-06
+        },
+        "near": {
+          "amplitude_ratio": 1.0014254050950908,
+          "depth_max_difference_over_A": 0.00013200465847218457,
+          "elevation_relative_l2": 0.017147583905495246,
+          "gates": {
+            "amplitude": true,
+            "depth": true,
+            "elevation_history": true,
+            "lag": true,
+            "left": true,
+            "pressure_history": true,
+            "pressure_rms": true
+          },
+          "lag_cycles": 0.0,
+          "lag_s": 0.0,
+          "lag_status": "ok",
+          "lag_steps": 0,
+          "left_peak_over_A": 2.8925330049200367e-05,
+          "passed": true,
+          "pressure_relative_l2": 0.016275750652790414,
+          "pressure_rms_difference_over_scale": 0.00036961490393716545
+        }
+      },
+      "space": "reduced"
+    }
+  }
+}
