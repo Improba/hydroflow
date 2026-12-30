@@ -131,7 +131,8 @@ impl Application {
         line.push(b'\n');
         debug_assert!(line.len() <= LINE_LIMIT);
 
-        let root = open(self.root(), DIRECTORY_FLAGS, Mode::empty()).map_err(io::Error::from)?;
+        let root =
+            File::from(open(self.root(), DIRECTORY_FLAGS, Mode::empty()).map_err(io::Error::from)?);
         match mkdirat(&root, DIRECTORY, Mode::RWXU) {
             Ok(()) => (),
             Err(rustix::io::Errno::EXIST) => (),

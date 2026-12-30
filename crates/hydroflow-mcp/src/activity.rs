@@ -34,7 +34,8 @@ pub(crate) fn record(
             )
         }
         Dispatch::Operation(operation) if OPERATIONS.contains(&operation) => {
-            (Some(operation), &arguments["arguments"], output, false)
+            let submitted = arguments.get("arguments").unwrap_or(arguments);
+            (Some(operation), submitted, output, false)
         }
         Dispatch::Operation(operation) => (Some(operation), arguments, output, false),
         Dispatch::StudyActivity => return Ok(()),
