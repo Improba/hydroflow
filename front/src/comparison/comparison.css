@@ -16,6 +16,8 @@
 .comparison-run-quality[data-quality="unconverged"] strong { color: #874217; }
 .comparison-note { margin: 0; padding: 10px 18px; color: var(--muted); font-size: .85rem; }
 .comparison-warning { background: #fff4db; color: #754411; padding: 9px 13px; font-size: .85rem; }
+.comparison-run-warnings > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 4px 12px; font-size: .81rem; }
+.comparison-run-warnings a { color: var(--accent); text-decoration: underline; }
 .comparison-evidence {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
   padding: 9px 13px; border-color: #e7d6b3; color: #633d16; background: #fff4db; font-size: .85rem;

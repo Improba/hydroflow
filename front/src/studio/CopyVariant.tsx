@@ -67,7 +67,10 @@ export function CopyVariant({ study }: { study: Study }) {
               setIssue('')
             }} />
           {preset.label}
-          {'from' in preset && <small>Replace the default Manning n of {preset.from} s/m⅓ in the copy.</small>}
+          {preset.id === 'reyran-roughness' && <small>Replace the default Manning n of {preset.from} s/m⅓ in the copy.</small>}
+          {preset.id === 'reduced-inflow' && preset.changes.map(({ time, from, to }) => <small key={time}>
+            At {time} s, west inflow changes from {from} to {to} m²/s.
+          </small>)}
         </label>}
         {issue && <p id={statusId} className="inline-error" role="alert">{issue}</p>}
         <div className="dialog-actions">

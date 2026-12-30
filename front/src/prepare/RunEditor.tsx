@@ -81,8 +81,8 @@ function Checks({ check }: { check: Check | undefined }) {
   return <>
     {check?.kind === 'validating' && <p className="editor-note" role="status">Validating study inputs…</p>}
     {digest && <div className="run-validation">
-      <p className="run-validation-status" role="status"><Icon name="check" /> Study validated</p>
-      <p className="run-identifier"><span>Validated study SHA-256</span> <code>{digest}</code></p>
+      <p className="run-validation-status" role="status"><Icon name="check" /> Input checks passed</p>
+      <p className="run-identifier"><span>Checked input SHA-256</span> <code>{digest}</code></p>
     </div>}
     {check?.kind === 'estimating' && <p className="editor-note" role="status">Estimating the validated study…</p>}
     {check?.kind === 'error' && <div className="run-summary" role="alert">

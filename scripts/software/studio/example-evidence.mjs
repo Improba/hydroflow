@@ -238,15 +238,19 @@ async function inspectQuality({ page, capture }, archive, label) {
   const diagnostics = page.getByRole('region', { name: 'Diagnostics', exact: true })
   await diagnostics.getByText('Volume residual', { exact: true }).waitFor()
   await capture(label + '-diagnostics', diagnostics)
+  const rawWarnings = diagnostics.getByText('Raw warning messages', { exact: true })
+  if (await rawWarnings.count()) await rawWarnings.click()
   const report = {
     runId: manifest.run_id, state: manifest.state, quality: archive.quality, diagnostics: manifest.diagnostics,
     warnings: manifest.warnings, terrainMetadata: manifest.terrain_metadata, displayed: await diagnostics.innerText(),
     checkedValues: {},
   }
-  const { elapsed_s: elapsed, step_count: steps, residual_m3: residual, min_depth_m: minimumDepth } = manifest.diagnostics
+  const { elapsed_s: elapsed, step_count: steps, residual_m3: residual, backflow_m3: backflow,
+    min_depth_m: minimumDepth } = manifest.diagnostics
   for (const [label, expected, unit] of [
     ['Recorded warnings', manifest.warnings.length, ''], ['Simulated time', elapsed, ' s'],
-    ['Time steps', steps, ''], ['Volume residual', residual, ' m³'], ['Minimum depth', minimumDepth, ' m'],
+    ['Time steps', steps, ''], ['Volume residual', residual, ' m³'], ['Backflow through free outlets', backflow, ' m³'],
+    ['Minimum depth', minimumDepth, ' m'],
   ]) {
     const row = diagnostics.locator('dl.facts > div').filter({ has: page.getByText(label, { exact: true }) })
     const displayed = await row.locator('dd').innerText()

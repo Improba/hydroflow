@@ -10,6 +10,8 @@ import type { Manifest, Study } from './api.ts'
 import { reyranBed } from './example-studies.ts'
 import { fieldLabels, mapGrid, number } from './grid.ts'
 import { RunStatus } from './RunHistory.tsx'
+import { RunWarnings } from './RunWarnings.tsx'
+import { describeOutletWarning } from './run-warnings.ts'
 
 export type DetailSection = 'overview' | 'terrain' | 'conditions' | 'outputs' | 'diagnostics'
 
@@ -84,6 +86,7 @@ function StudyDetails({ study, section }: { study: Study; section: Exclude<Detai
 export function Diagnostics({ manifest }: { manifest?: Manifest }) {
   if (!manifest) return <p className="panel-note">Diagnostics are available when you open a recorded run.</p>
   const data = manifest.diagnostics
+  const outletWarnings = manifest.warnings.filter(warning => describeOutletWarning(warning) !== null)
   return <>
     <Facts items={[
       ['Execution', <RunStatus state={manifest.state} />],
@@ -92,13 +95,21 @@ export function Diagnostics({ manifest }: { manifest?: Manifest }) {
         ['Simulated time', `${number(data.elapsed_s)} s`],
         ['Time steps', number(data.step_count)],
         ['Volume residual', `${number(data.residual_m3)} m³`],
+        ['Backflow through free outlets', `${number(data.backflow_m3)} m³`],
         ['Minimum depth', `${number(data.min_depth_m)} m`],
       ] as [string, string][] : []),
     ]} />
     {data ? <p className="panel-note">Volume residual measures the change in stored water minus net inflow. It checks the overall water balance.</p>
       : <p className="panel-note">This manifest provides no hydraulic diagnostics.</p>}
-    {manifest.warnings.length > 0 && <ul className="warning-list">{manifest.warnings.map((warning, index) =>
-      <li key={`${index}-${warning}`}><Icon name="limits" /><span>{warning}</span></li>)}</ul>}
+    <RunWarnings warnings={manifest.warnings} />
+    {outletWarnings.length > 0 && <>
+      <p className="panel-note">Backflow is the volume that entered through free outlets. It is included in total inflow.
+        Review the free-outflow segments under Flow conditions and test how a different downstream condition affects the result.</p>
+      <details className="raw-run-warnings">
+        <summary>Raw warning messages</summary>
+        <ul>{outletWarnings.map((warning, index) => <li key={`${index}-${warning}`}>{warning}</li>)}</ul>
+      </details>
+    </>}
   </>
 }
 

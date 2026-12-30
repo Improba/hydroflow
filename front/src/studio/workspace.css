@@ -101,6 +101,9 @@
 .warning-list, .boundary-list { display: grid; list-style: none; gap: 6px; padding: 5px 12px 12px; }
 .warning-list li { display: flex; align-items: flex-start; gap: 5px; padding: 6px; background: #fff4e3; border: 1px solid #f0dfc7; border-radius: 5px; color: #754411; font-size: .76rem; overflow-wrap: anywhere; }
 .warning-list svg { width: 14px; height: 14px; }
+.raw-run-warnings { padding: 0 12px 12px; font-size: .76rem; overflow-wrap: anywhere; }
+.raw-run-warnings summary { color: var(--accent); cursor: pointer; }
+.raw-run-warnings ul { margin: 6px 0 0; padding-inline-start: 18px; }
 .boundary-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: .76rem; }
 .boundary-list strong { font-weight: 620; }
 .evidence-links { padding-bottom: 7px; }

@@ -26,7 +26,7 @@ const StudioMap = lazy(() => import('../map/StudioMap.tsx').then(module => ({ de
 
 const Preparation = lazy(() => import('../prepare/Preparation.tsx').then(module => ({ default: module.Preparation })))
 
-type Source = { kind: 'example' | 'study' | 'run' | 'terrain'; id: string }
+type Source = { kind: 'example' | 'study' | 'run' | 'terrain'; id: string; view?: 'diagnostics' }
 type WorkspaceData = { study: Study; archive?: Archive } | { manifest: Manifest }
 type Quantity = FieldName | 'terrain' | 'initial' | 'extent' | 'speed' | 'peak_depth' | 'peak_speed'
 const derivedLabels = { extent: 'Inundation extent', speed: 'Speed', peak_depth: 'Peak depth', peak_speed: 'Peak speed' }
@@ -211,7 +211,7 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
 }
 
 function FullWorkspace({ source, study, archive: record }: { source: Source; study: Study; archive?: Archive }) {
-  const [section, setSection] = useState<DetailSection>('overview')
+  const [section, setSection] = useState<DetailSection>(source.view ?? 'overview')
   const [preparing, setPreparing] = useState(false)
   if (source.kind === 'terrain') return <Suspense fallback={<Message title="Opening preparation…" loading />}>
     <Preparation original={study} fromTerrain close={() => { window.location.hash = '#/' }} Map={MapWorkspace} />

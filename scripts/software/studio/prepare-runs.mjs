@@ -140,7 +140,7 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   assert.deepEqual((await afterEstimate.json()).runs.map(row => row.run_id).sort(), initialRuns)
   await capture('run-estimate', page.getByTestId('run-estimate').getByText('Wall-clock runtime', { exact: true }))
   await page.getByText('Basemap off', { exact: true }).waitFor()
-  await capture('validation-offline-local-success', page.getByText('Study validated', { exact: true }))
+  await capture('validation-offline-local-success', page.getByText('Input checks passed', { exact: true }))
 
   const completed = await launchPrepared(ctx, study, estimate.resolved_study_sha256)
   await waitForState(page, 'completed', 'complete')

@@ -5,7 +5,8 @@ import { mapApplicability } from './map/exclusions.ts'
 import { readFrame } from './studio/api.ts'
 import type { Study } from './studio/api.ts'
 import { mapGrid, northFirst } from './studio/grid.ts'
-import { routeFromHash, routeHref } from './studio/screens.ts'
+import { describeOutletWarning } from './studio/run-warnings.ts'
+import { routeFromHash, routeHref, runDiagnosticsHref } from './studio/screens.ts'
 
 function dummyStudy(): Study {
   return JSON.parse(readFileSync(new URL('../../crates/hydroflow-model/examples/dummy.json', import.meta.url), 'utf8')) as Study
@@ -63,4 +64,20 @@ test('study and run deep links escape IDs and invalid locations return to Studie
   assert.deepEqual(routeFromHash('#/runs'), { page: 'runs' })
   assert.deepEqual(routeFromHash('#/study/%E0%A4%A'), { page: 'home' })
   assert.deepEqual(routeFromHash('#/study/a/b'), { page: 'home' })
+})
+
+test('diagnostics links select the requested run and preserve encoded IDs', () => {
+  assert.deepEqual(routeFromHash(runDiagnosticsHref('run ? #1')), { page: 'run', id: 'run ? #1', view: 'diagnostics' })
+})
+
+test('known outlet warnings explain what happened at rounded simulated elapsed times', () => {
+  assert.equal(describeOutletWarning(
+    'Free outflow admitted backflow from t=5.679935931195396e2 s. Review the outlet prescription and diagnostics.backflow_m3.'),
+  'Water entered through a free outlet. First recorded at 567.99 s of simulated time.')
+  assert.equal(describeOutletWarning(
+    'Free outflow used approximate critical or subcritical extrapolation from t=0e0 s. Review the outlet prescription.'),
+  'Free outflow used an approximate boundary condition. First recorded at 0 s of simulated time.')
+  assert.match(describeOutletWarning('Free outflow admitted backflow from t=4e-4 s.') ?? '', /before 0.01 s/)
+  assert.equal(describeOutletWarning('Free outflow admitted backflow from t=1e999 s.'), null)
+  assert.equal(describeOutletWarning('Runtime limit reached.'), null)
 })

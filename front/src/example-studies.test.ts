@@ -14,7 +14,9 @@ test('the offline bridge preset replaces only the supplied west boundary input',
   const expected = JSON.parse(bridgeFixture('study')) as Study
   assert.deepEqual(original, expected)
   assert.deepEqual(bridgeInflow(original)?.signal, JSON.parse(bridgeFixture('original-inflow')))
-  assert.equal(examplePreset(original)?.id, 'reduced-inflow')
+  const preset = examplePreset(original)
+  assert.equal(preset?.id, 'reduced-inflow')
+  assert.deepEqual(preset.changes, [{ time: 126, from: 0.9, to: 0.5 }, { time: 156, from: 0.9, to: 0.5 }])
 
   const west = expected.conditions.boundaries.find(segment => segment.edge === 'west')
   assert.ok(west && west.condition.kind === 'hydraulic' && typeof west.condition.value === 'object'

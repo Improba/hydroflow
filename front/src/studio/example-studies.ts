@@ -13,6 +13,10 @@ const reducedInflow = reducedInflowSource as Signal
 const bridgeBed = bridgeStudy.domain.terrain_metadata?.bed
 const bridgeProbe = 'Bridge'
 const preparedReyranInputs = [reyranManifest.inputs.baseline, reyranManifest.inputs.rougher]
+const bridgeInflowChanges = reducedInflowSource.series.samples.flatMap(({ time_s, value }) => {
+  const original = originalInflowSource.series.samples.find(sample => sample.time_s === time_s)
+  return original && original.value !== value ? [{ time: time_s, from: original.value, to: value }] : []
+})
 
 export const bridgeExample: Example = {
   id: 'bridge',
@@ -63,7 +67,7 @@ export async function readReyranFile(file: Blob) {
 
 export function examplePreset(study: Study) {
   if (bridgeInflow(study)?.label === 'Original incoming flow') {
-    return { id: 'reduced-inflow', label: 'Reduced incoming flow' } as const
+    return { id: 'reduced-inflow', label: 'Reduced incoming flow', changes: bridgeInflowChanges } as const
   }
   const manning = 'dry_depth' in study.numerics ? study.numerics.manning : undefined
   if (reyranBed(study) && manning?.default.n === 0.035 && manning.zones.length === 0) {
