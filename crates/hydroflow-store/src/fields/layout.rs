@@ -52,7 +52,7 @@ impl FieldLayout {
             precision,
             domain: serde_json::to_value(&study.domain)?,
             start_time_utc: serde_json::to_value(&study.conditions.start_time_utc)?,
-            period_s: every_steps * study.numerics.time_step_s.get(),
+            period_s: study.period_s(),
             planned_frames: (study.step_count() / every_steps + 1) as usize,
         })
     }
@@ -219,6 +219,9 @@ const fn field_directory(name: FieldName) -> &'static str {
         FieldName::DummySignal => "dummy_signal",
         FieldName::DummyEastComponent => "dummy_east_component",
         FieldName::DummyNorthComponent => "dummy_north_component",
+        FieldName::Depth => "depth",
+        FieldName::VelocityEast => "velocity_east",
+        FieldName::VelocityNorth => "velocity_north",
     }
 }
 

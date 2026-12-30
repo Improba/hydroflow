@@ -265,3 +265,40 @@ fn schema_matches_key_field_constraints() {
         9_007_199_254_740_991_u64
     );
 }
+
+#[test]
+fn optional_hydraulic_summary_and_parent_are_validated_and_compared_on_replay() {
+    let mut value = document();
+    value["model"] = json!("swe_2d");
+    value["resumed_from"] = json!("interrupted-parent");
+    value["diagnostics"] = json!({
+        "step_count":0,"elapsed_s":0.0,"initial_volume_m3":0.0,"final_volume_m3":0.0,
+        "inflow_m3":0.0,"outflow_m3":0.0,"backflow_m3":0.0,"residual_m3":0.0,"volume_scale_m3":0.0,
+        "max_residual_step":0,"max_abs_residual_m3":0.0,"max_residual_scale_m3":0.0,
+        "min_depth_m":0.0,"affected_volume_fraction":0.0,"max_affected_volume_fraction":0.0
+    });
+    let manifest = decode(value.clone());
+    manifest.validate().unwrap();
+    for field in ["diagnostics", "resumed_from"] {
+        let mut missing = value.clone();
+        missing.as_object_mut().unwrap().remove(field);
+        assert!(!manifest.matches_replay(&decode(missing)));
+        let mut null = value.clone();
+        null[field] = Value::Null;
+        assert!(serde_json::from_value::<RunManifest>(null).is_err());
+    }
+    for (field, invalid) in [
+        ("relative_residual", json!(0.0)),
+        ("step_count", json!(1)),
+        ("min_dt_s", json!(0.5)),
+        ("affected_volume_fraction", json!(2.0)),
+        ("initial_volume_m3", json!(-1.0)),
+        ("residual_m3", json!(2.0)),
+    ] {
+        let mut copy = value.clone();
+        copy["diagnostics"][field] = invalid;
+        assert!(decode(copy).validate().is_err(), "{field}");
+    }
+    value["resumed_from"] = value["run_id"].clone();
+    assert!(decode(value).validate().is_err());
+}

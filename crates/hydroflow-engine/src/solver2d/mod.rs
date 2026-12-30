@@ -6,6 +6,7 @@ mod flux;
 mod friction;
 mod reconstruction;
 mod repeat;
+mod restart;
 mod source;
 mod state;
 mod step;
@@ -16,6 +17,7 @@ use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Stop};
 use crate::Real;
 pub use boundary::BoundaryBalance;
 use boundary::OpenFaces;
+pub use restart::Restart;
 use state::{Axis, Grid, State};
 use step::{advance, cfl_step};
 use sweep::Sweep;
@@ -46,23 +48,68 @@ fn run<const REUSE: bool>(
     study: &HydraulicStudy,
     mut observer: impl FnMut(u64, Real, &[Real], &[Real], &[Real]) -> Result<(), String>,
 ) -> Result<BoundaryBalance, String> {
+    evolve::<REUSE>(study, None, None, |step, time, h, qx, qy, _| {
+        observer(step, time, h, qx, qy)?;
+        Ok(true)
+    })
+}
+
+/// Observe the initial or restored state, then every accepted update with
+/// cumulative physical boundary volumes. Return false to end normally at
+/// this state or an error to abort. A positive output period additionally
+/// clips steps to its absolute multiples in seconds, including after resume.
+/// A restart never resets the step budget, clock or boundary diagnostics.
+pub fn integrate(
+    study: &HydraulicStudy,
+    restart: Option<&Restart>,
+    period_s: Option<u32>,
+    observer: impl FnMut(u64, Real, &[Real], &[Real], &[Real], BoundaryBalance) -> Result<bool, String>,
+) -> Result<(), String> {
+    evolve::<true>(study, restart, period_s, observer).map(|_| ())
+}
+
+fn evolve<const REUSE: bool>(
+    study: &HydraulicStudy,
+    restart: Option<&Restart>,
+    period_s: Option<u32>,
+    mut observer: impl FnMut(
+        u64,
+        Real,
+        &[Real],
+        &[Real],
+        &[Real],
+        BoundaryBalance,
+    ) -> Result<bool, String>,
+) -> Result<BoundaryBalance, String> {
+    if period_s == Some(0) {
+        return Err("output period must be positive".into());
+    }
     let manning = study
         .resolved_manning()
         .map_err(|error| error.to_string())?
         .filter(|coefficients| coefficients.iter().any(|&n| n > 0.0));
+    if let Some(saved) = restart {
+        saved.check(study, period_s)?;
+    }
     let mut grid = Grid::new(study);
     let mut x = Sweep::new(&grid, Axis::X)?;
     let mut y = Sweep::new(&grid, Axis::Y)?;
     let mut open = OpenFaces::new(&grid);
-    let mut state = State::initial(study);
+    let (step, mut time, mut state) = if let Some(saved) = restart {
+        open.balance = saved.balance;
+        (saved.step, saved.time, saved.state())
+    } else {
+        (0, 0.0, State::initial(study))
+    };
     if REUSE {
         grid.repeated = grid.find_repetition(&state, manning.as_deref());
     }
     let mut next = state.clone();
-    let mut time = 0.0;
-    observer(0, time, &state.h, &state.qx, &state.qy)?;
+    if !observer(step, time, &state.h, &state.qx, &state.qy, open.balance)? {
+        return Ok(open.balance);
+    }
 
-    for index in 1..=MAX_STEPS {
+    for index in step + 1..=MAX_STEPS {
         let context = |why: String| format!("step {index} at t={time}: {why}");
         let traces = open
             .prepare(study, &state, time, &mut x, &mut y)
@@ -76,17 +123,7 @@ fn run<const REUSE: bool>(
             traces.speeds,
         )
         .map_err(context)?;
-        let stop = match (study.stop, traces.next_knot) {
-            (Stop::Time(target), Some(t)) => Stop::Time(target.min(t)),
-            (Stop::Steps(_), Some(t)) => Stop::Time(t),
-            (stop, None) => stop,
-        };
-        let (dt, end) = match (stop, limit) {
-            (Stop::Time(target), None) => (target - time, target),
-            (Stop::Time(target), Some(dt)) if target - time <= dt => (target - time, target),
-            (_, Some(dt)) => (dt, time + dt),
-            (Stop::Steps(_), None) => (1.0, time + 1.0),
-        };
+        let (dt, end) = restart::window(time, study.stop, period_s, traces.next_knot, limit);
         if !end.is_finite() || end <= time {
             return Err(context(format!("time failed to advance with dt={dt}")));
         }
@@ -112,7 +149,9 @@ fn run<const REUSE: bool>(
             std::mem::swap(&mut state, &mut next);
         }
         time = end;
-        observer(index, time, &state.h, &state.qx, &state.qy)?;
+        if !observer(index, time, &state.h, &state.qx, &state.qy, open.balance)? {
+            return Ok(open.balance);
+        }
         let done = match study.stop {
             Stop::Steps(count) => index == count,
             Stop::Time(target) => time == target,

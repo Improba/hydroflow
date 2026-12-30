@@ -30,6 +30,7 @@ struct Service {
 
 /// The executable deliberately has no public bind-address option.
 pub async fn serve(app: Application, port: u16) -> io::Result<()> {
+    let app = app.synthetic_only();
     let source = app.clone();
     let index = tokio::task::spawn_blocking(move || Index::open(&source))
         .await?

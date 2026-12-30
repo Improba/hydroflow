@@ -4,6 +4,7 @@
 //! module validates metadata, leaving file access and integrity checks to the
 //! storage layer.
 
+mod diagnostics;
 mod strings;
 
 use std::collections::BTreeSet;
@@ -12,7 +13,9 @@ use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 
 use crate::contract::{ContractError, Count, Index, Label, SafeUint, Timestamp, Version1, present};
+use crate::study::Model;
 
+pub use diagnostics::HydraulicDiagnostics;
 pub use strings::{GitCommit, RelativePath, RunId, Sha256};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -138,6 +141,9 @@ impl JsonSchema for ExitCode {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RunManifest {
+    /// Original v1 archives predate hydraulic execution and always used Dummy.
+    #[serde(default = "dummy_model", skip_serializing_if = "is_dummy")]
+    pub model: Model,
     pub schema_version: Version1,
     pub run_id: RunId,
     pub state: RunState,
@@ -153,14 +159,53 @@ pub struct RunManifest {
     )]
     #[schemars(with = "ExitCode")]
     pub exit_code: Option<ExitCode>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "HydraulicDiagnostics")]
+    pub diagnostics: Option<HydraulicDiagnostics>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "RunId")]
+    pub resumed_from: Option<RunId>,
     pub warnings: Vec<Label>,
     pub artefacts: Vec<RunArtefact>,
+}
+
+fn dummy_model() -> Model {
+    Model::Dummy
+}
+fn is_dummy(model: &Model) -> bool {
+    *model == Model::Dummy
 }
 
 impl RunManifest {
     /// Checks the lifecycle, portable file inventory and logical resource use.
     pub fn validate(&self) -> Result<(), ContractError> {
         self.validate_lifecycle()?;
+        if self.model == Model::Dummy && (self.resumed_from.is_some() || self.diagnostics.is_some())
+        {
+            return Err(ContractError::new(
+                "synthetic runs cannot carry hydraulic diagnostics or resume provenance",
+            ));
+        }
+
+        if self.resumed_from.as_ref() == Some(&self.run_id) {
+            return Err(ContractError::new("a run cannot resume from itself"));
+        }
+        if let Some(summary) = &self.diagnostics {
+            if self.timestamps.started_at.is_none() {
+                return Err(ContractError::new(
+                    "hydraulic diagnostics require a started run",
+                ));
+            }
+            summary.validate()?;
+        }
 
         validate_paths(self.inputs.iter().map(|input| &input.path))?;
         validate_paths(self.artefacts.iter().map(|artefact| &artefact.path))?;
@@ -243,6 +288,7 @@ impl RunManifest {
     pub fn matches_replay(&self, replay: &Self) -> bool {
         let Self {
             schema_version,
+            model,
             run_id: _,
             state,
             timestamps: _,
@@ -251,17 +297,22 @@ impl RunManifest {
             engine,
             resources,
             exit_code,
+            diagnostics,
+            resumed_from,
             warnings,
             artefacts,
         } = self;
 
-        *schema_version == replay.schema_version
+        *model == replay.model
+            && *schema_version == replay.schema_version
             && *state == replay.state
             && *resolved_study_sha256 == replay.resolved_study_sha256
             && *inputs == replay.inputs
             && *engine == replay.engine
             && *resources == replay.resources
             && *exit_code == replay.exit_code
+            && *diagnostics == replay.diagnostics
+            && *resumed_from == replay.resumed_from
             && *warnings == replay.warnings
             && *artefacts == replay.artefacts
     }

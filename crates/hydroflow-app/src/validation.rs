@@ -35,6 +35,18 @@ pub fn validate_study(input: &[u8]) -> Result<Study> {
     Ok(study)
 }
 
+/// Keep the public adapters on their advertised synthetic contract until
+/// they can label, resume and explain hydraulic runs consistently.
+pub fn validate_public_study(input: &[u8]) -> Result<Study> {
+    let study = validate_study(input)?;
+    if study.model != hydroflow_model::study::Model::Dummy {
+        return Err(Error::invalid(
+            "This interface accepts only the dummy model. Hydraulic execution is under verification.",
+        ));
+    }
+    Ok(study)
+}
+
 struct Unique;
 
 impl<'de> Deserialize<'de> for Unique {
@@ -123,6 +135,24 @@ mod tests {
             let bad = DUMMY.replacen(old, new, 1);
             let error = validate_study(bad.as_bytes()).unwrap_err().to_string();
             assert!(error.contains("Correct") && error.contains(hint), "{error}");
+        }
+    }
+
+    #[test]
+    fn public_inputs_never_label_hydraulic_output_as_synthetic() {
+        let study = include_bytes!("../../hydroflow-model/examples/hydraulic.json");
+        validate_study(study).unwrap();
+        assert!(
+            validate_public_study(study)
+                .unwrap_err()
+                .to_string()
+                .contains("dummy")
+        );
+        for op in [
+            crate::operations::Operation::Validate,
+            crate::operations::Operation::Launch,
+        ] {
+            assert_eq!(op.input_schema()["$defs"]["Model"]["const"], "dummy");
         }
     }
 

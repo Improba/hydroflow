@@ -41,6 +41,7 @@ fn dummy() -> Study {
             },
         },
         conditions: Conditions {
+            initial: None,
             start_time_utc: Timestamp::new("2026-01-01T00:00:00Z").unwrap(),
             duration_s: Count::new(12).unwrap(),
             boundaries: [
@@ -58,7 +59,7 @@ fn dummy() -> Study {
             })
             .collect(),
         },
-        numerics: Numerics {
+        numerics: Numerics::Dummy {
             time_step_s: Count::new(3).unwrap(),
             warning: DummyWarning::AtStep {
                 step: Count::new(2).unwrap(),
@@ -287,7 +288,10 @@ fn cancellation_stops_only_at_boundaries_and_keeps_due_events() {
 #[test]
 fn disabled_warning_stays_silent_and_depth_average_uses_the_declared_order() {
     let mut study = dummy();
-    study.numerics.warning = DummyWarning::Disabled {};
+    let Numerics::Dummy { warning, .. } = &mut study.numerics else {
+        unreachable!();
+    };
+    *warning = DummyWarning::Disabled {};
     study.outputs.fields[0].dimensions = FieldDimensions::HorizontalGrid {
         vertical: VerticalSampling::DepthAverage {},
     };

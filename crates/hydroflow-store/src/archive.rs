@@ -15,7 +15,9 @@ use crate::{
     EVENTS, Error, FIELDS, FieldFrame, FieldReader, INPUTS, MANIFEST, Result, SERIES, STUDY,
     SeriesSample,
     fields::FieldWriter,
-    inventory, records,
+    inventory,
+    payloads::{CHECKPOINT, MAXIMA},
+    records,
     staging::{Staging, require_absent, sync_directory},
 };
 
@@ -119,6 +121,58 @@ impl ArchiveWriter {
         self.record_write(result)
     }
 
+    /// Atomically replaces the latest checkpoint in the staging directory.
+    /// Only an interrupted run publishes the checkpoint.
+    pub fn write_checkpoint(&mut self, bytes: &[u8]) -> Result<()> {
+        let result = CHECKPOINT.write(self.staging.path(), bytes);
+        self.record_write(result)
+    }
+
+    /// Writes the diagnostic maxima payload in the staging directory.
+    pub fn write_maxima(&mut self, bytes: &[u8]) -> Result<()> {
+        let result = MAXIMA.write(self.staging.path(), bytes);
+        self.record_write(result)
+    }
+
+    /// Copies the exact verified field and series prefix into a fresh output stream.
+    /// The resolved study and field precision must match.
+    pub fn copy_prefix(&mut self, parent: &RunArchive) -> Result<()> {
+        if self.study_hash != parent.manifest.resolved_study_sha256
+            || self.precision != parent.manifest.engine.precision
+        {
+            return Err(Error::invalid(
+                "prefix copy requires an identical resolved study and field precision",
+            ));
+        }
+        if self.fields.is_some()
+            || self.series.metadata()?.len() != records::SERIES_HEADER.len() as u64
+        {
+            return Err(Error::invalid(
+                "prefix copy requires empty field and series outputs",
+            ));
+        }
+
+        let series = parent.read_artefact(SERIES)?;
+        let rows = records::series_rows(&series)?;
+        let result = self.write_prefix(parent.fields.as_ref(), rows);
+        self.failed_write |= result.is_err();
+        result
+    }
+
+    fn write_prefix(&mut self, source: Option<&FieldReader>, rows: &[u8]) -> Result<()> {
+        if let Some(source) = source {
+            let mut fields = FieldWriter::new(
+                &self.staging.path().join(FIELDS),
+                &self.study,
+                self.precision,
+            )?;
+            fields.copy_prefix(source)?;
+            self.fields = Some(fields);
+        }
+        self.series.write_all(rows)?;
+        Ok(())
+    }
+
     /// Copies an input into the archive. `path` is relative to the run directory
     /// and must be under `inputs/`. The same path cannot be written twice.
     pub fn add_input(&mut self, path: &RelativePath, mut source: impl Read) -> Result<()> {
@@ -147,6 +201,11 @@ impl ArchiveWriter {
         if self.failed_write {
             return Err(Error::invalid("an archive write failed before publication"));
         }
+        if manifest.model != self.study.model {
+            return Err(Error::invalid(
+                "manifest model differs from the writer study",
+            ));
+        }
         if manifest.run_id != self.run_id || manifest.engine.precision != self.precision {
             return Err(Error::invalid(
                 "manifest run ID or engine precision differs from the writer",
@@ -171,6 +230,9 @@ impl ArchiveWriter {
         let complete = manifest.state == RunState::Completed;
         if let Some(fields) = fields {
             fields.finish(complete)?;
+        }
+        if manifest.state != RunState::Interrupted {
+            CHECKPOINT.discard(staging.path())?;
         }
 
         manifest.resolved_study_sha256 = study_hash;
@@ -252,6 +314,14 @@ impl RunArchive {
         let actual = inventory::collect(&path, false)?;
         inventory::verify(&manifest.artefacts, &actual)?;
         check_study_hash(&manifest)?;
+        let checkpoint = CHECKPOINT.path();
+        if manifest.state != RunState::Interrupted
+            && actual.iter().any(|entry| entry.path.as_str() == checkpoint)
+        {
+            return Err(Error::invalid(
+                "only interrupted runs can contain a checkpoint",
+            ));
+        }
         if manifest.inputs != inventory::inputs(&actual) {
             return Err(Error::invalid(
                 "manifest input inventory differs from archived files",
@@ -268,6 +338,11 @@ impl RunArchive {
         }
         let study: Study = serde_json::from_slice(&study_bytes)?;
         study.validate()?;
+        if manifest.model != study.model {
+            return Err(Error::invalid(
+                "manifest model differs from the resolved study",
+            ));
+        }
         let fields = open_fields(&path, &study, &manifest)?;
         let archive = Self {
             path,
@@ -304,6 +379,16 @@ impl RunArchive {
         records::decode_series(&self.read_artefact(SERIES)?)
     }
 
+    /// Reads the latest checkpoint, checking its current bytes against the manifest.
+    pub fn read_checkpoint(&self) -> Result<Vec<u8>> {
+        self.read_artefact(&CHECKPOINT.path())
+    }
+
+    /// Reads the diagnostic maxima payload, checking its current bytes against the manifest.
+    pub fn read_maxima(&self) -> Result<Vec<u8>> {
+        self.read_artefact(&MAXIMA.path())
+    }
+
     pub fn read_input(&self, path: &RelativePath) -> Result<Vec<u8>> {
         if !inventory::under(path, INPUTS) {
             return Err(Error::invalid("input paths must start with inputs/"));
@@ -318,11 +403,18 @@ impl RunArchive {
             .map_err(|_| Error::invalid(format!("unlisted archive artefact {name}")))?;
         let path = self.path.join(name);
         inventory::check_file_under(&self.path, &path)?;
-        let bytes = fs::read(path)?;
+        let file = File::open(path)?;
         let expected = &artefacts[index];
-        if bytes.len() as u64 != expected.size_bytes.get()
-            || inventory::digest(&bytes) != expected.sha256
-        {
+        let size = expected.size_bytes.get();
+        let metadata = file.metadata()?;
+        if !metadata.is_file() || metadata.len() != size {
+            return Err(Error::invalid(format!(
+                "artefact integrity check failed for {name}"
+            )));
+        }
+        let mut bytes = Vec::new();
+        file.take(size + 1).read_to_end(&mut bytes)?;
+        if bytes.len() as u64 != size || inventory::digest(&bytes) != expected.sha256 {
             return Err(Error::invalid(format!(
                 "artefact integrity check failed for {name}"
             )));

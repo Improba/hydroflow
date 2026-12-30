@@ -46,8 +46,7 @@ fn study() -> Study {
 fn archive(path: &Path, id: &str, study: &Study, value: impl Fn(u32, usize) -> f64) -> RunArchive {
     let run_id = RunId::new(id).unwrap();
     let mut writer = ArchiveWriter::new(path, run_id.clone(), study, FloatPrecision::F64).unwrap();
-    for step in (0..=study.step_count()).step_by(study.outputs.every_steps.get() as usize) {
-        let elapsed_s = step * study.numerics.time_step_s.get();
+    for elapsed_s in (0..=study.conditions.duration_s.get()).step_by(study.period_s() as usize) {
         let data: Vec<Vec<f64>> = study
             .outputs
             .fields

@@ -51,26 +51,34 @@ pub(super) fn write(path: &Path, values: &[f64], precision: FloatPrecision) -> R
     Ok(())
 }
 
-pub(super) fn read(
-    path: &Path,
-    size: u64,
-    digest: &Sha256,
-    cells: usize,
-    precision: FloatPrecision,
-) -> Result<Vec<f64>> {
+pub(super) fn read(path: &Path, size: u64, digest: &Sha256) -> Result<Vec<u8>> {
+    let file = File::open(path)?;
+    let metadata = file.metadata()?;
+    if !metadata.is_file() || metadata.len() != size {
+        return Err(Error::invalid(format!(
+            "field chunk {} differs from its manifest entry",
+            path.display()
+        )));
+    }
     let mut compressed = Vec::new();
-    File::open(path)?
-        .take(size + 1)
-        .read_to_end(&mut compressed)?;
+    file.take(size + 1).read_to_end(&mut compressed)?;
     if compressed.len() as u64 != size || inventory::digest(&compressed) != *digest {
         return Err(Error::invalid(format!(
             "field chunk {} differs from its manifest entry",
             path.display()
         )));
     }
+    Ok(compressed)
+}
 
+pub(super) fn decode(
+    path: &Path,
+    compressed: &[u8],
+    cells: usize,
+    precision: FloatPrecision,
+) -> Result<Vec<f64>> {
     let expected_bytes = cells * sample_bytes(precision);
-    let mut decoder = GzDecoder::new(compressed.as_slice());
+    let mut decoder = GzDecoder::new(compressed);
     let mut raw = Vec::with_capacity(expected_bytes);
     decoder
         .by_ref()

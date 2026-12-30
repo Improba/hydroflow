@@ -44,8 +44,133 @@
         "easting_northing"
       ]
     },
+    "Boundary": {
+      "description": "Boundary condition for one side of the grid.",
+      "oneOf": [
+        {
+          "description": "Mirror wall.",
+          "type": "string",
+          "const": "wall"
+        },
+        {
+          "description": "Free outflow with constant extrapolation of the interior state.",
+          "type": "string",
+          "const": "outflow"
+        },
+        {
+          "description": "Subcritical prescribed free-surface elevation in metres.",
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "object",
+              "properties": {
+                "stage_m": {
+                  "$ref": "#/$defs/Signal"
+                },
+                "tangent_m_s": {
+                  "$ref": "#/$defs/Signal",
+                  "default": {
+                    "constant": 0.0
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "stage_m"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "level"
+          ]
+        },
+        {
+          "description": "Subcritical inflow with positive discharge per unit width in m²/s.",
+          "type": "object",
+          "properties": {
+            "discharge": {
+              "type": "object",
+              "properties": {
+                "inflow_m2_s": {
+                  "$ref": "#/$defs/Signal"
+                },
+                "tangent_m_s": {
+                  "$ref": "#/$defs/Signal",
+                  "default": {
+                    "constant": 0.0
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "inflow_m2_s"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "discharge"
+          ]
+        },
+        {
+          "description": "Supercritical inflow with prescribed depth and discharge per unit width.",
+          "type": "object",
+          "properties": {
+            "supercritical_inflow": {
+              "type": "object",
+              "properties": {
+                "depth_m": {
+                  "$ref": "#/$defs/Signal"
+                },
+                "inflow_m2_s": {
+                  "$ref": "#/$defs/Signal"
+                },
+                "tangent_m_s": {
+                  "$ref": "#/$defs/Signal",
+                  "default": {
+                    "constant": 0.0
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "depth_m",
+                "inflow_m2_s"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "supercritical_inflow"
+          ]
+        },
+        {
+          "description": "Couple to the opposite side and add the given offset to its bed elevation.",
+          "type": "object",
+          "properties": {
+            "periodic": {
+              "type": "object",
+              "properties": {
+                "bed_offset_m": {
+                  "$ref": "#/$defs/Finite"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "bed_offset_m"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "periodic"
+          ]
+        }
+      ]
+    },
     "BoundaryCondition": {
-      "description": "Boundary metadata for the dummy model.",
+      "description": "Boundary metadata or hydraulic condition for a segment.",
       "oneOf": [
         {
           "type": "object",
@@ -71,6 +196,23 @@
           "additionalProperties": false,
           "required": [
             "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "hydraulic"
+            },
+            "value": {
+              "$ref": "#/$defs/Boundary"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
           ]
         }
       ]
@@ -112,6 +254,10 @@
         },
         "duration_s": {
           "$ref": "#/$defs/Count"
+        },
+        "initial": {
+          "description": "Initial water state for the hydraulic model.",
+          "$ref": "#/$defs/InitialWater"
         },
         "start_time_utc": {
           "$ref": "#/$defs/Timestamp"
@@ -244,13 +390,17 @@
       "enum": [
         "dummy_signal",
         "dummy_east_component",
-        "dummy_north_component"
+        "dummy_north_component",
+        "depth",
+        "velocity_east",
+        "velocity_north"
       ]
     },
     "FieldUnit": {
       "type": "string",
       "enum": [
         "1",
+        "m",
         "m/s"
       ]
     },
@@ -318,11 +468,96 @@
       "maximum": 4294967295,
       "minimum": 0
     },
+    "InitialWater": {
+      "type": "object",
+      "properties": {
+        "depth_m": {
+          "description": "Cell depths in metres.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "maximum": 1.7976931348623157e+308,
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        "qx_m2_s": {
+          "description": "Discharge per unit width in m²/s, positive eastward.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finite"
+          },
+          "minItems": 1
+        },
+        "qy_m2_s": {
+          "description": "Discharge per unit width in m²/s, positive northward.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finite"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "depth_m",
+        "qx_m2_s",
+        "qy_m2_s"
+      ]
+    },
+    "Interpolation": {
+      "description": "Interpolation between time series knots. Both modes hold the final value.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "linear"
+          ]
+        },
+        {
+          "description": "Right-continuous hold of the most recent sample.",
+          "type": "string",
+          "const": "hold"
+        }
+      ]
+    },
     "Label": {
       "type": "string",
       "maxLength": 160,
       "minLength": 1,
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f])(?=[\\s\\S]*\\S)"
+    },
+    "Manning": {
+      "description": "Time-independent Manning roughness by cell.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "Roughness used by cells with zone ID zero.",
+          "$ref": "#/$defs/Roughness"
+        },
+        "zone_ids": {
+          "description": "One zone ID per cell in the same row-major order as the bed. Both arrays may be empty for uniform roughness.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
+          }
+        },
+        "zones": {
+          "description": "Zone overrides ordered by ID starting at one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Roughness"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "default",
+        "zones",
+        "zone_ids"
+      ]
     },
     "MissingData": {
       "oneOf": [
@@ -339,24 +574,67 @@
           "description": "Deterministic synthetic values for testing the execution chain.",
           "type": "string",
           "const": "dummy"
+        },
+        {
+          "description": "Two-dimensional depth-averaged shallow-water flow.",
+          "type": "string",
+          "const": "swe_2d"
         }
       ]
     },
     "Numerics": {
-      "type": "object",
-      "properties": {
-        "time_step_s": {
-          "description": "Fixed length of one dummy time step in whole seconds.",
-          "$ref": "#/$defs/Count"
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "time_step_s": {
+              "description": "Fixed length of one dummy time step in whole seconds.",
+              "$ref": "#/$defs/Count"
+            },
+            "warning": {
+              "$ref": "#/$defs/DummyWarning"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "time_step_s",
+            "warning"
+          ]
         },
-        "warning": {
-          "$ref": "#/$defs/DummyWarning"
+        {
+          "type": "object",
+          "properties": {
+            "cfl": {
+              "type": "number",
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0
+            },
+            "dry_depth": {
+              "$ref": "#/$defs/Positive"
+            },
+            "gravity": {
+              "$ref": "#/$defs/Positive"
+            },
+            "manning": {
+              "$ref": "#/$defs/Manning"
+            },
+            "max_runtime_ms": {
+              "description": "Maximum integration time in milliseconds per invocation.",
+              "$ref": "#/$defs/Count"
+            },
+            "threads": {
+              "type": "integer",
+              "const": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "gravity",
+            "cfl",
+            "dry_depth",
+            "threads"
+          ]
         }
-      },
-      "additionalProperties": false,
-      "required": [
-        "time_step_s",
-        "warning"
       ]
     },
     "OriginCorner": {
@@ -390,7 +668,7 @@
       "type": "object",
       "properties": {
         "every_steps": {
-          "description": "Store the initial state, then every N steps through the final state.",
+          "description": "Store initial and final states with a regular interval in dummy steps or hydraulic seconds.",
           "$ref": "#/$defs/Count"
         },
         "fields": {
@@ -430,11 +708,99 @@
         "epsg"
       ]
     },
+    "Roughness": {
+      "description": "A Manning coefficient with its provenance.",
+      "type": "object",
+      "properties": {
+        "n": {
+          "description": "Finite, nonnegative Manning coefficient in seconds per cube root of metre.",
+          "type": "number",
+          "maximum": 1.7976931348623157e+308,
+          "minimum": 0
+        },
+        "source": {
+          "description": "Citation or documented assumption supporting the coefficient.",
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "source"
+      ]
+    },
     "RowOrder": {
       "type": "string",
       "enum": [
         "north_to_south",
         "south_to_north"
+      ]
+    },
+    "Sample": {
+      "description": "One time series knot.",
+      "type": "object",
+      "properties": {
+        "time_s": {
+          "type": "number",
+          "maximum": 1.7976931348623157e+308,
+          "minimum": 0
+        },
+        "value": {
+          "$ref": "#/$defs/Finite"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "time_s",
+        "value"
+      ]
+    },
+    "Signal": {
+      "description": "Constant or sampled boundary input in the units of its field.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "constant": {
+              "$ref": "#/$defs/Finite"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "constant"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "series": {
+              "type": "object",
+              "properties": {
+                "interpolation": {
+                  "$ref": "#/$defs/Interpolation"
+                },
+                "samples": {
+                  "description": "Ordered sample times, starting at zero.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Sample"
+                  },
+                  "minItems": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "interpolation",
+                "samples"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "series"
+          ]
+        }
       ]
     },
     "Terrain": {
@@ -448,6 +814,28 @@
             "kind": {
               "type": "string",
               "const": "synthetic_flat"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "elevation_m"
+          ]
+        },
+        {
+          "description": "One bed elevation per cell in the grid's storage order.",
+          "type": "object",
+          "properties": {
+            "elevation_m": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Finite"
+              },
+              "minItems": 1
+            },
+            "kind": {
+              "type": "string",
+              "const": "grid"
             }
           },
           "additionalProperties": false,

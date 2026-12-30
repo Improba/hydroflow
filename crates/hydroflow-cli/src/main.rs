@@ -18,7 +18,7 @@ use hydroflow_app::{
         manifest::{RunId, RunState},
         study::Study,
     },
-    validate_study, verify_2d,
+    validate_public_study, verify_2d,
 };
 use serde::Serialize;
 use signal_hook::{
@@ -135,11 +135,12 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
         (Some("run"), [file]) => run(root, &study(Path::new(file))?),
         (Some("inspect"), [id]) => {
             let id = run_id(id)?;
-            json(&Application::local(root)?.inspect(&id)?)
+            json(&Application::local(root)?.synthetic_only().inspect(&id)?)
         }
         (Some("compare"), [left, right]) => {
             let (left, right) = (run_id(left)?, run_id(right)?);
             let report = Application::local(root)?
+                .synthetic_only()
                 .compare(&left, &right)
                 .map_err(|error| match error {
                     Error::Invalid(_) => Failure::new(CONFLICT, error),
@@ -147,14 +148,14 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
                 })?;
             json(&report)
         }
-        (Some("list"), []) => json(&Application::local(root)?.list()?),
+        (Some("list"), []) => json(&Application::local(root)?.synthetic_only().list()?),
         (Some("events"), [id]) => {
             let id = run_id(id)?;
-            json(&Application::local(root)?.events(&id)?)
+            json(&Application::local(root)?.synthetic_only().events(&id)?)
         }
         (Some("cancel"), [id]) => {
             let id = run_id(id)?;
-            Application::local(root)?.cancel(&id)?;
+            Application::local(root)?.synthetic_only().cancel(&id)?;
             json(&serde_json::json!({ "run_id": id, "cancel_requested": true }))
         }
         _ => Err(Failure::usage()),
@@ -171,12 +172,12 @@ fn run_id(value: &OsStr) -> Result<RunId> {
 fn study(path: &Path) -> Result<Study> {
     let bytes = fs::read(path)
         .map_err(|error| Failure::new(FAILURE, format!("read {}: {error}", path.display())))?;
-    validate_study(&bytes)
+    validate_public_study(&bytes)
         .map_err(|error| Failure::new(INVALID_STUDY, format!("{}: {error}", path.display())))
 }
 
 fn run(root: &Path, study: &Study) -> Result<u8> {
-    let app = Application::local(root)?;
+    let app = Application::local(root)?.synthetic_only();
     let interrupted = Arc::new(AtomicBool::new(false));
     for signal in [SIGINT, SIGTERM] {
         flag::register(signal, Arc::clone(&interrupted))?;

@@ -108,7 +108,7 @@ pub enum Stop {
     Time(#[schemars(with = "Positive")] f64),
 }
 
-fn depths_schema(generator: &mut SchemaGenerator) -> Schema {
+pub(crate) fn depths_schema(generator: &mut SchemaGenerator) -> Schema {
     json_schema!({
         "type": "array", "minItems": 1,
         "items": nonnegative_schema(generator)
@@ -119,7 +119,7 @@ fn nonnegative_schema(_: &mut SchemaGenerator) -> Schema {
     json_schema!({"type": "number", "minimum": 0, "maximum": f64::MAX})
 }
 
-fn cfl_schema(_: &mut SchemaGenerator) -> Schema {
+pub(crate) fn cfl_schema(_: &mut SchemaGenerator) -> Schema {
     json_schema!({"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1})
 }
 

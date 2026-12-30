@@ -12,7 +12,7 @@ use serde_json::Value;
 
 use crate::{
     Application, Comparison, Error, LaunchPolicy, Result, RunEvent, SYNTHETIC_LABEL, decode_json,
-    validate_study,
+    validate_public_study,
 };
 
 macro_rules! operations {
@@ -45,7 +45,11 @@ macro_rules! operations {
             }
 
             pub fn input_schema(self) -> Value {
-                match self { $(Self::$variant => input_schema::<$input>()),+ }
+                let mut schema = match self { $(Self::$variant => input_schema::<$input>()),+ };
+                if matches!(self, Self::Validate | Self::Launch) {
+                    schema["$defs"]["Model"] = serde_json::json!({"type":"string","const":"dummy"});
+                }
+                schema
             }
 
             pub fn output_schema(self) -> Value {
@@ -54,6 +58,7 @@ macro_rules! operations {
 
             /// Dispatch a JSON operation directly from the original argument bytes.
             pub fn invoke(self, app: &Application, bytes: &[u8], policy: LaunchPolicy) -> Result<Value> {
+                let app = &app.synthetic_only();
                 match self {
                     $(Self::$variant => operations!(@invoke app, bytes, policy, $input, $output
                         $(, $decode, $handler)?)),+
@@ -74,9 +79,9 @@ macro_rules! operations {
 
 operations! {
     Validate "validate" "POST" "/api/v1/studies/validate" "Validate a synthetic study and return its resolved digest.",
-    Study => ValidatedStudy, validate_study, validate;
+    Study => ValidatedStudy, validate_public_study, validate;
     Launch "launch" "POST" "/api/v1/runs" "Start a synthetic run and return its ID immediately.",
-    Study => LaunchedRun, validate_study, launch;
+    Study => LaunchedRun, validate_public_study, launch;
     List "list" "POST" "/api/v1/runs/list" "List synthetic run summaries, optionally filtered by state.",
     ListInput => RunList, decode_json, list;
     Inspect "inspect" "GET" "/api/v1/runs/{run_id}" "Inspect a run manifest with artefact references and digests.",
@@ -269,6 +274,7 @@ fn require_object(bytes: &[u8]) -> Result<()> {
 fn summarize_runs(runs: &[RunManifest], input: ListInput) -> RunList {
     let runs = runs
         .iter()
+        .filter(|run| run.model == hydroflow_model::study::Model::Dummy)
         .filter(|run| input.state.is_none_or(|state| run.state == state))
         .map(|run| RunSummary {
             run_id: run.run_id.clone(),

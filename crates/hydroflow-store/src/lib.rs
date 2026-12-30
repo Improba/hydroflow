@@ -3,6 +3,7 @@
 mod archive;
 mod fields;
 mod inventory;
+mod payloads;
 mod records;
 mod staging;
 

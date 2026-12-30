@@ -2,14 +2,15 @@
 
 A study describes what to run. A manifest records what happened. Both files
 are UTF-8 JSON. D0 uses a deterministic dummy model throughout. Its numbers
-have no hydraulic interpretation. D1 adds a separate [hydraulic verification input](hydraulic-study.md).
+have no hydraulic interpretation. D1 adds [hydraulic execution and restart](resume.md),
+[diagnostics](diagnostics.md) and a separate [hydraulic verification input](hydraulic-study.md).
 
 | Contract | Example | Generated schema |
 |---|---|---|
 | Study v1 | [Small synthetic grid](../../crates/hydroflow-model/examples/dummy.json) | [Study](study.schema.json) |
 | Run v1 | [Format fixture with illustrative digests](../../crates/hydroflow-model/examples/manifest.json) | [Manifest](manifest.schema.json) |
 
-## Study
+## Synthetic study
 
 The example has four columns and three rows. Four one-second updates
 produce output at 0, 2 and 4 seconds. The artificial warning at step two

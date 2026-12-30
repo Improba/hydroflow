@@ -59,18 +59,19 @@ pub(crate) fn encode_sample(sample: &SeriesSample) -> Result<Vec<u8>> {
 }
 
 pub(crate) fn decode_series(bytes: &[u8]) -> Result<Vec<SeriesSample>> {
-    let Some(rows) = bytes.strip_prefix(SERIES_HEADER.as_bytes()) else {
-        return Err(Error::invalid(
-            "series.csv has an invalid or missing header",
-        ));
-    };
-    lines(rows)?
+    lines(series_rows(bytes)?)?
         .enumerate()
         .map(|(index, line)| {
             decode_sample(line)
                 .map_err(|error| Error::invalid(format!("series.csv line {}: {error}", index + 2)))
         })
         .collect()
+}
+
+pub(crate) fn series_rows(bytes: &[u8]) -> Result<&[u8]> {
+    bytes
+        .strip_prefix(SERIES_HEADER.as_bytes())
+        .ok_or_else(|| Error::invalid("series.csv has an invalid or missing header"))
 }
 
 fn decode_sample(line: &str) -> Result<SeriesSample> {

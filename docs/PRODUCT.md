@@ -3,8 +3,8 @@
 This document defines HydroFlow. It lists every feature, whether delivered or prospective, and records its status. It is the authoritative product reference. `README.md` explains the project's purpose and audience, `AGENTS.md` sets repository contribution rules, and the rest of `docs/` provides detail.
 
 - **Location** `docs/PRODUCT.md`.
-- **Last updated** 29 December 2026, with D0 closeout, D1 entry and the React frontend decision.
-- **Product state** The local CLI, API and MCP tools run synthetic studies. The demonstration cannot predict flooding. Hydraulic validation and production screens are still ahead.
+- **Last updated** 30 December 2026, during D1 hydraulic verification.
+- **Product state** The local CLI, API and MCP launch synthetic studies. The [hydraulic solver](science/models/shallow-water-2d.md) and [restart path](contracts/resume.md) are under verification. The demonstration cannot predict flooding.
 - **Name** HydroFlow is a working name to verify before any external demonstration.
 
 **Order of precedence.** This document takes precedence over the architecture decisions (`docs/architecture/adr/`), which take precedence over the phase plan (`docs/plans/`). Resolve any conflict in the lower-ranking document. The original design documents have been superseded and remain outside the repository.
@@ -174,14 +174,14 @@ The 2D model simulates water over terrain assuming hydrostatic pressure. Vertica
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-2D-001 | Simulate water depth and depth-averaged velocity over time, including wetting and drying (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Required cases pass for steady states, positivity, conservation, and convergence | `docs/science/models/` |
-| F-2D-002 | Set the initial state and inlet and outlet boundary conditions, with prescribed discharge or level that can be constant or time-varying (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Uniform flow and river boundary condition cases | `docs/science/models/` |
-| F-2D-003 | Set bed friction by zone, with a visible default and its source (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Friction cases, including thin-sheet flow on a steep slope | `docs/science/models/` |
+| F-2D-001 | Simulate water depth and depth-averaged velocity over time, including wetting and drying (interface in D2). | in progress | D1 | Interface, CLI, API, MCP | Required cases pass for steady states, positivity, conservation, and convergence | `docs/science/models/` |
+| F-2D-002 | Set the initial state and inlet and outlet boundary conditions, with prescribed discharge or level that can be constant or time-varying (interface in D2). | in progress | D1 | Interface, CLI, API, MCP | Uniform flow and river boundary condition cases | `docs/science/models/` |
+| F-2D-003 | Set bed friction by zone, with a visible default and its source (interface in D2). | in progress | D1 | Interface, CLI, API, MCP | Friction cases, including thin-sheet flow on a steep slope | `docs/science/models/` |
 | F-2D-004 | Request higher accuracy using a second-order scheme if an error-versus-cost trial supports it. | under consideration | D1 | CLI, API, MCP |  |  |
 | F-2D-005 | Represent weirs, gates, and bridges using hydraulic laws. | under consideration | D5 | Interface, CLI |  |  |
 | F-2D-006 | Run a finer local area in the same study using nested blocks driven by the overall simulation, with a transfer balance. | under consideration | D3 | Interface, CLI |  |  |
 | F-2D-007 | Use an unstructured or adaptive mesh. | under consideration | unscheduled | Interface, CLI |  |  |
-| F-2D-008 | Simulate a long wave from a dam break, flash flood, or tsunami inundation, including its front, arrival time, and peak depth (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Wet-bed and dry-bed dam-break cases pass. Retain a qualified transient measurement comparison regardless of outcome | `docs/science/models/` |
+| F-2D-008 | Simulate a long wave from a dam break, flash flood, or tsunami inundation, including its front, arrival time, and peak depth (interface in D2). | in progress | D1 | Interface, CLI, API, MCP | Wet-bed and dry-bed dam-break cases pass. Retain a qualified transient measurement comparison regardless of outcome | `docs/science/models/` |
 
 ### 4.3. 1D model and nesting
 
@@ -214,8 +214,8 @@ The multilayer model extends 2D to short waves (D4a). Local 3D covers breaking w
 |---|---|---|---|---|---|---|
 | F-EXE-001 | Start a run on your machine, track its actual progress and warnings, and retrieve your run list (interface in D2). | delivered | D0 | Interface, CLI, API, MCP | [CLI](../crates/hydroflow-cli/tests/workflow.rs), [API](../crates/hydroflow-server/tests/http.rs) and [MCP](../validation/reports/gates/d0/mcp/trace.json) | [Shared operations](architecture/execution.md) |
 | F-EXE-002 | Cancel an active run. Every run has an unambiguous state: queued, running, completed, failed, cancelled, or interrupted (interface in D2). | delivered | D0 | Interface, CLI, API, MCP | [Process and signal tests](../crates/hydroflow-app/tests/lifecycle.rs) and [CLI cancellation](../crates/hydroflow-cli/tests/workflow.rs) | [Shared operations](architecture/execution.md) |
-| F-EXE-003 | Resume an interrupted run from its latest checkpoint. | planned | D1 | CLI, API, MCP | Test that a resumed run yields the same fields as an uninterrupted run | `docs/plans/d1.md` |
-| F-EXE-004 | Set compute resources for a run, including core count and maximum runtime (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Test that results match from one to N cores | `docs/plans/d1.md` |
+| F-EXE-003 | Resume an interrupted run from its latest checkpoint. | in progress | D1 | CLI, API, MCP | Test that a resumed run yields the same fields as an uninterrupted run | `docs/plans/d1.md` |
+| F-EXE-004 | Set compute resources for a run, including core count and maximum runtime (interface in D2). | in progress | D1 | Interface, CLI, API, MCP | Test that results match from one to N cores | `docs/plans/d1.md` |
 | F-EXE-005 | Before running, estimate the number of cells and time steps, runtime, memory usage, and result size. | planned | D2 | Interface, CLI, API, MCP | Compare estimates with actual runs on the examples | `docs/plans/d2.md` |
 | F-EXE-006 | Run a campaign of independent simulations on your machine and retrieve comparable results with runtime and cost for each run. | under consideration | C1 | CLI, API, MCP |  |  |
 | F-EXE-007 | Submit a campaign to a cluster using a batch generated by the CLI for the site's scheduler, then monitor, cancel, collect, and verify runs. | under consideration | C1 | CLI |  |  |
@@ -300,7 +300,7 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 |---|---|---|---|---|---|---|
 | F-QUA-001 | Retrieve an immutable, self-contained record for each run, with the exact study, engine version, data hashes, options, resources used, warnings, and final state. | delivered | D0 | CLI, API, MCP | [Copied archive replay](../validation/reports/gates/d0/logiciel.md), [CLI](../crates/hydroflow-cli/tests/workflow.rs), [API](../crates/hydroflow-server/tests/http.rs) and [MCP](../validation/reports/gates/d0/mcp/trace.json) | [Study and run contracts](contracts/README.md) |
 | F-QUA-002 | Rerun a study and obtain identical results through the CLI and API (D0) and at any core count (D1). Differences between CPU and GPU stay within a declared tolerance. | delivered | D0 | CLI, API, MCP | [CLI/API parity and archive replay](../validation/reports/gates/d0/logiciel.md) and [MCP equivalence](../validation/reports/gates/d0/mcp/trace.json). Core counts follow in D1 | [Software checks](testing.md#software-verification) |
-| F-QUA-003 | Read run diagnostics for volume balance, preservation of depth positivity, time steps, and explained warnings (interface in D2). | planned | D1 | Interface, CLI, API, MCP | Diagnostics cross-checked against the validation cases | `docs/science/models/` |
+| F-QUA-003 | Read run diagnostics for volume balance, preservation of depth positivity, time steps, and explained warnings (interface in D2). | in progress | D1 | Interface, CLI, API, MCP | Diagnostics cross-checked against the validation cases | `docs/science/models/` |
 | F-QUA-004 | Read each model sheet for equations, assumptions, domain of validity, and known limitations (interface in D2). | planned | D1 | Interface, CLI, MCP | Model sheet verified independently of its author | `docs/science/models/` |
 | F-QUA-005 | Inspect the validation matrix and report for what each case demonstrates, whether it passed, retained failures, and how verification was performed (interface in D2). | planned | D1 | Interface, CLI, MCP | Matrix generated from the cases and versioned report | `docs/science/validation.md` |
 | F-QUA-006 | Identify partial, unconverged, or failed results on every surface, with clear labels and a distinct presentation from valid results. | planned | D2 | Interface, CLI, API, MCP | End-to-end test on an interrupted run | `docs/design/` |

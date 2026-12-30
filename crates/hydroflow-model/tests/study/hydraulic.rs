@@ -1,0 +1,277 @@
+use hydroflow_model::{
+    hydraulic::{Boundaries, Boundary, Signal, Stop},
+    study::{Model, Study},
+};
+use serde_json::{Value, json};
+
+const EXAMPLE: &str = include_str!("../../examples/hydraulic.json");
+
+fn document() -> Value {
+    serde_json::from_str(EXAMPLE).unwrap()
+}
+
+fn reject(document: Value, problem: &str) {
+    let study: Study = serde_json::from_value(document).unwrap();
+    let error = study.validate().unwrap_err().to_string();
+    assert!(error.contains(problem), "expected {problem} in {error}");
+}
+
+#[test]
+fn hydraulic_example_round_trips_with_explicit_units_and_schedule() {
+    let example: Study = serde_json::from_str(EXAMPLE).unwrap();
+    example.validate().unwrap();
+    assert_eq!(example.model, Model::Swe2d);
+    assert_eq!(example.step_count(), 4);
+    assert_eq!(example.period_s(), 2);
+    assert_eq!(example.runtime_ms(), None);
+    assert_eq!(serde_json::to_value(&example).unwrap(), document());
+    let dummy: Study = serde_json::from_str(super::DUMMY).unwrap();
+    assert_eq!(dummy.period_s(), 2);
+    assert_eq!(dummy.runtime_ms(), None);
+    assert!(dummy.hydraulic_study().is_err());
+}
+
+#[test]
+fn hydraulic_conversion_flips_all_rows_and_preserves_north_positive_discharge() {
+    let mut source = document();
+    source["conditions"]["initial"]["qx_m2_s"] = json!([1.0, 2.0, 3.0, -4.0, -5.0, -6.0]);
+    source["conditions"]["initial"]["qy_m2_s"] = json!([-1.0, -2.0, -3.0, 4.0, 5.0, 6.0]);
+    source["numerics"]["max_runtime_ms"] = json!(15);
+    source["conditions"]["boundaries"][0]["condition"] = json!({
+        "kind": "hydraulic", "value": {"level": {"stage_m": {"constant": 1.0}}}
+    });
+    source["conditions"]["boundaries"][1]["condition"] =
+        json!({"kind": "hydraulic", "value": "outflow"});
+
+    let study: Study = serde_json::from_value(source).unwrap();
+    assert_eq!(study.runtime_ms(), Some(15));
+    let input = study.hydraulic_study().unwrap();
+    assert_eq!((input.nx, input.ny), (3, 2));
+    assert_eq!((input.dx, input.dy), (5.0, 3.0));
+    assert_eq!(input.bed, [0.05, 0.1, 0.4, 0.0, 0.2, 0.3]);
+    assert_eq!(input.h, [0.95, 0.9, 0.6, 1.0, 0.8, 0.7]);
+    assert_eq!(input.qx, [-4.0, -5.0, -6.0, 1.0, 2.0, 3.0]);
+    assert_eq!(input.qy, [4.0, 5.0, 6.0, -1.0, -2.0, -3.0]);
+    assert_eq!(input.manning.unwrap().zone_ids, [0, 0, 1, 0, 0, 0]);
+    assert_eq!(input.stop, Stop::Time(4.0));
+    assert_eq!(
+        input.boundaries,
+        Some(Boundaries {
+            north: Boundary::Level {
+                stage_m: Signal::Constant(1.0),
+                tangent_m_s: Signal::Constant(0.0)
+            },
+            east: Boundary::Outflow,
+            ..Boundaries::default()
+        })
+    );
+}
+
+#[test]
+fn optional_study_fields_omit_cleanly_and_reject_explicit_null() {
+    let mut source = document();
+    source["numerics"]
+        .as_object_mut()
+        .unwrap()
+        .remove("manning");
+    let study: Study = serde_json::from_value(source.clone()).unwrap();
+    assert_eq!(study.hydraulic_study().unwrap().manning, None);
+    assert_eq!(serde_json::to_value(study).unwrap(), source);
+
+    for (object, key) in [
+        ("conditions", "initial"),
+        ("numerics", "manning"),
+        ("numerics", "max_runtime_ms"),
+    ] {
+        let mut malformed = source.clone();
+        malformed[object][key] = Value::Null;
+        assert!(
+            serde_json::from_value::<Study>(malformed).is_err(),
+            "{object}.{key}"
+        );
+    }
+    source["conditions"]
+        .as_object_mut()
+        .unwrap()
+        .remove("initial");
+    reject(source, "conditions.initial is required");
+}
+
+#[test]
+fn validates_model_specific_settings_and_outputs() {
+    let dummy: Value = serde_json::from_str(super::DUMMY).unwrap();
+    for (pointer, value, problem) in [
+        (
+            "/numerics",
+            dummy["numerics"].clone(),
+            "requires numerics.gravity",
+        ),
+        ("/numerics/gravity", json!(0.0), "gravity"),
+        ("/numerics/cfl", json!(1.0), "cfl"),
+        ("/numerics/dry_depth", json!(-1.0), "dry_depth"),
+        ("/numerics/threads", json!(2), "numerics.threads must be 1"),
+        (
+            "/domain/terrain",
+            dummy["domain"]["terrain"].clone(),
+            "requires domain.terrain.kind grid",
+        ),
+        (
+            "/outputs/fields/0/name",
+            json!("dummy_signal"),
+            "incompatible with the study model",
+        ),
+        (
+            "/outputs/fields/0/unit",
+            json!("m/s"),
+            "unit must be m for this field",
+        ),
+        (
+            "/outputs/fields/0/dimensions",
+            json!({"kind": "scalar"}),
+            "horizontal grid with depth_average",
+        ),
+    ] {
+        let mut source = document();
+        *source.pointer_mut(pointer).unwrap() = value;
+        reject(source, problem);
+    }
+
+    let mut source = document();
+    source["domain"]["grid"]["row_order"] = json!("south_to_north");
+    source["domain"]["grid"]["origin_corner"] = json!("south_west");
+    reject(source, "requires domain.grid.row_order north_to_south");
+
+    let mut source = dummy;
+    source["conditions"]["initial"] = document()["conditions"]["initial"].clone();
+    reject(
+        source,
+        "conditions.initial is supported only with model swe_2d",
+    );
+}
+
+#[test]
+fn validates_array_lengths_and_depth_in_study_row_order() {
+    for pointer in [
+        "/domain/terrain/elevation_m",
+        "/conditions/initial/depth_m",
+        "/conditions/initial/qx_m2_s",
+        "/conditions/initial/qy_m2_s",
+        "/numerics/manning/zone_ids",
+    ] {
+        let mut source = document();
+        source
+            .pointer_mut(pointer)
+            .unwrap()
+            .as_array_mut()
+            .unwrap()
+            .push(json!(0));
+        reject(
+            source,
+            &format!("{} must have 6 values", pointer[1..].replace('/', ".")),
+        );
+    }
+    let mut source = document();
+    source["conditions"]["initial"]["depth_m"][1] = json!(-0.2);
+    reject(source, "conditions.initial.depth_m[1] must be nonnegative");
+}
+
+#[test]
+fn hydraulic_boundaries_cover_full_edges_and_exclude_dummy_open() {
+    let mut source = document();
+    source["conditions"]["boundaries"][0]["condition"] = json!({"kind": "open"});
+    reject(
+        source,
+        "north edge must specify wall or a hydraulic condition",
+    );
+
+    let mut source = document();
+    let boundaries = source["conditions"]["boundaries"].as_array_mut().unwrap();
+    let mut additional = boundaries[0].clone();
+    additional["start_index"] = json!(1);
+    boundaries[0]["end_index_exclusive"] = json!(1);
+    boundaries.push(additional);
+    reject(source, "requires one full segment per edge");
+
+    let mut source = document();
+    source["conditions"]["boundaries"][0]["condition"] = json!({
+        "kind": "hydraulic", "value": {"periodic": {"bed_offset_m": 0}}
+    });
+    reject(source, "boundaries.south must also be periodic");
+}
+
+#[test]
+fn hydraulic_schedule_limits_cells_and_scheduled_outputs() {
+    for (duration, period, columns, problem) in [
+        (5, 2, 3, "must divide conditions.duration_s"),
+        (100_001, 1, 3, "at most 100000 output intervals"),
+        (4, 2, 120_001, "at most 240000 grid cells"),
+        (
+            500,
+            2,
+            120_000,
+            "at most 24000000 grid cells times output intervals",
+        ),
+    ] {
+        let mut source = document();
+        source["conditions"]["duration_s"] = json!(duration);
+        source["outputs"]["every_steps"] = json!(period);
+        source["domain"]["grid"]["columns"] = json!(columns);
+        reject(source, problem);
+    }
+    let mut source = document();
+    source["conditions"]["duration_s"] = json!(200_000);
+    assert!(
+        serde_json::from_value::<Study>(source)
+            .unwrap()
+            .validate()
+            .is_ok()
+    );
+}
+
+#[test]
+fn hydraulic_serde_rejects_mixed_numerics_and_malformed_fields() {
+    for (object, field, invalid) in [
+        ("numerics", "time_step_s", json!(1)),
+        ("numerics", "threads", json!(1.0)),
+        ("numerics", "max_runtime_ms", json!(0)),
+        ("conditions", "initial", json!({"depth_m": [1.0]})),
+    ] {
+        let mut source = document();
+        source[object][field] = invalid;
+        assert!(
+            serde_json::from_value::<Study>(source).is_err(),
+            "{object}.{field}"
+        );
+    }
+    for invalid in [
+        EXAMPLE.replace("\"threads\": 1", "\"threads\": 1, \"threads\": 1"),
+        EXAMPLE.replace("\"threads\": 1", "\"extra\": 1"),
+        EXAMPLE.replace("\"gravity\": 9.81", "\"gravity\": 1e999"),
+    ] {
+        assert!(serde_json::from_str::<Study>(&invalid).is_err());
+    }
+}
+
+#[test]
+fn schema_exposes_the_hydraulic_wire_types() {
+    let schema = serde_json::to_value(schemars::schema_for!(Study)).unwrap();
+    let definitions = &schema["$defs"];
+    let variants = definitions["Numerics"]["anyOf"].as_array().unwrap();
+    let numerics = variants
+        .iter()
+        .find(|variant| variant["properties"].get("gravity").is_some())
+        .unwrap();
+    assert_eq!(numerics["properties"]["threads"]["const"], 1);
+    assert_eq!(
+        numerics["properties"]["max_runtime_ms"]["$ref"],
+        "#/$defs/Count"
+    );
+    assert_eq!(
+        definitions["InitialWater"]["properties"]["depth_m"]["items"]["minimum"],
+        0
+    );
+    assert_eq!(
+        definitions["Conditions"]["properties"]["initial"]["$ref"],
+        "#/$defs/InitialWater"
+    );
+}

@@ -10,6 +10,9 @@
         "$ref": "#/$defs/RunArtefact"
       }
     },
+    "diagnostics": {
+      "$ref": "#/$defs/HydraulicDiagnostics"
+    },
     "engine": {
       "$ref": "#/$defs/EngineProvenance"
     },
@@ -22,11 +25,18 @@
         "$ref": "#/$defs/RunInput"
       }
     },
+    "model": {
+      "description": "Original v1 archives predate hydraulic execution and always used Dummy.",
+      "$ref": "#/$defs/Model"
+    },
     "resolved_study_sha256": {
       "$ref": "#/$defs/Sha256"
     },
     "resources": {
       "$ref": "#/$defs/RunResources"
+    },
+    "resumed_from": {
+      "$ref": "#/$defs/RunId"
     },
     "run_id": {
       "$ref": "#/$defs/RunId"
@@ -110,6 +120,11 @@
       "maximum": 2147483647,
       "minimum": -2147483648
     },
+    "Finite": {
+      "type": "number",
+      "maximum": 1.7976931348623157e+308,
+      "minimum": -1.7976931348623157e+308
+    },
     "FloatPrecision": {
       "type": "string",
       "enum": [
@@ -123,6 +138,88 @@
       "minLength": 40,
       "pattern": "^[0-9a-f]{40}$"
     },
+    "HydraulicDiagnostics": {
+      "description": "Diagnostics accumulated through the last observed hydraulic state.",
+      "type": "object",
+      "properties": {
+        "affected_volume_fraction": {
+          "$ref": "#/$defs/Finite"
+        },
+        "backflow_m3": {
+          "$ref": "#/$defs/Finite"
+        },
+        "elapsed_s": {
+          "$ref": "#/$defs/Finite"
+        },
+        "final_volume_m3": {
+          "$ref": "#/$defs/Finite"
+        },
+        "inflow_m3": {
+          "$ref": "#/$defs/Finite"
+        },
+        "initial_volume_m3": {
+          "$ref": "#/$defs/Finite"
+        },
+        "max_abs_residual_m3": {
+          "$ref": "#/$defs/Finite"
+        },
+        "max_affected_volume_fraction": {
+          "$ref": "#/$defs/Finite"
+        },
+        "max_residual_scale_m3": {
+          "$ref": "#/$defs/Finite"
+        },
+        "max_residual_step": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "median_dt_s": {
+          "$ref": "#/$defs/Positive"
+        },
+        "min_depth_m": {
+          "$ref": "#/$defs/Finite"
+        },
+        "min_dt_s": {
+          "$ref": "#/$defs/Positive"
+        },
+        "outflow_m3": {
+          "$ref": "#/$defs/Finite"
+        },
+        "relative_residual": {
+          "$ref": "#/$defs/Finite"
+        },
+        "residual_m3": {
+          "$ref": "#/$defs/Finite"
+        },
+        "step_count": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "volume_scale_m3": {
+          "$ref": "#/$defs/Finite"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "elapsed_s",
+        "step_count",
+        "initial_volume_m3",
+        "final_volume_m3",
+        "inflow_m3",
+        "outflow_m3",
+        "backflow_m3",
+        "residual_m3",
+        "volume_scale_m3",
+        "max_abs_residual_m3",
+        "max_residual_step",
+        "max_residual_scale_m3",
+        "min_depth_m",
+        "affected_volume_fraction",
+        "max_affected_volume_fraction"
+      ]
+    },
     "Index": {
       "type": "integer",
       "maximum": 4294967295,
@@ -133,6 +230,25 @@
       "maxLength": 160,
       "minLength": 1,
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f])(?=[\\s\\S]*\\S)"
+    },
+    "Model": {
+      "oneOf": [
+        {
+          "description": "Deterministic synthetic values for testing the execution chain.",
+          "type": "string",
+          "const": "dummy"
+        },
+        {
+          "description": "Two-dimensional depth-averaged shallow-water flow.",
+          "type": "string",
+          "const": "swe_2d"
+        }
+      ]
+    },
+    "Positive": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1.7976931348623157e+308
     },
     "RelativePath": {
       "type": "string",

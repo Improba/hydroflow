@@ -7,7 +7,7 @@ use std::{error::Error, fmt};
 use hydroflow_model::{
     contract::ContractError,
     study::{
-        DummyWarning, FieldDimensions, FieldName, Model, OutputField, Study, Terrain,
+        DummyWarning, FieldDimensions, FieldName, Model, Numerics, OutputField, Study, Terrain,
         VerticalSampling,
     },
 };
@@ -137,23 +137,33 @@ pub fn run_dummy<E>(
     mut is_cancelled: impl FnMut() -> bool,
 ) -> Result<SyntheticOutcome, RunError<E>> {
     study.validate().map_err(RunError::InvalidStudy)?;
-    match study.model {
-        Model::Dummy => {}
-    }
-    let Terrain::SyntheticFlat { elevation_m } = &study.domain.terrain;
+    let (
+        Model::Dummy,
+        Terrain::SyntheticFlat { elevation_m },
+        Numerics::Dummy {
+            time_step_s,
+            warning,
+        },
+    ) = (study.model, &study.domain.terrain, &study.numerics)
+    else {
+        return Err(RunError::InvalidStudy(ContractError::new(
+            "run_dummy requires the dummy model, synthetic flat terrain and dummy numerics",
+        )));
+    };
     let cells = study.domain.grid.cell_count() as usize;
     let mut fields: Vec<_> = study
         .outputs
         .fields
         .iter()
         .map(|field| FieldBuffer::new(field, cells, elevation_m.get()))
-        .collect();
+        .collect::<Result<_, _>>()
+        .map_err(RunError::InvalidStudy)?;
     let mut boundary = SyntheticStep {
         step: 0,
         total_steps: study.step_count(),
         elapsed_s: 0,
     };
-    let time_step_s = study.numerics.time_step_s.get();
+    let time_step_s = time_step_s.get();
     let every_steps = study.outputs.every_steps.get();
 
     fill_fields(&mut fields, boundary.elapsed_s);
@@ -177,7 +187,7 @@ pub fn run_dummy<E>(
         }))
         .map_err(RunError::Consumer)?;
 
-        if let DummyWarning::AtStep { step } = study.numerics.warning
+        if let DummyWarning::AtStep { step } = warning
             && step.get() == boundary.step
         {
             consume(SyntheticEvent::Warning(boundary)).map_err(RunError::Consumer)?;
@@ -201,11 +211,20 @@ struct FieldBuffer<'a> {
 }
 
 impl<'a> FieldBuffer<'a> {
-    fn new(definition: &'a OutputField, cells: usize, terrain_m: Real) -> Self {
+    fn new(
+        definition: &'a OutputField,
+        cells: usize,
+        terrain_m: Real,
+    ) -> Result<Self, ContractError> {
         let field_offset = match definition.name {
             FieldName::DummySignal => 0.0,
             FieldName::DummyEastComponent => 10.0,
             FieldName::DummyNorthComponent => 20.0,
+            FieldName::Depth | FieldName::VelocityEast | FieldName::VelocityNorth => {
+                return Err(ContractError::new(
+                    "run_dummy cannot produce hydraulic fields",
+                ));
+            }
         };
         let (length, sampling_offset) = match &definition.dimensions {
             FieldDimensions::Scalar {} => (1, 0.0),
@@ -218,11 +237,11 @@ impl<'a> FieldBuffer<'a> {
                 (cells, offset)
             }
         };
-        Self {
+        Ok(Self {
             definition,
             offset: terrain_m / 4.0 + (field_offset + sampling_offset),
             values: vec![0.0; length],
-        }
+        })
     }
 }
 

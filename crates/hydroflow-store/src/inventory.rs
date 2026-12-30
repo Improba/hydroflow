@@ -11,7 +11,11 @@ use hydroflow_model::{
 };
 use sha2::{Digest, Sha256 as Hasher};
 
-use crate::{EVENTS, Error, FIELDS, INPUTS, MANIFEST, Result, SERIES, STUDY, staging};
+use crate::{
+    EVENTS, Error, FIELDS, INPUTS, MANIFEST, Result, SERIES, STUDY,
+    payloads::{CHECKPOINT, MAXIMA, Payload},
+    staging,
+};
 
 pub(crate) fn digest(bytes: &[u8]) -> Sha256 {
     digest_hex(Hasher::digest(bytes))
@@ -93,10 +97,23 @@ fn visit(root: &Path, prefix: &str, sync: bool, artefacts: &mut Vec<RunArtefact>
         }
         let file_type = entry.file_type()?;
         if file_type.is_dir() {
-            if prefix.is_empty() && !matches!(name, FIELDS | INPUTS) {
-                return Err(Error::invalid(format!(
-                    "unexpected archive directory {name}"
-                )));
+            if prefix.is_empty() {
+                match name {
+                    name if name == CHECKPOINT.directory => {
+                        artefacts.push(payload_artefact(root, &CHECKPOINT, sync)?);
+                        continue;
+                    }
+                    name if name == MAXIMA.directory => {
+                        artefacts.push(payload_artefact(root, &MAXIMA, sync)?);
+                        continue;
+                    }
+                    FIELDS | INPUTS => (),
+                    _ => {
+                        return Err(Error::invalid(format!(
+                            "unexpected archive directory {name}"
+                        )));
+                    }
+                }
             }
             visit(root, path.as_str(), sync, artefacts)?;
         } else if file_type.is_file() {
@@ -107,7 +124,7 @@ fn visit(root: &Path, prefix: &str, sync: bool, artefacts: &mut Vec<RunArtefact>
                     _ => return Err(Error::invalid(format!("unexpected archive file {name}"))),
                 }
             }
-            artefacts.push(file_artefact(root, path, sync)?);
+            artefacts.push(file_artefact(root, path, sync, None)?);
         } else {
             return Err(Error::invalid(format!(
                 "archive path must be a regular file or directory: {}",
@@ -121,10 +138,42 @@ fn visit(root: &Path, prefix: &str, sync: bool, artefacts: &mut Vec<RunArtefact>
     Ok(())
 }
 
-fn file_artefact(root: &Path, path: RelativePath, sync: bool) -> Result<RunArtefact> {
+fn payload_artefact(root: &Path, payload: &Payload, sync: bool) -> Result<RunArtefact> {
+    let directory = root.join(payload.directory);
+    check_directory(&directory)?;
+    for entry in fs::read_dir(&directory)? {
+        let entry = entry?;
+        if entry.file_name() != payload.name {
+            return Err(Error::invalid(format!(
+                "unexpected archive entry {}",
+                entry.path().display()
+            )));
+        }
+    }
+    let artefact = file_artefact(
+        root,
+        RelativePath::new(&payload.path())?,
+        sync,
+        Some(payload),
+    )?;
+    if sync {
+        staging::sync_directory(&directory)?;
+    }
+    Ok(artefact)
+}
+
+fn file_artefact(
+    root: &Path,
+    path: RelativePath,
+    sync: bool,
+    payload: Option<&Payload>,
+) -> Result<RunArtefact> {
     let full_path = root.join(path.as_str());
     check_file(&full_path)?;
     let mut file = File::options().read(true).write(sync).open(full_path)?;
+    if let Some(payload) = payload {
+        payload.check_size(file.metadata()?.len())?;
+    }
     if sync {
         file.sync_all()?;
     }
@@ -137,6 +186,9 @@ fn file_artefact(root: &Path, path: RelativePath, sync: bool) -> Result<RunArtef
             break;
         }
         size += length as u64;
+        if let Some(payload) = payload {
+            payload.check_size(size)?;
+        }
         hasher.update(&buffer[..length]);
     }
     let kind = if under(&path, FIELDS) {

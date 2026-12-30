@@ -1,8 +1,10 @@
 # Local execution
 
 The [application crate](../../crates/hydroflow-app/src/lib.rs) supplies the
-same synchronous operations to each host. Only the [synthetic dummy model](dummy.md)
-is available. Its numbers have no hydraulic interpretation.
+same synchronous operations to each host. The public adapters currently
+expose the [synthetic dummy model](dummy.md) and its artificial data.
+The shared application also supports [hydraulic execution and restart](../contracts/resume.md).
+Its synthetic view excludes hydraulic runs from shared directories.
 
 ## Inputs and comparison
 
@@ -31,7 +33,9 @@ The revision identifies the checkout, so use clean builds for evidence.
 1. The host validates the study, acquires the launch lock and computes
    the digest of the resolved study. A fresh request gets a new ID.
    Reuse returns an identical queued, running or completed study for the
-   current revision. Failed or stopped runs do not prevent a retry.
+   same engine provenance. A continuation always receives a new ID and
+   cannot satisfy a fresh study's reuse request. Failed or stopped runs
+   do not prevent a retry.
 2. The host writes a queued record under `.active/<id>/` and starts a
    supervisor thread. It returns the ID without waiting for completion.
    The supervisor starts the worker with only the run root and ID as
@@ -77,4 +81,6 @@ filesystem locking and atomic renames.
 recovery, independent replay, comparison, signal delivery and process
 cleanup. The [lifecycle tests](../../crates/hydroflow-app/tests/lifecycle.rs)
 copy the resolved study to another directory and rerun after removing
-the original inputs. Cross-interface parity is due at the D0 gate.
+the original inputs. See [D0 software parity](../../validation/reports/gates/d0/logiciel.md)
+and [hydraulic restart checks](../../validation/reports/gates/d1/restart/README.md).
+Hydraulic cross-interface parity awaits D1-8.
