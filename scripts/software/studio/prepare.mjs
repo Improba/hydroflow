@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
-import { elevation, importTerrain, raster } from './prepare-terrain.mjs'
+import { elevation, checkExistingGrid, importTerrain, raster } from './prepare-terrain.mjs'
 import { runPreparation } from './prepare-runs.mjs'
 
 const crop = { row: 3, column: 4, columns: 24, rows: 18 }
@@ -245,6 +245,7 @@ export async function replayPreparation({ browser, base, checkCatalogue, evidenc
     await checkEmptyStudy(ctx)
     await page.locator('a[href="#/example/fictional-wave"]').click()
     await button('Prepare study').click()
+    await checkExistingGrid(ctx, JSON.parse(original))
     const terrain = await importTerrain(ctx)
     await drawGeometry(ctx)
     await setConditions(ctx)

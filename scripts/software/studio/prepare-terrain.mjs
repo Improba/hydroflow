@@ -57,6 +57,50 @@ function fixtureTiff(gap = false) {
   return Buffer.concat([header, ...blocks, pixels])
 }
 
+export async function checkExistingGrid({ button, page, capture, post }, original) {
+  const bed = page.getByRole('region', { name: 'Current bed declaration', exact: true })
+  const replace = page.getByRole('region', { name: 'Replace terrain', exact: true })
+  await bed.waitFor()
+  const declare = button('Declare bed')
+  assert.ok(await declare.isVisible())
+  assert.equal(await bed.locator('.bed-effect').count(), 1, 'Explain whether the grid changes before editing')
+  assert.equal(await declare.getAttribute('aria-describedby'), await bed.locator('.bed-effect').getAttribute('id'))
+  const effect = 'A declaration keeps the current elevations. To load a new grid, use Replace terrain.'
+  assert.equal(await bed.locator('.bed-effect').innerText(), effect)
+  await capture('terrain-choices', declare)
+  await declare.click()
+  const paused = replace.getByRole('status')
+  assert.equal(await paused.innerText(), 'Save or discard the bed edits before importing terrain.')
+  await replace.getByText('Import local terrain', { exact: true }).click()
+  const file = replace.getByLabel(/^Elevation file/)
+  assert.ok(await file.isDisabled())
+  const assumption = bed.getByRole('textbox', { name: 'Bed assumption' })
+  await assumption.fill('Discard this explanation')
+  await button('Discard bed edits').click()
+  assert.equal(await paused.count(), 0)
+  assert.ok(await file.isEnabled())
+  await replace.getByText('Import local terrain', { exact: true }).click()
+
+  await declare.click()
+  assert.equal(await assumption.inputValue(), '')
+  const description = 'Treat the existing elevations as the channel bed.'
+  await assumption.fill(description)
+  await button('Save bed declaration').click()
+  await bed.getByText(description, { exact: true }).waitFor()
+  await button('Check & run').click()
+  const validated = post('/api/v1/studio/validate', 200)
+  const estimated = post('/api/v1/studio/estimate', 200)
+  await button('Validate and estimate').click()
+  const [validation, estimate] = await Promise.all([validated, estimated])
+  const domain = structuredClone(original.domain)
+  domain.terrain_metadata = { ...domain.terrain_metadata, bed: { kind: 'assumption', description } }
+  assert.deepEqual(validation.request.domain, domain)
+  assert.deepEqual(estimate.request.domain, domain)
+  await page.getByTestId('run-estimate').waitFor()
+  await button('Terrain & bed').click()
+  await button('Edit bed declaration').waitFor()
+}
+
 export async function importTerrain({ button, page, capture, checkDefaults, post, root, sha }) {
   const openImport = () => page.getByText('Import local terrain', { exact: true }).click()
   await openImport()

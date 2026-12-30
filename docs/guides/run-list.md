@@ -33,13 +33,14 @@ any data. Use the map to check the location of each change. Each side panel
 explains its starting values. Apply or discard pending edits before moving on.
 The original file remains available.
 
-1. In **Terrain & bed**, keep the example terrain or select a
-   [local elevation file](../contracts/terrain.md). Enter the producer’s edition date as `YYYY-MM-DD`.
-   Check the coordinate system,
-   vertical reference, gaps, licence, source and recorded transformations.
-   A bed assumption explains how the elevations are being used. For surveyed
-   depths, supply a grid that already contains the surveyed bed elevations.
-   A declaration alone cannot change the elevations.
+1. In **Terrain & bed**, decide whether to keep the current elevations.
+   To keep them, use **Declare bed** or **Edit bed declaration** to describe
+   how the grid represents the riverbed. Save or discard these edits before
+   switching to another grid. To use a survey file, open **Replace terrain**
+   and choose **Import local terrain**. Select a [local elevation file](../contracts/terrain.md)
+   that already contains the surveyed bed elevations. Enter the producer’s
+   edition date as `YYYY-MM-DD`. Check the coordinate system, vertical
+   reference, gaps, licence, source and recorded transformations.
 2. **Use verified cache** reads the registered Reyran terrain from the local
    server. Only **Download missing IGN tiles** authorises a request to IGN.
    The server requests registered tiles and clips the selection locally.

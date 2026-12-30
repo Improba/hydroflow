@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { errorMessage } from '../studio/api.ts'
 import type { Study } from '../studio/api.ts'
@@ -23,6 +23,7 @@ function CurrentBed({ study, change, locked, pending }: Omit<EditorProps, 'onPen
   const allowBathymetry = study.domain.terrain.kind === 'grid' && (!registeredSurface || bed?.kind === 'bathymetry')
   const [editing, setEditing] = useState(false)
   const [problem, setProblem] = useState('')
+  const effectId = useId()
   const editButton = useRef<HTMLButtonElement>(null)
   const end = () => {
     setEditing(false)
@@ -43,8 +44,11 @@ function CurrentBed({ study, change, locked, pending }: Omit<EditorProps, 'onPen
   }
   return <section className="terrain-bed" aria-label="Current bed declaration">
     <strong>{bedName(bed)}</strong>
-    <p>{bed ? bedText(bed) : 'Document how the elevations represent the riverbed.'}</p>
-    {!editing ? <button className="button" type="button" ref={editButton} disabled={locked}
+    {bed && <p>{bedText(bed)}</p>}
+    <p className="bed-effect" id={effectId}>
+      A declaration keeps the current elevations. To load a new grid, use Replace terrain.
+    </p>
+    {!editing ? <button className="button" type="button" ref={editButton} disabled={locked} aria-describedby={effectId}
       onClick={() => { setEditing(true); pending(true) }}>{bed ? 'Edit bed declaration' : 'Declare bed'}</button> :
       <form onSubmit={submit}>
         <fieldset className="terrain-fields" disabled={locked} aria-label="Edit bed declaration">
@@ -160,6 +164,9 @@ export function TerrainEditor({ study, change, locked, empty = false, onPendingC
     </section>}
     <section className="editor-group terrain-replace" aria-label={sourceHeading}>
       <h3>{sourceHeading}</h3>
+      {pendingBed && <p className="editor-note terrain-start" role="status">
+        Save or discard the bed edits before importing terrain.
+      </p>}
       {empty && !candidate && <p className="editor-note terrain-start">Import a local GeoTIFF or ZIP, or choose a registered IGN area using Lambert-93 bounds. The map appears after you add the terrain grid.</p>}
       <div key={key} className="terrain-source-options" hidden={!!candidate}>
         <TerrainImport {...sources} empty={empty} />
