@@ -56,7 +56,7 @@ def build_mutant(work, profile, target, revision):
     # Copy only workspace sources. Keep the original target and checkout untouched.
     names = subprocess.check_output([
         "git", "ls-files", "-z", "--", "crates", "xtask", "Cargo.toml", "Cargo.lock",
-        "rust-toolchain.toml", "docs/science/models/shallow-water-2d.md",
+        "rust-toolchain.toml", "data/manifest.toml", "docs/science/models/shallow-water-2d.md",
         "docs/science/limits.md", "docs/science/validation.md",
         "validation/reports/gates/d1/evidence/etendu.json",
     ]).decode().split("\0")
