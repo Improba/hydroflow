@@ -2,8 +2,8 @@
 
 Local execution with the [usage runner](../usage/runner.md).
 
-- Revision `68d247548f3b0654a74988e54295b15ae4c99431`, clean tracked checkout. Browser Chrome 159.0.8154.107.
-- Local compressed trace SHA-256 `88b830ab4c92bff9f3b4fdc74bd88423f79b382d57292d05c5a64319efdf1990`.
+- Revision `0aaf3caa2104a9d33ade9539853859b53fcce165`, clean tracked checkout. Browser Chrome 159.0.8154.107.
+- Local compressed trace SHA-256 `af7c33a614d0f01d1704fb2fd5c7ac3d5267283ec4331b7b61eaf18df0fd19e5`.
 
 The scripted browser control uses the D0 run list and a synthetic scoring fixture.
 The second route hides the example after successful preparation.
@@ -21,8 +21,8 @@ There were no blind testers or scored Studio missions.
 
 | Attempt | Status | Actions | Seconds | Difficulty flag | Console errors | Success |
 |---|---|---|---|---|---|---|
-| example-present | submitted | 1 | 1.549 | False | 0 | False |
-| example-removed | submitted | 1 | 1.552 | False | 0 | False |
+| example-present | submitted | 1 | 1.545 | False | 0 | False |
+| example-removed | submitted | 1 | 1.545 | False | 0 | False |
 
 The private trace contains the detailed metrics and immediate observations.
 
