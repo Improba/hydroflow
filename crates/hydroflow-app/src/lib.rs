@@ -123,5 +123,6 @@ fn write_json(path: &Path, value: &impl Serialize) -> Result<()> {
     Ok(())
 }
 
+pub mod campaign;
 pub mod evidence;
 pub mod operations;

@@ -11,7 +11,7 @@ use std::{fmt, io};
 
 use hydroflow_model::contract::ContractError;
 
-pub use archive::{ArchiveWriter, RunArchive, resolved_study_sha256};
+pub use archive::{ArchiveWriter, RunArchive, resolved_study_bytes, resolved_study_sha256};
 pub use fields::{FieldFrame, FieldReader};
 pub use records::SeriesSample;
 

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Campaign",
+  "type": "object",
+  "properties": {
+    "max_parallel": {
+      "$ref": "#/$defs/Count"
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CampaignEntry"
+      },
+      "minItems": 1
+    },
+    "schema_version": {
+      "$ref": "#/$defs/Version1"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "max_parallel",
+    "runs"
+  ],
+  "$defs": {
+    "CampaignEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/CampaignEntryId"
+        },
+        "study": {
+          "$ref": "#/$defs/RelativePath"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "study"
+      ]
+    },
+    "CampaignEntryId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/RunId"
+        },
+        {
+          "$ref": "#/$defs/RelativePath"
+        }
+      ]
+    },
+    "Count": {
+      "type": "integer",
+      "maximum": 4294967295,
+      "minimum": 1
+    },
+    "RelativePath": {
+      "type": "string",
+      "maxLength": 240,
+      "minLength": 1,
+      "pattern": "^(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[./]|(?![\\s\\S])))[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[./]|(?![\\s\\S])))[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*(?![\\s\\S])"
+    },
+    "RunId": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])"
+    },
+    "Version1": {
+      "type": "integer",
+      "const": 1
+    }
+  }
+}

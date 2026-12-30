@@ -3,7 +3,7 @@ use std::{
     path::Path,
     process::{Child, Command, ExitStatus, Stdio},
     sync::atomic::{AtomicU64, Ordering},
-    thread,
+    thread::{self, JoinHandle},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -29,9 +29,20 @@ pub enum LaunchPolicy {
     Reuse,
 }
 
+type Enqueued = (RunId, Sha256, Option<JoinHandle<()>>);
+
 impl Application {
     pub fn launch(&self, study: &Study, policy: LaunchPolicy) -> Result<RunId> {
-        self.enqueue(study, policy, None).map(|(id, _)| id)
+        self.enqueue(study, policy, None).map(|(id, _, _)| id)
+    }
+
+    /// Keep a supervisor handle so a campaign only releases a slot after reaping.
+    pub(crate) fn launch_supervised(&self, study: &Study) -> Result<(RunId, JoinHandle<()>)> {
+        let (id, _, supervisor) = self.enqueue(study, LaunchPolicy::Fresh, None)?;
+        Ok((
+            id,
+            supervisor.expect("a fresh launch always has a supervisor"),
+        ))
     }
 
     /// Resume the most recent checkpoint of this immutable interrupted run.
@@ -49,6 +60,7 @@ impl Application {
             ));
         }
         self.enqueue(parent.study(), LaunchPolicy::Fresh, Some(&parent))
+            .map(|(id, digest, _)| (id, digest))
     }
 
     fn enqueue(
@@ -56,7 +68,7 @@ impl Application {
         study: &Study,
         policy: LaunchPolicy,
         parent: Option<&RunArchive>,
-    ) -> Result<(RunId, Sha256)> {
+    ) -> Result<Enqueued> {
         let hash = resolved_study_sha256(study)?;
         let mut manifest = queued(hash, study)?;
         if let Some(parent) = parent {
@@ -87,7 +99,7 @@ impl Application {
                     && run.engine == manifest.engine
             })
         {
-            return Ok((run.run_id, run.resolved_study_sha256));
+            return Ok((run.run_id, run.resolved_study_sha256, None));
         }
         let id = manifest.run_id.clone();
         let live = self.live(&id);
@@ -119,11 +131,14 @@ impl Application {
                     }
                 }
             });
-        if let Err(err) = launch {
-            fs::remove_dir_all(live)?;
-            return Err(err.into());
-        }
-        Ok((id, manifest.resolved_study_sha256))
+        let supervisor = match launch {
+            Ok(supervisor) => supervisor,
+            Err(err) => {
+                fs::remove_dir_all(live)?;
+                return Err(err.into());
+            }
+        };
+        Ok((id, manifest.resolved_study_sha256, Some(supervisor)))
     }
 
     /// Reconcile a lost host only after both host and worker released their locks.
@@ -199,7 +214,10 @@ impl Application {
             Err(_) => None,
             Ok(mut child) => {
                 let _ = fs::write(live.join("pid"), child.id().to_string());
-                Some(monitor(&mut child, &live)?)
+                Some(monitor(&mut child, &live).inspect_err(|_| {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                })?)
             }
         };
         if !self.root.join(id.as_str()).try_exists()? {
@@ -282,17 +300,21 @@ fn monitor(child: &mut Child, live: &Path) -> Result<ExitStatus> {
     }
 }
 
-fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
+pub(crate) fn allocate_id(prefix: &str) -> Result<RunId> {
     static SEQUENCE: AtomicU64 = AtomicU64::new(0);
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(|_| Error::invalid("correct the system clock"))?
         .as_nanos();
     let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
-    let run_id = RunId::new(&format!(
-        "run-{stamp:x}-{:x}-{sequence:x}",
+    Ok(RunId::new(&format!(
+        "{prefix}-{stamp:x}-{:x}-{sequence:x}",
         std::process::id()
-    ))?;
+    ))?)
+}
+
+fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
+    let run_id = allocate_id("run")?;
     let cpu = fs::read_to_string("/proc/cpuinfo")
         .ok()
         .and_then(|text| {
