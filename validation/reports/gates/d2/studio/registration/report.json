@@ -1,0 +1,118 @@
+{
+  "browser": "159.0.8154.107",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "viewport": {
+    "width": 1200,
+    "height": 1110
+  },
+  "planReadyMs": 1835,
+  "timeSeconds": 150,
+  "grid": {
+    "columns": 190,
+    "rows": 440,
+    "west": 1003249.75,
+    "south": 6273125.25,
+    "cellWidth": 5,
+    "cellHeight": 5,
+    "crs": "EPSG:2154"
+  },
+  "frontLockSha256": "960f99a9be95ce00a5ac26838590f795d6003232b5022dbebff4b9091b281fe5",
+  "manifestSha256": "7ee08562f15e1132bc356e85c305bcc48cf151acb47acacd10b5a1c7e09ca870",
+  "probesSha256": "c85fd930b6f58e17a6ddabe7b6c1f6dc206cc189dfec74c7571e9f7f833e8712",
+  "inputs": {
+    "terrain.f32.gz": {
+      "gzipSha256": "7b2505bac4706ad0c57fd12a4a051b647a043b874ebbe8ccbf947e1097d6a882",
+      "sha256": "6a97b817bfe3a1cdd126e8402a9f78670281938012c13b9d4da788fb5c91b17c"
+    },
+    "150.f32.gz": {
+      "gzipSha256": "91cf5a30c8a847832da5f2f57b0dd6de0b60252ae25222457a7be5f62effcdb8",
+      "sha256": "c073984808694d447ab1a8deb9cdd5994dd1f071f9426dca051f28381d76b8d5"
+    }
+  },
+  "corners": [
+    {
+      "row": 0,
+      "column": 0,
+      "observed": "0/0 0"
+    },
+    {
+      "row": 0,
+      "column": 189,
+      "observed": "0/189 0"
+    },
+    {
+      "row": 439,
+      "column": 0,
+      "observed": "439/0 0"
+    },
+    {
+      "row": 439,
+      "column": 189,
+      "observed": "439/189 0"
+    }
+  ],
+  "readings": [
+    {
+      "mode": "plan",
+      "name": "gorge",
+      "row": 47,
+      "column": 117,
+      "x": 1003837.25,
+      "y": 6275087.75,
+      "depthMetres": 19.641403198242188,
+      "observed": "47/117 19.641403198242188"
+    },
+    {
+      "mode": "plan",
+      "name": "confluence",
+      "row": 174,
+      "column": 138,
+      "x": 1003942.25,
+      "y": 6274452.75,
+      "depthMetres": 8.35192584991455,
+      "observed": "174/138 8.35192584991455"
+    },
+    {
+      "mode": "plan",
+      "name": "aval",
+      "row": 401,
+      "column": 31,
+      "x": 1003407.25,
+      "y": 6273317.75,
+      "depthMetres": 0,
+      "observed": "401/31 0"
+    },
+    {
+      "mode": "relief",
+      "name": "gorge",
+      "row": 47,
+      "column": 117,
+      "x": 1003837.25,
+      "y": 6275087.75,
+      "depthMetres": 19.641403198242188,
+      "observed": "47/117 19.641403198242188"
+    },
+    {
+      "mode": "relief",
+      "name": "confluence",
+      "row": 174,
+      "column": 138,
+      "x": 1003942.25,
+      "y": 6274452.75,
+      "depthMetres": 8.35192584991455,
+      "observed": "174/138 8.35192584991455"
+    },
+    {
+      "mode": "relief",
+      "name": "aval",
+      "row": 401,
+      "column": 31,
+      "x": 1003407.25,
+      "y": 6273317.75,
+      "depthMetres": 0,
+      "observed": "401/31 0"
+    }
+  ],
+  "offOriginRequests": [],
+  "pageErrors": []
+}
