@@ -39,14 +39,14 @@ pub(super) struct ProjectedCrsWire {
 
 #[derive(Serialize, Deserialize, JsonSchema)]
 #[serde(remote = "PixelRegistration", rename_all = "snake_case")]
-pub(super) enum PixelRegistrationWire {
+pub(crate) enum PixelRegistrationWire {
     CellCorner,
     CellCentre,
 }
 
 #[derive(Serialize, Deserialize, JsonSchema)]
 #[serde(remote = "RowOrder", rename_all = "snake_case")]
-pub(super) enum RowOrderWire {
+pub(crate) enum RowOrderWire {
     NorthToSouth,
     SouthToNorth,
 }

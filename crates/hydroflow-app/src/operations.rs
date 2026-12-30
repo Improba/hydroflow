@@ -13,7 +13,11 @@ use serde_json::Value;
 use crate::{
     Application, Comparison, Error, LaunchPolicy, Result, RunEvent, decode_json,
     evidence::{DocumentInput, DocumentOutput, ModelsInput, ModelsOutput, document, models},
-    model_label, validate_study,
+    model_label,
+    terrain::{
+        TerrainChunk, TerrainImport, TerrainUpload, UploadedTerrain, import_uploaded, upload_chunk,
+    },
+    validate_study,
 };
 
 macro_rules! operations {
@@ -27,7 +31,7 @@ macro_rules! operations {
         }
 
         impl Operation {
-            pub const ALL: [Self; 12] = [$(Self::$variant),+];
+            pub const ALL: [Self; 14] = [$(Self::$variant),+];
 
             pub const fn name(self) -> &'static str {
                 match self { $(Self::$variant => $name),+ }
@@ -98,6 +102,10 @@ operations! {
     ModelsInput => ModelsOutput, decode_json, models;
     Document "document" "POST" "/api/v1/document" "Read the model sheet, limitations, validation matrix or validation report.",
     DocumentInput => DocumentOutput, decode_json, document;
+    UploadTerrainChunk "upload_terrain_chunk" "POST" "/api/v1/terrain/upload-chunk" "Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256.",
+    TerrainChunk => TerrainUpload, decode_json, upload_chunk;
+    ImportTerrain "import_terrain" "POST" "/api/v1/terrain/import" "Verify and import an uploaded terrain file and return its provenance and quality report.",
+    UploadedTerrain => TerrainImport, decode_json, import_uploaded;
 }
 
 fn input_schema<T: JsonSchema>() -> Value {

@@ -38,6 +38,11 @@
 | Stability | Two requests for each of two tiles returned identical bytes on the same day. This test provides no guarantee from the producer. An IGN reissue changes the checksum and causes retrieval to fail with a diagnostic |
 | Service rate | Response headers advertise about one request per second. Maximum 5,010 pixels per side |
 
+The [reader contract](../contracts/terrain.md) describes the supported Lambert-93 inputs,
+including how to supply evidence for IGN69 heights when it is absent from the file.
+The [registered replay](../../validation/reports/gates/d2/terrain/README.md)
+checks two tiles and a synthetic gap. A missing value stays missing.
+
 Pitfalls observed during testing:
 
 1. **The native grid has a quarter-metre offset.** The northwest corner of a tile is at (X km − 0.25 m, Y km + 0.25 m). Requests aligned to whole kilometres trigger resampling. Almost all values on the test tile changed, with a maximum difference of 5.5 m on a steep slope.

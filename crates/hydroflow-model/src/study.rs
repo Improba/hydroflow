@@ -11,7 +11,7 @@ use crate::{
     hydraulic::{Boundary, Manning, cfl_schema, depths_schema},
 };
 
-mod spatial;
+pub(crate) mod spatial;
 mod validation;
 
 use spatial::{PixelRegistrationWire, ProjectedCrsWire, RowOrderWire, vertical_datum};
@@ -80,7 +80,7 @@ impl Grid {
         u64::from(self.columns.get()) * u64::from(self.rows.get())
     }
 
-    fn validate_geometry(&self) -> Result<(), ContractError> {
+    pub(crate) fn validate_geometry(&self) -> Result<(), ContractError> {
         let (expected_corner, northing_direction) = match self.row_order {
             RowOrder::NorthToSouth => (OriginCorner::NorthWest, -1.0),
             RowOrder::SouthToNorth => (OriginCorner::SouthWest, 1.0),

@@ -19,6 +19,7 @@ import threading
 import time
 import urllib.request
 from pathlib import Path
+from terrain_parity import require, verify_terrain
 
 ROOT = Path(__file__).resolve().parents[3]
 BIN = (ROOT / sys.argv[1]).resolve()
@@ -37,11 +38,6 @@ PUBLIC_DOCUMENTS = {
     'matrix': ('docs/science/validation.md', 'text/markdown'),
     'report': ('validation/reports/gates/d1/evidence/etendu.json', 'application/json'),
 }
-
-
-def require(condition, message):
-    if not condition:
-        raise AssertionError(message)
 
 
 def digest(path):
@@ -443,6 +439,11 @@ def main():
         for path, value in sorted(fields.items()):
             print(f'| `{path}` | `{value}` | `{negative_fields[path]}` |')
         hydraulic_parity(tmp)
+        terrain = tmp / 'terrain'
+        terrain.mkdir()
+        with (http_server(terrain / 'http') as base,
+              service(MCP, terrain / 'mcp', stdin=subprocess.PIPE) as process):
+            verify_terrain(terrain, command, lambda path, body: request(base, path, body), McpClient(process))
 
 
 if __name__ == '__main__':

@@ -33,6 +33,8 @@ tokens for integer fields and a null `state` are invalid.
 |---|---|---|
 | `models` | `{}` | Available model identifiers, labels and document names |
 | `document` | `{"document":"sheet"}` or use `limits`, `matrix` or `report` | Exact [embedded document](../guides/cli.md#discover-available-models), source and media type |
+| `upload_terrain_chunk` | `input_sha256`, `size_bytes`, `offset_bytes`, `data_base64` | Cumulative bytes received for this [terrain upload](terrain.md) |
+| `import_terrain` | `input_sha256`, `options` | Terrain quality report and local artefact reference |
 | `resume` | `run_id` | New run ID and resolved hash for an interrupted hydraulic study with a valid checkpoint |
 | `validate` | The study | Resolved study SHA-256 |
 | `launch` | The study | Run ID and study hash without waiting for completion |
