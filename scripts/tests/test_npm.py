@@ -43,3 +43,24 @@ class NpmLock(unittest.TestCase):
             check_lock(TRIAL, content + b" ")
         with self.assertRaisesRegex(ValueError, "unapproved licence"):
             check_lock("front/package-lock.json", content)
+
+    def test_map_production_terms_do_not_transfer_to_other_locks(self):
+        import json
+        from pathlib import Path
+        from scripts.check_npm import MAP_TERMS, STUDIO, TRIAL, check_lock
+
+        content = Path(STUDIO).read_bytes()
+        with self.assertRaisesRegex(ValueError, "unapproved licence"):
+            check_lock("another/package-lock.json", content)
+        document = json.loads(content)
+        trial = json.loads(Path(TRIAL).read_bytes())
+        for path, terms in MAP_TERMS.items():
+            entry = document["packages"][path]
+            self.assertEqual(entry["license"], terms)
+            for key in ("version", "resolved", "integrity"):
+                self.assertEqual(entry[key], trial["packages"][path][key])
+            with self.subTest(path=path):
+                changed = content.replace(entry["integrity"].encode(), b"sha512-unreviewed")
+                with self.assertRaisesRegex(ValueError, "unapproved licence"):
+                    check_lock(STUDIO, changed)
+        self.assertEqual(check_lock(STUDIO, content), len(document["packages"]) - 1)

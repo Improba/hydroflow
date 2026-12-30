@@ -368,7 +368,18 @@ such as the gate clone, leaving them intact.
 ### Software verification
 
 Run `scripts/validate.sh logiciel` with the locked Rust dependencies already
-available, Python 3.11+, Docker and the local `alpine:3` image. Allow a
+available, Python 3.11+, Docker and the local `alpine:3` image. For the Studio
+install Chrome and prime both npm caches before the offline run.
+
+```sh
+npm --prefix front ci --ignore-scripts --no-audit --no-fund
+npm --prefix scripts/software/studio ci --ignore-scripts --no-audit --no-fund
+```
+
+The [browser checks](../scripts/software/studio/check.mjs) use a fresh local
+study store, intercept external requests, and test the same archived hydraulic
+run with WebGL enabled and disabled. Screenshots, catalogue links and
+opening times are written to a new `.work/studio-check-*` directory. Allow a
 loopback listener. Use `--list` to see the checks. The profile builds the
 workspace binaries under the `ci` profile and runs all checks in sequence.
 It replaces `validation/reports/logiciel.md` on success. A nonzero exit
