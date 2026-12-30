@@ -32,7 +32,7 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 | D5 entry | Record Studio deferral, review the plan and verify the reference GPU | D1, C1, D2-10 | complete | [#86](https://github.com/Improba/hydroflow/pull/86), device access only |
 | D5-1 | [CPU baseline, capacity and branch decision](../../validation/reports/gates/d5/cpu-results.md) | D5 entry | complete | [#87](https://github.com/Improba/hydroflow/pull/87), full branch. Valley and CAP-1 open |
 | D5-2 | [Freeze CPU comparisons and negative controls](../../validation/reports/gates/d5/agreement.md) | D5-1 full branch | complete | [#90](https://github.com/Improba/hydroflow/pull/90), no device trial yet |
-| D5-3 | Bounded GPU trial and architecture decision | D5-2 | pending | |
+| D5-3 | [Bounded GPU trial](../../validation/reports/gates/d5/trial-protocol.md) and architecture decision | D5-2 | in progress | `feat/lot/device-trial` |
 | D5-4 | Reversible opt-in backend | D5-3 and Q12 disposition | pending | |
 | D5-5 | CLI and API execution target | D5-4 | pending | |
 | D5-6 | Conditional distributed trial | D5-1 node capacity evidence | pending | |
