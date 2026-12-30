@@ -38,8 +38,10 @@ HydroFlow is for offline studies. It is unsuitable for live warnings, safety dec
 
 ## Try it
 
-You can run a small example on Linux to check that the software works.
-It produces invented numbers so you can test how a study is saved. It cannot predict a flood.
+On Linux you can run a small physics check. Imagine a still lake with a
+sloping bottom. The water should stay still even where it is deeper.
+This example uses six patches of ground with invented heights. It cannot
+predict a flood at a real site.
 
 Start with a local copy made with Git, a tool that keeps track of project versions.
 Rust is the language used to write HydroFlow. Use version 1.93.1 with Cargo, its tool for building programs.
@@ -59,12 +61,15 @@ Run these commands in order.
 
 ```sh
 cargo build --locked --profile ci -p hydroflow-app -p hydroflow-cli --bins
-target/ci/hydroflow validate crates/hydroflow-model/examples/dummy.json
-target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/dummy.json
+target/ci/hydroflow validate crates/hydroflow-model/examples/hydraulic.json
+target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/hydraulic.json
 ```
 
 Look for `completed` beside `state` in the last command's output.
 Each run has its own folder under `.work/runs`, with the study, results and a record of how it ran.
+The calculation treats the water at each location as a single column.
+It cannot show how the current changes from the bottom to the surface.
+See the [known limits](docs/science/limits.md) before interpreting results.
 The [step-by-step guide](docs/guides/cli.md) shows how to compare two runs.
 
 ### Explore the planned screens

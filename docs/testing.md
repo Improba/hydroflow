@@ -345,6 +345,12 @@ zero-difference check fails. It removes the original inputs and archive root
 before replaying the copied study. Use a clean clone under `.work/gate-clone`
 for phase evidence.
 
+The hydraulic check launches fresh studies through CLI, HTTP and MCP
+at 1, 2 and 8 workers. It checks wetting, recorded worker counts, field
+bytes and diagnostic values. A separate discovery check compares the
+model list and embedded sheet, limits, matrix and report with local sources.
+These checks cover interface parity. Scientific accuracy is assessed separately.
+
 The [Git controls](../scripts/software/test_cleanup.py) protect modified work,
 external files, evidence and unregistered processes. Two Docker trials
 exercise [lot](../scripts/software/docker.sh) and isolated

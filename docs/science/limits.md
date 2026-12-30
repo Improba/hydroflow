@@ -2,13 +2,19 @@
 
 This document describes where HydroFlow's models fall short and, where possible, by how much. The initial assessment was written in R0 before engine implementation. The evidence comes from the literature, analysis of the numerical scheme and tests on independent prototypes. Each limitation will be tested against the engine through a case in the [validation matrix](validation.md). Review and update this document at each phase gate.
 
-**Measured** means a report gives a numerical result. **Demonstrated** means an independent reviewer has checked the argument. **Expected** means the literature identifies a limitation that the project has yet to test. Project proposals awaiting review are marked explicitly. If a result lies outside the validity domain, the calculation still produces it and flags it on screen and in the calculation record (F-QUA-006 and F-QUA-007 in [PRODUCT.md](../PRODUCT.md)). No setting silently compensates for a limitation.
+**Measured** means a report gives a numerical result. **Demonstrated** means an independent reviewer has checked the argument. **Expected** means the literature identifies a limitation that the project has yet to test. Project proposals awaiting review are marked explicitly. Automatic presentation of validity warnings in the interface and the calculation record remains a goal (F-QUA-006 and F-QUA-007 in [PRODUCT.md](../PRODUCT.md)). No setting silently compensates for a limitation.
 
 Report paths below are relative to `validation/reports/gates/r0/schema-2d/`. Source keys refer to the [bibliography](bibliography.md).
 
 ## Current implementation
 
-The [kernel](models/shallow-water-2d.md) uses mirror walls and no friction.
+The [kernel](models/shallow-water-2d.md) represents each water column by
+its depth and two depth-averaged horizontal velocity components. The solver
+supports optional zonal Manning friction and whole-side walls, prescribed
+flows and levels, free outlets or paired periodic boundaries. Free outflow
+is approximate outside supercritical flow. Review the
+[run diagnostics](../contracts/diagnostics.md) and the
+[boundary checks](../../validation/reports/gates/d1/boundaries/README.md).
 It retains thin water even when the discharge is set to zero.
 First wetting is the first accepted observation above the dry-depth threshold.
 Its time is quantized by the time steps and depends on the threshold. The

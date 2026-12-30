@@ -1,10 +1,11 @@
 # Local execution
 
 The [application crate](../../crates/hydroflow-app/src/lib.rs) supplies the
-same synchronous operations to each host. The public adapters currently
-expose the [synthetic dummy model](dummy.md) and its artificial data.
-The shared application also supports [hydraulic execution and restart](../contracts/resume.md).
-Its synthetic view excludes hydraulic runs from shared directories.
+same synchronous operations to each host. The public adapters support
+[hydraulic execution and restart](../contracts/resume.md) and the
+[synthetic dummy model](dummy.md). Lists distinguish the two models.
+The [evidence module](../../crates/hydroflow-app/src/evidence.rs)
+embeds the same source documents for all three entry points.
 
 ## Inputs and comparison
 
@@ -83,4 +84,4 @@ cleanup. The [lifecycle tests](../../crates/hydroflow-app/tests/lifecycle.rs)
 copy the resolved study to another directory and rerun after removing
 the original inputs. See [D0 software parity](../../validation/reports/gates/d0/logiciel.md)
 and [hydraulic restart checks](../../validation/reports/gates/d1/restart/README.md).
-Hydraulic cross-interface parity awaits D1-8.
+The [software profile](../testing.md#software-verification) compares hydraulic runs across all three entry points.

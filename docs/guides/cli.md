@@ -1,16 +1,34 @@
 # HydroFlow command line
 
-The CLI runs on Linux and uses a local directory for run records. D0 uses the
-[synthetic dummy model](../architecture/dummy.md). Its outputs have no
-hydraulic interpretation.
+The CLI runs on Linux and stores each run in a local directory. Use
+`swe_2d` for a [hydraulic study](../contracts/resume.md). Results are
+for research. Use the [dummy model](../architecture/dummy.md) to test
+the software with artificial values.
 
 ## Discover available models
+
+Run `target/ci/hydroflow models` to see available study identifiers,
+their interpretation and the documents available for each. Read a document
+without starting a run or connecting to a server.
+
+```sh
+target/ci/hydroflow document sheet
+target/ci/hydroflow document limits
+target/ci/hydroflow document matrix
+target/ci/hydroflow document report
+```
+
+Read `content` as Markdown for the first three documents and parse the
+last as JSON. The report is a [reviewed standard snapshot](../../validation/reports/gates/d1/threads/standard.json).
+Its commit identifies the build under test. Compare it with the current
+run's provenance before interpreting a result. The matrix includes cases
+outside this profile. A case absent from the report has no verdict there.
 
 `target/ci/hydroflow capabilities` prints the identifiers supported by this
 engine build without creating a run. The response is
 
 ```json
-{"capabilities":["dummy","swe-2d","bc-wall","wet-dry","manning","bc-discharge","bc-level","bc-supercritical-inflow","bc-outflow","bc-periodic"]}
+{"capabilities":["dummy","swe-2d","bc-wall","wet-dry","manning","bc-discharge","bc-level","bc-supercritical-inflow","bc-outflow","bc-periodic","worker-count"]}
 ```
 
 `dummy` identifies the synthetic model. `swe-2d` identifies the depth-averaged
@@ -65,7 +83,7 @@ checkout. Keep both executables in the same directory.
 ```sh
 cargo build --frozen --profile ci -p hydroflow-cli -p hydroflow-app --bins
 cli=target/ci/hydroflow
-study=crates/hydroflow-model/examples/dummy.json
+study=crates/hydroflow-model/examples/hydraulic.json
 runs=.work/cli-example/runs
 mkdir -p .work/cli-example
 
@@ -83,7 +101,7 @@ second=$(sed -n 's/^run_id=//p' .work/cli-example/second.log)
 
 Each `run` launches a fresh worker, prints `run_id=ID` and the model label to
 standard error, then waits for the terminal manifest. Comparing the two
-example runs gives three frames, 36 paired values for each variable and
+example lake runs gives three frames, 18 paired values for each variable and
 zero differences. After publication, `$runs/$first/study.resolved.json` can
 serve as the study file for a fresh run.
 
@@ -95,7 +113,11 @@ the supplied file and requires no run root. Commands never prompt for input.
 ## Monitor or stop a foreground run
 
 While `run` is active, use its ID from standard error in another terminal.
-The bundled four-step case typically finishes before a manual stop.
+The four-second lake study typically finishes before a manual stop.
+Choose the CPU worker count in `numerics.threads` (1 to 64) and an
+optional `numerics.max_runtime_ms` for the wall-clock allowance.
+Inspect `diagnostics` in the manifest for the [volume balance, accepted
+steps and warnings](../contracts/diagnostics.md).
 
 ```sh
 cli=target/ci/hydroflow
@@ -117,6 +139,12 @@ manifest. For details on archives and stop handling, see the
 [run directory contract](../contracts/run-directory.md) and
 [local execution](../architecture/execution.md).
 
+For an interrupted hydraulic study with a verified checkpoint,
+`"$cli" --root "$runs" resume "$id"` starts a new run with the same
+parameters, build and worker count. Use the new ID for further progress
+checks. See the [continuation rules](../contracts/resume.md#stop-and-continue).
+Cancelling a study precludes continuation.
+
 ## Standard output
 
 Each result is a single UTF-8 JSON value followed by a newline. Diagnostics,
@@ -126,6 +154,9 @@ publishes a failed, cancelled or interrupted manifest still prints it.
 
 | Command | JSON result |
 |---|---|
+| `models` | Object with a `models` array, each with `model`, `label` and `documents` |
+| `document NAME` | Document identifier, repository source, media type and exact content |
+| `resume ID` | New terminal manifest referencing the parent in `resumed_from` |
 | `validate FILE` | Validated version 1 [study object](../contracts/study.schema.json) |
 | `verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]` | Object with integer `steps` and numeric `elapsed_s` for the final update, plus `boundary_balance` when boundaries are specified |
 | `run FILE` | Terminal version 1 [run manifest](../contracts/manifest.schema.json) |

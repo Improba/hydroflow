@@ -1,4 +1,5 @@
 //! Generate OpenAPI from the operation definitions used at runtime.
+use crate::runs::success_status;
 use hydroflow_app::operations::Operation;
 use serde_json::{Map, Value, json};
 
@@ -22,11 +23,8 @@ pub fn document() -> Value {
     for op in Operation::ALL {
         let input = register(op.input_schema(), "Input", &mut schemas);
         let output = register(op.output_schema(), "Output", &mut schemas);
-        let status = if matches!(op, Operation::Launch | Operation::Cancel) {
-            "202"
-        } else {
-            "200"
-        };
+        let status = success_status(op);
+        let status = status.as_str();
         let (media, schema) = match op {
             Operation::Events => (
                 "text/event-stream",
@@ -77,8 +75,8 @@ pub fn document() -> Value {
     }
     json!({
         "openapi":"3.1.0",
-        "info":{"title":"HydroFlow local synthetic runs","version":"1.0.0",
-            "description":"Synthetic results only. Integer fields require integer tokens. Duplicate keys and explicit null filters are rejected."},
+        "info":{"title":"HydroFlow local API","version":"1.0.0",
+            "description":"Local synthetic and hydraulic runs. Integer fields require integer tokens. Duplicate keys and explicit null filters are rejected."},
         "paths":paths,
         "components":{"schemas":schemas}
     })
@@ -174,6 +172,40 @@ mod tests {
         assert!(
             std::fs::read_to_string(path).unwrap() == encoded(),
             "regenerate docs/contracts/openapi.json"
+        );
+    }
+
+    #[test]
+    fn document_describes_hydraulic_studies_and_path_only_resume() {
+        let root = document();
+        let paths = &root["paths"];
+        let schemas = &root["components"]["schemas"];
+        let launch = &paths["/api/v1/runs"]["post"];
+        let resume = &paths["/api/v1/runs/{run_id}/resume"]["post"];
+        assert!(resume.get("requestBody").is_none());
+        assert_eq!(resume["parameters"][0]["name"], "run_id");
+        assert_eq!(resume["parameters"][0]["in"], "path");
+        assert_eq!(resume["parameters"][0]["required"], true);
+        assert_eq!(
+            resume["responses"]["202"]["content"],
+            launch["responses"]["202"]["content"]
+        );
+        let models: Vec<_> = schemas["InputModel"]["oneOf"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|model| model["const"].as_str().unwrap())
+            .collect();
+        assert_eq!(models, ["dummy", "swe_2d"]);
+        assert!(
+            schemas["OutputRunSummary"]["required"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("model"))
+        );
+        assert_eq!(
+            schemas["InputDocument"]["enum"],
+            json!(["sheet", "limits", "matrix", "report"])
         );
     }
 }

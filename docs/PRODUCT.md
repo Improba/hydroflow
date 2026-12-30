@@ -4,7 +4,7 @@ This document defines HydroFlow. It lists every feature, whether delivered or pr
 
 - **Location** `docs/PRODUCT.md`.
 - **Last updated** 30 December 2026, during D1 hydraulic verification.
-- **Product state** The local CLI, API and MCP launch synthetic studies. The [hydraulic solver](science/models/shallow-water-2d.md) and [restart path](contracts/resume.md) are under verification. The demonstration cannot predict flooding.
+- **Product state** The local CLI, API and MCP run synthetic tests and [depth-averaged hydraulics](science/models/shallow-water-2d.md) with [restart](contracts/resume.md). The hydraulic model remains under scientific review. The demonstration cannot predict flooding.
 - **Name** HydroFlow is a working name to verify before any external demonstration.
 
 **Order of precedence.** This document takes precedence over the architecture decisions (`docs/architecture/adr/`), which take precedence over the phase plan (`docs/plans/`). Resolve any conflict in the lower-ranking document. The original design documents have been superseded and remain outside the repository.

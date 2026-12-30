@@ -1,7 +1,7 @@
 # Local HTTP API v1
 
-The service runs a [synthetic model](../architecture/dummy.md). Its
-numbers have no hydraulic interpretation. Use a trusted local Linux
+The service runs [hydraulic studies](resume.md) for research and
+[synthetic tests](../architecture/dummy.md). Use a trusted local Linux
 directory. Start the server and its worker from the same build.
 
 ```sh
@@ -21,7 +21,9 @@ The launch request returns HTTP 202 and the ID immediately. Set `id` to
 that ID for the subsequent calls.
 
 ```sh
-study=crates/hydroflow-model/examples/dummy.json
+study=crates/hydroflow-model/examples/hydraulic.json
+curl --json '{}' "$base/api/v1/models"
+curl --json '{"document":"limits"}' "$base/api/v1/document"
 curl --json "@$study" "$base/api/v1/studies/validate"
 curl --json "@$study" "$base/api/v1/runs"
 curl -N "$base/api/v1/runs/$id/events"
@@ -34,15 +36,23 @@ See the [generated OpenAPI document](openapi.json), also available at
 
 | Method | Path | Request and result |
 |---|---|---|
+| POST | `/models` | Send `{}` to discover model identifiers, labels and documents |
+| POST | `/document` | Send `{"document":"sheet"}` or request `limits`, `matrix` or `report`. Returns source, media type and embedded content |
+| POST | `/runs/{run_id}/resume` | Empty body. Continue a verified interrupted hydraulic run. HTTP 202 returns the new ID and study hash |
 | POST | `/studies/validate` | A [study](README.md) returns its resolved hash |
 | POST | `/runs` | A study starts a fresh local worker and returns its ID and resolved hash |
-| POST | `/runs/list` | `{}` returns run summaries. An optional `state` string filters them |
+| POST | `/runs/list` | `{}` returns run summaries with a `model` identifier per row. An optional `state` string filters them |
 | GET | `/runs/{run_id}` | Inspect the live or terminal manifest and stored file references |
 | GET | `/runs/{run_id}/monitor` | Read state, latest progress and the last warning when available |
 | GET | `/runs/{run_id}/events` | Follow progress as server-sent events until a terminal state |
 | POST | `/runs/{run_id}/cancel` | Empty body. HTTP 202 acknowledges the request. Inspect the final state |
 | POST | `/compare` | Send `left_run_id` and `right_run_id` to quantify differences |
 | GET | `/runs/{run_id}/fields/{sha256}` | Retrieve one verified binary chunk by its manifest digest |
+
+A hydraulic study configures worker count and wall-clock allowance in
+`numerics`. Read [diagnostics](diagnostics.md) from the inspection
+manifest and check [evidence scope](../guides/cli.md#discover-available-models)
+before interpreting a result. Comparisons require matching models.
 
 For JSON requests use `Content-Type: application/json`. Request bodies
 are limited to 2 MiB. Duplicate keys, positional arguments and fractional

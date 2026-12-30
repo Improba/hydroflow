@@ -13,12 +13,13 @@ use std::{
 };
 
 use hydroflow_app::{
-    Application, Error, LaunchPolicy, SYNTHETIC_LABEL,
+    Application, Error, LaunchPolicy,
+    evidence::{Document, available_models},
     model::{
         manifest::{RunId, RunState},
-        study::Study,
+        study::{Model, Study},
     },
-    validate_public_study, verify_2d_with_threads,
+    model_label, validate_study, verify_2d_with_threads,
 };
 use serde::Serialize;
 use signal_hook::{
@@ -28,9 +29,12 @@ use signal_hook::{
 
 const USAGE: &str = "Usage:
   hydroflow capabilities
+  hydroflow models
+  hydroflow document sheet|limits|matrix|report
   hydroflow validate FILE
   hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]
   hydroflow --root PATH run FILE
+  hydroflow --root PATH resume ID
   hydroflow --root PATH inspect ID
   hydroflow --root PATH compare LEFT_ID RIGHT_ID
   hydroflow --root PATH list
@@ -108,6 +112,13 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
         [command] if command == "capabilities" => {
             json(&serde_json::json!({"capabilities": hydroflow_app::CAPABILITIES}))
         }
+        [command] if command == "models" => json(&available_models()),
+        [command, name] if command == "document" => {
+            let name = name.to_str().ok_or_else(Failure::usage)?;
+            let document: Document = serde_json::from_value(serde_json::Value::String(name.into()))
+                .map_err(|_| Failure::usage())?;
+            json(&document.read())
+        }
         [command, file] if command == "validate" => json(&study(Path::new(file))?),
         [command, file, output, options @ ..] if command == "verify-2d" => {
             let threads = match options {
@@ -143,15 +154,23 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
 
 fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
     match (command.to_str(), args) {
-        (Some("run"), [file]) => run(root, &study(Path::new(file))?),
+        (Some("run"), [file]) => {
+            let study = study(Path::new(file))?;
+            run(root, study.model, |app| {
+                app.launch(&study, LaunchPolicy::Fresh)
+            })
+        }
+        (Some("resume"), [id]) => {
+            let id = run_id(id)?;
+            run(root, Model::Swe2d, |app| app.resume(&id))
+        }
         (Some("inspect"), [id]) => {
             let id = run_id(id)?;
-            json(&Application::local(root)?.synthetic_only().inspect(&id)?)
+            json(&Application::local(root)?.inspect(&id)?)
         }
         (Some("compare"), [left, right]) => {
             let (left, right) = (run_id(left)?, run_id(right)?);
             let report = Application::local(root)?
-                .synthetic_only()
                 .compare(&left, &right)
                 .map_err(|error| match error {
                     Error::Invalid(_) => Failure::new(CONFLICT, error),
@@ -159,14 +178,14 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
                 })?;
             json(&report)
         }
-        (Some("list"), []) => json(&Application::local(root)?.synthetic_only().list()?),
+        (Some("list"), []) => json(&Application::local(root)?.list()?),
         (Some("events"), [id]) => {
             let id = run_id(id)?;
-            json(&Application::local(root)?.synthetic_only().events(&id)?)
+            json(&Application::local(root)?.events(&id)?)
         }
         (Some("cancel"), [id]) => {
             let id = run_id(id)?;
-            Application::local(root)?.synthetic_only().cancel(&id)?;
+            Application::local(root)?.cancel(&id)?;
             json(&serde_json::json!({ "run_id": id, "cancel_requested": true }))
         }
         _ => Err(Failure::usage()),
@@ -183,20 +202,25 @@ fn run_id(value: &OsStr) -> Result<RunId> {
 fn study(path: &Path) -> Result<Study> {
     let bytes = fs::read(path)
         .map_err(|error| Failure::new(FAILURE, format!("read {}: {error}", path.display())))?;
-    validate_public_study(&bytes)
+    validate_study(&bytes)
         .map_err(|error| Failure::new(INVALID_STUDY, format!("{}: {error}", path.display())))
 }
 
-fn run(root: &Path, study: &Study) -> Result<u8> {
-    let app = Application::local(root)?.synthetic_only();
+fn run(
+    root: &Path,
+    model: Model,
+    launch: impl FnOnce(&Application) -> hydroflow_app::Result<RunId>,
+) -> Result<u8> {
+    let app = Application::local(root)?;
     let interrupted = Arc::new(AtomicBool::new(false));
     for signal in [SIGINT, SIGTERM] {
         flag::register(signal, Arc::clone(&interrupted))?;
     }
-    let id = app.launch(study, LaunchPolicy::Fresh)?;
+    let id = launch(&app)?;
+    let label = model_label(model);
     {
         let mut stderr = io::stderr().lock();
-        let _ = writeln!(stderr, "run_id={}\n{SYNTHETIC_LABEL}", id.as_str());
+        let _ = writeln!(stderr, "run_id={}\n{label}", id.as_str());
     }
 
     let mut interrupt_requested = false;

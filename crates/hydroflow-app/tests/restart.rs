@@ -459,10 +459,17 @@ fn resume_rejects_modified_checkpoints_and_mismatched_provenance() {
 
 #[test]
 fn cancelling_a_hydraulic_run_leaves_no_resumable_checkpoint() {
+    use hydroflow_app::{model::study::Model, model_label, operations::Operation};
+
     let dir = TestDirectory::new();
     let app = dir.app();
     let run = TestRun::launch(&app, &wet_bed(None));
-    app.cancel(&run.id).unwrap();
+    let input = json!({"run_id": run.id}).to_string();
+    let requested = Operation::Cancel
+        .invoke(&app, input.as_bytes(), LaunchPolicy::Fresh)
+        .unwrap();
+    assert_eq!(requested["label"], model_label(Model::Swe2d));
+    assert_eq!(requested["cancellation_requested"], true);
     assert_eq!(
         app.wait(&run.id, TIMEOUT).unwrap().state,
         RunState::Cancelled

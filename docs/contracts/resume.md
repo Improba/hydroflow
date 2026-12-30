@@ -1,16 +1,15 @@
 # Hydraulic execution and restart
 
 The shared application can execute a [resolved study](../../crates/hydroflow-model/examples/hydraulic.json)
-with `model` set to `swe_2d`. This capability is under verification.
-The CLI, HTTP and MCP launch operations still accept only `dummy` until
-[D1-8](../plans/d1.md). The [verification CLI](hydraulic-study.md) uses
+with `model` set to `swe_2d` through the [CLI](../guides/cli.md),
+[HTTP](http.md) and [MCP](mcp.md). The [verification CLI](hydraulic-study.md) uses
 its own input order and records every accepted step for scientific tests.
 
 The manifest identifies hydraulic runs with `model: "swe_2d"`.
 An omitted model denotes the original synthetic format. The reader
-checks the model against the resolved study. In a shared root the
-synthetic adapters list only dummy studies and exclude hydraulic
-runs from direct reads, streams, cancellation and comparisons.
+checks the model against the resolved study. A root can hold both
+models. HTTP and MCP summaries identify each run's model explicitly.
+Only runs of the same model can be compared.
 
 ## Organize the input
 
@@ -76,6 +75,10 @@ continuations. A demanding study can reach this limit before its end time.
 4. Call `Application::resume` with the interrupted run ID. It creates a new
    run with `resumed_from` and its own runtime allowance. The parent stays
    immutable. To continue after another interruption, use the new ID.
+
+Through the CLI use `hydroflow --root PATH resume ID`. Through HTTP
+send `POST /api/v1/runs/{run_id}/resume` with no body. In MCP call
+`resume` with `{"run_id":"ID"}`. Use the interrupted run's actual ID.
 
 The [restart checks](../../validation/reports/gates/d1/restart/README.md)
 record two Linux signal interruptions and a deadline replay.
