@@ -281,6 +281,31 @@ inside the common band. The [computed reflected amplitudes](../../validation/rep
 are small at the sampled frequencies. Their size at one interface does
 not determine a packet's return across two interfaces.
 
+#### Higher wavenumber packet
+
+Q12-H tests whether vertical degree matters for a return when the packet
+occupies the whole difference between the two certified bands. This is a
+two-day research diagnostic. Use [Q12-C](../science/packet-challenge.md)
+as the low-frequency control. Both uniform orders passed there.
+
+1. Verification takes every positive mode on the same 128 m period with
+   `2.1 < kH ≤ 2.7`. This gives indices 43 through 55 and midpoint 49.
+   Retain the Gaussian width, launch, probes, depth, time step, cell size,
+   pressure and observation operators. Multiply Q12-C window edges and
+   horizons by the ratio of exact group speeds at indices 28 and 49,
+   rounding to the nearest save. Retain tails and images. Freeze the
+   reference, coverage, scoring and adverse checks before candidate work.
+   Abstain on an unobservable passage or a missing control.
+2. Science tests both degrees on the unchanged signal criteria. Compare
+   independent native histories and direct probe reductions. Preserve
+   Q12-C as a regression and record the precise cause of any rejection.
+   Do not infer the result from single harmonics or extrapolate the
+   previous proof beyond its duration.
+3. Only a cubic miss and a quintic pass would motivate testing whether
+   a patch can achieve this request. A shared failure calls for error
+   attribution first. A shared pass leaves the cubic as cost comparator.
+   No interface, error estimator, timing or delivery claim is due here.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
