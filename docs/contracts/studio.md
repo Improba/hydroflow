@@ -47,6 +47,9 @@ These routes support the built frontend. Paths are relative to
 | POST | `/terrain/ign` | Prepare a study domain using the pinned IGN catalogue |
 | GET | `/runs/{run_id}` | Read the published archive metadata described below |
 | GET | `/runs/{run_id}/frames/{index}/{field}` | Read one decoded binary field slice at a stored output time |
+| POST | `/runs/{run_id}/series` | Read one sampled point or section from a verified archive |
+| POST | `/runs/{run_id}/profile` | Read the cell spans along a directed segment at one saved frame |
+| GET | `/runs/{run_id}/peaks/{field}` | Read the per-cell maximum of saved depth or speed |
 
 `fictional-wave` is a synthetic water release on a fictional valley.
 `lake-at-rest` is a synthetic stationary hydraulic example. Both have a
@@ -116,7 +119,8 @@ return HTTP 409.
 
 ## Field slices
 
-Published archive metadata is `{study, manifest, frame_count, period_s}`.
+Published archive metadata is `{study, manifest, quality, frame_count, period_s}`.
+The server assigns the same result quality as the [export contract](exports.md).
 The resolved study contains the native grid registration, projected CRS,
 vertical datum and field names, units and sampling. The manifest contains
 the run state, provenance and diagnostics. Frame index zero starts at the
@@ -142,3 +146,47 @@ An invalid study or malformed digest returns HTTP 400. A missing example,
 study, run or frame returns HTTP 404. An active run without a published
 archive or a failed verification returns HTTP 409. Use the existing
 [run monitor and events](http.md#events-and-binary-results) for active runs.
+
+## Saved observations
+
+The three sampling routes above use the local Studio service only.
+At most two archive sampling operations run concurrently. Each POST accepts
+a JSON object up to 16 KiB. Identifiers are JSON strings. A point or
+endpoint is a projected `{easting_m, northing_m}` object in metres.
+
+- Request a series with `{"target":"probe","id":"Bridge"}` or
+  `{"target":"section","id":"Outlet"}`. For an unsaved location, send
+  `target` set to `point` and a `point`, or `segment` with `start` and `end`.
+  The response contains `source` and `data`. The source identifies the run,
+  state, quality, model, start time, stored and scheduled frame counts, sampling
+  period and actual interval. The interval is null without saved frames.
+- Each point sample provides the frame index, elapsed seconds, depth in metres,
+  east and north velocities and speed in m/s, and wetness. Unavailable numbers
+  are null. A section uses the same directed walk and signed discharge in m³/s
+  as the [CSV export](exports.md). The first saved occurrence wins peak ties.
+  Point peaks are calculated from the sampled series, with the same cadence
+  as the saved fields. No separate higher-frequency probe record is implied.
+  The CSV method identifies how values were sampled. The separate
+  [mask decision](exclusion-mask.md) concerns where they can be used.
+- A profile accepts a section or directed segment with a zero-based
+  `frame_index`. Distances are measured from the first endpoint in metres.
+  Ordered spans report the native row and column, bed, depth, water surface,
+  velocity components, speed and wetness. A section crosses the flow. A
+  longitudinal profile follows it. Neither operation interpolates between
+  cells. A missing field stays unavailable. With zero frames only the bed
+  is available and the elapsed time is null.
+- Field `depth` reduces the saved depths. Field `speed` reduces the length
+  of each simultaneous pair of velocity components. Extrema between saved
+  frames are unknown. Above the study dry threshold a cell is wet. Smaller
+  positive depths are retained numerically, including for all-dry cells.
+
+Peak maps use `application/octet-stream`. A four-byte unsigned little-endian
+length precedes that many bytes of UTF-8 JSON. The metadata identifies the run,
+grid, quantity, unit, start time, quality, state, dry threshold, frame counts
+(expected, available and sampled), period and first and last sample times.
+Then follow one little-endian binary64 value per cell and a separate byte per
+cell, both in native grid order. The bytes encode missing (0), always dry (1),
+wet at least once (2), and unknown wetness (3). Missing values have a zero
+placeholder. A missing component prevents a speed estimate. Without depth,
+speed can be read but wetness cannot be inferred. A corrupted archive fails
+verification instead of turning into gaps.
