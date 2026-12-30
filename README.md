@@ -62,11 +62,14 @@ The bridge marks a location. This exercise cannot predict whether a real bridge 
 These examples run on Linux, the software that manages the computer used for testing.
 
 - **Save a test study.** This separate example uses made-up numbers to test how files are saved. It makes no prediction about water.
-- **Calculate a lake at rest.** The landscape is imaginary. HydroFlow uses physics to calculate the water depth above each part of the lake bed.
+- **Calculate a lake at rest.** The landscape is imaginary. HydroFlow calculates the depth above each part of the ground under the water.
 - **Read the calculated depths.** Studio opens the files saved by the lake calculation.
 - **Preview the planned screens.** These separate drawings use fictional data. They show how an engineer could work through a study.
 
 ### Save your first study
+
+This installation test puts made-up values in files on your computer. It does no water calculation.
+Use the bridge or lake to calculate water depths. Use the screen drawings to explore a planned workflow with fictional data.
 
 Start with a local copy made with Git, a tool that keeps track of project versions.
 Rust is the language used to write HydroFlow. Use version 1.93.1 with Cargo, its tool for building programs.
@@ -93,6 +96,7 @@ target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/dummy.
 
 Look for `completed` beside `state` in the last command's output.
 Each run has its own folder under `.work/runs`, with the study, results and a record of how it ran.
+Here, `completed` means the storage test worked. The numbers in these files cannot predict a flood.
 
 ### Try a water calculation
 
