@@ -1,0 +1,278 @@
+{
+  "inconsistent_peak_rejected": true,
+  "passed": true,
+  "proof": {
+    "T": 224,
+    "bands": [
+      {
+        "K": "21/10",
+        "bernstein": {
+          "frequency_lower": {
+            "degree": 19,
+            "index": 32,
+            "minimum": "16771711981116508159074828851827423617977434272642416356281581780495922903412116351/457433699796419436138525190258688000000000000000000000000000000000000000000000000000000"
+          },
+          "gain_lower": {
+            "degree": 18,
+            "index": 0,
+            "minimum": "1/50"
+          },
+          "gain_upper": {
+            "degree": 15,
+            "index": 32,
+            "minimum": "3050767189681530587877511113044205378392463874990121/538990803403700961280000000000000000000000000000000000"
+          }
+        },
+        "degree": 3,
+        "e": "1/1250",
+        "minimum_wavelength_over_depth": [
+          "897597901/300000000",
+          "1308996939/437500000"
+        ],
+        "r": "1/50",
+        "s": "29/20",
+        "upper_bounds": {
+          "absolute_pressure_gain_error": "1/50",
+          "launch_mismatch": "755609/255244391",
+          "phase_cycles": "2162838125/43084699248",
+          "phase_radians": "24223787/76800000",
+          "relative_elevation_and_discharge": "6241016531728717/19602769228800000",
+          "relative_pressure": "6634232531728717/19602769228800000"
+        }
+      },
+      {
+        "K": "27/10",
+        "bernstein": {
+          "frequency_lower": {
+            "degree": 24,
+            "index": 32,
+            "minimum": "2141457374850495040997325645986217874408960534360557252616036396371742925045764612725307726422371346331588462955271/27759823783324389164064399200409821820712708263116800000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "gain_lower": {
+            "degree": 23,
+            "index": 0,
+            "minimum": "1/200"
+          },
+          "gain_upper": {
+            "degree": 18,
+            "index": 0,
+            "minimum": "1/200"
+          }
+        },
+        "degree": 5,
+        "e": "63/100000",
+        "minimum_wavelength_over_depth": [
+          "6283185307/2700000000",
+          "436332313/187500000"
+        ],
+        "r": "1/200",
+        "s": "33/20",
+        "upper_bounds": {
+          "absolute_pressure_gain_error": "1/200",
+          "launch_mismatch": "85756473/20394243527",
+          "phase_cycles": "719395875/14361566416",
+          "phase_radians": "40286169/128000000",
+          "relative_elevation_and_discharge": "832582769899878063/2610463171456000000",
+          "relative_pressure": "845689969899878063/2610463171456000000"
+        }
+      }
+    ],
+    "bernstein_degree": 32,
+    "dt": "1/32",
+    "dx": "1/16",
+    "negative_controls": [
+      {
+        "certified": false,
+        "change": "halve_e",
+        "degree": 3,
+        "failed_inequality": "frequency_lower",
+        "negative_coefficient_index": 32
+      },
+      {
+        "certified": false,
+        "change": "divide_r_by_100",
+        "degree": 3,
+        "failed_inequality": "gain_upper",
+        "negative_coefficient_index": 32
+      },
+      {
+        "certified": false,
+        "change": "extend_K",
+        "degree": 3,
+        "failed_inequality": "frequency_lower",
+        "negative_coefficient_index": 32
+      },
+      {
+        "certified": false,
+        "change": "halve_e",
+        "degree": 5,
+        "failed_inequality": "frequency_lower",
+        "negative_coefficient_index": 32
+      },
+      {
+        "certified": false,
+        "change": "divide_r_by_100",
+        "degree": 5,
+        "failed_inequality": "gain_upper",
+        "negative_coefficient_index": 27
+      },
+      {
+        "certified": false,
+        "change": "extend_K",
+        "degree": 5,
+        "failed_inequality": "frequency_lower",
+        "negative_coefficient_index": 32
+      }
+    ],
+    "passed": true,
+    "pi": [
+      "6283185307/2000000000",
+      "3926990817/1250000000"
+    ],
+    "shear": 0,
+    "sign_limits": [
+      {
+        "X": [
+          "14",
+          "14"
+        ],
+        "degree": 3,
+        "first_zero": "bed_velocity",
+        "k": [
+          "37502361/10000000",
+          "18751181/5000000"
+        ],
+        "wavelength_over_depth": [
+          "6283185307/3750236200",
+          "872664626/520866125"
+        ]
+      },
+      {
+        "X": [
+          "1460846533/50000000",
+          "2921693067/100000000"
+        ],
+        "degree": 5,
+        "first_zero": "bed_pressure",
+        "k": [
+          "10862617/2000000",
+          "27156543/5000000"
+        ],
+        "wavelength_over_depth": [
+          "6283185307/5431308600",
+          "7853981634/6789135625"
+        ]
+      }
+    ]
+  },
+  "samples": {
+    "adverse_controls": {
+      "cubic_history": {
+        "absolute_bed_gain_error": 0.008413224724726637,
+        "absolute_elevation_error": 0.6157896663879536,
+        "absolute_phase_cycles": 0.09926773787271051,
+        "k": 2.5,
+        "passed": true,
+        "required_elevation_error_above": 0.6,
+        "time_s": 224
+      },
+      "high_frequency_signs": {
+        "cubic_bed_slope": -0.35483870967741915,
+        "exact_bed_gain": 0.004957473893560379,
+        "exact_bed_slope": 0.02974520888087616,
+        "kappa": 6,
+        "passed": true,
+        "quintic_bed_gain": -0.008381549775590136
+      }
+    },
+    "band_samples_by_polynomial_degree": {
+      "3": {
+        "maximum_absolute_bed_gain_error": 0.004381229074403775,
+        "maximum_absolute_phase_cycles": 0.048964137444730806,
+        "maximum_airy_relation_residual": 5.551115123125783e-16,
+        "maximum_midpoint_step_residual": 5.5066026008396744e-14,
+        "maximum_relative_bed_gain_error": 0.018157185355636152,
+        "maximum_sampled_k": 2.1,
+        "minimum_bed_gain": 0.2456757352762584,
+        "minimum_bed_slope": 0.4829175604774588,
+        "minimum_m": 0.9992033186815854,
+        "minimum_sampled_k": 1.955777406692505e-09,
+        "passed": true,
+        "peak_absolute_discharge_over_c_error": [
+          0.30610379984702113,
+          2.1,
+          223.125
+        ],
+        "peak_absolute_elevation_error": [
+          0.3077031946363989,
+          2.1,
+          224.0
+        ],
+        "peak_pressure_error_relative_to_airy_bed_gain": [
+          0.31110576467453294,
+          2.1,
+          224.0
+        ],
+        "required_maximum_relative_bed_gain_error": 0.02,
+        "required_minimum_m": 0.9992,
+        "space_time_samples": 971806,
+        "wavenumber_samples": 542
+      },
+      "5": {
+        "maximum_absolute_bed_gain_error": 0.0002804782844265108,
+        "maximum_absolute_phase_cycles": 0.04921880745730077,
+        "maximum_airy_relation_residual": 5.551115123125783e-16,
+        "maximum_midpoint_step_residual": 5.65490642012017e-14,
+        "maximum_relative_bed_gain_error": 0.0013140377429223804,
+        "maximum_sampled_k": 2.7,
+        "minimum_bed_gain": 0.13391209288497097,
+        "minimum_bed_slope": 0.37025107239134825,
+        "minimum_m": 0.9993732561683191,
+        "minimum_sampled_k": 2.514570951461792e-09,
+        "passed": true,
+        "peak_absolute_discharge_over_c_error": [
+          0.3085449993289007,
+          2.7,
+          223.5
+        ],
+        "peak_absolute_elevation_error": [
+          0.30880469381476394,
+          2.7,
+          224.0
+        ],
+        "peak_pressure_error_relative_to_airy_bed_gain": [
+          0.3089349196875926,
+          2.7,
+          224.0
+        ],
+        "required_maximum_relative_bed_gain_error": 0.005,
+        "required_minimum_m": 0.99937,
+        "space_time_samples": 971806,
+        "wavenumber_samples": 542
+      }
+    },
+    "initial_cell_state": "E = q/c = 1, with the common spatial factor removed",
+    "limits": {
+      "absolute_bed_gain_error": 0.05,
+      "absolute_phase_cycles": 0.125,
+      "complex_field_error": 0.35,
+      "identity_residual": 1e-12
+    },
+    "passed": true,
+    "peak_tuple": "error magnitude, physical k, time in seconds",
+    "sampling": {
+      "dt_s": 0.03125,
+      "dx_m": 0.0625,
+      "last_time_s": 224,
+      "saved_time_step_s": 0.125,
+      "times_per_wavenumber": 1793
+    },
+    "scope": "Finite numerical samples of a flat, uniform zero-shear column. The continuous bounds require analytical proof."
+  },
+  "scope": "Uniform harmonics at rest, no prediction of relative errors at a probe",
+  "sha256": {
+    "check_wave_band.py": "26f64e0c03a7b253f5362545eaeb003e84917aef0d5c3dbce6d285ed67f084af",
+    "measure_band.py": "7d905053adffa2d51d5ea1ac445cfda7c2264af0ecc5f7149f7e5227d61774a9",
+    "wave_band.py": "c49765ef70b1138febe92e37ecb5340abb203d39b5289d298601d36730b9b557"
+  }
+}

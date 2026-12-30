@@ -198,6 +198,35 @@ time horizon. This does not reopen U4 or authorise U5. Keep D1 unchanged.
    Check the proof and replay independently under V4. Archive logs,
    remove disposable caches and state what remains untested.
 
+The [continuous proof](../science/wave-band.md) covers individual harmonics
+and one-way spatial norms. It cannot certify relative histories at a probe.
+A separate sampled calculation checks the signs and retains a case where
+phase and pressure gain alone miss a large waveform error.
+
+#### What would change the decision?
+
+1. **Uniform propagation.** Freeze a new packet spectrum, travel distance,
+   probes, time windows and independent reference checks before replaying
+   the unchanged cubic and quintic from `078c7eb`. Require the existing U4
+   signal limits on the outgoing and reflected histories, pressure and
+   spurious reflection. Retain the old packet for regression. A success
+   admits a representation for further study only.
+2. **Local benefit.** Before another shared-state trial, justify the
+   transition mathematically and freeze independent tests. Use the same
+   pressure and return requirements at both placements. Close all U4
+   budgets and refuse unknown shear. Compare the complete cost with the
+   cheapest qualifying uniform option, including the cubic if eligible.
+   Stop if uniform propagation already achieves the request more cheaply.
+   Only a successful shared-state trial opens U5.
+3. **Output decision.** Require the U5 error and refusal evidence below.
+   In parallel, identify laboratory records with compatible forcing,
+   geometry, synchronised observations and documented uncertainty.
+   Keep imposed data separate from scored quantities. Plan independent
+   comparisons on HydroFlow cases with a qualified external solver.
+   Freeze numerical tests before implementation. At D6 apply V11 per
+   output. Delivery still requires D4a validation and the product checks
+   in section 3.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
