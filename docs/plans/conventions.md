@@ -19,7 +19,7 @@
 | [D0](archive/d0.md) | Foundations |
 | [D1](archive/d1.md) | 2D solver |
 | [D2](d2.md) | Studio and first study, forming the first demonstrator |
-| [C1](c1.md) | Campaigns |
+| [C1](archive/c1.md) | Campaigns |
 | [D3](d3.md) | 1D model and nesting |
 | [D5](d5.md) | Scaling |
 | [D6](d6.md) | Integrated alpha release |
@@ -56,7 +56,7 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 | 3 | D0, foundations | [D0](archive/d0.md) | R0 gate passed (V12) | 14 calendar days from entry (O10) |
 | 4 | D1, 2D solver | [D1](archive/d1.md) | D0 closed. Corpus and thresholds frozen | 21 calendar days from entry (O10) |
 | 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Mockups and usability tasks reviewed | 28 calendar days from entry (O10) |
-| 5a | C1, campaigns | [C1](c1.md) | D1 closed. Runs alongside D2 | Seven calendar days from entry |
+| 5a | C1, campaigns | [C1](archive/c1.md) | D1 closed. Runs alongside D2 | Seven calendar days from entry |
 | 6 | D5, scaling | [D5](d5.md) | D2 closed. If the CPU already meets CAP-1, do only the benchmark item | Set at phase start. Proposed two weeks |
 | 7 | D3, 1D and nesting | [D3](d3.md) | D5 closed. 1D and coupling cases frozen | Set at phase start. Proposed three weeks |
 | 8 | D6, integrated alpha | [D6](d6.md) | D3 and D5 closed | Set at phase start. Proposed three weeks |
@@ -102,7 +102,7 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 | D0 | `closed` on 29 December 2026 | [Closeout](archive/d0.md#13-closeout) |
 | D1 | `closed` with an exception on 30 December 2026 | [Closeout](archive/d1.md#13-closeout) |
 | D2 | `active` since 30 December 2026 | [Entry evidence](archive/d1.md#d2-entry) |
-| C1 | `active` since 30 December 2026 | [Entry evidence](archive/d1.md#c1-entry) |
+| C1 | `closed` on 30 December 2026 | [Closeout](archive/c1.md#13-closeout) |
 | D3, D5, D6, D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
 
 The coordinator updates this table in the PR that changes plan status. Present design defaults as defaults, and identify unsettled values as open with when and where they will be decided.

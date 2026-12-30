@@ -75,4 +75,4 @@ the pinned TELEMAC reference image and excluded the foreign control.
 The successful probe's image, state volume and detached internal network
 remain available for C1 and are identified in the [report](report.json).
 After the C1 replays, coordinate their removal with D2 using the
-[phase cleanup procedure](../../../../../docs/plans/c1.md#12-phase-cleanup).
+[phase cleanup procedure](../../../../../docs/plans/archive/c1.md#12-phase-cleanup).
