@@ -6,7 +6,10 @@ mod validation;
 mod verification;
 mod worker;
 
-use hydroflow_model::contract::{ContractError, Timestamp};
+use hydroflow_model::{
+    contract::{ContractError, Timestamp},
+    study::Model,
+};
 use serde::{Deserialize, Serialize};
 use std::{fmt, fs, io, path::Path};
 use time::OffsetDateTime;
@@ -17,13 +20,23 @@ pub use hydroflow_model as model;
 pub use hydroflow_store::RunArchive;
 pub use launch::LaunchPolicy;
 pub use repository::Application;
-pub use validation::{decode_json, validate_public_study, validate_study};
+pub use validation::{decode_json, validate_study};
 pub use verification::{
     VerificationBalance, VerificationSummary, verify_2d, verify_2d_with_threads,
 };
 pub use worker::execute;
 
 pub type Result<T> = std::result::Result<T, Error>;
+
+/// Explain how to interpret a result from the given model.
+pub fn model_label(model: Model) -> &'static str {
+    match model {
+        Model::Dummy => SYNTHETIC_LABEL,
+        Model::Swe2d => {
+            "Depth-averaged hydraulic model (research). Review limitations and validation evidence before use."
+        }
+    }
+}
 
 #[derive(Debug)]
 pub enum Error {
@@ -110,4 +123,5 @@ fn write_json(path: &Path, value: &impl Serialize) -> Result<()> {
     Ok(())
 }
 
+pub mod evidence;
 pub mod operations;

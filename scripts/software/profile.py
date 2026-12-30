@@ -1,4 +1,4 @@
-"""Run isolated archive and cleanup workflows outside pull request CI."""
+"""Run interface, archive and cleanup workflows outside pull request CI."""
 
 from pathlib import Path
 import os
@@ -40,7 +40,8 @@ def main():
                 raise RuntimeError("no parity report")
             out.write(evidence.rstrip() + "\n\n## Software profile\n\n")
             out.write("Run `scripts/validate.sh logiciel` with locked dependencies and local Docker.\n")
-            out.write("Synthetic results only. The profile does not test hydraulic accuracy.\n\n")
+            out.write("The hydraulic runs check software reproducibility. "
+                      "See the [validation matrix](../../docs/science/validation.md) for accuracy.\n\n")
             labels = ("Build", "Isolated Git cleanup", "Docker lot cleanup", "Docker phase cleanup")
             for label, elapsed in zip(labels, steps, strict=True):
                 out.write(f"- {label} passed in {elapsed:.3f} s.\n")

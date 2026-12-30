@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""Exercise CLI and HTTP parity and replay from a copied archive."""
+"""Exercise CLI, HTTP and MCP parity and replay from a copied archive."""
+from contextlib import contextmanager
 import datetime
+import gzip
 import hashlib
 import importlib.util
 import json
 import os
 import platform
+import queue
 import select
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -23,6 +28,15 @@ spec = importlib.util.spec_from_file_location('cli_controls', helper)
 cli_controls = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cli_controls)
 SERVER = BIN / 'hydroflow-server'
+MCP = BIN / 'hydroflow-mcp'
+EXAMPLES = ROOT / 'crates/hydroflow-model/examples'
+THREADS = (1, 2, 8)
+PUBLIC_DOCUMENTS = {
+    'sheet': ('docs/science/models/shallow-water-2d.md', 'text/markdown'),
+    'limits': ('docs/science/limits.md', 'text/markdown'),
+    'matrix': ('docs/science/validation.md', 'text/markdown'),
+    'report': ('validation/reports/gates/d1/threads/standard.json', 'application/json'),
+}
 
 
 def require(condition, message):
@@ -38,26 +52,106 @@ def command(*args):
     return cli_controls.command(CLI, *args)
 
 
-def request(base, path, body=None):
+def canonical(value):
+    return json.dumps(value, allow_nan=False, sort_keys=True, separators=(',', ':')).encode()
+
+
+def request(base, path, body=None, *, binary=False):
     data = None if body is None else json.dumps(body).encode()
     headers = {} if data is None else {'Content-Type': 'application/json'}
     req = urllib.request.Request(base + path, data=data, headers=headers)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(req, timeout=30) as r:
+        if binary:
+            return r.read()
         return json.load(r)
+
+
+def wait_completed(inspect, run_id):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        manifest = inspect(run_id)['manifest']
+        if manifest['state'] not in ('queued', 'running'):
+            require(manifest['state'] == 'completed', f'run failed: {manifest}')
+            require(manifest['run_id'] == run_id, f'inspection returned a different run for {run_id}')
+            return manifest
+        time.sleep(0.05)
+    raise AssertionError(f'run {run_id} timed out')
 
 
 def terminal(base, study):
     launch = request(base, '/api/v1/runs', study)
-    run_id = launch['run_id']
-    deadline = time.monotonic() + 30
-    while time.monotonic() < deadline:
-        manifest = request(base, '/api/v1/runs/' + run_id)['manifest']
-        if manifest['state'] not in ('queued', 'running'):
-            require(manifest['state'] == 'completed', f'API run failed: {manifest}')
-            return launch, manifest
-        time.sleep(0.05)
-    raise AssertionError('API run timed out')
+    return launch, wait_completed(lambda run_id: request(base, '/api/v1/runs/' + run_id), launch['run_id'])
+
+
+@contextmanager
+def service(executable, root, *args, **pipes):
+    with subprocess.Popen([str(executable), '--root', str(root), *args], stdout=subprocess.PIPE,
+                          text=True, encoding='utf-8', env={**os.environ, 'HYDROFLOW_LOT': 'd1-8'},
+                          **pipes) as child:
+        try:
+            yield child
+        finally:
+            if child.poll() is None:
+                child.terminate()
+                try:
+                    child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.wait()
+
+
+@contextmanager
+def http_server(root):
+    with service(SERVER, root, '--port', '0') as server:
+        ready, _, _ = select.select([server.stdout], [], [], 10)
+        require(ready, 'server did not start')
+        base = server.stdout.readline().strip()
+        require(base.startswith('http://127.0.0.1:'), f'invalid server address: {base}')
+        yield base
+
+
+class McpClient:
+    def __init__(self, process):
+        self.process = process
+        self.responses = queue.Queue()
+        self.last_id = 0
+        threading.Thread(target=self.read_responses, daemon=True).start()
+        version = '2025-11-25'
+        initialized = self.rpc('initialize', {
+            'protocolVersion': version, 'capabilities': {},
+            'clientInfo': {'name': 'hydroflow-parity', 'version': '1'},
+        })
+        require(initialized['protocolVersion'] == version, 'MCP protocol negotiation failed')
+        self.send({'method': 'notifications/initialized'})
+
+    def read_responses(self):
+        for line in self.process.stdout:
+            self.responses.put(line)
+        self.responses.put('')
+
+    def send(self, message):
+        self.process.stdin.write(json.dumps({'jsonrpc': '2.0', **message}) + '\n')
+        self.process.stdin.flush()
+
+    def rpc(self, method, params):
+        self.last_id += 1
+        self.send({'id': self.last_id, 'method': method, 'params': params})
+        try:
+            line = self.responses.get(timeout=30)
+        except queue.Empty as error:
+            raise AssertionError(f'MCP {method} timed out') from error
+        require(line, f'MCP exited while handling {method}')
+        reply = json.loads(line)
+        require(reply['jsonrpc'] == '2.0' and reply.get('id') == self.last_id,
+                f'unexpected MCP response to {method}')
+        require('error' not in reply, f'MCP {method} failed: {reply.get("error")}')
+        return reply['result']
+
+    def call(self, tool, args):
+        result = self.rpc('tools/call', {'name': tool, 'arguments': args})
+        require(not result.get('isError'), f'MCP {tool} failed: {result.get("content")}')
+        return result['structuredContent']
 
 
 def verify_archive(root, manifest):
@@ -94,6 +188,179 @@ def check_comparison(comparison, expected):
         require(item['signed_bias'] == expected, f'comparison differs: {item}')
 
 
+def hydraulic_study():
+    study = json.loads((EXAMPLES / 'hydraulic.json').read_bytes())
+    study['name'] = 'Hydraulic interface parity: advancing wet front'
+    # Nine blocks of 256 cells exercise the parallel reductions at every worker count.
+    columns = rows = 48
+    study['domain']['grid'].update(columns=columns, rows=rows)
+    terrain = study['domain']['terrain']
+    tile = terrain['elevation_m']
+    terrain['elevation_m'] = [tile[(y % 2) * 3 + x % 3] for y in range(rows) for x in range(columns)]
+    for boundary in study['conditions']['boundaries']:
+        boundary['end_index_exclusive'] = columns if boundary['edge'] in ('north', 'south') else rows
+    study['conditions']['initial'] = {
+        'depth_m': [1.0 - z if i % columns < columns // 2 else 0.0
+                    for i, z in enumerate(terrain['elevation_m'])],
+        'qx_m2_s': [0.0] * (columns * rows),
+        'qy_m2_s': [0.0] * (columns * rows),
+    }
+    study['numerics']['manning']['zone_ids'] = [0] * (columns * rows - 1) + [1]
+    return study
+
+
+def hydraulic_results(root, manifest, study, fetch_chunk=None):
+    archive = root / manifest['run_id']
+    hashes = verify_archive(root, manifest)
+    grid = study['domain']['grid']
+    rows, columns = grid['rows'], grid['columns']
+    duration = study['conditions']['duration_s']
+    frame_count = duration // study['outputs']['every_steps'] + 1
+    fields = {'fields/zarr.json'}
+    chunks = set()
+    for field in study['outputs']['fields']:
+        prefix = f'fields/{field["name"]}'
+        metadata = f'{prefix}/zarr.json'
+        array = json.loads((archive / metadata).read_bytes())
+        require(array['shape'] == [frame_count, rows, columns] and array['data_type'] == 'float64',
+                f'unexpected field shape or precision: {metadata}')
+        fields.add(metadata)
+        chunks.update(f'{prefix}/c/{i}/0/0' for i in range(frame_count))
+    require(hashes.keys() == fields | chunks, 'hydraulic field inventory differs from the study')
+    results = {path: (archive / path).read_bytes() for path in sorted(fields | chunks)}
+    if fetch_chunk is not None:
+        for path in sorted(chunks):
+            require(fetch_chunk(hashes[path]) == results[path], f'HTTP field bytes differ: {path}')
+    for path in ('series.csv', 'diagnostics/maxima.json'):
+        require(any(item['path'] == path for item in manifest['artefacts']), f'missing inventory item {path}')
+        results[path] = (archive / path).read_bytes()
+    maxima = json.loads(results['diagnostics/maxima.json'])
+    require((maxima['nx'], maxima['ny']) == (columns, rows), 'diagnostic maxima grid differs')
+    require(max(maxima['max_froude']) > 0.0, 'diagnostic maxima do not show any moving water')
+    summary = manifest['diagnostics']
+    require(summary['elapsed_s'] == duration and summary['step_count'] > 1, 'hydraulic evolution missing')
+    stored = json.loads((archive / 'manifest.json').read_bytes())
+    results['manifest diagnostics'] = canonical(summary)
+    require(results['manifest diagnostics'] == canonical(stored['diagnostics']), 'archive diagnostics differ')
+
+    depth_format = f'<{rows * columns}d'
+    initial = study['conditions']['initial']['depth_m']
+    require(gzip.decompress(results['fields/depth/c/0/0/0']) == struct.pack(depth_format, *initial),
+            'initial depth does not match the study')
+    final = struct.unpack(depth_format, gzip.decompress(results[f'fields/depth/c/{frame_count - 1}/0/0']))
+    dry_depth = study['numerics']['dry_depth']
+    wet_cells = sum(before == 0.0 and after > dry_depth for before, after in zip(initial, final, strict=True))
+    require(wet_cells > 0, 'no initially dry cell became wet')
+    return results, wet_cells
+
+
+def discovery(base, mcp):
+    tools = {tool['name'] for tool in mcp.rpc('tools/list', {})['tools']}
+    require({'validate', 'launch', 'monitor', 'inspect', 'resume', 'models', 'document'} <= tools,
+            'MCP tool discovery is incomplete')
+    cli = command('models')
+    require(cli == request(base, '/api/v1/models', {}) == mcp.call('models', {}), 'models differ by protocol')
+    models = {item['model']: item for item in cli['models']}
+    require(len(cli['models']) == 2 and models.keys() == {'dummy', 'swe_2d'}, 'unexpected models')
+    require(all(item['label'].strip() for item in models.values()), 'empty model label')
+    require(models['dummy']['documents'] == [] and models['swe_2d']['documents'] == list(PUBLIC_DOCUMENTS),
+            'unexpected model documents')
+    proof = []
+    for document, (path, media_type) in PUBLIC_DOCUMENTS.items():
+        source = (ROOT / path).read_bytes()
+        expected = {'document': document, 'source': path, 'media_type': media_type,
+                    'content': source.decode('utf-8')}
+        args = {'document': document}
+        outputs = {'CLI': command('document', document),
+                   'HTTP': request(base, '/api/v1/document', args), 'MCP': mcp.call('document', args)}
+        for protocol, output in outputs.items():
+            require(output == expected, f'{protocol} {document} response differs from {path}')
+        proof.append((document, path, len(source), hashlib.sha256(source).hexdigest()))
+    return proof
+
+
+def hydraulic_parity(tmp):
+    study = hydraulic_study()
+    source = tmp / 'hydraulic.json'
+    cli_root = tmp / 'hydraulic-cli'
+    http_root = tmp / 'hydraulic-http'
+    mcp_root = tmp / 'hydraulic-mcp'
+    run_ids = set()
+    evidence = []
+    reference = None
+    reference_study = None
+    with http_server(http_root) as base, service(MCP, mcp_root, stdin=subprocess.PIPE) as process:
+        mcp = McpClient(process)
+        proof = discovery(base, mcp)
+        for threads in THREADS:
+            study['numerics']['threads'] = threads
+            source.write_bytes(canonical(study))
+            require(command('validate', source) == study, f'CLI hydraulic validation differs at {threads}')
+            cli = command('--root', cli_root, 'run', source)
+            require(command('--root', cli_root, 'inspect', cli['run_id']) == cli,
+                    'CLI hydraulic inspect differs')
+            http_validated = request(base, '/api/v1/studies/validate', study)
+            started_http, http = terminal(base, study)
+            mcp_validated = mcp.call('validate', study)
+            started_mcp = mcp.call('launch', study)
+            mcp_run = wait_completed(lambda run_id: mcp.call('inspect', {'run_id': run_id}),
+                                     started_mcp['run_id'])
+            resolved_hash = cli['resolved_study_sha256']
+            responses = (http_validated, started_http, mcp_validated, started_mcp)
+            require(all(info['resolved_study_sha256'] == resolved_hash for info in responses),
+                    f'launch or validation hash differs at {threads} threads')
+            run_path = f'/api/v1/runs/{http["run_id"]}'
+
+            def http_chunk(sha256):
+                return request(base, f'{run_path}/fields/{sha256}', binary=True)
+
+            variants = [('CLI', cli_root, cli, None), ('HTTP', http_root, http, http_chunk),
+                        ('MCP', mcp_root, mcp_run, None)]
+            for protocol, root, manifest, fetch_chunk in variants:
+                run_id = manifest['run_id']
+                context = f'{protocol} with {threads} threads ({run_id})'
+                require(run_id not in run_ids, f'reused run: {context}')
+                run_ids.add(run_id)
+                require(manifest['model'] == 'swe_2d' and manifest['state'] == 'completed', context)
+                require(manifest['resolved_study_sha256'] == resolved_hash, f'study hash differs: {context}')
+                recorded = manifest['resources']['cpu_threads']
+                require(recorded == threads == manifest['engine']['threads'],
+                        f'wrong worker count: {context}')
+                resolved = json.loads((root / run_id / 'study.resolved.json').read_bytes())
+                require(resolved['numerics'].pop('threads') == threads,
+                        f'wrong resolved worker count: {context}')
+                if reference_study is None:
+                    reference_study = canonical(resolved)
+                require(canonical(resolved) == reference_study, f'resolved inputs differ: {context}')
+                results, wet_cells = hydraulic_results(root, manifest, study, fetch_chunk)
+                if reference is None:
+                    reference = results
+                require(results.keys() == reference.keys(), f'output inventory differs: {context}')
+                for path, data in results.items():
+                    require(data == reference[path], f'{path} bytes differ: {context}')
+                evidence.append((protocol, recorded, run_id, resolved_hash))
+
+    print('\n## Hydraulic parity\n')
+    print(f'- MCP binary SHA-256: `{digest(MCP)}`')
+    print('- The 48 × 48 study repeats the example bed and starts with its east half dry.')
+    print(f'- At {study["conditions"]["duration_s"]} s, {wet_cells} initially dry cells are wet.')
+    print('- Separate run roots and distinct run IDs for all nine executions.')
+    print('- All runs match field, series and maxima bytes and canonical manifest diagnostics.')
+    print('- HTTP field downloads match their archive chunks. Both manifest worker counts match the study.')
+    print('\n| Protocol | CPU threads | Run ID | Resolved study SHA-256 |\n|---|---:|---|---|')
+    for protocol, recorded, run_id, sha256 in evidence:
+        print(f'| {protocol} | {recorded} | `{run_id}` | `{sha256}` |')
+    print('\n| Verified output | SHA-256 |\n|---|---|')
+    for path, data in reference.items():
+        print(f'| `{path}` | `{hashlib.sha256(data).hexdigest()}` |')
+    print('\n## Model and document discovery\n')
+    print('- CLI, HTTP and MCP return the same dummy and 2D model entries and document lists.')
+    print('- Each response matches the expected document name, source, media type and exact UTF-8 bytes.')
+    print('\n| Document | Source | Bytes | SHA-256 |\n|---|---|---:|---|')
+    for document, path, size, sha256 in proof:
+        print(f'| `{document}` | [{path}](../../{path}) | {size} | `{sha256}` |')
+
+
 def main():
     start = time.monotonic()
     work = ROOT / '.work'
@@ -101,7 +368,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='parity-', dir=work) as tmp:
         tmp = Path(tmp)
         source = tmp / 'source.json'
-        source.write_bytes((ROOT / 'crates/hydroflow-model/examples/dummy.json').read_bytes())
+        source.write_bytes((EXAMPLES / 'dummy.json').read_bytes())
         study = json.loads(source.read_text())
         runs = tmp / 'runs'
         validated_cli = command('validate', source)
@@ -110,14 +377,7 @@ def main():
         cli = command('--root', runs, 'run', source)
         require(cli['state'] == 'completed', 'CLI run did not complete')
         require(command('--root', runs, 'inspect', cli['run_id']) == cli, 'CLI inspection differs')
-        server = subprocess.Popen([str(SERVER), '--root', str(runs), '--port', '0'],
-                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                                  env={**os.environ, 'HYDROFLOW_LOT': 'd0-10'})
-        try:
-            ready, _, _ = select.select([server.stdout], [], [], 10)
-            require(ready, 'server did not start')
-            base = server.stdout.readline().strip()
-            require(base.startswith('http://127.0.0.1:'), f'invalid server address: {base}')
+        with http_server(runs) as base:
             validated_api = request(base, '/api/v1/studies/validate', study)
             launched, api = terminal(base, study)
             require(validated_api['resolved_study_sha256'] == cli['resolved_study_sha256'], 'validation hash')
@@ -151,13 +411,6 @@ def main():
                 raise AssertionError('deliberately wrong comparison unexpectedly passed')
             copy = tmp / 'copy'
             shutil.copytree(runs / cli['run_id'], copy)
-        finally:
-            server.terminate()
-            try:
-                server.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                server.kill()
-                server.wait()
         source.unlink()
         shutil.rmtree(runs)
         require(not source.exists() and not runs.exists(), 'originals still exist')
@@ -166,7 +419,8 @@ def main():
         replay_fields = verify_archive(replay_root, replay)
         require(fields == replay_fields, 'independent replay fields differ')
         require(equivalent(cli, replay), 'replay manifest differs beyond ID and timestamps')
-        print('# CLI and API parity and independent replay\n')
+        print('# Software interface verification\n')
+        print('## Synthetic CLI and API parity and independent replay\n')
         print(f'- UTC: {datetime.datetime.now(datetime.timezone.utc).isoformat()}')
         print(f'- Machine: {platform.platform()}, Python {platform.python_version()}')
         print(f'- CLI SHA-256: `{digest(CLI)}`')
@@ -188,6 +442,7 @@ def main():
         print('\n| Field path | Original SHA-256 | Changed SHA-256 |\n|---|---|---|')
         for path, value in sorted(fields.items()):
             print(f'| `{path}` | `{value}` | `{negative_fields[path]}` |')
+        hydraulic_parity(tmp)
 
 
 if __name__ == '__main__':

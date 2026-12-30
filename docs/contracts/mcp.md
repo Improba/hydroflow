@@ -1,8 +1,9 @@
 # Local MCP tools
 
-Use the same [synthetic study](../../crates/hydroflow-model/examples/dummy.json)
-through a Model Context Protocol (MCP) client. These values exercise software
-behaviour. They have no hydraulic interpretation.
+Use the [hydraulic example](../../crates/hydroflow-model/examples/hydraulic.json)
+for research through a Model Context Protocol (MCP) client. The
+[dummy study](../../crates/hydroflow-model/examples/dummy.json) only
+tests the software. Check the `model` on each list entry before interpreting it.
 
 Build from the checkout with `cargo build --locked --profile ci --workspace --bins`.
 Run the host and its companion `hydroflow-runner` from the same directory.
@@ -30,6 +31,9 @@ tokens for integer fields and a null `state` are invalid.
 
 | Tool | Arguments | Result |
 |---|---|---|
+| `models` | `{}` | Available model identifiers, labels and document names |
+| `document` | `{"document":"sheet"}` or use `limits`, `matrix` or `report` | Exact [embedded document](../guides/cli.md#discover-available-models), source and media type |
+| `resume` | `run_id` | New run ID and resolved hash for an interrupted hydraulic study with a valid checkpoint |
 | `validate` | The study | Resolved study SHA-256 |
 | `launch` | The study | Run ID and study hash without waiting for completion |
 | `monitor` | `run_id` | State, most recent step and warning when available |
@@ -37,6 +41,10 @@ tokens for integer fields and a null `state` are invalid.
 | `compare` | `left_run_id` and `right_run_id` | Aggregated differences on matching quantities |
 | `list` | `{}` or one `state` | Run summaries, optionally filtered |
 | `cancel` | `run_id` | Acknowledgement of a stop request. Check the final state with `monitor` |
+
+For `swe_2d` choose `numerics.threads` and an optional
+`numerics.max_runtime_ms`. Read the [diagnostics](diagnostics.md) in
+the terminal manifest. A [continuation](resume.md) keeps these settings.
 
 For the same resolved study and build revision, `launch` reuses a queued,
 running or completed record within this root. Failed or stopped attempts

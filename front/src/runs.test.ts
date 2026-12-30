@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { listRuns } from './runs.ts'
 
 const run = {
+  model: 'dummy',
   run_id: 'dummy-abc123',
   state: 'completed',
   queued_at: '2026-12-29T21:05:12Z',
@@ -21,6 +22,15 @@ test('posts the raw empty object to the local list endpoint and returns runs', a
     return Response.json({ label: 'Synthetic', runs: [run] })
   }
   assert.deepEqual(await listRuns(request), [run])
+})
+
+test('keeps the model of each run and rejects unknown or missing models', async () => {
+  const hydraulic = { ...run, model: 'swe_2d', run_id: 'lake' }
+  const response = (runs: unknown[]) => async () => Response.json({ label: 'Local', runs })
+  assert.deepEqual(await listRuns(response([run, hydraulic])), [run, hydraulic])
+  for (const model of [undefined, 'unknown', 'constructor']) {
+    await assert.rejects(listRuns(response([{ ...hydraulic, model }])), /invalid run list/)
+  }
 })
 
 test('accepts an empty run list', async () => {

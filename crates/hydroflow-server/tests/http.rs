@@ -18,6 +18,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 const STUDY: &str = include_str!("../../hydroflow-model/examples/dummy.json");
+const HYDRAULIC: &str = include_str!("../../hydroflow-model/examples/hydraulic.json");
 const VALIDATE: &str = "/api/v1/studies/validate";
 const RUNS: &str = "/api/v1/runs";
 const LIST: &str = "/api/v1/runs/list";
@@ -352,6 +353,7 @@ fn runs_synthetic_studies_streams_events_and_rebuilds_the_index() {
     for manifest in [&left, &right] {
         let summary = json!({
             "run_id": manifest.run_id,
+            "model": "dummy",
             "state": "completed",
             "queued_at": manifest.timestamps.queued_at,
             "resolved_study_sha256": manifest.resolved_study_sha256,
@@ -387,6 +389,9 @@ fn runs_synthetic_studies_streams_events_and_rebuilds_the_index() {
 
 #[path = "http/controls.rs"]
 mod controls;
+
+#[path = "http/hydraulic.rs"]
+mod hydraulic;
 
 #[path = "http/mcp.rs"]
 mod mcp;

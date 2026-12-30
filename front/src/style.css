@@ -281,6 +281,14 @@ tbody tr:hover {
   background: #f7fafb;
 }
 
+.model-name {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #435969;
+}
+
 .run-id,
 .digest,
 time {

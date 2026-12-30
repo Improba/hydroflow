@@ -11,7 +11,7 @@ components only when a work item needs them.
 | Member | Role | Inputs and outputs |
 |---|---|---|
 | `hydroflow-model` | [Study and run contracts](../contracts/README.md), shared value types, errors and display name | Finite SI quantities, projected coordinates and datum compatibility |
-| `hydroflow-engine` | [Synthetic test model](dummy.md) | Takes a validated study and emits borrowed field values, diagnostics and progress at step boundaries |
+| `hydroflow-engine` | [Hydraulics](../science/models/shallow-water-2d.md) and [synthetic tests](dummy.md) | Takes a validated study and emits borrowed field values, diagnostics and progress at step boundaries |
 | `hydroflow-store` | [Immutable run directory](../contracts/run-directory.md) | Takes a validated study, field frames, events and samples, then publishes and checks a terminal run |
 | `hydroflow-app` | [Shared operations and worker](execution.md) | Validates and compares studies, launches and monitors one process per run, and connects engine events to the store |
 | `hydroflow-cli` | [Command line](../guides/cli.md) | Reads study files, starts a local worker and returns machine-readable results |
@@ -55,10 +55,10 @@ the project.
 
 ## Execution path
 
-The synchronous dummy engine calls a consumer supplied by the caller.
+The synchronous engine calls a consumer supplied by the caller.
 It does not own file paths, network listeners, clocks or worker processes.
-The caller can request a stop between completed steps. Only the dummy
-formula is available at this stage. The hydraulic engine follows in D1.
+The caller can request a stop between completed steps. The [hydraulic worker](../contracts/resume.md)
+also supports continuation from a verified checkpoint.
 
 The archive writer depends on the model. The caller maps engine outputs to
 storage inputs. This keeps filesystem and compression code outside the
@@ -75,5 +75,5 @@ The [software profile](../testing.md#software-verification) executes the
 CLI and server as separate processes. It verifies study and field bytes
 from the archive without trusting either interface's digest alone. The
 [recorded comparison](../../validation/reports/gates/d0/logiciel.md)
-establishes single-threaded synthetic replay. Checks across thread counts
-and hydraulic accuracy belong to D1.
+establishes single-threaded synthetic replay. The [CPU checks](../../validation/reports/gates/d1/threads/README.md)
+test reproducibility across worker counts.

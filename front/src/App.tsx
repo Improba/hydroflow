@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listRuns, stateLabels } from './runs.ts'
+import { listRuns, modelLabels, stateLabels } from './runs.ts'
 
 type Runs = Awaited<ReturnType<typeof listRuns>>
 type Page =
@@ -55,8 +55,8 @@ export default function App() {
       <main className="frame workspace">
         <div className="page-heading">
           <div>
-            <h1>Synthetic runs</h1>
-            <p>Run records from the local synthetic engine.</p>
+            <h1>Local runs</h1>
+            <p>Review hydraulic studies and synthetic tests saved on this computer.</p>
           </div>
           <button type="button" disabled={page.kind === 'loading'} onClick={refresh}>
             <span aria-hidden="true">↻</span>
@@ -104,7 +104,7 @@ function RunHistory({ page }: { page: Page }) {
         <div className="message">
           <span className="state-icon empty-icon" aria-hidden="true" />
           <p><strong>No runs yet</strong></p>
-          <p>Start a synthetic run through the local API, then refresh this list.</p>
+          <p>Run a study from the command line or local API, then refresh this list.</p>
         </div>
       )
   }
@@ -125,7 +125,10 @@ function RunTable({ runs }: { runs: Runs }) {
         <tbody>
           {runs.map(run => (
             <tr key={run.run_id}>
-              <th scope="row"><code className="run-id">{run.run_id}</code></th>
+              <th scope="row">
+                <code className="run-id">{run.run_id}</code>
+                <span className="model-name">{modelLabels[run.model]}</span>
+              </th>
               <td>
                 <span className="mobile-label" aria-hidden="true">State</span>
                 <span className="run-state" data-state={run.state}>{stateLabels[run.state]}</span>

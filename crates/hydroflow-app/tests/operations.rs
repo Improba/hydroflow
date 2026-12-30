@@ -8,12 +8,17 @@ use std::{
 
 use hydroflow_app::{
     Application, Error, LaunchPolicy, SYNTHETIC_LABEL,
-    model::manifest::{RunId, RunState},
+    model::{
+        manifest::{RunId, RunState},
+        study::Model,
+    },
+    model_label,
     operations::{Operation, list_response},
 };
 use serde_json::{Value, json};
 
 const DUMMY: &str = include_str!("../../hydroflow-model/examples/dummy.json");
+const HYDRAULIC: &[u8] = include_bytes!("../../hydroflow-model/examples/hydraulic.json");
 const WORKER: &str = env!("CARGO_BIN_EXE_hydroflow-runner");
 
 struct TestRoot(PathBuf);
@@ -162,6 +167,7 @@ fn dispatched_run_shares_digest_and_reports_bounded_summaries() {
             "label": SYNTHETIC_LABEL,
             "runs": [{
                 "run_id": id,
+                "model": "dummy",
                 "state": "completed",
                 "queued_at": manifest.timestamps.queued_at,
                 "resolved_study_sha256": manifest.resolved_study_sha256,
@@ -183,6 +189,48 @@ fn dispatched_run_shares_digest_and_reports_bounded_summaries() {
             .iter()
             .all(|variable| variable["max_absolute_difference"] == 0.0)
     );
+}
+
+#[test]
+fn hydraulic_run_uses_the_same_operations_and_keeps_its_label() {
+    let root = TestRoot::new();
+    let app = root.app();
+    let invoke = |operation: Operation, input: &[u8]| {
+        operation.invoke(&app, input, LaunchPolicy::Reuse).unwrap()
+    };
+    let label = model_label(Model::Swe2d);
+    assert_ne!(label, SYNTHETIC_LABEL);
+    assert!(label.contains("research"));
+
+    let validated = invoke(Operation::Validate, HYDRAULIC);
+    let launched = invoke(Operation::Launch, HYDRAULIC);
+    let id = RunId::new(launched["run_id"].as_str().unwrap()).unwrap();
+    let result = app.wait(&id, Duration::from_secs(10)).unwrap();
+    assert_eq!(result.state, RunState::Completed);
+    assert_eq!(result.model, Model::Swe2d);
+    assert_eq!(launched, invoke(Operation::Launch, HYDRAULIC));
+    for response in [&validated, &launched] {
+        assert_eq!(response["label"], label);
+        assert_eq!(
+            response["resolved_study_sha256"],
+            result.resolved_study_sha256.as_str()
+        );
+    }
+
+    let input = json!({"run_id": id}).to_string();
+    let inspected = invoke(Operation::Inspect, input.as_bytes());
+    assert_eq!(inspected["label"], label);
+    assert_eq!(inspected["manifest"], json!(result));
+    let monitored = invoke(Operation::Monitor, input.as_bytes());
+    assert_eq!(monitored["label"], label);
+    assert_eq!(monitored["state"], "completed");
+    let list = invoke(Operation::List, b"{}");
+    assert_eq!(list["label"], label);
+    assert_eq!(list["runs"][0]["model"], "swe_2d");
+    let input = json!({"left_run_id": id, "right_run_id": id}).to_string();
+    let compared = invoke(Operation::Compare, input.as_bytes());
+    assert_eq!(compared["label"], label);
+    assert_eq!(compared["comparison"]["frame_count"], 3);
 }
 
 #[test]
@@ -225,6 +273,13 @@ fn operation_schemas_are_standalone_and_list_state_is_optional_nonnullable() {
         ])
     );
     assert_eq!(Operation::Field.output_schema()["format"], "binary");
+    for operation in [Operation::Validate, Operation::Launch] {
+        let schema = operation.input_schema();
+        let models = schema["$defs"]["Model"]["oneOf"].as_array().unwrap();
+        assert_eq!(models.len(), 2);
+        assert_eq!(models[0]["const"], "dummy");
+        assert_eq!(models[1]["const"], "swe_2d");
+    }
 }
 
 fn check_references(root: &Value, schema: &Value) {

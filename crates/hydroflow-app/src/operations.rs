@@ -3,7 +3,7 @@
 use hydroflow_model::{
     contract::{Label, Timestamp},
     manifest::{RunId, RunManifest, RunState, Sha256},
-    study::Study,
+    study::{Model, Study},
 };
 use hydroflow_store::resolved_study_sha256;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
@@ -11,8 +11,9 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 use crate::{
-    Application, Comparison, Error, LaunchPolicy, Result, RunEvent, SYNTHETIC_LABEL, decode_json,
-    validate_public_study,
+    Application, Comparison, Error, LaunchPolicy, Result, RunEvent, decode_json,
+    evidence::{DocumentInput, DocumentOutput, ModelsInput, ModelsOutput, document, models},
+    model_label, validate_study,
 };
 
 macro_rules! operations {
@@ -26,7 +27,7 @@ macro_rules! operations {
         }
 
         impl Operation {
-            pub const ALL: [Self; 9] = [$(Self::$variant),+];
+            pub const ALL: [Self; 12] = [$(Self::$variant),+];
 
             pub const fn name(self) -> &'static str {
                 match self { $(Self::$variant => $name),+ }
@@ -45,11 +46,7 @@ macro_rules! operations {
             }
 
             pub fn input_schema(self) -> Value {
-                let mut schema = match self { $(Self::$variant => input_schema::<$input>()),+ };
-                if matches!(self, Self::Validate | Self::Launch) {
-                    schema["$defs"]["Model"] = serde_json::json!({"type":"string","const":"dummy"});
-                }
-                schema
+                match self { $(Self::$variant => input_schema::<$input>()),+ }
             }
 
             pub fn output_schema(self) -> Value {
@@ -58,7 +55,6 @@ macro_rules! operations {
 
             /// Dispatch a JSON operation directly from the original argument bytes.
             pub fn invoke(self, app: &Application, bytes: &[u8], policy: LaunchPolicy) -> Result<Value> {
-                let app = &app.synthetic_only();
                 match self {
                     $(Self::$variant => operations!(@invoke app, bytes, policy, $input, $output
                         $(, $decode, $handler)?)),+
@@ -78,24 +74,30 @@ macro_rules! operations {
 }
 
 operations! {
-    Validate "validate" "POST" "/api/v1/studies/validate" "Validate a synthetic study and return its resolved digest.",
-    Study => ValidatedStudy, validate_public_study, validate;
-    Launch "launch" "POST" "/api/v1/runs" "Start a synthetic run and return its ID immediately.",
-    Study => LaunchedRun, validate_public_study, launch;
-    List "list" "POST" "/api/v1/runs/list" "List synthetic run summaries, optionally filtered by state.",
+    Validate "validate" "POST" "/api/v1/studies/validate" "Validate a study and return its resolved digest.",
+    Study => ValidatedStudy, validate_study, validate;
+    Launch "launch" "POST" "/api/v1/runs" "Start a run and return its ID immediately.",
+    Study => LaunchedRun, validate_study, launch;
+    Resume "resume" "POST" "/api/v1/runs/{run_id}/resume" "Continue an interrupted hydraulic run from its verified checkpoint and return a new run ID.",
+    RunIdInput => LaunchedRun, decode_json, resume;
+    List "list" "POST" "/api/v1/runs/list" "List run summaries with their models, optionally filtered by state.",
     ListInput => RunList, decode_json, list;
     Inspect "inspect" "GET" "/api/v1/runs/{run_id}" "Inspect a run manifest with artefact references and digests.",
     RunIdInput => InspectedRun, decode_json, inspect;
-    Monitor "monitor" "GET" "/api/v1/runs/{run_id}/monitor" "Read the latest state, progress and warning for a synthetic run.",
+    Monitor "monitor" "GET" "/api/v1/runs/{run_id}/monitor" "Read the latest state, progress and warning for a run.",
     RunIdInput => RunProgress, decode_json, monitor;
-    Events "events" "GET" "/api/v1/runs/{run_id}/events" "Stream synthetic run progress and warnings as server-sent events.",
+    Events "events" "GET" "/api/v1/runs/{run_id}/events" "Stream run progress and warnings as server-sent events.",
     RunIdInput => RunEvent;
     Cancel "cancel" "POST" "/api/v1/runs/{run_id}/cancel" "Request cancellation of an active run.",
     RunIdInput => Cancellation, decode_json, cancel;
-    Compare "compare" "POST" "/api/v1/compare" "Compare common field quantities in two compatible synthetic runs.",
+    Compare "compare" "POST" "/api/v1/compare" "Compare common field quantities in two compatible runs of the same model.",
     CompareInput => ComparedRuns, decode_json, compare;
     Field "field" "GET" "/api/v1/runs/{run_id}/fields/{sha256}" "Read verified field artefact bytes by SHA-256 digest.",
     FieldInput => BinaryField;
+    Models "models" "POST" "/api/v1/models" "List available models with their evidence document references.",
+    ModelsInput => ModelsOutput, decode_json, models;
+    Document "document" "POST" "/api/v1/document" "Read the model sheet, limitations, validation matrix or validation report.",
+    DocumentInput => DocumentOutput, decode_json, document;
 }
 
 fn input_schema<T: JsonSchema>() -> Value {
@@ -188,6 +190,7 @@ struct RunList {
 #[serde(deny_unknown_fields)]
 struct RunSummary {
     run_id: RunId,
+    model: Model,
     state: RunState,
     queued_at: Timestamp,
     resolved_study_sha256: Sha256,
@@ -237,7 +240,7 @@ struct ComparedRuns {
 
 fn validate(_: &Application, study: Study, _: LaunchPolicy) -> Result<ValidatedStudy> {
     Ok(ValidatedStudy {
-        label: SYNTHETIC_LABEL,
+        label: model_label(study.model),
         resolved_study_sha256: resolved_study_sha256(&study)?,
     })
 }
@@ -246,7 +249,16 @@ fn launch(app: &Application, study: Study, policy: LaunchPolicy) -> Result<Launc
     let resolved_study_sha256 = resolved_study_sha256(&study)?;
     let run_id = app.launch(&study, policy)?;
     Ok(LaunchedRun {
-        label: SYNTHETIC_LABEL,
+        label: model_label(study.model),
+        resolved_study_sha256,
+        run_id,
+    })
+}
+
+fn resume(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<LaunchedRun> {
+    let (run_id, resolved_study_sha256) = app.resume_with_digest(&input.run_id)?;
+    Ok(LaunchedRun {
+        label: model_label(Model::Swe2d),
         resolved_study_sha256,
         run_id,
     })
@@ -272,27 +284,31 @@ fn require_object(bytes: &[u8]) -> Result<()> {
 }
 
 fn summarize_runs(runs: &[RunManifest], input: ListInput) -> RunList {
-    let runs = runs
+    let runs: Vec<_> = runs
         .iter()
-        .filter(|run| run.model == hydroflow_model::study::Model::Dummy)
         .filter(|run| input.state.is_none_or(|state| run.state == state))
         .map(|run| RunSummary {
             run_id: run.run_id.clone(),
+            model: run.model,
             state: run.state,
             queued_at: run.timestamps.queued_at.clone(),
             resolved_study_sha256: run.resolved_study_sha256.clone(),
         })
         .collect();
-    RunList {
-        label: SYNTHETIC_LABEL,
-        runs,
-    }
+    let model = runs.first().map_or(Model::Dummy, |run| run.model);
+    let label = if runs.iter().all(|run| run.model == model) {
+        model_label(model)
+    } else {
+        "Run summaries. See each run's model for its interpretation."
+    };
+    RunList { label, runs }
 }
 
 fn inspect(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<InspectedRun> {
+    let manifest = app.inspect(&input.run_id)?;
     Ok(InspectedRun {
-        label: SYNTHETIC_LABEL,
-        manifest: app.inspect(&input.run_id)?,
+        label: model_label(manifest.model),
+        manifest,
     })
 }
 
@@ -310,7 +326,7 @@ fn monitor(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<RunP
             .transpose()?,
     };
     Ok(RunProgress {
-        label: SYNTHETIC_LABEL,
+        label: model_label(manifest.model),
         run_id: manifest.run_id,
         state: manifest.state,
         step: latest.map(|event| event.step),
@@ -321,17 +337,18 @@ fn monitor(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<RunP
 }
 
 fn cancel(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<Cancellation> {
-    app.cancel(&input.run_id)?;
+    let model = app.cancel_with_model(&input.run_id)?;
     Ok(Cancellation {
-        label: SYNTHETIC_LABEL,
+        label: model_label(model),
         run_id: input.run_id,
         cancellation_requested: true,
     })
 }
 
 fn compare(app: &Application, input: CompareInput, _: LaunchPolicy) -> Result<ComparedRuns> {
+    let (comparison, model) = app.compare_with_model(&input.left_run_id, &input.right_run_id)?;
     Ok(ComparedRuns {
-        label: SYNTHETIC_LABEL,
-        comparison: app.compare(&input.left_run_id, &input.right_run_id)?,
+        label: model_label(model),
+        comparison,
     })
 }

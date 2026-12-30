@@ -31,12 +31,16 @@ pub enum LaunchPolicy {
 
 impl Application {
     pub fn launch(&self, study: &Study, policy: LaunchPolicy) -> Result<RunId> {
-        self.enqueue(study, policy, None)
+        self.enqueue(study, policy, None).map(|(id, _)| id)
     }
 
     /// Resume the most recent checkpoint of this immutable interrupted run.
     /// A continuation has a new ID and a fresh wall-clock allowance.
     pub fn resume(&self, id: &RunId) -> Result<RunId> {
+        self.resume_with_digest(id).map(|(id, _)| id)
+    }
+
+    pub(crate) fn resume_with_digest(&self, id: &RunId) -> Result<(RunId, Sha256)> {
         let parent = self.archive(id)?;
         if parent.manifest().state != RunState::Interrupted || parent.study().model != Model::Swe2d
         {
@@ -52,13 +56,15 @@ impl Application {
         study: &Study,
         policy: LaunchPolicy,
         parent: Option<&RunArchive>,
-    ) -> Result<RunId> {
+    ) -> Result<(RunId, Sha256)> {
         let hash = resolved_study_sha256(study)?;
-        if self.synthetic_only && study.model != Model::Dummy {
-            return Err(Error::invalid("hydraulic launches are under verification"));
-        }
         let mut manifest = queued(hash, study)?;
         if let Some(parent) = parent {
+            if manifest.resolved_study_sha256 != parent.manifest().resolved_study_sha256 {
+                return Err(Error::invalid(
+                    "resume requires the original resolved study digest",
+                ));
+            }
             // Validate before allocating a live directory. The worker verifies
             // everything again before it copies the prefix or steps the solver.
             crate::worker::check_resume(parent, &manifest.engine)?;
@@ -81,7 +87,7 @@ impl Application {
                     && run.engine == manifest.engine
             })
         {
-            return Ok(run.run_id);
+            return Ok((run.run_id, run.resolved_study_sha256));
         }
         let id = manifest.run_id.clone();
         let live = self.live(&id);
@@ -117,7 +123,7 @@ impl Application {
             fs::remove_dir_all(live)?;
             return Err(err.into());
         }
-        Ok(id)
+        Ok((id, manifest.resolved_study_sha256))
     }
 
     /// Reconcile a lost host only after both host and worker released their locks.
@@ -158,7 +164,7 @@ impl Application {
         if !self.root.join(id.as_str()).try_exists()? {
             self.publish_failure(id, None)?;
         }
-        self.open_archive(id)?;
+        self.archive(id)?;
         // Keep unexpected exit evidence separate from future discovery.
         fs::rename(
             &live,
@@ -211,6 +217,7 @@ impl Application {
         record.validate()?;
         if record.run_id != *id
             || record.state.is_terminal()
+            || record.model != study.model
             || resolved_study_sha256(&study)? != record.resolved_study_sha256
         {
             return Err(Error::invalid("cannot recover an inconsistent live run"));

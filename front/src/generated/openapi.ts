@@ -13,8 +13,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Compare common field quantities in two compatible synthetic runs. */
+        /** Compare common field quantities in two compatible runs of the same model. */
         post: operations["compare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the model sheet, limitations, validation matrix or validation report. */
+        post: operations["document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** List available models with their evidence document references. */
+        post: operations["models"];
         delete?: never;
         options?: never;
         head?: never;
@@ -30,7 +64,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start a synthetic run and return its ID immediately. */
+        /** Start a run and return its ID immediately. */
         post: operations["launch"];
         delete?: never;
         options?: never;
@@ -47,7 +81,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** List synthetic run summaries, optionally filtered by state. */
+        /** List run summaries with their models, optionally filtered by state. */
         post: operations["list"];
         delete?: never;
         options?: never;
@@ -96,7 +130,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Stream synthetic run progress and warnings as server-sent events. */
+        /** Stream run progress and warnings as server-sent events. */
         get: operations["events"];
         put?: never;
         post?: never;
@@ -130,10 +164,27 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read the latest state, progress and warning for a synthetic run. */
+        /** Read the latest state, progress and warning for a run. */
         get: operations["monitor"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Continue an interrupted hydraulic run from its verified checkpoint and return a new run ID. */
+        post: operations["resume"];
         delete?: never;
         options?: never;
         head?: never;
@@ -149,7 +200,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Validate a synthetic study and return its resolved digest. */
+        /** Validate a study and return its resolved digest. */
         post: operations["validate"];
         delete?: never;
         options?: never;
@@ -236,6 +287,12 @@ export interface components {
             start_time_utc: components["schemas"]["InputTimestamp"];
         };
         InputCount: number;
+        /** @enum {string} */
+        InputDocument: "sheet" | "limits" | "matrix" | "report";
+        /** DocumentInput */
+        InputDocumentInput: {
+            document: components["schemas"]["InputDocument"];
+        };
         InputDomain: {
             grid: components["schemas"]["InputGrid"];
             /** @description A projected CRS in metres. Verify the EPSG reference against source metadata. */
@@ -313,8 +370,9 @@ export interface components {
             zones: components["schemas"]["InputRoughness"][];
         };
         InputMissingData: "reject";
-        /** @constant */
-        InputModel: "dummy";
+        InputModel: "dummy" | "swe_2d";
+        /** ModelsInput */
+        InputModelsInput: Record<string, never>;
         InputNumerics: {
             /** @description Fixed length of one dummy time step in whole seconds. */
             time_step_s: components["schemas"]["InputCount"];
@@ -425,6 +483,11 @@ export interface components {
         };
         /** @enum {string} */
         OutputArtefactKind: "field" | "other";
+        OutputAvailableModel: {
+            documents: components["schemas"]["OutputDocument"][];
+            label: string;
+            model: components["schemas"]["OutputModel"];
+        };
         /**
          * BinaryField
          * Format: binary
@@ -451,6 +514,15 @@ export interface components {
             variables: components["schemas"]["OutputVariableComparison"][];
         };
         OutputCount: number;
+        /** @enum {string} */
+        OutputDocument: "sheet" | "limits" | "matrix" | "report";
+        /** DocumentOutput */
+        OutputDocumentOutput: {
+            content: string;
+            document: components["schemas"]["OutputDocument"];
+            media_type: string;
+            source: string;
+        };
         OutputEngineProvenance: {
             commit: components["schemas"]["OutputGitCommit"];
             machine: components["schemas"]["OutputLabel"];
@@ -505,6 +577,10 @@ export interface components {
             run_id: components["schemas"]["OutputRunId"];
         };
         OutputModel: "dummy" | "swe_2d";
+        /** ModelsOutput */
+        OutputModelsOutput: {
+            models: components["schemas"]["OutputAvailableModel"][];
+        };
         OutputPositive: number;
         OutputRelativePath: string;
         OutputRunArtefact: {
@@ -572,6 +648,7 @@ export interface components {
         /** @enum {string} */
         OutputRunState: "queued" | "running" | "completed" | "failed" | "cancelled" | "interrupted";
         OutputRunSummary: {
+            model: components["schemas"]["OutputModel"];
             queued_at: components["schemas"]["OutputTimestamp"];
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             run_id: components["schemas"]["OutputRunId"];
@@ -640,13 +717,145 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Compare common field quantities in two compatible synthetic runs. */
+            /** @description Compare common field quantities in two compatible runs of the same model. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["OutputComparedRuns"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run or field. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputDocumentInput"];
+            };
+        };
+        responses: {
+            /** @description Read the model sheet, limitations, validation matrix or validation report. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputDocumentOutput"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run or field. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    models: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputModelsInput"];
+            };
+        };
+        responses: {
+            /** @description List available models with their evidence document references. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputModelsOutput"];
                 };
             };
             /** @description Invalid input. Correct the indicated field or JSON syntax. */
@@ -706,7 +915,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Start a synthetic run and return its ID immediately. */
+            /** @description Start a run and return its ID immediately. */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -772,7 +981,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description List synthetic run summaries, optionally filtered by state. */
+            /** @description List run summaries with their models, optionally filtered by state. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -964,7 +1173,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Stream synthetic run progress and warnings as server-sent events. */
+            /** @description Stream run progress and warnings as server-sent events. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1093,13 +1302,77 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Read the latest state, progress and warning for a synthetic run. */
+            /** @description Read the latest state, progress and warning for a run. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["OutputRunProgress"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run or field. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["schemas"]["InputRunId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue an interrupted hydraulic run from its verified checkpoint and return a new run ID. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputLaunchedRun"];
                 };
             };
             /** @description Invalid input. Correct the indicated field or JSON syntax. */
@@ -1159,7 +1432,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Validate a synthetic study and return its resolved digest. */
+            /** @description Validate a study and return its resolved digest. */
             200: {
                 headers: {
                     [name: string]: unknown;

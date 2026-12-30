@@ -30,7 +30,6 @@ struct Service {
 
 /// The executable deliberately has no public bind-address option.
 pub async fn serve(app: Application, port: u16) -> io::Result<()> {
-    let app = app.synthetic_only();
     let source = app.clone();
     let index = tokio::task::spawn_blocking(move || Index::open(&source))
         .await?
@@ -84,8 +83,12 @@ async fn local_request(req: Request, next: Next) -> Response {
     {
         return StatusCode::FORBIDDEN.into_response();
     }
+    let path_only = matches!(
+        req.uri().path().rsplit('/').next(),
+        Some("cancel" | "resume")
+    );
     if req.method() == Method::POST
-        && !req.uri().path().ends_with("/cancel")
+        && !path_only
         && !headers
             .get(header::CONTENT_TYPE)
             .and_then(|v| v.to_str().ok())

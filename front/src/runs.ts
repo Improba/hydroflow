@@ -6,6 +6,11 @@ type ListInput = ListOperation['requestBody']['content']['application/json']
 type RunList = ListOperation['responses'][200]['content']['application/json']
 type RunSummary = RunList['runs'][number]
 
+export const modelLabels = {
+  dummy: 'Synthetic test',
+  swe_2d: '2D hydraulics (research)',
+} satisfies Record<RunSummary['model'], string>
+
 export const stateLabels = {
   queued: 'Queued',
   running: 'Running',
@@ -19,6 +24,8 @@ function isRunSummary(value: unknown): value is RunSummary {
   if (typeof value !== 'object' || value === null) return false
   const run = value as Record<string, unknown>
   return typeof run.run_id === 'string'
+    && typeof run.model === 'string'
+    && Object.hasOwn(modelLabels, run.model)
     && typeof run.state === 'string'
     && Object.hasOwn(stateLabels, run.state)
     && typeof run.queued_at === 'string'

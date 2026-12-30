@@ -26,7 +26,7 @@ pub fn route(op: Operation) -> MethodRouter<Service> {
     match op {
         Operation::Events => on(method(op), events),
         Operation::Field => on(method(op), field),
-        Operation::Inspect | Operation::Monitor | Operation::Cancel => {
+        Operation::Inspect | Operation::Monitor | Operation::Cancel | Operation::Resume => {
             let handler = move |State(service): State<Service>,
                                 Path(id): Path<String>,
                                 body: Bytes| async move {
@@ -58,12 +58,18 @@ pub async fn invoke(service: Service, op: Operation, bytes: Vec<u8>) -> Result<R
         Ok(response)
     })
     .await??;
-    let status = if matches!(op, Operation::Launch | Operation::Cancel) {
+    Ok((success_status(op), Json(value)).into_response())
+}
+
+pub(crate) fn success_status(op: Operation) -> StatusCode {
+    if matches!(
+        op,
+        Operation::Launch | Operation::Cancel | Operation::Resume
+    ) {
         StatusCode::ACCEPTED
     } else {
         StatusCode::OK
-    };
-    Ok((status, Json(value)).into_response())
+    }
 }
 
 async fn events(

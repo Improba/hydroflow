@@ -1,7 +1,8 @@
-# Browse local synthetic runs
+# Browse local runs
 
 This minimal browser view lists the runs in one local archive. It shows
-run IDs, state, queue times in UTC and study hashes. Results are synthetic.
+run IDs, models, states, queue times in UTC and study hashes. Hydraulic
+runs carry a research label. Synthetic tests contain artificial values.
 The list exercises the HTTP contract before Studio development.
 
 Use Linux, Node.js 24 and npm. In one terminal start the

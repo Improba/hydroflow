@@ -40,3 +40,25 @@ fn mcp_requests_preserve_key_uniqueness_and_number_tokens() {
     let null = invoke(&server, "list", r#"{"state":null}"#).json(200);
     assert_eq!(null["result"]["isError"], true);
 }
+
+#[test]
+fn mcp_exposes_hydraulic_operations_over_http() {
+    let root = TestRoot::new();
+    let server = root.start();
+    let validated = invoke(&server, "validate", HYDRAULIC).json(200);
+    let output = &validated["result"]["structuredContent"];
+    assert_eq!(output, &server.post(VALIDATE, HYDRAULIC).json(200));
+    let model_list = invoke(&server, "models", "{}").json(200);
+    assert_eq!(
+        model_list["result"]["structuredContent"],
+        server.post("/api/v1/models", "{}").json(200)
+    );
+    let input = r#"{"document":"limits"}"#;
+    let limits = invoke(&server, "document", input).json(200);
+    assert_eq!(
+        limits["result"]["structuredContent"],
+        server.post("/api/v1/document", input).json(200)
+    );
+    let missing = invoke(&server, "resume", r#"{"run_id":"run-1-2-3"}"#).json(200);
+    assert_eq!(missing["result"]["isError"], true);
+}
