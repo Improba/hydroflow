@@ -5,8 +5,9 @@ mod steps;
 mod tests;
 
 use crate::{Error, Result};
+pub(super) use grid::MapScratch;
 use grid::{Maps, bed_steps};
-use hydroflow_engine::solver2d::{BoundaryBalance, Restart};
+use hydroflow_engine::solver2d::{BoundaryBalance, Restart, Workers};
 use hydroflow_model::{
     contract::{Finite, Positive},
     hydraulic::HydraulicStudy,
@@ -34,16 +35,14 @@ impl History {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub(super) fn observe(
         &mut self,
         study: &HydraulicStudy,
         step: u64,
         time: f64,
-        h: &[f64],
-        qx: &[f64],
-        qy: &[f64],
+        state: [&[f64]; 3],
         balance: BoundaryBalance,
+        work: Option<(&Workers<'_>, &mut MapScratch)>,
     ) -> Result<()> {
         let old = self.latest.as_ref();
         if old.map_or(step != 0 || time != 0.0, |s| {
@@ -51,7 +50,7 @@ impl History {
         }) {
             return Err(Error::invalid("out-of-order hydraulic diagnostic state"));
         }
-        let state = self.maxima.observe(study, &self.bed_steps, h, qx, qy)?;
+        let state = self.maxima.observe(study, &self.bed_steps, state, work)?;
         if step > 0 {
             self.steps.add(time).map_err(Error::invalid)?;
         }
@@ -137,8 +136,13 @@ impl History {
         let (min_dt, median_dt) = self.steps.stats();
         let terrain = bed_steps(study);
         let mut endpoints = Maps::empty(study.h.len());
-        let initial = endpoints.observe(study, &terrain, &study.h, &study.qx, &study.qy)?;
-        let current = endpoints.observe(study, &terrain, &restart.h, &restart.qx, &restart.qy)?;
+        let initial = endpoints.observe(study, &terrain, [&study.h, &study.qx, &study.qy], None)?;
+        let current = endpoints.observe(
+            study,
+            &terrain,
+            [&restart.h, &restart.qx, &restart.qy],
+            None,
+        )?;
         if self.bed_steps != terrain
             || self.steps.time() != restart.time
             || self.steps.len() != s.step_count
