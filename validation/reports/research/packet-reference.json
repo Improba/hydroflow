@@ -1,0 +1,408 @@
+{
+  "accepted": true,
+  "carrier_period_s": 5.714104734506922,
+  "eligible": true,
+  "identities": {
+    "bed_pressure_momentum_absolute": 1.1102230246251565e-16,
+    "bed_pressure_vertical_integral_absolute": 2.7755575615628914e-16,
+    "bed_vertical_velocity_absolute": 0.0,
+    "discharge_integral_absolute": 4.440892098500626e-16,
+    "dispersion_absolute": 2.220446049250313e-16,
+    "eta_cell_average_error": 1.6432439176733427e-15,
+    "normalized_weights": 2.220446049250313e-16,
+    "p_cell_average_error": 7.657177843178875e-16,
+    "q_cell_average_error": 7.318364664277155e-16,
+    "surface_kinematic_absolute": 2.220446049250313e-16,
+    "wall_discharge_over_Ac": 4.660901792765762e-15,
+    "wall_pressure_gradient_over_rhogAk0": 2.722475286301371e-15
+  },
+  "identity_limit": 1e-10,
+  "observation_checks": {
+    "O": {
+      "eta_probe_error": 9.791700870259712e-16,
+      "extended_mean_discharge_over_Ac": 1.9534697346052302e-17,
+      "left_probe_error": 9.444911839043628e-16,
+      "mean_elevation_over_A": 2.4669834588781497e-17,
+      "p_probe_error": 4.87890977618477e-16,
+      "q_probe_error": 8.148456952586369e-16,
+      "right_probe_error": 1.8431436932253575e-15,
+      "split_error_over_A": 9.599419198853967e-15,
+      "spurious_reflection_error_over_a": 4.1778946761228284e-16
+    },
+    "W": {
+      "eta_probe_error": 2.5478751053409354e-15,
+      "extended_mean_discharge_over_Ac": 3.3881317890172014e-18,
+      "left_probe_error": 3.2055961888838996e-15,
+      "mean_elevation_over_A": 7.170663294099686e-17,
+      "p_probe_error": 1.196010521523072e-15,
+      "q_probe_error": 1.7889335846010823e-15,
+      "right_probe_error": 1.8719428134320037e-15,
+      "split_error_over_A": 7.670730370334944e-15,
+      "spurious_reflection_error_over_a": 1.8719428134320037e-15
+    }
+  },
+  "passages": {
+    "O": [
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.8913671380055579,
+          "runner_up_ratio": 0.9904494959243031,
+          "search_limit_s": 25.0,
+          "unique_interior_zero": true
+        },
+        "direction": "right",
+        "directional_envelope_at_edges_over_a": [
+          0.0762299275235789,
+          0.012773014305147467
+        ],
+        "directional_envelope_support_s": [
+          [
+            3.375,
+            35.375
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.0,
+        "name": "incident",
+        "opposite_envelope_at_directional_peak_over_a": 0.0,
+        "opposite_envelope_at_edges_over_a": [
+          0.0,
+          0.0
+        ],
+        "opposite_envelope_peak_over_a": 0.0,
+        "opposite_envelope_support_s": [],
+        "partial_window": true,
+        "probe": "U",
+        "reference_peak_abs": 0.0009858443746041837,
+        "reference_peak_over_a": 0.9858443746041836,
+        "reference_peak_time_s": 18.375,
+        "reference_pressure_l2": 0.0037483375230319377,
+        "signed_elevation_at_edges_over_a": [
+          0.029249947636540447,
+          0.009406385199979637
+        ],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          0.0,
+          50.0
+        ]
+      },
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.893410425372369,
+          "runner_up_ratio": 0.9904537079500099,
+          "search_limit_s": 37.5,
+          "unique_interior_zero": true
+        },
+        "direction": "right",
+        "directional_envelope_at_edges_over_a": [
+          0.0189769916657207,
+          0.011696998400594846
+        ],
+        "directional_envelope_support_s": [
+          [
+            51.125,
+            92.375
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.0,
+        "name": "outbound_transmitted",
+        "opposite_envelope_at_directional_peak_over_a": 0.0,
+        "opposite_envelope_at_edges_over_a": [
+          0.0,
+          0.0
+        ],
+        "opposite_envelope_peak_over_a": 0.0,
+        "opposite_envelope_support_s": [],
+        "partial_window": true,
+        "probe": "D",
+        "reference_peak_abs": 0.0008541225163435048,
+        "reference_peak_over_a": 0.8541225163435048,
+        "reference_peak_time_s": 70.75,
+        "reference_pressure_l2": 0.003749011125529696,
+        "signed_elevation_at_edges_over_a": [
+          -0.003248518624236081,
+          -0.0009837202055145435
+        ],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          40.0,
+          115.0
+        ]
+      }
+    ],
+    "W": [
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.8913671380055579,
+          "runner_up_ratio": 0.9904494959243031,
+          "search_limit_s": 25.0,
+          "unique_interior_zero": true
+        },
+        "direction": "right",
+        "directional_envelope_at_edges_over_a": [
+          0.0762299275235789,
+          0.012773014305147467
+        ],
+        "directional_envelope_support_s": [
+          [
+            3.375,
+            35.375
+          ],
+          [
+            212.25,
+            240.0
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.007479172696123952,
+        "name": "incident",
+        "opposite_envelope_at_directional_peak_over_a": 0.006662058344186656,
+        "opposite_envelope_at_edges_over_a": [
+          0.004165357210473654,
+          0.005750420315362824
+        ],
+        "opposite_envelope_peak_over_a": 0.007479172696123952,
+        "opposite_envelope_support_s": [
+          [
+            148.125,
+            218.125
+          ]
+        ],
+        "partial_window": true,
+        "probe": "U",
+        "reference_peak_abs": 0.0009858443746041837,
+        "reference_peak_over_a": 0.9858443746041836,
+        "reference_peak_time_s": 18.375,
+        "reference_pressure_l2": 0.0037486405589144487,
+        "signed_elevation_at_edges_over_a": [
+          0.029249947636540447,
+          0.009406385199979637
+        ],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          0.0,
+          50.0
+        ]
+      },
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.893410425372369,
+          "runner_up_ratio": 0.9904537079500099,
+          "search_limit_s": 37.5,
+          "unique_interior_zero": true
+        },
+        "direction": "right",
+        "directional_envelope_at_edges_over_a": [
+          0.0189769916657207,
+          0.011696998400594846
+        ],
+        "directional_envelope_support_s": [
+          [
+            51.125,
+            92.375
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.11400839546587245,
+        "name": "outbound_transmitted",
+        "opposite_envelope_at_directional_peak_over_a": 0.003541662369624963,
+        "opposite_envelope_at_edges_over_a": [
+          0.0034757168356739357,
+          0.5078101938932121
+        ],
+        "opposite_envelope_peak_over_a": 0.5078101938932121,
+        "opposite_envelope_support_s": [
+          [
+            103.25,
+            159.25
+          ]
+        ],
+        "partial_window": true,
+        "probe": "D",
+        "reference_peak_abs": 0.0008541225163435048,
+        "reference_peak_over_a": 0.8541225163435048,
+        "reference_peak_time_s": 70.75,
+        "reference_pressure_l2": 0.004021420641771324,
+        "signed_elevation_at_edges_over_a": [
+          -0.003248518624236081,
+          -0.0009837202055145435
+        ],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          40.0,
+          115.0
+        ]
+      },
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.8918388529921185,
+          "runner_up_ratio": 0.9903969417809585,
+          "search_limit_s": 37.5,
+          "unique_interior_zero": true
+        },
+        "direction": "left",
+        "directional_envelope_at_edges_over_a": [
+          0.23875815625330854,
+          0.03577571618176834
+        ],
+        "directional_envelope_support_s": [
+          [
+            103.25,
+            159.25
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.04309867951214196,
+        "name": "wall_reflected",
+        "opposite_envelope_at_directional_peak_over_a": 0.009657229774471202,
+        "opposite_envelope_at_edges_over_a": [
+          0.04309867951214196,
+          0.0026023029820842793
+        ],
+        "opposite_envelope_peak_over_a": 0.04309867951214196,
+        "opposite_envelope_support_s": [
+          [
+            51.125,
+            92.375
+          ]
+        ],
+        "partial_window": true,
+        "probe": "D",
+        "reference_peak_abs": 0.0006870156828163481,
+        "reference_peak_over_a": 0.6870156828163481,
+        "reference_peak_time_s": 130.875,
+        "reference_pressure_l2": 0.0036887419091392267,
+        "signed_elevation_at_edges_over_a": [
+          -0.03165071646282048,
+          0.032609101578207796
+        ],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          105.0,
+          180.0
+        ]
+      },
+      {
+        "correlation_support": {
+          "half_cycle_or_more_peak_ratio": 0.8953097329928649,
+          "runner_up_ratio": 0.9884301246648216,
+          "search_limit_s": 37.5,
+          "unique_interior_zero": true
+        },
+        "direction": "left",
+        "directional_envelope_at_edges_over_a": [
+          0.4721624661259277,
+          0.04827912790844088
+        ],
+        "directional_envelope_support_s": [
+          [
+            148.125,
+            218.125
+          ]
+        ],
+        "eligible": true,
+        "gates": {
+          "finite_nonzero_history_norms": true,
+          "reference_peak": true,
+          "unique_interior_correlation": true,
+          "unique_interior_peak": true
+        },
+        "max_min_envelopes_over_a": 0.23659365259290854,
+        "name": "return_transmitted",
+        "opposite_envelope_at_directional_peak_over_a": 0.019626707275062757,
+        "opposite_envelope_at_edges_over_a": [
+          0.010044646599682452,
+          0.4572606424442928
+        ],
+        "opposite_envelope_peak_over_a": 0.4572606424442928,
+        "opposite_envelope_support_s": [
+          [
+            3.375,
+            35.375
+          ],
+          [
+            212.25,
+            240.0
+          ]
+        ],
+        "partial_window": true,
+        "probe": "U",
+        "reference_peak_abs": 0.0005979455925082507,
+        "reference_peak_over_a": 0.5979455925082506,
+        "reference_peak_time_s": 180.125,
+        "reference_pressure_l2": 0.003929933207606614,
+        "signed_elevation_at_edges_over_a": [
+          -0.4316534552457807,
+          -0.04633407638316683
+        ],
+        "support_display_level_over_a": 0.2,
+        "window_s": [
+          165.0,
+          240.0
+        ]
+      }
+    ]
+  },
+  "reference_verified": true,
+  "scope": "analytical reference and eligibility",
+  "source": "https://arxiv.org/pdf/1311.1073",
+  "spurious_reflection": {
+    "O": {
+      "analytic_directional_peak_over_a": 0.0,
+      "analytic_directional_peak_time_s": 0.0,
+      "analytic_subtracted_error_over_a": 4.1778946761228284e-16,
+      "analytic_subtracted_error_time_s": 18.75,
+      "direction": "left",
+      "probe": "U",
+      "window_s": [
+        0.0,
+        128.0
+      ]
+    },
+    "W": {
+      "analytic_directional_peak_over_a": 0.009810478278315393,
+      "analytic_directional_peak_time_s": 129.875,
+      "analytic_subtracted_error_over_a": 1.8719428134320037e-15,
+      "analytic_subtracted_error_time_s": 136.875,
+      "direction": "right",
+      "probe": "D",
+      "window_s": [
+        125.0,
+        203.0
+      ]
+    }
+  },
+  "status": "eligible"
+}
