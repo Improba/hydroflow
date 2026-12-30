@@ -31,7 +31,7 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 |---|---|---|---|---|
 | D5 entry | Record Studio deferral, review the plan and verify the reference GPU | D1, C1, D2-10 | complete | [#86](https://github.com/Improba/hydroflow/pull/86), device access only |
 | D5-1 | [CPU baseline, capacity and branch decision](../../validation/reports/gates/d5/cpu-results.md) | D5 entry | complete | [#87](https://github.com/Improba/hydroflow/pull/87), full branch. Valley and CAP-1 open |
-| D5-2 | Freeze oracle comparisons and negative controls | D5-1 full branch | pending | |
+| D5-2 | Freeze oracle comparisons and negative controls | D5-1 full branch | in progress | `feat/lot/device-oracle` |
 | D5-3 | Bounded GPU trial and architecture decision | D5-2 | pending | |
 | D5-4 | Reversible opt-in backend | D5-3 and Q12 disposition | pending | |
 | D5-5 | CLI and API execution target | D5-4 | pending | |
