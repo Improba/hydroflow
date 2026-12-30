@@ -139,7 +139,14 @@ fn http_mcp_discovery_and_oversized_errors_fit_the_wire_budget() {
     let discovery = rpc(&server, r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#).json(200);
     plans::assert_response_size(&discovery);
     let tools = discovery["result"]["tools"].as_array().unwrap();
-    for name in ["validate", "plan", "launch", "cancel", "document"] {
+    for name in [
+        "validate",
+        "plan",
+        "launch",
+        "cancel",
+        "document",
+        "study_activity",
+    ] {
         assert!(tools.iter().any(|tool| tool["name"] == name), "{name}");
     }
     plans::assert_oversized_error(|name, args| invoke(&server, name, args).json(200));
@@ -222,4 +229,60 @@ fn mcp_reads_the_campaign_report_through_the_shared_http_host() {
             _ => panic!("unexpected campaign report: {reply}"),
         }
     }
+    let validated = server.post(VALIDATE, STUDY).json(200);
+    let filter = json!({"study_sha256":validated["resolved_study_sha256"]});
+    let page = plans::structured(invoke(&server, "study_activity", &filter.to_string()).json(200));
+    assert_eq!(page["entries"][0]["tool"], "plan");
+    assert_eq!(page["entries"][0]["planned_tool"], "campaign_launch");
+    assert_eq!(page["entries"][1]["tool"], "campaign_launch");
+    assert_eq!(page["entries"][2]["tool"], "campaign_result");
+}
+
+#[test]
+fn http_mcp_activity_links_run_calls_to_both_studies_after_restart() {
+    let root = TestRoot::new();
+    let server = root.start();
+    let study_b = STUDY.replace("Dummy study", "Other study");
+    assert_ne!(study_b, STUDY);
+    let run_a = planned(&server, "launch", &serde_json::from_str(STUDY).unwrap());
+    let run_b = server.post(RUNS, &study_b).json(202);
+    for run in [&run_a, &run_b] {
+        let id = run["run_id"].as_str().unwrap();
+        assert_eq!(server.get(&format!("{RUNS}/{id}/events")).status, 200);
+    }
+    let compare = json!({"left_run_id":run_a["run_id"], "right_run_id":run_b["run_id"]});
+    plans::structured(invoke(&server, "compare", &compare.to_string()).json(200));
+    let inspect = json!({"run_id":run_a["run_id"]});
+    plans::structured(invoke(&server, "inspect", &inspect.to_string()).json(200));
+    plans::assert_tool_error(invoke(&server, "cancel", &inspect.to_string()).json(200));
+    drop(server);
+    let server = root.start();
+    let read = |run: &Value| {
+        let request = json!({"study_sha256":run["resolved_study_sha256"]});
+        plans::structured(invoke(&server, "study_activity", &request.to_string()).json(200))
+    };
+    let outcomes = |page: Value| {
+        page["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|record| json!([record["tool"], record["outcome"]]))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        outcomes(read(&run_a)),
+        [
+            json!(["plan", "ok"]),
+            json!(["launch", "ok"]),
+            json!(["compare", "ok"]),
+            json!(["inspect", "ok"]),
+            json!(["cancel", "error"])
+        ]
+    );
+    assert_eq!(outcomes(read(&run_b)), [json!(["compare", "ok"])]);
+    let id = run_a["run_id"].as_str().unwrap();
+    assert_eq!(
+        server.get(&format!("{RUNS}/{id}")).json(200)["manifest"]["state"],
+        "completed"
+    );
 }
