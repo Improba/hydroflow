@@ -1,4 +1,5 @@
 //! Registered local MCP tools for stdio and HTTP.
+mod activity;
 mod limits;
 mod plans;
 mod references;
@@ -26,6 +27,7 @@ use rmcp::{
 pub use limits::{MCP_RESPONSE_LIMIT, bound_rpc_error, oversized_rpc_response, request_id_error};
 use plans::Plans;
 use schema::{Dispatch, RegisteredTool};
+use serde_json::Value;
 pub use stdio::serve_stdio;
 
 #[derive(Clone)]
@@ -51,21 +53,34 @@ impl HydroTools {
     }
 
     fn invoke(&self, dispatch: Dispatch, arguments: JsonObject) -> Result<CallToolResult> {
+        let arguments = Value::Object(arguments);
         let bytes = serde_json::to_vec(&arguments)?;
+        let result = self.dispatch(dispatch, &bytes);
+        activity::record(&self.app, dispatch, &arguments, &result)?;
+        result
+    }
+
+    fn dispatch(&self, dispatch: Dispatch, bytes: &[u8]) -> Result<CallToolResult> {
         let lock_plans = || {
             self.plans
                 .lock()
                 .map_err(|_| io::Error::other("execution plan state is unavailable"))
         };
         let operation = match dispatch {
+            Dispatch::Plan => return lock_plans()?.create(&self.app, bytes),
+            Dispatch::StudyActivity => {
+                let page = self
+                    .app
+                    .study_activity(hydroflow_app::decode_json(bytes)?)?;
+                return limits::structured(serde_json::to_value(page)?);
+            }
+            Dispatch::StudySummary => return summary::invoke(&self.app, bytes),
             Dispatch::Operation(operation) => operation,
-            Dispatch::Plan => return lock_plans()?.create(&self.app, &bytes),
-            Dispatch::StudySummary => return summary::invoke(&self.app, &bytes),
         };
         if plans::OPERATIONS.contains(&operation) {
-            return lock_plans()?.execute(&self.app, operation, &bytes);
+            return lock_plans()?.execute(&self.app, operation, bytes);
         }
-        let value = operation.invoke(&self.app, &bytes, LaunchPolicy::Reuse)?;
+        let value = operation.invoke(&self.app, bytes, LaunchPolicy::Reuse)?;
         let result = match operation {
             Operation::Document => references::document(value)?,
             Operation::Variant => references::variant(value)?,

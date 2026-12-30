@@ -2,7 +2,9 @@
 use std::io;
 
 use hydroflow_app::{
-    Application, Result, decode_json,
+    Application, Result,
+    activity::{ActivityScope, ActivityTool, activity_studies},
+    decode_json,
     model::manifest::{RunId, Sha256},
     summary::SummaryInput,
 };
@@ -36,9 +38,29 @@ pub(crate) struct SummaryReceipt<'a> {
 
 pub(crate) fn invoke(app: &Application, arguments: &[u8]) -> Result<CallToolResult> {
     let input: SummaryInput = decode_json(arguments)?;
-    let summary = app.study_summary(&input)?;
-    let run_ids = summary.runs.iter().map(|run| &run.run_id).collect();
-    response(run_ids, &summary.to_bytes()?)
+    input.validate()?;
+    let tool = ActivityTool::StudySummary;
+    let (scope, result) = match app.study_summary(&input) {
+        Ok(summary) => {
+            let mut scope = ActivityScope::default();
+            for run in &summary.runs {
+                scope
+                    .studies
+                    .insert(run.provenance.resolved_study.sha256.clone());
+            }
+            let run_ids = summary.runs.iter().map(|run| &run.run_id).collect();
+            let result = summary
+                .to_bytes()
+                .and_then(|bytes| response(run_ids, &bytes));
+            (scope, result)
+        }
+        Err(error) => {
+            let scope = activity_studies(app, tool, &serde_json::to_value(input)?, None);
+            (scope, Err(error))
+        }
+    };
+    crate::activity::record_scope(app, scope, tool, None, &result)?;
+    result
 }
 
 fn response(run_ids: Vec<&RunId>, bytes: &[u8]) -> Result<CallToolResult> {
