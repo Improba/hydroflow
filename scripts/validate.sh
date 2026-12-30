@@ -32,6 +32,7 @@ from pathlib import Path
 
 paths = [Path("Cargo.toml"), Path("Cargo.lock"), Path("xtask/Cargo.toml")]
 paths += Path("xtask/src").rglob("*.rs")
+paths.append(Path("scripts/cordoba.py"))
 model = Path("crates/hydroflow-model")
 paths.append(model / "Cargo.toml")
 paths += (model / "src").rglob("*.rs")

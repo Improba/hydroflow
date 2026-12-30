@@ -2,6 +2,7 @@
 
 mod archive;
 mod control;
+mod cordoba;
 pub mod smoke;
 mod wet;
 pub(crate) use wet::workers::check_identity;
@@ -61,7 +62,7 @@ pub struct Comparison {
 }
 
 impl Comparison {
-    fn new(value: f64, threshold: &Threshold) -> Result<Self, String> {
+    pub(crate) fn new(value: f64, threshold: &Threshold) -> Result<Self, String> {
         if !value.is_finite() {
             return Err("measured value must be finite".into());
         }
@@ -84,6 +85,7 @@ impl Comparison {
 pub enum Run {
     Archive(ArchiveRun),
     Hydraulic(wet::HydraulicRun),
+    Cordoba(cordoba::CordobaRun),
 }
 
 #[derive(Serialize)]
@@ -209,6 +211,9 @@ pub fn evaluate(
             missing_capabilities: vec!["worker-count".into()],
             ..Outcome::default()
         };
+    }
+    if case.id == "m01-ressauts-obstacle" {
+        return cordoba::evaluate(root, case, cli);
     }
     wet::evaluate(root, case, cli).unwrap_or_else(|| Outcome {
         verdict: "skipped",

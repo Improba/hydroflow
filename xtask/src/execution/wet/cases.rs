@@ -21,7 +21,7 @@ pub(super) const STOKER: &str = "a05-rupture-fond-mouille";
 pub(super) const TRANSPOSE: &str = "a05-rupture-fond-mouille-invariants";
 pub(super) const A06: &str = "a06-rupture-fond-sec";
 pub(super) const A06_INVARIANTS: &str = "a06-rupture-fond-sec-invariants";
-const WAVE: &str = "a12-onde-simple";
+pub(super) const WAVE: &str = "a12-onde-simple";
 const L01: &str = "l01-convergence-ruptures";
 pub(super) const L09: &str = "l09-batiment-isole";
 const VORTEX: &str = "l10-manufactured-vortex";
@@ -268,6 +268,15 @@ fn vortex(setup: &Setup, n: usize) -> Result<StudyRun, String> {
             ]
         },
     )
+}
+
+pub(super) fn wave_reference(
+    root: &Path,
+    case: &Case,
+    index: usize,
+    study: &HydraulicStudy,
+) -> Result<Vec<[f64; 2]>, String> {
+    metrics::reference(root, case, index, study)
 }
 
 pub(super) fn final_metrics(

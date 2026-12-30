@@ -58,7 +58,7 @@ def build_mutant(work, profile, target, revision):
         "git", "ls-files", "-z", "--", "crates", "xtask", "Cargo.toml", "Cargo.lock",
         "rust-toolchain.toml", "docs/science/models/shallow-water-2d.md",
         "docs/science/limits.md", "docs/science/validation.md",
-        "validation/reports/gates/d1/threads/standard.json",
+        "validation/reports/gates/d1/evidence/etendu.json",
     ]).decode().split("\0")
     for name in filter(None, names):
         source = ROOT / name

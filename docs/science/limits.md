@@ -12,7 +12,10 @@ The [kernel](models/shallow-water-2d.md) represents each water column by
 its depth and two depth-averaged horizontal velocity components. The solver
 supports optional zonal Manning friction and whole-side walls, prescribed
 flows and levels, free outlets or paired periodic boundaries. Free outflow
-is approximate outside supercritical flow. Review the
+uses the interior state even if waves enter the domain. Check for
+critical or subcritical use and separately for backflow, including
+supercritical inflow. Only outward supercritical flow has all
+characteristics leaving the domain. Review the
 [run diagnostics](../contracts/diagnostics.md) and the
 [boundary checks](../../validation/reports/gates/d1/boundaries/README.md).
 It retains thin water even when the discharge is set to zero.
@@ -46,7 +49,7 @@ These limitations follow from the assumptions in sections 3 and 4 of the [2D mod
 |---|---|---|---|
 | S-1 | **First-order wave and front smearing.** Error decreases slowly under grid refinement. | In flat-bed dam breaks with 200 to 800 cells, the observed order in the L1 norm ranged from 0.65 to 0.84 for depth and fell as low as 0.60 for discharge (`oracle-1d/journal.txt`). For a moving contact discontinuity in tangential velocity with nonzero numerical diffusion, the literature predicts an asymptotic order of 1/2 (`banks2008convergence`). | Measured on a prototype |
 | S-2a | **A correct global volume can hide local errors.** | The [shoreline checks](../../validation/reports/gates/d1/shoreline/README.md) show late or missed arrivals near a thin front and substantial radial amplitude error after ten periods. Report the sampling interval and wetting criterion. | Measured on the first-order kernel |
-| S-2 | **A thin film precedes the wetting front.** Each step can wet up to one additional cell in each direction to a minute depth. A bank behind a step too high to overtop remains dry. | In a dry-bed dam break with 800 cells over 10 m, the wetted edge reaches 9.95 m when the exact front is at 7.66 m. The 0.5 micrometre depth contour lags by 0.31 m, or 12% of the distance travelled (`oracle-1d/ritter.json`). Always display the depth threshold used to read inundation extent and arrival times. | Measured on a prototype |
+| S-2 | **A thin film precedes the wetting front.** Each step can wet up to one additional cell in each direction to a minute depth. At a dry uphill face with a bed step at least as high as the upstream depth, reconstruction blocks transfer regardless of incoming velocity. The upstream depth can rise or another face can wet the cell. | In a dry-bed dam break with 800 cells over 10 m, the wetted edge reaches 9.95 m when the exact front is at 7.66 m. The 0.5 micrometre depth contour lags by 0.31 m, or 12% of the distance travelled (`oracle-1d/ritter.json`). Always display the depth threshold used to read inundation extent and arrival times. | Measured on a prototype |
 | S-3 | **Unresolved bed roughness leads to excessive discharge.** A sawtooth bed with only a few cells per period is poorly resolved. | With a mean slope of 5%, a four-cell period and tooth heights of 0.5 and 2 times the water depth, discharge was respectively 1.63 to 1.64 and 7.3 to 7.5 times the value on a grid 16 times finer, depending on reconstruction. In the high-amplitude case, the selected reconstruction was still transient on the coarse grid (`depart-reconstruction/DEPARTAGE.md`, T6). | Measured on a prototype |
 | S-4 | **Bed-slope force away from uniform depth on a plane.** The selected reconstruction gives the exact force for uniform depth on an inclined plane above the dry threshold with compatible traces. Open faces require the slope correction in section 6.2 of the [2D specification](models/shallow-water-2d.md). Where the bed departs from a plane over four cells, as at a break in slope or an extremum, slope limiting brings the method closer to hydrostatic reconstruction. Force error there is unquantified. | Two independent implementations gave exact uniform-flow velocity on a plane from `r = 0.05` to `r = 20`. Here `r` is the bed elevation change per cell divided by depth. In the same case the control reconstruction of Audusse et al. underestimated velocity by 5.1% at `r = 0.2`, 29.3% at `r = 1` and 77.6% at `r = 10` (`chen2017reconstruction`, `essais-du-fil-science/uniforme_frottement.txt`). The `r` diagnostic published with each run gives a rough indication of affected areas. | Measured on a prototype for a plane, expected elsewhere |
 | S-5 | **Computed discharge varies in steady flow.** The exact fixed point for uniform flow on a plane does not extend to arbitrary steady flows. | For subcritical flow over a bump, maximum cell discharge deviation was 0.6% with 200 cells and 0.3% with 400. At a hydraulic jump, the local deviation reached 22% to 28% of discharge across the two grids (`depart-reconstruction/DEPARTAGE.md`, T5). The measurement concerns cell discharge, distinct from face flux. | Measured on a prototype |
@@ -58,14 +61,14 @@ These limitations follow from the assumptions in sections 3 and 4 of the [2D mod
 | S-11 | **Uniform grid.** Boundaries are stair-stepped. Depending on the terrain data, a wall, levee or ditch narrower than a cell can affect its elevation while losing its shape and width. | Unmeasured | Expected |
 | S-12 | **Symmetry up to roundoff** | In the cases tested, swapping x and y gave the transposed solution with differences of order 1e-15 (`essais-du-fil-science/controle-note-provisoire.txt`, `controle_fiche2d.json`). Bitwise equality and a general error bound remain unproven. | Measured on a prototype |
 | S-13 | **Open boundaries.** The outgoing invariant assumes two active subcritical states and smooth flow. Supercritical inflow requires two inward supercritical states and a complete trace. A regime incompatible with prescribed data stops the calculation. | At free outflow the solver copies the interior state. It records the first approximate use and counts backflow as inflow in the [boundary balance](../guides/cli.md#record-a-hydraulic-verification-trace). This cannot supply independent upstream data during a reversal. Effects on transients and the stability of the slope correction away from equilibrium remain to be measured. | Expected, with counterexamples retained below |
-| S-14 | **Sampling times change the numerical step sequence.** The application clips steps to the next absolute output time. A finer recording period can change the fields even when all other inputs agree. | Keep the [output period](../contracts/resume.md) fixed for restart and reproducibility comparisons. Technical verification traces record every accepted step without adding output stops. | Expected |
+| S-14 | **Sampling times change the numerical step sequence.** The application clips steps to the next absolute output time. A finer recording period can change the fields even when all other inputs agree. | Keep the [output period](../contracts/resume.md) fixed for restart and reproducibility comparisons. Full verification traces record every accepted step. M01 retains window endpoints only, imposing a stop every ten seconds. | Expected |
 | S-15 | **Worker count is an allocation.** A synchronized pool can spend longer coordinating short tasks than a single worker spends advancing the grid. | The [CPU worker checks](../../validation/reports/gates/d1/threads/README.md) isolate integration on one dense grid. Compare end-to-end times on the target machine. Same-build bitwise checks give no cross-platform or GPU guarantee. | Expected |
 
 ## 3. Open questions
 
 | Topic | What remains unknown | When |
 |---|---|---|
-| Positivity, stability and symmetry of the 2D engine | The R0 2D tests used prototypes for a lake at rest with an island, a circular dam break, symmetry tests and a single Thacker period. The engine still needs testing. | D1 mandatory cases |
+| Positivity, stability and symmetry of the 2D engine | [Wet-bed](../../validation/reports/gates/d1/wet-bed/README.md) and [shoreline](../../validation/reports/gates/d1/shoreline/README.md) checks cover specific beds, releases and basins. Stability and symmetry for arbitrary states remain unproven. | D1 reference checks |
 | Difference between single and double precision | Preprint `rehman2026lisflood83` (section 4.3, table 7) compares LISFLOOD-FP 8.3 FV1 on single-precision CUDA and CPU for the Alzette. Across 24 hourly outputs and cells exceeding 1 cm of water in at least one run, it reports 99.3% identical depths and a maximum difference of 5 mm. This protocol does not qualify HydroFlow. | Bounded trial before D5 (O9) |
 | Benefit of a second-order scheme | It should reduce S-1, S-2 and S-5. Cost and benefit remain unmeasured. | D1 error versus cost trial (O8) |
 | Real terrain at the native data resolution | S-3 and S-4 depend on terrain roughness at cell scale. | D2 first real-terrain run with a map of `r` |
@@ -80,9 +83,28 @@ Retain every significant failure here with its supporting report.
 | 29 December 2026 | Candidate reconstruction by Chen and Noelle | For a thin sheet of water on a 21% slope, error increased with refinement from 50 to 400 cells before falling at 800 (T3). | Candidate rejected. Results retained in `depart-reconstruction/`. |
 | 29 December 2026 | First third-party reference code qualification | Neither the authors' published table nor their reference files could be reproduced within the tolerances fixed before execution. | [Decision 0011](../architecture/adr/0011-code-tiers-oracle.md) and [qualification report](../../validation/reports/gates/r0/code-tiers/serghei/RAPPORT-QUALIFICATION.md) |
 | 29 December 2026 | Prescribed stage with trace-only checks | Applying an external stage at supercritical outflow drained more water than was available in the default time step. | [Second review](../../validation/reports/gates/r0/schema-2d/relecture-fiches/RELECTURE-FICHES-2.txt) and [rerun](../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json). Reject the data before stepping. |
-| 29 December 2026 | Uniform flow with Manning friction (A09) | The upstream cell lost its bed-slope force. Restoring it without checking the free surface disturbed a lake at rest. | [Slope tests](../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json). The limited correction in section 6.2 of the 2D specification still requires verification on the engine. |
+| 29 December 2026 | Uniform flow with Manning friction (A09) | The upstream cell lost its bed-slope force. Restoring it without checking the free surface disturbed a lake at rest. | [Slope tests](../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json). The [D1 boundary tests](../../validation/reports/gates/d1/boundaries/README.md) check the limited correction on A09 in both orientations. |
 
 The science workstream (Claude Fable) wrote the initial document. Codex (GPT-6) reviewed it twice on 29 December 2026 and then revised it. A second provider was unavailable for the revision (V4). The independent checks below cover the pre-engine comparisons. No hydraulic engineer has reviewed this document.
+
+### D1. No steady stage score for Córdoba
+
+The [eight registered experiments](../../validation/reports/gates/d1/evidence/steady.md)
+ended without an eligible observation. In the first seven, none of 1,400
+windows satisfied the joint depth and discharge change criterion. The
+smallest observed maximum of the two relative changes was 9.82e-10
+against a strict 1e-10 limit. The largest relative volume residual was
+about 1.29e-12. Volume conservation does not imply stationarity.
+The histories cannot uniquely explain the remaining changes.
+
+In experiment 8 the prescribed stage gave a face Froude number above
+one while the adjacent interior was still subcritical. The solver
+stopped at 3.95 s because the prescribed-stage regime was invalid.
+Keep the [execution error](../../validation/reports/gates/d1/evidence/etendu.json).
+There is no aggregate result, no verdict against 0.2 mm and no basis
+for a claim about jump position, front timing or peak depth. The
+[transient data review](../../validation/reports/gates/d1/evidence/scope.md)
+leaves an experimental check of a moving front open.
 
 ## 5. Limits of the pre-engine comparisons
 

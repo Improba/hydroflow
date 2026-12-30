@@ -86,7 +86,7 @@ impl Document {
             Self::Matrix => embed!("docs/science/validation.md", "text/markdown"),
             // Use an immutable reviewed snapshot, never a partial local profile.
             Self::Report => embed!(
-                "validation/reports/gates/d1/threads/standard.json",
+                "validation/reports/gates/d1/evidence/etendu.json",
                 "application/json"
             ),
         }

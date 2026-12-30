@@ -1,0 +1,94 @@
+schema = 1
+id = "r01-circular-dam-break"
+title = "Circular dam break final-state regression"
+proves = "Final depth and both unit-width discharge components on the square grid stay within the archive bounds."
+family = "regression"
+class = "non-negotiable"
+profile = "standard"
+status = "ready"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "bc-wall"]
+
+[setup]
+scientific_case = "a04-symetries"
+threads = 1
+grid = "square"
+cells_x = 100
+cells_y = 100
+cell_size_m = 0.2
+domain_x_m = 20.0
+domain_y_m = 20.0
+boundaries = "wall"
+coordinate_origin = "Cell indices i along x and j along y, both from 0 to 99"
+bed_formula_m = "0"
+disk_radius_m = 4.0
+disk_depth_m = 2.0
+outer_depth_m = 0.5
+initial_depth_rule = "h = disk_depth_m when (i - 49.5)^2 + (j - 49.5)^2 < 400, an exact index test for the centered disk of radius disk_radius_m; h = outer_depth_m elsewhere"
+initial_velocity_m_s = 0.0
+friction = "none"
+steps = 100
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "engine-archive"
+source = "projet2026regression"
+note = "Final records from the reported passing scientific runs at 1e54e90, in row-major order with x varying fastest. See validation/references/regression/README.md."
+files = [
+  { path = "validation/references/regression/r01-circular-dam-break/provenance.json", sha256 = "aab6dd54e700a6aa98d44925a04e8e61ffc4eb5275fc508c0bd373b75646e2cd" },
+  { path = "validation/references/regression/r01-circular-dam-break/square-100.f64le", sha256 = "8e81bdaf6e34e7d0c1ce3af1c81ad2cec40c596e0d96fb93f2790503c306c456" },
+]
+
+[[metric]]
+name = "final-depth-linf"
+description = "Maximum pointwise absolute difference in depth from the matched archive after 100 accepted steps, over the 100 by 100 square grid."
+unit = "m"
+kind = "norm"
+quantity = "depth"
+norm = "linf"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 2e-12
+basis = "engine-archive"
+justification = "Use 1e-12 times the initial maximum depth scale H = 2.0 m, rounded up if needed, as a tight replay allowance for floating-point changes."
+
+[[metric]]
+name = "final-discharge-x-linf"
+description = "Maximum pointwise absolute difference in discharge-x from the matched archive after 100 accepted steps, over the 100 by 100 square grid."
+unit = "m2/s"
+kind = "norm"
+quantity = "discharge-x"
+norm = "linf"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 9e-12
+basis = "engine-archive"
+justification = "Use 1e-12 times the unit-width discharge scale H sqrt(g H) with H = 2.0 m and g = 9.81 m/s2, rounded up if needed, as a tight replay allowance for floating-point changes."
+
+[[metric]]
+name = "final-discharge-y-linf"
+description = "Maximum pointwise absolute difference in discharge-y from the matched archive after 100 accepted steps, over the 100 by 100 square grid."
+unit = "m2/s"
+kind = "norm"
+quantity = "discharge-y"
+norm = "linf"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 9e-12
+basis = "engine-archive"
+justification = "Use 1e-12 times the unit-width discharge scale H sqrt(g H) with H = 2.0 m and g = 9.81 m/s2, rounded up if needed, as a tight replay allowance for floating-point changes."
+
+[verification]
+by = "Independent D1 regression review"
+model = "OpenAI GPT-6 Astra"
+date = "2026-12-30"
+covers = ["format", "reference", "thresholds", "parameters"]

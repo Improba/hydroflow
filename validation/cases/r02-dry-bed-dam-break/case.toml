@@ -1,0 +1,100 @@
+schema = 1
+id = "r02-dry-bed-dam-break"
+title = "Dry-bed dam break final-state regression"
+proves = "Final depth and both unit-width discharge components in each dry-bed strip orientation stay within the archive bounds."
+family = "regression"
+class = "non-negotiable"
+profile = "standard"
+status = "ready"
+model = "docs/science/models/shallow-water-2d.md"
+requires = ["swe-2d", "wet-dry", "bc-wall"]
+
+[setup]
+scientific_case = "a06-rupture-fond-sec"
+threads = 1
+reference_module = "ritter"
+grid = "strip"
+cells_along = 400
+rows_across = 4
+domain_length_m = 10.0
+cell_size_m = 0.025
+domain_width_m = 0.1
+directions = ["x", "y"]
+long_side_boundaries = "wall"
+upstream_boundary = "wall"
+downstream_boundary = "wall"
+coordinate_origin = "Distance s follows the strip from the upstream boundary, x = 0 for the x orientation and y = 0 for the y orientation."
+gravity_m_s2 = 9.81
+bed_formula_m = "0"
+dam_position_m = 5.0
+depth_left_m = 0.005
+depth_right_m = 0.0
+initial_velocity_m_s = 0.0
+initial_state_rule = "h = depth_left_m for s < dam_position_m and depth_right_m elsewhere. The dam is on a face."
+friction = "none"
+final_time_s = 6.0
+scheme_config = "order1"
+precision = "double"
+cfl = 0.9
+dry_depth_threshold_m = 1e-06
+
+[reference]
+kind = "engine-archive"
+source = "projet2026regression"
+note = "Final records from the reported passing scientific runs at 1e54e90, in row-major order with x varying fastest. See validation/references/regression/README.md."
+files = [
+  { path = "validation/references/regression/r02-dry-bed-dam-break/provenance.json", sha256 = "a39026e9c50cf6be816d7261f8fe6a6c7804760a32a536e3f54a6cbaf47d227a" },
+  { path = "validation/references/regression/r02-dry-bed-dam-break/x-400.f64le", sha256 = "579d93966ad742a8fe98679e2f2a5eb12f8c4869a2860201e26004b3156f7339" },
+  { path = "validation/references/regression/r02-dry-bed-dam-break/y-400.f64le", sha256 = "e56167ccc1a51bb1bea3c7df2243a4a159d1433c4a3f275e605605d29b9cbd59" },
+]
+
+[[metric]]
+name = "final-depth-linf"
+description = "Maximum pointwise absolute difference in depth from the matched archive after 6 s, over the two strip orientations, each with 400 by 4 cells along and across the flow."
+unit = "m"
+kind = "norm"
+quantity = "depth"
+norm = "linf"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 5e-15
+basis = "engine-archive"
+justification = "Use 1e-12 times the initial maximum depth scale H = 0.005 m, rounded up if needed, as a tight replay allowance for floating-point changes."
+
+[[metric]]
+name = "final-discharge-x-linf"
+description = "Maximum pointwise absolute difference in discharge-x from the matched archive after 6 s, over the two strip orientations, each with 400 by 4 cells along and across the flow."
+unit = "m2/s"
+kind = "norm"
+quantity = "discharge-x"
+norm = "linf"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1.2e-15
+basis = "engine-archive"
+justification = "Use 1e-12 times the unit-width discharge scale H sqrt(g H) with H = 0.005 m and g = 9.81 m/s2, rounded up if needed, as a tight replay allowance for floating-point changes."
+
+[[metric]]
+name = "final-discharge-y-linf"
+description = "Maximum pointwise absolute difference in discharge-y from the matched archive after 6 s, over the two strip orientations, each with 400 by 4 cells along and across the flow."
+unit = "m2/s"
+kind = "norm"
+quantity = "discharge-y"
+norm = "linf"
+
+[[metric.threshold]]
+config = "order1"
+kind = "max"
+value = 1.2e-15
+basis = "engine-archive"
+justification = "Use 1e-12 times the unit-width discharge scale H sqrt(g H) with H = 0.005 m and g = 9.81 m/s2, rounded up if needed, as a tight replay allowance for floating-point changes."
+
+[verification]
+by = "Independent D1 regression review"
+model = "OpenAI GPT-6 Astra"
+date = "2026-12-30"
+covers = ["format", "reference", "thresholds", "parameters"]

@@ -12,13 +12,20 @@ The [bibliography](../bibliography.md) records the source and status of claims f
 
 The [verification input](../../contracts/hydraulic-study.md) currently covers
 nonnegative depth, optional zonal Manning friction, walls, open and periodic boundaries,
-first-order HLLC and a configurable CPU worker count. HLL is a flux control. See the
+first-order HLLC and a configurable CPU worker count. HLL is a test-only face flux control. See the
 [determinism rules](../../architecture/adr/determinism.md). Changing the view
 has no effect on the hydrostatic reference for [adaptive physics](../precision-adaptable.md).
 
 ## 1. What the model computes
 
-The model computes water depth and depth-averaged horizontal velocity at each point and time. It derives water-surface elevation, discharge through a section, inundation extent, arrival times and maxima. Hydrostatic pressure is the weight of the water column. Vertical velocity profiles, jets and detached nappes require [local models](../local-models.md).
+The solver advances cell averages of depth and horizontal discharge per unit
+width. The application stores requested depth and horizontal velocity
+fields at scheduled times. Water levels, section flows, inundated areas,
+first arrivals and peaks derived from these snapshots depend on sampling,
+interpolation and the wetting criterion. A peak between frames can be
+missed. Section 7 describes separate diagnostics at accepted updates.
+
+Hydrostatic pressure is the weight of the water column. Vertical velocity profiles, jets and detached nappes require [local models](../local-models.md).
 
 ## 2. Equations
 
@@ -49,7 +56,7 @@ For a unit normal `nu`, let `un = (u, v) · nu` and `c = sqrt(g h)`. The charact
 | H9 | No Coriolis force, wind, variable atmospheric pressure or surface tension | Very large water bodies, tides and wind-driven seiches are outside scope. |
 | H10 | Water enters through boundaries or the initial state | Distributed rain, point sources and losses are unavailable. |
 
-The H4 percentages follow from the geometric ratio `1 - 1/sqrt(1 + s²)` for slope `s`. They measure geometry, not hydraulic error. The H2 orders of magnitude are textbook estimates whose source the project has yet to check. The bibliography marks them as hypotheses.
+The H4 percentages follow from the geometric ratio `1 - 1/sqrt(1 + s²)` for slope `s`. They measure geometry, not hydraulic error.
 
 ## 4. Applicability
 
@@ -69,7 +76,7 @@ Flag calculations outside this domain (F-QUA-007). The bed-step-to-depth diagnos
 
 ## 5. Numerical scheme
 
-[ADR 0010](../../architecture/adr/0010-schema-2d.md) proposes this scheme. Each terrain pixel supplies a rectangular cell of size `dx` by `dy`, carrying `h`, `qx`, `qy` and `z`. Each step evaluates all face fluxes before updating the cells. The formulas use `G` for the left cell and `D` for the right cell in increasing `x). For a face in the other direction, exchange `u` and `v`.
+[ADR 0010](../../architecture/adr/0010-schema-2d.md) proposes this scheme. Each terrain pixel supplies a rectangular cell of size `dx` by `dy`, carrying `h`, `qx`, `qy` and `z`. Each step evaluates all face fluxes before updating the cells. The formulas use `G` for the left cell and `D` for the right cell in increasing `x`. For a face in the other direction, exchange `u` and `v`.
 
 ### 5.1. Precomputed bed differences
 
@@ -82,9 +89,9 @@ db = dz - (pG + pD) / 2                          reconstructed bed jump, zero on
 minmod(a, b) = 0 if a b <= 0, otherwise the argument with smaller absolute value
 ```
 
-Compute these quantities from differences of adjacent bed elevations. The scheme then reads `h`, `dz` and `db` and needs neither absolute bed elevations nor `h + z`. In exact arithmetic this is equivalent to the elevation form of `xia2017srm`, independently re-derived and tested on random inputs with a negative control. In binary64, vertical translation preserves the result when the input differences stay representable and `db` uses the expression above. The expression `(zD - pD/2) - (zG + pG/2)` loses that property at very large absolute elevations, as the reviewer demonstrated. Terrain elevation precision remains a data limitation.
+Compute these quantities from differences of adjacent bed elevations. The scheme then reads `h`, `dz` and `db` and needs neither absolute bed elevations nor `h + z`. In exact arithmetic this is equivalent to the elevation form of `xia2017srm`, independently re-derived and tested on random inputs with a negative control. In binary64, vertical translation preserves the interior reconstruction if every input bed difference remains unchanged and `db` uses the expression above. At a prescribed stage, the difference between stage and bed must also be preserved. Adding 2^53 m to a bed at zero and a level at 1 m can round both to the same binary64 value. The expression `(zD - pD/2) - (zG + pG/2)` loses that property at very large absolute elevations, as the reviewer demonstrated. Terrain elevation precision remains a data limitation.
 
-At the first and last interior faces, repeat the last available bed difference for the limiter. This amounts to affine extrapolation without forming an external elevation, including next to a wall. With a single cell along the axis, use zero slope. For a periodic test, take the neighbor from the opposite side and apply the prescribed bed elevation offset. Treat the seam as an interior face.
+At the first and last interior faces, repeat the last available bed difference for the limiter. This amounts to affine extrapolation without forming an external elevation, including next to a wall. Use zero slope on a nonperiodic axis with one cell. A one-cell periodic axis uses its elevation offset as `dz` and has `db = 0`. For a periodic test, take the neighbor from the opposite side and apply the prescribed bed elevation offset. Treat the seam as an interior face.
 
 ### 5.2. Surface reconstruction
 
@@ -170,7 +177,7 @@ beds. They do not validate local roughness values for a real site.
 E = all cell centers and boundary traces at the start of the step
 ax = max over E of abs(u) + sqrt(g h)
 ay = max over E of abs(v) + sqrt(g h)
-dt = C / (ax/dx + ay/dy)          0 < C < 1, default 0.9
+dt = C / (ax/dx + ay/dy)          0 < C < 1, reference 0.9
 ```
 
 Express all velocities in grid coordinates. A prescribed tangential velocity at an x-normal face can determine `ay`. Recompute traces and both maxima each step. Evaluate time-dependent data at the start of the Euler step. Limit the step to the next data discontinuity or requested time. If both maxima vanish, fluxes vanish and the next requested time determines the step.
@@ -187,7 +194,7 @@ max(f, 0) <= h_i (a + w)/2.
 
 Divide the total outward flux by the corresponding cell lengths. The bound is `h_i (ax/dx + ay/dy)` because `w` cancels between opposing faces. This gives `h_i(n+1) >= (1-C) h_i(n)` even at corners. A strictly dry cell cannot send water out. For `0 < h_i <= h_sec`, velocity is zero but differences in depth may drive outward HLL mass flux. At `C = 1` the bound is sharp for a motionless cell with four dry neighbors on a flat bed.
 
-**Step checks.** Before accepting a step, verify the outward budget using the applied fluxes. The sum `dt Σ max(f,0)/length`, using `dx` or `dy` according to the normal, must fit in `h_i`. Check the updated state as well. Positive outflow from a strictly dry cell, budget overrun, negative depth or nonfinite state all fail the step and terminate the calculation with cell, flux and time diagnostics. Keep the failed value visible instead of clipping it. At `C = 1`, binary64 updates can lie a few units of roundoff below zero relative to the initial depth (see [numerical trials](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/resultats-2.txt)). The default `C = 0.9` gives a 10% margin in exact arithmetic.
+**Step checks.** Before accepting a step, verify the outward budget using the applied fluxes. The sum `dt Σ max(f,0)/length`, using `dx` or `dy` according to the normal, must fit in `h_i`. Check the updated state as well. Positive outflow from a strictly dry cell, budget overrun, negative depth or nonfinite state all fail the step and terminate the calculation with cell, flux and time diagnostics. Keep the failed value visible instead of clipping it. At `C = 1`, binary64 updates can lie a few units of roundoff below zero relative to the initial depth (see [numerical trials](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/resultats-2.txt)). The reference `C = 0.9` gives a 10% margin in exact arithmetic.
 
 In a fully dry closed basin the kernel advances to the requested final time
 without flow. For a steps-only test with no target time, the stationary clock
@@ -205,8 +212,8 @@ records why the sensitivity study includes this source term.
 
 | Property | Statement | Evidence at R0 | Engine validation |
 |---|---|---|---|
-| Volume conservation | The sum of depths changes only through boundaries. | Shared mass flux at each face | Volume conservation |
-| Well-balancing | A lake at rest, including islands, stays at rest to roundoff. | `xia2017srm`, independent symbolic check, two independent implementations with stage deviations below 2e-15 m over 1000 steps | Submerged lake and lake with island |
+| Volume conservation | In exact arithmetic the sum of depths changes only through boundaries. Measure the residual in binary64. | Shared mass flux at each face | Volume conservation |
+| Well-balancing | A lake at rest, including islands, stays at rest to roundoff when boundary traces preserve rest and the elevation shift across a connected wet periodic seam vanishes. | `xia2017srm`, independent symbolic check, two independent implementations with stage deviations below 2e-15 m over 1000 steps | Submerged lake and lake with island |
 | Nonnegative depth | With admitted fluxes and `C <= 1`, exact arithmetic preserves `h >= 0`. | Section 5.6 and [boundary trials](../../../validation/reports/gates/r0/schema-2d/bords-et-positivite/results.json) | Dry-bed dam break, Thacker and robustness |
 | Slope force on a plane | Uniform active depth and Manning normal velocity form a fixed point when the boundary traces reproduce that state. | ADR 0010 interior trials and section 6.2 boundary checks | Uniform flow |
 | No friction-induced reversal | Friction scales the discharge by a factor in [0, 1]. | Symbolic calculation | Thin-layer decay |
@@ -225,8 +232,8 @@ The invariant construction assumes smooth flow and freezes geometry and neglects
 | Type | Face state | Applicability |
 |---|---|---|
 | Wall | Mirror state with `un_b = -un_i` and `ut_b = ut_i` | All regimes, including dry. The HLLC flux in section 5.3 gives exactly zero mass and tangential momentum flux. |
-| Free outflow | Copy the interior state | Constant extrapolation when all waves leave. Flag subcritical or critical use as approximate. Exact dry depth gives zero flux. For `0 < h_i <= h_sec`, only pressure contributes. |
-| Prescribed stage | Obtain `h_b` from stage or take prescribed depth and set `un_b = J - 2 c_b`. | Two subcritical states, so `c_b < J < 3 c_b`. For `J < 2 c_b` use prescribed exterior `ut_b`. Otherwise use `ut_i` with zero tangential transport at equality. |
+| Free outflow | Copy the interior state | Constant extrapolation when all waves leave. Flag subcritical or critical use as approximate and check separately for backflow. Exact dry depth gives zero flux. For `0 < h_i <= h_sec`, both pressure and the one-sided slope term in section 6.2 contribute to normal momentum. |
+| Prescribed stage | Obtain `h_b = eta_b - z_i` from the prescribed stage and set `un_b = J - 2 c_b`. | Two subcritical states, so `c_b < J < 3 c_b`. For `J < 2 c_b` use prescribed exterior `ut_b`. Otherwise use `ut_i` with zero tangential transport at equality. |
 | Prescribed inflow discharge | Given `q_b > 0` per unit width and `ut_b`, solve `2 sqrt(g h_b) - q_b/h_b = J` and set `un_b = -q_b/h_b`. | Two subcritical states. In particular `h_b > (q_b²/g)^(1/3)`. |
 | Supercritical inlet | Given `h_b`, `q_b > 0` and `ut_b`, set `un_b = -q_b/h_b`. | Two active states with `un_i < -c_i` and `un_b < -c_b`. All waves enter. |
 
@@ -250,6 +257,10 @@ d = z_i - z_j                         (0 without a neighbor)
 s = max(0, min(d, (h_i - h_j) + d))    (0 without a neighbor)
 F_outward = (f, f un_b + g h_b²/2 + g h_i s, f ut_b)
 ```
+
+For example, on a free outlet with `h_i = h_j = d = h_sec` and zero
+velocity, the limited rise equals `h_sec`. The normal momentum flux
+is `1.5 g h_sec²` even though the mass flux vanishes.
 
 The project term `g h_i s` extrapolates the limited surface rise of section 5.2 with `db = 0` and uses `h_i` for column weight. It changes only normal momentum. Rotate normal and tangential components back to grid axes and subtract the outward contribution. Apply this one bed correction at the face.
 
@@ -290,14 +301,17 @@ absolute output times. Hold the output schedule fixed when comparing runs.
 
 ## 8. Parameters and defaults
 
-Defaults are visible, justified and configurable ([product reference](../../PRODUCT.md), constant 4).
+Both the application and the [verification study](../../contracts/hydraulic-study.md)
+require explicit values for gravity, Courant number and dry depth.
+The reference values below guide setup. A case may specify other values.
+See [product constant 4](../../PRODUCT.md).
 
-| Parameter | Default | Rationale |
+| Parameter | Reference setting | Rationale |
 |---|---|---|
 | Gravity `g` | 9.81 m/s² | Reference analytical solutions (`delestre2013swashes`) |
-| Manning coefficient `n` | Supplied by the user per zone | Terrain-dependent. The interface may propose published values with sources. |
-| Courant number | ADR 0010 | Positivity restriction |
-| Dry-depth threshold | ADR 0010 | Numerical convention with a dedicated sensitivity case |
+| Manning coefficient `n` | User-supplied default and optional zone overrides, frictionless if omitted | Terrain-dependent. The interface may propose published values with sources. |
+| Courant number | 0.9 | Positivity restriction |
+| Dry-depth threshold | 1e-6 m | Numerical convention with a dedicated sensitivity case |
 
 Verification: Claude Fable drafted the specification for the science track. Codex (GPT-6) reviewed it twice on 29 December 2026. The [second review](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/RELECTURE-FICHES-2.txt) withheld acceptance of the boundary closure. Codex revised the proof, boundary regimes and slope treatment and reran the witnesses. Second provider unavailable for that revision (V4). The [independent review](../../../validation/reports/gates/r0/scheme-review/README.md) accepts this revision as a D1 starting point. A hydraulic engineer has yet to review the applicability limits.
 
@@ -308,3 +322,20 @@ trace hashes and both adjacent orders for each convergence check.
 The [shoreline checks](../../../validation/reports/gates/d1/shoreline/README.md)
 show that the first-order scheme can miss a very thin front and damp
 oscillations substantially despite excellent volume conservation.
+
+## 9. D1 verification
+
+An independent GPT-6.3 Astra agent checked the equations and proof,
+compared them with the solver, and tested the boundary argument by hand.
+The first review found discrepancies in the description of thin outlets,
+periodic beds, required settings and available fields. The reviewer
+approved the corrections at `8be8384`. The [D1 results](../../../validation/reports/gates/d1/evidence/README.md)
+connect the registered inputs to the observed verdicts.
+
+The [Córdoba experiments](../../../validation/reports/gates/d1/evidence/steady.md)
+gave no qualifying steady comparison. Seven missed the stability criterion
+and one stopped at a prescribed outlet. No experimental accuracy for
+upstream stage or a moving front follows from these runs. In particular,
+small volume residuals and close agreement between two grids do not establish
+the accuracy of a predicted arrival or a peak. See the [common error
+control](../../../validation/reports/gates/d1/evidence/adaptive.md).

@@ -185,7 +185,22 @@ both the normal profile and the separate synthetic controls within the same budg
 See the [runner evidence](../validation/reports/gates/d1/runner/README.md)
 for how to reproduce the local measurements.
 For `standard` and longer profiles first generate the [local basin inputs](../validation/reports/gates/d1/basins/README.md)
-using the pinned scientific Python environment. Only the small offline inputs
+using the pinned scientific Python environment. Leave `HYDROFLOW_A12_OUTPUT`
+unset for ordinary validation. To retain A12 fields for the adaptive
+precision study, set it to a new file directly under the existing `.work/` directory.
+For `etendu` set `DATA_CACHE` to the absolute path of the verified data
+cache. Before scoring the [steady comparison](science/protocol.md#1-a-case-is-data)
+verify the workbook and reproduce the frozen inputs.
+
+```sh
+scripts/fetch_data.sh --check --cache "$DATA_CACHE" cordoba-jumps-zenodo-10581318
+python3 -I -B scripts/cordoba.py | sha256sum
+```
+
+The input digest must be `833cef7b523299d28f5621c23cadb18772132f5ed4258f5b79d516f2a92a637d`.
+Run each profile from a clean checkout and save its report before the next
+one. The standard report is tracked and a replay can change it.
+Only the small offline inputs
 are needed for `smoke`. The local `logiciel` profile checks the software independently.
 The `usage` profile follows with production screens. Durations are targets.
 

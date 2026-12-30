@@ -19,10 +19,11 @@ target/ci/hydroflow document report
 ```
 
 Read `content` as Markdown for the first three documents and parse the
-last as JSON. The report is a [reviewed standard snapshot](../../validation/reports/gates/d1/threads/standard.json).
+last as JSON. The report is a [reviewed extended report](../../validation/reports/gates/d1/evidence/etendu.json).
 Its commit identifies the build under test. Compare it with the current
-run's provenance before interpreting a result. The matrix includes cases
-outside this profile. A case absent from the report has no verdict there.
+run's provenance before interpreting a result. The matrix links to the same report. Inspect failed comparisons
+and drafts separately. The former record an observed limitation. The latter
+are still research and cannot count as successes.
 
 `target/ci/hydroflow capabilities` prints the identifiers supported by this
 engine build without creating a run. The response is
@@ -74,6 +75,12 @@ The command accepts regular JSON files up to 32 MiB, at most 240,000 cells
 and at most 100,000 updates. It caps the trace at 1 GiB, including the
 initial state. It publishes the trace after the solver reaches the requested
 stop and completes the write.
+
+For steady measurement comparisons, `hydroflow verify-2d-final STUDY_JSON OUTPUT_DIR`
+uses one worker and stores only two records, the initial state and the
+last accepted state at the target. It keeps the actual final step number
+and clock. The same input, step and byte limits apply. Use the complete
+trace whenever intermediate states contribute to a metric.
 
 ## Run and compare the example
 
@@ -159,6 +166,7 @@ publishes a failed, cancelled or interrupted manifest still prints it.
 | `resume ID` | New terminal manifest referencing the parent in `resumed_from` |
 | `validate FILE` | Validated version 1 [study object](../contracts/study.schema.json) |
 | `verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]` | Object with integer `steps` and numeric `elapsed_s` for the final update, plus `boundary_balance` when boundaries are specified |
+| `verify-2d-final STUDY_JSON OUTPUT_DIR` | Same summary with a two-record trace |
 | `run FILE` | Terminal version 1 [run manifest](../contracts/manifest.schema.json) |
 | `inspect ID` | Current version 1 [run manifest](../contracts/manifest.schema.json) |
 | `list` | Array of run manifests, newest queued timestamp first and descending ID for ties |
