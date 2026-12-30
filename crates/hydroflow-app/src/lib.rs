@@ -22,7 +22,7 @@ pub use launch::LaunchPolicy;
 pub use repository::Application;
 pub use validation::{decode_json, validate_study};
 pub use verification::{
-    VerificationBalance, VerificationSummary, verify_2d, verify_2d_with_threads,
+    VerificationBalance, VerificationSummary, verify_2d, verify_2d_final, verify_2d_with_threads,
 };
 pub use worker::execute;
 

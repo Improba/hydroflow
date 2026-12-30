@@ -32,6 +32,7 @@ const USAGE: &str = "Usage:
   hydroflow models
   hydroflow document sheet|limits|matrix|report
   hydroflow validate FILE
+  hydroflow verify-2d-final STUDY_JSON OUTPUT_DIR
   hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]
   hydroflow --root PATH run FILE
   hydroflow --root PATH resume ID
@@ -120,7 +121,9 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
             json(&document.read())
         }
         [command, file] if command == "validate" => json(&study(Path::new(file))?),
-        [command, file, output, options @ ..] if command == "verify-2d" => {
+        [command, file, output, options @ ..]
+            if command == "verify-2d" || (command == "verify-2d-final" && options.is_empty()) =>
+        {
             let threads = match options {
                 [] => None,
                 [flag, count] if flag == "--threads" => {
@@ -133,7 +136,12 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
                 _ => return Err(Failure::usage()),
             };
             let (file, output) = (Path::new(file), Path::new(output));
-            let summary = verify_2d_with_threads(file, output, threads).map_err(|error| {
+            let summary = if command == "verify-2d-final" {
+                hydroflow_app::verify_2d_final(file, output)
+            } else {
+                verify_2d_with_threads(file, output, threads)
+            }
+            .map_err(|error| {
                 let code = match error {
                     Error::Invalid(_) => INVALID_STUDY,
                     _ => FAILURE,

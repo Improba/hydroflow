@@ -49,6 +49,20 @@ pub fn verify_2d_with_threads(
     output_dir: &Path,
     threads: Option<usize>,
 ) -> Result<VerificationSummary> {
+    verify_trace(study_path, output_dir, threads, false)
+}
+
+/// Retain the endpoints of one bounded interval, using the same solver.
+pub fn verify_2d_final(study_path: &Path, output_dir: &Path) -> Result<VerificationSummary> {
+    verify_trace(study_path, output_dir, None, true)
+}
+
+fn verify_trace(
+    study_path: &Path,
+    output_dir: &Path,
+    threads: Option<usize>,
+    endpoints: bool,
+) -> Result<VerificationSummary> {
     if threads.is_some_and(|n| !(1..=MAX_THREADS as usize).contains(&n)) {
         return Err(Error::invalid(format!(
             "choose between 1 and {MAX_THREADS} threads"
@@ -63,7 +77,8 @@ pub fn verify_2d_with_threads(
         .ok_or_else(|| Error::invalid(format!("verification permits at most {MAX_CELLS} cells")))?;
     let record_size = 16 + 24 * cells as u64;
     let max_records = MAX_TRACE_BYTES / record_size;
-    if let Stop::Steps(steps) = study.stop
+    if !endpoints
+        && let Stop::Steps(steps) = study.stop
         && steps >= max_records
     {
         return Err(Error::invalid(trace_limit()));
@@ -78,10 +93,11 @@ pub fn verify_2d_with_threads(
             return Err(error.into());
         }
     };
-    let result = write_trace(&study, cells, max_records, file, threads).and_then(|summary| {
-        fs::rename(&partial, output_dir.join("trace.bin"))?;
-        Ok(summary)
-    });
+    let result =
+        write_trace(&study, cells, max_records, file, threads, endpoints).and_then(|summary| {
+            fs::rename(&partial, output_dir.join("trace.bin"))?;
+            Ok(summary)
+        });
     if result.is_err() {
         let _ = fs::remove_file(&partial);
         let _ = fs::remove_dir(output_dir);
@@ -118,6 +134,7 @@ fn write_trace(
     max_records: u64,
     file: File,
     requested: Option<usize>,
+    endpoints: bool,
 ) -> Result<VerificationSummary> {
     let mut output = BufWriter::with_capacity(64 * 1024, file);
     let mut record = vec![0_u8; 16 + 24 * cells];
@@ -126,7 +143,7 @@ fn write_trace(
         study,
         requested.unwrap_or(1),
         |index, elapsed_s, h, qx, qy| {
-            if index >= max_records {
+            if !endpoints && index >= max_records {
                 return Err(trace_limit());
             }
             let expected = last.map_or(0, |previous| previous.steps + 1);
@@ -140,10 +157,16 @@ fn write_trace(
             if [h, qx, qy].iter().any(|field| field.len() != cells) {
                 return Err(format!("incorrect array length for trace record {index}"));
             }
-            encode_record(&mut record, index, elapsed_s, [h, qx, qy]);
-            output
-                .write_all(&record)
-                .map_err(|error| format!("write trace record {index}: {error}"))?;
+            let finished = match study.stop {
+                Stop::Steps(count) => index == count,
+                Stop::Time(target) => elapsed_s == target,
+            };
+            if !endpoints || index == 0 || finished {
+                encode_record(&mut record, index, elapsed_s, [h, qx, qy]);
+                output
+                    .write_all(&record)
+                    .map_err(|error| format!("write trace record {index}: {error}"))?;
+            }
             last = Some(VerificationSummary {
                 requested_threads: requested,
                 effective_threads: None,

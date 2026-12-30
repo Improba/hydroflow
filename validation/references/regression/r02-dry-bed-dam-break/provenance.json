@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "regression_case": "r02-dry-bed-dam-break",
+  "scientific_case": "a06-rupture-fond-sec",
+  "scientific_case_sha256": "5521a77b7d3afbdb6616b69ac398073f74f71f0b64df6fe5879d223b3a17c26e",
+  "commit": "1e54e90be6cd9dcf87db8dc8ec4bf1b88f5b4bc7",
+  "report_path": "validation/reports/gates/d1/threads/standard.json",
+  "report_sha256": "9b2a5fa5f66e7a076c72652e6374f5b07a5c24ca02aedf1f23113037fdcd2f11",
+  "engine_sha256": "1591c4d20968dff60e83df589257b8295b6a5593a3cc1b54f8db071a3fdebcc4",
+  "cli_sha256": "de1fa93ae6a464a4f1969b6301a4d6b5a60e6e3ee3f5d0c591ff278bc8463eaa",
+  "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+  "scheme_config": "order1",
+  "precision": "double",
+  "threads": 1,
+  "runs": [
+    {
+      "run_id": "x-400",
+      "nx": 400,
+      "ny": 4,
+      "steps": 154,
+      "elapsed_s": 6.0,
+      "study_sha256": "408fe3da07a09cdcd82e6696886c7eb6c38213fee52dc474070b64d204c15a19",
+      "trace_sha256": "6cfaf9dda02e5a06c8bbd15910de0976f7d22112a7f9a69fc5541d8af9efeaf2",
+      "final_sha256": "579d93966ad742a8fe98679e2f2a5eb12f8c4869a2860201e26004b3156f7339"
+    },
+    {
+      "run_id": "y-400",
+      "nx": 4,
+      "ny": 400,
+      "steps": 154,
+      "elapsed_s": 6.0,
+      "study_sha256": "1c2edcd937f155e3ecdfe0fac0d9f49ba00f40036ec1eaa13f1b6f639eee735f",
+      "trace_sha256": "25be7b649fa5303e86472629437f4c8b6a664c3fabcd7eb554f736651a92357c",
+      "final_sha256": "e56167ccc1a51bb1bea3c7df2243a4a159d1433c4a3f275e605605d29b9cbd59"
+    }
+  ]
+}

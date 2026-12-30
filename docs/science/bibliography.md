@@ -466,6 +466,12 @@ See `docs/science/couplages-etat-de-l-art.md` for detailed findings with the sam
 
 ### 1.8. Validation corpus references and measurements
 
+#### `projet2026regression`
+
+- **Reference** [A04 and A06 outputs](../../validation/references/regression/README.md) from the [standard run](../../validation/reports/gates/d1/threads/standard.json) at `1e54e90`.
+- **Status**: source consulted. Both scientific cases passed before selection. Independent regression review is pending.
+- **Use in HydroFlow** Compare later builds with an identified first-order CPU calculation. Agreement does not establish physical accuracy.
+
 #### `projet2026solutions`
 
 - **Reference**: The project derived exact solutions for three corpus cases with no paper as their source. These cover uniform flow down an inclined plane (Manning normal depth), a uniform sheet brought to rest by friction and a smooth simple wave over a flat bed before breaking. The modules are `validation/references/analytic/uniform_flow.py`, `friction_decay.py` and `simple_wave.py`.

@@ -16,6 +16,8 @@ cover all 19 smoke cases. The [restart checks](../../validation/reports/gates/d1
 compare resumed fields, diagnostics and the archived A03 drift.
 The [CPU worker checks](../../validation/reports/gates/d1/threads/README.md) cover bitwise replay and measured throughput.
 The [interface checks](../../validation/reports/gates/d1/interfaces/README.md) cover hydraulic execution, discovery and mixed archives.
+D1-9 is preparing the eight frozen Córdoba experiments, worker-independent
+regressions, paired A12 outputs and a benchmark on the prepared Reyran grid.
 At D1 closeout, revisit [adaptive accuracy](../science/precision-adaptable.md)
 under Q12 using the paired D1-9 outputs. Keep the 2D reference separate
 from display choices and record which vertical effects remain unverified.

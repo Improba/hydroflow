@@ -1,11 +1,13 @@
 //! Scientific verification for first-order shallow-water studies.
 
+mod adaptive;
 mod basins;
 mod boundaries;
 mod cases;
 mod channels;
 mod invariants;
 mod manning;
+mod regression;
 mod slopes;
 mod trace;
 pub(super) mod workers;
@@ -26,10 +28,10 @@ struct StudyRun {
 }
 
 #[derive(Debug)]
-struct Frame {
-    h: Vec<f64>,
-    qx: Vec<f64>,
-    qy: Vec<f64>,
+pub(super) struct Frame {
+    pub(super) h: Vec<f64>,
+    pub(super) qx: Vec<f64>,
+    pub(super) qy: Vec<f64>,
 }
 
 #[derive(Default)]
@@ -74,9 +76,9 @@ where
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-struct BoundaryBalance {
-    inflow_m3: f64,
-    outflow_m3: f64,
+pub(super) struct BoundaryBalance {
+    pub(super) inflow_m3: f64,
+    pub(super) outflow_m3: f64,
     backflow_m3: f64,
     #[serde(deserialize_with = "Option::deserialize")]
     first_backflow_s: Option<f64>,
@@ -155,13 +157,13 @@ pub struct HydraulicRun {
     nx: usize,
     ny: usize,
     cells: usize,
-    steps: u64,
+    pub(super) steps: u64,
     elapsed_s: f64,
     threads: u32,
     cli_duration_s: f64,
     trace_duration_s: f64,
-    study_sha256: String,
-    trace_sha256: String,
+    pub(super) study_sha256: String,
+    pub(super) trace_sha256: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     intervals: Option<u32>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -171,7 +173,7 @@ pub struct HydraulicRun {
     #[serde(skip_serializing_if = "Option::is_none")]
     conservation: Option<manning::Conservation>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    boundary_balance: Option<BoundaryBalance>,
+    pub(super) boundary_balance: Option<BoundaryBalance>,
     #[serde(flatten, skip_serializing_if = "Option::is_none")]
     worker_identity: Option<Box<workers::IdentityEvidence>>,
 }
@@ -181,6 +183,8 @@ pub(super) fn evaluate(root: &Path, case: &Case, cli: &Cli) -> Option<Outcome> {
     let mut outcome = Outcome::default();
     let result = if case.id == workers::CASE {
         workers::measure(root, case, cli, &mut outcome)
+    } else if regression::handles(&case.id) {
+        regression::measure(root, case, cli, &mut outcome)
     } else if basins::supports(&case.id) {
         basins::measure(root, case, cli, &mut outcome)
     } else if matches!(case.id.as_str(), manning::A03 | manning::L07) {
@@ -260,6 +264,9 @@ fn measure(
         outcome.runs.push(Run::Hydraulic(run));
         frames.push(frame);
     }
+    if case.id == cases::WAVE && std::env::var_os("HYDROFLOW_A12_OUTPUT").is_some() {
+        adaptive::retain(root, case, &studies, &frames, outcome)?;
+    }
     let all_steps = reducer.metrics();
     let final_metrics = cases::final_metrics(root, case, &studies, &frames)?;
     attach_measurements(
@@ -280,7 +287,7 @@ fn step_cap(id: &str) -> u64 {
 }
 
 // Neumaier compensation retains roundoff residuals in iteration order.
-fn compensated_sum(values: impl Iterator<Item = f64>) -> f64 {
+pub(super) fn compensated_sum(values: impl Iterator<Item = f64>) -> f64 {
     let mut total: f64 = 0.0;
     let mut correction = 0.0;
     for value in values {
@@ -377,6 +384,55 @@ fn run_with_worker_count(
     requested_threads: Option<u32>,
     observe: impl FnMut(u64, f64, &Frame) -> Result<(), String>,
 ) -> Result<(HydraulicRun, Frame), String> {
+    execute_trace(
+        cli,
+        scratch,
+        index,
+        input,
+        max_steps,
+        Trace::All(requested_threads),
+        observe,
+    )
+}
+
+enum Trace {
+    All(Option<u32>),
+    Endpoints,
+}
+
+pub(super) fn run_endpoints(
+    cli: &Cli,
+    study: &HydraulicStudy,
+) -> Result<(HydraulicRun, Frame), String> {
+    let scratch = Scratch::new().map_err(|why| why.to_string())?;
+    let input = StudyRun {
+        label: "window".into(),
+        study: study.clone(),
+    };
+    execute_trace(
+        cli,
+        &scratch.0,
+        0,
+        &input,
+        hydroflow_model::hydraulic::MAX_STEPS,
+        Trace::Endpoints,
+        |_, _, _| Ok(()),
+    )
+}
+
+fn execute_trace(
+    cli: &Cli,
+    scratch: &Path,
+    index: usize,
+    input: &StudyRun,
+    max_steps: u64,
+    mode: Trace,
+    observe: impl FnMut(u64, f64, &Frame) -> Result<(), String>,
+) -> Result<(HydraulicRun, Frame), String> {
+    let (subcommand, requested_threads) = match mode {
+        Trace::All(count) => ("verify-2d", count),
+        Trace::Endpoints => ("verify-2d-final", None),
+    };
     let study = &input.study;
     study
         .validate()
@@ -389,7 +445,7 @@ fn run_with_worker_count(
     let start = Instant::now();
     let mut command = Command::new(&cli.path);
     command
-        .arg("verify-2d")
+        .arg(subcommand)
         .arg(&study_path)
         .arg(scratch.join(&output_name));
     if let Some(count) = requested_threads {
@@ -404,8 +460,15 @@ fn run_with_worker_count(
     summary.validate_threads(requested_threads)?;
     summary.validate_boundary_balance(study)?;
     let start = Instant::now();
-    let (frame, trace_sha256) =
-        trace::read(scratch, &output_name, study, &summary, max_steps, observe)?;
+    let (frame, trace_sha256) = trace::read(
+        scratch,
+        &output_name,
+        study,
+        &summary,
+        max_steps,
+        mode,
+        observe,
+    )?;
     let trace_duration_s = start.elapsed().as_secs_f64();
     fs::remove_dir_all(scratch.join(&output_name))
         .and_then(|()| fs::remove_file(study_path))

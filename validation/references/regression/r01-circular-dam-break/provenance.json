@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "regression_case": "r01-circular-dam-break",
+  "scientific_case": "a04-symetries",
+  "scientific_case_sha256": "5507d2b8641678ff571dd6b9d709ad44fb14fac9c454e419c0683ee2375cc381",
+  "commit": "1e54e90be6cd9dcf87db8dc8ec4bf1b88f5b4bc7",
+  "report_path": "validation/reports/gates/d1/threads/standard.json",
+  "report_sha256": "9b2a5fa5f66e7a076c72652e6374f5b07a5c24ca02aedf1f23113037fdcd2f11",
+  "engine_sha256": "1591c4d20968dff60e83df589257b8295b6a5593a3cc1b54f8db071a3fdebcc4",
+  "cli_sha256": "de1fa93ae6a464a4f1969b6301a4d6b5a60e6e3ee3f5d0c591ff278bc8463eaa",
+  "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+  "scheme_config": "order1",
+  "precision": "double",
+  "threads": 1,
+  "runs": [
+    {
+      "run_id": "square-100",
+      "nx": 100,
+      "ny": 100,
+      "steps": 100,
+      "elapsed_s": 1.7886149130252744,
+      "study_sha256": "176b614a603f65b7b4407cf5bcc90e6beea3dabc682943a2167a3e39e6115e2e",
+      "trace_sha256": "08f337529caeb1f4b95cd695a0e9631568175cf07934c46430c54f9f81a07f2c",
+      "final_sha256": "8e81bdaf6e34e7d0c1ce3af1c81ad2cec40c596e0d96fb93f2790503c306c456"
+    }
+  ]
+}

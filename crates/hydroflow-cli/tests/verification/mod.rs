@@ -297,3 +297,26 @@ fn explicit_worker_counts_report_the_pool_size_and_keep_the_same_trace() {
         assert!(!dir.0.join("bad").exists());
     }
 }
+
+#[test]
+fn endpoint_only_mode_matches_unabridged_trace_for_steps_and_time() {
+    for stop in [json!({"steps": 17}), json!({"time": 0.875})] {
+        let workspace = Workspace::new();
+        write_study(&workspace, &wet_study(stop));
+        let full = output_json(&verify(&workspace), 0);
+        let short = workspace.execute(&["verify-2d-final", "wet.json", "endpoints"]);
+        assert_eq!(output_json(&short, 0), full);
+        let trace = fs::read(workspace.0.join("trace output/trace.bin")).unwrap();
+        let endpoints = fs::read(workspace.0.join("endpoints/trace.bin")).unwrap();
+        let size = 16 + 4 * 24;
+        assert!(trace.len() > size * 2);
+        assert_eq!(
+            endpoints,
+            [&trace[..size], &trace[trace.len() - size..]].concat()
+        );
+        assert_exit(
+            &workspace.execute(&["verify-2d-final", "wet.json", "another", "--threads", "2"]),
+            2,
+        );
+    }
+}

@@ -75,6 +75,12 @@ and at most 100,000 updates. It caps the trace at 1 GiB, including the
 initial state. It publishes the trace after the solver reaches the requested
 stop and completes the write.
 
+For steady measurement comparisons, `hydroflow verify-2d-final STUDY_JSON OUTPUT_DIR`
+uses one worker and stores only two records, the initial state and the
+last accepted state at the target. It keeps the actual final step number
+and clock. The same input, step and byte limits apply. Use the complete
+trace whenever intermediate states contribute to a metric.
+
 ## Run and compare the example
 
 From the repository root, build the CLI and its runner from the same
@@ -159,6 +165,7 @@ publishes a failed, cancelled or interrupted manifest still prints it.
 | `resume ID` | New terminal manifest referencing the parent in `resumed_from` |
 | `validate FILE` | Validated version 1 [study object](../contracts/study.schema.json) |
 | `verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]` | Object with integer `steps` and numeric `elapsed_s` for the final update, plus `boundary_balance` when boundaries are specified |
+| `verify-2d-final STUDY_JSON OUTPUT_DIR` | Same summary with a two-record trace |
 | `run FILE` | Terminal version 1 [run manifest](../contracts/manifest.schema.json) |
 | `inspect ID` | Current version 1 [run manifest](../contracts/manifest.schema.json) |
 | `list` | Array of run manifests, newest queued timestamp first and descending ID for ties |

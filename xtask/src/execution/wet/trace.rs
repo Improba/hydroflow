@@ -1,6 +1,6 @@
 //! Decode and verify the external CLI's little-endian binary64 trace.
 
-use super::{Frame, Summary};
+use super::{Frame, Summary, Trace};
 use crate::{fields::hex, fsguard};
 use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Stop};
 use sha2::{Digest, Sha256};
@@ -17,6 +17,7 @@ pub(super) fn read(
     study: &HydraulicStudy,
     summary: &Summary,
     max_steps: u64,
+    mode: Trace,
     observe: impl FnMut(u64, f64, &Frame) -> Result<(), String>,
 ) -> Result<(Frame, String), String> {
     let relative = format!("{output_name}/trace.bin");
@@ -29,14 +30,42 @@ pub(super) fn read(
     if file.metadata().map_err(|error| error.to_string())?.len() > MAX_TRACE_BYTES {
         return Err(format!("trace exceeds {MAX_TRACE_BYTES} bytes"));
     }
-    decode(BufReader::new(file), study, summary, max_steps, observe)
+    match mode {
+        Trace::All(_) => decode(BufReader::new(file), study, summary, max_steps, observe),
+        Trace::Endpoints => decode_records(
+            BufReader::new(file),
+            study,
+            summary,
+            max_steps,
+            [0, summary.steps],
+            observe,
+        ),
+    }
 }
 
 pub(super) fn decode(
+    reader: impl Read,
+    study: &HydraulicStudy,
+    summary: &Summary,
+    max_steps: u64,
+    observe: impl FnMut(u64, f64, &Frame) -> Result<(), String>,
+) -> Result<(Frame, String), String> {
+    decode_records(
+        reader,
+        study,
+        summary,
+        max_steps,
+        0..=summary.steps,
+        observe,
+    )
+}
+
+fn decode_records(
     mut reader: impl Read,
     study: &HydraulicStudy,
     summary: &Summary,
     max_steps: u64,
+    steps: impl IntoIterator<Item = u64>,
     mut observe: impl FnMut(u64, f64, &Frame) -> Result<(), String>,
 ) -> Result<(Frame, String), String> {
     check_summary(study, summary, max_steps)?;
@@ -49,7 +78,7 @@ pub(super) fn decode(
     };
     let mut digest = Sha256::new();
     let mut previous = 0.0;
-    for step in 0..=summary.steps {
+    for step in steps {
         reader
             .read_exact(&mut record)
             .map_err(|error| format!("read complete trace record for step {step}: {error}"))?;

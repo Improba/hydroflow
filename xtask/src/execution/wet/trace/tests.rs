@@ -238,3 +238,19 @@ fn rejects_an_otherwise_complete_trace_over_the_registered_step_cap() {
     assert!(error.contains("2 accepted steps outside 1..=1"));
     assert_eq!(observations, 0);
 }
+
+#[test]
+fn endpoint_layout_is_explicit_and_never_accepted_as_all_steps() {
+    let study = study(Stop::Time(0.75));
+    let full = fixture();
+    let pair = [&full[..RECORD_BYTES], &full[2 * RECORD_BYTES..]].concat();
+    let read =
+        |bytes: &[u8]| decode_records(bytes, &study, &SUMMARY, MAX_STEPS, [0, 2], |_, _, _| Ok(()));
+    assert_eq!(read(&pair).unwrap().1, sha256(&pair));
+    assert!(read(&full).is_err());
+    assert!(read(&pair[..pair.len() - 1]).is_err());
+    assert!(decode(&pair, &study, &SUMMARY, |_| {}).is_err());
+    let mut altered = pair;
+    altered[RECORD_BYTES + 8..RECORD_BYTES + 16].copy_from_slice(&0.74_f64.to_le_bytes());
+    assert!(read(&altered).is_err());
+}
