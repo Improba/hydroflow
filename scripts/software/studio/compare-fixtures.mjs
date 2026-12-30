@@ -9,7 +9,7 @@ const studies = '/api/v1/studio/studies'
 export const variantName = 'Variant B: redistributed initial water'
 export const probes = {
   clear: { id: 'Western clear probe', column: 3, row: 5 },
-  negative: { id: 'Eastern clear probe', column: 5, row: 5 },
+  negative: { id: 'Eastern clear probe', column: 4, row: 5 },
   excluded: { id: 'Excluded probe', column: 6, row: 5 },
   edge: { id: 'Exclusion edge probe', column: 6, row: 5, edge: true },
 }

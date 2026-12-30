@@ -2,13 +2,16 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { cli, button, copyAndRun, makeComparisonFixtures, postResponse, probes } from './compare-fixtures.mjs'
+import {
+  archivedField, button, cli, copyAndRun, makeComparisonFixtures, postResponse, probes,
+} from './compare-fixtures.mjs'
 import { checkExports } from './compare-exports.mjs'
 import { checkSharedFrames, clickMapCell, mapPane, probePanel, probePicker, timeline } from './compare-maps.mjs'
 import { sha } from './read-export.mjs'
 
 const diffPlot = page => page.getByTestId('comparison-probe-difference')
 const summary = page => page.getByTestId('comparison-summary')
+const peakDifference = page => page.getByTestId('comparison-peak-depth-difference')
 
 async function selectRuns(page, left, right) {
   await page.getByLabel('Run A', { exact: true }).selectOption(left.id)
@@ -85,10 +88,52 @@ async function withheldPlot(page) {
   const panel = diffPlot(page)
   await panel.getByText(/withheld/i).waitFor()
   assert.equal(await panel.locator('.uplot, .chart-selected').count(), 0)
+  assert.equal(await peakDifference(page).count(), 0)
   return panel.innerText()
 }
 
 const clearProbe = { status: 'outside_mask', wording: /Outside exclusion mask/ }
+
+async function checkPeakDifference(page, left, right, capture) {
+  const { id, row, column } = probes.negative
+  const cell = row * left.study.domain.grid.columns + column
+  const runs = [left, right]
+  const series = await Promise.all(runs.map(run =>
+    Promise.all(Array.from({ length: run.frame_count }, (_, frame) => archivedField(run, 'depth', frame)))))
+  const samples = series.map(frames => frames.map(({ samples }) => samples[cell]))
+  const peaks = samples.map((values, i) => {
+    const value = Math.max(...values)
+    return { value, elapsed: values.indexOf(value) * runs[i].period_s }
+  })
+  const delta = peaks[1].value - peaks[0].value
+  const simultaneous = samples[1].map((value, i) => value - samples[0][i])
+  assert.notEqual(peaks[0].elapsed, peaks[1].elapsed)
+  assert.ok(delta < 0 && !simultaneous.includes(delta))
+
+  await probePicker(page).selectOption(id)
+  const output = peakDifference(page)
+  await output.waitFor()
+  const shown = await output.innerText()
+  assert.equal(shown, `${new Intl.NumberFormat('en-GB', { maximumSignificantDigits: 9 }).format(delta)} m`)
+  assert.equal(await output.getAttribute('aria-label'), `Saved peak depth difference, B minus A: ${delta} m`)
+  assert.equal(await output.getAttribute('data-value'), String(delta))
+  const depthPeak = page.locator('.comparison-peak-delta').filter({ has: output })
+  await depthPeak.getByText('Lower in B', { exact: true }).waitFor()
+  for (const [i, side] of ['a', 'b'].entries()) {
+    const recorded = page.locator(`[data-side="${side}"]`).getByTestId('comparison-recorded-peak-depth')
+    const { value, elapsed } = peaks[i]
+    assert.equal(await recorded.innerText(), `${value} m at ${elapsed} s`)
+  }
+  await timeline(page).press('End')
+  await diffPlot(page).locator(`.chart-selected[data-frame="${left.frame_count - 1}"]`).waitFor()
+  assert.equal(await output.innerText(), shown)
+  await capture('saved-peak-difference')
+  await timeline(page).press('Home')
+  return {
+    probe: id, samples, peaks, delta, simultaneous, shown,
+    frameSha256: series.map(frames => frames.map(({ sha256 }) => sha256)),
+  }
+}
 
 async function checkExclusions(page, left, capture) {
   const result = {}
@@ -208,6 +253,7 @@ export async function replayComparison(env) {
     proof.aggregate = await checkAggregate(env, page, response, left, right)
     proof.frames = await checkSharedFrames(page, left, right, capture)
     proof.applicability = await applicability(page, [clearProbe, clearProbe])
+    proof.peakDifference = await checkPeakDifference(page, left, right, capture)
     proof.exclusions = await checkExclusions(page, left, capture)
     proof.refusals = await checkRefusals(env, page, left, fixtures, capture)
     proof.exports = await checkExports(env, page, capture, right)
