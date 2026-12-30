@@ -37,3 +37,9 @@ copy the prototype inventory or claim identical initial conditions.
 - For the site trial, test an all-wall and an all-open western edge separately,
   record backflow, and keep the A8 crossing and lowered-bed controls separate
   from the two roughness variants. The coast lies outside this grid.
+
+## Verification
+
+The [independent calculation and replay](../../validation/reports/gates/d2/outlet/README.md)
+check individual boundary faces and unchanged D1 regression cases.
+The site trial remains separate.
