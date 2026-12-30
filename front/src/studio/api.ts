@@ -12,6 +12,7 @@ export type Archive = { study: Study; manifest: Manifest; quality: components['s
 
 const api = '/api/v1'
 const studio = `${api}/studio`
+const archivedStudyNames = new Map<string, string>()
 
 export class ApiError extends Error {
   readonly status: number
@@ -66,8 +67,14 @@ export function savedStudy(id: string, signal: AbortSignal) {
   return json<SavedStudy>(`${studio}/studies/${encodeURIComponent(id)}`, signal)
 }
 
-export function archive(id: string, signal: AbortSignal) {
-  return json<Archive>(`${studio}/runs/${encodeURIComponent(id)}`, signal)
+export async function archive(id: string, signal: AbortSignal) {
+  const record = await json<Archive>(`${studio}/runs/${encodeURIComponent(id)}`, signal)
+  archivedStudyNames.set(id, record.study.name)
+  return record
+}
+
+export function archiveStudyName(id: string) {
+  return archivedStudyNames.get(id)
 }
 
 export async function manifest(id: string, signal: AbortSignal) {

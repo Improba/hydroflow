@@ -2,8 +2,9 @@ import { useCallback, useMemo, useState } from 'react'
 import type { MapCell } from '../map/grid.ts'
 import { isActiveRun, qualityLabels } from '../prepare/run-api.ts'
 import { listRuns, modelLabels, stateLabels } from '../runs.ts'
-import { archive, errorMessage } from '../studio/api.ts'
-import type { Archive } from '../studio/api.ts'
+import { archive, archiveStudyName, errorMessage } from '../studio/api.ts'
+import type { Archive, EvidenceDocument } from '../studio/api.ts'
+import { EvidenceViewer } from '../studio/Evidence.tsx'
 import { fieldLabels } from '../studio/grid.ts'
 import { Icon } from '../studio/Icon.tsx'
 import { RunStatus } from '../studio/RunHistory.tsx'
@@ -21,18 +22,38 @@ import './comparison.css'
 type Run = Awaited<ReturnType<typeof listRuns>>[number]
 type Selection = Pair<string>
 
-function RunPicker({ side, runs, value, other, choose }: {
+const runDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' })
+
+function RunPicker({ side, runs, value, other, choose, names }: {
   side: 'A' | 'B'; runs: Run[]; value: string; other: string; choose: (value: string) => void
+  names: ReadonlyMap<string, string>
 }) {
   return <label className="comparison-run-picker"><span>Run {side}</span>
     <select aria-label={`Run ${side}`} value={value} onChange={event => choose(event.currentTarget.value)}>
       <option value="">Select a saved run</option>
       {value && !runs.some(run => run.run_id === value) && <option value={value}>{value} · Unavailable</option>}
-      {runs.map(run => <option value={run.run_id} disabled={run.run_id === other} key={run.run_id}>
-        {run.run_id} · {modelLabels[run.model]} · {stateLabels[run.state]}
-      </option>)}
+      {runs.map(run => {
+        const time = `${runDate.format(new Date(run.queued_at))} UTC`
+        const name = names.get(run.run_id) ?? archiveStudyName(run.run_id)
+        const title = name ? `${name} · ${time}` : `${time} · ${modelLabels[run.model]}`
+        return <option value={run.run_id} disabled={run.run_id === other} key={run.run_id}>
+          {title} · {stateLabels[run.state]} · {run.run_id}
+        </option>
+      })}
     </select>
   </label>
+}
+
+function HydraulicEvidence() {
+  const [active, setActive] = useState<EvidenceDocument | null>(null)
+  return <section className="surface comparison-evidence" aria-label="Hydraulic model limitations" data-testid="comparison-evidence">
+    <div><Icon name="limits" />
+      <p><strong>2D hydraulics research.</strong> Qualified transient validation is still pending.
+        Flood prediction is outside the demonstrated scope.</p>
+    </div>
+    <button className="button" type="button" onClick={() => setActive('limits')}>Model evidence and limits</button>
+    {active && <EvidenceViewer active={active} close={() => setActive(null)} open={setActive} />}
+  </section>
 }
 
 function RunCard({ record, id, summary, side, error }: {
@@ -102,6 +123,7 @@ function ArchivedComparison({ runs }: { runs: ArchivePair }) {
   const ready = !!summary && !blocked
 
   return <>
+    {runs.some(run => run.study.model === 'swe_2d') && <HydraulicEvidence />}
     <Assumptions left={left.study} right={right.study} />
     <ComparisonMaps runs={runs} sameGrid={grid} index={index} choose={choose} time={time} blocked={blocked} ready={ready}
       selected={selected} select={select} />
@@ -113,8 +135,17 @@ function ArchivedComparison({ runs }: { runs: ArchivePair }) {
   </>
 }
 
-function RunPair({ ids, runs }: { ids: Selection; runs: Run[] }) {
-  const load = useCallback((signal: AbortSignal) => Promise.allSettled([archive(ids[0], signal), archive(ids[1], signal)]), [ids])
+function RunPair({ ids, runs, rememberNames }: {
+  ids: Selection; runs: Run[]; rememberNames: (entries: [string, string][]) => void
+}) {
+  const load = useCallback(async (signal: AbortSignal) => {
+    const records = await Promise.allSettled([archive(ids[0], signal), archive(ids[1], signal)])
+    if (!signal.aborted) {
+      rememberNames(records.flatMap(result => result.status === 'fulfilled'
+        ? [[result.value.manifest.run_id, result.value.study.name]] : []))
+    }
+    return records
+  }, [ids, rememberNames])
   const { resource, refresh } = useResource(load)
   const pair = useMemo<ArchivePair | null>(() => {
     if (resource.kind !== 'ready') return null
@@ -149,6 +180,8 @@ export function Comparison({ initialLeft }: { initialLeft: string }) {
   const [left, setLeft] = useState(initialLeft)
   const [right, setRight] = useState('')
   const [selected, setSelected] = useState<Selection | null>(null)
+  const [names, setNames] = useState<ReadonlyMap<string, string>>(() => new Map())
+  const rememberNames = useCallback((entries: [string, string][]) => setNames(previous => new Map([...previous, ...entries])), [])
   const valid = left !== right && [left, right].every(id => runs.some(run => run.run_id === id))
   return <main id="main" className="study-page comparison-page" data-catalogue={screenFeatures.compare}>
     <div className="study-heading">
@@ -172,11 +205,11 @@ export function Comparison({ initialLeft }: { initialLeft: string }) {
         event.preventDefault()
         if (valid) setSelected([left, right])
       }}>
-        <RunPicker side="A" runs={runs} value={left} other={right} choose={setLeft} />
-        <RunPicker side="B" runs={runs} value={right} other={left} choose={setRight} />
+        <RunPicker side="A" runs={runs} value={left} other={right} choose={setLeft} names={names} />
+        <RunPicker side="B" runs={runs} value={right} other={left} choose={setRight} names={names} />
         <button className="button primary" disabled={!valid} type="submit"><Icon name="layers" /> Compare runs</button>
       </form>}
     </section>
-    {selected && <RunPair key={JSON.stringify(selected)} ids={selected} runs={runs} />}
+    {selected && <RunPair key={JSON.stringify(selected)} ids={selected} runs={runs} rememberNames={rememberNames} />}
   </main>
 }

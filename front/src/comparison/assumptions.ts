@@ -39,7 +39,7 @@ const signals: Record<string, { label: string; unit: string }> = {
   bed_offset_m: { label: 'Periodic bed offset', unit: 'm' },
 }
 
-type Setting = { path: string; label: string; unit?: string; cell?: boolean }
+type Setting = { path: string; label: string; unit?: string; sideUnits?: readonly [string, string]; cell?: boolean }
 export type ListChange = Setting & { kind: 'list'; left: unknown; right: unknown; indices: number[] }
 export type Change = ListChange | (Setting & { kind: 'value' | 'mask'; left: unknown; right: unknown })
 
@@ -125,6 +125,17 @@ function compareValue(changes: Change[], left: unknown, right: unknown, path = '
 export function differingAssumptions(left: Study, right: Study) {
   const changes: Change[] = []
   compareValue(changes, left, right)
+  const path = 'outputs.every_steps'
+  const interval = changes.find(change => change.path === path)
+  const unitA = left.model === 'swe_2d' ? 's' : 'steps'
+  const unitB = right.model === 'swe_2d' ? 's' : 'steps'
+  if (unitA !== unitB) {
+    const sideUnits = [unitA, unitB] as const
+    if (interval) interval.sideUnits = sideUnits
+    else changes.push({
+      ...setting(path, ''), sideUnits, kind: 'value', left: left.outputs.every_steps, right: right.outputs.every_steps,
+    })
+  } else if (interval) interval.unit = unitA
   return changes
 }
 

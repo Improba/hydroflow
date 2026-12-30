@@ -83,3 +83,19 @@ test('identifies the boundary and units of an edited incoming-flow series', () =
     right: [{ time_s: 0, value: 3 }, { time_s: 4, value: 4 }],
   })
 })
+
+test('describes output intervals in seconds for hydraulics and steps for diagnostic runs', () => {
+  const left = study()
+  const right = structuredClone(left)
+  right.outputs.every_steps += 1
+  const interval = (changes: ReturnType<typeof differingAssumptions>) =>
+    changes.find(change => change.path === 'outputs.every_steps')
+  assert.equal(interval(differingAssumptions(left, right))?.unit, 'steps')
+  left.model = 'swe_2d'
+  assert.deepEqual(interval(differingAssumptions(left, right))?.sideUnits, ['s', 'steps'])
+  right.model = 'swe_2d'
+  assert.equal(interval(differingAssumptions(left, right))?.unit, 's')
+  right.model = 'dummy'
+  right.outputs.every_steps = left.outputs.every_steps
+  assert.deepEqual(interval(differingAssumptions(left, right))?.sideUnits, ['s', 'steps'])
+})

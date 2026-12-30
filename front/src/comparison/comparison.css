@@ -1,4 +1,4 @@
-.comparison-page { display: grid; gap: 14px; padding-bottom: 32px; }
+.comparison-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 32px; }
 .comparison-page > .study-heading { margin: 0; }
 .comparison-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 14px; align-items: end; padding: 14px 18px; }
 .comparison-picker button, .comparison-run-picker select { min-height: 44px; }
@@ -15,6 +15,13 @@
 .comparison-run-quality[data-quality="unconverged"] strong { color: #874217; }
 .comparison-note { margin: 0; padding: 10px 18px; color: var(--muted); font-size: .85rem; }
 .comparison-warning { background: #fff4db; color: #754411; padding: 9px 13px; font-size: .85rem; }
+.comparison-evidence {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+  padding: 9px 13px; border-color: #e7d6b3; color: #633d16; background: #fff4db; font-size: .85rem;
+}
+.comparison-evidence > div { display: flex; flex: 1 1 25rem; align-items: baseline; gap: 8px; min-width: 0; }
+.comparison-evidence > div > svg { align-self: flex-start; margin-top: 2px; width: 16px; height: 16px; }
+.comparison-evidence > .button { min-height: 44px; }
 .comparison-table { overflow: auto; }
 .comparison-table table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
 .comparison-table th, .comparison-table td { padding: 8px 14px; font-size: .83rem; overflow-wrap: anywhere; }
@@ -68,6 +75,15 @@
   .comparison-map-pane + .comparison-map-pane { border-top: 1px solid var(--line); border-left: 0; }
   .comparison-table td, .comparison-table th { padding-inline: 8px; }
   .comparison-cell { justify-content: flex-start; }
+  .comparison-maps .map-toolbar h2 { display: inline-flex; }
+  .comparison-page .button, .comparison-page select, .comparison-maps .view-switch button,
+  .comparison-timeline .time-transport .icon-button, .comparison-timeline input[type='range'] { min-height: 44px; }
+  .comparison-timeline .time-transport .icon-button { width: 44px; }
+  .comparison-timeline .time-labels { margin-left: 154px; }
+}
+@media (max-width: 360px) {
+  .comparison-timeline .time-controls { display: grid; gap: 0; }
+  .comparison-timeline .time-labels { margin-left: 2px; }
 }
 
 .assumption-table small { display: block; color: var(--muted); font-size: .75rem; font-weight: 500; }

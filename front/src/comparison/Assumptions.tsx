@@ -162,7 +162,7 @@ export const Assumptions = memo(function Assumptions({ left, right }: { left: St
             {([change.left, change.right] as const).map((value, index) => <td key={index}>
               {change.kind === 'list' ? <ListSummary value={value} change={change} />
                 : change.kind === 'mask' ? <MaskValue mask={value as Mask | undefined} />
-                  : <Value value={value} unit={change.unit} />}
+                  : <Value value={value} unit={change.sideUnits?.[index] ?? change.unit} />}
             </td>)}
           </tr>
           {change.kind === 'list' && <ListDetails change={change} studies={[left, right]} />}
