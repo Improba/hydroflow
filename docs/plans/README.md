@@ -37,7 +37,7 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 | [D0](archive/d0.md) | `closed` | Closed on 29 December 2026 | [Closeout](archive/d0.md#13-closeout) |
 | [D1](archive/d1.md) | `closed` | Closed with a transient measurement exception on 30 December 2026 | [Closeout](archive/d1.md#13-closeout) |
 | [D2](d2.md) | `active` | Entered on 30 December 2026, 28 calendar days | [Entry evidence](archive/d1.md#d2-entry) |
-| [C1](c1.md) | `active` | Entered on 30 December 2026, seven calendar days | [Entry evidence](archive/d1.md#c1-entry) |
+| [C1](archive/c1.md) | `closed` | 30 December 2026, local campaigns and Slurm | [Closeout](archive/c1.md#13-closeout) |
 | [D3](d3.md), [D5](d5.md), [D6](d6.md), [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |
 
 The [decisions](decisions.md) record decisions (T), defaults (V), decisions reserved to the project owner (X), and questions for trials (O). Closed plans move into `archive/`.
@@ -96,7 +96,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Gate | The CLI reruns a synthetic project and a public-data project with matching field hashes. Each screen corresponds to a feature in `docs/PRODUCT.md`. The `logiciel` profile passes. The `usage` profile meets its thresholds. Agents using two distinct models without project context first complete the ten-minute workflow using only `README.md`, then tackle the engineering tasks. Partial or unconverged results are labelled. Deliver the quick start and guided example |
 | Open | Verify the [Reyran exercise](../architecture/adr/0012-demonstrator.md) on the delivered engine and repeat the interaction tests at full scale |
 
-### C1. Campaigns ([plan](c1.md))
+### C1. Campaigns ([plan](archive/c1.md))
 
 | | |
 |---|---|

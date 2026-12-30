@@ -1,0 +1,451 @@
+{
+  "build": {
+    "binaries_sha256": {
+      "hydroflow": "7a489cf91f2d649b4e5de192d16c4c01f49d554fc5967806b8d0f40ead4318ed",
+      "hydroflow-runner": "6f973f05baae0cecf4ef608ceeae17ddeb7d538080e3bbfa359a5c06ba802bce"
+    },
+    "dynamic_elf_rejected": true,
+    "image": "rust@sha256:4fec02de605563c297c78a31064c8335bc004fa2b0bf406b1b99441da64e2d2d",
+    "lock_sha256": "71e3b9db397efd89bcdbd46893cb5388172bc8c28bc18ddb6d53fb932cdc87a6",
+    "static_elf_verified": true,
+    "target": "x86_64-unknown-linux-musl"
+  },
+  "cleanup": {
+    "container_removed": "4f26bfc9f17353fdd5d43132c677fdf961edc2b7534dbffe4ac6e7e98ffd3746",
+    "image_retained": "sha256:b6030eebaa55c8fb30ecd71e60b1dacb36bc0717ff33735a8074b3f5433398b9",
+    "jobs_cancelled": [],
+    "scratch_removed": true,
+    "volume_removed": "hydroflow-dispatch-ddc018053916"
+  },
+  "commit": "6e577418e664b8f5c09bf244541886e231e7ff5f",
+  "docker_version": "29.10.2",
+  "fixture": {
+    "campaign": {
+      "duration_s": 4,
+      "ids": [
+        "base",
+        "rougher"
+      ],
+      "manning_n": {
+        "base": 0.03,
+        "rougher": 0.04
+      },
+      "sha256": {
+        "base.json": "03285d2394f152d47f9ad4f82e5ce6e4e8c08c4578b7e367ae2428ec203f8b5b",
+        "campaign.json": "5ccd201922890315f8a541b189b307a545f3226d34c2241d8713d62812c615ab",
+        "rougher.json": "81ae18af9b15169d17b3f0aa891f46de81c54bc9aa6a57d7e6b3d1d70cf446fb"
+      }
+    },
+    "frozen_a03_export_sha256": "739e00f18f79aa83bc1b041d770fd939ccab9a53e157675da7834111907c1aa0",
+    "study_sha256": "085350b9664346f45bf337c532b1815087c3c7262ae6e1bf0562b55b156b45df"
+  },
+  "image": {
+    "base": "debian@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6",
+    "id": "sha256:b6030eebaa55c8fb30ecd71e60b1dacb36bc0717ff33735a8074b3f5433398b9",
+    "recipe_sha256": {
+      "Dockerfile": "ba4040ea93e2634930aa6da8883741b7c8a929bd22d32b2e50a98c53b8b96c4f",
+      "cgroup.conf": "be29e194239410639d49c58e2beb5df71a9472d8883711fdcdfd6c992c4f72cc",
+      "loopback.c": "2842847a5f5f55c3ca93fe8e75011231f99a3a78351e90d1b2cffccd04d3f12d",
+      "probe.sh": "f1dcb371d57c1d5f75c5aa39943a7d7e560f095dea9053e4dace05ba98eafe0c",
+      "slurm.conf": "bcf2984fdc9f65025ce07d2c8702832a8d22020a3708d31292e12d53111392b8",
+      "start.sh": "2d123e3eafba5f381156d700d3172892bb80914c521fd69a9b9538ec0d7b5a1c"
+    },
+    "tag": "hydroflow-slurm:9f9752e087284f043acd3d11ba50697573cb1a30255487e2aedd1c9603ece56f"
+  },
+  "isolation": {
+    "added_capabilities": [],
+    "cpus": 1.0,
+    "memory_bytes": 805306368,
+    "network": "none",
+    "privileged": false
+  },
+  "lot": "dispatch-ddc018053916",
+  "mode": "workflow",
+  "passed": true,
+  "scheduler": {
+    "array-submission": {
+      "batch_directory": "/trial/batch",
+      "job_id": 2,
+      "job_name": "hydroflow-78707b1b40944525167b0a0d65e2fd1a",
+      "payload_sha256": "905da654abd9373c173dc80fc861afd924b05ba89a29d9f5652b97e0ac8092ef",
+      "schema_version": 1,
+      "tasks": [
+        {
+          "id": "base",
+          "index": 0,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+          "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-0",
+          "study": "studies/base/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "rougher",
+          "index": 1,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+          "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-1",
+          "study": "studies/rougher/study.resolved.json",
+          "threads": 1
+        }
+      ]
+    },
+    "held-submission": {
+      "batch_directory": "/trial/held",
+      "job_id": 1,
+      "job_name": "hydroflow-042b3480468bf298731e8f6a8fca520b",
+      "payload_sha256": "905da654abd9373c173dc80fc861afd924b05ba89a29d9f5652b97e0ac8092ef",
+      "schema_version": 1,
+      "tasks": [
+        {
+          "id": "base",
+          "index": 0,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+          "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-0",
+          "study": "studies/base/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "rougher",
+          "index": 1,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+          "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-1",
+          "study": "studies/rougher/study.resolved.json",
+          "threads": 1
+        }
+      ]
+    },
+    "node": "idle hydroflow-node",
+    "version": "slurm-wlm 22.05.8"
+  },
+  "schema_version": 1,
+  "workflow": {
+    "array_wall_time_s": 4.3883793170098215,
+    "cancelled": {
+      "collection": {
+        "job_id": 1,
+        "tasks": [
+          {
+            "archive": null,
+            "collection": "cancelled",
+            "error": null,
+            "id": "base",
+            "index": 0,
+            "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-0",
+            "state": "CANCELLED"
+          },
+          {
+            "archive": null,
+            "collection": "cancelled",
+            "error": null,
+            "id": "rougher",
+            "index": 1,
+            "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-1",
+            "state": "CANCELLED"
+          }
+        ]
+      },
+      "confirmation": {
+        "job_id": 1,
+        "tasks": [
+          {
+            "id": "base",
+            "index": 0,
+            "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-0",
+            "state": "CANCELLED"
+          },
+          {
+            "id": "rougher",
+            "index": 1,
+            "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-1",
+            "state": "CANCELLED"
+          }
+        ]
+      },
+      "job_id": 1
+    },
+    "cap_verified": true,
+    "controls": {
+      "changed_archive": {
+        "job_id": 2,
+        "tasks": [
+          {
+            "archive": null,
+            "collection": "invalid",
+            "error": "artefact integrity check failed for events.jsonl",
+            "id": "base",
+            "index": 0,
+            "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-0",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-2ad7348a1303182c436580622b7e5c5d-1",
+            "collection": "verified",
+            "error": null,
+            "id": "rougher",
+            "index": 1,
+            "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-1",
+            "state": "COMPLETED"
+          }
+        ]
+      },
+      "changed_input": {
+        "exit_code": 1,
+        "rejected": true,
+        "scheduler_unchanged": true
+      },
+      "missing_output": {
+        "job_id": 2,
+        "tasks": [
+          {
+            "archive": null,
+            "collection": "missing",
+            "error": "No such file or directory (os error 2)",
+            "id": "base",
+            "index": 0,
+            "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-0",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-2ad7348a1303182c436580622b7e5c5d-1",
+            "collection": "verified",
+            "error": null,
+            "id": "rougher",
+            "index": 1,
+            "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-1",
+            "state": "COMPLETED"
+          }
+        ]
+      }
+    },
+    "replay": {
+      "field_count": 13,
+      "field_hashes_match": true,
+      "replay_archive_inventory_verified": true,
+      "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+      "run_id": "run-18f5eb107256fe1a-1eb-0",
+      "source_archive_inventory_verified": true,
+      "source_run_id": "batch-2ad7348a1303182c436580622b7e5c5d-0"
+    },
+    "resources": {
+      "cpus_per_task": 1,
+      "max_parallel": 1,
+      "time_limit_minutes": 2
+    },
+    "task_count": 2,
+    "tasks": [
+      {
+        "archive": "/trial/collected/batch-2ad7348a1303182c436580622b7e5c5d-0",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "ba3b5888678a31956a361a7d3aa9f8987e884672dac209ea1a61382c0860b7f0",
+            "size_bytes": 15757
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "49358fa5463e7e1df054228d811a4d2474b7651d00172da9da26b28511fc752b",
+            "size_bytes": 24126
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "222b95a49fdcf9bc4f860db2439df03f33370d63aa86e1f227adcbe2b4362fe9",
+            "size_bytes": 13992
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "a2a2d103946bfbe551d5e0abe829a6485a8a01c30c071003ac04eee58d279cac",
+            "size_bytes": 22066
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "4001566a64e4149d50342327fdc4f17356f2a0521f396f4e1af14ced24a8ca27",
+            "size_bytes": 13998
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "408342f3874f85c9575d4d9d6f1df7f82a392807a9fccabde9f178b07f43b19d",
+            "size_bytes": 22030
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "base",
+        "index": 0,
+        "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+        "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-0",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:41:17.110Z",
+          "queued_at": "2026-12-30T03:41:17.044Z",
+          "started_at": "2026-12-30T03:41:17.052Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-2ad7348a1303182c436580622b7e5c5d-1",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "3da8d411065bda443d9d25308875b8c067e85a2768017accb87dced4566fc786",
+            "size_bytes": 15136
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "7abba7ef53865527d30f561296e2785ebfe7295f32ed67c0145ca919a315da8e",
+            "size_bytes": 23189
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "3c269257fc9074842319f41007716489c6afb2a4c7e46fc26e8c1a65c833329b",
+            "size_bytes": 13393
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "5d25796f58b058fb9813efa213a39166c7d63eb363b49cf3ab48d1c415c996dd",
+            "size_bytes": 20993
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "af38e4e8a2abe99b1cbef636bfeefb160eb37120dd5cd469e603ba4c1044c8e8",
+            "size_bytes": 13394
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "f4a01842de0d79c4c24611064454cd42b0b8682356f9efcdfb58c520fd5cf406",
+            "size_bytes": 20970
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "rougher",
+        "index": 1,
+        "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+        "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-1",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:41:20.091Z",
+          "queued_at": "2026-12-30T03:41:20.037Z",
+          "started_at": "2026-12-30T03:41:20.043Z"
+        }
+      }
+    ],
+    "terminal": {
+      "job_id": 2,
+      "tasks": [
+        {
+          "id": "base",
+          "index": 0,
+          "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-0",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "rougher",
+          "index": 1,
+          "run_id": "batch-2ad7348a1303182c436580622b7e5c5d-1",
+          "state": "COMPLETED"
+        }
+      ]
+    },
+    "wall_time_s": 8.111811538925394
+  }
+}

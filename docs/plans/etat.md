@@ -7,14 +7,14 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 
 ## Current phases
 
-[D2](d2.md) and [C1](c1.md) entered on 30 December 2026.
-Caps expire on 27 and 6 January 2027 respectively.
+[D2](d2.md) entered on 30 December 2026. Its cap expires on 27 January 2027.
 The [D1 closeout](archive/d1.md#13-closeout) records the missing transient comparison,
 the failed M01 comparison and the [adaptive physics review](archive/d1.md#adaptive-physics).
 Use the 2D reference for the fictional exercise. Measure the gorge before committing to its runtime.
 Start Studio in Plan with optional Relief. Screen changes never select equations.
 Verify both run fingerprints against the external fixture before scoring usability.
-C1 uses local Slurm. No cluster access has been requested.
+[C1 closed](archive/c1.md#13-closeout) on 30 December 2026 with local Slurm evidence.
+No site cluster trial has been run. Rebuild the labelled scheduler image before the next offline software run.
 
 See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-closeout),
 [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
@@ -34,13 +34,3 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 | D2-9 | Bounded MCP responses and execution plan | D2-4, D2-6 | pending | |
 | D2-10 | Examples, replay, and offline operation | D2-6 to D2-8 | pending | |
 | D2-11 | Usability runs, fixes, and guides | D2-1, D2-10 | pending | |
-
-## C1
-
-| ID | Work item | Depends on | Status | PR or branch |
-|---|---|---|---|---|
-| C1-1 | Local campaign contract and execution | Section 3 | complete | [#51](https://github.com/Improba/hydroflow/pull/51) |
-| C1-2 | Deterministic Slurm batch generation | C1-1 | complete | [#55](https://github.com/Improba/hydroflow/pull/55) |
-| C1-3 | Containerised Slurm on the reference machine | Section 3. Can overlap C1-1 | complete | [#53](https://github.com/Improba/hydroflow/pull/53) · [Probe](../../validation/reports/gates/c1/scheduler/README.md) |
-| C1-4 | Submit, monitor, cancel, collect and replay | C1-2 and C1-3 | complete | [#57](https://github.com/Improba/hydroflow/pull/57) |
-| C1-5 | Local API, MCP and campaign guide | C1-1 for adapters. Final guide examples require C1-4 evidence | complete | [#56](https://github.com/Improba/hydroflow/pull/56) |

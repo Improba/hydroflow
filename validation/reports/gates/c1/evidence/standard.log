@@ -1,0 +1,2 @@
+xtask check : 35 cas contrôlé(s), aucune erreur
+31 cases, 29 ready, 29 passed, 0 skipped, 0 failed, 0 execution errors. Report validation/reports/standard.json

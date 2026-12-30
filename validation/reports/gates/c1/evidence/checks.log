@@ -1,0 +1,1444 @@
+
+> Format
+
+> Length
+Warning: crates/hydroflow-app/src/launch.rs reaches 473 lines
+Warning: crates/hydroflow-app/src/operations.rs reaches 401 lines
+Warning: crates/hydroflow-app/tests/lifecycle.rs reaches 419 lines
+Warning: crates/hydroflow-app/tests/restart.rs reaches 488 lines
+Warning: crates/hydroflow-cli/tests/campaign.rs reaches 435 lines
+Warning: crates/hydroflow-cli/tests/workflow.rs reaches 432 lines
+Warning: crates/hydroflow-engine/src/solver2d/tests.rs reaches 500 lines
+Warning: crates/hydroflow-geo/tests/import.rs reaches 421 lines
+Warning: crates/hydroflow-model/src/study.rs reaches 413 lines
+Warning: crates/hydroflow-model/tests/hydraulic.rs reaches 400 lines
+Warning: crates/hydroflow-server/tests/http.rs reaches 410 lines
+Warning: crates/hydroflow-server/tests/parity.py reaches 456 lines
+Warning: crates/hydroflow-store/src/archive.rs reaches 472 lines
+Warning: docs/PRODUCT.md reaches 401 lines
+Warning: docs/contracts/hydraulic-study.schema.json reaches 443 lines
+Warning: docs/plans/archive/d0.md reaches 451 lines
+Warning: docs/plans/archive/d1.md reaches 497 lines
+Warning: docs/plans/archive/r0.md reaches 464 lines
+Warning: docs/plans/d2.md reaches 428 lines
+Warning: docs/science/bibliography.md reaches 712 lines
+Warning: docs/science/precision-adaptable.md reaches 430 lines
+Warning: docs/testing.md reaches 439 lines
+Warning: validation/references/analytic/data/bump_shock.csv reaches 408 lines
+Warning: validation/references/analytic/data/bump_subcritical.csv reaches 408 lines
+Warning: validation/references/analytic/data/bump_transcritical.csv reaches 408 lines
+Warning: validation/references/analytic/data/friction_decay.csv reaches 407 lines
+Warning: validation/references/analytic/data/macdonald_jump_100.csv reaches 408 lines
+Warning: validation/references/analytic/data/macdonald_subcritical_1000.csv reaches 408 lines
+Warning: validation/references/analytic/data/macdonald_supercritical_100.csv reaches 408 lines
+Warning: validation/references/analytic/data/macdonald_supercritical_1000.csv reaches 408 lines
+Warning: validation/references/analytic/data/macdonald_transcritical_100.csv reaches 408 lines
+Warning: validation/references/analytic/data/ritter.csv reaches 407 lines
+Warning: validation/references/analytic/data/simple_wave.csv reaches 407 lines
+Warning: validation/references/analytic/data/stoker.csv reaches 407 lines
+Warning: validation/references/analytic/data/uniform_flow.csv reaches 407 lines
+Warning: validation/reports/gates/c1/dispatch/report.json reaches 451 lines
+Warning: validation/reports/gates/d1/evidence/etendu.json reaches 443 lines
+Warning: validation/reports/gates/r0/dispersive-interface/results.json reaches 416 lines
+Warning: validation/reports/gates/r0/measurement-coverage/district.json reaches 433 lines
+Warning: validation/reports/gates/r0/reyran-vallee-mer.json reaches 487 lines
+Warning: validation/reports/gates/r0/sites-comparaison.json reaches 466 lines
+Warning: validation/reports/gates/r0/steep-bed/bernoulli-400.csv reaches 400 lines
+Warning: validation/reports/gates/r0/steep-bed/bernoulli-800-downstream.csv reaches 400 lines
+Warning: validation/reports/gates/r0/steep-bed/bernoulli-800-upstream.csv reaches 400 lines
+Warning: validation/reports/gates/r0/usage/review-1.json reaches 431 lines
+Warning: validation/reports/gates/r0/usage/review-2.json reaches 426 lines
+Warning: validation/reports/gates/r0/usage/review-3.json reaches 431 lines
+Warning: xtask/src/execution/wet.rs reaches 498 lines
+Warning: xtask/src/main.rs reaches 463 lines
+Warning: xtask/src/matrix/evidence.rs reaches 489 lines
+Warning: xtask/tests/families.rs reaches 452 lines
+
+> Documentation
+Documentation checked.
+
+> Secrets
+
+> NpmPolicy
+front/package-lock.json passed for 264 dependency entries
+scripts/software/studio/package-lock.json passed for 3 dependency entries
+validation/reports/gates/d0/mcp/package-lock.json passed for 101 dependency entries
+validation/reports/gates/d1/giro3d/package-lock.json passed for 128 dependency entries
+
+> Controls
+test_builder_is_still_checked_after_listing (test_cleanup_docker.CleanDockerTest.test_builder_is_still_checked_after_listing) ... ok
+test_builder_name_does_not_authorize_cache_prune (test_cleanup_docker.CleanDockerTest.test_builder_name_does_not_authorize_cache_prune) ... ok
+test_lot_lists_then_removes_only_containers_with_both_labels (test_cleanup_docker.CleanDockerTest.test_lot_lists_then_removes_only_containers_with_both_labels) ... ok
+test_phase_cache_prune_targets_only_verified_running_builder (test_cleanup_docker.CleanDockerTest.test_phase_cache_prune_targets_only_verified_running_builder) ... ok
+test_phase_removes_only_resources_with_the_project_label (test_cleanup_docker.CleanDockerTest.test_phase_removes_only_resources_with_the_project_label) ... ok
+test_pinned_reference_skips_only_the_exact_image (test_cleanup_docker.CleanDockerTest.test_pinned_reference_skips_only_the_exact_image) ... ok
+test_volume_is_still_checked_if_replaced_after_listing (test_cleanup_docker.CleanDockerTest.test_volume_is_still_checked_if_replaced_after_listing) ... ok
+test_concurrent_push (test_cleanup_git.GitCleanup.test_concurrent_push) ... ok
+test_hidden_changes (test_cleanup_git.GitCleanup.test_hidden_changes) ... ok
+test_ignored (test_cleanup_git.GitCleanup.test_ignored) ... ok
+test_merged (test_cleanup_git.GitCleanup.test_merged) ... ok
+test_modified (test_cleanup_git.GitCleanup.test_modified) ... ok
+test_phase_includes_remote_only (test_cleanup_git.GitCleanup.test_phase_includes_remote_only) ... ok
+test_phase_reports_tree_in_place_of_managed_folder (test_cleanup_git.GitCleanup.test_phase_reports_tree_in_place_of_managed_folder) ... ok
+test_phase_reports_unmanaged_trees (test_cleanup_git.GitCleanup.test_phase_reports_unmanaged_trees) ... ok
+test_reports_managed_tree_without_usable_branch (test_cleanup_git.GitCleanup.test_reports_managed_tree_without_usable_branch) ... ok
+test_squash_merge_is_kept_and_reported (test_cleanup_git.GitCleanup.test_squash_merge_is_kept_and_reported) ... ok
+test_unpushed_then_unmerged (test_cleanup_git.GitCleanup.test_unpushed_then_unmerged) ... ok
+test_wrong_location (test_cleanup_git.GitCleanup.test_wrong_location) ... ok
+test_wrong_push_url (test_cleanup_git.GitCleanup.test_wrong_push_url) ... ok
+test_push_after_listing_keeps_the_branch (test_cleanup_github.BranchLease.test_push_after_listing_keeps_the_branch) ... ok
+test_cache_key_alone_never_suffices (test_cleanup_github.GitHubCleanup.test_cache_key_alone_never_suffices) ... ok
+test_failed_or_unexpected_answer_deletes_nothing (test_cleanup_github.GitHubCleanup.test_failed_or_unexpected_answer_deletes_nothing) ... ok
+test_identifiers_are_strict_integers (test_cleanup_github.GitHubCleanup.test_identifiers_are_strict_integers) ... ok
+test_lists_without_deleting (test_cleanup_github.GitHubCleanup.test_lists_without_deleting) ... ok
+test_missing_command_token_name_or_origin_stops (test_cleanup_github.GitHubCleanup.test_missing_command_token_name_or_origin_stops) ... ok
+test_only_the_named_trial_is_deleted (test_cleanup_github.GitHubCleanup.test_only_the_named_trial_is_deleted) ... ok
+test_open_pull_request_or_running_workflow_protects (test_cleanup_github.GitHubCleanup.test_open_pull_request_or_running_workflow_protects) ... ok
+test_rejects_broken_link_in_unstaged_edit (test_docs.DocumentationTests.test_rejects_broken_link_in_unstaged_edit) ... ok
+test_rejects_broken_local_anchor (test_docs.DocumentationTests.test_rejects_broken_local_anchor) ... ok
+test_rejects_file_missing_from_index (test_docs.DocumentationTests.test_rejects_file_missing_from_index) ... ok
+test_rejects_invalid_catalogue_rows (test_docs.DocumentationTests.test_rejects_invalid_catalogue_rows) ... ok
+test_rejects_link_to_untracked_file (test_docs.DocumentationTests.test_rejects_link_to_untracked_file) ... ok
+test_rejects_unknown_feature_in_tracked_scripts_and_tests (test_docs.DocumentationTests.test_rejects_unknown_feature_in_tracked_scripts_and_tests) ... ok
+test_requires_status_per_bibliography_entry_and_claim (test_docs.DocumentationTests.test_requires_status_per_bibliography_entry_and_claim) ... ok
+test_requires_valid_link_to_proof (test_docs.DocumentationTests.test_requires_valid_link_to_proof) ... ok
+test_requires_visible_model_verification (test_docs.DocumentationTests.test_requires_visible_model_verification) ... ok
+test_unused_reference_does_not_index_file (test_docs.DocumentationTests.test_unused_reference_does_not_index_file) ... ok
+test_valid_transitive_index (test_docs.DocumentationTests.test_valid_transitive_index) ... ok
+test_archive_check_accepts_members_and_detects_same_size_corruption (test_fetch_data.FetchData.test_archive_check_accepts_members_and_detects_same_size_corruption) ... ok
+test_archive_manifest_rejects_unsafe_member_path (test_fetch_data.FetchData.test_archive_manifest_rejects_unsafe_member_path) ... ok
+test_archive_members_require_explicit_staging (test_fetch_data.FetchData.test_archive_members_require_explicit_staging) ... ok
+test_changed_source_keeps_previous_file (test_fetch_data.FetchData.test_changed_source_keeps_previous_file) ... ok
+test_cut_transfer_is_retried (test_fetch_data.FetchData.test_cut_transfer_is_retried) ... ok
+test_definitive_failure_is_not_retried (test_fetch_data.FetchData.test_definitive_failure_is_not_retried) ... ok
+test_disk_error_is_reported (test_fetch_data.FetchData.test_disk_error_is_reported) ... ok
+test_doubtful_manifests_are_refused (test_fetch_data.FetchData.test_doubtful_manifests_are_refused) ... ok
+test_fetch_then_check_then_reuse (test_fetch_data.FetchData.test_fetch_then_check_then_reuse) ... ok
+test_file_and_folder_conflict_is_refused (test_fetch_data.FetchData.test_file_and_folder_conflict_is_refused) ... ok
+test_missing_file_fails_check (test_fetch_data.FetchData.test_missing_file_fails_check) ... ok
+test_oversized_answer_is_refused (test_fetch_data.FetchData.test_oversized_answer_is_refused) ... ok
+test_redirect_outside_the_list_is_refused (test_fetch_data.FetchData.test_redirect_outside_the_list_is_refused) ... ok
+test_stage_only_original_requires_local_copy (test_fetch_data.FetchData.test_stage_only_original_requires_local_copy) ... ok
+test_stage_only_requires_boolean (test_fetch_data.FetchData.test_stage_only_requires_boolean) ... ok
+test_symbolic_links_are_refused (test_fetch_data.FetchData.test_symbolic_links_are_refused) ... ok
+test_transient_failure_is_retried (test_fetch_data.FetchData.test_transient_failure_is_retried) ... ok
+test_unknown_dataset_is_refused (test_fetch_data.FetchData.test_unknown_dataset_is_refused) ... ok
+test_wrong_digest_in_manifest_fails_check (test_fetch_data.FetchData.test_wrong_digest_in_manifest_fails_check) ... ok
+test_wrong_types_are_refused (test_fetch_data.FetchData.test_wrong_types_are_refused) ... ok
+test_cordoba_matches_archived_measurement_pins (test_fetch_data.RepositoryManifest.test_cordoba_matches_archived_measurement_pins) ... ok
+test_repository_manifest_is_complete (test_fetch_data.RepositoryManifest.test_repository_manifest_is_complete) ... ok
+test_code_and_tests (test_files.FileChecks.test_code_and_tests) ... ok
+test_documents (test_files.FileChecks.test_documents) ... ok
+test_exception_requires_reason (test_files.FileChecks.test_exception_requires_reason) ... ok
+test_tracked_env (test_files.FileChecks.test_tracked_env) ... ok
+test_warning (test_files.FileChecks.test_warning) ... ok
+test_width (test_files.FileChecks.test_width) ... ok
+test_checks_every_feature_and_step (test_mockups.MockupTests.test_checks_every_feature_and_step) ... ok
+test_entry_and_markdown_must_be_reachable (test_mockups.MockupTests.test_entry_and_markdown_must_be_reachable) ... ok
+test_requires_both_references_on_each_page (test_mockups.MockupTests.test_requires_both_references_on_each_page) ... ok
+test_empty_lock (test_npm.NpmLock.test_empty_lock) ... ok
+test_locked_packages (test_npm.NpmLock.test_locked_packages) ... ok
+test_map_production_terms_do_not_transfer_to_other_locks (test_npm.NpmLock.test_map_production_terms_do_not_transfer_to_other_locks) ... ok
+test_map_trial_is_scoped_to_the_reviewed_lock (test_npm.NpmLock.test_map_trial_is_scoped_to_the_reviewed_lock) ... ok
+test_bad_grid_sizes_are_rejected_before_division (test_thresholds.ThresholdAudit.test_bad_grid_sizes_are_rejected_before_division) ... ok
+test_good_last_pair_does_not_hide_first_divergence (test_thresholds.ThresholdAudit.test_good_last_pair_does_not_hide_first_divergence) ... ok
+test_depth_and_difficulty_rules (test_usage.UsageTests.test_depth_and_difficulty_rules) ... ok
+test_execution_cap_and_wrong_reading (test_usage.UsageTests.test_execution_cap_and_wrong_reading) ... ok
+test_independent_contexts_preserve_reference_requirements (test_usage.UsageTests.test_independent_contexts_preserve_reference_requirements) ... ok
+test_old_provider_policy_is_rejected (test_usage.UsageTests.test_old_provider_policy_is_rejected) ... ok
+test_only_the_readme_starts_the_reference_journey (test_usage.UsageTests.test_only_the_readme_starts_the_reference_journey) ... ok
+test_reference_checks_the_prescribed_inputs (test_usage.UsageTests.test_reference_checks_the_prescribed_inputs) ... ok
+test_rejects_missing_or_incomplete_rubric (test_usage.UsageTests.test_rejects_missing_or_incomplete_rubric) ... ok
+test_requires_definition_at_first_mention (test_usage.UsageTests.test_requires_definition_at_first_mention) ... ok
+test_valid_suite_and_missing_persona (test_usage.UsageTests.test_valid_suite_and_missing_persona) ... ok
+test_wrapped_sentence_counts_visible_words (test_usage.UsageTests.test_wrapped_sentence_counts_visible_words) ... ok
+
+----------------------------------------------------------------------
+Ran 86 tests in 5.676s
+
+OK
+
+> Policy
+xtask policy checked dependency boundaries and licences for 153 packages
+
+> Rejections
+   Compiling xtask v0.1.0 (<clone>/xtask)
+    Finished `ci` profile [unoptimized] target(s) in 0.18s
+     Running tests/policy.rs (target/ci/deps/policy-3898a4598a7e27de)
+
+running 7 tests
+test rejects_a_stale_lockfile ... ok
+test rejects_copyleft_missing_and_ambiguous_transitive_licences ... ok
+test rejects_local_crate_borrowing_the_scheduler_marker ... ok
+test rejects_aliases_through_all_engine_dependency_kinds ... ok
+test accepts_private_workspace_members_and_approved_licence_options ... ok
+test checks_actual_model_package_and_source_against_allowlist ... ok
+test compression_and_filesystem_packages_still_require_a_permitted_choice ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+
+> Rustfmt
+
+> Clippy
+   Compiling serde_core v1.0.230
+    Checking itoa v1.0.19
+    Checking memchr v2.8.4
+   Compiling serde_json v1.0.157
+   Compiling syn v3.0.12
+    Checking zmij v1.0.23
+   Compiling serde v1.0.230
+    Checking dyn-clone v1.0.20
+    Checking cfg-if v1.0.5
+    Checking typenum v1.20.1
+   Compiling crc32fast v1.5.6
+    Checking simd-adler32 v0.3.10
+    Checking adler2 v2.0.1
+   Compiling libc v0.2.192
+    Checking miniz_oxide v0.9.1
+    Checking cpufeatures v0.2.17
+    Checking libm v0.2.16
+    Checking generic-array v0.14.7
+    Checking flate2 v1.2.0
+   Compiling crossbeam-utils v0.8.23
+    Checking crypto-common v0.1.7
+    Checking block-buffer v0.10.4
+    Checking digest v0.10.7
+   Compiling crossbeam-epoch v0.9.21
+    Checking sha2 v0.10.9
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling syn v2.0.119
+   Compiling zerocopy v0.8.66
+    Checking equivalent v1.0.3
+    Checking either v1.19.0
+   Compiling rustix v1.1.7
+    Checking hashbrown v0.17.2
+    Checking linux-raw-sys v0.12.1
+    Checking rayon v1.12.0
+    Checking indexmap v2.15.0
+    Checking bitflags v2.13.3
+   Compiling serde_derive_internals v0.30.0
+    Checking quick-error v2.0.1
+    Checking typed-path v0.12.3
+    Checking weezl v0.1.12
+    Checking zip v7.2.0
+    Checking errno v0.3.15
+   Compiling signal-hook v0.3.18
+    Checking signal-hook-registry v1.4.9
+    Checking serde_path_to_error v0.1.20
+   Compiling ref-cast-impl v1.0.27
+   Compiling serde_derive v1.0.230
+   Compiling schemars_derive v1.2.3
+    Checking ref-cast v1.0.27
+    Checking base64 v0.23.1
+    Checking time-core v0.1.9
+    Checking deranged v0.5.9
+    Checking powerfmt v0.2.1
+    Checking num-conv v0.2.2
+   Compiling hydroflow-app v0.1.0 (<clone>/crates/hydroflow-app)
+    Checking pin-project-lite v0.2.19
+    Checking futures-core v0.3.34
+    Checking bytes v1.12.2
+    Checking futures-sink v0.3.34
+    Checking http v1.6.0
+   Compiling tokio-macros v2.7.2
+   Compiling zerocopy-derive v0.8.66
+    Checking socket2 v0.6.7
+    Checking time v0.3.55
+    Checking mio v1.2.6
+    Checking http-body v1.1.0
+    Checking futures-channel v0.3.34
+   Compiling futures-macro v0.3.34
+    Checking slab v0.4.12
+    Checking tokio v1.55.1
+    Checking futures-task v0.3.34
+    Checking futures-io v0.3.34
+   Compiling getrandom v0.4.4
+   Compiling cpufeatures v0.3.2
+    Checking tower-service v0.3.3
+    Checking rand_core v0.10.1
+    Checking http-body-util v0.1.5
+   Compiling thiserror v2.0.27
+   Compiling unicode-general-category v1.1.0
+    Checking futures-util v0.3.34
+    Checking chacha20 v0.10.2
+   Compiling tracing-attributes v0.1.32
+   Compiling thiserror-impl v2.0.27
+    Checking schemars v1.2.3
+    Checking hydroflow-model v0.1.0 (<clone>/crates/hydroflow-model)
+    Checking tinyvec v1.13.3
+    Checking winnow v1.0.5
+    Checking jiff-core v1.1.1
+   Compiling rmcp v3.17.1
+    Checking tracing-core v0.1.37
+    Checking percent-encoding v2.3.2
+    Checking tracing v0.1.45
+    Checking tokio-util v0.7.20
+    Checking tokio-stream v0.1.19
+    Checking toml_parser v1.1.7+spec-1.1.0
+    Checking unicode-normalization v0.1.26
+    Checking jiff v1.1.1
+    Checking rand v0.10.5
+    Checking uuid v1.30.0
+   Compiling async-trait v0.1.95
+    Checking hydroflow-engine v0.1.0 (<clone>/crates/hydroflow-engine)
+    Checking hydroflow-store v0.1.0 (<clone>/crates/hydroflow-store)
+    Checking half v2.7.1
+    Checking serde_spanned v1.1.3
+    Checking tiff v0.11.3
+    Checking toml_datetime v1.1.3+spec-1.1.0
+   Compiling pastey v0.2.4
+   Compiling httparse v1.10.1
+    Checking futures-executor v0.3.34
+    Checking sse-stream v0.2.6
+    Checking futures v0.3.34
+    Checking toml v1.2.3+spec-1.1.0
+    Checking httpdate v1.0.4
+    Checking tower-layer v0.3.3
+    Checking smallvec v1.16.7
+    Checking atomic-waker v1.1.2
+    Checking sync_wrapper v1.0.3
+   Compiling redb v2.6.3
+    Checking mime v0.3.18
+    Checking hyper v1.13.1
+    Checking tower v0.5.3
+    Checking axum-core v0.5.6
+    Checking matchit v0.8.4
+    Checking hydroflow-geo v0.1.0 (<clone>/crates/hydroflow-geo)
+    Checking hyper-util v0.1.23
+    Checking axum v0.8.9
+    Checking xtask v0.1.0 (<clone>/xtask)
+    Checking hydroflow-cli v0.1.0 (<clone>/crates/hydroflow-cli)
+    Checking hydroflow-mcp v0.1.0 (<clone>/crates/hydroflow-mcp)
+    Checking hydroflow-server v0.1.0 (<clone>/crates/hydroflow-server)
+    Finished `ci` profile [unoptimized] target(s) in 20.18s
+
+> Tests
+   Compiling memchr v2.8.4
+   Compiling serde_core v1.0.230
+   Compiling ref-cast v1.0.27
+   Compiling libc v0.2.192
+   Compiling crc32fast v1.5.6
+   Compiling crossbeam-utils v0.8.23
+   Compiling pin-project-lite v0.2.19
+   Compiling equivalent v1.0.3
+   Compiling either v1.19.0
+   Compiling flate2 v1.2.0
+   Compiling hashbrown v0.17.2
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling zerocopy v0.8.66
+   Compiling rayon-core v1.13.0
+   Compiling futures-core v0.3.34
+   Compiling bitflags v2.13.3
+   Compiling typed-path v0.12.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling quick-error v2.0.1
+   Compiling weezl v0.1.12
+   Compiling rayon v1.12.0
+   Compiling bytes v1.12.2
+   Compiling rustix v1.1.7
+   Compiling errno v0.3.15
+   Compiling signal-hook-registry v1.4.9
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+   Compiling indexmap v2.15.0
+   Compiling serde_path_to_error v0.1.20
+   Compiling schemars v1.2.3
+   Compiling zip v7.2.0
+   Compiling base64 v0.23.1
+   Compiling deranged v0.5.9
+   Compiling powerfmt v0.2.1
+   Compiling time-core v0.1.9
+   Compiling num-conv v0.2.2
+   Compiling hydroflow-model v0.1.0 (<clone>/crates/hydroflow-model)
+   Compiling hydroflow-app v0.1.0 (<clone>/crates/hydroflow-app)
+   Compiling time v0.3.55
+   Compiling signal-hook v0.3.18
+   Compiling futures-sink v0.3.34
+   Compiling http v1.6.0
+   Compiling mio v1.2.6
+   Compiling socket2 v0.6.7
+   Compiling half v2.7.1
+   Compiling tokio v1.55.1
+   Compiling futures-channel v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling tiff v0.11.3
+   Compiling futures-io v0.3.34
+   Compiling serde_spanned v1.1.3
+   Compiling futures-util v0.3.34
+   Compiling http-body v1.1.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling tower-service v0.3.3
+   Compiling rand_core v0.10.1
+   Compiling hydroflow-engine v0.1.0 (<clone>/crates/hydroflow-engine)
+   Compiling hydroflow-store v0.1.0 (<clone>/crates/hydroflow-store)
+   Compiling hydroflow-geo v0.1.0 (<clone>/crates/hydroflow-geo)
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling getrandom v0.4.4
+   Compiling cpufeatures v0.3.2
+   Compiling chacha20 v0.10.2
+   Compiling jiff-core v1.1.1
+   Compiling tinyvec v1.13.3
+   Compiling futures-executor v0.3.34
+   Compiling percent-encoding v2.3.2
+   Compiling tracing-core v0.1.37
+   Compiling futures v0.3.34
+   Compiling sse-stream v0.2.6
+   Compiling unicode-normalization v0.1.26
+   Compiling rand v0.10.5
+   Compiling tracing v0.1.45
+   Compiling thiserror v2.0.27
+   Compiling uuid v1.30.0
+   Compiling unicode-general-category v1.1.0
+   Compiling jiff v1.1.1
+   Compiling tokio-util v0.7.20
+   Compiling tokio-stream v0.1.19
+   Compiling httparse v1.10.1
+   Compiling tower-layer v0.3.3
+   Compiling sync_wrapper v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling smallvec v1.16.7
+   Compiling httpdate v1.0.4
+   Compiling mime v0.3.18
+   Compiling axum-core v0.5.6
+   Compiling tower v0.5.3
+   Compiling hyper v1.13.1
+   Compiling matchit v0.8.4
+   Compiling redb v2.6.3
+   Compiling hyper-util v0.1.23
+   Compiling rmcp v3.17.1
+   Compiling axum v0.8.9
+   Compiling xtask v0.1.0 (<clone>/xtask)
+   Compiling hydroflow-cli v0.1.0 (<clone>/crates/hydroflow-cli)
+   Compiling hydroflow-mcp v0.1.0 (<clone>/crates/hydroflow-mcp)
+   Compiling hydroflow-server v0.1.0 (<clone>/crates/hydroflow-server)
+    Finished `ci` profile [unoptimized] target(s) in 38.87s
+     Running tests/compare.rs (target/ci/deps/compare-cf0e9a378be82db9)
+
+running 6 tests
+test preserves_bias_when_large_differences_cancel ... ok
+test checks_chunk_hashes_even_when_comparing_an_archive_to_itself ... ok
+test rejects_disjoint_quantities ... ok
+test compares_only_common_quantities_across_all_frames_and_cells ... ok
+test keeps_large_metrics_finite_and_rejects_unrepresentable_differences ... ok
+test rejects_incompatible_coordinates_fields_and_times ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+     Running tests/lifecycle.rs (target/ci/deps/lifecycle-002a3a60acebed24)
+
+running 6 tests
+test spawn_failure_publishes_a_failed_archive ... ok
+test replays_from_only_the_resolved_study_copied_outside_the_source_store ... ok
+test runs_reports_reuses_and_compares_synthetic_studies ... ok
+test interrupting_an_active_worker_publishes_an_interrupted_archive ... ok
+test cancelling_an_active_worker_publishes_a_partial_archive ... ok
+test a_direct_stop_signal_publishes_an_interrupted_archive ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests/operations.rs (target/ci/deps/operations-cffc2f97e551d0dd)
+
+running 4 tests
+test dispatch_retains_duplicate_and_integer_token_checks ... ok
+test operation_schemas_are_standalone_and_list_state_is_optional_nonnullable ... ok
+test dispatched_run_shares_digest_and_reports_bounded_summaries ... ok
+test hydraulic_run_uses_the_same_operations_and_keeps_its_label ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/restart.rs (target/ci/deps/restart-3e154a311e28b915)
+
+running 9 tests
+test cancelling_a_hydraulic_run_leaves_no_resumable_checkpoint ... ok
+test boundaries::incompatible_inlet_reports_the_equation_failure_and_keeps_initial_diagnostics ... ok
+test boundaries::backflow_is_published_as_a_subset_of_inflow ... ok
+test workers::reloading_a_checkpoint_recreates_the_requested_pool ... ok
+test resume_rejects_modified_checkpoints_and_mismatched_provenance ... ok
+test deadline_publishes_a_checkpoint_and_resume_gets_a_new_budget ... ok
+test visibility::shared_operations_list_both_models_and_resume_verified_runs ... ok
+test workers::worker_count_affects_provenance_but_preserves_the_physical_outputs ... ok
+test sigterm_resume_matches_an_uninterrupted_run ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.85s
+
+     Running tests/campaign.rs (target/ci/deps/campaign-060359657d157e3d)
+
+running 2 tests
+test interruption::sigterm_reaps_the_active_worker_and_leaves_the_queued_worker_unlaunched ... ok
+test rejects_bundles_then_validates_campaign_archives_and_replays_a_copy ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+
+     Running tests/slurm_batch.rs (target/ci/deps/slurm_batch-7fd05c64985811bd)
+
+running 1 test
+test rejects_batch_damage_then_verifies_determinism_and_executes_relocated_tasks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.08s
+
+     Running tests/workflow.rs (target/ci/deps/workflow-7a87f934a64c5c7e)
+
+running 22 tests
+test verification::boundaries::incompatible_stage_after_a_knot_does_not_publish_a_partial_run ... ok
+test verification::solver_failure_leaves_no_published_trace ... ok
+test verification::rejects_missing_friction_provenance_before_creating_a_trace ... ok
+test discovery_reports_only_real_capabilities_without_enabling_controls ... ok
+test verification::bounds_study_size_and_projected_trace_before_solving ... ok
+test verification::refuses_to_overwrite_an_existing_trace_directory ... ok
+test verification::boundaries::free_outlets_report_approximation_and_return_flow_separately ... ok
+test verification::boundaries::prescribed_inflow_hits_each_knot_and_matches_the_volume_change ... ok
+test verification::time_stop_includes_the_shortened_step_and_exact_end_time ... ok
+test verification::trace_projects_initial_momentum_without_clipping_depth ... ok
+test verification::trace_contains_initial_and_every_accepted_state_in_wire_order ... ok
+test verification::zonal_friction_closes_the_implicit_balance_against_the_frictionless_trace ... ok
+test verification::rejects_invalid_studies_without_creating_output ... ok
+test help_usage_invalid_study_and_missing_run_have_distinct_statuses ... ok
+test verification::endpoint_only_mode_matches_unabridged_trace_for_steps_and_time ... ok
+test missing_runner_publishes_a_failed_manifest ... ok
+test verification::explicit_worker_counts_report_the_pool_size_and_keep_the_same_trace ... ok
+test hydraulics::discovery_needs_no_run_root_or_access_to_an_arbitrary_path ... ok
+test validates_runs_inspects_and_compares_archived_dummy_studies ... ok
+test hydraulics::launch_and_resume_use_the_hydraulic_label_and_preserve_the_parent ... ok
+test stops::monitors_and_cancels_the_foreground_run_from_a_second_process ... ok
+test stops::foreground_ctrl_c_and_sigterm_publish_interrupted_manifests ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+     Running tests/dummy.rs (target/ci/deps/dummy-4b5b4110f2c224f6)
+
+running 7 tests
+test cancellation_stops_only_at_boundaries_and_keeps_due_events ... ok
+test disabled_warning_stays_silent_and_depth_average_uses_the_declared_order ... ok
+test emits_scheduled_fields_and_diagnostics_with_reused_buffers ... ok
+test extreme_finite_elevations_produce_finite_values ... ok
+test field_bytes_replay_exactly_and_respond_to_terrain_elevation ... ok
+test rejects_invalid_studies_before_observing_callbacks ... ok
+test stops_immediately_when_the_frame_consumer_fails ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restart.rs (target/ci/deps/restart-d35384f2ab849491)
+
+running 7 tests
+test a_restore_cannot_reset_the_global_step_cap ... ok
+test every_interruption_reproduces_absolute_times_fields_and_boundary_history ... ok
+test a_knot_one_ulp_before_an_output_cannot_skip_the_output ... ok
+test no_period_and_legacy_solve_match_including_last_balance ... ok
+test invalid_checkpoints_are_rejected_before_observation ... ok
+test stopping_at_a_knot_precedes_validation_of_the_following_step ... ok
+test stationary_updates_keep_the_clock_and_project_only_on_initialization ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/workers.rs (target/ci/deps/workers-141aead128bee69f)
+
+running 5 tests
+test invalid_counts_and_observer_failure_are_reported_without_more_output ... ok
+test errors_identify_the_first_serial_cell_even_with_multiple_failures ... ok
+test independent_sweeps_also_match_when_repeated_strips_lose_symmetry ... ok
+test interruptions_can_change_worker_count_without_changing_the_trajectory ... ok
+test staggered_faces_match_across_blocks_and_partial_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/import.rs (target/ci/deps/import-1a01e9760d5dcc76)
+
+running 9 tests
+test preserves_point_registration_and_validates_study_crs ... ok
+test nan_requires_a_marker_and_all_missing_has_no_elevation_range ... ok
+test reproduces_registered_reyran_extract ... ignored, requires the registered Reyran extract in the offline data cache
+test decodes_lzw_and_packbits_and_explicitly_rejects_tiff_deflate ... ok
+test checks_projected_reference_vertical_evidence_and_units_separately ... ok
+test rejects_conflicting_geometry_and_duplicate_keys ... ok
+test reports_corner_registration_provenance_and_gaps ... ok
+test zip_checks_member_paths_kinds_and_fingerprints ... ok
+test rejects_oversized_sources_members_and_cell_counts ... ok
+
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+     Running tests/stdio.rs (target/ci/deps/stdio-35400c8678b6071f)
+
+running 3 tests
+test raw_arguments_survive_protocol_decoding ... ok
+test campaign::campaign_tools_preflight_the_bundle_and_return_fresh_runs ... ok
+test hydraulic_tool_discovery_exposes_reviewed_documents ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/conventions.rs (target/ci/deps/conventions-676dacfc2d206f0f)
+
+running 3 tests
+test elevation_comparison_requires_matching_known_datums ... ok
+test si_quantities_reject_non_finite_values ... ok
+test projected_positions_allow_negative_components_and_elapsed_time_starts_at_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/hydraulic.rs (target/ci/deps/hydraulic-c2bb024d6c24b8ab)
+
+running 23 tests
+test boundary::absent_boundaries_stay_omitted_and_explicit_walls_round_trip ... ok
+test boundary::omitted_tangential_signals_are_visible_and_round_trip ... ok
+test accepts_inactive_and_active_depths_without_altering_raw_momentum ... ok
+test boundary::signals_interpolate_hold_and_report_strictly_future_knots ... ok
+test boundary::validates_periodic_pairs_offsets_and_shifted_elevations ... ok
+test boundary::validates_sample_counts_order_and_finiteness_with_input_paths ... ok
+test rejects_manning_with_invalid_coefficients_or_blank_sources ... ok
+test boundary::validates_positive_inflow_active_depth_and_signed_levels ... ok
+test omitted_manning_preserves_frictionless_studies ... ok
+test boundary::linear_interpolation_stays_finite_for_extreme_samples ... ok
+test both_stop_modes_round_trip_with_binary64_values ... ok
+test rejects_malformed_manning_objects_and_zone_id_tokens ... ok
+test rejects_invalid_parameters_and_stop_conditions ... ok
+test rejects_negative_depths_and_nonfinite_field_values ... ok
+test resolved_uniform_study_keeps_its_supplied_default_and_source ... ok
+test resolves_zonal_coefficients_in_row_major_order_and_retains_sources ... ok
+test rejects_unknown_duplicate_missing_or_mistyped_json_fields ... ok
+test manning_schema_requires_sourced_roughness_when_present ... ok
+test boundary::boundary_schema_uses_optional_nonnullable_object_and_visible_defaults ... ok
+test boundary::boundary_json_rejects_nulls_missing_fields_and_unknown_tags ... ok
+test validates_dimensions_and_every_field_length ... ok
+test validates_zone_map_cardinality_and_ids_before_expansion ... ok
+test accepts_a_240000_cell_wet_grid ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/manifest.rs (target/ci/deps/manifest-9651c67713e2fc7b)
+
+running 10 tests
+test permits_only_the_documented_transitions ... ok
+test portable_path_boundaries ... ok
+test example_round_trips ... ok
+test optional_hydraulic_summary_and_parent_are_validated_and_compared_on_replay ... ok
+test replay_ignores_only_id_and_timestamps ... ok
+test schema_matches_key_field_constraints ... ok
+test rejects_unknown_fields_at_each_object_boundary ... ok
+test validates_each_run_state ... ok
+test rejects_malformed_fields ... ok
+test validates_time_and_resources_and_file_inventory ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scalars.rs (target/ci/deps/scalars-d4486af2527c8c12)
+
+running 4 tests
+test binary64_round_trips_bit_for_bit ... ok
+test labels_count_characters_and_refuse_controls ... ok
+test timestamps_have_one_ordered_utc_representation ... ok
+test integer_tokens_obey_their_wire_bounds ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/schemas.rs (target/ci/deps/schemas-dd68e25af12a9acc)
+
+running 1 test
+test generated_contracts_are_current_and_reject_drift ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/study.rs (target/ci/deps/study-f37afb8719d4a397)
+
+running 15 tests
+test example_is_resolved_and_round_trips ... ok
+test hydraulic::hydraulic_conversion_flips_all_rows_and_preserves_north_positive_discharge ... ok
+test fields_can_be_scalar_and_elevation_sampling_requires_a_known_datum ... ok
+test boundary_segments_partition_each_edge_in_storage_order ... ok
+test hydraulic::hydraulic_example_round_trips_with_explicit_units_and_schedule ... ok
+test hydraulic::hydraulic_serde_rejects_mixed_numerics_and_malformed_fields ... ok
+test hydraulic::hydraulic_boundaries_cover_full_edges_and_exclude_dummy_open ... ok
+test hydraulic::optional_study_fields_omit_cleanly_and_reject_explicit_null ... ok
+test hydraulic::hydraulic_schedule_limits_cells_and_scheduled_outputs ... ok
+test schedule_checks_duration_workload_output_interval_and_warning ... ok
+test spatial_checks_cover_both_row_orders_and_the_grid_extent ... ok
+test hydraulic::schema_exposes_the_hydraulic_wire_types ... ok
+test hydraulic::validates_model_specific_settings_and_outputs ... ok
+test hydraulic::validates_array_lengths_and_depth_in_study_row_order ... ok
+test structure_checks_versions_integer_bounds_and_nested_fields ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/http.rs (target/ci/deps/http-f59e2c15ba98612a)
+
+running 18 tests
+test mcp::mcp_requests_preserve_key_uniqueness_and_number_tokens ... ok
+test mcp::mcp_exposes_hydraulic_operations_over_http ... ok
+test controls::rejects_duplicate_keys_float_counts_and_explicit_null ... ok
+test controls::rejects_foreign_host_origin_and_post_without_json_content_type ... ok
+test hydraulic::discovery_routes_accept_only_the_document_keys ... ok
+test studio::studio_is_optional_and_serves_only_local_distribution_assets ... ok
+test mcp::terrain_uploads_can_continue_across_http_transports ... ok
+test studio::studio_shares_the_loopback_host_and_origin_checks ... ok
+test controls::cancel_does_not_wait_for_a_long_run ... ok
+test studio::saves_reopens_and_verifies_studies_across_restart ... ok
+test controls::archived_event_batches_have_no_gaps_or_duplicates ... ok
+test mcp::mcp_reads_the_campaign_report_through_the_shared_http_host ... ok
+test campaign::malformed_bundle_leaves_no_dispatched_runs_or_campaign_snapshot ... ok
+test campaign::launches_and_reads_campaign_results_across_server_restarts ... ok
+test hydraulic::resume_uses_an_empty_post_and_keeps_the_parent_archive ... ok
+test studio::published_example_frames_preserve_geometry_units_and_verified_values ... ok
+test hydraulic::hydraulic_archives_are_visible_alongside_synthetic_archives ... ok
+test runs_synthetic_studies_streams_events_and_rebuilds_the_index ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+     Running tests/archive.rs (target/ci/deps/archive-847d36e360fb01ec)
+
+running 18 tests
+test interrupted_writer_child ... ok
+test restart::publishes_latest_checkpoint_and_maxima_as_other_artefacts ... ok
+test restart::rejects_linked_checkpoint_files_and_directories_at_read_time ... ok
+test restart::rejects_unknown_or_oversize_payloads_before_opening ... ok
+test terminal_aborted_runs_preserve_valid_prefixes ... ok
+test archive_can_be_moved_and_read_without_original_inputs ... ok
+test completed_runs_require_every_frame_and_existing_destinations_are_preserved ... ok
+test interruption_leaves_no_apparently_valid_directory ... ok
+test restart::prefix_copy_detects_changed_source_frames_and_series ... ok
+test study_identity_includes_whitespace_and_incomplete_records_are_rejected ... ok
+test only_one_concurrent_writer_can_publish_the_same_run ... ok
+test changed_and_missing_bytes_prevent_open_and_readback ... ok
+test symlinks_are_rejected_even_when_target_bytes_match ... ok
+test restart::prefix_copy_requires_matching_study_precision_and_empty_output ... ok
+test restart::prefix_copy_preserves_alternate_valid_wire_encodings ... ok
+test restart::discards_checkpoint_when_a_run_completes_or_is_cancelled ... ok
+test equivalent_runs_have_identical_inventories ... ok
+test restart::prefix_copy_preserves_frames_and_csv_without_other_payloads ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/commands.rs (target/ci/deps/commands-f332e9207908488b)
+
+running 18 tests
+test list_trie_par_identifiant ... ok
+test list_rend_2_si_un_cas_est_illisible ... ok
+test list_json ... ok
+test list_filtre_par_profil_minimal ... ok
+test profil_inconnu_et_arguments_faux_rendent_2 ... ok
+test run_echoue_si_check_echoue ... ok
+test les_cas_retires_ne_tournent_pas ... ok
+test verrou_absent_refuse_meme_sans_cas_pret ... ok
+test matrix_est_deterministe ... ok
+test cas_pret_absent_du_verrou_refuse ... ok
+test verrou_non_ecrit_si_un_cas_est_faux ... ok
+test matrix_echoue_si_check_echoue ... ok
+test parametre_modifie_apres_verrou_refuse ... ok
+test verrou_ecrit_le_cas_pret_et_sa_reference ... ok
+test seuil_modifie_apres_verrou_refuse_avec_la_regle ... ok
+test matrix_ecrit_puis_check_passe_puis_echoue_si_un_titre_change ... ok
+test run_ecrit_le_rapport_du_profil ... ok
+test run_avec_un_seul_cas_ecrit_un_rapport_partiel ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/confinement.rs (target/ci/deps/confinement-f32aaf0ac0ef74df)
+
+running 14 tests
+test reference_vide_refusee ... ok
+test lien_vers_la_bibliographie_refuse ... ok
+test fiche_de_modele_vide_refusee ... ok
+test lien_vers_une_fiche_de_modele_exterieure_refuse ... ok
+test lien_vers_une_reference_exterieure_refuse ... ok
+test lien_de_cas_casse_refuse ... ok
+test fichier_parasite_dans_le_dossier_des_cas_refuse ... ok
+test case_toml_en_lien_refuse ... ok
+test dossier_parent_de_la_reference_en_lien_refuse ... ok
+test reference_en_tube_refusee_sans_lecture ... ok
+test dossier_des_cas_remplace_par_un_fichier_refuse ... ok
+test dossier_de_cas_en_lien_refuse ... ok
+test dossier_de_cas_sans_case_toml_refuse ... ok
+test un_corpus_vide_echoue_sauf_option_explicite ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/execution.rs (target/ci/deps/execution-6238ec9ae85a3e63)
+
+running 8 tests
+test a_broken_lock_cannot_signal_completed_negative_controls ... ok
+test scientific_run_requires_a_valid_capability_response ... ok
+test an_incomplete_wet_trace_fails_the_scientific_command ... ok
+test normal_run_reports_the_missing_capability_without_launching ... ok
+test l08_explains_the_missing_worker_count_control ... ok
+test a_control_without_an_archive_cannot_report_successful_rejection ... ok
+test a_declared_capability_requires_a_scientific_adapter ... ok
+test incomplete_l07_draw_reports_replay_identity_and_no_volume_verdict ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/families.rs (target/ci/deps/families-3e500b49dff5474d)
+
+running 55 tests
+test bornes_inversees_refusees_par_check ... ok
+test invariant_avec_seuil_min_refuse ... ok
+test champ_d_un_autre_type ... ok
+test base_inconnue ... ok
+test enveloppe_exige_un_code_tiers ... ok
+test aucune_metrique_refusee ... ok
+test convergence_coherente_acceptee ... ok
+test convergence_base_floating_point_refusee ... ok
+test archive_du_moteur_hors_regression ... ok
+test famille_enveloppe_sans_paire_de_bornes_refusee ... ok
+test champ_propre_absent ... ok
+test enveloppe_aux_bornes_identiques_refusee ... ok
+test grandeur_inconnue ... ok
+test invariant_avec_base_oracle_refuse ... ok
+test configuration_inconnue ... ok
+test description_sur_deux_lignes ... ok
+test invariant_avec_reference_analytique_refuse ... ok
+test convergence_sans_metrique_order_refusee ... ok
+test deux_seuils_identiques ... ok
+test invariant_exact_coherent_accepte_sans_setup_ni_fichier ... ok
+test justification_sur_deux_lignes ... ok
+test niveau_d_erreur_base_theorie ... ok
+test justification_vide ... ok
+test niveau_d_erreur_base_floating_point ... ok
+test min_superieur_au_max ... ok
+test niveau_d_erreur_seuil_min ... ok
+test nom_de_metrique_avec_barre ... ok
+test ordre_base_code_tiers_refusee ... ok
+test ordre_de_convergence_avec_max_refuse ... ok
+test ordre_convergence_exacte_sans_source_refuse ... ok
+test nom_de_metrique_sur_deux_lignes ... ok
+test ordre_avec_unite_refuse ... ok
+test ordre_non_negociable_sur_deux_grilles_refuse ... ok
+test grilles_non_croissantes_refusees ... ok
+test norme_inconnue ... ok
+test references_de_sonde_ambigues_refusees ... ok
+test nom_de_metrique_en_double ... ok
+test metrique_d_enveloppe ... ok
+test ordre_minimal_issu_uniquement_de_l_oracle_refuse ... ok
+test metrique_de_sonde ... ok
+test seuil_order2_seulement ... ok
+test sonde_colonne_absente_de_l_en_tete_csv_refusee ... ok
+test seuil_max_negatif ... ok
+test regression_exige_une_archive ... ok
+test seuil_non_fini ... ok
+test seuil_infini ... ok
+test mesure_avec_reference_exacte_sans_fichier_refusee ... ok
+test unite_sur_deux_lignes ... ok
+test type_de_metrique_absent ... ok
+test type_de_metrique_inconnu ... ok
+test sonde_sans_fichier_refusee ... ok
+test ordre_minimum_nul_ou_negatif_refuse ... ok
+test unite_vide ... ok
+test sorte_de_seuil_inconnue ... ok
+test metrique_scalaire_avec_cible ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/policy.rs (target/ci/deps/policy-8e270a0b1c9556be)
+
+running 7 tests
+test rejects_copyleft_missing_and_ambiguous_transitive_licences ... ok
+test rejects_a_stale_lockfile ... ok
+test rejects_aliases_through_all_engine_dependency_kinds ... ok
+test rejects_local_crate_borrowing_the_scheduler_marker ... ok
+test accepts_private_workspace_members_and_approved_licence_options ... ok
+test checks_actual_model_package_and_source_against_allowlist ... ok
+test compression_and_filesystem_packages_still_require_a_permitted_choice ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+     Running tests/provenance.rs (target/ci/deps/provenance-38df42b7e27a7778)
+
+running 22 tests
+test archive_controlee_avec_no_git_explicite ... ok
+test racine_git_sans_marqueurs_refusee ... ok
+test no_git_refuse_dans_un_worktree ... ok
+test espace_final_de_la_racine_conserve ... ok
+test fiche_de_modele_non_suivie_refusee ... ok
+test hors_git_la_racine_explicite_est_obligatoire ... ok
+test matrice_en_tube_refusee_sans_attente ... ok
+test case_toml_bibliographie_et_verrou_non_suivis_refuses ... ok
+test racine_imbriquee_ignoree ... ok
+test manifeste_avec_chemin_repete_dans_un_jeu_refuse ... ok
+test manifeste_avec_jeu_en_double_refuse ... ok
+test verrou_en_lien_jamais_reecrit ... ok
+test manifeste_de_version_inconnue_refuse ... ok
+test verrou_porte_l_empreinte_du_manifeste ... ok
+test intention_d_ajout_insuffisante ... ok
+test manifeste_reference_doit_etre_suivi ... ok
+test rapport_a_sortie_fixe_refuse_comme_reference ... ok
+test matrice_en_lien_ni_lue_ni_ecrite ... ok
+test reference_non_suivie_refusee ... ok
+test rapport_detecte_un_fichier_non_suivi_malgre_la_config_git ... ok
+test rapport_partiel_en_lien_refuse ... ok
+test rapport_signale_un_arbre_modifie_et_le_verrou ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/rules.rs (target/ci/deps/rules-4791b6104295483d)
+
+running 69 tests
+test champ_obligatoire_absent ... ok
+test bibliographie_absente_refusee ... ok
+test classe_inconnue ... ok
+test fiche_de_modele_chemin_absolu ... ok
+test chemin_avec_point_initial ... ok
+test convergence_exige_non_negociable ... ok
+test champ_inconnu_dans_une_entree ... ok
+test covers_vide ... ok
+test covers_incomplet ... ok
+test entree_sans_chemin ... ok
+test champ_inconnu_dans_un_seuil ... ok
+test enveloppe_exige_pre_enregistre ... ok
+test date_impossible ... ok
+test champ_inconnu_en_tete ... ok
+test covers_valeur_inconnue ... ok
+test famille_inconnue ... ok
+test covers_absent ... ok
+test empreinte_absente_pour_un_cas_pret ... ok
+test empreinte_en_majuscules ... ok
+test fiche_de_modele_absente ... ok
+test identifiant_en_double_refuse ... ok
+test fichier_de_reference_absent ... ok
+test id_mal_forme ... ok
+test empreinte_mal_formee ... ok
+test date_mal_formee ... ok
+test id_different_du_dossier ... ok
+test invariant_exact_exige_non_negociable ... ok
+test manifeste_absent_refuse_un_cas_pret ... ok
+test manifeste_avec_empreinte ... ok
+test manifeste_jeu_inconnu_refuse ... ok
+test manifeste_empreinte_mal_formee_refusee ... ok
+test manifeste_complet_accepte ... ok
+test note_sur_deux_lignes ... ok
+test manifeste_identifiant_mal_forme ... ok
+test nature_de_reference_inconnue ... ok
+test manifeste_fichier_inconnu_refuse ... ok
+test mesure_exige_pre_enregistre ... ok
+test profil_inconnu ... ok
+test raison_sans_retrait ... ok
+test preuve_sur_deux_lignes ... ok
+test reference_non_exacte_sans_fichier ... ok
+test preuve_vide ... ok
+test setup_absent_pour_un_cas_pret ... ok
+test retire_sans_raison ... ok
+test requires_vide ... ok
+test schema_autre_que_1 ... ok
+test scope_n_existe_plus ... ok
+test requires_mal_forme ... ok
+test setup_chaine_vide ... ok
+test setup_nombre_non_fini ... ok
+test setup_table_imbriquee ... ok
+test setup_cle_mal_formee ... ok
+test setup_tableau_de_tableaux ... ok
+test source_citee_hors_titre_refusee ... ok
+test setup_vide_pour_un_cas_pret ... ok
+test source_absente_pour_un_cas_pret ... ok
+test tiret_cadratin_dans_le_verificateur ... ok
+test source_inventee ... ok
+test tiret_cadratin_dans_le_titre ... ok
+test tiret_cadratin_echappe_dans_setup ... ok
+test source_mal_formee ... ok
+test titre_sur_deux_lignes ... ok
+test setup_tableau_vide ... ok
+test verification_champ_absent ... ok
+test verification_absente ... ok
+test statut_inconnu ... ok
+test tiret_cadratin_echappe_dans_une_chaine ... ok
+test verification_champ_vide ... ok
+test titre_vide ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/script.rs (target/ci/deps/script-329c957475cfa57f)
+
+running 11 tests
+test sans_cargo_ni_binaire_code_2 ... ok
+test sans_cargo_binaire_existant_avec_avertissement ... ok
+test cdpath_et_chemin_d_appel_sans_effet ... ok
+test transmet_le_profil_et_le_cas ... ok
+test options_repetees_refusees ... ok
+test un_cas_vide_est_refuse ... ok
+test echec_de_cargo_transmis ... ok
+test selected_cargo_profile_and_target_directory_determine_the_binary ... ok
+test ci_and_scientific_runs_compile_the_same_verified_inputs ... ok
+test cargo_present_toujours_appele_hors_reseau_par_defaut ... ok
+test un_binaire_perime_est_refuse_apres_modification_antidatee ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+     Running tests/witnesses.rs (target/ci/deps/witnesses-5637392bff97847c)
+
+running 5 tests
+test un_brouillon_sans_seuil_ni_empreinte_ni_verrou_passe ... ok
+test temoin_cas_ready_empreinte_fausse_refuse ... ok
+test temoin_empreinte_fausse_dans_le_cas_refuse ... ok
+test le_cas_pret_de_base_passe_le_controle ... ok
+test temoin_cas_ready_sans_seuil_refuse ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Compiling hydroflow-app v0.1.0 (<clone>/crates/hydroflow-app)
+   Compiling hydroflow-geo v0.1.0 (<clone>/crates/hydroflow-geo)
+   Compiling hydroflow-store v0.1.0 (<clone>/crates/hydroflow-store)
+   Compiling hydroflow-engine v0.1.0 (<clone>/crates/hydroflow-engine)
+   Compiling hydroflow-model v0.1.0 (<clone>/crates/hydroflow-model)
+   Compiling xtask v0.1.0 (<clone>/xtask)
+   Compiling hydroflow-mcp v0.1.0 (<clone>/crates/hydroflow-mcp)
+   Compiling hydroflow-server v0.1.0 (<clone>/crates/hydroflow-server)
+   Compiling hydroflow-cli v0.1.0 (<clone>/crates/hydroflow-cli)
+    Finished `ci` profile [unoptimized] target(s) in 14.42s
+     Running unittests src/lib.rs (target/ci/deps/hydroflow_app-27f514b4f116118e)
+
+running 15 tests
+test campaign::inputs::tests::rejects_invalid_campaign_documents_before_study_reads ... ok
+test worker::diagnostics::tests::a03_diagnostics_match_independent_smoke_trace ... ignored, requires the local frozen A03 study export
+test validation::tests::check_untyped_inputs_before_adapters_can_erase_evidence ... ok
+test campaign::inputs::tests::shared_study_path_uses_one_snapshot ... ok
+test campaign::inputs::tests::schema_matches_contract ... ok
+test worker::diagnostics::tests::median_spans_checkpoint_and_resumed_updates ... ok
+test worker::diagnostics::tests::restored_history_checks_state_clock_maps_and_series ... ok
+test worker::diagnostics::tests::dry_volume_and_periodic_seam ... ok
+test worker::diagnostics::tests::scalars_and_northern_map_rows_include_initial_and_unsampled_states ... ok
+test validation::tests::report_invalid_fields_and_units_before_launch ... ok
+test launch::tests::cancellation_before_start_uses_no_threads ... ok
+test launch::tests::nonzero_exit_after_start_is_failed ... ok
+test launch::tests::only_recover_when_both_host_and_worker_have_gone ... ok
+test campaign::hosted::tests::abandoned_nonterminal_report_conflicts ... ok
+test campaign::hosted::tests::enforces_admission_and_drains_campaign_on_shutdown ... ok
+
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src/main.rs (target/ci/deps/hydroflow_runner-211a5a3b7562cd13)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/ci/deps/hydroflow-f94e5c579b572880)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/ci/deps/hydroflow_engine-479ad936e1eebad3)
+
+running 51 tests
+test solver2d::boundary::trace::tests::newton_recovers_an_inlet_deeper_than_the_interior ... ok
+test solver2d::boundary::trace::tests::near_critical_inflow_requires_a_strictly_subcritical_trace ... ok
+test solver2d::tests::a_positive_inactive_layer_can_wet_an_empty_neighbor ... ok
+test solver2d::boundary::tests::volume_preserves_a_representable_product_in_either_scaling_direction ... ok
+test solver2d::tests::bed_force_uses_the_opposite_center_and_retains_positive_inactive_layers ... ok
+test solver2d::tests::a_plane_exerts_the_full_slope_force_in_both_directions ... ok
+test solver2d::tests::boundary::all_signal_knots_limit_steps_and_hold_changes_at_the_knot ... ok
+test solver2d::tests::boundary::a_newly_incompatible_stage_stops_at_the_knot ... ok
+test solver2d::tests::boundary::free_outlets_count_returns_and_losses_separately_at_corners ... ok
+test solver2d::tests::bed_limiter_uses_only_differences_in_the_same_row ... ok
+test solver2d::tests::boundary::incoming_level_controls_both_cfl_directions_and_tangential_transport ... ok
+test solver2d::tests::boundary::full_inlet_assigns_discharge_directly_and_uses_the_y_normal ... ok
+test solver2d::tests::boundary::outward_stage_ignores_the_exterior_tangent ... ok
+test solver2d::tests::boundary::incompatible_interior_and_boundary_states_never_publish_an_update ... ok
+test solver2d::tests::boundary::periodic_seam_matches_an_explicitly_repeated_uneven_bed ... ok
+test solver2d::tests::crossing_below_cutoff_preserves_mass_and_clears_both_discharges ... ok
+test solver2d::tests::emergent_steps_assign_only_hydrostatic_pressure_in_either_direction ... ok
+test solver2d::tests::exact_stop_time_shortens_the_last_step_and_reuses_state_buffers ... ok
+test solver2d::tests::friction::an_unrepresentable_factor_or_norm_does_not_erase_the_discharge ... ok
+test solver2d::tests::boundary::prescribed_discharge_and_stage_preserve_uniform_manning_flow_to_the_ends ... ok
+test solver2d::tests::friction::extreme_depths_retain_a_representable_implicit_root ... ok
+test solver2d::tests::friction::thin_sheet_slows_without_reversing_in_either_direction ... ok
+test solver2d::tests::friction::explicit_zero_and_absent_friction_match_bit_for_bit ... ok
+test solver2d::tests::friction::zones_use_the_newly_wetted_depth_and_obey_the_dry_cutoff ... ok
+test solver2d::tests::mirror_wall_stops_mass_and_tangential_transport ... ok
+test solver2d::tests::invalid_study_and_unrepresentable_bed_fail_before_observation ... ok
+test solver2d::tests::cutoff_uses_the_study_value_before_initial_observation_and_in_cfl ... ok
+test solver2d::tests::friction::uniform_friction_balances_the_slope_in_the_interior ... ok
+test solver2d::tests::boundary::shifted_seams_recover_the_same_slope_as_the_interior_on_both_axes ... ok
+test solver2d::tests::moving_contact_carries_upwind_velocity_in_both_directions ... ok
+test solver2d::tests::hllc_preserves_a_stationary_shear_that_hll_diffuses ... ok
+test solver2d::tests::friction::both_components_satisfy_the_implicit_momentum_balance ... ok
+test solver2d::tests::observer_failure_ends_the_run_immediately ... ok
+test solver2d::tests::repeat::a_different_wall_flux_forces_the_budget_check_at_that_cell ... ok
+test solver2d::tests::supersonic_flow_uses_only_the_upstream_flux ... ok
+test solver2d::tests::repeat::prescribed_tangent_can_end_reuse_after_the_first_step ... ok
+test solver2d::tests::nonfinite_flux_stops_before_step_publication ... ok
+test solver2d::tests::one_cell_has_four_walls_and_one_unsplit_update ... ok
+test solver2d::tests::only_zero_reconstructed_depth_discards_an_active_center_velocity ... ok
+test solver2d::tests::outflow_budget_rejects_an_oversized_update_with_cell_and_flux_details ... ok
+test solver2d::tests::positive_depth_with_underflowed_celerity_is_not_an_empty_basin ... ok
+test solver2d::tests::repeat::one_changed_bit_or_zone_disables_reuse ... ok
+test solver2d::tests::repeat::transverse_flow_breaks_symmetry_before_friction_and_next_cfl ... ok
+test solver2d::tests::cfl_takes_separate_directional_maxima_including_the_last_partial_block ... ok
+test solver2d::tests::lake_face_recovers_hydrostatic_pressure_on_each_side ... ok
+test solver2d::tests::zero_speed_grid_is_stationary_for_both_stop_modes ... ok
+test solver2d::tests::repeat::repeated_zero_normals_match_the_full_sweep_for_dry_fronts_and_flux_failures ... ok
+test solver2d::tests::repeat::matching_walls_share_updates_and_a_signed_zero_restores_all_budgets ... ok
+test solver2d::tests::repeat::positive_zero_faces_agree_in_every_component_across_the_binary64_range ... ok
+test solver2d::tests::random_wet_dry_fields_remain_nonnegative_at_every_step ... ok
+test solver2d::tests::repeat::repeated_uneven_strips_match_every_state_in_both_orientations ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src/lib.rs (target/ci/deps/hydroflow_geo-c9972056902eef0c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/ci/deps/hydroflow_mcp-192a1d6f12fc2335)
+
+running 1 test
+test stdio::tests::malformed_duplicate_and_oversized_lines_leave_the_next_request_intact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/ci/deps/hydroflow_mcp-42171601cf6907cb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/ci/deps/hydroflow_model-b499234593a2ec68)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/ci/deps/hydroflow_server-d4bd5b3391bc759f)
+
+running 2 tests
+test openapi::tests::document_describes_hydraulic_studies_and_path_only_resume ... ok
+test openapi::tests::published_description_matches_the_registered_operations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/main.rs (target/ci/deps/hydroflow_server-143ea2f8d491f498)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/ci/deps/hydroflow_store-b04744543eda1726)
+
+running 4 tests
+test fields::tests::replacing_a_valid_chunk_after_open_is_rejected_by_its_hash ... ok
+test fields::tests::float32_rejects_rounding_and_can_retry_the_same_frame ... ok
+test fields::tests::missing_chunk_is_rejected_even_with_a_recomputed_inventory ... ok
+test fields::tests::complete_grid_round_trips_float64_and_output_times ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (target/ci/deps/xtask-a088ba68d91e2b60)
+
+running 133 tests
+test csv::tests::en_tete_de_sonde_csv ... ok
+test check::tests::le_meme_cas_pret_est_refuse ... ok
+test discover::tests::un_dossier_sans_case_toml_est_fatal ... ok
+test check::tests::le_tiret_cadratin_est_refuse_partout_avec_sa_ligne ... ok
+test discover::tests::un_fichier_a_la_place_du_dossier_est_fatal ... ok
+test csv::tests::bornes_alignees_et_ordonnees ... ok
+test discover::tests::sans_dossier_des_cas_la_liste_est_vide ... ok
+test check::tests::un_brouillon_n_exige_ni_fiche_ni_verification ... ok
+test execution::cordoba::tests::checks_secant_across_gap_and_excludes_forcing_row ... ok
+test execution::archive::tests::archive_rejects_mismatched_hash_and_unlisted_files ... ok
+test execution::archive::tests::control_decoding_rejects_wrong_length_nonfinite_values_and_trailing_data ... ok
+test execution::archive::tests::archive_rejects_symlink_in_place_of_same_manifest_content ... ok
+test execution::cordoba::tests::cumulative_balance_uses_positive_flux_magnitudes_and_detects_surplus ... ok
+test execution::cordoba::tests::both_changes_strict_and_three_consecutive ... ok
+test execution::wet::adaptive::tests::longitudinal_projection_precedes_absolute_difference ... ok
+test execution::wet::basins::tests::local_ten_period_fields_match_analytical_initial_state_and_locked_terminal_grid ... ignored, requires locally regenerated, hash-locked L02 initial and terminal fields
+test execution::wet::adaptive::tests::shared_bias_hides_error_without_modifying_a_run ... ok
+test execution::wet::basins::tests::accurate_volume_is_independent_of_large_cell_order ... ok
+test execution::cordoba::tests::first_sidewall_interpolates_stage_and_preserves_signed_residuals ... ok
+test execution::wet::adaptive::tests::maxima_cannot_rescue_failed_rows_and_zero_error_is_tested_separately ... ok
+test execution::cordoba::tests::aggregation_rejects_missing_runs_and_detects_last_station_offset ... ok
+test execution::wet::basins::tests::all_step_volume_keeps_transient_loss_and_tracks_negative_part ... ok
+test execution::wet::basins::tests::final_norm_is_area_weighted_and_detects_changed_discharge ... ok
+test execution::cordoba::tests::subcritical_cells_alone_do_not_guarantee_admissible_face_states ... ok
+test execution::wet::adaptive::tests::writes_are_exclusive_and_confined_to_immediate_work_children ... ok
+test execution::wet::adaptive::tests::every_tolerance_is_covered_and_acceptance_includes_equality ... ok
+test execution::wet::boundaries::tests::boundary_ledgers_require_explicit_warning_fields_and_expected_presence ... ok
+test execution::wet::basins::tests::rejects_wrong_terminal_coordinates_and_malformed_sampling_sequence ... ok
+test execution::wet::boundaries::tests::malformed_boundary_ledgers_fail_closed ... ok
+test execution::wet::boundaries::tests::paired_decay_studies_are_identical_and_final_errors_use_the_locked_discharge ... ok
+test execution::wet::boundaries::tests::reversals_are_cellwise_and_persist_across_zero_and_recovery ... ok
+test execution::wet::basins::tests::paired_case_rejects_mismatched_registered_setup ... ok
+test execution::cordoba::tests::rejects_changed_registration_and_unknown_observation_fields ... ok
+test execution::wet::basins::tests::rejects_both_inactive_momenta_even_at_the_cutoff ... ok
+test execution::wet::boundaries::tests::uniform_study_matches_last_cell_center_and_includes_both_open_ends ... ok
+test execution::wet::basins::tests::row_ripple_and_damped_radial_range_use_registered_cells_and_ticks ... ok
+test execution::cordoba::tests::rejects_zero_denominator_nonfinite_and_nonphysical_endpoints ... ok
+test execution::wet::channels::tests::jump_face_excludes_crest_and_chooses_first_positive_maximum ... ok
+test execution::cordoba::tests::full_grid_and_both_components_use_previous_l1 ... ok
+test execution::wet::channels::tests::refuses_substituted_setup_and_reference ... ok
+test execution::wet::cases::tests::steady_vortex_integrates_three_distinct_error_series ... ok
+test execution::wet::cases::tests::registered_initial_conditions ... ok
+test execution::wet::cases::tests::stoker_worst_row_of_either_orientation_and_longitudinal_component ... ok
+test execution::wet::channels::tests::registered_studies_rotate_fields_and_boundaries_and_use_physical_outlet_stage ... ok
+test execution::wet::manning::tests::export_water_column_for_diagnostics ... ignored, local diagnostic replay, writes .work/a03.json
+test execution::wet::manning::replay::tests::rejects_dry_momentum_out_of_range_roughness_and_broken_anchors ... ok
+test execution::wet::invariants::tests::negative_depth_in_an_intermediate_ritter_frame_survives_recovery ... ok
+test execution::wet::cases::metrics::tests::ritter_detects_a_single_bad_cell_in_either_orientation ... ok
+test execution::wet::cases::tests::wave_uses_each_grid_reference_and_limits_on_either_pair ... ok
+test execution::smoke::tests::pairs_stay_together_and_every_outcome_keeps_its_slot ... ok
+test execution::wet::invariants::tests::a06_samples_the_first_strict_crossing_and_intermediate_peak_in_each_orientation ... ok
+test execution::wet::regression::tests::replays_frozen_cli ... ignored, requires the pinned release CLI
+test execution::wet::channels::tests::transverse_rows_and_both_orientations_contribute_independently_to_maxima ... ok
+test execution::wet::invariants::tests::island_keeps_initial_masks_and_catches_subcutoff_leak_and_dry_momentum ... ok
+test execution::wet::invariants::tests::building_metrics_detect_five_independent_short_lived_faults ... ok
+test execution::wet::invariants::tests::building_initial_conditions_match_the_exact_footprint_and_volume ... ok
+test execution::wet::manning::replay::tests::rejects_changed_frozen_setup_before_running_any_draw ... ok
+test execution::wet::slopes::tests::final_reductions_use_the_worst_row_of_each_orientation ... ok
+test execution::wet::manning::replay::tests::anchors_stored_bits_and_zone_mapping_match_integer_inputs ... ok
+test execution::wet::trace::tests::endpoint_layout_is_explicit_and_never_accepted_as_all_steps ... ok
+test execution::wet::trace::tests::rejects_an_otherwise_complete_trace_over_the_registered_step_cap ... ok
+test execution::wet::slopes::tests::recurrence_checks_cells_on_every_update_and_uses_logged_increments ... ok
+test execution::wet::trace::tests::all_steps_capture_a_transient_fault_even_when_the_final_state_recovers ... ok
+test execution::wet::manning::tests::water_column_uses_the_registered_island_bed_disc_and_manning_source ... ok
+test execution::wet::invariants::tests::island_fixture_has_the_emergent_cone_and_block_and_an_exact_rest_state ... ok
+test execution::wet::trace::tests::rejects_early_and_inexact_final_times ... ok
+test execution::wet::trace::tests::rejects_invalid_initialization_and_nonfinite_components ... ok
+test execution::wet::trace::tests::rejects_missing_and_duplicate_updates ... ok
+test execution::wet::workers::tests::compares_bytes_directly_and_detects_trace_only_and_provenance_differences ... ok
+test execution::wet::trace::tests::verifies_dry_projection_with_unchanged_depth_and_active_momentum ... ok
+test execution::wet::workers::tests::canonical_layout_interleaves_cell_components_and_preserves_signed_zero ... ok
+test execution::wet::workers::tests::legacy_hydraulic_report_omits_all_worker_replay_fields ... ok
+test execution::wet::slopes::tests::references_reject_wrong_order_digest_and_grid ... ok
+test execution::wet::regression::tests::rejects_swapped_strip_run_identities ... ok
+test execution::wet::cases::metrics::tests::dam_breaks_start_at_the_registered_depths_in_every_row ... ok
+test execution::wet::slopes::tests::uniform_slope_wraps_the_bed_at_each_ratio_in_both_orientations ... ok
+test execution::wet::workers::tests::rejects_a_one_bit_change_in_the_boundary_balance_with_identical_fields ... ok
+test fields::tests::classes_imposees ... ok
+test fields::tests::identifiants_et_noms ... ok
+test fields::tests::une_seule_ligne ... ok
+test execution::wet::workers::tests::rejects_fallback_missing_counts_and_incompatible_legacy_response ... ok
+test execution::wet::slopes::tests::thin_sheet_uses_all_grids_and_both_open_orientations ... ok
+test fsguard::tests::distingue_les_cas ... ok
+test execution::wet::workers::tests::rejects_nonfinite_values_and_shape_defects_before_comparing_bytes ... ok
+test fields::tests::dates ... ok
+test manifest::tests::trouve_un_fichier_du_jeu ... ok
+test matrix::evidence::tests::rejects_measurements_inconsistent_with_a_successful_comparison ... ok
+test matrix::evidence::tests::renders_a_gate_failure_with_provenance ... ok
+test matrix::evidence::tests::ignores_local_and_stale_reports ... ok
+test matrix::evidence::tests::refuses_missing_duplicate_and_unexpected_case_ids ... ok
+test matrix::evidence::tests::preserves_an_interrupted_experiment_without_reporting_a_score ... ok
+test matrix::evidence::tests::refuses_unsafe_report_paths ... ok
+test matrix::tests::a_ready_case_displays_the_order1_threshold ... ok
+test matrix::evidence::tests::retains_a_pre_registered_failure_before_aggregate_scoring ... ok
+test model::tests::lit_un_cas_minimal ... ok
+test matrix::tests::retired_cases_are_listed_separately ... ok
+test matrix::tests::each_row_has_the_same_column_count_as_the_header ... ok
+test matrix::tests::a_draft_shows_pending_even_if_it_has_a_threshold ... ok
+test matrix::tests::free_text_does_not_render_links_or_images ... ok
+test model::tests::lit_une_table_setup ... ok
+test model::tests::ordonne_les_profils ... ok
+test fields::tests::empreintes_et_chemins_canoniques ... ok
+test matrix::tests::rendering_is_stable ... ok
+test matrix::evidence::tests::refuses_non_gate_provenance ... ok
+test matrix::evidence::tests::refuses_inconsistent_case_entries ... ok
+test model::tests::refuse_un_champ_inconnu_avec_la_ligne ... ok
+test model::tests::signale_un_champ_obligatoire_absent ... ok
+test order::tests::accepts_a_second_order_series ... ok
+test order::tests::rejects_invalid_grid_sequences ... ok
+test order::tests::rejects_nonpositive_or_nonfinite_errors ... ok
+test order::tests::rejects_the_reviewers_counterexample ... ok
+test report::tests::convertit_les_dates ... ok
+test refs::tests::entree_titree_ou_premiere_cellule_seulement ... ok
+test report::tests::echappe_le_json ... ok
+test output::tests::fichier_temporaire_existant_non_ecrase ... ok
+test output::tests::ecrit_puis_relit_et_refuse_les_liens ... ok
+test trace::tests::trace_covers_both_orientations_with_a_shortened_last_step ... ok
+test trace::tests::trace_control_rejects_all_mutations_using_the_frozen_threshold ... ok
+test trace::tests::trace_enforces_both_thacker_caps ... ok
+test report::tests::rapport_sans_cas ... ok
+test trace::tests::trace_rejects_a_nonfinite_component_outside_the_metric_at_initialization ... ok
+test trace::tests::trace_extra_steps_and_overshoot_fail_independently_of_the_counter ... ok
+test trace::tests::trace_requirements_cover_each_ratio_orientation_and_draw ... ok
+test execution::wet::manning::tests::rejects_nonfinite_and_truncated_traces_and_detects_transient_imbalance ... ok
+test execution::wet::regression::tests::detects_maximum_cell_deviations_in_all_fields ... ok
+test execution::wet::basins::tests::registered_smoke_initializer_and_final_coordinates_are_checked ... ok
+test execution::wet::basins::tests::planar_centroid_uses_only_last_eleven_samples_and_rejects_gaps ... ok
+test execution::wet::workers::tests::replay_uses_the_locked_dry_front_study_and_rejects_missing_or_changed_sources ... ok
+test execution::wet::regression::tests::accepts_all_archived_records_and_rejects_changed_study ... ok
+test execution::wet::cases::metrics::tests::dam_break_order_reports_the_worst_of_four_pairs_for_each_family ... ok
+test execution::wet::regression::tests::rejects_bad_digest_and_shape ... ok
+test execution::wet::adaptive::tests::all_six_grids_are_bound_to_their_source_and_trace ... ok
+test execution::wet::manning::replay::tests::corpus_and_every_draw_match_the_standalone_r0_reference ... ok
+
+test result: ok. 130 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+   Compiling hydroflow-app v0.1.0 (<clone>/crates/hydroflow-app)
+   Compiling hydroflow-store v0.1.0 (<clone>/crates/hydroflow-store)
+   Compiling hydroflow-model v0.1.0 (<clone>/crates/hydroflow-model)
+   Compiling hydroflow-server v0.1.0 (<clone>/crates/hydroflow-server)
+    Finished `ci` profile [unoptimized] target(s) in 1.01s
+    Finished `ci` profile [unoptimized] target(s) in 0.10s
+   Doc-tests hydroflow_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hydroflow_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hydroflow_geo
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hydroflow_mcp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hydroflow_model
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hydroflow_server
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hydroflow_store
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+> Corpus
+xtask check : 35 cas contrôlé(s), aucune erreur
+xtask check : 35 cas contrôlé(s), aucune erreur
+docs/science/validation.md est à jour
+
+> Smoke
+Smoke scratch: /tmp
+xtask check : 35 cas contrôlé(s), aucune erreur
+Smoke workers: 4
+a07-bosse-transcritique pass (2.046 s)
+a05-rupture-fond-mouille pass (0.106 s)
+a05-rupture-fond-mouille-invariants pass (0.096 s)
+a06-rupture-fond-sec pass (0.101 s)
+a06-rupture-fond-sec-invariants pass (0.090 s)
+a10-mise-au-repos pass (0.007 s)
+a10-mise-au-repos-invariants pass (0.009 s)
+a01-lac-au-repos-immerge pass (0.376 s)
+a02-lac-au-repos-ile pass (0.334 s)
+a03-conservation-volume pass (0.934 s)
+a04-symetries pass (0.414 s)
+a09-ecoulement-uniforme pass (0.018 s)
+a08-canal-frottement-ressaut pass (5.188 s)
+a11-thacker-plan pass (0.853 s)
+a11-thacker-plan-invariants pass (0.008 s)
+l10-manufactured-vortex pass (0.090 s)
+a12-onde-simple pass (0.386 s)
+a07-bosse-ressaut pass (7.301 s)
+a07-bosse-fluviale pass (10.369 s)
+19 cases, 19 ready, 19 passed, 0 skipped, 0 failed, 0 execution errors. Report validation/reports/smoke.json
+Scientific run: 10.837 s elapsed, 25.219 s user CPU, 3.521 s system CPU
+xtask check : 35 cas contrôlé(s), aucune erreur
+19 cases, 19 ready, 0 passed, 0 skipped, 19 failed, 0 execution errors. Report validation/reports/control/smoke.json
+a01-lac-au-repos-immerge: CLI with writes 0.329 s, trace verification 0.036 s
+a02-lac-au-repos-ile: CLI with writes 0.290 s, trace verification 0.036 s
+a03-conservation-volume: CLI with writes 0.861 s, trace verification 0.065 s
+a04-symetries: CLI with writes 0.368 s, trace verification 0.034 s
+a05-rupture-fond-mouille: CLI with writes 0.090 s, trace verification 0.011 s
+a05-rupture-fond-mouille-invariants: CLI with writes 0.080 s, trace verification 0.011 s
+a06-rupture-fond-sec: CLI with writes 0.081 s, trace verification 0.015 s
+a06-rupture-fond-sec-invariants: CLI with writes 0.072 s, trace verification 0.014 s
+a07-bosse-fluviale: CLI with writes 8.554 s, trace verification 1.646 s
+a07-bosse-ressaut: CLI with writes 5.644 s, trace verification 1.520 s
+a07-bosse-transcritique: CLI with writes 1.660 s, trace verification 0.336 s
+a08-canal-frottement-ressaut: CLI with writes 4.464 s, trace verification 0.635 s
+a09-ecoulement-uniforme: CLI with writes 0.015 s, trace verification 0.001 s
+a10-mise-au-repos: CLI with writes 0.007 s, trace verification 0.000 s
+a10-mise-au-repos-invariants: CLI with writes 0.008 s, trace verification 0.000 s
+a11-thacker-plan: CLI with writes 0.707 s, trace verification 0.118 s
+a11-thacker-plan-invariants: CLI with writes 0.707 s, trace verification 0.118 s
+a12-onde-simple: CLI with writes 0.317 s, trace verification 0.046 s
+l10-manufactured-vortex: CLI with writes 0.073 s, trace verification 0.003 s
+Verified the rejection of 19 synthetic controls, separate from physics.
+
+> Install
+
+added 195 packages in 3s
+
+> Bindings
+
+> hydroflow-front@0.0.0 check:types
+> npm run generate:types -- --check
+
+
+> hydroflow-front@0.0.0 generate:types
+> openapi-typescript ../docs/contracts/openapi.json -o src/generated/openapi.ts --default-non-nullable=false --check
+
+✨ openapi-typescript 7.13.0
+
+> Typecheck
+
+> hydroflow-front@0.0.0 typecheck
+> tsc --noEmit
+
+
+> Lint
+
+> hydroflow-front@0.0.0 lint
+> eslint . --max-warnings=0 && oxlint --react-plugin -A all -D react/rules-of-hooks -D react/exhaustive-deps --ignore-pattern dist/ --ignore-pattern src/generated/ .
+
+
+> Unit
+
+> hydroflow-front@0.0.0 test
+> node --test --test-isolation=none src/*.test.ts src/map/*.test.ts tools/*.test.ts
+
+✔ evidence prose joins source wrapping and preserves emphasis, code, titles and line breaks (3.199847ms)
+✔ the bundled documentation structure preserves headings, wrapped lists, tables and code fences (1.052049ms)
+✔ evidence links only navigate to bundled documents and treat markup as inert text (0.277349ms)
+✔ north-first cell centres use the exact projected origin and rectangular cell sizes (0.291134ms)
+✔ the north-first map palette keeps dry, missing, wet zero velocity and signed signals distinct (2.274522ms)
+✔ Plan IGN sends only a registered Lambert-93 bounding box and the allowlisted layer (0.542206ms)
+✔ posts the raw empty object to the local list endpoint and returns runs (34.073796ms)
+✔ keeps the model of each run and rejects unknown or missing models (2.649441ms)
+✔ accepts an empty run list (0.556385ms)
+✔ rejects a failed response with its HTTP status (0.253996ms)
+✔ reports server connectivity failures (0.153686ms)
+✔ rejects HTML and invalid run summaries (1.294194ms)
+✔ historical south-first cell-centred archives align values with north-first map coordinates (0.774ms)
+✔ recorded slices preserve f64 values and enforce the expected cell count (0.434474ms)
+✔ study and run deep links escape IDs and invalid locations return to Studies (0.54963ms)
+✔ the proxy target must name the local server with an explicit port (0.418318ms)
+✔ the dev proxy accepts each allowed method and path from the same origin or direct loopback (1.121696ms)
+✔ the dev proxy rejects other methods, hosts, and browser origins before forwarding (0.40113ms)
+✔ the dev proxy excludes neighbouring operations, suffixes, and malformed IDs (0.134444ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 226.126152
+
+Step               Duration   Budget   Result
+Format                46 ms     30 s   OK
+Length               118 ms     30 s   OK
+Documentation       1291 ms     60 s   OK
+Secrets               35 ms     30 s   OK
+NpmPolicy             32 ms     30 s   OK
+Controls            5794 ms    150 s   OK
+Policy             10772 ms    210 s   OK
+Rejections          1241 ms     60 s   OK
+Rustfmt              842 ms     60 s   OK
+Clippy             20336 ms   1680 s   OK
+Tests              76725 ms   1680 s   OK
+Corpus               432 ms    180 s   OK
+Smoke              11754 ms    180 s   OK
+Install             3515 ms    330 s   OK
+Bindings             936 ms     60 s   OK
+Typecheck           4128 ms    150 s   OK
+Lint                1781 ms     90 s   OK
+Unit                 367 ms     60 s   OK
