@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import shlex
 import subprocess
 import sys
 import time
@@ -155,7 +156,14 @@ def prior_cases(folder, result):
     old = json.loads(CUBIC.read_bytes())
     require(old["complete"] is True, "incomplete uniform reference")
     replay = result["uniform_replay"] = {}
-    prior.qualify(dest, build(folder, "cost", result), replay)
+    # The unchanged Q12-E harness expects just a path, including for
+    # adverse launches. Bind all invocations to the solver cores.
+    binary = build(folder, "cost", result)
+    launch = folder / "uniform-launch"
+    with launch.open("x") as stream:
+        stream.write(f'#!/bin/sh\nexec taskset -c 12,13 {shlex.quote(str(binary))} "$@"\n')
+    launch.chmod(0o700)
+    prior.qualify(dest, launch, replay)
     require(old["decision"] == replay["decision"], "original eligibility pattern changed")
     for case in prior.COLUMNS:
         for key in ("work", "trace_sha256", "faces_sha256"):
@@ -209,6 +217,11 @@ def main():
                   kernel=platform.release(), affinity=sorted(os.sched_getaffinity(0)),
                   python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__,
                   cases={}, status="inconclusive")
+    os.sched_setaffinity(0, {14, 15})
+    result["verification_affinity"] = sorted(os.sched_getaffinity(0))
+    result["solver_affinity"] = json.loads(run(*compute(
+        sys.executable, "-IBc", "import os;print(sorted(os.sched_getaffinity(0)))")))
+    require(result["solver_affinity"] == [12, 13], "solver affinity mismatch")
     try:
         qualify(args, result)
     except Exception as error:
