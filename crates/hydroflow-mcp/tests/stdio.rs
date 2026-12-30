@@ -128,6 +128,33 @@ fn raw_arguments_survive_protocol_decoding() {
 }
 
 #[test]
+fn stdio_protocol_errors_fit_the_wire_budget() {
+    let mut client = Session::start("protocol-error-budget");
+    let key = json!(format!("private-key{}", "\\".repeat(45 * 1024)));
+    let duplicate = format!(r#"{{{key}:["private-value"],{key}:[]}}"#);
+    let response = client.call("validate", &duplicate);
+    assert_eq!(response["id"], 9);
+    assert_eq!(response["error"]["code"], -32600);
+    let wire = serde_json::to_string(&response).unwrap();
+    assert!(wire.len() <= 128 * 1024);
+    assert!(wire.contains("MCP size limit"));
+    assert!(!wire.contains("private-"));
+
+    let id = json!("\\".repeat(70 * 1024));
+    let request = format!(
+        r#"{{"jsonrpc":"2.0","id":{id},"method":"tools/call","params":{{"name":"unknown"}}}}"#,
+    );
+    let response = client.request(&request);
+    assert_eq!(response["error"]["code"], -32601);
+    assert!(response.get("id").is_none());
+    assert!(serde_json::to_vec(&response).unwrap().len() <= 128 * 1024);
+
+    let ping = client.request(r#"{"jsonrpc":"2.0","id":10,"method":"ping"}"#);
+    assert_eq!(ping["id"], 10);
+    assert!(ping["result"].is_object());
+}
+
+#[test]
 fn hydraulic_tool_discovery_exposes_reviewed_documents() {
     let mut client = Session::start("discovery");
     let list = client.request(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#);

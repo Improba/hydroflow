@@ -16,7 +16,7 @@ use tokio::{
     task::JoinHandle,
 };
 
-use crate::HydroTools;
+use crate::{HydroTools, bound_rpc_error};
 
 pub async fn serve_stdio(tools: HydroTools) -> io::Result<()> {
     let (reader, writer) = stdio_pipes();
@@ -85,6 +85,12 @@ where
         &mut self,
         item: ServerJsonRpcMessage,
     ) -> impl Future<Output = io::Result<()>> + Send + 'static {
+        let item = match item {
+            ServerJsonRpcMessage::Error(error) => {
+                ServerJsonRpcMessage::Error(bound_rpc_error(error))
+            }
+            item => item,
+        };
         self.writer.send(item)
     }
 

@@ -22,6 +22,7 @@ use rmcp::{
     service::RequestContext,
 };
 
+pub use limits::{MCP_RESPONSE_LIMIT, bound_rpc_error};
 use plans::Plans;
 use schema::RegisteredTool;
 pub use stdio::serve_stdio;
@@ -151,6 +152,6 @@ mod tests {
         let discovery = list_tools(&tools).expect("all tool schemas fit one discovery response");
         let size = serde_json::to_vec(&discovery).unwrap().len();
         assert_eq!(discovery.tools.len(), tools.len());
-        assert!(size <= limits::LIMIT, "tool discovery is {size} bytes");
+        assert!(size <= MCP_RESPONSE_LIMIT, "tool discovery is {size} bytes");
     }
 }

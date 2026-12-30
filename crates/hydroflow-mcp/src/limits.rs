@@ -2,11 +2,14 @@
 use std::io::{self, Write};
 
 use hydroflow_app::{Error, Result};
-use rmcp::model::{CallToolResult, ContentBlock};
+use rmcp::{
+    ErrorData,
+    model::{CallToolResult, ContentBlock, JsonRpcError},
+};
 use serde::Serialize;
 use serde_json::Value;
 
-pub(crate) const LIMIT: usize = 128 * 1024;
+pub const MCP_RESPONSE_LIMIT: usize = 128 * 1024;
 const OVERSIZED: &str =
     "Result exceeds the MCP size limit. Use the local HTTP API or CLI for details.";
 
@@ -27,7 +30,7 @@ impl Write for Budget {
 }
 
 pub(crate) fn fits(value: &impl Serialize) -> bool {
-    serde_json::to_writer(Budget(LIMIT), value).is_ok()
+    serde_json::to_writer(Budget(MCP_RESPONSE_LIMIT), value).is_ok()
 }
 
 pub(crate) fn structured(value: Value) -> Result<CallToolResult> {
@@ -51,24 +54,39 @@ pub(crate) fn failure(message: impl Into<String>) -> CallToolResult {
     }
 }
 
+/// Bound the complete JSON-RPC error, including the escaped diagnostic and request ID.
+pub fn bound_rpc_error(mut response: JsonRpcError) -> JsonRpcError {
+    if !fits(&response) {
+        response.error = ErrorData::new(
+            response.error.code,
+            "Error details exceed the MCP size limit.",
+            None,
+        );
+        if !fits(&response) {
+            response.id = None;
+        }
+    }
+    response
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn measured_limit_includes_escaped_text_and_structured_content() {
-        let value = serde_json::json!({"detail": "\"".repeat(LIMIT / 4)});
+        let value = serde_json::json!({"detail": "\"".repeat(MCP_RESPONSE_LIMIT / 4)});
         assert!(fits(&value));
         let unbounded = CallToolResult::structured(value.clone());
-        assert!(serde_json::to_vec(&unbounded).unwrap().len() > LIMIT);
+        assert!(serde_json::to_vec(&unbounded).unwrap().len() > MCP_RESPONSE_LIMIT);
         assert_eq!(structured(value).unwrap_err().to_string(), OVERSIZED);
         let response = structured(serde_json::json!({"detail": "ok"})).unwrap();
-        assert!(serde_json::to_vec(&response).unwrap().len() <= LIMIT);
+        assert!(serde_json::to_vec(&response).unwrap().len() <= MCP_RESPONSE_LIMIT);
     }
 
     #[test]
     fn errors_obey_the_same_limit() {
-        let response = failure("\u{0001}".repeat(LIMIT / 2));
+        let response = failure("\u{0001}".repeat(MCP_RESPONSE_LIMIT / 2));
         assert_eq!(response.is_error, Some(true));
         assert!(serde_json::to_vec(&response).unwrap().len() < 1024);
         assert!(

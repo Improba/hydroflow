@@ -62,6 +62,32 @@ fn mcp_requests_preserve_key_uniqueness_and_number_tokens() {
 }
 
 #[test]
+fn http_mcp_protocol_errors_fit_the_wire_budget() {
+    let root = TestRoot::new();
+    let server = root.start();
+    let key = json!(format!("private-key{}", "\\".repeat(45 * 1024)));
+    let duplicate = format!(r#"{{{key}:["private-value"],{key}:[]}}"#);
+    let response = invoke(&server, "validate", &duplicate);
+    assert!(response.body.len() <= 128 * 1024);
+    let error = response.json(400);
+    assert_eq!(error["id"], 9);
+    assert_eq!(error["error"]["code"], -32600);
+    let wire = std::str::from_utf8(&response.body).unwrap();
+    assert!(wire.contains("MCP size limit"));
+    assert!(!wire.contains("private-"));
+
+    let id = json!("\\".repeat(70 * 1024));
+    let request = format!(
+        r#"{{"jsonrpc":"2.0","id":{id},"method":"tools/call","params":{{"name":"unknown"}}}}"#,
+    );
+    let response = rpc(&server, &request);
+    assert!(response.body.len() <= 128 * 1024);
+    let error = response.json(200);
+    assert_eq!(error["error"]["code"], -32601);
+    assert!(error.get("id").is_none());
+}
+
+#[test]
 fn mcp_exposes_hydraulic_operations_over_http() {
     let root = TestRoot::new();
     let server = root.start();
