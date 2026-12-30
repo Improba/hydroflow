@@ -1,11 +1,13 @@
 //! Loopback HTTP adapter. Run directories remain the source of truth.
 mod errors;
+mod files;
 mod index;
 mod mcp;
 pub mod openapi;
 mod runs;
 mod streams;
 mod studies;
+mod studio;
 
 use axum::{
     Router,
@@ -16,11 +18,13 @@ use axum::{
     routing::get,
 };
 use hydroflow_app::{Application, operations::Operation};
-use std::{io, net::Ipv4Addr, sync::Arc};
+use std::{io, net::Ipv4Addr, path::PathBuf, sync::Arc};
 use tokio::net::TcpListener;
 
 pub use errors::ApiError;
 use index::Index;
+
+const MAX_REQUEST_BODY_BYTES: usize = 2 * 1024 * 1024;
 
 #[derive(Clone)]
 struct Service {
@@ -30,6 +34,21 @@ struct Service {
 
 /// The executable deliberately has no public bind-address option.
 pub async fn serve(app: Application, port: u16) -> io::Result<()> {
+    serve_with_studio(app, port, None).await
+}
+
+/// Serve a trusted, built Studio directory alongside the API.
+pub async fn serve_with_studio(
+    app: Application,
+    port: u16,
+    directory: Option<PathBuf>,
+) -> io::Result<()> {
+    let studio = if let Some(directory) = directory {
+        let app = app.clone();
+        Some(tokio::task::spawn_blocking(move || studio::router(app, &directory)).await??)
+    } else {
+        None
+    };
     let source = app.clone();
     let index = tokio::task::spawn_blocking(move || Index::open(&source))
         .await?
@@ -56,8 +75,14 @@ pub async fn serve(app: Application, port: u16) -> io::Result<()> {
             get(|| async { axum::Json(openapi::document()) }),
         )
         .with_state(state.clone())
-        .merge(mcp::router(state.app))
-        .layer(DefaultBodyLimit::max(2 * 1024 * 1024))
+        .merge(mcp::router(state.app));
+    let router = if let Some(studio) = studio {
+        router.merge(studio)
+    } else {
+        router
+    };
+    let router = router
+        .layer(DefaultBodyLimit::max(MAX_REQUEST_BODY_BYTES))
         .layer(middleware::from_fn(local_request));
     println!("http://{address}");
     axum::serve(listener, router).await

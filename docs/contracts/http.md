@@ -13,6 +13,7 @@ Read the URL from the first line of stdout. Port zero selects an available
 port. The server binds to `127.0.0.1`. Requests use a loopback host and,
 when present, a matching browser origin. There are no accounts or remote
 access controls. Keep the listener private and use one server per root.
+Use `--studio-dir` to add the [local Studio service](studio.md).
 
 ## Example
 
