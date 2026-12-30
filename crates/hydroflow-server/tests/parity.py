@@ -38,6 +38,7 @@ PUBLIC_DOCUMENTS = {
     'matrix': ('docs/science/validation.md', 'text/markdown'),
     'report': ('validation/reports/gates/d1/evidence/etendu.json', 'application/json'),
 }
+MCP_RESULT_LIMIT = 128 * 1024
 
 
 def digest(path):
@@ -144,12 +145,30 @@ class McpClient:
         require(reply['jsonrpc'] == '2.0' and reply.get('id') == self.last_id,
                 f'unexpected MCP response to {method}')
         require('error' not in reply, f'MCP {method} failed: {reply.get("error")}')
-        return reply['result']
+        result = reply['result']
+        if method in ('tools/call', 'tools/list'):
+            size = len(json.dumps(result, ensure_ascii=False, separators=(',', ':')).encode())
+            require(size <= MCP_RESULT_LIMIT, f'MCP {method} returned {size} bytes')
+        return result
+
+    def raw_call(self, tool, args):
+        return self.rpc('tools/call', {'name': tool, 'arguments': args})
 
     def call(self, tool, args):
-        result = self.rpc('tools/call', {'name': tool, 'arguments': args})
+        result = self.raw_call(tool, args)
         require(not result.get('isError'), f'MCP {tool} failed: {result.get("content")}')
         return result['structuredContent']
+
+    def plan(self, tool, args, *, baseline=None):
+        inputs = {'tool': tool, 'arguments': args}
+        if baseline is not None:
+            inputs['baseline'] = baseline
+        plan = self.call('plan', inputs)
+        require(plan['plan_id'] and plan['preview']['operation'] == tool, f'Invalid MCP plan for {tool}')
+        return plan
+
+    def execute(self, tool, args, plan):
+        return self.call(tool, {'plan_id': plan['plan_id'], 'arguments': args})
 
 
 def verify_archive(root, manifest):
@@ -254,7 +273,7 @@ def hydraulic_results(root, manifest, study, fetch_chunk=None):
 
 def discovery(base, mcp):
     tools = {tool['name'] for tool in mcp.rpc('tools/list', {})['tools']}
-    require({'validate', 'launch', 'monitor', 'inspect', 'resume', 'models', 'document'} <= tools,
+    require({'validate', 'plan', 'launch', 'monitor', 'inspect', 'resume', 'models', 'document'} <= tools,
             'MCP tool discovery is incomplete')
     cli = command('models')
     require(cli == request(base, '/api/v1/models', {}) == mcp.call('models', {}), 'models differ by protocol')
@@ -266,14 +285,16 @@ def discovery(base, mcp):
     proof = []
     for document, (path, media_type) in PUBLIC_DOCUMENTS.items():
         source = (ROOT / path).read_bytes()
-        expected = {'document': document, 'source': path, 'media_type': media_type,
-                    'content': source.decode('utf-8')}
+        metadata = {'document': document, 'source': path, 'media_type': media_type}
+        sha256 = hashlib.sha256(source).hexdigest()
+        expected = {**metadata, 'content': source.decode('utf-8')}
         args = {'document': document}
-        outputs = {'CLI': command('document', document),
-                   'HTTP': request(base, '/api/v1/document', args), 'MCP': mcp.call('document', args)}
+        outputs = {'CLI': command('document', document), 'HTTP': request(base, '/api/v1/document', args)}
         for protocol, output in outputs.items():
             require(output == expected, f'{protocol} {document} response differs from {path}')
-        proof.append((document, path, len(source), hashlib.sha256(source).hexdigest()))
+        require(mcp.call('document', args) == {**metadata, 'sha256': sha256},
+                f'MCP {document} reference differs from {path}')
+        proof.append((document, path, len(source), sha256))
     return proof
 
 
@@ -300,7 +321,10 @@ def hydraulic_parity(tmp):
             http_validated = request(base, '/api/v1/studies/validate', study)
             started_http, http = terminal(base, study)
             mcp_validated = mcp.call('validate', study)
-            started_mcp = mcp.call('launch', study)
+            plan = mcp.plan('launch', study)
+            estimate = request(base, '/api/v1/studies/estimate', study)
+            require(plan['preview']['estimate'] == estimate, 'MCP planned estimate differs from HTTP')
+            started_mcp = mcp.execute('launch', study, plan)
             mcp_run = wait_completed(lambda run_id: mcp.call('inspect', {'run_id': run_id}),
                                      started_mcp['run_id'])
             resolved_hash = cli['resolved_study_sha256']
@@ -353,7 +377,7 @@ def hydraulic_parity(tmp):
         print(f'| `{path}` | `{hashlib.sha256(data).hexdigest()}` |')
     print('\n## Model and document discovery\n')
     print('- CLI, HTTP and MCP return the same dummy and 2D model entries and document lists.')
-    print('- Each response matches the expected document name, source, media type and exact UTF-8 bytes.')
+    print('- CLI and HTTP return the exact document bytes. MCP records their SHA-256 and metadata.')
     print('\n| Document | Source | Bytes | SHA-256 |\n|---|---|---:|---|')
     for document, path, size, sha256 in proof:
         print(f'| `{document}` | [{path}](../../{path}) | {size} | `{sha256}` |')

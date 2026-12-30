@@ -119,8 +119,9 @@ fn resume_uses_an_empty_post_and_keeps_the_parent_archive() {
         "partial"
     );
     let exported = server.post("/api/v1/exports/series", &input).json(200);
-    let exported_via_mcp = super::mcp::invoke(&server, "export_series", &input).json(200);
-    assert_eq!(exported_via_mcp["result"]["structuredContent"], exported);
+    let run_args = json!({"run_id": parent});
+    let exported_via_mcp = super::mcp::planned(&server, "export_series", &run_args);
+    assert_eq!(exported_via_mcp, exported);
     assert_eq!(exported["artifact"]["quality"], "partial");
     let response = server.get(exported["download_path"].as_str().unwrap());
     response.assert_status(200);
@@ -145,6 +146,20 @@ fn resume_uses_an_empty_post_and_keeps_the_parent_archive() {
     assert_terminal(&server, &next_path, "interrupted");
     let inspected = server.get(&next_path).json(200);
     assert_eq!(inspected["manifest"]["resumed_from"], parent);
+    let mcp_resume = super::mcp::planned(&server, "resume", &run_args);
+    let mcp_next = mcp_resume["run_id"].as_str().unwrap();
+    assert_ne!(mcp_next, parent);
+    assert_ne!(mcp_next, next);
+    assert_eq!(
+        mcp_resume["resolved_study_sha256"],
+        successor["resolved_study_sha256"]
+    );
+    let mcp_path = format!("{RUNS}/{mcp_next}");
+    assert_terminal(&server, &mcp_path, "interrupted");
+    assert_eq!(
+        server.get(&mcp_path).json(200)["manifest"]["resumed_from"],
+        parent
+    );
     assert_eq!(server.get(&parent_path).json(200), parent_record);
 }
 

@@ -1,9 +1,16 @@
 use super::*;
 
+#[path = "../../../hydroflow-mcp/tests/support/plans.rs"]
+mod plans;
+
 pub(super) fn invoke(server: &Server, name: &str, arguments: &str) -> Response {
     let request = format!(
         r#"{{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{{"name":"{name}","arguments":{arguments}}}}}"#
     );
+    rpc(server, &request)
+}
+
+fn rpc(server: &Server, request: &str) -> Response {
     server.request(
         "POST",
         "/mcp",
@@ -12,8 +19,15 @@ pub(super) fn invoke(server: &Server, name: &str, arguments: &str) -> Response {
             ("Accept", "application/json, text/event-stream"),
             ("MCP-Protocol-Version", "2025-11-25"),
         ],
-        &request,
+        request,
     )
+}
+
+pub(super) fn planned(server: &Server, tool: &str, arguments: &Value) -> Value {
+    let plan_input = plans::plan_args(tool, arguments).to_string();
+    let plan = plans::structured(invoke(server, "plan", &plan_input).json(200));
+    let execution = plans::execute_args(&plan, arguments).to_string();
+    plans::structured(invoke(server, tool, &execution).json(200))
 }
 
 #[test]
@@ -26,6 +40,11 @@ fn mcp_requests_preserve_key_uniqueness_and_number_tokens() {
     let rejected = invoke(&server, "validate", &duplicate).json(400);
     assert_eq!(rejected["id"], 9);
     assert_eq!(rejected["error"]["code"], -32600);
+    let plan_request = |study: &str| format!(r#"{{"tool":"launch","arguments":{study}}}"#);
+    assert_eq!(
+        invoke(&server, "plan", &plan_request(&duplicate)).json(400)["error"]["code"],
+        -32600
+    );
     let valid = invoke(&server, "validate", &integer).json(200);
     assert_eq!(
         valid["result"]["structuredContent"]["label"],
@@ -33,6 +52,7 @@ fn mcp_requests_preserve_key_uniqueness_and_number_tokens() {
     );
     let invalid = invoke(&server, "validate", &float).json(200);
     assert_eq!(invalid["result"]["isError"], true);
+    plans::assert_tool_error(invoke(&server, "plan", &plan_request(&float)).json(200));
     for args in ["{}", r#"{"state":"completed"}"#] {
         let response = invoke(&server, "list", args).json(200);
         assert_eq!(response["result"]["structuredContent"]["runs"], json!([]));
@@ -54,13 +74,38 @@ fn mcp_exposes_hydraulic_operations_over_http() {
         server.post("/api/v1/models", "{}").json(200)
     );
     let input = r#"{"document":"limits"}"#;
-    let limits = invoke(&server, "document", input).json(200);
-    assert_eq!(
-        limits["result"]["structuredContent"],
-        server.post("/api/v1/document", input).json(200)
-    );
+    let limits = plans::structured(invoke(&server, "document", input).json(200));
+    let mut document = server.post("/api/v1/document", input).json(200);
+    let content = document.as_object_mut().unwrap().remove("content").unwrap();
+    document["sha256"] = json!(format!("{:x}", Sha256::digest(content.as_str().unwrap())));
+    assert_eq!(limits, document);
     let missing = invoke(&server, "resume", r#"{"run_id":"run-1-2-3"}"#).json(200);
     assert_eq!(missing["result"]["isError"], true);
+}
+
+#[test]
+fn http_mcp_plans_bind_to_the_exact_tool_arguments_and_host() {
+    let root = TestRoot::new();
+    let server = root.start();
+    let foreign_root = TestRoot::new();
+    let foreign = foreign_root.start();
+    plans::assert_launch_gate(
+        |name, args| invoke(&server, name, args).json(200),
+        |name, args| invoke(&foreign, name, args).json(200),
+    );
+}
+
+#[test]
+fn http_mcp_discovery_and_oversized_errors_fit_the_wire_budget() {
+    let root = TestRoot::new();
+    let server = root.start();
+    let discovery = rpc(&server, r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#).json(200);
+    plans::assert_result_size(&discovery);
+    let tools = discovery["result"]["tools"].as_array().unwrap();
+    for name in ["validate", "plan", "launch", "cancel", "document"] {
+        assert!(tools.iter().any(|tool| tool["name"] == name), "{name}");
+    }
+    plans::assert_oversized_error(|name, args| invoke(&server, name, args).json(200));
 }
 
 #[test]
@@ -86,14 +131,19 @@ fn terrain_uploads_can_continue_across_http_transports() {
     let input = json!({"input_sha256": sha256, "options": {
         "source": "Control", "licence": "Project test fixture", "source_date": "2026-01-01"
     }});
-    let rejected = invoke(&server, "import_terrain", &input.to_string()).json(200);
-    assert_eq!(rejected["result"]["isError"], true);
+    let plan_input = plans::plan_args("import_terrain", &input).to_string();
+    let rejected = invoke(&server, "plan", &plan_input).json(200);
+    assert!(plans::assert_tool_error(rejected).contains("GeoTIFF"));
+    let still_uploaded = server
+        .post("/api/v1/terrain/import", &input.to_string())
+        .json(400);
     assert!(
-        rejected["result"]["content"][0]["text"]
+        still_uploaded["message"]
             .as_str()
             .unwrap()
             .contains("GeoTIFF")
     );
+    assert!(!root.0.join("terrain-imports").exists());
     let consumed = server
         .post("/api/v1/terrain/import", &input.to_string())
         .json(400);
@@ -113,10 +163,8 @@ fn mcp_reads_the_campaign_report_through_the_shared_http_host() {
         "campaign": r#"{"schema_version":1,"max_parallel":1,"runs":[{"id":"base","study":"base.json"}]}"#,
         "studies": {"base.json": STUDY}
     });
-    let launched = invoke(&server, "campaign_launch", &input.to_string()).json(200);
-    let id = launched["result"]["structuredContent"]["campaign_id"]
-        .as_str()
-        .unwrap();
+    let launched = planned(&server, "campaign_launch", &input);
+    let id = launched["campaign_id"].as_str().unwrap();
     let args = json!({"campaign_id":id}).to_string();
     let deadline = std::time::Instant::now() + TIMEOUT;
     loop {

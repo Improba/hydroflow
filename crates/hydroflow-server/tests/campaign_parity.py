@@ -102,7 +102,7 @@ def reject_http(base, malformed):
 
 
 def reject_mcp(mcp, malformed):
-    rejected = mcp.rpc('tools/call', {'name': 'campaign_launch', 'arguments': malformed})
+    rejected = mcp.raw_call('plan', {'tool': 'campaign_launch', 'arguments': malformed})
     require(rejected.get('isError') is True and any(item.get('text') for item in rejected['content']),
             f'MCP malformed study diagnostic: {rejected}')
 
@@ -189,8 +189,10 @@ def run(tmp):
         cli = command('--root', cli_root, 'campaign', 'run', bundle / 'campaign.json')
         http = wait_report(lambda cid: request(base, f'{CAMPAIGNS}/{cid}'),
                            request(base, CAMPAIGNS, request_body, status=202))
+        plan = mcp.plan('campaign_launch', request_body)
+        require(root_entries(mcp_root) == before_mcp, 'MCP campaign planning left run or campaign state')
         mcp_report = wait_report(lambda cid: mcp.call('campaign_result', {'campaign_id': cid}),
-                                 mcp.call('campaign_launch', request_body))
+                                 mcp.execute('campaign_launch', request_body, plan))
 
     surfaces = [('CLI', cli_root, cli), ('HTTP', http_root, http), ('MCP', mcp_root, mcp_report)]
     results = [verify_report(protocol, root, report, request_body, entries)
