@@ -283,6 +283,9 @@ fn engine_violation(package: &Package) -> Option<String> {
     ]) {
         return Some("async runtime or support library".into());
     }
+    if name == "hydroflow-geo" {
+        return Some("terrain import layer".into());
+    }
     if has_family(&[
         "actix", "axum", "http", "hyper", "reqwest", "rmcp", "rocket", "tauri", "tide", "tonic",
         "tower", "warp",

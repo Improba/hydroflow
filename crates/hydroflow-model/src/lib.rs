@@ -17,3 +17,4 @@ pub mod contract;
 pub mod hydraulic;
 pub mod manifest;
 pub mod study;
+pub mod terrain_import;
