@@ -413,6 +413,12 @@ Do not optimise the coefficient or fit a pressure correction.
    different anchors, tune placements, reopen U4 or start U5 from this
    experiment. Record a decision on whether a useful cost test remains.
 
+[The reduced and quintic spaces passed](../science/reduced-results.md)
+on all three uniform packets. The reduced space lost some accuracy
+on the lower band. Measure total native cost against all qualifying
+uniform alternatives before considering any further local candidate.
+These results do not open U5.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
