@@ -12,9 +12,11 @@ use crate::{
 };
 
 pub(crate) mod spatial;
+mod terrain_metadata;
 mod validation;
 
 use spatial::{PixelRegistrationWire, ProjectedCrsWire, RowOrderWire, vertical_datum};
+pub use terrain_metadata::{BedDeclaration, TerrainMetadata};
 
 /// A resolved v1 study. All settings needed for replay are explicit.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -51,6 +53,13 @@ pub struct Domain {
     pub vertical_datum: VerticalDatum,
     pub grid: Grid,
     pub terrain: Terrain,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "TerrainMetadata")]
+    pub terrain_metadata: Option<TerrainMetadata>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]

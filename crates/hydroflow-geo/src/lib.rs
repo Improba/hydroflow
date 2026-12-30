@@ -3,6 +3,7 @@
 mod archive;
 mod directory;
 mod geokeys;
+pub mod ign;
 mod raster;
 
 use std::{borrow::Cow, error::Error, fmt};
@@ -12,7 +13,7 @@ use hydroflow_model::{
     contract::{ContractError, Finite},
     coordinates::{EpsgCode, ProjectedCrs, VerticalDatum},
     manifest::Sha256,
-    study::{Domain, Terrain},
+    study::{BedDeclaration, Domain, Terrain, TerrainMetadata},
 };
 use serde::Serialize;
 use sha2::{Digest, Sha256 as Hasher};
@@ -59,8 +60,12 @@ pub struct ImportedTerrain {
 }
 
 impl ImportedTerrain {
-    /// Convert a complete import to a study domain without reprojecting or filling cells.
-    pub fn into_domain(self, study_crs: ProjectedCrs) -> Result<Domain, TerrainError> {
+    /// Convert a complete import to a study domain with the caller's bed declaration.
+    pub fn into_domain(
+        self,
+        study_crs: ProjectedCrs,
+        bed: BedDeclaration,
+    ) -> Result<Domain, TerrainError> {
         if self.report.horizontal_epsg.get() != study_crs.epsg.get() {
             return Err(TerrainError::new(format!(
                 "terrain uses EPSG:{}, but the study uses EPSG:{}",
@@ -68,30 +73,54 @@ impl ImportedTerrain {
                 study_crs.epsg.get()
             )));
         }
-        let grid = self.report.grid.study_grid()?;
-        if self.elevations_m.len() as u64 != grid.cell_count() {
-            return Err(TerrainError::new(
-                "terrain elevation count differs from its grid",
-            ));
-        }
-        let elevation_m =
-            self.elevations_m
-                .into_iter()
-                .map(|sample| {
-                    Finite::new(sample.ok_or_else(|| TerrainError::new(
-                "terrain has missing cells; a study domain requires complete elevations",
-            ))?).map_err(TerrainError::from)
-                })
-                .collect::<Result<_, _>>()?;
-        let vertical_epsg = EpsgCode::new(self.report.vertical_epsg.get())
-            .map_err(|error| TerrainError::new(error.to_string()))?;
-        Ok(Domain {
-            projected_crs: study_crs,
-            vertical_datum: VerticalDatum::Epsg(vertical_epsg),
-            grid,
-            terrain: Terrain::Grid { elevation_m },
-        })
+        let metadata = TerrainMetadata {
+            bed,
+            provenance: vec![self.report.provenance],
+            artefact_sha256: None,
+        };
+        study_domain(
+            &self.report.grid,
+            study_crs,
+            self.report.vertical_epsg.get(),
+            self.elevations_m,
+            Some(metadata),
+        )
     }
+}
+
+fn study_domain(
+    geometry: &TerrainGrid,
+    projected_crs: ProjectedCrs,
+    vertical_epsg: u32,
+    elevations: Vec<Option<f64>>,
+    terrain_metadata: Option<TerrainMetadata>,
+) -> Result<Domain, TerrainError> {
+    let grid = geometry.study_grid()?;
+    if elevations.len() as u64 != grid.cell_count() {
+        return Err(TerrainError::new(
+            "terrain elevation count differs from its grid",
+        ));
+    }
+    let elevation_m = elevations
+        .into_iter()
+        .map(|sample| {
+            let value = sample.ok_or_else(|| {
+                TerrainError::new(
+                    "terrain has missing cells; a study domain requires complete elevations",
+                )
+            })?;
+            Ok(Finite::new(value)?)
+        })
+        .collect::<Result<_, TerrainError>>()?;
+    let vertical_epsg =
+        EpsgCode::new(vertical_epsg).map_err(|error| TerrainError::new(error.to_string()))?;
+    Ok(Domain {
+        projected_crs,
+        vertical_datum: VerticalDatum::Epsg(vertical_epsg),
+        grid,
+        terrain: Terrain::Grid { elevation_m },
+        terrain_metadata,
+    })
 }
 
 /// Import one GeoTIFF, directly or from a ZIP containing one regular file.
@@ -153,6 +182,9 @@ pub fn import_terrain(
                 source: options.source.clone(),
                 licence: options.licence.clone(),
                 source_date: options.source_date.clone(),
+                source_url: None,
+                licence_url: None,
+                attribution: None,
                 input_sha256,
                 raster_sha256,
                 archive_member,

@@ -32,6 +32,7 @@ impl Study {
                 "model dummy requires domain.terrain.kind synthetic_flat",
             ));
         }
+        self.validate_terrain_metadata()?;
         if self.conditions.initial.is_some() {
             return Err(ContractError::new(
                 "conditions.initial is supported only with model swe_2d",
@@ -146,6 +147,7 @@ impl Study {
                 "model swe_2d requires domain.terrain.kind grid",
             ));
         };
+        self.validate_terrain_metadata()?;
         let initial =
             self.conditions.initial.as_ref().ok_or_else(|| {
                 ContractError::new("conditions.initial is required for model swe_2d")
@@ -207,6 +209,13 @@ impl Study {
         };
         hydraulic.validate()?;
         Ok(hydraulic)
+    }
+
+    fn validate_terrain_metadata(&self) -> Result<(), ContractError> {
+        if let Some(metadata) = &self.domain.terrain_metadata {
+            metadata.validate(matches!(&self.domain.terrain, Terrain::Grid { .. }))?;
+        }
+        Ok(())
     }
 
     fn validate_hydraulic_schedule(&self) -> Result<(), ContractError> {

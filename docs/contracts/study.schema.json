@@ -44,6 +44,46 @@
         "easting_northing"
       ]
     },
+    "BedDeclaration": {
+      "description": "User declaration about the elevations supplied in the study.",
+      "oneOf": [
+        {
+          "description": "The grid elevations already incorporate the cited riverbed data.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "bathymetry"
+            },
+            "source": {
+              "$ref": "#/$defs/Label"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "source"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "description": {
+              "$ref": "#/$defs/Label"
+            },
+            "kind": {
+              "type": "string",
+              "const": "assumption"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "description"
+          ]
+        }
+      ]
+    },
     "Boundary": {
       "description": "Boundary condition for one side of the grid.",
       "oneOf": [
@@ -288,6 +328,9 @@
         "terrain": {
           "$ref": "#/$defs/Terrain"
         },
+        "terrain_metadata": {
+          "$ref": "#/$defs/TerrainMetadata"
+        },
         "vertical_datum": {
           "$ref": "#/$defs/VerticalDatum"
         }
@@ -461,6 +504,13 @@
         "cell_width_m",
         "cell_height_m",
         "missing_data"
+      ]
+    },
+    "HorizontalReference": {
+      "type": "string",
+      "enum": [
+        "epsg_geo_key",
+        "ign_lambert93_citation"
       ]
     },
     "Index": {
@@ -709,6 +759,12 @@
         "epsg"
       ]
     },
+    "RelativePath": {
+      "type": "string",
+      "maxLength": 240,
+      "minLength": 1,
+      "pattern": "^(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[./]|(?![\\s\\S])))[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[./]|(?![\\s\\S])))[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*(?![\\s\\S])"
+    },
     "Roughness": {
       "description": "A Manning coefficient with its provenance.",
       "type": "object",
@@ -757,6 +813,12 @@
         "value"
       ]
     },
+    "Sha256": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
     "Signal": {
       "description": "Constant or sampled boundary input in the units of its field.",
       "oneOf": [
@@ -804,6 +866,19 @@
         }
       ]
     },
+    "SourceDate": {
+      "type": "string",
+      "format": "date",
+      "maxLength": 10,
+      "minLength": 10,
+      "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "SourceUrl": {
+      "type": "string",
+      "maxLength": 2048,
+      "minLength": 8,
+      "pattern": "^https?://(?=[^/?#])[!-~]+(?![\\s\\S])"
+    },
     "Terrain": {
       "oneOf": [
         {
@@ -845,6 +920,94 @@
             "elevation_m"
           ]
         }
+      ]
+    },
+    "TerrainMetadata": {
+      "description": "Declaration and source metadata retained with the resolved study.",
+      "type": "object",
+      "properties": {
+        "artefact_sha256": {
+          "description": "Digest of the import artefact when one identifies this terrain.",
+          "$ref": "#/$defs/Sha256"
+        },
+        "bed": {
+          "$ref": "#/$defs/BedDeclaration"
+        },
+        "provenance": {
+          "description": "Provenance of each imported raster in the order supplied.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TerrainProvenance"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bed"
+      ]
+    },
+    "TerrainProvenance": {
+      "type": "object",
+      "properties": {
+        "archive_member": {
+          "$ref": "#/$defs/RelativePath"
+        },
+        "attribution": {
+          "$ref": "#/$defs/Label"
+        },
+        "horizontal_reference": {
+          "$ref": "#/$defs/HorizontalReference"
+        },
+        "input_sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "licence": {
+          "$ref": "#/$defs/Label"
+        },
+        "licence_url": {
+          "$ref": "#/$defs/SourceUrl"
+        },
+        "raster_sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "source": {
+          "$ref": "#/$defs/Label"
+        },
+        "source_date": {
+          "$ref": "#/$defs/SourceDate"
+        },
+        "source_url": {
+          "$ref": "#/$defs/SourceUrl"
+        },
+        "transformations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TerrainTransformation"
+          }
+        },
+        "vertical_reference": {
+          "$ref": "#/$defs/VerticalReference"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "licence",
+        "source_date",
+        "input_sha256",
+        "raster_sha256",
+        "horizontal_reference",
+        "transformations"
+      ]
+    },
+    "TerrainTransformation": {
+      "type": "string",
+      "enum": [
+        "extract_zip_member",
+        "map_no_data_to_missing",
+        "mosaic_tiles",
+        "clip_to_extent",
+        "block_average"
       ]
     },
     "Timestamp": {
@@ -890,6 +1053,23 @@
             "epsg"
           ]
         }
+      ]
+    },
+    "VerticalReference": {
+      "description": "Source-backed declaration of the vertical CRS and metre elevation units.",
+      "type": "object",
+      "properties": {
+        "epsg": {
+          "$ref": "#/$defs/Count"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Label"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "epsg",
+        "evidence"
       ]
     },
     "VerticalSampling": {

@@ -97,6 +97,15 @@ RGE ALTI is the fallback under Open Licence 2.0 through layer `ELEVATION.ELEVATI
 
 ## 7. Retrieving the data
 
+Use [`hydroflow fetch-terrain`](../contracts/terrain.md#registered-ign-terrain-by-area)
+to prepare a Lambert-93 grid from the registered Reyran gorge extent.
+`terrain_source_date` identifies the eligible manifest dataset and its
+documented IGN edition. The command verifies the pinned native WMS tiles,
+clips and coarsens locally, and keeps missing values visible. Add
+`--allow-network` to consent to missing tile requests at `data.geopf.fr`.
+The supplementary valley dataset records two editions in its attribution
+and remains available as a dataset through the cache script below.
+
 `data/manifest.toml` records each file’s URL, licence, size and checksum. Git ignores the cache, either `data/cache/` or the location set with `DATA_CACHE`.
 
 | Command | Effect |

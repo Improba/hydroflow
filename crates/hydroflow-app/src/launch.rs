@@ -256,6 +256,7 @@ impl Application {
         if record.run_id != *id
             || record.state.is_terminal()
             || record.model != study.model
+            || record.terrain_metadata != study.domain.terrain_metadata
             || resolved_study_sha256(&study)? != record.resolved_study_sha256
         {
             return Err(Error::invalid("cannot recover an inconsistent live run"));
@@ -361,6 +362,7 @@ fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
             finished_at: None,
         },
         resolved_study_sha256,
+        terrain_metadata: study.domain.terrain_metadata.clone(),
         inputs: vec![],
         engine: EngineProvenance {
             version: Label::new(env!("CARGO_PKG_VERSION"))?,

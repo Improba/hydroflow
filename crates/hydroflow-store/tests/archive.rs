@@ -148,6 +148,26 @@ fn archive_can_be_moved_and_read_without_original_inputs() {
 }
 
 #[test]
+fn studies_without_terrain_metadata_keep_their_v1_digests() {
+    let hydraulic = serde_json::from_slice(include_bytes!(
+        "../../hydroflow-model/examples/hydraulic.json"
+    ))
+    .unwrap();
+    for (study, expected) in [
+        (
+            study(),
+            "5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063",
+        ),
+        (
+            hydraulic,
+            "8ec8e7690e51b76564f901a3f5b1ff8f49cabe53de3bb31393afeeefb40d2703",
+        ),
+    ] {
+        assert_eq!(resolved_study_sha256(&study).unwrap().as_str(), expected);
+    }
+}
+
+#[test]
 fn equivalent_runs_have_identical_inventories() {
     let sandbox = Sandbox::new();
     let first = complete_writer(sandbox.path(), "first", &study())

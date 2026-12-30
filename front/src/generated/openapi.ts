@@ -282,6 +282,16 @@ export interface components {
     schemas: {
         /** @enum {string} */
         InputAxisOrder: "easting_northing";
+        /** @description User declaration about the elevations supplied in the study. */
+        InputBedDeclaration: {
+            /** @constant */
+            kind: "bathymetry";
+            source: components["schemas"]["InputLabel"];
+        } | {
+            description: components["schemas"]["InputLabel"];
+            /** @constant */
+            kind: "assumption";
+        };
         /** @description Boundary condition for one side of the grid. */
         InputBoundary: "wall" | "outflow" | {
             level: {
@@ -382,6 +392,7 @@ export interface components {
             /** @description A projected CRS in metres. Verify the EPSG reference against source metadata. */
             projected_crs: components["schemas"]["InputProjectedCrs"];
             terrain: components["schemas"]["InputTerrain"];
+            terrain_metadata?: components["schemas"]["InputTerrainMetadata"];
             vertical_datum: components["schemas"]["InputVerticalDatum"];
         };
         InputDummyWarning: {
@@ -428,6 +439,8 @@ export interface components {
             row_order: components["schemas"]["InputRowOrder"];
             rows: components["schemas"]["InputCount"];
         };
+        /** @enum {string} */
+        InputHorizontalReference: "epsg_geo_key" | "ign_lambert93_citation";
         InputIndex: number;
         InputInitialWater: {
             /** @description Cell depths in metres. */
@@ -488,6 +501,7 @@ export interface components {
         InputProjectedCrs: {
             epsg: components["schemas"]["InputEpsgCode"];
         };
+        InputRelativePath: string;
         /** @description A Manning coefficient with its provenance. */
         InputRoughness: {
             /** @description Finite, nonnegative Manning coefficient in seconds per cube root of metre. */
@@ -522,6 +536,7 @@ export interface components {
         };
         /** Format: date */
         InputSourceDate: string;
+        InputSourceUrl: string;
         /**
          * Study
          * @description A resolved v1 study. All settings needed for replay are explicit.
@@ -561,6 +576,30 @@ export interface components {
             source_date: components["schemas"]["InputSourceDate"];
             vertical_reference?: components["schemas"]["InputVerticalReference"];
         };
+        /** @description Declaration and source metadata retained with the resolved study. */
+        InputTerrainMetadata: {
+            /** @description Digest of the import artefact when one identifies this terrain. */
+            artefact_sha256?: components["schemas"]["InputSha256"];
+            bed: components["schemas"]["InputBedDeclaration"];
+            /** @description Provenance of each imported raster in the order supplied. */
+            provenance?: components["schemas"]["InputTerrainProvenance"][];
+        };
+        InputTerrainProvenance: {
+            archive_member?: components["schemas"]["InputRelativePath"];
+            attribution?: components["schemas"]["InputLabel"];
+            horizontal_reference: components["schemas"]["InputHorizontalReference"];
+            input_sha256: components["schemas"]["InputSha256"];
+            licence: components["schemas"]["InputLabel"];
+            licence_url?: components["schemas"]["InputSourceUrl"];
+            raster_sha256: components["schemas"]["InputSha256"];
+            source: components["schemas"]["InputLabel"];
+            source_date: components["schemas"]["InputSourceDate"];
+            source_url?: components["schemas"]["InputSourceUrl"];
+            transformations: components["schemas"]["InputTerrainTransformation"][];
+            vertical_reference?: components["schemas"]["InputVerticalReference"];
+        };
+        /** @enum {string} */
+        InputTerrainTransformation: "extract_zip_member" | "map_no_data_to_missing" | "mosaic_tiles" | "clip_to_extent" | "block_average";
         /** Format: date-time */
         InputTimestamp: string;
         /** UploadedTerrain */
@@ -603,6 +642,16 @@ export interface components {
         };
         /** @enum {string} */
         OutputAxisOrder: "easting_northing";
+        /** @description User declaration about the elevations supplied in the study. */
+        OutputBedDeclaration: {
+            /** @constant */
+            kind: "bathymetry";
+            source: components["schemas"]["OutputLabel"];
+        } | {
+            description: components["schemas"]["OutputLabel"];
+            /** @constant */
+            kind: "assumption";
+        };
         /**
          * BinaryField
          * Format: binary
@@ -785,6 +834,7 @@ export interface components {
             run_id: components["schemas"]["OutputRunId"];
             schema_version: components["schemas"]["OutputVersion1"];
             state: components["schemas"]["OutputRunState"];
+            terrain_metadata?: components["schemas"]["OutputTerrainMetadata"];
             timestamps: components["schemas"]["OutputRunTimestamps"];
             warnings: components["schemas"]["OutputLabel"][];
         };
@@ -825,6 +875,7 @@ export interface components {
         OutputSha256: string;
         /** Format: date */
         OutputSourceDate: string;
+        OutputSourceUrl: string;
         OutputStreamError: {
             message: string;
         };
@@ -851,14 +902,25 @@ export interface components {
             artefact_sha256: components["schemas"]["OutputSha256"];
             report: components["schemas"]["OutputTerrainReport"];
         };
+        /** @description Declaration and source metadata retained with the resolved study. */
+        OutputTerrainMetadata: {
+            /** @description Digest of the import artefact when one identifies this terrain. */
+            artefact_sha256?: components["schemas"]["OutputSha256"];
+            bed: components["schemas"]["OutputBedDeclaration"];
+            /** @description Provenance of each imported raster in the order supplied. */
+            provenance?: components["schemas"]["OutputTerrainProvenance"][];
+        };
         OutputTerrainProvenance: {
             archive_member?: components["schemas"]["OutputRelativePath"];
+            attribution?: components["schemas"]["OutputLabel"];
             horizontal_reference: components["schemas"]["OutputHorizontalReference"];
             input_sha256: components["schemas"]["OutputSha256"];
             licence: components["schemas"]["OutputLabel"];
+            licence_url?: components["schemas"]["OutputSourceUrl"];
             raster_sha256: components["schemas"]["OutputSha256"];
             source: components["schemas"]["OutputLabel"];
             source_date: components["schemas"]["OutputSourceDate"];
+            source_url?: components["schemas"]["OutputSourceUrl"];
             transformations: components["schemas"]["OutputTerrainTransformation"][];
             vertical_reference?: components["schemas"]["OutputVerticalReference"];
         };
@@ -879,7 +941,7 @@ export interface components {
             vertical_epsg: components["schemas"]["OutputCount"];
         };
         /** @enum {string} */
-        OutputTerrainTransformation: "extract_zip_member" | "map_no_data_to_missing";
+        OutputTerrainTransformation: "extract_zip_member" | "map_no_data_to_missing" | "mosaic_tiles" | "clip_to_extent" | "block_average";
         /** TerrainUpload */
         OutputTerrainUpload: {
             input_sha256: components["schemas"]["OutputSha256"];

@@ -181,6 +181,33 @@ impl Label {
 }
 
 text!(
+    SourceUrl,
+    json_schema!({
+        "type": "string", "minLength": 8, "maxLength": 2048,
+        "pattern": r"^https?://(?=[^/?#])[!-~]+(?![\s\S])"
+    })
+);
+
+impl SourceUrl {
+    /// Record the source URL without making a network request.
+    pub fn new(value: &str) -> Result<Self, ContractError> {
+        let authority_and_path = value
+            .strip_prefix("https://")
+            .or_else(|| value.strip_prefix("http://"));
+        if value.len() > 2048
+            || !value.bytes().all(|byte| byte.is_ascii_graphic())
+            || authority_and_path
+                .is_none_or(|rest| rest.is_empty() || rest.starts_with(['/', '?', '#']))
+        {
+            return Err(ContractError::new(
+                "expected an HTTP(S) source URL of at most 2048 ASCII characters",
+            ));
+        }
+        Ok(Self(value.to_owned()))
+    }
+}
+
+text!(
     Timestamp,
     json_schema!({
         "type": "string", "format": "date-time", "minLength": 20, "maxLength": 24,

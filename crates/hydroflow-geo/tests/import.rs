@@ -144,11 +144,17 @@ fn reports_corner_registration_provenance_and_gaps() {
     };
     assert!(
         imported
-            .into_domain(crs)
+            .into_domain(crs, bed_assumption())
             .unwrap_err()
             .to_string()
             .contains("missing cells")
     );
+}
+
+fn bed_assumption() -> hydroflow_model::study::BedDeclaration {
+    hydroflow_model::study::BedDeclaration::Assumption {
+        description: Label::new("Use the fixture elevations as the bed").unwrap(),
+    }
 }
 
 #[test]
@@ -160,7 +166,7 @@ fn preserves_point_registration_and_validates_study_crs() {
     let crs = |code| ProjectedCrs {
         epsg: EpsgCode::new(code).unwrap(),
     };
-    let domain = imported().into_domain(crs(2154)).unwrap();
+    let domain = imported().into_domain(crs(2154), bed_assumption()).unwrap();
     assert_eq!(
         domain.grid.pixel_registration,
         PixelRegistration::CellCentre
@@ -172,7 +178,12 @@ fn preserves_point_registration_and_validates_study_crs() {
         ),
         (100.0, 200.0)
     );
-    let error = imported().into_domain(crs(32631)).unwrap_err();
+    let metadata = domain.terrain_metadata.unwrap();
+    assert_eq!(metadata.bed, bed_assumption());
+    assert_eq!(metadata.provenance, [imported().report.provenance]);
+    let error = imported()
+        .into_domain(crs(32631), bed_assumption())
+        .unwrap_err();
     assert!(error.to_string().contains("study uses EPSG:32631"));
 }
 

@@ -70,6 +70,11 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
             "queued study model differs from the manifest",
         ));
     }
+    if study.domain.terrain_metadata != manifest.terrain_metadata {
+        return Err(Error::invalid(
+            "queued study terrain_metadata differs from the manifest",
+        ));
+    }
     if archive.study_sha256() != &manifest.resolved_study_sha256 {
         return Err(Error::invalid(
             "queued study hash differs from the manifest",
