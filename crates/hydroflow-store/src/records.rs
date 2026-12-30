@@ -74,7 +74,7 @@ pub(crate) fn series_rows(bytes: &[u8]) -> Result<&[u8]> {
         .ok_or_else(|| Error::invalid("series.csv has an invalid or missing header"))
 }
 
-fn decode_sample(line: &str) -> Result<SeriesSample> {
+pub(crate) fn decode_sample(line: &str) -> Result<SeriesSample> {
     let mut columns = line.split(',');
     let (Some(time), Some(name), Some(value), None) = (
         columns.next(),

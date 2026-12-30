@@ -1,8 +1,10 @@
 use std::{
     fs::{self, File},
-    io::{self, Read, Write},
+    io::{self, BufReader, Read, Write},
     path::{self, Path, PathBuf},
 };
+
+mod verified;
 
 use hydroflow_model::{
     contract::SafeUint,
@@ -308,7 +310,8 @@ impl RunArchive {
         Staging::check_published(&path)?;
         let manifest_path = path.join(MANIFEST);
         inventory::check_file_under(&path, &manifest_path)?;
-        let manifest: RunManifest = serde_json::from_slice(&fs::read(manifest_path)?)?;
+        let manifest: RunManifest =
+            serde_json::from_reader(BufReader::new(File::open(manifest_path)?))?;
         manifest.validate()?;
         if !manifest.state.is_terminal() {
             return Err(Error::invalid(
@@ -339,15 +342,7 @@ impl RunArchive {
             ));
         }
 
-        let study_path = path.join(STUDY);
-        inventory::check_file_under(&path, &study_path)?;
-        let study_bytes = fs::read(study_path)?;
-        if inventory::digest(&study_bytes) != manifest.resolved_study_sha256 {
-            return Err(Error::invalid(
-                "resolved study digest differs from the manifest",
-            ));
-        }
-        let study: Study = serde_json::from_slice(&study_bytes)?;
+        let study: Study = verified::deserialize_study(&path, &manifest)?;
         study.validate()?;
         if manifest.engine.threads.get() != study.threads() {
             return Err(Error::invalid(
@@ -371,8 +366,8 @@ impl RunArchive {
             study,
             fields,
         };
-        archive.read_events::<serde::de::IgnoredAny>()?;
-        archive.read_series()?;
+        archive.verify_events()?;
+        archive.visit_series(|_| Ok(()))?;
         Ok(archive)
     }
 
@@ -418,28 +413,8 @@ impl RunArchive {
     }
 
     fn read_artefact(&self, name: &str) -> Result<Vec<u8>> {
-        let artefacts = &self.manifest.artefacts;
-        let index = artefacts
-            .binary_search_by(|entry| entry.path.as_str().cmp(name))
-            .map_err(|_| Error::invalid(format!("unlisted archive artefact {name}")))?;
-        let path = self.path.join(name);
-        inventory::check_file_under(&self.path, &path)?;
-        let file = File::open(path)?;
-        let expected = &artefacts[index];
-        let size = expected.size_bytes.get();
-        let metadata = file.metadata()?;
-        if !metadata.is_file() || metadata.len() != size {
-            return Err(Error::invalid(format!(
-                "artefact integrity check failed for {name}"
-            )));
-        }
         let mut bytes = Vec::new();
-        file.take(size + 1).read_to_end(&mut bytes)?;
-        if bytes.len() as u64 != size || inventory::digest(&bytes) != expected.sha256 {
-            return Err(Error::invalid(format!(
-                "artefact integrity check failed for {name}"
-            )));
-        }
+        self.copy_artefact(&RelativePath::new(name)?, &mut bytes)?;
         Ok(bytes)
     }
 }
