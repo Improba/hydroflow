@@ -262,7 +262,7 @@ impl Resident {
         unsafe {
             perimeter
                 .as_ptr()
-                .copy_nonoverlapping(self.upload, perimeter.len())
+                .copy_to_nonoverlapping(self.upload, perimeter.len())
         };
         let bytes = size_of_val(perimeter);
         // SAFETY: All handles belong to the current context. The pinned copies

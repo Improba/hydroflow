@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 use super::ffi::{Library, load_api};
 
-enum ProgramTag {}
+pub(super) enum ProgramTag {}
 type ProgramHandle = *mut ProgramTag;
 type OutputSize = unsafe extern "C" fn(ProgramHandle, *mut usize) -> c_int;
 type OutputCopy = unsafe extern "C" fn(ProgramHandle, *mut c_char) -> c_int;
