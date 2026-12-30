@@ -342,6 +342,40 @@ First assess the accumulated phase error in the lower-degree portions
 against the observed shortfall. No new layout or timing trial follows
 from this result alone.
 
+#### Propagation along the return path
+
+Q12-L is a retrospective, two-day diagnostic of the Q12-P return
+failures. An exploratory calculation already suggested that a phase
+correction alone approximates the measured change in elevation. It
+leaves a larger residual in pressure. This motivates an independently
+checked calculation. The eight saved outcomes are already known.
+
+1. Reproduce the pinned Q12-P report and probe hashes. Work at the
+   13 cubic temporal frequencies. Find the matched quintic wavenumbers
+   using the discrete horizontal and time operators. Explain uniqueness
+   on the relevant branch. Keep the two launch branches, wall image,
+   probe filters and actual saved observation windows.
+2. Starting with the uniform cubic, change only the phase of the main
+   returning wave over the geometric enriched path. Use 20 m to D and
+   40 m to U for both placements. No fitting. Compare whole histories
+   against each measured signal and against the analytical reference.
+   Report residuals in reference units and relative to the observed
+   change. Check the zero-length and wrong-sign controls.
+3. Examine the phase-only prediction over every enriched length between
+   the probes, up to 28 m on departure and 56 m on return. Account for
+   between-sample variation. State what is numerical and what is proved.
+   Independent verification must check the frequency match and the
+   complex history reduction. Preserve any discrepancy. This approximation
+   cannot bound scattering or qualify or rule out a physical layout.
+   Stop before any layout optimisation or new U4 campaign.
+
+[The phase-only prediction](../science/path-results.md) tracks most of
+the change in returning elevation, with larger discrepancies in pressure.
+Its numerical length sweep remains above the original limits. Do not
+spend another shared-state trial on moving the same region. First
+investigate whether a lower-cost column can reduce the propagation
+error over the full journey. Retain the uniform quintic as a control.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
