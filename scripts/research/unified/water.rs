@@ -28,6 +28,8 @@ pub struct Sim {
     wold: Vec<f64>,
     count: usize,
     clock: f64,
+    /// Width added around detected cells, in metres. Three depths.
+    pub margin: f64,
 }
 
 fn mm(a: f64, b: f64) -> f64 {
@@ -62,6 +64,7 @@ impl Sim {
             wold: z(),
             count: 0,
             clock: 0.0,
+            margin: 30.0,
         }
     }
     pub fn fill(&mut self, b: impl Fn(f64, f64) -> f64, w: impl Fn(f64, f64) -> (f64, f64)) {
@@ -85,6 +88,14 @@ impl Sim {
         for c in 0..self.h.len() {
             self.m[2][c] = self.h[c] * self.wold[c];
         }
+    }
+    /// Pull one cell towards a target level, velocity and vertical velocity.
+    pub fn relax(&mut self, c: usize, keep: f64, [e, u, w]: [f64; 3]) {
+        let still = -self.b[c];
+        let v = [self.m[0][c] / self.h[c], self.m[2][c] / self.h[c]];
+        self.h[c] = keep * self.h[c] + (1.0 - keep) * (still + e);
+        self.m[0][c] = self.h[c] * (keep * v[0] + (1.0 - keep) * u);
+        self.m[2][c] = self.h[c] * (keep * v[1] + (1.0 - keep) * w);
     }
     pub fn volume(&self) -> f64 {
         self.h.iter().sum::<f64>() * self.dx * self.dx
@@ -165,7 +176,7 @@ impl Sim {
                 self.wold = w;
                 self.clock = 0.0;
                 // Grow by three depths so that waves stay inside until the next choice.
-                let reach = (30.0 / self.dx).ceil() as usize;
+                let reach = (self.margin / self.dx).ceil() as usize;
                 let mut row = vec![false; nx * ny];
                 for j in 0..ny {
                     let mut last = None;

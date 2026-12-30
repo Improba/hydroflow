@@ -15,12 +15,13 @@
 //! elapsed time <= 50 %.
 //!
 //! rustc --edition 2024 -O -C target-cpu=native main.rs -o unified
-//! unified CASE LEVEL OUT      CASE: disp:<kH> | rest | flat | bar | shoal
+//! unified CASE LEVEL OUT      CASE: disp:<kH> | rest | flat | bar | shoal | flume:<H>
 //!                             LEVEL: sw | full | adapt:<tol> | box:<x0>:<x1>
 use std::{env, fs, io::Write, time::Instant};
 const G: f64 = 9.81;
 const DRY: f64 = 1e-3;
 
+mod flume;
 mod solve;
 mod water;
 use water::{Level, Sim};
@@ -40,6 +41,9 @@ fn main() {
         ["box", x0, x1] => Level::Box(x0.parse().unwrap(), x1.parse().unwrap()),
         _ => panic!("level"),
     };
+    if let Some(height) = case.strip_prefix("flume:") {
+        return run_flume(&flume::dingemans(height.parse().unwrap()), level, out);
+    }
     let scale: f64 = env::var("DX").ok().map_or(0.0, |v| v.parse().unwrap());
     let or = |d: f64| if scale > 0.0 { scale } else { d };
     let depth = 10.0;
@@ -143,5 +147,31 @@ fn main() {
         iters as f64 / (2 * steps) as f64,
         (sim.volume() - v0) / v0,
         sim.max_speed()
+    );
+}
+
+fn run_flume(f: &flume::Flume, level: Level, out: &str) {
+    let dx = env::var("DX").ok().map_or(0.05, |v| v.parse().unwrap());
+    let mut s = f.sim(dx, level);
+    let steps = (100.0 / (0.3 * dx / (G * f.depth).sqrt())).ceil() as usize;
+    let dt = 100.0 / steps as f64;
+    let mut o = std::io::BufWriter::new(fs::File::create(format!("{out}.csv")).unwrap());
+    let (mut share, t0) = (0.0, Instant::now());
+    for n in 0..=steps {
+        write!(o, "{}", n as f64 * dt).unwrap();
+        for x in f.gauges {
+            write!(o, ",{:.9e}", s.eta_at(x - f.ends.0, 0.0)).unwrap();
+        }
+        writeln!(o).unwrap();
+        if n < steps {
+            s.step(dt);
+            f.force(&mut s, (n + 1) as f64 * dt, dt);
+            share += s.share();
+        }
+    }
+    println!(
+        "flume steps={steps} time_s={:.3} enriched_share={:.4}",
+        t0.elapsed().as_secs_f64(),
+        share / steps as f64
     );
 }
