@@ -275,7 +275,10 @@ fn empty_payload_keeps_the_clock_and_selected_callbacks() {
         [1.0, 2.5]
     );
     assert_eq!(field_bytes(&dense), 2 * initial_bytes);
-    assert_eq!(field_bytes(&observed), 0);
+    // No transport launches on a dry grid. The first selected state
+    // needs a dense read, then each clock tick reuses its exact values.
+    assert_eq!(observed.stats["launch_count"], 0);
+    assert_eq!(field_bytes(&observed), initial_bytes);
 }
 
 /// Run with `cargo test --release --features cuda --test observation fully_wet_timing -- --ignored --nocapture`.

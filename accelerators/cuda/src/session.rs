@@ -31,6 +31,8 @@ pub struct Session<'a> {
     dy: f64,
     ready: bool,
     finished: bool,
+    compact: bool,
+    observed: bool,
     rows: Vec<[f64; 4]>,
     h: Vec<f64>,
     qx: Vec<f64>,
@@ -92,6 +94,8 @@ impl<'a> Session<'a> {
             dy: study.dy,
             ready: true,
             finished: false,
+            compact,
+            observed: false,
             rows,
             h: vec![0.0; cells],
             qx: vec![0.0; cells],
@@ -161,14 +165,19 @@ impl<'a> Session<'a> {
             };
             let balance = self.perimeter.balance();
             let proceed = if on_save(self.step, self.time) {
-                if let Some(len) = self.device.read(&mut self.rows)? {
-                    unpack(&self.rows[..len], &mut self.h, &mut self.qx, &mut self.qy)?;
-                } else {
-                    for (i, &[h, x, y, _]) in self.rows.iter().enumerate() {
-                        self.h[i] = h;
-                        self.qx[i] = x;
-                        self.qy[i] = y;
+                // An all-dry interval can advance its clock without launching
+                // transport. Reuse an already observed state in this case.
+                if !self.observed {
+                    if let Some(len) = self.device.read(&mut self.rows)? {
+                        unpack(&self.rows[..len], &mut self.h, &mut self.qx, &mut self.qy)?;
+                    } else {
+                        for (i, &[h, x, y, _]) in self.rows.iter().enumerate() {
+                            self.h[i] = h;
+                            self.qx[i] = x;
+                            self.qy[i] = y;
+                        }
                     }
+                    self.observed = self.compact;
                 }
                 observer(self.step, self.time, &self.h, &self.qx, &self.qy, balance)?
             } else {
@@ -201,6 +210,7 @@ impl<'a> Session<'a> {
             if !cx.is_finite() || !cy.is_finite() || cx <= 0.0 || cy <= 0.0 {
                 return Err("unrepresentable transport step ratios".into());
             }
+            self.observed = false;
             self.velocities = self.device.step(self.perimeter.fluxes(), dt, cx, cy)?;
         }
         self.perimeter.accept(dt)?;
