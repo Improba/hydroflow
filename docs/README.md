@@ -11,7 +11,7 @@
 | Command line user | [Run and compare the lake example](guides/cli.md) and [run campaigns](guides/campaigns.md) |
 | Designer | [Principles](design/principles.md), [workflows](design/journeys.md) and [mockups](design/mockups/README.md) |
 | Scientist | [Verification](testing.md), [product principles](PRODUCT.md#2-product-principles) and [model limits](science/limits.md) |
-| Browser user | [Open the Studio](guides/run-list.md) and [local service](contracts/studio.md) |
+| Browser user | [Open the Studio](guides/run-list.md), [compare two local studies](guides/examples/local-studies.md) and [run the local service](contracts/studio.md) |
 | API user | [Local HTTP workflow](contracts/http.md) and [OpenAPI document](contracts/openapi.json) |
 | Agent developer | [Local MCP tools](contracts/mcp.md) and [client replay](../validation/reports/gates/d0/mcp/README.md) |
 | Contributor | [Contributor guide](../AGENTS.md), [conventions](plans/conventions.md) and [architecture decisions](#architecture-decisions) |

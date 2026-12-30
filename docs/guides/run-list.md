@@ -9,6 +9,8 @@ The server accepts connections from this computer only. Stop it with Ctrl+C.
 
 ## Open or create a study
 
+For the bridge and the Reyran, follow the [local exercise guide](examples/local-studies.md).
+
 - Open **Fictional dam-break wave** to see a synthetic valley and the initial water release.
   The terrain and location are for practice. The home illustrations are decorative.
 - **Start from terrain** opens an empty map. Import a local grid or select
