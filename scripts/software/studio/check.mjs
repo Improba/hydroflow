@@ -277,7 +277,10 @@ try {
   try {
     const preparation = await replayPreparation({ browser, base, checkCatalogue, evidence, local, root })
     await writeFile(join(evidence, 'preparation.json'), JSON.stringify({ revision, ...preparation }, null, 2) + '\n')
-    await replayComparison({ browser, base, checkCatalogue, evidence, local, revision, root, study, target })
+    await replayComparison({
+      browser, base, checkCatalogue, evidence, local, revision, root, study, target,
+      unconvergedId: preparation.runs.unconverged.id,
+    })
   } finally {
     await browser.close()
   }

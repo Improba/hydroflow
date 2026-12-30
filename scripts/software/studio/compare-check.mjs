@@ -3,29 +3,16 @@ import { spawnSync } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
-  archivedField, button, cli, copyAndRun, makeComparisonFixtures, postResponse, probes,
+  archivedField, button, cli, copyAndRun, makeComparisonFixtures, openComparison, probes, selectRuns,
 } from './compare-fixtures.mjs'
 import { checkExports } from './compare-exports.mjs'
+import { checkAdditionalStates } from './compare-states.mjs'
 import { checkSharedFrames, clickMapCell, mapPane, probePanel, probePicker, timeline } from './compare-maps.mjs'
 import { sha } from './read-export.mjs'
 
 const diffPlot = page => page.getByTestId('comparison-probe-difference')
 const summary = page => page.getByTestId('comparison-summary')
 const peakDifference = page => page.getByTestId('comparison-peak-depth-difference')
-
-async function selectRuns(page, left, right) {
-  await page.getByLabel('Run A', { exact: true }).selectOption(left.id)
-  await page.getByLabel('Run B', { exact: true }).selectOption(right.id)
-}
-
-async function openComparison(page, left, right) {
-  await selectRuns(page, left, right)
-  const compared = postResponse(page, '/api/v1/compare')
-  await button(page, 'Compare runs').click()
-  const response = await compared
-  assert.deepEqual(response.request().postDataJSON(), { left_run_id: left.id, right_run_id: right.id })
-  return response
-}
 
 async function checkAssumptions(page, left, right, capture) {
   const assumptions = page.getByTestId('assumption-differences')
@@ -293,28 +280,30 @@ export async function replayComparison(env) {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1, serviceWorkers: 'block', locale: 'en-GB',
   })
-  page.setDefaultTimeout(12000)
   const proof = { revision, chrome: browser.version(), renderer: 'canvas', screenshots: {}, blocked: [], errors: [] }
-  page.on('pageerror', error => proof.errors.push(error.message))
-  await page.route('**/*', route => {
-    const target = new URL(route.request().url())
-    if (target.origin === base) return route.continue()
-    proof.blocked.push(target.origin)
-    return route.abort()
-  })
-  async function screenshot(name) {
+  async function guard(target) {
+    target.setDefaultTimeout(12000)
+    target.on('pageerror', error => proof.errors.push(error.message))
+    await target.route('**/*', route => {
+      const url = new URL(route.request().url())
+      if (url.origin === base) return route.continue()
+      proof.blocked.push(url.origin)
+      return route.abort()
+    })
+  }
+  async function screenshot(name, target = page) {
     const file = 'compare-' + name + '.png'
-    const bytes = await page.screenshot({ path: join(evidence, file), fullPage: true, animations: 'disabled' })
-    proof.screenshots[file] = { sha256: sha(bytes), route: new URL(page.url()).hash }
+    const bytes = await target.screenshot({ path: join(evidence, file), fullPage: true, animations: 'disabled' })
+    proof.screenshots[file] = { sha256: sha(bytes), route: new URL(target.url()).hash, viewport: target.viewportSize() }
   }
-  async function capture(name) {
-    checkCatalogue(await page.locator('main').getAttribute('data-catalogue'))
-    // A copy or export dialog can obscure the map, but the background must still be ready.
-    for (const map of await page.locator('.studio-map').all()) {
-      await map.and(page.locator('[data-painted="true"]')).waitFor()
+  async function capture(name, target = page) {
+    checkCatalogue(await target.locator('main').getAttribute('data-catalogue'))
+    for (const map of await target.locator('.studio-map').all()) {
+      await map.and(target.locator('[data-painted="true"]')).waitFor()
     }
-    await screenshot(name)
+    await screenshot(name, target)
   }
+  await guard(page)
   try {
     const fixtures = await makeComparisonFixtures(env)
     const { left, unknown, partial, original } = fixtures
@@ -338,6 +327,8 @@ export async function replayComparison(env) {
     proof.peakDifference = await checkPeakDifference(page, left, right, capture)
     proof.exclusions = await checkExclusions(page, left, capture)
     proof.refusals = await checkRefusals(env, page, left, fixtures, capture)
+    proof.coverage = {}
+    await checkAdditionalStates(env, { page, guard, capture }, left, right, proof.coverage)
     proof.exports = await checkExports(env, page, capture, right)
     proof.partialExport = await checkExports(env, page, capture, partial, { seriesOnly: true })
     assert.deepEqual(proof.errors, [])

@@ -23,6 +23,20 @@ export function postResponse(page, path) {
     new URL(response.url()).pathname === path)
 }
 
+export async function selectRuns(page, left, right) {
+  await page.getByLabel('Run A', { exact: true }).selectOption(left.id)
+  await page.getByLabel('Run B', { exact: true }).selectOption(right.id)
+}
+
+export async function openComparison(page, left, right) {
+  await selectRuns(page, left, right)
+  const compared = postResponse(page, '/api/v1/compare')
+  await button(page, 'Compare runs').click()
+  const response = await compared
+  assert.deepEqual(response.request().postDataJSON(), { left_run_id: left.id, right_run_id: right.id })
+  return response
+}
+
 function baseline(example) {
   const study = structuredClone(example)
   study.name = 'Variant A: fictional valley baseline'
@@ -58,7 +72,7 @@ function variantOf(study) {
   return variant
 }
 
-async function archive(env, id, quality) {
+export async function archive(env, id, quality) {
   const { local, root } = env
   await (await local('/api/v1/runs/' + id + '/events')).text()
   const record = await (await local(runPath(id))).json()
@@ -73,7 +87,7 @@ async function archive(env, id, quality) {
   return { id, path, ...record }
 }
 
-async function launch(env, study, quality) {
+export async function launch(env, study, quality) {
   const { run_id: id } = await (await post(env.local, '/api/v1/runs', study)).json()
   return archive(env, id, quality)
 }
