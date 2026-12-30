@@ -1,0 +1,46 @@
+{
+  "browser": "159.0.8154.107",
+  "receipt": {
+    "label": "Depth-averaged hydraulic model (research). Review limitations and validation evidence before use.",
+    "resolved_study_sha256": "f64be2ca551a0406d4ab0b0ba19e88427f5f25aa920d612488da3f4f7e3accc7",
+    "run_id": "run-18f5ec3de987fc33-1f1781-0"
+  },
+  "estimate": {
+    "assumptions": [
+      "Fresh run to completion. The initial and final frames are included. Actual costs may fall outside these scenarios.",
+      "Output counts Zarr field files only: exact metadata, binary64 payload before compression, then minimal gzip framing or uncompressed 16 KiB blocks. Compare manifest.resources.field_bytes.",
+      "Runtime includes small-study launch and publication overhead. Memory models peak worker RSS. Host, build, storage and output cadence affect both.",
+      "Calibration and formulas: docs/contracts/study-estimate.md. No solver steps or hardware probes are run by estimate.",
+      "Use initial interior CFL speeds at half, unchanged and double magnitude, clipping to output times and the 100000-step solver cap. Boundary forcing, signal knots and later wetting can change the step count.",
+      "Use the neighboring measured D1 thread counts for dense wet integration. The slower scenario adds archive work at the synthetic reference rate. Different hardware, flow or a deadline can change the outcome."
+    ],
+    "cells": 360,
+    "chunks": 63,
+    "frames": 21,
+    "metadata_bytes": 3110,
+    "model": "swe_2d",
+    "output_bytes": {
+      "high": 185999,
+      "low": 4370
+    },
+    "peak_memory_bytes": {
+      "high": 6716800,
+      "low": 6511520
+    },
+    "raw_field_bytes": 181440,
+    "reference_exceeds_step_budget": false,
+    "reference_steps": 60,
+    "requested_threads": 1,
+    "resolved_study_sha256": "f64be2ca551a0406d4ab0b0ba19e88427f5f25aa920d612488da3f4f7e3accc7",
+    "runtime_limit_ms": null,
+    "runtime_s": {
+      "high": 0.5109213709763857,
+      "low": 0.059937306605677386
+    },
+    "steps": {
+      "high": 100,
+      "low": 40
+    }
+  },
+  "errors": []
+}

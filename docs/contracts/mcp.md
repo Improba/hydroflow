@@ -94,6 +94,11 @@ Read the [diagnostics](diagnostics.md) in the terminal manifest and check the
 [quality label](http.md#events-and-binary-results) before interpreting or
 sharing any result.
 
+Hydraulic progress reports `step` and `total_steps` in simulated seconds.
+Use `manifest.diagnostics.step_count` for the number of accepted integration
+steps. A [paired example](../../validation/reports/gates/d2/agent/README.md)
+shows both counters.
+
 ## Size and retrieval
 
 Tools return structured JSON and a text representation. A tool error

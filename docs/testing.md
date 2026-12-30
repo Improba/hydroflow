@@ -416,8 +416,10 @@ for phase evidence.
 
 The hydraulic check launches fresh studies through CLI, HTTP and MCP
 at 1, 2 and 8 workers. It checks wetting, recorded worker counts, field
-bytes and diagnostic values. A separate discovery check compares the
-model list and embedded sheet, limits, matrix and report with local sources.
+bytes and diagnostic values. The discovery check compares the
+model list, CLI and HTTP documents and the corresponding MCP references
+and digests with local sources. The [agent and Studio trial](../validation/reports/gates/d2/agent/README.md)
+checks reviewed execution, response sizes and field bytes in separate archives.
 These checks cover interface parity. Scientific accuracy is assessed separately.
 
 The [study checks](../crates/hydroflow-server/tests/study_parity.py)
