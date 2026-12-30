@@ -497,7 +497,7 @@ cheapest qualifying uniform control. Keep any transition out of this test.
 
 ### Cost of the far request
 
-Q12-E is a two-day numerical test on the unchanged Q12-S launch.
+[Q12-E](../science/distant-cost.md) is a two-day numerical test on the unchanged Q12-S launch.
 
 1. Before looking at numerical results, freeze one grid, step, point
    observation rule, independent discrete solution and controls. Keep the
