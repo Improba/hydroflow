@@ -89,6 +89,26 @@ cannot identify both factors.
   paddles. Incidental reflection supplies no prescribed rigid-wall
   packet return. The 32 s repeat describes the forcing sequence.
 
+## What the archive establishes
+
+Rebuild the [inventory](../../validation/reports/research/flowave-inventory.json)
+using the [offline inspection steps](../data/sources.md#10-flowave-wave-elevations-and-bottom-loads).
+Compare the result with `cmp`. The report records file sizes and digests,
+instrument fields and units, and sample counts against nominal values.
+Condition labels follow the experiment design. The two nominally quiet
+runs are controls, with no waves and zero drive.
+
+| Captures | Runs | Surface rows | Force rows | Velocity rows |
+|---|---:|---:|---:|---:|
+| 80 s, waves with or without current, except ETG0001 | 61 | 10,237 | 20,480 | 8,000 |
+| 80 s, ETG0001 | 1 | 10,237 | 40,960 | 8,000 |
+| 300 s, current only or quiet | 12 | 38,397 | 76,800 | 30,000 |
+
+All 74 runs have three measurement tables. The surface counts differ
+from duration times nominal rate by three rows throughout. Set aside
+ETG0001. Its force count is twice the nominal value. Neither a doubled
+sampling rate nor a duplicated record can be inferred from that fact.
+
 ## Remaining requirements
 
 [Sections 2 to 4 of the methods](https://www.mdpi.com/2306-5729/6/10/103)
@@ -123,7 +143,7 @@ uncertainty bounds, observability checks and numerical decision limits.
 Abstain wherever the necessary evidence is missing. Never select a
 polarity, gain, delay or window from agreement with the target loads.
 
-### Synthetic check
+## Synthetic check
 
 The [plate check](../../scripts/research/check_plate.py) uses the nominal
 long edge as its first axis. It integrates a complex travelling wave in
