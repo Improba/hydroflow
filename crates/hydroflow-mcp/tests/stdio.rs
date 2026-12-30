@@ -3,12 +3,15 @@ use serde_json::{Value, json};
 use std::{
     fs,
     io::{BufRead, BufReader, Write},
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::mpsc,
     thread,
     time::Duration,
 };
+
+#[path = "stdio/activity.rs"]
+mod activity;
 
 #[path = "support/plans.rs"]
 mod plans;
@@ -24,9 +27,20 @@ impl Session {
         let root =
             std::env::temp_dir().join(format!("hydroflow-mcp-{test}-{}", std::process::id()));
         fs::create_dir(&root).unwrap();
+        let (child, replies) = Self::connect(&root);
+        let mut session = Self {
+            child,
+            replies,
+            root,
+        };
+        session.initialize();
+        session
+    }
+
+    fn connect(root: &Path) -> (Child, mpsc::Receiver<Value>) {
         let mut child = Command::new(env!("CARGO_BIN_EXE_hydroflow-mcp"))
             .arg("--root")
-            .arg(&root)
+            .arg(root)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
@@ -41,12 +55,11 @@ impl Session {
                 }
             }
         });
-        let mut session = Self {
-            child,
-            replies,
-            root,
-        };
-        let handshake = session.request(
+        (child, replies)
+    }
+
+    fn initialize(&mut self) {
+        let handshake = self.request(
             &json!({
                 "jsonrpc":"2.0","id":1,"method":"initialize",
                 "params":{"protocolVersion":"2025-11-25","capabilities":{},
@@ -55,8 +68,7 @@ impl Session {
             .to_string(),
         );
         assert_eq!(handshake["result"]["protocolVersion"], "2025-11-25");
-        session.send(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#);
-        session
+        self.send(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#);
     }
 
     fn send(&mut self, raw: &str) {

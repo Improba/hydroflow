@@ -291,7 +291,7 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 | F-MCP-004 | Keep responses bounded to summaries, probe series, and file references. Exclude full fields from the conversation. | delivered | D2 | MCP | [Paired Studio and agent runs](../validation/reports/gates/d2/agent/README.md) and [response limits](../crates/hydroflow-mcp/src/limits.rs) | [MCP contract](contracts/mcp.md) |
 | F-MCP-005 | Inspect the execution plan, requested resources, and altered assumptions before any costly run or persistent change. | delivered | D2 | MCP | [Paired Studio and agent runs](../validation/reports/gates/d2/agent/README.md) and [response limits](../crates/hydroflow-mcp/src/limits.rs) | [MCP contract](contracts/mcp.md) |
 | F-MCP-006 | Use MCP remotely with authentication and study-level permissions. | under consideration | unscheduled | MCP |  |  |
-| F-MCP-007 | Retrieve a log of an agent's actions on a study. | planned | D6 | MCP, Interface |  |  |
+| F-MCP-007 | Retrieve a log of an agent's actions on a study. | in progress | D6 | MCP, Interface | [Replay](../validation/reports/gates/d6/activity.md) | [Local activity](contracts/study-activity.md). Studio pending |
 | F-MCP-008 | Give an agent unrestricted access to the filesystem, secrets, or a terminal. | excluded | none |  |  | Section 5 |
 
 ### 4.11. Traceability and quality
@@ -375,7 +375,7 @@ The [R0 closeout](plans/archive/r0.md#13-closeout) records planning choices, evi
 | Q4 | Use React, TypeScript and Vite, Giro3D as the first candidate for Plan and optional Relief, and uPlot for curves. | F-STU-002 to F-STU-010 | [D2 trials and limits](plans/d2.md#4-selected-parameters-and-sizing) |
 | Q5 | Use Zarr v3 with unsharded gzip chunks per variable and external hashes. | F-CMP-004, F-API-003 | [Field format](architecture/adr/format-champs.md), verify in D0 |
 | Q6 | Measure scaling now. Keep the backend reversible after the rejected shared-state trial. D3 starts with a local zoom trial. Complete Studio last and release only qualified features. | Areas 4.2 to 4.5 and 4.12 | [T10 and V13](plans/decisions.md), 30 December 2026 |
-| Q7 | Keep the uniform baseline. Test the cost and validity of a fixed horizontal zoom separately from variable vertical detail. | F-2D-006, F-2D-007 | D3 opening trial, earlier if the demonstrator proves infeasible. A general adaptive mesh remains unscheduled |
+| Q7 | Keep the uniform baseline. Test the cost and validity of a fixed horizontal zoom separately from variable vertical detail. | F-2D-006, F-2D-007 | [Both placements missed the cost target](architecture/adr/fixed-zoom.md). A general adaptive mesh remains unscheduled |
 | Q8 | Evaluate GPU acceleration libraries and precision in a bounded trial. The [R0 GPU trial](architecture/adr/calcul-gpu.md) informs the candidate selection. | F-EXE-009 | Decide at D5 entry |
 | Q9 | Trial on a real cluster. The default is evidence from a local scheduler, with a real cluster subject to the project owner's decision. | F-EXE-007 | No deadline |
 | Q10 | Operating systems supported by the desktop application and installer signing. | F-DIS-003, F-DIS-004 | [Qualification targets and unsigned packages](plans/d6.md#3-entry-requirements-and-open-parameters) |

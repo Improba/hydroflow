@@ -63,6 +63,22 @@ fn returns_exact_summary_bytes_for_local_verified_runs() {
     let error = session.call("study_summary", &arguments);
     assert!(error["result"].get("structuredContent").is_none());
     assert!(!plans::assert_tool_error(error).is_empty());
+
+    let duplicates = json!({"run_ids": [&first, &first]}).to_string();
+    plans::assert_tool_error(session.call("study_summary", &duplicates));
+
+    // Two runs of the same study produce only one record per tool call.
+    let digest = hydroflow_app::resolved_study_sha256(&study).unwrap();
+    let page = plans::structured(session.call(
+        "study_activity",
+        &json!({"study_sha256":digest}).to_string(),
+    ));
+    let entries = page["entries"].as_array().unwrap();
+    assert_eq!(entries.len(), 3);
+    for (entry, expected) in entries.iter().zip(["ok", "ok", "error"]) {
+        assert_eq!(entry["tool"], "study_summary");
+        assert_eq!(entry["outcome"], expected);
+    }
 }
 
 #[test]

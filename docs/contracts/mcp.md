@@ -24,7 +24,8 @@ carries protocol messages only. Reconnect with the same root to inspect run reco
 
 Use `tools/list` to discover the current input and output schemas. MCP shares
 operation names and validation rules with the [local API](http.md).
-The `estimate` schema omits field descriptions already available in `validate` to keep discovery within the response budget.
+The `estimate` and `launch` schemas omit study field descriptions already
+available in `validate` to keep discovery within the response budget.
 Arguments are JSON objects. For `validate` and `estimate`, pass the fields of
 a study directly. Duplicate keys, floating-point tokens for integer fields and
 a null `state` are invalid.
@@ -50,6 +51,7 @@ a null `state` are invalid.
 | `compare` | `left_run_id` and `right_run_id` | Aggregated differences on matching quantities and both quality labels |
 | `list` | `{}` or one `state` | Run summaries with quality, optionally filtered |
 | `campaign_result` | `campaign_id` | [Campaign report](campaign.md#report) with ordered run summaries and archive references |
+| `study_activity` | `study_sha256` and optional `cursor` | Page of [recorded study activity](study-activity.md) |
 
 To prepare a variant, keep a local copy of the baseline study, use the
 `variant` receipt to verify the new name and starting digest, then edit the

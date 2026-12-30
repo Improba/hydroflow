@@ -139,7 +139,14 @@ fn http_mcp_discovery_and_oversized_errors_fit_the_wire_budget() {
     let discovery = rpc(&server, r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#).json(200);
     plans::assert_response_size(&discovery);
     let tools = discovery["result"]["tools"].as_array().unwrap();
-    for name in ["validate", "plan", "launch", "cancel", "document"] {
+    for name in [
+        "validate",
+        "plan",
+        "launch",
+        "cancel",
+        "document",
+        "study_activity",
+    ] {
         assert!(tools.iter().any(|tool| tool["name"] == name), "{name}");
     }
     plans::assert_oversized_error(|name, args| invoke(&server, name, args).json(200));
@@ -196,30 +203,121 @@ fn terrain_uploads_can_continue_across_http_transports() {
 fn mcp_reads_the_campaign_report_through_the_shared_http_host() {
     let root = TestRoot::new();
     let server = root.start();
-    let input = json!({
-        "campaign": r#"{"schema_version":1,"max_parallel":1,"runs":[{"id":"base","study":"base.json"}]}"#,
-        "studies": {"base.json": STUDY}
-    });
+    let campaign = format!(
+        "{}{}",
+        " ".repeat(40 * 1024),
+        json!({
+            "schema_version":1, "max_parallel":1, "runs":[
+                {"id":"base", "study":"base.json"}, {"id":"replica", "study":"base.json"}
+            ]
+        })
+    );
+    let input = json!({"campaign":campaign, "studies":{"base.json":STUDY}});
     let launched = planned(&server, "campaign_launch", &input);
     let id = launched["campaign_id"].as_str().unwrap();
     let args = json!({"campaign_id":id}).to_string();
     let deadline = std::time::Instant::now() + TIMEOUT;
+    let mut polls = 0;
     loop {
         let reply = invoke(&server, "campaign_result", &args).json(200);
+        polls += 1;
         let report = &reply["result"]["structuredContent"];
-        match report["runs"][0]["state"].as_str() {
-            Some("queued" | "running") => {
-                assert!(std::time::Instant::now() < deadline, "{report}");
-                thread::sleep(Duration::from_millis(10));
-            }
-            Some("completed") => {
-                assert_eq!(
-                    report,
-                    &server.get(&format!("/api/v1/campaigns/{id}")).json(200)
-                );
-                break;
-            }
-            _ => panic!("unexpected campaign report: {reply}"),
+        let runs = report["runs"].as_array().unwrap();
+        assert_eq!(runs.len(), 2);
+        if runs.iter().all(|run| run["state"] == "completed") {
+            assert_eq!(
+                report,
+                &server.get(&format!("/api/v1/campaigns/{id}")).json(200)
+            );
+            break;
         }
+        assert!(
+            runs.iter().all(|run| matches!(
+                run["state"].as_str(),
+                Some("queued" | "running" | "completed")
+            )),
+            "unexpected campaign report: {reply}"
+        );
+        assert!(std::time::Instant::now() < deadline, "{report}");
+        thread::sleep(Duration::from_millis(10));
     }
+    let validated = server.post(VALIDATE, STUDY).json(200);
+    let filter = json!({"study_sha256":validated["resolved_study_sha256"]});
+    let page = plans::structured(invoke(&server, "study_activity", &filter.to_string()).json(200));
+    assert_eq!(page["entries"][0]["tool"], "plan");
+    assert_eq!(page["entries"][0]["planned_tool"], "campaign_launch");
+    assert_eq!(page["entries"][1]["tool"], "campaign_launch");
+    let entries = page["entries"].as_array().unwrap();
+    assert_eq!(entries.len(), (2 + polls).min(64));
+    assert!(
+        entries[2..]
+            .iter()
+            .all(|entry| entry["tool"] == "campaign_result")
+    );
+
+    use std::os::unix::fs::PermissionsExt;
+    let inventory = root.0.join(".campaigns").join(id).join("inputs.json");
+    let permissions = fs::metadata(&inventory).unwrap().permissions();
+    fs::set_permissions(&inventory, fs::Permissions::from_mode(0o000)).unwrap();
+    // A privileged test process can read mode-000 files. The app unit test
+    // supplies PermissionDenied directly on hosts where this control cannot.
+    if let Err(why) = fs::File::open(&inventory) {
+        assert_eq!(why.kind(), io::ErrorKind::PermissionDenied);
+        assert_eq!(server.get(&format!("/api/v1/campaigns/{id}")).status, 200);
+        let error = plans::assert_tool_error(invoke(&server, "campaign_result", &args).json(200));
+        assert!(error.contains("Study activity could not be recorded"));
+        let readback =
+            plans::structured(invoke(&server, "study_activity", &filter.to_string()).json(200));
+        assert_eq!(readback, page);
+    }
+    fs::set_permissions(&inventory, permissions).unwrap();
+}
+
+#[test]
+fn http_mcp_activity_links_run_calls_to_both_studies_after_restart() {
+    let root = TestRoot::new();
+    let server = root.start();
+    let study_b = STUDY.replace("Dummy study", "Other study");
+    assert_ne!(study_b, STUDY);
+    let run_a = planned(&server, "launch", &serde_json::from_str(STUDY).unwrap());
+    let run_b = server.post(RUNS, &study_b).json(202);
+    for run in [&run_a, &run_b] {
+        let id = run["run_id"].as_str().unwrap();
+        assert_eq!(server.get(&format!("{RUNS}/{id}/events")).status, 200);
+    }
+    let compare = json!({"left_run_id":run_a["run_id"], "right_run_id":run_b["run_id"]});
+    plans::structured(invoke(&server, "compare", &compare.to_string()).json(200));
+    let inspect = json!({"run_id":run_a["run_id"]});
+    plans::structured(invoke(&server, "inspect", &inspect.to_string()).json(200));
+    plans::assert_tool_error(invoke(&server, "cancel", &inspect.to_string()).json(200));
+    drop(server);
+    let server = root.start();
+    let read = |run: &Value| {
+        let request = json!({"study_sha256":run["resolved_study_sha256"]});
+        plans::structured(invoke(&server, "study_activity", &request.to_string()).json(200))
+    };
+    let outcomes = |page: Value| {
+        page["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|record| json!([record["tool"], record["outcome"]]))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        outcomes(read(&run_a)),
+        [
+            json!(["plan", "ok"]),
+            json!(["launch", "ok"]),
+            json!(["compare", "ok"]),
+            json!(["inspect", "ok"]),
+            json!(["cancel", "error"])
+        ]
+    );
+    assert_eq!(outcomes(read(&run_b)), [json!(["compare", "ok"])]);
+    let id = run_a["run_id"].as_str().unwrap();
+    assert_eq!(
+        server.get(&format!("{RUNS}/{id}")).json(200)["manifest"]["state"],
+        "completed"
+    );
 }

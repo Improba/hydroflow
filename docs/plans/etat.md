@@ -47,7 +47,7 @@ Defer Studio changes, new screen trials and the alpha gate under T10.
 
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
-| D3-0 | Freeze and test a fixed fourfold horizontal zoom | D5 review | pending | |
+| D3-0 | Freeze and test a fixed fourfold horizontal zoom | D5 review | complete | [#99](https://github.com/Improba/hydroflow/pull/99), [cost target missed](../architecture/adr/fixed-zoom.md) |
 | D3-1 | Specify one reach and a frontal interface | D3-0 decision | pending | |
 | D3-2 | Freeze independent cases, admissibility and benefit tests | D3-1 | pending | |
 | D3-3 | Check shared flux and unchanged D1 results | D3-2 | pending | |
@@ -57,7 +57,7 @@ Defer Studio changes, new screen trials and the alpha gate under T10.
 | D3-7 | Review technical evidence and compare full costs | D3-6 | pending | |
 | D6-2 | Trial user-level packaging and service lifetime | D5 review | in progress | `feat/lot/package-probe` |
 | D6-4 | Produce a study summary with traceable sources | D6 technical entry | complete | [#100](https://github.com/Improba/hydroflow/pull/100), [CLI and MCP](../../validation/reports/gates/d6/summary.md). Studio pending |
-| D6-5 | Record study-scoped agent activity | D6 technical entry | pending | |
+| D6-5 | Record study-scoped agent activity | D6 technical entry | complete | [#101](https://github.com/Improba/hydroflow/pull/101), [local MCP activity](../../validation/reports/gates/d6/activity.md). Studio pending |
 | D6-6 | Rehearse release builds and review Q12 by output | D6-2, D6-4, D6-5 | pending | |
 | D6-1 | Freeze desktop usage missions before screen work | Final Studio integration | pending | |
 | D6-3 | Integrate desktop and replay common studies | D6-1, D6 technical work | pending | |
@@ -91,6 +91,7 @@ scopes. D4a follows the D6 technical review. See [the dependency rules](conventi
 | Q12-E | [Measure the cost of the far request](adaptive-physics.md#cost-of-the-far-request) | Q12-S | complete | [#89](https://github.com/Improba/hydroflow/pull/89), uniform saving on the far request only |
 | Q12-M | [Screen an energy bound at one fixed transition](../science/transition-bound.md) | Q12-E | complete | [#92](https://github.com/Improba/hydroflow/pull/92), [bound too loose](../science/transition-results.md) |
 | Q12-N | [Direct fixed mixed response](../science/mixed-response.md) | Q12-M | complete | [#96](https://github.com/Improba/hydroflow/pull/96), [signals pass, cost fails](../science/mixed-results.md) |
+| Q12 | Can the signed first moment identify phase on curved currents? | U1 | complete | [#103](https://github.com/Improba/hydroflow/pull/103), [phase ambiguity](../science/curved-shear.md) |
 | U5 | Test output estimates and refusals for the D6 review | U4 | deferred | No qualifying shared-state result in [U4](../science/patch-trial.md) |
 
 ## D2

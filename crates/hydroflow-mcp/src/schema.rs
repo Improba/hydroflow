@@ -1,7 +1,11 @@
 //! Adapter schemas for approval envelopes and lightweight references.
 use std::sync::Arc;
 
-use hydroflow_app::{operations::Operation, summary::SummaryInput};
+use hydroflow_app::{
+    activity::{ActivityInput, ActivityPage},
+    operations::Operation,
+    summary::SummaryInput,
+};
 use rmcp::model::{JsonObject, Tool};
 use schemars::{JsonSchema, generate::SchemaSettings};
 use serde_json::{Value, json};
@@ -16,6 +20,7 @@ use crate::{
 pub(crate) enum Dispatch {
     Operation(Operation),
     Plan,
+    StudyActivity,
     StudySummary,
 }
 
@@ -38,14 +43,14 @@ pub(crate) fn tools() -> Vec<RegisteredTool> {
             )
         })
         .map(operation_tool)
-        .chain([plan_tool(), summary_tool()])
+        .chain([plan_tool(), activity_tool(), summary_tool()])
         .collect()
 }
 
 fn operation_tool(operation: Operation) -> RegisteredTool {
     let mut input = operation.input_schema();
-    if matches!(operation, Operation::Estimate) {
-        // Validate and launch already include the full Study annotations.
+    if matches!(operation, Operation::Estimate | Operation::Launch) {
+        // Validate already includes the full Study annotations.
         strip_descriptions(&mut input);
     }
     let (description, input) = if OPERATIONS.contains(&operation) {
@@ -151,6 +156,21 @@ fn plan_tool() -> RegisteredTool {
     }
 }
 
+fn activity_tool() -> RegisteredTool {
+    RegisteredTool {
+        dispatch: Dispatch::StudyActivity,
+        tool: make_tool(
+            "study_activity",
+            "Read a page of recorded MCP actions for a resolved study SHA-256 in this root.",
+            SchemaSettings::default()
+                .into_generator()
+                .into_root_schema_for::<ActivityInput>()
+                .to_value(),
+            output_schema::<ActivityPage>(),
+        ),
+    }
+}
+
 fn plan_id() -> Value {
     json!({"type":"string", "pattern":"^[0-9a-f]{32}$"})
 }
@@ -185,8 +205,8 @@ fn embed(schema: Value, field: &str, mut wrapper: Value) -> Value {
     wrapper
 }
 
-// The launch schema already documents the shared Study fields in detail.
-// Keep the full shape for estimates and optional baselines without repeating annotations.
+// The validate schema documents the shared Study fields in detail.
+// Keep the full shape without repeating those annotations.
 fn strip_descriptions(schema: &mut Value) {
     match schema {
         Value::Array(values) => values.iter_mut().for_each(strip_descriptions),
@@ -232,7 +252,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn estimate_keeps_every_study_constraint() {
+    fn compact_schemas_keep_every_study_constraint() {
         let validate = operation_tool(Operation::Validate).tool;
         let estimate = operation_tool(Operation::Estimate).tool;
         let mut annotated = Value::Object((*validate.input_schema).clone());
@@ -240,5 +260,14 @@ mod tests {
         assert_ne!(annotated, compact);
         strip_descriptions(&mut annotated);
         assert_eq!(annotated, compact);
+
+        let launch = operation_tool(Operation::Launch).tool;
+        let mut launch_study = launch.input_schema["properties"]["arguments"].clone();
+        for key in ["$schema", "$defs"] {
+            if let Some(value) = launch.input_schema.get(key) {
+                launch_study[key] = value.clone();
+            }
+        }
+        assert_eq!(launch_study, compact);
     }
 }
