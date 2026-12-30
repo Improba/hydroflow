@@ -28,9 +28,36 @@ for each of the following arrays.
 
 The adapter reverses rows for the southwest-first solver, including the
 roughness zones, and restores north-first order on output. Changing row
-order leaves the vector signs intact. Use one complete segment per edge.
-Choose `wall` or set `kind` to `hydraulic` and supply the
-[boundary prescription](hydraulic-study.md) in `value`.
+order leaves the vector signs intact.
+
+Partition each edge exactly once without gaps, overlap or empty segments.
+Each segment includes `start_index` and excludes `end_index_exclusive`.
+North and south index columns from west to east. West and east index rows
+from north to south. Both start at zero. List order has no effect on the
+calculation. Two faces meeting at a corner belong to separate edges.
+
+A full edge accepts `{"kind":"wall"}` or a `hydraulic` condition with a
+[boundary prescription](hydraulic-study.md) in `value`. On an edge with
+multiple segments, use only mirror walls or free outflow. For example, on
+a grid with 600 rows, the following two entries in `conditions.boundaries`
+close the northern 130 faces on the west and open the southern 470.
+
+```json
+[
+  {"edge":"west","start_index":0,"end_index_exclusive":130,"condition":{"kind":"wall"}},
+  {"edge":"west","start_index":130,"end_index_exclusive":600,"condition":{"kind":"hydraulic","value":"outflow"}}
+]
+```
+
+The other three edges still need complete coverage. A hydraulic value
+of `"wall"` is also a mirror wall. The dummy model's `open` condition
+has no hydraulic meaning. Prescribed and periodic conditions require a
+single full segment per affected edge.
+
+Archives retain the original Study and its segment order. Each launch or
+restart converts mixed edges to an internal mask in solver order, reversing
+west and east indices. Uniform edges keep their whole-side representation.
+The mask has no JSON form in the separate `verify-2d` format.
 
 Give `gravity`, `cfl`, `dry_depth` and `threads` in `numerics`.
 Choose 1 to 64 CPU workers. A single worker runs directly on the caller.

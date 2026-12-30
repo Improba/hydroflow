@@ -75,3 +75,38 @@ fn reloading_a_checkpoint_recreates_the_requested_pool() {
     }
     assert!(first.diagnostics.unwrap().step_count < second.diagnostics.unwrap().step_count);
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn partitioned_outlet_resumes_with_the_archived_study_and_backflow_history() {
+    let dir = TestDirectory::new();
+    let app = dir.app();
+    let mut source = serde_json::to_value(wet_bed(None)).unwrap();
+    let boundaries = source["conditions"]["boundaries"].as_array_mut().unwrap();
+    boundaries[3] = json!({
+        "edge": "west", "start_index": ROWS / 3, "end_index_exclusive": ROWS,
+        "condition": {"kind": "hydraulic", "value": "outflow"}
+    });
+    boundaries.push(json!({
+        "edge": "west", "start_index": 0, "end_index_exclusive": ROWS / 3,
+        "condition": {"kind": "wall"}
+    }));
+    let study = validate_study(&serde_json::to_vec(&source).unwrap()).unwrap();
+    let partial = TestRun::launch(&app, &study);
+    signal_after_first_output(&partial);
+    let parent = partial.wait(RunState::Interrupted);
+    assert_eq!(parent.study(), &study);
+    checkpoint_bytes(&parent);
+    let summary = parent.manifest().diagnostics.as_ref().unwrap();
+    assert!(summary.backflow_m3.get() > 0.0);
+
+    let resumed = partial.resume().wait(RunState::Completed);
+    let replay = TestRun::launch(&app, parent.study()).wait(RunState::Completed);
+    assert_eq!(resumed.study(), &study);
+    assert_eq!(
+        resumed.manifest().diagnostics,
+        replay.manifest().diagnostics
+    );
+    assert_eq!(resumed.manifest().warnings, replay.manifest().warnings);
+    assert_eq!(outputs(&resumed), outputs(&replay));
+}

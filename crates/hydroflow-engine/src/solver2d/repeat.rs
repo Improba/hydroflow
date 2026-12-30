@@ -18,6 +18,15 @@ use hydroflow_model::hydraulic::Boundary;
 impl Grid<'_> {
     /// Establish the static part once, after dry projection and zone resolution.
     pub fn find_repetition(&self, state: &State, roughness: Option<&[Real]>) -> Option<Axis> {
+        // A partition varies along one axis and breaks the wall pair on
+        // the other. Even identical initial rows can then evolve differently.
+        if [Axis::X, Axis::Y]
+            .into_iter()
+            .flat_map(|axis| self.sides(axis))
+            .any(|side| matches!(side, Boundary::Partition { .. }))
+        {
+            return None;
+        }
         [Axis::Y, Axis::X].into_iter().find(|&axis| {
             let [low, high] = self.sides(axis);
             self.line(0, axis).1 > 1

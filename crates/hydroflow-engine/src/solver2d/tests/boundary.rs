@@ -332,3 +332,119 @@ fn periodic_seam_matches_an_explicitly_repeated_uneven_bed() {
     long.bed = tile.bed.repeat(3);
     assert_eq!(run(&tile, 0), run(&long, 4));
 }
+
+#[test]
+fn invalid_solver_partitions_are_rejected_before_observation() {
+    let mut study = basin(3, 2);
+    for outflow in [
+        vec![],
+        vec![true],
+        vec![false, false],
+        vec![true, true],
+        vec![true, false, false],
+    ] {
+        study.boundaries = Some(Boundaries {
+            east: Boundary::Partition { outflow },
+            ..Default::default()
+        });
+        let error = solve(&study, |_, _, _, _, _| panic!("invalid study accepted")).unwrap_err();
+        assert!(error.contains("boundaries.east partition"), "{error}");
+    }
+}
+
+#[test]
+fn partition_faces_match_their_whole_side_fluxes_even_on_repeated_lines() {
+    // One update has no cross-cell propagation of boundary effects. Compare
+    // all three components, including wall pressure and tangential transport.
+    use crate::solver2d::solve_threaded;
+
+    for vertical in [true, false] {
+        for high in [true, false] {
+            let mut input = basin(17, 19);
+            let len = if vertical { input.ny } else { input.nx };
+            let (normal, tangent) = if vertical {
+                (&mut input.qx, &mut input.qy)
+            } else {
+                (&mut input.qy, &mut input.qx)
+            };
+            normal.fill(0.5);
+            if high {
+                tangent.fill(0.25);
+                // Exercise the one-sided slope correction at the high outlet.
+                for (i, z) in input.bed.iter_mut().enumerate() {
+                    let pos = if vertical { i % input.nx } else { i / input.nx };
+                    *z = pos as Real / 32.0;
+                }
+            }
+            let run = |side: Boundary, threads| {
+                let mut study = input.clone();
+                let mut sides = Boundaries::default();
+                match (vertical, high) {
+                    (true, false) => sides.west = side,
+                    (true, true) => sides.east = side,
+                    (false, false) => sides.south = side,
+                    (false, true) => sides.north = side,
+                }
+                study.boundaries = Some(sides);
+                let mut state = Vec::new();
+                solve_threaded(&study, threads, |step, _, h, qx, qy| {
+                    if step == 1 {
+                        for i in 0..h.len() {
+                            state.push([h[i], qx[i], qy[i]].map(Real::to_bits));
+                        }
+                    }
+                    Ok(())
+                })
+                .unwrap();
+                state
+            };
+            let mut outflow = vec![false; len];
+            outflow[len - 1] = true;
+            let split = Boundary::Partition { outflow };
+            let mixed = run(split.clone(), 1);
+            assert_eq!(mixed, run(split, 3));
+            let closed = run(Boundary::Wall, 1);
+            let free = run(Boundary::Outflow, 1);
+            assert_ne!(closed, free);
+            for (i, state) in mixed.iter().enumerate() {
+                let along = if vertical { i / input.nx } else { i % input.nx };
+                let expected = if along == len - 1 { &free } else { &closed };
+                assert_eq!(
+                    *state, expected[i],
+                    "cell {i}, vertical={vertical}, high={high}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn partitioned_corner_preserves_still_water_and_dry_states() {
+    let mut study = basin(2, 2);
+    study.stop = Stop::Steps(4);
+    let outlet = Boundary::Partition {
+        outflow: vec![true, false],
+    };
+    study.boundaries = Some(Boundaries {
+        west: outlet.clone(),
+        south: outlet,
+        ..Default::default()
+    });
+    for depth in [1.0, 0.0] {
+        study.h.fill(depth);
+        let balance = solve_with_balance(&study, |_, _, h, qx, qy| {
+            assert_eq!(h, study.h);
+            assert_eq!(qx, study.qx);
+            assert_eq!(qy, study.qy);
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(balance.inflow_m3, 0.0);
+        assert_eq!(balance.outflow_m3, 0.0);
+        assert_eq!(balance.first_backflow_s, None);
+        assert_eq!(
+            balance.first_approximate_outflow_s,
+            (depth > 0.0).then_some(0.0)
+        );
+    }
+}

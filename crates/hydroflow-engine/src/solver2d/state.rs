@@ -118,6 +118,24 @@ impl<'a> Grid<'a> {
         }
     }
 
+    /// Resolve an exterior face in the same southwest-first order as the bed.
+    pub fn boundary(&self, axis: Axis, high: bool, cell: usize) -> &Boundary {
+        match self.sides(axis)[high as usize] {
+            Boundary::Partition { outflow } => {
+                let along = match axis {
+                    Axis::X => cell / self.nx,
+                    Axis::Y => cell % self.nx,
+                };
+                if outflow[along] {
+                    &Boundary::Outflow
+                } else {
+                    &Boundary::Wall
+                }
+            }
+            side => side,
+        }
+    }
+
     pub const BLOCK: usize = 256;
 
     pub fn blocks(&self) -> impl Iterator<Item = Range<usize>> {

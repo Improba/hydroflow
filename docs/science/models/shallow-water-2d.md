@@ -244,8 +244,17 @@ Free outflow can copy an interior state even under backflow, including its tange
 Use constant values or a time series starting at zero. Linear interpolation
 and right-continuous holds both preserve the last value after the final
 sample. Shorten steps at every knot to evaluate the next interval with
-the correct data. Each side has one prescription across its full width.
+the correct data. Each prescribed or periodic condition covers a full side.
 The tangential direction is the positive grid axis along the side.
+
+A [Study](../../contracts/resume.md#organize-the-input) can partition a side
+into mirror walls and free outlets on whole cell faces. Each wall uses the
+mirror solve in section 5.3. Each outlet uses the copied trace and the open
+flux in section 6.2. At a corner, evaluate each face with its own normal and
+width. Section 5.6 bounds each contribution separately, so a change of
+condition between adjacent faces leaves the depth argument unchanged.
+A mixed side breaks the repeated-line assumption even for uniform initial
+data. The CPU solver evaluates the full grid in that case.
 
 ### 6.2. Open-face flux and slope source
 

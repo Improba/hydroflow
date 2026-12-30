@@ -10,9 +10,14 @@ Report paths below are relative to `validation/reports/gates/r0/schema-2d/`. Sou
 
 The [kernel](models/shallow-water-2d.md) represents each water column by
 its depth and two depth-averaged horizontal velocity components. The solver
-supports optional zonal Manning friction and whole-side walls, prescribed
-flows and levels, free outlets or paired periodic boundaries. Free outflow
-uses the interior state even if waves enter the domain. Check for
+supports optional zonal Manning friction, walls, free outlets, prescribed
+flows and levels, and paired periodic boundaries. A [study edge](../contracts/resume.md#organize-the-input)
+can combine walls and free outlets at cell face boundaries. Prescribed
+and periodic conditions require whole sides. The opening width changes
+in increments of one cell. Test sensitivity to its location and extent
+before interpreting results near a truncated channel, as in the
+[gorge exercise](gorge-boundaries.md). Free outflow uses the interior
+state even if waves enter the domain. Check for
 critical or subcritical use and separately for backflow, including
 supercritical inflow. Only outward supercritical flow has all
 characteristics leaving the domain. Review the
