@@ -111,7 +111,8 @@ def verify_control(cli, directory, case, observed):
     events = [json.loads(line) for line in (archive / "events.jsonl").read_text().splitlines()]
     elapsed_s = max(event["elapsed_s"] for event in events)
     lake_at_rest = all(
-        gzip.decompress((fields / field / f"c/{frame}/0/0").read_bytes()) == struct.pack("<d", value) * case.cells
+        gzip.decompress((fields / field / f"c/{frame}/0/0").read_bytes())
+        == struct.pack("<d", value) * case.cells
         for frame in (0, 1)
         for field, value in (("depth", 1), ("velocity_east", 0), ("velocity_north", 0))
     )
@@ -203,7 +204,8 @@ def main():
         "Build first with cargo build --frozen --release -p hydroflow-cli -p hydroflow-app --bins. "
         "The report and subprocess transcripts are written to a new output directory."
     ))
-    parser.add_argument("--cli", type=Path, required=True, help="built hydroflow with hydroflow-runner alongside")
+    parser.add_argument("--cli", type=Path, required=True,
+                        help="built hydroflow with hydroflow-runner alongside")
     parser.add_argument("--output", type=Path, required=True, help="new directory for diagnostic evidence")
     args = parser.parse_args()
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT):
@@ -229,7 +231,8 @@ def main():
     )
     checks.extend(check_case(cli, output, case) for case in cases)
     report = {
-        "scope": "Offline synthetic CPU study capacity and registered terrain coverage; no runtime comparison",
+        "scope": ("Offline synthetic CPU study capacity and registered terrain coverage"
+                  "; no runtime comparison"),
         "product_limits": {"cells": CELL_LIMIT, "cell_intervals": CELL_INTERVAL_LIMIT},
         "source_commit": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
@@ -238,7 +241,9 @@ def main():
         "reyran_source": {"path": str(REYRAN_PIN), "sha256": sha256(ROOT / REYRAN_PIN)},
         "checks": checks,
         "bounds": {
-            "reyran_valley_10m": size_bounds(pinned["nx"] * pinned["ny"], 1 + valley_duration_s // valley_period_s),
+            "reyran_valley_10m": size_bounds(
+                pinned["nx"] * pinned["ny"], 1 + valley_duration_s // valley_period_s
+            ),
             "cap_targets_illustrative_output_period_s": cap_period_s,
             "cap_targets_simulated_s": cap_day_s,
             "cap_laptop_1m": size_bounds(1_000_000, 1 + cap_day_s // cap_period_s),
