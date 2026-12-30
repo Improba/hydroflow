@@ -17,6 +17,7 @@ import { useResource } from '../studio/useResource.ts'
 import { Assumptions } from './Assumptions.tsx'
 import { ComparisonMaps } from './Maps.tsx'
 import { Probes } from './Probes.tsx'
+import { RecentRuns } from './RecentRuns.tsx'
 import { commonOutputs, commonTimes, maskUnverified, readSummary, sameGrid } from './model.ts'
 import type { ArchivePair, Pair, Summary } from './model.ts'
 import './comparison.css'
@@ -208,6 +209,8 @@ export function Comparison({ initialLeft }: { initialLeft: string }) {
       <div className="panel-heading"><h2 id="choose-runs-title">Select runs</h2></div>
       {resource.kind === 'loading' && <Message title="Loading local runs…" loading />}
       {resource.kind === 'error' && <Message title="Could not load local runs" error><p>{resource.message}</p></Message>}
+      {runs.length > 0 && <RecentRuns runs={runs} values={[left, right]} compared={selected !== null}
+        choose={(index, id) => (index === 0 ? setLeft : setRight)(id)} />}
       {resource.kind === 'ready' && runs.length < 2 && <Message title="Two saved runs are needed">
         <p>Open a study, duplicate it as a variant and run the copy.</p>
         <a className="button" href="#/">Open studies</a>

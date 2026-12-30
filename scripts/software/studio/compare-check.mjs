@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
-  archivedField, button, cli, copyAndRun, makeComparisonFixtures, openComparison, probes, selectRuns,
+  archivedField, button, cli, copyAndRun, makeComparisonFixtures, openComparison, postResponse, probes, selectRuns,
 } from './compare-fixtures.mjs'
 import { inspectComparisonPeak } from './example-readings.mjs'
 import { checkExports } from './compare-exports.mjs'
@@ -276,6 +276,52 @@ function describe(fixture) {
   }
 }
 
+async function compareRecentRuns(page, left, right, capture) {
+  const recent = page.getByRole('list', { name: 'Recent saved runs', exact: true })
+  const row = run => recent.locator(`[data-run-id="${run.id}"]`)
+  const useA = button(row(left), 'Use as A')
+  const useB = button(row(right), 'Use as B')
+  const compare = button(page, 'Compare runs')
+  const picker = side => page.getByLabel(`Run ${side}`, { exact: true })
+  await row(left).getByText(left.study.name, { exact: true }).waitFor()
+  await row(right).getByText(right.study.name, { exact: true }).waitFor()
+  await row(left).getByText(left.id, { exact: true }).waitFor()
+  await row(right).getByText('Completed', { exact: true }).waitFor()
+  assert.ok(await recent.getByRole('listitem').count() <= 4)
+  assert.ok(await compare.isDisabled())
+  await capture('run-choice')
+
+  const viewport = page.viewportSize()
+  await page.setViewportSize({ width: 320, height: 844 })
+  try {
+    const buttons = await recent.getByRole('button').evaluateAll(elements => elements.map(element => {
+      const { left, right, height } = element.getBoundingClientRect()
+      return left >= 0 && right <= document.documentElement.clientWidth && height >= 44
+    }))
+    assert.ok(buttons.length && buttons.every(Boolean))
+    assert.ok(await recent.locator('code').evaluateAll(ids => ids.every(id => id.scrollWidth <= id.clientWidth)))
+  } finally {
+    await page.setViewportSize(viewport)
+  }
+
+  await useA.press('Enter')
+  assert.equal(await useA.getAttribute('aria-pressed'), 'true')
+  assert.ok(await button(row(left), 'Use as B').isDisabled())
+  assert.equal(await picker('A').inputValue(), left.id)
+  assert.ok(await compare.isDisabled())
+  await useB.click()
+  assert.equal(await useB.getAttribute('aria-pressed'), 'true')
+  assert.equal(await picker('B').inputValue(), right.id)
+  assert.equal(await summary(page).count(), 0)
+
+  const compared = postResponse(page, '/api/v1/compare')
+  await compare.click()
+  await recent.waitFor({ state: 'hidden' })
+  const response = await compared
+  assert.deepEqual(response.request().postDataJSON(), { left_run_id: left.id, right_run_id: right.id })
+  return response
+}
+
 export async function replayComparison(env) {
   const { browser, base, checkCatalogue, evidence, revision } = env
   const page = await browser.newPage({
@@ -314,9 +360,7 @@ export async function replayComparison(env) {
     proof.copy = { originalStudyId: fixtures.saved.id, originalFileSha256: sha(original), copiedId, variantId }
 
     await page.getByRole('link', { name: 'Compare', exact: true }).click()
-    await page.getByLabel('Run A', { exact: true }).waitFor()
-    await capture('run-choice')
-    const response = await openComparison(page, left, right)
+    const response = await compareRecentRuns(page, left, right, capture)
     for (const side of ['a', 'b']) {
       const completed = page.locator(`[data-testid="comparison-quality-${side}"][data-quality="complete"]`)
       await completed.getByText('Complete results', { exact: true }).waitFor()
