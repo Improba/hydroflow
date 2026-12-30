@@ -40,7 +40,7 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
 | C1-1 | Local campaign contract and execution | Section 3 | complete | [#51](https://github.com/Improba/hydroflow/pull/51) |
-| C1-2 | Deterministic Slurm batch generation | C1-1 | pending | |
+| C1-2 | Deterministic Slurm batch generation | C1-1 | in progress | `feat/lot/batch` |
 | C1-3 | Containerised Slurm on the reference machine | Section 3. Can overlap C1-1 | pending | |
 | C1-4 | Submit, monitor, cancel, collect and replay | C1-2 and C1-3 | pending | |
 | C1-5 | Local API, MCP and campaign guide | C1-1 for adapters. Final guide examples require C1-4 evidence | pending | |
