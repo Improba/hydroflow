@@ -177,7 +177,7 @@ one quantity. No change to U4, U5 or the D5 decision follows.
 
 #### Uniform packet challenge
 
-Q12-C tests the unchanged polynomial columns from `078c7eb` at a new
+[Q12-C](../science/packet-challenge.md) tests the unchanged polynomial columns from `078c7eb` at a new
 spectrum and travel distance. This two-day diagnostic can run alongside
 the Q12-B proof. Use the existing U4 signal gates and no solver timings.
 
