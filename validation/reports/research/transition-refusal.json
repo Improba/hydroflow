@@ -1,0 +1,64 @@
+{
+  "complete": false,
+  "design": "381ac988f37688605d37fa2c14b78b7f1295f698",
+  "failure": "nonfinite history enclosure",
+  "numpy": "2.6.0",
+  "observation": {
+    "absolute_error": {
+      "100": 8.881784197001252e-16,
+      "170": 4.440892098500626e-16
+    },
+    "spectral_controls": {
+      "endpoints_outside_band": true,
+      "launch_phase_endpoints": true,
+      "launch_phase_far": true,
+      "launch_phase_modes": true,
+      "launch_phase_near": true,
+      "mean": true,
+      "mean_at_probes": true,
+      "nyquist": true,
+      "nyquist_once": true,
+      "off_support_endpoints": true,
+      "off_support_far": true,
+      "off_support_modes": true,
+      "off_support_near": true
+    }
+  },
+  "pin": "96ce2c897a91f3fb932ecff4617b99ffa193e661",
+  "precision_bits": 160,
+  "python": "3.12.3",
+  "python_flint": "0.8.0",
+  "scalar_controls": {
+    "early_and_full_cut_at_two": {
+      "1": "satisfied",
+      "2": "satisfied",
+      "3": "strict_violation"
+    },
+    "zero_shear_required": true
+  },
+  "scope": "Sufficient energy certificate only. No mixed evolution or cost evidence.",
+  "sha256": {
+    "docs/science/distant-cost.md": "15d0baf0a4bd6b9d9814794ee5d5d9ccaa1771c09b6e8813717ff105d32263ea",
+    "docs/science/packet-spacing.md": "81fa19308a0738bf97fcde3224b6d0bbf8543cb70dc8d72b45c5a3fbea6bc66f",
+    "docs/science/transition-bound.md": "36cd4246862717315cd17d16ae7226c215b22b3d1ce4eca4de870ae5f305d515",
+    "docs/science/wave-junction.md": "711db2e472adda0590dbae4f13be254bbc1f427ffabe27da136ef7a998cc254b",
+    "scripts/research/distant_observations.py": "a977f12604f63d50c534e645afdb1f6b6faee75db6da3c86ebdfe6c6811fd39e",
+    "scripts/research/distant_oracle.py": "b1fc6e827e732431160608af1168d378dd16862c693cd7db34ffd0f8eebc5f25",
+    "scripts/research/measure_transition.py": "c6baf9a40985565246b9ec4dc2537338f9d697cb05de02be1cac88c44d9d141a",
+    "scripts/research/spacing_reference.py": "0300c16e787dd263f9d344fd478f544913e48890108b1b73aca905c4d5551d6c",
+    "scripts/research/spacing_scoring.py": "defb1da6ba4def59547fe906df00a75cfc06e8374f4c2aec699d14a554051051",
+    "scripts/research/transition_certificate.py": "bcaa7e5935da1c647fc573560c5c1902f71f6c8673012cb6df7f3b28e5db1eba",
+    "scripts/research/transition_checks.py": "1d845d9079d344d4285e0239327e9998d1bb9275e0aff2dbff496e874f50355a",
+    "validation/reports/research/distant-cost.json": "4aa795f2c62f68ceb7df5e192990c81ae0fdceb25d9db291a3196f8b2541c658",
+    "validation/reports/research/distant-qualification.json": "ff9ec7fd16d1c3a358ff35659510b080624d356f3a8e43d8121c58a34e0d08e4",
+    "validation/reports/research/spacing-reference.json": "3164432a93f06ba927354703de3766eac1d9c1b64bbc441aa15031ba6d986118"
+  },
+  "weak_form": {
+    "constant": true,
+    "diagonal": "515/48",
+    "gram01": "-1/15",
+    "identical": true,
+    "omitted_neighbour_rejected": true,
+    "opposite_signs": true
+  }
+}
