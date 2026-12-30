@@ -1,62 +1,77 @@
-//! Registered local MCP tools.
+//! Registered local MCP tools for stdio and HTTP.
+mod limits;
+mod plans;
+mod references;
+mod schema;
 mod stdio;
 
-use std::sync::Arc;
+use std::{
+    io,
+    sync::{Arc, Mutex},
+};
 
-use hydroflow_app::{Application, Error, LaunchPolicy, operations::Operation};
+use hydroflow_app::{Application, Error, LaunchPolicy, Result, operations::Operation};
 use rmcp::{
     ErrorData, RoleServer, ServerHandler,
     handler::server::common::reject_cursor,
     model::{
-        CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ErrorCode,
-        Implementation, JsonObject, ListToolsResult, PaginatedRequestParams, ServerCapabilities,
-        ServerConfig, Tool,
+        CallToolRequestParams, CallToolResponse, CallToolResult, ErrorCode, Implementation,
+        JsonObject, ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig,
+        Tool,
     },
     service::RequestContext,
 };
-use serde_json::Value;
 
+use plans::Plans;
+use schema::RegisteredTool;
 pub use stdio::serve_stdio;
-
-const TOOL_RESULT_LIMIT: usize = 128 * 1024;
-// Model discovery also exposes the existing bundled, versioned validation report.
-const DOCUMENT_RESULT_LIMIT: usize = 5 * 1024 * 1024;
 
 #[derive(Clone)]
 pub struct HydroTools {
     app: Application,
-    tools: Arc<[(Operation, Tool)]>,
+    tools: Arc<[RegisteredTool]>,
+    plans: Arc<Mutex<Plans>>,
 }
 
 impl HydroTools {
     pub fn new(app: Application) -> Self {
-        let tools = Operation::ALL
-            .iter()
-            .copied()
-            .filter(|op| {
-                !matches!(
-                    op,
-                    Operation::Events
-                        | Operation::Field
-                        | Operation::Export
-                        | Operation::DownloadExport
-                )
-            })
-            .map(|op| {
-                let tool = Tool::new(
-                    op.name(),
-                    op.description(),
-                    schema_object(op.input_schema()),
-                )
-                .with_raw_output_schema(Arc::new(schema_object(op.output_schema())));
-                (op, tool)
-            })
-            .collect();
-        Self { app, tools }
+        Self {
+            app,
+            tools: schema::tools().into(),
+            plans: Arc::default(),
+        }
     }
 
-    fn find(&self, name: &str) -> Option<&(Operation, Tool)> {
-        self.tools.iter().find(|(op, _)| op.name() == name)
+    fn find(&self, name: &str) -> Option<&RegisteredTool> {
+        self.tools
+            .iter()
+            .find(|registered| registered.tool.name == name)
+    }
+
+    fn invoke(
+        &self,
+        operation: Option<Operation>,
+        arguments: JsonObject,
+    ) -> Result<CallToolResult> {
+        let bytes = serde_json::to_vec(&arguments)?;
+        let lock_plans = || {
+            self.plans
+                .lock()
+                .map_err(|_| io::Error::other("execution plan state is unavailable"))
+        };
+        let Some(operation) = operation else {
+            return lock_plans()?.create(&self.app, &bytes);
+        };
+        if plans::OPERATIONS.contains(&operation) {
+            return lock_plans()?.execute(&self.app, operation, &bytes);
+        }
+        let value = operation.invoke(&self.app, &bytes, LaunchPolicy::Reuse)?;
+        let result = match operation {
+            Operation::Document => references::document(value)?,
+            Operation::Variant => references::variant(value)?,
+            _ => value,
+        };
+        limits::structured(result)
     }
 }
 
@@ -67,99 +82,63 @@ impl ServerHandler for HydroTools {
     }
 
     fn get_tool(&self, name: &str) -> Option<Tool> {
-        self.find(name).map(|(_, tool)| tool.clone())
+        self.find(name).map(|registered| registered.tool.clone())
     }
 
     async fn list_tools(
         &self,
         request: Option<PaginatedRequestParams>,
         _: RequestContext<RoleServer>,
-    ) -> Result<ListToolsResult, ErrorData> {
+    ) -> std::result::Result<ListToolsResult, ErrorData> {
         reject_cursor(request.as_ref())?;
-        Ok(ListToolsResult::with_all_items(
-            self.tools.iter().map(|(_, tool)| tool.clone()).collect(),
-        ))
+        list_tools(&self.tools)
     }
 
     async fn call_tool(
         &self,
         request: CallToolRequestParams,
         _: RequestContext<RoleServer>,
-    ) -> Result<CallToolResponse, ErrorData> {
-        let (op, _) = self.find(&request.name).ok_or_else(|| {
-            ErrorData::new(ErrorCode::METHOD_NOT_FOUND, "Unknown HydroFlow tool", None)
-        })?;
-        let op = *op;
-        let app = self.app.clone();
+    ) -> std::result::Result<CallToolResponse, ErrorData> {
+        let operation = self
+            .find(&request.name)
+            .ok_or_else(|| {
+                ErrorData::new(ErrorCode::METHOD_NOT_FOUND, "Unknown HydroFlow tool", None)
+            })?
+            .operation;
+        let handler = self.clone();
         let arguments = request.arguments.unwrap_or_default();
-        let result = tokio::task::spawn_blocking(move || {
-            let bytes = serde_json::to_vec(&arguments)?;
-            op.invoke(&app, &bytes, LaunchPolicy::Reuse)
-        })
-        .await;
+        let result =
+            tokio::task::spawn_blocking(move || handler.invoke(operation, arguments)).await;
         let response = match result {
-            Ok(Ok(value)) => CallToolResult::structured(value),
+            Ok(Ok(response)) => response,
             Ok(Err(
                 Error::Invalid(message) | Error::NotFound(message) | Error::Conflict(message),
-            )) => tool_error(message),
-            Ok(Err(Error::Storage(_))) => tool_error("Run archive verification failed"),
-            Ok(Err(Error::Timeout)) => tool_error(Error::Timeout.to_string()),
-            Ok(Err(Error::Io(_) | Error::Json(_))) | Err(_) => tool_error("Local operation failed"),
+            )) => limits::failure(message),
+            Ok(Err(Error::Storage(_))) => limits::failure("Run archive verification failed"),
+            Ok(Err(Error::Timeout)) => limits::failure(Error::Timeout.to_string()),
+            Ok(Err(Error::Io(_) | Error::Json(_))) | Err(_) => {
+                limits::failure("Local operation failed")
+            }
         };
-        Ok(bounded_result(op, response).into())
+        Ok(response.into())
     }
 }
 
-fn bounded_result(op: Operation, response: CallToolResult) -> CallToolResult {
-    let limit = if op == Operation::Document {
-        DOCUMENT_RESULT_LIMIT
+fn list_tools(tools: &[RegisteredTool]) -> std::result::Result<ListToolsResult, ErrorData> {
+    let response = ListToolsResult::with_all_items(
+        tools
+            .iter()
+            .map(|registered| registered.tool.clone())
+            .collect(),
+    );
+    if limits::fits(&response) {
+        Ok(response)
     } else {
-        TOOL_RESULT_LIMIT
-    };
-    match serde_json::to_vec(&response) {
-        Ok(bytes) if bytes.len() <= limit => response,
-        _ => tool_error(
-            "Result exceeds the MCP size limit. Use the local HTTP API or CLI for details.",
-        ),
+        Err(ErrorData::internal_error(
+            "Tool discovery exceeds the MCP size limit",
+            None,
+        ))
     }
-}
-
-// These Rust integer format annotations have no portable JSON Schema meaning.
-// Keep structural types, bounds, references and all date/time formats intact.
-fn normalize_formats(node: &mut Value) {
-    match node {
-        Value::Array(values) => {
-            for value in values {
-                normalize_formats(value);
-            }
-        }
-        Value::Object(object) => {
-            if object.get("type").and_then(Value::as_str) == Some("integer")
-                && matches!(
-                    object.get("format").and_then(Value::as_str),
-                    Some("uint" | "uint32" | "uint64" | "int32")
-                )
-            {
-                object.remove("format");
-            }
-            for child in object.values_mut() {
-                normalize_formats(child);
-            }
-        }
-        _ => (),
-    }
-}
-
-fn schema_object(mut schema: Value) -> JsonObject {
-    normalize_formats(&mut schema);
-    match schema {
-        Value::Object(object) => object,
-        _ => unreachable!("operation schemas have object roots"),
-    }
-}
-
-fn tool_error(message: impl Into<String>) -> CallToolResult {
-    CallToolResult::error(vec![ContentBlock::text(message)])
 }
 
 #[cfg(test)]
@@ -167,11 +146,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn size_limit_includes_text_and_structured_content() {
-        let value = serde_json::json!({"detail": "x".repeat(TOOL_RESULT_LIMIT / 2)});
-        assert!(serde_json::to_vec(&value).unwrap().len() < TOOL_RESULT_LIMIT);
-        let response = bounded_result(Operation::Inspect, CallToolResult::structured(value));
-        assert_eq!(response.is_error, Some(true));
-        assert!(serde_json::to_vec(&response).unwrap().len() < 1024);
+    fn discovery_fits_the_result_budget() {
+        let tools = schema::tools();
+        let discovery = list_tools(&tools).expect("all tool schemas fit one discovery response");
+        let size = serde_json::to_vec(&discovery).unwrap().len();
+        assert_eq!(discovery.tools.len(), tools.len());
+        assert!(size <= limits::LIMIT, "tool discovery is {size} bytes");
     }
 }
