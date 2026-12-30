@@ -60,8 +60,9 @@ def independent(packet, geometry, kind):
     face = np.cos(k * DX / 2)
     inertia, gain = column(k, kind)
     # Cell discharge and elevation obey this two-variable midpoint system.
-    a = kap * face
-    b = kap / (face * inertia)
+    # q = cos(k dx/2) Q, so continuity uses Q = q / cos and the force gains cos.
+    a = kap / face
+    b = kap * face / inertia
     det = 1 + DT**2 * a * b / 4
     diag = (1 - DT**2 * a * b / 4) / det
     eq = -1j * DT * a / det
