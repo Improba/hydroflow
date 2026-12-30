@@ -145,6 +145,30 @@ still reproduce pressure, preserve signed information or refuse, and
 identify unsupported short waves. Freeze new independent challenges
 before judging any change. Keep the failed packet as a regression case.
 
+#### Uniform diagnostic
+
+Q12-D is a technical follow-up to the failed U4 experiment. Its scope is
+a mathematical explanation, with a two-day cap. The coordinator requested
+an independent modal derivation in response to the owner's question about
+mathematical improvements. The original measurements are known. This
+diagnostic is retrospective and cannot qualify a new solver or start U5.
+
+1. Science derives a closed-form uniform discrete replay of the same
+   packet, including the initial face averages, wall image, counter-travelling
+   component and pressure at saved instants. Independent verification checks
+   both uniform orders against the archived evidence. Reject an explanation
+   that cannot reproduce the actual traces. Never fit a phase shift.
+2. Separate vertical, horizontal and time errors at the same probes. Check
+   the complete band and compare pressure with and without propagation
+   error. Examine nested odd polynomials as an exploratory alternative.
+   Test short waves for erroneous signs even at small absolute amplitude.
+   Preserve known adverse cases. No timing, placement or extrapolation
+   claim follows from a uniform frequency calculation.
+3. Save the program in `scripts/research/`, a replayable report under
+   `validation/reports/research/` and a linked note in `docs/science/`.
+   Obtain independent review and record the next falsifiable question.
+   Retain raw U4 evidence outside Git and remove disposable replay files.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
