@@ -35,6 +35,7 @@ gates. D4a follows D6. See [the dependency rules](conventions.md).
 | U3 | Compare vertical modes and cost before GPU specialisation | U2 | complete | [#74](https://github.com/Improba/hydroflow/pull/74) |
 | U4 | Run a shared-state fixed patch and returning wave before D5-4 | U3 | complete | [#75](https://github.com/Improba/hydroflow/pull/75), hypothesis rejected |
 | Q12-D | [Diagnose uniform dispersion](adaptive-physics.md#uniform-diagnostic) without reopening U4 | U4 | complete | [#76](https://github.com/Improba/hydroflow/pull/76) |
+| Q12-C | [Prospective uniform packet](adaptive-physics.md#uniform-packet-challenge) | Q12-D | in progress | `feat/lot/wave-challenge` |
 | U5 | Test output estimates and refusals for the D6 review | U4 | deferred | No qualifying shared-state result in [U4](../science/patch-trial.md) |
 
 ## D2

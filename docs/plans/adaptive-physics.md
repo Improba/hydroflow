@@ -175,6 +175,24 @@ exceed the return error limit. Both polynomial alternatives reduce
 that error but give an incorrect sign on a short-wave check for at least
 one quantity. No change to U4, U5 or the D5 decision follows.
 
+#### Uniform packet challenge
+
+Q12-C tests the unchanged polynomial columns from `078c7eb` at a new
+spectrum and travel distance. This two-day diagnostic can run alongside
+the Q12-B proof. Use the existing U4 signal gates and no solver timings.
+
+1. Verification freezes the Airy reference, inputs, scorer, adverse
+   checks and eligibility decision before any candidate replay. Use
+   modes 18 to 38 centred on 28, launch at 10 m, probes at 20 and 48 m.
+   Save the periodic case through 128 s and the wall case through 240 s.
+   Preserve tails. If the windows fail independent checks, abstain.
+2. Science replays the original cubic and quintic symbols without fitting.
+   Independently verify all three fields and both directions, including
+   the complete return. Keep failed U4 results intact.
+3. Save scripts, protocol, reports, digests and independent V4 review.
+   A successful diagnostic permits study of a transition only. It cannot
+   justify an interface, speedup, production change or U5.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
