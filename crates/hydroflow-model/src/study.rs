@@ -273,13 +273,16 @@ pub enum Numerics {
         )]
         #[schemars(with = "Count")]
         max_runtime_ms: Option<Count>,
-        #[schemars(schema_with = "single_thread_schema")]
+        #[schemars(schema_with = "thread_count_schema")]
         threads: Count,
     },
 }
 
-fn single_thread_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-    schemars::json_schema!({"type": "integer", "const": 1})
+/// Resource bound for user-selected local parallelism.
+pub const MAX_THREADS: u32 = 64;
+
+fn thread_count_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schemars::json_schema!({"type":"integer","minimum":1,"maximum":MAX_THREADS})
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -389,6 +392,14 @@ impl Study {
         match self.numerics {
             Numerics::Dummy { time_step_s, .. } => period * time_step_s.get(),
             Numerics::Hydraulic { .. } => period,
+        }
+    }
+
+    /// Number of computational workers requested by a validated study.
+    pub fn threads(&self) -> u32 {
+        match self.numerics {
+            Numerics::Dummy { .. } => 1,
+            Numerics::Hydraulic { threads, .. } => threads.get(),
         }
     }
 

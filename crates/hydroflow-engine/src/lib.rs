@@ -27,6 +27,7 @@ pub const CAPABILITIES: &[&str] = &[
     "bc-supercritical-inflow",
     "bc-outflow",
     "bc-periodic",
+    "worker-count",
 ];
 
 /// Display label for dummy model results.

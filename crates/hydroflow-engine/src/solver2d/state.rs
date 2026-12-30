@@ -18,6 +18,15 @@ pub(super) struct Cell {
 }
 
 impl Cell {
+    /// Retain the mass of inactive cells. Validate before projection.
+    pub fn project(mut self, dry_depth: Real) -> Self {
+        if self.h <= dry_depth {
+            self.qx = 0.0;
+            self.qy = 0.0;
+        }
+        self
+    }
+
     pub fn velocity(self, dry_depth: Real) -> (Real, Real) {
         if self.h > dry_depth {
             (self.qx / self.h, self.qy / self.h)
@@ -60,16 +69,11 @@ impl State {
         state
     }
 
-    /// Retain the water mass even in inactive cells. Validate before projection.
     pub fn set(&mut self, i: usize, cell: Cell, dry_depth: Real) {
+        let cell = cell.project(dry_depth);
         self.h[i] = cell.h;
-        if cell.h > dry_depth {
-            self.qx[i] = cell.qx;
-            self.qy[i] = cell.qy;
-        } else {
-            self.qx[i] = 0.0;
-            self.qy[i] = 0.0;
-        }
+        self.qx[i] = cell.qx;
+        self.qy[i] = cell.qy;
     }
 
     pub fn cell(&self, i: usize) -> Cell {
@@ -83,6 +87,7 @@ impl State {
 
 pub(super) struct Grid<'a> {
     pub repeated: Option<Axis>,
+    pub parallel: bool,
     pub nx: usize,
     pub ny: usize,
     pub dx: Real,
@@ -95,6 +100,7 @@ impl<'a> Grid<'a> {
     pub fn new(input: &'a HydraulicStudy) -> Self {
         Self {
             repeated: None,
+            parallel: false,
             nx: input.nx,
             ny: input.ny,
             dx: input.dx,

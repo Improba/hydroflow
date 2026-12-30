@@ -4,8 +4,9 @@ use std::{
     path::Path,
 };
 
-use hydroflow_engine::solver2d::solve_with_balance;
+use hydroflow_engine::solver2d::solve_threaded;
 use hydroflow_model::hydraulic::{HydraulicStudy, Stop};
+use hydroflow_model::study::MAX_THREADS;
 use rustix::fs::{Mode, OFlags};
 use serde::Serialize;
 
@@ -17,6 +18,10 @@ const MAX_TRACE_BYTES: u64 = 1024 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct VerificationSummary {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub requested_threads: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub effective_threads: Option<usize>,
     pub steps: u64,
     pub elapsed_s: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -35,6 +40,20 @@ pub struct VerificationBalance {
 
 /// Solve an isolated hydraulic study and publish its complete binary64 trace.
 pub fn verify_2d(study_path: &Path, output_dir: &Path) -> Result<VerificationSummary> {
+    verify_2d_with_threads(study_path, output_dir, None)
+}
+
+/// Request explicit worker accounting without changing the original single-thread wire format.
+pub fn verify_2d_with_threads(
+    study_path: &Path,
+    output_dir: &Path,
+    threads: Option<usize>,
+) -> Result<VerificationSummary> {
+    if threads.is_some_and(|n| !(1..=MAX_THREADS as usize).contains(&n)) {
+        return Err(Error::invalid(format!(
+            "choose between 1 and {MAX_THREADS} threads"
+        )));
+    }
     let study = read_study(study_path)?;
     study.validate()?;
     let cells = study
@@ -59,7 +78,7 @@ pub fn verify_2d(study_path: &Path, output_dir: &Path) -> Result<VerificationSum
             return Err(error.into());
         }
     };
-    let result = write_trace(&study, cells, max_records, file).and_then(|summary| {
+    let result = write_trace(&study, cells, max_records, file, threads).and_then(|summary| {
         fs::rename(&partial, output_dir.join("trace.bin"))?;
         Ok(summary)
     });
@@ -98,35 +117,43 @@ fn write_trace(
     cells: usize,
     max_records: u64,
     file: File,
+    requested: Option<usize>,
 ) -> Result<VerificationSummary> {
     let mut output = BufWriter::with_capacity(64 * 1024, file);
     let mut record = vec![0_u8; 16 + 24 * cells];
     let mut last: Option<VerificationSummary> = None;
-    let balance = solve_with_balance(study, |index, elapsed_s, h, qx, qy| {
-        if index >= max_records {
-            return Err(trace_limit());
-        }
-        let expected = last.map_or(0, |previous| previous.steps + 1);
-        let valid_time = last.map_or(elapsed_s == 0.0, |previous| elapsed_s > previous.elapsed_s);
-        if index != expected || !elapsed_s.is_finite() || !valid_time {
-            return Err(format!(
-                "invalid index or elapsed time for trace record {index}"
-            ));
-        }
-        if [h, qx, qy].iter().any(|field| field.len() != cells) {
-            return Err(format!("incorrect array length for trace record {index}"));
-        }
-        encode_record(&mut record, index, elapsed_s, [h, qx, qy]);
-        output
-            .write_all(&record)
-            .map_err(|error| format!("write trace record {index}: {error}"))?;
-        last = Some(VerificationSummary {
-            steps: index,
-            boundary_balance: None,
-            elapsed_s,
-        });
-        Ok(())
-    })
+    let (balance, effective) = solve_threaded(
+        study,
+        requested.unwrap_or(1),
+        |index, elapsed_s, h, qx, qy| {
+            if index >= max_records {
+                return Err(trace_limit());
+            }
+            let expected = last.map_or(0, |previous| previous.steps + 1);
+            let valid_time =
+                last.map_or(elapsed_s == 0.0, |previous| elapsed_s > previous.elapsed_s);
+            if index != expected || !elapsed_s.is_finite() || !valid_time {
+                return Err(format!(
+                    "invalid index or elapsed time for trace record {index}"
+                ));
+            }
+            if [h, qx, qy].iter().any(|field| field.len() != cells) {
+                return Err(format!("incorrect array length for trace record {index}"));
+            }
+            encode_record(&mut record, index, elapsed_s, [h, qx, qy]);
+            output
+                .write_all(&record)
+                .map_err(|error| format!("write trace record {index}: {error}"))?;
+            last = Some(VerificationSummary {
+                requested_threads: requested,
+                effective_threads: None,
+                steps: index,
+                boundary_balance: None,
+                elapsed_s,
+            });
+            Ok(())
+        },
+    )
     .map_err(io::Error::other)?;
 
     let mut last = last
@@ -135,6 +162,10 @@ fn write_trace(
             Stop::Time(time) => summary.elapsed_s == time,
         })
         .ok_or_else(|| io::Error::other("trace ended before the requested stop"))?;
+    if effective != requested.unwrap_or(1) {
+        return Err(Error::invalid("solver returned an unexpected worker count"));
+    }
+    last.effective_threads = requested.map(|_| effective);
     if study.boundaries.is_some() {
         last.boundary_balance = Some(VerificationBalance {
             inflow_m3: balance.inflow_m3,

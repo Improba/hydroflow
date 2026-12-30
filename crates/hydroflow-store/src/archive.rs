@@ -201,6 +201,11 @@ impl ArchiveWriter {
         if self.failed_write {
             return Err(Error::invalid("an archive write failed before publication"));
         }
+        if manifest.engine.threads.get() != self.study.threads() {
+            return Err(Error::invalid(
+                "manifest worker count differs from the writer study",
+            ));
+        }
         if manifest.model != self.study.model {
             return Err(Error::invalid(
                 "manifest model differs from the writer study",
@@ -338,6 +343,11 @@ impl RunArchive {
         }
         let study: Study = serde_json::from_slice(&study_bytes)?;
         study.validate()?;
+        if manifest.engine.threads.get() != study.threads() {
+            return Err(Error::invalid(
+                "manifest worker count differs from the resolved study",
+            ));
+        }
         if manifest.model != study.model {
             return Err(Error::invalid(
                 "manifest model differs from the resolved study",

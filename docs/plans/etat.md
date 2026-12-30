@@ -30,8 +30,8 @@ See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 | D1-3 | Add dry-front handling, positivity checks and sensitivity evidence | D1-2 | complete | [#40](https://github.com/Improba/hydroflow/pull/40) |
 | D1-4 | Add closed-form Manning friction and zonal input | D1-3 | complete | [#41](https://github.com/Improba/hydroflow/pull/41) |
 | D1-5 | Add boundary regimes, time series and periodic verification | D1-4 | complete | [#42](https://github.com/Improba/hydroflow/pull/42) |
-| D1-6 | Add checkpoint/restart, runtime limit and diagnostics | D1-5 | in progress | `feat/lot/restart` |
-| D1-7 | Parallelise and verify bitwise identity across core counts | D1-6 | pending | |
+| D1-6 | Add checkpoint/restart, runtime limit and diagnostics | D1-5 | complete | [#43](https://github.com/Improba/hydroflow/pull/43) |
+| D1-7 | Parallelise and verify bitwise identity across core counts | D1-6 | in progress | `feat/lot/threads` |
 | D1-8 | Connect the CLI, API and MCP to the shared model | D1-6, with final core-count integration after D1-7 | pending | |
 | D1-9 | Run full evidence profiles, establish baselines and measure the prepared site | D1-7, D1-8 | pending | |
 | D1-10 | Run the time-boxed second-order trial | D1-9 | pending | |

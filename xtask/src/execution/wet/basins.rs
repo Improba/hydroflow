@@ -10,7 +10,7 @@ use super::{
     run_with_observer,
 };
 use crate::fields::hex;
-use hydroflow_model::hydraulic::Stop;
+use hydroflow_model::hydraulic::{HydraulicStudy, Stop};
 use inputs::Data;
 use reduction::{Samples, Volume, check_inactive, norm};
 use sha2::{Digest, Sha256};
@@ -22,6 +22,15 @@ const L02: &str = "l02-thacker-dix-periodes";
 
 pub(super) fn supports(id: &str) -> bool {
     matches!(id.strip_suffix("-invariants").unwrap_or(id), A11 | L02)
+}
+
+pub(super) fn a11_replay(root: &Path, case: &Case) -> Result<(HydraulicStudy, u64), String> {
+    if case.id != A11 || case.status != "ready" {
+        return Err("L08 requires the ready A11 case".into());
+    }
+    inputs::check_setup(case, A11)?;
+    let basin = Basin::OnePeriod;
+    Ok((Data::load(root, basin)?.study, basin.step_cap()))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

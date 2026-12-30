@@ -18,7 +18,7 @@ use hydroflow_app::{
         manifest::{RunId, RunState},
         study::Study,
     },
-    validate_public_study, verify_2d,
+    validate_public_study, verify_2d_with_threads,
 };
 use serde::Serialize;
 use signal_hook::{
@@ -29,7 +29,7 @@ use signal_hook::{
 const USAGE: &str = "Usage:
   hydroflow capabilities
   hydroflow validate FILE
-  hydroflow verify-2d STUDY_JSON OUTPUT_DIR
+  hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]
   hydroflow --root PATH run FILE
   hydroflow --root PATH inspect ID
   hydroflow --root PATH compare LEFT_ID RIGHT_ID
@@ -109,9 +109,20 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
             json(&serde_json::json!({"capabilities": hydroflow_app::CAPABILITIES}))
         }
         [command, file] if command == "validate" => json(&study(Path::new(file))?),
-        [command, file, output] if command == "verify-2d" => {
+        [command, file, output, options @ ..] if command == "verify-2d" => {
+            let threads = match options {
+                [] => None,
+                [flag, count] if flag == "--threads" => {
+                    let token = count
+                        .to_str()
+                        .filter(|s| s.bytes().all(|c| c.is_ascii_digit()))
+                        .ok_or_else(Failure::usage)?;
+                    Some(token.parse::<usize>().map_err(|_| Failure::usage())?)
+                }
+                _ => return Err(Failure::usage()),
+            };
             let (file, output) = (Path::new(file), Path::new(output));
-            let summary = verify_2d(file, output).map_err(|error| {
+            let summary = verify_2d_with_threads(file, output, threads).map_err(|error| {
                 let code = match error {
                     Error::Invalid(_) => INVALID_STUDY,
                     _ => FAILURE,

@@ -149,6 +149,7 @@ fn cfl_takes_separate_directional_maxima_including_the_last_partial_block() {
         study.cfl,
         study.dry_depth,
         [0.0; 2],
+        &mut [],
     )
     .unwrap()
     .unwrap();

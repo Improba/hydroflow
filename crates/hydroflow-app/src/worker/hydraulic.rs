@@ -3,7 +3,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use hydroflow_engine::solver2d::{BoundaryBalance, integrate};
+use hydroflow_engine::solver2d::{BoundaryBalance, integrate_threaded};
 use hydroflow_model::{
     contract::Label,
     coordinates::RowOrder,
@@ -65,10 +65,11 @@ impl Output<'_> {
             terminal: RunState::Completed,
         };
         let mut observer_error = None;
-        let outcome = integrate(
+        let outcome = integrate_threaded(
             &hydraulic,
             restart.as_ref(),
             Some(run.period_s),
+            study.threads() as usize,
             |step, time, h, qx, qy, balance| {
                 run.observe(step, time, [h, qx, qy], balance)
                     .map_err(|error| {
@@ -86,8 +87,12 @@ impl Output<'_> {
                 .archive
                 .write_maxima(&run.history.maxima(&hydraulic)?)?;
         }
-        if let Err(message) = outcome {
-            return run.failure(&message);
+        match outcome {
+            Err(message) => return run.failure(&message),
+            Ok(count) if count != study.threads() as usize => {
+                return run.failure("the worker pool differs from the requested thread count");
+            }
+            Ok(_) => {}
         }
         Ok(run.terminal)
     }
