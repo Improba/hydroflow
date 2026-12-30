@@ -273,16 +273,23 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   await capture('run-history')
   await completedLink.click()
   await page.getByRole('slider', { name: 'Saved time' }).waitFor()
-  const declaration = page.getByRole('region', { name: 'Riverbed declaration' })
+  const declaration = page.getByRole('region', { name: 'Riverbed declaration', exact: true })
+  const metadata = completeArchive.manifest.terrain_metadata
+  await declaration.getByRole('heading', { name: 'Bed elevation source', exact: true }).waitFor()
   await declaration.getByText('Assumed bed', { exact: true }).waitFor()
-  await declaration.getByText(study.domain.terrain_metadata.bed.description, { exact: true }).waitFor()
+  await declaration.getByText(metadata.bed.description, { exact: true }).waitFor()
   await capture('run-results')
-  await button('Terrain & grid').click()
-  const original = study.domain.terrain_metadata.provenance[0]
-  await declaration.getByText(original.source, { exact: true }).waitFor()
-  await declaration.getByText('Source evidence', { exact: true }).click()
-  await declaration.getByText(original.input_sha256, { exact: true }).first().waitFor()
-  await declaration.getByText(/Clipped to the requested extent/).waitFor()
+  const terrain = button('Terrain & bed')
+  await terrain.click()
+  assert.equal(await terrain.getAttribute('aria-current'), 'true')
+  const sources = declaration.getByRole('region', { name: 'Source provenance', exact: true })
+  const original = metadata.provenance[0]
+  await sources.getByText(original.source, { exact: true }).waitFor()
+  await sources.getByText('Source evidence', { exact: true }).click()
+  const inputDigest = sources.getByText('Input SHA-256', { exact: true }).locator('xpath=following-sibling::dd[1]')
+  await inputDigest.waitFor()
+  assert.equal(await inputDigest.innerText(), original.input_sha256)
+  await sources.getByText(/Clipped to the requested extent/).waitFor()
   await capture('run-provenance')
 
   return {

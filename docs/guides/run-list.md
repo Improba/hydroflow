@@ -21,7 +21,9 @@ For the bridge and the Reyran, follow the [local exercise guide](examples/local-
 - **New study** saves a named copy of one of the examples in the local store.
   Reopen it from **Saved studies**. **Open study file** imports a valid
   [study JSON file](../contracts/README.md) into that store.
-- Check **Terrain & grid**, **Flow conditions** and **Output fields** in the study tree.
+- Check **Terrain & bed**, **Flow conditions** and **Output fields** in the study tree.
+  **Bed elevation source** in Properties shows the study's bed declaration when
+  one is recorded. **Terrain & bed** also shows any recorded raster sources.
   **Overview** links to the model sheet, limits, validation matrix and report.
   Opening a study leaves it unchanged. Choose **Prepare study** on a hydraulic
   study to edit a working copy or use the [CLI](cli.md).

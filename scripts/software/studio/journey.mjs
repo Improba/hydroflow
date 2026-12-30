@@ -15,7 +15,7 @@ async function waitForMap(page, renderer) {
 async function studyProperties(page, capture) {
   const tree = page.getByRole('complementary', { name: 'Study tree' })
   const sections = [
-    { control: 'Terrain & grid', text: 'West boundary', shot: 'example-terrain' },
+    { control: 'Terrain & bed', text: 'West boundary', shot: 'example-terrain' },
     { control: 'Flow conditions', text: 'Boundary segments', shot: 'example-conditions' },
     { control: 'Output fields', text: 'Storage interval', shot: 'example-outputs' },
     { control: 'Diagnostics', text: 'Diagnostics are available when you open a recorded run.', shot: 'example-diagnostics' },

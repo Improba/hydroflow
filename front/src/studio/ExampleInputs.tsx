@@ -1,4 +1,5 @@
 import { boundaryType, boundaryTypes, edgeNames } from '../prepare/conditions-model.ts'
+import { bedName } from '../prepare/TerrainFacts.tsx'
 import type { Study } from './api.ts'
 import { bridgeInflow, reyranBed } from './example-studies.ts'
 import { number } from './grid.ts'
@@ -31,7 +32,8 @@ export function ReyranAssumptions({ study }: { study: Study }) {
   return <section className="example-inputs" aria-label="Fictional Reyran gorge exercise" data-testid="reyran-assumptions">
     <h3>Fictional Reyran gorge exercise</h3>
     <section aria-label="Riverbed declaration">
-      <p><strong>Original study declaration</strong></p>
+      <h4>Bed elevation source</h4>
+      <p><strong>{bedName(bed)}</strong> · Original study declaration</p>
       <p>{bed.description}</p>
     </section>
     {manning && <p>Default Manning n {number(manning.default.n)} s/m⅓</p>}

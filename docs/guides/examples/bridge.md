@@ -10,11 +10,12 @@ after setup.
 If you already ran the original in the getting-started guide, reopen its
 results from **Run history** and start at step 3.
 
-1. Under **Studies**, open **Fictional bridge flood**. In **Terrain & grid**
-   and **Flow conditions**, review the invented channel and raised approaches,
-   the assumed resistance to flow, the west inflow and the prescribed water
-   level at the east edge. The Bridge probe marks a point in the grid. The
-   model leaves the bridge deck and piers unresolved.
+1. Under **Studies**, open **Fictional bridge flood**. The **Bed elevation
+   source** in Properties describes the invented channel and raised approaches.
+   Open **Terrain & bed** for information about the grid and its source. In
+   **Flow conditions**, review the assumed resistance to flow, the west inflow
+   and the prescribed water level at the east edge. The Bridge probe marks a
+   point in the grid. The model leaves the bridge deck and piers unresolved.
 2. Select **Prepare study** → **Check & run** → **Validate and estimate**.
    Keep the example inputs, choose **Start local run**, and select **Open
    results** when it completes. Record the run ID for comparison.
