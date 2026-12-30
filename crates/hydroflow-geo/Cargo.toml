@@ -13,4 +13,5 @@ hydroflow-model = { path = "../hydroflow-model" }
 serde = { version = "1", features = ["derive"] }
 sha2 = "0.10"
 tiff = { version = "=0.11.3", default-features = false, features = ["lzw"] }
+toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }
 zip = { version = "=7.2.0", default-features = false, features = ["deflate-flate2"] }

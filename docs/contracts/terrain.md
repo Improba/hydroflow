@@ -38,6 +38,48 @@ Both inputs must be regular files. The source and a decompressed ZIP member
 are each limited to 64 MiB. The options file is limited to 16 KiB. Raster
 decoding supports at most 8,000,000 cells. ZIP members are decoded in memory.
 
+## Registered IGN terrain by area
+
+```sh
+hydroflow fetch-terrain data/cache 1003989.75 6274400.25 1004019.75 6274430.25 5 \
+  --bed-assumption 'Use present-day LiDAR terrain as the assumed riverbed.'
+```
+
+The four bounding coordinates are minimum easting, minimum northing, maximum
+easting and maximum northing in Lambert-93 metres. The final number is the
+output cell width and height in metres, a positive multiple of 0.5. The
+initial catalogue covers the six registered Reyran gorge tiles with IGN
+edition 2025-03-13. A request outside this coverage fails before tile access,
+including when only a sliver of the requested extent is outside coverage.
+
+The command reads and verifies the local cache by default. To download missing
+tiles, add `--allow-network` for that invocation. This requires `curl` and sends
+the pinned native tile WMS requests to `https://data.geopf.fr`. The entered
+extent is used locally to choose and clip tiles. Redirects fail. Each response
+must match the registered byte count and SHA-256 before the command publishes
+it to the cache. An existing incomplete or changed file fails verification
+and must be moved aside or replaced with the verified original before retrying.
+A repeat with matching cache files makes no network requests, including when
+`--allow-network` is present.
+
+The JSON response records both the requested bounds (`requested_extent`) and
+the grid bounds (`grid_extent`) in EPSG:2154, vertical reference EPSG:5720,
+source attribution, licence, edition, URLs, fingerprints and transformations.
+The command snaps the bounds inward to the native half-metre lattice. It starts
+at the resulting northwest corner and keeps whole output blocks, dropping any
+partial blocks at the east and south edges. Cells use corner registration,
+eastward columns and north-to-south rows. Block means can span a tile seam.
+An output block containing any source no-data sample is missing.
+
+With complete elevations, copy the response's `domain` into the study.
+When `--bed-assumption` is supplied, the domain also contains the declaration
+and raster provenance for the run manifest. The command keeps the source
+heights when the cell size is 0.5 m and applies the stated block mean at
+coarser sizes. With missing elevations, the response instead provides `grid`
+and row-major `elevations_m` with `null` values and a quality report. A
+runnable study requires complete elevations and a documented bed choice.
+The output is limited to 8,000,000 cells.
+
 ## HTTP and MCP
 
 Use the [local HTTP API](http.md) or either [MCP transport](mcp.md).

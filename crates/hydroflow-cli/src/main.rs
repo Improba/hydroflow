@@ -28,6 +28,7 @@ use signal_hook::{
 };
 
 mod campaign;
+mod terrain;
 
 const USAGE: &str = "Usage:
   hydroflow capabilities
@@ -52,6 +53,7 @@ const USAGE: &str = "Usage:
   hydroflow --root PATH events ID
   hydroflow --root PATH cancel ID
   hydroflow --root PATH import-terrain FILE OPTIONS_JSON
+  hydroflow fetch-terrain CACHE MIN_E MIN_N MAX_E MAX_N CELL_SIZE_M [--allow-network] [--bed-assumption TEXT]
   hydroflow --help
 ";
 
@@ -167,6 +169,7 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
         [command, backend, args @ ..] if command == "campaign" && backend == "slurm" => {
             campaign::slurm::dispatch(args)
         }
+        [command, args @ ..] if command == "fetch-terrain" => terrain::fetch(args),
         [option, root, command, args @ ..] if option == "--root" => {
             in_root(Path::new(root), command, args)
         }

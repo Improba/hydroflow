@@ -232,7 +232,7 @@ fn no_data_marker(
     }))
 }
 
-fn quality(
+pub(crate) fn quality(
     samples: impl ExactSizeIterator<Item = f64>,
     columns: u32,
     cells: u64,

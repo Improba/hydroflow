@@ -441,6 +441,7 @@ name = "hydroflow-cli"
 version = "0.1.0"
 dependencies = [
  "hydroflow-app",
+ "hydroflow-geo",
  "rustix",
  "serde",
  "serde_json",
@@ -466,6 +467,7 @@ dependencies = [
  "serde",
  "sha2",
  "tiff",
+ "toml",
  "zip",
 ]
 
