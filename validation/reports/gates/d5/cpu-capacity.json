@@ -1,0 +1,310 @@
+{
+  "scope": "Offline synthetic CPU study capacity and registered terrain coverage; no runtime comparison",
+  "product_limits": {
+    "cells": 240000,
+    "cell_intervals": 24000000
+  },
+  "source_commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+  "cli_sha256": "447b606928eee56ba53a12c39ffc1bb8a092d13571c78799a20162d2297314e2",
+  "worker_sha256": "2b5ce582c00fbd82dd8c8daa957e80fdf078cf5121600fa3714db860049dc1ac",
+  "reyran_source": {
+    "path": "validation/reports/gates/r0/reyran-vallee-mer.json",
+    "sha256": "0c71f86621f4e8c7c8e8b046667ae770708398d0eeaf457f7e79bbd6a454f631"
+  },
+  "checks": [
+    {
+      "name": "valley-terrain-coverage",
+      "expected": {
+        "exit_code": 1,
+        "terrain_diagnostic": "extent falls outside registered IGN LiDAR HD coverage",
+        "cache_created": false
+      },
+      "observed": {
+        "arguments": [
+          "fetch-terrain",
+          "unused-cache",
+          "999999.75",
+          "6264000.25",
+          "1005999.75",
+          "6280000.25",
+          "10"
+        ],
+        "exit_code": 1,
+        "stdout_bytes": 0,
+        "stderr": "hydroflow: extent falls outside registered IGN LiDAR HD coverage\n",
+        "cache_created": false
+      },
+      "passed": true
+    },
+    {
+      "name": "supported-cpu",
+      "columns": 600,
+      "rows": 400,
+      "cells": 240000,
+      "duration_s": 1,
+      "output_period_s": 1,
+      "cell_intervals": 240000,
+      "study_bytes": 1921402,
+      "study_sha256": "cbbc07147fcb619580a9e0226752135dcf121c1fe221447561a4f2edc4819925",
+      "expected": {
+        "exit_code": 0,
+        "state": "completed",
+        "cpu_threads": 1,
+        "frames": 2,
+        "both_frames_lake_at_rest": true
+      },
+      "passed": true,
+      "observed": {
+        "arguments": [
+          "--root",
+          "runs",
+          "run",
+          "study.json"
+        ],
+        "exit_code": 0,
+        "stdout_bytes": 3096,
+        "stderr": "run_id=run-18f60f4663773dcc-f-0\nDepth-averaged hydraulic model (research). Review limitations and validation evidence before use.\nresult_quality=complete run_id=run-18f60f4663773dcc-f-0\n",
+        "store_created": true,
+        "inspect": {
+          "arguments": [
+            "--root",
+            "runs",
+            "inspect",
+            "run-18f60f4663773dcc-f-0"
+          ],
+          "exit_code": 0,
+          "stdout_bytes": 3096,
+          "stderr": "result_quality=complete run_id=run-18f60f4663773dcc-f-0\n"
+        },
+        "model": "swe_2d",
+        "state": "completed",
+        "engine": {
+          "version": "0.1.0",
+          "commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+          "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+          "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H",
+          "threads": 1,
+          "precision": "f64"
+        },
+        "cpu_threads": 1,
+        "elapsed_simulated_s": 1,
+        "frames": 2,
+        "field_bytes": 16369,
+        "archived_columns": 600,
+        "archived_rows": 400,
+        "both_frames_lake_at_rest": true
+      }
+    },
+    {
+      "name": "first-blocked-cell-count",
+      "columns": 2243,
+      "rows": 107,
+      "cells": 240001,
+      "duration_s": 1,
+      "output_period_s": 1,
+      "cell_intervals": 240001,
+      "study_bytes": 1921446,
+      "study_sha256": "35e37d93e7cc6ffb985015ff64bb11b9489bee3b7d35329839e519e9011735b9",
+      "expected": {
+        "exit_code": 3,
+        "validation_diagnostic": "model swe_2d permits at most 240000 grid cells",
+        "store_created": false
+      },
+      "passed": true,
+      "observed": {
+        "arguments": [
+          "--root",
+          "runs",
+          "run",
+          "study.json"
+        ],
+        "exit_code": 3,
+        "stdout_bytes": 0,
+        "stderr": "hydroflow: study.json: Correct the study: model swe_2d permits at most 240000 grid cells\n",
+        "store_created": false
+      }
+    },
+    {
+      "name": "first-blocked-at-600-columns",
+      "columns": 600,
+      "rows": 401,
+      "cells": 240600,
+      "duration_s": 1,
+      "output_period_s": 1,
+      "cell_intervals": 240600,
+      "study_bytes": 1926239,
+      "study_sha256": "a324bcb3200621cc8e051c3c5b05f949ab299f1b2e84620482d7850ce2e0b4f2",
+      "expected": {
+        "exit_code": 3,
+        "validation_diagnostic": "model swe_2d permits at most 240000 grid cells",
+        "store_created": false
+      },
+      "passed": true,
+      "observed": {
+        "arguments": [
+          "--root",
+          "runs",
+          "run",
+          "study.json"
+        ],
+        "exit_code": 3,
+        "stdout_bytes": 0,
+        "stderr": "hydroflow: study.json: Correct the study: model swe_2d permits at most 240000 grid cells\n",
+        "store_created": false
+      }
+    },
+    {
+      "name": "valley-geometry",
+      "columns": 600,
+      "rows": 1600,
+      "cells": 960000,
+      "duration_s": 3600,
+      "output_period_s": 60,
+      "cell_intervals": 57600000,
+      "study_bytes": 7681433,
+      "study_sha256": "0b25ed56388e2c17631002c4a914f9da556207bff9955ba0be1f3a8738d0b093",
+      "expected": {
+        "exit_code": 3,
+        "validation_diagnostic": "model swe_2d permits at most 240000 grid cells",
+        "store_created": false
+      },
+      "passed": true,
+      "observed": {
+        "arguments": [
+          "--root",
+          "runs",
+          "run",
+          "study.json"
+        ],
+        "exit_code": 3,
+        "stdout_bytes": 0,
+        "stderr": "hydroflow: study.json: Correct the study: model swe_2d permits at most 240000 grid cells\n",
+        "store_created": false
+      }
+    },
+    {
+      "name": "cap-laptop-geometry",
+      "columns": 1000,
+      "rows": 1000,
+      "cells": 1000000,
+      "duration_s": 86400,
+      "output_period_s": 900,
+      "cell_intervals": 96000000,
+      "study_bytes": 8001442,
+      "study_sha256": "93505ef1e40256e8d2fb66edca47c1ee98ee3a70b88b9a0c187f01ba2c615af8",
+      "expected": {
+        "exit_code": 3,
+        "validation_diagnostic": "model swe_2d permits at most 240000 grid cells",
+        "store_created": false
+      },
+      "passed": true,
+      "observed": {
+        "arguments": [
+          "--root",
+          "runs",
+          "run",
+          "study.json"
+        ],
+        "exit_code": 3,
+        "stdout_bytes": 0,
+        "stderr": "hydroflow: study.json: Correct the study: model swe_2d permits at most 240000 grid cells\n",
+        "store_created": false
+      }
+    },
+    {
+      "name": "schedule-at-limit",
+      "columns": 20,
+      "rows": 20,
+      "cells": 400,
+      "duration_s": 60000,
+      "output_period_s": 1,
+      "cell_intervals": 24000000,
+      "study_bytes": 4604,
+      "study_sha256": "4f4aa51b99824707caae7480ca074d77ba0920e0da017341062ea40b162f5045",
+      "expected": {
+        "exit_code": 0
+      },
+      "passed": true,
+      "observed": {
+        "arguments": [
+          "validate",
+          "study.json"
+        ],
+        "exit_code": 0,
+        "stdout_bytes": 7815,
+        "stderr": "",
+        "store_created": false
+      }
+    },
+    {
+      "name": "schedule-over-limit",
+      "columns": 20,
+      "rows": 20,
+      "cells": 400,
+      "duration_s": 60001,
+      "output_period_s": 1,
+      "cell_intervals": 24000400,
+      "study_bytes": 4628,
+      "study_sha256": "561f4279f663915bc0a2d21fbd27b93e997f08396a595f5319f9b7b50617db50",
+      "expected": {
+        "exit_code": 3,
+        "validation_diagnostic": "model swe_2d permits at most 24000000 grid cells times output intervals",
+        "store_created": false
+      },
+      "passed": true,
+      "observed": {
+        "arguments": [
+          "--root",
+          "runs",
+          "run",
+          "study.json"
+        ],
+        "exit_code": 3,
+        "stdout_bytes": 0,
+        "stderr": "hydroflow: study.json: Correct the study: model swe_2d permits at most 24000000 grid cells times output intervals\n",
+        "store_created": false
+      }
+    }
+  ],
+  "bounds": {
+    "reyran_valley_10m": {
+      "cells": 960000,
+      "frame_count": 61,
+      "minimum_inline_json_bytes": 7679996,
+      "decoded_array_sample_bytes": 30720000,
+      "raw_field_frame_bytes": 23040000,
+      "raw_field_bytes": 1405440000,
+      "exceeds_product_cell_limit": true
+    },
+    "cap_targets_illustrative_output_period_s": 900,
+    "cap_targets_simulated_s": 86400,
+    "cap_laptop_1m": {
+      "cells": 1000000,
+      "frame_count": 97,
+      "minimum_inline_json_bytes": 7999996,
+      "decoded_array_sample_bytes": 32000000,
+      "raw_field_frame_bytes": 24000000,
+      "raw_field_bytes": 2328000000,
+      "exceeds_product_cell_limit": true
+    },
+    "cap_gpu_10m_static_only": {
+      "cells": 10000000,
+      "frame_count": 97,
+      "minimum_inline_json_bytes": 79999996,
+      "decoded_array_sample_bytes": 320000000,
+      "raw_field_frame_bytes": 240000000,
+      "raw_field_bytes": 23280000000,
+      "exceeds_product_cell_limit": true
+    },
+    "cap_single_node_100m_static_only": {
+      "cells": 100000000,
+      "frame_count": 97,
+      "minimum_inline_json_bytes": 799999996,
+      "decoded_array_sample_bytes": 3200000000,
+      "raw_field_frame_bytes": 2400000000,
+      "raw_field_bytes": 232800000000,
+      "exceeds_product_cell_limit": true
+    }
+  },
+  "passed": true
+}
