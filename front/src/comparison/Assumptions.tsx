@@ -1,87 +1,174 @@
-import { useMemo } from 'react'
+import { Fragment, memo, useMemo, useState } from 'react'
 import type { Study } from '../studio/api.ts'
+import { number } from '../studio/grid.ts'
+import { coordinates, differingAssumptions, entryAt, humanName, previewIndices, record } from './assumptions.ts'
+import type { ListChange } from './assumptions.ts'
 import { sameValue } from './model.ts'
+import type { Pair } from './model.ts'
 
-const names: Record<string, string> = {
-  'model': 'Physical model',
-  'conditions.duration_s': 'Simulated duration (s)',
-  'conditions.start_time_utc': 'Start time (UTC)',
-  'conditions.boundaries': 'Boundary conditions',
-  'conditions.initial.depth_m': 'Initial water depth (m)',
-  'conditions.initial.qx_m2_s': 'Initial eastward discharge per unit width (m²/s)',
-  'conditions.initial.qy_m2_s': 'Initial northward discharge per unit width (m²/s)',
-  'domain.probes': 'Probes',
-  'domain.sections': 'Sections',
-  'domain.projected_crs.epsg': 'Projected CRS (EPSG)',
-  'domain.terrain.elevation_m': 'Terrain elevation (m)',
-  'domain.terrain_metadata.bed': 'Bed assumption',
-  'domain.exclusion_mask.excluded': 'Excluded cells',
-  'numerics.manning.default.n': 'Manning roughness (s/m⅓)',
-  'numerics.manning.default.source': 'Manning roughness source',
-  'numerics.dry_depth': 'Dry depth threshold (m)',
-  'numerics.cfl': 'Courant number',
-  'numerics.gravity': 'Gravity (m/s²)',
-  'numerics.threads': 'Worker threads',
-  'outputs.every_steps': 'Output interval',
-  'outputs.fields': 'Saved fields',
+const pageSize = 12
+
+function Pagination({ page, count, label, choose }: { page: number; count: number; label: string; choose: (page: number) => void }) {
+  const max = Math.ceil(count / pageSize)
+  if (max < 2) return null
+  return <div className="assumption-pager" role="group" aria-label={label}>
+    <button className="button" type="button" disabled={page === 0} onClick={() => choose(page - 1)}>Previous page</button>
+    <form onSubmit={event => {
+      event.preventDefault()
+      const requested = Number(new FormData(event.currentTarget).get('page'))
+      if (Number.isInteger(requested) && requested >= 1 && requested <= max) choose(requested - 1)
+    }}>
+      <label>Page <input key={page} name="page" type="number" min={1} max={max} defaultValue={page + 1}
+        aria-label={`Page number for ${label}`} required /> of {number(max)}</label>
+      <button className="button" type="submit">Go to page</button>
+    </form>
+    <button className="button" type="button" disabled={page + 1 === max} onClick={() => choose(page + 1)}>Next page</button>
+    <span role="status">{number(page * pageSize + 1)}–{number(Math.min((page + 1) * pageSize, count))} of {number(count)} shown</span>
+  </div>
 }
 
-type Change = { path: string; left: unknown; right: unknown }
-
-function entries(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
+function Entries({ values }: { values: unknown[] }) {
+  const [open, setOpen] = useState(false)
+  const [page, choose] = useState(0)
+  return <details onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>{number(values.length)} entries</summary>
+    {open && <>
+      <ol className="assumption-entries" start={page * pageSize + 1}>
+        {values.slice(page * pageSize, (page + 1) * pageSize).map((value, i) => <li key={i}><Value value={value} /></li>)}
+      </ol>
+      <Pagination page={page} count={values.length} label="Recorded entries" choose={choose} />
+    </>}
+  </details>
 }
 
-function differences(left: unknown, right: unknown, path = ''): Change[] {
-  const a = entries(left)
-  const b = entries(right)
-  if (a && b) {
-    return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap(key => {
-      if (!path && (key === 'name' || key === 'schema_version')) return []
-      return differences(a[key], b[key], path ? `${path}.${key}` : key)
-    })
+function Value({ value, unit, mask }: { value: unknown; unit?: string; mask?: boolean }) {
+  if (value === undefined || value === null) return 'None recorded'
+  if (typeof value === 'boolean') return mask ? value ? 'Excluded' : 'Clear' : value ? 'Yes' : 'No'
+  if (typeof value === 'number') return <span title={String(value)}>{String(value)}{unit && ` ${unit}`}</span>
+  if (typeof value === 'string') return value
+  if (Array.isArray(value)) return value.length ? <Entries values={value} /> : 'No entries'
+  const fields = record(value)
+  if (!fields) return 'Unavailable'
+  if (typeof fields.time_s === 'number' && typeof fields.value === 'number') {
+    return <><Value value={fields.value} unit={unit} /> at {fields.time_s} s</>
   }
-  const expand = path === 'conditions.boundaries' || path === 'domain.probes' || path === 'domain.sections'
-  if (expand && Array.isArray(left) && Array.isArray(right) && left.length === right.length) {
-    return left.flatMap((item, index) => differences(item, right[index], `${path}.${index + 1}`))
-  }
-  return sameValue(left, right) ? [] : [{ path, left, right }]
+  return <dl className="assumption-facts">{Object.entries(fields).map(([field, item]) =>
+    <div key={field}><dt>{humanName(field)}</dt><dd><Value value={item} /></dd></div>)}</dl>
 }
 
-function label(path: string) {
-  if (names[path]) return names[path]
-  const parts = path.split('.')
-  const field = parts.pop()!
-  const section = parts.join('.')
-  const title = names[section] ?? parts.map(part => part.replaceAll('_', ' ')).join(' · ')
-  return `${title} · ${field.replaceAll('_', ' ')}`
+type Mask = NonNullable<Study['domain']['exclusion_mask']>
+
+function MaskValue({ mask }: { mask?: Mask }) {
+  const excluded = useMemo(() => mask?.excluded.reduce((count, item) => count + Number(item), 0) ?? 0, [mask])
+  if (!mask) return 'No exclusion mask'
+  const { registration, provenance } = mask
+  return <div className="assumption-mask">
+    <strong>{registration.kind === 'registered' ? 'Registered exclusion mask' : 'Unverified exclusion mask'}</strong>
+    <p>{number(excluded)} of {number(mask.excluded.length)} cells excluded</p>
+    <details>
+      <summary>Mask details</summary>
+      <dl className="assumption-facts">
+        <div><dt>Source</dt><dd>{provenance.source}</dd></div>
+        <div><dt>Description</dt><dd>{provenance.description}</dd></div>
+        {provenance.source_sha256 && <div><dt>Source SHA-256</dt><dd>{provenance.source_sha256}</dd></div>}
+        {registration.kind === 'unverified' ? <div><dt>Registration reason</dt><dd>{registration.reason}</dd></div>
+          : <><div><dt>Projected CRS</dt><dd>EPSG:{registration.projected_crs.epsg}</dd></div>
+            <div><dt>Registration grid</dt><dd><Value value={registration.grid} /></dd></div></>}
+      </dl>
+    </details>
+  </div>
 }
 
-function Value({ value, reference }: { value: unknown; reference: unknown }) {
-  if (value === undefined) return 'None recorded'
-  if (typeof value !== 'object' || value === null) return String(value)
-  if (Array.isArray(value) && value.length > 12) {
-    const other = Array.isArray(reference) ? reference : []
-    const first = value.findIndex((entry, i) => !sameValue(entry, other[i]))
-    return <>{value.length} entries{first >= 0 && <> · Entry {first + 1} is <code>{JSON.stringify(value[first])}</code></>}</>
-  }
-  return <code>{JSON.stringify(value, (_key, item: unknown) =>
-    Array.isArray(item) && item.length > 12 ? `${item.length} entries` : item)}</code>
+function ChangeRows({ change, studies, indices, preview }: {
+  change: ListChange; studies: Pair<Study>; indices: readonly number[]; preview?: boolean
+}) {
+  const [studyA, studyB] = studies
+  const aligned = sameValue(studyA.domain.grid, studyB.domain.grid)
+    && sameValue(studyA.domain.projected_crs, studyB.domain.projected_crs)
+  const mask = change.path === 'domain.exclusion_mask.excluded'
+  return <table className="assumption-list" aria-label={`${change.label}${preview ? ' preview' : ' changes'}`}
+    data-testid={preview ? 'assumption-change-preview' : 'assumption-change-list'}>
+    <thead><tr><th scope="col">{change.cell ? 'Location' : 'Entry'}</th><th scope="col">A · Original</th><th scope="col">B · Variant</th></tr></thead>
+    <tbody>{indices.map(index => {
+      const a = entryAt(change.left, index)
+      const b = entryAt(change.right, index)
+      const placeA = change.cell ? coordinates(studyA, index) : null
+      const placeB = change.cell ? coordinates(studyB, index) : null
+      const place = aligned ? placeA ?? placeB : null
+      return <tr key={index} data-entry={index}>
+        <th scope="row" aria-label={place?.label} aria-description={place?.centre}>
+          {place?.label ?? (change.cell ? `Stored cell ${number(index + 1)}` : `Entry ${number(index + 1)}`)}
+          {place && <small>{place.centre}</small>}</th>
+        <td data-side="a" data-value={typeof a === 'number' ? a : undefined}>
+          {a !== undefined && !aligned && placeA && <small>{placeA.label} · {placeA.centre}</small>}
+          <Value value={a} unit={change.unit} mask={mask} />
+        </td>
+        <td data-side="b" data-value={typeof b === 'number' ? b : undefined}>
+          {b !== undefined && !aligned && placeB && <small>{placeB.label} · {placeB.centre}</small>}
+          <Value value={b} unit={change.unit} mask={mask} />
+        </td>
+      </tr>
+    })}</tbody>
+  </table>
 }
 
-export function Assumptions({ left, right }: { left: Study; right: Study }) {
-  const changes = useMemo(() => differences(left, right), [left, right])
+function ListDetails({ change, studies }: { change: ListChange; studies: Pair<Study> }) {
+  const count = change.indices.length
+  const [open, setOpen] = useState(false)
+  const [page, choose] = useState(0)
+  const preview = useMemo(() => count > 4 ? previewIndices(change) : [], [change, count])
+  if (count === 0) return null
+  const unit = change.cell ? 'cells' : 'entries'
+  return <tr className="assumption-details"><td colSpan={3} data-list={change.path}>
+    {count <= 4 ? <ChangeRows change={change} studies={studies} indices={change.indices} /> : <>
+      {!open && <div className="assumption-preview">
+        <p>Two of {number(count)} changed {unit}</p>
+        <ChangeRows change={change} studies={studies} indices={preview} preview />
+      </div>}
+      <details onToggle={event => setOpen(event.currentTarget.open)}>
+        <summary>Inspect {number(count)} changed {unit}</summary>
+        {open && <>
+          <ChangeRows change={change} studies={studies} indices={change.indices.slice(page * pageSize, (page + 1) * pageSize)} />
+          <Pagination page={page} count={count} label={change.label} choose={choose} />
+        </>}
+      </details>
+    </>}
+  </td></tr>
+}
+
+function ListSummary({ value, change }: { value: unknown; change: ListChange }) {
+  if (!Array.isArray(value)) return <Value value={value} unit={change.unit} />
+  const unit = change.cell ? value.length === 1 ? 'cell' : 'cells' : value.length === 1 ? 'entry' : 'entries'
+  return <>{number(value.length)} {unit} recorded</>
+}
+
+export const Assumptions = memo(function Assumptions({ left, right }: { left: Study; right: Study }) {
+  const changes = useMemo(() => differingAssumptions(left, right), [left, right])
+  const [page, choose] = useState(0)
   return <section className="surface" aria-labelledby="assumptions-title">
     <div className="panel-heading"><h2 id="assumptions-title">Differing assumptions</h2></div>
-    {changes.length ? <div className="comparison-table" role="region" aria-label="Differing assumptions" tabIndex={0}>
+    {changes.length ? <div className="comparison-table assumption-table" role="region" aria-label="Differing assumptions" tabIndex={0}>
       <table data-testid="assumption-differences" aria-labelledby="assumptions-title">
         <thead><tr><th scope="col">Setting</th><th scope="col">A · Original</th><th scope="col">B · Variant</th></tr></thead>
-        <tbody>{changes.map(change => <tr key={change.path} data-setting={change.path}>
-          <th scope="row">{label(change.path)}</th>
-          <td><Value value={change.left} reference={change.right} /></td>
-          <td><Value value={change.right} reference={change.left} /></td>
-        </tr>)}</tbody>
+        <tbody>{changes.slice(page * pageSize, (page + 1) * pageSize).map(change => <Fragment key={change.path}>
+          <tr data-setting={change.path}>
+            <th scope="row" aria-label={change.unit ? `${change.label} (${change.unit})` : change.label}
+              aria-describedby={change.kind === 'list' ? `assumption-count-${change.path}` : undefined}>
+              {change.label}{change.unit && ` (${change.unit})`}
+              {change.kind === 'list' && <small id={`assumption-count-${change.path}`}>{number(change.indices.length)} changed {
+                change.cell ? change.indices.length === 1 ? 'cell' : 'cells' : change.indices.length === 1 ? 'entry' : 'entries'
+              }</small>}
+            </th>
+            {([change.left, change.right] as const).map((value, index) => <td key={index}>
+              {change.kind === 'list' ? <ListSummary value={value} change={change} />
+                : change.kind === 'mask' ? <MaskValue mask={value as Mask | undefined} />
+                  : <Value value={value} unit={change.unit} />}
+            </td>)}
+          </tr>
+          {change.kind === 'list' && <ListDetails change={change} studies={[left, right]} />}
+        </Fragment>)}</tbody>
       </table>
+      <Pagination page={page} count={changes.length} label="Differing assumptions" choose={choose} />
     </div> : <p className="comparison-note">The recorded assumptions match.</p>}
   </section>
-}
+})

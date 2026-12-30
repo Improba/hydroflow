@@ -14,7 +14,7 @@ import { useResource } from '../studio/useResource.ts'
 import { Assumptions } from './Assumptions.tsx'
 import { ComparisonMaps } from './Maps.tsx'
 import { Probes } from './Probes.tsx'
-import { commonOutputs, commonTimes, readSummary, sameGrid } from './model.ts'
+import { commonOutputs, commonTimes, maskUnverified, readSummary, sameGrid } from './model.ts'
 import type { ArchivePair, Pair, Summary } from './model.ts'
 import './comparison.css'
 
@@ -57,16 +57,17 @@ function RunCard({ record, id, summary, side, error }: {
   </section>
 }
 
-function ComparisonSummary({ summary, blocked, loading, retry }: {
-  summary: Summary | null; blocked: string; loading: boolean; retry?: () => void
+function ComparisonSummary({ summary, blocked, loading, unverified, retry }: {
+  summary: Summary | null; blocked: string; loading: boolean; unverified: boolean; retry?: () => void
 }) {
   return <section className="surface" aria-labelledby="comparison-summary-title">
     <div className="panel-heading"><h2 id="comparison-summary-title">Numerical summary</h2></div>
     {blocked ? <div className="comparison-note comparison-warning" role="status">
       <strong>Differences withheld.</strong> {blocked} {retry && <button className="button" onClick={retry}>Retry comparison</button>}
     </div> : loading ? <p className="comparison-note" role="status">Checking comparison compatibility…</p> : summary && <>
-      <p className="comparison-note">CLI statistics over all saved samples in {summary.frame_count} frames. These values include any excluded cells.
-        Consult the map and probe applicability before using a local difference.</p>
+      <p className="comparison-note">Raw CLI statistics over all saved samples in {summary.frame_count} frames, including any excluded cells.</p>
+      {unverified ? <p className="comparison-warning">Exclusion applicability is unverified. Local differences are withheld.</p>
+        : <p className="comparison-note">Consult the map and probe applicability before using a local difference.</p>}
       <div className="comparison-table comparison-summary" role="region" aria-label="CLI comparison statistics" tabIndex={0}>
         <table data-testid="comparison-summary" aria-labelledby="comparison-summary-title">
           <thead><tr><th scope="col">Quantity</th><th scope="col">Paired samples</th><th scope="col">Maximum absolute difference</th>
@@ -107,6 +108,7 @@ function ArchivedComparison({ runs }: { runs: ArchivePair }) {
     {left.study.model === 'swe_2d' && right.study.model === 'swe_2d' &&
       <Probes runs={runs} index={index} choose={choose} time={time} blocked={blocked} ready={ready} cell={selected} />}
     <ComparisonSummary summary={summary} loading={resource.kind === 'loading'} blocked={blocked}
+      unverified={runs.some(run => run.study.model === 'swe_2d' && maskUnverified(run.study) !== null)}
       retry={resource.kind === 'error' ? refresh : undefined} />
   </>
 }

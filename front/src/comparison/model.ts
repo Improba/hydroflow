@@ -58,13 +58,21 @@ export function readSummary([left, right]: ArchivePair, signal: AbortSignal) {
   return json<components['schemas']['OutputComparedRuns']>('/api/v1/compare', signal, JSON.stringify(pair))
 }
 
-export function mask(study: Study): MapApplicability {
-  const registration = study.domain.exclusion_mask?.registration
-  if (registration?.kind === 'registered' && (
+export function maskUnverified(study: Study) {
+  const record = study.domain.exclusion_mask
+  if (!record) return 'missing_mask'
+  const { registration } = record
+  if (registration.kind !== 'registered' || (
     !sameValue(registration.grid, study.domain.grid) ||
-    !sameValue(registration.projected_crs, study.domain.projected_crs)
-  )) return { kind: 'unverified', reason: 'registration' }
-  return mapApplicability(study)
+    !sameValue(registration.projected_crs, study.domain.projected_crs) ||
+    record.excluded.length !== study.domain.grid.rows * study.domain.grid.columns
+  )) return 'registration'
+  return null
+}
+
+export function mask(study: Study): MapApplicability {
+  const reason = maskUnverified(study)
+  return reason ? { kind: 'unverified', reason } : mapApplicability(study)
 }
 
 export function unionMask([left, right]: Pair<MapApplicability>): MapApplicability {

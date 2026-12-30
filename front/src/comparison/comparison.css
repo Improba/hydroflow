@@ -69,3 +69,23 @@
   .comparison-table td, .comparison-table th { padding-inline: 8px; }
   .comparison-cell { justify-content: flex-start; }
 }
+
+.assumption-table small { display: block; color: var(--muted); font-size: .75rem; font-weight: 500; }
+.assumption-table summary { width: fit-content; color: var(--accent); cursor: pointer; font-weight: 650; }
+.assumption-details > td { padding-top: 0; background: var(--subtle); }
+.assumption-details > td > details { margin-top: 5px; }
+.assumption-preview > p { padding-block: 4px; color: var(--muted); font-size: .77rem; }
+.assumption-table .assumption-list th, .assumption-table .assumption-list td { padding: 5px 8px; }
+.assumption-table .assumption-list thead { background: #eaf1f3; }
+.assumption-table .assumption-list tbody { background: #fff; }
+.assumption-facts > div { margin-block: 4px; }
+.assumption-facts dt { font-weight: 650; }
+.assumption-facts dd { margin-left: 0; color: var(--muted); }
+.assumption-mask p { color: var(--muted); }
+.assumption-entries { margin: 6px 0; padding-left: 24px; }
+.assumption-pager {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  padding: 8px; color: var(--muted); font-size: .8rem;
+}
+.assumption-pager form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.assumption-pager input { width: 7ch; padding: 3px; border: 1px solid #cbd9dc; border-radius: 4px; }
