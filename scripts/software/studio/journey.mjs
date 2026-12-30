@@ -60,7 +60,8 @@ async function createAndOpenStudy(page, capture, renderer, study) {
   }
 
   await openHome(page)
-  const picker = page.locator('input[type="file"]')
+  const home = page.getByRole('region', { name: 'Hydraulic studies', exact: true })
+  const picker = home.locator('input[type="file"]')
   await picker.setInputFiles({ name: 'invalid-study.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
   await page.getByRole('alert').getByText(/Could not open invalid-study\.json/).waitFor()
   assert.match(new URL(page.url()).hash, /^#\/?$/)
