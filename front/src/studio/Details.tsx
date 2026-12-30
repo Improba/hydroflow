@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { boundaryType, boundaryTypes, edgeNames } from '../prepare/conditions-model.ts'
 import { bedName, Provenance } from '../prepare/TerrainFacts.tsx'
 import { bedText } from '../prepare/terrain.ts'
 import '../prepare/terrain.css'
@@ -69,8 +70,8 @@ function StudyDetails({ study, section }: { study: Study; section: Exclude<Detai
           {roughness && <> <span className="roughness-source">{roughness.default.source}</span></>}</p>}
         <ul className="boundary-list" aria-label="Boundary conditions">
           {study.conditions.boundaries.map(segment => <li key={`${segment.edge}-${segment.start_index}`}>
-            <span>{segment.edge} · cells {segment.start_index + 1}–{segment.end_index_exclusive}</span>
-            <strong>{segment.condition.kind === 'hydraulic' ? Object.keys(segment.condition.value)[0]?.replaceAll('_', ' ') : segment.condition.kind}</strong>
+            <span>{edgeNames[segment.edge]} · cells {segment.start_index + 1}–{segment.end_index_exclusive}</span>
+            <strong>{boundaryTypes[boundaryType(segment.condition)]}</strong>
           </li>)}
         </ul>
       </>

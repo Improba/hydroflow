@@ -6,6 +6,7 @@ import { chromium } from 'playwright'
 import { button, postResponse } from './compare-fixtures.mjs'
 import { exactish, runPath, sha } from './read-export.mjs'
 import { painted, timeline } from './read-map.mjs'
+import { checkBoundaryLabels } from './example-boundaries.mjs'
 import { checkExactDepth, inspectDepthLabel, inspectReadings } from './example-readings.mjs'
 
 const [scenario, base, output, archiveRoot, gorgeStudy] = process.argv.slice(2)
@@ -122,6 +123,7 @@ async function inspectAssumptions({ page, capture }, expected, label) {
   const conditions = page.getByRole('region', { name: 'Flow conditions', exact: true })
   const boundaries = conditions.getByRole('list', { name: 'Boundary conditions', exact: true })
   await boundaries.waitFor()
+  await checkBoundaryLabels(boundaries, expected.conditions.boundaries)
   const example = page.getByTestId(bridge ? 'bridge-inflow' : 'reyran-assumptions').first()
   await example.waitFor()
   const heading = bridge ? (expected.name === variantName ? 'Reduced incoming flow' : 'Original incoming flow')
@@ -227,7 +229,7 @@ async function runStudy(context, expected, label, setupStart) {
   const { display, verification, ...readings } = await inspectReadings(context, label, archive, probe, archiveRoot)
   Object.assign(recorded, readings)
   Object.assign(recorded.timings, { display, verification })
-  recorded.resultAssumptions = await inspectAssumptions(context, expected, label + '-result')
+  recorded.resultAssumptions = await inspectAssumptions(context, archive.study, label + '-result')
   recorded.qualityFile = await inspectQuality(context, archive, label)
 }
 
