@@ -175,6 +175,29 @@ exceed the return error limit. Both polynomial alternatives reduce
 that error but give an incorrect sign on a short-wave check for at least
 one quantity. No change to U4, U5 or the D5 decision follows.
 
+#### Uniform wave bounds
+
+Q12-B is a technical analysis of the [short-wave sign failures](../science/uniform-packet.md#exploratory-alternatives)
+under Q12-D, capped at two days. The question is whether any continuous
+band of linear, progressive waves admits useful guarantees at the earlier
+time horizon. This does not reopen U4 or authorise U5. Keep D1 unchanged.
+
+1. Science derives sufficient bounds for the uniform odd cubic and quintic
+   columns at zero shear. Use the existing horizontal step 1/16, time step
+   1/32 and dimensionless horizon 224. Test bands up to dimensionless
+   wavenumbers 2.1 and 2.7 respectively, chosen after exploration. Preserve
+   signs at the bed and check the phase and pressure requests. Derive a
+   separate bound of 0.35 on normalised complex harmonic errors. Never
+   transfer this number to a relative point history without evidence.
+2. Certify the inequalities with rational arithmetic. Independent
+   verification checks individual modes by direct assembly. Retain the
+   known adverse case at 2.5 and sign reversals at discrete wavenumber 6.
+   Distinguish an inconclusive certificate from a counterexample.
+3. Save the scripts under `scripts/research/`, generated evidence in
+   `validation/reports/research/` and the proof in `docs/science/`.
+   Check the proof and replay independently under V4. Archive logs,
+   remove disposable caches and state what remains untested.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
