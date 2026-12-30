@@ -12,6 +12,8 @@
 //! BOUND=1 adds the second-order bound harmonic of Stokes waves to the forcing.
 //! Without it the incident wave is linear, as in flume.rs. BOUND=2 also adds the
 //! mean return flow of a closed flume, -g a^2 / (2 c h). It is a diagnostic only.
+//! INERTIA=<g> multiplies the vertical inertia, 1 by default. 1.018 keeps two layers within
+//! 0.43 % of the Airy frequency up to k h = 4.
 //! LIMITER=off replaces limited slopes by centred ones, as a diagnostic.
 //! Limits are listed in check_layers.py.
 use crate::flume::{Flume, dingemans};
@@ -23,16 +25,16 @@ use std::{env, fs, io::Write, time::Instant};
 /// Square of the frequency times h/g, for L layers at x = k h. The pressure
 /// recurrence of the box scheme has ratio (1 + x/2L)/(1 - x/2L) per layer, hence
 /// x tanh(2 L atanh(x / 2L)). This form also holds beyond x = 2L.
-pub fn dispersion(layers: usize, x: f64) -> f64 {
+pub fn dispersion(layers: usize, x: f64, inertia: f64) -> f64 {
     if layers == 0 {
         return x * x;
     }
-    let s = 0.5 * x / layers as f64;
+    let s = 0.5 * x * inertia.sqrt() / layers as f64;
     let (a, b) = (
         (1.0 + s).powi(2 * layers as i32),
         (1.0 - s).powi(2 * layers as i32),
     );
-    x * (a - b) / (a + b)
+    x * (a - b) / (a + b) / inertia.sqrt()
 }
 
 /// Incident wave as the L-layer model itself propagates it on a flat bed.
@@ -49,21 +51,21 @@ struct Wave {
 }
 
 impl Wave {
-    fn new(f: &Flume, level: usize, bound: usize) -> Self {
+    fn new(f: &Flume, level: usize, bound: usize, inertia: f64) -> Self {
         // Level 0 keeps the one-layer wave, as the runs of flume.rs do.
         let (m, h, omega) = (level.max(1), f.depth, TAU / f.period);
         let goal = omega * omega * h / G;
         let (mut lo, mut hi) = (0.0, 2.0 * m as f64);
         for _ in 0..200 {
             let mid = 0.5 * (lo + hi);
-            if dispersion(m, mid) < goal {
+            if dispersion(m, mid, inertia) < goal {
                 lo = mid
             } else {
                 hi = mid
             }
         }
         let (k, d) = (lo / h, h / m as f64);
-        let s = 0.5 * k * d;
+        let s = 0.5 * k * d * inertia.sqrt();
         let ratio = (1.0 + s) / (1.0 - s);
         // Total pressure at the interfaces is proportional to cosh, g at the top.
         let c = |j: usize| 0.5 * (ratio.powi(j as i32) + ratio.powi(-(j as i32)));
@@ -158,6 +160,7 @@ pub fn run(case: &str, map: &str, out: &str) {
     let grid = |d: f64| env::var("DX").ok().map_or(d, |v| v.parse().unwrap());
     let part: Vec<&str> = case.split(':').collect();
     let num = |i: usize| part[i].parse::<f64>().unwrap();
+    let inertia = env::var("INERTIA").ok().map_or(1.0, |v| v.parse().unwrap());
     let mut flume = None;
     let (mut s, end, cfl, probes): (Layers, f64, f64, Vec<f64>) = match part[0] {
         "disp" => {
@@ -214,12 +217,14 @@ pub fn run(case: &str, map: &str, out: &str) {
                     &f,
                     level(x0),
                     env::var("BOUND").ok().map_or(0, |v| v.parse().unwrap()),
+                    inertia,
                 );
                 flume = Some((f, wave));
             }
             (s, 100.0, 0.3 * dx / (G * 0.8f64).sqrt(), probes)
         }
     };
+    s.inertia = inertia;
     s.limit = env::var("LIMITER").as_deref() != Ok("off");
     let dt = if cfl > 0.0 {
         cfl

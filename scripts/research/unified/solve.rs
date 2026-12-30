@@ -9,6 +9,8 @@ pub struct Cell {
     pub gx: [f64; 4],
     pub gy: [f64; 4],
     pub ih: f64,
+    /// Same for the vertical momentum, with its added inertia.
+    pub iw: f64,
     pub hg: f64,
 }
 
@@ -26,7 +28,7 @@ pub fn apply(cells: &[Cell], extra: &[f64], q: &[f64], out: &mut [f64]) {
         }
         fx *= e.ih;
         fy *= e.ih;
-        m *= e.ih;
+        m *= e.iw;
         // The averaged gradient cannot see a checkerboard. Penalise it, O(dx^2).
         let g = e.hg * (v[0] - v[1] - v[2] + v[3]);
         for i in 0..4 {

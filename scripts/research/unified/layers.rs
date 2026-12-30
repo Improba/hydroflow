@@ -34,6 +34,9 @@ pub struct Layers {
     pub level: Vec<usize>,
     /// Limit the slopes. Off only as a diagnostic on smooth waves.
     pub limit: bool,
+    /// Factor on the vertical inertia. The mean w of a layer misses the kinetic energy of its
+    /// variation inside the layer, so waves run too fast. The value is fitted to Airy waves.
+    pub inertia: f64,
     /// Pressure unknowns per face: 0, 1 or `fine`.
     face: Vec<usize>,
     wide: Vec<bool>,
@@ -114,6 +117,7 @@ impl Layers {
             b,
             level,
             limit: true,
+            inertia: 1.0,
             face,
         };
         for c in 0..n {
@@ -378,6 +382,7 @@ impl Layers {
                 let v = if i < m { u[c][i] } else { w[c][i - m] } / h[c].max(DRY) / dt;
                 for a in 0..k[0] {
                     s.r[c][a] += row.g[0][a] * v;
+                    let weight = if i < m { weight } else { weight / self.inertia };
                     for b in 0..k[0] {
                         s.d[c][a][b] += weight * row.g[0][a] * row.g[0][b];
                     }
@@ -387,6 +392,7 @@ impl Layers {
                 }
                 for a in 0..k[1] {
                     s.r[c + 1][a] += row.g[1][a] * v;
+                    let weight = if i < m { weight } else { weight / self.inertia };
                     for b in 0..k[1] {
                         s.d[c + 1][a][b] += weight * row.g[1][a] * row.g[1][b];
                     }
@@ -408,7 +414,7 @@ impl Layers {
                 if i < m {
                     u[c][i] -= f;
                 } else {
-                    w[c][i - m] -= f;
+                    w[c][i - m] -= f / self.inertia;
                 }
             }
         }

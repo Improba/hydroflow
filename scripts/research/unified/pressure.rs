@@ -36,7 +36,7 @@ impl Sim {
                 part[n] = NEW;
             }
         }
-        let r = 0.25 / self.dx;
+        let (r, gain) = (0.25 / self.dx, 1.0 + self.opt.inertia);
         for &c in &self.list {
             if h[c] <= DRY || h0[c] <= DRY {
                 continue;
@@ -55,7 +55,7 @@ impl Sim {
                 if self.ny > 1 {
                     m[1][c] -= (if i > 1 { hc } else { -hc } + by) * v;
                 }
-                m[2][c] += 0.25 * v;
+                m[2][c] += 0.25 * v / gain;
             }
         }
         // First guess for the solver.
@@ -93,7 +93,7 @@ impl Sim {
         if self.nodes == 0 {
             return 0;
         }
-        let (ny, r) = (self.ny, 0.25 / self.dx);
+        let (ny, r, gain) = (self.ny, 0.25 / self.dx, 1.0 + self.opt.inertia);
         let dummy = self.nodes;
         let mut diag = vec![0.0; dummy + 1];
         let mut rhs = vec![0.0; dummy + 1];
@@ -110,6 +110,7 @@ impl Sim {
                     gx: [0.0; 4],
                     gy: [0.0; 4],
                     ih: 1.0 / h[c].max(DRY),
+                    iw: 1.0 / h[c].max(DRY) / gain,
                     hg: 0.0,
                 };
                 if ny > 1 {
@@ -126,7 +127,8 @@ impl Sim {
                     } else {
                         (if i > 1 { hc } else { -hc }) + by
                     };
-                    diag[e.n[i]] += (e.gx[i].powi(2) + e.gy[i].powi(2) + 0.0625) * e.ih + e.hg;
+                    diag[e.n[i]] +=
+                        (e.gx[i].powi(2) + e.gy[i].powi(2)) * e.ih + 0.0625 * e.iw + e.hg;
                     rhs[e.n[i]] +=
                         (e.gx[i] * m[0][c] + e.gy[i] * m[1][c] - 0.25 * m[2][c]) * e.ih / dt;
                 }
@@ -153,7 +155,7 @@ impl Sim {
                 let v = dt * self.q[e.n[i]];
                 m[0][e.c] -= e.gx[i] * v;
                 m[1][e.c] -= e.gy[i] * v;
-                m[2][e.c] += 0.25 * v;
+                m[2][e.c] += 0.25 * v / gain;
             }
         }
         it

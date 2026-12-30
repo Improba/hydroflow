@@ -98,6 +98,35 @@ A single layer is not accurate enough behind the bar. Where the pressure region 
 the new pressure takes 0.55 of the step instead of 0.5. At 0.5 the pressure rang and the
 region tripled in size. The scheme is therefore slightly off second order there.
 
+## Fewer layers for the same accuracy
+
+The mean vertical velocity of a layer misses the kinetic energy of its variation inside
+the layer, so waves run too fast. Multiplying the vertical inertia corrects most of it.
+The factor is fitted to the frequency of Airy waves, never to the measurements.
+
+| Layers | Factor | Fitted up to | Largest frequency error, before and after |
+|---|---:|---|---|
+| 1 | 1.127 | k h = 2 | 2.8%, 1.3% |
+| 2 | 1.018 | k h = 4 | 0.7%, 0.4% |
+
+At Delft the errors against potential flow at gauges 4 to 6 become 0.05, 0.08 and 0.13
+with two layers and 2.5 cm cells, for half the time of four layers. With one layer they
+become 0.28, 0.34 and 0.56. One layer stays too crude behind the bar.
+
+On the smooth 1D bar, against four layers, at the last three probes:
+
+| Run | Errors | Time (s) |
+|---|---|---:|
+| Shallow water | 15, 19, 29% | 2.5 |
+| One layer, adaptive | 9, 13, 18% | 7.3 |
+| One layer, adaptive, factor 1.127 | 8, 9, 11% | 6.5 |
+| One layer everywhere, factor 1.127 | 5, 5, 8% | 30.0 |
+| Two layers everywhere, factor 1.018 | 1, 1, 2% | 11.5 |
+
+The layered runs use a direct solver that exists in 1D only, so their times do not carry
+over to 2D. Unequal layer thicknesses bring no gain. The factors are off by default
+(`INERTIA`) and were not tried with breaking or dry fronts.
+
 ## Solitary wave breaking on a beach
 
 Without friction the run-up is twice the laboratory fit. A Manning coefficient of 0.019 at
