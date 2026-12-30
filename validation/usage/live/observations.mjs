@@ -60,8 +60,11 @@ export function witness(directory, fixture, network) {
             !await browser.evaluate('Boolean(document.querySelector("main h1, main [role=alert]")?.innerText.trim())')) await delay(25)
       }
       const row = await browser.evaluate('(' + screenFacts.toString() + ')()', true)
+      const observed_at_ms = performance.now()
+      const archiveRead = row.opened_run && network.archive_reads?.find(item =>
+        item.id === row.opened_run && item.at_ms <= observed_at_ms)
       if (row.home) exposed = Boolean(exposed || row.bridge_card)
-      if (row.opened_run && row.opened_run === fixture.reference.runs.original?.id) {
+      if (archiveRead && row.opened_run === fixture.reference.runs.original?.id) {
         if (row.opened_visible && !events.includes('run_opened')) events.push('run_opened')
         // The quality badge or diagnostic warning must actually be on screen.
         if (events.includes('run_opened') && !events.includes('quality_viewed') &&
@@ -70,7 +73,7 @@ export function witness(directory, fixture, network) {
         }
       }
       await appendFile(join(directory, 'browser-observations.jsonl'),
-        JSON.stringify({ frame, ...row, ...network }) + '\n', { mode: 0o600 })
+        JSON.stringify({ frame, observed_at_ms, ...row, ...network }) + '\n', { mode: 0o600 })
     },
     results(mission) {
       if (mission === 'review-quality') return { events }

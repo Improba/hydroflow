@@ -62,6 +62,7 @@ async function startBackend({ binDir, frontDir, directory, runRoot, signal }) {
 function forward(req, res, upstream, observations) {
   const launch = req.method === 'POST' && req.url === '/api/v1/studio/launch'
   const terrain = req.method === 'POST' && req.url === '/api/v1/terrain/import'
+  const archive = req.method === 'GET' && /^\/api\/v1\/(?:studio\/)?runs\/(run-[a-z0-9-]+)$/.exec(req.url)
   const body = []
   if (terrain) req.on('data', chunk => body.push(chunk))
   const proxy = request(upstream, { method: req.method, headers: req.headers, path: req.url }, incoming => {
@@ -70,13 +71,20 @@ function forward(req, res, upstream, observations) {
     if (launch) incoming.on('data', chunk => reply.push(chunk))
     incoming.once('end', () => {
       try {
+        const at_ms = performance.now()
+        if (archive && incoming.statusCode === 200) {
+          observations.archive_reads.push({ id: archive[1], at_ms })
+        }
         if (launch && incoming.statusCode >= 200 && incoming.statusCode < 300) {
           const { run_id } = JSON.parse(Buffer.concat(reply))
-          if (typeof run_id === 'string') observations.launches.push(run_id)
+          if (typeof run_id === 'string') {
+            observations.launches.push(run_id)
+            observations.launch_responses.push({ id: run_id, at_ms })
+          }
         }
         if (terrain) {
           const { input_sha256, options } = JSON.parse(Buffer.concat(body))
-          observations.terrain_imports.push({ sha256: input_sha256, status: incoming.statusCode,
+          observations.terrain_imports.push({ at_ms, sha256: input_sha256, status: incoming.statusCode,
             vertical_evidence: options?.vertical_reference?.evidence ?? null })
         }
       } catch { /* An incomplete exchange supplies no observation. */ }
@@ -115,7 +123,7 @@ export async function startStudio(options) {
   const readme = options.readme
   const diagram = readme && await readFile(join(root, diagramPath))
   const backend = await startBackend(options)
-  const observations = { launches: [], terrain_imports: [] }
+  const observations = { launches: [], launch_responses: [], terrain_imports: [], archive_reads: [] }
   const server = createServer((req, res) => {
     if (req.headers.host !== server.address().address + ':' + server.address().port ||
         (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) {

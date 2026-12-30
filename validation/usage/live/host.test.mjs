@@ -17,13 +17,17 @@ test('the offline README contains its diagram and a single local product entry',
 test('quality evidence needs the pinned archive in the viewport and an observed quality statement', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'hydroflow-observer-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
+  const archive_reads = []
   const observer = witness(directory, { reference: { runs: { original: { id: 'real-run' } } } },
-    { launches: [], terrain_imports: [] })
+    { launches: [], terrain_imports: [], archive_reads })
   const frame = async (label, row) => observer.observe({
     browser: { evaluate: async () => ({ warnings: [], ...row }) }, frame: label,
   })
   const result = () => observer.results('review-quality').events
   await frame('start', { opened_run: 'other', opened_visible: true, quality: 'Unconverged' })
+  await frame('before-archive', { opened_run: 'real-run', opened_visible: true, quality: 'Unconverged' })
+  assert.deepEqual(result(), [])
+  archive_reads.push({ id: 'real-run', at_ms: performance.now() })
   await frame('001', { opened_run: 'real-run', opened_visible: false, quality: 'Unconverged' })
   assert.deepEqual(result(), [])
   await frame('002', { opened_run: 'real-run', opened_visible: true, quality: null })
@@ -31,7 +35,7 @@ test('quality evidence needs the pinned archive in the viewport and an observed 
   await frame('003', { opened_run: 'real-run', warnings: ['stop time not reached after 100000 steps'] })
   assert.deepEqual(result(), ['run_opened', 'quality_viewed'])
   const trace = await readFile(join(directory, 'browser-observations.jsonl'), 'utf8')
-  assert.deepEqual(trace.trim().split('\n').map(line => JSON.parse(line).frame), ['start', '001', '002', '003'])
+  assert.deepEqual(trace.trim().split('\n').map(line => JSON.parse(line).frame), ['start', 'before-archive', '001', '002', '003'])
 })
 
 test('the first-study route distinguishes an unseen list from an unavailable bridge card', async t => {
