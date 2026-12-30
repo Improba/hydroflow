@@ -29,7 +29,7 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
-| D5 entry | Record Studio deferral, review the plan and verify the reference GPU | D1, C1, D2-10 | in progress | `feat/lot/scaling-entry` |
+| D5 entry | Record Studio deferral, review the plan and verify the reference GPU | D1, C1, D2-10 | complete | [#86](https://github.com/Improba/hydroflow/pull/86), device access only |
 | D5-1 | CPU baseline, capacity and branch decision | D5 entry | pending | |
 | D5-2 | Freeze oracle comparisons and negative controls | D5-1 full branch | pending | |
 | D5-3 | Bounded GPU trial and architecture decision | D5-2 | pending | |
