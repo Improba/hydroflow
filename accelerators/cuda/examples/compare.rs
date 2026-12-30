@@ -164,9 +164,14 @@ fn simulate_basin(
     times: &[Real],
     trace: &mut Trace,
 ) -> Result<(Value, Option<usize>), String> {
+    // The device borrows immutable geometry across all intervals.
+    let device_study;
     let mut device = match backend {
         Backend::Cpu { .. } => None,
-        Backend::Gpu => Some(hydroflow_gpu::Session::new(study, None, None)?),
+        Backend::Gpu => {
+            device_study = study.clone();
+            Some(hydroflow_gpu::Session::new(&device_study, None, None)?)
+        }
     };
     let mut stats = Value::Null;
     for (index, pair) in times.windows(2).enumerate() {
