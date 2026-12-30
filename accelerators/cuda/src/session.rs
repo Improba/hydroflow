@@ -4,7 +4,7 @@ use hydroflow_engine::solver2d::{BoundaryBalance, Restart, perimeter::Perimeter}
 use hydroflow_model::{
     contract::Label,
     hydraulic::{HydraulicStudy, MAX_STEPS, Stop},
-    manifest::EngineProvenance,
+    manifest::{EngineProvenance, ExecutionTarget},
 };
 
 use crate::device::Device;
@@ -82,7 +82,24 @@ impl<'a> Session<'a> {
     /// Bind the actual opened adapter, without accepting a device name from the request.
     pub fn provenance(&self, engine: EngineProvenance) -> Result<EngineProvenance, String> {
         let device = Label::new(self.device.name()).map_err(|why| why.to_string())?;
-        Ok(engine.with_cuda(device))
+        let stats = self.device.stats();
+        let compiler = &stats["compiler"];
+        let build = serde_json::from_value(serde_json::json!({
+            "driver_api": stats["adapter"]["driver_api"],
+            "nvrtc": compiler["version"],
+            "architecture": compiler["architecture"],
+            "fmad": compiler["fmad"],
+            "ftz": compiler["ftz"],
+            "prec_div": compiler["prec_div"],
+            "prec_sqrt": compiler["prec_sqrt"],
+        }))
+        .map_err(|why| format!("missing CUDA build settings: {why}"))?;
+        let mut engine = engine.with_cuda(device.clone());
+        engine.execution = ExecutionTarget::Cuda {
+            device,
+            build: Some(build),
+        };
+        Ok(engine)
     }
 
     /// Reset only the clock for a new closed-basin interval. The fields,

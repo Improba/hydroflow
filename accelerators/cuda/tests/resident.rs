@@ -89,9 +89,18 @@ fn dry_halo_updates_partial_blocks_and_keeps_inactive_films() {
     let parsed: RunManifest = serde_json::from_slice(&raw).unwrap();
     assert_eq!(parsed.engine, example.engine);
     assert_eq!(parsed.engine.precision, FloatPrecision::F64);
-    let ExecutionTarget::Cuda { device } = parsed.engine.execution else {
+    let ExecutionTarget::Cuda {
+        device,
+        build: Some(build),
+    } = parsed.engine.execution
+    else {
         panic!("expected CUDA")
     };
+    assert!(build.prec_div && build.prec_sqrt && !build.fmad && !build.ftz);
+    assert_eq!(
+        build.nvrtc.as_str(),
+        report.stats["compiler"]["version"].as_str().unwrap()
+    );
     assert_eq!(
         device.as_str(),
         report.stats["adapter"]["name"].as_str().unwrap()
