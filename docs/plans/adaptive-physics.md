@@ -369,6 +369,13 @@ checked calculation. The eight saved outcomes are already known.
    cannot bound scattering or qualify or rule out a physical layout.
    Stop before any layout optimisation or new U4 campaign.
 
+[The phase-only prediction](../science/path-results.md) tracks most of
+the change in returning elevation, with larger discrepancies in pressure.
+Its numerical length sweep remains above the original limits. Do not
+spend another shared-state trial on moving the same region. First
+investigate whether a lower-cost column can reduce the propagation
+error over the full journey. Retain the uniform quintic as a control.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an

@@ -1,0 +1,243 @@
+{
+  "probes": {
+    "D": {
+      "delta_k_per_m": [
+        -0.0015185121884551123,
+        -0.0017859116968388378,
+        -0.0020895275348564724,
+        -0.0024326927822930777,
+        -0.002818876407306714,
+        -0.003251676281341709,
+        -0.003734811760598422,
+        -0.004272115914903285,
+        -0.004867527479174072,
+        -0.005525082596287589,
+        -0.00624890641385889,
+        -0.00704320459093255,
+        -0.007912254764509186
+      ],
+      "independent_max_scaled_errors": {
+        "-20": {
+          "delta_k": 8.881784197001252e-16,
+          "left": 3.397889608569571e-13,
+          "omega": 2.220446049250313e-16,
+          "p": 1.0408340855860843e-13
+        },
+        "0": {
+          "delta_k": 8.881784197001252e-16,
+          "left": 3.3859633846722303e-13,
+          "omega": 2.220446049250313e-16,
+          "p": 1.0476103491641187e-13
+        },
+        "20": {
+          "delta_k": 8.881784197001252e-16,
+          "left": 3.34259529777281e-13,
+          "omega": 2.220446049250313e-16,
+          "p": 1.0527603094834248e-13
+        },
+        "28": {
+          "delta_k": 8.881784197001252e-16,
+          "left": 3.323079658668071e-13,
+          "omega": 2.220446049250313e-16,
+          "p": 1.0549287138283958e-13
+        }
+      },
+      "left": {
+        "cubic_relative_l2": 0.5198776156999086,
+        "layouts": {
+          "east": {
+            "measured_change_over_reference": 0.08476471251448948,
+            "measured_relative_l2": 0.4383942587046785,
+            "residual_over_change": 0.015960967314147975,
+            "residual_over_reference": 0.0013529268058369165,
+            "wrong_sign_residual_over_change": 2.0111262726762
+          },
+          "west": {
+            "measured_change_over_reference": 0.08468045123563891,
+            "measured_relative_l2": 0.4384556647946199,
+            "residual_over_change": 0.02314150863317007,
+            "residual_over_reference": 0.001959633393330275,
+            "wrong_sign_residual_over_change": 2.0121236821335424
+          }
+        },
+        "length_diagnostic": {
+          "between_samples_allowance": 0.00035084164997894725,
+          "estimated_lower_bound": 0.40358645151520073,
+          "estimated_lower_bound_above_gate": true,
+          "grid_points": 449,
+          "interval_m": [
+            0,
+            28
+          ],
+          "max_slope_per_m": 0.011226932799326312,
+          "sample_min_relative_l2": 0.4039372931651797
+        },
+        "prediction_relative_l2": 0.4372510508316997,
+        "zero_length_scaled_error": 2.6142824884056726e-13
+      },
+      "nominal_enriched_m": 20,
+      "p": {
+        "cubic_relative_l2": 0.4936307319217029,
+        "layouts": {
+          "east": {
+            "measured_change_over_reference": 0.07959807257277082,
+            "measured_relative_l2": 0.41920013841510745,
+            "residual_over_change": 0.12012014487531014,
+            "residual_over_reference": 0.009561332009236681,
+            "wrong_sign_residual_over_change": 2.0252059384655956
+          },
+          "west": {
+            "measured_change_over_reference": 0.07999347764307069,
+            "measured_relative_l2": 0.4187060123351498,
+            "residual_over_change": 0.12110105321251323,
+            "residual_over_reference": 0.00968729439270749,
+            "wrong_sign_residual_over_change": 2.019762990390895
+          }
+        },
+        "length_diagnostic": {
+          "between_samples_allowance": 0.0003430708635656661,
+          "estimated_lower_bound": 0.38595748563062265,
+          "estimated_lower_bound_above_gate": true,
+          "grid_points": 449,
+          "interval_m": [
+            0,
+            28
+          ],
+          "max_slope_per_m": 0.010978267634101315,
+          "sample_min_relative_l2": 0.3863005564941883
+        },
+        "prediction_relative_l2": 0.4170377710750653,
+        "zero_length_scaled_error": 4.8202950962347724e-14
+      },
+      "saves": 943,
+      "window_s": [
+        164.875,
+        282.625
+      ]
+    },
+    "U": {
+      "delta_k_per_m": [
+        -0.0015185121884551123,
+        -0.0017859116968388378,
+        -0.0020895275348564724,
+        -0.0024326927822930777,
+        -0.002818876407306714,
+        -0.003251676281341709,
+        -0.003734811760598422,
+        -0.004272115914903285,
+        -0.004867527479174072,
+        -0.005525082596287589,
+        -0.00624890641385889,
+        -0.00704320459093255,
+        -0.007912254764509186
+      ],
+      "independent_max_scaled_errors": {
+        "-40": {
+          "delta_k": 8.881784197001252e-16,
+          "left": 4.700016417724662e-13,
+          "omega": 2.220446049250313e-16,
+          "p": 1.3126977803368245e-13
+        },
+        "0": {
+          "delta_k": 8.881784197001252e-16,
+          "left": 4.663153543860155e-13,
+          "omega": 2.220446049250313e-16,
+          "p": 1.288574281999022e-13
+        },
+        "40": {
+          "delta_k": 8.881784197001252e-16,
+          "left": 4.61111183958085e-13,
+          "omega": 2.220446049250313e-16,
+          "p": 1.2475101247161335e-13
+        },
+        "56": {
+          "delta_k": 8.881784197001252e-16,
+          "left": 4.588343593958655e-13,
+          "omega": 2.220446049250313e-16,
+          "p": 1.2267747581673483e-13
+        }
+      },
+      "left": {
+        "cubic_relative_l2": 0.7280386304984955,
+        "layouts": {
+          "east": {
+            "measured_change_over_reference": 0.17249329792639453,
+            "measured_relative_l2": 0.5671607911209299,
+            "residual_over_change": 0.014714263211298888,
+            "residual_over_reference": 0.002538111787873966,
+            "wrong_sign_residual_over_change": 2.0029338312889746
+          },
+          "west": {
+            "measured_change_over_reference": 0.17233842368091987,
+            "measured_relative_l2": 0.5672954144058431,
+            "residual_over_change": 0.017150423022639538,
+            "residual_over_reference": 0.002955676869182655,
+            "wrong_sign_residual_over_change": 2.003908677797809
+          }
+        },
+        "length_diagnostic": {
+          "between_samples_allowance": 0.0003580726113431592,
+          "estimated_lower_bound": 0.49764828920495296,
+          "estimated_lower_bound_above_gate": true,
+          "grid_points": 897,
+          "interval_m": [
+            0,
+            56
+          ],
+          "max_slope_per_m": 0.011458323562981095,
+          "sample_min_relative_l2": 0.49800636181629615
+        },
+        "prediction_relative_l2": 0.5648515912197829,
+        "zero_length_scaled_error": 3.472970609014192e-13
+      },
+      "nominal_enriched_m": 40,
+      "p": {
+        "cubic_relative_l2": 0.6988617770320336,
+        "layouts": {
+          "east": {
+            "measured_change_over_reference": 0.15927600065604244,
+            "measured_relative_l2": 0.5550433175132212,
+            "residual_over_change": 0.18181786153980367,
+            "residual_over_reference": 0.028959221833894003,
+            "wrong_sign_residual_over_change": 1.9707658106310904
+          },
+          "west": {
+            "measured_change_over_reference": 0.15884883755844978,
+            "measured_relative_l2": 0.5557435185116429,
+            "residual_over_change": 0.18296509934154295,
+            "residual_over_reference": 0.029063793344170384,
+            "wrong_sign_residual_over_change": 1.9739015710825807
+          }
+        },
+        "length_diagnostic": {
+          "between_samples_allowance": 0.00033134802674166425,
+          "estimated_lower_bound": 0.5095962333195381,
+          "estimated_lower_bound_above_gate": true,
+          "grid_points": 897,
+          "interval_m": [
+            0,
+            56
+          ],
+          "max_slope_per_m": 0.010603136855733256,
+          "sample_min_relative_l2": 0.5099275813462797
+        },
+        "prediction_relative_l2": 0.5637200645790882,
+        "zero_length_scaled_error": 6.911450036416189e-14
+      },
+      "saves": 943,
+      "window_s": [
+        259.0,
+        376.75
+      ]
+    }
+  },
+  "region_sha256": "6ea66fcf66c1d77303878740a8c130de7e9b3863f0f501e624768776693762c9",
+  "scope": "Retrospective phase-only wall return diagnostic. No physical layout bound.",
+  "sha256": {
+    "check_path": "d307c846c240889984900b6c07b0f3c5d66fb429ca9b2979006f1ce3046b0dac",
+    "detail_reference": "e43ac8124fdc31d49141b89eee805f0a217dd74b56344491fffb906b1856ca70",
+    "measure_path": "a2bf1cfb70d96c00a7d2441daa8ad79c6f06a32fac88ba9ba0221a78aa72ba76",
+    "path_prediction": "502eb271ddaea220610f94ec4679180392c9023676a76fd4f23bd1155e2eb4fc"
+  },
+  "unsupported_shear_refused": true
+}

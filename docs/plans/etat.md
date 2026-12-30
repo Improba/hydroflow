@@ -40,7 +40,7 @@ gates. D4a follows D6. See [the dependency rules](conventions.md).
 | Q12-J | [Reflection at a sharp change of order](adaptive-physics.md#sharp-junction) | Q12-B | complete | [#79](https://github.com/Improba/hydroflow/pull/79) |
 | Q12-H | [Test the higher wavenumber band](adaptive-physics.md#higher-wavenumber-packet) | Q12-C, Q12-J | complete | [#80](https://github.com/Improba/hydroflow/pull/80) |
 | Q12-P | [Propagation across a finite enriched region](adaptive-physics.md#finite-region-with-two-transitions) | Q12-H | complete | [#81](https://github.com/Improba/hydroflow/pull/81), both placements rejected |
-| Q12-L | [Diagnose cumulative phase on return](adaptive-physics.md#propagation-along-the-return-path) | Q12-P | in progress | `feat/lot/wave-path` |
+| Q12-L | [Diagnose cumulative phase on return](adaptive-physics.md#propagation-along-the-return-path) | Q12-P | complete | [#82](https://github.com/Improba/hydroflow/pull/82) |
 | U5 | Test output estimates and refusals for the D6 review | U4 | deferred | No qualifying shared-state result in [U4](../science/patch-trial.md) |
 
 ## D2
