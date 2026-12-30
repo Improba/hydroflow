@@ -1,6 +1,8 @@
 """Run interface, archive and cleanup workflows outside pull request CI."""
 
 from pathlib import Path
+import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -13,6 +15,32 @@ REPORT = ROOT / "validation/reports/logiciel.md"
 
 def capture(command):
     return subprocess.check_output(command, cwd=ROOT, text=True, timeout=180)
+
+
+def local_scheduler(work, env):
+    parent = Path(tempfile.mkdtemp(prefix="slurm-", dir=work))
+    revision = capture(["git", "rev-parse", "HEAD"]).strip()
+    start = time.monotonic()
+    subprocess.run([
+        sys.executable, "-B", "scripts/software/slurm_trial.py", "--workflow",
+        "--evidence-dir", str(parent),
+    ], cwd=ROOT, check=True, env=env)
+    reports = list(parent.glob("dispatch-*/report.json"))
+    if len(reports) != 1:
+        raise RuntimeError("expected one local scheduler workflow report")
+    raw = reports[0].read_bytes()
+    report = json.loads(raw)
+    if (report.get("passed") is not True or report.get("commit") != revision
+            or report.get("mode") != "workflow" or not report.get("workflow")):
+        raise RuntimeError("incomplete or stale local scheduler evidence")
+    print(f"Scheduler report at {reports[0].relative_to(ROOT)}")
+    return (
+        "## Local Slurm campaign\n\n"
+        f"- Verified the local workflow on `{revision}` in {time.monotonic() - start:.3f} s.\n"
+        f"- Scheduler image `{report['image']['id']}`.\n"
+        f"- Machine report SHA-256 `{hashlib.sha256(raw).hexdigest()}`.\n"
+        "- Real cluster trial was not run.\n"
+    )
 
 
 def main():
@@ -43,6 +71,7 @@ def main():
             evidence = capture([sys.executable, "-B", "crates/hydroflow-server/tests/parity.py", str(target)])
             if not evidence.strip():
                 raise RuntimeError("no parity report")
+            evidence = evidence.rstrip() + "\n\n" + local_scheduler(work, env)
             out.write(evidence.rstrip() + "\n\n## Software profile\n\n")
             out.write("Run `scripts/validate.sh logiciel` with locked dependencies and local Docker.\n")
             out.write("The hydraulic runs check software reproducibility. "

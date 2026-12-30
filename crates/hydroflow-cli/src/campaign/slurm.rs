@@ -2,11 +2,14 @@ use std::{ffi::OsString, fs, path::Path};
 
 use hydroflow_app::{Application, Error, campaign::PreparedCampaign};
 
-use crate::{Failure, INVALID_STUDY, Result, json, run_with};
+use crate::{FAILURE, Failure, INVALID_STUDY, Result, json, run_with};
 
 mod batch;
+mod collection;
 mod inventory;
 mod mapping;
+mod scheduler;
+mod submission;
 
 pub(crate) fn dispatch(args: &[OsString]) -> Result<u8> {
     match args {
@@ -18,6 +21,33 @@ pub(crate) fn dispatch(args: &[OsString]) -> Result<u8> {
         }
         [operation, directory] if operation == "verify" => {
             json(&batch::open(Path::new(directory))?.map)
+        }
+        [operation, directory, options @ ..] if operation == "submit" => {
+            let hold = match options {
+                [] => false,
+                [flag] if flag == "--hold" => true,
+                _ => return Err(Failure::usage()),
+            };
+            let batch = batch::open(Path::new(directory))?;
+            json(&submission::Submission::submit(batch, hold)?)
+        }
+        [operation, directory] if operation == "status" || operation == "cancel" => {
+            let batch = batch::open(Path::new(directory))?;
+            let submission = submission::Submission::open(&batch)?;
+            let status = if operation == "status" {
+                scheduler::status(&submission, &batch.map.tasks)?
+            } else {
+                scheduler::cancel(&submission, &batch.map.tasks)?
+            };
+            json(&status)
+        }
+        [operation, directory, destination] if operation == "collect" => {
+            let batch = batch::open(Path::new(directory))?;
+            let submission = submission::Submission::open(&batch)?;
+            let status = scheduler::status(&submission, &batch.map.tasks)?;
+            let report = collection::collect(&batch, &submission, status, Path::new(destination))?;
+            json(&report)?;
+            Ok(if report.all_verified() { 0 } else { FAILURE })
         }
         [operation, directory, index] if operation == "task" => {
             let index = index
@@ -32,7 +62,7 @@ pub(crate) fn dispatch(args: &[OsString]) -> Result<u8> {
                 .get(index)
                 .ok_or_else(|| Error::invalid("array task index is outside the batch"))?;
             let study = &batch.studies[index];
-            let root = batch.root.join("runs");
+            let root = submission::task_runs_directory(&batch, task)?;
             fs::create_dir_all(&root)?;
             if !fs::symlink_metadata(&root)?.is_dir() {
                 return Err(Error::invalid("use a local directory for batch run archives").into());

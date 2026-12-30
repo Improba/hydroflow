@@ -7,6 +7,8 @@ use std::{
 
 use serde_json::{Value, json};
 
+#[path = "slurm_batch/dispatch.rs"]
+mod dispatch;
 #[path = "fixtures/campaign/mod.rs"]
 mod fixture;
 #[path = "slurm_batch/rejection.rs"]
@@ -27,7 +29,7 @@ impl Workspace {
         fs::create_dir_all(&parent).unwrap();
         let path = parent.join(std::process::id().to_string());
         fs::create_dir(&path).unwrap();
-        Self(path)
+        Self(path.canonicalize().unwrap())
     }
 
     fn cli(&self, args: &[&str]) -> Output {
@@ -119,6 +121,7 @@ fn rejects_batch_damage_then_verifies_determinism_and_executes_relocated_tasks()
     });
     fs::rename(&batch, workspace.0.join(RELOCATED)).unwrap();
     fs::remove_dir_all(workspace.0.join("source bundle")).unwrap();
+    dispatch::check_monitor_and_cancel(&workspace, &expected_map);
     fs::remove_dir_all(workspace.0.join(REPEATED)).unwrap();
     assert!(!workspace.0.join(PREPARED).exists());
 
@@ -166,6 +169,7 @@ fn rejects_batch_damage_then_verifies_determinism_and_executes_relocated_tasks()
         json_output(&workspace.batch(&["verify", RELOCATED])),
         expected_map
     );
+    dispatch::check_verified_collection(&workspace, &expected_map);
 }
 
 fn rejections_after_move(workspace: &Workspace) {

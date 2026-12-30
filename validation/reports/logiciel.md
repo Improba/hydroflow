@@ -2,14 +2,14 @@
 
 ## Synthetic CLI and API parity and independent replay
 
-- UTC: 2026-12-30T02:53:33.737296+00:00
+- UTC: 2026-12-30T03:12:47.324102+00:00
 - Machine: Linux-7.0.0-44-generic-x86_64-with-glibc2.39, Python 3.12.3
-- CLI SHA-256: `a23bfa69937d6678e0fb2c0aa46c174a855b27c72f7c84ff8b839abf6f675e2f`
-- Server SHA-256: `d8c8bdcf256ea496033d3d04e64bae50d378fe5eb54dd187ccec2cf8b8c92693`
-- Runner SHA-256: `0610a6f89b4e714a83eae8b9998206e211a8bd5fbb58089dc45099be018ef5f2`
-- Source commit: `d3fe686d9f3484aded72e1471f6fbf61be51d191`
+- CLI SHA-256: `f24cdd1d2fce8db031bacfc74d62762e643c88b4c6845b857b095e8bb1e3fd1a`
+- Server SHA-256: `8c7763d618031934a8b9678a91bed51450629731f3a96f3af3cb66a57b64067a`
+- Runner SHA-256: `c9a8eb1e025e92da42a0e19b580a503f3705ad760812d8ed8fb453fa6f1b5c9f`
+- Source commit: `edde2ede0878eddb04e4787ee76c38000d52e498`
 - Toolchain: `rustc 1.93.1 (01f6ddf75 2026-02-11)`
-- Engine provenance: `{"commit": "d3fe686d9f3484aded72e1471f6fbf61be51d191", "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H", "precision": "f64", "threads": 1, "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)", "version": "0.1.0"}`
+- Engine provenance: `{"commit": "edde2ede0878eddb04e4787ee76c38000d52e498", "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H", "precision": "f64", "threads": 1, "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)", "version": "0.1.0"}`
 - Recorded CPU threads: 1
 - Resolved study SHA-256: `5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063`
 - Negative study SHA-256: `9dde5a64fefacc3fce02a00e31ca76004714fc94f4c7cf3c5f3c9866557134e3`
@@ -17,7 +17,7 @@
 - CLI and API comparisons returned zero; elevation +4 m produced differences of 1.0.
 - Deliberately wrong zero comparison failed: `comparison differs: {'max_absolute_difference': 1.0, 'mean_absolute_difference': 1.0, 'name': 'dummy_signal', 'sample_count': 36, 'signed_bias': 1.0, 'unit': '1'}`
 - Copied archive replayed after removing original source and run root; field hashes match.
-- Duration: 0.664 s
+- Duration: 0.639 s
 
 | Field path | Original SHA-256 | Changed SHA-256 |
 |---|---|---|
@@ -37,7 +37,7 @@
 
 ## Hydraulic parity
 
-- MCP binary SHA-256: `ebe9173bcc98583e8189a6d9cf4246c9370db4b8ca54819feb8eabbc8bc1d82f`
+- MCP binary SHA-256: `e312495fd01919d0a4ba9e4802543050a4eb605a9855fef4539d6a5f38c989d9`
 - The 48 × 48 study repeats the example bed and starts with its east half dry.
 - At 4 s, 96 initially dry cells are wet.
 - Separate run roots and distinct run IDs for all nine executions.
@@ -46,15 +46,15 @@
 
 | Protocol | CPU threads | Run ID | Resolved study SHA-256 |
 |---|---:|---|---|
-| CLI | 1 | `run-18f5e874cf3bc2a4-1851d0-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| HTTP | 1 | `run-18f5e874d7c4e5f8-1851c1-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| MCP | 1 | `run-18f5e874df2bead3-1851c5-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| CLI | 2 | `run-18f5e874f4eb91c9-1851e3-0` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| HTTP | 2 | `run-18f5e874fcb88855-1851c1-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| MCP | 2 | `run-18f5e87503b53e94-1851c5-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| CLI | 8 | `run-18f5e87517fd6f54-18520b-0` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
-| HTTP | 8 | `run-18f5e8751f8e0fe7-1851c1-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
-| MCP | 8 | `run-18f5e87527bf7e30-1851c5-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| CLI | 1 | `run-18f5e9815d1603ea-1a7813-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| HTTP | 1 | `run-18f5e9816557d5fd-1a7802-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| MCP | 1 | `run-18f5e9816dad348e-1a7806-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| CLI | 2 | `run-18f5e98185bbc1e9-1a781e-0` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| HTTP | 2 | `run-18f5e9818ee6931d-1a7802-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| MCP | 2 | `run-18f5e9819982bb81-1a7806-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| CLI | 8 | `run-18f5e981b1e76c80-1a7834-0` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| HTTP | 8 | `run-18f5e981b9c788d9-1a7802-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| MCP | 8 | `run-18f5e981c37245c1-1a7806-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
 
 | Verified output | SHA-256 |
 |---|---|
@@ -139,17 +139,24 @@ Repeated CLI imports, HTTP and MCP produced artefact `db650621e43db96e9d9d7f66ff
 }
 ```
 
+## Local Slurm campaign
+
+- Verified the local workflow on `edde2ede0878eddb04e4787ee76c38000d52e498` in 186.812 s.
+- Scheduler image `sha256:b6030eebaa55c8fb30ecd71e60b1dacb36bc0717ff33735a8074b3f5433398b9`.
+- Machine report SHA-256 `4688451cf7fc4f863a9cc42b201ab4e34f1766b7ae991823a4bd85cf44f8c456`.
+- Real cluster trial was not run.
+
 ## Software profile
 
 Run `scripts/validate.sh logiciel` with locked dependencies and local Docker.
 The hydraulic runs check software reproducibility. See the [validation matrix](../../docs/science/validation.md) for accuracy.
 
-- Build passed in 40.085 s.
-- Isolated Git cleanup passed in 1.307 s.
-- Docker lot cleanup passed in 0.992 s.
-- Docker phase cleanup passed in 1.006 s.
-- Offline Studio install passed in 2.952 s.
-- Offline browser harness install passed in 0.510 s.
-- Studio build passed in 3.545 s.
-- Studio journeys in Chrome with and without WebGL passed in 30.973 s.
-- Total time including parity was 97.997 s.
+- Build passed in 31.181 s.
+- Isolated Git cleanup passed in 1.340 s.
+- Docker lot cleanup passed in 0.914 s.
+- Docker phase cleanup passed in 0.934 s.
+- Offline Studio install passed in 2.926 s.
+- Offline browser harness install passed in 0.369 s.
+- Studio build passed in 3.220 s.
+- Studio journeys in Chrome with and without WebGL passed in 30.214 s.
+- Total time including parity was 273.464 s.

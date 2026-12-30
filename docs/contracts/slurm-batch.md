@@ -25,7 +25,9 @@ work offline.
 | `array.sh` | Executable Slurm array script |
 | `tasks.json` | Ordered array task map |
 | `inventory.json` | Exact-byte payload inventory |
-| `runs/<run-id>/` | Verified run archive when the task publishes one |
+| `runs/<run-id>/` | Run archive published by an offline task |
+| `submission/job.json` | Local scheduler association created on submission |
+| `submission/runs/<run-id>/` | Run archive published by the associated Slurm task |
 
 The payload inventory contains `schema_version: 1` and a `files` array
 ordered by relative path. Each entry contains `path`, `size_bytes` and
@@ -65,11 +67,10 @@ size, concurrency, CPUs and time.
 
 ## Relocation and task execution
 
-Move or copy the batch as a directory and preserve its executable modes.
-The explicit Slurm submission must set its working directory with
-`sbatch --chdir=<absolute-batch-path> <absolute-batch-path>/array.sh`.
-Slurm can spool the script to a separate path. It reads
-`SLURM_ARRAY_TASK_ID` and launches the staged CLI from the batch working
+Before submission, move or copy the batch as a directory and preserve its
+executable modes. Submission sets the absolute batch directory as the Slurm
+working directory. Slurm can spool the script to a separate path. The script
+reads `SLURM_ARRAY_TASK_ID` and launches the staged CLI from the batch working
 directory.
 
 For an offline check, run the script from inside the batch directory with
@@ -79,7 +80,66 @@ starting a worker and prints the normal terminal run manifest. It uses
 the staged runner and the same [run archive and replay contract](run-directory.md).
 Use a writable batch owned by the account running the job.
 
-To collect a completed task, verify the batch and open the completed
-archive with the normal run archive reader. Match the archive's run ID,
-resolved study digest and configured resources to the task map. Store
-submission identity and scheduler state outside the immutable payload.
+## Submission and monitoring
+
+```sh
+hydroflow campaign slurm submit batch
+hydroflow campaign slurm status batch
+hydroflow campaign slurm collect batch collected
+```
+
+These commands use `sbatch` and `scontrol` from the local Slurm client and
+require an authenticated connection to the same controller. Keep the batch
+at the recorded absolute path, visible and writable on the compute nodes.
+The CLI checks the batch payload before contacting Slurm. Monitor and collect
+while the controller still retains the job records. An unavailable or
+ambiguous record is an error.
+
+Submission returns JSON with `schema_version`, numeric `job_id`, unique
+`job_name`, `batch_directory`, `payload_sha256` and the ordered `tasks`
+from the map. The record binds the verified inventory bytes and task map at
+that absolute path to the returned Slurm ID and unique job name. The batch
+accepts one submission attempt. Each submission starts on hold so the CLI
+can publish its association before Slurm launches the tasks. By default
+the CLI releases it once recorded. If submission or recording is interrupted,
+use the job name in `submission/attempt.json` to locate any held job in Slurm.
+Use a freshly prepared batch for a new attempt.
+
+To leave a separate job on hold and confirm cancellation, run:
+
+```sh
+hydroflow campaign slurm prepare inputs/campaign.json held-batch
+hydroflow campaign slurm submit held-batch --hold
+hydroflow campaign slurm cancel held-batch
+```
+
+Status and cancellation return the numeric `job_id` and an ordered `tasks`
+array. Each row has `index`, `id`, `run_id` and the controller's `state`.
+Cancellation verifies the recorded array identity before calling `scancel`
+and waits for the tasks to reach terminal states. Terminal tasks keep their
+observed states, so check the rows for `CANCELLED`.
+
+## Collection and replay
+
+The destination is a directory outside the batch. Its parent must exist.
+Collection returns the status report with three additional fields per task:
+
+| Field | Meaning |
+|---|---|
+| `collection` | `verified`, `missing`, `invalid`, `pending`, `cancelled` or `failed` |
+| `archive` | Absolute path to a verified copy, or `null` |
+| `error` | Verification or publication error, or `null` |
+
+A scheduler task must be `COMPLETED` to qualify for collection. The
+normal run archive reader checks the manifest, artefact inventory and
+digests. The CLI then checks the completed archive's run ID, resolved
+study digest, thread allocation and configured runtime limit against
+the mapped task. It verifies the staged copy before atomically publishing
+it as `DESTINATION/<run-id>/`. Existing archives are accepted only if they
+match the verified source and are never replaced. Each archive is published
+independently. The command exits with status 1 if any task lacks a verified
+copy and reports the verified siblings in the same JSON output. Use a
+collected archive's `study.resolved.json` to replay it with the same build.
+
+The complete workflow targets a single locally configured controller.
+The real cluster trial is outstanding.

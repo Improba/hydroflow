@@ -12,7 +12,7 @@ use hydroflow_app::{
     Error, Result,
     campaign::{Campaign, PreparedCampaign},
     decode_json,
-    model::study::Study,
+    model::{manifest::Sha256, study::Study},
     resolved_study_sha256, validate_study,
 };
 use rustix::fs::{CWD, RenameFlags, renameat_with};
@@ -27,6 +27,7 @@ pub(super) struct Batch {
     pub root: PathBuf,
     pub map: TaskMap,
     pub studies: Vec<Study>,
+    pub payload_sha256: Sha256,
 }
 
 pub(super) fn prepare(campaign: &PreparedCampaign, destination: &Path) -> Result<TaskMap> {
@@ -49,9 +50,7 @@ pub(super) fn prepare(campaign: &PreparedCampaign, destination: &Path) -> Result
             .map(|run| (&run.entry().id, run.study(), run.resolved_sha256())),
     )?;
     write_batch(&stage.0, campaign, &map)?;
-    renameat_with(CWD, &stage.0, CWD, &destination, RenameFlags::NOREPLACE)
-        .map_err(io::Error::from)?;
-    File::open(parent)?.sync_all()?;
+    publish(&stage.0, &destination)?;
     Ok(map)
 }
 
@@ -94,7 +93,8 @@ fn write_batch(root: &Path, campaign: &PreparedCampaign, map: &TaskMap) -> Resul
 pub(super) fn open(root: &Path) -> Result<Batch> {
     let directory = Directory::open(root)?;
     let map: TaskMap = decode_json(&directory.read_named("tasks.json")?)?;
-    let inventory: Inventory = decode_json(&directory.read_named("inventory.json")?)?;
+    let inventory_bytes = directory.read_named("inventory.json")?;
+    let inventory: Inventory = decode_json(&inventory_bytes)?;
     inventory.verify(&directory, map.payload_paths()?)?;
     for path in ["array.sh", "bin/hydroflow", "bin/hydroflow-runner"] {
         directory.require_executable(path)?;
@@ -151,13 +151,20 @@ pub(super) fn open(root: &Path) -> Result<Batch> {
         root: directory.path().to_owned(),
         map,
         studies: resolved.into_iter().map(|(study, _)| study).collect(),
+        payload_sha256: Sha256::new(&format!("{:x}", Hasher::digest(&inventory_bytes)))?,
     })
 }
 
-struct Stage(PathBuf);
+pub(super) fn publish(source: &Path, destination: &Path) -> io::Result<()> {
+    renameat_with(CWD, source, CWD, destination, RenameFlags::NOREPLACE)
+        .map_err(io::Error::from)?;
+    File::open(destination.parent().expect("publication has a parent"))?.sync_all()
+}
+
+pub(super) struct Stage(pub PathBuf);
 
 impl Stage {
-    fn create(parent: &Path) -> io::Result<Self> {
+    pub fn create(parent: &Path) -> io::Result<Self> {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         loop {
             let next = NEXT.fetch_add(1, Ordering::Relaxed);
