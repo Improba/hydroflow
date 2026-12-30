@@ -6,8 +6,9 @@ import type { PlotData } from '../results/chart-data.ts'
 import type { Peak, PointSample, PointTarget } from '../results/types.ts'
 import { qualityLabels } from '../prepare/run-api.ts'
 import { errorMessage } from '../studio/api.ts'
+import { number } from '../studio/grid.ts'
 import { useResource } from '../studio/useResource.ts'
-import { commonOutputs, difference, dryThreshold, sameValue } from './model.ts'
+import { commonOutputs, difference, dryThreshold, peakDifference, sameValue } from './model.ts'
 import type { ArchivePair, Pair } from './model.ts'
 
 const DifferenceChart = lazy(() => import('../results/Charts.tsx').then(module => ({ default: module.DifferenceChart })))
@@ -33,11 +34,27 @@ function ProbeReading({ side, result }: { side: string; result: ProbeResult }) {
   if (result === null) return <p><strong>{side}</strong> · No probe with this name.</p>
   if (result.status === 'rejected') return <p role="alert"><strong>{side}</strong> · {String(result.reason)}</p>
   const { data, source } = result.value
-  return <div className="comparison-probe-reading">
+  return <div className="comparison-probe-reading" data-side={side.toLowerCase()}>
     <strong>{side} · {qualityLabels[source.quality]}</strong>
     <ApplicabilityNote decision={data.applicability} />
-    <dl><div><dt>Recorded peak depth</dt><dd>{peakText(data.peaks.depth, data.units.depth)}</dd></div>
-      <div><dt>Recorded peak speed</dt><dd>{peakText(data.peaks.speed, data.units.velocity)}</dd></div></dl>
+    <dl><div><dt>Recorded peak depth</dt><dd data-testid="comparison-recorded-peak-depth">{peakText(data.peaks.depth, data.units.depth)}</dd></div>
+      <div><dt>Recorded peak speed</dt><dd data-testid="comparison-recorded-peak-speed">{peakText(data.peaks.speed, data.units.velocity)}</dd></div></dl>
+  </div>
+}
+
+function PeakDelta({ quantity, left, right, unit }: { quantity: 'depth' | 'speed'; left: Peak; right: Peak; unit: string }) {
+  const result = peakDifference(left, right)
+  const label = `Saved peak ${quantity} difference`
+  const sign = result && result.value > 0 ? '+' : ''
+  return <div className="comparison-peak-delta">
+    <h4>{label}</h4>
+    {result ? <p>
+      <output data-testid={`comparison-peak-${quantity}-difference`} data-value={result.value}
+        aria-label={`${label}, B minus A: ${sign}${result.value} ${unit}`}>
+        {sign}{number(result.value)} {unit}
+      </output>
+      <span>{result.direction}</span>
+    </p> : <p>Withheld · Both saved peaks are required.</p>}
   </div>
 }
 
@@ -73,11 +90,16 @@ function ProbeResults({ records, runs, blocked, ready, time, index, choose }: {
   const b = records[1]?.status === 'fulfilled' ? records[1].value : null
   const quantities = commonOutputs(runs)
   const has = (name: string) => quantities.some(output => output.name === name)
-  const depth = has('depth')
+  const depth = has('depth') && a?.data.units.depth === b?.data.units.depth
   const speed = depth && has('velocity_east') && has('velocity_north')
+    && a?.data.units.velocity === b?.data.units.velocity
     && dryThreshold(runs[0].study) === dryThreshold(runs[1].study)
+  const sameSchedule = !!a && !!b &&
+    a.source.start_time_utc === b.source.start_time_utc && a.source.period_s === b.source.period_s &&
+    a.source.stored_frames === b.source.stored_frames && a.source.scheduled_frames === b.source.scheduled_frames
   const [quantity, setQuantity] = useState<'depth' | 'speed'>(depth ? 'depth' : 'speed')
   const reason = blocked || (!a || !b ? 'Both runs must contain a reading at this probe.' :
+    a.source.quality !== 'complete' || b.source.quality !== 'complete' ? 'Both probe series must come from complete results.' :
     !sameValue(a.data.point, b.data.point) ? 'The recorded probe coordinates differ.' :
     a.data.applicability.status !== 'outside_mask' || b.data.applicability.status !== 'outside_mask'
       ? 'Both locations must be verified outside their exclusion masks.'
@@ -91,7 +113,15 @@ function ProbeResults({ records, runs, blocked, ready, time, index, choose }: {
       <h3>Probe difference · B − A</h3>
       {reason ? <p className="comparison-warning" role="status"><strong>Comparison withheld.</strong> {reason}</p>
         : !ready ? <p role="status">Checking comparison compatibility…</p>
-          : data && <>
+          : data && a && b && <>
+            <section className="comparison-peak-differences" aria-label="Differences between saved peaks">
+              <p>Each run’s peak is taken over its saved samples.</p>
+              {sameSchedule ? <div>
+                {depth && <PeakDelta quantity="depth" left={a.data.peaks.depth} right={b.data.peaks.depth} unit={a.data.units.depth} />}
+                {speed && <PeakDelta quantity="speed" left={a.data.peaks.speed} right={b.data.peaks.speed} unit={a.data.units.velocity} />}
+              </div> : <p className="comparison-warning">Peak differences withheld. The probe sampling schedules differ.</p>}
+            </section>
+            <h4 className="comparison-series-title">Difference at each saved time</h4>
             <label className="comparison-field">Probe quantity
               <select aria-label="Probe quantity" value={quantity}
                 onChange={event => setQuantity(event.currentTarget.value === 'speed' ? 'speed' : 'depth')}>

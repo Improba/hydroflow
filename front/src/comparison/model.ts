@@ -1,6 +1,7 @@
 import type { components } from '../generated/openapi.ts'
 import { mapApplicability } from '../map/exclusions.ts'
 import type { MapApplicability } from '../map/exclusions.ts'
+import type { Peak } from '../results/types.ts'
 import { frame, json } from '../studio/api.ts'
 import type { Archive, FieldName, Study } from '../studio/api.ts'
 import { northFirst } from '../studio/grid.ts'
@@ -110,6 +111,13 @@ export function difference(left: number | null | undefined, right: number | null
   if (left == null || right == null) return null
   const value = right - left
   return Number.isFinite(value) ? value : null
+}
+
+export function peakDifference(left: Peak, right: Peak) {
+  const value = difference(left?.value, right?.value)
+  if (value === null) return null
+  if (value === 0) return { value: 0, direction: 'Same in both runs' }
+  return { value, direction: value > 0 ? 'Higher in B' : 'Lower in B' }
 }
 
 export function fieldDifference([a, b]: Pair<SavedFrame>, excluded: Uint8Array | null, wetOnly: boolean) {

@@ -51,6 +51,13 @@
 .comparison-probe-difference { display: grid; gap: 7px; }
 .comparison-probe-difference h3 { font-size: .94rem; }
 .comparison-probe-difference figure { margin: 0; }
+.comparison-peak-differences > p { font-size: .81rem; color: var(--muted); }
+.comparison-peak-differences > div { display: flex; flex-wrap: wrap; gap: 7px 12px; margin-block: 4px; }
+.comparison-peak-delta { padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; }
+.comparison-peak-delta h4 { margin: 0; font-size: .79rem; }
+.comparison-peak-delta p { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: .8rem; color: var(--muted); }
+.comparison-peak-delta output { color: var(--ink); font-size: .95rem; font-weight: 650; }
+.comparison-series-title { margin: 0; font-size: .86rem; }
 
 @media (max-width: 860px) {
   .comparison-map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
