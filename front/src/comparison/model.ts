@@ -1,0 +1,120 @@
+import type { components } from '../generated/openapi.ts'
+import { mapApplicability } from '../map/exclusions.ts'
+import type { MapApplicability } from '../map/exclusions.ts'
+import { frame, json } from '../studio/api.ts'
+import type { Archive, FieldName, Study } from '../studio/api.ts'
+import { northFirst } from '../studio/grid.ts'
+
+export type Pair<T> = readonly [T, T]
+export type ArchivePair = Pair<Archive>
+export type Summary = components['schemas']['OutputComparison']
+type Output = Study['outputs']['fields'][number]
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function sameValue(left: unknown, right: unknown): boolean {
+  if (left === right) return true
+  if (Array.isArray(left) && Array.isArray(right)) {
+    return left.length === right.length && left.every((value, i) => sameValue(value, right[i]))
+  }
+  if (!record(left) || !record(right)) return false
+  const keys = Object.keys(left)
+  return keys.length === Object.keys(right).length && keys.every(key => sameValue(left[key], right[key]))
+}
+
+export function sameGrid([left, right]: ArchivePair) {
+  const a = left.study.domain
+  const b = right.study.domain
+  return sameValue(a.grid, b.grid) && sameValue(a.projected_crs, b.projected_crs) && sameValue(a.vertical_datum, b.vertical_datum)
+}
+
+function gcd(a: number, b: number): number {
+  while (b !== 0) [a, b] = [b, a % b]
+  return a
+}
+
+export function commonTimes([left, right]: ArchivePair) {
+  const period = (left.period_s / gcd(left.period_s, right.period_s)) * right.period_s
+  const sameStart = left.study.conditions.start_time_utc === right.study.conditions.start_time_utc
+  if (!sameStart || !left.frame_count || !right.frame_count || !Number.isSafeInteger(period) || period <= 0) {
+    return { count: 0, period: 0 }
+  }
+  const last = Math.min((left.frame_count - 1) * left.period_s, (right.frame_count - 1) * right.period_s)
+  return { count: Math.floor(last / period) + 1, period }
+}
+
+export function commonOutputs([left, right]: ArchivePair) {
+  return left.study.outputs.fields.filter(output => right.study.outputs.fields.some(other =>
+    output.name === other.name && output.unit === other.unit && sameValue(output.dimensions, other.dimensions)))
+}
+
+export function readSummary([left, right]: ArchivePair, signal: AbortSignal) {
+  const pair: components['schemas']['InputCompareInput'] = {
+    left_run_id: left.manifest.run_id, right_run_id: right.manifest.run_id,
+  }
+  return json<components['schemas']['OutputComparedRuns']>('/api/v1/compare', signal, JSON.stringify(pair))
+}
+
+export function mask(study: Study): MapApplicability {
+  const registration = study.domain.exclusion_mask?.registration
+  if (registration?.kind === 'registered' && (
+    !sameValue(registration.grid, study.domain.grid) ||
+    !sameValue(registration.projected_crs, study.domain.projected_crs)
+  )) return { kind: 'unverified', reason: 'registration' }
+  return mapApplicability(study)
+}
+
+export function unionMask([left, right]: Pair<MapApplicability>): MapApplicability {
+  if (left.kind === 'unverified') return left
+  if (right.kind === 'unverified') return right
+  const a = left.excluded
+  const b = right.excluded
+  return { kind: 'registered', excluded: a && b ? a.map((value, i) => value | b[i]!) : a ?? b }
+}
+
+export function maskReason([left, right]: Pair<MapApplicability>) {
+  const reasons = []
+  if (left.kind === 'unverified') reasons.push(`A · ${maskLabel(left.reason)}`)
+  if (right.kind === 'unverified') reasons.push(`B · ${maskLabel(right.reason)}`)
+  return reasons.join(' · ')
+}
+
+function maskLabel(reason: 'missing_mask' | 'registration') {
+  return reason === 'missing_mask' ? 'No exclusion mask' : 'Uncertain mask registration'
+}
+
+export function isVelocity(name: FieldName) {
+  return name === 'velocity_east' || name === 'velocity_north'
+}
+
+export function dryThreshold(study: Study) {
+  return 'dry_depth' in study.numerics ? study.numerics.dry_depth : 0
+}
+
+export async function savedFrame(run: Archive, elapsed: number, output: Output, signal: AbortSignal) {
+  const { rows, columns } = run.study.domain.grid
+  const index = elapsed / run.period_s
+  const read = async (name: FieldName) =>
+    northFirst(run.study, await frame(run.manifest.run_id, index, name, rows * columns, signal))
+  const hasDepth = run.study.outputs.fields.some(field => field.name === 'depth')
+  const [values, depth] = await Promise.all([read(output.name), isVelocity(output.name) && hasDepth ? read('depth') : null])
+  const dry = dryThreshold(run.study)
+  return { values, wet: depth ? Uint8Array.from(depth, value => Number(Number.isFinite(value) && value > dry)) : null }
+}
+
+export type SavedFrame = Awaited<ReturnType<typeof savedFrame>>
+
+export function difference(left: number | null | undefined, right: number | null | undefined) {
+  if (left == null || right == null) return null
+  const value = right - left
+  return Number.isFinite(value) ? value : null
+}
+
+export function fieldDifference([a, b]: Pair<SavedFrame>, excluded: Uint8Array | null, wetOnly: boolean) {
+  return a.values.map((value, i) => {
+    if (excluded?.[i] || (wetOnly && (!a.wet?.[i] || !b.wet?.[i]))) return NaN
+    return difference(value, b.values[i]) ?? NaN
+  })
+}

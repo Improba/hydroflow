@@ -112,7 +112,9 @@ function makeOptions(data: PlotData, width: number, height: number, positionCurs
   for (const column of data.columns) {
     if (!scales[column.scale]) {
       const side = column.scale === 'velocity' ? 1 : 3
-      const label = { depth: 'Depth', discharge: 'Discharge', velocity: 'Velocity', elevation: 'Elevation' }[column.scale]
+      const label = {
+        depth: 'Depth', discharge: 'Discharge', velocity: 'Velocity', elevation: 'Elevation', difference: 'B − A',
+      }[column.scale]
       const color = column.scale === 'elevation' ? '#526671' : column.color
       axes.push(plotAxis(column.scale, side, `${label} (${column.unit})`, color))
       scales[column.scale] = { range: valueRange(column.scale) }
@@ -340,5 +342,22 @@ export function ProfileChart({ profile, terrain }: { profile: SampledProfile; te
         <Readings columns={data.columns} offset={index} />
       </div>
     </> : <p className="chart-note">No cell spans are available along this profile.</p>}
+  </figure>
+}
+
+export function DifferenceChart({ data, index, choose }: { data: PlotData; index: number; choose: (index: number) => void }) {
+  const time = data.x[index]
+  return <figure className="result-chart series-chart" aria-label="Probe difference over saved time">
+    <ChartLegend data={data} time />
+    <ChartPlot data={data} cursors={{ selected: time === undefined ? undefined : { start: time } }}
+      onPick={({ value }) => {
+        let next = 0
+        while (next + 1 < data.x.length && data.x[next + 1]! <= value) next++
+        choose(next)
+      }} />
+    <div className="chart-selected" data-frame={index}>
+      <p className="chart-reading-heading"><strong>Selected sample</strong><time dateTime={`PT${time}S`}>{time} s</time></p>
+      <Readings columns={data.columns} offset={index} />
+    </div>
   </figure>
 }

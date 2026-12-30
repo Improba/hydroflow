@@ -1,0 +1,180 @@
+import { useCallback, useMemo, useState } from 'react'
+import type { MapCell } from '../map/grid.ts'
+import { isActiveRun, qualityLabels } from '../prepare/run-api.ts'
+import { listRuns, modelLabels, stateLabels } from '../runs.ts'
+import { archive, errorMessage } from '../studio/api.ts'
+import type { Archive } from '../studio/api.ts'
+import { fieldLabels } from '../studio/grid.ts'
+import { Icon } from '../studio/Icon.tsx'
+import { RunStatus } from '../studio/RunHistory.tsx'
+import { RunExports } from '../studio/RunExports.tsx'
+import { routeHref, screenFeatures } from '../studio/screens.ts'
+import { Message } from '../studio/ui.tsx'
+import { useResource } from '../studio/useResource.ts'
+import { Assumptions } from './Assumptions.tsx'
+import { ComparisonMaps } from './Maps.tsx'
+import { Probes } from './Probes.tsx'
+import { commonOutputs, commonTimes, readSummary, sameGrid } from './model.ts'
+import type { ArchivePair, Pair, Summary } from './model.ts'
+import './comparison.css'
+
+type Run = Awaited<ReturnType<typeof listRuns>>[number]
+type Selection = Pair<string>
+
+function RunPicker({ side, runs, value, other, choose }: {
+  side: 'A' | 'B'; runs: Run[]; value: string; other: string; choose: (value: string) => void
+}) {
+  return <label className="comparison-run-picker"><span>Run {side}</span>
+    <select value={value} onChange={event => choose(event.currentTarget.value)}>
+      <option value="">Select a saved run</option>
+      {value && !runs.some(run => run.run_id === value) && <option value={value}>{value} · Unavailable</option>}
+      {runs.map(run => <option value={run.run_id} disabled={run.run_id === other} key={run.run_id}>
+        {run.run_id} · {modelLabels[run.model]} · {stateLabels[run.state]}
+      </option>)}
+    </select>
+  </label>
+}
+
+function RunCard({ record, id, summary, side, error }: {
+  record?: Archive; id: string; summary?: Run; side: 'A' | 'B'; error?: string
+}) {
+  const state = record?.manifest.state ?? summary?.state
+  const quality = record?.quality ?? summary?.quality
+  return <section className="surface comparison-run" aria-labelledby={`comparison-run-${side}`}>
+    <div className="comparison-run-header">
+      <div>
+        <h2 id={`comparison-run-${side}`}>{side} · {record?.study.name ?? 'Run record'}</h2>
+        <a className="run-link" href={routeHref('run', id)}><code>{id}</code><Icon name="chevron" /></a>
+      </div>
+      {state && <RunStatus state={state} />}
+    </div>
+    <div className="comparison-run-quality" data-testid={`comparison-quality-${side.toLowerCase()}`} data-quality={quality}>
+      {quality && <strong>{qualityLabels[quality]}</strong>}
+      {record && <span>{record.frame_count} saved {record.frame_count === 1 ? 'frame' : 'frames'} · {record.period_s} s interval</span>}
+    </div>
+    {error && <p className="comparison-warning" role="alert">{error}</p>}
+    {record && <RunExports key={id} record={record} />}
+  </section>
+}
+
+function ComparisonSummary({ summary, blocked, loading, retry }: {
+  summary: Summary | null; blocked: string; loading: boolean; retry?: () => void
+}) {
+  return <section className="surface" aria-labelledby="comparison-summary-title">
+    <div className="panel-heading"><h2 id="comparison-summary-title">Numerical summary</h2></div>
+    {blocked ? <div className="comparison-note comparison-warning" role="status">
+      <strong>Differences withheld.</strong> {blocked} {retry && <button className="button" onClick={retry}>Retry comparison</button>}
+    </div> : loading ? <p className="comparison-note" role="status">Checking comparison compatibility…</p> : summary && <>
+      <p className="comparison-note">CLI statistics over all saved samples in {summary.frame_count} frames. These values include any excluded cells.
+        Consult the map and probe applicability before using a local difference.</p>
+      <div className="comparison-table comparison-summary" role="region" aria-label="CLI comparison statistics" tabIndex={0}>
+        <table data-testid="comparison-summary" aria-labelledby="comparison-summary-title">
+          <thead><tr><th scope="col">Quantity</th><th scope="col">Paired samples</th><th scope="col">Maximum absolute difference</th>
+            <th scope="col">Mean absolute difference</th><th scope="col">Mean B − A</th></tr></thead>
+          <tbody>{summary.variables.map(variable => <tr key={variable.name} data-field={variable.name}>
+            <th scope="row">{fieldLabels[variable.name]} ({variable.unit})</th><td>{variable.sample_count}</td>
+            <td>{variable.max_absolute_difference}</td><td>{variable.mean_absolute_difference}</td><td>{variable.signed_bias}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </>}
+  </section>
+}
+
+function ArchivedComparison({ runs }: { runs: ArchivePair }) {
+  const [left, right] = runs
+  const [index, choose] = useState(0)
+  const [selected, select] = useState<MapCell | null>(null)
+  const time = useMemo(() => commonTimes(runs), [runs])
+  const grid = sameGrid(runs)
+  const invalid = left.quality !== 'complete' || right.quality !== 'complete' ? 'Both runs must have complete results.'
+    : left.study.model !== right.study.model ? 'The runs use different physical models.'
+      : !grid ? 'The runs use different grids or reference systems.'
+        : !time.count ? 'The runs have no shared saved times.'
+          : commonOutputs(runs).length === 0 ? 'The runs have no matching saved quantities.'
+            : ''
+  const load = useCallback(async (signal: AbortSignal) => invalid ? null : readSummary(runs, signal), [invalid, runs])
+  const { resource, refresh } = useResource(load)
+  const summary = resource.kind === 'ready' ? resource.value?.comparison ?? null : null
+  const blocked = invalid || (resource.kind === 'error' ? resource.message : '') ||
+    (summary && (summary.left_quality !== 'complete' || summary.right_quality !== 'complete') ? 'Both runs must have complete results.' : '')
+  const ready = !!summary && !blocked
+
+  return <>
+    <Assumptions left={left.study} right={right.study} />
+    <ComparisonMaps runs={runs} sameGrid={grid} index={index} choose={choose} time={time} blocked={blocked} ready={ready}
+      selected={selected} select={select} />
+    {left.study.model === 'swe_2d' && right.study.model === 'swe_2d' &&
+      <Probes runs={runs} index={index} choose={choose} time={time} blocked={blocked} ready={ready} cell={selected} />}
+    <ComparisonSummary summary={summary} loading={resource.kind === 'loading'} blocked={blocked}
+      retry={resource.kind === 'error' ? refresh : undefined} />
+  </>
+}
+
+function RunPair({ ids, runs }: { ids: Selection; runs: Run[] }) {
+  const load = useCallback((signal: AbortSignal) => Promise.allSettled([archive(ids[0], signal), archive(ids[1], signal)]), [ids])
+  const { resource, refresh } = useResource(load)
+  const pair = useMemo<ArchivePair | null>(() => {
+    if (resource.kind !== 'ready') return null
+    const [a, b] = resource.value
+    return a.status === 'fulfilled' && b.status === 'fulfilled' ? [a.value, b.value] : null
+  }, [resource])
+
+  if (resource.kind === 'loading') return <div className="surface"><Message title="Reading both run archives…" loading /></div>
+  if (resource.kind === 'error') return <div className="surface"><Message title="Could not read the run archives" error>
+    <p>{resource.message}</p><button className="button" onClick={refresh}>Retry archives</button>
+  </Message></div>
+  return <>
+    <div className="comparison-pair">
+      {ids.map((id, i) => {
+        const result = resource.value[i]!
+        return <RunCard key={id} id={id} side={i === 0 ? 'A' : 'B'} summary={runs.find(run => run.run_id === id)}
+          record={result.status === 'fulfilled' ? result.value : undefined}
+          error={result.status === 'rejected' ? errorMessage(result.reason) : undefined} />
+      })}
+    </div>
+    {pair ? <ArchivedComparison runs={pair} /> :
+      <div className="surface"><Message title="Comparison requires two readable archives" error>
+        <button className="button" onClick={refresh}>Retry archives</button>
+      </Message></div>}
+  </>
+}
+
+export function Comparison({ initialLeft }: { initialLeft: string }) {
+  const load = useCallback((signal: AbortSignal) => listRuns((url, options) => fetch(url, { ...options, signal })), [])
+  const { resource, refresh } = useResource(load)
+  const runs = resource.kind === 'ready' ? resource.value.filter(run => !isActiveRun(run.state)) : []
+  const [left, setLeft] = useState(initialLeft)
+  const [right, setRight] = useState('')
+  const [selected, setSelected] = useState<Selection | null>(null)
+  const valid = left !== right && [left, right].every(id => runs.some(run => run.run_id === id))
+  return <main id="main" className="study-page comparison-page" data-catalogue={screenFeatures.compare}>
+    <div className="study-heading">
+      <nav className="breadcrumbs" aria-label="Breadcrumb"><a href="#/runs">Run history</a><Icon name="chevron" /><span>Compare</span></nav>
+      <div className="study-title-row">
+        <div><h1>Compare variants</h1><p>Select two saved runs. Differences are shown as B minus A.</p></div>
+        <button className="button" type="button" onClick={refresh} disabled={resource.kind === 'loading'}>
+          <Icon name="refresh" /> {resource.kind === 'error' ? 'Retry run list' : 'Refresh run list'}
+        </button>
+      </div>
+    </div>
+    <section className="surface" aria-labelledby="choose-runs-title">
+      <div className="panel-heading"><h2 id="choose-runs-title">Select runs</h2></div>
+      {resource.kind === 'loading' && <Message title="Loading local runs…" loading />}
+      {resource.kind === 'error' && <Message title="Could not load local runs" error><p>{resource.message}</p></Message>}
+      {resource.kind === 'ready' && runs.length < 2 && <Message title="Two saved runs are needed">
+        <p>Open a study, duplicate it as a variant and run the copy.</p>
+        <a className="button" href="#/">Open studies</a>
+      </Message>}
+      {resource.kind === 'ready' && runs.length >= 2 && <form className="comparison-picker" onSubmit={event => {
+        event.preventDefault()
+        if (valid) setSelected([left, right])
+      }}>
+        <RunPicker side="A" runs={runs} value={left} other={right} choose={setLeft} />
+        <RunPicker side="B" runs={runs} value={right} other={left} choose={setRight} />
+        <button className="button primary" disabled={!valid} type="submit"><Icon name="layers" /> Compare runs</button>
+      </form>}
+    </section>
+    {selected && <RunPair key={JSON.stringify(selected)} ids={selected} runs={runs} />}
+  </main>
+}

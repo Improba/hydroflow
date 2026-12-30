@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Home } from './studio/Home.tsx'
 import { Icon } from './studio/Icon.tsx'
 import { RunHistory } from './studio/RunHistory.tsx'
 import { Workspace } from './studio/Workspace.tsx'
-import { routeFromHash } from './studio/screens.ts'
+import { comparisonHref, routeFromHash, screenFeatures } from './studio/screens.ts'
+import { Message } from './studio/ui.tsx'
+
+const Comparison = lazy(() => import('./comparison/Comparison.tsx').then(module => ({ default: module.Comparison })))
 
 export default function App() {
   const [route, setRoute] = useState(() => routeFromHash(window.location.hash))
@@ -18,7 +21,7 @@ export default function App() {
   const page = route.page
   const routeId = 'id' in route ? route.id : ''
   useEffect(() => {
-    const title = page === 'runs' ? 'Local runs' : page === 'home' ? 'Studies' : 'Studio'
+    const title = page === 'runs' ? 'Local runs' : page === 'home' ? 'Studies' : page === 'compare' ? 'Compare variants' : 'Studio'
     document.title = `${title} | HydroFlow`
   }, [page])
   useEffect(() => { window.scrollTo(0, 0) }, [page, routeId])
@@ -38,10 +41,14 @@ export default function App() {
       <nav className="app-nav" aria-label="Studio navigation">
         <a href="#/" aria-current={page === 'home' ? 'page' : page === 'study' || page === 'example' ? 'location' : undefined}><Icon name="folder" /> Studies</a>
         <a href="#/runs" aria-current={page === 'runs' ? 'page' : page === 'run' ? 'location' : undefined}><Icon name="archive" /> Run history</a>
+        <a href={comparisonHref()} aria-current={page === 'compare' ? 'page' : undefined}><Icon name="layers" /> Compare</a>
       </nav>
       <span className="local-status"><span aria-hidden="true" /> Local workspace</span>
     </header>
     {page === 'home' ? <Home /> : page === 'runs' ? <RunHistory /> :
+      page === 'compare' ? <Suspense fallback={<main id="main" data-catalogue={screenFeatures.compare}><Message title="Opening comparison…" loading /></main>}>
+        <Comparison key={route.left} initialLeft={route.left} />
+      </Suspense> :
       <Workspace key={`${page}/${routeId}`} source={{ kind: page, id: routeId }} />}
   </>
 }

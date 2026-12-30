@@ -5,12 +5,18 @@ export const screenFeatures = {
   study,
   results: `${study} F-STU-004 F-STU-005 F-STU-006 F-STU-007 F-STU-009 F-2D-001 F-QUA-003 F-QUA-004 F-QUA-005 F-QUA-006 F-QUA-007`,
   runs: 'F-STU-002 F-EXE-002 F-API-001',
+  compare: 'F-CMP-002 F-STU-005 F-STU-008 F-QUA-006 F-QUA-007',
 } as const
 
-export type Route = { page: 'home' | 'runs' | 'terrain' } | { page: 'study' | 'run' | 'example'; id: string }
+export type Route = { page: 'home' | 'runs' | 'terrain' }
+  | { page: 'study' | 'run' | 'example'; id: string }
+  | { page: 'compare'; left: string }
 
 export function routeFromHash(hash: string): Route {
-  const [page, encoded, ...remainder] = hash.replace(/^#\/?/, '').split('/')
+  const path = hash.replace(/^#\/?/, '')
+  const [comparison, query] = path.split('?')
+  if (comparison === 'compare') return { page: 'compare', left: new URLSearchParams(query).get('left') ?? '' }
+  const [page, encoded, ...remainder] = path.split('/')
   if ((page === 'runs' || page === 'terrain') && encoded === undefined) return { page }
   if ((page === 'study' || page === 'run' || page === 'example') && encoded && remainder.length === 0) {
     try {
@@ -22,4 +28,8 @@ export function routeFromHash(hash: string): Route {
 
 export function routeHref(page: 'study' | 'run' | 'example', id: string) {
   return `#/${page}/${encodeURIComponent(id)}`
+}
+
+export function comparisonHref(left?: string) {
+  return left ? `#/compare?${new URLSearchParams({ left })}` : '#/compare'
 }
