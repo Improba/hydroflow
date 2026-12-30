@@ -540,6 +540,9 @@ Cap the comparison at two working days.
 Do not infer a failure or success of the mixed equations. Keep the U4
 decision and U5 deferral. No production change follows.
 
+[The screen](../science/transition-results.md) ruled out the sufficient
+energy estimate at the near probe. Mixed accuracy remains unknown.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
