@@ -87,9 +87,10 @@ def solve(cli, study, destination, workers):
     return trace, summary["boundary_balance"]
 
 
-def identical(left, right):
-    # The physical fields alone cannot detect an error in the gross volume ledger.
-    return left[0] == right[0] and left[1] == right[1]
+def compare(cli, study, other):
+    # Use the same verifier and comparison function as L08 itself.
+    command = [cli.with_name("xtask"), "check-worker-identity", study, cli, other]
+    return subprocess.run(command, capture_output=True, text=True, check=False)
 
 
 def main(cli, profile):
@@ -103,13 +104,18 @@ def main(cli, profile):
         forward, reverse = write_case(study)
         one = solve(cli, study, work / "one", 1)
         eight = solve(cli, study, work / "eight", 8)
-        require(identical(one, eight), "unaltered worker-count identity failed")
+        positive = compare(cli, study, cli)
+        require(positive.returncode == 0 and one == eight,
+                f"unaltered worker-count identity failed: {positive.stderr}")
         require(one[1]["outflow_m3"] == forward, "unexpected reference outflow")
         mutant = build_mutant(work, profile, target, revision)
         altered = solve(mutant, study, work / "altered", 8)
         require(altered[1]["outflow_m3"] == reverse, "the altered build missed the reverse sum")
         require(one[0] == altered[0], "the control changed the physical fields")
-        require(not identical(one, altered), "the identity comparison accepted reversed block order")
+        negative = compare(cli, study, mutant)
+        require(negative.returncode == 1 and
+                negative.stderr.strip() == "xtask : worker identity: boundary ledger differs",
+                f"reversed order did not trigger the expected identity failure: {negative.stderr}")
         record = {
             "control": "reverse-block-combination", "reference_commit": revision,
             "scientific_evidence": False, "workers": [1, 8], "mutant_workers": 8,
@@ -119,7 +125,9 @@ def main(cli, profile):
             "shared_trace_sha256": hashlib.sha256(one[0]).hexdigest(),
             "expected_order_m3": forward.hex(), "reversed_order_m3": reverse.hex(),
             "reference_balance": one[1], "reversed_balance": altered[1],
-            "ordinary_identity": True, "mutant_identity": False,
+            "xtask_sha256": digest(cli.with_name("xtask")),
+            "ordinary_identity_exit": positive.returncode, "mutant_identity_exit": negative.returncode,
+            "mutant_identity_reason": negative.stderr.strip(),
         }
     print(json.dumps(record, sort_keys=True, allow_nan=False))
 

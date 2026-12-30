@@ -181,3 +181,24 @@ fn legacy_hydraulic_report_omits_all_worker_replay_fields() {
         assert!(json.get(key).is_none());
     }
 }
+
+#[test]
+fn rejects_a_one_bit_change_in_the_boundary_balance_with_identical_fields() {
+    let mut one = run(1);
+    let mut eight = run(8);
+    let bytes = canonical_state(&frame(), 2).unwrap();
+    one.boundary_balance = Some(super::super::BoundaryBalance {
+        inflow_m3: 0.0,
+        outflow_m3: 1.0,
+        backflow_m3: 0.0,
+        first_backflow_s: None,
+        first_approximate_outflow_s: None,
+    });
+    eight.boundary_balance = one.boundary_balance.clone();
+    assert_eq!(compare(&one, &bytes, &eight, &bytes).unwrap(), (true, true));
+    eight.boundary_balance.as_mut().unwrap().outflow_m3 = 1.0_f64.next_up();
+    assert_eq!(
+        compare(&one, &bytes, &eight, &bytes).unwrap_err(),
+        "worker identity: boundary ledger differs"
+    );
+}

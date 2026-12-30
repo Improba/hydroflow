@@ -421,7 +421,7 @@ fn discovery_reports_only_real_capabilities_without_enabling_controls() {
     assert_eq!(
         output_json(&result, 0),
         json!({"capabilities": ["dummy", "swe-2d", "bc-wall", "wet-dry", "manning",
-              "bc-discharge", "bc-level", "bc-supercritical-inflow", "bc-outflow", "bc-periodic"]})
+              "bc-discharge", "bc-level", "bc-supercritical-inflow", "bc-outflow", "bc-periodic", "worker-count"]})
     );
     assert!(result.stderr.is_empty());
     assert_exit(&workspace.execute(&["capabilities", "--all"]), 2);

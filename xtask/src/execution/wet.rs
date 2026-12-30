@@ -8,7 +8,7 @@ mod invariants;
 mod manning;
 mod slopes;
 mod trace;
-mod workers;
+pub(super) mod workers;
 
 use super::{Cli, Comparison, Measurement, Outcome, Run, Scratch, read_response, sha256};
 use crate::model::{Case, Metric};

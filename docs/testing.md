@@ -199,6 +199,14 @@ The `usage` profile follows with production screens. Durations are targets.
 | `etendu` | Several hours | Before a phase gate or published result, experimental benchmarks, fine grids and real case |
 | `campagne` | Several days | As recorded by the coordinator in the plan, with manifest and compute budget |
 
+The `rapide` profile also runs L08 on 1, 2 and 8 workers. It compares
+canonical final bytes and full trace digests. In a separate open-boundary
+probe it checks a binary64 sum in both orders, builds the CLI with the
+combination order reversed in a temporary source copy, and requires the
+same identity verifier to reject the changed boundary ledger. The physical
+fields must stay identical in this probe. Run from a Git checkout with the
+locked crates cached. The extra build stays in `target/reduction-control`.
+
 ### Cases, thresholds and evidence
 
 A single program discovers cases. Each `validation/cases/<id>/case.toml` records

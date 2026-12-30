@@ -4,6 +4,7 @@ mod archive;
 mod control;
 pub mod smoke;
 mod wet;
+pub(crate) use wet::workers::check_identity;
 
 use crate::fields::{hex, valid_capability};
 use crate::model::{Case, Threshold};

@@ -218,10 +218,63 @@ fn compare(
     {
         return Err(format!("L08 run metadata differs at {}", candidate.run_id));
     }
+    // Check cumulative volume accounting independently of the field-only
+    // metric. Wall-only L08 has no open faces. The order control exercises
+    // the same comparison on a one-step outlet with three distinct blocks.
+    let bits = |run: &HydraulicRun| {
+        run.boundary_balance.as_ref().map(|b| {
+            [
+                Some(b.inflow_m3.to_bits()),
+                Some(b.outflow_m3.to_bits()),
+                Some(b.backflow_m3.to_bits()),
+                b.first_backflow_s.map(f64::to_bits),
+                b.first_approximate_outflow_s.map(f64::to_bits),
+            ]
+        })
+    };
+    if bits(baseline) != bits(candidate) {
+        return Err("worker identity: boundary ledger differs".into());
+    }
     // The frozen metric compares canonical bytes. Trace identity is a separate
     // execution check and cannot change the mismatch count.
     let final_matches = baseline_bytes == candidate_bytes;
     let trace_matches =
         baseline.steps == candidate.steps && baseline.trace_sha256 == candidate.trace_sha256;
     Ok((final_matches, trace_matches))
+}
+
+/// Exercise the production identity test on a one-step negative control.
+/// This produces no scientific report and allows a separate altered executable.
+pub(crate) fn check_identity(
+    study: &Path,
+    reference: &Path,
+    candidate: &Path,
+) -> Result<(), String> {
+    let study = std::fs::read(study).map_err(|e| e.to_string())?;
+    let input = StudyRun {
+        label: "block-order-probe".to_string(),
+        study: serde_json::from_slice(&study).map_err(|e| e.to_string())?,
+    };
+    let scratch = Scratch::new().map_err(|e| e.to_string())?;
+    let run = |path: &Path, n| {
+        let cli = Cli::open(path)?;
+        let (run, frame) = run_with_worker_count(
+            &cli,
+            &scratch.0,
+            n as usize,
+            &input,
+            1,
+            Some(n),
+            |_, _, _| Ok(()),
+        )?;
+        check_cli(&cli)?;
+        let bytes = canonical_state(&frame, input.study.h.len())?;
+        Ok::<_, String>((run, bytes))
+    };
+    let (baseline, base_bytes) = run(reference, 1)?;
+    let (other, other_bytes) = run(candidate, 8)?;
+    if compare(&baseline, &base_bytes, &other, &other_bytes)? != (true, true) {
+        return Err("worker identity: state or trace differs".into());
+    }
+    Ok(())
 }
