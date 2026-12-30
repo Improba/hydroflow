@@ -1,7 +1,10 @@
 //! Adapter schemas for approval envelopes and lightweight references.
 use std::sync::Arc;
 
-use hydroflow_app::operations::Operation;
+use hydroflow_app::{
+    activity::{ActivityInput, ActivityPage},
+    operations::Operation,
+};
 use rmcp::model::{JsonObject, Tool};
 use schemars::{JsonSchema, generate::SchemaSettings};
 use serde_json::{Value, json};
@@ -11,8 +14,15 @@ use crate::{
     references::{DocumentReference, VariantReceipt},
 };
 
+#[derive(Clone, Copy)]
+pub(crate) enum Dispatch {
+    Operation(Operation),
+    Plan,
+    StudyActivity,
+}
+
 pub(crate) struct RegisteredTool {
-    pub(crate) operation: Option<Operation>,
+    pub(crate) dispatch: Dispatch,
     pub(crate) tool: Tool,
 }
 
@@ -30,7 +40,7 @@ pub(crate) fn tools() -> Vec<RegisteredTool> {
             )
         })
         .map(operation_tool)
-        .chain(std::iter::once(plan_tool()))
+        .chain([plan_tool(), activity_tool()])
         .collect()
 }
 
@@ -72,7 +82,7 @@ fn operation_tool(operation: Operation) -> RegisteredTool {
         _ => operation.output_schema(),
     };
     RegisteredTool {
-        operation: Some(operation),
+        dispatch: Dispatch::Operation(operation),
         tool: make_tool(operation.name(), description, input, output),
     }
 }
@@ -117,12 +127,27 @@ fn plan_tool() -> RegisteredTool {
         "required":["plan_id", "preview"],
     });
     RegisteredTool {
-        operation: None,
+        dispatch: Dispatch::Plan,
         tool: make_tool(
             "plan",
             "Preview effects, resources and changed assumptions. Use the resulting plan ID once within five minutes with the same tool and arguments.",
             input,
             output,
+        ),
+    }
+}
+
+fn activity_tool() -> RegisteredTool {
+    RegisteredTool {
+        dispatch: Dispatch::StudyActivity,
+        tool: make_tool(
+            "study_activity",
+            "Read a page of recorded MCP actions for a resolved study SHA-256 in this root.",
+            SchemaSettings::default()
+                .into_generator()
+                .into_root_schema_for::<ActivityInput>()
+                .to_value(),
+            output_schema::<ActivityPage>(),
         ),
     }
 }

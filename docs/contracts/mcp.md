@@ -49,6 +49,7 @@ a null `state` are invalid.
 | `compare` | `left_run_id` and `right_run_id` | Aggregated differences on matching quantities and both quality labels |
 | `list` | `{}` or one `state` | Run summaries with quality, optionally filtered |
 | `campaign_result` | `campaign_id` | [Campaign report](campaign.md#report) with ordered run summaries and archive references |
+| `study_activity` | `study_sha256` and optional `cursor` | Page of [recorded study activity](study-activity.md) |
 
 To prepare a variant, keep a local copy of the baseline study, use the
 `variant` receipt to verify the new name and starting digest, then edit the

@@ -1,0 +1,89 @@
+//! Study attribution and outcome capture at the shared MCP tool boundary.
+use hydroflow_app::{
+    Application, Error, Result,
+    activity::{ActivityOutcome, ActivityTool, activity_studies},
+    operations::Operation,
+};
+use rmcp::model::CallToolResult;
+use serde_json::Value;
+
+use crate::{plans::OPERATIONS, schema::Dispatch};
+
+pub(crate) fn record(
+    app: &Application,
+    dispatch: Dispatch,
+    arguments: &Value,
+    result: &Result<CallToolResult>,
+) -> Result<()> {
+    let output = result
+        .as_ref()
+        .ok()
+        .and_then(|call| call.structured_content.as_ref());
+    let (tool, arguments, output, plan) = match dispatch {
+        Dispatch::Plan => {
+            let target = arguments["tool"].as_str().and_then(|name| {
+                OPERATIONS
+                    .into_iter()
+                    .find(|operation| operation.name() == name)
+            });
+            (
+                target,
+                &arguments["arguments"],
+                output.and_then(|out| out.pointer("/preview/source")),
+                true,
+            )
+        }
+        Dispatch::Operation(operation) if OPERATIONS.contains(&operation) => {
+            (Some(operation), &arguments["arguments"], output, false)
+        }
+        Dispatch::Operation(operation) => (Some(operation), arguments, output, false),
+        Dispatch::StudyActivity => return Ok(()),
+    };
+    let Some(tool) = tool.and_then(activity_tool) else {
+        return Ok(());
+    };
+    let outcome = if result
+        .as_ref()
+        .is_ok_and(|call| call.is_error != Some(true))
+    {
+        ActivityOutcome::Ok
+    } else {
+        ActivityOutcome::Error
+    };
+    let (record_tool, planned_tool) = if plan {
+        (ActivityTool::Plan, Some(tool))
+    } else {
+        (tool, None)
+    };
+    let mut failed = false;
+    for digest in activity_studies(app, tool, arguments, output) {
+        failed |= app
+            .record_activity(&digest, record_tool, planned_tool, outcome)
+            .is_err();
+    }
+    if failed {
+        return Err(Error::Conflict(
+            "Study activity could not be recorded. Check the operation state before retrying."
+                .into(),
+        ));
+    }
+    Ok(())
+}
+
+fn activity_tool(operation: Operation) -> Option<ActivityTool> {
+    Some(match operation {
+        Operation::Validate => ActivityTool::Validate,
+        Operation::Estimate => ActivityTool::Estimate,
+        Operation::Variant => ActivityTool::Variant,
+        Operation::Launch => ActivityTool::Launch,
+        Operation::Resume => ActivityTool::Resume,
+        Operation::ExportSeries => ActivityTool::ExportSeries,
+        Operation::Cancel => ActivityTool::Cancel,
+        Operation::Monitor => ActivityTool::Monitor,
+        Operation::Inspect => ActivityTool::Inspect,
+        Operation::Compare => ActivityTool::Compare,
+        Operation::CampaignLaunch => ActivityTool::CampaignLaunch,
+        Operation::CampaignResult => ActivityTool::CampaignResult,
+        _ => return None,
+    })
+}
