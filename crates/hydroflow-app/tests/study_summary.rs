@@ -12,7 +12,7 @@ use hydroflow_model::{
     manifest::{FloatPrecision, RelativePath, RunId, RunManifest, RunState},
     study::{FieldDimensions, FieldName, Model, Study},
 };
-use hydroflow_store::{ArchiveWriter, FieldFrame};
+use hydroflow_store::{ArchiveWriter, FieldFrame, RunArchive};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -332,16 +332,75 @@ fn neither_unverified_artefacts_nor_unpublished_runs_produce_a_summary() {
 }
 
 #[test]
-fn refuses_oversized_manifest_before_deserialization() {
+fn bounds_the_manifest_and_field_metadata_reads() {
     let root = Sandbox::new();
-    fs::create_dir(root.0.join("oversized")).unwrap();
-    fs::File::create(root.0.join("oversized/manifest.json"))
+    let study: Study = serde_json::from_slice(HYDRAULIC).unwrap();
+    record(&root.0, "selected", &study, RunState::Completed, &[0, 2, 4]);
+    let run = root.0.join("selected");
+    let error =
+        RunArchive::open_checked(&run, 64, 4096, |_| panic!("manifest was parsed")).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("manifest.json exceeds the 64-byte read limit")
+    );
+    let error = RunArchive::open_checked(&run, 32_768, 64, |_| Ok(())).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("zarr.json exceeds the 64-byte read limit")
+    );
+    let (checked, digest) = RunArchive::open_checked(&run, 32_768, 4096, |_| Ok(())).unwrap();
+    assert_eq!(
+        digest.as_str(),
+        sha(&fs::read(run.join("manifest.json")).unwrap())
+    );
+    assert_eq!(checked.fields().unwrap().frame_count(), 3);
+}
+
+#[test]
+fn rejects_an_oversized_chunk_declaration_before_inventory_verification() {
+    let root = Sandbox::new();
+    let study: Study = serde_json::from_slice(HYDRAULIC).unwrap();
+    record(&root.0, "selected", &study, RunState::Completed, &[0, 2, 4]);
+    let run = root.0.join("selected");
+    // This is an early frame. The preflight covers every chunk, including ones the summary never decodes.
+    let path = "fields/depth/c/0/0/0";
+    let len = fs::metadata(run.join(path)).unwrap().len();
+    let manifest_path = run.join("manifest.json");
+    let mut manifest: Value = serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
+    let item = manifest["artefacts"]
+        .as_array_mut()
         .unwrap()
-        .set_len(128 * 1024 * 1024 + 1)
+        .iter_mut()
+        .find(|item| item["path"] == path)
         .unwrap();
+    let huge = 1u64 << 40;
+    item["size_bytes"] = json!(huge);
+    let total = manifest["resources"]["field_bytes"].as_u64().unwrap();
+    manifest["resources"]["field_bytes"] = json!(total - len + huge);
+    fs::write(manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
     let app = Application::new(&root.0, Path::new("unused-runner")).unwrap();
-    let error = app.study_summary(&input(&["oversized"])).unwrap_err();
-    assert!(error.to_string().contains("study summary limit"));
+    let error = app.study_summary(&input(&["selected"])).unwrap_err();
+    assert!(error.to_string().contains(&format!(
+        "{path} exceeds the 4194304-byte study summary limit"
+    )));
+    assert_eq!(fs::metadata(run.join(path)).unwrap().len(), len);
+}
+
+#[cfg(unix)]
+#[test]
+fn refuses_a_symlink_in_place_of_the_manifest() {
+    let root = Sandbox::new();
+    let study: Study = serde_json::from_slice(HYDRAULIC).unwrap();
+    record(&root.0, "selected", &study, RunState::Completed, &[0, 2, 4]);
+    let manifest = root.0.join("selected/manifest.json");
+    let outside = root.0.join("outside.json");
+    fs::rename(&manifest, &outside).unwrap();
+    std::os::unix::fs::symlink(outside, manifest).unwrap();
+    let app = Application::new(&root.0, Path::new("unused-runner")).unwrap();
+    let error = app.study_summary(&input(&["selected"])).unwrap_err();
+    assert!(error.to_string().contains("expected a regular file"));
 }
 
 fn copy_directory(source: &Path, target: &Path) {

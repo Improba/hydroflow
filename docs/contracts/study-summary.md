@@ -19,11 +19,11 @@ local run root or generation timestamp.
 |---|---|
 | `run_id`, `study_name`, `model`, `model_label` | Run identity, study name and model interpretation |
 | `state`, `quality` | Manifest state and the [shared result quality](http.md#events-and-binary-results) |
-| `warnings`, `omitted_warning_count` | Last 16 warnings in original order and the number of earlier warnings |
+| `warnings`, `omitted_warning_count` | Last 16 warnings in order and the number of earlier warnings |
 | `provenance` | Archive references and digests, recorded engine, optional parent run and input counts |
 | `assumptions` | Recorded domain, conditions, numerics and output selection |
 | `fields` | Saved frame count, last saved time and its field ranges, and unrequested quantities |
-| `diagnostics` | [Hydraulic diagnostics](diagnostics.md) at the last observed state with a source, or `null` |
+| `diagnostics` | Sourced [hydraulic diagnostics](diagnostics.md) at the last observation, or `null` |
 | `unknowns`, `limitations` | Run-specific missing or undefined information and interpretation limits |
 
 ## Checking figures
@@ -68,8 +68,10 @@ those expected digests independently when accepting an archive from another oper
 The summary reads every selected archive inventory and rechecks the field chunks it uses.
 Read time depends on the total archived bytes even though only the last saved frame is
 decoded. The manifest and resolved study are each limited to 128 MiB, the event and series
-files to 256 MiB each, and archived Zarr metadata files to 64 KiB each. Encoded summaries
-are limited to 8 MiB. Select smaller groups of runs to reduce response size and read time.
+files to 256 MiB each, Zarr metadata files to 64 KiB each, and encoded field chunks to 4 MiB
+each. These allocation limits apply to the inventory read from the exact manifest bytes
+identified in the summary. Encoded summaries are limited to 8 MiB. Select smaller groups
+of runs to reduce response size and read time.
 
 Synthetic runs have no hydraulic interpretation. Hydraulic model assumptions, validation
 scope and open questions are in the [known limitations](../science/limits.md). For each

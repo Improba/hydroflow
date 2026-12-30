@@ -40,6 +40,7 @@ impl TestRun {
             precision,
             complete,
             &inventory::collect(&self.0, false).unwrap(),
+            None,
         )
         .unwrap()
     }
@@ -144,6 +145,7 @@ fn missing_chunk_is_rejected_even_with_a_recomputed_inventory() {
         FloatPrecision::F32,
         false,
         &inventory::collect(&run.0, false).unwrap(),
+        None,
     )
     .unwrap_err();
     assert!(failure.to_string().contains("missing Zarr field entry"));

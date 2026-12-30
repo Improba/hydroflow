@@ -271,7 +271,7 @@ impl ArchiveWriter {
             .ok_or_else(|| Error::invalid("field artefact byte count overflow"))?;
         manifest.resources.field_bytes = SafeUint::new(field_bytes)?;
         manifest.validate()?;
-        let mut fields = open_fields(staging.path(), &study, &manifest)?;
+        let mut fields = open_fields(staging.path(), &study, &manifest, None)?;
         let mut file = File::create_new(staging.path().join(MANIFEST))?;
         serde_json::to_writer_pretty(&mut file, &manifest)?;
         file.write_all(b"\n")?;
@@ -304,14 +304,35 @@ pub struct RunArchive {
 impl RunArchive {
     /// Opens a terminal run directory at its original or a copied location.
     pub fn open(path: &Path) -> Result<Self> {
-        let path = absolute_directory_path(path)?;
-        inventory::check_directory(&path)?;
-        let path = fs::canonicalize(path)?;
-        Staging::check_published(&path)?;
+        let path = published_directory(path)?;
         let manifest_path = path.join(MANIFEST);
         inventory::check_file_under(&path, &manifest_path)?;
         let manifest: RunManifest =
             serde_json::from_reader(BufReader::new(File::open(manifest_path)?))?;
+        Self::verify(path, manifest, None)
+    }
+
+    /// Bounds manifest and field metadata reads, and lets the caller check the inventory
+    /// before the archive reads any listed artefacts. Returns the exact manifest digest.
+    pub fn open_checked(
+        path: &Path,
+        manifest_limit: u64,
+        field_metadata_limit: u64,
+        check_manifest: impl FnOnce(&RunManifest) -> Result<()>,
+    ) -> Result<(Self, Sha256)> {
+        let path = published_directory(path)?;
+        let bytes = inventory::read_bounded_file(&path.join(MANIFEST), manifest_limit)?;
+        let manifest = serde_json::from_slice(&bytes)?;
+        check_manifest(&manifest)?;
+        let digest = inventory::digest(&bytes);
+        drop(bytes);
+        Ok((
+            Self::verify(path, manifest, Some(field_metadata_limit))?,
+            digest,
+        ))
+    }
+
+    fn verify(path: PathBuf, manifest: RunManifest, metadata_limit: Option<u64>) -> Result<Self> {
         manifest.validate()?;
         if !manifest.state.is_terminal() {
             return Err(Error::invalid(
@@ -359,7 +380,7 @@ impl RunArchive {
                 "manifest terrain_metadata differs from the resolved study",
             ));
         }
-        let fields = open_fields(&path, &study, &manifest)?;
+        let fields = open_fields(&path, &study, &manifest, metadata_limit)?;
         let archive = Self {
             path,
             manifest,
@@ -419,6 +440,14 @@ impl RunArchive {
     }
 }
 
+fn published_directory(path: &Path) -> Result<PathBuf> {
+    let path = absolute_directory_path(path)?;
+    inventory::check_directory(&path)?;
+    let path = fs::canonicalize(path)?;
+    Staging::check_published(&path)?;
+    Ok(path)
+}
+
 fn absolute_directory_path(path: &Path) -> Result<PathBuf> {
     // Drop trailing separators so symlink_metadata checks the final entry itself.
     Ok(path::absolute(path)?.components().collect())
@@ -437,7 +466,12 @@ fn check_study_hash(manifest: &RunManifest) -> Result<()> {
     Ok(())
 }
 
-fn open_fields(path: &Path, study: &Study, manifest: &RunManifest) -> Result<Option<FieldReader>> {
+fn open_fields(
+    path: &Path,
+    study: &Study,
+    manifest: &RunManifest,
+    metadata_limit: Option<u64>,
+) -> Result<Option<FieldReader>> {
     let root = path.join(FIELDS);
     let complete = manifest.state == RunState::Completed;
     match fs::symlink_metadata(&root) {
@@ -447,6 +481,7 @@ fn open_fields(path: &Path, study: &Study, manifest: &RunManifest) -> Result<Opt
             manifest.engine.precision,
             complete,
             &manifest.artefacts,
+            metadata_limit,
         )?)),
         Err(error) if error.kind() == io::ErrorKind::NotFound && !complete => Ok(None),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Err(Error::invalid(

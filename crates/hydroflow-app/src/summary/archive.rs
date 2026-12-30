@@ -1,27 +1,34 @@
-use std::{
-    fs::File,
-    io::{self, Read},
-    path::Path,
-};
-
 use hydroflow_model::manifest::{RunId, RunManifest, Sha256};
 use hydroflow_store::RunArchive;
-use rustix::fs::{CWD, Mode, OFlags, openat};
 use serde_json::Value;
 
 use crate::{Application, Error, Result};
 
-use super::{SummarySource, artefact_source, digest};
+use super::{SummarySource, artefact_source};
 
 const MAX_MANIFEST_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_STUDY_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_RECORD_BYTES: u64 = 256 * 1024 * 1024;
 const MAX_FIELD_METADATA_BYTES: u64 = 64 * 1024;
+// A production grid has at most 240,000 cells, or 1,920,000 raw bytes at float64 precision.
+const MAX_FIELD_CHUNK_BYTES: u64 = 4 * 1024 * 1024;
 const FIELD_GROUP: &str = "fields/zarr.json";
 
 pub(super) fn open(app: &Application, id: &RunId) -> Result<(RunArchive, Sha256)> {
-    let path = app.archive_path(id)?;
-    let (manifest, sha256) = read_manifest(&path)?;
+    Ok(RunArchive::open_checked(
+        &app.archive_path(id)?,
+        MAX_MANIFEST_BYTES,
+        MAX_FIELD_METADATA_BYTES,
+        |manifest| check_inventory(manifest, id),
+    )?)
+}
+
+fn check_inventory(manifest: &RunManifest, id: &RunId) -> hydroflow_store::Result<()> {
+    if &manifest.run_id != id {
+        return Err(hydroflow_store::Error::Invalid(
+            "archive ID differs from directory name".into(),
+        ));
+    }
     for item in &manifest.artefacts {
         let path = item.path.as_str();
         let limit = match path {
@@ -30,49 +37,16 @@ pub(super) fn open(app: &Application, id: &RunId) -> Result<(RunArchive, Sha256)
             _ if path.starts_with("fields/") && path.ends_with("/zarr.json") => {
                 MAX_FIELD_METADATA_BYTES
             }
+            _ if path.starts_with("fields/") => MAX_FIELD_CHUNK_BYTES,
             _ => continue,
         };
         if item.size_bytes.get() > limit {
-            return Err(metadata_limit(path, limit));
+            return Err(hydroflow_store::Error::Invalid(format!(
+                "{path} exceeds the {limit}-byte study summary limit"
+            )));
         }
     }
-    let archive = app.archive(id)?;
-    if archive.manifest() != &manifest {
-        return Err(Error::Conflict(
-            "run manifest changed during verification".into(),
-        ));
-    }
-    Ok((archive, sha256))
-}
-
-fn read_manifest(path: &Path) -> Result<(RunManifest, Sha256)> {
-    let read = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
-    let directory = File::from(
-        openat(CWD, path, read | OFlags::DIRECTORY, Mode::empty()).map_err(io::Error::from)?,
-    );
-    let file = File::from(
-        openat(
-            &directory,
-            "manifest.json",
-            read | OFlags::NONBLOCK,
-            Mode::empty(),
-        )
-        .map_err(io::Error::from)?,
-    );
-    let metadata = file.metadata()?;
-    if !metadata.is_file() {
-        return Err(Error::invalid("manifest.json must be a regular file"));
-    }
-    let limit = || metadata_limit("manifest.json", MAX_MANIFEST_BYTES);
-    if metadata.len() > MAX_MANIFEST_BYTES {
-        return Err(limit());
-    }
-    let mut bytes = Vec::new();
-    file.take(MAX_MANIFEST_BYTES + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > MAX_MANIFEST_BYTES {
-        return Err(limit());
-    }
-    Ok((serde_json::from_slice(&bytes)?, digest(&bytes)))
+    Ok(())
 }
 
 pub(super) fn field_group_source(
@@ -96,10 +70,4 @@ pub(super) fn field_group_source(
         ));
     }
     Ok(source.at("/attributes/time"))
-}
-
-fn metadata_limit(path: &str, limit: u64) -> Error {
-    Error::invalid(format!(
-        "{path} exceeds the {limit}-byte study summary limit"
-    ))
 }

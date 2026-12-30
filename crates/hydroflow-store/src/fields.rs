@@ -162,9 +162,10 @@ impl FieldReader {
         precision: FloatPrecision,
         complete: bool,
         artefacts: &[RunArtefact],
+        metadata_limit: Option<u64>,
     ) -> Result<Self> {
         let layout = FieldLayout::new(study, precision)?;
-        let frames = layout.verify(root, complete)?;
+        let frames = layout.verify(root, complete, metadata_limit)?;
         let mut chunks = BTreeMap::new();
         for artefact in artefacts {
             if artefact.kind == ArtefactKind::Field
