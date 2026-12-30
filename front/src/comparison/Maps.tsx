@@ -64,7 +64,7 @@ export function ComparisonMaps({ runs, index, choose, time, blocked, ready, same
       <h2 id="comparison-maps-title"><Icon name="map" /> Comparison maps</h2>
       {!status && <div className="map-tools">
         <label className="comparison-field">Map quantity
-          <select value={name} onChange={event => setName(event.currentTarget.value as FieldName)}>
+          <select aria-label="Map quantity" value={name} onChange={event => setName(event.currentTarget.value as FieldName)}>
             {outputs.map(output => <option key={output.name} value={output.name}>{fieldLabels[output.name]}</option>)}
           </select>
         </label>

@@ -93,7 +93,8 @@ function ProbeResults({ records, runs, blocked, ready, time, index, choose }: {
         : !ready ? <p role="status">Checking comparison compatibility…</p>
           : data && <>
             <label className="comparison-field">Probe quantity
-              <select value={quantity} onChange={event => setQuantity(event.currentTarget.value === 'speed' ? 'speed' : 'depth')}>
+              <select aria-label="Probe quantity" value={quantity}
+                onChange={event => setQuantity(event.currentTarget.value === 'speed' ? 'speed' : 'depth')}>
                 {depth && <option value="depth">Water depth</option>}
                 {speed && <option value="speed">Speed</option>}
               </select>
@@ -130,7 +131,7 @@ export function Probes({ runs, blocked, ready, time, index, choose, cell }: {
   return <section className="surface" aria-labelledby="comparison-probes-title" data-testid="comparison-probe">
     <div className="panel-heading"><h2 id="comparison-probes-title">Probe readings</h2>
       {names.length > 0 && <label className="comparison-field">Probe
-        <select value={id} onChange={event => setId(event.currentTarget.value)}>
+        <select aria-label="Probe" value={id} onChange={event => setId(event.currentTarget.value)}>
           {names.map(name => <option value={name} key={name}>{name}</option>)}
           <option value="">Selected map cell</option>
         </select>

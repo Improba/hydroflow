@@ -25,7 +25,7 @@ function RunPicker({ side, runs, value, other, choose }: {
   side: 'A' | 'B'; runs: Run[]; value: string; other: string; choose: (value: string) => void
 }) {
   return <label className="comparison-run-picker"><span>Run {side}</span>
-    <select value={value} onChange={event => choose(event.currentTarget.value)}>
+    <select aria-label={`Run ${side}`} value={value} onChange={event => choose(event.currentTarget.value)}>
       <option value="">Select a saved run</option>
       {value && !runs.some(run => run.run_id === value) && <option value={value}>{value} · Unavailable</option>}
       {runs.map(run => <option value={run.run_id} disabled={run.run_id === other} key={run.run_id}>
