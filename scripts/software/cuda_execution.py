@@ -323,8 +323,8 @@ def verify(args, report):
 
     with case_report(args.output, cases, "same-study") as (_, result):
         targets = ("default", "cpu", "cuda")
-        names = [f"{surface}-{target}" for surface in ("cli", "http") for target in targets]
-        digests = {name: cases[name].get("resolved_study_sha256") for name in names}
+        runs = [f"{surface}-{target}" for surface in ("cli", "http") for target in targets]
+        digests = {name: cases[name].get("resolved_study_sha256") for name in runs}
         result["resolved_study_sha256"] = digests
         require(None not in digests.values() and len(set(digests.values())) == 1,
                 "Resolved input digests do not match across interfaces and targets")
