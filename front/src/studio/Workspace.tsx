@@ -1,7 +1,10 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import type { MapCell } from '../map/StudioMap.tsx'
 import type { DraftMap } from '../prepare/Preparation.tsx'
-import { studioGeometry } from '../prepare/geometry.ts'
+import { qualityLabels } from '../prepare/run-api.ts'
+import { useObservations } from '../results/observations.ts'
+import { Readings } from '../results/Readings.tsx'
+import { depthStates, extentValues, loadPeak, peakCellStates, speedValues } from '../results/fields.ts'
 import { modelLabels } from '../runs.ts'
 import { DetailPanel, Diagnostics, detailSections } from './Details.tsx'
 import type { DetailSection } from './Details.tsx'
@@ -21,7 +24,8 @@ const Preparation = lazy(() => import('../prepare/Preparation.tsx').then(module 
 
 type Source = { kind: 'example' | 'study' | 'run' | 'terrain'; id: string }
 type WorkspaceData = { study: Study; archive?: Archive } | { manifest: Manifest }
-type Quantity = FieldName | 'terrain' | 'initial'
+type Quantity = FieldName | 'terrain' | 'initial' | 'extent' | 'speed' | 'peak_depth' | 'peak_speed'
+const derivedLabels = { extent: 'Inundation extent', speed: 'Speed', peak_depth: 'Peak depth', peak_speed: 'Peak speed' }
 type GridOutput = Study['outputs']['fields'][number]
 
 function StudyTree({ name, section, choose }: { name: string; section: DetailSection; choose: (section: DetailSection) => void }) {
@@ -40,12 +44,11 @@ function StudyTree({ name, section, choose }: { name: string; section: DetailSec
 
 function RunNotice({ archive: record }: { archive: Archive }) {
   const { manifest: run, frame_count: frames } = record
-  if (run.state === 'completed' && run.warnings.length === 0) return null
-  return <div className="run-notice" role="status">
-    <Icon name="limits" />
-    <span>{run.state !== 'completed'
-      ? frames > 0 ? 'Partial results. The timeline ends at the last saved frame.' : 'This run has no saved field frames.'
-      : `${run.warnings.length} ${run.warnings.length === 1 ? 'warning' : 'warnings'} in the run diagnostics.`}</span>
+  return <div className="reading-quality" data-testid="reading-quality" data-quality={record.quality} role="status">
+    <strong>{qualityLabels[record.quality]}</strong>
+    <span>{frames ? `${number(frames)} saved frames · 0 to ${number((frames - 1) * record.period_s)} s` : 'No saved field frames'}</span>
+    {record.quality !== 'complete' && <span>Incomplete record · Check diagnostics before interpretation.</span>}
+    {run.warnings.length > 0 && <span>{run.warnings.length} {run.warnings.length === 1 ? 'warning' : 'warnings'} in the run diagnostics.</span>}
   </div>
 }
 
@@ -56,17 +59,22 @@ function Breadcrumb({ kind }: { kind: Source['kind'] }) {
   </nav>
 }
 
-function CellReading({ selected, quantity, field, terrain, unit, ready }: {
+function CellReading({ selected, quantity, field, terrain, unit, ready, state }: {
+  state?: number | undefined
   selected: MapCell | null; quantity: Quantity; field: Float64Array | null; terrain: Float64Array; unit: string; ready: boolean
 }) {
   const value = selected ? (quantity === 'terrain' ? terrain[selected.index] : field?.[selected.index]) : undefined
   const valid = value !== undefined && Number.isFinite(value)
+  const reading = !valid ? 'Missing' : quantity === 'extent' ? value ? 'Wet' : 'Dry'
+    : `${number(value)}${unit ? ` ${unit}` : ''}`
   return <section className="cell-reading" aria-label="Selected grid cell" aria-live="polite">
     <Icon name="pin" />
     {selected ? <>
       <strong>Cell {selected.column + 1}, {selected.row + 1}</strong>
       <span className="cell-coordinate">E {number(selected.x)} m · N {number(selected.y)} m</span>
-      <span className="cell-value">{ready ? valid ? `${number(value)}${unit ? ` ${unit}` : ''}` : 'Unavailable' : 'Loading frame…'}</span>
+      <span className="cell-value">{ready ? reading : 'Loading frame…'}</span>
+      {state === peakCellStates.dry && <span>All saved samples dry</span>}
+      {state === peakCellStates.unknown && <span>Wetness unknown</span>}
     </> : <span>Select a cell in the map to inspect its value.</span>}
   </section>
 }
@@ -74,10 +82,10 @@ function CellReading({ selected, quantity, field, terrain, unit, ready }: {
 function MapWorkspace({ study, record, selection }: { study: Study; record?: Archive; selection?: DraftMap['selection'] }) {
   const [mode, setMode] = useState<'plan' | 'relief'>('plan')
   const [effectiveMode, setEffectiveMode] = useState<'plan' | 'relief'>('plan')
-  const [localSelection, setLocal] = useState<MapCell | null>(null)
-  const selected = selection ? selection.selected : localSelection
-  const setSelected = selection ? selection.pick : setLocal
-  const geometry = useMemo(() => studioGeometry(study.domain), [study.domain])
+  const obs = useObservations(study, record)
+  const selected = selection ? selection.selected : obs.selected
+  const setSelected = selection ? selection.pick : obs.pick
+  const geometry = obs.geometry
   const [index, setIndex] = useState(0)
   const grid = useMemo(() => mapGrid(study), [study])
   const terrain = useMemo(() => terrainValues(study), [study])
@@ -95,27 +103,44 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
   const fieldName = output?.name
   const archiveId = record?.manifest.run_id
   const storedDepth = available.some(item => item.name === 'depth')
-  const unknownWetness = (fieldName === 'velocity_east' || fieldName === 'velocity_north') && !storedDepth
+  const derived = quantity in derivedLabels ? quantity as keyof typeof derivedLabels : undefined
+  const hasSpeed = available.some(item => item.name === 'velocity_east') && available.some(item => item.name === 'velocity_north')
+  const peak = quantity === 'peak_depth' ? 'depth' : quantity === 'peak_speed' ? 'speed' : null
+  const timedIndex = peak ? 0 : index
   const dryDepth = 'dry_depth' in study.numerics ? study.numerics.dry_depth : 0
   const loadFrame = useCallback(async (signal: AbortSignal) => {
-    if (!fieldName || !archiveId) return null
+    if (!archiveId) return null
+    if (peak) return loadPeak(archiveId, peak, study.domain.grid, signal)
+    if (!fieldName && !derived) return null
     const cells = grid.columns * grid.rows
-    const loadField = async (name: FieldName) => northFirst(study, await frame(archiveId, index, name, cells, signal))
-    const [values, depth] = await Promise.all([
-      loadField(fieldName),
-      storedDepth && fieldName !== 'depth' ? loadField('depth') : null,
+    const read = async (name: FieldName) => northFirst(study, await frame(archiveId, timedIndex, name, cells, signal))
+    const [main, north, water] = await Promise.all([
+      fieldName ? read(fieldName) : derived === 'speed' ? read('velocity_east') : null,
+      derived === 'speed' ? read('velocity_north') : null,
+      storedDepth && fieldName !== 'depth' ? read('depth') : null,
     ])
-    return { values, depth: depth ?? (fieldName === 'depth' ? values : null) }
-  }, [archiveId, fieldName, grid.columns, grid.rows, index, storedDepth, study])
+    const depth = fieldName === 'depth' ? main : water
+    const values = derived === 'extent' && depth ? extentValues(depth, dryDepth)
+      : main && north ? speedValues(main, north) : main
+    return { values, states: depth ? depthStates(depth, dryDepth) : null, metadata: null }
+  }, [archiveId, fieldName, derived, peak, dryDepth, grid.columns, grid.rows, timedIndex, storedDepth, study])
   const { resource, refresh } = useResource(loadFrame)
   const frameData = resource.kind === 'ready' ? resource.value : null
+  const meta = frameData?.metadata
   const field = quantity === 'initial' ? initialDepth : frameData?.values ?? null
-  const depths = quantity === 'initial' ? initialDepth : frameData?.depth ?? null
-  const mask = useMemo(() => depths && Uint8Array.from(depths, value => Number.isFinite(value) && value > dryDepth ? 1 : 0), [depths, dryDepth])
-  const readingReady = !fieldName || resource.kind !== 'loading'
-  const unit = output?.unit === '1' ? '' : output?.unit ?? 'm'
-  const fieldLabel = output ? fieldLabels[output.name] : quantity === 'initial' ? 'Initial water depth' : 'Terrain elevation'
-  const fieldKind = study.model === 'dummy' ? 'scalar' : quantity === 'initial' || quantity === 'depth' ? 'depth' : 'velocity'
+  const states = useMemo(() => quantity === 'initial' && initialDepth
+    ? depthStates(initialDepth, dryDepth) : frameData?.states ?? null, [initialDepth, quantity, dryDepth, frameData])
+  const unknownWetness = !storedDepth && (quantity === 'speed' || (quantity === 'peak_speed' && hasSpeed)
+    || fieldName === 'velocity_east' || fieldName === 'velocity_north')
+  const spatial = !!fieldName || !!derived
+  const readingReady = !spatial || resource.kind !== 'loading'
+  const unit = derived ? derived === 'extent' ? '' : derived === 'peak_depth' ? 'm' : 'm/s'
+    : output?.unit === '1' ? '' : output?.unit ?? 'm'
+  const fieldLabel = derived ? derivedLabels[derived] : output ? fieldLabels[output.name]
+    : quantity === 'initial' ? 'Initial water depth' : 'Terrain elevation'
+  const fieldKind = study.model === 'dummy' ? 'scalar' : quantity === 'extent' ? 'extent'
+    : quantity === 'speed' || quantity === 'peak_speed' ? 'speed'
+    : quantity === 'initial' || quantity === 'depth' || quantity === 'peak_depth' ? 'depth' : 'velocity'
 
   return <div className="map-workspace">
     <div className="map-toolbar">
@@ -126,6 +151,12 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
             <option value="terrain">Terrain elevation</option>
             {initialDepth && <option value="initial">Initial water depth</option>}
             {available.map(item => <option value={item.name} key={item.name}>{fieldLabels[item.name]}</option>)}
+            {obs.enabled && <>
+              {hasSpeed && <option value="speed">Speed</option>}
+              {storedDepth && <option value="extent">Inundation extent</option>}
+              <option value="peak_depth">Peak depth</option>
+              <option value="peak_speed">Peak speed</option>
+            </>}
           </select>
         </label>
         <div className="view-switch" role="group" aria-label="Map view">
@@ -135,6 +166,10 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
       </div>
     </div>
     {record && <RunNotice archive={record} />}
+    {meta && <div role="status" className="run-notice" data-testid="peak-interval">
+      {meta.sampled_frame_count ? `Sampled every ${meta.period_s} s · ${meta.first_elapsed_s} to ${meta.last_elapsed_s} s. Maximum over saved frames. Timeline controls plots only.`
+        : 'No saved samples for this quantity. All map values are missing.'}
+    </div>}
     {unknownWetness && <div className="run-notice" role="status">
       <Icon name="limits" />
       <span>Depth was not saved. Wet and dry cells cannot be distinguished. The map shows terrain only.
@@ -142,24 +177,26 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
     </div>}
     <div className="map-view" role="region" aria-label={`${effectiveMode === 'plan' ? 'Plan' : 'Relief'} terrain viewport`}>
       <Suspense fallback={<Message title="Loading the map…" loading />}>
-        <StudioMap grid={grid} terrain={terrain} field={unknownWetness ? null : field} wetMask={mask} mode={mode}
+        <StudioMap grid={grid} terrain={terrain} field={unknownWetness ? null : field} cellStates={states} mode={mode}
           geometry={geometry} cropPreview={selection?.crop}
           selectedCell={selected} onSelectCell={setSelected} fieldLabel={fieldLabel} fieldUnits={unit} fieldKind={fieldKind}
           onEffectiveModeChange={setEffectiveMode} />
       </Suspense>
-      {fieldName && resource.kind === 'loading' && <div className="map-notice" role="status"><span className="spinner" /> Loading saved frame…</div>}
-      {fieldName && resource.kind === 'error' && <div className="map-notice map-error" role="alert">
+      {spatial && resource.kind === 'loading' && <div className="map-notice" role="status"><span className="spinner" /> Loading saved frame…</div>}
+      {spatial && resource.kind === 'error' && <div className="map-notice map-error" role="alert">
         <Icon name="limits" /><span>Could not load the saved field. {resource.message}</span>
         <button type="button" className="button" onClick={refresh}>Retry</button>
       </div>}
     </div>
     <div className="map-status">
       <span>{effectiveMode === 'plan' ? 'Top-down view' : 'Terrain view'} · {study.model === 'swe_2d' ? '2D shallow water' : 'Software test'}</span>
-      <span>{quantity === 'initial' ? 'Prescribed input at 0 s' : unknownWetness ? 'Raw velocity readings only' : output ? 'Calculated field' : 'Terrain input'}</span>
+      <span>{quantity === 'initial' ? 'Prescribed input at 0 s' : unknownWetness ? 'Raw velocity readings only' : spatial ? 'Calculated field' : 'Terrain input'}</span>
       <span title="Horizontal coordinate reference system">{grid.crs}</span>
     </div>
-    <CellReading selected={selected} terrain={terrain} quantity={quantity} field={field} unit={unit} ready={readingReady} />
+    <CellReading selected={selected} terrain={terrain} quantity={quantity} field={field} unit={unit} ready={readingReady}
+      state={peak && selected ? states?.[selected.index] : undefined} />
     <Timeline index={index} choose={setIndex} count={count} period={period} ready={resource.kind === 'ready'} archived={archived} />
+    {record && obs.enabled && <Readings obs={obs} archive={record} index={index} choose={setIndex} />}
     {elevationRange && <div className="grid-status"><Icon name="grid" /> {grid.columns} × {grid.rows} cells
       <span>Terrain elevations {number(elevationRange[0])} to {number(elevationRange[1])} m</span></div>}
   </div>
