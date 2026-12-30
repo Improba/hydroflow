@@ -259,6 +259,22 @@ mockups, leave tasks untouched and have no access to the held-out set. The execu
 agent restores the initial state, runs trials, calculates metrics and classifies
 findings without fixing the interface.
 
+### Local runner
+
+Run `scripts/validate.sh usage --list` to inspect the two registered public batches.
+The [runner guide](../validation/usage/runner.md) covers the scripted D0 dry run,
+tester isolation, trusted application adapter and retained traces. Verify the
+independent scoring controls with
+`python3 -B -m unittest validation.usage.scoring.test_scoring`. No model or
+browser trial runs in CI.
+
+The [latest report](../validation/reports/usage.md) distinguishes runner checks
+from live assessment. An intact D0 run list has no hydraulic comparison.
+Removing the example after setup must fail even if the tester supplies correct
+answers. Before any scored Studio batch, independently bind the adapter to
+real archive records, verify masks and controls and record the fresh tester
+sessions. A synthetic pass cannot meet the gate.
+
 ### Tasks and metrics
 
 The [six design personas](design/personas.md) inform screen design. Tests use

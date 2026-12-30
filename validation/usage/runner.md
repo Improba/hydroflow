@@ -81,6 +81,33 @@ never executes or sees the adapter. Export two asynchronous functions.
   `close()` stops the instance and cleans up its temporary application state.
   If preparation throws, clean up its partial state in the adapter before rejecting.
 
+#### Scoring records
+
+The executor reads source and output files independently of the display.
+The [scorer](scoring/evidence.py) expects schema version 1. Pin each study ID,
+full physical input digest and reference run ID from the trusted fixture before
+letting a tester interact. The executor verifies the archive inventory, schema
+and applicable mask registration against the actual exports. An unsupported
+format or an unverified inventory blocks use. Supply the actual saved bridge
+samples, exact schedule, position, period and run-specific exclusions. Keep
+source files and digests with the trace for independent replay.
+
+For `first-study`, hash the full original study document with `digest` during
+setup and set `original_document_digest` in the fixture. Export the entire
+current document as `original_study` after the pass. The scorer recomputes
+its digest. For recovery, include `file_name` and `sha256` in the corrected
+run's physical `inputs.terrain` and compare them to the independent manifest.
+The corrected name alone cannot establish which bytes were used. A live
+adapter must verify both records at the source. Never construct the pins
+from the tester's outputs. The [controls](scoring/test_scoring.py) include
+simultaneous substitution, a stale digest and a mislabelled terrain file.
+
+The executor derives a backtrack from a return to the preceding screen after
+collapsing adjacent repeats. The notes count explicit requests and doubts,
+not inferred mental states. Small-model-only failures identify tasks both main
+models completed in every trial but the small model missed at least once.
+Report each model's success count separately.
+
 ### Tester coordinator and response channel
 
 Connect a trusted coordinator to the runner's line-delimited JSON stdin and

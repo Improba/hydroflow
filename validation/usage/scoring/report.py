@@ -52,7 +52,8 @@ def render(directory):
         decision = read(path / "score.json")
         if attempt["mission_id"] != row["mission_id"] or attempt["tester"] != row["tester"]:
             raise ValueError("Unexpected tester or mission")
-        versions.add((identity["commit"], identity["dirty"], label(identity.get("browser"))))
+        browser = str(identity.get("browser")).replace("/", " ")
+        versions.add((identity["commit"], identity["dirty"], label(browser)))
         if attempt["status"] == "submitted" and not attempt.get("trace_error"):
             for item in ("actions.jsonl", "network.jsonl", "console.jsonl", "final-state.json"):
                 if not (path / item).is_file():
