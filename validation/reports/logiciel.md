@@ -2,14 +2,14 @@
 
 ## Synthetic CLI and API parity and independent replay
 
-- UTC: 2026-12-30T02:26:49.213875+00:00
+- UTC: 2026-12-30T02:35:25.991166+00:00
 - Machine: Linux-7.0.0-44-generic-x86_64-with-glibc2.39, Python 3.12.3
-- CLI SHA-256: `5499b217c7d315fdd626cea595e22dbd9ae089a59681c52881a63dc8fe8694d5`
-- Server SHA-256: `87f34bbebc2b45326c0d70e4f837022304dc1ea05f23e19e8be6005a1b49f883`
-- Runner SHA-256: `4fef07650478c983a7f90c21424ab71505ef31e848854ef722f7df7db99dc183`
-- Source commit: `7f59e5f95aae40a9ab9f49c2d132b045414227d3`
+- CLI SHA-256: `e1c9075bfcd58a7f1e3ead5f695feec6ba55f83fbc1186eebf102edb2fa59a38`
+- Server SHA-256: `595ac9fcd6e6c6a90be203e345c1b8c6bc7614f8398544eb0716c41936f84489`
+- Runner SHA-256: `7ee6a42db5520155b62ba943070114ef08524e2936e43abb951af1e7ffcdc360`
+- Source commit: `c73df98443fdd5f3ebc325a4d31cb7235a6dfd21`
 - Toolchain: `rustc 1.93.1 (01f6ddf75 2026-02-11)`
-- Engine provenance: `{"commit": "7f59e5f95aae40a9ab9f49c2d132b045414227d3", "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H", "precision": "f64", "threads": 1, "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)", "version": "0.1.0"}`
+- Engine provenance: `{"commit": "c73df98443fdd5f3ebc325a4d31cb7235a6dfd21", "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H", "precision": "f64", "threads": 1, "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)", "version": "0.1.0"}`
 - Recorded CPU threads: 1
 - Resolved study SHA-256: `5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063`
 - Negative study SHA-256: `9dde5a64fefacc3fce02a00e31ca76004714fc94f4c7cf3c5f3c9866557134e3`
@@ -17,7 +17,7 @@
 - CLI and API comparisons returned zero; elevation +4 m produced differences of 1.0.
 - Deliberately wrong zero comparison failed: `comparison differs: {'max_absolute_difference': 1.0, 'mean_absolute_difference': 1.0, 'name': 'dummy_signal', 'sample_count': 36, 'signed_bias': 1.0, 'unit': '1'}`
 - Copied archive replayed after removing original source and run root; field hashes match.
-- Duration: 0.611 s
+- Duration: 0.679 s
 
 | Field path | Original SHA-256 | Changed SHA-256 |
 |---|---|---|
@@ -37,7 +37,7 @@
 
 ## Hydraulic parity
 
-- MCP binary SHA-256: `40d8a9b0b65b5a594c6d12f289f99cc095d52c63c84b57717b4c539979f6c2a2`
+- MCP binary SHA-256: `181644252261aa84ed0848d351654cb57f6ecd6567e42dd90ba901c73028be5f`
 - The 48 × 48 study repeats the example bed and starts with its east half dry.
 - At 4 s, 96 initially dry cells are wet.
 - Separate run roots and distinct run IDs for all nine executions.
@@ -46,15 +46,15 @@
 
 | Protocol | CPU threads | Run ID | Resolved study SHA-256 |
 |---|---:|---|---|
-| CLI | 1 | `run-18f5e6ff3370f5ed-1600b3-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| HTTP | 1 | `run-18f5e6ff3a751f27-1600a4-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| MCP | 1 | `run-18f5e6ff41c5eb86-1600a8-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| CLI | 2 | `run-18f5e6ff5867ae8e-1600bd-0` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| HTTP | 2 | `run-18f5e6ff5f720a90-1600a4-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| MCP | 2 | `run-18f5e6ff66359507-1600a8-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| CLI | 8 | `run-18f5e6ff7816ce06-1600cc-0` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
-| HTTP | 8 | `run-18f5e6ff7ee4814f-1600a4-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
-| MCP | 8 | `run-18f5e6ff86a78e29-1600a8-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| CLI | 1 | `run-18f5e777953706fb-16b62e-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| HTTP | 1 | `run-18f5e7779d9b5253-16b525-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| MCP | 1 | `run-18f5e777a67e8180-16b565-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| CLI | 2 | `run-18f5e777bbd36a7d-16b650-0` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| HTTP | 2 | `run-18f5e777c35a9bc0-16b525-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| MCP | 2 | `run-18f5e777ca484f7a-16b565-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| CLI | 8 | `run-18f5e777e287bb00-16b670-0` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| HTTP | 8 | `run-18f5e777e9f3ab1c-16b525-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| MCP | 8 | `run-18f5e777f25a08d9-16b565-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
 
 | Verified output | SHA-256 |
 |---|---|
@@ -87,13 +87,65 @@
 | `matrix` | [docs/science/validation.md](../../docs/science/validation.md) | 15812 | `5b92f46d81a6c54823abd84a0e9ba6ede68eaf57903710f712a40d4d2d8e3938` |
 | `report` | [validation/reports/gates/d1/evidence/etendu.json](../../validation/reports/gates/d1/evidence/etendu.json) | 2061043 | `efdcff26f3f88e6a7444d8fee12d5d604f32ecb1a408628d5cb6d86da28a9053` |
 
+## Terrain import parity
+
+- Repeated CLI imports, HTTP and MCP matched synthetic artefact `b99a6f8e4d8e974298e0e482852b7c795385054075801ab56688f73a88b887c8`.
+- Verified no-data location and decoded elevations.
+- Rejected archive escapes, symlinks, oversized inputs, wrong chunk order and bad digests.
+
+Registered tile `LHD_FXX_1003_6276_MNT_O_0M50_LAMB93_IGN69.tif`, `5392a68b2492ef8c1d96493296b5c48dc5635c37b702829ba94ebb494dd85be2`. Acquisition 2022-06-14, edition 2025-03-13.
+Repeated CLI imports, HTTP and MCP produced artefact `db650621e43db96e9d9d7f66ff9e0ede623306343cfb78343a7b0b1fc50db743`.
+
+```json
+{
+  "grid": {
+    "columns": 2000,
+    "rows": 2000,
+    "origin_easting_m": 1002999.75,
+    "origin_northing_m": 6276000.25,
+    "origin_corner": "north_west",
+    "pixel_registration": "cell_corner",
+    "axis_order": "easting_northing",
+    "row_order": "north_to_south",
+    "cell_width_m": 0.5,
+    "cell_height_m": 0.5
+  },
+  "horizontal_epsg": 2154,
+  "vertical_epsg": 5720,
+  "provenance": {
+    "source": "IGN, MNT LiDAR HD (Géoplateforme, WMS raster)",
+    "licence": "Licence Ouverte 2.0",
+    "source_date": "2025-03-13",
+    "input_sha256": "5392a68b2492ef8c1d96493296b5c48dc5635c37b702829ba94ebb494dd85be2",
+    "raster_sha256": "5392a68b2492ef8c1d96493296b5c48dc5635c37b702829ba94ebb494dd85be2",
+    "vertical_reference": {
+      "epsg": 5720,
+      "evidence": "IGN LiDAR HD product metadata, LAMB93 IGN69 elevations in metres"
+    },
+    "horizontal_reference": "ign_lambert93_citation",
+    "transformations": []
+  },
+  "quality": {
+    "valid_cells": 4000000,
+    "missing_cells": 0,
+    "rows_with_missing_cells": 0,
+    "no_data": {
+      "kind": "value",
+      "value": -9999.0
+    },
+    "min_elevation_m": 38.072879791259766,
+    "max_elevation_m": 214.07562255859375
+  }
+}
+```
+
 ## Software profile
 
 Run `scripts/validate.sh logiciel` with locked dependencies and local Docker.
 The hydraulic runs check software reproducibility. See the [validation matrix](../../docs/science/validation.md) for accuracy.
 
-- Build passed in 36.014 s.
-- Isolated Git cleanup passed in 1.350 s.
-- Docker lot cleanup passed in 0.854 s.
-- Docker phase cleanup passed in 0.862 s.
-- Total time including parity was 42.134 s.
+- Build passed in 19.135 s.
+- Isolated Git cleanup passed in 2.673 s.
+- Docker lot cleanup passed in 1.354 s.
+- Docker phase cleanup passed in 1.121 s.
+- Total time including parity was 39.260 s.
