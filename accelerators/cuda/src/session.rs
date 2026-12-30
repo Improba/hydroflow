@@ -31,6 +31,8 @@ pub struct Session<'a> {
     dy: f64,
     ready: bool,
     finished: bool,
+    compact: bool,
+    observed: bool,
     rows: Vec<[f64; 4]>,
     h: Vec<f64>,
     qx: Vec<f64>,
@@ -42,6 +44,25 @@ impl<'a> Session<'a> {
         study: &'a HydraulicStudy,
         restart: Option<&Restart>,
         period_s: Option<u32>,
+    ) -> Result<Self, String> {
+        Self::open(study, restart, period_s, false)
+    }
+
+    /// Compact only the device-to-host representation of accepted states.
+    /// The observer still receives three dense, ordered fields.
+    pub fn new_observed(
+        study: &'a HydraulicStudy,
+        restart: Option<&Restart>,
+        period_s: Option<u32>,
+    ) -> Result<Self, String> {
+        Self::open(study, restart, period_s, true)
+    }
+
+    fn open(
+        study: &'a HydraulicStudy,
+        restart: Option<&Restart>,
+        period_s: Option<u32>,
+        compact: bool,
     ) -> Result<Self, String> {
         let perimeter = Perimeter::new(study, restart, period_s)?;
         let rows = perimeter.initial();
@@ -59,6 +80,7 @@ impl<'a> Session<'a> {
             &perimeter.bed(),
             &manning,
             perimeter.indices(),
+            compact,
         )?;
         let cells = rows.len();
         Ok(Self {
@@ -72,6 +94,8 @@ impl<'a> Session<'a> {
             dy: study.dy,
             ready: true,
             finished: false,
+            compact,
+            observed: false,
             rows,
             h: vec![0.0; cells],
             qx: vec![0.0; cells],
@@ -141,11 +165,19 @@ impl<'a> Session<'a> {
             };
             let balance = self.perimeter.balance();
             let proceed = if on_save(self.step, self.time) {
-                self.device.read(&mut self.rows)?;
-                for (i, &[h, x, y, _]) in self.rows.iter().enumerate() {
-                    self.h[i] = h;
-                    self.qx[i] = x;
-                    self.qy[i] = y;
+                // An all-dry interval can advance its clock without launching
+                // transport. Reuse an already observed state in this case.
+                if !self.observed {
+                    if let Some(len) = self.device.read(&mut self.rows)? {
+                        unpack(&self.rows[..len], &mut self.h, &mut self.qx, &mut self.qy)?;
+                    } else {
+                        for (i, &[h, x, y, _]) in self.rows.iter().enumerate() {
+                            self.h[i] = h;
+                            self.qx[i] = x;
+                            self.qy[i] = y;
+                        }
+                    }
+                    self.observed = self.compact;
                 }
                 observer(self.step, self.time, &self.h, &self.qx, &self.qy, balance)?
             } else {
@@ -178,6 +210,7 @@ impl<'a> Session<'a> {
             if !cx.is_finite() || !cy.is_finite() || cx <= 0.0 || cy <= 0.0 {
                 return Err("unrepresentable transport step ratios".into());
             }
+            self.observed = false;
             self.velocities = self.device.step(self.perimeter.fluxes(), dt, cx, cy)?;
         }
         self.perimeter.accept(dt)?;
@@ -210,4 +243,61 @@ pub fn integrate(
     observer: impl FnMut(u64, f64, &[f64], &[f64], &[f64], BoundaryBalance) -> Result<bool, String>,
 ) -> Result<Report, String> {
     Session::new(study, restart, period_s)?.run(on_save, observer)
+}
+
+// An omitted cell is exactly [+0, +0, +0]. Clear earlier wet cells before
+// scattering, including cells that dried since the previous observation.
+// An occupied destination cannot be the all-positive-zero sentinel.
+fn unpack(rows: &[[f64; 4]], h: &mut [f64], x: &mut [f64], y: &mut [f64]) -> Result<(), String> {
+    h.fill(0.0);
+    x.fill(0.0);
+    y.fill(0.0);
+    for &[depth, east, north, index] in rows {
+        let i = index as usize;
+        if i >= h.len() || index != i as f64 {
+            return Err("invalid CUDA observation index".into());
+        }
+        if depth.to_bits() | east.to_bits() | north.to_bits() == 0
+            || h[i].to_bits() | x[i].to_bits() | y[i].to_bits() != 0
+        {
+            return Err("empty or duplicate CUDA observation".into());
+        }
+        h[i] = depth;
+        x[i] = east;
+        y[i] = north;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reject_invalid_or_duplicate_destinations() {
+        let row = [1.0, 0.0, 0.0, 1.0];
+        let check = |rows: &[[f64; 4]]| unpack(rows, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]);
+        assert!(check(&[row, row]).is_err());
+        assert!(check(&[[0.0; 4]]).is_err());
+        for i in [-1.0, 0.5, 2.0, f64::NAN, f64::INFINITY] {
+            assert!(check(&[[1.0, 0.0, 0.0, i]]).is_err());
+        }
+    }
+
+    #[test]
+    fn clear_old_values_preserve_signed_zero_and_subnormal_bits() {
+        let mut h = [1.0; 3];
+        let mut x = [2.0; 3];
+        let mut y = [3.0; 3];
+        unpack(
+            &[[0.0, -0.0, 0.0, 2.0], [f64::from_bits(1), 0.0, 0.0, 0.0]],
+            &mut h,
+            &mut x,
+            &mut y,
+        )
+        .unwrap();
+        assert_eq!(h.map(f64::to_bits), [1, 0, 0]);
+        assert_eq!(x.map(f64::to_bits), [0, 0, (-0.0_f64).to_bits()]);
+        assert_eq!(y.map(f64::to_bits), [0; 3]);
+    }
 }

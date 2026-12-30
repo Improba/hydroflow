@@ -255,7 +255,9 @@ attempt's target and precision, including refusals. Keep CPU validation
 and historical exceptions independent of hardware availability.
 Use the [driver protocol](../validation/reports/gates/d5/driver-protocol.md)
 and [replay commands](../validation/reports/gates/d5/driver.md#controls)
-for the optional binary64 backend. Use a single long validation at a time.
+for the optional binary64 backend. Repeat the
+[lossless transfer checks](../validation/reports/gates/d5/observation.md)
+when changing observation transport. Use a single long validation at a time.
 The sample-output solver timing excludes full product diagnostics.
 For CLI and API controls with local `logiciel`, see [opt-in checks](guides/cuda.md#verify-the-installation).
 Fresh screen assessments wait for [final integration](plans/conventions.md#studio-last).

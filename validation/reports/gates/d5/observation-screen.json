@@ -1,0 +1,42 @@
+{
+  "action": "replay",
+  "correct": true,
+  "verdict": "eligible_for_full_qualification",
+  "samples": {
+    "qualification-cuda": {
+      "correct": true,
+      "wall_s": 67.796087654,
+      "within_budget": false,
+      "result_sha256": "90e3d45116106c0574af54b150995a1a2feb66009b8259e37bf1048a657a5b57",
+      "manifest_sha256": "4f9b27ba4f75819222554be3457a50f8473d4086c10600eadbfe5baa826a3d13",
+      "changes": {
+        "missing": [],
+        "unexpected": [],
+        "changed": []
+      }
+    }
+  },
+  "dense": {
+    "result_sha256": "e6af976efcf6ca0e6b0b43838478d70b8cf21e58b0980f71f54ff7227ff25130",
+    "manifest_sha256": "03c32580e32623875e5b87f83344ef0fa1790a3a163a8e976e5b17af30e9966e",
+    "protocol_sha256": "c5ace307e6b338544ae4b22e8e133ac0c9be7f14956ae19d94780b544b479eff",
+    "timed_cuda_wall_s": {
+      "first-cuda": 110.017582799,
+      "second-cuda": 124.216736787
+    },
+    "fastest_timed_cuda_wall_s": 110.017582799,
+    "inferred_dense_state_bytes": 233349120000
+  },
+  "corrupted_metadata_control": {
+    "changes": {
+      "missing": [],
+      "unexpected": [],
+      "changed": [
+        "metadata"
+      ]
+    },
+    "detected": true
+  },
+  "candidate_protocol_sha256": "a0d7614e5a7f5547e24ba629ec31ae6b72ea1824dd4d566b39674e9f66737405",
+  "quicker_than_dense": true
+}

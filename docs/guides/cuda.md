@@ -1,7 +1,10 @@
 # Run a hydraulic study on CUDA
 
-The complete [gorge comparison](../../validation/reports/gates/d5/execution.md)
-was faster on CPU on the reference laptop. Choose the CPU for that example.
+Choose the CPU for the supplied gorge on the reference laptop. It was
+faster in the [original comparison](../../validation/reports/gates/d5/execution.md)
+and in both [repeat pairs](../../validation/reports/gates/d5/observation.md).
+The CUDA companion skips transfers of all-zero rows while preserving
+every observation. A fully wet grid can cost more to transfer.
 
 Select `cuda` when launching a `swe_2d` study through the [CLI](cli.md) or
 [local HTTP API](../contracts/http.md). The default is `cpu`. Use the same

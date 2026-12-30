@@ -170,7 +170,11 @@ fn simulate_basin(
         Backend::Cpu { .. } => None,
         Backend::Gpu => {
             device_study = study.clone();
-            Some(hydroflow_gpu::Session::new(&device_study, None, None)?)
+            Some(hydroflow_gpu::Session::new_observed(
+                &device_study,
+                None,
+                None,
+            )?)
         }
     };
     let mut stats = Value::Null;
@@ -266,7 +270,8 @@ fn simulate(
             (Value::Null, Some(effective))
         }
         Backend::Gpu => {
-            let report = hydroflow_gpu::integrate(study, None, period_s, should_save, observe)?;
+            let report = hydroflow_gpu::Session::new_observed(study, None, period_s)?
+                .run(should_save, observe)?;
             (report.stats, None)
         }
     };

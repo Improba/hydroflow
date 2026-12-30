@@ -64,3 +64,6 @@ validation/reports/gates/d5/driver-scores.json	data
 validation/reports/gates/d5/driver-replay.json	data
 validation/reports/research/mixed-qualification.json	data
 validation/reports/research/mixed-cost.json	data
+validation/reports/gates/d5/observation-cpu.json	data
+validation/reports/gates/d5/observation-gpu.json	data
+validation/reports/gates/d5/observation-matrix.json	data

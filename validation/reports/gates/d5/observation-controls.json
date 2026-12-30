@@ -1,0 +1,423 @@
+{
+  "binaries_sha256": {
+    "hydroflow": "901d9ada13eee4ffda32125cccf7c94516e8944e5c4630ed24397c11d39b4dd3",
+    "hydroflow-cuda-runner": "c12684e92ddfe65a92f294c044f4eff4e20f29ab07ad1feca7c73a5f4d7f3dff",
+    "hydroflow-runner": "671cc6337a6868bc1cc81470e48d990bbd9e669d94443516c45c76fedb6db272",
+    "hydroflow-server": "4ad70a446fccb03d347a02abee8c677740b313fb74529d2dec97217edd0a6bcd"
+  },
+  "reference": {
+    "case": "r02-x",
+    "fields_sha256": "d4f01be20142ed4e8f2bb4b653eddbb28374d2b29f66e2c2d4506c06984c3d20",
+    "input_sha256": "49c132aab479df53592d4016ffe5c76c4ba2aa59a74e1673d3ead45f4c5f3755",
+    "manifest_sha256": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+    "request_sha256": "926638b2f5a2df765dadbbd763311325359a7b0ea504f509ca287df509878df2"
+  },
+  "schema_version": 1,
+  "status": "pass",
+  "raw_sha256": "6b5661820f965ef3fc4922ad3c756d50cb7295c3cbe248cbccc7bbf1ba5e8678",
+  "cases": {
+    "cli-cpu": {
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "candidate_volume_drift": 4.336808689942018e-19,
+          "clock_exact": 0.0,
+          "dry_mask_disagreement_depth": 0.0,
+          "h_maximum": 0.0,
+          "h_mean": 0.0,
+          "inactive_discharge": 0.0,
+          "negative_depth": 0.0,
+          "nonfinite_cells": 0.0,
+          "qx_maximum": 5.421010862427522e-20,
+          "qx_mean": 1.1615354252779933e-21,
+          "qy_maximum": 0.0,
+          "qy_mean": 0.0,
+          "reference_volume_drift": 4.336808689942018e-19,
+          "volume_difference": 0.0
+        }
+      },
+      "archive": {
+        "accepted_steps": 154,
+        "artefacts": 14,
+        "field_bytes": 6467,
+        "times_s": [
+          0.0,
+          6.0
+        ],
+        "warnings": []
+      },
+      "executed_target": "cpu",
+      "exit_code": 0,
+      "requested_target": "cpu",
+      "resolved_study_sha256": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+      "state": "completed",
+      "status": "pass"
+    },
+    "cli-cuda": {
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "candidate_volume_drift": 4.336808689942018e-19,
+          "clock_exact": 0.0,
+          "dry_mask_disagreement_depth": 0.0,
+          "h_maximum": 0.0,
+          "h_mean": 0.0,
+          "inactive_discharge": 0.0,
+          "negative_depth": 0.0,
+          "nonfinite_cells": 0.0,
+          "qx_maximum": 5.421010862427522e-20,
+          "qx_mean": 1.1615354252779933e-21,
+          "qy_maximum": 0.0,
+          "qy_mean": 0.0,
+          "reference_volume_drift": 4.336808689942018e-19,
+          "volume_difference": 0.0
+        }
+      },
+      "archive": {
+        "accepted_steps": 154,
+        "artefacts": 14,
+        "field_bytes": 6467,
+        "times_s": [
+          0.0,
+          6.0
+        ],
+        "warnings": []
+      },
+      "executed_target": "cuda",
+      "exit_code": 0,
+      "requested_target": "cuda",
+      "resolved_study_sha256": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+      "state": "completed",
+      "status": "pass"
+    },
+    "cli-default": {
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "candidate_volume_drift": 4.336808689942018e-19,
+          "clock_exact": 0.0,
+          "dry_mask_disagreement_depth": 0.0,
+          "h_maximum": 0.0,
+          "h_mean": 0.0,
+          "inactive_discharge": 0.0,
+          "negative_depth": 0.0,
+          "nonfinite_cells": 0.0,
+          "qx_maximum": 5.421010862427522e-20,
+          "qx_mean": 1.1615354252779933e-21,
+          "qy_maximum": 0.0,
+          "qy_mean": 0.0,
+          "reference_volume_drift": 4.336808689942018e-19,
+          "volume_difference": 0.0
+        }
+      },
+      "archive": {
+        "accepted_steps": 154,
+        "artefacts": 14,
+        "field_bytes": 6467,
+        "times_s": [
+          0.0,
+          6.0
+        ],
+        "warnings": []
+      },
+      "executed_target": "cpu",
+      "exit_code": 0,
+      "requested_target": null,
+      "resolved_study_sha256": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+      "state": "completed",
+      "status": "pass"
+    },
+    "cli-hidden-device": {
+      "diagnostic_fragment": "CUDA_ERROR_NO_DEVICE",
+      "exit_code": 1,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "cli-incompatible-companion": {
+      "diagnostic_fragment": "Install hydroflow-cuda-runner from the same build",
+      "exit_code": 1,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "cli-invalid": {
+      "diagnostic_fragment": "invalid arguments",
+      "exit_code": 2,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "cli-missing-companion": {
+      "diagnostic_fragment": "Install hydroflow-cuda-runner next to hydroflow-runner",
+      "exit_code": 1,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "cli-missing-compiler": {
+      "diagnostic_fragment": "Cannot load libnvrtc.so.12",
+      "exit_code": 1,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "cli-repeated": {
+      "diagnostic_fragment": "invalid arguments",
+      "exit_code": 2,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "discharge-perturbation": {
+      "agreement": {
+        "passed": false,
+        "failed": [
+          "qx_maximum",
+          "qx_mean"
+        ],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "candidate_volume_drift": 4.336808689942018e-19,
+          "clock_exact": 0.0,
+          "dry_mask_disagreement_depth": 0.0,
+          "h_maximum": 0.0,
+          "h_mean": 0.0,
+          "inactive_discharge": 0.0,
+          "negative_depth": 0.0,
+          "nonfinite_cells": 0.0,
+          "qx_maximum": 0.0006542437781389486,
+          "qx_mean": 0.00014710939353208529,
+          "qy_maximum": 0.0,
+          "qy_mean": 0.0,
+          "reference_volume_drift": 4.336808689942018e-19,
+          "volume_difference": 0.0
+        }
+      },
+      "change": "Reversed eastward unit discharge in the final frame",
+      "status": "pass"
+    },
+    "http-cpu": {
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "candidate_volume_drift": 4.336808689942018e-19,
+          "clock_exact": 0.0,
+          "dry_mask_disagreement_depth": 0.0,
+          "h_maximum": 0.0,
+          "h_mean": 0.0,
+          "inactive_discharge": 0.0,
+          "negative_depth": 0.0,
+          "nonfinite_cells": 0.0,
+          "qx_maximum": 5.421010862427522e-20,
+          "qx_mean": 1.1615354252779933e-21,
+          "qy_maximum": 0.0,
+          "qy_mean": 0.0,
+          "reference_volume_drift": 4.336808689942018e-19,
+          "volume_difference": 0.0
+        }
+      },
+      "archive": {
+        "accepted_steps": 154,
+        "artefacts": 14,
+        "field_bytes": 6467,
+        "times_s": [
+          0.0,
+          6.0
+        ],
+        "warnings": []
+      },
+      "executed_target": "cpu",
+      "http_chunks_verified": 6,
+      "http_status": 202,
+      "requested_target": "cpu",
+      "resolved_study_sha256": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+      "state": "completed",
+      "status": "pass"
+    },
+    "http-cuda": {
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "candidate_volume_drift": 4.336808689942018e-19,
+          "clock_exact": 0.0,
+          "dry_mask_disagreement_depth": 0.0,
+          "h_maximum": 0.0,
+          "h_mean": 0.0,
+          "inactive_discharge": 0.0,
+          "negative_depth": 0.0,
+          "nonfinite_cells": 0.0,
+          "qx_maximum": 5.421010862427522e-20,
+          "qx_mean": 1.1615354252779933e-21,
+          "qy_maximum": 0.0,
+          "qy_mean": 0.0,
+          "reference_volume_drift": 4.336808689942018e-19,
+          "volume_difference": 0.0
+        }
+      },
+      "archive": {
+        "accepted_steps": 154,
+        "artefacts": 14,
+        "field_bytes": 6467,
+        "times_s": [
+          0.0,
+          6.0
+        ],
+        "warnings": []
+      },
+      "executed_target": "cuda",
+      "http_chunks_verified": 6,
+      "http_status": 202,
+      "requested_target": "cuda",
+      "resolved_study_sha256": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+      "state": "completed",
+      "status": "pass"
+    },
+    "http-default": {
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "candidate_volume_drift": 4.336808689942018e-19,
+          "clock_exact": 0.0,
+          "dry_mask_disagreement_depth": 0.0,
+          "h_maximum": 0.0,
+          "h_mean": 0.0,
+          "inactive_discharge": 0.0,
+          "negative_depth": 0.0,
+          "nonfinite_cells": 0.0,
+          "qx_maximum": 5.421010862427522e-20,
+          "qx_mean": 1.1615354252779933e-21,
+          "qy_maximum": 0.0,
+          "qy_mean": 0.0,
+          "reference_volume_drift": 4.336808689942018e-19,
+          "volume_difference": 0.0
+        }
+      },
+      "archive": {
+        "accepted_steps": 154,
+        "artefacts": 14,
+        "field_bytes": 6467,
+        "times_s": [
+          0.0,
+          6.0
+        ],
+        "warnings": []
+      },
+      "executed_target": "cpu",
+      "http_chunks_verified": 6,
+      "http_status": 202,
+      "requested_target": null,
+      "resolved_study_sha256": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+      "state": "completed",
+      "status": "pass"
+    },
+    "http-hidden-device": {
+      "diagnostic_fragment": "CUDA_ERROR_NO_DEVICE",
+      "http_status": 400,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "http-incompatible-companion": {
+      "diagnostic_fragment": "Install hydroflow-cuda-runner from the same build",
+      "http_status": 400,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "http-invalid": {
+      "diagnostic_fragment": "use one query parameter: target=cpu or target=cuda",
+      "http_status": 400,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "http-missing-companion": {
+      "diagnostic_fragment": "Install hydroflow-cuda-runner next to hydroflow-runner",
+      "http_status": 400,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "http-missing-compiler": {
+      "diagnostic_fragment": "Cannot load libnvrtc.so.12",
+      "http_status": 400,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "http-repeated": {
+      "diagnostic_fragment": "use one query parameter: target=cpu or target=cuda",
+      "http_status": 400,
+      "listed_runs": 0,
+      "status": "pass",
+      "stored_runs": 0,
+      "active_runs": 0
+    },
+    "same-study": {
+      "resolved_study_sha256": {
+        "cli-cpu": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+        "cli-cuda": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+        "cli-default": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+        "http-cpu": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+        "http-cuda": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6",
+        "http-default": "e604f919d0f54238f2c8750858ca275c0723c703347e693c37f632836703d2b6"
+      },
+      "status": "pass"
+    }
+  },
+  "engines": {
+    "cpu": {
+      "commit": "1c5d7f64a9817d02b3e9a84aebd9576425b21145",
+      "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H",
+      "precision": "f64",
+      "threads": 1,
+      "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+      "version": "0.1.0"
+    },
+    "cuda": {
+      "commit": "1c5d7f64a9817d02b3e9a84aebd9576425b21145",
+      "execution": {
+        "build": {
+          "architecture": "compute_89",
+          "driver_api": 13000,
+          "fmad": false,
+          "ftz": false,
+          "nvrtc": "12.8",
+          "prec_div": true,
+          "prec_sqrt": true
+        },
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "target": "cuda"
+      },
+      "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H",
+      "precision": "f64",
+      "threads": 1,
+      "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+      "version": "0.1.0"
+    }
+  }
+}

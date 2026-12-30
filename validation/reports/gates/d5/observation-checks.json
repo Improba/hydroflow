@@ -1,0 +1,144 @@
+{
+  "commit": "1c5d7f64a9817d02b3e9a84aebd9576425b21145",
+  "profiles": {
+    "smoke": {
+      "passed": [
+        "a01-lac-au-repos-immerge",
+        "a02-lac-au-repos-ile",
+        "a03-conservation-volume",
+        "a04-symetries",
+        "a05-rupture-fond-mouille",
+        "a05-rupture-fond-mouille-invariants",
+        "a06-rupture-fond-sec",
+        "a06-rupture-fond-sec-invariants",
+        "a07-bosse-fluviale",
+        "a07-bosse-ressaut",
+        "a07-bosse-transcritique",
+        "a08-canal-frottement-ressaut",
+        "a09-ecoulement-uniforme",
+        "a10-mise-au-repos",
+        "a10-mise-au-repos-invariants",
+        "a11-thacker-plan",
+        "a11-thacker-plan-invariants",
+        "a12-onde-simple",
+        "l10-manufactured-vortex"
+      ],
+      "excluded": [],
+      "sha256": "9f3dfea61843d92311b75d589920d454a1fc50a058b1a00504cab9f826741d77",
+      "build_verified": true,
+      "scientific_evidence": true,
+      "engine_sha256": "1fb9cf0938e823d51305cc7dff200777cba46ea2f803f1b33436c80767df5580",
+      "worktree_dirty": false
+    },
+    "rapide": {
+      "passed": [
+        "a01-lac-au-repos-immerge",
+        "a02-lac-au-repos-ile",
+        "a03-conservation-volume",
+        "a04-symetries",
+        "a05-rupture-fond-mouille",
+        "a05-rupture-fond-mouille-invariants",
+        "a06-rupture-fond-sec",
+        "a06-rupture-fond-sec-invariants",
+        "a07-bosse-fluviale",
+        "a07-bosse-ressaut",
+        "a07-bosse-transcritique",
+        "a08-canal-frottement-ressaut",
+        "a09-ecoulement-uniforme",
+        "a10-mise-au-repos",
+        "a10-mise-au-repos-invariants",
+        "a11-thacker-plan",
+        "a11-thacker-plan-invariants",
+        "a12-onde-simple",
+        "l01-convergence-ruptures",
+        "l03-lame-mince-forte-pente",
+        "l04-pente-uniforme-rapports",
+        "l08-identite-fils",
+        "l09-batiment-isole",
+        "l10-manufactured-vortex"
+      ],
+      "excluded": [],
+      "sha256": "8e718c336c4b5356a0efbcf3b5b555f31c57aa62152bade5fb98b88ffa78b4f1",
+      "build_verified": true,
+      "scientific_evidence": true,
+      "engine_sha256": "1fb9cf0938e823d51305cc7dff200777cba46ea2f803f1b33436c80767df5580",
+      "worktree_dirty": false
+    },
+    "standard": {
+      "passed": [
+        "a01-lac-au-repos-immerge",
+        "a02-lac-au-repos-ile",
+        "a03-conservation-volume",
+        "a04-symetries",
+        "a05-rupture-fond-mouille",
+        "a05-rupture-fond-mouille-invariants",
+        "a06-rupture-fond-sec",
+        "a06-rupture-fond-sec-invariants",
+        "a07-bosse-fluviale",
+        "a07-bosse-ressaut",
+        "a07-bosse-transcritique",
+        "a08-canal-frottement-ressaut",
+        "a09-ecoulement-uniforme",
+        "a10-mise-au-repos",
+        "a10-mise-au-repos-invariants",
+        "a11-thacker-plan",
+        "a11-thacker-plan-invariants",
+        "a12-onde-simple",
+        "l01-convergence-ruptures",
+        "l02-thacker-dix-periodes",
+        "l02-thacker-dix-periodes-invariants",
+        "l03-lame-mince-forte-pente",
+        "l04-pente-uniforme-rapports",
+        "l07-robustesse",
+        "l08-identite-fils",
+        "l09-batiment-isole",
+        "l10-manufactured-vortex",
+        "r01-circular-dam-break",
+        "r02-dry-bed-dam-break"
+      ],
+      "excluded": [
+        "l05-fond-en-dents-de-scie",
+        "l06-sensibilite-seuil-sec"
+      ],
+      "sha256": "53508f2a57a2b6c646c6bac1c8a72deadf5bfc08cf4b92e9ace5e75b900429e9",
+      "build_verified": true,
+      "scientific_evidence": true,
+      "engine_sha256": "1fb9cf0938e823d51305cc7dff200777cba46ea2f803f1b33436c80767df5580",
+      "worktree_dirty": false
+    },
+    "logiciel": {
+      "sha256": "16da4ac67204d6eb50ef04849855b4a40117c576a0d76c0a78b67a2c6256b019",
+      "cuda": "7fc14c78081d643579d856a0d765228351565188b58888ce2adb14271d99cf52",
+      "slurm": "2338a1b6d99b71b80c09da0be34a4f1a9f94f9804f59257e035c5357ff29f534"
+    },
+    "comparison": {
+      "cpu_etendu": {
+        "sha256": "a78958c47825636cb0241fcd06613c8af3897fb12b210d92a6fca6db77a45f98",
+        "status": "pass"
+      },
+      "cpu_standard": {
+        "sha256": "9087e9e662a1e89b14318683ca154afd8a246a14bc56dd0966c5be6e9a5f60e9",
+        "status": "pass"
+      },
+      "gpu_etendu": {
+        "sha256": "568e5e98a243cec868bfd030350029dd7c499b0ad203064715b6929197c4091c",
+        "status": "pass"
+      },
+      "gpu_standard": {
+        "sha256": "092e77ae0c932d9583ccb416a18f29fcd02640adb781dfd0035900be396f02da",
+        "status": "pass"
+      }
+    }
+  },
+  "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+  "machine": {
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "threads": 6
+  },
+  "lock_sha256": "0e457928b0896bd5aa0cd04b5f2d3a9ffaabf66b5a53d57acd6bc13b8422d75f",
+  "xtask_build_inputs_sha256": "0e1831dc0dba91b0a67a5f678802f2ed16504ab3cad66364285cb5a7da3aa782",
+  "oracle_controls": {
+    "sha256": "6cde60777939ff2c26e9e358fe904dc67c70c03fc830c0856d15a71ddeaba68f",
+    "count": 13
+  }
+}

@@ -21,7 +21,7 @@ impl HydraulicBackend for Cuda {
         expected: &EngineProvenance,
         observer: &mut HydraulicObserver<'_>,
     ) -> Result<(), String> {
-        let mut session = Session::new(study, restart, period_s)?;
+        let mut session = Session::new_observed(study, restart, period_s)?;
         let identity = runner_identity(expected.threads.get()).map_err(|e| e.to_string())?;
         if &session.provenance(identity)? != expected {
             return Err("CUDA device or build changed since preflight. Start a new run.".into());
@@ -61,7 +61,7 @@ fn probe(threads: u32) -> Result<(), String> {
         manning: None,
         stop: Stop::Steps(1),
     };
-    let mut session = Session::new(&study, None, None)?;
+    let mut session = Session::new_observed(&study, None, None)?;
     let mut observed = false;
     let report = session.run(
         |step, _| step == 1,

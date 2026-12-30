@@ -32,6 +32,7 @@ pub(super) struct Adapter {
 }
 
 pub(super) struct Layout {
+    pub(super) compact: bool,
     pub(super) rows: usize,
     pub(super) perimeter_rows: usize,
     pub(super) summary_rows: usize,
@@ -48,6 +49,7 @@ pub(super) struct Runtime {
     resident: Resident,
     layout: Layout,
     failed: Cell<bool>,
+    packed_len: Option<usize>,
 }
 
 // SAFETY: Runtime uniquely owns its context and is not Sync. The CUDA context
@@ -66,6 +68,8 @@ struct Resident {
     manning: Address,
     slots: Address,
     summary: Address,
+    count: Address,
+    packed: Address,
     upload: *mut Row,
     download: *mut Row,
 }
@@ -135,12 +139,27 @@ impl Runtime {
             // The kernel writes every next-state row, block summary and unique
             // edge slot. Perimeter rows are copied before each kernel launch.
             let next = alloc(api, layout.rows * size_of::<Row>())?;
-            let perimeter = alloc(api, layout.perimeter_rows * size_of::<Row>())?;
-            let summary = alloc(api, layout.summary_rows * size_of::<Row>())?;
-            let upload = pinned_rows(api, layout.perimeter_rows)?;
+            // Contiguous rows: perimeter | optional counter | summaries |
+            // optional indexed state. Device::new bounds the whole allocation.
+            // Each upload resets the counter. Each summary read includes it.
+            let prefix = usize::from(layout.compact);
+            let extra = if layout.compact { layout.rows } else { 0 };
+            let rows = layout.perimeter_rows + prefix + layout.summary_rows + extra;
+            let perimeter = alloc(api, rows * size_of::<Row>())?;
+            let after = |base: Address, n: usize| base + (n * size_of::<Row>()) as u64;
+            let summary = after(perimeter, layout.perimeter_rows + prefix);
+            let (count, packed) = if layout.compact {
+                (
+                    after(perimeter, layout.perimeter_rows),
+                    after(summary, layout.summary_rows),
+                )
+            } else {
+                (0, 0)
+            };
+            let upload = pinned_rows(api, layout.perimeter_rows + prefix)?;
             #[cfg(test)]
             tests::fail_at(tests::Fault::PartialInitialization)?;
-            let download = pinned_rows(api, layout.summary_rows)?;
+            let download = pinned_rows(api, layout.summary_rows + prefix)?;
             Ok(Resident {
                 stream,
                 function,
@@ -152,6 +171,8 @@ impl Runtime {
                 manning,
                 slots,
                 summary,
+                count,
+                packed,
                 upload,
                 download,
             })
@@ -162,6 +183,7 @@ impl Runtime {
                 resident,
                 layout,
                 failed: Cell::new(false),
+                packed_len: None,
             },
             adapter,
             compiler,
@@ -207,29 +229,48 @@ impl Runtime {
 
         // SAFETY: Successful stream completion initialized every row via the
         // DtoH copy. The slice borrows the runtime until the caller finishes.
-        Ok(unsafe { slice::from_raw_parts(self.resident.download, self.layout.summary_rows) })
+        let prefix = usize::from(self.layout.compact);
+        let rows = unsafe {
+            slice::from_raw_parts(self.resident.download, self.layout.summary_rows + prefix)
+        };
+        if self.layout.compact {
+            let count = rows[0][0].to_bits() as usize;
+            if count > self.layout.rows {
+                self.failed.set(true);
+                return Err("CUDA observation count exceeds the grid".into());
+            }
+            self.packed_len = Some(count);
+        }
+        Ok(&rows[prefix..])
     }
 
     pub(super) fn accept_step(&mut self) {
         swap(&mut self.resident.current, &mut self.resident.next);
     }
 
-    pub(super) fn read(&self, output: &mut [Row]) -> Result<(), String> {
+    pub(super) fn read(&self, output: &mut [Row]) -> Result<Option<usize>, String> {
         if output.len() != self.layout.rows {
             return Err(format!("CUDA save needs {} state rows", self.layout.rows));
         }
+        // The initial (or resumed) state always comes from the dense buffer.
+        let (source, len) = match self.packed_len {
+            Some(n) => (self.resident.packed, n),
+            None => (self.resident.current, self.layout.rows),
+        };
+        let output = &mut output[..len];
         self.run(|api| {
-            // SAFETY: Current was published only after completion on the
-            // step stream. This synchronous copy fills the writable output.
+            if len == 0 {
+                return Ok(());
+            }
+            // SAFETY: Both dense and packed device buffers have room for the
+            // entire grid. Publication follows successful stream sync. The
+            // synchronous copy fills just the requested prefix.
             call!(
                 api,
-                cuMemcpyDtoH_v2(
-                    output.as_mut_ptr().cast(),
-                    self.resident.current,
-                    size_of_val(output)
-                )
+                cuMemcpyDtoH_v2(output.as_mut_ptr().cast(), source, size_of_val(output))
             )
-        })
+        })?;
+        Ok(self.packed_len)
     }
 
     fn run<T>(&self, operation: impl FnOnce(&Driver) -> Result<T, String>) -> Result<T, String> {
@@ -262,9 +303,13 @@ impl Resident {
         unsafe {
             perimeter
                 .as_ptr()
-                .copy_to_nonoverlapping(self.upload, perimeter.len())
+                .copy_to_nonoverlapping(self.upload, perimeter.len());
+            if layout.compact {
+                // In compact mode the pinned allocation has one extra row.
+                self.upload.add(perimeter.len()).write([0.0; 4]);
+            }
         };
-        let bytes = size_of_val(perimeter);
+        let bytes = size_of_val(perimeter) + usize::from(layout.compact) * size_of::<Row>();
         // SAFETY: All handles belong to the current context. The pinned copies
         // stay valid throughout DMA and can be reused only after stream sync.
         call!(api, cuEventRecord(start_upload, self.stream))?;
@@ -299,6 +344,8 @@ impl Resident {
             mut dry,
             ..
         } = *layout;
+        let mut count = self.count;
+        let mut packed = self.packed;
         let mut params = [
             from_mut(&mut cells).cast(),
             from_mut(&mut bed).cast(),
@@ -314,6 +361,8 @@ impl Resident {
             from_mut(&mut dt).cast(),
             from_mut(&mut cx).cast(),
             from_mut(&mut cy).cast(),
+            from_mut(&mut count).cast(),
+            from_mut(&mut packed).cast(),
         ];
         // SAFETY: The driver copies these arguments during launch. Order and
         // sizes match advance in step.cu. Rows have the double4 stride, device
@@ -336,13 +385,18 @@ impl Resident {
         )?;
         m.launches = m.launches.saturating_add(1);
 
-        let bytes = layout.summary_rows * size_of::<Row>();
+        let bytes = (layout.summary_rows + usize::from(layout.compact)) * size_of::<Row>();
+        let source = if layout.compact {
+            self.count
+        } else {
+            self.summary
+        };
         // SAFETY: The stream orders the read after the kernel. Both transfer
         // regions contain the requested byte count and belong to the live context.
         call!(api, cuEventRecord(start_download, self.stream))?;
         call!(
             api,
-            cuMemcpyDtoHAsync_v2(self.download.cast(), self.summary, bytes, self.stream)
+            cuMemcpyDtoHAsync_v2(self.download.cast(), source, bytes, self.stream)
         )?;
         m.step_download_bytes = m.step_download_bytes.saturating_add(bytes as u64);
         #[cfg(test)]
