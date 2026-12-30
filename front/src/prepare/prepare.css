@@ -62,3 +62,14 @@
   .preparation .editor-scroll { height: auto; min-height: auto; overflow: visible; }
   .settings-actions { bottom: 0; }
 }
+
+.empty-terrain {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: clamp(18px, 4vw, 58px);
+  text-align: center;
+  background: linear-gradient(145deg, #f8fbfc, var(--wash));
+}
+.empty-terrain > svg { width: 42px; height: 42px; color: var(--accent); margin-bottom: 14px; }
+.empty-terrain p { max-width: 46ch; margin: 12px 0 0; color: var(--muted); line-height: 1.55; }

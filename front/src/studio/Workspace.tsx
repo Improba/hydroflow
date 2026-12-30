@@ -19,7 +19,7 @@ const StudioMap = lazy(() => import('../map/StudioMap.tsx').then(module => ({ de
 
 const Preparation = lazy(() => import('../prepare/Preparation.tsx').then(module => ({ default: module.Preparation })))
 
-type Source = { kind: 'example' | 'study' | 'run'; id: string }
+type Source = { kind: 'example' | 'study' | 'run' | 'terrain'; id: string }
 type WorkspaceData = { study: Study; archive?: Archive } | { manifest: Manifest }
 type Quantity = FieldName | 'terrain' | 'initial'
 type GridOutput = Study['outputs']['fields'][number]
@@ -168,6 +168,9 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
 function FullWorkspace({ source, study, archive: record }: { source: Source; study: Study; archive?: Archive }) {
   const [section, setSection] = useState<DetailSection>('overview')
   const [preparing, setPreparing] = useState(false)
+  if (source.kind === 'terrain') return <Suspense fallback={<Message title="Opening preparation…" loading />}>
+    <Preparation original={study} fromTerrain close={() => { window.location.hash = '#/' }} Map={MapWorkspace} />
+  </Suspense>
   if (preparing) return <Suspense fallback={<Message title="Opening preparation…" loading />}>
     <Preparation original={study} close={() => setPreparing(false)} Map={MapWorkspace} />
   </Suspense>
@@ -209,6 +212,10 @@ function ManifestOnly({ run, refresh }: { run: Manifest; refresh: () => void }) 
 export function Workspace({ source }: { source: Source }) {
   const { kind, id } = source
   const load = useCallback(async (signal: AbortSignal): Promise<WorkspaceData> => {
+    if (kind === 'terrain') {
+      const defaults = await example('lake-at-rest', signal)
+      return { study: { ...defaults, name: 'New terrain study' } }
+    }
     if (kind === 'example') return { study: await example(id, signal) }
     if (kind === 'study') return { study: (await savedStudy(id, signal)).study }
     try {

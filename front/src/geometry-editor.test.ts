@@ -53,9 +53,9 @@ test('north-first crop slices every cell array and retains the source registrati
   assert.deepEqual(next.numerics.manning?.zone_ids, [1, 0, 1, 1, 0, 1])
   assert.equal(next.domain.terrain_metadata?.artefact_sha256, undefined)
   assert.deepEqual(next.domain.terrain_metadata?.bed, study.domain.terrain_metadata?.bed)
-  assert.deepEqual(next.domain.terrain_metadata?.provenance, study.domain.terrain_metadata?.provenance.map(source =>
+  assert.deepEqual(next.domain.terrain_metadata?.provenance, study.domain.terrain_metadata?.provenance?.map(source =>
     ({ ...source, transformations: ['clip_to_extent'] })))
-  assert.deepEqual(study.domain.terrain_metadata?.provenance[0].transformations, [])
+  assert.deepEqual(study.domain.terrain_metadata?.provenance?.[0]?.transformations, [])
   assert.equal(study.domain.terrain_metadata?.artefact_sha256, 'a'.repeat(64))
   assert.deepEqual(next.conditions.boundaries.map(segment => [segment.edge, segment.start_index, segment.end_index_exclusive]),
     [['north', 0, 3], ['east', 0, 2], ['south', 0, 3], ['west', 0, 2]])

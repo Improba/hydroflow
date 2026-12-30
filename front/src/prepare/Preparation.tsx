@@ -44,7 +44,8 @@ function useWarnOnExit(dirty: boolean) {
   }, [dirty])
 }
 
-export function Preparation({ original, close, Map }: {
+export function Preparation({ original, close, Map, fromTerrain = false }: {
+  fromTerrain?: boolean
   original: Study; close: () => void; Map: ComponentType<DraftMap>
 }) {
   const [study, setStudy] = useState(original)
@@ -61,7 +62,8 @@ export function Preparation({ original, close, Map }: {
   useWarnOnExit(dirty)
   const current = steps[step]!
   const busy = locked || saving
-  const blocked = pending || busy
+  const empty = fromTerrain && study === original
+  const blocked = empty || pending || busy
 
   function change(next: Study) {
     if (study.domain.grid !== next.domain.grid) {
@@ -84,7 +86,7 @@ export function Preparation({ original, close, Map }: {
     }
   }
   function exit() {
-    if (!dirty || confirm('Return to the original and discard unsaved changes?')) close()
+    if (!dirty || confirm('Discard unsaved changes and leave preparation?')) close()
   }
   const editor = { study, change, locked: busy, onPendingChange: setPending }
 
@@ -93,13 +95,13 @@ export function Preparation({ original, close, Map }: {
     <div className="study-heading">
       <div className="breadcrumbs">
         <button type="button" className="back-to-inputs" onClick={exit} disabled={busy}>
-          <Icon name="back" /> Back to original
+          <Icon name="back" /> {fromTerrain ? 'Back to studies' : 'Back to original'}
         </button>
         <Icon name="chevron" /> Prepare study
       </div>
       <div className="study-title-row">
         <div><h1>{study.name}</h1>
-          <p>Depth-averaged flow · Research model · The original stays unchanged</p>
+          <p>Depth-averaged flow · Research model · {fromTerrain ? 'Review inherited settings before launch' : 'The original stays unchanged'}</p>
         </div>
         <div className="draft-actions">
           <span role="status">{pending ? 'Edits awaiting review' : savedHere
@@ -124,19 +126,25 @@ export function Preparation({ original, close, Map }: {
         </nav>
         <div className="tree-footer"><a href="#/runs"><Icon name="archive" /> Local run history <Icon name="chevron" /></a></div>
       </aside>
-      <Map study={study} selection={{ selected, pick, crop }} />
+      {empty ? <section className="empty-terrain" aria-label="Empty terrain map">
+        <Icon name="map" />
+        <h2>No terrain yet</h2>
+        <p>Import an elevation grid or use the IGN catalogue. Check the source and describe the riverbed to start.</p>
+        <p>New grids start dry with closed edges. Run settings and the initial friction value come from the
+          Lake at rest example. Review them for your site.</p>
+      </section> : <Map study={study} selection={{ selected, pick, crop }} />}
       <aside className="inspector preparation" aria-labelledby="editor-title">
         <div className="pane-heading"><Icon name={current.icon} /><h2 id="editor-title">{current.title}</h2>
           <span>{step + 1} / {steps.length}</span>
         </div>
         {step < 4 && <div className="editor-scroll" key={step}>
-          {step === 0 && <TerrainEditor {...editor} />}
+          {step === 0 && <TerrainEditor {...editor} empty={empty} />}
           {step === 1 && <GeometryEditor {...editor} selected={selected} onCropPreview={setCrop} />}
           {step === 2 && <ConditionsEditor {...editor} />}
           {step === 3 && <SettingsEditor {...editor} />}
         </div>}
         <div className="editor-scroll" hidden={step !== 4}>
-          <RunEditor {...editor} setLocked={setLocked} />
+          {!empty && <RunEditor {...editor} setLocked={setLocked} />}
         </div>
         {step < steps.length - 1 && <div className="prep-next">
           {pending && <span role="status">Apply or discard edits before continuing.</span>}

@@ -18,6 +18,8 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
   const [raw, setRaw] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
   const initial = toSettings(study)
+  const advanced = ['limit', 'gravity', 'cfl', 'dry'] as const
+  const changed = advanced.filter(key => initial[key] !== values[key]).length
   function edit(next: Settings, text: string | null = null) {
     const dirty = text !== null || JSON.stringify(initial) !== JSON.stringify(next)
     setValues(next)
@@ -32,7 +34,7 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
       <input type={type} aria-label={label} step={type === 'number' ? 'any' : undefined}
         data-default={initial[key] || "No integration deadline"} data-rationale={reasons[key]} value={values[key]}
         onChange={event => edit({ ...values, [key]: event.target.value })} />
-      <small>{reasons[key]}</small>
+      <small><b>{initial[key] === values[key] ? 'Prefilled' : 'Edited'}</b> · {reasons[key]}</small>
     </label>
   }
   async function apply() {
@@ -72,11 +74,11 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
             <input type="checkbox" checked={values.saved.includes(key)} data-default={String(initial.saved.includes(key))}
               data-rationale={reasons[key]} onChange={e => edit({ ...values, saved: e.target.checked
                 ? [...values.saved, key] : values.saved.filter(value => value !== key) })} />
-            <span>{fields[key]}<small>{reasons[key]}</small></span>
+            <span>{fields[key]}<small><b>{initial.saved.includes(key) === values.saved.includes(key) ? 'Prefilled' : 'Edited'}</b> · {reasons[key]}</small></span>
           </label>)}
         </fieldset>
         <details className="advanced-settings">
-          <summary>Advanced settings</summary>
+          <summary>Advanced settings · {advanced.length} total · {changed} changed</summary>
           {field('limit', 'Integration time limit (ms)')}
           {field('gravity', 'Gravity (m/s²)')}
           {field('cfl', 'Courant number')}
@@ -88,7 +90,7 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
         <textarea aria-label="Study JSON" rows={18} spellCheck={false} value={raw}
           data-default="Active study" data-rationale="Starts with the complete active study including geometry and source records."
           onChange={event => edit(values, event.target.value)} />
-        <small>Starts with the complete active study including geometry and source records. Applying checks the entire file.</small>
+        <small><b>{raw === JSON.stringify(study, null, 2) ? 'Prefilled' : 'Edited'}</b> · Starts with the complete active study including geometry and source records. Applying checks the entire file.</small>
       </label>}
     </fieldset>
     {issue && <p role="alert" className="editor-error">{issue}</p>}
