@@ -43,8 +43,9 @@ It produces invented numbers so you can test how a study is saved. It cannot pre
 
 Start with a local copy made with Git, a tool that keeps track of project versions.
 Rust is the language used to write HydroFlow. Use version 1.93.1 with Cargo, its tool for building programs.
-You also need the usual Linux tools for compiling C programs.
-The first command downloads missing packages and builds the programs in this folder.
+You also need Linux tools that turn code written in another language, C, into programs your computer can run.
+The project groups its code into parts called **packages**.
+The first command downloads any missing code and builds the programs in this folder.
 The second checks the example. The third runs it.
 
 Open a terminal, where you type commands, in the top folder of the project.
@@ -65,13 +66,14 @@ target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/dummy.
 
 Look for `completed` beside `state` in the last command's output.
 Each run has its own folder under `.work/runs`, with the study, results and a record of how it ran.
+
 ### Try a water calculation
 
 The [lake guide](docs/guides/cli.md#run-and-compare-the-example) shows how to run and compare two calculations using the same invented landscape.
 A lake starts still above an uneven bed. The surface should stay level even where the water is deeper.
 
 HydroFlow calculates how water moves across each small patch of ground.
-It uses one average current from the bed to the surface.
+It describes the water's speed and direction using an average over the full depth.
 It cannot tell you how fast the water moves near the bottom compared with the top.
 The [checks and limits](docs/science/limits.md) explain why a flood could arrive earlier or later than a calculation suggests.
 
