@@ -124,40 +124,61 @@ def capture(directory, root):
     rows = [json.loads(line) for line in observations]
     stage = 0
     launch_id = None
-    seen_launches = set()
+    selected_at = None
+    selected_count = 0
+    accepted_at = None
+    events = []
+    previous_time = -1
     for row in rows:
-        launches = set(row.get('launches') or [])
-        new_launches = launches - seen_launches
-        seen_launches.update(launches)
+        now = row.get('observed_at_ms')
+        valid_clock = isinstance(now, (int, float)) and not isinstance(now, bool)
+        if not valid_clock or not previous_time <= now < float('inf'):
+            return {'runs': {}, 'events': events, 'observation_issue': 'invalid observation clock'}
+        previous_time = now
+        imports = row.get('terrain_imports') or []
         if stage == 0 and row.get('selected_file') == 'First.tif' and row.get('selected_sha256') == first:
-            stage = 1
-        if (stage == 1 and 'missing a vertical CRS or metre elevation units' in (row.get('rejection') or '')
-                and any(item.get('sha256') == first and item.get('status') == 400
-                        and not item.get('vertical_evidence') for item in row.get('terrain_imports', []))):
+            stage, selected_at, selected_count = 1, now, len(imports)
+        latest = imports[-1] if len(imports) > selected_count else {}
+        after_selection = (isinstance(latest.get('at_ms'), (int, float))
+                           and selected_at is not None and selected_at < latest['at_ms'] <= now)
+        if (stage == 1 and after_selection and latest.get('sha256') == first
+                and latest.get('status') == 400 and not latest.get('vertical_evidence')
+                and 'missing a vertical CRS or metre elevation units' in (row.get('rejection') or '')):
             stage = 2
+            events.extend(['first_file_rejected', 'reason_shown'])
         if (stage == 2 and row.get('selected_file') == 'Corrected.tif'
                 and row.get('selected_sha256') == corrected):
-            stage = 3
-        if (stage == 3 and row.get('inspected_input_sha256') == corrected
-                and any(item.get('sha256') == corrected and item.get('status') == 200
-                        for item in row.get('terrain_imports', []))):
-            stage = 4
-        if stage == 4 and len(new_launches) == 1:
-            launch_id = new_launches.pop()
-            stage = 5
-        if stage == 5 and row.get('monitor_id') == launch_id and row.get('monitor_state') == 'completed':
+            stage, selected_at, selected_count = 3, now, len(imports)
+        latest = imports[-1] if len(imports) > selected_count else {}
+        after_selection = (isinstance(latest.get('at_ms'), (int, float))
+                           and selected_at is not None and selected_at < latest['at_ms'] <= now)
+        if (stage == 3 and after_selection and latest.get('sha256') == corrected
+                and latest.get('status') == 200 and row.get('inspected_input_sha256') == corrected):
+            stage, accepted_at = 4, now
+            events.append('corrected_file_accepted')
+        if stage == 4:
+            launches = [item for item in row.get('launch_responses', [])
+                        if isinstance(item.get('at_ms'), (int, float))
+                        and accepted_at < item['at_ms'] <= now and isinstance(item.get('id'), str)]
+            if len(launches) == 1:
+                launch_id, stage = launches[0]['id'], 5
+                events.append('new_run_started')
+        monitor_done = row.get('monitor_id') == launch_id and row.get('monitor_state') == 'completed'
+        archive_open = row.get('opened_run') == launch_id and row.get('opened_state') == 'completed'
+        if stage == 5 and (monitor_done or archive_open):
             stage = 6
-        if stage == 5 and row.get('opened_run') == launch_id and row.get('opened_state') == 'completed':
-            stage = 6
-        if stage == 6:
+            events.append('new_run_completed')
             break
     if stage != 6:
-        raise ValueError(f'incomplete observed recovery sequence (stage {stage})')
-    archive = Archive(root / launch_id)
-    run = archive.normalized(inputs_for(archive, corrected))
+        issue = f'incomplete recovery sequence (stage {stage})'
+        return {'runs': {}, 'events': events, 'observation_issue': issue}
+    try:
+        archive = Archive(root / launch_id)
+        run = archive.normalized(inputs_for(archive, corrected))
+    except (ValueError, OSError, KeyError) as error:
+        return {'runs': {}, 'events': events, 'observation_issue': f'archive unverified: {error}'}
     return {'runs': {'corrected': run}, 'rejection': {'missing_field': fixture['missing_field']},
-            'events': ['first_file_rejected', 'reason_shown', 'corrected_file_accepted',
-                       'new_run_started', 'new_run_completed']}
+            'events': events}
 
 
 def main():
