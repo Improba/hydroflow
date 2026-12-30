@@ -24,6 +24,32 @@ def finite(x):
     return type(x) in (float, int) and math.isfinite(x)
 
 
+def layers(s, order):
+    return [s * ((index + 0.5) / order - 0.5) for index in range(order)]
+
+
+def profiles(s, sample):
+    """Check layer averages and recover the exact linear-profile moment from their slope."""
+    names = (('before', 4), ('coarse', 2), ('after', 4))
+    if s is None:
+        return all(sample[key] is None for key, _ in names) and sample['serialized_moment'] is None
+    archived = sample['serialized_moment']
+    if not finite(archived) or abs(archived - s / 12) > 1e-12:
+        return False
+    for name, n in names:
+        values = sample[name]
+        if not isinstance(values, list) or len(values) != n or not all(map(finite, values)):
+            return False
+        if max(abs(x - y) for x, y in zip(values, layers(s, n))) > 1e-12:
+            return False
+        # A linear profile averaged on equal layers has its exact value at each midpoint.
+        # The omitted within-layer second moment is 1/(12 n²) for unit depth.
+        recovered = math.fsum(x * z for x, z in zip(values, layers(1.0, n))) / (n - 1/n)
+        if abs(recovered - s / 12) > 1e-12 or abs(math.fsum(values) / n) > 1e-12:
+            return False
+    return True
+
+
 def classify(s, sample):
     """Test either a verified signed prediction or a refusal outside known zero."""
     refused = sample['refused']
@@ -33,6 +59,7 @@ def classify(s, sample):
     omega = sample['omega']
     gain = sample['bed_gain']
     result = {'passed': False, 'refused': refused}
+    result['profiles_match'] = profiles(s, sample)
     if s is None:
         result['passed'] = refused and moment is None and omega is None and gain is None
         return result
@@ -64,7 +91,9 @@ def score(rows):
         if (key[-1] is not None and not finite(key[-1])) or key not in remaining:
             raise ValueError('Unexpected or duplicate sentinel key')
         remaining.remove(key)
-        results.append({'key': key, **classify(key[-1], row)})
+        test = classify(key[-1], row)
+        test['passed'] = test['passed'] and test['profiles_match']
+        results.append({'key': key, **test})
     return {'passed': not remaining and all(r['passed'] for r in results), 'rows': results}
 
 
@@ -74,6 +103,10 @@ def controls():
         omega, gain = (None, None) if s is None else reference(1, s)
         clean.append(dict(layout=layout, edge=edge, direction=direction, s=s,
                           moment=None if s is None else s/12, refused=s is None,
+                          serialized_moment=None if s is None else s / 12,
+                          before=None if s is None else layers(s, 4),
+                          coarse=None if s is None else layers(s, 2),
+                          after=None if s is None else layers(s, 4),
                           omega=omega, bed_gain=gain))
     assert clean[0]['s'] == -0.5 and clean[2]['s'] is None
     refusal = copy.deepcopy(clean)
@@ -87,9 +120,12 @@ def controls():
     missing[2].update(refused=False, omega=omega, bed_gain=gain)
     all_refused = copy.deepcopy(refusal)
     all_refused[3].update(refused=True, omega=None, bed_gain=None)
+    stale = copy.deepcopy(clean)
+    stale[0]['after'] = layers(0.5, 4)
     bad = score(erased)
     checks = {'clean': score(clean)['passed'], 'bounded_refusal': score(refusal)['passed'],
               'erased_rejected': not bad['passed'] and bad['rows'][0]['phase_cycles'] > 1/8,
+              'swapped_layers_rejected': not score(stale)['passed'],
               'unknown_rejected': not score(missing)['passed'],
               'silent_zero_rejected': not score(all_refused)['passed']}
     return {'passed': all(checks.values()), 'checks': checks, 'sign_error': bad['rows'][0]}

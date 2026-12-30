@@ -134,13 +134,15 @@ A separate out-of-band mixed-direction signal with nonzero means checks these
 conventions independently of the frozen launch spectrum.
 
 Run at the reference revision from the repository root with Python 3.11
-or later, NumPy, the locked Rust dependencies and the pinned Rust compiler.
+or later, NumPy, SciPy, the locked Rust dependencies and the pinned Rust compiler.
 
 ```sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python3 -I -B scripts/research/patch_reference.py
 python3 -I -B scripts/research/patch_scoring.py
 python3 -I -B scripts/research/patch_sign.py
+python3 -I -B scripts/research/patch_budget.py
+python3 -I -B scripts/research/patch_pressure.py
 python3 -I -B scripts/research/d1_oracle.py
 ```
 
@@ -155,9 +157,59 @@ array with every `layout` (first, second), `edge` (west, east),
 `direction` (out, back) and `s` (-0.5, 0.5, null, 0). Each of the 32
 records must include the recovered `moment` (null when missing),
 `refused` (boolean), `omega` and `bed_gain` (both null for refusal).
-Known signed records must retain their moment even with a prediction
-refusal. At zero shear test both actual propagation and the order-four
+For each known profile include `before`, `coarse` and `after` arrays
+of 4, 2 and 4 layer-mean velocities in upward order plus the actual
+`serialized_moment` recovered from the transfer buffer. Set those four
+fields to null when only the magnitude 0.5 is supplied (`s=null`).
+The checker independently recovers linear-profile moments from layer
+means at each stage. Known signed records must retain their moment even
+with a prediction refusal. At zero shear test both actual propagation and the order-four
 column transfer after re-entry. No signed prediction is required from
 a wave operator restricted to known zero. The sign checker uses the
 independent U2 Euler reference. The analytical and altered controls
 establish test sensitivity only.
+
+## Mandatory replay from archived fields
+
+The [scorer](../../scripts/research/patch_scoring.py) must reconstruct
+all directional histories from the saved cell elevations and adjacent
+face discharges. Precomputed directional arrays are ineligible. Require
+the specified initial cell averages and a structurally consistent trace.
+At saved instants independently check both pressure probes by solving
+the discrete pressure problem from the cell elevation. At all steps
+verify the two pressure traces, native accelerations, interpolation,
+seam or walls, and consistent forces in the budget audit. The independent
+absolute field cutoff is `1e-11` in the stated SI units, eight orders
+below the imposed elevation scale. This is separate from the accuracy
+requests against Airy theory.
+
+The [combined replay](../../scripts/research/patch_controls.py) records
+the commands, inputs, software versions and outcomes of all six suites.
+Require the overall verdict and every component verdict before writing
+the prototype. A successful replay says nothing about patch accuracy.
+
+```sh
+python3 -I -B scripts/research/patch_controls.py
+```
+
+The [preregistered checks](../../validation/reports/research/patch-controls.json)
+include both clean geometries and deliberately corrupted controls. In
+particular, the replay with constant unit discharge and unchanged analytical
+elevation must fail after a new directional split. The pressure reconstruction
+uses layer velocities and a sparse adjoint, independently of the prototype's
+cumulative discharge coordinates. The flux control uses an eight-cell
+stationary ledger around the specified fault time. Its 0.000064 m³
+one-sided addition must fail both the edge and regional budget.
+
+For an actual trace use all three options, for example
+
+```sh
+python3 -I -B scripts/research/patch_scoring.py --geometry W --layout second --trace .work/W-second
+```
+
+Repeat for both geometries and all four layouts (`two`, `four`, `first`,
+`second`). A complete failed physical assessment exits 1. An unreadable
+trace or invalid invocation exits 2. Compare the disabled step and
+serialized signed transfers separately via `--candidate` on the D1 and
+sign checkers. Record timing and structural evidence even for a rejected
+physical configuration. The gate requires every applicable check.

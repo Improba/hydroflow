@@ -31,6 +31,9 @@ PASSAGES = {
 }
 REFLECTIONS = {"O": ("left", "U", 0.0, 116.0), "W": ("right", "D", 125.0, 203.0)}
 FIELDS = ("eta", "q", "p", "right", "left")
+LAYOUTS = ("two", "four", "first", "second")
+TRACE_DTYPE = np.dtype("<f8")
+INITIAL_LIMIT = 1e-11
 
 
 def _times(geometry):
@@ -267,17 +270,73 @@ def _score(geometry, observed, expected):
     }
 
 
-def score(geometry, observed):
-    """Return a JSON-serializable packet report from probe histories."""
-    _times(geometry)
-    return _score(geometry, observed, reference.probe_reference(geometry))
+def _trace_observations(trace, shapes, stride):
+    files = {name: trace / f"{name}.bin" for name in shapes}
+    for name, shape in shapes.items():
+        file = files[name]
+        if not file.is_file() or file.stat().st_size != int(np.prod(shape)) * TRACE_DTYPE.itemsize:
+            raise ValueError(f"{file} must contain exactly {shape} little-endian binary64 values")
+
+    def mapped(name):
+        return np.memmap(files[name], dtype=TRACE_DTYPE, mode="r", shape=shapes[name])
+
+    eta = mapped("eta")[::stride]
+    top = mapped("psi")[::stride, :, -1]
+    with np.errstate(over="ignore"):
+        q = top[:, :-1] / 2.0 + top[:, 1:] / 2.0
+    return eta, q, mapped("pressure")
 
 
-def _replay(geometry):
+def _initial_state(geometry, eta, q):
+    expected = reference.fields(reference.grid(geometry), [0.0], geometry, cell_width=reference.DX)
+    maxima = {
+        key: float(np.max(np.abs(values[0] - expected[key][0])))
+        for key, values in (("eta", eta), ("q", q))
+    }
+    return {
+        "passed": all(value <= INITIAL_LIMIT for value in maxima.values()),
+        "max_absolute_errors": maxima,
+        "absolute_limit": INITIAL_LIMIT,
+    }
+
+
+def evaluate_trace(trace, geometry, layout):
+    """Evaluate native initialization, pressure, budgets and packet observations."""
+    times = _times(geometry)
+    if layout not in LAYOUTS:
+        raise ValueError(f"Unknown layout {layout!r}")
+    if __package__:
+        from .patch_budget import reduce_budget, shapes
+        from .patch_pressure import verify_pressure
+    else:
+        from patch_budget import reduce_budget, shapes
+        from patch_pressure import verify_pressure
+
+    trace = Path(trace)
+    stride = round(reference.SAVE_DT / reference.DT)
+    trace_shapes = shapes((times.size - 1) * stride, reference.grid(geometry).size)
+    eta, q, pressure = _trace_observations(trace, trace_shapes, stride)
+    observed = observed_from_native(geometry, eta, q, pressure, time=times)
+    evidence = {
+        "initial_state": _initial_state(geometry, eta, q),
+        "budget": reduce_budget(trace, geometry, layout),
+        "native_pressure": verify_pressure(geometry, layout, eta, pressure),
+        "packet": _score(geometry, observed, reference.probe_reference(geometry)),
+    }
+    return {
+        "geometry": geometry,
+        "layout": layout,
+        "passed": all(report["passed"] for report in evidence.values()),
+        **evidence,
+    }
+
+
+def _replay(geometry, *, constant_q=None):
     times = reference.times(geometry)
     cells = reference.fields(reference.grid(geometry), times, geometry, cell_width=reference.DX)
     pressure = np.column_stack([reference.probe(cells["p"], x) for x in PROBES.values()])
-    return observed_from_native(geometry, cells["eta"], cells["q"], pressure, time=times)
+    q = cells["q"] if constant_q is None else np.full_like(cells["q"], constant_q)
+    return observed_from_native(geometry, cells["eta"], q, pressure, time=times)
 
 
 def _control(report, checks, **injection):
@@ -285,7 +344,7 @@ def _control(report, checks, **injection):
 
 
 def run_controls():
-    """Exercise exact analytical replays and all adverse controls on probe histories."""
+    """Exercise analytical native replays and adverse native-field and probe controls."""
     baselines = {geometry: reference.probe_reference(geometry) for geometry in PASSAGES}
     replays = {geometry: _replay(geometry) for geometry in PASSAGES}
     controls = {}
@@ -337,22 +396,33 @@ def run_controls():
         ),
         "rejected": not report["passed"],
     })
+
+    incorrect_q = _replay("O", constant_q=1.0)
+    report = _score("O", incorrect_q, baselines["O"])
+    controls["constant_native_discharge"] = _control(report, {
+        "pressure_and_elevation_unchanged": all(
+            np.array_equal(incorrect_q[key], clean[key]) for key in ("eta", "p")
+        ),
+        "directional_amplitude_rejected": all(not row["gates"]["amplitude"] for row in report["passages"]),
+        "directional_history_rejected": all(
+            not row["gates"]["directional_history"] for row in report["passages"]
+        ),
+        "rejected": not report["passed"],
+    }, q=1.0)
     return {"passed": all(case["verified"] for case in controls.values()), "controls": controls}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--geometry", choices=tuple(PASSAGES))
-    parser.add_argument("--observed", type=Path, help="Reduced NPZ probe histories to score")
+    parser.add_argument("--layout", choices=LAYOUTS)
+    parser.add_argument("--trace", type=Path, help="Directory containing the complete native binary traces")
     args = parser.parse_args(argv)
-    if (args.geometry is None) != (args.observed is None):
-        parser.error("--geometry and --observed must be supplied together")
+    supplied = sum(arg is not None for arg in (args.geometry, args.layout, args.trace))
+    if supplied not in (0, 3):
+        parser.error("--geometry, --layout and --trace must be supplied together")
     try:
-        if args.observed is None:
-            report = run_controls()
-        else:
-            with np.load(args.observed, allow_pickle=False) as observed:
-                report = score(args.geometry, observed)
+        report = evaluate_trace(args.trace, args.geometry, args.layout) if supplied else run_controls()
     except (OSError, ValueError, TypeError) as error:
         parser.exit(2, f"{parser.prog}: {error}\n")
     print(json.dumps(report, allow_nan=False, sort_keys=True, separators=(",", ":")))
