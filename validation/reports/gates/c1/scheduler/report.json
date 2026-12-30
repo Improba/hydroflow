@@ -1,0 +1,57 @@
+{
+  "build": {
+    "binaries_sha256": {
+      "hydroflow": "589eda2e0e75d56c5cd74bb675fb7bf99b972620405aede3ae8f47e469a0fb92",
+      "hydroflow-runner": "04ef5f6bf0f55d06a3c6890babd39353a1b8b0070cafb7ebf97762b40a3a27a6"
+    },
+    "dynamic_elf_rejected": true,
+    "image": "rust@sha256:4fec02de605563c297c78a31064c8335bc004fa2b0bf406b1b99441da64e2d2d",
+    "lock_sha256": "15eb4002ebd88ab4cd36fbe3b20262f59217a2f125e8264b51249950fb982384",
+    "static_elf_verified": true,
+    "target": "x86_64-unknown-linux-musl"
+  },
+  "cleanup": {
+    "container_removed": "63f69efb862a57db7766e58e9cdd9e145b3c5846b6f02062a56c6f429ae8670d",
+    "phase_image": "sha256:b6030eebaa55c8fb30ecd71e60b1dacb36bc0717ff33735a8074b3f5433398b9",
+    "phase_network": "dfdecdf83ca1f2ac7d37d6ca039c4f4521116a4328383df1b0962a4d72320dcc",
+    "phase_volume": "hydroflow-scheduler-4beeaf2a84c5",
+    "unrelated_container_preserved": "dee9ddbc4b0659ea5558076ab49df500fc15cd21dc62b13f7eb311fac6b7b9bd"
+  },
+  "commit": "24ad60d14b2dcb7ade54bae4773e8cb733e9b035",
+  "docker_version": "29.10.2",
+  "fixture": {
+    "frozen_a03_export_sha256": "739e00f18f79aa83bc1b041d770fd939ccab9a53e157675da7834111907c1aa0",
+    "study_sha256": "085350b9664346f45bf337c532b1815087c3c7262ae6e1bf0562b55b156b45df"
+  },
+  "image": {
+    "base": "debian@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6",
+    "id": "sha256:b6030eebaa55c8fb30ecd71e60b1dacb36bc0717ff33735a8074b3f5433398b9",
+    "recipe_sha256": {
+      "Dockerfile": "ba4040ea93e2634930aa6da8883741b7c8a929bd22d32b2e50a98c53b8b96c4f",
+      "cgroup.conf": "be29e194239410639d49c58e2beb5df71a9472d8883711fdcdfd6c992c4f72cc",
+      "loopback.c": "2842847a5f5f55c3ca93fe8e75011231f99a3a78351e90d1b2cffccd04d3f12d",
+      "probe.sh": "f1dcb371d57c1d5f75c5aa39943a7d7e560f095dea9053e4dace05ba98eafe0c",
+      "slurm.conf": "bcf2984fdc9f65025ce07d2c8702832a8d22020a3708d31292e12d53111392b8",
+      "start.sh": "2d123e3eafba5f381156d700d3172892bb80914c521fd69a9b9538ec0d7b5a1c"
+    },
+    "tag": "hydroflow-slurm:9f9752e087284f043acd3d11ba50697573cb1a30255487e2aedd1c9603ece56f"
+  },
+  "isolation": {
+    "added_capabilities": [],
+    "network": "none",
+    "privileged": false
+  },
+  "lot": "scheduler-4beeaf2a84c5",
+  "passed": true,
+  "probe": {
+    "archive_inventory_verified": true,
+    "changed_inventory_rejected": true,
+    "run_id": "run-18f5e6bc434bb39f-83-0"
+  },
+  "scheduler": {
+    "job_id": "1",
+    "node": "idle hydroflow-node",
+    "state": "COMPLETED",
+    "version": "slurm-wlm 22.05.8"
+  }
+}
