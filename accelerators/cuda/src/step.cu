@@ -292,7 +292,8 @@ __device__ void reduce_warp(double& max_x, double& max_y, unsigned int& bad_cell
 extern "C" __global__ void advance(
     const double4* cells, const double4* bed, const double4* perimeter, const double* manning,
     const unsigned int* slots, double4* updated, double4* summary, unsigned int nx,
-    unsigned int ny, double gravity, double dry, double dt, double cx, double cy
+    unsigned int ny, double gravity, double dry, double dt, double cx, double cy,
+    unsigned long long* count, double4* packed
 ) {
     const unsigned int start = blockIdx.x * threads_per_block;
     const unsigned int thread = threadIdx.x;
@@ -300,13 +301,35 @@ extern "C" __global__ void advance(
     double max_x = 0.0;
     double max_y = 0.0;
     unsigned int failure = 0u;
+    double4 cell = {0.0, 0.0, 0.0, 0.0};
     if (k < nx * ny) {
-        const double4 cell = advance_cell(cells, bed, perimeter, manning, k, nx, ny, gravity,
+        cell = advance_cell(cells, bed, perimeter, manning, k, nx, ny, gravity,
                                           dry, dt, cx, cy, max_x, max_y, failure);
         updated[k] = cell;
         const unsigned int slot = slots[k];
         if (slot != 0u) {
             summary[static_cast<unsigned long long>(gridDim.x) + slot - 1u] = cell;
+        }
+    }
+
+    // A row can be omitted only if all three bit patterns are positive zero.
+    // The full warp participates, including the zero-filled off-grid lanes.
+    // One reservation per nonempty warp. At most nx*ny rows are emitted.
+    if (packed != nullptr) {
+        const unsigned int lane = thread % warp_width;
+        const bool emit = (__double_as_longlong(cell.x) | __double_as_longlong(cell.y)
+                           | __double_as_longlong(cell.z)) != 0;
+        const unsigned int mask = __ballot_sync(0xffffffffu, emit);
+        if (mask != 0u) {
+            unsigned int base = 0u;
+            if (lane == 0u) {
+                base = static_cast<unsigned int>(atomicAdd(count, static_cast<unsigned long long>(__popc(mask))));
+            }
+            base = __shfl_sync(0xffffffffu, base, 0);
+            if (emit) {
+                const unsigned int before = __popc(mask & ((1u << lane) - 1u));
+                packed[base + before] = {cell.x, cell.y, cell.z, static_cast<double>(k)};
+            }
         }
     }
 

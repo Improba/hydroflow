@@ -46,6 +46,7 @@ impl Device {
         bed: &[Row],
         manning: &[f64],
         indices: &[u32],
+        compact: bool,
     ) -> Result<Self, String> {
         let start = Instant::now();
         let cells = nx
@@ -80,9 +81,11 @@ impl Device {
         let summary_rows = (blocks as usize)
             .checked_add(indices.len())
             .ok_or("CUDA summary length exceeds the host address range")?;
+        let additional_rows = if compact { u64::from(cells) + 1 } else { 0 };
         let memory_bytes = u64::from(cells)
             * (3 * size_of::<Row>() + size_of::<f64>() + size_of::<u32>()) as u64
-            + (perimeter_rows as u64 + summary_rows as u64) * size_of::<Row>() as u64;
+            + (perimeter_rows as u64 + summary_rows as u64 + additional_rows)
+                * size_of::<Row>() as u64;
         if memory_bytes >= isize::MAX as u64 {
             return Err("CUDA buffers exceed the host address range".into());
         }
@@ -102,6 +105,7 @@ impl Device {
         }
 
         let layout = Layout {
+            compact,
             rows,
             perimeter_rows,
             summary_rows,
@@ -166,18 +170,18 @@ impl Device {
         &self.edges
     }
 
-    pub(crate) fn read(&self, output: &mut [Row]) -> Result<(), String> {
+    pub(crate) fn read(&self, output: &mut [Row]) -> Result<Option<usize>, String> {
         let start = Instant::now();
-        self.runtime.read(output)?;
+        let count = self.runtime.read(output)?;
         let m = &self.measurements;
         m.saved_bytes.set(
             m.saved_bytes
                 .get()
-                .saturating_add(size_of_val(output) as u64),
+                .saturating_add(size_of_val(&output[..count.unwrap_or(output.len())]) as u64),
         );
         m.save_ns
             .set(m.save_ns.get().saturating_add(elapsed_ns(start)));
-        Ok(())
+        Ok(count)
     }
 
     pub(crate) fn name(&self) -> &str {
@@ -191,6 +195,8 @@ impl Device {
             "compiler": self.compiler,
             "precision": "f64",
             "launch_count": m.launches,
+            "device_buffer_bytes": self.runtime.layout().memory_bytes,
+            "compact": self.runtime.layout().compact,
             "upload_bytes": m.initial_upload_bytes.saturating_add(m.step_upload_bytes),
             "download_bytes": m.step_download_bytes.saturating_add(m.saved_bytes.get()),
             "initial_upload_bytes": m.initial_upload_bytes,
