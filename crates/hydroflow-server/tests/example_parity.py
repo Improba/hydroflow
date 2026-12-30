@@ -181,7 +181,7 @@ def exercise(work, scenario):
 
 
 def report(summary):
-    print("###", "Offline bridge" if summary["offline_image"] else "Fictional gorge release", "\n")
+    print("### " + ("Offline bridge" if summary["offline_image"] else "Fictional gorge release") + "\n")
     print(f"Input preparation {summary['preparation_s']:.3f} s. Browser {summary['browser_s']:.3f} s,",
           f"including a {summary['comparison_ms']} ms comparison. MCP replay `{summary['mcp']['run_id']}`.\n")
     for label, run in summary["runs"].items():
