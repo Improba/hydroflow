@@ -17,11 +17,12 @@ import json
 import os
 import platform
 import select
-import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import time
+from contextlib import ExitStack, suppress
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,7 +30,8 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "data/examples"
 REFERENCES = ROOT / "validation/reports/gates/d2/examples"
 CASE_ORDER = ("bridge", "reduced-inflow", "gorge", "rougher")
-GNU_TIME = Path("/usr/bin/time")
+STOP_GRACE_S = 60
+WORKER_EXIT_GRACE_S = 10
 
 
 def require(ok, message):
@@ -176,6 +178,12 @@ def timing_record(stderr, prefix):
     return json.loads(records[0])
 
 
+def peak_rss_bytes(stderr):
+    kib = timing_record(stderr, "hydroflow-worker-peak-rss-kib=")
+    require(type(kib) is int and kib > 0, "Invalid worker peak RSS")
+    return kib * 1024
+
+
 def timing_breakdown(stderr, wall_ns, completion_ns, cells, steps, threads):
     integration = timing_record(stderr, "hydroflow-hydraulic-nanos=")
     archive = timing_record(stderr, "hydroflow-output-nanos=")
@@ -209,36 +217,39 @@ def timing_breakdown(stderr, wall_ns, completion_ns, cells, steps, threads):
     }
 
 
-def measured_cli(output, pins):
-    directory = output / "instrumented-entry"
-    directory.mkdir()
-    cli = directory / "hydroflow"
-    shutil.copyfile(pins["hydroflow"]["path"], cli)
-    cli.chmod(0o700)
-    require(digest(cli) == pins["hydroflow"]["sha256"], "Copied CLI differs from the pinned binary")
-    wrapper = directory / "hydroflow-runner"
-    measure = shlex.join([str(GNU_TIME), "-f", "%M"])
-    worker = shlex.quote(pins["hydroflow-runner"]["path"])
-    wrapper.write_text(f'''#!/bin/sh
-rss="$1/worker-rss-kib"
-{measure} -o "$rss.partial" {worker} "$@"
-status=$?
-/bin/mv -- "$rss.partial" "$rss" || exit 1
-exit "$status"
-''')
-    wrapper.chmod(0o700)
-    return cli
+def wait_exit(fd, timeout):
+    poll = select.poll()
+    poll.register(fd, select.POLLIN)
+    return bool(poll.poll(None if timeout is None else int(timeout * 1000)))
 
 
-def peak_rss(root):
-    path = root / "worker-rss-kib"
-    deadline = time.monotonic() + 10
-    while not path.is_file() and time.monotonic() < deadline:
-        time.sleep(0.01)
-    require(path.is_file(), "Missing GNU time worker RSS record")
-    kib = int(path.read_text())
-    require(kib > 0, "Invalid GNU time worker RSS")
-    return kib * 1024
+def send(fd, sig):
+    with suppress(ProcessLookupError):
+        signal.pidfd_send_signal(fd, sig)
+
+
+def drain_workers(leader, grace):
+    # Keep the CLI unreaped while scanning its private session. The real worker has its own
+    # process group, so signalling the CLI group would miss it.
+    with ExitStack() as cleanup:
+        workers = []
+        for path in Path("/proc").iterdir():
+            if not path.name.isdecimal():
+                continue
+            pid = int(path.name)
+            with suppress(ProcessLookupError):
+                if pid != leader and os.getsid(pid) == leader:
+                    fd = os.pidfd_open(pid)
+                    cleanup.callback(os.close, fd)
+                    if os.getsid(pid) == leader:
+                        workers.append(fd)
+        deadline = time.monotonic() + grace
+        remaining = [fd for fd in workers if not wait_exit(fd, max(0, deadline - time.monotonic()))]
+        for fd in remaining:
+            send(fd, signal.SIGKILL)
+        for fd in remaining:
+            wait_exit(fd, None)
+    return not remaining
 
 
 def launch(cli, directory, request_path, instrumented, timeout):
@@ -249,34 +260,31 @@ def launch(cli, directory, request_path, instrumented, timeout):
         env["HYDROFLOW_MEASURE_OUTPUT"] = "1"
     with (directory / "stdout.json").open("w") as stdout, (directory / "stderr.log").open("w") as stderr:
         started = time.monotonic_ns()
-        process = subprocess.Popen([cli, "--root", root, "run", request_path], stdout=stdout,
-                                   stderr=stderr, env=env)
-        try:
-            # Wait for Linux process exit without the timed Popen.wait polling delay.
-            fd = os.pidfd_open(process.pid)
+        command = [cli, "--root", root, "run", request_path]
+        with subprocess.Popen(command, stdout=stdout, stderr=stderr, env=env,
+                              start_new_session=True) as process, ExitStack() as cleanup:
+            leader = os.pidfd_open(process.pid)
+            cleanup.callback(os.close, leader)
             try:
-                poll = select.poll()
-                poll.register(fd, select.POLLIN)
-                if not poll.poll(timeout * 1000):
+                if not wait_exit(leader, timeout):
                     raise subprocess.TimeoutExpired(process.args, timeout)
-            finally:
-                os.close(fd)
+                wall_ns = time.monotonic_ns() - started
+                # The CLI can exit after archive publication and before the worker's final logs.
+                require(drain_workers(process.pid, WORKER_EXIT_GRACE_S),
+                        f"Worker did not exit. See {directory}")
+            except (KeyboardInterrupt, OSError, subprocess.TimeoutExpired):
+                send(leader, signal.SIGTERM)
+                if not wait_exit(leader, STOP_GRACE_S):
+                    # Let a responsive supervisor reap a stuck worker and publish its failure.
+                    drain_workers(process.pid, 0)
+                    if not wait_exit(leader, WORKER_EXIT_GRACE_S):
+                        send(leader, signal.SIGKILL)
+                        wait_exit(leader, None)
+                drain_workers(process.pid, WORKER_EXIT_GRACE_S)
+                raise
             status = process.wait()
-        except (KeyboardInterrupt, OSError, subprocess.TimeoutExpired):
-            process.terminate()
-            try:
-                process.wait(timeout=60)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
-                print(f"CLI did not exit after interruption. Check for an active worker in {root}",
-                      file=sys.stderr)
-            raise
-        wall_ns = time.monotonic_ns() - started
-    require(status == 0, f"CLI exit {status}. See {directory}")
-    # Publication can let the CLI exit just before the worker emits timing and exits.
-    rss = peak_rss(root) if instrumented else None
-    return root, wall_ns, time.monotonic_ns() - started, rss
+            require(status == 0, f"CLI exit {status}. See {directory}")
+    return root, wall_ns, time.monotonic_ns() - started
 
 
 def check_archive(root, manifest, expected, request_pin, study, commit, threads, seconds):
@@ -333,8 +341,8 @@ def sample(output, protocol, name, threads, label, cli, control=None):
         require(digest(path) == pin["sha256"], f"{name}: request pin drift")
         expected = read(reference)["runs"][d2["label"]]
         study = read(path)
-        root, wall_ns, completion_ns, rss = launch(cli, directory, path, control is not None,
-                                                  protocol["timeout_s"])
+        root, wall_ns, completion_ns = launch(cli, directory, path, control is not None,
+                                             protocol["timeout_s"])
         row["cli_wall_s"] = wall_ns / 1e9
         target = counts["site_execution_target_s"]
         if target is not None:
@@ -351,6 +359,7 @@ def sample(output, protocol, name, threads, label, cli, control=None):
             require(row["engine"]["toolchain"] == control["engine"]["toolchain"], "Toolchains differ")
             row.update(timing_breakdown(stderr, wall_ns, completion_ns,
                                         pin["estimate"]["cells"], row["steps"], threads))
+            rss = peak_rss_bytes(stderr)
             row["worker_peak_rss_bytes"] = rss
             row["worker_peak_rss_bytes_per_cell"] = rss / pin["estimate"]["cells"]
             if threads == control["requested_workers"]:
@@ -385,11 +394,10 @@ def run(args):
     require(nice == protocol["nice"], f"Expected nice {protocol['nice']}, observed {nice}")
     for pins in protocol["binaries"].values():
         verify_pins(pins)
-    require(os.access(GNU_TIME, os.X_OK), "GNU time is required at /usr/bin/time")
     require(tuple(protocol["case_order"]) == CASE_ORDER, "Frozen case order differs")
     (output / "runs").mkdir()
     plain = protocol["binaries"]["plain"]["hydroflow"]["path"]
-    measured = measured_cli(output, protocol["binaries"]["measured"])
+    measured = protocol["binaries"]["measured"]["hydroflow"]["path"]
     controls = {}
     runs = {name: [] for name in CASE_ORDER}
     report = {
@@ -398,12 +406,12 @@ def run(args):
         "kernel": platform.release(), "affinity": affin, "nice": nice, "controls": controls, "runs": runs,
         "method": {
             "cli_wall": "Process launch through CLI exit after publication, without parity checks.",
-            "completion": "Measured CLI exit and worker RSS receipt, including wrapper exit detection.",
+            "completion": "CLI and worker exit, including collection of the worker's final logs.",
             "solver": "Intervals between accepted state callbacks, excluding engine setup and teardown.",
             "observer": "Callback time excluding measured stream output, plus final diagnostics separately.",
             "archive": "Worker output pipeline with packing, metadata, compression and integrity checks. "
                        "Archive already includes the archive_inside_observer subtotal.",
-            "rss": "GNU time maximum RSS for the measured worker process, including fixed overhead.",
+            "rss": "Linux VmHWM read in the worker after publication, including fixed overhead.",
             "nominal_updates": "Grid cells times accepted time steps. The solver can reuse or skip faces, "
                                "and its parallel active path differs from the serial path. "
                                "Physical kernel visits are unmeasured.",

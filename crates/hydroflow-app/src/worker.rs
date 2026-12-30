@@ -136,8 +136,23 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
         let worker_time = worker_started.elapsed();
         eprintln!("hydroflow-output-nanos={}", output_time.as_nanos());
         eprintln!("hydroflow-worker-nanos={}", worker_time.as_nanos());
+        #[cfg(target_os = "linux")]
+        if let Some(rss) = worker_peak_rss_kib() {
+            eprintln!("hydroflow-worker-peak-rss-kib={rss}");
+        }
     }
     Ok(())
+}
+
+#[cfg(all(feature = "measure-output", target_os = "linux"))]
+fn worker_peak_rss_kib() -> Option<u64> {
+    let status = fs::read_to_string("/proc/self/status").ok()?;
+    let rss = status
+        .lines()
+        .find_map(|line| line.strip_prefix("VmHWM:"))?;
+    let mut fields = rss.split_whitespace();
+    let kib = fields.next()?.parse().ok()?;
+    (fields.next() == Some("kB") && fields.next().is_none()).then_some(kib)
 }
 
 struct Output<'a> {
