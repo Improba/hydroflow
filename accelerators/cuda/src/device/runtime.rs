@@ -15,6 +15,9 @@ mod driver;
 mod ffi;
 mod nvrtc;
 
+#[cfg(test)]
+mod tests;
+
 use driver::{Context, call};
 use ffi::{Address, Driver, Event, Function, Stream};
 
@@ -135,6 +138,8 @@ impl Runtime {
             let perimeter = alloc(api, layout.perimeter_rows * size_of::<Row>())?;
             let summary = alloc(api, layout.summary_rows * size_of::<Row>())?;
             let upload = pinned_rows(api, layout.perimeter_rows)?;
+            #[cfg(test)]
+            tests::fail_at(tests::Fault::PartialInitialization)?;
             let download = pinned_rows(api, layout.summary_rows)?;
             Ok(Resident {
                 stream,
@@ -188,6 +193,8 @@ impl Runtime {
             // SAFETY: This live stream belongs to the current context. Wait
             // even after a failed submission. A CUDA error disables further use.
             let completed = call!(api, cuStreamSynchronize(self.resident.stream));
+            #[cfg(test)]
+            tests::record_failed_step_sync(&submitted, &completed);
             submitted?;
             completed?;
 
@@ -338,6 +345,8 @@ impl Resident {
             cuMemcpyDtoHAsync_v2(self.download.cast(), self.summary, bytes, self.stream)
         )?;
         m.step_download_bytes = m.step_download_bytes.saturating_add(bytes as u64);
+        #[cfg(test)]
+        tests::fail_at(tests::Fault::DownloadSubmitted)?;
         call!(api, cuEventRecord(end_download, self.stream))
     }
 }

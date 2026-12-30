@@ -154,3 +154,28 @@ load_api!(Driver {
         Stream, *mut *mut c_void, *mut *mut c_void,
     ) -> c_int;
 });
+
+#[cfg(test)]
+mod tests {
+    use std::ptr::null;
+
+    use super::{Library, NonNull, RTLD_LOCAL, RTLD_NOW, dlopen};
+
+    #[test]
+    fn missing_library_names_the_requested_path() {
+        let name = c"/proc/self/hydroflow-test-absent-cuda.so";
+        let error = Library::open(name).err().expect("library must be absent");
+        assert!(error.starts_with("Cannot load /proc/self/hydroflow-test-absent-cuda.so:"));
+    }
+
+    #[test]
+    fn missing_symbol_names_the_requested_entry_point() {
+        // SAFETY: A null name asks dlopen for the process's global symbol scope.
+        let handle = unsafe { dlopen(null(), RTLD_NOW | RTLD_LOCAL) };
+        let library = Library(NonNull::new(handle).expect("open process symbols"));
+        let error = library
+            .symbol(c"hydroflow_absent_cuda_driver_test_symbol")
+            .unwrap_err();
+        assert!(error.starts_with("Cannot resolve hydroflow_absent_cuda_driver_test_symbol:"));
+    }
+}

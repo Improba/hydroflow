@@ -26,6 +26,10 @@ load_api!(Nvrtc {
 });
 
 pub(super) fn compile(arch: &str) -> Result<(CString, Value), String> {
+    compile_source(arch, include_str!("../../step.cu"))
+}
+
+fn compile_source(arch: &str, source: &str) -> Result<(CString, Value), String> {
     let api = Nvrtc::load(c"libnvrtc.so.12")?;
     let (mut major, mut minor) = (0, 0);
     // SAFETY: Both version outputs are writable.
@@ -36,7 +40,7 @@ pub(super) fn compile(arch: &str) -> Result<(CString, Value), String> {
         return Err(format!("Expected NVRTC 12, loaded NVRTC {major}.{minor}"));
     }
 
-    let source = CString::new(include_str!("../../step.cu")).map_err(|e| e.to_string())?;
+    let source = CString::new(source).map_err(|e| e.to_string())?;
     let mut raw = null_mut::<ProgramTag>();
     // SAFETY: The source and name are valid C strings. No headers are provided.
     api.check("nvrtcCreateProgram", unsafe {
@@ -137,5 +141,22 @@ impl Drop for Program<'_> {
     fn drop(&mut self) {
         // SAFETY: Destroy our program before releasing the NVRTC library.
         unsafe { (self.api.nvrtcDestroyProgram)(&mut self.raw) };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::compile_source;
+
+    #[test]
+    #[ignore = "requires NVRTC 12"]
+    fn rejected_source_returns_nvrtc_diagnostic() {
+        let error =
+            compile_source("compute_75", "#error hydroflow_invalid_cuda_source").unwrap_err();
+        assert!(error.contains("NVRTC_ERROR_COMPILATION"), "{error}");
+        assert!(error.contains("hydroflow_invalid_cuda_source"), "{error}");
+        let (ptx, _) = compile_source("compute_75", "extern \"C\" __global__ void advance() {}")
+            .expect("NVRTC can compile another program after the rejection");
+        assert!(ptx.to_string_lossy().contains(".entry advance("));
     }
 }

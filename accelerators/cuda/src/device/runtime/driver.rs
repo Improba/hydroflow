@@ -163,7 +163,9 @@ impl Drop for Context {
     fn drop(&mut self) {
         // SAFETY: All CUDA resource handles are private to this owner. Calls
         // have finished and destruction runs before releasing the driver.
-        unsafe { (self.api.cuCtxDestroy_v2)(self.raw) };
+        let _status = unsafe { (self.api.cuCtxDestroy_v2)(self.raw) };
+        #[cfg(test)]
+        super::tests::record_destruction(_status);
     }
 }
 
