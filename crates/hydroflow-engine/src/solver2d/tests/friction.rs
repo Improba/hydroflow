@@ -150,3 +150,86 @@ fn explicit_zero_and_absent_friction_match_bit_for_bit() {
     });
     assert_eq!(trace(&study), expected);
 }
+
+#[test]
+fn parallel_damping_matches_scaled_reference_across_exponents() {
+    use crate::solver2d::friction::{parallel_update, update};
+
+    let check = |cell: Cell, dt, g, n| {
+        let bits = |(x, y): (Real, Real)| [x.to_bits(), y.to_bits()];
+        assert_eq!(
+            bits(parallel_update(cell, dt, g, n)),
+            bits(update(cell, dt, g, n)),
+            "{cell:?} dt={dt} g={g} n={n}"
+        );
+    };
+    let lo = libm::scalbn(1.0, -96);
+    let hi = libm::scalbn(1.0, 96);
+    let tiny = Real::from_bits(1);
+    // Include both proof limits and the first out-of-range values. A
+    // secondary component can still be subnormal or signed zero anywhere.
+    for a in [
+        tiny,
+        lo.next_down(),
+        lo,
+        lo.next_up(),
+        hi.next_down(),
+        hi,
+        Real::MAX,
+    ] {
+        for h in [lo, 1.0, hi.next_down()] {
+            for q in [-0.0, 0.0, -tiny, 3.0 * tiny, Real::MIN_POSITIVE, -a] {
+                check(Cell { h, qx: a, qy: q }, a, a, a);
+                check(Cell { h, qx: q, qy: -a }, h, a, h);
+                check(
+                    Cell {
+                        h: a,
+                        qx: q,
+                        qy: -h,
+                    },
+                    0.25,
+                    9.81,
+                    a,
+                );
+            }
+        }
+        check(
+            Cell {
+                h: a,
+                qx: -0.0,
+                qy: 0.0,
+            },
+            1.0,
+            1.0,
+            0.25,
+        );
+        check(
+            Cell {
+                h: a,
+                qx: -0.0,
+                qy: a,
+            },
+            1.0,
+            1.0,
+            0.0,
+        );
+    }
+    // Vary all significands independently. Exercise normal and extreme
+    // secondary discharges and both signs of the reference scale exponent.
+    let mut seed = 0xbd71_5eff_9da9_473b_u64;
+    let mut sample = || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        let exponent = (seed >> 52) % 192 + 1023 - 96;
+        Real::from_bits((exponent << 52) | (seed & ((1 << 52) - 1)))
+    };
+    for _ in 0..32768 {
+        let cell = Cell {
+            h: sample(),
+            qx: sample(),
+            qy: -sample(),
+        };
+        check(cell, sample(), sample(), sample());
+    }
+}
