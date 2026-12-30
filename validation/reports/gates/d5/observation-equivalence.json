@@ -1,0 +1,71 @@
+{
+  "action": "compare",
+  "correct": true,
+  "verdict": "product_cuda_equivalent",
+  "samples": {
+    "qualification-cuda": {
+      "correct": true,
+      "wall_s": 72.55020054,
+      "within_budget": false,
+      "result_sha256": "aab2067cb69fbeda4a11f3cfbedbac9f65ac13256c2f7bbd59f6df8694918bad",
+      "manifest_sha256": "af622c2d43a54b871265108927e27def1a6edbecbf9ef166ea069f217bcf8c73",
+      "changes": {
+        "missing": [],
+        "unexpected": [],
+        "changed": []
+      }
+    },
+    "first-cuda": {
+      "correct": true,
+      "wall_s": 76.359933847,
+      "within_budget": false,
+      "result_sha256": "a0f9ec2607b1fd751aa8564d9e40e6ec585fc9267f0ac8be20acc020226bcf54",
+      "manifest_sha256": "4b428cad4869f5920651139fb895066fcfa71a380080c210c6af6510df264bb8",
+      "changes": {
+        "missing": [],
+        "unexpected": [],
+        "changed": []
+      }
+    },
+    "second-cuda": {
+      "correct": true,
+      "wall_s": 86.077542184,
+      "within_budget": false,
+      "result_sha256": "92ab695b8a7f4ae5c5aac0f6fbcdba0e4a3a8b0ffbeec996de00dfb97373f1f6",
+      "manifest_sha256": "85da9d447b8c156992432a54d121e3931cafe7e45fc0de17eaf376eb4ef6f94f",
+      "changes": {
+        "missing": [],
+        "unexpected": [],
+        "changed": []
+      }
+    }
+  },
+  "dense": {
+    "result_sha256": "e6af976efcf6ca0e6b0b43838478d70b8cf21e58b0980f71f54ff7227ff25130",
+    "manifest_sha256": "03c32580e32623875e5b87f83344ef0fa1790a3a163a8e976e5b17af30e9966e",
+    "protocol_sha256": "c5ace307e6b338544ae4b22e8e133ac0c9be7f14956ae19d94780b544b479eff",
+    "timed_cuda_wall_s": {
+      "first-cuda": 110.017582799,
+      "second-cuda": 124.216736787
+    },
+    "fastest_timed_cuda_wall_s": 110.017582799,
+    "inferred_dense_state_bytes": 233349120000
+  },
+  "corrupted_metadata_control": {
+    "changes": {
+      "missing": [],
+      "unexpected": [],
+      "changed": [
+        "metadata"
+      ]
+    },
+    "detected": true
+  },
+  "candidate_protocol_sha256": "5b922ab9da6576fc3ed66e9c45159f91ea8723f1ff3903b277fed6a447e29d6c",
+  "product_report_sha256": "e4638a0ba9ed2b1e9786b17351ee610d6d05eea7c87f38f229dba32729508426",
+  "paired_cpu_over_cuda": [
+    0.9688995388765217,
+    0.8887686986631956
+  ],
+  "cuda_faster_than_cpu_in_both_pairs": false
+}

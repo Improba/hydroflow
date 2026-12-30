@@ -1,0 +1,83 @@
+{
+  "status": "pass",
+  "request_sha256": "653a0cff1fe2daa9d2a98817101f96d50fa7d099ce0334691eab95555daf3caf",
+  "resolved_study_sha256": "fcf99c3ed082dc181fe7fa26aa282d7262527e078e6447b3aea252b7f31b9c02",
+  "binaries_sha256": {
+    "hydroflow": "901d9ada13eee4ffda32125cccf7c94516e8944e5c4630ed24397c11d39b4dd3",
+    "hydroflow-runner": "671cc6337a6868bc1cc81470e48d990bbd9e669d94443516c45c76fedb6db272",
+    "hydroflow-cuda-runner": "c12684e92ddfe65a92f294c044f4eff4e20f29ab07ad1feca7c73a5f4d7f3dff"
+  },
+  "engine": {
+    "version": "0.1.0",
+    "commit": "1c5d7f64a9817d02b3e9a84aebd9576425b21145",
+    "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+    "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H",
+    "threads": 6,
+    "precision": "f64",
+    "execution": {
+      "target": "cuda",
+      "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "build": {
+        "driver_api": 13000,
+        "nvrtc": "12.8",
+        "architecture": "compute_89",
+        "fmad": false,
+        "ftz": false,
+        "prec_div": true,
+        "prec_sqrt": true
+      }
+    }
+  },
+  "trigger": {
+    "event": {
+      "elapsed_s": 60,
+      "step": 60,
+      "total_steps": 180
+    },
+    "run_id": "run-18f61b39acf2242f-3cb0c0-0",
+    "signal": "SIGINT"
+  },
+  "interrupted_at_s": 60.70513055183735,
+  "checkpoint_sha256": "f9d902ed797980343d3c55703c81d9441b0c986204c2583136c6c711b0c9eec7",
+  "resume_refusals": {
+    "hidden_device": {
+      "exit_code": 1,
+      "diagnostic_fragment": "CUDA_ERROR_NO_DEVICE"
+    },
+    "different_build": {
+      "exit_code": 1,
+      "diagnostic_fragment": "resume requires the original engine build, machine and settings"
+    }
+  },
+  "resumed_run_id": "run-18f61b3adb1e4401-3cb0f2-0",
+  "uninterrupted_run_id": "run-18f61b3c6325bcec-3cb130-0",
+  "matching_field_artefacts": 16,
+  "maxima_sha256": "a368107f00083fd11ac3b381c3e8530a0164920e7c0f5310b05a5fe5df221cc8",
+  "series_sha256": "8aa0f6788ad69ac836a606d5d175dd49759fa0f1c9df24caf4b6fccad449a344",
+  "times_s": [
+    0.0,
+    60.0,
+    120.0,
+    180.0
+  ],
+  "diagnostics": {
+    "elapsed_s": 180.0,
+    "step_count": 4249,
+    "initial_volume_m3": 8029167.748864174,
+    "final_volume_m3": 8029167.748864176,
+    "inflow_m3": 0.0,
+    "outflow_m3": 0.0,
+    "backflow_m3": 0.0,
+    "residual_m3": 1.862645149230957e-09,
+    "volume_scale_m3": 8029167.748864176,
+    "relative_residual": 2.319848342307272e-16,
+    "max_abs_residual_m3": 1.862645149230957e-09,
+    "max_residual_step": 479,
+    "max_residual_scale_m3": 8029167.748864176,
+    "min_depth_m": 0.0,
+    "min_dt_s": 0.0023757939148651985,
+    "median_dt_s": 0.041721933793667176,
+    "affected_volume_fraction": 0.010657295060997267,
+    "max_affected_volume_fraction": 0.010661439196408691
+  }
+}

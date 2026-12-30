@@ -1,0 +1,471 @@
+{
+  "protocol_sha256": "5b922ab9da6576fc3ed66e9c45159f91ea8723f1ff3903b277fed6a447e29d6c",
+  "passed": true,
+  "samples": {
+    "qualification-cpu": {
+      "label": "qualification-cpu",
+      "target": "cpu",
+      "wall_s": 69.156117794,
+      "drained_s": 69.160607516,
+      "within_budget": false,
+      "metadata": {
+        "nx": 400,
+        "ny": 600,
+        "dx": 5.0,
+        "gravity": 9.81,
+        "dry_depth": 1e-06,
+        "steps": 30383,
+        "workers": 6,
+        "balance": {
+          "inflow_m3": 349574.9716861996,
+          "outflow_m3": 7153063.028784053,
+          "backflow_m3": 349574.9716861996,
+          "first_backflow_s": 567.9935931195396,
+          "first_approximate_outflow_s": 327.5707917351409
+        }
+      },
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "clock_exact": 0.0,
+          "nonfinite_cells": 0.0,
+          "negative_depth": 0.0,
+          "inactive_discharge": 0.0,
+          "h_mean": 0.0,
+          "h_maximum": 0.0,
+          "qx_mean": 0.0,
+          "qx_maximum": 0.0,
+          "qy_mean": 0.0,
+          "qy_maximum": 0.0,
+          "dry_mask_disagreement_depth": 0.0,
+          "volume_difference": 0.0,
+          "reference_balance_residual": 1.955777406692505e-08,
+          "candidate_balance_residual": 1.955777406692505e-08,
+          "inflow_m3": 0.0,
+          "outflow_m3": 0.0,
+          "backflow_m3": 0.0,
+          "first_backflow_s": 0.0,
+          "first_approximate_outflow_s": 0.0
+        }
+      },
+      "warnings": [
+        "Free outflow used approximate critical or subcritical extrapolation from t=3.275707917351409e2 s. Review the outlet prescription.",
+        "Free outflow admitted backflow from t=5.679935931195396e2 s. Review the outlet prescription and diagnostics.backflow_m3."
+      ],
+      "manifest_sha256": "ddff2050ea6d8a2b97d5bc54821fec214974cb2c6f357d8f433ebb7a2c49a3e1",
+      "resolved": "6c1a1f4f4714f4453a4e3d4ca3726e54852b100a8b10882e87611f1a89930506",
+      "resources": {
+        "cpu_threads": 6,
+        "field_bytes": 32426960
+      },
+      "raw_sha256": "494cf7f64ed231ab81c02098610b92f6e79878e5e3d89d344ab7e1a4839ef37b"
+    },
+    "qualification-cuda": {
+      "label": "qualification-cuda",
+      "target": "cuda",
+      "wall_s": 72.55020054,
+      "drained_s": 72.555606604,
+      "within_budget": false,
+      "metadata": {
+        "nx": 400,
+        "ny": 600,
+        "dx": 5.0,
+        "gravity": 9.81,
+        "dry_depth": 1e-06,
+        "steps": 30383,
+        "workers": 6,
+        "balance": {
+          "inflow_m3": 349574.97172464384,
+          "outflow_m3": 7153063.028871724,
+          "backflow_m3": 349574.97172464384,
+          "first_backflow_s": 567.993593119658,
+          "first_approximate_outflow_s": 327.5707917332477
+        }
+      },
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "clock_exact": 0.0,
+          "nonfinite_cells": 0.0,
+          "negative_depth": 0.0,
+          "inactive_discharge": 0.0,
+          "h_mean": 3.031644744608256e-09,
+          "h_maximum": 1.8761938007649803e-06,
+          "qx_mean": 2.7697119016982797e-08,
+          "qx_maximum": 1.2109968634987922e-05,
+          "qy_mean": 3.8850309115105686e-08,
+          "qy_maximum": 2.5673655869695722e-05,
+          "dry_mask_disagreement_depth": 0.0,
+          "volume_difference": 8.97339377363705e-11,
+          "reference_balance_residual": 1.955777406692505e-08,
+          "candidate_balance_residual": 2.2910535335540771e-07,
+          "inflow_m3": 3.844423918053508e-05,
+          "outflow_m3": 8.767098188400269e-05,
+          "backflow_m3": 3.844423918053508e-05,
+          "first_backflow_s": 1.184616849059239e-10,
+          "first_approximate_outflow_s": 1.8932269085780717e-09
+        }
+      },
+      "warnings": [
+        "Free outflow used approximate critical or subcritical extrapolation from t=3.275707917332477e2 s. Review the outlet prescription.",
+        "Free outflow admitted backflow from t=5.67993593119658e2 s. Review the outlet prescription and diagnostics.backflow_m3."
+      ],
+      "manifest_sha256": "af622c2d43a54b871265108927e27def1a6edbecbf9ef166ea069f217bcf8c73",
+      "resolved": "6c1a1f4f4714f4453a4e3d4ca3726e54852b100a8b10882e87611f1a89930506",
+      "resources": {
+        "cpu_threads": 6,
+        "field_bytes": 32427231
+      },
+      "raw_sha256": "aab2067cb69fbeda4a11f3cfbedbac9f65ac13256c2f7bbd59f6df8694918bad"
+    },
+    "first-cpu": {
+      "label": "first-cpu",
+      "target": "cpu",
+      "wall_s": 73.985104693,
+      "drained_s": 73.989327572,
+      "within_budget": false,
+      "metadata": {
+        "nx": 400,
+        "ny": 600,
+        "dx": 5.0,
+        "gravity": 9.81,
+        "dry_depth": 1e-06,
+        "steps": 30383,
+        "workers": 6,
+        "balance": {
+          "inflow_m3": 349574.9716861996,
+          "outflow_m3": 7153063.028784053,
+          "backflow_m3": 349574.9716861996,
+          "first_backflow_s": 567.9935931195396,
+          "first_approximate_outflow_s": 327.5707917351409
+        }
+      },
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "clock_exact": 0.0,
+          "nonfinite_cells": 0.0,
+          "negative_depth": 0.0,
+          "inactive_discharge": 0.0,
+          "h_mean": 0.0,
+          "h_maximum": 0.0,
+          "qx_mean": 0.0,
+          "qx_maximum": 0.0,
+          "qy_mean": 0.0,
+          "qy_maximum": 0.0,
+          "dry_mask_disagreement_depth": 0.0,
+          "volume_difference": 0.0,
+          "reference_balance_residual": 1.955777406692505e-08,
+          "candidate_balance_residual": 1.955777406692505e-08,
+          "inflow_m3": 0.0,
+          "outflow_m3": 0.0,
+          "backflow_m3": 0.0,
+          "first_backflow_s": 0.0,
+          "first_approximate_outflow_s": 0.0
+        }
+      },
+      "warnings": [
+        "Free outflow used approximate critical or subcritical extrapolation from t=3.275707917351409e2 s. Review the outlet prescription.",
+        "Free outflow admitted backflow from t=5.679935931195396e2 s. Review the outlet prescription and diagnostics.backflow_m3."
+      ],
+      "manifest_sha256": "46d6bf48b2e432d5ab80a18e641172a458567145f8e6679152ac15466497610f",
+      "resolved": "6c1a1f4f4714f4453a4e3d4ca3726e54852b100a8b10882e87611f1a89930506",
+      "resources": {
+        "cpu_threads": 6,
+        "field_bytes": 32426960
+      },
+      "raw_sha256": "1de79d878710abc4d185b435b77b0415cc92562aa84f145bd713abe8cc174303"
+    },
+    "first-cuda": {
+      "label": "first-cuda",
+      "target": "cuda",
+      "wall_s": 76.359933847,
+      "drained_s": 76.363051553,
+      "within_budget": false,
+      "metadata": {
+        "nx": 400,
+        "ny": 600,
+        "dx": 5.0,
+        "gravity": 9.81,
+        "dry_depth": 1e-06,
+        "steps": 30383,
+        "workers": 6,
+        "balance": {
+          "inflow_m3": 349574.97172464384,
+          "outflow_m3": 7153063.028871724,
+          "backflow_m3": 349574.97172464384,
+          "first_backflow_s": 567.993593119658,
+          "first_approximate_outflow_s": 327.5707917332477
+        }
+      },
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "clock_exact": 0.0,
+          "nonfinite_cells": 0.0,
+          "negative_depth": 0.0,
+          "inactive_discharge": 0.0,
+          "h_mean": 3.031644744608256e-09,
+          "h_maximum": 1.8761938007649803e-06,
+          "qx_mean": 2.7697119016982797e-08,
+          "qx_maximum": 1.2109968634987922e-05,
+          "qy_mean": 3.8850309115105686e-08,
+          "qy_maximum": 2.5673655869695722e-05,
+          "dry_mask_disagreement_depth": 0.0,
+          "volume_difference": 8.97339377363705e-11,
+          "reference_balance_residual": 1.955777406692505e-08,
+          "candidate_balance_residual": 2.2910535335540771e-07,
+          "inflow_m3": 3.844423918053508e-05,
+          "outflow_m3": 8.767098188400269e-05,
+          "backflow_m3": 3.844423918053508e-05,
+          "first_backflow_s": 1.184616849059239e-10,
+          "first_approximate_outflow_s": 1.8932269085780717e-09
+        }
+      },
+      "warnings": [
+        "Free outflow used approximate critical or subcritical extrapolation from t=3.275707917332477e2 s. Review the outlet prescription.",
+        "Free outflow admitted backflow from t=5.67993593119658e2 s. Review the outlet prescription and diagnostics.backflow_m3."
+      ],
+      "manifest_sha256": "4b428cad4869f5920651139fb895066fcfa71a380080c210c6af6510df264bb8",
+      "resolved": "6c1a1f4f4714f4453a4e3d4ca3726e54852b100a8b10882e87611f1a89930506",
+      "resources": {
+        "cpu_threads": 6,
+        "field_bytes": 32427231
+      },
+      "raw_sha256": "a0f9ec2607b1fd751aa8564d9e40e6ec585fc9267f0ac8be20acc020226bcf54"
+    },
+    "second-cuda": {
+      "label": "second-cuda",
+      "target": "cuda",
+      "wall_s": 86.077542184,
+      "drained_s": 86.08232272,
+      "within_budget": false,
+      "metadata": {
+        "nx": 400,
+        "ny": 600,
+        "dx": 5.0,
+        "gravity": 9.81,
+        "dry_depth": 1e-06,
+        "steps": 30383,
+        "workers": 6,
+        "balance": {
+          "inflow_m3": 349574.97172464384,
+          "outflow_m3": 7153063.028871724,
+          "backflow_m3": 349574.97172464384,
+          "first_backflow_s": 567.993593119658,
+          "first_approximate_outflow_s": 327.5707917332477
+        }
+      },
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "clock_exact": 0.0,
+          "nonfinite_cells": 0.0,
+          "negative_depth": 0.0,
+          "inactive_discharge": 0.0,
+          "h_mean": 3.031644744608256e-09,
+          "h_maximum": 1.8761938007649803e-06,
+          "qx_mean": 2.7697119016982797e-08,
+          "qx_maximum": 1.2109968634987922e-05,
+          "qy_mean": 3.8850309115105686e-08,
+          "qy_maximum": 2.5673655869695722e-05,
+          "dry_mask_disagreement_depth": 0.0,
+          "volume_difference": 8.97339377363705e-11,
+          "reference_balance_residual": 1.955777406692505e-08,
+          "candidate_balance_residual": 2.2910535335540771e-07,
+          "inflow_m3": 3.844423918053508e-05,
+          "outflow_m3": 8.767098188400269e-05,
+          "backflow_m3": 3.844423918053508e-05,
+          "first_backflow_s": 1.184616849059239e-10,
+          "first_approximate_outflow_s": 1.8932269085780717e-09
+        }
+      },
+      "warnings": [
+        "Free outflow used approximate critical or subcritical extrapolation from t=3.275707917332477e2 s. Review the outlet prescription.",
+        "Free outflow admitted backflow from t=5.67993593119658e2 s. Review the outlet prescription and diagnostics.backflow_m3."
+      ],
+      "manifest_sha256": "85da9d447b8c156992432a54d121e3931cafe7e45fc0de17eaf376eb4ef6f94f",
+      "resolved": "6c1a1f4f4714f4453a4e3d4ca3726e54852b100a8b10882e87611f1a89930506",
+      "resources": {
+        "cpu_threads": 6,
+        "field_bytes": 32427231
+      },
+      "raw_sha256": "92ab695b8a7f4ae5c5aac0f6fbcdba0e4a3a8b0ffbeec996de00dfb97373f1f6"
+    },
+    "second-cpu": {
+      "label": "second-cpu",
+      "target": "cpu",
+      "wall_s": 76.503025151,
+      "drained_s": 76.507938695,
+      "within_budget": false,
+      "metadata": {
+        "nx": 400,
+        "ny": 600,
+        "dx": 5.0,
+        "gravity": 9.81,
+        "dry_depth": 1e-06,
+        "steps": 30383,
+        "workers": 6,
+        "balance": {
+          "inflow_m3": 349574.9716861996,
+          "outflow_m3": 7153063.028784053,
+          "backflow_m3": 349574.9716861996,
+          "first_backflow_s": 567.9935931195396,
+          "first_approximate_outflow_s": 327.5707917351409
+        }
+      },
+      "agreement": {
+        "passed": true,
+        "failed": [],
+        "dry_mask_disagreements": 0,
+        "values": {
+          "clock_exact": 0.0,
+          "nonfinite_cells": 0.0,
+          "negative_depth": 0.0,
+          "inactive_discharge": 0.0,
+          "h_mean": 0.0,
+          "h_maximum": 0.0,
+          "qx_mean": 0.0,
+          "qx_maximum": 0.0,
+          "qy_mean": 0.0,
+          "qy_maximum": 0.0,
+          "dry_mask_disagreement_depth": 0.0,
+          "volume_difference": 0.0,
+          "reference_balance_residual": 1.955777406692505e-08,
+          "candidate_balance_residual": 1.955777406692505e-08,
+          "inflow_m3": 0.0,
+          "outflow_m3": 0.0,
+          "backflow_m3": 0.0,
+          "first_backflow_s": 0.0,
+          "first_approximate_outflow_s": 0.0
+        }
+      },
+      "warnings": [
+        "Free outflow used approximate critical or subcritical extrapolation from t=3.275707917351409e2 s. Review the outlet prescription.",
+        "Free outflow admitted backflow from t=5.679935931195396e2 s. Review the outlet prescription and diagnostics.backflow_m3."
+      ],
+      "manifest_sha256": "5f87a3bc234e5a539f3cbe9d98787ac61689dfdd1d25f2fac026c8795f4e722d",
+      "resolved": "6c1a1f4f4714f4453a4e3d4ca3726e54852b100a8b10882e87611f1a89930506",
+      "resources": {
+        "cpu_threads": 6,
+        "field_bytes": 32426960
+      },
+      "raw_sha256": "c345c37cd70c1efde1327ca89facde1de1fce48854fcce5ada7af78808d7b7ee"
+    }
+  },
+  "paired_cpu_over_cuda": [
+    0.9688995388765217,
+    0.8887686986631956
+  ],
+  "raw_sha256": "e4638a0ba9ed2b1e9786b17351ee610d6d05eea7c87f38f229dba32729508426",
+  "protocol": {
+    "commit": "1c5d7f64a9817d02b3e9a84aebd9576425b21145",
+    "host": {
+      "kernel": "7.0.0-44-generic",
+      "arch": "x86_64",
+      "affinity": [
+        0,
+        1,
+        3,
+        6,
+        8,
+        10
+      ],
+      "nice": 10
+    },
+    "binaries": {
+      "hydroflow": "901d9ada13eee4ffda32125cccf7c94516e8944e5c4630ed24397c11d39b4dd3",
+      "hydroflow-runner": "671cc6337a6868bc1cc81470e48d990bbd9e669d94443516c45c76fedb6db272",
+      "hydroflow-cuda-runner": "c12684e92ddfe65a92f294c044f4eff4e20f29ab07ad1feca7c73a5f4d7f3dff"
+    },
+    "source": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8",
+    "request": "f1fd4c728a91b26f6456f0c04356fd9aa9afe1ce9fac49ee704c5bf72cb16587",
+    "resolved": "6c1a1f4f4714f4453a4e3d4ca3726e54852b100a8b10882e87611f1a89930506",
+    "reference": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+    "order": [
+      "qualification-cpu",
+      "qualification-cuda",
+      "first-cpu",
+      "first-cuda",
+      "second-cuda",
+      "second-cpu"
+    ],
+    "timeout_s": 1800,
+    "budget_s": 60,
+    "prepared_ns": 1798655034052655722
+  },
+  "engines": {
+    "cpu": {
+      "version": "0.1.0",
+      "commit": "1c5d7f64a9817d02b3e9a84aebd9576425b21145",
+      "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+      "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H",
+      "threads": 6,
+      "precision": "f64"
+    },
+    "cuda": {
+      "version": "0.1.0",
+      "commit": "1c5d7f64a9817d02b3e9a84aebd9576425b21145",
+      "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+      "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H",
+      "threads": 6,
+      "precision": "f64",
+      "execution": {
+        "target": "cuda",
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "build": {
+          "driver_api": 13000,
+          "nvrtc": "12.8",
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "prec_div": true,
+          "prec_sqrt": true
+        }
+      }
+    }
+  },
+  "times_s": [
+    0,
+    60,
+    120,
+    180,
+    240,
+    300,
+    360,
+    420,
+    480,
+    540,
+    600,
+    660,
+    720,
+    780,
+    840,
+    900,
+    960,
+    1020,
+    1080,
+    1140,
+    1200,
+    1260,
+    1320,
+    1380,
+    1440,
+    1500,
+    1560,
+    1620,
+    1680,
+    1740,
+    1800
+  ]
+}

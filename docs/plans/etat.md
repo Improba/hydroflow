@@ -36,7 +36,7 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 | D5-3 | [Bounded GPU trial](../../validation/reports/gates/d5/trial-protocol.md) and architecture decision | D5-2 | complete | [#91](https://github.com/Improba/hydroflow/pull/91), [CUDA candidate only](../../validation/reports/gates/d5/transport.md) |
 | D5-4 | [Reversible opt-in backend](../../validation/reports/gates/d5/resident-protocol.md) | D5-3 and Q12 disposition | complete | [#93](https://github.com/Improba/hydroflow/pull/93), [direct CUDA results](../../validation/reports/gates/d5/driver.md), CLI and API pending |
 | D5-5 | [CLI and API execution target](../../validation/reports/gates/d5/execution-protocol.md) | D5-4 | complete | [#95](https://github.com/Improba/hydroflow/pull/95), [agreement and slowdown](../../validation/reports/gates/d5/execution.md) |
-| D5 observation | [Lossless transfer trial](../../validation/reports/gates/d5/observation-protocol.md) | D5-5 product slowdown | in progress | `feat/lot/observation-transfer` |
+| D5 observation | [Lossless transfer trial](../../validation/reports/gates/d5/observation-protocol.md) | D5-5 product slowdown | complete | [#97](https://github.com/Improba/hydroflow/pull/97), [CPU wins both product pairs](../../validation/reports/gates/d5/observation.md) |
 | D5-6 | Conditional distributed trial | D5-1 node capacity evidence | pending | |
 
 ## Unified physics research

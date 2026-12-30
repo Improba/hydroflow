@@ -64,9 +64,11 @@ the `runner` feature and links the application observer into the separate
 binary. CLI and HTTP launches default to CPU. A CUDA request probes the
 installed companion before queueing. The worker checks its opened device
 and build again before stepping. Resume follows the parent target.
-Both paths keep the full observation history for maxima, warnings,
-interruption and checkpoint publication. This requires a host transfer
-at every accepted CUDA step even between saved frames.
+Both paths feed every accepted state to the observer for maxima,
+warnings, interruption and checkpoint publication. The CUDA companion
+[transfers indexed rows](../../validation/reports/gates/d5/observation.md)
+and reconstructs the complete state on the host. A step that only
+advances the dry clock can reuse the previous observed fields.
 
 The pinned crates.io package `rayon-core` 1.13.0 uses `links` for a
 single scheduler version. Its reviewed build script emits only a rebuild
