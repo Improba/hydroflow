@@ -35,7 +35,7 @@ def _difference(n, periodic):
     return sparse.csr_matrix((slopes[internal], (cells[internal], faces[internal] - 1)), shape=(n, n - 1))
 
 
-def _update(maxima, locations, key, values, steps, points):
+def _update(maxima, locations, key, values, steps, points, tests=None):
     """Track an absolute maximum and the global coordinates of its sample."""
     if maxima[key] is None or values.size == 0:
         return
@@ -46,6 +46,8 @@ def _update(maxima, locations, key, values, steps, points):
     if not np.isfinite(value) or value > maxima[key] or locations[key] is None:
         maxima[key] = value if np.isfinite(value) else None
         locations[key] = [int(steps[sample[0]]), int(points[sample[1]]), *map(int, sample[2:])]
+        if tests is not None:
+            locations[key].append(int(tests[sample[1]]))
 
 
 class Checker:
@@ -72,6 +74,14 @@ class Checker:
                             for cell in self.mixed_cells}
         self.edge_indices = {cell: dict.fromkeys(values) for cell, values in self.edge_maxima.items()}
 
+        self.adjacent = {
+            cell: np.flatnonzero((self.left_cells == cell) | (self.right_cells == cell))
+            for cell in self.edge_maxima
+        }
+        self.face_maxima = {int(i): {"horizontal_force": 0.0}
+                            for indices in self.adjacent.values() for i in indices}
+        self.face_indices = {i: {"horizontal_force": None} for i in self.face_maxima}
+
         nodes, weights = np.polynomial.legendre.leggauss(8)
         y, self.weights = (nodes + 1) / 2, weights / 2
         self.monomial = y[None, :] ** POWERS[:, None]
@@ -85,6 +95,7 @@ class Checker:
         self.factor = splu(self.mass.tocsc())
         packed_modes = np.flatnonzero(self.modes.ravel()) % 3
         self.higher_dofs = np.flatnonzero(packed_modes)
+        self.test_indices = packed_modes[self.higher_dofs]
         offsets = np.r_[0, np.cumsum(self.mode_counts)[:-1]]
         self.base_dofs = np.repeat(offsets, self.mode_counts)[self.higher_dofs]
         self.higher_faces = np.repeat(self.faces, self.mode_counts)[self.higher_dofs]
@@ -127,8 +138,9 @@ class Checker:
         stationarity = derivative[:, self.higher_dofs] - derivative[:, self.base_dofs]
         if first_step == 0:
             _update(self.maxima, self.worst_indices, "launch_stationarity", stationarity[:1],
-                    steps[:1], self.higher_faces)
-        _update(self.maxima, self.worst_indices, "saved_stationarity", stationarity, steps, self.higher_faces)
+                    steps[:1], self.higher_faces, self.test_indices)
+        _update(self.maxima, self.worst_indices, "saved_stationarity", stationarity,
+                steps, self.higher_faces, self.test_indices)
 
     def check(self, block):
         """Consume a structurally validated block, accumulating numerical failures."""
@@ -158,10 +170,13 @@ class Checker:
         horizontal[:, ~self.modes] = 0.0
         _update(self.maxima, self.worst_indices, "horizontal_force", horizontal, steps, self.faces)
         for cell, maxima in self.edge_maxima.items():
-            faces = np.flatnonzero((self.left_cells == cell) | (self.right_cells == cell))
+            faces = self.adjacent[cell]
             _update(maxima, self.edge_indices[cell], "horizontal_force", horizontal[:, faces, :],
                     steps, self.faces[faces])
 
+        for i, maxima in self.face_maxima.items():
+            _update(maxima, self.face_indices[i], "horizontal_force", horizontal[:, i:i + 1, :],
+                    steps, self.faces[i:i + 1])
         self._verify_saved(first_step, eta, psi, bed)
 
     def report(self):
@@ -173,5 +188,10 @@ class Checker:
             "passed": passed, "limit": LIMIT, "blocks": self.blocks, "steps": self.steps, "saves": self.saves,
             "maxima": self.maxima.copy(), "worst_indices": self.worst_indices.copy(),
             "transitions": [{"mixed_cell": cell, "maxima": self.edge_maxima[cell].copy(),
-                             "worst_indices": self.edge_indices[cell].copy()} for cell in self.edge_maxima],
+                             "worst_indices": self.edge_indices[cell].copy(),
+                             "test_faces": [
+                                 {"face": int(self.faces[i]), "maxima": self.face_maxima[i].copy(),
+                                  "worst_indices": self.face_indices[i].copy()}
+                                 for i in self.adjacent[cell]
+                             ]} for cell in self.edge_maxima],
         }

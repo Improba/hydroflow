@@ -63,6 +63,15 @@ declaration order. Both contained the same six failures. Comparing
 sorted pairs of passage and gate names fixed the bookkeeping before
 any mixed packet ran. No scores, limits or layouts changed.
 
+Independent review reproduced the first report at `0e156a6` and found
+two missing details. The checker originally kept only the larger force
+residual across the two faces of each transition and omitted the test
+index on stationarity. The final replay keeps the two individual face
+records as well. A third entry in a force index identifies the test
+`y`, `y³` or `y⁵` by 0, 1 or 2. In a stationarity index, 1 and 2 identify
+`y³ − y` and `y⁵ − y`. The control manifest records the updated checker
+digest. The physical checks, controls and thresholds are unchanged.
+
 Run the [driver](../../scripts/research/measure_region.py) from the
 repository root with Python 3.12.3, NumPy 2.6.0 and SciPy 1.18.1.
 Use a new archive directory. A failed signal is evidence. A failed
