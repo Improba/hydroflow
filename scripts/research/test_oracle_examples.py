@@ -8,7 +8,10 @@ import unittest
 
 import numpy as np
 
-from scripts.research import oracle_examples as examples
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import oracle_examples as examples
 
 
 class ExampleFrames(unittest.TestCase):
