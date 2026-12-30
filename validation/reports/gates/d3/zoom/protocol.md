@@ -256,3 +256,15 @@ Otherwise retain a negative or unresolved Q7 decision. Archive commands,
 source and input digests, raw verdicts, series, ledgers or lossless
 regeneration instructions and costs here before retiring trial builds
 and fields. Obtain independent review of the decision.
+
+## Review before implementation
+
+An independent reviewer (GPT-6.2-Astra, fresh context, V4) withheld
+approval at `814849d`. The two placements had different volume requests
+from the uniform comparator. At `eecb8c0` the reviewer verified both
+sections in every request, separate sides at the transfer and the
+reflected front timing control. The predicted arrivals were 31.218 s
+at 128 m and 18.731 s at 160 m. The reviewer approved the trial on D1
+`e29862f` before implementation. This approval concerns the protocol only.
+The approved file before this note has SHA-256
+`f3b939d10d10226e2d67f022393236a3b7b47d53560ca9078bc7ccc2a8b29185`.
