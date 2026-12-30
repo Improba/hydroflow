@@ -85,10 +85,10 @@ def bridge(fixture, run):
     return max(depths)
 
 
-def validate_run(run, pin_record, quality, fresh):
+def validate_run(run, pin_record, quality, fresh, *, state="completed"):
     require(type(run["schema_version"]) is int and run["schema_version"] == 1
             and type(run["study_schema"]) is int and run["study_schema"] == 1, "unsupported record")
-    require(run["state"] == "completed" and run["quality"] == quality
+    require(run["state"] == state and run["quality"] == quality
             and run["inventory_verified"] is True and run["id"], "inadmissible archive")
     require({"terrain", "bed", "conditions", "settings"} <= run["inputs"].keys(), "missing input")
     current = pin(run)
@@ -114,9 +114,19 @@ def _derive(mission, fixture, state, preparing):
     expected = {}
     for label in required:
         run = runs[label]
-        quality = "failed" if kind == "quality" else "passed"
         fresh = not preparing and kind in ("reference", "recovery")
-        validate_run(run, fixture["pins"][label], quality, fresh)
+        if kind == "quality" and fixture.get("synthetic") is False:
+            # A finalized archive can record a solver failure. Keep the actual
+            # application status and distinguish this case from any other error.
+            validate_run(run, fixture["pins"][label], "unconverged", fresh, state="failed")
+            require(run["raw_state"] == "failed" and run["raw_quality"] == "unconverged"
+                    and type(run["step_count"]) is int and type(run["step_limit"]) is int
+                    and run["step_count"] == run["step_limit"] == 100_000
+                    and run["failed_check"] == "accepted_step_limit",
+                    "missing evidence of an exhausted hydraulic step budget")
+        else:
+            quality = "failed" if kind == "quality" else "passed"
+            validate_run(run, fixture["pins"][label], quality, fresh)
     if checks.get("original_unchanged"):
         require(isinstance(state["original_study"], dict) and state["original_study"]
                 and digest(state["original_study"]) == fixture["original_document_digest"],

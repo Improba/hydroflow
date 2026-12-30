@@ -142,6 +142,33 @@ class ScoreTests(unittest.TestCase):
         a["answers"][0] = 0
         self.assertFalse(score(task, a, f, state)["success"])
 
+    def test_terminal_unconverged_archive_is_only_eligible_for_the_quality_task(self):
+        task = mission("review-quality")
+        fixture = self.fixture
+        fixture.update(synthetic=False, failed_check="accepted_step_limit")
+        state = fixture["reference"]
+        state["events"] = ["run_opened", "quality_viewed"]
+        original = state["runs"]["original"]
+        original.update(state="failed", quality="unconverged", raw_state="failed",
+                        raw_quality="unconverged", step_count=100_000, step_limit=100_000,
+                        failed_check="accepted_step_limit")
+        attempt = submit(task, [False, "accepted_step_limit"])
+        self.assertTrue(score(task, attempt, fixture, state)["success"])
+        with self.assertRaises(ValueError):
+            preflight(mission("bridge-peak"), fixture)
+        for key, bad in [
+            ("state", "completed"), ("raw_state", "cancelled"), ("quality", "failed"),
+            ("raw_quality", "partial"), ("step_count", 99_999), ("step_limit", 100_001),
+            ("step_count", 100_000.0), ("failed_check", "unrelated"), ("inventory_verified", False),
+        ]:
+            altered = deepcopy(state)
+            altered["runs"]["original"][key] = bad
+            with self.subTest(key=key):
+                self.assertFalse(score(task, attempt, fixture, altered)["success"])
+        fixture["failed_check"] = original["failed_check"] = "unrelated"
+        with self.assertRaises(ValueError):
+            preflight(task, fixture)
+
     def test_recovery_requires_all_events(self):
         f = self.fixture
         task = mission("recover-terrain")
