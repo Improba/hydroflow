@@ -169,62 +169,130 @@ fn json_array<const N: usize>(values: Option<[f64; N]>) -> String {
     values.map_or_else(|| "null".into(), |array| format!("{array:?}"))
 }
 
+struct Crossing {
+    faces: [usize; 3],
+    orders: [usize; 3],
+    incident_faces: [usize; 2],
+    incident_side: &'static str,
+    incident_leg: &'static str,
+    orientation: f64,
+}
+
+impl Crossing {
+    fn new(orders: &[usize], incident_faces: [usize; 2]) -> Self {
+        let [source, target] = incident_faces;
+        assert_eq!(source.abs_diff(target), 1);
+        let (fine, coarse, incident_leg) = match [orders[source], orders[target]] {
+            [4, 2] => (source, target, "restrict"),
+            [2, 4] => (target, source, "reenter"),
+            _ => panic!("sentinel requires two different native orders across the edge"),
+        };
+        let faces = [fine, coarse, fine];
+        let (incident_side, orientation) = if source < target {
+            ("west", 1.0)
+        } else {
+            ("east", -1.0)
+        };
+        Self {
+            faces,
+            orders: faces.map(|face| orders[face]),
+            incident_faces,
+            incident_side,
+            incident_leg,
+            orientation,
+        }
+    }
+
+    fn leave(&self, before: Option<Profile>, moment: Option<f64>) -> TransferRecord {
+        assert_eq!(self.orders[..2], [4, 2]);
+        match before.zip(moment) {
+            Some((fine, moment)) => TransferRecord::Signed {
+                coarse: restrict(fine),
+                moment,
+            },
+            None => TransferRecord::Magnitude(0.5),
+        }
+    }
+
+    fn reenter(&self, bytes: &[u8]) -> Option<(f64, [f64; 2], Profile)> {
+        assert_eq!(self.orders[1..], [2, 4]);
+        TransferRecord::from_bytes(bytes)
+            .expect("complete transfer record")
+            .reenter()
+    }
+}
+
+fn report_crossing(
+    json: &mut String,
+    layout: &str,
+    edge: &str,
+    direction: &str,
+    crossing: &Crossing,
+    shear: Option<f64>,
+) {
+    let source_moment = shear.map(|s| s / 12.0);
+    let before = source_moment.map(signed_profile);
+    let bytes = crossing.leave(before, source_moment).to_bytes();
+    let recovered = crossing.reenter(&bytes);
+    let serialized_moment = recovered.map(|(moment, _, _)| moment);
+    let moment = recovered.map(|(_, _, fine)| {
+        let layers = layer_means(fine);
+        (layers[3] - layers[0]) / (0.75 * 12.0)
+    });
+    let refused = check_shear(serialized_moment.map(|m| 12.0 * m)).is_err();
+    let prediction = recovered
+        .filter(|_| !refused)
+        .map(|(_, _, fine)| zero_shear_mode(fine, crossing.orientation));
+    let executed_path = if recovered.is_some() {
+        r#"["restrict","serialize","deserialize","reenter"]"#
+    } else {
+        r#"["missing_profile","serialize_magnitude","deserialize_magnitude","refuse_reentry"]"#
+    };
+    if json.len() > 1 {
+        json.push(',');
+    }
+    write!(
+        json,
+        concat!(
+            r#"{{"layout":"{}","edge":"{}","direction":"{}","s":{},"#,
+            r#""moment":{},"refused":{},"omega":{},"bed_gain":{},"#,
+            r#""before":{},"coarse":{},"after":{},"serialized_moment":{},"#,
+            r#""transfer":{{"face_indices":{:?},"native_orders":{:?},"incident_faces":{:?},"#,
+            r#""incident_side":"{}","incident_leg":"{}","serialized_bytes":{:?},"executed_path":{}}}}}"#
+        ),
+        layout,
+        edge,
+        direction,
+        json_number(shear),
+        json_number(moment),
+        refused,
+        json_number(prediction.map(|(omega, _)| omega)),
+        json_number(prediction.map(|(_, gain)| gain)),
+        json_array(before.map(layer_means)),
+        json_array(recovered.map(|(_, coarse, _)| layer_means(coarse))),
+        json_array(recovered.map(|(_, _, fine)| layer_means(fine))),
+        json_number(serialized_moment),
+        crossing.faces,
+        crossing.orders,
+        crossing.incident_faces,
+        crossing.incident_side,
+        crossing.incident_leg,
+        bytes,
+        executed_path,
+    )
+    .expect("format into string");
+}
+
 pub fn sign_report() -> String {
     let mut json = String::from("[");
     for layout in ["first", "second"] {
+        let orders = crate::propagation::orders(layout, 1024).expect("fixed layout");
         let [west, east] = patch_edges(layout).expect("fixed placement");
-        let edges = [(west, "west"), (east, "east")];
-        for (direction, [entry, exit]) in [("out", edges), ("back", [edges[1], edges[0]])] {
-            let orientation = if entry.0 < exit.0 { 1.0 } else { -1.0 };
-            for shear in [Some(-0.5), Some(0.5), None, Some(0.0)] {
-                let before = shear.map(|s| signed_profile(s / 12.0));
-                let outgoing = match (shear, before) {
-                    (Some(s), Some(fine)) => TransferRecord::Signed {
-                        coarse: restrict(fine),
-                        moment: s / 12.0,
-                    },
-                    _ => TransferRecord::Magnitude(0.5),
-                };
-                // Coarsen at the exit and recover the same record on re-entry.
-                let bytes = outgoing.to_bytes();
-                let incoming =
-                    TransferRecord::from_bytes(&bytes).expect("complete transfer record");
-                let recovered = incoming.reenter();
-                let serialized_moment = recovered.map(|(moment, _, _)| moment);
-                let recovered_shear = recovered.map(|(_, _, fine)| {
-                    let layers = layer_means(fine);
-                    (layers[3] - layers[0]) / 0.75
-                });
-                let moment = recovered_shear.map(|s| s / 12.0);
-                let refused = check_shear(serialized_moment.map(|m| 12.0 * m)).is_err();
-                let prediction = recovered
-                    .filter(|_| !refused)
-                    .map(|(_, _, fine)| zero_shear_mode(fine, orientation));
-                for (_, edge) in [exit, entry] {
-                    if json.len() > 1 {
-                        json.push(',');
-                    }
-                    write!(
-                        json,
-                        concat!(
-                            "{{\"layout\":\"{}\",\"edge\":\"{}\",\"direction\":\"{}\",\"s\":{},",
-                            "\"moment\":{},\"refused\":{},\"omega\":{},\"bed_gain\":{},",
-                            "\"before\":{},\"coarse\":{},\"after\":{},\"serialized_moment\":{}}}"
-                        ),
-                        layout,
-                        edge,
-                        direction,
-                        json_number(shear),
-                        json_number(moment),
-                        refused,
-                        json_number(prediction.map(|(omega, _)| omega)),
-                        json_number(prediction.map(|(_, gain)| gain)),
-                        json_array(before.map(layer_means)),
-                        json_array(recovered.map(|(_, coarse, _)| layer_means(coarse))),
-                        json_array(recovered.map(|(_, _, fine)| layer_means(fine))),
-                        json_number(serialized_moment)
-                    )
-                    .expect("format into string");
+        for (edge, [left, right]) in [("west", [west, west + 1]), ("east", [east - 1, east])] {
+            for (direction, incident_faces) in [("out", [left, right]), ("back", [right, left])] {
+                let crossing = Crossing::new(&orders, incident_faces);
+                for shear in [Some(-0.5), Some(0.5), None, Some(0.0)] {
+                    report_crossing(&mut json, layout, edge, direction, &crossing, shear);
                 }
             }
         }

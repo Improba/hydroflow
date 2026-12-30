@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import platform
 import statistics
+import struct
 import subprocess
 import sys
 import time
@@ -36,6 +37,29 @@ def revision(pin):
     patch_build.verify()
 
 
+def crossing(row):
+    """Check execution provenance separately from the frozen physical tolerances."""
+    west, east = {'first': (416, 736), 'second': (480, 800)}[row['layout']]
+    fine, coarse = (west + 1, west) if row['edge'] == 'west' else (east - 1, east)
+    out = row['direction'] == 'out'
+    incident = sorted([fine, coarse], reverse=not out)
+    evidence = row['transfer']
+    s = row['s']
+    if s is None:
+        expected = (0.5,)
+        path = ['missing_profile', 'serialize_magnitude', 'deserialize_magnitude', 'refuse_reentry']
+    else:
+        expected = (-s / 8, 0.0, s / 12)
+        path = ['restrict', 'serialize', 'deserialize', 'reenter']
+    return (evidence['face_indices'] == [fine, coarse, fine]
+            and evidence['native_orders'] == [4, 2, 4]
+            and evidence['incident_faces'] == incident
+            and evidence['incident_side'] == ('west' if out else 'east')
+            and evidence['incident_leg'] == ('restrict' if incident[0] == fine else 'reenter')
+            and evidence['executed_path'] == path
+            and struct.unpack('<' + 'd' * len(expected), bytes(evidence['serialized_bytes'])) == expected)
+
+
 def controls(exe, folder):
     result = {}
     frozen = json.loads((ROOT / patch_build.CONTROL).read_bytes())
@@ -47,6 +71,7 @@ def controls(exe, folder):
             result[name] = d1_oracle.compare(target, sample)
         else:
             result[name] = patch_sign.score(sample)
+            result['edge_provenance'] = [crossing(row) for row in sample]
     refusals = []
     for value in ('unknown', '0.5', '-0.5'):
         path = folder / ('refusal-' + value)
@@ -57,7 +82,7 @@ def controls(exe, folder):
                          and not proc.stdout and not any(path.iterdir())})
     result['refusals'] = refusals
     result['passed'] = (result['disabled']['passed'] and result['transfers']['passed']
-                        and all(r['passed'] for r in refusals))
+                        and all(result['edge_provenance']) and all(r['passed'] for r in refusals))
     return result
 
 

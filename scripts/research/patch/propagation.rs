@@ -72,7 +72,7 @@ pub fn run(geometry: &str, layout: &str, path: &Path, shear: Option<f64>) -> io:
     )
 }
 
-fn orders(layout: &str, n: usize) -> io::Result<Vec<usize>> {
+pub(crate) fn orders(layout: &str, n: usize) -> io::Result<Vec<usize>> {
     match layout {
         "two" => Ok(vec![2; n + 1]),
         "four" => Ok(vec![4; n + 1]),

@@ -49,3 +49,12 @@ fn report_runs() {
     assert_eq!(report.matches("\"refused\":true").count(), 24);
     assert_eq!(report.matches("\"refused\":false").count(), 8);
 }
+
+#[test]
+#[should_panic(expected = "sentinel requires two different native orders across the edge")]
+fn crossing_rejects_the_wrong_side_of_a_patch_edge() {
+    let orders = crate::propagation::orders("first", 1024).unwrap();
+    let [west, _] = super::patch_edges("first").unwrap();
+    // The two faces outside this edge both have order two.
+    super::Crossing::new(&orders, [west - 1, west]);
+}
