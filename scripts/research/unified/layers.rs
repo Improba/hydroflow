@@ -32,6 +32,8 @@ pub struct Layers {
     pub u: Vec<Col>,
     pub w: Vec<Col>,
     pub level: Vec<usize>,
+    /// Limit the slopes. Off only as a diagnostic on smooth waves.
+    pub limit: bool,
     /// Pressure unknowns per face: 0, 1 or `fine`.
     face: Vec<usize>,
     wide: Vec<bool>,
@@ -108,6 +110,7 @@ impl Layers {
             h,
             b,
             level,
+            limit: true,
             face,
         };
         for c in 0..n {
@@ -191,6 +194,7 @@ impl Layers {
                 v[i][1][l] = self.w[c][k] * ih;
             }
         }
+        let slope = |x: f64, y: f64| if self.limit { mm(x, y) } else { 0.5 * (x + y) };
         for (g, i) in [(0, 1), (n + 1, n)] {
             a[g] = a[i];
             v[g] = v[i];
@@ -201,9 +205,9 @@ impl Layers {
                 continue;
             }
             for k in 0..2 {
-                sa[i][k] = mm(a[i][k] - a[i - 1][k], a[i + 1][k] - a[i][k]);
+                sa[i][k] = slope(a[i][k] - a[i - 1][k], a[i + 1][k] - a[i][k]);
                 for l in 0..width(i) {
-                    sv[i][k][l] = mm(v[i][k][l] - v[i - 1][k][l], v[i + 1][k][l] - v[i][k][l]);
+                    sv[i][k][l] = slope(v[i][k][l] - v[i - 1][k][l], v[i + 1][k][l] - v[i][k][l]);
                 }
             }
         }

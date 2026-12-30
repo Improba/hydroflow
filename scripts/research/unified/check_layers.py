@@ -16,6 +16,8 @@ Usage: check_layers.py formula                      checks the dispersion formul
        check_layers.py disp KH LEVEL RUN.csv
        check_layers.py same A.csv B.csv
        check_layers.py phase MEASURED.csv NAME=RUN.csv ...
+       check_layers.py shift MEASURED.csv NAME=RUN.csv ...
+       check_layers.py soliton RUN.csv
        check_layers.py reflect T UNIFORM.csv MIXED.csv
 """
 import sys
@@ -86,7 +88,24 @@ def disp(kh, level, path):
         m1, m2 = lo + 0.382 * (hi - lo), lo + 0.618 * (hi - lo)
         lo, hi = (lo, m2) if miss(m1) < miss(m2) else (m1, hi)
     airy = np.sqrt(kh * np.tanh(kh)) * unit
-    print(f"kh {kh} level {level}: omega/formula - 1 = {lo / w - 1:+.2e}, omega/Airy - 1 = {lo / airy - 1:+.4f}")
+    print(f"kh {kh} level {level}: omega/formula - 1 = {lo / w - 1:+.2e},",
+          f"omega/Airy - 1 = {lo / airy - 1:+.4f}")
+
+
+def soliton(path):
+    """Crest speed between the probes against the third-order solution of Euler (Fenton 1972)."""
+    a = np.loadtxt(path, delimiter=",")
+    t, top = [], []
+    for i in range(1, a.shape[1]):
+        j = a[:, i].argmax()
+        c = np.polyfit(a[j - 3:j + 4, 0] - a[j, 0], a[j - 3:j + 4, i], 2)
+        t.append(a[j, 0] - c[1] / 2 / c[0])
+        top.append((c[2] - c[1] ** 2 / 4 / c[0]) / 10)
+    speed = 400 / np.diff(t) / np.sqrt(G * 10)
+    e = (np.array(top)[1:] + np.array(top)[:-1]) / 2
+    exact = 1 + e / 2 - 3 * e**2 / 20 + 3 * e**3 / 56
+    print(f"{path}: H/h", e.round(4), " speed/sqrt(gh)", speed.round(4),
+          " minus Euler", (speed - exact).round(4))
 
 
 def same(a, b):
@@ -121,6 +140,21 @@ def phase(measured, runs):
                   " ".join(f"{v:7.1f}" for v in deg[:, n]))
 
 
+def shift(measured, runs):
+    """Diagnostic, not a score: error left at each gauge after its own best time shift."""
+    t, m = check_flume.window(measured, 70.0)
+    ref, period = shifted(t, m), check_flume.T
+    for arg in runs:
+        name, path = arg.split("=")
+        z = shifted(*check_flume.window(path, 100.0))
+        lag = np.linspace(-0.5, 0.5, 2001)
+        turn = np.exp(1j * 2 * np.pi / period * np.outer(lag, np.arange(1, 4)))
+        size = np.sqrt((abs(ref) ** 2).sum(1))
+        e = [np.sqrt((abs(turn * z[i] - ref[i]) ** 2).sum(1)) / size[i] for i in range(6)]
+        print(f"{name:10s} shift (s)", " ".join(f"{lag[v.argmin()]:+.3f}" for v in e),
+              " error left", " ".join(f"{v.min():.3f}" for v in e))
+
+
 def reflect(period, a, b):
     """Extra signal of the mixed run in front of the change of level, at gauges 1 to 3."""
     a, b = (np.loadtxt(p, delimiter=",") for p in (a, b))
@@ -137,9 +171,13 @@ if __name__ == "__main__":
         formula()
     elif what == "disp":
         disp(float(rest[0]), int(rest[1]), rest[2])
+    elif what == "soliton":
+        soliton(*rest)
     elif what == "same":
         same(*rest)
     elif what == "phase":
         phase(rest[0], rest[1:])
+    elif what == "shift":
+        shift(rest[0], rest[1:])
     elif what == "reflect":
         reflect(float(rest[0]), *rest[1:])

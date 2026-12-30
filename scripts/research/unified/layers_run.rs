@@ -6,10 +6,13 @@
 //!         bar                pulse over the bar of main.rs, closed ends
 //!         rest               still water over the flume bar, closed ends
 //!         flume:<H>          Dingemans case A
+//!         soliton:<H/h>      solitary wave in 10 m, to check its nonlinear speed
 //!         flat:<H>:<T>       periodic waves in the same flume without a bar
 //! In the flume, x is measured from the paddle side frame of flume.rs.
 //! BOUND=1 adds the second-order bound harmonic of Stokes waves to the forcing.
-//! Without it the incident wave is linear, as in flume.rs.
+//! Without it the incident wave is linear, as in flume.rs. BOUND=2 also adds the
+//! mean return flow of a closed flume, -g a^2 / (2 c h). It is a diagnostic only.
+//! LIMITER=off replaces limited slopes by centred ones, as a diagnostic.
 //! Limits are listed in check_layers.py.
 use crate::flume::{Flume, dingemans};
 use crate::layers::{Col, Layers, MAX};
@@ -42,10 +45,11 @@ struct Wave {
     w: Col,
     /// Second harmonic: level, layer u, layer w. Zero when not requested.
     second: (f64, Col, Col),
+    back: f64,
 }
 
 impl Wave {
-    fn new(f: &Flume, level: usize, bound: bool) -> Self {
+    fn new(f: &Flume, level: usize, bound: usize) -> Self {
         // Level 0 keeps the one-layer wave, as the runs of flume.rs do.
         let (m, h, omega) = (level.max(1), f.depth, TAU / f.period);
         let goal = omega * omega * h / G;
@@ -71,9 +75,14 @@ impl Wave {
         }
         let amp = 0.5 * f.height;
         let mut second = (0.0, [0.0; MAX], [0.0; MAX]);
-        if bound {
+        if bound > 0 {
             second = stokes(k, omega, h, m, amp);
         }
+        let back = if bound > 1 {
+            -G * amp * amp * k / (2.0 * omega * h)
+        } else {
+            0.0
+        };
         Wave {
             k,
             omega,
@@ -81,6 +90,7 @@ impl Wave {
             u,
             w,
             second,
+            back,
         }
     }
     fn at(&self, x: f64, t: f64) -> (f64, Col, Col) {
@@ -92,7 +102,7 @@ impl Wave {
         let (e2, u2, w2) = &self.second;
         (
             a * c + r2 * e2 * c2,
-            std::array::from_fn(|l| a * self.u[l] * c + r2 * u2[l] * c2),
+            std::array::from_fn(|l| a * self.u[l] * c + r2 * (u2[l] * c2 + self.back)),
             std::array::from_fn(|l| a * self.w[l] * s + r2 * w2[l] * s2),
         )
     }
@@ -161,6 +171,17 @@ pub fn run(case: &str, map: &str, out: &str) {
             );
             (s, 6.0 * TAU / (k * (G * 10.0).sqrt()), 0.0, vec![0.01])
         }
+        "soliton" => {
+            let (e, dx) = (num(1), grid(1.0));
+            let c = (G * 10.0 * (1.0 + e)).sqrt();
+            let k = (0.75 * e / (1.0 + e)).sqrt() / 10.0;
+            let wave = |x: f64| {
+                let eta = 10.0 * e / (k * (x - 300.0)).cosh().powi(2);
+                (eta, c * eta / (10.0 + eta))
+            };
+            let s = Layers::new((3000.0 / dx) as usize, dx, level, |_| -10.0, wave);
+            (s, 240.0, 0.0, vec![1000.0, 1400.0, 1800.0, 2200.0, 2600.0])
+        }
         "bar" => {
             let bed = |x| -10.0 + 7.5 * (smooth(x, 1400.0, 1500.0) - smooth(x, 1600.0, 1700.0));
             let wave = |x: f64| {
@@ -189,12 +210,17 @@ pub fn run(case: &str, map: &str, out: &str) {
             );
             let probes = f.gauges.iter().map(|x| x - x0).collect();
             if kind != "rest" {
-                let wave = Wave::new(&f, level(x0), env::var("BOUND").is_ok());
+                let wave = Wave::new(
+                    &f,
+                    level(x0),
+                    env::var("BOUND").ok().map_or(0, |v| v.parse().unwrap()),
+                );
                 flume = Some((f, wave));
             }
             (s, 100.0, 0.3 * dx / (G * 0.8f64).sqrt(), probes)
         }
     };
+    s.limit = env::var("LIMITER").as_deref() != Ok("off");
     let dt = if cfl > 0.0 {
         cfl
     } else {
