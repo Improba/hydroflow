@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import type { MapCell } from '../map/StudioMap.tsx'
 import type { MapBounds } from '../map/geometry-overlay.ts'
@@ -6,6 +6,7 @@ import type { Study } from '../studio/api.ts'
 import { errorMessage, saveStudy } from '../studio/api.ts'
 import { Icon } from '../studio/Icon.tsx'
 import { routeHref } from '../studio/screens.ts'
+import { Dialog } from '../studio/ui.tsx'
 import { ConditionsEditor } from './ConditionsEditor.tsx'
 import { GeometryEditor } from './GeometryEditor.tsx'
 import { RunEditor } from './RunEditor.tsx'
@@ -26,14 +27,22 @@ export interface DraftMap {
   selection: { selected: MapCell | null; pick: (cell: MapCell) => void; crop: MapBounds | null }
 }
 
-function useWarnOnExit(dirty: boolean) {
+type LeaveRequest = { trigger: HTMLElement; proceed: () => void }
+
+function useWarnOnExit(dirty: boolean, requestLeave: (request: LeaveRequest) => void) {
   useEffect(() => {
     if (!dirty) return
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
     const click = (event: MouseEvent) => {
-      const anchor = event.target instanceof Element && event.target.closest('a')
-      if (!anchor || !anchor.hash.startsWith('#/') || event.ctrlKey || event.metaKey || event.shiftKey) return
-      if (!confirm('Leave preparation and discard unsaved changes?')) event.preventDefault()
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      const anchor = event.target instanceof Element ? event.target.closest('a') : null
+      if (!anchor?.hasAttribute('href') || (anchor.target && anchor.target !== '_self') || anchor.hasAttribute('download')) return
+      const { origin, pathname, search, hash } = window.location
+      if (anchor.origin !== origin || anchor.pathname !== pathname || anchor.search !== search ||
+        !anchor.hash.startsWith('#/') || anchor.hash === hash) return
+      event.preventDefault()
+      const destination = anchor.hash
+      requestLeave({ trigger: anchor, proceed: () => { window.location.hash = destination } })
     }
     window.addEventListener('beforeunload', warn)
     document.addEventListener('click', click, true)
@@ -41,7 +50,7 @@ function useWarnOnExit(dirty: boolean) {
       window.removeEventListener('beforeunload', warn)
       document.removeEventListener('click', click, true)
     }
-  }, [dirty])
+  }, [dirty, requestLeave])
 }
 
 export function Preparation({ original, close, Map, fromTerrain = false }: {
@@ -57,9 +66,17 @@ export function Preparation({ original, close, Map, fromTerrain = false }: {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState<{ study: Study; id: string } | null>(null)
   const [issue, setIssue] = useState('')
+  const [leaveRequest, setLeaveRequest] = useState<LeaveRequest | null>(null)
+  const keepEditing = useRef<HTMLButtonElement>(null)
+  const returnFocus = useRef<HTMLElement | null>(null)
   const savedHere = saved?.study === study
   const dirty = pending || (study !== original && !savedHere)
-  useWarnOnExit(dirty)
+  useWarnOnExit(dirty, setLeaveRequest)
+  useEffect(() => {
+    if (leaveRequest) return
+    returnFocus.current?.focus({ preventScroll: true })
+    returnFocus.current = null
+  }, [leaveRequest])
   const current = steps[step]!
   const busy = locked || saving
   const empty = fromTerrain && study === original
@@ -85,8 +102,13 @@ export function Preparation({ original, close, Map, fromTerrain = false }: {
       setSaving(false)
     }
   }
-  function exit() {
-    if (!dirty || confirm('Discard unsaved changes and leave preparation?')) close()
+  function exit(trigger: HTMLButtonElement) {
+    if (dirty) setLeaveRequest({ trigger, proceed: close })
+    else close()
+  }
+  function cancelLeave() {
+    returnFocus.current = leaveRequest?.trigger ?? null
+    setLeaveRequest(null)
   }
   const editor = { study, change, locked: busy, onPendingChange: setPending }
 
@@ -94,7 +116,7 @@ export function Preparation({ original, close, Map, fromTerrain = false }: {
     data-catalogue="F-STU-003 F-PRJ-004 F-PRJ-005 F-PRJ-006 F-PRJ-007 F-PRJ-008 F-EXE-005 F-EXE-001 F-EXE-002 F-2D-002 F-2D-003">
     <div className="study-heading">
       <div className="breadcrumbs">
-        <button type="button" className="back-to-inputs" onClick={exit} disabled={busy}>
+        <button type="button" className="back-to-inputs" onClick={event => exit(event.currentTarget)} disabled={busy}>
           <Icon name="back" /> {fromTerrain ? 'Back to studies' : 'Back to original'}
         </button>
         <Icon name="chevron" /> Prepare study
@@ -154,5 +176,18 @@ export function Preparation({ original, close, Map, fromTerrain = false }: {
         </div>}
       </aside>
     </div>
+    {leaveRequest && <Dialog title="Discard unsaved changes?" close={cancelLeave}
+      initialFocus={keepEditing} className="discard-draft-dialog">
+      <div className="dialog-body">
+        <p>Your unsaved changes to this draft will be lost if you leave preparation.</p>
+        <div className="dialog-actions">
+          <button type="button" className="button primary" ref={keepEditing} onClick={cancelLeave}>Keep editing</button>
+          <button type="button" className="button" onClick={() => {
+            setLeaveRequest(null)
+            leaveRequest.proceed()
+          }}>Discard changes</button>
+        </div>
+      </div>
+    </Dialog>}
   </main>
 }

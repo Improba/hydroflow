@@ -7,6 +7,8 @@
 .prep-steps button:disabled { color: var(--muted); background: #f5f7f8; }
 .back-to-inputs { display: inline-flex; gap: 6px; align-items: center; border: 0; background: none; padding: 0; color: var(--accent); font-weight: 660; }
 .back-to-inputs:hover { text-decoration: underline; }
+.discard-draft-dialog .dialog-actions { margin-top: 16px; flex-wrap: wrap; }
+.discard-draft-dialog .dialog-actions .button { min-height: 44px; }
 .draft-actions > span { color: var(--muted); font-size: .82rem; }
 .draft-actions a { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 650; }
 .draft-actions svg { width: 15px; height: 15px; }

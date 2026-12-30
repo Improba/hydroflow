@@ -203,14 +203,27 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   await capture('run-failed', page.getByTestId('run-results'))
 
   const nav = page.getByRole('navigation', { name: 'Studio navigation' })
+  const discard = page.getByRole('dialog', { name: 'Discard unsaved changes?', exact: true })
+  const keepEditing = discard.getByRole('button', { name: 'Keep editing', exact: true })
+  const discardChanges = discard.getByRole('button', { name: 'Discard changes', exact: true })
+  const focused = page.locator(':focus')
   async function leaveDraft(link) {
-    let message
-    page.once('dialog', async dialog => {
-      message = dialog.message()
-      await dialog.accept()
-    })
-    await nav.getByRole('link', { name: link, exact: true }).click()
-    assert.match(message, /discard unsaved changes/i)
+    const trigger = nav.getByRole('link', { name: link, exact: true })
+    const destination = await trigger.getAttribute('href')
+    const source = page.url()
+    await trigger.click()
+    await keepEditing.and(focused).waitFor()
+    if (link === 'Studies') await capture('discard-draft', discard)
+    await page.keyboard.press('Enter')
+    await discard.waitFor({ state: 'hidden' })
+    await trigger.and(focused).waitFor()
+    assert.equal(page.url(), source)
+    await page.getByText('Unsaved changes', { exact: true }).waitFor()
+    await page.getByTestId('run-results').waitFor()
+    await trigger.click()
+    assert.equal(page.url(), source)
+    await discardChanges.click()
+    await page.waitForURL(new URL(destination, source).href)
   }
   await leaveDraft('Studies')
   const lakePath = prefix + '/examples/lake-at-rest'
@@ -218,6 +231,22 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   lake.conditions.duration_s = 1000000
   lake.outputs.every_steps = lake.conditions.duration_s
   await page.locator('a[href="#/example/lake-at-rest"]').click()
+  await button('Prepare study').click()
+  const draftName = 'Lake at rest draft for discard check'
+  const draftHeading = page.getByRole('heading', { name: draftName, exact: true })
+  const back = button('Back to original')
+  await setSettings({ name: draftName })
+  await draftHeading.waitFor()
+  await back.click()
+  await keepEditing.and(focused).waitFor()
+  await page.keyboard.press('Escape')
+  await discard.waitFor({ state: 'hidden' })
+  await back.and(focused).waitFor()
+  await draftHeading.waitFor()
+  await back.click()
+  await discardChanges.click()
+  await draftHeading.waitFor({ state: 'hidden' })
+  await page.getByRole('heading', { name: lake.name, exact: true }).waitFor()
   await button('Prepare study').click()
   await setSettings({ duration: lake.conditions.duration_s, period: lake.outputs.every_steps })
   const budget = await prepareLaunch(ctx, lake)
