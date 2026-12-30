@@ -382,6 +382,22 @@ async function compare({ page, capture }, expected) {
   await capture('comparison-assumptions', changes.first())
   await capture('comparison-probe', delta)
   await capture('comparison-summary', summary)
+  for (const [side, run] of [['A', left], ['B', right]]) {
+    const card = page.getByRole('region', { name: `Run ${side} warnings`, exact: true })
+    const record = JSON.parse(await readFile(join(archiveRoot, run.id, 'manifest.json')))
+    const alerts = record.warnings
+    await card.getByText(`${alerts.length} recorded ${alerts.length === 1 ? 'warning' : 'warnings'}`,
+      { exact: true }).waitFor()
+    assert.equal(await card.getByRole('listitem').count(), alerts.length)
+    const details = card.getByRole('link', { name: `Open run ${side} diagnostics`, exact: true })
+    if (alerts.length) {
+      assert.equal(await details.getAttribute('href'), `#/run/${run.id}?view=diagnostics`)
+      if (record.diagnostics.backflow_m3 > 0) {
+        assert.match(await card.innerText(), /Water entered through a free outlet/)
+      }
+    } else assert.equal(await details.count(), 0)
+    await capture('comparison-warnings-' + side, card)
+  }
   return {
     timing: comparison, changed, setting, aggregate, assumptions: await assumptions.innerText(),
     peakDepthDifference: expectedDelta, displayed: await delta.innerText(), depthOrder, displayedPeaks,
