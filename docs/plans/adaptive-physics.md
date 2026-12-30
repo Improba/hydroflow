@@ -521,6 +521,25 @@ spaces meet both requests. Use the faster qualifying joint strategy
 as a control in any future study. Require independent preregistration
 of an actual coupling and its costs before drawing a local conclusion.
 
+### Energy bound at a fixed transition
+
+[Q12-M](../science/transition-bound.md) screens a sufficient error
+bound for one fixed restriction of the cubic column to one coefficient.
+Use Q12-E's common launch, scoring window and qualifying cubic reference.
+Cap the comparison at two working days.
+
+1. Review the projected weak form and energy argument independently.
+   Pin the exact discrete comparison, the evaluator and adverse controls.
+2. Bound the contribution of one interface residual. Verify the scalar
+   history and both point observations against the earlier uniform code.
+   Require controlled rounding for any strict mathematical decision.
+3. Stop if that contribution alone exhausts the elevation error budget.
+   If inconclusive, retain the incomplete evidence. A surviving bound
+   would still require an independent cost review before further work.
+
+Do not infer a failure or success of the mixed equations. Keep the U4
+decision and U5 deferral. No production change follows.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
