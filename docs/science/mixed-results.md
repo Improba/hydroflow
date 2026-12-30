@@ -51,7 +51,7 @@ The latter are present in the mixed trajectory. Restricting observations
 to the 111 initial modes would discard part of the computed response.
 
 All five small controls passed. Each small mixed layout rejected 21
-injected faults, with additional tests of the independent reference.
+injected faults, including 16 trace mutations and five reference checks.
 The executable refused 18 invalid current or shear invocations before
 writing predictions. All 44 signal controls passed. The original four
 uniform runs were reproduced. The new uniform controls agree with those
@@ -107,6 +107,35 @@ respective methods, including 352,532,488 bytes of output per invocation.
 No attempt was replaced. The public receipt retains the work per method,
 per-invocation hashes, times, load, memory and the raw record digests.
 Local paths, file identities and unique machine identifiers stay private.
+
+### A symmetry of this particular interval
+
+This is a post-trial algebra check. The uniform code pairs face j with
+8191 − j. That permutation changes the mask at 2,430 faces, so its
+factorization cannot be reused directly. A different reflection does
+preserve this interval. On the cyclic grid take
+
+    R(j) = 6976 − j mod 8192        on faces,
+    S(i) = 6975 − i mod 8192        on cells.
+
+R exchanges faces 2721 and 4255 and fixes 3488 and 7584. It preserves
+the retained basis at every reflected face. Write P for its permutation
+on native coefficients and C for the cell permutation. Each oriented
+difference reverses, so Cᵀ B P = −B. The two derivatives in each
+kinetic product have cancelling signs, hence Pᵀ M P = M. Thus both
+M and M + (dt/2)² Bᵀ B commute with P. The constrained launch has a
+prescribed discharge that need not be symmetric. Both symmetry sectors
+are needed for arbitrary right-hand sides.
+
+One fixed face has one coefficient and the other has two. The 14,846
+other coefficients form 7,423 pairs, giving dimensions 7,426 and 7,423
+for the even and odd solves. The [operator check](../../validation/reports/research/mixed-symmetry.json)
+uses the archived face mask and the independent quadrature matrices.
+Run the [check](../../scripts/research/mixed_symmetry.py) with
+`mixed/audit/mask.bin` from the numerical archive as its only argument.
+Each reported matrix residual is a maximum absolute entry. This
+identity does not reduce the total number of unknowns, predict a speedup
+or change the cost decision. No modified solver was timed.
 
 ## Reproduction and limits
 
