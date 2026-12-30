@@ -4,7 +4,7 @@ HydroFlow aims to help engineers find out where floodwater goes, how deep it get
 
 ![A study starts with ground heights and water flows, then compares two sets of conditions.](validation/usage/readme/study.svg)
 
-*The diagram shows how an engineer would compare two flood scenarios. It contains no calculated results.*
+*The diagram compares two possible floods. It contains no calculated results.*
 
 ## What could you learn?
 
@@ -43,10 +43,10 @@ Do not use the results to issue live warnings, make safety decisions or certify 
 There are four ways to explore HydroFlow today.
 The first three use Linux, the software that manages your computer in these examples.
 
-1. Run a small Linux example with invented numbers to check how a study is saved. It cannot predict a flood.
-2. Calculate what happens to a lake on an invented landscape.
-3. Open a saved result in the local browser application, called the Studio.
-4. Open fictional screens in a browser to explore the steps in a planned study.
+1. **Save a test study.** The first example uses made-up numbers to test how files are saved. It makes no prediction about water.
+2. **Calculate a lake at rest.** The landscape is imaginary. HydroFlow uses physics to calculate the water depth above each part of the lake bed.
+3. **Read the calculated depths.** The Studio is a browser application on your computer. It opens the files saved by the lake calculation.
+4. **Preview the planned screens.** These separate drawings use fictional data. They show how an engineer could work through a study.
 
 ### Save your first study
 
@@ -79,7 +79,7 @@ Each run has its own folder under `.work/runs`, with the study, results and a re
 ### Try a water calculation
 
 The [lake guide](docs/guides/cli.md#run-and-compare-the-example) shows how to run and compare two calculations using the same invented landscape.
-A lake starts still above an uneven bed. The surface should stay level even where the water is deeper.
+The lake bed is the ground under the water. A lake starts still above an uneven bed. The surface should stay level even where the water is deeper.
 
 HydroFlow calculates how water moves across each small patch of ground.
 It describes the water's speed and direction using an average over the full depth.
@@ -97,7 +97,7 @@ Both views use the same calculation. You can use the map without an internet con
 ### Explore the planned screens
 
 Open [the example screens](docs/design/mockups/index.html) from a local copy of this project in a browser.
-These pages use fictional data. They cannot run a calculation or display real results.
+These pages contain only drawings and made-up values. Use the Studio above to inspect your calculated lake results.
 
 1. Start with the example of a dam breaking.
 2. Open **Terrain**, the page about ground heights, and review the assumption about the river bed.
