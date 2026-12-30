@@ -1,4 +1,5 @@
 use super::*;
+use hydroflow_engine::solver2d::integrate_threaded_with_workers;
 use hydroflow_model::hydraulic::{Boundaries, Boundary, Stop};
 use serde_json::{Value, json};
 
@@ -25,7 +26,14 @@ fn study() -> HydraulicStudy {
 fn initial(s: &HydraulicStudy) -> History {
     let mut history = History::new(s);
     history
-        .observe(s, 0, 0.0, &s.h, &s.qx, &s.qy, BoundaryBalance::default())
+        .observe(
+            s,
+            0,
+            0.0,
+            [&s.h, &s.qx, &s.qy],
+            BoundaryBalance::default(),
+            None,
+        )
         .unwrap();
     history
 }
@@ -47,10 +55,17 @@ fn scalars_and_northern_map_rows_include_initial_and_unsampled_states() {
         ..Default::default()
     };
     history
-        .observe(&s, 1, 0.125, &[1.0; 4], &[0.0; 4], &[0.0; 4], balance)
+        .observe(
+            &s,
+            1,
+            0.125,
+            [&[1.0; 4], &[0.0; 4], &[0.0; 4]],
+            balance,
+            None,
+        )
         .unwrap();
     history
-        .observe(&s, 2, 1.0, &s.h, &s.qx, &s.qy, balance)
+        .observe(&s, 2, 1.0, [&s.h, &s.qx, &s.qy], balance, None)
         .unwrap();
     let summary = history.summary().unwrap();
     assert_eq!(summary.backflow_m3.get(), 2.0);
@@ -98,7 +113,14 @@ fn restored_history_checks_state_clock_maps_and_series() {
     let mut history = initial(&s);
     let mut samples = history.samples(0).unwrap();
     history
-        .observe(&s, 1, 1.0, &s.h, &s.qx, &s.qy, BoundaryBalance::default())
+        .observe(
+            &s,
+            1,
+            1.0,
+            [&s.h, &s.qx, &s.qy],
+            BoundaryBalance::default(),
+            None,
+        )
         .unwrap();
     let saved = serde_json::to_vec(&history).unwrap();
     let restored: History = serde_json::from_slice(&saved).unwrap();
@@ -150,7 +172,7 @@ fn a03_diagnostics_match_independent_smoke_trace() {
     let mut history = History::new(&study);
     integrate(&study, None, None, |step, time, h, qx, qy, balance| {
         history
-            .observe(&study, step, time, h, qx, qy, balance)
+            .observe(&study, step, time, [h, qx, qy], balance, None)
             .map_err(|e| e.to_string())?;
         Ok(true)
     })
@@ -189,4 +211,152 @@ fn median_spans_checkpoint_and_resumed_updates() {
         restored.add(time).unwrap();
     }
     assert_eq!(restored.stats(), (Some(1.0), Some(3.0)));
+}
+
+fn multiblock_study() -> HydraulicStudy {
+    let mut study = study();
+    study.nx = 193;
+    study.ny = 131;
+    study.gravity = 9.81;
+    let cells = study.nx * study.ny;
+    study.bed = (0..cells).map(|i| (i % 19) as f64).collect();
+    study.h = vec![0.0; cells];
+    study.qx = vec![0.0; cells];
+    study.qy = vec![0.0; cells];
+    study
+}
+
+#[test]
+fn workers_preserve_sparse_history_maps_and_signed_minimum() {
+    let mut s = multiblock_study();
+    let cells = s.h.len();
+    let depths: Vec<_> = (0..cells)
+        .map(|i| match i % 23 {
+            0 => 2.0_f64.powi((i % 99) as i32 - 51),
+            1 => 0.125,
+            2 => 0.125_f64.next_up(),
+            _ => f64::MIN_POSITIVE,
+        })
+        .collect();
+    let qx: Vec<_> = (0..cells).map(|i| (i % 11) as f64 - 5.0).collect();
+    let qy: Vec<_> = (0..cells).map(|i| (i % 7) as f64 - 3.0).collect();
+    s.h.fill(f64::MIN_POSITIVE);
+    s.h[255] = -0.0;
+    s.h[256] = 0.0;
+    let mut later = depths.clone();
+    later[256] = 0.0;
+    later[cells - 1] = -0.0;
+    let states = [&s.h, &later, &depths];
+    let mut serial = History::new(&s);
+    let mut expected = Vec::new();
+    for (i, h) in states.iter().enumerate() {
+        serial
+            .observe(
+                &s,
+                i as u64,
+                i as f64,
+                [h, &qx, &qy],
+                BoundaryBalance::default(),
+                None,
+            )
+            .unwrap();
+        expected.push(serde_json::to_vec(&serial).unwrap());
+    }
+    let caller = std::thread::current().id();
+    let caller_only = std::rc::Rc::new(());
+    for threads in [1, 2, 22] {
+        let mut history = History::new(&s);
+        let mut scratch = MapScratch::default();
+        let mut maps = Maps::empty(cells);
+        let mut maps_scratch = MapScratch::default();
+        let count =
+            integrate_threaded_with_workers(&s, None, None, threads, |step, _, _, _, workers| {
+                assert_eq!(step, 0);
+                assert_eq!(std::thread::current().id(), caller);
+                assert_eq!(std::rc::Rc::strong_count(&caller_only), 1);
+                assert_eq!(workers.count(), threads);
+                for (i, h) in states.iter().enumerate() {
+                    let state = maps
+                        .observe(
+                            &s,
+                            &history.bed_steps,
+                            [h, &qx, &qy],
+                            Some((workers, &mut maps_scratch)),
+                        )
+                        .unwrap();
+                    let expected_min = [-0.0, 0.0, f64::MIN_POSITIVE][i];
+                    assert_eq!(state.min_depth.to_bits(), expected_min.to_bits());
+                    history
+                        .observe(
+                            &s,
+                            i as u64,
+                            i as f64,
+                            [h, &qx, &qy],
+                            BoundaryBalance::default(),
+                            Some((workers, &mut scratch)),
+                        )
+                        .unwrap();
+                    assert_eq!(serde_json::to_vec(&history).unwrap(), expected[i]);
+                }
+                assert_eq!(history.maxima(&s).unwrap(), serial.maxima(&s).unwrap());
+                Ok(false)
+            })
+            .unwrap();
+        assert_eq!(count, threads);
+    }
+}
+
+#[test]
+fn workers_preserve_first_error_and_partial_maps_and_can_reuse_scratch() {
+    let s = multiblock_study();
+    let cells = s.h.len();
+    let terrain = bed_steps(&s);
+    let h = vec![1.0; cells];
+    let mut qx = vec![1.0; cells];
+    let mut qy = vec![1.0; cells];
+    qx[256] = f64::NAN;
+    qy[512] = f64::INFINITY;
+    let mut divergent = terrain.clone();
+    divergent[255] = f64::INFINITY;
+    let mut serial = Maps::empty(cells);
+    let mut parallel = serial.clone();
+    let mut scratch = MapScratch::default();
+    integrate_threaded_with_workers(&s, None, None, 4, |_, _, _, _, workers| {
+        for (bed, x, y, error_cell) in [
+            (&divergent, &qx, &qy, 255),
+            (&terrain, &qx, &qy, 256),
+            (&terrain, &s.qx, &qy, 512),
+        ] {
+            let expected = serial.observe(&s, bed, [&h, x, y], None).err().unwrap();
+            let actual = parallel
+                .observe(&s, bed, [&h, x, y], Some((workers, &mut scratch)))
+                .err()
+                .unwrap();
+            assert!(
+                expected
+                    .to_string()
+                    .ends_with(&format!("cell {error_cell}"))
+            );
+            assert_eq!(actual.to_string(), expected.to_string());
+            assert_eq!(
+                serde_json::to_vec(&parallel).unwrap(),
+                serde_json::to_vec(&serial).unwrap()
+            );
+        }
+
+        let state = [&h[..], &s.qx, &s.qy];
+        let expected = serial.observe(&s, &terrain, state, None).unwrap();
+        let actual = parallel
+            .observe(&s, &terrain, state, Some((workers, &mut scratch)))
+            .unwrap();
+        assert_eq!(actual.volume.to_bits(), expected.volume.to_bits());
+        assert_eq!(actual.affected.to_bits(), expected.affected.to_bits());
+        assert_eq!(actual.min_depth.to_bits(), expected.min_depth.to_bits());
+        assert_eq!(
+            serde_json::to_vec(&parallel).unwrap(),
+            serde_json::to_vec(&serial).unwrap()
+        );
+        Ok(false)
+    })
+    .unwrap();
 }

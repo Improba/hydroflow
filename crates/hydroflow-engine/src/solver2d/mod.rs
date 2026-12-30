@@ -1,6 +1,7 @@
 //! Deterministic integration of the first-order Saint-Venant scheme.
 //! See docs/science/models/shallow-water-2d.md, sections 5 and 6.
 
+mod active;
 mod boundary;
 mod flux;
 mod friction;
@@ -22,7 +23,7 @@ pub use restart::Restart;
 use state::{Axis, Grid, State};
 use step::{advance, cfl_step};
 use sweep::Sweep;
-pub use workers::{integrate_threaded, solve_threaded};
+pub use workers::{Workers, integrate_threaded, integrate_threaded_with_workers, solve_threaded};
 
 /// Observe the initial state, then every accepted update, as borrowed arrays
 /// (h, qx, qy) in the input's order. Boundaries default to walls.
@@ -95,12 +96,7 @@ fn evolve<const REUSE: bool>(
         saved.check(study, period_s)?;
     }
     let mut grid = Grid::new(study);
-    grid.parallel = pool.is_some();
-    let mut maxima = if grid.parallel {
-        vec![[0.0; 2]; grid.bed.len().div_ceil(Grid::BLOCK)]
-    } else {
-        Vec::new()
-    };
+    grid.active = pool.map(|_| active::Active::new(grid.bed.len()));
     let mut x = Sweep::new(&grid, Axis::X)?;
     let mut y = Sweep::new(&grid, Axis::Y)?;
     let mut open = OpenFaces::new(&grid);
@@ -124,42 +120,33 @@ fn evolve<const REUSE: bool>(
             let traces = open
                 .prepare(study, &state, time, &mut x, &mut y)
                 .map_err(context)?;
-            let limit = cfl_step(
-                &grid,
-                &state,
-                study.gravity,
-                study.cfl,
-                study.dry_depth,
-                traces.speeds,
-                &mut maxima,
-            )
-            .map_err(context)?;
+            let limit = cfl_step(&mut grid, &state, study.cfl, traces.speeds).map_err(context)?;
             let (dt, end) = restart::window(time, study.stop, period_s, traces.next_knot, limit);
             if !end.is_finite() || end <= time {
                 return Err(context(format!("time failed to advance with dt={dt}")));
             }
             if limit.is_some() {
-                if grid.parallel {
-                    let (east, north) = rayon::join(
-                        || x.evaluate(&grid, &state, study.gravity, study.dry_depth),
-                        || y.evaluate(&grid, &state, study.gravity, study.dry_depth),
-                    );
+                if grid.active.is_some() {
+                    let (east, north) =
+                        rayon::join(|| x.evaluate(&grid, &state), || y.evaluate(&grid, &state));
                     // Prefer the same error as the serial x-then-y sweep.
                     east.and(north).map_err(context)?;
                 } else {
-                    x.evaluate(&grid, &state, study.gravity, study.dry_depth)
-                        .map_err(context)?;
-                    y.evaluate(&grid, &state, study.gravity, study.dry_depth)
-                        .map_err(context)?;
+                    x.evaluate(&grid, &state).map_err(context)?;
+                    y.evaluate(&grid, &state).map_err(context)?;
                 }
+                // On a repetition mismatch the symmetry test must still
+                // see the projected transport result before friction.
+                let fused = grid.active.is_some() && grid.repeated.is_none();
                 let fallback = sweep::prepare_update(&mut grid, &mut x, &mut y);
-                advance(&grid, &state, &mut next, &x, &y, dt, study.dry_depth).map_err(context)?;
+                let damping = if fused { manning.as_deref() } else { None };
+                advance(&grid, &state, &mut next, &x, &y, dt, damping).map_err(context)?;
                 if let Some(axis) = fallback
                     && axis.repeated_state(&grid, &next)
                 {
                     grid.repeated = Some(axis);
                 }
-                if let Some(coefficients) = &manning {
+                if !fused && let Some(coefficients) = &manning {
                     friction::apply(&grid, &mut next, coefficients, dt, study.gravity);
                 }
                 if let Some(axis) = grid.repeated {

@@ -85,3 +85,21 @@ copy the resolved study to another directory and rerun after removing
 the original inputs. See [D0 software parity](../../validation/reports/gates/d0/logiciel.md)
 and [hydraulic restart checks](../../validation/reports/gates/d1/restart/README.md).
 The [software profile](../testing.md#software-verification) compares hydraulic runs across all three entry points.
+
+## Throughput trial for the fictional gorge
+
+Measure the full 1,800 s exercise, including diagnostics and archive publication,
+on the reference machine. Keep the 5 m grid, all cells, initial water, boundary
+segments, binary64 operations, step limits and output schedule fixed. Retain the
+60 s target per variant even on failure. Record host activity and requested
+worker count. Separate exploratory samples under load from the final timing.
+
+Compare any shortcut against the unmodified solver. Require identical field
+bytes, physical step counts, balance and diagnostic values. Exercise a moving
+wet front, isolated wet cells, near-dry layers, periodic and open boundaries,
+interruptions and replay. Keep the existing serial calculation available as
+a reference. Do not trade hydraulic accuracy for a faster demonstration.
+
+The [CPU trial](../../validation/reports/gates/d2/throughput/README.md)
+checks the dry-cell shortcut, worker diagnostics and exact archive replay.
+The retained version exceeded the single-variant timing target.

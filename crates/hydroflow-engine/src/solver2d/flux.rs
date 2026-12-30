@@ -59,6 +59,7 @@ impl Trace {
 
 /// Normal points east or north from left to right. HLLC replaces only the
 /// tangential HLL flux, so both modes share the same two acoustic waves.
+#[inline(always)]
 pub(super) fn flux<const HLLC: bool>(
     face: Face,
     left: Cell,

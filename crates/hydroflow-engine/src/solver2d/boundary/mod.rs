@@ -217,6 +217,23 @@ impl OpenFaces {
             if !d.is_finite() || !rise.is_finite() {
                 return Err(error("nonfinite open face slope".into()));
             }
+            // On a dry free outlet the interior velocity is (+0,+0).
+            // Preserve the outward sign and refresh the prefilled face even
+            // if the previous state was wet. Slope errors still take precedence.
+            if face.free && cell.h.to_bits() == 0 {
+                face.outward_flux = sign * 0.0;
+                let flow = super::flux::Flux {
+                    mass: 0.0,
+                    normal_left: 0.0,
+                    normal_right: 0.0,
+                    tangent: 0.0,
+                };
+                match axis {
+                    Axis::X => x.store(face.index, flow),
+                    Axis::Y => y.store(face.index, flow),
+                }
+                continue;
+            }
             let trace = Trace::new(study, i, cell, axis, sign, data).map_err(error)?;
             let s = d.min(rise).max(0.0);
             let flow = trace.flux(sign, study.gravity, cell.h, s).map_err(error)?;

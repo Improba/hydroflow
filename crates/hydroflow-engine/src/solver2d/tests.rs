@@ -9,6 +9,7 @@ use super::{
 };
 use crate::Real;
 
+mod active;
 mod boundary;
 mod friction;
 mod repeat;
@@ -139,20 +140,12 @@ fn cfl_takes_separate_directional_maxima_including_the_last_partial_block() {
     study.dy = 4.0;
     study.qx[0] = 2.0;
     study.qy[256] = 6.0;
-    let grid = Grid::new(&study);
+    let mut grid = Grid::new(&study);
     let state = State::initial(&study);
     assert_eq!(grid.blocks().collect::<Vec<_>>(), [0..256, 256..257]);
-    let dt = cfl_step(
-        &grid,
-        &state,
-        study.gravity,
-        study.cfl,
-        study.dry_depth,
-        [0.0; 2],
-        &mut [],
-    )
-    .unwrap()
-    .unwrap();
+    let dt = cfl_step(&mut grid, &state, study.cfl, [0.0; 2])
+        .unwrap()
+        .unwrap();
     assert_eq!(dt, study.cfl / (4.0 / study.dx + 8.0 / study.dy));
 }
 
@@ -374,11 +367,9 @@ fn outflow_budget_rejects_an_oversized_update_with_cell_and_flux_details() {
         let mut x = Sweep::new(&grid, Axis::X).unwrap();
         let mut y = Sweep::new(&grid, Axis::Y).unwrap();
         for sweep in [&mut x, &mut y] {
-            sweep
-                .evaluate(&grid, &state, study.gravity, study.dry_depth)
-                .unwrap();
+            sweep.evaluate(&grid, &state).unwrap();
         }
-        advance(&grid, &state, &mut next, &x, &y, dt, study.dry_depth).unwrap_err()
+        advance(&grid, &state, &mut next, &x, &y, dt, None).unwrap_err()
     };
     let error = rejected(&study, 1.0);
     for term in ["cell 1", "fluxes", "outflow depth=2", "dt=1", "h=-1"] {

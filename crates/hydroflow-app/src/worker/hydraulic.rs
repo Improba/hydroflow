@@ -3,7 +3,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use hydroflow_engine::solver2d::{BoundaryBalance, integrate_threaded};
+use hydroflow_engine::solver2d::{BoundaryBalance, Workers, integrate_threaded_with_workers};
 use hydroflow_model::{
     contract::Label,
     coordinates::RowOrder,
@@ -13,7 +13,10 @@ use hydroflow_model::{
 };
 use hydroflow_store::{FieldFrame, RunArchive};
 
-use super::{Output, StopRequests, checkpoint, diagnostics::History};
+use super::{
+    Output, StopRequests, checkpoint,
+    diagnostics::{History, MapScratch},
+};
 use crate::{Error, Result, RunEvent, write_json};
 
 pub(super) const DEADLINE_WARNING: &str =
@@ -52,6 +55,7 @@ impl Output<'_> {
             hydraulic: &hydraulic,
             stop,
             history,
+            map_scratch: MapScratch::default(),
             started: Instant::now(),
             limit: study
                 .runtime_ms()
@@ -65,13 +69,13 @@ impl Output<'_> {
             terminal: RunState::Completed,
         };
         let mut observer_error = None;
-        let outcome = integrate_threaded(
+        let outcome = integrate_threaded_with_workers(
             &hydraulic,
             restart.as_ref(),
             Some(run.period_s),
             study.threads() as usize,
-            |step, time, h, qx, qy, balance| {
-                run.observe(step, time, [h, qx, qy], balance)
+            |step, time, state, balance, workers| {
+                run.observe(step, time, state, balance, workers)
                     .map_err(|error| {
                         observer_error = Some(error);
                         "hydraulic observation failed".to_owned()
@@ -104,6 +108,7 @@ struct Integration<'a, 'output> {
     hydraulic: &'a HydraulicStudy,
     stop: &'a StopRequests,
     history: History,
+    map_scratch: MapScratch,
     started: Instant,
     limit: Option<Duration>,
     initial_step: u64,
@@ -122,12 +127,18 @@ impl Integration<'_, '_> {
         time: f64,
         state: [&[f64]; 3],
         balance: BoundaryBalance,
+        workers: &Workers<'_>,
     ) -> Result<bool> {
         let elapsed_s = time as u32;
         if !std::mem::take(&mut self.restoring) {
-            let [h, qx, qy] = state;
-            self.history
-                .observe(self.hydraulic, step, time, h, qx, qy, balance)?;
+            self.history.observe(
+                self.hydraulic,
+                step,
+                time,
+                state,
+                balance,
+                Some((workers, &mut self.map_scratch)),
+            )?;
             self.accepted_time = Some(time);
             self.warn(balance)?;
             let next_tick = self.frames as u64 * u64::from(self.period_s);

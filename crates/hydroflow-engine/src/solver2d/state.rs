@@ -2,6 +2,7 @@ use std::ops::Range;
 
 use hydroflow_model::hydraulic::{Boundaries, Boundary, HydraulicStudy};
 
+use super::active::Active;
 use crate::Real;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -87,7 +88,9 @@ impl State {
 
 pub(super) struct Grid<'a> {
     pub repeated: Option<Axis>,
-    pub parallel: bool,
+    pub active: Option<Active>,
+    pub dry_depth: Real,
+    pub gravity: Real,
     pub nx: usize,
     pub ny: usize,
     pub dx: Real,
@@ -100,7 +103,9 @@ impl<'a> Grid<'a> {
     pub fn new(input: &'a HydraulicStudy) -> Self {
         Self {
             repeated: None,
-            parallel: false,
+            active: None,
+            dry_depth: input.dry_depth,
+            gravity: input.gravity,
             nx: input.nx,
             ny: input.ny,
             dx: input.dx,
