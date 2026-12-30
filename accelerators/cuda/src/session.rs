@@ -1,0 +1,196 @@
+//! Orchestrate D1's physical clock and open faces around a resident transport.
+
+use hydroflow_engine::solver2d::{BoundaryBalance, Restart, perimeter::Perimeter};
+use hydroflow_model::{
+    contract::Label,
+    hydraulic::{HydraulicStudy, MAX_STEPS, Stop},
+    manifest::EngineProvenance,
+};
+
+use crate::device::Device;
+
+#[derive(Debug)]
+pub struct Report {
+    pub steps: u64,
+    pub time: f64,
+    pub completed: bool,
+    pub balance: BoundaryBalance,
+    pub stats: serde_json::Value,
+}
+
+/// A single interval, or a chain on an unchanged closed grid. Any failure
+/// invalidates the session. Restart only from a separately validated state.
+pub struct Session<'a> {
+    device: Device,
+    perimeter: Perimeter<'a>,
+    velocities: [f64; 2],
+    stop: Stop,
+    step: u64,
+    time: f64,
+    dx: f64,
+    dy: f64,
+    ready: bool,
+    finished: bool,
+    rows: Vec<[f64; 4]>,
+    h: Vec<f64>,
+    qx: Vec<f64>,
+    qy: Vec<f64>,
+}
+
+impl<'a> Session<'a> {
+    pub fn new(
+        study: &'a HydraulicStudy,
+        restart: Option<&Restart>,
+        period_s: Option<u32>,
+    ) -> Result<Self, String> {
+        let perimeter = Perimeter::new(study, restart, period_s)?;
+        let rows = perimeter.initial();
+        let velocities = initial_speeds(&rows, study.gravity, study.dry_depth)?;
+        let manning = study
+            .resolved_manning()
+            .map_err(|why| why.to_string())?
+            .unwrap_or_else(|| vec![0.0; rows.len()]);
+        let device = Device::new(
+            study.nx,
+            study.ny,
+            study.gravity,
+            study.dry_depth,
+            &rows,
+            &perimeter.bed(),
+            &manning,
+            perimeter.indices(),
+        )?;
+        let cells = rows.len();
+        Ok(Self {
+            device,
+            perimeter,
+            velocities,
+            stop: study.stop,
+            step: restart.map_or(0, |s| s.step),
+            time: restart.map_or(0.0, |s| s.time),
+            dx: study.dx,
+            dy: study.dy,
+            ready: true,
+            finished: false,
+            rows,
+            h: vec![0.0; cells],
+            qx: vec![0.0; cells],
+            qy: vec![0.0; cells],
+        })
+    }
+
+    /// Bind the actual opened adapter, without accepting a device name from the request.
+    pub fn provenance(&self, engine: EngineProvenance) -> Result<EngineProvenance, String> {
+        let device = Label::new(self.device.name()).map_err(|why| why.to_string())?;
+        Ok(engine.with_cuda(device))
+    }
+
+    /// Reset only the clock for a new closed-basin interval. The fields,
+    /// maximum speeds and device stay at the previous endpoint.
+    pub fn continue_closed(&mut self, duration: f64) -> Result<(), String> {
+        if !self.finished {
+            return Err("finish the current closed interval before continuing".into());
+        }
+        self.perimeter.continue_closed(duration)?;
+        self.time = 0.0;
+        self.step = 0;
+        self.stop = Stop::Time(duration);
+        self.finished = false;
+        self.ready = true;
+        Ok(())
+    }
+
+    /// Call the selection function on every accepted state. Transfer fields
+    /// only for selected states. Return false from the observer to stop.
+    pub fn run(
+        &mut self,
+        mut on_save: impl FnMut(u64, f64) -> bool,
+        mut observer: impl FnMut(
+            u64,
+            f64,
+            &[f64],
+            &[f64],
+            &[f64],
+            BoundaryBalance,
+        ) -> Result<bool, String>,
+    ) -> Result<Report, String> {
+        if !std::mem::take(&mut self.ready) {
+            return Err("this interval was already run".into());
+        }
+        loop {
+            let done = match self.stop {
+                Stop::Steps(count) => self.step == count,
+                Stop::Time(end) => self.time == end,
+            };
+            let balance = self.perimeter.balance();
+            let proceed = if on_save(self.step, self.time) {
+                self.device.read(&mut self.rows)?;
+                for (i, &[h, x, y, _]) in self.rows.iter().enumerate() {
+                    self.h[i] = h;
+                    self.qx[i] = x;
+                    self.qy[i] = y;
+                }
+                observer(self.step, self.time, &self.h, &self.qx, &self.qy, balance)?
+            } else {
+                true
+            };
+            if done || !proceed {
+                self.finished = done;
+                return Ok(Report {
+                    steps: self.step,
+                    time: self.time,
+                    completed: done,
+                    balance,
+                    stats: self.device.stats(),
+                });
+            }
+            if self.step >= MAX_STEPS {
+                return Err(format!("stop time not reached after {MAX_STEPS} steps"));
+            }
+            self.advance()
+                .map_err(|why| format!("step {} at t={}: {why}", self.step + 1, self.time))?;
+        }
+    }
+
+    fn advance(&mut self) -> Result<(), String> {
+        let (dt, end, waves) =
+            self.perimeter
+                .prepare(self.time, self.velocities, self.device.edges())?;
+        if waves {
+            let (cx, cy) = (dt / self.dx, dt / self.dy);
+            if !cx.is_finite() || !cy.is_finite() || cx <= 0.0 || cy <= 0.0 {
+                return Err("unrepresentable transport step ratios".into());
+            }
+            self.velocities = self.device.step(self.perimeter.fluxes(), dt, cx, cy)?;
+        }
+        self.perimeter.accept(dt)?;
+        self.step += 1;
+        self.time = end;
+        Ok(())
+    }
+}
+
+fn initial_speeds(rows: &[[f64; 4]], gravity: f64, dry: f64) -> Result<[f64; 2], String> {
+    let mut max = [0.0_f64; 2];
+    for (i, &[h, qx, qy, _]) in rows.iter().enumerate() {
+        let c = (gravity * h).sqrt();
+        let u = if h > dry { qx / h } else { 0.0 };
+        let v = if h > dry { qy / h } else { 0.0 };
+        let (ax, ay) = (u.abs() + c, v.abs() + c);
+        if (h > 0.0 && c == 0.0) || !ax.is_finite() || !ay.is_finite() {
+            return Err(format!("invalid initial wave speed at cell {i}"));
+        }
+        max = [max[0].max(ax), max[1].max(ay)];
+    }
+    Ok(max)
+}
+
+pub fn integrate(
+    study: &HydraulicStudy,
+    restart: Option<&Restart>,
+    period_s: Option<u32>,
+    on_save: impl FnMut(u64, f64) -> bool,
+    observer: impl FnMut(u64, f64, &[f64], &[f64], &[f64], BoundaryBalance) -> Result<bool, String>,
+) -> Result<Report, String> {
+    Session::new(study, restart, period_s)?.run(on_save, observer)
+}

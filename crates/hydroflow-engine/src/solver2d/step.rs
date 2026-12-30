@@ -58,6 +58,14 @@ pub(super) fn cfl_step(
             ay = ay.max(by);
         }
     }
+    cfl_limit(grid, cfl, [ax, ay])
+}
+
+pub(super) fn cfl_limit(
+    grid: &Grid,
+    cfl: Real,
+    [ax, ay]: [Real; 2],
+) -> Result<Option<Real>, String> {
     if ax == 0.0 && ay == 0.0 {
         return Ok(None);
     }
@@ -66,6 +74,17 @@ pub(super) fn cfl_step(
         return Err(format!("invalid CFL step {dt} (ax={ax}, ay={ay})"));
     }
     Ok(Some(dt))
+}
+
+pub(super) fn step_ratios(grid: &Grid, dt: Real) -> Result<[Real; 2], String> {
+    let cx = dt / grid.dx;
+    let cy = dt / grid.dy;
+    if !cx.is_finite() || !cy.is_finite() || cx == 0.0 || cy == 0.0 {
+        return Err(format!(
+            "unrepresentable step ratios dt/dx={cx}, dt/dy={cy}"
+        ));
+    }
+    Ok([cx, cy])
 }
 
 fn speeds(
@@ -100,13 +119,7 @@ pub(super) fn advance(
     damping: Option<&[Real]>,
 ) -> Result<(), String> {
     let dry_depth = grid.dry_depth;
-    let cx = dt / grid.dx;
-    let cy = dt / grid.dy;
-    if !cx.is_finite() || !cy.is_finite() || cx == 0.0 || cy == 0.0 {
-        return Err(format!(
-            "unrepresentable step ratios dt/dx={cx}, dt/dy={cy}"
-        ));
-    }
+    let [cx, cy] = step_ratios(grid, dt)?;
     // A repeated stencil has bit-identical old state and both pairs
     // of face inputs. Its outflow, dry check and update are identical too.
     let predict = |i, east_west, north_south| -> Result<Cell, String> {

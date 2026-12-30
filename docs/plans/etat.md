@@ -34,7 +34,7 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 | D5 capacity | [Supplied valley and archive limits](../../validation/reports/gates/d5/valley-protocol.md) | D5-1 | complete | [#94](https://github.com/Improba/hydroflow/pull/94), [limits alone rejected](../../validation/reports/gates/d5/valley.md). Preserve production caps |
 | D5-2 | [Freeze CPU comparisons and negative controls](../../validation/reports/gates/d5/agreement.md) | D5-1 full branch | complete | [#90](https://github.com/Improba/hydroflow/pull/90), no device trial yet |
 | D5-3 | [Bounded GPU trial](../../validation/reports/gates/d5/trial-protocol.md) and architecture decision | D5-2 | complete | [#91](https://github.com/Improba/hydroflow/pull/91), [CUDA candidate only](../../validation/reports/gates/d5/transport.md) |
-| D5-4 | Reversible opt-in backend | D5-3 and Q12 disposition | pending | |
+| D5-4 | [Reversible opt-in backend](../../validation/reports/gates/d5/resident-protocol.md) | D5-3 and Q12 disposition | complete | [#93](https://github.com/Improba/hydroflow/pull/93), [direct CUDA results](../../validation/reports/gates/d5/driver.md), CLI and API pending |
 | D5-5 | CLI and API execution target | D5-4 | pending | |
 | D5-6 | Conditional distributed trial | D5-1 node capacity evidence | pending | |
 

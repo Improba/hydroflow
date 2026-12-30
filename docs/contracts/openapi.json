@@ -2161,6 +2161,9 @@
           "commit": {
             "$ref": "#/components/schemas/OutputGitCommit"
           },
+          "execution": {
+            "$ref": "#/components/schemas/OutputExecutionTarget"
+          },
           "machine": {
             "$ref": "#/components/schemas/OutputLabel"
           },
@@ -2279,6 +2282,41 @@
             "required": [
               "kind",
               "reason"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "OutputExecutionTarget": {
+        "description": "Backend and, for CUDA, the device that executed the run.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "const": "cpu",
+                "type": "string"
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "device": {
+                "$ref": "#/components/schemas/OutputLabel"
+              },
+              "target": {
+                "const": "cuda",
+                "type": "string"
+              }
+            },
+            "required": [
+              "target",
+              "device"
             ],
             "type": "object"
           }

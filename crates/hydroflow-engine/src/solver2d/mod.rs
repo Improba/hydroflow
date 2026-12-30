@@ -5,6 +5,7 @@ mod active;
 mod boundary;
 mod flux;
 mod friction;
+pub mod perimeter;
 mod reconstruction;
 mod repeat;
 mod restart;

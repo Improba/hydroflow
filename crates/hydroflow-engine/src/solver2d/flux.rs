@@ -14,6 +14,14 @@ pub(super) struct Face {
     pub bed: BedStep,
 }
 
+impl Face {
+    pub fn wall_flux(self, cell: Cell, axis: Axis, high: bool) -> Result<Flux, &'static str> {
+        let mirror = cell.mirror(axis);
+        let (left, right) = if high { (cell, mirror) } else { (mirror, cell) };
+        flux::<true>(self, left, right, axis)
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Flux {
     pub mass: Real,

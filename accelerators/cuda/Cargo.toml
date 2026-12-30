@@ -1,0 +1,28 @@
+[package]
+name = "hydroflow-gpu"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+publish = false
+description = "Explicit resident binary64 execution for HydroFlow D1"
+
+# Isolate the native driver from every CPU build, including --all-features.
+[workspace]
+resolver = "3"
+
+[features]
+default = []
+cuda = ["dep:hydroflow-engine", "dep:hydroflow-model", "dep:serde_json"]
+
+[dependencies]
+hydroflow-engine = { path = "../../crates/hydroflow-engine", optional = true }
+hydroflow-model = { path = "../../crates/hydroflow-model", optional = true }
+serde_json = { version = "1", features = ["float_roundtrip"], optional = true }
+
+[dev-dependencies]
+bytemuck = "1.25"
+serde = "1"
+
+[[example]]
+name = "compare"
+required-features = ["cuda"]

@@ -6,7 +6,8 @@ mod trace;
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, Signal};
 
 use super::{
-    state::{Axis, Grid, State},
+    flux::Flux,
+    state::{Axis, Cell, Grid, State},
     sweep::Sweep,
 };
 use crate::Real;
@@ -78,7 +79,7 @@ impl Forcing {
 }
 
 #[derive(Clone, Copy, Debug)]
-enum Side {
+pub(super) enum Side {
     West,
     East,
     South,
@@ -110,14 +111,16 @@ impl OpenFace {
 }
 
 impl Side {
-    fn axis(self) -> Axis {
+    pub const ALL: [Self; 4] = [Self::West, Self::East, Self::South, Self::North];
+
+    pub fn axis(self) -> Axis {
         match self {
             Self::West | Self::East => Axis::X,
             Self::South | Self::North => Axis::Y,
         }
     }
 
-    fn high(self) -> bool {
+    pub fn high(self) -> bool {
         matches!(self, Self::East | Self::North)
     }
 }
@@ -139,7 +142,7 @@ impl OpenFaces {
             return result;
         }
         for cell in grid.blocks().flatten() {
-            for side in [Side::West, Side::East, Side::South, Side::North] {
+            for side in Side::ALL {
                 if !active[side as usize] {
                     continue;
                 }
@@ -188,6 +191,31 @@ impl OpenFaces {
         x: &mut Sweep,
         y: &mut Sweep,
     ) -> Result<Limits, String> {
+        self.prepare_with(
+            study,
+            time,
+            |_, [i, j]| (state.cell(i), state.h[j]),
+            |_, axis, index, flow| match axis {
+                Axis::X => x.store(index, flow),
+                Axis::Y => y.store(index, flow),
+            },
+        )
+    }
+
+    /// State cells used by each open face, in the reduction order.
+    pub fn inputs(&self) -> impl Iterator<Item = (Side, [usize; 2])> + '_ {
+        self.faces
+            .iter()
+            .map(|face| (face.side, [face.cell, face.inward]))
+    }
+
+    pub fn prepare_with(
+        &mut self,
+        study: &HydraulicStudy,
+        time: Real,
+        read: impl Fn(usize, [usize; 2]) -> (Cell, Real),
+        mut store: impl FnMut(usize, Axis, usize, Flux),
+    ) -> Result<Limits, String> {
         let mut limits = Limits::default();
         if self.faces.is_empty() {
             return Ok(limits);
@@ -198,15 +226,15 @@ impl OpenFaces {
             .expect("open sides have a prescription");
         let forcing =
             [&b.west, &b.east, &b.south, &b.north].map(|side| Forcing::at(side, time, &mut limits));
-        for face in &mut self.faces {
+        for (slot, face) in self.faces.iter_mut().enumerate() {
             let side = face.side;
             let axis = side.axis();
             let sign = if side.high() { 1.0 } else { -1.0 };
             let i = face.cell;
             let j = face.inward;
-            let cell = state.cell(i);
+            let (cell, inward_depth) = read(slot, [i, j]);
             let d = study.bed[i] - study.bed[j];
-            let rise = (cell.h - state.h[j]) + d;
+            let rise = (cell.h - inward_depth) + d;
             let data = forcing[side as usize];
             let error = |why: String| {
                 format!(
@@ -222,32 +250,24 @@ impl OpenFaces {
             // if the previous state was wet. Slope errors still take precedence.
             if face.free && cell.h.to_bits() == 0 {
                 face.outward_flux = sign * 0.0;
-                let flow = super::flux::Flux {
+                let flow = Flux {
                     mass: 0.0,
                     normal_left: 0.0,
                     normal_right: 0.0,
                     tangent: 0.0,
                 };
-                match axis {
-                    Axis::X => x.store(face.index, flow),
-                    Axis::Y => y.store(face.index, flow),
-                }
+                store(slot, axis, face.index, flow);
                 continue;
             }
             let trace = Trace::new(study, i, cell, axis, sign, data).map_err(error)?;
             let s = d.min(rise).max(0.0);
             let flow = trace.flux(sign, study.gravity, cell.h, s).map_err(error)?;
+            store(slot, axis, face.index, flow);
             let normal = trace.un.abs() + trace.c;
             let tangent = trace.ut.abs() + trace.c;
             let speeds = match axis {
-                Axis::X => {
-                    x.store(face.index, flow);
-                    [normal, tangent]
-                }
-                Axis::Y => {
-                    y.store(face.index, flow);
-                    [tangent, normal]
-                }
+                Axis::X => [normal, tangent],
+                Axis::Y => [tangent, normal],
             };
             for (bound, speed) in limits.speeds.iter_mut().zip(speeds) {
                 if !speed.is_finite() {

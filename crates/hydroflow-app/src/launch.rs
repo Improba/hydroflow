@@ -10,8 +10,8 @@ use std::{
 use hydroflow_model::{
     contract::{Count, Index, Label, SafeUint, Version1},
     manifest::{
-        EngineProvenance, ExitCode, FloatPrecision, GitCommit, RunId, RunManifest, RunResources,
-        RunState, RunTimestamps, Sha256,
+        EngineProvenance, ExecutionTarget, ExitCode, FloatPrecision, GitCommit, RunId, RunManifest,
+        RunResources, RunState, RunTimestamps, Sha256,
     },
     study::Study,
 };
@@ -374,6 +374,7 @@ pub(crate) fn engine(study: &Study) -> Result<EngineProvenance> {
         machine: Label::new(machine.trim())?,
         threads: Count::new(study.threads())?,
         precision: FloatPrecision::F64,
+        execution: ExecutionTarget::default(),
     })
 }
 
