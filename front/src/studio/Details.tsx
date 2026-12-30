@@ -1,13 +1,10 @@
-import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
 import { modelLabels } from '../runs.ts'
 import { Icon } from './Icon.tsx'
-import { evidence } from './api.ts'
-import type { EvidenceDocument, Manifest, Study } from './api.ts'
-import { mapGrid, number } from './grid.ts'
+import { EvidenceLinks } from './Evidence.tsx'
+import type { Manifest, Study } from './api.ts'
+import { fieldLabels, mapGrid, number } from './grid.ts'
 import { RunStatus } from './RunHistory.tsx'
-import { Dialog, Message } from './ui.tsx'
-import { useResource } from './useResource.ts'
 
 export type DetailSection = 'overview' | 'terrain' | 'conditions' | 'outputs' | 'diagnostics'
 
@@ -23,22 +20,26 @@ export function Facts({ items }: { items: [string, ReactNode][] }) {
   return <dl className="facts">{items.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
 }
 
+function ReferenceNote() {
+  return <p className="panel-note">The coordinate reference system (CRS) places the grid on the map. An EPSG code identifies the system. The vertical datum sets the reference for elevations.</p>
+}
+
 function StudyDetails({ study, section }: { study: Study; section: Exclude<DetailSection, 'diagnostics'> }) {
   const grid = mapGrid(study)
   const datum = study.domain.vertical_datum
   const duration = `${number(study.conditions.duration_s)} s`
   switch (section) {
     case 'overview':
-      return <Facts items={[
+      return <><Facts items={[
         ['Model', modelLabels[study.model]],
         ['Grid', `${number(grid.columns)} × ${number(grid.rows)} cells`],
         ['Cell size', `${number(grid.cellWidth)} × ${number(grid.cellHeight)} m`],
         ['Duration', duration],
         ['Horizontal CRS', grid.crs],
         ['Vertical datum', datum.kind === 'epsg' ? `EPSG:${datum.epsg}` : 'Unknown'],
-      ]} />
+      ]} /><ReferenceNote /></>
     case 'terrain':
-      return <Facts items={[
+      return <><Facts items={[
         ['Terrain input', study.domain.terrain.kind === 'grid' ? 'Elevation grid' : 'Synthetic flat terrain'],
         ['Grid', `${number(grid.columns)} × ${number(grid.rows)} cells`],
         ['Cell size', `${number(grid.cellWidth)} × ${number(grid.cellHeight)} m`],
@@ -46,7 +47,7 @@ function StudyDetails({ study, section }: { study: Study; section: Exclude<Detai
         ['West boundary', `${number(grid.west)} m`],
         ['South boundary', `${number(grid.south)} m`],
         ['Vertical datum', datum.kind === 'epsg' ? `EPSG:${datum.epsg}` : 'Unknown'],
-      ]} />
+      ]} /><ReferenceNote /></>
     case 'conditions': {
       const roughness = 'manning' in study.numerics ? study.numerics.manning : undefined
       return <>
@@ -55,9 +56,10 @@ function StudyDetails({ study, section }: { study: Study; section: Exclude<Detai
           ['Duration', duration],
           ['Boundary segments', study.conditions.boundaries.length],
           ['Initial state', study.conditions.initial ? 'Prescribed depth and discharge' : 'Unavailable'],
-          ['Manning n', roughness ? `${number(roughness.default.n)} s/m⅓` : 'Unavailable'],
+          ['Manning n', roughness ? <>{number(roughness.default.n)} s/m<sup>1/3</sup></> : 'Unspecified'],
         ]} />
-        {roughness && <p className="panel-note">{roughness.default.source}</p>}
+        {study.model === 'swe_2d' && <p className="panel-note">Manning n describes how much the bed resists flow.
+          {roughness && <> <span className="roughness-source">{roughness.default.source}</span></>}</p>}
         <ul className="boundary-list" aria-label="Boundary conditions">
           {study.conditions.boundaries.map(segment => <li key={`${segment.edge}-${segment.start_index}`}>
             <span>{segment.edge} · cells {segment.start_index + 1}–{segment.end_index_exclusive}</span>
@@ -69,7 +71,7 @@ function StudyDetails({ study, section }: { study: Study; section: Exclude<Detai
     case 'outputs':
       return <Facts items={[
         ['Storage interval', `${study.outputs.every_steps} ${study.model === 'dummy' ? 'steps' : 's'}`],
-        ...study.outputs.fields.map(field => [field.name.replaceAll('_', ' '), field.unit === '1' ? 'Dimensionless' : field.unit] as [string, string]),
+        ...study.outputs.fields.map(field => [fieldLabels[field.name], field.unit === '1' ? 'Dimensionless' : field.unit] as [string, string]),
       ]} />
   }
 }
@@ -88,46 +90,11 @@ export function Diagnostics({ manifest }: { manifest?: Manifest }) {
         ['Minimum depth', `${number(data.min_depth_m)} m`],
       ] as [string, string][] : []),
     ]} />
-    {!data && <p className="panel-note">This manifest provides no hydraulic diagnostics.</p>}
+    {data ? <p className="panel-note">Volume residual measures the change in stored water minus net inflow. It checks the overall water balance.</p>
+      : <p className="panel-note">This manifest provides no hydraulic diagnostics.</p>}
     {manifest.warnings.length > 0 && <ul className="warning-list">{manifest.warnings.map((warning, index) =>
       <li key={`${index}-${warning}`}><Icon name="limits" /><span>{warning}</span></li>)}</ul>}
   </>
-}
-
-const documentTitles: Record<EvidenceDocument, string> = {
-  sheet: '2D model sheet', limits: 'Model limits', matrix: 'Validation matrix', report: 'Validation report',
-}
-
-function EvidenceViewer({ active, close }: { active: EvidenceDocument; close: () => void }) {
-  const load = useCallback((signal: AbortSignal) => evidence(active, signal), [active])
-  const { resource, refresh } = useResource(load)
-  return <Dialog title={documentTitles[active]} close={close}>
-    <div className="dialog-body evidence-body">
-      {resource.kind === 'loading' && <Message title="Loading model evidence…" loading />}
-      {resource.kind === 'error' && <Message title="Could not load evidence" error><p>{resource.message}</p>
-        <button type="button" className="button" onClick={refresh}>Retry</button></Message>}
-      {resource.kind === 'ready' && <>
-        <p className="doc-source">{resource.value.source}</p>
-        {resource.value.content.split(/\r?\n\s*\r?\n/).map((block, index) => {
-          const heading = /^#{1,6} (.*)$/.exec(block.trim())
-          return heading ? <h3 key={index}>{heading[1]}</h3> : <pre key={index}>{block}</pre>
-        })}
-      </>}
-    </div>
-  </Dialog>
-}
-
-export function EvidenceLinks() {
-  const [active, setActive] = useState<EvidenceDocument | null>(null)
-  return <section className="evidence-links" aria-labelledby="evidence-heading">
-    <h3 id="evidence-heading">Model evidence</h3>
-    {(Object.keys(documentTitles) as EvidenceDocument[]).map(document => (
-      <button type="button" key={document} onClick={() => setActive(document)}>
-        <Icon name="file" /> {documentTitles[document]} <Icon name="chevron" />
-      </button>
-    ))}
-    {active && <EvidenceViewer active={active} close={() => setActive(null)} />}
-  </section>
 }
 
 export function DetailPanel({ study, manifest, section }: { study: Study; manifest?: Manifest; section: DetailSection }) {

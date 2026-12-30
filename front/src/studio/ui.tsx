@@ -15,7 +15,9 @@ export function Message({ title, children, icon = 'layers', error = false, loadi
   )
 }
 
-export function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+export function Dialog({ title, close, children, className = '', closeText }: {
+  title: string; close: () => void; children: ReactNode; className?: string; closeText?: string
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current
@@ -23,13 +25,15 @@ export function Dialog({ title, close, children }: { title: string; close: () =>
     return () => dialog?.close()
   }, [])
   return (
-    <dialog ref={ref} className="dialog" aria-labelledby="dialog-title" onCancel={event => {
+    <dialog ref={ref} className={`dialog ${className}`} aria-labelledby="dialog-title" onCancel={event => {
       event.preventDefault()
       close()
     }}>
       <div className="dialog-header">
         <h2 id="dialog-title">{title}</h2>
-        <button type="button" className="icon-button" aria-label="Close dialog" onClick={close}><Icon name="close" /></button>
+        <button type="button" className={closeText ? 'button dialog-close' : 'icon-button'} aria-label="Close dialog" onClick={close}>
+          <Icon name="close" /> {closeText}
+        </button>
       </div>
       {children}
     </dialog>

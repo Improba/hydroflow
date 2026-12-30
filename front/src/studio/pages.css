@@ -3,8 +3,9 @@
 .home-hero { position: relative; isolation: isolate; overflow: hidden; min-height: 244px; border: 1px solid #d6e5e3; border-radius: 13px; background: #f9fcfb; }
 .hero-content { position: relative; z-index: 1; width: min(100%, 620px); min-height: inherit; padding: 34px clamp(22px, 4vw, 52px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 .hero-content h1, .page-heading h1 { font-size: clamp(2.15rem, 5vw, 3.2rem); letter-spacing: -.065em; line-height: 1.02; font-weight: 745; }
-.hero-content > p:not(.inline-error) { max-width: 35ch; margin-top: 13px; font-size: 1.02rem; color: #4a646a; }
-.hero-content > p.inline-error { margin-top: 8px; }
+.hero-content > p { max-width: 35ch; margin-top: 13px; font-size: 1.02rem; color: #4a646a; }
+.import-error { margin-top: 10px; padding: 8px 10px; border-left: 2px solid #b76141; background: #fff3ec; font-size: .83rem; }
+.import-error p + p { padding-top: 3px; color: var(--muted); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .hero-actions .button { min-height: 42px; padding-inline: 15px; }
 .hero-map { position: absolute; inset: 0 0 0 43%; background: radial-gradient(ellipse at 70% 33%, #2f7375, #174749 75%); }

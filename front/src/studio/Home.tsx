@@ -4,7 +4,7 @@ import { modelLabels } from '../runs.ts'
 import { Contours } from './Contours.tsx'
 import { Icon } from './Icon.tsx'
 import type { IconName } from './Icon.tsx'
-import { example, examples, savedStudies, saveStudy, errorMessage } from './api.ts'
+import { ApiError, example, examples, savedStudies, saveStudy, errorMessage } from './api.ts'
 import type { Example } from './api.ts'
 import { routeHref, screenFeatures } from './screens.ts'
 import { Dialog, Message } from './ui.tsx'
@@ -88,7 +88,7 @@ export function Home() {
   const saved = useResource(savedStudies)
   const [dialog, setDialog] = useState(false)
   const [importing, setImporting] = useState(false)
-  const [importProblem, setImportProblem] = useState('')
+  const [importProblem, setImportProblem] = useState<{ file: string; message: string; action?: string } | null>(null)
   const picker = useRef<HTMLInputElement>(null)
   const items = exampleList.resource.kind === 'ready'
     ? [...exampleList.resource.value].sort((a, b) => exampleOrder.indexOf(a.id) - exampleOrder.indexOf(b.id))
@@ -99,12 +99,15 @@ export function Home() {
     event.currentTarget.value = ''
     if (!file) return
     setImporting(true)
-    setImportProblem('')
+    setImportProblem(null)
     try {
       const saved = await saveStudy(await file.text())
       window.location.hash = routeHref('study', saved.id)
     } catch (error) {
-      setImportProblem(`Could not open ${file.name}. ${errorMessage(error)}`)
+      const action = error instanceof ApiError && error.status === 400
+        ? 'Check that the file is a HydroFlow study JSON. Correct the reported issue or choose another file.'
+        : undefined
+      setImportProblem({ file: file.name, message: errorMessage(error), action })
     } finally {
       setImporting(false)
     }
@@ -125,7 +128,10 @@ export function Home() {
             </button>
             <input ref={picker} type="file" accept=".json,application/json" hidden onChange={openFile} />
           </div>
-          {importProblem && <p role="alert" className="inline-error">{importProblem}</p>}
+          {importProblem && <div role="alert" className="import-error">
+            <p className="inline-error"><strong>Could not open {importProblem.file}.</strong> {importProblem.message}</p>
+            {importProblem.action && <p>{importProblem.action}</p>}
+          </div>}
         </div>
         <div className="hero-map"><Contours /></div>
       </section>
