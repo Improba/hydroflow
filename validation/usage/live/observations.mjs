@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { appendFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -51,7 +52,7 @@ export function witness(directory, fixture, network) {
   const events = []
   let exposed
   return {
-    async observe({ browser, frame }) {
+    async observe({ browser, frame, snapshot }) {
       if (frame === 'start') {
         // Page.navigate can resolve on the previous blank document. Wait only
         // for the first painted assignment surface, including product errors.
@@ -59,9 +60,26 @@ export function witness(directory, fixture, network) {
         while (performance.now() < end &&
             !await browser.evaluate('Boolean(document.querySelector("main h1, main [role=alert]")?.innerText.trim())')) await delay(25)
       }
-      const row = await browser.evaluate('(' + screenFacts.toString() + ')()', true)
-      const observed_at_ms = performance.now()
-      const archiveRead = row.opened_run && network.archive_reads?.find(item =>
+      // A route may finish loading while Chrome captures pixels. Only credit
+      // facts that bracket the exact screenshot delivered to the tester.
+      const facts = () => browser.evaluate('(' + screenFacts.toString() + ')()', true)
+      let row = await facts()
+      let observed_at_ms, frame_sha256, recorded, samples = 0
+      for (;;) {
+        recorded = structuredClone(network)
+        observed_at_ms = performance.now()
+        const image = await snapshot()
+        samples++
+        const after = await facts()
+        if (JSON.stringify(row) === JSON.stringify(after) &&
+            JSON.stringify(recorded) === JSON.stringify(network)) {
+          frame_sha256 = createHash('sha256').update(Buffer.from(image, 'base64')).digest('hex')
+          break
+        }
+        if (samples === 5) throw new Error('Unstable screen evidence during capture')
+        row = after
+      }
+      const archiveRead = row.opened_run && recorded.archive_reads?.find(item =>
         item.id === row.opened_run && item.at_ms <= observed_at_ms)
       if (row.home) exposed = Boolean(exposed || row.bridge_card)
       if (archiveRead && row.opened_run === fixture.reference.runs.original?.id) {
@@ -73,7 +91,7 @@ export function witness(directory, fixture, network) {
         }
       }
       await appendFile(join(directory, 'browser-observations.jsonl'),
-        JSON.stringify({ frame, observed_at_ms, ...row, ...network }) + '\n', { mode: 0o600 })
+        JSON.stringify({ frame, observed_at_ms, frame_sha256, samples, ...row, ...recorded }) + '\n', { mode: 0o600 })
     },
     results(mission) {
       if (mission === 'review-quality') return { events }

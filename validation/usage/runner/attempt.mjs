@@ -66,8 +66,12 @@ export async function conduct({ row, catalog, channel, adapter, fixture, directo
     Object.assign(versions, browser.versions)
     await browser.navigate()
     async function frame(name) {
-      await application.observe?.({ browser, frame: name })
-      return capture(browser, directory, name)
+      let image
+      const snapshot = async () => { image = await browser.screenshot(); return image }
+      await application.observe?.({ browser, frame: name, snapshot })
+      if (image === undefined) return capture(browser, directory, name)
+      await writeFile(join(directory, 'screenshots', name + '.png'), Buffer.from(image, 'base64'), { mode: 0o600 })
+      return image
     }
     let screenshot = await frame('start')
     const brief = assignment(catalog, mission)
