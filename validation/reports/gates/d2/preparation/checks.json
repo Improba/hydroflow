@@ -1,0 +1,54 @@
+{
+  "revision": "dd0f0920db8168fd8a766c919d4fe309ebccf27f",
+  "browser": "159.0.8154.107",
+  "renderer": "canvas",
+  "defaultsCheckedByPanel": {
+    "terrain-ign": 5,
+    "terrain-import": 3,
+    "terrain-import-extent": 6,
+    "probe-edit": 3,
+    "inherited-conditions": 10,
+    "conditions": 10,
+    "run-settings": 12,
+    "study-json": 1
+  },
+  "offlineRequests": 1,
+  "requestsBlockedOutsideLoopback": 0,
+  "runs": {
+    "estimate": {
+      "cells": 432,
+      "frames": 5,
+      "requested_threads": 2
+    },
+    "completed": {
+      "frames": 5,
+      "finalProgress": {
+        "name": "progress",
+        "step": 12,
+        "total_steps": 12,
+        "elapsed_s": 12
+      }
+    },
+    "cancelled": {
+      "frames": 8,
+      "seenElapsed": 350,
+      "event": {
+        "name": "state",
+        "state": "cancelled",
+        "quality": "partial"
+      }
+    },
+    "failed": {
+      "frames": 1
+    },
+    "unconverged": {
+      "frames": 1,
+      "steps": 100000
+    }
+  },
+  "history": {
+    "limit_ms": 1,
+    "errors": [],
+    "queued": "Injected display state only. The server and archive retain the actual interruption."
+  }
+}
