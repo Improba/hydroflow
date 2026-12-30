@@ -473,6 +473,8 @@ export interface components {
             document: components["schemas"]["InputDocument"];
         };
         InputDomain: {
+            /** @description Optional spatial evidence for the applicability of point readings. */
+            exclusion_mask?: components["schemas"]["InputExclusionMask"];
             /** @description The full computational rectangle and its georeferencing. */
             grid: components["schemas"]["InputGrid"];
             /** @description Named points in the study's projected coordinate system. */
@@ -496,6 +498,31 @@ export interface components {
         /** @enum {string} */
         InputEdge: "north" | "east" | "south" | "west";
         InputEpsgCode: number;
+        /** @description A frozen raster describing where the study's point readings are excluded. */
+        InputExclusionMask: {
+            /** @description One flag per cell in the study grid's storage order. True marks an excluded cell. */
+            excluded: boolean[];
+            provenance: components["schemas"]["InputExclusionMaskProvenance"];
+            registration: components["schemas"]["InputExclusionMaskRegistration"];
+        };
+        InputExclusionMaskProvenance: {
+            /** @description Why the area was excluded and how the recorded cells were selected. */
+            description: components["schemas"]["InputLabel"];
+            /** @description Evidence or authoring record from which the excluded cells were derived. */
+            source: components["schemas"]["InputLabel"];
+            source_sha256?: components["schemas"]["InputSha256"];
+        };
+        /** @description Registration evidence for the frozen raster. */
+        InputExclusionMaskRegistration: {
+            grid: components["schemas"]["InputGrid"];
+            /** @constant */
+            kind: "registered";
+            projected_crs: components["schemas"]["InputProjectedCrs"];
+        } | {
+            /** @constant */
+            kind: "unverified";
+            reason: components["schemas"]["InputLabel"];
+        };
         /** ExportInput */
         InputExportInput: {
             kind: components["schemas"]["InputExportKind"];
@@ -895,6 +922,8 @@ export interface components {
             source: string;
         };
         OutputDomain: {
+            /** @description Optional spatial evidence for the applicability of point readings. */
+            exclusion_mask?: components["schemas"]["OutputExclusionMask"];
             /** @description The full computational rectangle and its georeferencing. */
             grid: components["schemas"]["OutputGrid"];
             /** @description Named points in the study's projected coordinate system. */
@@ -926,6 +955,31 @@ export interface components {
             version: components["schemas"]["OutputLabel"];
         };
         OutputEpsgCode: number;
+        /** @description A frozen raster describing where the study's point readings are excluded. */
+        OutputExclusionMask: {
+            /** @description One flag per cell in the study grid's storage order. True marks an excluded cell. */
+            excluded: boolean[];
+            provenance: components["schemas"]["OutputExclusionMaskProvenance"];
+            registration: components["schemas"]["OutputExclusionMaskRegistration"];
+        };
+        OutputExclusionMaskProvenance: {
+            /** @description Why the area was excluded and how the recorded cells were selected. */
+            description: components["schemas"]["OutputLabel"];
+            /** @description Evidence or authoring record from which the excluded cells were derived. */
+            source: components["schemas"]["OutputLabel"];
+            source_sha256?: components["schemas"]["OutputSha256"];
+        };
+        /** @description Registration evidence for the frozen raster. */
+        OutputExclusionMaskRegistration: {
+            grid: components["schemas"]["OutputGrid"];
+            /** @constant */
+            kind: "registered";
+            projected_crs: components["schemas"]["OutputProjectedCrs"];
+        } | {
+            /** @constant */
+            kind: "unverified";
+            reason: components["schemas"]["OutputLabel"];
+        };
         OutputExitCode: number;
         OutputExportArtifact: {
             filename: string;
