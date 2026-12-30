@@ -4,6 +4,9 @@
 .reading-choices label { display: flex; align-items: center; flex: 1 1 280px; gap: 10px; font-weight: 650; }
 .reading-choices select { min-width: 0; width: 100%; padding: 8px 10px; color: inherit; background: white; border: 1px solid #bacbc9; border-radius: 6px; }
 .reading-choices button[aria-pressed=true] { color: #005646; background: var(--wash); }
+.saved-points > span { font-weight: 650; }
+.saved-points .button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.reading-summary { display: grid; gap: inherit; scroll-margin-block: 10px; }
 .reading-peaks > span { flex-basis: 100%; font-weight: 620; }
 .reading-peaks [data-status=excluded], .reading-peaks [data-status=unverified] { color: #8c410a; }
 .reading-peak { padding: 9px 11px; background: #e7f5f2; color: #005646; border: 1px solid #b2d6d1; border-radius: 6px; }

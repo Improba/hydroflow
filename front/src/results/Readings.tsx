@@ -1,15 +1,18 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import type { Archive, Study } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
 import { ExactDepth } from './ExactDepth.tsx'
 import { useProfile } from './observations.ts'
 import type { Observations } from './observations.ts'
 import { savedDepthText } from './peak-depth.ts'
-import type { Applicability, LineTarget, Peak, SampledSeries } from './types.ts'
+import type { Applicability, LineTarget, Peak, PointTarget, SampledSeries } from './types.ts'
 import './readings.css'
 
 const SeriesChart = lazy(() => import('./Charts.tsx').then(module => ({ default: module.SeriesChart })))
 const ProfileChart = lazy(() => import('./Charts.tsx').then(module => ({ default: module.ProfileChart })))
+
+const visiblePointCount = 4
+type SavedPoint = Extract<PointTarget, { target: 'probe' }>
 
 type Time = { index: number; choose: (index: number) => void }
 type Props = Time & { obs: Observations; archive: Archive }
@@ -45,7 +48,7 @@ function PeakButton({ name, label, unit, peak, choose }: {
   </button>
 }
 
-function Samples({ series, index, choose }: Time & { series: SampledSeries }) {
+function SampleSummary({ series, index, choose }: Time & { series: SampledSeries }) {
   const { source, data } = series
   const at = data.samples[index]
   return <>
@@ -67,13 +70,33 @@ function Samples({ series, index, choose }: Time & { series: SampledSeries }) {
       </>}
     </div>
     <p className="reading-hint">Peaks cover saved samples only. An extreme between frames may be missed.</p>
-    {at && <SeriesChart series={series} index={index} choose={choose} />}
   </>
 }
 
 export function Readings({ obs, archive, index, choose }: Props) {
   const { domain } = archive.study
   const { target, select, startLine, resource, series, drawing, profile, showProfile, line } = obs
+  const savedPoints = domain.probes?.slice(0, visiblePointCount)
+  const summary = useRef<HTMLDivElement>(null)
+  const reveal = useRef<{ selection: SavedPoint; button: HTMLButtonElement } | null>(null)
+
+  useEffect(() => {
+    const pending = reveal.current
+    if (!pending) return
+    if (pending.selection === target && resource.kind === 'loading') return
+    reveal.current = null
+    if (pending.selection !== target || document.activeElement !== pending.button) return
+    summary.current?.focus({ preventScroll: true })
+    summary.current?.scrollIntoView({ block: 'nearest' })
+  }, [target, resource.kind])
+
+  function selectPoint(id: string, button: HTMLButtonElement) {
+    const selection: SavedPoint = { target: 'probe', id }
+    button.focus({ preventScroll: true })
+    reveal.current = { selection, button }
+    select(selection)
+  }
+
   const value = !target ? '' : 'id' in target ? `${target.target}:${target.id}` : target.target
   function selectNamed(value: string) {
     if (value.startsWith('probe:')) select({ target: 'probe', id: value.slice(6) })
@@ -81,6 +104,12 @@ export function Readings({ obs, archive, index, choose }: Props) {
     else select(null)
   }
   return <section aria-label="Results at an observation" className="readings">
+    {!!savedPoints?.length && <div className="reading-choices saved-points" role="group" aria-label="Saved points">
+      <span aria-hidden="true">Saved points</span>
+      {savedPoints.map(point => <button type="button" className="button" key={point.id}
+        aria-pressed={target?.target === 'probe' && target.id === point.id}
+        onClick={event => selectPoint(point.id, event.currentTarget)}>{point.id}</button>)}
+    </div>}
     <div className="reading-choices">
       <label>Observation
         <select aria-label="Observation" value={value} onChange={event => selectNamed(event.currentTarget.value)}>
@@ -98,15 +127,20 @@ export function Readings({ obs, archive, index, choose }: Props) {
     </div>
     {drawing && <p role="status">{obs.problem || (drawing.start ? 'Choose the end cell.' :
       'Choose the start cell. Draw across the flow for a section or along the channel for a longitudinal profile.')}</p>}
-    {target && resource.kind === 'loading' && <p role="status">Reading saved values…</p>}
-    {target && resource.kind === 'error' && <p role="alert">{resource.message} <button onClick={obs.refresh}>Retry</button></p>}
     {line && <div className="reading-choices">
       <button className="button" aria-pressed={!profile} onClick={() => showProfile(false)}>Discharge</button>
       <button className="button" aria-pressed={profile} onClick={() => showProfile(true)}>Profile</button>
     </div>}
+    {target && (resource.kind !== 'ready' || (series && !(line && profile))) &&
+      <div className="reading-summary" ref={summary} role="region" tabIndex={-1}
+        aria-label={target.target === 'probe' ? `Readings for ${target.id}` : 'Observation readings'}>
+        {resource.kind === 'loading' && <p role="status">Reading saved values…</p>}
+        {resource.kind === 'error' && <p role="alert">{resource.message} <button onClick={obs.refresh}>Retry</button></p>}
+        {series && <SampleSummary series={series} index={index} choose={choose} />}
+      </div>}
     <Suspense fallback={<p role="status">Opening plot…</p>}>
       {line && profile ? <Profile id={archive.manifest.run_id} line={line} index={index} terrain={domain.terrain_metadata} />
-        : series && <Samples series={series} index={index} choose={choose} />}
+        : series?.data.samples[index] && <SeriesChart series={series} index={index} choose={choose} />}
     </Suspense>
   </section>
 }

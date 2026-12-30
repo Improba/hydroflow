@@ -128,8 +128,34 @@ async function checkPeakReading(page, fixture, quantity, summary) {
   return { frame, time, value: summary.value, text: await peak.innerText() }
 }
 
+async function checkSavedPointShortcut(page, fixture) {
+  const viewport = page.viewportSize()
+  await page.setViewportSize({ width: 390, height: 640 })
+  try {
+    const choices = page.getByRole('group', { name: 'Saved points' })
+    const shortcut = choices.getByRole('button', { name: probe, exact: true })
+    const [response] = await Promise.all([returned(page, fixture, 'series', 'probe', probe), shortcut.click()])
+    assert.equal(response.status(), 200)
+    const summary = page.getByRole('region', { name: 'Readings for ' + probe, exact: true })
+    await summary.getByTestId('peak-depth').waitFor()
+    await page.waitForFunction(() => {
+      const active = document.activeElement
+      const peak = active?.querySelector('[data-testid="peak-depth"]')
+      const bounds = peak?.getBoundingClientRect()
+      return bounds && bounds.top >= 0 && bounds.bottom <= innerHeight
+        && bounds.left >= 0 && bounds.right <= innerWidth
+    })
+    await page.keyboard.press('PageDown')
+    assert.equal(await observation(page).inputValue(), 'probe:' + probe)
+    assert.equal(await shortcut.getAttribute('aria-pressed'), 'true')
+  } finally {
+    await page.setViewportSize(viewport)
+  }
+}
+
 export async function checkPoint(ctx, fixture) {
   const { page, renderer, capture } = ctx
+  await checkSavedPointShortcut(page, fixture)
   const witnesses = []
   for (const [id, expected, words] of [
     ['Mask boundary probe', { status: 'excluded', position: 'edge' }, /edge|boundar/i],
