@@ -120,7 +120,8 @@ def evolve(text):
 
 def boundary(text):
     text = replace(text, "    free: bool,", "    free: bool,\n    zoom_trace: Option<[Real; 3]>,")
-    text = replace(text, "                    free,", "                    free,\n                    zoom_trace: None,")
+    text = replace(text, "                    free,",
+                   "                    free,\n                    zoom_trace: None,")
     text = replace(text, "            free: true,", "            free: true,\n            zoom_trace: None,")
     text = replace(text, "    pub balance: BoundaryBalance,",
                    "    pub balance: BoundaryBalance,\n    zoom_refusal: Option<(Side, usize, Cell)>,")
@@ -134,13 +135,16 @@ def boundary(text):
                    """            let mut error = |why: String| {
                 *zoom_refusal = Some((side, i, cell));""")
     text = replace(text, "                face.outward_flux = sign * 0.0;",
-                   "                face.zoom_trace = Some([0.0; 3]);\n                face.outward_flux = sign * 0.0;")
+                   "                face.zoom_trace = Some([0.0; 3]);\n"
+                   "                face.outward_flux = sign * 0.0;")
     text = replace(text, "let trace = Trace::new(study, i, cell, axis, sign, data).map_err(error)?;",
                    "let trace = Trace::new(study, i, cell, axis, sign, data).map_err(&mut error)?;")
     text = replace(text, "let flow = trace.flux(sign, study.gravity, cell.h, s).map_err(error)?;",
                    """let flow = trace.flux(sign, study.gravity, cell.h, s).map_err(&mut error)?;
             face.zoom_trace = Some(zoom_global(axis, sign, &trace));""")
-    return replace(text, "#[cfg(test)]", """fn zoom_global(axis: Axis, sign: Real, trace: &Trace) -> [Real; 3] {
+    return replace(text,
+                   "#[cfg(test)]",
+                   """fn zoom_global(axis: Axis, sign: Real, trace: &Trace) -> [Real; 3] {
     match axis {
         Axis::X => [trace.h, sign * trace.un, trace.ut],
         Axis::Y => [trace.h, trace.ut, sign * trace.un],
@@ -151,7 +155,9 @@ def boundary(text):
 
 
 def worker(text):
-    return replace(text, "        let expected = self.manifest.engine.clone();", """        let _zoom = if backend.is_none() {
+    return replace(text,
+                   "        let expected = self.manifest.engine.clone();",
+                   """        let _zoom = if backend.is_none() {
             if let Some(path) = std::env::var_os("HYDROFLOW_ZOOM_TRACE") {
                 let (east, north) = study.domain.grid.storage_axes()?;
                 let south = north.edge(0).min(north.edge(north.cell_count()));
