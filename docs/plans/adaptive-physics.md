@@ -1,5 +1,7 @@
 # Unified physics with adjustable accuracy
 
+> **Reference only.** The [current plan](README.md) replaces this document as working instructions.
+
 | Item | Decision |
 |---|---|
 | Scope | Technical research for Q12 and CAP-6, feasibility review pending under T11 |

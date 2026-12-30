@@ -1,5 +1,7 @@
 # Decisions, defaults, and open questions
 
+> **Reference only, except the reserved decisions (X) in section 3, which remain in force.** See the [current plan](README.md).
+
 > Status as of 30 December 2026. Plans refer to the T, V, X, and O identifiers in this companion to the [roadmap](README.md).
 > The [conventions](conventions.md), section 5.4, propose roles and models. The project owner chooses which agents to launch.
 > Agents can proceed using these defaults. If the project owner changes a default, the coordinator records the change in a PR and applies it from the next work item.

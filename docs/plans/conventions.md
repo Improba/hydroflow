@@ -1,5 +1,7 @@
 # Implementation plans and conventions
 
+> **Reference only.** The [current plan](README.md) replaces this document as working instructions.
+
 > Status as of 30 December 2026. This document governs the detailed roadmap and conventions. The [implementation guide](README.md) summarises them and uses the same numbering for sections 3 to 9. Resolve discrepancies in the guide. `docs/testing.md` governs verification profiles and usability tests once available.
 > The project owner chooses agents and how to launch them at each launch. The plans define scope, sequencing, and evidence. See [launch instructions](lancement.md) and the [progress tracker](etat.md).
 > These plans are based on version 1.0 of the design archive dated 29 December 2026, which includes the implementation plan, repository rules, and decisions. A clone suffices to execute the plans except as described in section 9.

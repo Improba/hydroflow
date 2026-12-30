@@ -1,5 +1,7 @@
 # D4a. Local non-hydrostatic model
 
+> **Reference only.** The [current plan](README.md) replaces this document as working instructions.
+
 | Item | Value |
 |---|---|
 | Phase | D4a, local layered non-hydrostatic model |
