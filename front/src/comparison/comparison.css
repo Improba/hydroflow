@@ -70,7 +70,12 @@
 .comparison-time-label { padding: 8px 12px 0; color: var(--muted); font-size: .78rem; }
 .comparison-probe-body { display: grid; gap: 12px; padding: 12px 18px; }
 .comparison-probe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.comparison-probe-reading { display: grid; gap: 5px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; }
+.comparison-probe-reading {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 5px;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere;
+}
+.comparison-probe-quality, .comparison-probe-order { font-size: .81rem; color: var(--muted); }
+.comparison-probe-order { overflow-wrap: anywhere; }
 .comparison-probe-reading dl div { display: flex; flex-wrap: wrap; gap: 4px 7px; }
 .comparison-probe-reading span, .comparison-probe-reading dt { font-size: .81rem; color: var(--muted); }
 .comparison-probe-reading dd { font-family: var(--mono); font-size: .81rem; }
@@ -79,7 +84,7 @@
 .comparison-probe-difference figure { margin: 0; }
 .comparison-peak-differences > p { font-size: .81rem; color: var(--muted); }
 .comparison-peak-differences > div { display: flex; flex-wrap: wrap; gap: 7px 12px; margin-block: 4px; }
-.comparison-peak-delta { padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; }
+.comparison-peak-delta { min-width: 0; overflow-wrap: anywhere; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; }
 .comparison-peak-delta h4 { margin: 0; font-size: .79rem; }
 .comparison-peak-delta p { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: .8rem; color: var(--muted); }
 .comparison-peak-delta output { color: var(--ink); font-size: .95rem; font-weight: 650; }

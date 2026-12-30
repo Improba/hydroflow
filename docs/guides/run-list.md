@@ -182,12 +182,16 @@ changes, validate the inputs and launch it. The original remains available.
    and the copy as B. Check their status, then choose **Compare runs**.
 2. Check the differing assumptions first. Expand a changed array to inspect
    all edited entries. The summary shows a selection when many values differ.
-3. Move the shared timeline. A positive signed value means B exceeds A.
-   The difference map and plot use the same saved time. The difference
-   **between saved peaks** subtracts A's maximum from B's maximum. The two
-   maxima may occur at different times. This value can differ from every
-   point on the instantaneous difference plot.
-4. Check the warnings beside each reading. All-grid statistics include
+3. Check the study name beside each probe reading. The displayed
+   difference always subtracts **Run A from Run B**. With the copy in B,
+   a positive depth difference means the copy is deeper. Swapping the
+   runs reverses the sign. Check the names above the signed values before
+   reporting a change.
+4. Move the shared timeline. The difference map and plot use the same
+   saved time. The difference **between saved peaks** subtracts A's maximum
+   from B's maximum. The two maxima may occur at different times. This value
+   can differ from every point on the instantaneous difference plot.
+5. Check the warnings beside each reading. All-grid statistics include
    excluded cells. They cannot establish that a local difference is usable.
    Resolve missing or uncertain masks before drawing a conclusion at a probe.
    On narrow screens, scroll the statistics table to read all columns.
