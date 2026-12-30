@@ -99,3 +99,7 @@ bytes, physical step counts, balance and diagnostic values. Exercise a moving
 wet front, isolated wet cells, near-dry layers, periodic and open boundaries,
 interruptions and replay. Keep the existing serial calculation available as
 a reference. Do not trade hydraulic accuracy for a faster demonstration.
+
+The [CPU trial](../../validation/reports/gates/d2/throughput/README.md)
+checks the dry-cell shortcut, worker diagnostics and exact archive replay.
+The retained version exceeded the single-variant timing target.

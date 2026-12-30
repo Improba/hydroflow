@@ -254,7 +254,10 @@ flux in section 6.2. At a corner, evaluate each face with its own normal and
 width. Section 5.6 bounds each contribution separately, so a change of
 condition between adjacent faces leaves the depth argument unchanged.
 A mixed side breaks the repeated-line assumption even for uniform initial
-data. The CPU solver evaluates the full grid in that case.
+data. The CPU solver then disables repeated-line reuse. The parallel
+implementation can still skip the interiors of exactly dry regions. It
+keeps all boundary cells and every positive film. See the
+[stencil and replay checks](../../../validation/reports/gates/d2/throughput/README.md).
 
 ### 6.2. Open-face flux and slope source
 
