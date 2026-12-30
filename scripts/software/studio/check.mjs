@@ -82,7 +82,7 @@ async function prepare() {
 }
 
 async function checkReading(page, id, index) {
-  const cell = page.locator('.cell-reading strong')
+  const cell = page.locator('.cell-reading > strong')
   await cell.waitFor()
   await page.locator('.map-notice').waitFor({ state: 'hidden' })
   const label = await cell.innerText()
