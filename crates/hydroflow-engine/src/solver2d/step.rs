@@ -29,6 +29,7 @@ pub(super) fn cfl_step(
             .par_iter_mut()
             .zip(active.words.par_chunks_mut(WORDS))
             .zip(state.h.par_chunks(Grid::BLOCK))
+            .with_min_len(5)
             .enumerate()
             .find_map_first(|(index, ((slot, words), depths))| {
                 let start = index * Grid::BLOCK;
@@ -144,6 +145,7 @@ pub(super) fn advance(
         );
         let error = chunks
             .into_par_iter()
+            .with_min_len(3)
             .enumerate()
             .find_map_first(|(row, (h, x, y))| {
                 for j in active.cells(row, grid) {

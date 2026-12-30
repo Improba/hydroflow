@@ -106,6 +106,7 @@ impl Workers<'_> {
                 left.par_chunks_mut(size)
                     .zip(right.par_chunks_mut(size))
                     .zip(scratch)
+                    .with_min_len(5)
                     .enumerate()
                     .for_each(|(index, ((left, right), entry))| visit(index, [left, right], entry));
             });

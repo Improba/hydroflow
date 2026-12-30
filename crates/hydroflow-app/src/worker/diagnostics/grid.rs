@@ -49,6 +49,10 @@ impl Default for Block {
     }
 }
 
+fn zero_block(values: &[f64]) -> bool {
+    values.iter().fold(0_u64, |bits, v| bits | v.to_bits()) == 0
+}
+
 impl Block {
     fn observe(
         study: &HydraulicStudy,
@@ -57,6 +61,15 @@ impl Block {
         [max_ratio, max_froude]: [&mut [f64]; 2],
         mut previous: Option<&mut Vec<Previous>>,
     ) -> Result<Self> {
+        // A whole block of positive zeros leaves both compensated sums
+        // and both peak maps untouched. Check discharges too, so no
+        // invalid input or signed depth is lost in the shortcut.
+        if previous.is_some() && zero_block(h) && zero_block(qx) && zero_block(qy) {
+            return Ok(Self {
+                min_depth: 0.0,
+                ..Self::default()
+            });
+        }
         let mut block = Self::default();
         for (offset, &depth) in h.iter().enumerate() {
             if !depth.is_finite()

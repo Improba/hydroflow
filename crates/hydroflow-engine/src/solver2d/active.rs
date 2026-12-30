@@ -27,6 +27,11 @@ pub(super) struct Word {
 
 impl Word {
     pub fn refresh(&mut self, depths: &[Real]) -> u64 {
+        if depths.iter().fold(0_u64, |bits, h| bits | h.to_bits()) == 0 {
+            self.touched = self.current;
+            self.current = 0;
+            return 0;
+        }
         let mut bits = 0;
         for (i, h) in depths.iter().enumerate() {
             bits |= u64::from(h.to_bits() != 0) << i;

@@ -137,8 +137,11 @@ impl Sweep {
             dry_depth: grid.dry_depth,
             bed,
         };
-        fields.into_par_iter().enumerate().try_for_each(
-            |(row, (mass, left, right, tangent))| {
+        fields
+            .into_par_iter()
+            .with_min_len(3)
+            .enumerate()
+            .try_for_each(|(row, (mass, left, right, tangent))| {
                 let mut store = |j: usize, flow: Flux| {
                     mass[j] = flow.mass;
                     left[j] = flow.normal_left;
@@ -191,8 +194,7 @@ impl Sweep {
                     store(j + offset, flow);
                 }
                 Ok(())
-            },
-        )?;
+            })?;
         if matches!(high, Boundary::Periodic { .. }) {
             for field in [
                 &mut self.mass,
