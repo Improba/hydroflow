@@ -62,7 +62,7 @@ pub struct Comparison {
 }
 
 impl Comparison {
-    fn new(value: f64, threshold: &Threshold) -> Result<Self, String> {
+    pub(crate) fn new(value: f64, threshold: &Threshold) -> Result<Self, String> {
         if !value.is_finite() {
             return Err("measured value must be finite".into());
         }

@@ -2,13 +2,22 @@
 //!
 //! Deterministic output sorted by case ID, with no dates or absolute paths.
 
+mod evidence;
+
 use crate::discover::Loaded;
 use crate::model::{Case, PROFILES};
+use evidence::Evidence;
+use std::path::Path;
 
 pub const MATRIX_PATH: &str = "docs/science/validation.md";
 
-/// Render the complete matrix.
-pub fn render(cases: &[Loaded]) -> String {
+/// Render the complete matrix using the archived gate report when it matches the case lock.
+pub fn generate(root: &Path, cases: &[Loaded]) -> Result<String, String> {
+    let evidence = evidence::load(root, cases)?;
+    Ok(render(cases, evidence.as_ref()))
+}
+
+fn render(cases: &[Loaded], evidence: Option<&Evidence>) -> String {
     let mut out = String::new();
     out.push_str("# Validation matrix\n\n");
     out.push_str(
@@ -22,6 +31,14 @@ pub fn render(cases: &[Loaded]) -> String {
          each later profile in the sequence smoke, rapide, standard, etendu, campagne. \
          See the [protocol](protocol.md) for case format and threshold rules.\n",
     );
+    if let Some(evidence) = evidence {
+        out.push_str(&format!(
+            "\nLatest verdicts are from the [D1 gate report (`etendu`)](../../{}) \
+             for commit `{}`.\n",
+            evidence::REPORT_PATH,
+            evidence.commit
+        ));
+    }
     let active: Vec<&Case> = cases
         .iter()
         .map(|l| &l.case)
@@ -40,7 +57,13 @@ pub fn render(cases: &[Loaded]) -> String {
         );
         out.push_str("|---|---|---|---|---|---|---|---|---|\n");
         for c in rows {
-            out.push_str(&row(c));
+            let verdict = evidence
+                .and_then(|report| report.verdicts.get(&c.id).copied())
+                .map_or_else(
+                    || crate::report::verdict(&c.status),
+                    |verdict| verdict.label(),
+                );
+            out.push_str(&row(c, verdict));
         }
     }
     let others: Vec<&&Case> = active
@@ -74,12 +97,11 @@ pub fn render(cases: &[Loaded]) -> String {
     out
 }
 
-fn row(c: &Case) -> String {
+fn row(c: &Case, verdict: &str) -> String {
     let reference = match &c.reference.source {
         Some(s) => format!("{}, `{}`", c.reference.kind, s),
         None => c.reference.kind.clone(),
     };
-    let verdict = crate::report::verdict(&c.status);
     format!(
         "| `{}` | {} | {} | {} | {} | {} | {} | {} | {verdict} |\n",
         c.id,
@@ -170,7 +192,7 @@ mod tests {
     use super::*;
     use crate::model::parse_case;
 
-    fn loaded(text: &str) -> Loaded {
+    pub(super) fn loaded(text: &str) -> Loaded {
         let case = parse_case(text).unwrap();
         Loaded {
             dir_name: case.id.clone(),
@@ -180,7 +202,7 @@ mod tests {
         }
     }
 
-    const CASE: &str = r#"
+    pub(super) const CASE: &str = r#"
 schema = 1
 id = "a01-essai"
 title = "Title | with pipe \\\\| <!-- & -->"
@@ -210,7 +232,7 @@ basis = "floating-point"
 
     #[test]
     fn a_draft_shows_pending_even_if_it_has_a_threshold() {
-        let text = render(&[loaded(CASE)]);
+        let text = render(&[loaded(CASE)], None);
         assert!(text.contains("`ecart` [m] : pending"), "{text}");
         assert!(text.contains("Title \\| with pipe"));
         assert!(text.contains("| draft | draft-not-counted |"));
@@ -223,7 +245,7 @@ basis = "floating-point"
 
     #[test]
     fn a_ready_case_displays_the_order1_threshold() {
-        let text = render(&[loaded(&CASE.replace("\"draft\"", "\"ready\""))]);
+        let text = render(&[loaded(&CASE.replace("\"draft\"", "\"ready\""))], None);
         assert!(text.contains("max 1e-12 (floating-point)"), "{text}");
     }
 
@@ -233,7 +255,7 @@ basis = "floating-point"
             "status = \"draft\"",
             "status = \"retired\"\nretired_reason = \"Obsolete.\"",
         );
-        let text = render(&[loaded(&retired)]);
+        let text = render(&[loaded(&retired)], None);
         assert!(
             text.contains(
                 "- `a01-essai`, Title \\| with pipe \\\\\\\\\\| &lt;&#33;-- &amp; --&gt; : Obsolete."
@@ -245,7 +267,7 @@ basis = "floating-point"
 
     #[test]
     fn each_row_has_the_same_column_count_as_the_header() {
-        let text = render(&[loaded(&CASE.replace("\"draft\"", "\"ready\""))]);
+        let text = render(&[loaded(&CASE.replace("\"draft\"", "\"ready\""))], None);
         let rows: Vec<&str> = text.lines().filter(|l| l.starts_with('|')).collect();
         assert_eq!(rows.len(), 3, "{text}");
         for row in &rows {
@@ -264,6 +286,6 @@ basis = "floating-point"
 
     #[test]
     fn rendering_is_stable() {
-        assert_eq!(render(&[loaded(CASE)]), render(&[loaded(CASE)]));
+        assert_eq!(render(&[loaded(CASE)], None), render(&[loaded(CASE)], None));
     }
 }

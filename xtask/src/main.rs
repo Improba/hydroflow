@@ -334,7 +334,7 @@ fn cmd_matrix(check_only: bool, allow_empty: bool) -> Result<u8, Failure> {
         eprintln!("xtask matrix : la matrice n'est ni générée ni comparée tant que check échoue");
         return Ok(1);
     }
-    let text = matrix::render(&found.cases);
+    let text = matrix::generate(&root.path, &found.cases).map_err(|m| Failure::Fatal(m, 1))?;
     if check_only {
         let current =
             output::read(&root.path, matrix::MATRIX_PATH).map_err(|m| Failure::Fatal(m, 1))?;
