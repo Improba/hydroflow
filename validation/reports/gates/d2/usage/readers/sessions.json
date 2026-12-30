@@ -1,0 +1,23 @@
+[
+  {
+    "slot": "d",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "probe_log_sha256": "bb23ee8603fcbdea7953c0fdc0ed1aa07fc818dca960335f066fee6706b7a74c",
+    "session_log_sha256": "017c5a9ff1489df09ee6a8f51564198d7568b175931ac58e740b42dce43287d8"
+  },
+  {
+    "slot": "e",
+    "model": "gpt-6.1-terra",
+    "effort": "medium",
+    "probe_log_sha256": "2e50f6f2660ebc4be6ee228f5b881838cd413a713a0c94985bff886cad89fac1",
+    "session_log_sha256": "7973f612b54f290ed0aa98708650676c3da8a781f148469dd61f4de21ae1a6ef"
+  },
+  {
+    "slot": "f",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "probe_log_sha256": "ecd2d2079295872c1ab8b16da72934ef9489f7e25e8cf669c4aad35c8155e34e",
+    "session_log_sha256": "56f18d31458f98c22c33c84769137e0439cae18406aa58936c2e47af8d2633af"
+  }
+]
