@@ -8,7 +8,7 @@ import { button, postResponse } from './compare-fixtures.mjs'
 import { exactish, runPath, sha } from './read-export.mjs'
 import { painted, timeline } from './read-map.mjs'
 import { checkBoundaryLabels } from './example-boundaries.mjs'
-import { checkExactDepth, inspectDepthLabel, inspectReadings } from './example-readings.mjs'
+import { inspectComparisonPeak, inspectReadings } from './example-readings.mjs'
 
 const [scenario, base, output, archiveRoot, gorgeStudy] = process.argv.slice(2)
 const usage = 'Usage: node example-evidence.mjs <bridge|gorge> <base-url> <output> <run-root> [gorge.json]'
@@ -346,16 +346,7 @@ async function compare({ page, capture }, expected) {
   for (const [side, run] of [['a', left], ['b', right]]) {
     const reading = page.locator(`[data-side="${side}"]`)
     const { depth, elapsed } = run.reading
-    const display = reading.getByTestId('comparison-formatted-peak-depth')
-    await display.waitFor()
-    displayedPeaks[side] = await inspectDepthLabel(display, depth, elapsed)
-    const disclosure = reading.getByText('Exact saved peak depth', { exact: true })
-    await disclosure.click()
-    const exact = reading.getByTestId('comparison-recorded-peak-depth')
-    await exact.waitFor()
-    await checkExactDepth(exact, depth, elapsed)
-    assert.equal((await exact.innerText()).trim(), `${depth} m at ${elapsed} s`)
-    await disclosure.click()
+    displayedPeaks[side] = await inspectComparisonPeak(reading, depth, elapsed)
   }
   if (bridge) {
     assert.notEqual(left.reading.depth.toFixed(2), right.reading.depth.toFixed(2),

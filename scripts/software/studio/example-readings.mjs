@@ -36,6 +36,20 @@ export async function checkExactDepth(locator, depth, elapsed) {
   assert.equal(await locator.getAttribute('data-elapsed'), String(elapsed))
 }
 
+export async function inspectComparisonPeak(reading, depth, elapsed) {
+  const display = reading.getByTestId('comparison-formatted-peak-depth')
+  await display.waitFor()
+  const label = await inspectDepthLabel(display, depth, elapsed)
+  const disclosure = reading.getByText('Exact saved peak depth', { exact: true })
+  await disclosure.click()
+  const exact = reading.getByTestId('comparison-recorded-peak-depth')
+  await exact.waitFor()
+  await checkExactDepth(exact, depth, elapsed)
+  assert.equal((await exact.innerText()).trim(), `${depth} m at ${elapsed} s`)
+  await disclosure.click()
+  return label
+}
+
 function probeCell(grid, point) {
   const { columns, rows, cell_width_m: dx, cell_height_m: dy, origin_easting_m: x, origin_northing_m: y } = grid
   const centre = grid.pixel_registration === 'cell_centre'
