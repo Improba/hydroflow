@@ -3,14 +3,17 @@ use std::io::{self, BufRead, BufReader, BufWriter, Read, Write};
 use hydroflow_model::{
     coordinates::{PixelRegistration, RowOrder, VerticalDatum},
     manifest::{RunId, RunState},
-    study::{FieldDimensions, FieldName, FieldUnit, Model, StudyPoint},
+    study::{FieldName, FieldUnit, Model, StudyPoint},
 };
 use hydroflow_store::RunArchive;
 
 use super::{ExportKind, ExportLabel, result_quality};
 use crate::{Error, Result};
 
-mod section;
+pub(super) mod frame;
+pub(super) mod section;
+
+use frame::{Frame, cell_index, speed};
 
 const HEADER: &str = concat!(
     "run_id,run_state,result_quality,model,start_time_utc,projected_crs,vertical_datum,",
@@ -115,10 +118,9 @@ fn geometry(archive: &RunArchive, table: &mut Table<impl Write>) -> Result<()> {
         .probes
         .iter()
         .map(|probe| {
-            let (row, column) = grid
-                .cell_at(probe.point)
+            let (_, _, index) = cell_index(grid, probe.point)
                 .ok_or_else(|| Error::invalid("probe falls outside the verified grid"))?;
-            Ok(row as usize * grid.columns.get() as usize + column as usize)
+            Ok(index)
         })
         .collect::<Result<Vec<_>>>()?;
     let have = |name| study.outputs.fields.iter().any(|field| field.name == name);
@@ -135,35 +137,22 @@ fn geometry(archive: &RunArchive, table: &mut Table<impl Write>) -> Result<()> {
             .domain
             .sections
             .iter()
-            .map(|section| section::Sampling::new(grid, section))
+            .map(|section| section::Sampling::new(grid, section.start, section.end))
             .collect::<Result<Vec<_>>>()?
     } else {
         Vec::new()
     };
-    let needed = |dimensions: &FieldDimensions| {
-        matches!(dimensions, FieldDimensions::HorizontalGrid { .. })
-            && (!locations.is_empty() || !sections.is_empty())
-    };
+    let needed = !locations.is_empty() || !sections.is_empty();
     let reader = archive
         .fields()
         .expect("geometry sampling requires stored fields");
     for index in 0..reader.frame_count() {
         let elapsed_s = reader.elapsed_s(index);
-        let mut frame = Vec::new();
-        for field in &study.outputs.fields {
-            if needed(&field.dimensions) {
-                frame.push((field.name, reader.read_frame(field.name, index)?));
-            }
-        }
-        let values = |name| {
-            frame
-                .iter()
-                .find_map(|(field, values)| (*field == name).then_some(values.as_slice()))
-        };
-        let east = values(FieldName::VelocityEast);
-        let north = values(FieldName::VelocityNorth);
+        let frame = Frame::read(study, reader, index, |_| needed)?;
+        let east = frame.values(FieldName::VelocityEast);
+        let north = frame.values(FieldName::VelocityNorth);
         for (probe, &cell) in study.domain.probes.iter().zip(&locations) {
-            for (name, values) in &frame {
+            for (name, values) in frame.fields() {
                 table.row(
                     elapsed_s,
                     "probe",
@@ -176,8 +165,7 @@ fn geometry(archive: &RunArchive, table: &mut Table<impl Write>) -> Result<()> {
                 )?;
             }
             if let (Some(east), Some(north)) = (east, north) {
-                let speed = east[cell].hypot(north[cell]);
-                let value = speed.is_finite().then_some(speed);
+                let value = speed(east[cell], north[cell]).map(|speed| speed.get());
                 table.row(
                     elapsed_s,
                     "probe",
@@ -193,7 +181,7 @@ fn geometry(archive: &RunArchive, table: &mut Table<impl Write>) -> Result<()> {
                     &[probe.point],
                 )?;
             }
-            if frame.is_empty() {
+            if frame.fields().is_empty() {
                 table.row(
                     elapsed_s,
                     "probe",
@@ -207,15 +195,9 @@ fn geometry(archive: &RunArchive, table: &mut Table<impl Write>) -> Result<()> {
             }
         }
         for (section_index, section) in study.domain.sections.iter().enumerate() {
-            let (value, applicability) = match (
-                sections.get(section_index),
-                values(FieldName::Depth),
-                east,
-                north,
-            ) {
-                (Some(sampling), Some(depth), Some(east), Some(north)) => {
-                    let discharge = sampling.discharge(depth, east, north);
-                    let value = discharge.is_finite().then_some(discharge);
+            let (value, applicability) = match sections.get(section_index) {
+                Some(sampling) => {
+                    let value = frame.discharge(sampling).map(|discharge| discharge.get());
                     (
                         value,
                         if value.is_some() {
