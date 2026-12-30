@@ -314,8 +314,8 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 |---|---|---|---|---|---|---|
 | F-DIS-001 | Use the Studio in a browser, served by the engine on your own machine, without an account and with remote network access disabled by default. | in progress | D2 | Interface | [Studio evidence](../validation/reports/gates/d2/studio/README.md) | [Studio guide](guides/run-list.md) |
 | F-DIS-002 | Work without external services once the data is available. Third parties receive geometry, measurements, or coordinates only with explicit consent. | delivered | D2 | Interface, CLI | [Consent checks](../validation/reports/gates/d2/studio/README.md) and [Two measured studies](../validation/reports/gates/d2/examples/README.md) | [Studio guide](guides/run-list.md) |
-| F-DIS-003 | Install a desktop application on Linux or Windows, without an account or container, with the same Studio and engine. | planned | D6 | Interface |  |  |
-| F-DIS-004 | Obtain an installable, reproducible alpha release with its validation report and limitations. | planned | D6 | Interface, CLI, API, MCP |  |  |
+| F-DIS-003 | Install a desktop application on Linux or Windows, without an account or container, with the same Studio and engine. | in progress | D6 | Interface |  |  |
+| F-DIS-004 | Obtain an installable, reproducible alpha release with its validation report and limitations. | in progress | D6 | Interface, CLI, API, MCP |  |  |
 | F-DIS-005 | Share a server within an organisation, with authentication, private studies, and quotas. | under consideration | unscheduled | Interface, API |  |  |
 | F-DIS-006 | Launch a public online service with registration, billing, or a marketplace. | excluded | none |  |  | Section 5 |
 | F-DIS-007 | Collaborate simultaneously on the same study. | excluded | none |  |  | Section 5 |

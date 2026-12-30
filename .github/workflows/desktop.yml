@@ -1,0 +1,43 @@
+name: Headless desktop packaging preflight
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-appdir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Start job timer
+        run: echo "PACKAGING_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+          key: rust-ci-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/**', '.github/workflows/*.yml') }}
+          restore-keys: rust-ci-v1-${{ runner.os }}-${{ runner.arch }}-
+      - name: Prepare the locked Ubuntu build inputs
+        run: |
+          rustup toolchain install 1.93.1 --profile minimal --component clippy --component rustfmt
+          cargo fetch --locked --target x86_64-unknown-linux-gnu
+      - name: Build and verify the staged payload
+        run: |
+          remaining=$((270 - $(date +%s) + PACKAGING_START))
+          test "$remaining" -gt 0
+          timeout --kill-after=5 "${remaining}s" bash -e -c '
+            scripts/software/packaging/linux.sh hosted
+            python3 -B scripts/software/packaging/preflight.py .work/packaging/hosted
+          '
+      - name: Report trial evidence
+        if: always()
+        run: |
+          for report in build-inputs.txt payload.sha256 preflight.json; do
+            path=".work/packaging/hosted/$report"
+            if [[ -f "$path" ]]; then cat "$path"; fi
+          done
