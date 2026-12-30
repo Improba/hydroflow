@@ -109,11 +109,15 @@ impl TerrainImports {
         })
     }
 
-    fn pending(&self) -> Result<MutexGuard<'_, BTreeMap<Sha256, Upload>>> {
-        let mut pending = self
+    fn uploads(&self) -> Result<MutexGuard<'_, BTreeMap<Sha256, Upload>>> {
+        Ok(self
             .pending
             .lock()
-            .map_err(|_| io::Error::other("terrain upload state is unavailable"))?;
+            .map_err(|_| io::Error::other("terrain upload state is unavailable"))?)
+    }
+
+    fn pending(&self) -> Result<MutexGuard<'_, BTreeMap<Sha256, Upload>>> {
+        let mut pending = self.uploads()?;
         pending.retain(|_, upload| upload.updated.elapsed() < UPLOAD_LIFETIME);
         Ok(pending)
     }
@@ -225,6 +229,20 @@ pub(crate) fn import_uploaded(
     _: LaunchPolicy,
 ) -> Result<TerrainImport> {
     let _import = app.terrain.acquire_import()?;
+    let (digest, options) = checked_options(input)?;
+    // The reader verifies the complete assembled bytes before decoding any terrain.
+    let bytes = {
+        let mut pending = app.terrain.pending()?;
+        complete_upload(&pending, &digest)?;
+        pending
+            .remove(&digest)
+            .expect("checked upload under lock")
+            .bytes
+    };
+    app.import_terrain(&bytes, &options)
+}
+
+fn checked_options(input: UploadedTerrain) -> Result<(Sha256, TerrainImportOptions)> {
     let mut options = input.options;
     if options
         .expected_sha256
@@ -235,22 +253,33 @@ pub(crate) fn import_uploaded(
             "expected_sha256 must match the terrain upload digest",
         ));
     }
-    // The reader verifies the complete assembled bytes before decoding any terrain.
-    let bytes = {
-        let mut pending = app.terrain.pending()?;
-        let upload = pending
-            .get(&input.input_sha256)
-            .ok_or_else(|| Error::invalid("upload terrain bytes before importing"))?;
-        if upload.bytes.len() != upload.size {
-            return Err(Error::invalid(
-                "finish uploading the declared terrain file before importing",
-            ));
-        }
-        pending
-            .remove(&input.input_sha256)
-            .expect("checked upload under lock")
-            .bytes
-    };
-    options.expected_sha256 = Some(input.input_sha256);
-    app.import_terrain(&bytes, &options)
+    options.expected_sha256 = Some(input.input_sha256.clone());
+    Ok((input.input_sha256, options))
+}
+
+fn complete_upload<'a>(uploads: &'a BTreeMap<Sha256, Upload>, digest: &Sha256) -> Result<&'a [u8]> {
+    let upload = uploads
+        .get(digest)
+        .filter(|upload| upload.updated.elapsed() < UPLOAD_LIFETIME)
+        .ok_or_else(|| Error::invalid("upload terrain bytes before importing"))?;
+    if upload.bytes.len() != upload.size {
+        return Err(Error::invalid(
+            "finish uploading the declared terrain file before importing",
+        ));
+    }
+    Ok(&upload.bytes)
+}
+
+/// Verify the same upload and raster as import, without expiring or consuming any entry.
+pub(crate) fn preview_import(
+    app: &Application,
+    input: UploadedTerrain,
+) -> Result<(usize, TerrainReport)> {
+    let _import = app.terrain.acquire_import()?;
+    let (digest, options) = checked_options(input)?;
+    let uploads = app.terrain.uploads()?;
+    let bytes = complete_upload(&uploads, &digest)?;
+    let imported = hydroflow_geo::import_terrain(bytes, &options)
+        .map_err(|error| Error::invalid(error.to_string()))?;
+    Ok((bytes.len(), imported.report))
 }

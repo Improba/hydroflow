@@ -1,4 +1,5 @@
 //! Typed operation contracts for HTTP and MCP adapters.
+mod preview;
 mod study_tools;
 
 use hydroflow_model::{
@@ -283,6 +284,22 @@ fn launch(app: &Application, study: Study, policy: LaunchPolicy) -> Result<Launc
 pub fn launch_checked(app: &Application, input: &[u8], expected: &Sha256) -> Result<LaunchedRun> {
     let study = validate_study(input)?;
     launch_study(app, &study, LaunchPolicy::Fresh, Some(expected))
+}
+
+/// Keep the planned study identity pinned through the launcher's reuse check.
+pub fn launch_with_verified_digest(
+    app: &Application,
+    bytes: &[u8],
+    expected: &Sha256,
+    policy: LaunchPolicy,
+) -> Result<Value> {
+    let study = validate_study(bytes)?;
+    Ok(serde_json::to_value(launch_study(
+        app,
+        &study,
+        policy,
+        Some(expected),
+    )?)?)
 }
 
 fn launch_study(

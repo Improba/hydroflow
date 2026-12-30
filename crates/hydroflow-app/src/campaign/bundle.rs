@@ -31,7 +31,7 @@ impl CampaignBundle {
         decode_json(bytes)
     }
 
-    pub(super) fn prepare(self) -> Result<PreparedCampaign> {
+    pub(crate) fn prepare(self) -> Result<PreparedCampaign> {
         let Self { campaign, studies } = self;
         PreparedCampaign::prepare(
             campaign.into_bytes(),

@@ -9,7 +9,7 @@ use std::{
 };
 
 use hydroflow_model::{
-    manifest::{RunId, RunManifest},
+    manifest::{RunId, RunManifest, RunState},
     study::Model,
 };
 use hydroflow_store::RunArchive;
@@ -79,8 +79,47 @@ impl Application {
         Ok(archive)
     }
 
+    pub(crate) fn resume_archive(&self, id: &RunId) -> Result<RunArchive> {
+        let parent = self.archive(id)?;
+        if parent.manifest().state != RunState::Interrupted || parent.study().model != Model::Swe2d
+        {
+            return Err(Error::Conflict(
+                "Resume requires an interrupted hydraulic run with a checkpoint.".into(),
+            ));
+        }
+        Ok(parent)
+    }
+
     pub fn inspect(&self, id: &RunId) -> Result<RunManifest> {
         self.recover(id)?;
+        self.read_manifest(id)
+    }
+
+    /// Read the current record without reconciling a lost supervisor.
+    pub(crate) fn cancellation_target(&self, id: &RunId) -> Result<RunManifest> {
+        let live = self.live(id);
+        if live.try_exists()? && !fs::symlink_metadata(&live)?.is_dir() {
+            return Err(Error::invalid("unexpected live run path"));
+        }
+        let manifest = self.read_manifest(id)?;
+        if manifest.state.is_terminal() {
+            return Err(Error::Conflict(
+                "run already finished, inspect its final state".into(),
+            ));
+        }
+        // An abandoned live record would be recovered by cancel() before it
+        // could receive a stop request. Leave recovery to the normal host.
+        let lease = File::open(live.join("lease"))?;
+        match lease.try_lock() {
+            Err(fs::TryLockError::WouldBlock) => Ok(manifest),
+            Err(fs::TryLockError::Error(why)) => Err(why.into()),
+            Ok(()) => Err(Error::Conflict(
+                "Run lost its supervisor. Inspect the run before retrying.".into(),
+            )),
+        }
+    }
+
+    fn read_manifest(&self, id: &RunId) -> Result<RunManifest> {
         if self.root.join(id.as_str()).try_exists()? {
             return Ok(self.archive(id)?.manifest().clone());
         }
