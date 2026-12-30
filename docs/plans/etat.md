@@ -27,6 +27,7 @@ Keep the D1 hydrostatic reference and the production phase order.
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
 | U1 | Plan the adaptive hierarchy and test what a depth average loses | D1 | complete | [#71](https://github.com/Improba/hydroflow/pull/71) |
+| U1a | Reassess the critical path before specialising the GPU | U1 | in progress | `feat/lot/accuracy-order` |
 | U2 | Specify closures and freeze decision tests | U1 | pending | |
 | U3 | Compare vertical modes and cost before GPU specialisation | U2 | pending | |
 | U4 | Test fixed patches and returning waves alongside D3 | U3 | pending | |
