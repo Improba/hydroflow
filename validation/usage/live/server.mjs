@@ -23,6 +23,7 @@ print(md.render(Path("README.md").read_text()))
   const { stdout } = await execute('python3', ['-B', '-c', script], { cwd: root, signal })
   if (!stdout.includes('<h2>Try it</h2>')) throw new Error('README product entry section missing')
   return '<!doctype html><html lang="en"><meta charset="utf-8"><title>HydroFlow README</title>' +
+    '<link rel="icon" href="data:,">' +
     '<style>body{max-width:52rem;margin:2rem auto;font:17px/1.5 system-ui;color:#222}img{max-width:100%}pre{overflow:auto}td,th{padding:.35rem;text-align:left}</style>' +
     '<main>' + stdout.replace('<h2>Try it</h2>', '<h2>Try it</h2><p><a href="/">Open HydroFlow Studio</a></p>') + '</main></html>'
 }

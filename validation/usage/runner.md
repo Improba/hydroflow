@@ -191,6 +191,23 @@ replacing spaces with underscores. Encode the exact condition `step limit`
 as `accepted_step_limit`. Reject private spellings and unmapped fields.
 Use literal answers elsewhere. No approximate matching or numerical repairs.
 
+### Typed command envelope
+
+The second public series uses a response schema for all models. The only
+outer key is `response`. It holds a normal gesture, observation, submission
+or abandonment. Optional notes and memory can be null. The schema limits
+command syntax and leaves question answers open. It includes no mission
+names, expected values, action sequence or application labels. The executor
+removes the envelope and null optional fields. It preserves the verbatim
+response for subsequent screens within the same attempt. An invalid
+packet or a tool request ends that attempt as an execution failure.
+The executor never sends a rejected decision to the browser.
+
+Check isolation with the same model, schema and command used for the trial.
+Require a submission with exactly one answer string, `391 INACCESSIBLE`,
+and zero tool events. Record the schema digest along with the command.
+Preserve the earlier plain JSON baseline separately.
+
 ### Traces
 
 The output directory must be new and outside Git or under the checkout's

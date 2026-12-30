@@ -9,6 +9,7 @@ The server accepts connections from this computer only. Stop it with Ctrl+C.
 
 ## Open or create a study
 
+For a first calculation, [start with the bridge](getting-started.md).
 For the bridge and the Reyran, follow the [local exercise guide](examples/local-studies.md).
 
 - Open **Fictional dam-break wave** to see a synthetic valley and the initial water release.
@@ -33,7 +34,8 @@ explains its starting values. Apply or discard pending edits before moving on.
 The original file remains available.
 
 1. In **Terrain & bed**, keep the example terrain or select a
-   [local elevation file](../contracts/terrain.md). Check the coordinate system,
+   [local elevation file](../contracts/terrain.md). Enter the producer’s edition date as `YYYY-MM-DD`.
+   Check the coordinate system,
    vertical reference, gaps, licence, source and recorded transformations.
    A bed assumption explains how the elevations are being used. For surveyed
    depths, supply a grid that already contains the surveyed bed elevations.
