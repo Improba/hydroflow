@@ -37,6 +37,7 @@ gates. D4a follows D6. See [the dependency rules](conventions.md).
 | Q12-D | [Diagnose uniform dispersion](adaptive-physics.md#uniform-diagnostic) without reopening U4 | U4 | complete | [#76](https://github.com/Improba/hydroflow/pull/76) |
 | Q12-B | [Bound uniform wave errors](adaptive-physics.md#uniform-wave-bounds) | Q12-D | complete | [#77](https://github.com/Improba/hydroflow/pull/77) |
 | Q12-C | [Prospective uniform packet](adaptive-physics.md#uniform-packet-challenge) | Q12-D | complete | [#78](https://github.com/Improba/hydroflow/pull/78) |
+| Q12-J | [Reflection at a sharp change of order](adaptive-physics.md#sharp-junction) | Q12-B | complete | [#79](https://github.com/Improba/hydroflow/pull/79) |
 | U5 | Test output estimates and refusals for the D6 review | U4 | deferred | No qualifying shared-state result in [U4](../science/patch-trial.md) |
 
 ## D2

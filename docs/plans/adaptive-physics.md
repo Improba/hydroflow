@@ -251,6 +251,36 @@ transition and identify a regime where the cheaper representation
 loses accuracy before spending time on another fixed-patch experiment.
 Keep U4 rejected and U5 deferred.
 
+#### Sharp junction
+
+Q12-J is a two-day mathematical study of an isolated interface. It can
+proceed independently of packet scoring. It tests a necessary property
+of a proposed transition without reopening the rejected U4 experiment.
+
+1. Science derives the scattering problem for a stationary sharp change
+   from cubic faces through a common cubic face to quintic faces. Use
+   odd cumulative discharge polynomials, unit depth and gravity, horizontal
+   step 1/16, midpoint step 1/32, still water and no shear. Include all
+   evanescent modes. Establish whether reflection can vanish at an
+   interior propagating frequency even with exact work balance.
+2. Independent verification checks both directions, interface residual,
+   flux conservation, reciprocity and an identical-space control. Test the
+   21 prescribed cubic incident wavenumbers `2πj/128` for `j=18..38`.
+   Use the same temporal frequency on both sides. Require relative
+   residuals and flux errors at most `1e-10` in the declared scaling.
+   Reject a missing evanescent component on a nontrivial control. Report
+   the reflection magnitudes without using a packet threshold.
+3. Save the derivation, program and generated evidence. Seek a counterexample
+   in independent review. An isolated junction cannot predict a finite
+   patch, an error at a probe, wave pressure validation or a speed benefit.
+   No U5, D5 or production decision follows from this analysis alone.
+
+The [single-junction derivation](../science/wave-junction.md) rules out
+perfect transmission at an isolated sharp change of degree strictly
+inside the common band. The [computed reflected amplitudes](../../validation/reports/research/wave-junction.json)
+are small at the sampled frequencies. Their size at one interface does
+not determine a packet's return across two interfaces.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
