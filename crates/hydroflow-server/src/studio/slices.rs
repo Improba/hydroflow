@@ -4,7 +4,10 @@ use axum::{
     http::header,
     response::{IntoResponse, Response},
 };
-use hydroflow_app::Error;
+use hydroflow_app::{
+    Error,
+    export::{ResultQuality, result_quality},
+};
 use hydroflow_model::{
     manifest::{RunId, RunManifest},
     study::{FieldName, Study},
@@ -20,6 +23,7 @@ use crate::ApiError;
 struct Metadata<'a> {
     study: &'a Study,
     manifest: &'a RunManifest,
+    quality: ResultQuality,
     frame_count: usize,
     period_s: u32,
 }
@@ -34,6 +38,7 @@ pub async fn metadata(
         Ok(Json(Metadata {
             study: archive.study(),
             manifest: archive.manifest(),
+            quality: result_quality(archive.manifest()),
             frame_count: archive.fields().map_or(0, |fields| fields.frame_count()),
             period_s: archive.study().period_s(),
         })
