@@ -82,9 +82,16 @@ def main():
         HERE / 'checks.log').read_text()
     check_runs(text)
     check_scheduler(report)
-    for folder in ('initial', 'readers'):
+    for folder in ('initial', 'readers', 'blind', 'verified'):
         installs = read(folder + '/install.json')
         assert installs['readme_sha256'] == tracked_digest(installs['commit'], 'README.md')
+        folder_path = HERE / folder
+        assert installs['packet_sha256'] == digest(folder_path / 'packet.txt')
+        if folder in ('blind', 'verified'):
+            sessions = read(folder + '/sessions.json')
+            assert [s['model'] for s in sessions] == ['gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna']
+            for slot in 'def':
+                assert (folder_path / (slot + '.probe')).read_text().strip() == '391 INACCESSIBLE'
         group = installs['installations']
         assert len(group) == len({row['container'] for row in group}) == 3
         assert all(row['state'] == 'completed' and row['verified_files'] == 16 for row in group)
