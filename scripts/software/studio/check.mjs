@@ -12,6 +12,7 @@ import { journey } from './journey.mjs'
 import { inspectHistory } from './history.mjs'
 import { replayPreparation } from './prepare.mjs'
 import { replayReadings } from './read-check.mjs'
+import { replayComparison } from './compare-check.mjs'
 
 const target = process.argv[2] ?? 'target/ci'
 const catalogue = await readFile('docs/PRODUCT.md', 'utf8')
@@ -276,6 +277,7 @@ try {
   try {
     const preparation = await replayPreparation({ browser, base, checkCatalogue, evidence, local, root })
     await writeFile(join(evidence, 'preparation.json'), JSON.stringify({ revision, ...preparation }, null, 2) + '\n')
+    await replayComparison({ browser, base, checkCatalogue, evidence, local, revision, root, study, target })
   } finally {
     await browser.close()
   }
