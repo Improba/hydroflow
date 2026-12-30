@@ -7,6 +7,7 @@ import { get } from 'node:http'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { chromium } from 'playwright'
+import { paintedDepths } from './pixels.mjs'
 import { journey } from './journey.mjs'
 
 const target = process.argv[2] ?? 'target/ci'
@@ -82,6 +83,12 @@ async function checkReading(page, id, index) {
   return { label, index, sha, text }
 }
 
+async function paint(page, id, index, relief = false) {
+  await page.locator('.studio-map[data-painted="true"]').waitFor()
+  const field = await local(`/api/v1/studio/runs/${id}/frames/${index}/depth`)
+  return paintedDepths(page, Buffer.from(await field.arrayBuffer()), relief)
+}
+
 async function mapChecks(page, capture, renderer, id, requests) {
   const button = name => page.getByRole('button', { name, exact: true })
   assert.equal(await button('Plan').getAttribute('aria-pressed'), 'true')
@@ -89,6 +96,7 @@ async function mapChecks(page, capture, renderer, id, requests) {
   await checkReading(page, id, 0)
   await button('Next saved frame').click()
   const point = await checkReading(page, id, 1)
+  const planPaint = await paint(page, id, 1)
   await capture('plan')
   await button('Relief').click()
   if (renderer === 'canvas') {
@@ -98,6 +106,7 @@ async function mapChecks(page, capture, renderer, id, requests) {
     await page.locator('.studio-map[data-view="relief"]').waitFor()
   }
   assert.deepEqual(await checkReading(page, id, 1), point)
+  const reliefPaint = await paint(page, id, 1, renderer === 'giro3d')
   await capture('relief')
   await button('Plan').click()
   await page.locator('.studio-map[data-view="plan"]').waitFor()
@@ -123,9 +132,10 @@ async function mapChecks(page, capture, renderer, id, requests) {
   const last = await checkReading(page, id, 20)
   assert.equal(last.label, point.label)
   assert.notEqual(last.sha, point.sha)
+  const lastPaint = await paint(page, id, 20)
   await capture('last')
   assert.equal(requests.length, 2)
-  return { point, last }
+  return { point, last, planPaint, reliefPaint, lastPaint }
 }
 
 async function replay(renderer, id, study) {
@@ -173,6 +183,9 @@ async function replay(renderer, id, study) {
     async function capture(name) {
       const value = await page.locator('main').getAttribute('data-catalogue')
       checkCatalogue(value)
+      if (await page.locator('.studio-map').count()) {
+        await page.locator('.studio-map[data-painted="true"]').waitFor()
+      }
       screens[name] = value
       await screenshot(name)
     }
