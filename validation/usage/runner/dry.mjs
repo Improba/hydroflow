@@ -85,7 +85,7 @@ async function startFrontend(assets, api, exampleId, broken) {
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   return {
-    url: `http://127.0.0.1:${server.address().port}/`,
+    url: `http://127.0.0.1:${server.address().port}/#/runs`,
     lists,
     close() {
       server.closeAllConnections()
@@ -102,7 +102,7 @@ function control(answers) {
       const { id, sequence } = frame
       if (sequence === 1) {
         message = {
-          id, sequence, type: 'gesture', action: { kind: 'click', from: [1140, 204] },
+          id, sequence, type: 'gesture', action: { kind: 'click', from: [1199, 146] },
           intent: 'Refresh the visible list', screen: 'local runs', target: 'Refresh',
         }
       } else if (sequence < 3) {
@@ -181,7 +181,7 @@ export async function dryRun({ catalog, directory, identity, binDir, frontDir, s
               const visible = await browser.evaluate(
                 'Array.from(document.querySelectorAll(".run-id"), node => node.textContent)',
               )
-              const empty = await browser.evaluate('document.querySelector(".archive")?.innerText ?? ""')
+              const empty = await browser.evaluate('document.querySelector(".archive-page")?.innerText ?? ""')
               return {
                 example_exposed: visible.includes(exampleId),
                 empty_list_displayed: empty.includes('No runs yet'),
