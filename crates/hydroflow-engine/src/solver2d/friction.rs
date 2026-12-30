@@ -11,6 +11,7 @@ pub(super) fn apply(grid: &Grid, next: &mut State, coefficients: &[Real], dt: Re
     }
 }
 
+#[inline]
 pub(super) fn update(cell: Cell, dt: Real, gravity: Real, n: Real) -> (Real, Real) {
     if n == 0.0 || (cell.qx == 0.0 && cell.qy == 0.0) {
         (cell.qx, cell.qy)
@@ -22,6 +23,7 @@ pub(super) fn update(cell: Cell, dt: Real, gravity: Real, n: Real) -> (Real, Rea
 /// For wet moving water, write x = dt g n² |q| / h^(7/3) as m * 2^e.
 /// Separate powers of two so neither squaring n nor dividing by a thin
 /// layer can overflow or underflow before the other factors are applied.
+#[inline]
 pub(super) fn damp(cell: Cell, dt: Real, gravity: Real, n: Real) -> (Real, Real) {
     let Cell { h, qx, qy } = cell;
     let (t, et) = frexp(dt);

@@ -3,6 +3,7 @@
 use super::reconstruction::{BedStep, Surface};
 use crate::Real;
 
+#[inline(always)]
 pub(super) fn bed_force(
     gravity: Real,
     dry_depth: Real,

@@ -90,6 +90,7 @@ pub(super) struct Surface {
     pub m: Real,
 }
 
+#[inline(always)]
 pub(super) fn reconstruct(bed: BedStep, left: Real, right: Real) -> Result<Surface, &'static str> {
     let BedStep { dz, db } = bed;
     let delta = right - left + dz;

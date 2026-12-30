@@ -298,6 +298,7 @@ impl Sweep {
         }
     }
 
+    #[inline]
     pub fn balance(&self, [lo, hi]: [usize; 2]) -> Balance {
         Balance {
             low: self.mass[lo],
