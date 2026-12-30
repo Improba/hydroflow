@@ -184,8 +184,8 @@ export async function openBrowser(url, directory) {
         const history = await cdp.call('Page.getNavigationHistory')
         return history.entries[history.currentIndex].url
       },
-      async evaluate(expression) {
-        const response = await cdp.call('Runtime.evaluate', { expression, returnByValue: true })
+      async evaluate(expression, awaitPromise = false) {
+        const response = await cdp.call('Runtime.evaluate', { expression, awaitPromise, returnByValue: true })
         if (response.exceptionDetails) throw new Error('The executor browser observation failed')
         return response.result.value
       },

@@ -65,7 +65,11 @@ export async function conduct({ row, catalog, channel, adapter, fixture, directo
     browser = await openBrowser(application.url, directory)
     Object.assign(versions, browser.versions)
     await browser.navigate()
-    let screenshot = await capture(browser, directory, 'start')
+    async function frame(name) {
+      await application.observe?.({ browser, frame: name })
+      return capture(browser, directory, name)
+    }
+    let screenshot = await frame('start')
     const brief = assignment(catalog, mission)
     started = performance.now()
     const timeLimit = mission.budget.seconds * 1000
@@ -128,13 +132,13 @@ export async function conduct({ row, catalog, channel, adapter, fixture, directo
           elapsed_seconds: elapsed,
         })
         const result = await dispatched
-        screenshot = await capture(browser, directory, index)
+        screenshot = await frame(index)
         gesture.ineffective = action.kind === 'click' && before === screenshot
         await actionLog(directory, { ...gesture, phase: 'observed', index, ...result })
         if (attempt.exhausted) break
       } else {
         if (step.notes) await actionLog(directory, { kind: 'observe', notes: step.notes })
-        screenshot = await capture(browser, directory, `observe-${sequence}`)
+        screenshot = await frame(`observe-${sequence}`)
       }
       if (clockExpired()) continue
       await channel.send(show('frame', ++sequence), stepSignal)
