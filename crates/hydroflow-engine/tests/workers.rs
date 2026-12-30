@@ -3,8 +3,7 @@ use std::{cell::Cell, rc::Rc, thread};
 use hydroflow_engine::{
     Real,
     solver2d::{
-        BoundaryBalance, Restart, integrate, integrate_on_worker, integrate_threaded,
-        solve_threaded, solve_with_balance,
+        BoundaryBalance, Restart, integrate, integrate_threaded, solve_threaded, solve_with_balance,
     },
 };
 use hydroflow_model::hydraulic::{Boundaries, Boundary, HydraulicStudy, Manning, Roughness, Stop};
@@ -97,22 +96,6 @@ fn assert_same(study: &HydraulicStudy) {
         })
         .unwrap();
         assert_eq!(calls.get(), reference.len());
-        assert_eq!(actual, workers);
-
-        let mut count = 0;
-        let mut owner = None;
-        let actual =
-            integrate_on_worker(study, None, None, workers, |step, t, [h, x, y], b, pool| {
-                let current = thread::current().id();
-                assert_eq!(current == caller, workers == 1);
-                assert_eq!(*owner.get_or_insert(current), current);
-                assert_eq!(pool.count(), workers);
-                assert_eq!(bits(step, t, h, x, y, b), reference[count]);
-                count += 1;
-                Ok(true)
-            })
-            .unwrap();
-        assert_eq!(count, reference.len());
         assert_eq!(actual, workers);
     }
 }

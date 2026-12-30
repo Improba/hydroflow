@@ -3,7 +3,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use hydroflow_engine::solver2d::{BoundaryBalance, Workers, integrate_on_worker};
+use hydroflow_engine::solver2d::{BoundaryBalance, Workers, integrate_threaded_with_workers};
 use hydroflow_model::{
     contract::Label,
     coordinates::RowOrder,
@@ -69,7 +69,7 @@ impl Output<'_> {
             terminal: RunState::Completed,
         };
         let mut observer_error = None;
-        let outcome = integrate_on_worker(
+        let outcome = integrate_threaded_with_workers(
             &hydraulic,
             restart.as_ref(),
             Some(run.period_s),
