@@ -1,4 +1,9 @@
-use hydroflow_model::manifest::{RelativePath, RunManifest, RunState};
+use hydroflow_model::{
+    contract::Label,
+    manifest::{
+        EngineProvenance, ExecutionTarget, FloatPrecision, RelativePath, RunManifest, RunState,
+    },
+};
 use schemars::schema_for;
 use serde_json::{Value, json};
 
@@ -17,6 +22,77 @@ fn example_round_trips() {
     let manifest: RunManifest = serde_json::from_str(EXAMPLE).unwrap();
     manifest.validate().unwrap();
     assert_eq!(serde_json::to_value(manifest).unwrap(), document());
+}
+
+#[test]
+fn cpu_engine_preserves_legacy_bytes() {
+    // The compact engine object also appears in the version 1 checkpoint payload.
+    let legacy = concat!(
+        r#"{"version":"0.1.0","commit":"2222222222222222222222222222222222222222","#,
+        r#""toolchain":"rustc 1.93.0","machine":"example x86_64 machine","threads":1,"precision":"f64"}"#
+    );
+    let engine: EngineProvenance = serde_json::from_str(legacy).unwrap();
+    assert_eq!(engine.execution, ExecutionTarget::default());
+    assert_eq!(serde_json::to_string(&engine).unwrap(), legacy);
+
+    let mut explicit_cpu = document();
+    explicit_cpu["engine"]["execution"] = json!({"target": "cpu"});
+    let explicit_cpu = decode(explicit_cpu);
+    assert_eq!(explicit_cpu.engine, engine);
+    assert_eq!(serde_json::to_value(explicit_cpu).unwrap(), document());
+}
+
+#[test]
+fn cuda_provenance_round_trips_and_participates_in_replay_identity() {
+    let mut value = document();
+    value["model"] = json!("swe_2d");
+    value["engine"]["precision"] = json!("f32");
+    let cpu = decode(value);
+    cpu.validate().unwrap();
+
+    let mut cuda = cpu.clone();
+    let device = Label::new("Example GPU").unwrap();
+    cuda.engine = cpu.engine.clone().with_cuda(device);
+    cuda.validate().unwrap();
+    assert_eq!(cuda.engine.precision, FloatPrecision::F64);
+    let value = serde_json::to_value(&cuda).unwrap();
+    assert_eq!(value["engine"]["precision"], "f64");
+    assert_eq!(
+        value["engine"]["execution"],
+        json!({"target": "cuda", "device": "Example GPU"})
+    );
+    let decoded = decode(value);
+    assert_eq!(decoded, cuda);
+    assert!(cuda.matches_replay(&decoded));
+
+    let mut replay = cpu;
+    replay.engine.precision = FloatPrecision::F64;
+    assert!(!cuda.matches_replay(&replay));
+    replay.engine = replay.engine.with_cuda(Label::new("Another GPU").unwrap());
+    assert!(!cuda.matches_replay(&replay));
+}
+
+#[test]
+fn rejects_inconsistent_engine_provenance() {
+    let mut value = document();
+    for invalid in [
+        Value::Null,
+        json!({"target": "opencl", "device": "Example GPU"}),
+        json!({"target": "cpu", "device": "Example GPU"}),
+        json!({"target": "cuda"}),
+        json!({"target": "cuda", "device": " "}),
+        json!({"target": "cuda", "device": null}),
+        json!({"target": "cuda", "device": "Example GPU", "extra": 1}),
+    ] {
+        value["engine"]["execution"] = invalid;
+        assert!(serde_json::from_value::<RunManifest>(value.clone()).is_err());
+    }
+
+    value["engine"]["execution"] = json!({"target": "cuda", "device": "Example GPU"});
+    assert!(decode(value.clone()).validate().is_err());
+    value["model"] = json!("swe_2d");
+    value["engine"]["precision"] = json!("f32");
+    assert!(decode(value).validate().is_err());
 }
 
 #[test]

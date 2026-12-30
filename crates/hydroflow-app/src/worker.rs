@@ -12,7 +12,7 @@ use hydroflow_engine::{
 };
 use hydroflow_model::{
     contract::{Finite, Index, Label},
-    manifest::{EngineProvenance, ExitCode, RunId, RunManifest, RunState},
+    manifest::{EngineProvenance, ExecutionTarget, ExitCode, RunId, RunManifest, RunState},
     study::{FieldName, Model, Study},
 };
 use hydroflow_store::{ArchiveWriter, FieldFrame, RunArchive, SeriesSample};
@@ -50,6 +50,9 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
         return Err(Error::invalid(
             "install the runner from the same build as the launcher",
         ));
+    }
+    if matches!(manifest.engine.execution, ExecutionTarget::Cuda { .. }) {
+        return Err(Error::invalid("this runner only supports CPU execution"));
     }
     if &manifest.run_id != id || manifest.state != RunState::Queued {
         return Err(Error::invalid(

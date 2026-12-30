@@ -76,6 +76,26 @@ pub enum FloatPrecision {
     F64,
 }
 
+/// Backend and, for CUDA, the device that executed the run.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "target", rename_all = "snake_case", deny_unknown_fields)]
+pub enum ExecutionTarget {
+    Cpu {},
+    Cuda { device: Label },
+}
+
+impl Default for ExecutionTarget {
+    fn default() -> Self {
+        Self::Cpu {}
+    }
+}
+
+impl ExecutionTarget {
+    fn is_cpu(&self) -> bool {
+        matches!(self, Self::Cpu {})
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EngineProvenance {
@@ -85,6 +105,17 @@ pub struct EngineProvenance {
     pub machine: Label,
     pub threads: Count,
     pub precision: FloatPrecision,
+    #[serde(default, skip_serializing_if = "ExecutionTarget::is_cpu")]
+    pub execution: ExecutionTarget,
+}
+
+impl EngineProvenance {
+    /// Records binary64 CUDA execution on the selected device.
+    pub fn with_cuda(mut self, device: Label) -> Self {
+        self.precision = FloatPrecision::F64;
+        self.execution = ExecutionTarget::Cuda { device };
+        self
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -192,9 +223,16 @@ fn is_dummy(model: &Model) -> bool {
 }
 
 impl RunManifest {
-    /// Checks the lifecycle, portable file inventory and logical resource use.
+    /// Checks the lifecycle, engine provenance, portable file inventory and resources.
     pub fn validate(&self) -> Result<(), ContractError> {
         self.validate_lifecycle()?;
+        if matches!(self.engine.execution, ExecutionTarget::Cuda { .. })
+            && (self.model != Model::Swe2d || self.engine.precision != FloatPrecision::F64)
+        {
+            return Err(ContractError::new(
+                "CUDA execution requires the swe_2d model and f64 precision",
+            ));
+        }
         if let Some(metadata) = &self.terrain_metadata {
             metadata.validate(self.model == Model::Swe2d)?;
         }

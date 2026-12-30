@@ -948,6 +948,7 @@ export interface components {
         OutputEdge: "north" | "east" | "south" | "west";
         OutputEngineProvenance: {
             commit: components["schemas"]["OutputGitCommit"];
+            execution?: components["schemas"]["OutputExecutionTarget"];
             machine: components["schemas"]["OutputLabel"];
             precision: components["schemas"]["OutputFloatPrecision"];
             threads: components["schemas"]["OutputCount"];
@@ -979,6 +980,15 @@ export interface components {
             /** @constant */
             kind: "unverified";
             reason: components["schemas"]["OutputLabel"];
+        };
+        /** @description Backend and, for CUDA, the device that executed the run. */
+        OutputExecutionTarget: {
+            /** @constant */
+            target: "cpu";
+        } | {
+            device: components["schemas"]["OutputLabel"];
+            /** @constant */
+            target: "cuda";
         };
         OutputExitCode: number;
         OutputExportArtifact: {

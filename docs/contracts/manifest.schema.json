@@ -132,6 +132,9 @@
         "commit": {
           "$ref": "#/$defs/GitCommit"
         },
+        "execution": {
+          "$ref": "#/$defs/ExecutionTarget"
+        },
         "machine": {
           "$ref": "#/$defs/Label"
         },
@@ -156,6 +159,41 @@
         "machine",
         "threads",
         "precision"
+      ]
+    },
+    "ExecutionTarget": {
+      "description": "Backend and, for CUDA, the device that executed the run.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string",
+              "const": "cpu"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "target"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "device": {
+              "$ref": "#/$defs/Label"
+            },
+            "target": {
+              "type": "string",
+              "const": "cuda"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "target",
+            "device"
+          ]
+        }
       ]
     },
     "ExitCode": {

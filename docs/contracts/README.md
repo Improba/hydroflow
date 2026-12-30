@@ -94,6 +94,15 @@ and artefacts. Paths are relative to the run directory. Each inventory
 rejects ambiguous names. A SHA-256 digest describes exact file bytes.
 D0-4 defines the directory and verifies those bytes.
 
+An omitted `engine.execution` denotes CPU execution. The reader also accepts
+`{"target":"cpu"}` and the writer omits this value to preserve the original
+CPU manifest encoding. A CUDA run records the selected device name, for
+example `"execution":{"target":"cuda","device":"NVIDIA GeForce RTX 4070 Laptop GPU"}`.
+The device name must be a nonblank label of at most 160 characters without
+control codes. Only `swe_2d` runs with `engine.precision` set to `"f64"` can
+record CUDA execution. Explicit `null` is invalid. The target and device
+are part of replay and checkpoint identity.
+
 When a study has `domain.terrain_metadata`, the run manifest repeats it as
 top-level `terrain_metadata`. Inspect the manifest to see the bed declaration
 and provenance after execution. Opening an archive checks these fields agree
