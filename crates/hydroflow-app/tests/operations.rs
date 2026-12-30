@@ -9,12 +9,13 @@ use std::{
 use hydroflow_app::{
     Application, Error, LaunchPolicy, SYNTHETIC_LABEL,
     model::{
-        manifest::{RunId, RunState},
+        manifest::{ArtefactKind, RunId, RunState},
         study::Model,
     },
     model_label,
     operations::{Operation, list_response},
 };
+use hydroflow_store::RunArchive;
 use serde_json::{Value, json};
 
 const DUMMY: &str = include_str!("../../hydroflow-model/examples/dummy.json");
@@ -231,6 +232,164 @@ fn hydraulic_run_uses_the_same_operations_and_keeps_its_label() {
     let compared = invoke(Operation::Compare, input.as_bytes());
     assert_eq!(compared["label"], label);
     assert_eq!(compared["comparison"]["frame_count"], 3);
+}
+
+#[test]
+fn bed_declarations_and_source_digests_survive_archive_replay() {
+    let root = TestRoot::new();
+    let app = root.app();
+    let completed = |input: &[u8]| {
+        let response = Operation::Launch
+            .invoke(&app, input, LaunchPolicy::Fresh)
+            .unwrap();
+        let id = RunId::new(response["run_id"].as_str().unwrap()).unwrap();
+        let manifest = app.wait(&id, Duration::from_secs(10)).unwrap();
+        assert_eq!(manifest.state, RunState::Completed);
+        app.archive(&id).unwrap()
+    };
+    let original = completed(HYDRAULIC);
+    assert!(original.manifest().terrain_metadata.is_none());
+    let expected_fields: Vec<_> = original
+        .manifest()
+        .artefacts
+        .iter()
+        .filter(|artefact| artefact.kind == ArtefactKind::Field)
+        .collect();
+
+    for bed in [
+        json!({"kind": "assumption", "description": "Use the supplied elevations as the bed"}),
+        json!({"kind": "bathymetry", "source": "Synthetic test survey"}),
+    ] {
+        let mut document: Value = serde_json::from_slice(HYDRAULIC).unwrap();
+        let source = |tile: &str, digest: &str| {
+            json!({
+                "source": format!("Synthetic tile {tile}"),
+                "licence": "Test fixture",
+                "source_date": "2025-03-13",
+                "source_url": format!("https://example.test/tiles/{tile}"),
+                "licence_url": "https://example.test/licence",
+                "attribution": "Synthetic terrain fixture",
+                "input_sha256": digest,
+                "raster_sha256": digest,
+                "horizontal_reference": "epsg_geo_key",
+                "transformations": ["mosaic_tiles", "clip_to_extent"]
+            })
+        };
+        let metadata = json!({
+            "bed": bed,
+            "provenance": [source("b", &"b".repeat(64)), source("a", &"a".repeat(64))],
+            "artefact_sha256": "c".repeat(64)
+        });
+        document["domain"]["terrain_metadata"] = metadata.clone();
+        let archive = completed(&serde_json::to_vec(&document).unwrap());
+        let manifest = archive.manifest();
+        assert_ne!(
+            manifest.resolved_study_sha256,
+            original.manifest().resolved_study_sha256
+        );
+        assert_eq!(
+            manifest
+                .artefacts
+                .iter()
+                .filter(|entry| entry.kind == ArtefactKind::Field)
+                .collect::<Vec<_>>(),
+            expected_fields
+        );
+        let inspected = Operation::Inspect
+            .invoke(
+                &app,
+                &serde_json::to_vec(&json!({"run_id": manifest.run_id})).unwrap(),
+                LaunchPolicy::Fresh,
+            )
+            .unwrap();
+        assert_eq!(inspected["manifest"]["terrain_metadata"], metadata);
+
+        let relocated = TestRoot::new();
+        let archive_path = relocated.0.join("relocated");
+        fs::rename(archive.path(), &archive_path).unwrap();
+        let reopened = RunArchive::open(&archive_path).unwrap();
+        assert_eq!(reopened.manifest(), manifest);
+        assert_eq!(json!(reopened.study().domain.terrain_metadata), metadata);
+        let replay = completed(&fs::read(archive_path.join("study.resolved.json")).unwrap());
+        assert!(manifest.matches_replay(replay.manifest()));
+
+        let mut inconsistent = inspected["manifest"].clone();
+        for supplied in [
+            None,
+            Some(json!({
+                "bed": {"kind": "assumption", "description": "Different bed declaration"}
+            })),
+        ] {
+            inconsistent
+                .as_object_mut()
+                .unwrap()
+                .remove("terrain_metadata");
+            if let Some(supplied) = supplied {
+                inconsistent["terrain_metadata"] = supplied;
+            }
+            fs::write(archive_path.join("manifest.json"), inconsistent.to_string()).unwrap();
+            let error = RunArchive::open(&archive_path).err().unwrap().to_string();
+            assert!(error.contains("terrain_metadata differs"), "{error}");
+        }
+    }
+}
+
+#[test]
+fn study_operations_reject_incomplete_or_inconsistent_terrain_metadata() {
+    let root = TestRoot::new();
+    let app = root.app();
+    for (input, metadata, field) in [
+        (HYDRAULIC, Value::Null, "terrain_metadata"),
+        (HYDRAULIC, json!({"provenance": []}), "bed"),
+        (
+            HYDRAULIC,
+            json!({"bed": {"kind": "assumption", "description": " "}}),
+            "nonblank label",
+        ),
+        (HYDRAULIC, json!({"bed": {"kind": "bathymetry"}}), "source"),
+        (
+            DUMMY.as_bytes(),
+            json!({"bed": {"kind": "bathymetry", "source": "Survey"}}),
+            "grid terrain",
+        ),
+        (
+            HYDRAULIC,
+            json!({
+                "bed": {"kind": "assumption", "description": "Use grid"},
+                "artefact_sha256": "c".repeat(64)
+            }),
+            "requires raster provenance",
+        ),
+        (
+            HYDRAULIC,
+            json!({
+                "bed": {"kind": "assumption", "description": "Use grid"},
+                "provenance": [{
+                    "source": "Synthetic terrain",
+                    "licence": "Test fixture",
+                    "source_date": "2025-03-13",
+                    "input_sha256": "not a digest",
+                    "raster_sha256": "a".repeat(64),
+                    "horizontal_reference": "epsg_geo_key",
+                    "transformations": []
+                }]
+            }),
+            "input_sha256",
+        ),
+    ] {
+        let mut study: Value = serde_json::from_slice(input).unwrap();
+        study["domain"]["terrain_metadata"] = metadata;
+        let error = Operation::Launch
+            .invoke(
+                &app,
+                &serde_json::to_vec(&study).unwrap(),
+                LaunchPolicy::Fresh,
+            )
+            .unwrap_err();
+        assert!(matches!(error, Error::Invalid(_)));
+        assert!(error.to_string().contains(field), "{error}");
+    }
+    assert!(app.list().unwrap().is_empty());
 }
 
 #[test]

@@ -212,6 +212,11 @@ impl ArchiveWriter {
                 "manifest model differs from the writer study",
             ));
         }
+        if manifest.terrain_metadata != self.study.domain.terrain_metadata {
+            return Err(Error::invalid(
+                "manifest terrain_metadata differs from the writer study",
+            ));
+        }
         if manifest.run_id != self.run_id || manifest.engine.precision != self.precision {
             return Err(Error::invalid(
                 "manifest run ID or engine precision differs from the writer",
@@ -352,6 +357,11 @@ impl RunArchive {
         if manifest.model != study.model {
             return Err(Error::invalid(
                 "manifest model differs from the resolved study",
+            ));
+        }
+        if manifest.terrain_metadata != study.domain.terrain_metadata {
+            return Err(Error::invalid(
+                "manifest terrain_metadata differs from the resolved study",
             ));
         }
         let fields = open_fields(&path, &study, &manifest)?;

@@ -13,7 +13,7 @@ use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 
 use crate::contract::{ContractError, Count, Index, Label, SafeUint, Timestamp, Version1, present};
-use crate::study::Model;
+use crate::study::{Model, TerrainMetadata};
 
 pub use diagnostics::HydraulicDiagnostics;
 pub use strings::{GitCommit, RelativePath, RunId, Sha256};
@@ -149,6 +149,13 @@ pub struct RunManifest {
     pub state: RunState,
     pub timestamps: RunTimestamps,
     pub resolved_study_sha256: Sha256,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "TerrainMetadata")]
+    pub terrain_metadata: Option<TerrainMetadata>,
     pub inputs: Vec<RunInput>,
     pub engine: EngineProvenance,
     pub resources: RunResources,
@@ -188,6 +195,9 @@ impl RunManifest {
     /// Checks the lifecycle, portable file inventory and logical resource use.
     pub fn validate(&self) -> Result<(), ContractError> {
         self.validate_lifecycle()?;
+        if let Some(metadata) = &self.terrain_metadata {
+            metadata.validate(self.model == Model::Swe2d)?;
+        }
         if self.model == Model::Dummy && (self.resumed_from.is_some() || self.diagnostics.is_some())
         {
             return Err(ContractError::new(
@@ -293,6 +303,7 @@ impl RunManifest {
             state,
             timestamps: _,
             resolved_study_sha256,
+            terrain_metadata,
             inputs,
             engine,
             resources,
@@ -307,6 +318,7 @@ impl RunManifest {
             && *schema_version == replay.schema_version
             && *state == replay.state
             && *resolved_study_sha256 == replay.resolved_study_sha256
+            && *terrain_metadata == replay.terrain_metadata
             && *inputs == replay.inputs
             && *engine == replay.engine
             && *resources == replay.resources

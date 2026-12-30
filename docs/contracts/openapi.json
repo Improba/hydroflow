@@ -7,6 +7,46 @@
         ],
         "type": "string"
       },
+      "InputBedDeclaration": {
+        "description": "User declaration about the elevations supplied in the study.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "The grid elevations already incorporate the cited riverbed data.",
+            "properties": {
+              "kind": {
+                "const": "bathymetry",
+                "type": "string"
+              },
+              "source": {
+                "$ref": "#/components/schemas/InputLabel"
+              }
+            },
+            "required": [
+              "kind",
+              "source"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "$ref": "#/components/schemas/InputLabel"
+              },
+              "kind": {
+                "const": "assumption",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "description"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "InputBoundary": {
         "description": "Boundary condition for one side of the grid.",
         "oneOf": [
@@ -326,6 +366,9 @@
           "terrain": {
             "$ref": "#/components/schemas/InputTerrain"
           },
+          "terrain_metadata": {
+            "$ref": "#/components/schemas/InputTerrainMetadata"
+          },
           "vertical_datum": {
             "$ref": "#/components/schemas/InputVerticalDatum"
           }
@@ -517,6 +560,13 @@
           "missing_data"
         ],
         "type": "object"
+      },
+      "InputHorizontalReference": {
+        "enum": [
+          "epsg_geo_key",
+          "ign_lambert93_citation"
+        ],
+        "type": "string"
       },
       "InputIndex": {
         "maximum": 4294967295,
@@ -779,6 +829,12 @@
         ],
         "type": "object"
       },
+      "InputRelativePath": {
+        "maxLength": 240,
+        "minLength": 1,
+        "pattern": "^(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[./]|(?![\\s\\S])))[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[./]|(?![\\s\\S])))[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*(?![\\s\\S])",
+        "type": "string"
+      },
       "InputRoughness": {
         "additionalProperties": false,
         "description": "A Manning coefficient with its provenance.",
@@ -915,6 +971,12 @@
         "maxLength": 10,
         "minLength": 10,
         "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "type": "string"
+      },
+      "InputSourceUrl": {
+        "maxLength": 2048,
+        "minLength": 8,
+        "pattern": "^https?://(?=[^/?#])[!-~]+(?![\\s\\S])",
         "type": "string"
       },
       "InputStudy": {
@@ -1058,6 +1120,94 @@
           "source_date"
         ],
         "type": "object"
+      },
+      "InputTerrainMetadata": {
+        "additionalProperties": false,
+        "description": "Declaration and source metadata retained with the resolved study.",
+        "properties": {
+          "artefact_sha256": {
+            "$ref": "#/components/schemas/InputSha256",
+            "description": "Digest of the import artefact when one identifies this terrain."
+          },
+          "bed": {
+            "$ref": "#/components/schemas/InputBedDeclaration"
+          },
+          "provenance": {
+            "description": "Provenance of each imported raster in the order supplied.",
+            "items": {
+              "$ref": "#/components/schemas/InputTerrainProvenance"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "bed"
+        ],
+        "type": "object"
+      },
+      "InputTerrainProvenance": {
+        "additionalProperties": false,
+        "properties": {
+          "archive_member": {
+            "$ref": "#/components/schemas/InputRelativePath"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "horizontal_reference": {
+            "$ref": "#/components/schemas/InputHorizontalReference"
+          },
+          "input_sha256": {
+            "$ref": "#/components/schemas/InputSha256"
+          },
+          "licence": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "licence_url": {
+            "$ref": "#/components/schemas/InputSourceUrl"
+          },
+          "raster_sha256": {
+            "$ref": "#/components/schemas/InputSha256"
+          },
+          "source": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "source_date": {
+            "$ref": "#/components/schemas/InputSourceDate"
+          },
+          "source_url": {
+            "$ref": "#/components/schemas/InputSourceUrl"
+          },
+          "transformations": {
+            "items": {
+              "$ref": "#/components/schemas/InputTerrainTransformation"
+            },
+            "type": "array"
+          },
+          "vertical_reference": {
+            "$ref": "#/components/schemas/InputVerticalReference"
+          }
+        },
+        "required": [
+          "source",
+          "licence",
+          "source_date",
+          "input_sha256",
+          "raster_sha256",
+          "horizontal_reference",
+          "transformations"
+        ],
+        "type": "object"
+      },
+      "InputTerrainTransformation": {
+        "enum": [
+          "extract_zip_member",
+          "map_no_data_to_missing",
+          "mosaic_tiles",
+          "clip_to_extent",
+          "block_average"
+        ],
+        "type": "string"
       },
       "InputTimestamp": {
         "format": "date-time",
@@ -1221,6 +1371,46 @@
           "easting_northing"
         ],
         "type": "string"
+      },
+      "OutputBedDeclaration": {
+        "description": "User declaration about the elevations supplied in the study.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "The grid elevations already incorporate the cited riverbed data.",
+            "properties": {
+              "kind": {
+                "const": "bathymetry",
+                "type": "string"
+              },
+              "source": {
+                "$ref": "#/components/schemas/OutputLabel"
+              }
+            },
+            "required": [
+              "kind",
+              "source"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "$ref": "#/components/schemas/OutputLabel"
+              },
+              "kind": {
+                "const": "assumption",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "description"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "OutputBinaryField": {
         "format": "binary",
@@ -1920,6 +2110,9 @@
           "state": {
             "$ref": "#/components/schemas/OutputRunState"
           },
+          "terrain_metadata": {
+            "$ref": "#/components/schemas/OutputTerrainMetadata"
+          },
           "timestamps": {
             "$ref": "#/components/schemas/OutputRunTimestamps"
           },
@@ -2076,6 +2269,12 @@
         "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
         "type": "string"
       },
+      "OutputSourceUrl": {
+        "maxLength": 2048,
+        "minLength": 8,
+        "pattern": "^https?://(?=[^/?#])[!-~]+(?![\\s\\S])",
+        "type": "string"
+      },
       "OutputStreamError": {
         "additionalProperties": false,
         "properties": {
@@ -2175,11 +2374,38 @@
         "title": "TerrainImport",
         "type": "object"
       },
+      "OutputTerrainMetadata": {
+        "additionalProperties": false,
+        "description": "Declaration and source metadata retained with the resolved study.",
+        "properties": {
+          "artefact_sha256": {
+            "$ref": "#/components/schemas/OutputSha256",
+            "description": "Digest of the import artefact when one identifies this terrain."
+          },
+          "bed": {
+            "$ref": "#/components/schemas/OutputBedDeclaration"
+          },
+          "provenance": {
+            "description": "Provenance of each imported raster in the order supplied.",
+            "items": {
+              "$ref": "#/components/schemas/OutputTerrainProvenance"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "bed"
+        ],
+        "type": "object"
+      },
       "OutputTerrainProvenance": {
         "additionalProperties": false,
         "properties": {
           "archive_member": {
             "$ref": "#/components/schemas/OutputRelativePath"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/OutputLabel"
           },
           "horizontal_reference": {
             "$ref": "#/components/schemas/OutputHorizontalReference"
@@ -2190,6 +2416,9 @@
           "licence": {
             "$ref": "#/components/schemas/OutputLabel"
           },
+          "licence_url": {
+            "$ref": "#/components/schemas/OutputSourceUrl"
+          },
           "raster_sha256": {
             "$ref": "#/components/schemas/OutputSha256"
           },
@@ -2198,6 +2427,9 @@
           },
           "source_date": {
             "$ref": "#/components/schemas/OutputSourceDate"
+          },
+          "source_url": {
+            "$ref": "#/components/schemas/OutputSourceUrl"
           },
           "transformations": {
             "items": {
@@ -2283,7 +2515,10 @@
       "OutputTerrainTransformation": {
         "enum": [
           "extract_zip_member",
-          "map_no_data_to_missing"
+          "map_no_data_to_missing",
+          "mosaic_tiles",
+          "clip_to_extent",
+          "block_average"
         ],
         "type": "string"
       },

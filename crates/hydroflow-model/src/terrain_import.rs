@@ -5,7 +5,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     contract::{
-        ContractError, Count, Finite, Index, Label, Positive, SafeUint, Timestamp, present,
+        ContractError, Count, Finite, Index, Label, Positive, SafeUint, SourceUrl, Timestamp,
+        present,
     },
     coordinates::{PixelRegistration, RowOrder},
     manifest::{RelativePath, Sha256},
@@ -151,6 +152,27 @@ pub struct TerrainProvenance {
     pub source: Label,
     pub licence: Label,
     pub source_date: SourceDate,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "SourceUrl")]
+    pub source_url: Option<SourceUrl>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "SourceUrl")]
+    pub licence_url: Option<SourceUrl>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "Label")]
+    pub attribution: Option<Label>,
     pub input_sha256: Sha256,
     pub raster_sha256: Sha256,
     #[serde(
@@ -183,6 +205,9 @@ pub enum HorizontalReference {
 pub enum TerrainTransformation {
     ExtractZipMember,
     MapNoDataToMissing,
+    MosaicTiles,
+    ClipToExtent,
+    BlockAverage,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]

@@ -29,8 +29,12 @@ payloads have inventory kind `other`. Their bytes are excluded from
 
 The manifest records the byte count and SHA-256 of every file except
 itself, ordered by relative path. The resolved study hash covers exactly
-the bytes on disk. `resources.field_bytes` includes compressed chunks and
-field metadata. The archive checks file types, file presence and the
+the bytes on disk. The manifest's `terrain_metadata` must exactly match
+the resolved study's `domain.terrain_metadata`, including absence and
+the order of raster provenance records. The inline elevations allow replay
+from the archive. Source digests document the inputs and identify exact file
+bytes when those files are available. `resources.field_bytes` includes
+compressed chunks and field metadata. The archive checks file types, file presence and the
 inventory before exposing results. It rejects symbolic links within the
 run. Read operations check the bytes they consume against the verified
 inventory. The manifest has no signature. Protect the entire directory

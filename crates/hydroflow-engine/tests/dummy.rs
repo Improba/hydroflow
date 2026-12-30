@@ -39,6 +39,7 @@ fn dummy() -> Study {
             terrain: Terrain::SyntheticFlat {
                 elevation_m: Finite::new(120.0).unwrap(),
             },
+            terrain_metadata: None,
         },
         conditions: Conditions {
             initial: None,

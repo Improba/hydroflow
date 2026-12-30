@@ -44,6 +44,43 @@ The dummy limits of 240,000 cells, 100,000 steps and 24 million cell updates
 bound work during D0. They are implementation limits for a test workload.
 Field values belong in the binary archive.
 
+### Bed declaration and terrain provenance
+
+Set `domain.terrain_metadata.bed` to describe the elevations supplied in
+the study. These are the two supported declarations.
+
+```json
+{"kind": "bathymetry", "source": "Riverbed survey included in the elevation grid"}
+```
+
+```json
+{"kind": "assumption", "description": "Use the supplied terrain as the bed without a riverbed survey"}
+```
+
+`bathymetry` requires `domain.terrain.kind` to be `grid`. Put the surveyed
+riverbed elevations directly in `domain.terrain.elevation_m` in the study's
+grid and vertical datum. With `assumption`, describe how the supplied
+elevations represent the bed, including any manual corrections. The
+declaration records the user's choice. The solver uses the study's specified
+elevations for either declaration. Both text fields require a nonblank label
+of at most 160 characters.
+
+When using imported raster terrain, include each source's
+[`provenance` record](terrain.md#output-and-storage) in the optional
+`domain.terrain_metadata.provenance` array. The study retains the supplied
+order. Each record includes source, edition date, licence, exact source and
+raster SHA-256 digests, the reference evidence and transformations. Source
+URL, licence URL and attribution can be carried when present. The optional
+`artefact_sha256` records the digest of the import artefact and requires at
+least one raster provenance record. These digests document the source bytes.
+The [resolved study digest](run-directory.md#verification) covers the actual
+elevations used for the run, including any manual edits. The study and replay
+use their inline elevations and require no access to the original files or URLs.
+
+Omit `terrain_metadata` when no bed declaration is available, as in older
+v1 studies. The resolved study and manifest omit it in that case, preserving
+the original serialized study digest. Explicit `null` is invalid.
+
 ## Run
 
 Each manifest identifies the run, resolved study and inputs, engine build,
@@ -51,6 +88,11 @@ machine, toolchain, numerical precision, thread count, resources, warnings
 and artefacts. Paths are relative to the run directory. Each inventory
 rejects ambiguous names. A SHA-256 digest describes exact file bytes.
 D0-4 defines the directory and verifies those bytes.
+
+When a study has `domain.terrain_metadata`, the run manifest repeats it as
+top-level `terrain_metadata`. Inspect the manifest to see the bed declaration
+and provenance after execution. Opening an archive checks these fields agree
+with its resolved study.
 
 A queued run can start, fail to launch or be cancelled. A running process
 can complete, fail, be cancelled or be interrupted. Terminal states have
