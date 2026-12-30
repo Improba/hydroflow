@@ -252,7 +252,7 @@ def drain_workers(leader, grace):
     return not remaining
 
 
-def launch(cli, directory, request_path, instrumented, timeout):
+def launch(cli, directory, request_path, instrumented, timeout, *, target=None):
     root = directory / "runs"
     env = dict(os.environ, LC_ALL="C")
     env.pop("HYDROFLOW_MEASURE_OUTPUT", None)
@@ -261,6 +261,8 @@ def launch(cli, directory, request_path, instrumented, timeout):
     with (directory / "stdout.json").open("w") as stdout, (directory / "stderr.log").open("w") as stderr:
         started = time.monotonic_ns()
         command = [cli, "--root", root, "run", request_path]
+        if target is not None:
+            command.extend(["--target", target])
         with subprocess.Popen(command, stdout=stdout, stderr=stderr, env=env,
                               start_new_session=True) as process, ExitStack() as cleanup:
             leader = os.pidfd_open(process.pid)

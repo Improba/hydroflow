@@ -4,6 +4,7 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -56,6 +57,44 @@ def examples(target, env):
     return result
 
 
+def cuda(target, env, work):
+    python = env.get("HYDROFLOW_CUDA_PYTHON")
+    reference = env.get("HYDROFLOW_CUDA_REFERENCE")
+    title = "## Optional CUDA execution\n\n"
+    if not python and not reference:
+        return title + "Not run. The default software profile requires no GPU.\n"
+    if not (python and reference and Path(python).is_absolute() and Path(reference).is_absolute()):
+        raise RuntimeError("Set both HYDROFLOW_CUDA_PYTHON and HYDROFLOW_CUDA_REFERENCE to absolute paths")
+    release = (target.parent / "release").resolve()
+    # Keep the optional workspace independent. Install only into a private
+    # temporary directory, never overwrite a local companion during validation.
+    parent = Path(tempfile.mkdtemp(prefix="cuda-", dir=work))
+    build = parent / "build"
+    name = "hydroflow-cuda-runner"
+    subprocess.run([
+        "cargo", "build", "--frozen", "--release", "--manifest-path", "accelerators/cuda/Cargo.toml",
+        "--features", "runner", "--bin", name, "--target-dir", str(build),
+    ], cwd=ROOT, check=True, env=env)
+    with tempfile.TemporaryDirectory(dir=parent) as isolated:
+        for binary in ("hydroflow", "hydroflow-runner", "hydroflow-server", name):
+            source = build / "release" if binary == name else release
+            shutil.copy2(source / binary, Path(isolated) / binary)
+        dest = parent / "controls"
+        subprocess.run([
+            python, "-IB", "scripts/software/cuda_execution.py", "--reference", reference,
+            "--bin-dir", isolated, "--output", str(dest),
+        ], cwd=ROOT, env=env, check=True)
+    raw = (dest / "report.json").read_bytes()
+    report = json.loads(raw)
+    revision = capture(["git", "rev-parse", "HEAD"]).strip()
+    if report["status"] != "pass" or report["cases"]["cli-cuda"]["engine"]["commit"] != revision:
+        raise RuntimeError("incomplete or stale native device evidence")
+    print(f"Native report at {dest.relative_to(ROOT)}")
+    return (title + f"- {len(report['cases'])} CLI and HTTP controls passed on `{revision}`.\n"
+            f"- R02-x through both targets, manifest checks and pre-queue refusals.\n"
+            f"- Machine report SHA-256 `{hashlib.sha256(raw).hexdigest()}`.\n")
+
+
 def main():
     start = time.monotonic()
     work = ROOT / ".work"
@@ -99,6 +138,7 @@ def main():
             evidence = evidence.rstrip() + "\n\n" + campaigns
             evidence = evidence.rstrip() + "\n\n" + local_scheduler(work, env)
             evidence = evidence.rstrip() + "\n\n" + examples(target, env)
+            evidence = evidence.rstrip() + "\n\n" + cuda(target, env, work)
             out.write(evidence.rstrip() + "\n\n## Software profile\n\n")
             out.write("Run `scripts/validate.sh logiciel` with locked dependencies and local Docker.\n")
             out.write("The hydraulic runs check software reproducibility. "
