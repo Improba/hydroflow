@@ -29,8 +29,12 @@ impl Sim {
                     .collect();
                 let hot: Vec<bool> = (0..nx * ny)
                     .map(|c| {
-                        if self.h[c] <= if robust { FADE.0 } else { DRY } || self.clock == 0.0 {
+                        if self.h[c] <= if robust { FADE.0 } else { DRY } {
                             return false;
+                        }
+                        if self.clock == 0.0 {
+                            // No rate is known yet: start enriched, the first choice trims it.
+                            return robust;
                         }
                         let mut n = self.nb(c);
                         if robust {

@@ -39,6 +39,8 @@ pub struct Sim {
     pub(crate) list: Vec<usize>,
     pub(crate) q: Vec<f64>,
     pub(crate) q_grid: Vec<f64>,
+    /// Pressure at the end of the last step, by corner. None where no q acted.
+    pub(crate) q_last: Vec<Option<f64>>,
     pub(crate) wold: Vec<f64>,
     count: usize,
     pub(crate) opt: Opt,
@@ -79,6 +81,7 @@ impl Sim {
             list: vec![],
             q: vec![],
             q_grid: vec![0.0; nn],
+            q_last: vec![None; nn],
             wold: z(),
             count: 0,
             clock: 0.0,
@@ -152,7 +155,15 @@ impl Sim {
             if h <= DRY {
                 continue;
             }
-            let w = if self.near[c] { self.m[2][c] } else { 0.0 };
+            // In adaptive runs hydrostatic cells count their implied vertical motion too.
+            // Counting it only once they are enriched would show a rise at every switch.
+            let w = if self.near[c] {
+                self.m[2][c]
+            } else if matches!(self.level, Level::Adaptive(_)) {
+                h * self.kinematic(c, &self.h, &self.m)
+            } else {
+                0.0
+            };
             let flow = self.m[0][c].powi(2) + self.m[1][c].powi(2);
             o[0] += 0.5 * (flow + w * w) / h;
             let speed = flow.sqrt() / h;
@@ -352,7 +363,23 @@ impl Sim {
             }
         }
     }
-    /// Two-stage, second-order step. Pressure acts implicitly in each stage.
+    fn settle(&mut self, h: &mut [f64], m: &mut [Vec<f64>; 3]) {
+        for c in 0..h.len() {
+            if h[c] <= self.dry {
+                self.clipped += (-h[c]).max(0.0);
+                h[c] = h[c].max(0.0);
+                for v in m.iter_mut() {
+                    v[c] = 0.0;
+                }
+            }
+        }
+    }
+    /// Second-order step: Heun for the balances, trapezoidal rule for the pressure.
+    /// Projecting each Heun stage and averaging would be first order, because the two
+    /// stages push with the geometry of t + dt and t + 2 dt. Here a corner that stays
+    /// active takes part of its previous force and the rest from a new one, which makes the
+    /// final state satisfy the constraint on the final depth. A corner that has just become
+    /// active, or is fading near the shore, is fully implicit.
     pub fn step(&mut self, dt: f64) -> usize {
         if matches!(self.level, Level::Adaptive(_))
             && self.count.is_multiple_of(10)
@@ -362,36 +389,44 @@ impl Sim {
         }
         self.count += 1;
         self.clock += dt;
+        let moving = self.opt.robust && !matches!(self.level, Level::Hydrostatic);
+        if moving {
+            self.follow_shore();
+        }
         let (h0, m0) = (self.h.clone(), self.m.clone());
-        let mut it = 0;
-        for _ in 0..2 {
-            if self.opt.robust && !matches!(self.level, Level::Hydrostatic) {
-                self.follow_shore();
-            }
-            let (mut h, mut m) = (self.h.clone(), self.m.clone());
-            self.balances(&self.h, &self.m, dt, &mut h, &mut m);
-            for c in 0..h.len() {
-                if h[c] <= self.dry {
-                    self.clipped += (-h[c]).max(0.0);
-                    h[c] = h[c].max(0.0);
-                    for k in 0..3 {
-                        m[k][c] = 0.0;
-                    }
-                }
-            }
-            if self.opt.manning > 0.0 {
-                self.friction(&h, &mut m, dt);
-            }
-            it += self.project(&h, &mut m, dt);
-            self.h = h;
-            self.m = m;
+        let (mut h, mut free) = (h0.clone(), m0.clone());
+        self.balances(&h0, &m0, dt, &mut h, &mut free);
+        self.settle(&mut h, &mut free);
+        let mut m = free.clone();
+        if self.opt.manning > 0.0 {
+            self.friction(&h, &mut m, dt);
         }
-        for c in 0..h0.len() {
-            self.h[c] = 0.5 * (h0[c] + self.h[c]);
+        let mut it = self.project(&h, &mut m, dt);
+        (self.h, self.m) = (h.clone(), m);
+        if moving {
+            self.follow_shore();
+        }
+        let mut m = free;
+        self.balances(&self.h, &self.m, dt, &mut h, &mut m);
+        for c in 0..h.len() {
+            h[c] = 0.5 * (h0[c] + h[c]);
             for k in 0..3 {
-                self.m[k][c] = 0.5 * (m0[k][c] + self.m[k][c]);
+                m[k][c] = 0.5 * (m0[k][c] + m[k][c]);
             }
         }
+        self.settle(&mut h, &mut m);
+        (self.h, self.m) = (h.clone(), m);
+        if moving {
+            self.follow_shore();
+        }
+        let mut m = self.m.clone();
+        let part = self.push_old(&h0, &h, &mut m, dt);
+        if self.opt.manning > 0.0 {
+            self.friction(&h, &mut m, dt);
+        }
+        it += self.project(&h, &mut m, dt);
+        self.keep_force(&part);
+        self.m = m;
         if self.opt.breaking && !matches!(self.level, Level::Hydrostatic) {
             self.flag_fronts(&h0, dt);
         }

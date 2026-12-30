@@ -3,7 +3,76 @@ use crate::DRY;
 use crate::solve::{Cell, cg};
 use crate::water::Sim;
 
+/// Share of the step pushed by the new pressure. One half is second order but lets the pressure
+/// ring when the enriched region moves. This value damps the ringing by 0.8 per step.
+const NEW: f64 = 0.55;
+
 impl Sim {
+    /// Mean depth of the cells around a corner.
+    fn corner_depth(&self, h: &[f64], k: usize) -> f64 {
+        let (nx, ny) = (self.nx, self.ny);
+        let (i, j) = (k % (nx + 1), k / (nx + 1));
+        let (mut s, mut n) = (0.0, 0.0);
+        for jj in j.saturating_sub(1)..=j.min(ny - 1) {
+            for ii in i.saturating_sub(1)..=i.min(nx - 1) {
+                s += h[jj * nx + ii];
+                n += 1.0;
+            }
+        }
+        s / n
+    }
+    /// Add the share of the previous pressure force, on the geometry it acted on. Returns the
+    /// share of the step left to the new force, by corner unknown: NEW, or 1 without a past.
+    pub(crate) fn push_old(
+        &mut self,
+        h0: &[f64],
+        h: &[f64],
+        m: &mut [Vec<f64>; 3],
+        dt: f64,
+    ) -> Vec<f64> {
+        let mut part = vec![1.0; self.nodes];
+        for (k, &n) in self.node.iter().enumerate() {
+            if n != usize::MAX && self.q_last[k].is_some() && self.fade[n] == 1.0 {
+                part[n] = NEW;
+            }
+        }
+        let r = 0.25 / self.dx;
+        for &c in &self.list {
+            if h[c] <= DRY || h0[c] <= DRY {
+                continue;
+            }
+            let nb = self.nb(c);
+            let bx = 0.25 * (self.b[nb[1]] - self.b[nb[0]]) * 0.5 / self.dx;
+            let by = 0.25 * (self.b[nb[3]] - self.b[nb[2]]) * 0.5 / self.dx;
+            for (i, k) in self.corners(c).into_iter().enumerate() {
+                let n = self.node[k];
+                if n == usize::MAX || part[n] == 1.0 {
+                    continue;
+                }
+                let v = (1.0 - NEW) * dt * self.q_last[k].unwrap_or(0.0);
+                let hc = self.corner_depth(h0, k) * r;
+                m[0][c] -= (if i % 2 == 1 { hc } else { -hc } + bx) * v;
+                if self.ny > 1 {
+                    m[1][c] -= (if i > 1 { hc } else { -hc } + by) * v;
+                }
+                m[2][c] += 0.25 * v;
+            }
+        }
+        // First guess for the solver.
+        for (q, p) in self.q.iter_mut().zip(&part) {
+            *q *= p;
+        }
+        part
+    }
+    /// Remember the new pressure itself rather than its share of the step.
+    pub(crate) fn keep_force(&mut self, part: &[f64]) {
+        for (q, p) in self.q.iter_mut().zip(part) {
+            *q /= p;
+        }
+        for (k, &n) in self.node.iter().enumerate() {
+            self.q_last[k] = (n != usize::MAX).then(|| self.q[n]);
+        }
+    }
     /// Enforce the vertical balance on enriched cells. Returns solver iterations.
     pub(crate) fn project(&mut self, h: &[f64], m: &mut [Vec<f64>; 3], dt: f64) -> usize {
         let mut free = self.on.clone();
@@ -24,19 +93,8 @@ impl Sim {
         if self.nodes == 0 {
             return 0;
         }
-        let (nx, ny, r) = (self.nx, self.ny, 0.25 / self.dx);
+        let (ny, r) = (self.ny, 0.25 / self.dx);
         let dummy = self.nodes;
-        let corner = |k: usize| {
-            let (i, j) = (k % (nx + 1), k / (nx + 1));
-            let (mut s, mut n) = (0.0, 0.0);
-            for jj in j.saturating_sub(1)..=j.min(ny - 1) {
-                for ii in i.saturating_sub(1)..=i.min(nx - 1) {
-                    s += h[jj * nx + ii];
-                    n += 1.0;
-                }
-            }
-            s / n
-        };
         let mut diag = vec![0.0; dummy + 1];
         let mut rhs = vec![0.0; dummy + 1];
         let cells: Vec<Cell> = self
@@ -61,7 +119,7 @@ impl Sim {
                     if self.node[k[i]] != usize::MAX {
                         e.n[i] = self.node[k[i]];
                     }
-                    let hc = corner(k[i]) * r;
+                    let hc = self.corner_depth(h, k[i]) * r;
                     e.gx[i] = (if i % 2 == 1 { hc } else { -hc }) + bx;
                     e.gy[i] = if ny == 1 {
                         0.0
