@@ -19,6 +19,24 @@ No site cluster trial has been run. Rebuild the labelled scheduler image before 
 See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-closeout),
 [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 
+## Unified physics research
+
+[Q12 research](adaptive-physics.md) runs alongside delivery from D2. F-ADP-001 remains under consideration.
+D2 stays on D1. [U4 rejected the fixed patch](../science/patch-trial.md#decision-on-30-december-2026).
+Keep pressure and storage choices reversible at D5-4.
+D5 can benchmark D1 independently. After D5, D3 and D6 have separate
+gates. D4a follows D6. See [the dependency rules](conventions.md).
+
+| ID | Work item | Depends on | Status | PR or branch |
+|---|---|---|---|---|
+| U1 | Plan the adaptive hierarchy and test what a depth average loses | D1 | complete | [#71](https://github.com/Improba/hydroflow/pull/71) |
+| U1a | Reassess the critical path before specialising the GPU | U1 | complete | [#72](https://github.com/Improba/hydroflow/pull/72) |
+| U2 | Specify closures and freeze decision tests | U1a | complete | [#73](https://github.com/Improba/hydroflow/pull/73) |
+| U3 | Compare vertical modes and cost before GPU specialisation | U2 | complete | [#74](https://github.com/Improba/hydroflow/pull/74) |
+| U4 | Run a shared-state fixed patch and returning wave before D5-4 | U3 | complete | [#75](https://github.com/Improba/hydroflow/pull/75), hypothesis rejected |
+| Q12-D | [Diagnose uniform dispersion](adaptive-physics.md#uniform-diagnostic) without reopening U4 | U4 | complete | [#76](https://github.com/Improba/hydroflow/pull/76) |
+| U5 | Test output estimates and refusals for the D6 review | U4 | deferred | No qualifying shared-state result in [U4](../science/patch-trial.md) |
+
 ## D2
 
 | ID | Work item | Depends on | Status | PR or branch |

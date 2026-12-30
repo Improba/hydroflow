@@ -15,6 +15,10 @@
 
 Use one published laboratory case and preregistered criteria to answer a single question within the time box. Can a full 3D solver implemented from the literature reproduce a bounded configuration, such as a jet, detached nappe or under-gate flow, within the criteria set before coding? D4b remains outside the critical path. Retain failed results. A successful trial may lead to new rows `under consideration`. Label each result as research.
 
+Recheck the [single-surface limits](adaptive-physics.md) when selecting
+the impact case. A bounded 3D result does not extend an adaptive error
+estimate to overturning waves or general impact loads.
+
 ## 2. Scope and exclusions
 
 The following `docs/PRODUCT.md` row is currently `under consideration`.
@@ -54,7 +58,7 @@ The following `docs/PRODUCT.md` row is currently `under consideration`.
 |---|---|
 | `smoke` in CI | Must pass for each PR to protect the existing models |
 | `rapide` | Rerun if shared code changes, such as the linear solver |
-| `standard` | Rerun before the gate to check 2D, 1D and the layered model |
+| `standard` | Rerun before the gate to check 2D, the layered model and any integrated 1D behaviour |
 | `logiciel` | End-to-end test of the CLI command and research labelling |
 | `etendu` | The research trial, including laboratory case and third-party runs |
 

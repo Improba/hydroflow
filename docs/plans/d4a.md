@@ -15,6 +15,11 @@
 
 Extend the 2D model with a layered local model for non-hydrostatic flow, such as a broad-crested weir, undular hydraulic jump or moderate curvature. The model introduces a linear system at every time step and follows the [D6](d6.md) alpha. The primary evidence comes from published laboratory measurements and independently executed third-party software. The engine agent works from publications and has no access to the third-party source.
 
+Before D4a-1, review [U1 to U5](adaptive-physics.md) and the D6 decision.
+Record whether a shared-state hierarchy can proceed, must be restricted to a
+separate local study or needs further research. A separate local study alone
+cannot deliver F-ADP-001.
+
 ## 2. Scope and exclusions
 
 The following `docs/PRODUCT.md` rows are currently `under consideration`.
@@ -30,7 +35,7 @@ The following `docs/PRODUCT.md` rows are currently `under consideration`.
 | F-LOC-004, full 3D calculation of a bounded case | Phase [D4b](d4b.md), a time-boxed research trial |
 | F-LOC-005, general-purpose 3D CFD | `excluded` |
 | F-1D-004, two-way coupling | `excluded`. The 2D model supplies the local study in one direction |
-| F-2D-005, hydraulic structure laws within the 2D model | `under consideration`, `unscheduled`. The local model is a separate calculation |
+| F-2D-005, hydraulic structure laws within the 2D model | Under consideration for D5 in the product catalogue. The local model is a separate calculation |
 | Spillway jets, detached nappes and intake vortices | Outside the domain of a single-valued free-surface model. Addressed by [D4b](d4b.md) |
 
 ## 3. Entry requirements
@@ -53,13 +58,23 @@ The following `docs/PRODUCT.md` rows are currently `under consideration`.
 | D4a-6 | Two-day rendering trial comparing the R0 choice (O3) with VTK.js. Design mockups and usage missions before screen implementation. Expose the local model through the study file, CLI, API and MCP | Architecture (Fable), product and interface (Opus), and development (Opus) | Scene architecture decision, matching CLI/API/MCP hashes and `usage` report | F-LOC-001, F-LOC-002, F-LOC-003 |
 | D4a-7 | Validate the local model against measured cases and executed third-party code. Document limitations | Execution (Sonnet) and science (Fable) for limitations | `etendu` report retains each case result, including failures | F-LOC-001 |
 
+### Conditional adaptive implementation
+
+F-ADP-001 remains under consideration. Only promote it at the D6 gate under V11
+with independent evidence from [U2 to U5](adaptive-physics.md). If promoted,
+add separate work items during finalization for the common-state engine,
+its physical and error checks, engineer-approved proposals, replay and usage
+tests. Freeze their cases before coding. The one-way study in D4a-5 stays
+a comparator. If the evidence is insufficient, record the failed condition
+and continue the independently justified local scope.
+
 ## 5. Required checks
 
 | Profile | Role in D4a |
 |---|---|
 | `smoke` in CI | Include short mandatory layered-model cases and keep the 2D checks passing |
 | `rapide` | Run before pushing changes to the local model or its linear solver |
-| `standard` | Rerun daily when the engine changes to verify 2D and 1D behaviour |
+| `standard` | Rerun daily when the engine changes to verify 2D and any integrated 1D behaviour |
 | `logiciel` | Compare CLI, API and MCP for a local study and test the scene in a browser |
 | `usage` | Required for the local scene, sections and probes. Write missions and thresholds before screen code as specified in `docs/testing.md` |
 | `etendu` | Run laboratory benchmarks and third-party software before the gate |

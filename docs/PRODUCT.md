@@ -138,13 +138,13 @@ The catalogue records each surface at its first delivery. Follow the [progress t
 | D1 | 2D solver with evidence for each case |
 | D2 | Studio and first study on real terrain, forming the first demonstrator |
 | C1 | Simulation campaigns, locally and then on a cluster |
-| D3 | 1D model and nesting |
+| D3 | Local refinement trial, 1D model and nesting |
 | D4a | Local non-hydrostatic model |
 | D4b | Bounded 3D CFD research trial |
 | D5 | Scaling |
 | D6 | Integrated alpha release |
 
-After D2, the order follows the product goals in section 1.5. D5 tackles speed first, with C1 in parallel with D2, followed by D3, the alpha (D6), D4a, and the D4b research trial. The project owner can change this order. The value `unscheduled` marks a capability with no assigned phase. The value `none` accompanies the `excluded` status.
+After D2, the order follows the product goals in section 1.5. C1 runs alongside D2. D5 tackles speed first. D3 and the alpha (D6) can then proceed in parallel. D4a follows D6, and the bounded D4b research trial follows D4a. The project owner can change this order. The value `unscheduled` marks a capability with no assigned phase. The value `none` accompanies the `excluded` status.
 
 ## 4. Feature catalogue
 
@@ -256,7 +256,7 @@ The Studio is HydroFlow's single interface. Its design combines the Relief terra
 | F-CMP-003 | Export series and plots as CSV tables. | delivered | D2 | Interface, CLI, API, MCP | [Studio and CLI comparison](../validation/reports/gates/d2/comparison/README.md) and [reader checks](../validation/reports/logiciel.md) | [Export guide](guides/run-list.md#export-a-run) |
 | F-CMP-004 | Export computed fields in an open format readable by common scientific and mapping tools. | delivered | D2 | Interface, CLI, API | [Studio and CLI comparison](../validation/reports/gates/d2/comparison/README.md) and [reader checks](../validation/reports/logiciel.md) | [Export guide](guides/run-list.md#export-a-run) |
 | F-CMP-005 | Export the complete study, including the study file, data references, and manifest, for reruns elsewhere. | delivered | D2 | Interface, CLI, API | [Studio and CLI comparison](../validation/reports/gates/d2/comparison/README.md) and [reader checks](../validation/reports/logiciel.md) | [Export guide](guides/run-list.md#export-a-run) |
-| F-CMP-006 | Produce a reproducible study summary with assumptions, key results, provenance, and limits, where every figure links to its run record. | under consideration | C1 | Interface, CLI, MCP |  |  |
+| F-CMP-006 | Produce a reproducible study summary with assumptions, key results, provenance, and limits, where every figure links to its run record. | under consideration | D6 | Interface, CLI, MCP |  |  |
 | F-CMP-007 | Overlay measurements on simulated results. | under consideration | D5 | Interface |  |  |
 | F-CMP-008 | Offer additional export formats before a user requests them. | excluded | none |  |  | Section 5 |
 | F-CMP-009 | Share a study with its results so a third party can inspect it without rerunning or editing it. | under consideration | unscheduled | Interface, CLI |  |  |
@@ -291,7 +291,7 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 | F-MCP-004 | Keep responses bounded to summaries, probe series, and file references. Exclude full fields from the conversation. | delivered | D2 | MCP | [Paired Studio and agent runs](../validation/reports/gates/d2/agent/README.md) and [response limits](../crates/hydroflow-mcp/src/limits.rs) | [MCP contract](contracts/mcp.md) |
 | F-MCP-005 | Inspect the execution plan, requested resources, and altered assumptions before any costly run or persistent change. | delivered | D2 | MCP | [Paired Studio and agent runs](../validation/reports/gates/d2/agent/README.md) and [response limits](../crates/hydroflow-mcp/src/limits.rs) | [MCP contract](contracts/mcp.md) |
 | F-MCP-006 | Use MCP remotely with authentication and study-level permissions. | under consideration | unscheduled | MCP |  |  |
-| F-MCP-007 | Retrieve a log of an agent's actions on a study. | under consideration | C1 | MCP, Interface |  |  |
+| F-MCP-007 | Retrieve a log of an agent's actions on a study. | under consideration | D6 | MCP, Interface |  |  |
 | F-MCP-008 | Give an agent unrestricted access to the filesystem, secrets, or a terminal. | excluded | none |  |  | Section 5 |
 
 ### 4.11. Traceability and quality
@@ -322,11 +322,11 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 
 ### 4.13. Adaptive-accuracy model
 
-Continue the research on a single model for large and small scales alongside areas 4.2 to 4.4. Use the hydrostatic 2D result as the reference limit for a [multilayer candidate](science/precision-adaptable.md). Check conservation, shear, pressure and wave reflection before using local enrichment. A view change never changes the physics. Product support for adaptive accuracy still requires evidence.
+Start the [unified physics workstream](plans/adaptive-physics.md) during D2, alongside areas 4.2 to 4.4. Test information loss, vertical resolution and a wave travelling both ways across a fixed patch before committing to a common GPU layout. Target a first bounded application in D4a only if the evidence supports it. Use the hydrostatic 2D result as the reference limit for a [multilayer candidate](science/precision-adaptable.md). Check conservation, shear, pressure and wave reflection before using local enrichment. A view change never changes the physics. Product support for adaptive accuracy still requires evidence.
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-ADP-001 | Choose an accuracy target for a single model that represents flow at both large and small scales. The tool proposes, displays, and justifies refinement areas, the engineer approves or adjusts them, and the estimated error is displayed with its domain of reliability. | under consideration | unscheduled | Interface, CLI, API, MCP |  |  |
+| F-ADP-001 | Choose an accuracy target for a single model that represents flow at both large and small scales. The tool proposes, displays, and justifies refinement areas, the engineer approves or adjusts them, and the estimated error is displayed with its domain of reliability. | under consideration | D4a | Interface, CLI, API, MCP |  |  |
 
 ## 5. Out of scope
 
@@ -374,13 +374,13 @@ The [R0 closeout](plans/archive/r0.md#13-closeout) records planning choices, evi
 | Q3 | Use present-day Reyran terrain unchanged. Test a lowered bed, varied roughness, the A8 crossing and sea level. Quimperlé is a conditional fallback. | F-PRJ-003, F-PRJ-006 | [Site assessment](data/sites.md), recheck in D1 and D2 |
 | Q4 | Use React, TypeScript and Vite, Giro3D as the first candidate for Plan and optional Relief, and uPlot for curves. | F-STU-002 to F-STU-010 | [D2 trials and limits](plans/d2.md#4-selected-parameters-and-sizing) |
 | Q5 | Use Zarr v3 with unsharded gzip chunks per variable and external hashes. | F-CMP-004, F-API-003 | [Field format](architecture/adr/format-champs.md), verify in D0 |
-| Q6 | Phase order after D2. The decision on 29 December 2026 put D5 (GPU) ahead of D3 (1D), followed by D6, D4a, and D4b. Placement of local refinement (F-2D-006) within D3 remains open. | Areas 4.3 to 4.5 and 4.12 | May be revised at each phase start |
-| Q7 | Mesh after D1. The default is a uniform grid until measurements show otherwise. | F-2D-006, F-2D-007 | Reopen with a trial if the demonstrator proves infeasible |
+| Q6 | Keep GPU measurements first after D2. Review the [common-state prototype](plans/adaptive-physics.md) before D5-4. D3 starts with a local zoom trial. D6 can proceed alongside D3 using qualified features only. | Areas 4.2 to 4.5 and 4.12 | [V13](plans/decisions.md) revised on 30 December 2026, revisit at each phase start |
+| Q7 | Keep the uniform baseline. Test the cost and validity of a fixed horizontal zoom separately from variable vertical detail. | F-2D-006, F-2D-007 | D3 opening trial, earlier if the demonstrator proves infeasible. A general adaptive mesh remains unscheduled |
 | Q8 | Evaluate GPU acceleration libraries and precision in a bounded trial. The [R0 GPU trial](architecture/adr/calcul-gpu.md) informs the candidate selection. | F-EXE-009 | Decide at D5 entry |
 | Q9 | Trial on a real cluster. The default is evidence from a local scheduler, with a real cluster subject to the project owner's decision. | F-EXE-007 | No deadline |
 | Q10 | Operating systems supported by the desktop application and installer signing. | F-DIS-003, F-DIS-004 | Before D6 |
 | Q11 | Licence, public or private repository, and public product name. | Entire product | Before any external demonstration |
-| Q12 | Investigate one model with adjustable vertical detail. Test recovery of hydrostatic flow, effects of shear and pressure, and accuracy of individual outputs. Keep phase order while feasibility remains open. | F-ADP-001, areas 4.2 to 4.4, CAP-6 | [Research tests](science/precision-adaptable.md), [D1 review](plans/archive/d1.md#adaptive-physics), revisit at D4a entry |
+| Q12 | Investigate one model with adjustable vertical detail. Test recovery of hydrostatic flow, effects of shear and pressure, and accuracy of individual outputs. Start the mathematics now and retain the delivery order. | F-ADP-001, areas 4.2 to 4.4, CAP-6 | [Research tests](science/precision-adaptable.md), [D1 review](plans/archive/d1.md#adaptive-physics), [U1 to U5](plans/adaptive-physics.md) from D2, review at the D6 gate and D4a entry |
 | Q13 | Use depth-averaged flow for long waves within its limits. Compare multilayer non-hydrostatic and Serre-Green-Naghdi predictions for short waves. Bound the breaking-wave study to a local impact. Moving-bed generation stays out of scope. | F-2D-008, F-LOC-006 to F-LOC-008 | D1 long waves, D4a dispersion, D4b impact |
 
 ## 7. Maintenance rules

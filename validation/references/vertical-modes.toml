@@ -1,0 +1,19 @@
+# U2 freeze. Each named suite uses the Cartesian product of its k and s arrays.
+version = 1
+baseline_commit = "5179a7e751985b0cb6abe5d3dbf0b48003dd95d9"
+g = 1.0
+h = 1.0
+time_pi = 8.0
+orders = [1, 2, 4, 8]
+phase_limit_cycles = 0.125
+pressure_limit = 0.05
+residual_limit = 1e-10
+bias_omega = 0.0625
+
+[development]
+k = [0.25, 1.0, 2.0]
+s = [-0.5, 0.0, 0.5]
+
+[reserved]
+k = [0.75, 1.5]
+s = [-0.25, 0.0, 0.25]

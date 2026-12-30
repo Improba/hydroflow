@@ -20,13 +20,21 @@ R0  Consolidation            Wave 1. Disposable vertical slice, science, data ac
 D0  Foundations              Contracts, run record, CLI, API, local MCP, dummy case
 D1  2D solver                Core verified case by case
 D2  Studio and first study   Real terrain, interface, variant comparison
-         |  == First demonstrator. End-to-end workflow tested by agents ==
 C1  Campaigns                After D1, alongside D2
+Q12 Unified physics research in parallel from D2, with a D4a decision
+         |  == First demonstrator. End-to-end workflow tested by agents ==
          |
     Default order after the first demonstrator (V13)
-D5  Scaling  ->  D3  1D and nesting  ->  D6  Integrated alpha
-D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (after D4a)
+D5  Scaling  ->  D6  Integrated alpha  ->  D4a  Local model  ->  D4b  3D trial
+          |
+          +-->  D3  Zoom trial, 1D and nesting (separate gate)
 ```
+
+[Unified physics](adaptive-physics.md) starts during D2. U1 tests what depth
+averaging loses. Run U2, U3 and U4 in sequence now. Review the returning
+wave and the cost of the fixed patch before D5-4. Start U5 after U4 passes.
+The D6 gate reviews the error evidence independently of alpha readiness. D4a is the first conditional delivery target for
+F-ADP-001. The demonstrator and alpha use qualified capabilities only.
 
 **Product goals.** Section 1.5 of `docs/PRODUCT.md` targets a simulation of a real valley at terrain data resolution, on the user's own machine, at the speed of the best published codes, with reproducible evidence. To prioritise speed, on 29 December 2026 the project owner put GPU work (D5) ahead of 1D (D3) after the first demonstrator (V13). Later phases are finalised at their start.
 
@@ -112,7 +120,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 |---|---|
 | Goal | Meet the runtime target for runs beyond the reference machine's capacity while retaining evidence |
 | Work | Start with GPU. Use distributed computing only if a real case exceeds one node. The verified CPU engine serves as the reference |
-| Entry | D2 closed. D5 comes first after the demonstrator to address CAP-1 in `docs/PRODUCT.md`. If the CPU already meets CAP-1, do only the benchmark item |
+| Entry | D2 closed. D5 comes first after the demonstrator to address CAP-1 in `docs/PRODUCT.md`. Run the benchmark item alone only if the CPU meets CAP-1 and every example target |
 | Gate | Compare with the CPU engine against a tolerance set before the trial for each norm and case. Exact identity is not required |
 | Open | Measure whether acceleration is needed at phase start, run a bounded trial for the library and single precision (O9), and define detailed items |
 
@@ -122,7 +130,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 |---|---|
 | Goal | Connect a 1D reach of the same model family to the 2D model in one direction, with measured benefit |
 | Work | Implement the single-reach 1D solver and one-way nesting with validity checks. Compare costs of 1D plus 2D and all-2D at equal accuracy |
-| Entry | D5 closed. Freeze 1D and coupling cases before coding |
+| Entry | D5 closed or formally deferred. Start with a fixed local zoom trial. Freeze 1D and coupling cases before coding |
 | Gate | The verified 2D solver serves as a reference and 1D analytical solutions pass. Measure the benefit. If it falls short, retain the failure, leave 1D `under consideration`, and continue |
 | Open | Freeze cases, thresholds, and the benefit criterion at phase start, before coding. Define detailed items at phase start |
 
@@ -132,7 +140,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 |---|---|
 | Goal | Ship an alpha of verified capabilities before opening a new numerical class |
 | Work | Desktop, local web, CLI, and MCP share one contract. Deliver unsigned Linux and Windows installers (V17) and a reproducible release with validation report and limitations |
-| Entry | D3 and D5 closed |
+| Entry | D5 closed or formally deferred. D3 is independent |
 | Gate | The `logiciel` and `usage` profiles pass and installation works on clean systems. Report Windows responsiveness as unmeasured. The project owner decides whether to give the alpha to a real user (X6) |
 | Open | Set supported systems (Q10 in `docs/PRODUCT.md`) and detailed items at phase start |
 
@@ -282,10 +290,11 @@ Label all resources created outside Git. The script is scoped to the project's l
 | Event | Effect |
 |---|---|
 | Project owner direction or real user feedback they solicit | Reorder at the next phase. For example, move D4a ahead of D3 if demand for structures is confirmed |
-| CPU engine already meets the runtime target | Reduce D5 to its benchmark item and bring D3 forward |
+| CPU meets CAP-1 and all example targets | Reduce D5 to its benchmark item and advance both D3 and D6 |
 | D2 shows the uniform grid makes the demonstrator infeasible | Run a mesh trial before D3 |
 | D3 fails its benefit criterion | Retain the failure, leave 1D `under consideration`, and continue |
-| Agents cannot use the reference GPU | Move D5 after D3 and D4a and let the recorded deferral satisfy D6's D5 entry condition |
+| GPU needed but unavailable | Record a D5 deferral after the CPU baseline and hardware probe. D3 and D6 can start. Retry D5 after D4a |
+| Capacity blocks measurements with no observed miss | Follow the [two-day D5-1 decision](d5.md#capacity-branch-of-d5-1). A reviewed deferral permits only the verified CPU scope. Keep CAP-1 open |
 
 ## 9. Material outside the repository
 

@@ -1,0 +1,3329 @@
+{
+  "checks": {
+    "d1_oracle": {
+      "command": [
+        "python3",
+        "-I",
+        "-B",
+        "scripts/research/d1_oracle.py"
+      ],
+      "exit": 0,
+      "passed": true,
+      "result": {
+        "controls": {
+          "balanced_cell_error_negative_control": {
+            "fields": {
+              "dt": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": 0.3827564065425437,
+                "passed": true,
+                "reference": 0.3827564065425437,
+                "worst_index": 0
+              },
+              "h": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": 1.0490831005800785,
+                "passed": true,
+                "reference": 1.0490831005800785,
+                "worst_index": 0
+              },
+              "impulse_x": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": -0.3351598551905453,
+                "passed": true,
+                "reference": -0.3351598551905453,
+                "worst_index": 0
+              },
+              "impulse_y": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": -0.21223462298548246,
+                "passed": true,
+                "reference": -0.21223462298548246,
+                "worst_index": 0
+              },
+              "qx": {
+                "max_absolute_error": 1.000000000001e-06,
+                "max_scaled_error": 1.000000000001e-06,
+                "observed": -0.06419867638557364,
+                "passed": false,
+                "reference": -0.06419967638557364,
+                "worst_index": 0
+              },
+              "qy": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": -0.015324128712030923,
+                "passed": true,
+                "reference": -0.015324128712030923,
+                "worst_index": 0
+              }
+            },
+            "passed": false,
+            "tolerance": 1e-12
+          },
+          "hydrostatic_only_negative_control": {
+            "impulse_x": {
+              "max_absolute_error": 0.10259706257529547,
+              "max_scaled_error": 0.10259706257529547,
+              "observed": -0.23256279261524984,
+              "passed": false,
+              "reference": -0.3351598551905453,
+              "worst_index": 0
+            },
+            "impulse_y": {
+              "max_absolute_error": 0.11256485472180394,
+              "max_scaled_error": 0.11256485472180394,
+              "observed": -0.09966976826367846,
+              "passed": false,
+              "reference": -0.2122346229854824,
+              "worst_index": 0
+            }
+          },
+          "identity": {
+            "fields": {
+              "dt": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": 0.3827564065425437,
+                "passed": true,
+                "reference": 0.3827564065425437,
+                "worst_index": 0
+              },
+              "h": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": 1.0490831005800785,
+                "passed": true,
+                "reference": 1.0490831005800785,
+                "worst_index": 0
+              },
+              "impulse_x": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": -0.3351598551905453,
+                "passed": true,
+                "reference": -0.3351598551905453,
+                "worst_index": 0
+              },
+              "impulse_y": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": -0.21223462298548246,
+                "passed": true,
+                "reference": -0.21223462298548246,
+                "worst_index": 0
+              },
+              "qx": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": -0.06419967638557364,
+                "passed": true,
+                "reference": -0.06419967638557364,
+                "worst_index": 0
+              },
+              "qy": {
+                "max_absolute_error": 0.0,
+                "max_scaled_error": 0.0,
+                "observed": -0.015324128712030923,
+                "passed": true,
+                "reference": -0.015324128712030923,
+                "worst_index": 0
+              }
+            },
+            "passed": true,
+            "tolerance": 1e-12
+          },
+          "passed": true,
+          "wall_flux": {
+            "impulse_x": {
+              "max_absolute_error": 0.0,
+              "max_scaled_error": 0.0,
+              "observed": -0.3351598551905453,
+              "passed": true,
+              "reference": -0.3351598551905453,
+              "worst_index": 0
+            },
+            "impulse_y": {
+              "max_absolute_error": 5.551115123125783e-17,
+              "max_scaled_error": 5.551115123125783e-17,
+              "observed": -0.21223462298548246,
+              "passed": true,
+              "reference": -0.2122346229854824,
+              "worst_index": 0
+            }
+          }
+        },
+        "oracle": {
+          "dt": 0.3827564065425437,
+          "h": [
+            1.0490831005800785,
+            1.012692900105127,
+            1.0326836024402732,
+            1.0526767923278393,
+            1.0726721938344697,
+            1.0926695637709387,
+            1.1126686874352372,
+            1.1963581194290511,
+            1.0401877648594076,
+            1.0037376076409477,
+            1.0237040551146392,
+            1.0436733677910428,
+            1.0636452580414701,
+            1.0836194710544784,
+            1.10359578066629,
+            1.1872577601060121,
+            1.0502087382267633,
+            1.0137249271224524,
+            1.0336924055398409,
+            1.0536626421175581,
+            1.0736353619966972,
+            1.093610321444692,
+            1.1135873039299653,
+            1.1972447478251014,
+            1.0865562078889297,
+            1.05003198717751,
+            1.069992923463905,
+            1.0899562091211328,
+            1.1099216053799923,
+            1.1298889010433564,
+            1.1498579089738026,
+            1.2335017835510007
+          ],
+          "impulse_x": -0.3351598551905453,
+          "impulse_y": -0.21223462298548246,
+          "qx": [
+            -0.06419967638557364,
+            -0.08577002193329337,
+            -0.046857505968089526,
+            -0.00788875790235354,
+            0.031132278405773015,
+            0.07020197617049231,
+            0.10931699786264666,
+            0.07205355037749307,
+            -0.0617943774163316,
+            -0.08439890326279181,
+            -0.04622323075378008,
+            -0.00796640068436367,
+            0.03036637098950995,
+            0.0687702706290539,
+            0.10724085198767279,
+            0.06913231524077043,
+            -0.061653941995391835,
+            -0.08450979202235821,
+            -0.04631670537971733,
+            -0.008044027694518474,
+            0.030303167455559114,
+            0.06872019499393468,
+            0.10720272482115112,
+            0.06888437113030756,
+            -0.06458890350473526,
+            -0.08663089412368596,
+            -0.047396181168013335,
+            -0.008121639309402278,
+            0.031189834433105895,
+            0.0705355768842595,
+            0.10991313852521793,
+            0.07223748440690674
+          ],
+          "qy": [
+            -0.015324128712030923,
+            -0.013528624879640707,
+            -0.013424794352708217,
+            -0.013319516696449183,
+            -0.013210735375288218,
+            -0.01310861602699374,
+            -0.01300690341088451,
+            -0.014581642067529238,
+            -0.003779338599011332,
+            -0.0038567559136004855,
+            -0.003934147599409061,
+            -0.004011514898154727,
+            -0.004088858968955728,
+            -0.004166180895252878,
+            -0.004243481691036874,
+            -0.004320762306461309,
+            0.02671674114358421,
+            0.02500809853557989,
+            0.024958426320811994,
+            0.02490582879774883,
+            0.024848307988849943,
+            0.024795758597542072,
+            0.024742174291728692,
+            0.02633447645530181,
+            0.029273187578072,
+            0.025733364647636536,
+            0.025483404763567592,
+            0.025229787113322612,
+            0.024968489677938174,
+            0.024718960013413623,
+            0.024469346598259646,
+            0.02748502688456709
+          ]
+        },
+        "passed": true,
+        "revision": "79be39a1f524ee76336fbf45841c0ce94f101b96"
+      },
+      "stderr_sha256": "3414ed9c76918686820433eea532849309bd9b1489560ef45b8627f2c456c2c0",
+      "stdout_sha256": "4f1cb3864d9a67b60bfcc5f8c49a3f0a4ffd25edf251d4ed263c6037cc618ef5"
+    },
+    "patch_budget": {
+      "command": [
+        "python3",
+        "-I",
+        "-B",
+        "scripts/research/patch_budget.py"
+      ],
+      "exit": 0,
+      "passed": true,
+      "result": {
+        "injected_one_sided_volume": 6.4e-05,
+        "ledger_start_s": 59.96875,
+        "measured_patch_volume_defect": 6.4e-05,
+        "measured_volume_mismatch": 6.4e-05,
+        "mismatched_edge": {
+          "bed_work": 0.0,
+          "budgets": {
+            "first_downstream": {
+              "cells": [
+                6,
+                8
+              ],
+              "final": [
+                0.000125,
+                0.0,
+                0.0,
+                6.25e-08
+              ],
+              "initial": [
+                0.000125,
+                0.0,
+                0.0,
+                6.25e-08
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  0.0,
+                  -0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -1.5625e-05,
+                1.5625e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ]
+            },
+            "first_patch": {
+              "cells": [
+                2,
+                6
+              ],
+              "final": [
+                0.00025,
+                0.0,
+                0.0,
+                1.25e-07
+              ],
+              "initial": [
+                0.00025,
+                0.0,
+                0.0,
+                1.25e-07
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  6.4e-05,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "max_cumulative_defect": [
+                6.4e-05,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                6.4e-05,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": false,
+              "signed_outward_by_side": [
+                [
+                  -6.4e-05,
+                  -0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -3.125e-05,
+                3.125e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  6.4e-05,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ]
+            },
+            "first_upstream": {
+              "cells": [
+                0,
+                2
+              ],
+              "final": [
+                0.000125,
+                0.0,
+                0.0,
+                6.25e-08
+              ],
+              "initial": [
+                0.000125,
+                0.0,
+                0.0,
+                6.25e-08
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  0.0,
+                  -0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -1.5625e-05,
+                1.5625e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ]
+            },
+            "global": {
+              "cells": [
+                0,
+                8
+              ],
+              "final": [
+                0.0005,
+                0.0,
+                0.0,
+                2.5e-07
+              ],
+              "initial": [
+                0.0005,
+                0.0,
+                0.0,
+                2.5e-07
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  0.0,
+                  -0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -6.25e-05,
+                6.25e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "channels": [
+            "volume",
+            "x_impulse",
+            "y_impulse",
+            "energy"
+          ],
+          "creation_limit": 2.5e-10,
+          "edge_cumulative_abs_mismatch": {
+            "first": [
+              [
+                6.4e-05,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "gates": {
+            "applied_stencils": false,
+            "cell_closure": false,
+            "creation": true,
+            "native_fields": true,
+            "opposite_sides": false,
+            "positive_depth": true,
+            "regions": false,
+            "seam_copies": true
+          },
+          "geometry": "W",
+          "global_positive_residual_sum": 0.0,
+          "initial_energy": 2.5e-07,
+          "layout": "first",
+          "limits": [
+            6.400000000000001e-10,
+            6.400000000000001e-10,
+            6.400000000000001e-10,
+            2.5e-09
+          ],
+          "loss_by_source": {
+            "damping": 0.0,
+            "projection": 0.0
+          },
+          "max_cell_cumulative_defect": [
+            6.4e-05,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_cell_step_defect": [
+            6.4e-05,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_cumulative_abs_mismatch_per_edge": [
+            6.4e-05,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_cumulative_abs_stencil_error_by_side": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              6.4e-05,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "max_relative_cumulative_abs_impulse_mismatch": [
+            0.001,
+            0.0,
+            0.0
+          ],
+          "max_relative_step_impulse_mismatch": [
+            0.001,
+            0.0,
+            0.0
+          ],
+          "max_step_opposite_side_mismatch": [
+            6.4e-05,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "min_depth": 1.001,
+          "passed": false,
+          "positive_loss_limit": 1.25e-08,
+          "seam_copy_cumulative_abs_mismatch": null,
+          "source_impulses": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "step_count": 4,
+          "structural_limit": 1e-11,
+          "structural_maxima": {
+            "coarse_layer_acceleration": 0.0,
+            "coarse_profile": 0.0,
+            "fine_layer_acceleration": 0.0,
+            "gradient": 0.0,
+            "interior_mass_form": 0.0,
+            "wall_profile": 0.0
+          },
+          "time_quadrature_defect": 0.0
+        },
+        "passed": true,
+        "periodic_balanced": {
+          "bed_work": 0.0,
+          "budgets": {
+            "first_downstream": {
+              "cells": [
+                6,
+                8
+              ],
+              "final": [
+                0.000125,
+                6.25e-05,
+                0.0,
+                7.812499999999999e-08
+              ],
+              "initial": [
+                0.000125,
+                6.25e-05,
+                0.0,
+                7.812499999999999e-08
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  -6.25e-05,
+                  -0.000125,
+                  0.0,
+                  -6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -1.5625e-05,
+                1.5625e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ]
+            },
+            "first_patch": {
+              "cells": [
+                2,
+                6
+              ],
+              "final": [
+                0.00025,
+                0.000125,
+                0.0,
+                1.5624999999999999e-07
+              ],
+              "initial": [
+                0.00025,
+                0.000125,
+                0.0,
+                1.5624999999999999e-07
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  -6.25e-05,
+                  -0.000125,
+                  0.0,
+                  -6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -3.125e-05,
+                3.125e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ]
+            },
+            "first_upstream": {
+              "cells": [
+                0,
+                2
+              ],
+              "final": [
+                0.000125,
+                6.25e-05,
+                0.0,
+                7.812499999999999e-08
+              ],
+              "initial": [
+                0.000125,
+                6.25e-05,
+                0.0,
+                7.812499999999999e-08
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  -6.25e-05,
+                  -0.000125,
+                  0.0,
+                  -6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -1.5625e-05,
+                1.5625e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ]
+            },
+            "global": {
+              "cells": [
+                0,
+                8
+              ],
+              "final": [
+                0.0005,
+                0.00025,
+                0.0,
+                3.1249999999999997e-07
+              ],
+              "initial": [
+                0.0005,
+                0.00025,
+                0.0,
+                3.1249999999999997e-07
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  -6.25e-05,
+                  -0.000125,
+                  0.0,
+                  -6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -6.25e-05,
+                6.25e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ],
+                [
+                  6.25e-05,
+                  0.000125,
+                  0.0,
+                  6.25e-08
+                ]
+              ]
+            }
+          },
+          "channels": [
+            "volume",
+            "x_impulse",
+            "y_impulse",
+            "energy"
+          ],
+          "creation_limit": 3.1249999999999995e-10,
+          "edge_cumulative_abs_mismatch": {
+            "first": [
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "gates": {
+            "applied_stencils": true,
+            "cell_closure": true,
+            "creation": true,
+            "native_fields": true,
+            "opposite_sides": true,
+            "positive_depth": true,
+            "regions": true,
+            "seam_copies": true
+          },
+          "geometry": "O",
+          "global_positive_residual_sum": 0.0,
+          "initial_energy": 3.1249999999999997e-07,
+          "layout": "first",
+          "limits": [
+            6.400000000000001e-10,
+            6.400000000000001e-10,
+            6.400000000000001e-10,
+            3.125e-09
+          ],
+          "loss_by_source": {
+            "damping": 0.0,
+            "projection": 0.0
+          },
+          "max_cell_cumulative_defect": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_cell_step_defect": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_cumulative_abs_mismatch_per_edge": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_cumulative_abs_stencil_error_by_side": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "max_relative_cumulative_abs_impulse_mismatch": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_relative_step_impulse_mismatch": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_step_opposite_side_mismatch": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "min_depth": 1.001,
+          "passed": true,
+          "positive_loss_limit": 1.5625e-08,
+          "seam_copy_cumulative_abs_mismatch": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "source_impulses": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "step_count": 4,
+          "structural_limit": 1e-11,
+          "structural_maxima": {
+            "coarse_layer_acceleration": 0.0,
+            "coarse_profile": 0.0,
+            "fine_layer_acceleration": 0.0,
+            "gradient": 0.0,
+            "interior_mass_form": 0.0,
+            "periodic_profile": 0.0
+          },
+          "time_quadrature_defect": 0.0
+        },
+        "step_start_s": 60.0,
+        "wall_balanced": {
+          "bed_work": 0.0,
+          "budgets": {
+            "first_downstream": {
+              "cells": [
+                6,
+                8
+              ],
+              "final": [
+                0.000125,
+                0.0,
+                0.0,
+                6.25e-08
+              ],
+              "initial": [
+                0.000125,
+                0.0,
+                0.0,
+                6.25e-08
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  0.0,
+                  -0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -1.5625e-05,
+                1.5625e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ]
+            },
+            "first_patch": {
+              "cells": [
+                2,
+                6
+              ],
+              "final": [
+                0.00025,
+                0.0,
+                0.0,
+                1.25e-07
+              ],
+              "initial": [
+                0.00025,
+                0.0,
+                0.0,
+                1.25e-07
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  0.0,
+                  -0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -3.125e-05,
+                3.125e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ]
+            },
+            "first_upstream": {
+              "cells": [
+                0,
+                2
+              ],
+              "final": [
+                0.000125,
+                0.0,
+                0.0,
+                6.25e-08
+              ],
+              "initial": [
+                0.000125,
+                0.0,
+                0.0,
+                6.25e-08
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  0.0,
+                  -0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -1.5625e-05,
+                1.5625e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ]
+            },
+            "global": {
+              "cells": [
+                0,
+                8
+              ],
+              "final": [
+                0.0005,
+                0.0,
+                0.0,
+                2.5e-07
+              ],
+              "initial": [
+                0.0005,
+                0.0,
+                0.0,
+                2.5e-07
+              ],
+              "max_abs_change": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_abs_cumulative_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "max_cumulative_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max_step_defect": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "passed": true,
+              "signed_outward_by_side": [
+                [
+                  0.0,
+                  -0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "signed_sidewall_y_impulses": [
+                -6.25e-05,
+                6.25e-05
+              ],
+              "total_abs_outward_by_side": [
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.000125,
+                  0.0,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "channels": [
+            "volume",
+            "x_impulse",
+            "y_impulse",
+            "energy"
+          ],
+          "creation_limit": 2.5e-10,
+          "edge_cumulative_abs_mismatch": {
+            "first": [
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "gates": {
+            "applied_stencils": true,
+            "cell_closure": true,
+            "creation": true,
+            "native_fields": true,
+            "opposite_sides": true,
+            "positive_depth": true,
+            "regions": true,
+            "seam_copies": true
+          },
+          "geometry": "W",
+          "global_positive_residual_sum": 0.0,
+          "initial_energy": 2.5e-07,
+          "layout": "first",
+          "limits": [
+            6.400000000000001e-10,
+            6.400000000000001e-10,
+            6.400000000000001e-10,
+            2.5e-09
+          ],
+          "loss_by_source": {
+            "damping": 0.0,
+            "projection": 0.0
+          },
+          "max_cell_cumulative_defect": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_cell_step_defect": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_cumulative_abs_mismatch_per_edge": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_cumulative_abs_stencil_error_by_side": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "max_relative_cumulative_abs_impulse_mismatch": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_relative_step_impulse_mismatch": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_step_opposite_side_mismatch": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "min_depth": 1.001,
+          "passed": true,
+          "positive_loss_limit": 1.25e-08,
+          "seam_copy_cumulative_abs_mismatch": null,
+          "source_impulses": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "step_count": 4,
+          "structural_limit": 1e-11,
+          "structural_maxima": {
+            "coarse_layer_acceleration": 0.0,
+            "coarse_profile": 0.0,
+            "fine_layer_acceleration": 0.0,
+            "gradient": 0.0,
+            "interior_mass_form": 0.0,
+            "wall_profile": 0.0
+          },
+          "time_quadrature_defect": 0.0
+        }
+      },
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "961fadfd7a508faf1ad532fe1aaf9152e04c70f9560a23d0d1fd829d2b490c4e"
+    },
+    "patch_pressure": {
+      "command": [
+        "python3",
+        "-I",
+        "-B",
+        "scripts/research/patch_pressure.py"
+      ],
+      "exit": 0,
+      "passed": true,
+      "result": {
+        "controls": {
+          "damaged_first": {
+            "limit": 1e-11,
+            "max_abs_measured_by_probe": [
+              0.0003860875306931974,
+              0.0005380741202384814
+            ],
+            "max_abs_mismatch_by_probe": [
+              1.8431436932253575e-18,
+              5.000000000000436e-05
+            ],
+            "max_abs_pressure_mismatch": 5.000000000000436e-05,
+            "max_abs_reconstructed_by_probe": [
+              0.00038608753069319926,
+              0.0005880741202384858
+            ],
+            "passed": false,
+            "saved_count": 2,
+            "worst_saved_index_by_probe": [
+              1,
+              0
+            ]
+          },
+          "damaged_second": {
+            "limit": 1e-11,
+            "max_abs_measured_by_probe": [
+              0.0005332569014661047,
+              0.00038608753069319535
+            ],
+            "max_abs_mismatch_by_probe": [
+              1.7889335846010823e-18,
+              4.9999999999995144e-05
+            ],
+            "max_abs_pressure_mismatch": 4.9999999999995144e-05,
+            "max_abs_reconstructed_by_probe": [
+              0.0005332569014661055,
+              0.0003860875306931985
+            ],
+            "passed": false,
+            "saved_count": 2,
+            "worst_saved_index_by_probe": [
+              1,
+              0
+            ]
+          },
+          "mirror_first": {
+            "limit": 1e-11,
+            "max_abs_measured_by_probe": [
+              0.0003860875306931974,
+              0.0005880741202384815
+            ],
+            "max_abs_mismatch_by_probe": [
+              1.8431436932253575e-18,
+              4.336808689942018e-18
+            ],
+            "max_abs_pressure_mismatch": 4.336808689942018e-18,
+            "max_abs_reconstructed_by_probe": [
+              0.00038608753069319926,
+              0.0005880741202384858
+            ],
+            "passed": true,
+            "saved_count": 2,
+            "worst_saved_index_by_probe": [
+              1,
+              0
+            ]
+          },
+          "mirror_second": {
+            "limit": 1e-11,
+            "max_abs_measured_by_probe": [
+              0.0005332569014661047,
+              0.00038608753069319535
+            ],
+            "max_abs_mismatch_by_probe": [
+              1.7889335846010823e-18,
+              4.851804721872632e-18
+            ],
+            "max_abs_pressure_mismatch": 4.851804721872632e-18,
+            "max_abs_reconstructed_by_probe": [
+              0.0005332569014661055,
+              0.0003860875306931985
+            ],
+            "passed": true,
+            "saved_count": 2,
+            "worst_saved_index_by_probe": [
+              1,
+              0
+            ]
+          },
+          "uniform_O_2": {
+            "limit": 1e-11,
+            "max_abs_measured_by_probe": [
+              0.0003355279393731342,
+              0.0002676400488026013
+            ],
+            "max_abs_mismatch_by_probe": [
+              4.716279450311944e-18,
+              4.933119884809045e-18
+            ],
+            "max_abs_pressure_mismatch": 4.933119884809045e-18,
+            "max_abs_reconstructed_by_probe": [
+              0.0003355279393731389,
+              0.00026764004880260625
+            ],
+            "passed": true,
+            "saved_count": 1,
+            "worst_saved_index_by_probe": [
+              0,
+              0
+            ]
+          },
+          "uniform_O_4": {
+            "limit": 1e-11,
+            "max_abs_measured_by_probe": [
+              0.00034590814613314744,
+              0.0002759200121613054
+            ],
+            "max_abs_mismatch_by_probe": [
+              1.1384122811097797e-18,
+              3.2526065174565133e-19
+            ],
+            "max_abs_pressure_mismatch": 1.1384122811097797e-18,
+            "max_abs_reconstructed_by_probe": [
+              0.0003459081461331463,
+              0.00027592001216130574
+            ],
+            "passed": true,
+            "saved_count": 1,
+            "worst_saved_index_by_probe": [
+              0,
+              0
+            ]
+          },
+          "uniform_W_2": {
+            "limit": 1e-11,
+            "max_abs_measured_by_probe": [
+              0.0007513028949799609,
+              0.0007485868718600511
+            ],
+            "max_abs_mismatch_by_probe": [
+              3.3610267347050637e-18,
+              3.7947076036992655e-18
+            ],
+            "max_abs_pressure_mismatch": 3.7947076036992655e-18,
+            "max_abs_reconstructed_by_probe": [
+              0.0007513028949799643,
+              0.0007485868718600549
+            ],
+            "passed": true,
+            "saved_count": 1,
+            "worst_saved_index_by_probe": [
+              0,
+              0
+            ]
+          },
+          "uniform_W_4": {
+            "limit": 1e-11,
+            "max_abs_measured_by_probe": [
+              0.0007532159449964934,
+              0.0007504930060399628
+            ],
+            "max_abs_mismatch_by_probe": [
+              1.734723475976807e-18,
+              1.0842021724855044e-18
+            ],
+            "max_abs_pressure_mismatch": 1.734723475976807e-18,
+            "max_abs_reconstructed_by_probe": [
+              0.0007532159449964951,
+              0.0007504930060399639
+            ],
+            "passed": true,
+            "saved_count": 1,
+            "worst_saved_index_by_probe": [
+              0,
+              0
+            ]
+          }
+        },
+        "passed": true
+      },
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1df9812eefc684f15b03e17342821f3299f318c9e3b6d885b0098bb443665afa"
+    },
+    "patch_reference": {
+      "command": [
+        "python3",
+        "-I",
+        "-B",
+        "scripts/research/patch_reference.py"
+      ],
+      "exit": 0,
+      "passed": true,
+      "result": {
+        "accepted": true,
+        "algebraic_limit": 1e-10,
+        "checks": {
+          "O_artificial_reflection_over_A": 2.96174959819696e-16,
+          "O_extended_mean_discharge_over_Ac": 2.1940138567356506e-17,
+          "O_mean_elevation_over_A": 2.877327081250393e-17,
+          "O_recompose_over_A": 4.3368086899420177e-16,
+          "O_split_over_A": 9.57555067803381e-15,
+          "W_artificial_reflection_over_A": 7.318364664277155e-16,
+          "W_extended_mean_discharge_over_Ac": 2.752857078576476e-18,
+          "W_mean_elevation_over_A": 6.512558398752497e-17,
+          "W_recompose_over_A": 5.421010862427522e-16,
+          "W_split_over_A": 7.067642911889882e-15,
+          "bed_pressure_momentum_absolute": 1.1102230246251565e-16,
+          "bed_pressure_vertical_integral_absolute": 2.7755575615628914e-16,
+          "bed_vertical_velocity_absolute": 0.0,
+          "cell_average_over_A": 7.329481971709868e-16,
+          "discharge_integral_absolute": 4.440892098500626e-16,
+          "dispersion_absolute": 2.220446049250313e-16,
+          "out_of_band_direction_over_A": 2.957839051812017e-14,
+          "retained_mean_eta_over_A": 2.7755575615628914e-17,
+          "retained_mean_q_over_Ac": 0.0,
+          "surface_kinematic_absolute": 2.220446049250313e-16,
+          "wall_discharge_over_Ac": 4.296151108473811e-15,
+          "wall_pressure_gradient_over_rhogAk0": 2.378973915388655e-15,
+          "weight_sum_over_A": 2.220446049250313e-16
+        },
+        "means": {
+          "O": {
+            "max_abs_native_mean_eta": 2.877327081250393e-20,
+            "max_abs_native_mean_q": 2.1940138567356506e-20
+          },
+          "W": {
+            "max_abs_native_mean_eta": 6.512558398752497e-20,
+            "max_abs_native_mean_q": 1.2968789639374452e-05
+          }
+        },
+        "passages": [
+          {
+            "direction": "right",
+            "geometry": "O",
+            "observable": true,
+            "passage": "incident",
+            "peak_abs": 0.000986638881005744,
+            "peak_time": 15.75,
+            "probe": "U"
+          },
+          {
+            "direction": "right",
+            "geometry": "O",
+            "observable": true,
+            "passage": "transmitted",
+            "peak_abs": 0.0008240485783260413,
+            "peak_time": 78.75,
+            "probe": "D"
+          },
+          {
+            "direction": "right",
+            "geometry": "W",
+            "observable": true,
+            "passage": "incident",
+            "peak_abs": 0.0009866388810057438,
+            "peak_time": 15.75,
+            "probe": "U"
+          },
+          {
+            "direction": "right",
+            "geometry": "W",
+            "observable": true,
+            "passage": "transmitted",
+            "peak_abs": 0.0008240485783260413,
+            "peak_time": 78.75,
+            "probe": "D"
+          },
+          {
+            "direction": "left",
+            "geometry": "W",
+            "observable": true,
+            "passage": "wall_return",
+            "peak_abs": 0.0007105650098297087,
+            "peak_time": 123.25,
+            "probe": "D"
+          },
+          {
+            "direction": "left",
+            "geometry": "W",
+            "observable": true,
+            "passage": "returned",
+            "peak_abs": 0.0006035140753264264,
+            "peak_time": 188.75,
+            "probe": "U"
+          }
+        ],
+        "reflection": {
+          "O": {
+            "analytical_tail_peak": 0.0,
+            "error_peak": 2.9617495981969603e-19,
+            "raw_directional_peak": 2.9617495981969603e-19
+          },
+          "W": {
+            "analytical_tail_peak": 6.017797153023781e-06,
+            "error_peak": 7.318364664277155e-19,
+            "raw_directional_peak": 6.017797153024205e-06
+          }
+        },
+        "scope": "analytical reference only",
+        "source": "https://arxiv.org/pdf/1311.1073"
+      },
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5de3dafbf6169fc08972d52d0dea31fe518c1b60ede6eeb6376b0081c56f76c2"
+    },
+    "patch_scoring": {
+      "command": [
+        "python3",
+        "-I",
+        "-B",
+        "scripts/research/patch_scoring.py"
+      ],
+      "exit": 0,
+      "passed": true,
+      "result": {
+        "controls": {
+          "absent_return": {
+            "checks": {
+              "amplitude_rejected": true,
+              "history_rejected": true,
+              "outbound_passages_pass": true,
+              "rejected": true
+            },
+            "injection": {
+              "direction": "left",
+              "probe": "U",
+              "window_s": [
+                155.0,
+                224.0
+              ]
+            },
+            "score": {
+              "geometry": "W",
+              "passages": [
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.0009866388810057438
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.0009866388810057438
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 21.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "incident",
+                  "passed": true,
+                  "probe": "U",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009865751197569
+                    },
+                    "reference_maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009865751197569
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.000188545482516241,
+                    "relative_l2": 0.0,
+                    "rms": 0.000188545482516241,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721167037534511
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721167037534511
+                    }
+                  },
+                  "samples": 337,
+                  "window_s": [
+                    0.0,
+                    42.0
+                  ]
+                },
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 78.75,
+                      "value": 0.0008240485783260413
+                    },
+                    "reference_peak": {
+                      "time_s": 78.75,
+                      "value": 0.0008240485783260413
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 33.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "outbound_transmitted",
+                  "passed": true,
+                  "probe": "D",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 78.75,
+                      "value": 1.0008174302522683
+                    },
+                    "reference_maximum": {
+                      "time_s": 78.75,
+                      "value": 1.0008174302522683
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.000164497020443104,
+                    "relative_l2": 0.0,
+                    "rms": 0.000164497020443104,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 78.75,
+                      "value": 0.0006476735400467537
+                    },
+                    "reference_peak": {
+                      "time_s": 78.75,
+                      "value": 0.0006476735400467537
+                    }
+                  },
+                  "samples": 529,
+                  "window_s": [
+                    46.0,
+                    112.0
+                  ]
+                },
+                {
+                  "direction": "left",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 123.25,
+                      "value": -0.0007105650098297087
+                    },
+                    "reference_peak": {
+                      "time_s": 123.25,
+                      "value": -0.0007105650098297087
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 35.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "wall_reflected",
+                  "passed": true,
+                  "probe": "D",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 126.0,
+                      "value": 1.0007068074609102
+                    },
+                    "reference_maximum": {
+                      "time_s": 126.0,
+                      "value": 1.0007068074609102
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.00014590937594082185,
+                    "relative_l2": 0.0,
+                    "rms": 0.00014590937594082185,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 123.25,
+                      "value": 0.0005631917277486129
+                    },
+                    "reference_peak": {
+                      "time_s": 123.25,
+                      "value": 0.0005631917277486129
+                    }
+                  },
+                  "samples": 561,
+                  "window_s": [
+                    96.0,
+                    166.0
+                  ]
+                },
+                {
+                  "direction": "left",
+                  "directional_eta": {
+                    "amplitude_ratio": 0.0,
+                    "carrier_phase_rad": null,
+                    "lag_cycles": null,
+                    "lag_s": null,
+                    "peak": {
+                      "time_s": 155.0,
+                      "value": 0.0
+                    },
+                    "reference_peak": {
+                      "time_s": 188.75,
+                      "value": 0.0006035140753264264
+                    },
+                    "relative_l2": 1.0,
+                    "search_limit_s": 34.5,
+                    "status": "zero_series"
+                  },
+                  "gates": {
+                    "amplitude": false,
+                    "depth_maximum": true,
+                    "directional_history": false,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": false
+                  },
+                  "name": "return_transmitted",
+                  "passed": false,
+                  "probe": "U",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 194.125,
+                      "value": 1.0006087897557077
+                    },
+                    "reference_maximum": {
+                      "time_s": 194.125,
+                      "value": 1.0006087897557077
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.00014938471212994143,
+                    "relative_l2": 0.0,
+                    "rms": 0.00014938471212994143,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 186.125,
+                      "value": 0.00048402870111529636
+                    },
+                    "reference_peak": {
+                      "time_s": 186.125,
+                      "value": 0.00048402870111529636
+                    }
+                  },
+                  "samples": 553,
+                  "window_s": [
+                    155.0,
+                    224.0
+                  ]
+                }
+              ],
+              "passed": false,
+              "spatial_means": {
+                "mean_eta": {
+                  "time_s": 97.125,
+                  "value": 6.512558398752497e-20
+                },
+                "mean_q": {
+                  "time_s": 98.25,
+                  "value": 1.2968789639374452e-05
+                }
+              },
+              "spurious_reflection": {
+                "direction": "right",
+                "passed": true,
+                "peak_error": {
+                  "time_s": 125.0,
+                  "value": 0.0
+                },
+                "peak_error_over_a": 0.0,
+                "probe": "D",
+                "window_s": [
+                  125.0,
+                  203.0
+                ]
+              }
+            },
+            "verified": true
+          },
+          "clean_O": {
+            "checks": {
+              "all_packet_gates_pass": true,
+              "unique_zero_lags": true,
+              "zero_spurious_reflection": true
+            },
+            "injection": {},
+            "score": {
+              "geometry": "O",
+              "passages": [
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.000986638881005744
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.000986638881005744
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 21.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "incident",
+                  "passed": true,
+                  "probe": "U",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009866388810058
+                    },
+                    "reference_maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009866388810058
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.0001885458231021802,
+                    "relative_l2": 0.0,
+                    "rms": 0.0001885458231021802,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721265337469522
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721265337469522
+                    }
+                  },
+                  "samples": 337,
+                  "window_s": [
+                    0.0,
+                    42.0
+                  ]
+                },
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 78.75,
+                      "value": 0.0008240485783260413
+                    },
+                    "reference_peak": {
+                      "time_s": 78.75,
+                      "value": 0.0008240485783260413
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 33.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "outbound_transmitted",
+                  "passed": true,
+                  "probe": "D",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 78.75,
+                      "value": 1.000824048578326
+                    },
+                    "reference_maximum": {
+                      "time_s": 78.75,
+                      "value": 1.000824048578326
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.00015103544467457875,
+                    "relative_l2": 0.0,
+                    "rms": 0.00015103544467457875,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 76.125,
+                      "value": -0.0006445179155453804
+                    },
+                    "reference_peak": {
+                      "time_s": 76.125,
+                      "value": -0.0006445179155453804
+                    }
+                  },
+                  "samples": 529,
+                  "window_s": [
+                    46.0,
+                    112.0
+                  ]
+                }
+              ],
+              "passed": true,
+              "spatial_means": {
+                "mean_eta": {
+                  "time_s": 37.75,
+                  "value": -2.877327081250393e-20
+                },
+                "mean_q": {
+                  "time_s": 32.25,
+                  "value": -2.1940138567356506e-20
+                }
+              },
+              "spurious_reflection": {
+                "direction": "left",
+                "passed": true,
+                "peak_error": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "peak_error_over_a": 0.0,
+                "probe": "U",
+                "window_s": [
+                  0.0,
+                  116.0
+                ]
+              }
+            },
+            "verified": true
+          },
+          "clean_W": {
+            "checks": {
+              "all_packet_gates_pass": true,
+              "unique_zero_lags": true,
+              "zero_spurious_reflection": true
+            },
+            "injection": {},
+            "score": {
+              "geometry": "W",
+              "passages": [
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.0009866388810057438
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.0009866388810057438
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 21.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "incident",
+                  "passed": true,
+                  "probe": "U",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009865751197569
+                    },
+                    "reference_maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009865751197569
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.000188545482516241,
+                    "relative_l2": 0.0,
+                    "rms": 0.000188545482516241,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721167037534511
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721167037534511
+                    }
+                  },
+                  "samples": 337,
+                  "window_s": [
+                    0.0,
+                    42.0
+                  ]
+                },
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 78.75,
+                      "value": 0.0008240485783260413
+                    },
+                    "reference_peak": {
+                      "time_s": 78.75,
+                      "value": 0.0008240485783260413
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 33.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "outbound_transmitted",
+                  "passed": true,
+                  "probe": "D",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 78.75,
+                      "value": 1.0008174302522683
+                    },
+                    "reference_maximum": {
+                      "time_s": 78.75,
+                      "value": 1.0008174302522683
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.000164497020443104,
+                    "relative_l2": 0.0,
+                    "rms": 0.000164497020443104,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 78.75,
+                      "value": 0.0006476735400467537
+                    },
+                    "reference_peak": {
+                      "time_s": 78.75,
+                      "value": 0.0006476735400467537
+                    }
+                  },
+                  "samples": 529,
+                  "window_s": [
+                    46.0,
+                    112.0
+                  ]
+                },
+                {
+                  "direction": "left",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 123.25,
+                      "value": -0.0007105650098297087
+                    },
+                    "reference_peak": {
+                      "time_s": 123.25,
+                      "value": -0.0007105650098297087
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 35.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "wall_reflected",
+                  "passed": true,
+                  "probe": "D",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 126.0,
+                      "value": 1.0007068074609102
+                    },
+                    "reference_maximum": {
+                      "time_s": 126.0,
+                      "value": 1.0007068074609102
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.00014590937594082185,
+                    "relative_l2": 0.0,
+                    "rms": 0.00014590937594082185,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 123.25,
+                      "value": 0.0005631917277486129
+                    },
+                    "reference_peak": {
+                      "time_s": 123.25,
+                      "value": 0.0005631917277486129
+                    }
+                  },
+                  "samples": 561,
+                  "window_s": [
+                    96.0,
+                    166.0
+                  ]
+                },
+                {
+                  "direction": "left",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 188.75,
+                      "value": 0.0006035140753264264
+                    },
+                    "reference_peak": {
+                      "time_s": 188.75,
+                      "value": 0.0006035140753264264
+                    },
+                    "relative_l2": 4.320321438188467e-18,
+                    "search_limit_s": 34.5,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "return_transmitted",
+                  "passed": true,
+                  "probe": "U",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 194.125,
+                      "value": 1.0006087897557077
+                    },
+                    "reference_maximum": {
+                      "time_s": 194.125,
+                      "value": 1.0006087897557077
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.00014938471212994143,
+                    "relative_l2": 0.0,
+                    "rms": 0.00014938471212994143,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 186.125,
+                      "value": 0.00048402870111529636
+                    },
+                    "reference_peak": {
+                      "time_s": 186.125,
+                      "value": 0.00048402870111529636
+                    }
+                  },
+                  "samples": 553,
+                  "window_s": [
+                    155.0,
+                    224.0
+                  ]
+                }
+              ],
+              "passed": true,
+              "spatial_means": {
+                "mean_eta": {
+                  "time_s": 97.125,
+                  "value": 6.512558398752497e-20
+                },
+                "mean_q": {
+                  "time_s": 98.25,
+                  "value": 1.2968789639374452e-05
+                }
+              },
+              "spurious_reflection": {
+                "direction": "right",
+                "passed": true,
+                "peak_error": {
+                  "time_s": 125.0,
+                  "value": 0.0
+                },
+                "peak_error_over_a": 0.0,
+                "probe": "D",
+                "window_s": [
+                  125.0,
+                  203.0
+                ]
+              }
+            },
+            "verified": true
+          },
+          "constant_native_discharge": {
+            "checks": {
+              "directional_amplitude_rejected": true,
+              "directional_history_rejected": true,
+              "pressure_and_elevation_unchanged": true,
+              "rejected": true
+            },
+            "injection": {
+              "q": 1.0
+            },
+            "score": {
+              "geometry": "O",
+              "passages": [
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 0.4999999999999999,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.0004933194405028719
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.000986638881005744
+                    },
+                    "relative_l2": 0.5,
+                    "search_limit_s": 21.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": false,
+                    "depth_maximum": true,
+                    "directional_history": false,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "incident",
+                  "passed": false,
+                  "probe": "U",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009866388810058
+                    },
+                    "reference_maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009866388810058
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.0001885458231021802,
+                    "relative_l2": 0.0,
+                    "rms": 0.0001885458231021802,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 0.0,
+                      "value": 1.0
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721265337469522
+                    }
+                  },
+                  "samples": 337,
+                  "window_s": [
+                    0.0,
+                    42.0
+                  ]
+                },
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 0.4999999999999997,
+                    "carrier_phase_rad": -7.677114179908696e-17,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 78.75,
+                      "value": 0.00041202428916302044
+                    },
+                    "reference_peak": {
+                      "time_s": 78.75,
+                      "value": 0.0008240485783260413
+                    },
+                    "relative_l2": 0.4999999999999999,
+                    "search_limit_s": 33.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": false,
+                    "depth_maximum": true,
+                    "directional_history": false,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "outbound_transmitted",
+                  "passed": false,
+                  "probe": "D",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 78.75,
+                      "value": 1.000824048578326
+                    },
+                    "reference_maximum": {
+                      "time_s": 78.75,
+                      "value": 1.000824048578326
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.00015103544467457875,
+                    "relative_l2": 0.0,
+                    "rms": 0.00015103544467457875,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 46.0,
+                      "value": 1.0
+                    },
+                    "reference_peak": {
+                      "time_s": 76.125,
+                      "value": -0.0006445179155453804
+                    }
+                  },
+                  "samples": 529,
+                  "window_s": [
+                    46.0,
+                    112.0
+                  ]
+                }
+              ],
+              "passed": false,
+              "spatial_means": {
+                "mean_eta": {
+                  "time_s": 37.75,
+                  "value": -2.877327081250393e-20
+                },
+                "mean_q": {
+                  "time_s": 0.0,
+                  "value": 1.0
+                }
+              },
+              "spurious_reflection": {
+                "direction": "left",
+                "passed": false,
+                "peak_error": {
+                  "time_s": 15.75,
+                  "value": 0.000493319440502872
+                },
+                "peak_error_over_a": 0.493319440502872,
+                "probe": "U",
+                "window_s": [
+                  0.0,
+                  116.0
+                ]
+              }
+            },
+            "verified": true
+          },
+          "hydrostatic_pressure": {
+            "checks": {
+              "pressure_rejected": true,
+              "rejected": true
+            },
+            "injection": {},
+            "score": {
+              "geometry": "O",
+              "passages": [
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.000986638881005744
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.000986638881005744
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 21.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": false,
+                    "pressure_rms": false,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "incident",
+                  "passed": false,
+                  "probe": "U",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009866388810058
+                    },
+                    "reference_maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009866388810058
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.0001885458231021802,
+                    "relative_l2": 1.2991970779807285,
+                    "rms": 0.00043044418195517184,
+                    "rms_absolute_error": 0.00024189835885299164
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721265337469522
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721265337469522
+                    }
+                  },
+                  "samples": 337,
+                  "window_s": [
+                    0.0,
+                    42.0
+                  ]
+                },
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 78.75,
+                      "value": 0.0008240485783260413
+                    },
+                    "reference_peak": {
+                      "time_s": 78.75,
+                      "value": 0.0008240485783260413
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 33.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": false,
+                    "pressure_rms": false,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "outbound_transmitted",
+                  "passed": false,
+                  "probe": "D",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 78.75,
+                      "value": 1.000824048578326
+                    },
+                    "reference_maximum": {
+                      "time_s": 78.75,
+                      "value": 1.000824048578326
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.00015103544467457875,
+                    "relative_l2": 1.2995434731722018,
+                    "rms": 0.000344778700999115,
+                    "rms_absolute_error": 0.00019374325632453624
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 76.125,
+                      "value": -0.0006445179155453804
+                    },
+                    "reference_peak": {
+                      "time_s": 76.125,
+                      "value": -0.0006445179155453804
+                    }
+                  },
+                  "samples": 529,
+                  "window_s": [
+                    46.0,
+                    112.0
+                  ]
+                }
+              ],
+              "passed": false,
+              "spatial_means": {
+                "mean_eta": {
+                  "time_s": 37.75,
+                  "value": -2.877327081250393e-20
+                },
+                "mean_q": {
+                  "time_s": 32.25,
+                  "value": -2.1940138567356506e-20
+                }
+              },
+              "spurious_reflection": {
+                "direction": "left",
+                "passed": true,
+                "peak_error": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "peak_error_over_a": 0.0,
+                "probe": "U",
+                "window_s": [
+                  0.0,
+                  116.0
+                ]
+              }
+            },
+            "verified": true
+          },
+          "shifted_cycle": {
+            "checks": {
+              "history_or_travel_rejected": true,
+              "rejected": true
+            },
+            "injection": {
+              "direction": "right",
+              "lag_s": 5.5,
+              "probe": "D",
+              "window_s": [
+                46.0,
+                112.0
+              ]
+            },
+            "score": {
+              "geometry": "O",
+              "passages": [
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": 0.0,
+                    "lag_cycles": 0.0,
+                    "lag_s": 0.0,
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.000986638881005744
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.000986638881005744
+                    },
+                    "relative_l2": 0.0,
+                    "search_limit_s": 21.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": true,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": true
+                  },
+                  "name": "incident",
+                  "passed": true,
+                  "probe": "U",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009866388810058
+                    },
+                    "reference_maximum": {
+                      "time_s": 15.75,
+                      "value": 1.0009866388810058
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.0001885458231021802,
+                    "relative_l2": 0.0,
+                    "rms": 0.0001885458231021802,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721265337469522
+                    },
+                    "reference_peak": {
+                      "time_s": 15.75,
+                      "value": 0.0007721265337469522
+                    }
+                  },
+                  "samples": 337,
+                  "window_s": [
+                    0.0,
+                    42.0
+                  ]
+                },
+                {
+                  "direction": "right",
+                  "directional_eta": {
+                    "amplitude_ratio": 1.0,
+                    "carrier_phase_rad": -0.06399447674953575,
+                    "lag_cycles": 1.0077854334052176,
+                    "lag_s": 5.5,
+                    "peak": {
+                      "time_s": 84.25,
+                      "value": 0.0008240485783260413
+                    },
+                    "reference_peak": {
+                      "time_s": 78.75,
+                      "value": 0.0008240485783260413
+                    },
+                    "relative_l2": 0.4295583467476755,
+                    "search_limit_s": 33.0,
+                    "status": "ok"
+                  },
+                  "gates": {
+                    "amplitude": true,
+                    "depth_maximum": true,
+                    "directional_history": false,
+                    "pressure_history": true,
+                    "pressure_rms": true,
+                    "reference_peak": true,
+                    "travel": false
+                  },
+                  "name": "outbound_transmitted",
+                  "passed": false,
+                  "probe": "D",
+                  "raw_depth": {
+                    "absolute_error": 0.0,
+                    "maximum": {
+                      "time_s": 78.75,
+                      "value": 1.000824048578326
+                    },
+                    "reference_maximum": {
+                      "time_s": 78.75,
+                      "value": 1.000824048578326
+                    }
+                  },
+                  "raw_p": {
+                    "reference_rms": 0.00015103544467457875,
+                    "relative_l2": 0.0,
+                    "rms": 0.00015103544467457875,
+                    "rms_absolute_error": 0.0
+                  },
+                  "raw_q": {
+                    "peak": {
+                      "time_s": 76.125,
+                      "value": -0.0006445179155453804
+                    },
+                    "reference_peak": {
+                      "time_s": 76.125,
+                      "value": -0.0006445179155453804
+                    }
+                  },
+                  "samples": 529,
+                  "window_s": [
+                    46.0,
+                    112.0
+                  ]
+                }
+              ],
+              "passed": false,
+              "spatial_means": {
+                "mean_eta": {
+                  "time_s": 37.75,
+                  "value": -2.877327081250393e-20
+                },
+                "mean_q": {
+                  "time_s": 32.25,
+                  "value": -2.1940138567356506e-20
+                }
+              },
+              "spurious_reflection": {
+                "direction": "left",
+                "passed": true,
+                "peak_error": {
+                  "time_s": 0.0,
+                  "value": 0.0
+                },
+                "peak_error_over_a": 0.0,
+                "probe": "U",
+                "window_s": [
+                  0.0,
+                  116.0
+                ]
+              }
+            },
+            "verified": true
+          }
+        },
+        "passed": true
+      },
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fd2914a69c11ee0a5ab7c3a0859c4741f67f1da3d1e22c66e1052378adeaf715"
+    },
+    "patch_sign": {
+      "command": [
+        "python3",
+        "-I",
+        "-B",
+        "scripts/research/patch_sign.py"
+      ],
+      "exit": 0,
+      "passed": true,
+      "result": {
+        "checks": {
+          "bounded_refusal": true,
+          "clean": true,
+          "erased_rejected": true,
+          "silent_zero_rejected": true,
+          "swapped_layers_rejected": true,
+          "unknown_rejected": true
+        },
+        "passed": true,
+        "sign_error": {
+          "key": [
+            "first",
+            "west",
+            "out",
+            -0.5
+          ],
+          "moment_error": 0.08333333333333333,
+          "passed": false,
+          "phase_cycles": 0.47681168808846985,
+          "pressure_error": 0.18120248270352102,
+          "profiles_match": true,
+          "refused": false
+        }
+      },
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "47d4281b1991ba3cc2905b9e9d8a8b93560f52f6b0a3d6d115c7b51ddfc766e1"
+    }
+  },
+  "numpy": "2.6.0",
+  "passed": true,
+  "python": "3.12.3",
+  "scipy": "1.18.1",
+  "scope": "Independent reference and control checks only. No U4 candidate result.",
+  "source_sha256": {
+    "docs/science/patch-physics.md": "46a0512c9e8fa5b6eced97cfedf5bdc4d2adafbc35105d78f0fccff0194329d6",
+    "docs/science/patch-protocol.md": "ccc10c12142a27bb2bc7a83f8762561afd6ca48851229dead489f25f8d1a60bf",
+    "scripts/research/d1_oracle.py": "a4ebc96be847c59c8bcb52344c9eaa9c714087b060b7a71a07db47b647dfb07d",
+    "scripts/research/d1_oracle.rs": "e8231526dff8de798b43f03d03fde90f4d1d8d9b890f7344414cd48c9ee26a35",
+    "scripts/research/patch_budget.py": "ddfcd4caf9be90bcbac01899a917d9676b074a131e68cfb88c2287cfe086e8ad",
+    "scripts/research/patch_controls.py": "166ebe83c30c6f172af0333a64bd21c540dc9796e621d79daf3e73d75c6e0908",
+    "scripts/research/patch_pressure.py": "0f6e1aa2015722e92e1f0e0d22348c822f999de1684bb6a239ff27cecb7e1d3a",
+    "scripts/research/patch_reference.py": "901591a1ff5543f0f9898f078ddd5be94ad32b104d885639b4219a588cbe40b4",
+    "scripts/research/patch_scoring.py": "04c9a0169f3fbf86a97b1462299f3f8e3dac46be30cf5c7cc03016b18822fc4e",
+    "scripts/research/patch_sign.py": "93b8504ec4935253df1d32316c1b684755a8d1f2c0657651e5e5ada2eb078b59",
+    "scripts/research/vertical_reference.py": "b51048bc67cfa369555c048a543657973e2cbc2b3e1faa0b16ac405c50b2ffd2"
+  },
+  "thread_limits": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  }
+}
