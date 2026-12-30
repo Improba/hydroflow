@@ -87,8 +87,9 @@ def build_binaries(work, lot, evidence, commit):
         'rustc -vV && '
         f'cargo build --frozen --release --target {TARGET} '
         '-p hydroflow-app --bin hydroflow-runner -p hydroflow-cli --bin hydroflow && '
-        f'cargo test --frozen --profile ci --target {TARGET} '
-        '-p xtask export_water_column_for_diagnostics -- --ignored --nocapture'
+        f'cargo test --frozen --release --target {TARGET} '
+        '--config profile.release.package.xtask.opt-level=0 '
+        '-p xtask --bin xtask export_water_column_for_diagnostics -- --ignored --nocapture'
     )
     result = docker(
         "run", "--rm", "--pull=never", "--network=none", "--platform=linux/amd64",
@@ -117,9 +118,16 @@ def write_study(source, evidence):
     study = json.loads((source / "crates/hydroflow-model/examples/hydraulic.json").read_bytes())
     study["name"] = "A03 dry-front Slurm portability probe"
     domain = study["domain"]
-    domain["grid"].update(columns=initial["nx"], rows=initial["ny"],
-                          cell_width_m=initial["dx"], cell_height_m=initial["dy"],
-                          origin_corner="south_west", row_order="south_to_north")
+    width = initial["nx"]
+    domain["grid"].update(columns=width, rows=initial["ny"],
+                          cell_width_m=initial["dx"], cell_height_m=initial["dy"])
+    # The frozen solver fixture starts at the southwest corner. The public
+    # SWE study stores its rows from north to south.
+    for field in ("bed", "h", "qx", "qy"):
+        values = initial[field]
+        initial[field] = [
+            value for row in reversed(range(initial["ny"])) for value in values[row * width:(row + 1) * width]
+        ]
     domain["terrain"]["elevation_m"] = initial["bed"]
     conditions = study["conditions"]
     conditions["initial"] = {key: initial[field] for key, field in (
@@ -227,7 +235,9 @@ def verify_archive(container, commit, evidence):
             "CLI did not detect the changed archive inventory")
     verified = node_command(container, cli, "--root", root, "inspect", run_id)
     require(json.loads(verified.stdout) == manifest, "verified archive manifest differs from the job result")
-    docker("cp", f"{container}:{archive}", evidence / "archive")
+    archive_root = evidence / "archives"
+    archive_root.mkdir()
+    docker("cp", f"{container}:{archive}", archive_root / run_id)
     return {"run_id": run_id, "archive_inventory_verified": True, "changed_inventory_rejected": True}
 
 
@@ -306,13 +316,23 @@ def probe():
     print(f"Slurm probe passed. Evidence at {evidence / 'report.json'}")
 
 
+def local_docker_version():
+    endpoint = os.environ.get("DOCKER_HOST")
+    if os.environ.get("DOCKER_CONTEXT") or not endpoint:
+        context = docker("context", "show").stdout.strip()
+        endpoint = docker(
+            "context", "inspect", "--format", '{{(index .Endpoints "docker").Host}}', context,
+        ).stdout.strip()
+    require(endpoint.startswith("unix://"), "the Slurm probe requires a local Unix Docker socket")
+    return docker("version", "--format", "{{.Server.Version}}").stdout.strip()
+
+
 def run_trial(scope, work, lot, commit, evidence):
     summary = {"commit": commit, "lot": lot, "passed": False}
     container = foreign = image = volume = network = None
     try:
         # Check daemon access before copying the Cargo cache.
-        version = docker("version", "--format", "{{.Server.Version}}").stdout.strip()
-        summary["docker_version"] = version
+        summary["docker_version"] = local_docker_version()
         binaries, source = build_binaries(work, lot, evidence, commit)
         summary["build"] = {
             "image": RUST_IMAGE, "target": TARGET, "lock_sha256": sha256(source / "Cargo.lock"),
