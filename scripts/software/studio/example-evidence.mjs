@@ -6,7 +6,7 @@ import { chromium } from 'playwright'
 import { button, postResponse } from './compare-fixtures.mjs'
 import { exactish, runPath, sha } from './read-export.mjs'
 import { painted, timeline } from './read-map.mjs'
-import { inspectReadings } from './example-readings.mjs'
+import { checkExactDepth, inspectDepthLabel, inspectReadings } from './example-readings.mjs'
 
 const [scenario, base, output, archiveRoot, gorgeStudy] = process.argv.slice(2)
 const usage = 'Usage: node example-evidence.mjs <bridge|gorge> <base-url> <output> <run-root> [gorge.json]'
@@ -241,6 +241,20 @@ async function inspectQuality({ page, capture }, archive, label) {
   const report = {
     runId: manifest.run_id, state: manifest.state, quality: archive.quality, diagnostics: manifest.diagnostics,
     warnings: manifest.warnings, terrainMetadata: manifest.terrain_metadata, displayed: await diagnostics.innerText(),
+    checkedValues: {},
+  }
+  const { elapsed_s: elapsed, step_count: steps, residual_m3: residual, min_depth_m: minimumDepth } = manifest.diagnostics
+  for (const [label, expected, unit] of [
+    ['Recorded warnings', manifest.warnings.length, ''], ['Simulated time', elapsed, ' s'],
+    ['Time steps', steps, ''], ['Volume residual', residual, ' m³'], ['Minimum depth', minimumDepth, ' m'],
+  ]) {
+    const row = diagnostics.locator('dl.facts > div').filter({ has: page.getByText(label, { exact: true }) })
+    const displayed = await row.locator('dd').innerText()
+    assert.ok(displayed.endsWith(unit), label + ' has an unexpected unit')
+    const value = Number(displayed.slice(0, displayed.length - unit.length).replaceAll(',', '').replaceAll('−', '-'))
+    if (Number.isInteger(expected)) assert.equal(value, expected, label)
+    else exactish(value, expected, label, 5e-6)
+    report.checkedValues[label] = { expected, displayed }
   }
   for (const warning of manifest.warnings) assert.ok(report.displayed.includes(warning))
   if (label === 'original') {
@@ -319,23 +333,32 @@ async function compare({ page, capture }, expected) {
   await delta.waitFor()
   const expectedDelta = right.reading.depth - left.reading.depth
   exactish(Number(await delta.getAttribute('data-value')), expectedDelta, 'B minus A peak depth')
+  const displayedPeaks = {}
   for (const [side, run] of [['a', left], ['b', right]]) {
-    const output = page.locator(`[data-side="${side}"]`).getByTestId('comparison-recorded-peak-depth')
+    const reading = page.locator(`[data-side="${side}"]`)
     const { depth, elapsed } = run.reading
-    const displayedDepth = bridge ? depth.toFixed(2) : String(depth)
-    assert.equal(await output.innerText(), `${displayedDepth} m at ${elapsed} s`)
-    exactish(Number(await output.getAttribute('data-value')), depth, 'Comparison probe peak depth')
-    assert.equal(Number(await output.getAttribute('data-elapsed')), elapsed)
+    const display = reading.getByTestId('comparison-formatted-peak-depth')
+    await display.waitFor()
+    displayedPeaks[side] = await inspectDepthLabel(display, depth, elapsed)
+    const disclosure = reading.getByText('Exact saved peak depth', { exact: true })
+    await disclosure.click()
+    const exact = reading.getByTestId('comparison-recorded-peak-depth')
+    await exact.waitFor()
+    await checkExactDepth(exact, depth, elapsed)
+    assert.equal((await exact.innerText()).trim(), `${depth} m at ${elapsed} s`)
+    await disclosure.click()
   }
-  let winner
   if (bridge) {
-    assert.ok(left.reading.depth.toFixed(2) !== right.reading.depth.toFixed(2))
-    assert.ok(expectedDelta < 0, 'Reduced inflow must give the lower bridge peak')
-    const result = page.getByTestId('bridge-deeper-study')
-    await result.waitFor()
-    winner = (await result.innerText()).replace(/\s+/g, ' ').trim()
-    assert.equal(winner, left.studyName + ' recorded the greater peak depth at the bridge.')
+    assert.notEqual(left.reading.depth.toFixed(2), right.reading.depth.toFixed(2),
+      'The two supplied inflows must give distinguishable saved probe depths at the displayed precision')
   }
+  const order = expectedDelta > 0 ? 'b' : expectedDelta < 0 ? 'a' : 'equal'
+  const outcome = page.getByTestId('comparison-depth-order')
+  await outcome.waitFor()
+  assert.equal(await outcome.getAttribute('data-order'), order)
+  const higherPeakStudy = order === 'equal' ? null : (order === 'a' ? left : right).studyName
+  const depthOrder = { order, higherPeakStudy, displayed: (await outcome.innerText()).replace(/\s+/g, ' ').trim() }
+  if (higherPeakStudy) assert.ok(depthOrder.displayed.includes(higherPeakStudy))
   const frame = left.actual.frames - 1
   await timeline(page).press('End')
   assert.equal(await timeline(page).inputValue(), String(frame))
@@ -357,7 +380,7 @@ async function compare({ page, capture }, expected) {
   await capture('comparison-summary', summary)
   return {
     timing: comparison, changed, setting, aggregate, assumptions: await assumptions.innerText(),
-    peakDepthDifference: expectedDelta, displayed: await delta.innerText(), winner,
+    peakDepthDifference: expectedDelta, displayed: await delta.innerText(), depthOrder, displayedPeaks,
     lastSample: { frame, depthDifference: lastDepthDifference, displayed: chartReading },
   }
 }

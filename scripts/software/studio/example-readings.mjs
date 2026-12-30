@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { gunzipSync } from 'node:zlib'
-import { button, postResponse } from './compare-fixtures.mjs'
+import { archivedField, button, postResponse } from './compare-fixtures.mjs'
 import { exactish, runPath, sha } from './read-export.mjs'
 import { painted, quantities, shownCell, timeline } from './read-map.mjs'
 
@@ -20,6 +20,22 @@ json.dump(rows, sys.stdout)
 
 const ms = start => Math.round(performance.now() - start)
 
+export async function inspectDepthLabel(locator, depth, elapsed) {
+  const label = (await locator.innerText()).replace(/\s+/g, ' ').trim()
+  const match = /(?:^|\s)([\d,]+\.\d{2}) m at ([\d,]+) s$/.exec(label)
+  assert.ok(match, 'Expected a depth in metres with two decimals and a saved time: ' + label)
+  assert.equal(match[1].replaceAll(',', ''), depth.toFixed(2))
+  assert.equal(Number(match[2].replaceAll(',', '')), elapsed)
+  return label
+}
+
+export async function checkExactDepth(locator, depth, elapsed) {
+  const value = await locator.getAttribute('data-value')
+  assert.ok(value, 'Missing exact saved depth')
+  exactish(Number(value), depth, 'Exact saved depth')
+  assert.equal(await locator.getAttribute('data-elapsed'), String(elapsed))
+}
+
 function probeCell(grid, point) {
   const { columns, rows, cell_width_m: dx, cell_height_m: dy, origin_easting_m: x, origin_northing_m: y } = grid
   const centre = grid.pixel_registration === 'cell_centre'
@@ -33,6 +49,188 @@ function probeCell(grid, point) {
     column, row,
     index: (grid.row_order === 'north_to_south' ? row : rows - 1 - row) * columns + column,
   }
+}
+
+// SI legend bands for the controlled top-down map, checked against archived values.
+const legends = {
+  depth: { title: 'Water depth (m)', bins: [0.25, 1, 3], keys: ['<0.25', '0.25–1', '1–3', '≥3'],
+    colours: ['a7ecd2', '56d5c7', '258dba', '2e60a9'] },
+  speed: { title: 'Speed (m/s)', bins: [0.5, 1.5, 3], keys: ['<0.5', '0.5–1.5', '1.5–3', '≥3'],
+    colours: ['ead9fa', 'bc98e5', '9062c6', '673b9b'] },
+  extent: { title: 'Inundation extent', bins: [], keys: ['Inundated'], colours: ['62d8ef'] },
+}
+
+function rgb(hex) {
+  return [0, 2, 4].map(offset => Number.parseInt(hex.slice(offset, offset + 2), 16))
+}
+
+function fieldBand(value, bins) {
+  return bins.filter(limit => value >= limit).length
+}
+
+function gridProjection(grid, width, height) {
+  const { columns, rows, cell_width_m: dx, cell_height_m: dy, origin_easting_m: x, origin_northing_m: y } = grid
+  const halfCell = grid.pixel_registration === 'cell_centre'
+  const scale = 0.88 * Math.min(width / (columns * dx), height / (rows * dy))
+  const west = x - (halfCell ? dx / 2 : 0)
+  const north = grid.origin_corner === 'north_west' ? y + (halfCell ? dy / 2 : 0)
+    : y + rows * dy - (halfCell ? dy / 2 : 0)
+  const left = (width - columns * dx * scale) / 2
+  const top = (height - rows * dy * scale) / 2
+  return {
+    left, top, cellWidth: dx * scale, cellHeight: dy * scale,
+    project: point => [left + (point.easting_m - west) * scale, top + (north - point.northing_m) * scale],
+  }
+}
+
+function nearSegment(x, y, [[ax, ay], [bx, by]]) {
+  const dx = bx - ax
+  const dy = by - ay
+  const fraction = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
+  return Math.hypot(x - ax - fraction * dx, y - ay - fraction * dy) < 5
+}
+
+async function overlayAreas(canvas, { probes = [], sections = [] }, project) {
+  const markers = probes.map(({ id, point }) => ({ id, centre: project(point) }))
+  const lines = sections.map(({ id, start, end }) => {
+    const [a, b] = [project(start), project(end)]
+    markers.push({ id, centre: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] })
+    return [a, b]
+  })
+  const widths = await canvas.evaluate((element, names) => {
+    const context = element.getContext('2d')
+    context.save()
+    context.font = '600 12px system-ui, sans-serif'
+    const widths = names.map(name => Math.min(160, context.measureText(name).width) + 14)
+    context.restore()
+    return widths
+  }, markers.map(marker => marker.id))
+  // Avoid the permanent labels, section strokes and selected probe marker.
+  return (x, y) => lines.some(line => nearSegment(x, y, line)) ||
+    markers.some(({ centre: [mx, my] }, i) => Math.abs(x - mx) <= widths[i] && y >= my - 68 && y <= my + 73)
+}
+
+async function mapWitnesses(canvas, study, depth, speed, maxima) {
+  const size = await canvas.evaluate(element => ({ width: element.width, height: element.height,
+    clientWidth: element.clientWidth, clientHeight: element.clientHeight }))
+  assert.equal(size.width, size.clientWidth, 'Map witnesses use a one-pixel display scale')
+  assert.equal(size.height, size.clientHeight, 'Map witnesses use a one-pixel display scale')
+  const { grid, exclusion_mask: mask } = study.domain
+  const { rows, columns } = grid
+  const map = gridProjection(grid, size.width, size.height)
+  const covered = await overlayAreas(canvas, study.domain, map.project)
+  const groups = new Map()
+  const dryDepth = study.numerics.dry_depth
+  const available = { wet: false, dry: false }
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const index = (grid.row_order === 'north_to_south' ? row : rows - 1 - row) * columns + column
+      if (mask?.excluded[index]) continue
+      const wet = depth[index] > dryDepth
+      const peakWet = maxima[index] > dryDepth
+      available[wet ? 'wet' : 'dry'] = true
+      const centreX = map.left + (column + 0.5) * map.cellWidth
+      const centreY = map.top + (row + 0.5) * map.cellHeight
+      const x = Math.floor(centreX)
+      const y = Math.floor(centreY)
+      if (Math.abs(x + 0.5 - centreX) >= 0.35 * map.cellWidth ||
+          Math.abs(y + 0.5 - centreY) >= 0.35 * map.cellHeight) continue
+      if (x + 0.5 - map.left < 3 || y + 0.5 - map.top < 3 ||
+          map.left + columns * map.cellWidth - x < 3 || map.top + rows * map.cellHeight - y < 3 ||
+          covered(x + 0.5, y + 0.5)) continue
+      const bands = {
+        depth: wet ? fieldBand(depth[index], legends.depth.bins) : null,
+        speed: wet ? fieldBand(speed[index], legends.speed.bins) : null,
+        extent: wet ? 0 : null,
+        peak_depth: peakWet ? fieldBand(maxima[index], legends.depth.bins) : null,
+      }
+      for (const [field, band] of Object.entries(bands)) {
+        const key = `${field}/${band}`
+        if (!groups.has(key)) groups.set(key, [])
+        groups.get(key).push({ index, row, column, x, y, band })
+      }
+    }
+  }
+  return { groups, available }
+}
+
+async function sampleCanvas(canvas, witnesses) {
+  return canvas.evaluate((element, locations) => {
+    const { width, height } = element
+    const surface = new OffscreenCanvas(width, height)
+    const context = surface.getContext('2d', { willReadFrequently: true })
+    context.drawImage(element, 0, 0)
+    const { data } = context.getImageData(0, 0, width, height)
+    return locations.map(({ x, y }) => {
+      const offset = (y * width + x) * 4
+      return [...data.subarray(offset, offset + 3)]
+    })
+  }, witnesses.map(({ x, y }) => ({ x, y })))
+}
+
+async function inspectTimedMaps({ page, capture }, label, archive, archiveRoot, frame, cell, maxima) {
+  const fixture = { ...archive, path: join(archiveRoot, archive.manifest.run_id) }
+  const [depthFrame, eastFrame, northFrame] = await Promise.all(['depth', 'velocity_east', 'velocity_north']
+    .map(name => archivedField(fixture, name, frame)))
+  const depth = depthFrame.samples
+  const speed = depth.map((_, i) => Math.hypot(eastFrame.samples[i], northFrame.samples[i]))
+  const wet = depth[cell.index] > archive.study.numerics.dry_depth
+  const readouts = { depth: [depth[cell.index], 'm'], speed: [speed[cell.index], 'm/s'],
+    extent: [wet ? 'Wet' : 'Dry', ''], peak_depth: [maxima[cell.index], 'm'] }
+  await quantities(page).selectOption('terrain')
+  const terrain = await painted(page, 'canvas')
+  const canvas = terrain.locator('canvas[data-renderer="canvas"]')
+  const { groups, available } = await mapWitnesses(canvas, archive.study, depth, speed, maxima)
+  const result = { frame, elapsed: frame * archive.period_s, available, archiveHashes: {
+    depth: depthFrame.sha256, velocity_east: eastFrame.sha256, velocity_north: northFrame.sha256,
+  }, fields: {} }
+  const checks = Object.entries(readouts).map(([field, readout]) => {
+    const cells = [...groups].filter(([key]) => key.startsWith(field + '/')).flatMap(([, group]) => {
+      const count = Math.min(group.length, 24)
+      return Array.from({ length: count }, (_, i) => group[Math.floor((i + 0.5) * group.length / count)])
+    })
+    return { field, readout, cells }
+  })
+  const ground = await sampleCanvas(canvas, checks.flatMap(({ cells }) => cells))
+  let offset = 0
+  for (const { field, readout, cells } of checks) {
+    const specification = legends[field === 'peak_depth' ? 'depth' : field]
+    const title = field === 'peak_depth' ? 'Peak depth (m)' : specification.title
+    const palette = specification.colours.map(rgb)
+    assert.ok(cells.length > 0, field + ' has no unobscured map witnesses')
+    await quantities(page).selectOption(field)
+    const map = await painted(page, 'canvas')
+    const legend = map.getByRole('group', { name: 'Map legend', exact: true })
+    for (const text of [title, ...specification.keys, 'Dry', 'Missing']) {
+      await legend.getByText(text, { exact: true }).waitFor()
+    }
+    const swatches = await legend.locator('.studio-map-legend-values').first().locator('i')
+      .evaluateAll(entries => entries.map(entry => getComputedStyle(entry).backgroundColor))
+    assert.deepEqual(swatches, palette.map(channels => `rgb(${channels.join(', ')})`))
+    const pixels = await sampleCanvas(canvas, cells)
+    const witnesses = cells.map((cell, i) => {
+      const groundPixel = ground[offset + i]
+      const expected = cell.band === null ? groundPixel
+        : palette[cell.band].map((channel, j) => Math.round((242 * channel + 13 * groundPixel[j]) / 255))
+      const observed = pixels[i]
+      assert.ok(observed.every((value, j) => Math.abs(value - expected[j]) <= 3),
+        `${field}, row ${cell.row + 1}, column ${cell.column + 1}: ${observed}, expected ${expected}`)
+      return { ...cell, rgb: observed }
+    })
+    assert.equal(await timeline(page).inputValue(), String(frame))
+    offset += cells.length
+    const drySamples = witnesses.filter(cell => cell.band === null).length
+    if (field !== 'peak_depth') {
+      if (available.dry) assert.ok(drySamples > 0, field + ' has no dry witness')
+      if (available.wet) assert.ok(drySamples < cells.length, field + ' has no wet witness')
+    }
+    result.fields[field] = {
+      legend: await legend.innerText(), drySamples, wetSamples: cells.length - drySamples, witnesses,
+      selectedCell: await shownCell(page, cell.column, cell.row, ...readout),
+    }
+    await capture(label + '-map-' + field, legend.getByText(title, { exact: true }))
+  }
+  return result
 }
 
 async function archiveDepth(runRoot, archive, cell) {
@@ -174,18 +372,27 @@ export async function inspectReadings(context, label, archive, probeId, archiveR
   const frame = samples.indexOf(depth)
   const elapsed = frame * archive.period_s
   assert.ok(frame >= 0)
-  exactish(Number(await peak.getAttribute('data-value')), depth, 'Probe peak depth')
-  assert.equal(Number(await peak.getAttribute('data-elapsed')), elapsed)
+  await checkExactDepth(peak, depth, elapsed)
+  const peakLabel = await inspectDepthLabel(peak, depth, elapsed)
+  const disclosure = page.getByTestId('probe-peaks').getByText('Exact saved peak depth', { exact: true })
+  await disclosure.click()
+  const exact = page.getByTestId('recorded-peak-depth-exact')
+  await exact.waitFor()
+  await checkExactDepth(exact, depth, elapsed)
+  const exactPeakLabel = await exact.innerText()
+  assert.equal(exactPeakLabel.trim(), `${depth} m at ${elapsed} s`)
+  await disclosure.click()
   const cellLabel = await shownCell(page, cell.column, cell.row, depth, 'm')
   await peak.click()
   assert.equal(await timeline(page).inputValue(), String(frame))
   await page.locator(`[data-testid="selected-sample"][data-frame="${frame}"]`).waitFor()
   const reading = {
-    probeId, cell, cellLabel, depth, frame, elapsed, samples, peakLabel: await peak.innerText(),
+    probeId, cell, cellLabel, depth, frame, elapsed, samples, peakLabel, exactPeakLabel,
     applicability: await applicability.innerText(), interval: await interval.innerText(),
   }
   await capture(label + '-peak-map', page.getByRole('region', { name: 'Selected grid cell' }))
   await capture(label + '-probe-peak', peak)
+  const timedMaps = await inspectTimedMaps(context, label, archive, archiveRoot, frame, cell, maxima)
   const series = await exportProbe(context, label, archive, probeId, samples)
-  return { fieldHashes, map, reading, series, display, verification: ms(verificationStart) }
+  return { fieldHashes, map, reading, timedMaps, series, display, verification: ms(verificationStart) }
 }
