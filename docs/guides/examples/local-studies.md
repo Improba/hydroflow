@@ -5,7 +5,10 @@ that HydroFlow can run the study. It cannot tell you whether the assumptions
 describe a real flood. Both exercises use the research version of the
 [depth-averaged model](../../science/models/shallow-water-2d.md).
 The Relief view changes the camera. It uses exactly the same saved water
-depths as Plan.
+depths as Plan. The simulation computes one depth and one depth-averaged
+horizontal velocity per cell. Tilting the view cannot reveal vertical
+currents. The [research on adaptable accuracy](../../science/precision-adaptable.md)
+explains how a future model could represent more vertical detail.
 
 ## A bridge in an invented channel
 
@@ -36,6 +39,16 @@ release are invented. The surface seen by LiDAR stands in for the riverbed.
 A one-minute sampling interval can miss the largest depth. Treat this
 as a timing and sensitivity exercise. The initial benchmark missed the
 one-minute execution target. Allow several minutes for the pair.
+Check the [measured journeys](../../../validation/reports/gates/d2/examples/README.md)
+before budgeting time.
+
+**Depth and water level answer different questions.** Depth measures the
+water column above the assumed bed. Add the bed elevation to obtain the
+water surface elevation relative to the same vertical datum. In the
+[bed sensitivity test](../../../validation/reports/gates/d2/examples/sensitivity.md),
+lowering the bed by 1 m increased peak depth at Lower gorge by 1.018 m.
+The peak surface elevation rose by only 0.018 m. The fully open western
+boundary trial did not converge. Exclude it from the comparison.
 
 ## Run and compare
 

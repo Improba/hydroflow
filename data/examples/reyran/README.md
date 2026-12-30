@@ -93,6 +93,7 @@ study and preserves the logs. Start with a new destination.
 nice -n 10 python3 -B data/examples/reyran/sensitivity.py target/release/hydroflow .work/reyran .work/control-runs
 ```
 
+See the [measured controls](../../../validation/reports/gates/d2/examples/sensitivity.md).
 Read `sensitivity.json` together with the per-run logs and manifests.
 Each admissible probe uses all 31 saved times. Its peak time is the first
 saved occurrence. The largest absolute depth change compares matching
