@@ -10,6 +10,10 @@
 .reading-peaks > span { flex-basis: 100%; font-weight: 620; }
 .reading-peaks [data-status=excluded], .reading-peaks [data-status=unverified] { color: #8c410a; }
 .reading-peak { padding: 9px 11px; background: #e7f5f2; color: #005646; border: 1px solid #b2d6d1; border-radius: 6px; }
+.reading-peaks[data-restricted=true] :is(.reading-peak, .exact-depth, .exact-depth summary, .peak-limit) {
+  color: #763506;
+}
+.reading-peaks[data-restricted=true] .reading-peak { background: #fff3df; border-color: #dbb58f; }
 .reading-peak:disabled { background: #f1f3f5; color: #485968; border-color: #d3dcde; }
 .exact-depth { font-family: inherit; font-size: .79rem; }
 .exact-depth summary { color: var(--accent); cursor: pointer; }
@@ -17,4 +21,7 @@
 .reading-source { justify-content: space-between; }
 .reading-hint, .reading-source { font-size: .78rem; color: var(--muted); margin: 0; line-height: 1.4; }
 .reading-quality { display:flex; flex-wrap:wrap; gap: 6px 12px; align-items: center; padding: 7px 16px; background: var(--wash); color: #075343; font-size: .79rem; }
+.run-research { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 9px; color: #73360b; }
+.run-research button { font: inherit; color: #064e54; background: white; border: 1px solid #659196;
+  border-radius: 4px; padding: 5px 8px; text-decoration: underline; }
 .reading-quality:not([data-quality=complete]) { background: #ffefd7; color: #753b0a; }

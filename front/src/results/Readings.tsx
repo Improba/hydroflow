@@ -51,6 +51,8 @@ function PeakButton({ name, label, unit, peak, choose }: {
 function SampleSummary({ series, index, choose }: Time & { series: SampledSeries }) {
   const { source, data } = series
   const at = data.samples[index]
+  const incomplete = source.quality !== 'complete' || source.stored_frames !== source.scheduled_frames
+  const restricted = incomplete || (data.kind === 'point' && data.applicability.status !== 'outside_mask')
   return <>
     <div className="reading-source">
       <span data-testid="selected-sample" data-frame={at?.frame_index} data-elapsed={at?.elapsed_s}>
@@ -58,7 +60,10 @@ function SampleSummary({ series, index, choose }: Time & { series: SampledSeries
       </span>
       <span>Computed from stored fields · Sampled every {number(source.period_s)} s · No interpolation</span>
     </div>
-    <div className="reading-peaks" data-testid="probe-peaks">
+    <div className="reading-peaks" data-testid="probe-peaks" data-restricted={restricted}>
+      {restricted && <span className="peak-limit" data-testid="probe-peak-limit">
+        Diagnostic peaks only · {incomplete && 'Incomplete record · '}Do not compare.
+      </span>}
       {data.kind === 'point' ? <>
         <ApplicabilityNote decision={data.applicability} />
         <PeakButton name="depth" label="Peak depth" unit={data.units.depth} peak={data.peaks.depth} choose={choose} />

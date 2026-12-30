@@ -27,6 +27,27 @@ function qualityNote({ quality, stored_frames, scheduled_frames }: SamplingSourc
   return notices.join(' · ')
 }
 
+function pointDiagnostic({ data, source }: SampledSeries) {
+  if (data.kind !== 'point') return ''
+  const { applicability } = data
+  const notes = []
+  if (applicability.status === 'excluded') {
+    notes.push(applicability.position === 'edge' ? 'Excluded (mask edge)' : 'Excluded (inside mask)')
+  }
+  if (applicability.status === 'unverified') {
+    const reason = {
+      missing_mask: 'no exclusion mask', registration: 'uncertain mask registration', outside_domain: 'outside the grid',
+    }[applicability.reason]
+    notes.push(`Unverified (${reason})`)
+  }
+  if (source.quality === 'failed') notes.push('Run failed')
+  else if (source.quality === 'unconverged') notes.push('Run did not converge')
+  else if (source.quality !== 'complete' || source.state !== 'completed' || source.stored_frames < source.scheduled_frames) {
+    notes.push('Incomplete archive')
+  }
+  return notes.length ? `Diagnostic · ${notes.join(' · ')}` : ''
+}
+
 function plotAxis(scale: string, side: uPlot.Axis.Side, label: string, stroke = '#526671'): uPlot.Axis {
   return {
     scale, side, label, labelFont: axisFont, labelSize: 16, stroke, font: axisFont,
@@ -257,6 +278,9 @@ export function SeriesChart({ series, index, choose }: { series: SampledSeries; 
   const preview = samples[previewOffset]
   const previewMark = preview && seriesMark(preview)
   const last = Math.max(0, series.source.stored_frames - 1)
+  const diagnostic = pointDiagnostic(series)
+  const selectedDiagnostic = data.columns.some(column => column.values[offset] != null) ? diagnostic : ''
+  const previewDiagnostic = data.columns.some(column => column.values[previewOffset] != null) ? diagnostic : ''
 
   function onPreview(point: PlotPointer | null) {
     const hovered = point === null ? -1 : sampleAtOrBefore(samples, point.value, point.tolerance)
@@ -280,18 +304,21 @@ export function SeriesChart({ series, index, choose }: { series: SampledSeries; 
         {section && ' Positive discharge is toward the left when facing from start to end.'}</p>
       <label className="chart-slider"><span>Saved time</span>
         <input type="range" min={0} max={Math.max(1, last)} value={index} disabled={last === 0}
-          aria-label="Chart saved time" aria-valuetext={`${selectedTime} seconds, ${selectedMark ? `${sampleMarks[selectedMark].label}, ` : ''}${valueText(data, offset)}`}
+          aria-label="Chart saved time" aria-valuetext={[`${selectedTime} seconds`, selectedDiagnostic,
+            selectedMark && sampleMarks[selectedMark].label, valueText(data, offset)].filter(Boolean).join(', ')}
           onChange={event => { setHover(null); choose(event.currentTarget.valueAsNumber) }} />
       </label>
-      <div className="chart-selected" data-frame={index}>
+      <div className={selectedDiagnostic ? 'chart-selected chart-diagnostic' : 'chart-selected'} data-frame={index}>
         <p className="chart-reading-heading"><strong>Selected sample</strong>
           <time dateTime={`PT${selectedTime}S`}>{selectedTime} s</time>
+          {selectedDiagnostic && <span className="chart-status diagnostic">{selectedDiagnostic}</span>}
           {selectedMark && <span className={`chart-status ${selectedMark}`}>{sampleMarks[selectedMark].label}</span>}</p>
         <Readings columns={data.columns} offset={offset} />
       </div>
-      {preview && <div className="chart-preview">
+      {preview && <div className={previewDiagnostic ? 'chart-preview chart-diagnostic' : 'chart-preview'}>
         <p className="chart-reading-heading"><strong>Preview</strong>
           <time dateTime={`PT${preview.elapsed_s}S`}>{preview.elapsed_s} s</time>
+          {previewDiagnostic && <span className="chart-status diagnostic">{previewDiagnostic}</span>}
           {previewMark && <span className={`chart-status ${previewMark}`}>{sampleMarks[previewMark].label}</span>}</p>
         <Readings columns={data.columns} offset={previewOffset} />
       </div>}

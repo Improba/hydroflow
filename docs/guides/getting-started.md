@@ -40,7 +40,11 @@ To restart with the same studies and results, use the same `--root`.
    could occur between frames.
    When you select a cell on the depth map, compare the **Frame water
    depth** at the selected time with the **Saved peak water depth** and
-   its time. A missing or excluded location cannot support a peak reading.
+   its time. The summary withholds the peak when it cannot verify coverage or location.
+   On a peak map or in a plot, **Diagnostic** values help explain the calculation.
+   Do not use them to compare studies. Excluded points include the mask boundary.
+   **Run completed** describes execution only. Check availability for the selected
+   quantity and open **Model evidence and limits** beside the map before interpretation.
 5. Follow the [worked bridge example](examples/bridge.md) to create the reduced
    inflow variant, compare both peaks and check the results before using them.
 

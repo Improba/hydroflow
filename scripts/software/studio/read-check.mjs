@@ -9,6 +9,12 @@ import {
 } from './read-observations.mjs'
 
 async function checkDocuments({ page, capture }) {
+  await button(page, 'Model evidence and limits').click()
+  const limits = page.getByRole('dialog', { name: 'Model limits', exact: true })
+  await limits.locator('.doc-source').waitFor()
+  await capture('run-model-limits')
+  await page.keyboard.press('Escape')
+  await limits.waitFor({ state: 'hidden' })
   await button(page, 'Diagnostics').click()
   await page.getByRole('region', { name: 'Diagnostics' }).getByText('Volume residual', { exact: true }).waitFor()
   await capture('diagnostic-evidence')

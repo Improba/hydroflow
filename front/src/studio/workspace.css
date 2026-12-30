@@ -72,7 +72,9 @@
 .cell-value, .cell-peak-value { color: #075e50; font-weight: 660; }
 .cell-depth-readings { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 5px 16px; }
 .cell-depth-reading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 7px; }
-.cell-reading > .cell-value { margin-left: auto; }
+.cell-reading > .cell-value, .cell-peak-limit { margin-left: auto; }
+.cell-peak-limit { background: #fff3df; padding: 4px 7px; border-radius: 4px; }
+.cell-peak-limit, .cell-peak-limit .cell-value, .cell-reading .cell-peak-limit strong { color: #763506; }
 .grid-status { min-height: 30px; border-top: 1px solid var(--line); }
 .grid-status span { margin-left: auto; }
 

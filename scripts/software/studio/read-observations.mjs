@@ -106,6 +106,7 @@ async function clickPlot(page, fixture, frame, capture) {
   await page.mouse.move(x, y)
   await chart(page).locator(`.chart-preview time[datetime="PT${frame * fixture.archive.period_s}S"]`).waitFor()
   assert.notEqual(await timeline(page).inputValue(), String(frame), 'Plot preview must leave the selected time intact')
+  assert.match(await chart(page).locator('.chart-preview.chart-diagnostic .chart-status.diagnostic').innerText(), /Excluded \(inside mask\)/)
   await capture('plot-preview-between-saved-frames')
   await page.mouse.click(x, y)
 }
@@ -154,8 +155,7 @@ async function checkCellDepthSummary(page, fixture, renderer) {
   exactish(Number(await peak.getAttribute('data-value')), peaks[cell].value, 'Saved peak depth')
   const elapsed = peakFrame * fixture.archive.period_s
   assert.equal(Number(await peak.getAttribute('data-elapsed')), elapsed)
-  const shownTime = / m at ([\d,]+) s$/.exec(await peak.innerText())
-  assert.equal(Number(shownTime?.[1].replaceAll(',', '')), elapsed)
+  assert.equal(await peak.innerText(), `${peaks[cell].value.toFixed(2)} m at ${elapsed} s`)
 
   await pick(excluded)
   await summary.getByText('Withheld for excluded cell', { exact: true }).waitFor()
@@ -201,6 +201,10 @@ export async function checkPoint(ctx, fixture) {
     assert.deepEqual(result.data.applicability, expected)
     compareProbeSeries(fixture, result)
     witnesses.push({ id, expected, shown: await showApplicability(page, expected, words) })
+    assert.equal(await page.getByTestId('probe-peak-limit').count(), expected.status === 'outside_mask' ? 0 : 1)
+    const diagnostic = chart(page).locator('.chart-selected.chart-diagnostic .chart-status.diagnostic')
+    if (expected.position) assert.match(await diagnostic.innerText(), expected.position === 'edge' ? /Excluded \(mask edge\)/ : /Excluded \(inside mask\)/)
+    else assert.equal(await diagnostic.count(), 0)
     await capture('probe-' + (expected.position ?? expected.status))
     if (id !== probe) continue
     await page.getByTestId('probe-peaks').waitFor()
@@ -475,6 +479,10 @@ export async function checkPartial(ctx, fixture) {
   await shownSeries(page, fixture, 'probe', probe, last)
   assert.match(await chart(page).locator('.chart-quality').innerText(), /partial/i)
   await shownCell(page, 6, 5, fixture.peaks.expected.depth[5 * fixture.study.domain.grid.columns + 6].value, 'm')
+  assert.match(await chart(page).locator('.chart-selected .diagnostic').innerText(), /Incomplete archive/)
+  const warning = page.getByTestId('cell-peak-limit')
+  assert.match(await warning.innerText(), /Diagnostic only.*Excluded cell.*Incomplete record.*Do not compare/s)
+  assert.match(await page.getByTestId('probe-peak-limit').innerText(), /Incomplete record.*Do not compare/)
   await capture('partial-peak-series-last-saved-frame')
   await chooseObservation(page, fixture, 'section', section)
   await shownSeries(page, fixture, 'section', section, last)
