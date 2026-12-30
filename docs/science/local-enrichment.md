@@ -72,16 +72,44 @@ relative to the measured signal, at gauges 1 to 6 along the flume.
 | Shallow water | 0.18 | 0.38 | 0.93 | 1.14 | 1.19 | 0.98 |
 | Enriched everywhere, one layer | 0.11 | 0.12 | 0.23 | 0.94 | 1.36 | 1.43 |
 
-**The rule is not met** at gauges 4 to 6, on and behind the bar. The first two
-harmonics have amplitudes close to the measured ones there. Their phases are
-wrong. The cause is open. The adaptive run did not finish within its time limit,
-so the second part of the rule is untested.
+**The rule is not met** at gauges 4 to 6, on and behind the bar. The waves arrive
+too early there. Two separate causes were found on 31 December 2026.
+
+**The time step was first order.** Each stage was projected and then averaged, so the
+pressure acted with the geometry of a later time. The pressure now follows a
+trapezoidal rule, and the final state satisfies the constraint. The table gives the
+error against a potential-flow solver that shares no code with the prototype.
+
+| Layers and cells | 4 | 5 | 6 |
+|---|---:|---:|---:|
+| 4 layers, 5 cm, before | 0.09 | 0.41 | 0.62 |
+| 4 layers, 2.5 cm, after | 0.04 | 0.05 | 0.04 |
+| 2 layers, 2.5 cm, after | 0.10 | 0.18 | 0.26 |
+| 1 layer, 2.5 cm, after | 0.62 | 0.84 | 1.32 |
+
+**The measurements differ from potential flow.** With the published geometry that solver
+misses the measurements by 0.36, 0.59 and 0.70 at gauges 4 to 6. The four-layer
+model gives 0.34, 0.56 and 0.67. A second potential solver shows the same lead at
+gauge 4. Grid, slope limiter and return current do not explain it. About 1 cm less water
+over the crest would remove most of it at gauge 4. Nothing documents such a difference,
+so no parameter was changed. The cause in the flume is open.
+
+A single layer is not accurate enough behind the bar. Where the pressure region moves,
+the new pressure takes 0.55 of the step instead of 0.5. At 0.5 the pressure rang and the
+region tripled in size. The scheme is therefore slightly off second order there.
+
+## Solitary wave breaking on a beach
+
+Without friction the run-up is twice the laboratory fit. A Manning coefficient of 0.019 at
+10 m depth stands for about 0.0095 in the 0.15 m flume, a smooth wall. With it the
+run-up is 0.93 of the fit. Against the profiles of Synolakis (1987) at H/d = 0.3, the
+error relative to the wave height is 0.14, 0.15, 0.06 and 0.05, against 0.21, 0.16, 0.08
+and 0.06 for shallow water.
 
 ## Limits
 
-Smooth, fully wet, frictionless waves with one pressure unknown per column.
-Untested: breaking, dry fronts, friction, strong shear and flow over steep
-structures. A free surface that overturns has no single depth, so jets, falling
+The layered pressure exists in 1D only, without friction, breaking or a moving region.
+Untested: strong shear and flow over steep structures. A free surface that overturns has no single depth, so jets, falling
 sheets and flow under gates stay outside this family. A wave train that stays
 short over the whole domain needs enrichment everywhere and gains nothing.
 
