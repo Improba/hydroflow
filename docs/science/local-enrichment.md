@@ -3,7 +3,8 @@
 **Prototype result, 30 December 2026.** One state can carry both levels of
 physics and change level by place and time. On two smooth cases it reproduces
 the run enriched everywhere for a fraction of its cost. The comparison is
-between models. No laboratory or field measurement has been used yet.
+between models. A first [comparison with flume measurements](#against-flume-measurements)
+fails behind a submerged bar.
 
 ## Why earlier trials could not answer
 
@@ -59,6 +60,22 @@ Shallow water alone shows the same difference because it does not disperse the
 incoming wave. The 5% error limit held in 2D and was exceeded at one probe on
 the fine 1D grid (5.3%). The 2D pressure solver first stalled on a
 checkerboard mode. A second-order penalty fixed it before the 2D comparison.
+
+## Against flume measurements
+
+Regular waves over a submerged bar (Dingemans 1994, case A, measured at Delft),
+scored by `check_flume.py` with a rule fixed before the first run. The error is
+relative to the measured signal, at gauges 1 to 6 along the flume.
+
+| Run | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| Shallow water | 0.18 | 0.38 | 0.93 | 1.14 | 1.19 | 0.98 |
+| Enriched everywhere, one layer | 0.11 | 0.12 | 0.23 | 0.94 | 1.36 | 1.43 |
+
+**The rule is not met** at gauges 4 to 6, on and behind the bar. The first two
+harmonics have amplitudes close to the measured ones there. Their phases are
+wrong. The cause is open. The adaptive run did not finish within its time limit,
+so the second part of the rule is untested.
 
 ## Limits
 
