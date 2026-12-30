@@ -63,6 +63,7 @@ scopes. D4a follows the D6 technical review. See [the dependency rules](conventi
 | Q12-T | [Measure uniform cost](adaptive-physics.md#uniform-cost-at-matched-requirements) | Q12-R | complete | [#84](https://github.com/Improba/hydroflow/pull/84), savings on two packets only |
 | Q12-F | [Check laboratory load eligibility](adaptive-physics.md#laboratory-load-eligibility) | Q12-T | complete | [#85](https://github.com/Improba/hydroflow/pull/85), no eligible score |
 | Q12-S | [Test distinct vertical accuracy needs](adaptive-physics.md#spatial-need) on one launch | Q12-T | complete | [#88](https://github.com/Improba/hydroflow/pull/88), cost test warranted |
+| Q12-E | [Measure the cost of the far request](adaptive-physics.md#cost-of-the-far-request) | Q12-S | in progress | `feat/lot/wave-economy` |
 | U5 | Test output estimates and refusals for the D6 review | U4 | deferred | No qualifying shared-state result in [U4](../science/patch-trial.md) |
 
 ## D2
