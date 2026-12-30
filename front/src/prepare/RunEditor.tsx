@@ -51,7 +51,8 @@ function Estimate({ estimate }: { estimate: RunEstimate }) {
   return <section className="run-estimate" aria-label="Run estimate" data-testid="run-estimate">
     <h3>Run estimate</h3>
     <dl>{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <p className="editor-note">These scenarios depend on flow, hardware and output cadence. The integration deadline covers solver time.</p>
+    <p className="editor-note">Actual runtime, peak worker memory and field storage can exceed these estimates.
+      The integration deadline covers solver time.</p>
     {estimate.reference_exceeds_step_budget &&
       <p className="run-warning" role="status"><Icon name="limits" /><span>The reference scenario exceeds the solver’s step budget.
         Review the simulated duration and time-step settings.</span></p>}

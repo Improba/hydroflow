@@ -66,6 +66,7 @@ async function prepareLaunch(ctx, expected, showLoading = false) {
   const { cells, frames, steps, runtime_s, peak_memory_bytes, output_bytes } = estimate.reply
   const panel = page.getByTestId('run-estimate')
   await panel.waitFor()
+  await panel.getByText(/Actual runtime, peak worker memory and field storage can exceed these estimates/).waitFor()
   const field = label => panel.getByText(label, { exact: true })
   for (const [label, value] of [['Cells', cells], ['Stored frames', frames]]) {
     assert.match(await field(label).evaluate(node => node.parentElement.innerText),

@@ -40,6 +40,7 @@
 .reyran-example { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; padding: 14px 16px; }
 .reyran-example h3 { font-size: 1.07rem; }
 .reyran-example p { margin-top: 4px; color: var(--muted); font-size: .83rem; }
+.reyran-example code { overflow-wrap: anywhere; }
 .reyran-example .import-error { flex-basis: 100%; }
 .saved-studies .message { min-height: 129px; }
 .saved-studies ul { padding: 0; list-style: none; }
@@ -103,6 +104,5 @@
   .hero-map { inset-inline-start: 20%; opacity: .35; }
   .hero-map::after { background: linear-gradient(90deg, #f9fcfb 0, #f9fcfb 40%, #f9fcfb44 100%); }
   .section-heading { align-items: flex-start; flex-wrap: wrap; }
-  .section-heading > .text-chip { margin-top: 0; }
   .hero-content { padding-inline: 17px; }
 }

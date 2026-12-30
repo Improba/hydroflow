@@ -77,6 +77,12 @@ async function createAndOpenStudy(page, capture, renderer, study) {
 export async function journey(page, capture, renderer, runId, study) {
   await page.getByRole('heading', { name: 'Hydraulic studies', exact: true }).waitFor()
   await page.locator(`a[href="#/example/${exampleIds[0]}"]`).waitFor()
+  await page.getByText('Open any bundled example offline.', { exact: true }).waitFor()
+  const reyran = page.getByRole('article', { name: 'Fictional Reyran gorge exercise' })
+  await reyran.getByText('data/examples/reyran/README.md', { exact: true }).waitFor()
+  await reyran.getByText(/Preparation works offline once you have the six IGN terrain tiles/).waitFor()
+  await reyran.getByText('baseline.json', { exact: true }).waitFor()
+  await reyran.getByRole('button', { name: 'Open prepared Reyran study', exact: true }).waitFor()
   await capture('home')
   const examples = []
   for (const id of exampleIds) {
