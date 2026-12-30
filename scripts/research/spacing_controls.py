@@ -89,7 +89,8 @@ def passage_controls():
         depth = impulse.copy()
         depth[40] = value
         result = score(eta=depth)
-        checks[f'signed_depth_{value}'] = result['gates']['depth'] is passed and result['depth_max_difference_over_A'] == value
+        checks[f'signed_depth_{value}'] = (result['gates']['depth'] is passed
+                                            and result['depth_max_difference_over_A'] == value)
     pressure = score(p=-impulse)
     checks['pressure_sign'] = (pressure['pressure_relative_l2'] == 2 and pressure['gates']['pressure_rms']
                                and not pressure['gates']['pressure_history'])
@@ -120,7 +121,8 @@ def passage_controls():
         checks[f'lag_{key}'] = row['lag_status'] == status and not row['gates']['lag']
     for key in ('eta', 'p', 'q', 'right'):
         for level in (0., .049):
-            checks[f'small_{key}_{level}'] = refused(lambda: s.passage('far', base, {**base, key: np.full(833, level)}))
+            checks[f'small_{key}_{level}'] = refused(
+                lambda: s.passage('far', base, {**base, key: np.full(833, level)}))
     for key, wave in [('tie', tied), ('edge', np.roll(impulse, 416)),
                       ('too_small', np.linspace(-.19, .18, 833))]:
         checks[f'reference_peak_{key}'] = refused(lambda: s.passage('near', base, {**base, 'right': wave}))
@@ -142,7 +144,8 @@ def decision_controls(clean):
     checks = {'uniform_one_suffices': verdict() == 'stop'}
     fail('one', 'near')
     fail('quintic', 'near')
-    checks['common_two'] = s.decide(scores, replay_errors=errors)['common_two'] == ['reduced', 'cubic'] and verdict() == 'cost_test_warranted'
+    checks['common_two'] = (s.decide(scores, replay_errors=errors)['common_two'] == ['reduced', 'cubic']
+                            and verdict() == 'cost_test_warranted')
     fail('cubic', 'near')
     checks['one_common_space_sufficient'] = verdict() == 'cost_test_warranted'
     fail('reduced', 'far')

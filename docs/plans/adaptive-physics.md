@@ -488,6 +488,13 @@ vertical detail. Limit this analytical screening to two days.
    A positive result permits a subsequent cost test only. Otherwise stop
    without adjusting the launch or windows. Leave D1, U4 and U5 unchanged.
 
+[The analytical comparison](../science/spacing-results.md) met the
+preregistered pattern. Next compare the measured cost of one coefficient
+with **every** qualifying uniform alternative on this launch. Recheck
+both probes under the numerical discretisation used for timing. Stop if
+the accuracy pattern disappears or no saving survives against the
+cheapest qualifying uniform control. Keep any transition out of this test.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
