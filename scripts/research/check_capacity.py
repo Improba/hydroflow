@@ -111,7 +111,8 @@ def verify_control(cli, directory, case, observed):
     events = [json.loads(line) for line in (archive / "events.jsonl").read_text().splitlines()]
     elapsed_s = max(event["elapsed_s"] for event in events)
     lake_at_rest = all(
-        gzip.decompress((fields / field / "c/1/0/0").read_bytes()) == struct.pack("<d", value) * case.cells
+        gzip.decompress((fields / field / f"c/{frame}/0/0").read_bytes()) == struct.pack("<d", value) * case.cells
+        for frame in (0, 1)
         for field, value in (("depth", 1), ("velocity_east", 0), ("velocity_north", 0))
     )
     observed.update(
@@ -119,7 +120,7 @@ def verify_control(cli, directory, case, observed):
         cpu_threads=manifest["resources"]["cpu_threads"], elapsed_simulated_s=elapsed_s,
         frames=metadata["time"]["frame_count"], field_bytes=manifest["resources"]["field_bytes"],
         archived_columns=metadata["grid"]["columns"], archived_rows=metadata["grid"]["rows"],
-        final_lake_at_rest=lake_at_rest,
+        both_frames_lake_at_rest=lake_at_rest,
     )
     return (
         inspected["exit_code"] == 0 and manifest["state"] == "completed" and manifest["exit_code"] == 0
@@ -141,7 +142,7 @@ def check_case(cli, output, case):
     if case.refusal:
         expected.update(validation_diagnostic=case.refusal, store_created=False)
     elif not case.validate_only:
-        expected.update(state="completed", cpu_threads=1, frames=2, final_lake_at_rest=True)
+        expected.update(state="completed", cpu_threads=1, frames=2, both_frames_lake_at_rest=True)
     report = {
         "name": case.name, "columns": case.columns, "rows": case.rows, "cells": case.cells,
         "duration_s": case.duration_s, "output_period_s": case.output_period_s,
@@ -205,6 +206,8 @@ def main():
     parser.add_argument("--cli", type=Path, required=True, help="built hydroflow with hydroflow-runner alongside")
     parser.add_argument("--output", type=Path, required=True, help="new directory for diagnostic evidence")
     args = parser.parse_args()
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT):
+        parser.error("Use a clean checkout for measurements")
     cli, output = args.cli.resolve(), args.output.resolve()
     worker = cli.with_name("hydroflow-runner")
     if not cli.is_file() or not worker.is_file():
@@ -228,6 +231,9 @@ def main():
     report = {
         "scope": "Offline synthetic CPU study capacity and registered terrain coverage; no runtime comparison",
         "product_limits": {"cells": CELL_LIMIT, "cell_intervals": CELL_INTERVAL_LIMIT},
+        "source_commit": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip(),
         "cli_sha256": sha256(cli), "worker_sha256": sha256(worker),
         "reyran_source": {"path": str(REYRAN_PIN), "sha256": sha256(ROOT / REYRAN_PIN)},
         "checks": checks,
