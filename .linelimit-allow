@@ -58,3 +58,6 @@ validation/reports/gates/d5/resident.json	data
 validation/reports/gates/d5/resident-scores.json	data
 validation/reports/gates/d5/replay-scores.json	data
 validation/reports/gates/d5/valley-capacity.json	data
+validation/reports/gates/d5/driver.json	data
+validation/reports/gates/d5/driver-scores.json	data
+validation/reports/gates/d5/driver-replay.json	data
