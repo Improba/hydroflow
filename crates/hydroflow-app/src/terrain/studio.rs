@@ -1,0 +1,120 @@
+use std::path::Path;
+
+use hydroflow_geo::{
+    TerrainReport,
+    ign::{AreaPlan, AreaSamples, Extent},
+};
+use hydroflow_model::{
+    coordinates::{EpsgCode, ProjectedCrs},
+    manifest::Sha256,
+    study::{BedDeclaration, Domain},
+};
+use serde::{Deserialize, Serialize};
+
+use crate::{Application, Error, Result};
+
+use super::{RegisteredTerrainCache, artefacts};
+
+pub use hydroflow_geo::ign::AcquiredTerrain as IgnTerrain;
+
+const MAX_DOMAIN_CELLS: u64 = 240_000;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ImportedDomainRequest {
+    artefact_sha256: Sha256,
+    bed: BedDeclaration,
+    requested_extent: Option<Extent>,
+    block_size: Option<u32>,
+}
+
+#[derive(Serialize)]
+pub struct ImportedDomain {
+    domain: Domain,
+    report: TerrainReport,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IgnDomainRequest {
+    requested_extent: Extent,
+    cell_size_m: f64,
+    bed: BedDeclaration,
+    #[serde(default)]
+    allow_network: bool,
+}
+
+impl Application {
+    pub fn imported_terrain_domain(
+        &self,
+        request: ImportedDomainRequest,
+    ) -> Result<ImportedDomain> {
+        let _import = self.terrain.acquire_import()?;
+        let imported = artefacts::read(&self.root, &request.artefact_sha256)?;
+        if imported.report.horizontal_epsg.get() != 2154
+            || imported.report.vertical_epsg.get() != 5720
+        {
+            return Err(Error::invalid(
+                "imported terrain must use Lambert-93 and NGF-IGN69",
+            ));
+        }
+        let terrain = imported
+            .select(
+                request.requested_extent,
+                request.block_size.unwrap_or(1),
+                MAX_DOMAIN_CELLS,
+            )
+            .map_err(|why| Error::invalid(why.to_string()))?;
+        let report = terrain.report.clone();
+        reject_missing(report.quality.missing_cells.get())?;
+        let study_crs = ProjectedCrs {
+            epsg: EpsgCode::new(2154).expect("Lambert-93 EPSG code is positive"),
+        };
+        let mut domain = terrain
+            .into_domain(study_crs, request.bed)
+            .map_err(|why| Error::invalid(why.to_string()))?;
+        if let Some(metadata) = &mut domain.terrain_metadata {
+            metadata.artefact_sha256 = Some(request.artefact_sha256);
+        }
+        Ok(ImportedDomain { domain, report })
+    }
+
+    /// The caller sets the cache location at startup. The request can only select registered coverage.
+    pub fn ign_terrain_domain(
+        &self,
+        cache: &Path,
+        request: IgnDomainRequest,
+    ) -> Result<IgnTerrain> {
+        if matches!(request.bed, BedDeclaration::Bathymetry { .. }) {
+            return Err(Error::invalid(
+                "registered IGN heights require a bed assumption; import a raster to supply bathymetry",
+            ));
+        }
+        let plan = AreaPlan::registered(request.requested_extent, request.cell_size_m)
+            .map_err(|why| Error::invalid(why.to_string()))?;
+        if plan.cell_count() > MAX_DOMAIN_CELLS {
+            return Err(Error::invalid(format!(
+                "terrain grid exceeds {MAX_DOMAIN_CELLS} cells; increase cell size or reduce extent"
+            )));
+        }
+        let _import = self.terrain.acquire_import()?;
+        let mut cache = RegisteredTerrainCache::open(cache, request.allow_network)
+            .map_err(|why| Error::Conflict(why.to_string()))?;
+        let result = plan
+            .read(Some(request.bed), |tile| cache.read(tile))
+            .map_err(|why| Error::Conflict(why.to_string()))?;
+        if matches!(result.samples, AreaSamples::Incomplete { .. }) {
+            reject_missing(result.quality.missing_cells.get())?;
+        }
+        Ok(result)
+    }
+}
+
+fn reject_missing(missing: u64) -> Result<()> {
+    if missing == 0 {
+        return Ok(());
+    }
+    Err(Error::invalid(format!(
+        "selected terrain has {missing} missing cells; select an area with complete elevations"
+    )))
+}

@@ -1,5 +1,10 @@
 //! File import shared by the CLI and the local upload transports.
 mod artefacts;
+mod cache;
+mod studio;
+
+pub use cache::RegisteredTerrainCache;
+pub use studio::{IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest};
 
 use std::{
     collections::BTreeMap,

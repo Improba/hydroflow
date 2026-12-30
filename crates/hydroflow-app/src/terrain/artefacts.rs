@@ -1,11 +1,12 @@
 use std::{
     fs::File,
-    io::{self, BufWriter, Seek, Write},
+    io::{self, BufReader, BufWriter, Read, Seek, Write},
+    os::unix::fs::MetadataExt,
     path::Path,
     sync::atomic::{AtomicU64, Ordering},
 };
 
-use hydroflow_geo::ImportedTerrain;
+use hydroflow_geo::{ImportedTerrain, MAX_RASTER_CELLS};
 use hydroflow_model::manifest::{RelativePath, Sha256};
 use rustix::{
     fs::{AtFlags, CWD, Mode, OFlags, linkat, mkdirat, openat, unlinkat},
@@ -16,24 +17,33 @@ use sha2::{Digest, Sha256 as Hasher};
 use crate::{Error, Result};
 
 const DIRECTORY: &str = "terrain-imports";
+const DIRECTORY_FLAGS: OFlags = OFlags::RDONLY
+    .union(OFlags::DIRECTORY)
+    .union(OFlags::NOFOLLOW)
+    .union(OFlags::CLOEXEC);
+const FILE_FLAGS: OFlags = OFlags::RDONLY
+    .union(OFlags::NOFOLLOW)
+    .union(OFlags::NONBLOCK)
+    .union(OFlags::CLOEXEC);
+// Space for a serialized binary64 value and separator per cell, plus the report.
+const MAX_ARTEFACT_BYTES: u64 = MAX_RASTER_CELLS as u64 * 32 + 64 * 1024;
 static NEXT_FILE: AtomicU64 = AtomicU64::new(0);
 
 pub(super) fn publish(root: &Path, imported: &ImportedTerrain) -> Result<(RelativePath, Sha256)> {
-    let flags = OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
-    let root = openat(CWD, root, flags, Mode::empty()).map_err(io::Error::from)?;
+    let root = openat(CWD, root, DIRECTORY_FLAGS, Mode::empty()).map_err(io::Error::from)?;
     match mkdirat(&root, DIRECTORY, Mode::from_raw_mode(0o700)) {
         Ok(()) => File::from(root.try_clone()?).sync_all()?,
         Err(Errno::EXIST) => (),
         Err(error) => return Err(io::Error::from(error).into()),
     }
-    let directory = File::from(openat(&root, DIRECTORY, flags, Mode::empty()).map_err(
-        |error| match error {
+    let directory = File::from(
+        openat(&root, DIRECTORY, DIRECTORY_FLAGS, Mode::empty()).map_err(|error| match error {
             Errno::LOOP | Errno::NOTDIR => Error::Conflict(format!(
                 "{DIRECTORY} must be a regular directory in the selected root"
             )),
             error => io::Error::from(error).into(),
-        },
-    )?);
+        })?,
+    );
     let (temporary, mut file) = Temporary::create(&directory)?;
     let mut writer = BufWriter::new(&mut file);
     serde_json::to_writer(&mut writer, imported)?;
@@ -53,9 +63,8 @@ pub(super) fn publish(root: &Path, imported: &ImportedTerrain) -> Result<(Relati
     ) {
         Ok(()) => (),
         Err(Errno::EXIST) => {
-            let flags = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::NONBLOCK | OFlags::CLOEXEC;
             let existing =
-                openat(&directory, name.as_str(), flags, Mode::empty()).map_err(|_| {
+                openat(&directory, name.as_str(), FILE_FLAGS, Mode::empty()).map_err(|_| {
                     Error::Conflict("cannot verify the existing terrain artefact".into())
                 })?;
             if fingerprint(&mut File::from(existing), size)? != sha256 {
@@ -71,9 +80,53 @@ pub(super) fn publish(root: &Path, imported: &ImportedTerrain) -> Result<(Relati
     Ok((RelativePath::new(&format!("{DIRECTORY}/{name}"))?, sha256))
 }
 
-fn fingerprint(file: &mut File, size: u64) -> Result<Sha256> {
-    use std::io::Read;
+pub(super) fn read(root: &Path, digest: &Sha256) -> Result<ImportedTerrain> {
+    let mismatch = || Error::Conflict("terrain artefact verification failed".into());
+    let open_error = |error| match error {
+        Errno::NOENT => Error::NotFound("no imported terrain with this digest".into()),
+        _ => mismatch(),
+    };
+    let root = openat(CWD, root, DIRECTORY_FLAGS, Mode::empty()).map_err(open_error)?;
+    let directory = openat(&root, DIRECTORY, DIRECTORY_FLAGS, Mode::empty()).map_err(open_error)?;
+    let name = format!("{}.json", digest.as_str());
+    let file = File::from(
+        openat(&directory, name.as_str(), FILE_FLAGS, Mode::empty()).map_err(open_error)?,
+    );
+    let metadata = file.metadata()?;
+    if !metadata.is_file() || metadata.nlink() != 1 || metadata.len() > MAX_ARTEFACT_BYTES {
+        return Err(mismatch());
+    }
+    // Parse and hash the same bounded input stream, without a second copy of the raster JSON.
+    let mut verified = Fingerprinted {
+        reader: file.take(MAX_ARTEFACT_BYTES + 1),
+        hash: Hasher::new(),
+        bytes_read: 0,
+    };
+    let terrain = serde_json::from_reader(BufReader::new(&mut verified)).map_err(|_| mismatch())?;
+    if verified.bytes_read != metadata.len()
+        || format!("{:x}", verified.hash.finalize()) != digest.as_str()
+    {
+        return Err(mismatch());
+    }
+    Ok(terrain)
+}
 
+struct Fingerprinted<R> {
+    reader: R,
+    hash: Hasher,
+    bytes_read: u64,
+}
+
+impl<R: Read> Read for Fingerprinted<R> {
+    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        let read = self.reader.read(buffer)?;
+        self.hash.update(&buffer[..read]);
+        self.bytes_read += read as u64;
+        Ok(read)
+    }
+}
+
+fn fingerprint(file: &mut File, size: u64) -> Result<Sha256> {
     let metadata = file.metadata()?;
     let mismatch = || {
         Error::Conflict(

@@ -27,14 +27,14 @@ const PRIVATE_DIR: Mode = Mode::from_raw_mode(0o700);
 const REQUEST_INTERVAL: Duration = Duration::from_secs(1);
 static FILE_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
-pub(super) struct Cache {
+pub struct RegisteredTerrainCache {
     root: File,
     allow_network: bool,
     last_request: Option<Instant>,
 }
 
-impl Cache {
-    pub(super) fn open(root: &Path, allow_network: bool) -> io::Result<Self> {
+impl RegisteredTerrainCache {
+    pub fn open(root: &Path, allow_network: bool) -> io::Result<Self> {
         if allow_network {
             fs::create_dir_all(root)?;
         }
@@ -58,7 +58,7 @@ impl Cache {
         })
     }
 
-    pub(super) fn read(&mut self, tile: &RegisteredTile) -> io::Result<Vec<u8>> {
+    pub fn read(&mut self, tile: &RegisteredTile) -> io::Result<Vec<u8>> {
         let missing =
             || io::Error::other("tile is absent from the cache; stage it or use --allow-network");
         let (directory, name) = tile

@@ -5,6 +5,7 @@ mod directory;
 mod geokeys;
 pub mod ign;
 mod raster;
+mod selection;
 
 use std::{borrow::Cow, error::Error, fmt};
 
@@ -15,7 +16,10 @@ use hydroflow_model::{
     manifest::Sha256,
     study::{BedDeclaration, Domain, Terrain, TerrainMetadata},
 };
-use serde::Serialize;
+use serde::{
+    Deserialize, Serialize,
+    de::{Deserializer, Error as _, SeqAccess, Visitor},
+};
 use sha2::{Digest, Sha256 as Hasher};
 
 /// Maximum bytes accepted for the source and for a decompressed archive member.
@@ -52,11 +56,40 @@ impl From<tiff::TiffError> for TerrainError {
     }
 }
 
-#[derive(Debug, PartialEq, Serialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ImportedTerrain {
     pub report: TerrainReport,
     /// Row-major elevations in metres. A no-data cell is represented by `None`.
+    #[serde(deserialize_with = "bounded_elevations")]
     pub elevations_m: Vec<Option<f64>>,
+}
+
+fn bounded_elevations<'de, D: Deserializer<'de>>(decoder: D) -> Result<Vec<Option<f64>>, D::Error> {
+    struct Elevations;
+
+    impl<'de> Visitor<'de> for Elevations {
+        type Value = Vec<Option<f64>>;
+
+        fn expecting(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+            write!(out, "an array of at most {MAX_RASTER_CELLS} elevations")
+        }
+
+        fn visit_seq<S: SeqAccess<'de>>(self, mut source: S) -> Result<Self::Value, S::Error> {
+            let mut values = Vec::new();
+            while let Some(value) = source.next_element()? {
+                if values.len() == MAX_RASTER_CELLS {
+                    return Err(S::Error::custom(
+                        "terrain artefact exceeds the raster cell limit",
+                    ));
+                }
+                values.push(value);
+            }
+            Ok(values)
+        }
+    }
+
+    decoder.deserialize_seq(Elevations)
 }
 
 impl ImportedTerrain {

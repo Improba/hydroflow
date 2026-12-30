@@ -24,9 +24,9 @@ use rustix::{
 use serde::Serialize;
 use tokio::task::spawn_blocking;
 
-use super::Studio;
+use super::{MAX_STUDIO_STUDY_BYTES, Studio};
 use crate::{
-    ApiError, MAX_REQUEST_BODY_BYTES,
+    ApiError,
     files::{open_directory, open_directory_at, open_regular_at},
 };
 
@@ -74,9 +74,9 @@ impl SavedStudies {
             Err(_) => return Err(damaged().into()),
         };
         let mut bytes = Vec::new();
-        file.take(MAX_REQUEST_BODY_BYTES as u64 + 1)
+        file.take(MAX_STUDIO_STUDY_BYTES as u64 + 1)
             .read_to_end(&mut bytes)?;
-        if bytes.len() > MAX_REQUEST_BODY_BYTES {
+        if bytes.len() > MAX_STUDIO_STUDY_BYTES {
             return Err(damaged().into());
         }
         let study = validate_study(&bytes).map_err(|_| damaged())?;
