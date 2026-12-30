@@ -108,6 +108,7 @@ export async function copyAndRun(env, page, capture, fixtures) {
   const copied = { ...saved.study, name: expected.name }
   await page.goto(env.base + '/#/study/' + saved.id)
   await page.getByRole('heading', { name: saved.study.name, exact: true }).waitFor()
+  await page.locator('.studio-map[data-painted="true"]').waitFor()
   await capture('original-study')
   await button(page, 'Copy as variant').click()
   const dialog = page.getByRole('dialog', { name: 'Copy as variant', exact: true })

@@ -27,23 +27,103 @@ async function openComparison(page, left, right) {
   return response
 }
 
-async function checkAssumptions(page, left, right) {
-  const table = page.getByTestId('assumption-differences')
-  const rows = table.locator('tbody tr')
-  await rows.first().waitFor()
+async function checkAssumptions(page, left, right, capture) {
+  const assumptions = page.getByTestId('assumption-differences')
+  const rows = assumptions.locator(':scope > tbody > tr[data-setting]')
+  const depth = rows.and(page.locator('[data-setting="conditions.initial.depth_m"]'))
+  await depth.waitFor()
   assert.equal(await rows.count(), 1)
-  assert.equal(await rows.first().getAttribute('data-setting'), 'conditions.initial.depth_m')
+  await depth.getByRole('rowheader', { name: /^Initial water depth \(m\)/ }).waitFor()
   const a = left.study.conditions.initial.depth_m
   const b = right.study.conditions.initial.depth_m
-  const first = a.findIndex((value, i) => value !== b[i])
-  assert.ok(first >= 0)
-  const expected = [
-    'Initial water depth (m)',
-    `${a.length} entries · Entry ${first + 1} is ${a[first]}`,
-    `${b.length} entries · Entry ${first + 1} is ${b[first]}`,
-  ]
-  assert.deepEqual(await rows.first().locator('th, td').allInnerTexts(), expected)
-  return expected
+  const { columns, row_order: order } = left.study.domain.grid
+  assert.equal(order, 'north_to_south')
+  const changed = a.flatMap((value, i) => value === b[i] ? [] : [{
+    index: i,
+    row: Math.floor(i / columns) + 1,
+    column: i % columns + 1,
+    a: value,
+    b: b[i],
+  }])
+  const increase = changed.filter(entry => entry.b > entry.a)
+  const decrease = changed.filter(entry => entry.b < entry.a)
+  assert.equal(increase.length, 8)
+  assert.equal(decrease.length, 8)
+  await depth.getByText(`${changed.length} changed cells`, { exact: true }).waitFor()
+  assert.deepEqual(await depth.locator(':scope > td').allInnerTexts(),
+    [`${a.length} cells recorded`, `${b.length} cells recorded`])
+  const detail = assumptions.locator('[data-list="conditions.initial.depth_m"]')
+  const disclose = detail.locator('summary').and(page.getByText(
+    `Inspect ${changed.length} changed cells`, { exact: true }))
+  const list = detail.getByTestId('assumption-change-list')
+  const preview = detail.getByTestId('assumption-change-preview')
+
+  async function checkRows(table, entries) {
+    await table.locator(`tr[data-entry="${entries[0].index}"]`).waitFor()
+    const detailRows = table.locator('tr[data-entry]')
+    assert.equal(await detailRows.count(), entries.length)
+    const checked = []
+    for (const [i, entry] of entries.entries()) {
+      const row = detailRows.nth(i)
+      assert.equal(await row.getAttribute('data-entry'), String(entry.index))
+      const [position] = (await row.getByRole('rowheader').innerText()).split('\n')
+      assert.equal(position, `Row ${entry.row}, column ${entry.column}`)
+      const values = {}
+      for (const side of ['a', 'b']) {
+        const cell = row.locator(`td[data-side="${side}"]`)
+        values[side] = await cell.innerText()
+        assert.equal(await cell.getAttribute('data-value'), String(entry[side]))
+        assert.equal(values[side], `${entry[side]} m`)
+      }
+      checked.push({ ...entry, position, displayed: values })
+    }
+    return checked
+  }
+
+  await detail.getByText(`Two of ${changed.length} changed cells`, { exact: true }).waitFor()
+  assert.ok(await list.isHidden())
+  const examples = await checkRows(preview, [increase[0], decrease[0]])
+  await disclose.click()
+  await preview.waitFor({ state: 'hidden' })
+  const next = button(detail, 'Next page')
+  const previous = button(detail, 'Previous page')
+  const first = await checkRows(list, changed.slice(0, 12))
+  assert.ok(await previous.isDisabled())
+  await capture('assumptions-changes-first-page')
+  await next.click()
+  const second = await checkRows(list, changed.slice(12))
+  assert.ok(await next.isDisabled())
+  await capture('assumptions-changes-last-page')
+  await previous.click()
+  await list.locator(`tr[data-entry="${changed[0].index}"]`).waitFor()
+  await disclose.click()
+  await list.waitFor({ state: 'hidden' })
+  await preview.waitFor()
+  return { changed: [...first, ...second], examples, pages: 2 }
+}
+
+async function checkMaskAssumption(page, left, right, capture) {
+  const registered = left.study.domain.exclusion_mask
+  assert.equal(registered.registration.kind, 'registered')
+  assert.equal(right.study.domain.exclusion_mask, undefined)
+  const mask = page.getByTestId('assumption-differences').locator('tr[data-setting="domain.exclusion_mask"]')
+  await mask.waitFor()
+  const cells = mask.locator(':scope > td')
+  const original = cells.nth(0)
+  await original.getByText('Registered exclusion mask', { exact: true }).waitFor()
+  await cells.nth(1).getByText('No exclusion mask', { exact: true }).waitFor()
+  const excluded = registered.excluded.filter(Boolean).length
+  await original.getByText(`${excluded} of ${registered.excluded.length} cells excluded`, { exact: true }).waitFor()
+  const disclose = original.locator('summary').and(page.getByText('Mask details', { exact: true }))
+  await disclose.click()
+  await original.getByText(registered.provenance.source, { exact: true }).waitFor()
+  await original.getByText(registered.provenance.description, { exact: true }).waitFor()
+  await original.getByText(`EPSG:${registered.registration.projected_crs.epsg}`, { exact: true }).waitFor()
+  const text = await mask.innerText()
+  assert.doesNotMatch(text, /[{}]|"(?:registration|provenance|excluded)"/)
+  await capture('assumptions-mask-details')
+  await disclose.click()
+  return text
 }
 
 async function checkAggregate(env, page, response, left, right) {
@@ -158,9 +238,11 @@ async function checkRefusals(env, page, left, fixtures, capture) {
   const unknown = await openComparison(page, left, fixtures.unknown)
   assert.equal(unknown.status(), 200)
   await probePicker(page).selectOption(probes.clear.id)
-  result.unknown = { applicability: await applicability(page, [
-    clearProbe, { status: 'unverified', wording: /No exclusion mask/ },
-  ]), plot: await withheldPlot(page) }
+  result.unknown = {
+    assumption: await checkMaskAssumption(page, left, fixtures.unknown, capture),
+    applicability: await applicability(page, [clearProbe, { status: 'unverified', wording: /No exclusion mask/ }]),
+    plot: await withheldPlot(page),
+  }
   const difference = mapPane(page, 'comparison-difference-map')
   await difference.getByText(/No exclusion mask/).waitFor()
   assert.equal(await difference.locator('.studio-map').count(), 0)
@@ -249,7 +331,7 @@ export async function replayComparison(env) {
       const completed = page.locator(`[data-testid="comparison-quality-${side}"][data-quality="complete"]`)
       await completed.getByText('Complete results', { exact: true }).waitFor()
     }
-    proof.assumptions = await checkAssumptions(page, left, right)
+    proof.assumptions = await checkAssumptions(page, left, right, capture)
     proof.aggregate = await checkAggregate(env, page, response, left, right)
     proof.frames = await checkSharedFrames(page, left, right, capture)
     proof.applicability = await applicability(page, [clearProbe, clearProbe])
