@@ -6,7 +6,7 @@ Read [the plan](docs/plans/README.md), then the code you are changing. The
 
 ## One question before starting
 
-What will an engineer be able to do, or believe, once this is merged? If the
+What will the engine compute, or what will we know about it, once this is merged? If the
 answer names only a document, a report or a protocol, do not start.
 
 ## Rules that protect the science
@@ -32,8 +32,7 @@ answer names only a document, a report or a protocol, do not start.
 9. Write a test in the suite before considering a report. A PR description is
    enough to explain a choice.
 10. Stop after half a day without a visible result and ask the owner.
-11. People judge usability. Agents check that screens work.
-12. Code, tests and scripts stay under 500 lines per file. Repository text is in
+11. Code, tests and scripts stay under 500 lines per file. Repository text is in
     English. CI makes no model calls and downloads no datasets.
 
 ## Reserved for the owner
