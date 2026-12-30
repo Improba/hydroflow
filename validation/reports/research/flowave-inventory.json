@@ -1,0 +1,2318 @@
+{
+  "archive": {
+    "bytes": 77410602,
+    "path": "data/flowave-datashare-3120/DataShareET.zip",
+    "sha256": "7275a2c6c580bde15b8f1ed0ab89aea3d52da436c43580fa08608b01cc457e3f",
+    "url": "https://datashare.ed.ac.uk/bitstreams/3aa548d3-2d0b-4cff-8f69-9e333170e6ca/download"
+  },
+  "dataset": "flowave-datashare-3120",
+  "instruments": {
+    "FP": {
+      "columns": [
+        "Fx",
+        "Fy",
+        "Fz",
+        "Mx",
+        "My",
+        "Mz"
+      ],
+      "nominal_rate_hz": 256,
+      "timestamp_column": null,
+      "units": [
+        "[N]",
+        "[N]",
+        "[N]",
+        "[Nm]",
+        "[Nm]",
+        "[Nm]"
+      ]
+    },
+    "Vec": {
+      "columns": [
+        "VelX",
+        "VelY",
+        "VelZ1",
+        "VelZ2",
+        "CorBeam1",
+        "CorBeam2",
+        "CorBeam3",
+        "CorBeam4",
+        "AmpBeam1",
+        "AmpBeam2",
+        "AmpBeam3",
+        "AmpBeam4"
+      ],
+      "nominal_rate_hz": 100,
+      "timestamp_column": null,
+      "units": [
+        "[m/s]",
+        "[m/s]",
+        "[m/s]",
+        "[m/s]",
+        "[%]",
+        "[%]",
+        "[%]",
+        "[%]",
+        "[dB]",
+        "[dB]",
+        "[dB]",
+        "[dB]"
+      ]
+    },
+    "WG": {
+      "columns": [
+        "WG1",
+        "WG2",
+        "WG3",
+        "WG4",
+        "WG5",
+        "WG6",
+        "WG7",
+        "WG8",
+        "WG9"
+      ],
+      "nominal_rate_hz": 128,
+      "timestamp_column": null,
+      "units": [
+        "[mm]",
+        "[mm]",
+        "[mm]",
+        "[mm]",
+        "[mm]",
+        "[mm]",
+        "[mm]",
+        "[mm]",
+        "[mm]"
+      ]
+    }
+  },
+  "methods": "https://doi.org/10.3390/data6100103",
+  "runs": {
+    "ETA0001": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0001.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "69e0edb65666fc8d5efe37da1f21075995b2f9ee24a761155ac719e0d3709f60"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0001.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "6a8f86fe529c17207eca5a123a03f092095aec8cf8bf8a5f22f16d2a917a9421"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0001.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "86c905dfee495a7e34b8a2ff01f1ad67d42c9890370cc19683a81e3c5dc1da32"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETA0002": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0002.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "43d4a552e5e7bad55101de1932c516a2aa559050013873aa185976c0f82239eb"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0002.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "9f35b6c1d0bf1d693152f9ed0a3854a6e2c92ac41eec9756403fa804de2c9a62"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0002.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "4629a4705c054f8900fc0513c28fdf4d3b0ac178ca966bc6e5cb84628950a8ff"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETA0003": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0003.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "01840a51062a36d9ccaa0e23fb7f8d8e84cc710ff358628a263d9b5796a238c7"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0003.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "efe1b42f4ac00e4d283809355202aaf1bc54e9470922d97f7b2ad0afeb619eb7"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0003.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "6571fb26f65d22b2c2ca39f7fac5f138324eba1048a0628528fdbf20107ecf6e"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETA0004": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0004.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "7b139326434b46548b2ef807ebf62fcdf28c554fbdda353fc5023922983d3b1a"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0004.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "80f1bb4351f47941107cf281962cd9358fc6e29259f8a6a8c74b9fe3e67905fd"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0004.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "af4e97e6d5a4233294e38fc0ae40719a0071131835e96122bd42b6bfeaa46703"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETA0005": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0005.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "e80c80632f5fea7d6be916cc2417fe081dada42e97e6a693b5d4295a782f9a9a"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0005.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "3f4597e1f4d7f60ad92b2d73b59188561ae6db1aa96fc4c2a46093ef7e3add91"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0005.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "3f948381f3ddc207e8552eb6cb5697b851e861c2140cac040650f9393bf1ff98"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETA0006": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0006.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "e441bd6c7792da3ec2445a4544bfd824795f84c481956c91313447fbb8ecd1d8"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0006.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "2d4d48f93eebd6799ad66237d44c30ac637c8faa1011c50765d423a5642185f1"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0006.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "d6f649bc9bc44edbc3c55c12321d56b10b840455a627fde41a43a91c8f22de94"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETA0007": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0007.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "8c1cf84f3c8a49c7ea5259050c6961cae69f5cb9a3bf16ba2c253db22649e53f"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0007.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "8b9702f6c3e9c21ea37bde6e0726660b40e7135e68c4542721dc8e666c1a0cc0"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0007.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "5dddd28582848083ab9043283e8671982f4ade2677174abad9b4157b019aba11"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETA0008": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0008.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "06e161649139f29b60df319522f99c10f6fd45ce9b0903d74e8e81fc1eadf0a3"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0008.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "095c355455ed84e29cc26a3649a6dde4722567050f4519e0fce10e8e99b334b4"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0008.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "a7e102286bd3365f2f128041951fbc51f08203d2e6afdeae993102c416ef8017"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETA0009": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0009.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "de8ddafffc4988d495e108de9e0a61f6c2007430c5dd5241740dfbbc9028d5cb"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0009.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "39c83adb3221185afe15c263cf6a50cd9bd4bbe7da08b6b0241ed86c3cbc2f7d"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0009.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "6de39cbb825056dccc70a80a193fc7a87657390eb102f525cefe0dca4634e49d"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETA0010": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0010.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "79bad3a6dcd654e4eaeda582399b58f06374a4bbdf72d52d4831ade889352d72"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0010.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "de202b6e7392156aa5d58753e541c87a84cc84ada14de4679986c898575bd5af"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0010.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "25845745934bcdc5d813d1618f9c6a9f26c4712f9db1b238a44dbe0c19175a4d"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETA0011": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETA0011.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "c56cb8cbd410221ff99b18d2989c2ca9efa9c35b328da267bdce6fc10b56f5f8"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETA0011.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "291b2148f026fd291f1da7e6f4d838965f5789a89c65e40e153334636e2893d7"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETA0011.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "01cd35dd5935a7f477e35571e11e1155ad63fe0fd4cb38817f174d6825daaf3f"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0001": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0001.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "015b1abc0c8e8e6ee29cc0546256f0c44db6ab9de977ffcce42c8cbf9be09571"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0001.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "e7d413edf12667a7e57c2cf3efc1003b154021a0e7173f9f81050ae1a0b6e023"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0001.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "90db8949597fab8e2bb4a5ed8520ebfc30301d626afa38a24bd8dc3ea04fb2f1"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0002": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0002.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "b663adfab4c565ca90f488507cbdb77183b9c5dc5d5330e40db9cfe9e3ff7efd"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0002.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "a6b82b90131d4e33a3221a919c6f83bc26b5ccd632006c563e9def62a4db8d35"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0002.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "520bb060af6b6fd260c5b16ad945c919188be8e14e8ee04c264a73d06967a3f2"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0003": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0003.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "2ecf68e18f66331cea857af3b8bafa3cac240e7f79c3d1bb3900171568684068"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0003.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "fc61d620d64ead57bc4ee305f1ca8b3b2b983eb934d5feaef22028f3b0e6531a"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0003.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "40967b192424e1257cec59c51906a31ff7c698c0ff1fed7369f8d0e2683a7352"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0004": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0004.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "e12fb44aff4a377b64b9b6db5bd624d61354b086a1799533205da12228f5c418"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0004.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "8b4cadf5efc9f0f4e8f5a82c9face995325e1b8d669a2f250941842aa7d4cbe9"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0004.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "aca3f84f9f0f0412bc2ec9355b9795044c6747e3e1ec8d5db2c5f064472d3608"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0005": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0005.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "faf856ec7048b9569a1c43d4adcb4c59db61b30cbc040798044b77e914307487"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0005.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "4fb0c6c4d91db736b2e2c15f7a583de41a3c0a59ccd3a66bbabeffb0f0523f7e"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0005.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "a9b15be8be23a8da2e58785a2fa93b9c6b9eb89baa6cc8d5d2c4d211be2396cb"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0006": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0006.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "a9f68cc94990ba8649ec67dea670c536181d1d6dbb1bec8d215fc8d7ad91382a"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0006.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "78cebb7688b179268a216f982eb5c5ebabe95afec7e8bbf255fe3f6b76cccdd1"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0006.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "4b135e4b52ac6eed6477f2165b5f4202f248afe439b78024558c3d0a9a062313"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0007": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0007.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "e4ed71801360d58f37338f334579e402a777a53196d289bf42f5416ab80ac40d"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0007.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "0766c6ee1e53221236ddc8766051d6c3c7ece66cc105f8d0177bf45873acee9c"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0007.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "49fc61311387206a1b0b7711112b242be02dd0a67e2959aad33d87024e420bd9"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0008": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0008.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "37d8357cebb0245b7007bdf885a55fbb88e416b059c64ba913ae288d37dbbbfc"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0008.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "b67ae44bea353206e2da454ee9093579710db63e5f1354f0c7667ae287d587a2"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0008.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "3bd5fdc0a304b7bcd3d2404b352d50038a62b66d7cdf4840d719c809bce4b57b"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0009": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0009.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "12856805a89a99fbf939b89c4640a0ad7b88b85fcd144890c66bd81319637585"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0009.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "4aa502a6cd798f5d67f1e7e8f3f4f1e2ac2c968e79876d3e7a2460994664e0b2"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0009.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "29fa2b1bca13aaba2b8d81bd8560765a1a907fa6a291cf261b68ebc453cff9ed"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0010": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0010.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "0172534ffb42c55e7c4617947b4ed03d268bd3b759ca749f1db4189ee0836104"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0010.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "702ffcb8d02e8555f82c92caae5c1a461be5e094887f5cd91935f00ef3e1706e"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0010.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "13cfc30c26b407fdce5160dd16426edcaa27eb1f7c7fac476b4f8b30f7e23593"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETB0011": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETB0011.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "72e895862a49a3c5341f749ef360337c8850570aea093002e5d97206def23aa4"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETB0011.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "77efd385923a243b9917d2780d24561f4ebb3e2c16e679fe87c1cf8789eb436e"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETB0011.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "0ea05950c5445ced2276e8523320b5bf8c77a108177ab9a103ccaebfe58694f0"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETC0001": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETC0001.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "772d48de2ff9683a35f6c2764ddbf3c04f1872168fab7058babff0bfca05faae"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETC0001.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "eea396f2a4fa7fab5d3e9cdef5bb90202cbd3f24243ef5887328caecd542dff9"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETC0001.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "93fc8060164595f3facec0d498dbc624bcc02294d2fe016d74467451f57b3a4b"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETC0002": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETC0002.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "a3ea6fc0c1bfbf79e8372d540a212897fc53f4bddd58453515aad197e394eb88"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETC0002.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "f24149583fbd882b2cfcbb066dea4411bb6e37d265dfb0298a5eaf08a204a2cc"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETC0002.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "f8acf8016f97b9db83702253713480a90cc4be5866bc9c08aa3f606597474774"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETC0003": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETC0003.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "735a17c918ea1d634f9311cb18caee8a61e279a851a3e1f8da1c04206fba9de2"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETC0003.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "dc96496d00431cf7c9c682e2a32fe8df7346072e51e2e6f791ac5ec0131da955"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETC0003.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "d10dcb04d5cca8e52609c0705d11969c26d741da8d3bc8cc6c1b1d69ddc49481"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETC0004": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETC0004.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "268773320c7a2814ffce7f5434a19badf124895974243d773ed4a11410f8d4fb"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETC0004.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "4ae1de6c03894edf848f3767bc229b830de3c7fa755877df2da189543bfd0c81"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETC0004.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "82bbbdffb550cc884200800683d61f557bf15988f28de454d621ef660eea54a5"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETC0005": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETC0005.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "8cbbce5b87f20c68c6cbfd5a511778c26e1036f20cdbb24d8a014859ef0b161c"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETC0005.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "1d8496ddd23d14d5f1184dc3382e1c3d022262d5df8b4dfdbfdcd20d5ed0b1b8"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETC0005.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "98e811cba0abc0f2e86e349cb0b7e0cfa61c4f16c3de6038ddb630ac477d6af4"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETC0006": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETC0006.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "5c7b9d763ee2cf200fb14f17185e3608293aea427e531a015a72dbed799b4b56"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETC0006.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "4c58495d57559c02ccda843d1b5b32a84d56c3a4fe6870ab34620410f5127c37"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETC0006.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "946ffe64d6b9913a6d352e2b45cb6a515a71ff9b72ba729f67f937a51b8cf5e2"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETC0007": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETC0007.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "ef532c70be118ca9eb3bd8dd8849c58bf9c7497cc20fdd64687edf6caa8a7051"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETC0007.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "dbbabb84907af46131f1f2834a7c848ebced41866a55e6fd261b88c30abc9838"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETC0007.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "bafda4120d45c9a2795a01c3f14dcb1a4aedd3fe4581527d04e4e4cf190ba783"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETC0008": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETC0008.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "a033e7e860493241488507172a62763a11f70ae86f5f7e1ef315a405fe351b09"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETC0008.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "435a8b08cf3e1bea3864f7f8b0173545e7eb7a285f4eaa7d970ed4f98ac31eca"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETC0008.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "a45a2e31fc9241e40da909ec3a9bd1a1f68420b8234b5f8355958a4acf1ec0dc"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETC0009": {
+      "condition": "wave-only",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETC0009.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "56e31f17b09e585b25733ebe2acef0b3eb9e42d983cbf8ab86260d9664fd5bcc"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETC0009.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "2d367bf3d78fe1f6a5517b9cfcad1ccba8f11aa44afe2da52170cfc3c78725a1"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETC0009.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "96d23ccc557ce0b399f0f121779ff41ae447e9e697bd875bbe441bceb4268d26"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETD0001": {
+      "condition": "quiet",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0001.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "3e794ad19f8e9cb9143afa121a81f6b8d102a2c67dd15608849b006a465f17ab"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0001.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "6cf00d3c88cb513e0f977e36befd28d7355ca1960f5a6ca0c75add36bc0cd12b"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0001.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "2b48f267bc450aab2da490ecd0cfe727fbf413bb1c7af71f6295d3ffbf4a6065"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0002": {
+      "condition": "current-only",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0002.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "e04c6a8023b79e62799f4e63e5bda99ac2ce29b25fb8712d7d0efa400da1e036"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0002.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "5a71ea65e853edf4fc928b9fffa3bd7bed5147cc8708ab2f2d92b59bae9a5d7d"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0002.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "96493a0d5a1b2e6c4bfd7166f524f401274b0edd700d4866156194e0ec11f4b2"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0003": {
+      "condition": "current-only",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0003.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "6263d5442a6e7f449babff718f53cd60a763234a51507aac967061f0513fb47c"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0003.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "afac50853a8cd938190520c2f63e387992faa77547bf60beb95d67c87623b2c0"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0003.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "551fa24c44b450d81a9d7c86f365559ac692cb2d790db6f4c86be9d2f586d2c7"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0004": {
+      "condition": "current-only",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0004.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "53b4bcceb7b4e56a7770037b818c78e3d4e6220a37d4e16578e83e582025eb07"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0004.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "db4063a923ad67e0d2732716967fb2f60c905d82752060d4bd4127ab82cb26e8"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0004.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "95561404036e230ec23e0b435e647f8c2efca024d1f591b8d30392b45e9091cd"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0005": {
+      "condition": "current-only",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0005.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "a4b94c8eb9f72d8e0eaa0ef177ca3d8849619819695628f8a04318350b12fbf8"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0005.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "79f87dd2ff321ebe126a8ab98fcaf7a055de5866742d85ae2c968e6b425f9c6b"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0005.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "36c1a342e083cb6acdb6da2cb5a322b44b3619a4efcd0b522bdb4c738e35b54b"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0006": {
+      "condition": "current-only",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0006.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "d339cad3fe81272ac4243ffd0a13ece1980c1e0dc7316df822233378871fbe26"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0006.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "99995104a94731b63eaf39658bb852062ac94631ffc27f4f7fe22b796b4be82b"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0006.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "d25af40c28de8e9bff4d4a3433adbcc9e5dee18809dd9da6e461b6bd261e24c1"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0007": {
+      "condition": "current-only",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0007.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "628dc70d2b07a474bf6ea7bcffa7ac28e4a36c988c03401ecefb77eded3a873c"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0007.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "a73d82950e6fbff091f87a17220d480b9c3f1563007036a4dd3756824612679c"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0007.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "1e8308c91198ff9fa3def6227f5555ed7c5cecb0a57418aaa95fd75fe885377d"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0008": {
+      "condition": "current-only",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0008.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "59c6e2e9eed365e0b3c36e65a4517c45b9673310267fe107ce176687c37c4fea"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0008.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "7e27ef8bb39ed0314455e49cb0e982cf57250bb51a1b20c311412fe61d730e93"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0008.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "467ea88c8cae4754e8f9089e092c18ca75252fd323d3114be5f132c7557061d6"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0009": {
+      "condition": "current-only",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0009.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "63e6e339a60e73bc0dc2bc6d5ecede7d40e83dae46f7d27c86df5a7017906e44"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0009.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "c16070d205ef245be1b926e1239aa5cec8dff8fc09f04e0da86a974a2b1a5996"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0009.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "1483b8e6fa5f376c8b4bb7c40921a97db703bf972e2401eb934935eddaa333bd"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0010": {
+      "condition": "current-only",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0010.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "34a46829cbeedf47abca10712d495a9e5a4e6dc66637877782c6304b80f0218c"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0010.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "162f6d0477b478733d7053655ce8d82636ce5232da6c7563057e3b8cab86289c"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0010.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "fbf57e7420333bf63738f770f6e2e406a91dfc979f5329fafed342dafd8ab5fc"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0011": {
+      "condition": "current-only",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0011.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "02984b1cfcb80f43b35ab22bbb72d1b3dbcd290e3b67df77e1e86ed27fbe6a7b"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0011.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "c5cdb6d84ee3a99f7efc0723f7782d87aabc3609d2fb143f33b10c1cca8bb7e8"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0011.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "d24afbceedea04f23e9b45db3d0fa641c0dd03a1f070e0b9aad5add67befb096"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETD0012": {
+      "condition": "quiet",
+      "measurements": {
+        "FP": {
+          "bytes": 5068932,
+          "nominal_rows": 76800,
+          "path": "DataShareET/FP/ETD0012.txt",
+          "rows": 76800,
+          "rows_minus_nominal": 0,
+          "sha256": "66f1f5a1b2c6dfc77d4d9acb119feba131528289112f2ffd84ace324291da19a"
+        },
+        "Vec": {
+          "bytes": 3960264,
+          "nominal_rows": 30000,
+          "path": "DataShareET/Vec/ETD0012.txt",
+          "rows": 30000,
+          "rows_minus_nominal": 0,
+          "sha256": "2f63383f26a082a494aa7ac882a45838bb65023d8888fd1a0195b2aa46bb961a"
+        },
+        "WG": {
+          "bytes": 3801501,
+          "nominal_rows": 38400,
+          "path": "DataShareET/WG/ETD0012.txt",
+          "rows": 38397,
+          "rows_minus_nominal": -3,
+          "sha256": "a0c68d5e45516d599bb876c9a66b551d6a6fecc2c812da1fe9285e5f54de8a3e"
+        }
+      },
+      "nominal_capture_s": 300
+    },
+    "ETE0001": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0001.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "2eb4b359168c1eb04dd100383bc4e880be9a350d366009a3581b2ce890e8052b"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0001.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "0c74f8bb15e7b154b88352fefcb160c2cf6082abb1f17801f1936d15c83aaf49"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0001.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "2cb5a9a6e18b236c0bdc2fa1fca8c00344c8b98ebf26bf1a5fdeb0968fcfcfc9"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETE0002": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0002.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "5fcf0778719909b5f6e9fb8fb7a1ccc6f3a25c82f9f89e32f3ceeb9b5acd45c3"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0002.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "c5f407fa47d769f52523b90eab9e48ba5e754a04ee8c1c7997fb5c3c19cc5f49"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0002.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "af3ae4227cf8e16c165936fd5fcd1e32c12a8d8cb8416a3c51403ffb86b2f9ef"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETE0003": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0003.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "59f65ff73a949e003fe69c0cd4122a965d8b449712243489ac3c061294d4fb29"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0003.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "500b614e90b01f6a76703c93692c8b5edd8257754103abcb919bb3c29532ed11"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0003.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "a46bebb75c38c6579e2b5a89a5f8a54365c8949e212ae7f9dafc95b24ef62c5d"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETE0004": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0004.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "7b8408d9af7f30e67cbbee2e374a9660e62e38eea155e0d321d0016a5c7f9ea6"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0004.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "29e2cfeace2838d176b35cc09ec3f25a867bc4c36a3e7a62713526d034f6c9d6"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0004.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "946537f9c089091977abb4fc65e30da3036164e39da107e98d7bad6cccf9f8b2"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETE0005": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0005.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "8d8ef517c5501161bec307d3ea39a97885e3f1d0561ccea02833aec5066c5991"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0005.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "7fa9aef54cfb73a3f8db745b84cbe35e74a89846016469efa13f6569a0a003d0"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0005.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "22720bcea116a0daa1ff7866039fa8e49e72091026a33694005735e03f8d514b"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETE0006": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0006.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "cf5b13a608665fd7d95d466e97a6c9f3e17b45b39acca9c67f4d6a98bf4dddae"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0006.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "f7219f4c2e181d91792c3e6410a4dcc3981d894605a71e960ec516c9efd9b7fc"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0006.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "33b6d63ab0c00643d8ec1666173f0529a71a7787ad6d7f211216dc022e3ea251"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETE0007": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0007.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "48830de2dd9b8e59dc3d565fa3a663bbfedd29720ded8c8a9967de9d52584c75"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0007.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "9ad687f22e9551a54119b7122003e2cc32f1d6fb480893f2b6d59ecfded1db8d"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0007.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "6876795c1d85c83062c4c52491df4f67bdad6c10ddf29052d9b934b8943fa847"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETE0008": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0008.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "4d11fa5afec8419911fa9c99caae9c1e89cfa8988a4b80c799df6cfd5465fad9"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0008.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "2a40ea87d481490186263a362b0e91a7bbb6dc5964f1e450e9dd30bbf5f7ce55"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0008.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "dbf52a02f778dccba23f3ee90723e94f662fad4e562728ef38540d6288bffcc7"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETE0009": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0009.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "09852c24f709640b573a3919d5368d47e1aede4a288cf3702e2458576dc3328e"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0009.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "a6b8a5722d8bb220d5c89e20fdeafdfc16e0e06c05660526cebbef56dd4a0352"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0009.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "fde095b891699a831d31dd0b16e56236355679981a3ad4b84b1fd5fe8e41305f"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETE0010": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0010.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "ecce0c10af94309a9acbe55f8bfc52ecdbf8f73795017eb6101c887a4714aa21"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0010.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "75cbbf79e3e01e79441312a054987ba032991156190c45e6fe3549dacc440856"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0010.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "1bd666ef9a092ea609a97f2692c6e854b600a5d2700867d0228011c76dc84276"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETE0011": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETE0011.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "fd4de3dbffa5084620f0cfc4805d34fd983f0f5a532cd6dc9ea983509d164d6b"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETE0011.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "990f2fa1c7294d6994c8104e8cc903f6762f307960ad8618a6c1593533f409d7"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETE0011.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "eea06af2cbc34da8c9ceca127546423119bc7e613557592892ba2c0365eef083"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0001": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0001.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "aa676d7cb8a3e06bea0a48c4913649233e89a919022030dc7af3a126e9cacddf"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0001.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "995696ad64797907228fac63e625c64e36eb252b1bf35329cdcc001efb4bed11"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0001.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "bc1601a8c472c177976256337205cf3e01aedd7acd830a5ac92b6b4c12d4dc7f"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0002": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0002.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "1e8382f6ec6b40971a55b450017abb8d432b7647a3a50927b339d3cc9fb2f89a"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0002.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "f1b6b2316da693d8de860fb106cfdc2a5dcd3dc2ba7c4c54761ddbf481b055a6"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0002.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "07d541d9d570177a7454d8ce9d7ecf476e136c7af17c54a8b1e5d120e5a6329e"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0003": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0003.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "8d06c78f9c2f510853716409c43ff6c5acf2dd471909938785ef58c2c2f43e08"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0003.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "fe07569c778ae0cda35d7d980d9357b315e4efa78d47aac1d317a8a273732da5"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0003.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "03c0f422851a7d40bcccaff68908c40cc7a9d6641b27e324c4602387f56317a5"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0004": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0004.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "c6ae23ab25c86d11656674bc789c487716980c35adb3600047c4d6e7fdb79b62"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0004.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "4effeea8ce412da12c25012797470bcf09fba3bae7910fdd47143a354ac45256"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0004.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "e3d26ebcd14339e7f8a99994b04db733b7f1079a464484bf00e4e995716372c1"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0005": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0005.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "105c724b467e77cc4c2064dd89e7710068d6bed1d5886619702cef0005cf0e4c"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0005.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "ea9e70b5ddf7a6c5d08774c3afcebd52365614db3dc42885feaf0a1a7fd5c5cd"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0005.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "015e0168df38f9fa1c5a682197f38d6b2945c7794ac16ac576ccd4155d27b7f0"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0006": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0006.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "6aef431eae3d6f85b39352dbd6f5cbd9be89e73e4cd01069fc23ca004a63ecd0"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0006.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "f4402598120bc1e02dc0c96dd4f9dfa6b73033b99d0d0e0d287d9af0dade6a1c"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0006.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "5b35d0ec4d3c1e77605dcd6f4acd9d8c4f8a96b8fc8118f919d25feeca68edfc"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0007": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0007.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "bd5c520a00ddbe234ea3a8a67af8e3b9c810f281ab8488b13e938d128b8db548"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0007.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "6854585cdedbb8385b18b80b572f87c593f1f3a68da32f4994c64079e1d87c47"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0007.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "cc28677ce99b56d6b5ea4e87a8c6ac3d8c63c37e728b44825b1e2c039c0b454f"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0008": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0008.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "7402d9cf39b2ded954c8cd2f4a516de9bd208432277d47d5a63ac30d6920bdcb"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0008.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "2b42f2ac82847d13ce9a4ca213c2df9ce347d97f1d6402ee32c62f9d605b19b0"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0008.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "8130347b1cce9078164d41f77695128bf13e7d02ec59b27fca1b400cf7a63d5b"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0009": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0009.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "c27c914fb11f18fbbf094a9f78b5f99521bb694fc16885d6f553e8cde9dbbab0"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0009.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "a5ebcfdefb7c67426ea1b05e7871a0ff683af8af2ffa79b3eb237707380921d1"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0009.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "63c3fa74a9cf5956dd616ec5d2178feef4ef3252c3f39d1e04453e39692de4a2"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0010": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0010.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "dcd552211a9505a8ad552454e1eab17a29c6604265f71e8858af458a513eb49d"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0010.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "2180f0dab9e353d0cd8a6a367cf563b86e283e00d7362d10acba2445ab7df215"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0010.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "985374df2e31edc2158613a0159cdbdf2072cdc99689e9f08be3db1347eff7db"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETF0011": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETF0011.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "0e3e03b6923cc449722db44a2fbfbc1ceeac57934ad4abde35dfb548ab594b75"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETF0011.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "c41b59e0beb6e879c6c7a876c1853f52a2776286eafef2faa1d3115031590d8f"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETF0011.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "645be38a6ac064d5b06d8a488d5fb083e9093f2e2c207ce1a4d027bf0feb2921"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETG0001": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 2703492,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETG0001.txt",
+          "rows": 40960,
+          "rows_minus_nominal": 20480,
+          "sha256": "bc5a7678ad2846bf42c4a77879a84d1506c2ac04b931c060e952c7c9ee79fc69"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETG0001.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "f35ca15b60d2ca2ea6ed4629b254376ccb17abdcfdd4b949b956367d548c97b4"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETG0001.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "69e56630621c3ec717f6cd438f77ad2aa2c56fa4ba8108a6df3855a64b66e08b"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETG0002": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETG0002.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "a4d65a22d4912a95318b385a77ef4ed50727cb74b1fe49604c4955596d2c5d0b"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETG0002.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "1cf6a1e026631646a50e62db442fa3d5ef663b2236eae65afbb146114ab1ba96"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETG0002.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "5d623229197dfdc46c3cfe8e2b80cafc48ee8694dd5670195842436d0606b0a2"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETG0003": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETG0003.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "116f5909543580be34e01bd94426795cfb6bccc84863d7fe96f533c272d3c4ef"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETG0003.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "5970c95f5915060e96823816ef76aa756c788d9c98e4474718dc8034c68740a9"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETG0003.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "a240a532b4b9e4bf1e330fd5d1a3d22d333c2b7c63e035455daa65280f79fbb7"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETG0004": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETG0004.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "d4e4fe2c8b0b111e1eb8769204f93a0221f6e251a037fbd8d6ae843e26b95a63"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETG0004.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "a5427bd8e08ad45d74a383611edf4cfa912406f56e23f48de9434c1c2d55a82b"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETG0004.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "e17413264709d04754e05f5ee0c1dff3551b4acbf4f970d043cddbe78ed43e1d"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETG0005": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETG0005.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "f8dd420b15973ff4ab61e8374c65303250303e738106f8dc3764bf6d834ca488"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETG0005.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "3e4a128404594fcfce9072c46c17b478dcf3a3f5ac020e994dce82c1a3ed0c3e"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETG0005.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "5984dfc0313e75d4bbb0e488b7db20f686acf6c6267113416b4eb0feb19da64e"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETG0006": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETG0006.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "b4a40bcefd414232377e3e033a2a241efc386ae8f219ef57d4dd5cb1bc795370"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETG0006.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "e26c3e67ecdac8be8b6569fe389f015ec785403b81303a3bb85a1992e0210432"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETG0006.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "92aff0823050f837ef754a2e8e6c1b6862902b1079deca37e29e3fe86eaf5ca2"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETG0007": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETG0007.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "7185e356bb0dfb95a38ef6e2c0d11c29b47d512dbca6c18b9d98798b29ea101b"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETG0007.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "a8cbaade0e34758dd6a1f0d07cf82bb72e711cd77da3758b628385c0716e6114"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETG0007.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "2f097b7c04587b6d7d07653277c4ba1d843442d9a2b7e3bbd27608d6bafcf70b"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETG0008": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETG0008.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "10e2dc15fc7653f7dfade45a86dbef4c5a36887a3c9b4269507543625a17b5b8"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETG0008.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "fd0d29427c8bb2e7bc0e214309f1d94be567955d1380eed9fd4aaf6b0a63f02e"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETG0008.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "6f2f8a04d8ecfc74d15e87508333dde91f4cda4cdeadf72d645ef5846a82b57f"
+        }
+      },
+      "nominal_capture_s": 80
+    },
+    "ETG0009": {
+      "condition": "wave-current",
+      "measurements": {
+        "FP": {
+          "bytes": 1351812,
+          "nominal_rows": 20480,
+          "path": "DataShareET/FP/ETG0009.txt",
+          "rows": 20480,
+          "rows_minus_nominal": 0,
+          "sha256": "3e5269e45884b4fccd10aff86a7281ba8dd5c6ee005d64f8dcdb7216527c975c"
+        },
+        "Vec": {
+          "bytes": 1056264,
+          "nominal_rows": 8000,
+          "path": "DataShareET/Vec/ETG0009.txt",
+          "rows": 8000,
+          "rows_minus_nominal": 0,
+          "sha256": "e43effcb305972a7153b0171145bc38419c1dd51361636396415f9ad30cc9352"
+        },
+        "WG": {
+          "bytes": 1013661,
+          "nominal_rows": 10240,
+          "path": "DataShareET/WG/ETG0009.txt",
+          "rows": 10237,
+          "rows_minus_nominal": -3,
+          "sha256": "223950ac903cd9d2067802e0c06fe032b9b763e1f101c30ecc8ef2ddfc237e2a"
+        }
+      },
+      "nominal_capture_s": 80
+    }
+  },
+  "runs_by_condition": {
+    "current-only": 10,
+    "quiet": 2,
+    "wave-current": 31,
+    "wave-only": 31
+  }
+}

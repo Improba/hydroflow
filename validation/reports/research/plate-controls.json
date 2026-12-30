@@ -1,0 +1,26 @@
+{
+  "scope": "Synthetic linear waves only, no instrument readings",
+  "nominal_edges_m": [
+    0.508,
+    0.464
+  ],
+  "depth_m": 2.0,
+  "wave_numbers_per_m": [
+    0,
+    0.25,
+    1,
+    2,
+    3
+  ],
+  "relative_angles_rad": [
+    0,
+    0.39269908169872414,
+    0.7853981633974483,
+    1.5707963267948966,
+    3.5342917352885173
+  ],
+  "absolute_numerical_tolerance": 1e-12,
+  "max_normalized_quadrature_error": 3.330675967040108e-16,
+  "max_normalized_reversal_difference": 8.673617379884035e-19,
+  "zero_center_nonzero_mean_at_k_2": 0.0002548944919785884
+}

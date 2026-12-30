@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 # Un fichier ne vient que d'un producteur public instruit dans docs/data/sources.md.
 ALLOWED_HOSTS = {"data.geopf.fr"}
-ARCHIVE_HOSTS = {"zenodo.org"}
+ARCHIVE_HOSTS = {"zenodo.org", "datashare.ed.ac.uk"}
 DATASET_FIELDS = ("id", "title", "source", "license", "license_url", "attribution", "retrieved")
 FILE_FIELDS = ("path", "url", "bytes", "sha256")
 CHUNK = 1 << 20
