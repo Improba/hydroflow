@@ -76,3 +76,60 @@ campaign and full study texts. Keep the host running. Poll
 ID until the entries finish. Reopen a terminal report using the same root.
 See [HTTP](../contracts/http.md) and [MCP](../contracts/mcp.md) for access
 and errors. These operations launch local workers only.
+
+## Stage and submit a Slurm batch
+
+Slurm assigns computing resources to jobs. A job array gives each study a
+task number. HydroFlow prepares the array offline. Only the explicit
+`submit` action sends it to the scheduler.
+
+A real cluster trial was **not run**. Use an authorised Linux x86-64
+host with a local Slurm controller and working `sbatch`, `scontrol` and
+`scancel` commands. Check authentication and account permissions,
+site modules, time limits, CPU requests and array limits first. The
+submission host and workers need the same absolute writable batch path
+and executable permissions. HydroFlow does not install site software,
+configure access or transfer inputs between machines.
+
+Place the matching static musl builds of `hydroflow` and
+`hydroflow-runner` together. Use that directory on your command search
+path. See the [batch format](../contracts/slurm-batch.md) and
+[local portability check](../../validation/reports/gates/c1/scheduler/README.md).
+On the local test scheduler, start from the campaign directory created
+above. Keep the batch in place after submitting it.
+
+```sh
+hydroflow campaign slurm prepare "$demo/campaign.json" "$demo/batch"
+hydroflow campaign slurm verify "$demo/batch"
+hydroflow campaign slurm submit "$demo/batch"
+hydroflow campaign slurm status "$demo/batch"
+```
+
+Keep the returned job ID and check each task state. Repeat `status`
+until both entries are `COMPLETED`. Collect promptly, while the
+controller still retains the job records.
+
+```sh
+hydroflow campaign slurm collect "$demo/batch" "$demo/collected"
+```
+
+Look for `verified` on both rows. A scheduler success alone cannot prove
+that the files are complete. Check the reported archive paths and use
+the copied-study replay procedure above. Preserve any valid siblings
+when troubleshooting a failure. A changed input requires a fresh batch.
+Investigate missing output and failed verification before using a result.
+
+For a cancellation exercise, create a separate batch and hold it at
+submission. This keeps the small example from finishing before the
+cancellation request.
+
+```sh
+hydroflow campaign slurm prepare "$demo/campaign.json" "$demo/held"
+hydroflow campaign slurm submit "$demo/held" --hold
+hydroflow campaign slurm cancel "$demo/held"
+hydroflow campaign slurm status "$demo/held"
+```
+
+Check the terminal state for every task. A cancellation request can
+race with completion on a running array. Keep the submission record
+until the scheduler confirms what happened.
