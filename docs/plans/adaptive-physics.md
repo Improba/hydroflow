@@ -2,11 +2,38 @@
 
 | Item | Decision |
 |---|---|
-| Scope | Technical research for Q12 and CAP-6, active alongside D5 under T10 |
+| Scope | Technical research for Q12 and CAP-6, feasibility review pending under T11 |
 | Owner | Science lead, independent verification and V4 review. Coordinator records each decision in the [tracker](etat.md) |
 | Product target | [F-ADP-001](../PRODUCT.md#413-adaptive-accuracy-model), conditional first delivery in D4a. Under consideration |
 | Dependencies | [D1 reference](archive/d1.md#adaptive-physics), [R0 results](../science/precision-adaptable.md), [V11 and V13](decisions.md) |
-| Budget | Two working days per technical trial. Record an inconclusive result at the cap and retain the reference path |
+| Budget | At most two working days per technical trial. Set a smaller decision-specific budget first. Record an inconclusive result at the cap and retain the reference path |
+
+## Feasibility review before the next trial
+
+The next deliverable is a written decision on which requirements can hold
+together. Use the [working method](conventions.md#feasibility-and-cost-before-implementation).
+Read the questions below before following any earlier experimental proposal.
+
+1. For each requested output, list its regime, tolerance, time horizon and
+   the information needed to bound its error. Separate depth and arrival
+   from pressure and phase. Use the [curved-current pair](../science/curved-shear.md)
+   to challenge claims based on coarse moments. Which extra observations
+   or explicit restrictions could distinguish the relevant states?
+2. Specify how one state can exchange mass and momentum across a change
+   of resolution. Identify assumptions needed for stability and a reliable
+   error estimate on both outward and returning waves. State which cases
+   must be refused. Keep the engineer in control of refinement.
+3. Compare predicted end-to-end costs at equal accuracy with the fastest
+   qualified uniform alternative. The [Q12-N median ratio](../science/mixed-results.md)
+   was 5.719 against a limit of 0.90. With that baseline fixed, meeting
+   the limit requires about 6.35 times the measured throughput. Include
+   setup, pressure solves, transfers, diagnostics and output. Distinguish
+   algorithmic cost from implementation differences.
+
+For each output, recommend proceeding in a stated domain, restricting it
+or deferring it. Identify one observation that could reverse the decision.
+Allow small checks of a derivation. Defer a new solver or campaign until
+the review establishes a credible path. Earlier failures and the D6 gate stand.
 
 ## 1. What would count as one model?
 
@@ -645,7 +672,7 @@ Overturning sheets, entrained air and impact loads require separate evidence.
 [D4b](d4b.md) remains a bounded investigation. No general CFD product, hidden
 model switch, automatic approval or safety qualification follows from this work.
 
-The coordinator runs local CI for each PR and obtains independent written V4
+The coordinator [selects local checks by risk](../testing.md#checks-on-every-change) and obtains independent written V4
 review. Follow [shared controls](conventions.md) for engine changes, frozen
 evidence and mandatory failures. Remove only disposable runs and caches after
 archiving commands, inputs, scripts, hashes, counterexamples and decisions.

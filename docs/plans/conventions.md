@@ -171,6 +171,45 @@ Each plan contains, in order, a header with phase, status, date, and sources, th
 
 Link to `docs/PRODUCT.md` or a model sheet by identifier or path. Only plans in this directory use filenames derived from a phase.
 
+### Feasibility and cost before implementation
+
+Under [T11](decisions.md), start each scientific question with one
+decision and one coordinator. Put the reasoning in the existing model
+sheet or plan. Before writing a solver or scheduling a campaign, cover
+the following points.
+
+1. Map the requested outputs, tolerances, operating regimes and cost
+   targets to [product requirements](../PRODUCT.md). Identify incompatible
+   combinations, missing observations and quantities that cannot be
+   inferred from the available state. Separate necessary conditions,
+   proven results and hypotheses.
+2. Check the equations, limiting cases, conservation, stability assumptions
+   and counterexamples. Compare with the simplest adequate alternative.
+   Estimate total work, memory and data movement at matched accuracy.
+   Include pressure recovery, diagnostics, transfers and output costs.
+3. Record whether to proceed, restrict the domain or defer. Explain what
+   evidence could change the decision. For a major choice, compare
+   independent mathematical, physical and HPC software assessments. Ask
+   each specialist only for the unresolved part and preserve disagreement.
+4. If theory leaves a decision open, design the smallest discriminating
+   experiment. State the comparator, stopping rule and expected failure
+   control first. A short numerical cross-check of a derivation is useful
+   when it can reveal an error. Label retrospective checks explicitly.
+   Freeze independent references and thresholds before prospective trials.
+   Expand to a validation campaign only for a viable candidate.
+
+Before starting, record a practical budget in the work item or PR.
+Include agent roles, time and compute limits, checks and a stop condition.
+Distinguish model usage, local execution and hosted CI. Record unknown
+credit usage as unknown. Do not infer it from elapsed time. Respect owner
+limits, avoid new spending and preserve a short handoff at the limit.
+
+Use one context for routine work. Delegate only a separable question or a
+required independent review. Share relevant file paths, revisions and
+specific questions instead of duplicating whole histories. Keep evidence
+in one place and link to it. Mandatory independent reviews, frozen
+thresholds and phase gates still apply.
+
 ### 5.2. Work item structure
 
 A work item is the smallest unit assigned to an agent, with an identifier such as `S0-2`, `R-A1`, `E3`, or `D1-4`.
@@ -186,9 +225,9 @@ A work item is the smallest unit assigned to an agent, with an identifier such a
 | Cleanup | Items to remove beyond standard cleanup |
 | Steps | Numbered sequence |
 
-1. Use one branch (`feat/lot/<identifier>`), one Git worktree, and one PR per item. Run `scripts/ci.sh` locally before pushing. Open a draft PR at the first step, with checkboxes for each step, to claim the item and record progress. Push a commit when each step is complete so another session can resume.
+1. Use one branch (`feat/lot/<identifier>`), one Git worktree and one PR for a coherent decision or deliverable. Check branches, worktrees and open PRs for conflicts. Use the branch to claim the work. Commit locally at useful checkpoints. Open the PR with the first substantive change, or earlier for coordination or handoff. Avoid a separate push just to mark work in progress. Use the [check selection rules](../testing.md#checks-on-every-change).
 2. In the PR description, include the feature identifier or `technical`, defaults used, the evidence command and result, and the cleanup report.
-3. When CI passes, rebase on `main`, rerun `scripts/ci.sh`, and merge once the required written approval is present, for example `gh pr checks <n> --watch` followed by `gh pr merge <n> --squash --delete-branch`. Branch protection and human approval are unnecessary. Engine changes and changes to cases, references, usability tasks, or thresholds under `validation/` require independent reviewer approval in the PR, recording role, model, and reviewed commit. Measurement reports under `validation/reports/` are exempt. With one GitHub identity, approval is a documented practice (V6).
+3. Integrate changes from `main` when needed. Repeat checks affected by the integration. Verify GitHub CI on the current PR head, record any required approval and verify the resulting merge on `main`. Engine changes and changes to cases, references, usability tasks or thresholds under `validation/` require independent reviewer approval in the PR, recording role, model and reviewed commit. Measurement reports under `validation/reports/` are exempt. With one GitHub identity, approval is a documented practice (V6).
 4. Update `docs/PRODUCT.md` in the relevant PR. Move the entry to `in progress` when the first associated work item opens and to `delivered` when evidence is available. Update the [progress tracker](etat.md) in the work item's PR.
 5. Clean up at the end of each work item (section 6). For an abandoned item, close the PR and document why.
 6. Demonstrate that each new check can fail by first running it against deliberately invalid input and observing a failure.
@@ -330,5 +369,5 @@ Record measurements by commit on the reference machine and read them as trends. 
 See the [launch instructions](lancement.md) and [progress tracker](etat.md).
 
 1. Record work state in the plans, [progress tracker](etat.md), PRs, and evidence. Fresh sessions can resume independently.
-2. The tracker line and its PR must agree. No branch or PR means pending. A draft or open PR means in progress. A merged PR means complete. A closed PR with a reason means deferred, with the reason indicating abandonment if applicable.
+2. A branch or open PR means in progress. A merged PR completes only the scope evidenced by that PR. Track outstanding qualification separately. A closed unmerged PR records deferral or abandonment with a reason. Without a branch or PR, an unstarted item is pending.
 3. Resume a stalled draft PR from its branch and checked steps. Skip completed items.

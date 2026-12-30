@@ -1,6 +1,11 @@
 # Launching and resuming work
 
-> Status as of 29 December 2026. This is a practical guide. The plans define the work, its order, and the required evidence. The project owner chooses which agents to launch, which models to use, and how to sequence them. See the [roadmap](README.md) for phase order, the [conventions](conventions.md) for rules, and the [progress tracker](etat.md) for current status.
+> Status as of 30 December 2026. This is a practical guide. The plans define the work, its order, and the required evidence. The project owner chooses which agents to launch, which models to use, and how to sequence them. See the [roadmap](README.md) for phase order, the [conventions](conventions.md) for rules, and the [progress tracker](etat.md) for current status.
+
+Start with the [feasibility and cost rules](conventions.md#feasibility-and-cost-before-implementation).
+Check the last handoff and agree on the decision, budget and stop condition.
+The role table is a list of options. Use one coordinator by default and
+preserve independent verification when required.
 
 ## 1. Choices and requirements
 
@@ -51,7 +56,7 @@ Lead phase <PHASE> in this repository. Proceed independently.
    the phase plan. Read docs/plans/etat.md and inspect open PRs and Git worktrees.
 2. Check the entry conditions. Report any that are missing.
 3. Execute work items in plan order with the agents I specify or the proposed
-   defaults. Run independent items concurrently as specified in the plan.
+   defaults. Parallelise only independent work within the resource budget.
 4. When in doubt, use the default in decisions.md and record it. Leave reserved
    decisions to the project owner.
 5. For each item, produce program-generated evidence, open a PR, clean up, and
