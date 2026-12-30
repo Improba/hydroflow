@@ -86,3 +86,17 @@ The successful capture matches the ordinary estimate capture byte for
 byte. This shows a local validation and estimate path with external
 requests blocked. Cache evidence in this set is limited to the cache-miss
 screen.
+
+## Separate positive IGN cache exercise
+
+The [supplemental result](registered-cache.json) covers a fresh start from terrain
+at `dd0f092`. Chrome 159 applied the Reyran sample extent from two
+[registered tiles](../terrain-cache/README.md), with downloads disabled and
+no downloader on the server search path. All 24 page requests stayed on loopback.
+After the assumed bed was declared, a fresh browser context reopened the saved
+study with identical grid, licence, source digests, edition, datum and bed.
+All 36 five-metre averages matched a separate Pillow reduction of 100 native
+pixels each. This checks data handling only. It does not establish bathymetry
+or hydraulic accuracy. Reproduce through **Start from terrain**, **Get IGN terrain**,
+**Use Reyran sample extent** and **Use verified cache** with the two recorded
+sources available. Apply the grid, save a named study and reopen from Saved studies.
