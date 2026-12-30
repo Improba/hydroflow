@@ -25,8 +25,8 @@ tree tracking and a loopback resolver for Docker network mode `none`.
 Docker caps the container at one CPU and 768 MiB. Slurm's memory request
 is a scheduling reservation in this configuration. Site authentication,
 storage, modules and accounting require site-specific qualification.
-The real cluster trial status is `not run`. The full array, cancellation,
-collection and replay are part of [C1-4](../../../../../docs/plans/c1.md#c1-4-submit-monitor-cancel-collect-and-replay).
+The real cluster trial status is `not run`. See the [verified array, cancellation,
+collection and replay](../dispatch/README.md).
 
 ## Reproduce and update the report
 

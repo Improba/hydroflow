@@ -1,0 +1,1751 @@
+{
+  "build": {
+    "binaries_sha256": {
+      "hydroflow": "bcca7cc8917472cb08c5d7f87fc587698dbb632e41bc0322f1f31a2de032bcbf",
+      "hydroflow-runner": "c50eff568b663dcf6e024fd7d73e682ee143f0172a15c3ac747e693bbc5948fc"
+    },
+    "dynamic_elf_rejected": true,
+    "image": "rust@sha256:4fec02de605563c297c78a31064c8335bc004fa2b0bf406b1b99441da64e2d2d",
+    "lock_sha256": "71e3b9db397efd89bcdbd46893cb5388172bc8c28bc18ddb6d53fb932cdc87a6",
+    "static_elf_verified": true,
+    "target": "x86_64-unknown-linux-musl"
+  },
+  "cleanup": {
+    "container_removed": "b22989f2930db28ba1aa188a2a29a37ac96bd448b4e7fa0b5382acc7386cb887",
+    "image_retained": "sha256:b6030eebaa55c8fb30ecd71e60b1dacb36bc0717ff33735a8074b3f5433398b9",
+    "jobs_cancelled": [],
+    "scratch_removed": true,
+    "volume_removed": "hydroflow-dispatch-9d908311a3ba"
+  },
+  "commit": "90fca0bbe2fe44c87f8fb7cbb97cbfa6c6410181",
+  "docker_version": "29.10.2",
+  "fixture": {
+    "campaign": {
+      "duration_s": 4,
+      "ids": [
+        "variant-1",
+        "variant-2",
+        "variant-3",
+        "variant-4",
+        "variant-5",
+        "variant-6",
+        "variant-7",
+        "variant-8",
+        "variant-9",
+        "variant-10",
+        "variant-11",
+        "variant-12"
+      ],
+      "manning_n": {
+        "base": 0.03,
+        "rougher": 0.04
+      },
+      "sha256": {
+        "base.json": "03285d2394f152d47f9ad4f82e5ce6e4e8c08c4578b7e367ae2428ec203f8b5b",
+        "campaign.json": "7bc056e9e793a168a3629bd1014d33aacd52ea78843c8248ccd779ff76d1fc0a",
+        "rougher.json": "81ae18af9b15169d17b3f0aa891f46de81c54bc9aa6a57d7e6b3d1d70cf446fb"
+      }
+    },
+    "frozen_a03_export_sha256": "739e00f18f79aa83bc1b041d770fd939ccab9a53e157675da7834111907c1aa0",
+    "study_sha256": "085350b9664346f45bf337c532b1815087c3c7262ae6e1bf0562b55b156b45df"
+  },
+  "image": {
+    "base": "debian@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6",
+    "id": "sha256:b6030eebaa55c8fb30ecd71e60b1dacb36bc0717ff33735a8074b3f5433398b9",
+    "recipe_sha256": {
+      "Dockerfile": "ba4040ea93e2634930aa6da8883741b7c8a929bd22d32b2e50a98c53b8b96c4f",
+      "cgroup.conf": "be29e194239410639d49c58e2beb5df71a9472d8883711fdcdfd6c992c4f72cc",
+      "loopback.c": "2842847a5f5f55c3ca93fe8e75011231f99a3a78351e90d1b2cffccd04d3f12d",
+      "probe.sh": "f1dcb371d57c1d5f75c5aa39943a7d7e560f095dea9053e4dace05ba98eafe0c",
+      "slurm.conf": "bcf2984fdc9f65025ce07d2c8702832a8d22020a3708d31292e12d53111392b8",
+      "start.sh": "2d123e3eafba5f381156d700d3172892bb80914c521fd69a9b9538ec0d7b5a1c"
+    },
+    "tag": "hydroflow-slurm:9f9752e087284f043acd3d11ba50697573cb1a30255487e2aedd1c9603ece56f"
+  },
+  "isolation": {
+    "added_capabilities": [],
+    "cpus": 1.0,
+    "memory_bytes": 805306368,
+    "network": "none",
+    "privileged": false
+  },
+  "lot": "dispatch-9d908311a3ba",
+  "mode": "extended",
+  "passed": true,
+  "scheduler": {
+    "array-submission": {
+      "batch_directory": "/trial/batch",
+      "job_id": 2,
+      "job_name": "hydroflow-7237757036831566420cb56bb366d7b6",
+      "payload_sha256": "e04b82c1fa6c8664c1345b37b80fc20591bf3c91649d469cc39b91ee22618ce7",
+      "schema_version": 1,
+      "tasks": [
+        {
+          "id": "variant-1",
+          "index": 0,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-0",
+          "study": "studies/variant-1/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-2",
+          "index": 1,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-1",
+          "study": "studies/variant-2/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-3",
+          "index": 2,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-2",
+          "study": "studies/variant-3/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-4",
+          "index": 3,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-3",
+          "study": "studies/variant-4/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-5",
+          "index": 4,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-4",
+          "study": "studies/variant-5/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-6",
+          "index": 5,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-5",
+          "study": "studies/variant-6/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-7",
+          "index": 6,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-6",
+          "study": "studies/variant-7/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-8",
+          "index": 7,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-7",
+          "study": "studies/variant-8/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-9",
+          "index": 8,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-8",
+          "study": "studies/variant-9/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-10",
+          "index": 9,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-9",
+          "study": "studies/variant-10/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-11",
+          "index": 10,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-10",
+          "study": "studies/variant-11/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-12",
+          "index": 11,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-11",
+          "study": "studies/variant-12/study.resolved.json",
+          "threads": 1
+        }
+      ]
+    },
+    "held-submission": {
+      "batch_directory": "/trial/held",
+      "job_id": 1,
+      "job_name": "hydroflow-537a9d5b74f5eaf78e73ef2b4458063c",
+      "payload_sha256": "6e2cd781e26b53d57f54a0771e9faec9f26653797ad0f631a2fae7ce4d0f96d6",
+      "schema_version": 1,
+      "tasks": [
+        {
+          "id": "variant-1",
+          "index": 0,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+          "run_id": "batch-ffaec3c8ebf8a69a069b348b56bf14eb-0",
+          "study": "studies/variant-1/study.resolved.json",
+          "threads": 1
+        },
+        {
+          "id": "variant-2",
+          "index": 1,
+          "max_runtime_ms": 30000,
+          "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+          "run_id": "batch-ffaec3c8ebf8a69a069b348b56bf14eb-1",
+          "study": "studies/variant-2/study.resolved.json",
+          "threads": 1
+        }
+      ]
+    },
+    "node": "idle hydroflow-node",
+    "version": "slurm-wlm 22.05.8"
+  },
+  "schema_version": 1,
+  "workflow": {
+    "array_wall_time_s": 35.229368061060086,
+    "cancelled": {
+      "collection": {
+        "job_id": 1,
+        "tasks": [
+          {
+            "archive": null,
+            "collection": "cancelled",
+            "error": null,
+            "id": "variant-1",
+            "index": 0,
+            "run_id": "batch-ffaec3c8ebf8a69a069b348b56bf14eb-0",
+            "state": "CANCELLED"
+          },
+          {
+            "archive": null,
+            "collection": "cancelled",
+            "error": null,
+            "id": "variant-2",
+            "index": 1,
+            "run_id": "batch-ffaec3c8ebf8a69a069b348b56bf14eb-1",
+            "state": "CANCELLED"
+          }
+        ]
+      },
+      "confirmation": {
+        "job_id": 1,
+        "tasks": [
+          {
+            "id": "variant-1",
+            "index": 0,
+            "run_id": "batch-ffaec3c8ebf8a69a069b348b56bf14eb-0",
+            "state": "CANCELLED"
+          },
+          {
+            "id": "variant-2",
+            "index": 1,
+            "run_id": "batch-ffaec3c8ebf8a69a069b348b56bf14eb-1",
+            "state": "CANCELLED"
+          }
+        ]
+      },
+      "job_id": 1
+    },
+    "cap_verified": true,
+    "controls": {
+      "changed_archive": {
+        "job_id": 2,
+        "tasks": [
+          {
+            "archive": null,
+            "collection": "invalid",
+            "error": "artefact integrity check failed for events.jsonl",
+            "id": "variant-1",
+            "index": 0,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-0",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-1",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-2",
+            "index": 1,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-1",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-2",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-3",
+            "index": 2,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-2",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-3",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-4",
+            "index": 3,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-3",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-4",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-5",
+            "index": 4,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-4",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-5",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-6",
+            "index": 5,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-5",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-6",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-7",
+            "index": 6,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-6",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-7",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-8",
+            "index": 7,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-7",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-8",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-9",
+            "index": 8,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-8",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-9",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-10",
+            "index": 9,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-9",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-10",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-11",
+            "index": 10,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-10",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-invalid/batch-4f1b6cc258783bd2e0bc602f57c3773f-11",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-12",
+            "index": 11,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-11",
+            "state": "COMPLETED"
+          }
+        ]
+      },
+      "changed_input": {
+        "exit_code": 1,
+        "rejected": true,
+        "scheduler_unchanged": true
+      },
+      "missing_output": {
+        "job_id": 2,
+        "tasks": [
+          {
+            "archive": null,
+            "collection": "missing",
+            "error": "No such file or directory (os error 2)",
+            "id": "variant-1",
+            "index": 0,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-0",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-1",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-2",
+            "index": 1,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-1",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-2",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-3",
+            "index": 2,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-2",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-3",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-4",
+            "index": 3,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-3",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-4",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-5",
+            "index": 4,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-4",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-5",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-6",
+            "index": 5,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-5",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-6",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-7",
+            "index": 6,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-6",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-7",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-8",
+            "index": 7,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-7",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-8",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-9",
+            "index": 8,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-8",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-9",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-10",
+            "index": 9,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-9",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-10",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-11",
+            "index": 10,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-10",
+            "state": "COMPLETED"
+          },
+          {
+            "archive": "/trial/control-missing/batch-4f1b6cc258783bd2e0bc602f57c3773f-11",
+            "collection": "verified",
+            "error": null,
+            "id": "variant-12",
+            "index": 11,
+            "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-11",
+            "state": "COMPLETED"
+          }
+        ]
+      }
+    },
+    "replay": {
+      "field_count": 13,
+      "field_hashes_match": true,
+      "replay_archive_inventory_verified": true,
+      "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+      "run_id": "run-18f5e94c64fb3973-b23-0",
+      "source_archive_inventory_verified": true,
+      "source_run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-0"
+    },
+    "resources": {
+      "cpus_per_task": 1,
+      "max_parallel": 1,
+      "time_limit_minutes": 2
+    },
+    "task_count": 12,
+    "tasks": [
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-0",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "ba3b5888678a31956a361a7d3aa9f8987e884672dac209ea1a61382c0860b7f0",
+            "size_bytes": 15757
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "49358fa5463e7e1df054228d811a4d2474b7651d00172da9da26b28511fc752b",
+            "size_bytes": 24126
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "222b95a49fdcf9bc4f860db2439df03f33370d63aa86e1f227adcbe2b4362fe9",
+            "size_bytes": 13992
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "a2a2d103946bfbe551d5e0abe829a6485a8a01c30c071003ac04eee58d279cac",
+            "size_bytes": 22066
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "4001566a64e4149d50342327fdc4f17356f2a0521f396f4e1af14ced24a8ca27",
+            "size_bytes": 13998
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "408342f3874f85c9575d4d9d6f1df7f82a392807a9fccabde9f178b07f43b19d",
+            "size_bytes": 22030
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-1",
+        "index": 0,
+        "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-0",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:21.971Z",
+          "queued_at": "2026-12-30T03:08:21.906Z",
+          "started_at": "2026-12-30T03:08:21.913Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-1",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "3da8d411065bda443d9d25308875b8c067e85a2768017accb87dced4566fc786",
+            "size_bytes": 15136
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "7abba7ef53865527d30f561296e2785ebfe7295f32ed67c0145ca919a315da8e",
+            "size_bytes": 23189
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "3c269257fc9074842319f41007716489c6afb2a4c7e46fc26e8c1a65c833329b",
+            "size_bytes": 13393
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "5d25796f58b058fb9813efa213a39166c7d63eb363b49cf3ab48d1c415c996dd",
+            "size_bytes": 20993
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "af38e4e8a2abe99b1cbef636bfeefb160eb37120dd5cd469e603ba4c1044c8e8",
+            "size_bytes": 13394
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "f4a01842de0d79c4c24611064454cd42b0b8682356f9efcdfb58c520fd5cf406",
+            "size_bytes": 20970
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-2",
+        "index": 1,
+        "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-1",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:24.955Z",
+          "queued_at": "2026-12-30T03:08:24.890Z",
+          "started_at": "2026-12-30T03:08:24.896Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-2",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "ba3b5888678a31956a361a7d3aa9f8987e884672dac209ea1a61382c0860b7f0",
+            "size_bytes": 15757
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "49358fa5463e7e1df054228d811a4d2474b7651d00172da9da26b28511fc752b",
+            "size_bytes": 24126
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "222b95a49fdcf9bc4f860db2439df03f33370d63aa86e1f227adcbe2b4362fe9",
+            "size_bytes": 13992
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "a2a2d103946bfbe551d5e0abe829a6485a8a01c30c071003ac04eee58d279cac",
+            "size_bytes": 22066
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "4001566a64e4149d50342327fdc4f17356f2a0521f396f4e1af14ced24a8ca27",
+            "size_bytes": 13998
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "408342f3874f85c9575d4d9d6f1df7f82a392807a9fccabde9f178b07f43b19d",
+            "size_bytes": 22030
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-3",
+        "index": 2,
+        "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-2",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:27.939Z",
+          "queued_at": "2026-12-30T03:08:27.884Z",
+          "started_at": "2026-12-30T03:08:27.890Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-3",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "3da8d411065bda443d9d25308875b8c067e85a2768017accb87dced4566fc786",
+            "size_bytes": 15136
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "7abba7ef53865527d30f561296e2785ebfe7295f32ed67c0145ca919a315da8e",
+            "size_bytes": 23189
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "3c269257fc9074842319f41007716489c6afb2a4c7e46fc26e8c1a65c833329b",
+            "size_bytes": 13393
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "5d25796f58b058fb9813efa213a39166c7d63eb363b49cf3ab48d1c415c996dd",
+            "size_bytes": 20993
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "af38e4e8a2abe99b1cbef636bfeefb160eb37120dd5cd469e603ba4c1044c8e8",
+            "size_bytes": 13394
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "f4a01842de0d79c4c24611064454cd42b0b8682356f9efcdfb58c520fd5cf406",
+            "size_bytes": 20970
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-4",
+        "index": 3,
+        "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-3",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:31.026Z",
+          "queued_at": "2026-12-30T03:08:30.952Z",
+          "started_at": "2026-12-30T03:08:30.959Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-4",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "ba3b5888678a31956a361a7d3aa9f8987e884672dac209ea1a61382c0860b7f0",
+            "size_bytes": 15757
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "49358fa5463e7e1df054228d811a4d2474b7651d00172da9da26b28511fc752b",
+            "size_bytes": 24126
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "222b95a49fdcf9bc4f860db2439df03f33370d63aa86e1f227adcbe2b4362fe9",
+            "size_bytes": 13992
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "a2a2d103946bfbe551d5e0abe829a6485a8a01c30c071003ac04eee58d279cac",
+            "size_bytes": 22066
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "4001566a64e4149d50342327fdc4f17356f2a0521f396f4e1af14ced24a8ca27",
+            "size_bytes": 13998
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "408342f3874f85c9575d4d9d6f1df7f82a392807a9fccabde9f178b07f43b19d",
+            "size_bytes": 22030
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-5",
+        "index": 4,
+        "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-4",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:34.025Z",
+          "queued_at": "2026-12-30T03:08:33.910Z",
+          "started_at": "2026-12-30T03:08:33.924Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-5",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "3da8d411065bda443d9d25308875b8c067e85a2768017accb87dced4566fc786",
+            "size_bytes": 15136
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "7abba7ef53865527d30f561296e2785ebfe7295f32ed67c0145ca919a315da8e",
+            "size_bytes": 23189
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "3c269257fc9074842319f41007716489c6afb2a4c7e46fc26e8c1a65c833329b",
+            "size_bytes": 13393
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "5d25796f58b058fb9813efa213a39166c7d63eb363b49cf3ab48d1c415c996dd",
+            "size_bytes": 20993
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "af38e4e8a2abe99b1cbef636bfeefb160eb37120dd5cd469e603ba4c1044c8e8",
+            "size_bytes": 13394
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "f4a01842de0d79c4c24611064454cd42b0b8682356f9efcdfb58c520fd5cf406",
+            "size_bytes": 20970
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-6",
+        "index": 5,
+        "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-5",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:36.969Z",
+          "queued_at": "2026-12-30T03:08:36.890Z",
+          "started_at": "2026-12-30T03:08:36.896Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-6",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "ba3b5888678a31956a361a7d3aa9f8987e884672dac209ea1a61382c0860b7f0",
+            "size_bytes": 15757
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "49358fa5463e7e1df054228d811a4d2474b7651d00172da9da26b28511fc752b",
+            "size_bytes": 24126
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "222b95a49fdcf9bc4f860db2439df03f33370d63aa86e1f227adcbe2b4362fe9",
+            "size_bytes": 13992
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "a2a2d103946bfbe551d5e0abe829a6485a8a01c30c071003ac04eee58d279cac",
+            "size_bytes": 22066
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "4001566a64e4149d50342327fdc4f17356f2a0521f396f4e1af14ced24a8ca27",
+            "size_bytes": 13998
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "408342f3874f85c9575d4d9d6f1df7f82a392807a9fccabde9f178b07f43b19d",
+            "size_bytes": 22030
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-7",
+        "index": 6,
+        "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-6",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:40.005Z",
+          "queued_at": "2026-12-30T03:08:39.920Z",
+          "started_at": "2026-12-30T03:08:39.926Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-7",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "3da8d411065bda443d9d25308875b8c067e85a2768017accb87dced4566fc786",
+            "size_bytes": 15136
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "7abba7ef53865527d30f561296e2785ebfe7295f32ed67c0145ca919a315da8e",
+            "size_bytes": 23189
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "3c269257fc9074842319f41007716489c6afb2a4c7e46fc26e8c1a65c833329b",
+            "size_bytes": 13393
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "5d25796f58b058fb9813efa213a39166c7d63eb363b49cf3ab48d1c415c996dd",
+            "size_bytes": 20993
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "af38e4e8a2abe99b1cbef636bfeefb160eb37120dd5cd469e603ba4c1044c8e8",
+            "size_bytes": 13394
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "f4a01842de0d79c4c24611064454cd42b0b8682356f9efcdfb58c520fd5cf406",
+            "size_bytes": 20970
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-8",
+        "index": 7,
+        "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-7",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:42.982Z",
+          "queued_at": "2026-12-30T03:08:42.921Z",
+          "started_at": "2026-12-30T03:08:42.928Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-8",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "ba3b5888678a31956a361a7d3aa9f8987e884672dac209ea1a61382c0860b7f0",
+            "size_bytes": 15757
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "49358fa5463e7e1df054228d811a4d2474b7651d00172da9da26b28511fc752b",
+            "size_bytes": 24126
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "222b95a49fdcf9bc4f860db2439df03f33370d63aa86e1f227adcbe2b4362fe9",
+            "size_bytes": 13992
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "a2a2d103946bfbe551d5e0abe829a6485a8a01c30c071003ac04eee58d279cac",
+            "size_bytes": 22066
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "4001566a64e4149d50342327fdc4f17356f2a0521f396f4e1af14ced24a8ca27",
+            "size_bytes": 13998
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "408342f3874f85c9575d4d9d6f1df7f82a392807a9fccabde9f178b07f43b19d",
+            "size_bytes": 22030
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-9",
+        "index": 8,
+        "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-8",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:45.995Z",
+          "queued_at": "2026-12-30T03:08:45.906Z",
+          "started_at": "2026-12-30T03:08:45.912Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-9",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "3da8d411065bda443d9d25308875b8c067e85a2768017accb87dced4566fc786",
+            "size_bytes": 15136
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "7abba7ef53865527d30f561296e2785ebfe7295f32ed67c0145ca919a315da8e",
+            "size_bytes": 23189
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "3c269257fc9074842319f41007716489c6afb2a4c7e46fc26e8c1a65c833329b",
+            "size_bytes": 13393
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "5d25796f58b058fb9813efa213a39166c7d63eb363b49cf3ab48d1c415c996dd",
+            "size_bytes": 20993
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "af38e4e8a2abe99b1cbef636bfeefb160eb37120dd5cd469e603ba4c1044c8e8",
+            "size_bytes": 13394
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "f4a01842de0d79c4c24611064454cd42b0b8682356f9efcdfb58c520fd5cf406",
+            "size_bytes": 20970
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-10",
+        "index": 9,
+        "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-9",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:48.985Z",
+          "queued_at": "2026-12-30T03:08:48.874Z",
+          "started_at": "2026-12-30T03:08:48.880Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-10",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "ba3b5888678a31956a361a7d3aa9f8987e884672dac209ea1a61382c0860b7f0",
+            "size_bytes": 15757
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "49358fa5463e7e1df054228d811a4d2474b7651d00172da9da26b28511fc752b",
+            "size_bytes": 24126
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "222b95a49fdcf9bc4f860db2439df03f33370d63aa86e1f227adcbe2b4362fe9",
+            "size_bytes": 13992
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "a2a2d103946bfbe551d5e0abe829a6485a8a01c30c071003ac04eee58d279cac",
+            "size_bytes": 22066
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "4001566a64e4149d50342327fdc4f17356f2a0521f396f4e1af14ced24a8ca27",
+            "size_bytes": 13998
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "408342f3874f85c9575d4d9d6f1df7f82a392807a9fccabde9f178b07f43b19d",
+            "size_bytes": 22030
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-11",
+        "index": 10,
+        "resolved_study_sha256": "4d0eee49d69a8a657e88235c622a53ebd2d3343eb46aa9ef49a0b8b418879fdc",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-10",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:52.103Z",
+          "queued_at": "2026-12-30T03:08:51.976Z",
+          "started_at": "2026-12-30T03:08:51.982Z"
+        }
+      },
+      {
+        "archive": "/trial/collected/batch-4f1b6cc258783bd2e0bc602f57c3773f-11",
+        "archive_inventory_verified": true,
+        "collection": "verified",
+        "error": null,
+        "field_inventory": [
+          {
+            "kind": "field",
+            "path": "fields/depth/c/0/0/0",
+            "sha256": "e43ab74f409835bc979f49bd8e934447d2e2b34389eaaf67d4d79974b55ebc72",
+            "size_bytes": 1620
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/1/0/0",
+            "sha256": "3da8d411065bda443d9d25308875b8c067e85a2768017accb87dced4566fc786",
+            "size_bytes": 15136
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/c/2/0/0",
+            "sha256": "7abba7ef53865527d30f561296e2785ebfe7295f32ed67c0145ca919a315da8e",
+            "size_bytes": 23189
+          },
+          {
+            "kind": "field",
+            "path": "fields/depth/zarr.json",
+            "sha256": "2645c6fa284efe107af0ca4376b52f8a8818d441aeec64220706086f1c7e37bb",
+            "size_bytes": 805
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/1/0/0",
+            "sha256": "3c269257fc9074842319f41007716489c6afb2a4c7e46fc26e8c1a65c833329b",
+            "size_bytes": 13393
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/c/2/0/0",
+            "sha256": "5d25796f58b058fb9813efa213a39166c7d63eb363b49cf3ab48d1c415c996dd",
+            "size_bytes": 20993
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_east/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/0/0/0",
+            "sha256": "b418d29af8e54a21315500a09366e9498468ff2d1e6102033420799d7da6339d",
+            "size_bytes": 64
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/1/0/0",
+            "sha256": "af38e4e8a2abe99b1cbef636bfeefb160eb37120dd5cd469e603ba4c1044c8e8",
+            "size_bytes": 13394
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/c/2/0/0",
+            "sha256": "f4a01842de0d79c4c24611064454cd42b0b8682356f9efcdfb58c520fd5cf406",
+            "size_bytes": 20970
+          },
+          {
+            "kind": "field",
+            "path": "fields/velocity_north/zarr.json",
+            "sha256": "01d9c27be17e99eae92f314aa1664a205794fcfc6c1943e40dec65583a725f65",
+            "size_bytes": 807
+          },
+          {
+            "kind": "field",
+            "path": "fields/zarr.json",
+            "sha256": "8ac483eb55ff9dedce069c86a2d154fcddcd13ea89fc935fe8136b241cbc7d9b",
+            "size_bytes": 685
+          }
+        ],
+        "id": "variant-12",
+        "index": 11,
+        "resolved_study_sha256": "da7cc3a0f41fc05f8bffc21d76de03b3bc66fdf5923a2d4a87b8eea779237109",
+        "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-11",
+        "state": "COMPLETED",
+        "timestamps": {
+          "finished_at": "2026-12-30T03:08:55.175Z",
+          "queued_at": "2026-12-30T03:08:54.997Z",
+          "started_at": "2026-12-30T03:08:55.007Z"
+        }
+      }
+    ],
+    "terminal": {
+      "job_id": 2,
+      "tasks": [
+        {
+          "id": "variant-1",
+          "index": 0,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-0",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-2",
+          "index": 1,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-1",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-3",
+          "index": 2,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-2",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-4",
+          "index": 3,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-3",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-5",
+          "index": 4,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-4",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-6",
+          "index": 5,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-5",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-7",
+          "index": 6,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-6",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-8",
+          "index": 7,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-7",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-9",
+          "index": 8,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-8",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-10",
+          "index": 9,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-9",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-11",
+          "index": 10,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-10",
+          "state": "COMPLETED"
+        },
+        {
+          "id": "variant-12",
+          "index": 11,
+          "run_id": "batch-4f1b6cc258783bd2e0bc602f57c3773f-11",
+          "state": "COMPLETED"
+        }
+      ]
+    },
+    "wall_time_s": 41.78783133102115
+  }
+}
