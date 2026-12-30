@@ -95,3 +95,16 @@ scripts/validate.sh logiciel
 Keep the full logs, manifests, archives, per-frame error locations and
 raw timing records locally. The public receipts give the observed metrics,
 binary digests and raw report digests without local installation paths.
+
+## Clean clone
+
+The [software profile](../../logiciel.md) repeated all 20 controls
+in an isolated installation at the measured revision. It also checked
+archive replay, local Slurm, isolated cleanup and the existing CLI,
+HTTP, MCP and browser workflows. Browser checks here rerun merged
+regressions. They do not qualify Studio usage. The six IGN tiles were
+checked against the registered source hashes. The local `rapide` profile
+passed 24 of 24 ready cases. [Standard](../../standard.json) passed
+29 of 29 ready cases. Two drafts remain outside the verdict.
+The [next experiment](observation-protocol.md) tests whether lossless
+transfers reduce time with all diagnostics retained.
