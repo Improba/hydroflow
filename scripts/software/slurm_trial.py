@@ -275,10 +275,11 @@ def phase_preview(scope, resources, foreign, evidence):
         "scripts/clean.sh", "phase", "--keep-image", REFERENCE_IMAGE, timeout=120, env=env, cwd=scope,
     )
     rows = [line for line in phase.stdout.splitlines()
-            if any(item in line for item in resources + (REFERENCE_IMAGE,))]
+            if any(item in line for item in resources + (REFERENCE_IMAGE, foreign))]
     (evidence / "cleanup-phase.log").write_text("\n".join(rows) + "\n", encoding="utf-8")
-    require(all(any(item in row and row.startswith("Candidat") for row in rows) for item in resources)
-            and foreign not in phase.stdout, "phase cleanup discovery differed from the labelled resources")
+    require(all(any(item in row and row.startswith("Candidat") for row in rows) for item in resources),
+            "phase cleanup missed an owned Docker resource")
+    require(foreign not in phase.stdout, "phase cleanup included the unrelated container")
 
 
 def clean_lot(scope, lot, container, foreign, evidence):
@@ -358,8 +359,11 @@ def run_trial(scope, work, lot, commit, evidence):
                 "unexpected Docker isolation settings")
         summary["isolation"] = {"network": "none", "privileged": False, "added_capabilities": []}
         run_probe(container, work, binaries, study, commit, evidence, summary)
+        # Docker inherits labels from its image. Override the project label
+        # so this live control falls outside both lot and phase ownership.
         foreign = docker(
-            "run", "--detach", "--pull=never", "--network=none", "--entrypoint=/bin/sleep", image, "180",
+            "run", "--detach", "--rm", "--pull=never", "--network=none", "--entrypoint=/bin/sleep",
+            "--label=project=slurm-control", image, "180",
         ).stdout.strip()
         network = docker(
             "network", "create", "--internal", "--label=project=hydroflow", "--label=component=local-slurm",
