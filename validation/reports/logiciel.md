@@ -2,14 +2,14 @@
 
 ## Synthetic CLI and API parity and independent replay
 
-- UTC: 2026-12-30T12:08:41.921269+00:00
+- UTC: 2026-12-30T13:02:01.099168+00:00
 - Machine: Linux-7.0.0-44-generic-x86_64-with-glibc2.39, Python 3.12.3
-- CLI SHA-256: `7f7c8adfe252d4b5b1b7c2a954f967f3e299020c7b5a3d50728ad2e489b8362a`
-- Server SHA-256: `e797c69a29c61ef309672572d88f65ad002c2ea7053f11d40cee456a2e4a24d2`
-- Runner SHA-256: `762613ad659e2e08933f4056ce40c48bb10d0e648d4d24143856697e7f712f92`
-- Source commit: `a06fa634abb9540c1de90fcba3753d9db1984107`
+- CLI SHA-256: `5a76d615838619b48083cc81e887338137c013d5f9e0a76fad18d4141b4090b2`
+- Server SHA-256: `c9ec1a81c46f1f25c6ce01f2e3097d3df795d7c4198c2ff447a69a909437dd2c`
+- Runner SHA-256: `1dc417c857b7974bb6a265d8aa852829948af384fb160226f293fcbd3b5c7af5`
+- Source commit: `4bca71df7cfbae66f420babffa7bd112dba87997`
 - Toolchain: `rustc 1.93.1 (01f6ddf75 2026-02-11)`
-- Engine provenance: `{"commit": "a06fa634abb9540c1de90fcba3753d9db1984107", "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H", "precision": "f64", "threads": 1, "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)", "version": "0.1.0"}`
+- Engine provenance: `{"commit": "4bca71df7cfbae66f420babffa7bd112dba87997", "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H", "precision": "f64", "threads": 1, "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)", "version": "0.1.0"}`
 - Recorded CPU threads: 1
 - Resolved study SHA-256: `5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063`
 - Negative study SHA-256: `9dde5a64fefacc3fce02a00e31ca76004714fc94f4c7cf3c5f3c9866557134e3`
@@ -17,7 +17,7 @@
 - CLI and API comparisons returned zero; elevation +4 m produced differences of 1.0.
 - Deliberately wrong zero comparison failed: `comparison differs: {'max_absolute_difference': 1.0, 'mean_absolute_difference': 1.0, 'name': 'dummy_signal', 'sample_count': 36, 'signed_bias': 1.0, 'unit': '1'}`
 - Copied archive replayed after removing original source and run root; field hashes match.
-- Duration: 0.777 s
+- Duration: 0.571 s
 
 | Field path | Original SHA-256 | Changed SHA-256 |
 |---|---|---|
@@ -37,7 +37,7 @@
 
 ## Hydraulic parity
 
-- MCP binary SHA-256: `1ddbc7f8742e61926accca18735621f96d80c392c2370e1861bab6d584cce2ae`
+- MCP binary SHA-256: `9221cfacbb888214860b5a3425d151e6bbd637f9679ed972533038e1d916106f`
 - The 48 × 48 study repeats the example bed and starts with its east half dry.
 - At 4 s, 96 initially dry cells are wet.
 - Separate run roots and distinct run IDs for all nine executions.
@@ -46,15 +46,15 @@
 
 | Protocol | CPU threads | Run ID | Resolved study SHA-256 |
 |---|---:|---|---|
-| CLI | 1 | `run-18f606bfe8fbc428-30ee57-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| HTTP | 1 | `run-18f606bff26b80a9-30ee1f-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| MCP | 1 | `run-18f606c001f3fd68-30ee27-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
-| CLI | 2 | `run-18f606c0218ef9d1-30ee9b-0` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| HTTP | 2 | `run-18f606c02c1753bf-30ee1f-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| MCP | 2 | `run-18f606c03a209703-30ee27-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
-| CLI | 8 | `run-18f606c05d76281f-30eef2-0` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
-| HTTP | 8 | `run-18f606c067666b89-30ee1f-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
-| MCP | 8 | `run-18f606c077cf6003-30ee27-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| CLI | 1 | `run-18f609a8bfd5cf65-335e96-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| HTTP | 1 | `run-18f609a8c7795f39-335e85-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| MCP | 1 | `run-18f609a8d228e0f1-335e8a-0` | `e61e1ae9c74267a48957301fd4ee52ac8f8885a2f85ce009bea6745770a8d978` |
+| CLI | 2 | `run-18f609a8e9682680-335e9f-0` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| HTTP | 2 | `run-18f609a8f199ab8a-335e85-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| MCP | 2 | `run-18f609a8fbe76fda-335e8a-1` | `53253734c19aa368ad91b12619f73903db5bd97233de057061e622209c7b8159` |
+| CLI | 8 | `run-18f609a914e55219-335eae-0` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| HTTP | 8 | `run-18f609a91d3af16b-335e85-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
+| MCP | 8 | `run-18f609a927ce9c13-335e8a-2` | `36a139c2e7db6f7dc85feed68bdde57e301cceb22443a098736ff612912886a4` |
 
 | Verified output | SHA-256 |
 |---|---|
@@ -141,26 +141,26 @@ Repeated CLI imports, HTTP and MCP produced artefact `db650621e43db96e9d9d7f66ff
 
 ## Study preparation and interchange
 
-Run `run-18f606c379330833-30f25a-0` reproduced study `73dff7543434dd719989a21e5226a3f8f2b302e4e41e82f91e750f8fdf608f96`.
+Run `run-18f609ab4a917b8a-335fcf-0` reproduced study `73dff7543434dd719989a21e5226a3f8f2b302e4e41e82f91e750f8fdf608f96`.
 CLI, HTTP and MCP agreed on the variant digest and estimate. The original stayed byte-identical.
 The 2,304-cell grid produced three frames, nine chunks and 165888 raw bytes plus 3104 metadata bytes.
 
 | Quantity | Low | High | Observed | Within scenarios |
 |---|---:|---:|---:|---|
 | steps | 4 | 16 | 8 | yes |
-| runtime_s | 0.0592399 | 0.13287 | 0.092687 | yes |
-| peak_memory_bytes | 6.57373e+06 | 7.33754e+06 | 8081408 | no |
+| runtime_s | 0.0592399 | 0.13287 | 0.084746 | yes |
+| peak_memory_bytes | 6.57373e+06 | 7.33754e+06 | 8052736 | no |
 | output_bytes | 3284 | 169244 | 9361 | yes |
 
 Runtime covers the blocking CLI invocation. GNU time measures worker peak RSS.
 Coverage is not guaranteed. See the [method](../../docs/contracts/study-estimate.md).
 
-- Interrupted run `run-18f606c37ed5c16d-30f263-0` was marked partial by CLI, HTTP and MCP.
+- Interrupted run `run-18f609ab4fc526c0-335fd3-0` was marked partial by CLI, HTTP and MCP.
 - HTTP delivered all three CLI exports byte for byte. MCP agreed on the CSV reference.
 - Missing and modified chunks each prevented export after a successful download.
 - pandas 3.1.2 read 65 rows. Probe and section checks passed.
 - Zarr Python 3.5.0 and zarrs 0.23.15 matched all 20736 binary64 values, SHA-256 `1f43608d03cf160eae51bbd27e0a38715ca9fec7b14edad28beaf7f88e8edf7e`.
-- Offline replay `run-18f606c401fc10c2-1-0` in `ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09` matched all 13 field hashes.
+- Offline replay `run-18f609abac600317-1-0` in `ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09` matched all 13 field hashes.
 
 ## Campaign parity
 
@@ -171,7 +171,7 @@ Coverage is not guaranteed. See the [method](../../docs/contracts/study-estimate
 - Wall time and allocated thread-seconds match each run manifest. Run intervals respect the cap.
 - Frozen A03 case SHA-256 `3e92dc710d4e8aff4818258f8dbc11d59a60d00f84387ffefde70c4579c2e40e`.
 - Campaign JSON SHA-256 `54f85085301d73bdd5b5bc7d1f647834172c847fab663602734b0b4c9fdf7ae2`.
-- Worker binary SHA-256 `762613ad659e2e08933f4056ce40c48bb10d0e648d4d24143856697e7f712f92`.
+- Worker binary SHA-256 `1dc417c857b7974bb6a265d8aa852829948af384fb160226f293fcbd3b5c7af5`.
 
 | Entry | Source study SHA-256 | Resolved study SHA-256 | Field inventory SHA-256 |
 |---|---|---|---|
@@ -180,18 +180,18 @@ Coverage is not guaranteed. See the [method](../../docs/contracts/study-estimate
 
 | Surface | Entry | Run archive | Wall time (s) | Compute cost (thread-s) |
 |---|---|---|---:|---:|
-| CLI | baseline | `run-18f606c42915aece-30f4a6-1` | 0.064 | 0.128 |
-| CLI | rougher | `run-18f606c432b7db33-30f4a6-2` | 0.053 | 0.106 |
-| HTTP | baseline | `run-18f606c4402411c7-30f490-1` | 0.058 | 0.116 |
-| HTTP | rougher | `run-18f606c44abf07d6-30f490-2` | 0.069 | 0.138 |
-| MCP | baseline | `run-18f606c467f23523-30f49d-1` | 0.070 | 0.140 |
-| MCP | rougher | `run-18f606c471cab5a6-30f49d-2` | 0.072 | 0.144 |
+| CLI | baseline | `run-18f609abc792a734-3360c5-1` | 0.042 | 0.084 |
+| CLI | rougher | `run-18f609abcec7ba28-3360c5-2` | 0.043 | 0.086 |
+| HTTP | baseline | `run-18f609abd906416f-3360ba-1` | 0.043 | 0.086 |
+| HTTP | rougher | `run-18f609abe01e5be9-3360ba-2` | 0.044 | 0.088 |
+| MCP | baseline | `run-18f609abf2a841f2-3360bf-1` | 0.045 | 0.090 |
+| MCP | rougher | `run-18f609abf9bfad5d-3360bf-2` | 0.044 | 0.088 |
 
 ## Local Slurm campaign
 
-- Verified the local workflow on `a06fa634abb9540c1de90fcba3753d9db1984107` in 188.310 s.
+- Verified the local workflow on `4bca71df7cfbae66f420babffa7bd112dba87997` in 137.451 s.
 - Scheduler image `sha256:b6030eebaa55c8fb30ecd71e60b1dacb36bc0717ff33735a8074b3f5433398b9`.
-- Machine report SHA-256 `fd7427a13ebe773ac9192844364a12442d72878b910a987afe1e3358f0f8f5bb`.
+- Machine report SHA-256 `ef76a3b6b6c8bb0d6399e62df6f4d3e934a3e1c623d4138b5bbdb863b5e637e8`.
 - Real cluster trial was not run.
 
 ## Studio example replay
@@ -202,54 +202,54 @@ The MCP replay covers the original of each pair. The browser denied external req
 
 ### Offline bridge
 
-Input preparation 0.000 s. Browser 16.888 s, including a 1197 ms comparison. MCP replay `run-18f60705537d29d2-315d0b-0`.
+Input preparation 0.000 s. Browser 15.216 s, including a 1185 ms comparison. MCP replay `run-18f609d9bd8bb825-3377fa-0`.
 
-**Original**. Studio `run-18f607017f923386-3157d7-0` and CLI `run-18f60704e82c171d-1-0` matched on 187 field files. CLI elapsed 1.001 s.
-Setup 2441 ms, display 535 ms. Archive 1993241 bytes.
+**Original**. Studio `run-18f609d650878edf-3374af-0` and CLI `run-18f609d95a381f0a-1-0` matched on 187 field files. CLI elapsed 0.937 s.
+Setup 2408 ms, display 498 ms. Archive 1993241 bytes.
 Studio met the 60 s execution target.
 
 | Quantity | Low | High | Observed | Within scenarios |
 |---|---:|---:|---:|---|
 | steps | 360 | 1320 | 776 | yes |
-| runtime_s | 0.127743 | 2.35781 | 0.9 | yes |
-| peak_memory_bytes | 6.54608e+06 | 7.08192e+06 | 5353472 | no |
+| runtime_s | 0.127743 | 2.35781 | 0.78 | yes |
+| peak_memory_bytes | 6.54608e+06 | 7.08192e+06 | 5337088 | no |
 | output_bytes | 6749 | 2.11546e+06 | 1752577 | yes |
 
-**Variant**. Studio `run-18f6070363a39a42-3157d7-1` and CLI `run-18f6070522fcf98d-1-0` matched on 187 field files. CLI elapsed 0.927 s.
-Setup 883 ms, display 251 ms. Archive 1816295 bytes.
+**Variant**. Studio `run-18f609d7ea906a24-3374af-1` and CLI `run-18f609d98e4aabba-1-0` matched on 187 field files. CLI elapsed 0.908 s.
+Setup 850 ms, display 197 ms. Archive 1816295 bytes.
 Studio met the 60 s execution target.
 
 | Quantity | Low | High | Observed | Within scenarios |
 |---|---:|---:|---:|---|
 | steps | 360 | 1320 | 730 | yes |
-| runtime_s | 0.127743 | 2.35781 | 0.987 | yes |
-| peak_memory_bytes | 6.54608e+06 | 7.08192e+06 | 5435392 | no |
+| runtime_s | 0.127743 | 2.35781 | 0.759 | yes |
+| peak_memory_bytes | 6.54608e+06 | 7.08192e+06 | 5210112 | no |
 | output_bytes | 6749 | 2.11546e+06 | 1582338 | yes |
 
 ### Fictional gorge release
 
-Input preparation 6.144 s. Browser 157.311 s, including a 3900 ms comparison. MCP replay `run-18f60747d6ff986f-318db4-0`.
+Input preparation 4.187 s. Browser 152.048 s, including a 4189 ms comparison. MCP replay `run-18f60a173a6c8764-33ab12-0`.
 
-**Original**. Studio `run-18f60708933f8f7f-315d60-0` and CLI `run-18f6072be81f415b-318063-0` matched on 97 field files. CLI elapsed 54.251 s.
-Setup 5015 ms, display 2627 ms. Archive 55498179 bytes.
-Studio exceeded the 60 s execution target.
+**Original**. Studio `run-18f609dc166361d1-337a84-0` and CLI `run-18f609fe9a0eef8d-33a700-0` matched on 97 field files. CLI elapsed 54.370 s.
+Setup 3627 ms, display 2470 ms. Archive 55498179 bytes.
+Studio met the 60 s execution target.
 
 | Quantity | Low | High | Observed | Within scenarios |
 |---|---:|---:|---:|---|
 | steps | 14250 | 56940 | 30383 | yes |
-| runtime_s | 50.6288 | 290.382 | 61.761 | yes |
-| peak_memory_bytes | 1.418e+07 | 8.4311e+07 | 100749312 | no |
+| runtime_s | 50.6288 | 290.382 | 57.592 | yes |
+| peak_memory_bytes | 1.418e+07 | 8.4311e+07 | 100847616 | no |
 | output_bytes | 4984 | 1.7862e+08 | 32426960 | yes |
 
-**Variant**. Studio `run-18f6071b37406ae2-315d60-1` and CLI `run-18f60738aaffc5b5-3185ae-0` matched on 97 field files. CLI elapsed 62.617 s.
-Setup 3904 ms, display 2044 ms. Archive 55160833 bytes.
+**Variant**. Studio `run-18f609edb98f8d8e-337a84-1` and CLI `run-18f60a0b5ad881a5-33aa43-0` matched on 97 field files. CLI elapsed 49.048 s.
+Setup 3555 ms, display 2329 ms. Archive 55160833 bytes.
 Studio met the 60 s execution target.
 
 | Quantity | Low | High | Observed | Within scenarios |
 |---|---:|---:|---:|---|
 | steps | 14250 | 56940 | 29956 | yes |
-| runtime_s | 50.6288 | 290.382 | 55.945 | yes |
-| peak_memory_bytes | 1.418e+07 | 8.4311e+07 | 100634624 | no |
+| runtime_s | 50.6288 | 290.382 | 55.787 | yes |
+| peak_memory_bytes | 1.418e+07 | 8.4311e+07 | 100564992 | no |
 | output_bytes | 4984 | 1.7862e+08 | 32096007 | yes |
 
 ## Software profile
@@ -257,12 +257,12 @@ Studio met the 60 s execution target.
 Run `scripts/validate.sh logiciel` with locked dependencies and local Docker.
 The hydraulic runs check software reproducibility. See the [validation matrix](../../docs/science/validation.md) for accuracy.
 
-- Build passed in 2.276 s.
-- Isolated Git cleanup passed in 1.343 s.
-- Docker lot cleanup passed in 0.879 s.
-- Docker phase cleanup passed in 0.892 s.
-- Offline Studio install passed in 2.879 s.
-- Offline browser harness install passed in 0.427 s.
-- Studio build passed in 2.967 s.
-- Studio journeys in Chrome with and without WebGL passed in 144.528 s.
-- Total time including parity was 800.994 s.
+- Build passed in 0.166 s.
+- Isolated Git cleanup passed in 1.479 s.
+- Docker lot cleanup passed in 0.933 s.
+- Docker phase cleanup passed in 0.969 s.
+- Offline Studio install passed in 2.785 s.
+- Offline browser harness install passed in 0.344 s.
+- Studio build passed in 3.364 s.
+- Studio journeys in Chrome with and without WebGL passed in 144.156 s.
+- Total time including parity was 680.840 s.
