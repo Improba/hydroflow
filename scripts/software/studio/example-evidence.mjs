@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { chromium } from 'playwright'
+import { checkWarnings } from './example-warnings.mjs'
 import { button, postResponse } from './compare-fixtures.mjs'
 import { exactish, runPath, sha } from './read-export.mjs'
 import { painted, timeline } from './read-map.mjs'
@@ -240,6 +241,8 @@ async function inspectQuality({ page, capture }, archive, label) {
   const diagnostics = page.getByRole('region', { name: 'Diagnostics', exact: true })
   await diagnostics.getByText('Volume residual', { exact: true }).waitFor()
   await capture(label + '-diagnostics', diagnostics)
+  const shown = diagnostics.getByRole('list', { name: 'Run warning messages' })
+  checkWarnings(manifest.warnings, await shown.getByRole('listitem').allInnerTexts())
   const rawWarnings = diagnostics.getByText('Raw warning messages', { exact: true })
   if (await rawWarnings.count()) await rawWarnings.click()
   const report = {
@@ -390,7 +393,7 @@ async function compare({ page, capture }, expected) {
     const alerts = record.warnings
     await card.getByText(`${alerts.length} recorded ${alerts.length === 1 ? 'warning' : 'warnings'}`,
       { exact: true }).waitFor()
-    assert.equal(await card.getByRole('listitem').count(), alerts.length)
+    checkWarnings(alerts, await card.getByRole('listitem').allInnerTexts())
     const details = card.getByRole('link', { name: `Open run ${side} diagnostics`, exact: true })
     if (alerts.length) {
       assert.equal(await details.getAttribute('href'), `#/run/${run.id}?view=diagnostics`)
