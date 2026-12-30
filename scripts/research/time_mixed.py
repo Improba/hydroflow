@@ -68,7 +68,6 @@ def require(ok, message):
     if not ok:
         raise ValueError(message)
 
-
 def remaining():
     left = DEADLINE - time.time()
     if left <= 0:
@@ -89,16 +88,13 @@ def checkout(pin):
                         "scripts/research", *PROTOCOL_FILES, ":(exclude)scripts/research/time_mixed.py"),
             "verified sources or protocols changed")
 
-
 def regular(path):
     require(path.is_file() and not path.is_symlink(), f"expected regular file {path}")
     return path
 
-
 def digest(path):
     with regular(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
-
 
 def match(path, sha, *, size=None):
     if size is not None:
@@ -107,12 +103,10 @@ def match(path, sha, *, size=None):
     remaining()
     return sha
 
-
 def read_checked(path, sha):
     raw = regular(path).read_bytes()
     require(hashlib.sha256(raw).hexdigest() == sha, f"changed digest for {path}")
     return json.loads(raw)
-
 
 def write(path, data):
     temporary = path.with_suffix(".partial")
@@ -120,7 +114,6 @@ def write(path, data):
         json.dump(data, file, sort_keys=True, indent=2, allow_nan=False)
         file.write("\n")
     temporary.replace(path)
-
 
 def review(path, header, pin_line, digest_line):
     raw = regular(path).read_bytes()
@@ -140,10 +133,8 @@ def probes_pass(probes):
         row["passed"] is True and set(row["gates"]) == GATES and all_true(row["gates"].values())
         for row in probes.values())
 
-
 def ledger_bytes(work):
     return (json.dumps(work, separators=(",", ":"), allow_nan=False) + "\n").encode()
-
 
 def same_work(actual, expected):
     return actual == expected and all(type(value) is int for value in actual.values())
@@ -152,7 +143,8 @@ def same_work(actual, expected):
 def qualification(args):
     folder = args.verification
     approval = review(args.eligibility_review, "Q12-N numerical and signal eligibility approved",
-                      f"verification-pin {VERIFICATION_PIN}", f"verification-sha256 {args.verification_sha256}")
+                      f"verification-pin {VERIFICATION_PIN}",
+                      f"verification-sha256 {args.verification_sha256}")
     proof = read_checked(folder / "verification.json", args.verification_sha256)
     require(proof["pin"] == VERIFICATION_PIN and proof["protocol"] == PROTOCOL
             and proof["deadline"] == DEADLINE and proof["started"] < proof["finished"] < DEADLINE
@@ -194,7 +186,8 @@ def qualification(args):
         payload = folder / trace
         sha = row["sha256"] if space == "mixed" else row["trace_sha256"]
         command_prefix = [str(GNU_TIME), "-q", "-f", GNU_FORMAT, "-o", "METRICS", str(executable), *options]
-        records[space] = dict(build=expected["build"], executable_sha256=match(executable, expected["binary_sha256"]),
+        records[space] = dict(build=expected["build"],
+                              executable_sha256=match(executable, expected["binary_sha256"]),
                               payload=str(payload), payload_sha256=match(payload, sha, size=SIZE), work=work,
                               stdout_sha256=hashlib.sha256(ledger_bytes(work)).hexdigest(),
                               native_face_coefficients=count, command=[*command_prefix, "PAYLOAD"])
@@ -213,7 +206,8 @@ def host(archive, compiler, kernel):
     info = dict((k.strip(), v.strip()) for k, v in
                 (line.split(":", 1) for line in row.splitlines() if ":" in line))
     require("Core(TM) Ultra 7 155H" in info["model name"], "wrong reference CPU")
-    filesystem, = json.loads(command("findmnt", "-nJ", "-o", "SOURCE,FSTYPE,TARGET", "-T", archive))["filesystems"]
+    filesystem, = json.loads(command("findmnt", "-nJ", "-o", "SOURCE,FSTYPE,TARGET",
+                                     "-T", archive))["filesystems"]
     require(filesystem["source"].startswith("/dev/"), "use a local block-device filesystem")
     rustc = command("rustc", "-Vv")
     require(compiler.startswith("rustc 1.93.1 ") and rustc.splitlines()[0] == compiler
@@ -247,7 +241,8 @@ def snapshot(args):
                 output_bytes=SIZE, native_input="Fixed Q12-E joint spacing launch, zero current and shear",
                 reference_sha256={"airy": proof["score"]["reference_sha256"],
                                   "uniform": proof["uniform_reference_sha256"]},
-                clock="perf_counter_ns from GNU time launch through exit after flushed and closed page-cache writes",
+                clock="perf_counter_ns from GNU time launch through exit after "
+                      "flushed and closed page-cache writes",
                 interference="Abstain if time outside child CPU execution exceeds half of any invocation",
                 source_sha256={name: digest(ROOT / name) for name in (*PROTOCOL_FILES,
                                                                       "scripts/research/time_mixed.py")})
@@ -301,7 +296,6 @@ def verify_payload(trace, original, expected, size=SIZE):
         different |= bool(right.read(1))
     sha = digestor.hexdigest()
     return sha, different or sha != expected
-
 
 def file_identity(path):
     info = regular(path).stat()
@@ -368,7 +362,8 @@ def decide(rounds, interference):
     decision = dict(ratios=list(map(float, ratios)), median=float(median), strict_wins=wins)
     if interference:
         return dict(decision, status="abstain", reason="dominant interference", invocations=interference)
-    return dict(decision, status="joint_saving" if median <= Fraction(9, 10) and wins >= 4 else "threshold_missed")
+    return dict(decision, status="joint_saving"
+                                 if median <= Fraction(9, 10) and wins >= 4 else "threshold_missed")
 
 
 def campaign(args):
@@ -444,7 +439,8 @@ def self_check():
         original, output = (Path(directory) / name for name in ("orig", "output"))
         original.write_bytes(b"identical")
         output.write_bytes(b"identical")
-        require(verify_payload(output, original, digest(original), 9)[1] is False, "repeated payload rejected")
+        require(verify_payload(output, original, digest(original), 9)[1] is False,
+                "repeated payload rejected")
         output.write_bytes(b"different")
         require(verify_payload(output, original, digest(original), 9)[1] is True, "changed payload accepted")
     print("Synthetic paired decision and payload checks passed")
@@ -452,7 +448,8 @@ def self_check():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument("--prepare", action="store_true")
     modes.add_argument("--run", action="store_true")
@@ -468,7 +465,8 @@ def main():
         return self_check()
     if not all((args.pin, args.verification, args.eligibility_review, args.archive,
                 re.fullmatch(r"[a-f0-9]{64}", args.verification_sha256 or ""))):
-        parser.error("--pin, --verification, --verification-sha256, --eligibility-review and --archive are required")
+        parser.error("--pin, --verification, --verification-sha256, --eligibility-review "
+                     "and --archive are required")
     if args.run != bool(args.timing_review):
         parser.error("--timing-review is required with --run and disallowed with --prepare")
     for field in ("verification", "eligibility_review", "archive", "timing_review"):
