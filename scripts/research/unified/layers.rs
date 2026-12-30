@@ -40,6 +40,8 @@ pub struct Layers {
     wide_face: Vec<bool>,
     near: Vec<bool>,
     p: Vec<Col>,
+    /// Pressure force on (u, w) at the end of the last step, per unit time.
+    force: Option<(Vec<Col>, Vec<Col>)>,
     solver: Solver,
 }
 
@@ -106,6 +108,7 @@ impl Layers {
                 })
                 .collect(),
             p: vec![[0.0; MAX]; n + 1],
+            force: None,
             solver: Solver::default(),
             h,
             b,
@@ -411,28 +414,58 @@ impl Layers {
         }
         self.solver = s;
     }
-    /// Two-stage, second-order step. Pressure acts implicitly in each stage.
+    fn settle(&self, h: &mut [f64], u: &mut [Col], w: &mut [Col]) {
+        for c in 0..self.n {
+            if h[c] <= DRY {
+                h[c] = h[c].max(0.0);
+                (u[c], w[c]) = ([0.0; MAX], [0.0; MAX]);
+            }
+        }
+    }
+    /// Second-order step: Heun for the balances, trapezoidal rule for the pressure.
+    /// Half of the pressure force is the one that ended the previous step, half is new and
+    /// makes the final state satisfy the constraint on the final depth. Projecting each Heun
+    /// stage and averaging would be first order, because the two stages push with the
+    /// geometry of t + dt and t + 2 dt.
     pub fn step(&mut self, dt: f64) {
         let (h0, u0, w0) = (self.h.clone(), self.u.clone(), self.w.clone());
-        for _ in 0..2 {
-            let (mut h, mut u, mut w) = (self.h.clone(), self.u.clone(), self.w.clone());
-            self.balances(dt, &mut h, &mut u, &mut w);
-            for c in 0..self.n {
-                if h[c] <= DRY {
-                    h[c] = h[c].max(0.0);
-                    (u[c], w[c]) = ([0.0; MAX], [0.0; MAX]);
+        let (mut h, mut u, mut w) = (h0.clone(), u0.clone(), w0.clone());
+        self.balances(dt, &mut h, &mut u, &mut w);
+        self.settle(&mut h, &mut u, &mut w);
+        let (free_u, free_w) = (u.clone(), w.clone());
+        self.project(&h, &mut u, &mut w, dt);
+        (self.h, self.u, self.w) = (h.clone(), u, w);
+        let (mut u, mut w) = (free_u, free_w);
+        self.balances(dt, &mut h, &mut u, &mut w);
+        let old = self.force.take();
+        for c in 0..self.n {
+            h[c] = 0.5 * (h0[c] + h[c]);
+            for l in 0..self.count(c) {
+                u[c][l] = 0.5 * (u0[c][l] + u[c][l]);
+                w[c][l] = 0.5 * (w0[c][l] + w[c][l]);
+                if let Some((fu, fw)) = &old {
+                    u[c][l] += 0.5 * dt * fu[c][l];
+                    w[c][l] += 0.5 * dt * fw[c][l];
                 }
             }
-            self.project(&h, &mut u, &mut w, dt);
-            (self.h, self.u, self.w) = (h, u, w);
         }
+        self.settle(&mut h, &mut u, &mut w);
+        // The first step has no previous force and is fully implicit.
+        let part = if old.is_some() { 0.5 * dt } else { dt };
+        let (mut fu, mut fw) = (u.clone(), w.clone());
+        self.project(&h, &mut u, &mut w, part);
         for c in 0..self.n {
-            self.h[c] = 0.5 * (h0[c] + self.h[c]);
             for l in 0..self.count(c) {
-                self.u[c][l] = 0.5 * (u0[c][l] + self.u[c][l]);
-                self.w[c][l] = 0.5 * (w0[c][l] + self.w[c][l]);
+                fu[c][l] = (u[c][l] - fu[c][l]) / part;
+                fw[c][l] = (w[c][l] - fw[c][l]) / part;
+            }
+            if self.level[c] == 0 {
+                // There w follows from the horizontal motion and is reset at every step.
+                fw[c] = [0.0; MAX];
             }
         }
+        self.force = Some((fu, fw));
+        (self.h, self.u, self.w) = (h, u, w);
     }
 }
 
