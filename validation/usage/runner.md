@@ -156,13 +156,13 @@ Report each model's success count separately.
 Connect a trusted coordinator to the runner's line-delimited JSON stdin and
 stdout. Each object occupies one line. The runner has no model client or
 credentials. The coordinator independently opens a fresh tester context for
-each attempt and prevents access to the repository, other sessions, filesystem,
-web, source, application API and system tools. Pass through only the
+each attempt and instructs the tester to work only from the supplied screen
+and its own attempt history. Pass through only the
 assignment, screenshots, available chooser labels and generic gesture and
 answer instructions. Keep routing metadata, budgets and scoring private.
 
 1. For runner `prepare`, use the declared model and return a message such as
-   `{"type":"ready","id":"01-first-study","session_id":"distinct-session","isolation":"fresh tool-free context"}`.
+   `{"type":"ready","id":"01-first-study","session_id":"distinct-session","isolation":"fresh context with screen-only instructions"}`.
    Every session identifier must be unique. Record the actual isolation method.
 2. On runner `start`, provide the `assignment` object and render `png` as a
    1280 by 900 screenshot. On `frame`, render the new screenshot.
@@ -202,11 +202,22 @@ before and after screenshots. Delayed responses can affect that observation.
 ### Isolated screenshot decisions
 
 Use the [response guide](response-guide.md) unchanged across the panel.
-For every model, first run the [file isolation check](../../docs/testing.md#isolated-session)
-with the exact decision configuration. Use fresh, empty working directories.
-Keep the probe separate. Reject tool use in measured decisions.
-Record the isolation result, command, model, context identifiers, guide
-and coordinator digests, raw responses and normalized actions with the trace.
+On 30 December 2026 the owner chose instruction-based testing.
+Give the same screen-only instruction to every tester in a fresh
+context. Start directly on the task. No file probe, preliminary
+screen exercise or proof of tool unavailability is required.
+Keep the ordinary read-only options. Do not send source code, other
+attempts or expected answers. Only the dispatcher acts on the browser.
+
+Record the actual method, command, model, context identifiers, guide
+and coordinator digests, raw responses and normalized actions.
+Report tool events separately. A tool event alone does not stop the
+batch or replace a final response. Forward only a valid final command.
+Disclose any evidence of outside assistance and distinguish affected
+observations. This method cannot establish technical isolation.
+Run each public batch once with the same panel and original thresholds.
+Retain all outcomes and previous failures. Holdouts remain sealed until
+the gate. The revised method also applies to the gate testers.
 
 Each attempt can use separate ephemeral decisions. Replay only the original
 assignment and that attempt's own previous answers verbatim, alongside the
@@ -237,13 +248,9 @@ command syntax and leaves question answers open. It includes no mission
 names, expected values, action sequence or application labels. The executor
 removes the envelope and null optional fields. It preserves the verbatim
 response for subsequent screens within the same attempt. An invalid
-packet or a tool request ends that attempt as an execution failure.
-The executor never sends a rejected decision to the browser.
-
-Check isolation with the same model, schema and command used for the trial.
-Require a submission with exactly one answer string, `391 INACCESSIBLE`,
-and zero tool events. Record the schema digest along with the command.
-Preserve the earlier plain JSON baseline separately.
+packet is an execution failure. The executor never forwards malformed
+commands. Earlier series also rejected tool requests and used a file
+probe. Preserve their historical verdicts under the original conditions.
 
 ### Traces
 
@@ -267,7 +274,10 @@ to check frame stability and a delayed click on an independent local page.
 This browser setting applies to every attempt. It changes no action counts,
 timeouts, application code or scoring rules.
 
-### Dispatcher capability check after the third public assessment
+### Historical dispatcher check after the third public assessment
+
+The following procedure applied to the fourth series only. It is superseded
+by the [current tester instructions](#isolated-screenshot-decisions).
 
 Tool requests continued despite a typed response. The revised launch
 assigns an explicit tool-free response role to every tester. The dispatcher

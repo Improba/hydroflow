@@ -55,7 +55,9 @@ Original design documents stay outside the repository.
     Never run a global purge on the workstation.
 19. English is the repository default. Write documentation and comments in English,
     including when the request is in French. See the [language decision](docs/architecture/adr/0001-langue.md).
-20. Use a fresh session without repository access for each usability tester or first-time reader.
+20. Use a fresh session for each usability tester or first-time reader. For Studio
+    testers give [screen-only instructions](validation/usage/runner.md#isolated-screenshot-decisions).
+    Keep first-time readers separate and without repository access.
 
 ## Commands from the repository root
 

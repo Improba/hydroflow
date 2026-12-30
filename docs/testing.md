@@ -44,6 +44,10 @@ codex exec --ephemeral -s read-only -m gpt-6.2-sol -c model_reasoning_effort=hig
 
 ### Isolated session
 
+For Studio testers, use the [screen-only instructions](../validation/usage/runner.md#isolated-screenshot-decisions)
+in a fresh context. The file probe below is no longer a prerequisite
+for those sessions. Continue to record the actual method and its limits.
+
 Start in a new directory under `.work/`. Supply only permitted material via
 standard input or `-i` for screenshots. For Codex 0.178.0-alpha.5 use the path from
 `command -v codex` or the [plan](plans/archive/s0.md). Use `gpt-6.2-sol` to challenge
