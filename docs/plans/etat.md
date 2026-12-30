@@ -30,7 +30,7 @@ gates. D4a follows D6. See [the dependency rules](conventions.md).
 |---|---|---|---|---|
 | U1 | Plan the adaptive hierarchy and test what a depth average loses | D1 | complete | [#71](https://github.com/Improba/hydroflow/pull/71) |
 | U1a | Reassess the critical path before specialising the GPU | U1 | complete | [#72](https://github.com/Improba/hydroflow/pull/72) |
-| U2 | Specify closures and freeze decision tests | U1a | pending | |
+| U2 | Specify closures and freeze decision tests | U1a | in progress | `feat/lot/vertical-closure` |
 | U3 | Compare vertical modes and cost before GPU specialisation | U2 | pending | |
 | U4 | Run a shared-state fixed patch and returning wave before D5-4 | U3 | pending | |
 | U5 | Test output estimates and refusals for the D6 review | U4 | pending | |
