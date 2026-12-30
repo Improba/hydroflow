@@ -314,6 +314,34 @@ Q12-C control still requires comparison with a qualifying uniform cubic
 in its own regime. Do not select placements from measured errors or
 assume savings. A new U4 decision needs the full shared-state protocol.
 
+#### Finite region with two transitions
+
+[Q12-P](../science/region-protocol.md) tests the two transitions together before considering a new U4
+trial. Use the same high-band packet and its scorer. This is a two-day
+technical screen. Its only positive outcome would be a reason to run
+the full balance and cost experiment.
+
+1. Verification freezes the two layouts, launch, observations, signal
+   gates and consistency checks before evolving any mixed state. Both
+   probes must be outside the enriched region. Use the original first
+   placement and its mirror about the midpoint of the two new probes.
+2. Science advances a single linear state with a cubic or quintic
+   cumulative discharge on each face. Use [the same work law](../science/wave-junction.md)
+   at both transitions. Run the entire outgoing and returning experiments.
+   Compare the two uniform controls against the Q12-H probe archives and
+   check residuals in independent coordinates. Test the unchanged
+   passage, reflection and pressure requests for both placements.
+3. Reject the layout hypothesis on a reproducible signal miss. Abstain
+   if checks or controls fail. Even if both pass, require a separate
+   preregistration of all U4 structural, budget and economic tests.
+   No physical qualification, U5 or solver change follows directly.
+
+[Both placements miss the return histories](../science/region-results.md)
+at both probes even though every outward signal passes. Keep U4 rejected.
+First assess the accumulated phase error in the lower-degree portions
+against the observed shortfall. No new layout or timing trial follows
+from this result alone.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an

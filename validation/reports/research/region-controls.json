@@ -1,0 +1,89 @@
+{
+  "higher_band": {
+    "controls": "passed",
+    "reference": "eligible",
+    "sources": {
+      "challenge_motion": "8ac5a673552e2087261e353ec741c656b008ffe04c72fd4bb11849dc9307db74",
+      "challenge_reference": "77d7a06f41913ebb61063cbeabc6c70c8259d5fa13a5a1bb3267d0b333cb1f4f",
+      "challenge_scoring": "bfc431e38a1b77e73d4813be1a58ac394a4fab3e720c5687cd952da6fe7ebb72",
+      "check_challenge": "00c7ad7dc821017e40391be42fd5218d0c1499d98a49aa97346688d5a00ea85b",
+      "check_detail": "67f860477e572b7a15eb8141878116a803f18b2531808fd901a50fd5ff09563a",
+      "detail_motion": "80255a2253c2fb48bbf5a7c83855519e805b1ebde6101ac2e9acb45004580704",
+      "detail_reference": "e43ac8124fdc31d49141b89eee805f0a217dd74b56344491fffb906b1856ca70",
+      "detail_scoring": "46d754951a4abe151ca948ec98ba9f68a4b986b9f59835de850b680a07e7c71a",
+      "measure_challenge": "6c1b090d1b1e55d506a27ecf53e5f04e800bba9766b2d21255b8bf9ef2d44600",
+      "measure_detail": "471f2d104fd7a297755586141734f79fd993abe3e651550d860cdca7af188e4a",
+      "patch_reference": "901591a1ff5543f0f9898f078ddd5be94ad32b104d885639b4219a588cbe40b4",
+      "patch_scoring": "04c9a0169f3fbf86a97b1462299f3f8e3dac46be30cf5c7cc03016b18822fc4e",
+      "uniform_packet": "a19e4f5e641b27eb0e3efbec309d4eda256b720020dbccde9ef1333b7c56309c"
+    }
+  },
+  "native": {
+    "negative": {
+      "O_2_8_2_bed": true,
+      "O_2_8_2_continuity": true,
+      "O_2_8_2_pressure": true,
+      "O_2_8_2_profile": true,
+      "O_2_8_7_bed": true,
+      "O_2_8_7_continuity": true,
+      "O_2_8_7_pressure": true,
+      "O_2_8_7_profile": true,
+      "O_3_9_3_bed": true,
+      "O_3_9_3_continuity": true,
+      "O_3_9_3_pressure": true,
+      "O_3_9_3_profile": true,
+      "O_3_9_8_bed": true,
+      "O_3_9_8_continuity": true,
+      "O_3_9_8_pressure": true,
+      "O_3_9_8_profile": true,
+      "W_2_8_2_bed": true,
+      "W_2_8_2_continuity": true,
+      "W_2_8_2_pressure": true,
+      "W_2_8_2_profile": true,
+      "W_2_8_7_bed": true,
+      "W_2_8_7_continuity": true,
+      "W_2_8_7_pressure": true,
+      "W_2_8_7_profile": true,
+      "W_3_9_3_bed": true,
+      "W_3_9_3_continuity": true,
+      "W_3_9_3_pressure": true,
+      "W_3_9_3_profile": true,
+      "W_3_9_8_bed": true,
+      "W_3_9_8_continuity": true,
+      "W_3_9_8_pressure": true,
+      "W_3_9_8_profile": true
+    },
+    "passed": true,
+    "positive": {
+      "O_(2, 8)": true,
+      "O_(3, 9)": true,
+      "O_3": true,
+      "O_5": true,
+      "W_(2, 8)": true,
+      "W_(3, 9)": true,
+      "W_3": true,
+      "W_5": true
+    }
+  },
+  "rejected_blocks": {
+    "Bad native field eta": true,
+    "Bad native field pressure": true,
+    "Bad native field psi": true,
+    "Changed shared endpoint in bed": true,
+    "Discontinuous step sequence": true,
+    "Nonzero wall profile": true,
+    "Open periodic seam": true,
+    "Quintic coefficient on a cubic face": true
+  },
+  "sha256": {
+    "check_region.py": "e4600459b4956f21b0c02b4050f5ccdd39592b2fa9f6ab82ce6114e81d7ee0fa",
+    "detail-controls.json": "80c0fde11de7e8d79b7f87dba322b08ea38f9e0d5f5519d5971b197c380b6bc0",
+    "detail-reference.json": "a3d7d9f9b68d4236d4c50dc11686647d37d3e580a6c8f12c17355f75c4b78d8e",
+    "detail-results.json": "2ee6cb28a131589969e4ca4b83a6b46ff5b2ee341862be7e504d6d5134d01a4d",
+    "region-protocol.md": "ba3d8e4453c2cc8d43cbcce08e4f2347b05aff698f1527d9fe35329248d779da",
+    "region_controls.py": "5ec0e1ca8f661c6028e79ff3e077b2f639753329e034f6677936c69a00072107",
+    "region_observations.py": "0a4228489d8fa1fc4ddc75718c9264aae536c5490b3c7f59dfee30a0be28531c",
+    "region_preflight.py": "e58780644a4ff8522c97b989d765a7a85d247b60bfeffafba60820268b1fa34e"
+  },
+  "status": "passed"
+}
