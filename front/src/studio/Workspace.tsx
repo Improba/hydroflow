@@ -88,6 +88,7 @@ function MapWorkspace({ study, record }: { study: Study; record?: Archive }) {
   const fieldName = output?.name
   const archiveId = record?.manifest.run_id
   const storedDepth = available.some(item => item.name === 'depth')
+  const unknownWetness = (fieldName === 'velocity_east' || fieldName === 'velocity_north') && !storedDepth
   const dryDepth = 'dry_depth' in study.numerics ? study.numerics.dry_depth : 0
   const loadFrame = useCallback(async (signal: AbortSignal) => {
     if (!fieldName || !archiveId) return null
@@ -127,9 +128,14 @@ function MapWorkspace({ study, record }: { study: Study; record?: Archive }) {
       </div>
     </div>
     {record && <RunNotice archive={record} />}
+    {unknownWetness && <div className="run-notice" role="status">
+      <Icon name="limits" />
+      <span>Depth was not saved. Wet and dry cells cannot be distinguished. The map shows terrain only.
+        Select a cell to read its stored velocity.</span>
+    </div>}
     <div className="map-view" role="region" aria-label={`${effectiveMode === 'plan' ? 'Plan' : 'Relief'} terrain viewport`}>
       <Suspense fallback={<Message title="Loading the map…" loading />}>
-        <StudioMap grid={grid} terrain={terrain} field={field} wetMask={mask} mode={mode}
+        <StudioMap grid={grid} terrain={terrain} field={unknownWetness ? null : field} wetMask={mask} mode={mode}
           selectedCell={selected} onSelectCell={setSelected} fieldLabel={fieldLabel} fieldUnits={unit} fieldKind={fieldKind}
           onEffectiveModeChange={setEffectiveMode} />
       </Suspense>
@@ -141,7 +147,7 @@ function MapWorkspace({ study, record }: { study: Study; record?: Archive }) {
     </div>
     <div className="map-status">
       <span>{effectiveMode === 'plan' ? 'Top-down view' : 'Terrain view'} · {study.model === 'swe_2d' ? '2D shallow water' : 'Software test'}</span>
-      <span>{quantity === 'initial' ? 'Prescribed input at 0 s' : output ? 'Calculated field' : 'Terrain input'}</span>
+      <span>{quantity === 'initial' ? 'Prescribed input at 0 s' : unknownWetness ? 'Raw velocity readings only' : output ? 'Calculated field' : 'Terrain input'}</span>
       <span title="Horizontal coordinate reference system">{grid.crs}</span>
     </div>
     <CellReading selected={selected} terrain={terrain} quantity={quantity} field={field} unit={unit} ready={readingReady} />

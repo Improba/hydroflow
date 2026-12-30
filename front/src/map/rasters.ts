@@ -106,7 +106,7 @@ export function terrainRaster(grid: MapGrid, ground: Samples | null, limit = 204
 }
 
 export function fieldRaster(grid: MapGrid, field: Samples | null, wetMask: Uint8Array | null, kind: FieldKind, limit = 2048) {
-  if (!field) return null
+  if (!field || (kind === 'velocity' && !wetMask)) return null
   const { breaks, colours } = { depth: depthBands, velocity: velocityBands, scalar: scalarBands }[kind]
   const palette = colours.map(colour => {
     const rgb = Number.parseInt(colour.slice(1), 16)

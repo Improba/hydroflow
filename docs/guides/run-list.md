@@ -25,7 +25,9 @@ Check the model and status. Synthetic software tests have artificial values.
 For a completed hydraulic run, choose **Water depth**, select a grid cell and
 move the timeline. Each reading comes from a saved frame. Check
 **Diagnostics** for warnings. An interrupted run may have only part of its
-timeline. A run with no published fields can show its record alone.
+timeline. If velocity was saved without depth, the Studio displays terrain
+and allows individual velocity readings. A zero value can mean still water or
+a dry cell. Save depth as well to see the velocity map. A run with no published fields can show its record alone.
 
 **Plan** opens looking down with north at the top. **Relief** shows the
 terrain at its actual vertical scale. Both use the same cell, time and field.
@@ -47,14 +49,15 @@ Use Linux, Node.js 24 and npm. In one terminal start the
 
 ```sh
 cargo build --locked --profile ci --workspace --bins
-target/ci/hydroflow-server --root .work/cli-example/runs --port 0
+npm --prefix front ci --ignore-scripts --no-audit --no-fund
+npm --prefix front run build
+target/ci/hydroflow-server --root .work/cli-example/runs --port 0 --studio-dir front/dist
 ```
 
 In a second terminal replace the example port with the port printed by
 the server. Both commands start at the repository root.
 
 ```sh
-npm --prefix front ci --ignore-scripts --no-audit --no-fund
 HYDROFLOW_API_ORIGIN=http://127.0.0.1:49152 npm --prefix front run dev
 ```
 

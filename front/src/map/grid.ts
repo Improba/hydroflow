@@ -46,6 +46,7 @@ export function cellAtLocalPoint(grid: MapGrid, x: number, y: number): MapCell |
 
 export function sampleState(value: number | undefined, wet: number | undefined, kind: FieldKind) {
   if (value === undefined || !Number.isFinite(value) || (kind === 'depth' && value < 0)) return 'missing'
+  if (kind === 'velocity' && wet === undefined) return 'unknown'
   if (wet === 0 || (wet === undefined && kind === 'depth' && value === 0)) return 'dry'
   return 'wet'
 }

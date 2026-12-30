@@ -23,6 +23,8 @@ test('north-first cell centres use the exact projected origin and rectangular ce
 test('the north-first map palette keeps dry, missing, wet zero velocity and signed signals distinct', () => {
   const velocities = Float64Array.of(0, 0, NaN, -2, 2, 0)
   const counts = Uint8Array.of(0, 1, 1, 1, 1, 1)
+  assert.equal(fieldRaster(grid, velocities, null, 'velocity'), null)
+  assert.equal(sampleState(0, undefined, 'velocity'), 'unknown')
   const image = fieldRaster(grid, velocities, counts, 'velocity')
   assert.ok(image)
   const rgba = (index: number) => Array.from(image.pixels.slice(index * 4, index * 4 + 4))
