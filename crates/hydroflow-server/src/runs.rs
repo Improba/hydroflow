@@ -2,14 +2,14 @@ use crate::{ApiError, Service, exports, streams};
 use axum::{
     Json,
     body::Bytes,
-    extract::{Path, State},
+    extract::{Path, RawQuery, State},
     http::StatusCode,
     response::{IntoResponse, Response},
     routing::{MethodFilter, MethodRouter, on},
 };
 use hydroflow_app::{
-    Error, LaunchPolicy,
-    operations::{Operation, list_response},
+    Error, LaunchPolicy, Target,
+    operations::{Operation, launch_on, list_response},
 };
 use hydroflow_model::manifest::{RunId, Sha256};
 use serde_json::json;
@@ -24,6 +24,7 @@ pub fn method(op: Operation) -> MethodFilter {
 
 pub fn route(op: Operation) -> MethodRouter<Service> {
     match op {
+        Operation::Launch => on(method(op), launch),
         Operation::Events => on(method(op), events),
         Operation::Field => on(method(op), field),
         Operation::DownloadExport => on(method(op), exports::download),
@@ -56,6 +57,25 @@ pub fn route(op: Operation) -> MethodRouter<Service> {
             },
         ),
     }
+}
+
+async fn launch(
+    State(service): State<Service>,
+    RawQuery(query): RawQuery,
+    body: Bytes,
+) -> Result<Response, ApiError> {
+    let target = match query.as_deref() {
+        None | Some("" | "target=cpu") => Target::Cpu,
+        Some("target=cuda") => Target::Cuda,
+        _ => {
+            return Err(Error::invalid("use one query parameter: target=cpu or target=cuda").into());
+        }
+    };
+    let launched = tokio::task::spawn_blocking(move || {
+        launch_on(&service.app, &body, LaunchPolicy::Fresh, target)
+    })
+    .await??;
+    Ok((success_status(Operation::Launch), Json(launched)).into_response())
 }
 
 pub async fn invoke(service: Service, op: Operation, bytes: Vec<u8>) -> Result<Response, ApiError> {
