@@ -20,11 +20,12 @@ export default function App() {
 
   const page = route.page
   const routeId = 'id' in route ? route.id : ''
+  const routeView = page === 'run' ? route.view : undefined
   useEffect(() => {
     const title = page === 'runs' ? 'Local runs' : page === 'home' ? 'Studies' : page === 'compare' ? 'Compare variants' : 'Studio'
     document.title = `${title} | HydroFlow`
   }, [page])
-  useEffect(() => { window.scrollTo(0, 0) }, [page, routeId])
+  useEffect(() => { window.scrollTo(0, 0) }, [page, routeId, routeView])
 
   return <>
     <a className="skip-link" href="#main" onClick={event => {
@@ -49,6 +50,6 @@ export default function App() {
       page === 'compare' ? <Suspense fallback={<main id="main" data-catalogue={screenFeatures.compare}><Message title="Opening comparison…" loading /></main>}>
         <Comparison key={route.left} initialLeft={route.left} />
       </Suspense> :
-      <Workspace key={`${page}/${routeId}`} source={{ kind: page, id: routeId }} />}
+      <Workspace key={`${page}/${routeId}/${routeView ?? ''}`} source={{ kind: page, id: routeId, view: routeView }} />}
   </>
 }

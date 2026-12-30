@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../studio/Icon.tsx'
+import { BridgeInput, ReyranAssumptions } from '../studio/ExampleInputs.tsx'
 import { ApiError, errorMessage } from '../studio/api.ts'
 import type { Study } from '../studio/api.ts'
+import { reyranBed } from '../studio/example-studies.ts'
 import { RunMonitor, useRunMonitor } from './RunMonitor.tsx'
 import { checkRun, isActiveRun, launchRun } from './run-api.ts'
 import type { CheckedRun, LaunchedRun, RunEstimate } from './run-api.ts'
@@ -67,9 +69,9 @@ function ModelScope({ study }: { study: Study }) {
     {study.model === 'swe_2d' ? <>
       <p className="editor-note">Depth-averaged 2D shallow water over a fixed bed. For research studies only.
         The model has limited evidence for transient flow and cannot predict flooding.</p>
-      <p className="editor-note">{bed?.kind === 'assumption' ? <><strong>Assumed bed.</strong> {bed.description}</> :
+      {!reyranBed(study) && <p className="editor-note">{bed?.kind === 'assumption' ? <><strong>Assumed bed.</strong> {bed.description}</> :
         bed?.kind === 'bathymetry' ? <><strong>Declared bathymetry.</strong> {bed.source}</> :
-          'No bed declaration is stored. Verify that the terrain represents the bed before interpreting a run.'}</p>
+          'No bed declaration is stored. Verify that the terrain represents the bed before interpreting a run.'}</p>}
     </> : <p className="editor-note">Synthetic software test. Its fields carry no hydraulic meaning.</p>}
   </section>
 }
@@ -79,8 +81,8 @@ function Checks({ check }: { check: Check | undefined }) {
   return <>
     {check?.kind === 'validating' && <p className="editor-note" role="status">Validating study inputs…</p>}
     {digest && <div className="run-validation">
-      <p className="run-validation-status" role="status"><Icon name="check" /> Study validated</p>
-      <p className="run-identifier"><span>Validated study SHA-256</span> <code>{digest}</code></p>
+      <p className="run-validation-status" role="status"><Icon name="check" /> Input checks passed</p>
+      <p className="run-identifier"><span>Checked input SHA-256</span> <code>{digest}</code></p>
     </div>}
     {check?.kind === 'estimating' && <p className="editor-note" role="status">Estimating the validated study…</p>}
     {check?.kind === 'error' && <div className="run-summary" role="alert">
@@ -164,6 +166,8 @@ export function RunEditor({ study, locked, setLocked }: EditorProps) {
   }
 
   return <div className="run-editor">
+    <BridgeInput study={study} />
+    <ReyranAssumptions study={study} />
     <ModelScope study={study} />
     {run && <RunMonitor key={run.run_id} runId={run.run_id} model={run.model} monitor={monitor} />}
     <section className="editor-group run-checks" aria-label="Pre-run checks">

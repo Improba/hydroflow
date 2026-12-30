@@ -115,7 +115,8 @@ if [[ "$profile" == logiciel ]]; then
     [[ -z "$case_id" ]] || fail "the software profile does not accept --case"
     if (( list )); then
         printf '%s\n' cleanup-git cleanup-docker-lot cleanup-docker-phase cli-http-parity archive-replay \
-            hydraulic-parity model-discovery studio-browser slurm-workflow campaign-parity study-interchange
+            hydraulic-parity model-discovery studio-browser slurm-workflow campaign-parity study-interchange \
+            bridge-replay gorge-replay
         exit 0
     fi
     exec python3 -B scripts/software/profile.py

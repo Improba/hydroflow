@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { hydraulicSegmentSpan, readBoundary, readSignal, signalDraft, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
+import { boundaryType, boundaryTypes, hydraulicSegmentSpan, readBoundary, readSignal, signalDraft, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
 import type { BoundaryCondition, Segment } from './prepare/conditions-model.ts'
 import type { Study } from './studio/api.ts'
 
@@ -9,6 +9,21 @@ function lake(): Study {
   const file = new URL('../../crates/hydroflow-model/examples/hydraulic.json', import.meta.url)
   return JSON.parse(readFileSync(file, 'utf8')) as Study
 }
+
+test('boundary labels cover diagnostic, string-valued and structured conditions', () => {
+  const cases: [BoundaryCondition, string][] = [
+    [{ kind: 'wall' }, 'Mirror wall'],
+    [{ kind: 'open' }, 'Open'],
+    [{ kind: 'hydraulic', value: 'wall' }, 'Mirror wall'],
+    [{ kind: 'hydraulic', value: 'outflow' }, 'Free outflow'],
+    [{ kind: 'hydraulic', value: { level: { stage_m: { constant: 2 } } } }, 'Prescribed level'],
+    [{ kind: 'hydraulic', value: { discharge: { inflow_m2_s: { constant: 0.9 } } } }, 'Prescribed inflow'],
+    [{ kind: 'hydraulic', value: { supercritical_inflow: { depth_m: { constant: 1 }, inflow_m2_s: { constant: 4 } } } },
+      'Supercritical inflow'],
+    [{ kind: 'hydraulic', value: { periodic: { bed_offset_m: 0 } } }, 'Periodic'],
+  ]
+  for (const [condition, label] of cases) assert.equal(boundaryTypes[boundaryType(condition)], label)
+})
 
 test('a pasted reduced hydrograph changes only the incoming flow', () => {
   const study = lake()

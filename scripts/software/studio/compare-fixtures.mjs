@@ -153,7 +153,7 @@ export async function copyAndRun(env, page, capture, fixtures) {
   assert.deepEqual((await (await env.local(studies + '/' + variantId)).json()).study, expected)
   await button(page, 'Check & run').click()
   await button(page, 'Validate and estimate').click()
-  await page.getByText('Study validated', { exact: true }).waitFor()
+  await page.getByText('Input checks passed', { exact: true }).waitFor()
   const launched = postResponse(page, '/api/v1/studio/launch')
   await button(page, 'Start local run').click()
   const response = await launched

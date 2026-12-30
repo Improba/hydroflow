@@ -4,13 +4,15 @@ import { modelLabels } from '../runs.ts'
 import { Contours } from './Contours.tsx'
 import { Icon } from './Icon.tsx'
 import type { IconName } from './Icon.tsx'
-import { ApiError, example, examples, savedStudies, saveStudy, errorMessage } from './api.ts'
+import { ApiError, examples, savedStudies, saveStudy, errorMessage } from './api.ts'
 import type { Example } from './api.ts'
+import { bridgeExample, openExample, readReyranFile } from './example-studies.ts'
 import { routeHref, screenFeatures } from './screens.ts'
 import { Dialog, Message } from './ui.tsx'
 import { useResource } from './useResource.ts'
 
 const exampleArt: Record<string, { title: string; icon: IconName; variant: 'valley' | 'channel' }> = {
+  [bridgeExample.id]: { title: bridgeExample.name, icon: 'wave', variant: 'channel' },
   'fictional-wave': { title: 'Fictional dam-break wave', icon: 'wave', variant: 'valley' },
   'lake-at-rest': { title: 'Lake at rest', icon: 'droplet', variant: 'channel' },
   'dummy-signal': { title: 'Synthetic grid', icon: 'grid', variant: 'channel' },
@@ -55,7 +57,7 @@ function NewStudy({ items, close }: { items: Example[]; close: () => void }) {
     setBusy(true)
     setProblem('')
     try {
-      const template = await example(selected)
+      const template = await openExample(selected)
       const saved = await saveStudy(JSON.stringify({ ...template, name }))
       window.location.hash = routeHref('study', saved.id)
     } catch (error) {
@@ -88,30 +90,39 @@ export function Home() {
   const saved = useResource(savedStudies)
   const [dialog, setDialog] = useState(false)
   const [importing, setImporting] = useState(false)
-  const [importProblem, setImportProblem] = useState<{ file: string; message: string; action?: string } | null>(null)
+  const [importProblem, setImportProblem] = useState<{
+    file: string; message: string; action?: string; preparedReyran: boolean
+  } | null>(null)
   const picker = useRef<HTMLInputElement>(null)
+  const reyranPicker = useRef<HTMLInputElement>(null)
   const items = exampleList.resource.kind === 'ready'
-    ? [...exampleList.resource.value].sort((a, b) => exampleOrder.indexOf(a.id) - exampleOrder.indexOf(b.id))
-    : []
+    ? [bridgeExample, ...exampleList.resource.value.filter(item => item.id !== bridgeExample.id)
+      .sort((a, b) => exampleOrder.indexOf(a.id) - exampleOrder.indexOf(b.id))]
+    : [bridgeExample]
 
-  async function openFile(event: ChangeEvent<HTMLInputElement>) {
+  async function openFile(event: ChangeEvent<HTMLInputElement>, preparedReyran = false) {
     const file = event.currentTarget.files?.[0]
     event.currentTarget.value = ''
     if (!file) return
     setImporting(true)
     setImportProblem(null)
     try {
-      const saved = await saveStudy(await file.text())
+      const source = preparedReyran ? await readReyranFile(file) : await file.text()
+      const saved = await saveStudy(source)
       window.location.hash = routeHref('study', saved.id)
     } catch (error) {
       const action = error instanceof ApiError && error.status === 400
         ? 'Check that the file is a HydroFlow study JSON. Correct the reported issue or choose another file.'
         : undefined
-      setImportProblem({ file: file.name, message: errorMessage(error), action })
+      setImportProblem({ file: file.name, message: errorMessage(error), action, preparedReyran })
     } finally {
       setImporting(false)
     }
   }
+  const importError = importProblem && <div role="alert" className="import-error">
+    <p className="inline-error"><strong>Could not open {importProblem.file}.</strong> {importProblem.message}</p>
+    {importProblem.action && <p>{importProblem.action}</p>}
+  </div>
 
   return (
     <main id="main" className="wide-frame home" data-catalogue={screenFeatures.home}>
@@ -120,7 +131,7 @@ export function Home() {
           <h1 id="home-title">Hydraulic studies</h1>
           <p>Open a local study, explore an example, or inspect a recorded 2D run.</p>
           <div className="hero-actions">
-            <button type="button" className="button primary" onClick={() => setDialog(true)} disabled={!items.length}>
+            <button type="button" className="button primary" onClick={() => setDialog(true)}>
               <Icon name="plus" /> New study
             </button>
             <button type="button" className="button" disabled={importing} onClick={() => picker.current?.click()}>
@@ -129,12 +140,9 @@ export function Home() {
             <button type="button" className="button" onClick={() => { window.location.hash = '#/terrain' }}>
               <Icon name="map" /> Start from terrain
             </button>
-            <input ref={picker} type="file" accept=".json,application/json" hidden onChange={openFile} />
+            <input ref={picker} type="file" accept=".json,application/json" hidden onChange={event => void openFile(event)} />
           </div>
-          {importProblem && <div role="alert" className="import-error">
-            <p className="inline-error"><strong>Could not open {importProblem.file}.</strong> {importProblem.message}</p>
-            {importProblem.action && <p>{importProblem.action}</p>}
-          </div>}
+          {!importProblem?.preparedReyran && importError}
         </div>
         <div className="hero-map"><Contours /></div>
       </section>
@@ -148,8 +156,19 @@ export function Home() {
         {exampleList.resource.kind === 'error' && <Message title="Could not load examples" error>
           <p>{exampleList.resource.message}</p><button className="button" onClick={exampleList.refresh}>Retry</button>
         </Message>}
-        {exampleList.resource.kind === 'ready' && !items.length && <Message title="No examples are available" />}
-        {items.length > 0 && <div className="example-grid">{items.map(item => <ExampleCard key={item.id} item={item} />)}</div>}
+        <div className="example-grid">{items.map(item => <ExampleCard key={item.id} item={item} />)}</div>
+        <article className="surface reyran-example" aria-labelledby="reyran-example-title">
+          <div>
+            <h3 id="reyran-example-title">Fictional Reyran gorge exercise</h3>
+            <p>A fictional release over present-day terrain. Open a prepared Reyran study JSON from your computer.</p>
+          </div>
+          <button type="button" className="button" disabled={importing} onClick={() => reyranPicker.current?.click()}>
+            <Icon name="folder" /> Open prepared Reyran study
+          </button>
+          <input ref={reyranPicker} type="file" accept=".json,application/json" hidden
+            data-testid="reyran-study-file" onChange={event => void openFile(event, true)} />
+          {importProblem?.preparedReyran && importError}
+        </article>
       </section>
 
       <section className="home-section" aria-labelledby="saved-heading">

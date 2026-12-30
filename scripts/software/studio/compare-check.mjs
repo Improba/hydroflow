@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import {
   archivedField, button, cli, copyAndRun, makeComparisonFixtures, openComparison, probes, selectRuns,
 } from './compare-fixtures.mjs'
+import { inspectComparisonPeak } from './example-readings.mjs'
 import { checkExports } from './compare-exports.mjs'
 import { checkAdditionalStates } from './compare-states.mjs'
 import { checkSharedFrames, clickMapCell, mapPane, probePanel, probePicker, timeline } from './compare-maps.mjs'
@@ -187,9 +188,9 @@ async function checkPeakDifference(page, left, right, capture) {
   const depthPeak = page.locator('.comparison-peak-delta').filter({ has: output })
   await depthPeak.getByText('Lower in B', { exact: true }).waitFor()
   for (const [i, side] of ['a', 'b'].entries()) {
-    const recorded = page.locator(`[data-side="${side}"]`).getByTestId('comparison-recorded-peak-depth')
+    const reading = page.locator(`[data-side="${side}"]`)
     const { value, elapsed } = peaks[i]
-    assert.equal(await recorded.innerText(), `${value} m at ${elapsed} s`)
+    await inspectComparisonPeak(reading, value, elapsed)
   }
   await timeline(page).press('End')
   await diffPlot(page).locator(`.chart-selected[data-frame="${left.frame_count - 1}"]`).waitFor()

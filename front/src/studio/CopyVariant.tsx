@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { errorMessage } from './api.ts'
 import type { Study } from './api.ts'
+import { applyExamplePreset, examplePreset } from './example-studies.ts'
 import { Icon } from './Icon.tsx'
 import { routeHref } from './screens.ts'
 import { saveVariant, variantNameIssue } from './study-tools.ts'
@@ -13,9 +14,12 @@ export function CopyVariant({ study }: { study: Study }) {
   const [busy, setBusy] = useState(false)
   const [name, setName] = useState('')
   const [issue, setIssue] = useState('')
+  const [usePreset, setUsePreset] = useState(false)
   const fieldId = useId()
   const statusId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
+  const preset = examplePreset(study)
+  const defaultName = `${[...study.name.trim()].slice(0, 152).join('')} variant`
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -28,7 +32,7 @@ export function CopyVariant({ study }: { study: Study }) {
     }
     setBusy(true)
     try {
-      const saved = await saveVariant(study, name)
+      const saved = await saveVariant(usePreset ? applyExamplePreset(study) : study, name)
       setOpen(false)
       window.location.hash = routeHref('study', saved.id)
     } catch (error) {
@@ -40,8 +44,9 @@ export function CopyVariant({ study }: { study: Study }) {
 
   return <>
     <button className="button" type="button" data-catalogue="F-PRJ-009" onClick={() => {
-      setName(`${[...study.name.trim()].slice(0, 152).join('')} variant`)
+      setName(defaultName)
       setIssue('')
+      setUsePreset(false)
       setOpen(true)
     }}><Icon name="layers" /> Copy as variant</button>
     {open && <Dialog title="Copy as variant" close={() => setOpen(false)} closeDisabled={busy} initialFocus={inputRef}>
@@ -53,6 +58,20 @@ export function CopyVariant({ study }: { study: Study }) {
           setIssue('')
         }} readOnly={busy} aria-invalid={Boolean(issue)} aria-describedby={issue ? statusId : undefined}
           onFocus={event => event.currentTarget.select()} />
+        {preset && <label className="variant-preset">
+          <input type="checkbox" data-testid={`variant-${preset.id}`} checked={usePreset} disabled={busy}
+            onChange={event => {
+              const checked = event.currentTarget.checked
+              setUsePreset(checked)
+              if (name === defaultName || name === preset.label) setName(checked ? preset.label : defaultName)
+              setIssue('')
+            }} />
+          {preset.label}
+          {preset.id === 'reyran-roughness' && <small>Replace the default Manning n of {preset.from} s/m⅓ in the copy.</small>}
+          {preset.id === 'reduced-inflow' && preset.changes.map(({ time, from, to }) => <small key={time}>
+            At {time} s, west inflow changes from {from} to {to} m²/s.
+          </small>)}
+        </label>}
         {issue && <p id={statusId} className="inline-error" role="alert">{issue}</p>}
         <div className="dialog-actions">
           <button type="submit" className="button primary" aria-disabled={busy}>

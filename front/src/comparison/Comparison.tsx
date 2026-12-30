@@ -5,11 +5,13 @@ import { listRuns, modelLabels, stateLabels } from '../runs.ts'
 import { archive, archiveStudyName, errorMessage } from '../studio/api.ts'
 import type { Archive, EvidenceDocument } from '../studio/api.ts'
 import { EvidenceViewer } from '../studio/Evidence.tsx'
+import { ReyranAssumptions } from '../studio/ExampleInputs.tsx'
 import { fieldLabels } from '../studio/grid.ts'
 import { Icon } from '../studio/Icon.tsx'
 import { RunStatus } from '../studio/RunHistory.tsx'
 import { RunExports } from '../studio/RunExports.tsx'
-import { routeHref, screenFeatures } from '../studio/screens.ts'
+import { RunWarnings } from '../studio/RunWarnings.tsx'
+import { routeHref, runDiagnosticsHref, screenFeatures } from '../studio/screens.ts'
 import { Message } from '../studio/ui.tsx'
 import { useResource } from '../studio/useResource.ts'
 import { Assumptions } from './Assumptions.tsx'
@@ -61,6 +63,7 @@ function RunCard({ record, id, summary, side, error }: {
 }) {
   const state = record?.manifest.state ?? summary?.state
   const quality = record?.quality ?? summary?.quality
+  const warnings = record?.manifest.warnings
   return <section className="surface comparison-run" aria-labelledby={`comparison-run-${side}`}>
     <div className="comparison-run-header">
       <div>
@@ -74,6 +77,14 @@ function RunCard({ record, id, summary, side, error }: {
       {record && <span>{record.frame_count} saved {record.frame_count === 1 ? 'frame' : 'frames'} · {record.period_s} s interval</span>}
     </div>
     {error && <p className="comparison-warning" role="alert">{error}</p>}
+    {warnings && <section className="comparison-run-warnings" aria-label={`Run ${side} warnings`}>
+      <div>
+        <strong>{warnings.length} recorded {warnings.length === 1 ? 'warning' : 'warnings'}</strong>
+        {warnings.length > 0 && <a href={runDiagnosticsHref(id)}>Open run {side} diagnostics</a>}
+      </div>
+      <RunWarnings warnings={warnings} />
+    </section>}
+    {record && <ReyranAssumptions study={record.study} />}
     {record && <RunExports key={id} record={record} />}
   </section>
 }

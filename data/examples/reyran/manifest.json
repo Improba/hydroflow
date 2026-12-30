@@ -1,0 +1,240 @@
+{
+  "purpose": "Fictional instantaneous release on modern terrain. No prediction or reconstruction.",
+  "sources": [
+    {
+      "cache_path": "ign/lidar-hd-mnt/LHD_FXX_1003_6274_MNT_O_0M50_LAMB93_IGN69.tif",
+      "attribution": "IGN, LiDAR HD, acquisition 2022-06-14 à 2022-06-14, éditions 2025-03-13",
+      "licence": "Licence Ouverte 2.0",
+      "input_sha256": "fbe8675697f44810656fc83489bd7379e34a3696d24d97252a90d29a7436cc3f",
+      "size_bytes": 16000513
+    },
+    {
+      "cache_path": "ign/lidar-hd-mnt/LHD_FXX_1003_6275_MNT_O_0M50_LAMB93_IGN69.tif",
+      "attribution": "IGN, LiDAR HD, acquisition 2022-06-14 à 2022-06-14, éditions 2025-03-13",
+      "licence": "Licence Ouverte 2.0",
+      "input_sha256": "1b2466d4ed99e5cce0826ca0832155006f197f6af46bc49d09206e138eb5a95e",
+      "size_bytes": 16000513
+    },
+    {
+      "cache_path": "ign/lidar-hd-mnt/LHD_FXX_1003_6276_MNT_O_0M50_LAMB93_IGN69.tif",
+      "attribution": "IGN, LiDAR HD, acquisition 2022-06-14 à 2022-06-14, éditions 2025-03-13",
+      "licence": "Licence Ouverte 2.0",
+      "input_sha256": "5392a68b2492ef8c1d96493296b5c48dc5635c37b702829ba94ebb494dd85be2",
+      "size_bytes": 16000513
+    },
+    {
+      "cache_path": "ign/lidar-hd-mnt/LHD_FXX_1004_6274_MNT_O_0M50_LAMB93_IGN69.tif",
+      "attribution": "IGN, LiDAR HD, acquisition 2022-06-14 à 2022-06-14, éditions 2025-03-13",
+      "licence": "Licence Ouverte 2.0",
+      "input_sha256": "92324f9bfb9a5e7be084b9b789066d7ef2a82045082eeb3ce774a038127bf9ff",
+      "size_bytes": 16000513
+    },
+    {
+      "cache_path": "ign/lidar-hd-mnt/LHD_FXX_1004_6275_MNT_O_0M50_LAMB93_IGN69.tif",
+      "attribution": "IGN, LiDAR HD, acquisition 2022-06-14 à 2022-06-14, éditions 2025-03-13",
+      "licence": "Licence Ouverte 2.0",
+      "input_sha256": "e235038177dca65bf658c1536cbc6fd378abcb2555ff1bedef7b578340db28b2",
+      "size_bytes": 16000513
+    },
+    {
+      "cache_path": "ign/lidar-hd-mnt/LHD_FXX_1004_6276_MNT_O_0M50_LAMB93_IGN69.tif",
+      "attribution": "IGN, LiDAR HD, acquisition 2022-06-14 à 2022-06-14, éditions 2025-03-13",
+      "licence": "Licence Ouverte 2.0",
+      "input_sha256": "c4157dda98025cdcf01250aa18bbfda86e590ca2f2a91023815a9f025b78dc45",
+      "size_bytes": 16000513
+    }
+  ],
+  "grid_extent_2154_m": {
+    "min_easting_m": 1002999.75,
+    "min_northing_m": 6273000.25,
+    "max_easting_m": 1004999.75,
+    "max_northing_m": 6276000.25
+  },
+  "grid": {
+    "columns": 400,
+    "rows": 600,
+    "origin_easting_m": 1002999.75,
+    "origin_northing_m": 6276000.25,
+    "origin_corner": "north_west",
+    "pixel_registration": "cell_corner",
+    "axis_order": "easting_northing",
+    "row_order": "north_to_south",
+    "cell_width_m": 5.0,
+    "cell_height_m": 5.0,
+    "missing_data": "reject"
+  },
+  "vertical_epsg": 5720,
+  "terrain": "Direct means of complete 10 by 10 half-metre source blocks. No gap filling.",
+  "quality": {
+    "valid_cells": 240000,
+    "missing_cells": 0,
+    "rows_with_missing_cells": 0,
+    "min_elevation_m": 20.38969928741455,
+    "max_elevation_m": 252.88705780029298
+  },
+  "reservoir": {
+    "initial_level_m_ngf": 85,
+    "seed_m": [
+      1003830,
+      6275500
+    ],
+    "release_northing_m": 6275350,
+    "method": "Four neighbours, centre north of release, terrain below level. Zero initial flow.",
+    "wet_cells": 15389,
+    "area_m2": 384725,
+    "volume_m3": 8029167.748864174,
+    "max_depth_m": 39.8272603225708,
+    "wet_west_faces": 27
+  },
+  "mask": {
+    "source": "Exercise design and validation/reports/gates/r0/reyran-a8.json",
+    "description": "Cell centres within 100 m of grid edges, release line or either A8 crossing. Illustrative buffers only. Outside does not imply validity."
+  },
+  "probes": [
+    {
+      "id": "Upper gorge",
+      "point": {
+        "easting_m": 1003883,
+        "northing_m": 6274946
+      }
+    },
+    {
+      "id": "A8 crossing",
+      "point": {
+        "easting_m": 1003890,
+        "northing_m": 6274495
+      }
+    },
+    {
+      "id": "Lower gorge",
+      "point": {
+        "easting_m": 1003956,
+        "northing_m": 6274082
+      }
+    },
+    {
+      "id": "Outlet approach",
+      "point": {
+        "easting_m": 1003784,
+        "northing_m": 6273700
+      }
+    },
+    {
+      "id": "Reservoir",
+      "point": {
+        "easting_m": 1003830,
+        "northing_m": 6275500
+      }
+    }
+  ],
+  "changed_cells": {
+    "a8-opening": 66,
+    "lowered-bed": 741
+  },
+  "inputs": {
+    "baseline": {
+      "input_sha256": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8",
+      "resolved_study_sha256": "5b36df8753f5588ad54ea91c693919d7ffcec9cb31f1693b288e7566c95d0898",
+      "input_bytes": 7476882,
+      "bed": "Fictional 85 m NGF release. Assume unlowered IGN LiDAR terrain as bed. North and upper west walls, remaining edges free. Coast outside.",
+      "manning_n": 0.035
+    },
+    "rougher": {
+      "input_sha256": "5df2c882de617148e29fd6434bb003f1fa6f6eb7e0787e3c0610d65c3eef8e97",
+      "resolved_study_sha256": "c182a68522d3579877fe29389f26729a8e9edd8faffc007651c2cba01a77b9db",
+      "input_bytes": 7476900,
+      "bed": "Fictional 85 m NGF release. Assume unlowered IGN LiDAR terrain as bed. North and upper west walls, remaining edges free. Coast outside.",
+      "manning_n": 0.045
+    },
+    "west-wall": {
+      "input_sha256": "9366d511f1b753709eef07fed3b63edd7439ca6ba73a72d5082d186005604c38",
+      "resolved_study_sha256": "08f998af64ca403146f654461a347d5d823b426a23bd3ee81c31cea0cda9a025",
+      "input_bytes": 7476775,
+      "bed": "Fictional 85 m NGF release. Assume unlowered IGN LiDAR terrain as bed. North and west walls, east and south free. Coast outside.",
+      "manning_n": 0.035
+    },
+    "west-open": {
+      "input_sha256": "d8025b189ec3b9308dfaee767ceaba9006c7f3f86935dbd1ebcef22648e9df5e",
+      "resolved_study_sha256": "4058fa77b9afd7a1fda19f41714dd2ebdd051b4e0ed7e3a87fc54aacddfe7b0e",
+      "input_bytes": 7476809,
+      "bed": "Fictional 85 m NGF release. Assume unlowered IGN LiDAR terrain as bed. North wall, remaining edges free including reservoir. Coast outside.",
+      "manning_n": 0.035
+    },
+    "a8-opening": {
+      "input_sha256": "199dc1d738db4d5800f3cab0d50095cc1074671015940bff5e7b0c6469f7a530",
+      "resolved_study_sha256": "c7ed9ba86feea2b74c7d1005c0a8f7cfa21c4bfa9cfe24583a0d1c4ed7fd8ba3",
+      "input_bytes": 7475886,
+      "bed": "Fictional 85 m NGF release. IGN LiDAR with 10 m assumed A8 opening. North and upper west walls, remaining edges free. Coast outside.",
+      "manning_n": 0.035
+    },
+    "lowered-bed": {
+      "input_sha256": "f6d073dbd6375c9cc543a3f1ec5d55512eb63fdf80d58cc44f64eea089387c97",
+      "resolved_study_sha256": "d1031bb8af7c4cde5d55b591e463515e1ee5683c70a83f84e259b54a57e38ec2",
+      "input_bytes": 7476917,
+      "bed": "Fictional 85 m NGF release. IGN LiDAR cut 1 m along downstream BD TOPAGE axis. North and upper west walls, remaining edges free. Coast outside.",
+      "manning_n": 0.035
+    }
+  },
+  "a8": {
+    "crossings_m": [
+      [
+        1003890,
+        6274495
+      ],
+      [
+        1003903,
+        6274488
+      ]
+    ],
+    "seed_pairs_m": [
+      [
+        [
+          1003745,
+          6274609
+        ],
+        [
+          1003956,
+          6274351
+        ]
+      ],
+      [
+        [
+          1003759,
+          6274586
+        ],
+        [
+          1003951,
+          6274344
+        ]
+      ]
+    ],
+    "method": "Minimum four-neighbour connection elevation in a 300 m square at each crossing.",
+    "patch": "Centred on the crossing pair, 40 m along their axis and 60 m across. Cell centres.",
+    "patch_cells": 95,
+    "opening_cells": 16,
+    "assumption": "Leave 10 m open. Raise adjacent shoulders to at least 37 m NGF. No deck flow law.",
+    "baseline": {
+      "cells_below_34_m": 27,
+      "connection_m_ngf": [
+        33.67018985748291,
+        34.059924659729006
+      ]
+    },
+    "a8-opening": {
+      "cells_below_34_m": 16,
+      "connection_m_ngf": [
+        33.67018985748291,
+        34.059924659729006
+      ]
+    }
+  },
+  "river_axis": {
+    "id": "river-axes",
+    "path": "data/observations/river-axes/axes.geojson",
+    "source": "Sandre, BD TOPAGE, géométries WFS extraites et arrondies au mètre",
+    "license": "Licence Ouverte 2.0",
+    "license_url": "https://www.data.gouv.fr/datasets/bd-topage-r",
+    "retrieved": "2026-12-29",
+    "sha256": "38fdd5e6fe751d8270c369cdb27f21278444f192c0989cb940895318d76f28e0"
+  }
+}

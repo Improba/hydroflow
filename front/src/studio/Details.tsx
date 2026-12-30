@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react'
+import { boundaryType, boundaryTypes, edgeNames } from '../prepare/conditions-model.ts'
 import { bedName, Provenance } from '../prepare/TerrainFacts.tsx'
 import { bedText } from '../prepare/terrain.ts'
 import '../prepare/terrain.css'
 import { modelLabels } from '../runs.ts'
 import { Icon } from './Icon.tsx'
 import { EvidenceLinks } from './Evidence.tsx'
+import { BridgeInput, ReyranAssumptions } from './ExampleInputs.tsx'
 import type { Manifest, Study } from './api.ts'
+import { reyranBed } from './example-studies.ts'
 import { fieldLabels, mapGrid, number } from './grid.ts'
 import { RunStatus } from './RunHistory.tsx'
+import { RunWarnings } from './RunWarnings.tsx'
+import { describeOutletWarning } from './run-warnings.ts'
 
 export type DetailSection = 'overview' | 'terrain' | 'conditions' | 'outputs' | 'diagnostics'
 
@@ -65,8 +70,8 @@ function StudyDetails({ study, section }: { study: Study; section: Exclude<Detai
           {roughness && <> <span className="roughness-source">{roughness.default.source}</span></>}</p>}
         <ul className="boundary-list" aria-label="Boundary conditions">
           {study.conditions.boundaries.map(segment => <li key={`${segment.edge}-${segment.start_index}`}>
-            <span>{segment.edge} · cells {segment.start_index + 1}–{segment.end_index_exclusive}</span>
-            <strong>{segment.condition.kind === 'hydraulic' ? Object.keys(segment.condition.value)[0]?.replaceAll('_', ' ') : segment.condition.kind}</strong>
+            <span>{edgeNames[segment.edge]} · cells {segment.start_index + 1}–{segment.end_index_exclusive}</span>
+            <strong>{boundaryTypes[boundaryType(segment.condition)]}</strong>
           </li>)}
         </ul>
       </>
@@ -82,6 +87,7 @@ function StudyDetails({ study, section }: { study: Study; section: Exclude<Detai
 export function Diagnostics({ manifest }: { manifest?: Manifest }) {
   if (!manifest) return <p className="panel-note">Diagnostics are available when you open a recorded run.</p>
   const data = manifest.diagnostics
+  const outletWarnings = manifest.warnings.filter(warning => describeOutletWarning(warning) !== null)
   return <>
     <Facts items={[
       ['Execution', <RunStatus state={manifest.state} />],
@@ -90,31 +96,42 @@ export function Diagnostics({ manifest }: { manifest?: Manifest }) {
         ['Simulated time', `${number(data.elapsed_s)} s`],
         ['Time steps', number(data.step_count)],
         ['Volume residual', `${number(data.residual_m3)} m³`],
+        ['Backflow through free outlets', `${number(data.backflow_m3)} m³`],
         ['Minimum depth', `${number(data.min_depth_m)} m`],
       ] as [string, string][] : []),
     ]} />
     {data ? <p className="panel-note">Volume residual measures the change in stored water minus net inflow. It checks the overall water balance.</p>
       : <p className="panel-note">This manifest provides no hydraulic diagnostics.</p>}
-    {manifest.warnings.length > 0 && <ul className="warning-list">{manifest.warnings.map((warning, index) =>
-      <li key={`${index}-${warning}`}><Icon name="limits" /><span>{warning}</span></li>)}</ul>}
+    <RunWarnings warnings={manifest.warnings} />
+    {outletWarnings.length > 0 && <>
+      <p className="panel-note">Backflow is the volume that entered through free outlets. It is included in total inflow.
+        Review the free-outflow segments under Flow conditions and test how a different downstream condition affects the result.</p>
+      <details className="raw-run-warnings">
+        <summary>Raw warning messages</summary>
+        <ul>{outletWarnings.map((warning, index) => <li key={`${index}-${warning}`}>{warning}</li>)}</ul>
+      </details>
+    </>}
   </>
 }
 
 export function DetailPanel({ study, manifest, section }: { study: Study; manifest?: Manifest; section: DetailSection }) {
   const metadata = study.domain.terrain_metadata
+  const reyran = reyranBed(study)
   const title = section === 'diagnostics' ? 'Diagnostics' : 'Properties'
   return <aside className="inspector" aria-labelledby="inspector-title">
     <div className="pane-heading"><Icon name={section === 'diagnostics' ? 'signal' : 'sliders'} /><h2 id="inspector-title">{title}</h2></div>
     <div className="inspector-content">
-      {metadata && <section className="details-block terrain-editor" aria-label="Riverbed declaration">
-        <h3>{bedName(metadata.bed)}</h3>
-        <p className="panel-note">{bedText(metadata.bed)}</p>
+      <ReyranAssumptions study={study} />
+      {metadata && (!reyran || section === 'terrain') && <section className="details-block terrain-editor"
+        aria-label={reyran ? 'Terrain provenance' : 'Riverbed declaration'}>
+        {!reyran && <><h3>{bedName(metadata.bed)}</h3><p className="panel-note">{bedText(metadata.bed)}</p></>}
         {section === 'terrain' && <Provenance entries={metadata.provenance ?? []} artefact={metadata.artefact_sha256} />}
       </section>}
       <section className="details-block" aria-label={detailSections.find(item => item.id === section)?.label}>
         <h3>{section === 'diagnostics' ? 'Run state' : detailSections.find(item => item.id === section)?.label}</h3>
         {section === 'diagnostics' ? <Diagnostics manifest={manifest} /> : <StudyDetails study={study} section={section} />}
       </section>
+      {(section === 'overview' || section === 'conditions') && <BridgeInput study={study} />}
       {manifest && section !== 'diagnostics' && <section className="details-block" aria-label="Diagnostic summary">
         <h3>Run diagnostics</h3><Diagnostics manifest={manifest} />
       </section>}

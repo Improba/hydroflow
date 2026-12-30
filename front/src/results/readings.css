@@ -8,6 +8,9 @@
 .reading-peaks [data-status=excluded], .reading-peaks [data-status=unverified] { color: #8c410a; }
 .reading-peak { padding: 9px 11px; background: #e7f5f2; color: #005646; border: 1px solid #b2d6d1; border-radius: 6px; }
 .reading-peak:disabled { background: #f1f3f5; color: #485968; border-color: #d3dcde; }
+.exact-depth { font-family: inherit; font-size: .79rem; }
+.exact-depth summary { color: var(--accent); cursor: pointer; }
+.exact-depth span { overflow-wrap: anywhere; }
 .reading-source { justify-content: space-between; }
 .reading-hint, .reading-source { font-size: .78rem; color: var(--muted); margin: 0; line-height: 1.4; }
 .reading-quality { display:flex; flex-wrap:wrap; gap: 6px 12px; align-items: center; padding: 7px 16px; background: var(--wash); color: #075343; font-size: .79rem; }

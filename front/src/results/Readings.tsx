@@ -1,8 +1,10 @@
 import { lazy, Suspense } from 'react'
 import type { Archive, Study } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
+import { ExactDepth } from './ExactDepth.tsx'
 import { useProfile } from './observations.ts'
 import type { Observations } from './observations.ts'
+import { savedDepthText } from './peak-depth.ts'
 import type { Applicability, LineTarget, Peak, SampledSeries } from './types.ts'
 import './readings.css'
 
@@ -32,12 +34,14 @@ export function ApplicabilityNote({ decision }: { decision: Applicability }) {
 }
 
 function PeakButton({ name, label, unit, peak, choose }: {
-  name: string; label: string; unit: string; peak: Peak; choose: Time['choose']
+  name: 'depth' | 'speed' | 'flow'; label: string; unit: string; peak: Peak; choose: Time['choose']
 }) {
+  const reading = name === 'depth' ? savedDepthText(peak, unit, 'rounded')
+    : peak ? `${number(peak.value)} ${unit} at ${number(peak.elapsed_s)} s` : 'Unavailable'
   return <button type="button" className="reading-peak" disabled={!peak} data-testid={`peak-${name}`}
     data-value={peak?.value} data-elapsed={peak?.elapsed_s}
     onClick={() => peak && choose(peak.frame_index)}>
-    {label} <strong>{peak ? `${number(peak.value)} ${unit} at ${number(peak.elapsed_s)} s` : 'Unavailable'}</strong>
+    {label} <strong>{reading}</strong>
   </button>
 }
 
@@ -54,7 +58,8 @@ function Samples({ series, index, choose }: Time & { series: SampledSeries }) {
     <div className="reading-peaks" data-testid="probe-peaks">
       {data.kind === 'point' ? <>
         <ApplicabilityNote decision={data.applicability} />
-        <PeakButton name="depth" label="Peak depth" unit="m" peak={data.peaks.depth} choose={choose} />
+        <PeakButton name="depth" label="Peak depth" unit={data.units.depth} peak={data.peaks.depth} choose={choose} />
+        {data.peaks.depth && <ExactDepth peak={data.peaks.depth} unit={data.units.depth} testId="recorded-peak-depth-exact" />}
         <PeakButton name="speed" label="Peak speed" unit="m/s" peak={data.peaks.speed} choose={choose} />
       </> : <>
         <span>Positive flow crosses to the left from start to end.</span>
