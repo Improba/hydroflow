@@ -336,6 +336,12 @@ the full balance and cost experiment.
    preregistration of all U4 structural, budget and economic tests.
    No physical qualification, U5 or solver change follows directly.
 
+[Both placements miss the return histories](../science/region-results.md)
+at both probes even though every outward signal passes. Keep U4 rejected.
+First assess the accumulated phase error in the lower-degree portions
+against the observed shortfall. No new layout or timing trial follows
+from this result alone.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
