@@ -1,16 +1,17 @@
-import { mkdir, realpath } from 'node:fs/promises'
+import { lstat, mkdir, realpath } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { conduct, emptyAttempt, saveJson } from './attempt.mjs'
 import { execute, loadCatalog, planBatch, publish, root, scoring } from './catalog.mjs'
+import { inventory, readJson, Segment, sha256 } from './checkpoint.mjs'
 import { dryRun } from './dry.mjs'
 import { sessionChannel } from './session.mjs'
 
 const help = `Usage:
   scripts/validate.sh usage --list
   scripts/validate.sh usage --plan <batch> --testers <json>
-  scripts/validate.sh usage --batch <batch> --testers <json> --adapter <mjs> --out <new-directory>
+  scripts/validate.sh usage --batch <batch> --testers <json> --adapter <mjs> --out <directory> [--checkpoint-after <seconds> [--resume <checkpoint-sha256>]]
   scripts/validate.sh usage --dry-run --out <new-directory> [--bin-dir <directory>] [--front-dir <directory>]
 
 See validation/usage/runner.md for the executor protocol and dry-run prerequisites.`
@@ -20,12 +21,13 @@ function options() {
     options: {
       help: { type: 'boolean', short: 'h' }, list: { type: 'boolean' },
       plan: { type: 'string' }, batch: { type: 'string' }, testers: { type: 'string' },
+      'checkpoint-after': { type: 'string' }, resume: { type: 'string' },
       adapter: { type: 'string' }, out: { type: 'string' }, 'dry-run': { type: 'boolean' },
       'bin-dir': { type: 'string' }, 'front-dir': { type: 'string' },
     },
   })
   const commands = [
-    ['help', []], ['list', []], ['plan', ['testers']], ['batch', ['testers', 'adapter', 'out']],
+    ['help', []], ['list', []], ['plan', ['testers']], ['batch', ['testers', 'adapter', 'out'], ['checkpoint-after', 'resume']],
     ['dry-run', ['out'], ['bin-dir', 'front-dir']],
   ]
   const command = commands.find(([name]) => Object.hasOwn(values, name))
@@ -35,17 +37,28 @@ function options() {
       || Object.keys(values).some(key => ![name, ...required, ...optional].includes(key))) {
     throw new Error(help)
   }
+  if (values.resume !== undefined && (!/^[a-f0-9]{64}$/.test(values.resume) || !values['checkpoint-after'])) {
+    throw new Error('Resume requires the paused checkpoint SHA-256 and --checkpoint-after')
+  }
+  if (values['checkpoint-after'] !== undefined && (!/^[1-9]\d*$/.test(values['checkpoint-after']) ||
+      !Number.isSafeInteger(Number(values['checkpoint-after']) * 1000))) {
+    throw new Error('Checkpoint duration must be a positive whole number of seconds')
+  }
   return { name, values }
 }
 
-async function outputDirectory(path) {
+async function outputDirectory(path, resume) {
   const absolute = resolve(path)
   const directory = join(await realpath(dirname(absolute)), basename(absolute))
   const inProject = relative(await realpath(root), directory)
   if (inProject !== '..' && !inProject.startsWith('../') && !inProject.startsWith('.work/')) {
     throw new Error('Trace directory inside the checkout must be under .work/')
   }
-  await mkdir(directory, { mode: 0o700 })
+  if (resume) {
+    if (!(await lstat(directory)).isDirectory()) throw new Error('Resume requires the original trace directory')
+  } else {
+    await mkdir(directory, { mode: 0o700 })
+  }
   return directory
 }
 
@@ -57,37 +70,64 @@ async function currentIdentity() {
   }
 }
 
-async function runBatch({ requested, catalog, adapter, directory, identity, signal }) {
+async function segmentedPins(adapterPath, catalog) {
+  const identity = await currentIdentity()
+  const checkout = await execute('git', ['rev-parse', '--show-toplevel'], { cwd: root })
+  if (await realpath(root) !== await realpath(checkout.stdout.trim())) {
+    throw new Error('Segmented execution requires the runner from the identified Git checkout')
+  }
+  if (identity.dirty) throw new Error('Segmented execution requires a clean tracked checkout')
+  const fingerprint = async path => sha256(JSON.stringify(await inventory(path)))
+  const chrome = process.env.HYDROFLOW_USAGE_CHROME || 'google-chrome'
+  const [runner, scorer, adapter, python, browser] = await Promise.all([
+    fingerprint(join(root, 'validation/usage/runner')), fingerprint(join(root, 'validation/usage/scoring')),
+    fingerprint(adapterPath), execute('python3', ['--version']), execute(chrome, ['--version']),
+  ])
+  return { ...identity, runner, scorer, adapter_path: adapterPath, adapter,
+    catalog: sha256(JSON.stringify(catalog)), node: process.version, python: python.stdout.trim(),
+    chrome, browser_version: browser.stdout.trim(), bin_dir: process.env.HYDROFLOW_USAGE_BIN_DIR ?? null }
+}
+
+async function runBatch({ requested, catalog, adapter, directory, identity, signal, checkpoint }) {
   const plan = {
     version: 1, mode: 'batch', ...requested, schedule: requested.schedule.map((row, i) => ({
       ...row, id: `${String(i + 1).padStart(2, '0')}-${row.mission_id}`,
     })),
   }
   const fixtureDirectory = join(directory, 'fixtures')
-  await mkdir(fixtureDirectory, { mode: 0o700 })
-  await saveJson(join(directory, 'batch.json'), plan)
+  const segment = checkpoint && new Segment({ directory, plan, pins: checkpoint.pins,
+    score: path => scoring('attempt', path) })
+  if (checkpoint?.resume) {
+    await segment.resume(checkpoint.resume)
+  } else {
+    await mkdir(fixtureDirectory, { mode: 0o700 })
+    await saveJson(join(directory, 'batch.json'), plan)
+  }
   const fixtures = new Map()
   const errors = []
   for (const key of plan.mission_ids) {
     try {
       signal.throwIfAborted()
-      const fixture = await adapter.preflight({
+      const path = join(fixtureDirectory, key + '.json')
+      const fixture = checkpoint?.resume ? await readJson(path) : await adapter.preflight({
         mission: catalog.missions[key], directory: fixtureDirectory, signal,
       })
       if (!fixture || fixture.synthetic !== false) {
         throw new Error('Live batch requires a real pinned fixture')
       }
-      const path = join(fixtureDirectory, key + '.json')
-      await saveJson(path, fixture)
+      if (!checkpoint?.resume) await saveJson(path, fixture)
       await scoring('preflight', key, path)
       fixtures.set(key, fixture)
     } catch (error) {
+      if (checkpoint?.resume) throw error
       errors.push({ mission_id: key, error: error.message })
     }
   }
   let blocked = errors.length > 0 ? 'Fixture preflight failed. See preflight-errors.json.' : null
+  if (segment && !checkpoint.resume && !blocked) segment.base = await segment.baseEvidence()
   const channel = sessionChannel(process.stdin, process.stdout)
-  const issued = new Set()
+  const issued = new Set(segment?.sessions)
+  let mayPause = Boolean(segment)
   const coordinator = {
     ...channel,
     async prepare(row) {
@@ -107,9 +147,10 @@ async function runBatch({ requested, catalog, adapter, directory, identity, sign
     },
   }
   try {
-    for (const row of plan.schedule) {
+    for (const row of plan.schedule.slice(segment?.completed.length ?? 0)) {
       const current = join(directory, row.id)
       await mkdir(current, { mode: 0o700 })
+      let attempt
       if (blocked || signal.aborted) {
         await saveJson(join(current, 'attempt.json'), {
           ...emptyAttempt(row), error: blocked ?? signal.reason.message,
@@ -117,17 +158,41 @@ async function runBatch({ requested, catalog, adapter, directory, identity, sign
         await saveJson(join(current, 'final-state.json'), {})
         await saveJson(join(current, 'versions.json'), { ...identity, ...row.tester })
       } else {
-        const { attempt, infrastructureFailure } = await conduct({
+        const result = await conduct({
           row, catalog, adapter, fixture: structuredClone(fixtures.get(row.mission_id)),
           directory: current, channel: coordinator, signal, identity,
         })
-        if (infrastructureFailure) {
+        attempt = result.attempt
+        if (result.infrastructureFailure) {
           blocked = 'A clean fixture could not be prepared for an attempt.'
           errors.push({ id: row.id, mission_id: row.mission_id, error: attempt.error })
         }
         await channel.send({ type: 'done', id: row.id })
       }
       await saveJson(join(current, 'score.json'), await scoring('attempt', current))
+      if (mayPause && !blocked && !signal.aborted) {
+        try {
+          await segment.record(row)
+        } catch (error) {
+          if (attempt.status !== 'execution_error' && !attempt.trace_error && !attempt.browser_cleanup_error) throw error
+          // Keep the execution failure in this batch. An incomplete trace can
+          // still be reported at the end, but can never belong to a resumed prefix.
+          mayPause = false
+          console.error('Checkpoint unavailable for ' + row.id + ': ' + error.message)
+          continue
+        }
+        if (segment.completed.length < plan.schedule.length && performance.now() >= checkpoint.deadline) {
+          await checkpoint.verifyPins()
+          const paused = await segment.pause()
+          signal.throwIfAborted()
+          await channel.send(paused, signal)
+          return true
+        }
+      }
+    }
+    if (segment?.base) {
+      await checkpoint.verifyPins()
+      await segment.verify(plan.schedule.length)
     }
     await saveJson(join(directory, 'preflight-errors.json'), errors)
     const result = await scoring('aggregate', directory)
@@ -141,6 +206,7 @@ async function runBatch({ requested, catalog, adapter, directory, identity, sign
 }
 
 async function main() {
+  const started = performance.now()
   const { name, values } = options()
   if (name === 'help') return console.log(help)
   const catalog = await loadCatalog()
@@ -170,13 +236,24 @@ async function main() {
     return
   }
   const requested = await planBatch(catalog, values.batch, values.testers)
-  const adapter = await import(pathToFileURL(resolve(values.adapter)).href)
+  const adapterPath = await realpath(resolve(values.adapter))
+  let checkpoint
+  if (values['checkpoint-after']) {
+    const pins = await segmentedPins(adapterPath, catalog)
+    checkpoint = { pins, resume: values.resume, deadline: started + Number(values['checkpoint-after']) * 1000,
+      async verifyPins() {
+        const current = await segmentedPins(adapterPath, await loadCatalog())
+        if (JSON.stringify(pins) !== JSON.stringify(current)) throw new Error('Harness changed during execution')
+      } }
+  }
+  const adapter = await import(pathToFileURL(adapterPath).href)
   if (typeof adapter.preflight !== 'function' || typeof adapter.prepare !== 'function') {
     throw new Error('Adapter must export preflight and prepare functions')
   }
   if (!await runBatch({
-    requested, catalog, adapter, directory: await outputDirectory(values.out),
-    identity: await currentIdentity(), signal: signal.signal,
+    requested, catalog, adapter, directory: await outputDirectory(values.out, values.resume),
+    identity: checkpoint?.pins ? { commit: checkpoint.pins.commit, dirty: false } : await currentIdentity(),
+    signal: signal.signal, checkpoint,
   })) process.exitCode = 1
 }
 

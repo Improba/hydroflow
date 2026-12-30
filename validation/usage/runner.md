@@ -74,6 +74,32 @@ The failed quality fixture must have exhausted exactly 100,000 accepted
 steps. A cancelled or unrelated failed run cannot substitute for it.
 The dry adapter only implements the run-list control.
 
+### Running a batch across several process invocations
+
+Add `--checkpoint-after 720` to the batch command to check a 720-second
+monotonic invocation budget after each finished attempt. Allow enough
+wall-clock time for the last attempt started before the boundary, its
+verification and the checkpoint write. Each tester keeps the original timer
+and action budget throughout their attempt.
+
+At a clean boundary the runner emits `paused` with `completed`, `next_id`
+and `checkpoint_sha256`, then exits successfully. Keep that SHA-256 in the
+trusted coordinator, outside the trace directory. Restart the same command
+with the same output directory, plan, models and adapter, adding
+`--resume <checkpoint_sha256>`. Keep `--checkpoint-after` on each restart.
+A paused invocation produces no report. The last invocation sends `complete`
+and uses the original batch verdict as its exit status.
+
+The receipt seals the fixture tree, batch plan, all prior trace files, session
+IDs and previous receipts. Resume requires the original absolute trace path
+and clean tracked revision. It verifies the runner, scorer, adapter entry,
+catalog and environment pins and independently recomputes every previous
+score before starting the next scheduled row. Keep coordinator files outside
+the trace directory. A receipt can be claimed once. A process killed during
+an attempt leaves an incomplete series that cannot be resumed. Failed
+attempts stay in the scheduled prefix. A blocked batch follows the original
+unexecuted-attempt reporting path.
+
 ### Executor adapter
 
 The runner imports the executor's trusted JavaScript adapter. The test agent
