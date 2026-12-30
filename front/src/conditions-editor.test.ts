@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { readBoundary, readSignal, signalDraft, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
-import type { BoundaryCondition } from './prepare/conditions-model.ts'
+import { hydraulicSegmentSpan, readBoundary, readSignal, signalDraft, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
+import type { BoundaryCondition, Segment } from './prepare/conditions-model.ts'
 import type { Study } from './studio/api.ts'
 
 function lake(): Study {
@@ -65,6 +65,43 @@ test('a new periodic edge uses the paired opposite offset and keeps other edges 
   assert.deepEqual(reopened.conditions.boundaries.map(segment => segment.condition), [
     { kind: 'wall' }, { kind: 'wall' }, { kind: 'wall' }, { kind: 'hydraulic', value: 'outflow' },
   ])
+})
+
+test('a segmented outlet edit preserves storage order, the other conditions, and every endpoint', () => {
+  const study = lake()
+  const west = study.conditions.boundaries.find(segment => segment.edge === 'west')!
+  const north = { ...west, end_index_exclusive: 1, condition: { kind: 'hydraulic', value: 'wall' } } satisfies Segment
+  const south = { ...west, start_index: 1, condition: { kind: 'hydraulic', value: 'outflow' } } satisfies Segment
+  // Input order can differ from geographic order.
+  study.conditions.boundaries = [south, ...study.conditions.boundaries.filter(segment => segment !== west), north]
+  const before = structuredClone(study)
+  const reopened = updateBoundary(study, 'west', north, { kind: 'hydraulic', value: 'outflow' })
+  const expected = structuredClone(before)
+  expected.conditions.boundaries.at(-1)!.condition = { kind: 'hydraulic', value: 'outflow' }
+  assert.deepEqual(reopened, expected)
+  assert.deepEqual(study, before)
+  assert.throws(() => updateBoundary(study, 'west', south, {
+    kind: 'hydraulic', value: { periodic: { bed_offset_m: 0 } },
+  }), /only mirror walls and free outflow/)
+  assert.throws(() => updateBoundary(study, 'west', undefined, { kind: 'wall' }),
+    /only mirror walls and free outflow/)
+})
+
+test('segment spans follow the row and column directions and use outer cell edges', () => {
+  const study = lake()
+  assert.deepEqual(hydraulicSegmentSpan(study, {
+    edge: 'west', start_index: 1, end_index_exclusive: 2, condition: { kind: 'wall' },
+  }), {
+    axis: 'Northing', indices: 'Rows increase from north to south.', cells: 'Row 2',
+    start_m: 6599997.75, end_m: 6599994.75, length_m: 3,
+  })
+  study.domain.grid.pixel_registration = 'cell_centre'
+  assert.deepEqual(hydraulicSegmentSpan(study, {
+    edge: 'south', start_index: 1, end_index_exclusive: 3, condition: { kind: 'wall' },
+  }), {
+    axis: 'Easting', indices: 'Columns increase from west to east.', cells: 'Columns 2 to 3',
+    start_m: 700002.75, end_m: 700012.75, length_m: 10,
+  })
 })
 
 test('editing one component of initial water retains spatial values in the other components', () => {

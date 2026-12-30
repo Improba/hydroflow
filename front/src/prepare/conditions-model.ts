@@ -1,5 +1,6 @@
 import type { components } from '../generated/openapi.ts'
 import type { Study } from '../studio/api.ts'
+import { mapGrid } from '../studio/grid.ts'
 
 export type Edge = components['schemas']['InputEdge']
 export type Segment = components['schemas']['InputBoundarySegment']
@@ -93,6 +94,26 @@ export const boundaryTypes = {
   open: 'Open',
 } as const
 export type BoundaryType = keyof typeof boundaryTypes
+export const segmentedHydraulicTypes: readonly BoundaryType[] = ['wall', 'outflow']
+
+export function hydraulicSegmentSpan(study: Study, segment: Segment) {
+  const { west, south, rows, cellWidth, cellHeight } = mapGrid(study)
+  const { edge, start_index: start, end_index_exclusive: end } = segment
+  const vertical = edge === 'east' || edge === 'west'
+  const spacing = vertical ? cellHeight : cellWidth
+  const origin = vertical ? south + rows * cellHeight : west
+  const direction = vertical ? -1 : 1
+  const axis = vertical ? 'Northing' : 'Easting'
+  const indices = vertical ? 'Rows increase from north to south.' : 'Columns increase from west to east.'
+  const noun = vertical ? 'Row' : 'Column'
+  const cells = start + 1 === end ? `${noun} ${end}` : `${noun}s ${start + 1} to ${end}`
+  return {
+    axis, indices, cells,
+    start_m: origin + direction * start * spacing,
+    end_m: origin + direction * end * spacing,
+    length_m: (end - start) * spacing,
+  }
+}
 
 export function boundaryType(condition: BoundaryCondition): BoundaryType {
   if (condition.kind !== 'hydraulic') return condition.kind
@@ -106,6 +127,12 @@ function completeSegment(study: Study, edge: Edge, condition: BoundaryCondition)
 }
 
 export function updateBoundary(study: Study, edge: Edge, segment: Segment | undefined, condition: BoundaryCondition): Study {
+  if (study.model === 'swe_2d' &&
+    study.conditions.boundaries.filter(existing => existing.edge === edge).length > 1 &&
+    (!segment || !segmentedHydraulicTypes.includes(boundaryType(condition)) ||
+      !segmentedHydraulicTypes.includes(boundaryType(segment.condition)))) {
+    throw new Error('Segmented hydraulic edges support only mirror walls and free outflow.')
+  }
   const boundaries = study.conditions.boundaries.map(existing => existing === segment ? { ...existing, condition } : existing)
   if (!segment) boundaries.push(completeSegment(study, edge, condition))
   const opposite = oppositeEdge[edge]

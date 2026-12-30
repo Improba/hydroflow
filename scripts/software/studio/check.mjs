@@ -13,6 +13,7 @@ import { inspectHistory } from './history.mjs'
 import { replayPreparation } from './prepare.mjs'
 import { replayReadings } from './read-check.mjs'
 import { replayComparison } from './compare-check.mjs'
+import { replayOutlet } from './outlet.mjs'
 
 const target = process.argv[2] ?? 'target/ci'
 const catalogue = await readFile('docs/PRODUCT.md', 'utf8')
@@ -281,6 +282,8 @@ try {
       browser, base, checkCatalogue, evidence, local, revision, root, study, target,
       unconvergedId: preparation.runs.unconverged.id,
     })
+    const outlet = await replayOutlet({ browser, base, checkCatalogue, evidence, local, study })
+    await writeFile(join(evidence, 'outlet.json'), JSON.stringify({ revision, ...outlet }, null, 2) + '\n')
   } finally {
     await browser.close()
   }
