@@ -8,7 +8,7 @@ use hydroflow_model::{
 use tiff::{
     ColorType,
     decoder::{Decoder, DecodingResult, Limits},
-    tags::Tag,
+    tags::{CompressionMethod, Tag},
 };
 
 use crate::{
@@ -82,9 +82,10 @@ pub fn decode(bytes: &[u8], options: &TerrainImportOptions) -> Result<DecodedRas
     let compression = decoder
         .find_tag_unsigned::<u16>(Tag::Compression)?
         .unwrap_or(1);
-    if !matches!(compression, 1 | 5 | 8 | 32773 | 32946) {
+    if !matches!(compression, 1 | 5 | 32773) {
+        let method = CompressionMethod::from_u16_exhaustive(compression);
         return Err(TerrainError::new(format!(
-            "GeoTIFF Compression code {compression} is unsupported"
+            "GeoTIFF {method:?} compression (code {compression}) is unsupported"
         )));
     }
     let format = decoder

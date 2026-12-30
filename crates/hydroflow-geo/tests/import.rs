@@ -13,7 +13,7 @@ use hydroflow_model::{
     manifest::Sha256,
 };
 use tiff::{
-    encoder::{TiffEncoder, colortype::Gray32Float},
+    encoder::{Compression, TiffEncoder, colortype::Gray32Float},
     tags::Tag,
 };
 use zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
@@ -38,7 +38,7 @@ fn options() -> TerrainImportOptions {
 }
 
 fn tiff(keys: &[[u16; 4]], marker: Option<&str>, samples: [f32; 6]) -> Vec<u8> {
-    tiff_with(keys, marker, samples, |_| {})
+    tiff_with(keys, marker, samples, Compression::Uncompressed, |_| {})
 }
 
 type Tags<'image, 'output> = tiff::encoder::DirectoryEncoder<
@@ -51,10 +51,13 @@ fn tiff_with(
     keys: &[[u16; 4]],
     marker: Option<&str>,
     samples: [f32; 6],
+    compression: Compression,
     extra: impl FnOnce(&mut Tags<'_, '_>),
 ) -> Vec<u8> {
     let mut bytes = Vec::new();
-    let mut writer = TiffEncoder::new(Cursor::new(&mut bytes)).unwrap();
+    let mut writer = TiffEncoder::new(Cursor::new(&mut bytes))
+        .unwrap()
+        .with_compression(compression);
     let mut image = writer.new_image::<Gray32Float>(3, 2).unwrap();
     let tags = image.encoder();
     let keys: Vec<u16> = [1, 1, 0, keys.len() as u16]
@@ -217,7 +220,7 @@ fn checks_projected_reference_vertical_evidence_and_units_separately() {
 
 #[test]
 fn rejects_conflicting_geometry_and_duplicate_keys() {
-    let bytes = tiff_with(&KEYS, None, [3.0; 6], |tags| {
+    let bytes = tiff_with(&KEYS, None, [3.0; 6], Compression::Uncompressed, |tags| {
         tags.write_tag(Tag::ModelTransformationTag, &[0.0_f64; 16][..])
             .unwrap();
     });
@@ -235,6 +238,23 @@ fn rejects_conflicting_geometry_and_duplicate_keys() {
             .to_string()
             .contains("duplicate GeoKey")
     );
+}
+
+#[test]
+fn decodes_lzw_and_packbits_and_explicitly_rejects_tiff_deflate() {
+    let samples = [-3.0, 5.0, -9999.0, 6.0, 0.0, 4.0];
+    for compression in [Compression::Lzw, Compression::Packbits] {
+        let bytes = tiff_with(&KEYS, Some("-9999"), samples, compression, |_| {});
+        assert_eq!(
+            import_terrain(&bytes, &options()).unwrap().elevations_m,
+            [Some(-3.0), Some(5.0), None, Some(6.0), Some(0.0), Some(4.0)],
+        );
+    }
+    let bytes = tiff_with(&KEYS, None, samples, Compression::Uncompressed, |tags| {
+        tags.write_tag(Tag::Compression, 8_u16).unwrap();
+    });
+    let error = import_terrain(&bytes, &options()).unwrap_err();
+    assert!(error.to_string().contains("Deflate compression (code 8)"));
 }
 
 #[test]
