@@ -35,6 +35,7 @@ function RunTable({ runs, watch }: { runs: Runs; watch: (run: Runs[number]) => v
               </button>}
             </th>
             <td><span className="mobile-label" aria-hidden="true">State</span><RunStatus state={run.state} />
+              {run.state === 'queued' && <span className="history-quality">Waiting for local resources</span>}
               {run.quality !== 'pending' && <span className="history-quality">{qualityLabels[run.quality]}</span>}</td>
             <td><span className="mobile-label" aria-hidden="true">Queued (UTC)</span>
               <time dateTime={run.queued_at}>{utc.format(new Date(run.queued_at))}</time></td>

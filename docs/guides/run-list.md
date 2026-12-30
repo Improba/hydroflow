@@ -11,6 +11,10 @@ The server accepts connections from this computer only. Stop it with Ctrl+C.
 
 - Open **Fictional dam-break wave** to see a synthetic valley and the initial water release.
   The terrain and location are for practice. The home illustrations are decorative.
+- **Start from terrain** opens an empty map. Import a local grid or select
+  registered IGN data before saving or running. The new grid starts dry with
+  closed edges. Review the lake example's initial run settings and assumed
+  friction for your site. The study retains the source and each crop operation.
 - **New study** saves a named copy of one of the examples in the local store.
   Reopen it from **Saved studies**. **Open study file** imports a valid
   [study JSON file](../contracts/README.md) into that store.

@@ -9,6 +9,7 @@ import { createInterface } from 'node:readline'
 import { chromium } from 'playwright'
 import { paintedDepths } from './pixels.mjs'
 import { journey } from './journey.mjs'
+import { inspectHistory } from './history.mjs'
 import { replayPreparation } from './prepare.mjs'
 
 const target = process.argv[2] ?? 'target/ci'
@@ -63,6 +64,7 @@ async function prepare() {
   assert.match(notices.headers.get('content-type'), /^text\/plain/)
   assert.match(await notices.text(), /@giro3d\/giro3d/)
   const study = await (await local('/api/v1/studio/examples/fictional-wave')).json()
+  await inspectHistory({ chromium, base, checkCatalogue, evidence, local, study, revision })
   const id = await launch(study)
   const velocity = structuredClone(study)
   velocity.outputs.fields = study.outputs.fields.filter(field => field.name === 'velocity_east')
