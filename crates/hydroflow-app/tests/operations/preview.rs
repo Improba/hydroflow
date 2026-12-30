@@ -186,6 +186,12 @@ fn cancel_preview_leaves_an_orphan_for_explicit_recovery() {
     lease.lock_shared().unwrap();
     let plan = Operation::Cancel.preview(&app, target, None).unwrap();
     assert_eq!(plan["source"]["state"], "running");
+    // A concurrent test can fork a worker while this descriptor is open.
+    // On Linux the duplicate keeps the same lock alive until exec. Exercise
+    // that overlap deterministically and release the simulated owner first.
+    #[cfg(target_os = "linux")]
+    let _inherited = lease.try_clone().unwrap();
+    lease.unlock().unwrap();
     drop(lease);
     assert!(matches!(
         Operation::Cancel.preview(&app, target, None),
