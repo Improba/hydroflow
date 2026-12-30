@@ -515,6 +515,12 @@ Even a win only establishes a uniform cost difference on the far
 request. The one-coefficient run still misses the joint task. No local
 switch, U4 reopening, U5 indicator or production change follows.
 
+[The measured comparison](../science/distant-results.md) confirms the
+accuracy split and a saving on the far request. Both two-coefficient
+spaces meet both requests. Use the faster qualifying joint strategy
+as a control in any future study. Require independent preregistration
+of an actual coupling and its costs before drawing a local conclusion.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
