@@ -24,6 +24,7 @@ UNIFORM = {'p1-2': 'two', 'p1-4': 'four'}
 SCENARIOS = {
     'full': {},
     'exact_pressure_only': {'exact_pressure': True},
+    'exact_wave_only': {'exact_wave': True},
     'exact_time_only': {'midpoint': False},
     'exact_horizontal_only': {'horizontal': False},
     'vertical_only': {'horizontal': False, 'midpoint': False},

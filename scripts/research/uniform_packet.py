@@ -60,12 +60,14 @@ def column(kind, kappa):
     raise ValueError(f"unknown uniform column {kind!r}")
 
 
-def replay(geometry, kind, *, horizontal=True, midpoint=True, exact_pressure=False, shear=None):
+def replay(geometry, kind, *, horizontal=True, midpoint=True, exact_pressure=False,
+           exact_wave=False, shear=None):
     """Evaluate every U and D save. Require the caller to prescribe zero shear.
 
     The defaults retain staggered differences and implicit midpoint. Turning
     either off replaces that part of the dynamics by its continuous analogue.
     exact_pressure changes the bed transfer alone, retaining the computed wave.
+    exact_wave uses the analytical wave with the original numerical bed transfer.
     """
     if isinstance(shear, bool) or not isinstance(shear, Real) or shear != 0:
         raise ValueError("the uniform replay requires explicit zero shear")
@@ -87,6 +89,14 @@ def replay(geometry, kind, *, horizontal=True, midpoint=True, exact_pressure=Fal
     omega = kappa * speed
     if midpoint:
         omega = 2 * np.arctan(omega * DT / 2) / DT
+
+    if exact_wave:
+        if exact_pressure or not horizontal or not midpoint:
+            raise ValueError("the exact-wave control uses the native discrete gain")
+        # Keep G(kappa) above but restore exact propagation and the exact cell flux.
+        speed = c
+        face_mean = 1.0
+        omega = np.sqrt(k * np.tanh(k))
 
     # A pure continuum launch usually excites both discrete eigenvectors.
     # The initial face discharge must give c after averaging to cell centres.

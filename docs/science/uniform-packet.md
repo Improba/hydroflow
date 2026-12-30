@@ -85,7 +85,9 @@ O through the initial projection and the use of c in the split.
 
 The horizontal control uses `κ=k, h=1`. Both observation factors remain.
 The exact-time control uses `ν=κu`. The pressure control replaces G by
-`sech(k)` on the same computed E, retaining all propagation error. These
+`sech(k)` on the same computed E, retaining all propagation error.
+The complementary control applies the original discrete gain at κ to
+the analytical Airy elevation at every physical k and saved time. These
 changes can interact, so differences in error norms need not add.
 Uniform modes give no interface law, placement or runtime evidence.
 This retrospective calculation cannot qualify a solver or reopen U5.
@@ -130,12 +132,16 @@ the first table changes only the named part of the four-interval replay.
 |---|---:|---:|
 | Original | 0.55653 | 0.49825 |
 | Exact bed gain applied to the computed wave | 0.55653 | 0.50037 |
+| Numerical bed gain applied to the exact wave | < 0.00001 | 0.00713 |
 | Exact time evolution of the spatial discretisation | 0.53313 | 0.47636 |
 | Continuous horizontal operator | 0.50567 | 0.45071 |
 | Continuous horizontal operator and exact time | 0.48205 | 0.42867 |
 | Exact vertical column at κ | 0.07975 | 0.07347 |
 
 Changing the pressure gain alone does not repair the pressure history.
+Conversely, the original four-interval gain on an exactly propagated
+wave gives only 0.00713 relative pressure error in this window. The
+verifier checks this control using independently integrated gains.
 Even with continuous horizontal and time operators the vertical
 approximation alone exceeds the 0.35 history limit. Restoring the exact
 vertical column brings both errors below it with the original horizontal

@@ -194,6 +194,16 @@
             "pressure": 0.021320123510431256
           }
         },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 2.744190837040882e-16,
+            "pressure": 0.0004815837590620378
+          },
+          "transmitted": {
+            "directional_eta": 2.020368824296503e-15,
+            "pressure": 0.00048180798908351486
+          }
+        },
         "full": {
           "incident": {
             "directional_eta": 0.007308789522263768,
@@ -244,6 +254,16 @@
           "transmitted": {
             "directional_eta": 1.708549346144568,
             "pressure": 1.5557999674898495
+          }
+        },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 2.744190837040882e-16,
+            "pressure": 0.15638927950048803
+          },
+          "transmitted": {
+            "directional_eta": 2.020368824296503e-15,
+            "pressure": 0.15641316799947133
           }
         },
         "full": {
@@ -298,6 +318,16 @@
             "pressure": 0.02706714397085349
           }
         },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 2.744190837040882e-16,
+            "pressure": 0.0028887322454910253
+          },
+          "transmitted": {
+            "directional_eta": 2.020368824296503e-15,
+            "pressure": 0.0028852860050719766
+          }
+        },
         "full": {
           "incident": {
             "directional_eta": 0.008759900383407272,
@@ -348,6 +378,16 @@
           "transmitted": {
             "directional_eta": 0.0231447059669893,
             "pressure": 0.02132219987217325
+          }
+        },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 2.744190837040882e-16,
+            "pressure": 0.00045738742835392315
+          },
+          "transmitted": {
+            "directional_eta": 2.020368824296503e-15,
+            "pressure": 0.0004577903942620097
           }
         },
         "full": {
@@ -402,6 +442,16 @@
             "pressure": 0.7217371678166603
           }
         },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 2.744190837040882e-16,
+            "pressure": 0.032040755069969507
+          },
+          "transmitted": {
+            "directional_eta": 2.020368824296503e-15,
+            "pressure": 0.03205403951223747
+          }
+        },
         "full": {
           "incident": {
             "directional_eta": 0.189769070437227,
@@ -454,6 +504,16 @@
             "pressure": 0.2090769130262453
           }
         },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 2.744190837040882e-16,
+            "pressure": 0.007320957107482112
+          },
+          "transmitted": {
+            "directional_eta": 2.020368824296503e-15,
+            "pressure": 0.0073242781995997595
+          }
+        },
         "full": {
           "incident": {
             "directional_eta": 0.053505710339963396,
@@ -504,6 +564,16 @@
           "transmitted": {
             "directional_eta": 0.07629575975856928,
             "pressure": 0.0686050097801047
+          }
+        },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 2.744190837040882e-16,
+            "pressure": 0.0014495634628821804
+          },
+          "transmitted": {
+            "directional_eta": 2.020368824296503e-15,
+            "pressure": 0.0014502341183171023
           }
         },
         "full": {
@@ -582,6 +652,24 @@
           "wall_return": {
             "directional_eta": 0.036968327301116655,
             "pressure": 0.03465416225376351
+          }
+        },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 3.0509462991715003e-16,
+            "pressure": 0.0004815944510031471
+          },
+          "returned": {
+            "directional_eta": 3.3208891959814285e-16,
+            "pressure": 0.00046912890504750924
+          },
+          "transmitted": {
+            "directional_eta": 2.0475534981299114e-15,
+            "pressure": 0.0004602589420639633
+          },
+          "wall_return": {
+            "directional_eta": 7.726552061348909e-16,
+            "pressure": 0.0005012899950920836
           }
         },
         "full": {
@@ -676,6 +764,24 @@
             "pressure": 1.549681049104089
           }
         },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 3.0509462991715003e-16,
+            "pressure": 0.1563929552130947
+          },
+          "returned": {
+            "directional_eta": 3.3208891959814285e-16,
+            "pressure": 0.15163142233564791
+          },
+          "transmitted": {
+            "directional_eta": 2.0475534981299114e-15,
+            "pressure": 0.14906708575703137
+          },
+          "wall_return": {
+            "directional_eta": 7.726552061348909e-16,
+            "pressure": 0.16340680490176204
+          }
+        },
         "full": {
           "incident": {
             "directional_eta": 0.6674205941076987,
@@ -766,6 +872,24 @@
           "wall_return": {
             "directional_eta": 0.04781005844239213,
             "pressure": 0.04398925456703568
+          }
+        },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 3.0509462991715003e-16,
+            "pressure": 0.0028887665750354985
+          },
+          "returned": {
+            "directional_eta": 3.3208891959814285e-16,
+            "pressure": 0.002727011016503833
+          },
+          "transmitted": {
+            "directional_eta": 2.0475534981299114e-15,
+            "pressure": 0.002723501412959011
+          },
+          "wall_return": {
+            "directional_eta": 7.726552061348909e-16,
+            "pressure": 0.00307141159266516
           }
         },
         "full": {
@@ -860,6 +984,24 @@
             "pressure": 0.03465875472757314
           }
         },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 3.0509462991715003e-16,
+            "pressure": 0.00045739648319006716
+          },
+          "returned": {
+            "directional_eta": 3.3208891959814285e-16,
+            "pressure": 0.0004469809282356912
+          },
+          "transmitted": {
+            "directional_eta": 2.0475534981299114e-15,
+            "pressure": 0.0004378520791696096
+          },
+          "wall_return": {
+            "directional_eta": 7.726552061348909e-16,
+            "pressure": 0.0004753107167878962
+          }
+        },
         "full": {
           "incident": {
             "directional_eta": 0.007311064705088489,
@@ -950,6 +1092,24 @@
           "wall_return": {
             "directional_eta": 1.1979007030855502,
             "pressure": 1.1142698466533145
+          }
+        },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 3.0509462991715003e-16,
+            "pressure": 0.03204147591283163
+          },
+          "returned": {
+            "directional_eta": 3.3208891959814285e-16,
+            "pressure": 0.031184298110581845
+          },
+          "transmitted": {
+            "directional_eta": 2.0475534981299114e-15,
+            "pressure": 0.030605021756922257
+          },
+          "wall_return": {
+            "directional_eta": 7.726552061348909e-16,
+            "pressure": 0.03337867730480735
           }
         },
         "full": {
@@ -1044,6 +1204,24 @@
             "pressure": 0.3409995210120611
           }
         },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 3.0509462991715003e-16,
+            "pressure": 0.007321120182045994
+          },
+          "returned": {
+            "directional_eta": 3.3208891959814285e-16,
+            "pressure": 0.007130100935580879
+          },
+          "transmitted": {
+            "directional_eta": 2.0475534981299114e-15,
+            "pressure": 0.006995839983915984
+          },
+          "wall_return": {
+            "directional_eta": 7.726552061348909e-16,
+            "pressure": 0.007622014155632473
+          }
+        },
         "full": {
           "incident": {
             "directional_eta": 0.053510790450200546,
@@ -1134,6 +1312,24 @@
           "wall_return": {
             "directional_eta": 0.1217231609786121,
             "pressure": 0.11213409191471989
+          }
+        },
+        "exact_wave_only": {
+          "incident": {
+            "directional_eta": 3.0509462991715003e-16,
+            "pressure": 0.00144959567209979
+          },
+          "returned": {
+            "directional_eta": 3.3208891959814285e-16,
+            "pressure": 0.0014120000070427432
+          },
+          "transmitted": {
+            "directional_eta": 2.0475534981299114e-15,
+            "pressure": 0.0013853296687394915
+          },
+          "wall_return": {
+            "directional_eta": 7.726552061348909e-16,
+            "pressure": 0.001508952106737187
           }
         },
         "full": {
@@ -1235,9 +1431,9 @@
     }
   },
   "sources": {
-    "check_uniform_packet.py": "94398eb13918e628466924dca5e1577e171aaa92595237cdeeb4e3e61f90f29a",
-    "diagnose_packet.py": "1c65fa0336fb861d468a89eb74cbfcab9928f5fb6a5624321ff189dc316f3e0c",
-    "uniform_packet.py": "16031348b401b19f218154f87684794a2554d18d85b643ff13cc7452cdcc627d"
+    "check_uniform_packet.py": "188ae9844abe1bf2c3fcee50b1f88bd34afd6c8104c2b909b77ade4fe93b0da5",
+    "diagnose_packet.py": "265006497dfdc710345cff80f79dbe36450ced60a00fa55dfb56ba6fa5f18c07",
+    "uniform_packet.py": "a19e4f5e641b27eb0e3efbec309d4eda256b720020dbccde9ef1333b7c56309c"
   },
   "u4_sha256": "3aa5a8711220c0fef3ab6c26512484671563e3b69d72285d6234bc3f5be893d6",
   "verification": {
@@ -1399,6 +1595,7 @@
         "exact_horizontal_and_time": 2.5692033949527987e-16,
         "exact_pressure": 1.9347587768003827e-16,
         "exact_time": 1.95590071916385e-16,
+        "exact_wave": 8.044483658310904e-18,
         "native": 1.9347587768003827e-16
       },
       "max_abs_initial_error": {

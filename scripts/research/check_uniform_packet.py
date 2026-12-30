@@ -137,7 +137,7 @@ def _frozen_probes(geometry):
 
 
 def _observed_modes(geometry, kind, *, horizontal=True, midpoint=True, exact_pressure=False,
-                    omit_face_factor=False, delay_pressure=False):
+                    exact_wave=False, omit_face_factor=False, delay_pressure=False):
     """Propagate the independent two-variable oscillator for observable cell values."""
     k = WAVENUMBERS
     c_air = np.sqrt(np.tanh(k) / k)
@@ -148,10 +148,15 @@ def _observed_modes(geometry, kind, *, horizontal=True, midpoint=True, exact_pre
         gain = 1 / np.cosh(k)
     # The cell-average discharge is the native staggered discharge times the face average.
     # In cell variables eta_t = -i alpha q and q_t = -i beta eta.
-    alpha = kappa / face_average
-    beta = kappa * face_average / kinetic
-    omega = np.sqrt(alpha * beta)
-    phase_rate = 2 / DT * np.arctan(omega * DT / 2) if midpoint else omega
+    if exact_wave:
+        # Change only the wave. The pressure reconstruction still uses the selected column gain.
+        alpha, beta = k, k * c_air**2
+        omega = phase_rate = k * c_air
+    else:
+        alpha = kappa / face_average
+        beta = kappa * face_average / kinetic
+        omega = np.sqrt(alpha * beta)
+        phase_rate = 2 / DT * np.arctan(omega * DT / 2) if midpoint else omega
     initial_q = c_air * face_average if omit_face_factor else c_air
     time = _times(geometry)
 
@@ -197,6 +202,7 @@ def _replays(replay):
         "exact_horizontal": {"horizontal": False},
         "exact_time": {"midpoint": False},
         "exact_pressure": {"exact_pressure": True},
+        "exact_wave": {"exact_wave": True},
         "exact_horizontal_and_time": {"horizontal": False, "midpoint": False},
     }
     native = {}
@@ -209,6 +215,8 @@ def _replays(replay):
             for name, options in variants.items():
                 actual = _replay_fields(replay, geometry, kind, **options)
                 expected = _observed_modes(geometry, kind, **options)
+                if name == "exact_wave":
+                    expected = {p: {**frozen[p], "p": expected[p]["p"]} for p in PROBES}
                 checks[name] = max(checks[name], *(_field_errors(actual, expected).values()))
                 if name == "native":
                     native[geometry, kind] = actual
