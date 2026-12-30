@@ -41,22 +41,32 @@ R0  Consolidation            Wave 1. Disposable vertical slice, science, data ac
          |
 D0  Foundations              Contracts, run record, CLI, API, local MCP, dummy case
 D1  2D solver                Verified core, verification ladder, benchmarks
-D2  Studio and first study   Terrain import, interface, variant comparison
-C1  Campaigns                Batches and local Slurm, after D1 and alongside D2
-Q12 Unified physics research in parallel from D2, with a D4a decision
-         |  == First demonstrator. End-to-end workflow tested by agents ==
+C1  Campaigns                Closed with local Slurm evidence
+D2  Terrain and studies      Ten items merged, Studio completion held
          |
-    Default order after the first demonstrator (V13)
-D5  Scaling  ->  D6  Integrated alpha  ->  D4a  Local model  ->  D4b  3D trial
-          |
-          +-->  D3  Zoom trial, 1D and nesting (separate gate)
+D5  CPU capacity, then GPU if needed     Q12 unified physics in parallel
+         |
+         +--> D3   Zoom, 1D and nesting
+         +--> D6   Non-UI integration and scientific review
+                    |
+                   D4a  Local model and conditional unification
+                    |
+                   D4b  Bounded 3D research
+         |
+LAST     Studio integration and outstanding screen gates
+         D2 demonstrator, D3 and D4a screens, then D6 integrated alpha
 ```
 
-[Unified physics](adaptive-physics.md) starts during D2. U1 tests what depth
-averaging loses. Run U2, U3 and U4 in sequence now. Review the returning
-wave and the cost of the fixed patch before D5-4. Start U5 after U4 passes.
-The D6 gate reviews the error evidence independently of alpha readiness. D4a is the first conditional delivery target for
-F-ADP-001. The demonstrator and alpha use qualified capabilities only.
+On 30 December 2026 the owner put Studio last ([T10 and V13](decisions.md)).
+Retain the D2 draft and failed attempts. Resume screens only after
+the remaining non-UI work, including the bounded D4b trial. No
+demonstrator or distributable alpha is claimed. See the [handoff rules](conventions.md#studio-last).
+
+[Unified physics](adaptive-physics.md) continues alongside scaling.
+U4 rejected the current transition. Keep the D1 backend replaceable.
+U5 still requires a successful shared-state trial. The D6 scientific
+review decides D4a eligibility independently of screen readiness.
+
 
 | Order | Phase | Plan | Entry condition | Time cap |
 |---|---|---|---|---|
@@ -64,13 +74,14 @@ F-ADP-001. The demonstrator and alpha use qualified capabilities only.
 | 2 | R0, consolidation | [R0](archive/r0.md) | S0 closed | Two one-week waves, then three days for synthesis and gate (V2) |
 | 3 | D0, foundations | [D0](archive/d0.md) | R0 gate passed (V12) | 14 calendar days from entry (O10) |
 | 4 | D1, 2D solver | [D1](archive/d1.md) | D0 closed. Corpus and thresholds frozen | 21 calendar days from entry (O10) |
-| 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Mockups and usability tasks reviewed | 28 calendar days from entry (O10) |
+| 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Remaining work parked until final integration | 28 active calendar days, paused under T10 |
 | 5a | C1, campaigns | [C1](archive/c1.md) | D1 closed. Runs alongside D2 | Seven calendar days from entry |
-| 6 | D5, scaling | [D5](d5.md) | D2 closed. Run the benchmark item alone only if the CPU meets CAP-1 and every example target | Set at phase start. Proposed two weeks |
+| 6 | D5, scaling | [D5](d5.md) | D1, C1 and D2-10 complete. Run only the benchmark if all targets pass | 14 calendar days, three on the reduced branch |
 | 7a | D3, zoom trial, 1D and nesting | [D3](d3.md) | D5 closed or formally deferred. Freeze cases before coding | Set at phase start. Proposed three weeks |
 | 7b | D6, integrated alpha | [D6](d6.md) | D5 closed or formally deferred. D3 is independent | Set at phase start. Proposed three weeks |
-| 8 | D4a, non-hydrostatic model | [D4a](d4a.md) | D6 closed. Corpus and thresholds frozen before coding | Set at phase start. Proposed four weeks |
-| 9 | D4b, 3D CFD | [D4b](d4b.md) | D4a closed | Set at phase start. Proposed two weeks for a bounded trial |
+| 8 | D4a, non-hydrostatic model | [D4a](d4a.md) | D6 technical review. Freeze corpus and thresholds before coding | Set at phase start. Proposed four weeks |
+| 9 | D4b, 3D CFD | [D4b](d4b.md) | D4a scientific review | Set at phase start. Proposed two weeks for a bounded trial |
+| 10 | Studio integration | [Return to D2](d2.md) | All non-UI work accounted for under T10 | Reconcile remaining caps at restart |
 
 A phase closes as soon as its evidence is ready. The design archive sets caps only for S0, R0, and the trials. The other figures are tentative. Set D0 to D2 caps at the R0 gate using measured throughput (O10), and the rest when finalising each outline. Each technical trial has two days. At the deadline, use the simplest option and reopen the question later.
 
@@ -81,7 +92,33 @@ respective gates. Preserve shared resources until all their consumers finish.
 Recheck shared changes against the exact alpha revision. An unresolved
 mandatory failure affecting that revision still blocks the alpha.
 
-Phases after D2 require D1 to have passed its checks. D4b stops after its trial unless the project owner requests more work.
+All later work requires the D1 gate and its recorded limitations. D4b stops after its trial unless the project owner requests more work.
+
+### Studio last
+
+Use the merged D1, C1 and D2-10 evidence for the D5 entry review.
+Leave D2-11, its unpublished changes and its gate on hold. Suspend
+the D2 clock from 30 December 2026 and record remaining time on return.
+Do not start new Studio changes, screen assessments or holdouts.
+Reuse existing examples through the CLI. Keep routine regression checks
+on merged code. Preserve failures and unmeasured display targets.
+
+After D5 or its reviewed deferral, D3 and D6 can proceed on their
+qualified non-UI scopes. At D6 review the engine, contracts, packaging
+and Q12 evidence before D4a. At D4a review the local model evidence
+before D4b. Each handoff requires the four checks in section 3 for
+the non-UI scope, including independent review and recorded exceptions.
+Retain applicable mandatory failures as blockers. Record V11 decisions
+at these reviews for the next technical scope only. A handoff does
+not close a phase with outstanding obligations or qualify a screen.
+
+After D3, D6 and D4a technical work and the bounded D4b trial, resume
+Studio. Reconcile the parked branch with the current engine. Check
+the D2 demonstrator first, then D3 and D4a screens, then the exact D6
+alpha revision. Complete each open gate with its own required profiles,
+fresh readers, separate sealed tasks and cleanup. Keep unsupported
+capabilities out of release claims. External distribution remains
+a decision for the owner.
 
 ## 3. Phase gates
 
@@ -109,6 +146,7 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 | `ready` | Detailed and executable once entry conditions are met |
 | `outline` | Future phase with goal, scope, entry conditions, evidence, candidate items, and risks. The coordinator finalises details at phase start and the independent reviewer checks them |
 | `active` | Phase in progress |
+| `on hold` | Owner postponed the remaining scope. Resume from its recorded evidence |
 | `closed` | Closeout completed and plan archived |
 
 | Plan | Status as of 30 December 2026 | Finalisation |
@@ -117,9 +155,10 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 | R0 | `closed` with exceptions on 29 December 2026 | [Closeout](archive/r0.md#13-closeout) |
 | D0 | `closed` on 29 December 2026 | [Closeout](archive/d0.md#13-closeout) |
 | D1 | `closed` with an exception on 30 December 2026 | [Closeout](archive/d1.md#13-closeout) |
-| D2 | `active` since 30 December 2026 | [Entry evidence](archive/d1.md#d2-entry) |
+| D2 | `on hold` since 30 December 2026 | [Studio last](#studio-last) |
+| D5 | `active` from 30 December 2026 | [Scaling plan](d5.md) |
 | C1 | `closed` on 30 December 2026 | [Closeout](archive/c1.md#13-closeout) |
-| D3, D5, D6, D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
+| D3, D6, D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
 
 The coordinator updates this table in the PR that changes plan status. Present design defaults as defaults, and identify unsettled values as open with when and where they will be decided.
 
@@ -146,7 +185,7 @@ A work item is the smallest unit assigned to an agent, with an identifier such a
 | Cleanup | Items to remove beyond standard cleanup |
 | Steps | Numbered sequence |
 
-1. Use one branch (`lot/<identifier>`), one Git worktree, and one PR per item. Run `scripts/ci.sh` locally before pushing. Open a draft PR at the first step, with checkboxes for each step, to claim the item and record progress. Push a commit when each step is complete so another session can resume.
+1. Use one branch (`feat/lot/<identifier>`), one Git worktree, and one PR per item. Run `scripts/ci.sh` locally before pushing. Open a draft PR at the first step, with checkboxes for each step, to claim the item and record progress. Push a commit when each step is complete so another session can resume.
 2. In the PR description, include the feature identifier or `technical`, defaults used, the evidence command and result, and the cleanup report.
 3. When CI passes, rebase on `main`, rerun `scripts/ci.sh`, and merge once the required written approval is present, for example `gh pr checks <n> --watch` followed by `gh pr merge <n> --squash --delete-branch`. Branch protection and human approval are unnecessary. Engine changes and changes to cases, references, usability tasks, or thresholds under `validation/` require independent reviewer approval in the PR, recording role, model, and reviewed commit. Measurement reports under `validation/reports/` are exempt. With one GitHub identity, approval is a documented practice (V6).
 4. Update `docs/PRODUCT.md` in the relevant PR. Move the entry to `in progress` when the first associated work item opens and to `delivered` when evidence is available. Update the [progress tracker](etat.md) in the work item's PR.
@@ -238,6 +277,8 @@ Paste the script's report of removals, warnings, reasons, and reclaimed space in
 - The owner makes decisions that commit the company externally (X in [decisions](decisions.md)). Agents proceed with the interim approach.
 
 ## 8. What could change the order after the first demonstrator
+
+The [Studio-last order](conventions.md#studio-last) applies immediately, including before the demonstrator.
 
 Extend first where the verified engine can act as a reference. Deliver an alpha of established capabilities before opening a new numerical class. Keep research off the critical path.
 

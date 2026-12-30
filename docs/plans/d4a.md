@@ -13,7 +13,7 @@
 
 ## 1. Objective
 
-Extend the 2D model with a layered local model for non-hydrostatic flow, such as a broad-crested weir, undular hydraulic jump or moderate curvature. The model introduces a linear system at every time step and follows the [D6](d6.md) alpha. The primary evidence comes from published laboratory measurements and independently executed third-party software. The engine agent works from publications and has no access to the third-party source.
+Extend the 2D model with a layered local model for non-hydrostatic flow, such as a broad-crested weir, undular hydraulic jump or moderate curvature. The model introduces a linear system at every time step and follows the [D6](d6.md) technical handoff. The primary evidence comes from published laboratory measurements and independently executed third-party software. The engine agent works from publications and has no access to the third-party source.
 
 Before D4a-1, review [U1 to U5](adaptive-physics.md) and the D6 decision.
 Record whether a shared-state hierarchy can proceed, must be restricted to a
@@ -40,8 +40,12 @@ The following `docs/PRODUCT.md` rows are currently `under consideration`.
 
 ## 3. Entry requirements
 
-1. [D6](d6.md) passes its gate and releases the alpha before this phase introduces a new class of numerical models.
-2. At the D6 gate, the phase lead moves F-LOC-001, F-LOC-002 and F-LOC-003 to `planned` because they are in scope here (V11).
+[Studio is last](conventions.md#studio-last) under T10. Proceed with bounded research and eligible model work only after the scientific handoff.
+Defer screens, usage missions and their gate checks to final integration.
+Freeze the relevant usage protocol before implementing any screen.
+
+1. The [D6](d6.md) technical handoff passes independent review under [T10](conventions.md#studio-last). The integrated alpha gate remains due.
+2. At the D6 technical review, the phase lead moves F-LOC-001, F-LOC-002 and F-LOC-003 to `planned` because they are in scope here (V11).
 3. Freeze the corpus and thresholds before the first engine code (D4a-3).
 4. Bounded trials select the model family and sparse linear algebra library. Record each choice in an architecture decision (D4a-1 and D4a-2).
 5. Finalize this plan (section 11).
@@ -60,7 +64,7 @@ The following `docs/PRODUCT.md` rows are currently `under consideration`.
 
 ### Conditional adaptive implementation
 
-F-ADP-001 remains under consideration. Only promote it at the D6 gate under V11
+F-ADP-001 remains under consideration. Only promote it at the D6 technical review under V11
 with independent evidence from [U2 to U5](adaptive-physics.md). If promoted,
 add separate work items during finalization for the common-state engine,
 its physical and error checks, engineer-approved proposals, replay and usage

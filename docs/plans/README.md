@@ -19,24 +19,34 @@ R0  Consolidation            Wave 1. Disposable vertical slice, science, data ac
          |
 D0  Foundations              Contracts, run record, CLI, API, local MCP, dummy case
 D1  2D solver                Core verified case by case
-D2  Studio and first study   Real terrain, interface, variant comparison
-C1  Campaigns                After D1, alongside D2
-Q12 Unified physics research in parallel from D2, with a D4a decision
-         |  == First demonstrator. End-to-end workflow tested by agents ==
+C1  Campaigns                Closed with local Slurm evidence
+D2  Terrain and studies      Ten items merged, Studio completion held
          |
-    Default order after the first demonstrator (V13)
-D5  Scaling  ->  D6  Integrated alpha  ->  D4a  Local model  ->  D4b  3D trial
-          |
-          +-->  D3  Zoom trial, 1D and nesting (separate gate)
+D5  CPU capacity, then GPU if needed     Q12 unified physics in parallel
+         |
+         +--> D3   Zoom, 1D and nesting
+         +--> D6   Non-UI integration and scientific review
+                    |
+                   D4a  Local model and conditional unification
+                    |
+                   D4b  Bounded 3D research
+         |
+LAST     Studio integration and outstanding screen gates
+         D2 demonstrator, D3 and D4a screens, then D6 integrated alpha
 ```
 
-[Unified physics](adaptive-physics.md) starts during D2. U1 tests what depth
-averaging loses. Run U2, U3 and U4 in sequence now. Review the returning
-wave and the cost of the fixed patch before D5-4. Start U5 after U4 passes.
-The D6 gate reviews the error evidence independently of alpha readiness. D4a is the first conditional delivery target for
-F-ADP-001. The demonstrator and alpha use qualified capabilities only.
+On 30 December 2026 the owner put Studio last ([T10 and V13](decisions.md)).
+Retain the D2 draft and failed attempts. Resume screens only after
+the remaining non-UI work, including the bounded D4b trial. No
+demonstrator or distributable alpha is claimed. See the [handoff rules](conventions.md#studio-last).
 
-**Product goals.** Section 1.5 of `docs/PRODUCT.md` targets a simulation of a real valley at terrain data resolution, on the user's own machine, at the speed of the best published codes, with reproducible evidence. To prioritise speed, on 29 December 2026 the project owner put GPU work (D5) ahead of 1D (D3) after the first demonstrator (V13). Later phases are finalised at their start.
+[Unified physics](adaptive-physics.md) continues alongside scaling.
+U4 rejected the current transition. Keep the D1 backend replaceable.
+U5 still requires a successful shared-state trial. The D6 scientific
+review decides D4a eligibility independently of screen readiness.
+
+
+**Product goals.** Speed and scale remain the next priority. Test CAP-1 against the CPU engine first, then measure acceleration where the evidence requires it.
 
 | Plans | Status | Detail | Finalisation |
 |---|---|---|---|
@@ -44,9 +54,10 @@ F-ADP-001. The demonstrator and alpha use qualified capabilities only.
 | [R0](archive/r0.md), [R0 trials](archive/r0-essais.md), [R0 product](archive/r0-produit.md) | `closed` | Closed with exceptions on 29 December 2026. See the [closeout](archive/r0.md#13-closeout) | Already closed |
 | [D0](archive/d0.md) | `closed` | Closed on 29 December 2026 | [Closeout](archive/d0.md#13-closeout) |
 | [D1](archive/d1.md) | `closed` | Closed with a transient measurement exception on 30 December 2026 | [Closeout](archive/d1.md#13-closeout) |
-| [D2](d2.md) | `active` | Entered on 30 December 2026, 28 calendar days | [Entry evidence](archive/d1.md#d2-entry) |
+| [D2](d2.md) | `on hold` | Studio resumes last, including the demonstrator gate | [Owner decision](decisions.md) |
+| [D5](d5.md) | `active` | Entered on 30 December 2026 | [Scaling entry](d5.md#3-entry-requirements) |
 | [C1](archive/c1.md) | `closed` | 30 December 2026, local campaigns and Slurm | [Closeout](archive/c1.md#13-closeout) |
-| [D3](d3.md), [D5](d5.md), [D6](d6.md), [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |
+| [D3](d3.md), [D6](d6.md), [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |
 
 The [decisions](decisions.md) record decisions (T), defaults (V), decisions reserved to the project owner (X), and questions for trials (O). Closed plans move into `archive/`.
 
@@ -120,7 +131,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 |---|---|
 | Goal | Meet the runtime target for runs beyond the reference machine's capacity while retaining evidence |
 | Work | Start with GPU. Use distributed computing only if a real case exceeds one node. The verified CPU engine serves as the reference |
-| Entry | D2 closed. D5 comes first after the demonstrator to address CAP-1 in `docs/PRODUCT.md`. Run the benchmark item alone only if the CPU meets CAP-1 and every example target |
+| Entry | D1, C1 and D2-10 complete. Measure against CAP-1 and example targets. Preserve blocked requests |
 | Gate | Compare with the CPU engine against a tolerance set before the trial for each norm and case. Exact identity is not required |
 | Open | Measure whether acceleration is needed at phase start, run a bounded trial for the library and single precision (O9), and define detailed items |
 
@@ -150,7 +161,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 |---|---|
 | Goal | Study non-hydrostatic local flow using a multilayer extension of 2D |
 | Work | Broad-crested weirs, undular hydraulic jumps, and moderate curvature. Solve a linear system at each time step, a new numerical class beyond explicit 2D |
-| Entry | D6 closed. Freeze corpus and thresholds before coding |
+| Entry | D6 technical review complete. Freeze corpus and thresholds before coding |
 | Gate | Compare with published laboratory measurements and execute third-party reference code. Moderate to high risk |
 | Open | Set model family, algebra library, corpus, thresholds, and detailed items at phase start through bounded trials |
 
@@ -160,11 +171,11 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 |---|---|
 | Goal | Answer one research question within a bounded trial |
 | Work | One question, one published laboratory case, preregistered criteria, and a time box. Candidate flows include jets, detached nappes, and flow under gates |
-| Entry | D4a closed |
+| Entry | D4a scientific review complete |
 | Gate | Compare with published measurements and assess against preregistered criteria. Retain failures. Success can only open `under consideration` entries. Very high risk, kept off the critical path |
 | Open | Preregister the question, case, and criteria at phase start. Further work requires the project owner's request |
 
-Phases after D2 require D1 to have passed its checks.
+All later work requires the D1 gate and its recorded limitations.
 
 ## 3. Phase gates
 
@@ -286,6 +297,8 @@ Label all resources created outside Git. The script is scoped to the project's l
 - The owner makes decisions that commit the company externally (list X). Agents proceed with defaults.
 
 ## 8. What could change the order after the first demonstrator
+
+The [Studio-last order](conventions.md#studio-last) applies immediately, including before the demonstrator.
 
 | Event | Effect |
 |---|---|

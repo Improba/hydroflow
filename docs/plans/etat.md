@@ -7,11 +7,17 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 
 ## Current phases
 
-[D2](d2.md) entered on 30 December 2026. Its cap expires on 27 January 2027.
+The owner moved all remaining Studio work to the end on 30 December
+2026. [D5](d5.md) starts on that date, using the merged D1 engine, D2 examples
+and C1 infrastructure. See [the order decision](decisions.md#1-decisions-in-force-t).
+[D2](d2.md) is on hold after ten merged items. Resume the draft,
+including fresh usage evidence and the full gate, only after the
+non-Studio work. The first demonstrator remains unqualified.
+
 The [D1 closeout](archive/d1.md#13-closeout) records the missing transient comparison,
 the failed M01 comparison and the [adaptive physics review](archive/d1.md#adaptive-physics).
 Use the 2D reference for the fictional exercise. Measure the gorge before committing to its runtime.
-Start Studio in Plan with optional Relief. Screen changes never select equations.
+On final integration, start Studio in Plan with optional Relief. Screen changes never select equations.
 Verify both run fingerprints against the external fixture before scoring usability.
 [C1 closed](archive/c1.md#13-closeout) on 30 December 2026 with local Slurm evidence.
 No site cluster trial has been run. Rebuild the labelled scheduler image before the next offline software run.
@@ -19,13 +25,25 @@ No site cluster trial has been run. Rebuild the labelled scheduler image before 
 See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-closeout),
 [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 
+## Scaling
+
+| ID | Work item | Depends on | Status | PR or branch |
+|---|---|---|---|---|
+| D5 entry | Record Studio deferral, review the plan and verify the reference GPU | D1, C1, D2-10 | complete | [#86](https://github.com/Improba/hydroflow/pull/86), device access only |
+| D5-1 | CPU baseline, capacity and branch decision | D5 entry | pending | |
+| D5-2 | Freeze oracle comparisons and negative controls | D5-1 full branch | pending | |
+| D5-3 | Bounded GPU trial and architecture decision | D5-2 | pending | |
+| D5-4 | Reversible opt-in backend | D5-3 and Q12 disposition | pending | |
+| D5-5 | CLI and API execution target | D5-4 | pending | |
+| D5-6 | Conditional distributed trial | D5-1 node capacity evidence | pending | |
+
 ## Unified physics research
 
-[Q12 research](adaptive-physics.md) runs alongside delivery from D2. F-ADP-001 remains under consideration.
+[Q12 research](adaptive-physics.md) continues alongside D5. F-ADP-001 remains under consideration.
 D2 stays on D1. [U4 rejected the fixed patch](../science/patch-trial.md#decision-on-30-december-2026).
 Keep pressure and storage choices reversible at D5-4.
-D5 can benchmark D1 independently. After D5, D3 and D6 have separate
-gates. D4a follows D6. See [the dependency rules](conventions.md).
+Benchmark D1 independently. After D5, D3 and D6 have separate
+scopes. D4a follows the D6 technical review. See [the dependency rules](conventions.md).
 
 | ID | Work item | Depends on | Status | PR or branch |
 |---|---|---|---|---|
@@ -60,4 +78,4 @@ gates. D4a follows D6. See [the dependency rules](conventions.md).
 | D2-8 | Comparing and exporting in the Studio | D2-4, D2-7 | complete | [#64](https://github.com/Improba/hydroflow/pull/64) |
 | D2-9 | Bounded MCP responses and execution plan | D2-4, D2-6 | complete | [#63](https://github.com/Improba/hydroflow/pull/63) |
 | D2-10 | Examples, replay, and offline operation | D2-6 to D2-8 | complete | [#66](https://github.com/Improba/hydroflow/pull/66) |
-| D2-11 | Usability runs, fixes, and guides | D2-1, D2-10 | pending | |
+| D2-11 | Usability runs, fixes, and guides | D2-1, D2-10 | in progress | [#69](https://github.com/Improba/hydroflow/pull/69), parked until final integration |

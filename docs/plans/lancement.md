@@ -73,7 +73,8 @@ Dependencies determine which items can overlap.
 | S0 | Top-level files and the cleanup script | Machine and access inventory, bootstrap, checks, then remaining work |
 | R0, wave 1 | Vertical slice, science, data access, tooling trials, and initial mockups | Work items within each workstream |
 | R0, wave 2 | Validation corpus and thresholds, rendering trial, candidate sites, and detailed mockups | Synthesis, then gate |
-| D0 to D2 | Work items marked independent in the phase plan | D0, then D1, then D2 |
+| D0 to D2 | Ten D2 items merged. Keep D2-11 on hold | [Resume Studio last](conventions.md#studio-last) |
+| D5 onward | Q12 alongside D5. D3 and D6 non-UI work after D5 or reviewed deferral | D6 technical review, D4a scientific review, D4b, final Studio integration |
 | C1 | Entire phase alongside D2 | Starts after D1 closes |
 
 The reference machine supports one long validation run at a time and limits how many agents can run simultaneously. Each agent works in its own Git worktree.

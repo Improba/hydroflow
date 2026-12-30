@@ -2,7 +2,7 @@
 
 | Item | Decision |
 |---|---|
-| Scope | Technical research for Q12 and CAP-6, active alongside D2 from 30 December 2026 |
+| Scope | Technical research for Q12 and CAP-6, active alongside D5 under T10 |
 | Owner | Science lead, independent verification and V4 review. Coordinator records each decision in the [tracker](etat.md) |
 | Product target | [F-ADP-001](../PRODUCT.md#413-adaptive-accuracy-model), conditional first delivery in D4a. Under consideration |
 | Dependencies | [D1 reference](archive/d1.md#adaptive-physics), [R0 results](../science/precision-adaptable.md), [V11 and V13](decisions.md) |
@@ -30,8 +30,8 @@ One non-hydrostatic layer can still be dispersive.
 ## 2. Research sequence
 
 [U1](https://github.com/Improba/hydroflow/pull/71) is complete. U1a revises
-the schedule. The next three trials start in sequence alongside D2. They
-have a combined cap of six trial days, excluding review and CI waits.
+the schedule. The next three trials ran in sequence alongside D2. They
+had a combined cap of six trial days, excluding review and CI waits.
 Actual dates depend on review and trial outcomes. Each has a separate branch, evidence
 and review. Stop a dependent trial if its input is rejected or inconclusive.
 
@@ -47,8 +47,8 @@ layout decision without interface or pressure evidence. Moving all of D4a
 forward would commit to a solver and screens before demonstrating benefit.
 Instead, review U2 to U4 at D5-3 and record the disposition before D5-4.
 A pending, failed or inconclusive result permits a D1-only backend behind a reversible
-boundary. It cannot justify a common layout. D5-1 can run as soon as D2
-closes. On the measurements-only or deferred branch, record the same
+boundary. It cannot justify a common layout. D5-1 can use the merged examples while
+[Studio is on hold](conventions.md#studio-last). On the measurements-only or deferred branch, record the same
 research disposition at the D5 decision without waiting for a GPU trial. Observe V5 and keep scored usage sessions isolated.
 
 ### U1. Determine what information is missing
@@ -492,7 +492,7 @@ or a return from a rigid wall.
 
 ## 3. D4a implementation decision
 
-At the D6 gate, consider F-ADP-001 for D4a under V11 only for outputs backed
+At the D6 technical review, consider F-ADP-001 for D4a under V11 only for outputs backed
 by U2 to U5. Recheck the decision at [D4a](d4a.md) entry before selecting
 the model family. Record one outcome and its evidence in the architecture
 decision, even if a trial did not finish.
