@@ -1,0 +1,92 @@
+{
+  "checks": {
+    "a02": {
+      "case": "a02-lac-au-repos-ile",
+      "identical_saves": 201,
+      "run": "square-64",
+      "steps": 200,
+      "trace_sha256": "8985f6269cfd622610d871ccb34f36a4df7b1eb9fcd0b2e280e94ddbe3d7394a"
+    },
+    "a03": {
+      "case": "a03-conservation-volume",
+      "identical_saves": 501,
+      "run": "square-64",
+      "steps": 500,
+      "trace_sha256": "85cfcbdd0b14ee37f5e6a08525c03dc9dedc3e079c65cb29b55d3995fff5f77b"
+    },
+    "a09-x": {
+      "case": "a09-ecoulement-uniforme",
+      "identical_saves": 101,
+      "run": "x-50",
+      "steps": 100,
+      "trace_sha256": "18f4e82dfe7d15696c8bf63d9fb8081f31b0ceabc9e19b44fdb64474d47412f2"
+    },
+    "a09-y": {
+      "case": "a09-ecoulement-uniforme",
+      "identical_saves": 101,
+      "run": "y-50",
+      "steps": 100,
+      "trace_sha256": "5876b64a724af276e8e96489bcb7609b57d7d2ec87637636e1ac23378c77d952"
+    },
+    "l01-ritter-x": {
+      "case": "l01-convergence-ruptures",
+      "identical_saves": 2,
+      "run": "ritter-x-3200",
+      "steps": 1318,
+      "trace_sha256": "c4cd94d1043c8ef0ab38495ae002fb726e86018c03840a1f194f65de775e1dcd"
+    },
+    "l01-ritter-y": {
+      "case": "l01-convergence-ruptures",
+      "identical_saves": 2,
+      "run": "ritter-y-3200",
+      "steps": 1318,
+      "trace_sha256": "8304112c38d3af3565bf9108655f41920bf2610e31017d4f00ba1b6def920567"
+    },
+    "l01-stoker-x": {
+      "case": "l01-convergence-ruptures",
+      "identical_saves": 2,
+      "run": "stoker-x-3200",
+      "steps": 1080,
+      "trace_sha256": "6e101f34b9805fa3af6b86571404fd981b05786e0df673909bb03ed082062257"
+    },
+    "l01-stoker-y": {
+      "case": "l01-convergence-ruptures",
+      "identical_saves": 2,
+      "run": "stoker-y-3200",
+      "steps": 1080,
+      "trace_sha256": "ec162a773f6b44328ee0cd1eccc726e5b0ab4143666b68533b63ff3b3574c1fa"
+    },
+    "l02-planar": {
+      "case": "l02-thacker-dix-periodes",
+      "identical_saves": 101,
+      "run": "planar",
+      "steps": 7571,
+      "trace_sha256": "af3d6661c4b67a51607bec9b028c5e3a8fd484b2d14ff291f7168a41f4ce02eb"
+    },
+    "l02-radial": {
+      "case": "l02-thacker-dix-periodes",
+      "identical_saves": 101,
+      "run": "radial",
+      "steps": 2538,
+      "trace_sha256": "52704898da27079e9699468a4ed0bd04cd1ec506d3cbdd40c0225580678022cf"
+    },
+    "r02-x": {
+      "case": "r02-dry-bed-dam-break",
+      "identical_saves": 2,
+      "run": "x-400",
+      "steps": 154,
+      "trace_sha256": "6cfaf9dda02e5a06c8bbd15910de0976f7d22112a7f9a69fc5541d8af9efeaf2"
+    },
+    "r02-y": {
+      "case": "r02-dry-bed-dam-break",
+      "identical_saves": 2,
+      "run": "y-400",
+      "steps": 154,
+      "trace_sha256": "25be7b649fa5303e86472629437f4c8b6a664c3fabcd7eb554f736651a92357c"
+    }
+  },
+  "history_sha256": "efdcff26f3f88e6a7444d8fee12d5d604f32ecb1a408628d5cb6d86da28a9053",
+  "pins_sha256": "5c4f75cd2534ce0062a1566a62c7b9c14e43e6aab27ad9642ce42188c685f13e",
+  "precision": "f64",
+  "target": "cpu"
+}
