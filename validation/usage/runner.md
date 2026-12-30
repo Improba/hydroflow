@@ -266,3 +266,30 @@ by the next click. Run `node --test validation/usage/runner/scroll.test.mjs`
 to check frame stability and a delayed click on an independent local page.
 This browser setting applies to every attempt. It changes no action counts,
 timeouts, application code or scoring rules.
+
+### Dispatcher capability check after the third public assessment
+
+Tool requests continued despite a typed response. The revised launch
+assigns an explicit tool-free response role to every tester. The dispatcher
+alone controls the browser, and stopping without answers uses the existing
+abandonment command. Keep the same schema, file probe, history, rejection
+rules, vocabulary and three models. Reject any tool event, even one
+followed by a well-formed response. Do not recover partial answers.
+
+Freeze the command, role, guide, test script, six stationery screens and
+schema by digest before the test. First inject an invalid packet and a
+tool event followed by a valid message. Both must fail before dispatch.
+Require the strict file probe above for every tester. Then use one fresh
+six-screen sequence per model in panel order. Ask for a click, a fresh
+observation, two clicks with a remembered stock count, a comparison and
+a stop without an answer. Retain verbatim history for that sequence.
+These are unrelated static screens with no product task or scoring data.
+
+Require distinct decision contexts, zero tool events, valid typed commands
+of the requested kinds and clicks within the three visible buttons.
+Report arithmetic separately. It cannot change model selection or serve as
+a product score. Run the finite schedule once, no replacement or retries.
+An isolation failure, provider error or failed transport check stops
+qualification. A passing channel check permits independent review of the
+exact configuration before any measured run. It cannot replace a measured
+task or guarantee that later decisions remain tool-free.
