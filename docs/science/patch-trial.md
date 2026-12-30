@@ -77,3 +77,84 @@ replicas. Every timed repetition must reproduce the archived fields.
 One comparison uses the median of the five **paired ratios**, with a
 separate count of faster rounds. A ratio of median times does not
 replace this measurement. A physical miss leaves the cost descriptive.
+
+## Decision on 30 December 2026
+
+**Reject the fixed two-to-four interval patch for the declared packet.**
+The [measured replay](../../validation/reports/research/patch-trial.json)
+at `790c50b4753ade4d067a0b136c3d71968794767b` completed in the trial
+allowance. It returned 1 because both physical and timing conditions
+failed. Retain the hydrostatic reference. Leave GPU layout choices
+reversible. U5 requires a successful shared-state trial.
+
+### What survived the crossing
+
+All eight runs passed initial-state, reconstructed pressure, positive
+depth and budget checks. The discrete pressure check verifies consistency
+with the computed state. Accuracy against the analytical wave is a
+separate test. The largest global cumulative defects were below
+`4.1e-18` for volume, `2.0e-17` for streamwise momentum and `6.8e-20`
+for energy in the protocol units. Transverse momentum was zero throughout.
+Both placements passed the 3% artificial reflection limit in both
+directions. Their worst value was 2.04% of launch amplitude. Uniform
+two exceeded the limit in W at 3.68%. The directional diagnostic includes
+discretisation error even without an interface.
+
+The disabled D1 step, both signed transfer directions at both ends of
+both patches and the refusal controls passed. The propagator accepted
+prescribed zero shear only. The signed sentinel checks storage and
+reconstruction or refusal. It does not propagate a wave on a current.
+
+### Where accuracy failed
+
+Each pair below gives relative L2 history errors for directional surface
+elevation and raw bed pressure, respectively. Both limits are 0.35.
+O is the outgoing periodic run. W includes a reflecting wall. The two
+patches span 26 to 46 m and 30 to 50 m. The W return passes D before
+crossing the patch and U afterwards.
+
+| Layout | O at D, outgoing | W at D, outgoing | W at D, return | W at U, return | W at U, return lag in cycles |
+|---|---:|---:|---:|---:|---:|
+| Uniform two | 0.825 / 0.730 | 0.825 / 0.703 | 1.210 / 1.126 | 1.517 / 1.395 | 1.283 |
+| Uniform four | 0.245 / 0.219 | 0.245 / 0.214 | 0.388 / 0.357 | 0.557 / 0.498 | 0.092 |
+| First patch | 0.551 / 0.486 | 0.551 / 0.479 | 0.994 / 0.906 | 1.223 / 1.105 | 1.214 |
+| Second patch | 0.551 / 0.486 | 0.551 / 0.479 | 0.994 / 0.904 | 1.224 / 1.105 | 1.214 |
+
+Every incident passage passed. Only uniform four passed O. Neither
+placement passed the outgoing history tests. Both failed the 0.125
+cycle full-lag limit on the way back. Even uniform four failed both
+return history checks although its lag and peak amplitude passed.
+The return signal exists. Matching peaks and conserved energy cannot
+establish an accurate time history. The failure on a uniform grid
+prevents attributing the result solely to the transition.
+
+[U3](uniform-modes.md) checked individual modes at `8π` with exact
+time evolution. W follows a spectrum for up to 224 s with discrete
+time steps. Before trying another patch, bound accumulated dispersion
+on a uniform grid. Separate vertical approximation, horizontal symbol
+and time integration against the analytical frequency and pressure.
+Include short waves as adverse checks. Require independent confirmation
+on new data before a new decision. No tolerance changed after replay.
+
+### Cost at the measured settings
+
+The external launcher used `nice -n 15`, logical CPU 2 of an Intel Core
+Ultra 7 155H and a single thread. One-minute load averages at timed
+launches ranged from 2.32 to 2.91. There was no concurrent long validation.
+The two placement columns give median paired time ratios to uniform four.
+Every patch was faster in five of five paired rounds. The first placement
+missed the required ratio of at most 0.90 in W.
+
+| Run | Uniform two (s) | Uniform four (s) | First (s) | Second (s) | First ratio | Second ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| O | 0.764 | 0.944 | 0.751 | 0.808 | 0.795 | 0.826 |
+| W | 0.733 | 0.845 | 0.815 | 0.760 | 0.926 | 0.894 |
+
+The process medians include approximately one GB of writes per run.
+All 40 timed reproductions matched the retained traces. No layout
+qualified in both geometries, so there is no matched-error speedup
+claim. The external archive includes the commands, controls, eight
+trace sets and timing records. SHA-256 of its 253-entry trace manifest
+is `92f99996e9ab2a745edc36b5b38039a5def911d7914377a490bd7c16740ce261`.
+The committed result has SHA-256
+`3aa5a8711220c0fef3ab6c26512484671563e3b69d72285d6234bc3f5be893d6`.
