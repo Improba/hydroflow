@@ -38,3 +38,10 @@ test('incomplete or inconsistent run settings cannot be applied', () => {
   ]
   for (const fields of cases) assert.throws(() => fromSettings(study, { ...initial, ...fields }))
 })
+
+test('editing resources keeps an accepted whole-second UTC timestamp', () => {
+  const study = example()
+  study.conditions.start_time_utc = '2026-01-01T00:00:00Z'
+  const edited = fromSettings(study, { ...toSettings(study), threads: '4' })
+  assert.deepEqual(edited.conditions, study.conditions)
+})

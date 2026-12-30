@@ -109,7 +109,7 @@ export function DetailPanel({ study, manifest, section }: { study: Study; manife
       {metadata && <section className="details-block terrain-editor" aria-label="Riverbed declaration">
         <h3>{bedName(metadata.bed)}</h3>
         <p className="panel-note">{bedText(metadata.bed)}</p>
-        {section === 'terrain' && <Provenance entries={metadata.provenance} artefact={metadata.artefact_sha256} />}
+        {section === 'terrain' && <Provenance entries={metadata.provenance ?? []} artefact={metadata.artefact_sha256} />}
       </section>}
       <section className="details-block" aria-label={detailSections.find(item => item.id === section)?.label}>
         <h3>{section === 'diagnostics' ? 'Run state' : detailSections.find(item => item.id === section)?.label}</h3>

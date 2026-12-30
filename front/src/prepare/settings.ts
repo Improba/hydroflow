@@ -50,7 +50,8 @@ export function fromSettings(study: Study, input: Settings): Study {
   const name = input.name
   if (!name.trim()) throw new Error('Give the study a name.')
   const start = new Date(input.start)
-  if (!Number.isFinite(start.getTime()) || start.toISOString() !== input.start) {
+  if (!Number.isFinite(start.getTime()) || (start.toISOString() !== input.start
+    && start.toISOString().replace('.000Z', 'Z') !== input.start)) {
     throw new Error('Use a valid UTC start, for example 2026-01-01T00:00:00.000Z.')
   }
   const duration = positive(input.duration, 'Duration')

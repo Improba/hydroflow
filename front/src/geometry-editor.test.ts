@@ -117,3 +117,9 @@ test('exact observation coordinates include exterior edges and names are unique 
   assert.match(observationError(domain, { id: 'Collapsed', start: corner, end: corner }, null) ?? '', /distinct endpoints/)
   assert.deepEqual(studioGeometry(domain).sections, [cross])
 })
+
+test('a bed without raster sources remains a bed-only declaration after cropping', () => {
+  const study = withArrays(dummy())
+  study.domain.terrain_metadata = { bed: { kind: 'assumption', description: 'Existing bed' } }
+  assert.deepEqual(result(study).domain.terrain_metadata, study.domain.terrain_metadata)
+})
