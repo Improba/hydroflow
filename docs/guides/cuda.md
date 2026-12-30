@@ -1,5 +1,8 @@
 # Run a hydraulic study on CUDA
 
+The complete [gorge comparison](../../validation/reports/gates/d5/execution.md)
+was faster on CPU on the reference laptop. Choose the CPU for that example.
+
 Select `cuda` when launching a `swe_2d` study through the [CLI](cli.md) or
 [local HTTP API](../contracts/http.md). The default is `cpu`. Use the same
 Study JSON for either target. The resolved study digest identifies the input
