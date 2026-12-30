@@ -557,6 +557,41 @@ trial. The point at 170 m samples the entrance to the simplified region.
 A future proposal needs an independent reason to expect a cost advantage,
 a transmitted signal and a measurable return before another shared-state trial.
 
+#### Curved background currents
+
+The [curved-current counterexample](../science/curved-shear.md) extends
+U1 to two profiles outside the prescribed affine family. A signed first
+moment does not identify their modal phase. This retrospective diagnostic
+informs the D6 output review. Keep U4 rejected and U5 deferred.
+
+Separate the open or periodic shear question from a wall test at rest.
+A steady parallel background current crossing a closed end would violate
+impermeability. For a future transmission and return case require a
+known reflector, a reflection-free comparison, directional observations
+on either side of the variable-detail region and independent synchronized
+bed pressure. The [plate measurement](../science/plate-observation.md)
+integrates force and cannot by itself meet these conditions.
+
+For the periodic example, one mixed factor stores 14,847 rows with
+four band, two border and two correction coefficients, plus a two by
+two block. At eight bytes per coefficient this gives 950,240 bytes.
+A uniform cubic factor stores 8,192 rows with two gains and four
+propagation coefficients, or 393,216 bytes. See the [mixed matrix](../../scripts/research/mixed/model.rs),
+[mixed solver](../../scripts/research/mixed/factor.rs) and [uniform solver](../../scripts/research/cost/factor.rs).
+These counts describe coefficient arrays only. Neither memory traffic
+nor time per operator has been measured. No GPU extrapolation follows.
+
+Before a new mixed prototype, budget the full pressure and propagation
+solves against the fastest qualifying uniform case. One candidate worth
+costing is exact elimination within uniform segments, retaining a small
+system at their interfaces. Include condensation, the interface solve,
+back substitution, storage, field writing and diagnostic recovery.
+Reuse factors only for fixed operators. This is an untested alternative.
+First isolate solver cost on identical matrices and right-hand sides,
+then compare representations with matched kernels and a common writer.
+The decision must use equal requested outputs and full elapsed times.
+The [Q12-N cost result](../science/mixed-results.md) stands.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
