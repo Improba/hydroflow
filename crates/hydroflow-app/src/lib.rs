@@ -22,7 +22,7 @@ pub use estimate::{StudyEstimate, estimate};
 pub use hydroflow_engine::{CAPABILITIES, SYNTHETIC_LABEL};
 pub use hydroflow_model as model;
 pub use hydroflow_store::{RunArchive, resolved_study_sha256};
-pub use launch::LaunchPolicy;
+pub use launch::{LaunchPolicy, Target, runner_identity};
 pub use repository::Application;
 pub use terrain::{
     IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, RegisteredTerrainCache,

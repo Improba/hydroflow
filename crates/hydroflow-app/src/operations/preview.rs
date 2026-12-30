@@ -14,8 +14,8 @@ use sha2::{Digest, Sha256};
 use super::{Operation, RunIdInput, decode_campaign, require_object};
 use crate::{
     Application, Error, Result, RunArchive, campaign::PreparedCampaign, decode_json, estimate,
-    export::result_quality, launch, model_label, resolved_study_sha256, terrain, validate_study,
-    worker,
+    export::result_quality, model_label, resolved_study_sha256, runner_identity, terrain,
+    validate_study, worker,
 };
 
 impl Operation {
@@ -106,7 +106,10 @@ fn run_source(run: &RunManifest) -> Result<Value> {
 fn resume_plan(parent: &RunArchive) -> Result<Value> {
     let run = parent.manifest();
     let study = parent.study();
-    worker::check_resume(parent, &launch::engine(study)?)?;
+    let mut engine = runner_identity(study.threads())?;
+    // The real resume probes the currently available device before allocating a run.
+    engine.execution = run.engine.execution.clone();
+    worker::check_resume(parent, &engine)?;
     let checkpoint = run
         .artefacts
         .iter()
