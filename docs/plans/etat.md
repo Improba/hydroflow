@@ -43,7 +43,7 @@ gates. D4a follows D6. See [the dependency rules](conventions.md).
 | Q12-L | [Diagnose cumulative phase on return](adaptive-physics.md#propagation-along-the-return-path) | Q12-P | complete | [#82](https://github.com/Improba/hydroflow/pull/82) |
 | Q12-R | [Test one reduced vertical space](adaptive-physics.md#reduced-vertical-space) | Q12-L | complete | [#83](https://github.com/Improba/hydroflow/pull/83) |
 | Q12-T | [Measure uniform cost](adaptive-physics.md#uniform-cost-at-matched-requirements) | Q12-R | complete | [#84](https://github.com/Improba/hydroflow/pull/84), savings on two packets only |
-| Q12-F | [Check laboratory load eligibility](adaptive-physics.md#laboratory-load-eligibility) | Q12-T | in progress | `feat/lot/wave-load` |
+| Q12-F | [Check laboratory load eligibility](adaptive-physics.md#laboratory-load-eligibility) | Q12-T | in progress | [#85](https://github.com/Improba/hydroflow/pull/85) |
 | U5 | Test output estimates and refusals for the D6 review | U4 | deferred | No qualifying shared-state result in [U4](../science/patch-trial.md) |
 
 ## D2

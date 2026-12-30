@@ -465,6 +465,12 @@ pressure response before any score is computed.
    Freeze a separate prospective protocol before any numerical comparison.
    This check cannot qualify a wall return, reopen U4 or start U5.
 
+[The plate observation](../science/plate-observation.md) is a spatial
+integral. Keep the experiment unscored pending independent calibration,
+timing and uncertainty evidence. A conditional load test could use a
+measured surface wave as input. Such a test cannot qualify propagation
+or a return from a rigid wall.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an

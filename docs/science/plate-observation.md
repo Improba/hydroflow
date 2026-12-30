@@ -109,8 +109,8 @@ capacity 1000 N), with cross-talk below 2%. These specifications leave
 the uncertainty of a harmonic amplitude and phase open. Section 3.1
 reports decreasing signal relative to noise at higher frequencies.
 Use the quiet ETD0001 and ETD0012 controls only to check noise and
-drift. Include
-calibration, geometry, density, depth, timing, residual motion, model
+drift. Include calibration, geometry, density, depth, timing, residual
+motion, model
 assumptions and finite-window effects in the uncertainty budget.
 Zero drive RPM in ETA, ETB and ETC cannot establish a zero-shear
 profile. The velocity probe samples one point away from the plate,
@@ -122,3 +122,26 @@ inputs, held-out channels, eligible runs and windows, processing,
 uncertainty bounds, observability checks and numerical decision limits.
 Abstain wherever the necessary evidence is missing. Never select a
 polarity, gain, delay or window from agreement with the target loads.
+
+### Synthetic check
+
+The [plate check](../../scripts/research/check_plate.py) uses the nominal
+long edge as its first axis. It integrates a complex travelling wave in
+tank coordinates by tensor Gauss quadrature over a rotated rectangle.
+It compares the normalized load with the analytic expression at five
+wavenumbers and five angles. Reversing the wave leaves the result
+unchanged. The zero wavenumber case is the limit for a uniform load.
+
+A separate control superposes two plane waves of opposite amplitude,
+one along each plate edge. Their surface elevations cancel at the
+centre but the integrated bed load remains nonzero. Even a perfect
+reading at the centre cannot determine the load for an unknown mixture
+of directions. The [computed controls](../../validation/reports/research/plate-controls.json)
+use a numerical tolerance only. They neither read experimental samples
+nor set any acceptance bound on instrument error.
+
+Reproduce with Python and NumPy 2.6.0 from the repository root.
+
+```sh
+python -I -B scripts/research/check_plate.py
+```
