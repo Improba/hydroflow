@@ -157,3 +157,12 @@ calculation requires investigation even if some fields can be displayed.
    outside the mask, check model assumptions, bed provenance and diagnostics.
    A supplied elevation grid or assumed bed is an input. Hydraulic fields are
    calculated values. A saved maximum is not a continuous-time measurement.
+
+Read the bed declaration beside the profile. A supplied bathymetry source,
+a stated bed assumption and an undeclared origin have different meanings.
+Water surface comes from the calculation. A registered mask uses yellow
+hatching in Plan and Relief. Its edge counts as excluded. With an absent
+or uncertain mask, the point stays unverified and there is no hatch.
+A small excluded area may be hard to see, especially on grids wider or
+taller than the 2,048-pixel display texture. Check the point status, which
+uses the archived grid. A completed run can lack the selected output field.
