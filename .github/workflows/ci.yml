@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: [hygiene, rust]
+        job: [hygiene, rust, rust-unit]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -41,7 +41,7 @@ jobs:
           CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
         run: |
           limit=60
-          if [[ "${{ matrix.job }}" == rust ]]; then
+          if [[ "${{ matrix.job }}" == rust* ]]; then
             limit=180
             if [[ "$CACHE_HIT" != true ]]; then limit=300; fi
           fi

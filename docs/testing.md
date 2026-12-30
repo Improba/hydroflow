@@ -74,8 +74,8 @@ install the toolchain pinned in `rust-toolchain.toml` through rustup. Run
 the working copies of files listed in the Git index. GitHub runs the same command
 on PRs and pushes to `main`, cancels superseded runs and caps each job at five minutes.
 
-Use `scripts/ci.sh hygiene`, `scripts/ci.sh rust` or `scripts/ci.sh front` for a single job.
-With no argument the script runs all three. GitHub runs the jobs in parallel and checks
+Use `scripts/ci.sh hygiene`, `scripts/ci.sh rust`, `scripts/ci.sh rust-unit` or
+`scripts/ci.sh front` for a single job. With no argument the script runs all four. GitHub runs the jobs in parallel and checks
 the shell exit status. The `hygiene` target is one minute. Each step reports its
 duration and verdict. Any timeout fails the check. On a busy local workstation,
 `CI_BUDGET_FACTOR=4 scripts/ci.sh` scales the budgets. Local factors from 2 to 9
@@ -112,6 +112,7 @@ and [report](../validation/reports/gates/r0/e7-ci.json). The trial contained no 
 |---|---:|---:|---|
 | `hygiene` | 1 min | n/a | S0 |
 | `rust` | 3 min | 5 min | D0 |
+| `rust-unit` | 3 min | 5 min | D2 |
 | `front` | 2 min | n/a | D0 |
 
 The [first workspace check](https://github.com/Improba/hydroflow/actions/runs/52606786849)
@@ -120,12 +121,12 @@ ran on a cache miss. After the [main warm-up](https://github.com/Improba/hydrofl
 recorded cache hits in both jobs. Each took 28 s including setup and teardown
 on `689978e`. Recheck these timings as dependencies change.
 
-The [V10 cold-cache exception](plans/decisions.md) applies only to `rust`. Its
+The [V10 cold-cache exception](plans/decisions.md) applies to both Rust partitions. Their
 ceiling rises to five minutes (`timeout-minutes: 5`) after a toolchain or dependency
 change. E7 also observed a cold start when GitHub evicted a cache after seven days
 without access, independently of PR changes. The cold `front` run stayed well within budget.
 
-The two Rust-based jobs use [restore-only caching](https://github.com/actions/cache)
+The hygiene job and both Rust partitions use [restore-only caching](https://github.com/actions/cache)
 for the Cargo index, downloaded packages and `target/ci`. The key covers the
 OS, architecture, toolchain, manifests, lock, Cargo configuration and workflows.
 Only the [main warm-up](../.github/workflows/cache-warm.yml) writes a cache,
@@ -139,7 +140,13 @@ SHA-256 and the independent `xtask` verifier. The latter decodes every state, in
 runs, under the same smoke budget. The [shoreline timings](../validation/reports/gates/d1/shoreline/README.md)
 precede the verifier and math-library optimization. The separate hygiene job runs the dependency policy and its rejection tests
 with an unoptimized verifier. It never uses this build to time a case.
-The Rust job and the cache warmer share the same source digest calculation.
+Both Rust partitions and the cache warmer share the same source digest calculation.
+A [warm run](https://github.com/Improba/hydroflow/actions/runs/52677596009)
+exhausted the three-minute budget during the unit harnesses. The `rust` job
+checks integration tests, the corpus and smoke. The parallel `rust-unit` job
+checks formatting, Clippy, unit and documentation tests and builds examples.
+Both retain the same warm budget and cold ceiling. Local `scripts/ci.sh`
+runs both sets in one checkout. Use both single-job commands for a cold test.
 The [test script](../scripts/ci_rust_tests.sh) keeps the optimized verifier and application
 for integration tests and smoke. The `ci` profile uses optimization level
 one for the application and two for the verifier after a [warm run](https://github.com/Improba/hydroflow/actions/runs/52667227763)
