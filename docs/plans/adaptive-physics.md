@@ -495,6 +495,32 @@ both probes under the numerical discretisation used for timing. Stop if
 the accuracy pattern disappears or no saving survives against the
 cheapest qualifying uniform control. Keep any transition out of this test.
 
+### Cost of the far request
+
+[Q12-E](../science/distant-cost.md) is a two-day numerical test on the unchanged Q12-S launch.
+
+1. Before looking at numerical results, freeze one grid, step, point
+   observation rule, independent discrete solution and controls. Keep the
+   continuous Airy target, both windows and all signal limits. Verify the
+   full-field calculation before measuring elapsed time.
+2. Abstain on invalid evidence. Stop if one coefficient no longer fails
+   near and passes far, or no common two-coefficient choice passes both.
+   Keep every result and do not retune the discretisation.
+3. For the far request only, apply the [paired cost rule](../science/cost-protocol.md#decision-per-request)
+   against every other far-qualified uniform space. Include both probes
+   and identical field output in all runs. Report joint qualifications
+   separately. Stop on any missed comparison.
+
+Even a win only establishes a uniform cost difference on the far
+request. The one-coefficient run still misses the joint task. No local
+switch, U4 reopening, U5 indicator or production change follows.
+
+[The measured comparison](../science/distant-results.md) confirms the
+accuracy split and a saving on the far request. Both two-coefficient
+spaces meet both requests. Use the faster qualifying joint strategy
+as a control in any future study. Require independent preregistration
+of an actual coupling and its costs before drawing a local conclusion.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
