@@ -8,7 +8,7 @@ This protocol sets out how HydroFlow checks calculations, what evidence it requi
 
 Each case lives in `validation/cases/<id>/` as a `case.toml` data file. A single executable, `xtask`, discovers cases, checks completeness, maintains the evidence lockfile, generates the matrix and writes profile reports. It never links against the engine. The D1 verifier shares the validated input type with the CLI and invokes it in a subprocess.
 
-For hydraulic verification the [technical CLI](../guides/cli.md) writes a complete binary64 trace.
+For hydraulic verification the [technical CLI](../guides/cli.md) normally writes a complete binary64 trace.
 The verifier hashes both the generated [study](../contracts/hydraulic-study.md) and the raw trace,
 requires the exact projected initial fields and a contiguous sequence of accepted updates, and checks
 the stopping rule against the last record. It rejects trailing bytes, non-finite fields and
@@ -51,6 +51,28 @@ hexadecimal trace digests in tick order. See [basin inputs](../../validation/rep
 before running the local standard profile. L08 additionally requires real
 worker-count selection. Its frozen single-thread case requirements alone
 do not establish that the comparison ran.
+
+M01 uses the [locked steady comparison](../../validation/reports/gates/r0/cordoba-score/README.md).
+The verifier checks the workbook digest and builds all eight initial
+profiles before simulation. Each 10 s window runs the autonomous problem
+with a local clock starting at zero, unchanged bed, steady forcing and
+the previous final binary64 fields as initial data. This schedule imposes
+a time step boundary at every window end. The internal `verify-2d-final`
+command returns just the initial and final records with their actual
+step indices. The verifier checks the initial fields bitwise and carries
+volume totals forward. The solver checks boundary admissibility during
+the updates. Intermediate fields cannot be recovered from these records.
+
+Use the first three consecutive intervals with both relative L1 changes
+strictly below `1e-10`. Stop after 2000 s even if the flow has not settled.
+Compare only the 21 held-out sidewall observations per experiment.
+Exclude the outlet observation used as forcing. Never infer a score for
+a missing steady state. Preserve each history and any failure.
+
+R01 and R02 retain three [archived final states](../../validation/references/regression/README.md).
+Replay their original studies with one worker and compare all components
+in every cell. These checks detect changes in the solver. Accuracy remains
+a separate question answered by independent references.
 
 Run `scripts/validate.sh <profile> [--case <id>] [--list]`. In order of increasing duration, the case profiles are `smoke`, `rapide`, `standard`, `etendu` and `campagne`. Each case declares its minimum profile and runs in that profile and all later ones. See `docs/testing.md` for target durations.
 

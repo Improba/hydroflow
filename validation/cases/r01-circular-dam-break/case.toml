@@ -5,11 +5,10 @@ proves = "Final depth and both unit-width discharge components on the square gri
 family = "regression"
 class = "non-negotiable"
 profile = "standard"
-status = "draft"
+status = "ready"
 model = "docs/science/models/shallow-water-2d.md"
 requires = ["swe-2d", "bc-wall"]
 
-# Promotion to ready requires the four checks and written V4 approval.
 [setup]
 scientific_case = "a04-symetries"
 threads = 1
@@ -87,3 +86,9 @@ kind = "max"
 value = 9e-12
 basis = "engine-archive"
 justification = "Use 1e-12 times the unit-width discharge scale H sqrt(g H) with H = 2.0 m and g = 9.81 m/s2, rounded up if needed, as a tight replay allowance for floating-point changes."
+
+[verification]
+by = "Independent D1 regression review"
+model = "OpenAI GPT-6 Astra"
+date = "2026-12-30"
+covers = ["format", "reference", "thresholds", "parameters"]

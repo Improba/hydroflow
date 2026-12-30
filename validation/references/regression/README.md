@@ -26,8 +26,7 @@ and unit-width discharges are in m²/s.
 ## Thresholds and review
 
 The runner takes the greatest absolute difference in each field across every
-cell and run. The proposed standard-profile thresholds are non-negotiable
-once reviewed. Each threshold uses a replay allowance of `1e-12` times the
+cell and run. The independently reviewed standard-profile thresholds are mandatory. Each threshold uses a replay allowance of `1e-12` times the
 characteristic scale fixed by the inputs. The depth scale is the initial
 maximum depth `H`. The unit-width discharge scale is `H sqrt(g H)` in both
 directions, including the transverse direction in the strip. The discharge
@@ -41,10 +40,11 @@ files, matched the studies to the passing report, and reproduced each trace
 with the report's exact CLI. The comparison retains both orientations
 individually in the run list and includes every cell of both in the maxima.
 The fixtures include tests for changed input, run identity, digest, shape and
-field values. Written independent review under
-[V4](../../../docs/plans/conventions.md#54-roles-and-models) is pending.
-Complete the case verification records and lock the references before
-promoting the draft cases into the standard and extended profile verdicts.
+field values. Under [V4](../../../docs/plans/conventions.md#54-roles-and-models),
+an independent GPT-6 Astra reviewer verified the three traces and both
+provenance files at `c8792a1` and approved the format, references,
+parameters, thresholds and mandatory status on 30 December 2026.
+The case records and lock preserve this decision.
 
 ## Reproducing the archives
 

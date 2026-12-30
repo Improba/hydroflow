@@ -469,7 +469,7 @@ See `docs/science/couplages-etat-de-l-art.md` for detailed findings with the sam
 #### `projet2026regression`
 
 - **Reference** [A04 and A06 outputs](../../validation/references/regression/README.md) from the [standard run](../../validation/reports/gates/d1/threads/standard.json) at `1e54e90`.
-- **Status**: source consulted. Both scientific cases passed before selection. Independent regression review is pending.
+- **Status**: source consulted. Both scientific cases passed before selection. An independent reviewer reproduced the archived outputs and approved the replay settings on 30 December 2026.
 - **Use in HydroFlow** Compare later builds with an identified first-order CPU calculation. Agreement does not establish physical accuracy.
 
 #### `projet2026solutions`

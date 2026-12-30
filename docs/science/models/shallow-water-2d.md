@@ -69,7 +69,7 @@ Flag calculations outside this domain (F-QUA-007). The bed-step-to-depth diagnos
 
 ## 5. Numerical scheme
 
-[ADR 0010](../../architecture/adr/0010-schema-2d.md) proposes this scheme. Each terrain pixel supplies a rectangular cell of size `dx` by `dy`, carrying `h`, `qx`, `qy` and `z`. Each step evaluates all face fluxes before updating the cells. The formulas use `G` for the left cell and `D` for the right cell in increasing `x). For a face in the other direction, exchange `u` and `v`.
+[ADR 0010](../../architecture/adr/0010-schema-2d.md) proposes this scheme. Each terrain pixel supplies a rectangular cell of size `dx` by `dy`, carrying `h`, `qx`, `qy` and `z`. Each step evaluates all face fluxes before updating the cells. The formulas use `G` for the left cell and `D` for the right cell in increasing `x`. For a face in the other direction, exchange `u` and `v`.
 
 ### 5.1. Precomputed bed differences
 
