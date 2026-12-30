@@ -137,4 +137,3 @@ class HistoryAudit:
             error = np.max(abs(np.asarray(list(map(float, series)))/ref.A - source[probe]["right"]))
             require(error <= TOL, "probe replay error")
             self.errors[probe][label] = float(error)
-
