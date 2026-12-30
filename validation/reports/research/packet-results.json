@@ -5,6 +5,10 @@
   ],
   "frozen_protocol": "9dc3743ab11434b19d63ead7d01a779633b41b90",
   "preflight_passed": true,
+  "reference_archive_sha256": {
+    "O": "da6cc7a0fcf2a381858ec4b296957170569057cfc0d225bf57c0e0b9912cdb39",
+    "W": "e9401639d97c02e04fc011543b0f63ba56fc88b71f57c6d897fbea47569aeba9"
+  },
   "runs": [
     {
       "degree": 3,
@@ -1797,7 +1801,7 @@
     "challenge_reference": "77d7a06f41913ebb61063cbeabc6c70c8259d5fa13a5a1bb3267d0b333cb1f4f",
     "challenge_scoring": "bfc431e38a1b77e73d4813be1a58ac394a4fab3e720c5687cd952da6fe7ebb72",
     "check_challenge": "00c7ad7dc821017e40391be42fd5218d0c1499d98a49aa97346688d5a00ea85b",
-    "measure_challenge": "39ab8fa0aacf56a9a501a061260b237a8a5b3663c0c970a689678ab9c7e5fad3",
+    "measure_challenge": "6c1b090d1b1e55d506a27ecf53e5f04e800bba9766b2d21255b8bf9ef2d44600",
     "patch_reference": "901591a1ff5543f0f9898f078ddd5be94ad32b104d885639b4219a588cbe40b4",
     "patch_scoring": "04c9a0169f3fbf86a97b1462299f3f8e3dac46be30cf5c7cc03016b18822fc4e",
     "uniform_packet": "a19e4f5e641b27eb0e3efbec309d4eda256b720020dbccde9ef1333b7c56309c"

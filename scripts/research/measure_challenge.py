@@ -34,6 +34,26 @@ def binary(values):
     return np.ascontiguousarray(values, dtype="<f8").tobytes()
 
 
+def reference_archive(archive, geometry):
+    """Keep both complex elevation signals over the full horizon, including the opposite image."""
+    time = reference.times(geometry)
+    right, left = reference._probe_components(geometry)["eta"]
+    records = np.column_stack([time, right.real, right.imag, left.real, left.imag])
+    if not np.all(np.isfinite(records)):
+        raise ValueError("Nonfinite reference envelope")
+    path = archive / f"{geometry}-reference.bin"
+    with path.open("xb") as stream:
+        stream.write(binary(records))
+    saved = np.fromfile(path, dtype="<f8").reshape(len(time), 9)
+    for start, expected in ((1, right), (5, left)):
+        signal = saved[:, start:start + 2] + 1j * saved[:, start + 2:start + 4]
+        if not np.array_equal(signal, expected):
+            raise ValueError("Complex reference archive failed verification")
+    if not np.array_equal(time, saved[:, 0]):
+        raise ValueError("Wrong saved times")
+    return digest(path)
+
+
 def discrepancies(probes, direct):
     values = {}
     for key, scale in SCALES.items():
@@ -118,12 +138,14 @@ def main():
     args = parser.parse_args()
     preflight()
     args.archive.mkdir(exist_ok=False)
+    references = {g: reference_archive(args.archive, g) for g in ("O", "W")}
     runs = [exercise(g, d, args.archive) for d in (3, 5) for g in ("O", "W")]
     print(json.dumps({
         "scope": "Uniform signal diagnostic only. No timing, transition or error controller.",
         "frozen_protocol": "9dc3743ab11434b19d63ead7d01a779633b41b90",
         "sha256": {name: digest(HERE / f"{name}.py") for name in SOURCES},
         "preflight_passed": True, "unsupported_shear_refused": True,
+        "reference_archive_sha256": references,
         "runs": runs, "eligible_for_transition_study": [
             d for d in (3, 5) if all(r["signal"]["passed"] for r in runs if r["degree"] == d)
         ],

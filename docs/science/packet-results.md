@@ -85,6 +85,11 @@ The four files `O3.bin`, `W3.bin`, `O5.bin` and `W5.bin` are little-endian
 binary64 records, one per save. Each contains time then the U,D pairs
 for elevation, discharge, pressure, right-going and left-going elevation.
 Native cell digests use time-major order, with x increasing within a row.
+`O-reference.bin` and `W-reference.bin` preserve both complex elevation
+signals on the full cadence. The nine binary64 columns are time and four
+U,D pairs in order of right real, right imaginary, left real and left
+imaginary. The driver reads both files back and checks the complex values
+and times exactly before computing the candidate scores.
 
 The cubic already meets this request. A future transition must therefore
 compete with it as well as the quintic, using actual equal-output costs.
