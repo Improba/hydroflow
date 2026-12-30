@@ -245,6 +245,7 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   await declaration.getByText(original.source, { exact: true }).waitFor()
   await declaration.getByText('Source evidence', { exact: true }).click()
   await declaration.getByText(original.input_sha256, { exact: true }).first().waitFor()
+  await declaration.getByText(/Clipped to the requested extent/).waitFor()
   await capture('run-provenance')
 
   return {

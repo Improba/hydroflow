@@ -145,7 +145,12 @@ export function cropStudy(study: Study, cells: CropCells): CropResult {
     const initial = conditions.initial
     const manning = 'manning' in numerics ? numerics.manning : undefined
     // The full import artefact no longer identifies this subset. Keep the bed declaration and source records.
-    const croppedMetadata = metadata ? { ...metadata } : undefined
+    const croppedMetadata: typeof metadata = metadata ? {
+      ...metadata,
+      provenance: metadata.provenance.map(source => ({
+        ...source, transformations: [...source.transformations, 'clip_to_extent'],
+      })),
+    } : undefined
     if (croppedMetadata) delete croppedMetadata.artefact_sha256
     return { study: {
       ...study,

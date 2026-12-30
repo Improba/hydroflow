@@ -73,7 +73,12 @@ function assertDomain(domain, metadata) {
     elevation_m: Array.from({ length: cells }, (_, i) =>
       elevation(crop.row + Math.floor(i / crop.columns), crop.column + i % crop.columns)),
   })
-  assert.deepEqual(domain.terrain_metadata, { bed: metadata.bed, provenance: metadata.provenance })
+  assert.deepEqual(domain.terrain_metadata, {
+    bed: metadata.bed,
+    provenance: metadata.provenance.map(source => ({
+      ...source, transformations: [...source.transformations, 'clip_to_extent'],
+    })),
+  })
   assert.deepEqual(domain.probes, [{ id: 'Gauge_1', point: point(crop.row + 6, crop.column + 8) }])
   assert.deepEqual(domain.sections, [{
     id: 'Section_1', start: point(crop.row + 3, crop.column + 4), end: point(crop.row + 12, crop.column + 20),
