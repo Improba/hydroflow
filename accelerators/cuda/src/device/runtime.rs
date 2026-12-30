@@ -71,7 +71,9 @@ fn require_library<T: 'static>(
         .ok_or_else(|| format!("Cannot load the {name} library"))
 }
 
-pub(super) fn compile(context: &CudaContext) -> Result<(CudaFunction, Value), String> {
+pub(super) fn compile(
+    context: &std::sync::Arc<CudaContext>,
+) -> Result<(CudaFunction, Value), String> {
     require_library("NVRTC", nvrtc_sys::is_culib_present, nvrtc_sys::culib)?;
     let (mut major, mut minor) = (0, 0);
     // SAFETY: NVRTC writes the version components into two distinct valid integers.
