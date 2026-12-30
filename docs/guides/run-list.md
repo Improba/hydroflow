@@ -1,9 +1,45 @@
-# Browse local runs
+# Explore a study in the local Studio
 
-This minimal browser view lists the runs in one local archive. It shows
-run IDs, models, states, queue times in UTC and study hashes. Hydraulic
-runs carry a research label. Synthetic tests contain artificial values.
-The list exercises the HTTP contract before Studio development.
+Use Linux with Node.js 24 and npm, plus the [build tools](../../README.md#save-your-first-study).
+From the project root, follow the [service setup](../contracts/studio.md#local-studio-service).
+Open the address printed by the server. Keep that terminal open.
+To inspect existing runs, use their parent directory as `--root`. For
+the [lake guide](cli.md#run-and-compare-the-example), use `.work/cli-example/runs`.
+The server accepts connections from this computer only. Stop it with Ctrl+C.
+
+## Open or create a study
+
+- Open **Fictional dam-break wave** to see a synthetic valley and the initial water release.
+  The terrain and location are for practice. The home illustrations are decorative.
+- **New study** saves a named copy of one of the examples in the local store.
+  Reopen it from **Saved studies**. **Open study file** imports a valid
+  [study JSON file](../contracts/README.md) into that store.
+- Check **Terrain & grid**, **Flow conditions** and **Output fields** in the study tree.
+  **Overview** links to the model sheet, limits, validation matrix and report.
+  Creating or opening a study does not run it. Use the [CLI](cli.md) for calculation.
+
+## Inspect a run
+
+Select **Run history**, then the run ID. **Refresh** updates the list.
+Check the model and status. Synthetic software tests have artificial values.
+For a completed hydraulic run, choose **Water depth**, select a grid cell and
+move the timeline. Each reading comes from a saved frame. Check
+**Diagnostics** for warnings. An interrupted run may have only part of its
+timeline. A run with no published fields can show its record alone.
+
+**Plan** opens looking down with north at the top. **Relief** shows the
+terrain at its actual vertical scale. Both use the same cell, time and field.
+The calculation describes flow averaged over depth. Rotating the view
+cannot reveal currents at different depths. Without WebGL, the browser's
+accelerated graphics interface, the local Plan remains available.
+
+The background map is off by default. When coordinates are in Lambert-93,
+**Basemap off** shows the exact rectangle that enabling [Plan IGN](../data/sources.md)
+would send to IGN. **Enable Plan IGN** sends one image request. **Disable basemap**
+removes the image and stops any pending request. It cannot retract a request
+already sent. The local terrain and results remain usable without this service.
+
+## Frontend development
 
 Use Linux, Node.js 24 and npm. In one terminal start the
 [local API](../contracts/http.md) with the directory you use in the
@@ -22,7 +58,7 @@ npm --prefix front ci --ignore-scripts --no-audit --no-fund
 HYDROFLOW_API_ORIGIN=http://127.0.0.1:49152 npm --prefix front run dev
 ```
 
-Open `http://127.0.0.1:5173`. Select **Refresh** after starting a run.
+Open `http://127.0.0.1:5173/#/runs`. Select **Refresh** after starting a run.
 If the list is empty, the service has no runs in this directory. If the
 request fails, check the API and port and select **Retry**. Stop each
 development process with Ctrl+C.
@@ -32,9 +68,8 @@ as the CLI through the local service. The view cancels any outstanding
 request when it unmounts. Refresh and Retry request the current list.
 Vite handles TSX directly. Editing a component reloads the page in development.
 
-The development proxy accepts only the list operation on the configured
-local service. A static build needs the same endpoint at the page's origin.
-No production deployment is included.
+The development proxy accepts the Studio routes on the configured local service.
+Use the server setup above for a built frontend.
 
 ## Keeping the contract current
 

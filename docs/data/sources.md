@@ -21,6 +21,15 @@
 | Laboratory urban district depths and outlet shares | Liège urban district, Zenodo 5254164 | CC BY 4.0 | Offline checks of the two deposited RAR files |
 | Laboratory weir surface profiles | VAMONOS v3, Zenodo 5062775 | CC BY 4.0 | Offline checks of the archive, description, and selected ZIP members |
 
+The optional [Plan IGN](https://www.data.gouv.fr/datasets/plan-ign) background
+uses the IGN Géoplateforme [WMS service](https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities).
+The 30 December 2026 metadata check covered the layer
+`GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2`, EPSG:2154 and PNG images.
+Attribution is Plan IGN © IGN, Open Licence 2.0. The Studio requests a
+single image of the study extent only after explicit consent. The
+[offline test](../testing.md#software-verification) substitutes a local
+fixture for this image. It makes no claim about live response or availability.
+
 ## 2. Conventions
 
 - Use one projected coordinate system per study. In France, use EPSG:2154 (Lambert-93) and NGF-IGN69 elevations.
