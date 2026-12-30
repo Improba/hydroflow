@@ -1,0 +1,14 @@
+{
+  "api": "cuda_driver",
+  "device_ordinal": 0,
+  "errors": [
+    {
+      "cuda_error_name": "CUDA_ERROR_NO_DEVICE",
+      "cuda_result": 100,
+      "reason": "cuda_error",
+      "stage": "cuInit"
+    }
+  ],
+  "schema_version": 1,
+  "status": "failed"
+}

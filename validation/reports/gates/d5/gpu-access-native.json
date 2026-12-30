@@ -1,0 +1,16 @@
+{
+  "api": "cuda_driver",
+  "device": {
+    "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "total_memory_bytes": 8184463360
+  },
+  "device_count": 1,
+  "device_ordinal": 0,
+  "driver_api_version": 13000,
+  "roundtrip": {
+    "exact_match": true,
+    "size_bytes": 32
+  },
+  "schema_version": 1,
+  "status": "passed"
+}
