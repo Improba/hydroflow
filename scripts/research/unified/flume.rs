@@ -1,7 +1,7 @@
 //! Regular waves over a submerged bar in a laboratory flume.
 //! Waves enter through a relaxation zone and leave through another one.
 use crate::G;
-use crate::water::{Level, Sim};
+use crate::water::{Level, Opt, Sim};
 use std::f64::consts::TAU;
 
 /// Bed profile as (x, elevation) points, in metres from the toe of the bar.
@@ -45,9 +45,9 @@ impl Flume {
         let (w, h) = (TAU / self.period, self.depth);
         (w * w / (G * h - w * w * h * h / 4.0)).sqrt()
     }
-    pub fn sim(&self, dx: f64, level: Level) -> Sim {
+    pub fn sim(&self, dx: f64, level: Level, opt: Opt) -> Sim {
         let n = ((self.ends.1 - self.ends.0) / dx).round() as usize;
-        let mut s = Sim::new(n, 1, dx, level);
+        let mut s = Sim::new(n, 1, dx, level, opt);
         s.margin = 3.0 * self.depth;
         s.fill(
             |x, _| self.bed_at(x + self.ends.0) - self.depth,

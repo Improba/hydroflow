@@ -12,8 +12,10 @@ pub struct Cell {
     pub hg: f64,
 }
 
-pub fn apply(cells: &[Cell], q: &[f64], out: &mut [f64]) {
-    out.fill(0.0);
+pub fn apply(cells: &[Cell], extra: &[f64], q: &[f64], out: &mut [f64]) {
+    for i in 0..q.len() {
+        out[i] = extra[i] * q[i];
+    }
     for e in cells {
         let v = [q[e.n[0]], q[e.n[1]], q[e.n[2]], q[e.n[3]]];
         let (mut fx, mut fy, mut m) = (0.0, 0.0, 0.0);
@@ -34,12 +36,19 @@ pub fn apply(cells: &[Cell], q: &[f64], out: &mut [f64]) {
 }
 
 /// Jacobi-preconditioned conjugate gradients. Inactive unknowns have dinv = 0.
-pub fn cg(cells: &[Cell], dinv: &[f64], r0: &[f64], q: &mut [f64], w: &mut [Vec<f64>; 4]) -> usize {
+pub fn cg(
+    cells: &[Cell],
+    extra: &[f64],
+    dinv: &[f64],
+    r0: &[f64],
+    q: &mut [f64],
+    w: &mut [Vec<f64>; 4],
+) -> usize {
     let [r, z, p, s] = w;
     let dot = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(x, y)| x * y).sum::<f64>();
     let goal: f64 =
         r0.iter().zip(dinv).map(|(x, d)| x * x * d).sum::<f64>() * 1e-12 + 1e-20 * q.len() as f64; // The floor is about 1e-9 m2/s2 of pressure.
-    apply(cells, q, s);
+    apply(cells, extra, q, s);
     for i in 0..q.len() {
         r[i] = if dinv[i] > 0.0 { r0[i] - s[i] } else { 0.0 };
         z[i] = r[i] * dinv[i];
@@ -50,7 +59,7 @@ pub fn cg(cells: &[Cell], dinv: &[f64], r0: &[f64], q: &mut [f64], w: &mut [Vec<
         if rz <= goal || rz < 1e-300 {
             return k;
         }
-        apply(cells, p, s);
+        apply(cells, extra, p, s);
         for i in 0..s.len() {
             if dinv[i] == 0.0 {
                 s[i] = 0.0;

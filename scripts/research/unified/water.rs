@@ -1,6 +1,9 @@
 //! Finite volumes shared by both levels, and the choice of where to enrich.
-use crate::solve::{Cell, cg};
 use crate::{DRY, G};
+
+/// Dry depth when following the shoreline. Water crossing a dry bed must first set this film
+/// in motion, so 1 mm slows a front as much as 1 mm of still water would.
+const FILM: f64 = 1e-6;
 
 #[derive(Clone, Copy)]
 pub enum Level {
@@ -10,6 +13,17 @@ pub enum Level {
     Box(f64, f64),
 }
 
+/// Options added after the smooth-wave trial. The default reproduces that trial.
+#[derive(Clone, Copy, Default)]
+pub struct Opt {
+    /// Follow the shoreline: fade q in thin water and refresh the wet corners at every stage.
+    pub robust: bool,
+    /// Drop q at breaking fronts.
+    pub breaking: bool,
+    /// Manning coefficient, s/m^(1/3).
+    pub manning: f64,
+}
+
 pub struct Sim {
     pub nx: usize,
     pub ny: usize,
@@ -17,17 +31,25 @@ pub struct Sim {
     pub h: Vec<f64>,
     pub b: Vec<f64>,
     pub on: Vec<bool>,
-    m: [Vec<f64>; 3],
-    level: Level,
-    near: Vec<bool>,
-    node: Vec<usize>,
-    nodes: usize,
-    list: Vec<usize>,
-    q: Vec<f64>,
-    q_grid: Vec<f64>,
-    wold: Vec<f64>,
+    pub(crate) m: [Vec<f64>; 3],
+    pub(crate) level: Level,
+    pub(crate) near: Vec<bool>,
+    pub(crate) node: Vec<usize>,
+    pub(crate) nodes: usize,
+    pub(crate) list: Vec<usize>,
+    pub(crate) q: Vec<f64>,
+    pub(crate) q_grid: Vec<f64>,
+    /// Pressure at the end of the last step, by corner. None where no q acted.
+    pub(crate) q_last: Vec<Option<f64>>,
+    pub(crate) wold: Vec<f64>,
     count: usize,
-    clock: f64,
+    pub(crate) opt: Opt,
+    dry: f64,
+    pub(crate) broken: Vec<bool>,
+    pub(crate) fade: Vec<f64>,
+    /// Depth added by clipping negative values, m.
+    pub clipped: f64,
+    pub(crate) clock: f64,
     /// Width added around detected cells, in metres. Three depths.
     pub margin: f64,
 }
@@ -42,7 +64,7 @@ fn mm(a: f64, b: f64) -> f64 {
 }
 
 impl Sim {
-    pub fn new(nx: usize, ny: usize, dx: f64, level: Level) -> Self {
+    pub fn new(nx: usize, ny: usize, dx: f64, level: Level, opt: Opt) -> Self {
         let n = nx * ny;
         let z = || vec![0.0; n];
         let nn = (nx + 1) * (ny + 1);
@@ -61,13 +83,25 @@ impl Sim {
             list: vec![],
             q: vec![],
             q_grid: vec![0.0; nn],
+            q_last: vec![None; nn],
             wold: z(),
             count: 0,
             clock: 0.0,
+            opt,
+            dry: if opt.robust { FILM } else { DRY },
+            broken: vec![false; n],
+            fade: vec![],
+            clipped: 0.0,
             margin: 30.0,
         }
     }
     pub fn fill(&mut self, b: impl Fn(f64, f64) -> f64, w: impl Fn(f64, f64) -> (f64, f64)) {
+        self.fill2(b, |x, y| {
+            let (e, u) = w(x, y);
+            (e, u, 0.0)
+        });
+    }
+    pub fn fill2(&mut self, b: impl Fn(f64, f64) -> f64, w: impl Fn(f64, f64) -> (f64, f64, f64)) {
         for j in 0..self.ny {
             for i in 0..self.nx {
                 let (x, y, c) = (
@@ -75,10 +109,11 @@ impl Sim {
                     (j as f64 + 0.5) * self.dx,
                     j * self.nx + i,
                 );
-                let (e, u) = w(x, y);
+                let (e, u, v) = w(x, y);
                 self.b[c] = b(x, y);
                 self.h[c] = (e - self.b[c]).max(0.0);
                 self.m[0][c] = self.h[c] * u;
+                self.m[1][c] = self.h[c] * v;
             }
         }
         for c in 0..self.h.len() {
@@ -103,6 +138,88 @@ impl Sim {
     pub fn share(&self) -> f64 {
         self.list.len() as f64 / self.h.len() as f64
     }
+    /// Fastest signal, for the time step.
+    pub fn signal(&self) -> f64 {
+        (0..self.h.len())
+            .filter(|&c| self.h[c] > self.dry)
+            .map(|c| {
+                self.m[0][c].abs().max(self.m[1][c].abs()) / self.h[c] + (G * self.h[c]).sqrt()
+            })
+            .fold(1e-6, f64::max)
+    }
+    /// Energy per density, crest level and place, front place, highest wet bed, speeds, shares.
+    pub fn gauge(&self, mark: f64) -> [f64; 9] {
+        let mut o = [
+            0.0,
+            f64::MIN,
+            0.0,
+            0.0,
+            f64::MIN,
+            0.0,
+            0.0,
+            self.share(),
+            0.0,
+        ];
+        for c in 0..self.h.len() {
+            let (h, x) = (self.h[c], ((c % self.nx) as f64 + 0.5) * self.dx);
+            o[0] += G * h * (0.5 * h + self.b[c]);
+            if h <= DRY {
+                continue;
+            }
+            // In adaptive runs hydrostatic cells count their implied vertical motion too.
+            // Counting it only once they are enriched would show a rise at every switch.
+            let w = if self.near[c] {
+                self.m[2][c]
+            } else if matches!(self.level, Level::Adaptive(_)) {
+                h * self.kinematic(c, &self.h, &self.m)
+            } else {
+                0.0
+            };
+            let flow = self.m[0][c].powi(2) + self.m[1][c].powi(2);
+            o[0] += 0.5 * (flow + w * w) / h;
+            let speed = flow.sqrt() / h;
+            o[6] = o[6].max(speed);
+            if h > 10.0 * DRY {
+                o[4] = o[4].max(self.b[c]);
+                if h + self.b[c] > o[1] {
+                    (o[1], o[2]) = (h + self.b[c], x);
+                }
+                if h + self.b[c] > mark {
+                    o[3] = x;
+                }
+            }
+            if h > 100.0 * DRY {
+                o[5] = o[5].max(speed);
+            }
+            o[8] += self.broken[c] as u8 as f64 / self.h.len() as f64;
+        }
+        o[0] *= self.dx * self.dx;
+        o
+    }
+    /// x, y, depth, bed, u, v, w, enriched, broken.
+    pub fn dump(&self, f: &mut impl std::io::Write) {
+        for c in 0..self.h.len() {
+            let ih = if self.h[c] > DRY {
+                1.0 / self.h[c]
+            } else {
+                0.0
+            };
+            writeln!(
+                f,
+                "{} {} {:.9e} {:.9e} {:.9e} {:.9e} {:.9e} {} {}",
+                ((c % self.nx) as f64 + 0.5) * self.dx,
+                ((c / self.nx) as f64 + 0.5) * self.dx,
+                self.h[c],
+                self.b[c],
+                self.m[0][c] * ih,
+                self.m[1][c] * ih,
+                self.m[2][c] * ih,
+                self.on[c] as u8,
+                self.broken[c] as u8
+            )
+            .unwrap();
+        }
+    }
     pub fn max_speed(&self) -> f64 {
         (0..self.h.len())
             .filter(|&c| self.h[c] > DRY)
@@ -115,7 +232,7 @@ impl Sim {
         self.h[j * self.nx + i] + self.b[j * self.nx + i]
     }
     /// Neighbours W, E, S, N. A wall returns the cell itself.
-    fn nb(&self, c: usize) -> [usize; 4] {
+    pub(crate) fn nb(&self, c: usize) -> [usize; 4] {
         let (i, j) = (c % self.nx, c / self.nx);
         [
             if i > 0 { c - 1 } else { c },
@@ -125,16 +242,18 @@ impl Sim {
         ]
     }
     /// Mean vertical velocity implied by the horizontal motion.
-    fn kinematic(&self, c: usize, h: &[f64], m: &[Vec<f64>; 3]) -> f64 {
-        if h[c] <= DRY {
+    pub(crate) fn kinematic(&self, c: usize, h: &[f64], m: &[Vec<f64>; 3]) -> f64 {
+        if h[c] <= self.dry {
             return 0.0;
         }
         let n = self.nb(c);
         let v = |k: usize, o: usize| {
             if o == c {
                 -m[k][c] / h[c]
-            } else if h[o] > DRY {
+            } else if h[o] > self.dry {
                 m[k][o] / h[o]
+            } else if self.opt.robust {
+                m[k][c] / h[c]
             } else {
                 0.0
             }
@@ -143,119 +262,6 @@ impl Sim {
         let div = (v(0, n[1]) - v(0, n[0]) + v(1, n[3]) - v(1, n[2])) * r;
         let slope = |p: usize, q: usize| (self.b[p] - self.b[q]) * r;
         -0.5 * h[c] * div + (m[0][c] * slope(n[1], n[0]) + m[1][c] * slope(n[3], n[2])) / h[c]
-    }
-    /// Select enriched cells. Adaptive: neglected bed pressure over g h exceeds tol.
-    fn choose(&mut self) {
-        let (nx, ny) = (self.nx, self.ny);
-        match self.level {
-            Level::Hydrostatic => return,
-            Level::Everywhere => self.on.fill(true),
-            Level::Box(a, b) => {
-                for c in 0..nx * ny {
-                    let x = ((c % nx) as f64 + 0.5) * self.dx;
-                    self.on[c] = x > a && x < b;
-                }
-            }
-            Level::Adaptive(tol) => {
-                let w: Vec<f64> = (0..nx * ny)
-                    .map(|c| self.kinematic(c, &self.h, &self.m))
-                    .collect();
-                let hot: Vec<bool> = (0..nx * ny)
-                    .map(|c| {
-                        if self.h[c] <= DRY || self.clock == 0.0 {
-                            return false;
-                        }
-                        let n = self.nb(c);
-                        let r = 0.5 / self.dx / self.h[c];
-                        let adv = (self.m[0][c] * (w[n[1]] - w[n[0]])
-                            + self.m[1][c] * (w[n[3]] - w[n[2]]))
-                            * r;
-                        ((w[c] - self.wold[c]) / self.clock + adv).abs() > tol * G
-                    })
-                    .collect();
-                self.wold = w;
-                self.clock = 0.0;
-                // Grow by three depths so that waves stay inside until the next choice.
-                let reach = (self.margin / self.dx).ceil() as usize;
-                let mut row = vec![false; nx * ny];
-                for j in 0..ny {
-                    let mut last = None;
-                    for i in 0..nx {
-                        if hot[j * nx + i] {
-                            last = Some(i);
-                        }
-                        row[j * nx + i] = last.is_some_and(|l| i - l <= reach);
-                    }
-                    last = None;
-                    for i in (0..nx).rev() {
-                        if hot[j * nx + i] {
-                            last = Some(i);
-                        }
-                        row[j * nx + i] |= last.is_some_and(|l| l - i <= reach);
-                    }
-                }
-                for i in 0..nx {
-                    let mut last = None;
-                    for j in 0..ny {
-                        if row[j * nx + i] {
-                            last = Some(j);
-                        }
-                        self.on[j * nx + i] = last.is_some_and(|l| j - l <= reach);
-                    }
-                    last = None;
-                    for j in (0..ny).rev() {
-                        if row[j * nx + i] {
-                            last = Some(j);
-                        }
-                        self.on[j * nx + i] |= last.is_some_and(|l| l - j <= reach);
-                    }
-                }
-            }
-        }
-        // Keep warm-start values, then number corners whose cells are all enriched.
-        for (k, &n) in self.node.iter().enumerate() {
-            self.q_grid[k] = if n == usize::MAX { 0.0 } else { self.q[n] };
-        }
-        self.nodes = 0;
-        self.q.clear();
-        for j in 0..=ny {
-            for i in 0..=nx {
-                let ok = (j.saturating_sub(1)..=j.min(ny - 1)).all(|jj| {
-                    (i.saturating_sub(1)..=i.min(nx - 1))
-                        .all(|ii| self.on[jj * nx + ii] && self.h[jj * nx + ii] > 10.0 * DRY)
-                });
-                let k = j * (nx + 1) + i;
-                self.node[k] = if ok {
-                    self.q.push(self.q_grid[k]);
-                    self.nodes += 1;
-                    self.nodes - 1
-                } else {
-                    usize::MAX
-                };
-            }
-        }
-        self.list = (0..nx * ny)
-            .filter(|&c| self.corners(c).iter().any(|&k| self.node[k] != usize::MAX))
-            .collect();
-        // Vertical momentum is transported only in enriched cells and next to them.
-        self.near.fill(false);
-        for &c in &self.list {
-            self.near[c] = true;
-        }
-        for _ in 0..2 {
-            let old = self.near.clone();
-            for c in 0..nx * ny {
-                if old[c] {
-                    for n in self.nb(c) {
-                        self.near[n] = true;
-                    }
-                }
-            }
-        }
-    }
-    fn corners(&self, c: usize) -> [usize; 4] {
-        let k = c / self.nx * (self.nx + 1) + c % self.nx;
-        [k, k + 1, k + self.nx + 1, k + self.nx + 2]
     }
     /// Shallow-water fluxes with hydrostatic reconstruction. Adds dt L(state).
     fn balances(
@@ -285,7 +291,7 @@ impl Sim {
                 let id = |i: usize| row * rs + i * st;
                 for i in 0..len {
                     let c = id(i);
-                    let ih = if h[c] > DRY { 1.0 / h[c] } else { 0.0 };
+                    let ih = if h[c] > self.dry { 1.0 / h[c] } else { 0.0 };
                     p[i + 1] = [
                         h[c],
                         h[c] + self.b[c],
@@ -321,8 +327,16 @@ impl Sim {
                     let bf = (l[1] - l[0]).max(q[1] - q[0]);
                     let (hl, hr) = ((l[1] - bf).max(0.0), (q[1] - bf).max(0.0));
                     let (cl, cr) = ((G * hl).sqrt(), (G * hr).sqrt());
-                    let sl = (l[2] - cl).min(q[2] - cr).min(0.0);
-                    let sr = (l[2] + cl).max(q[2] + cr).max(0.0);
+                    let mut sl = (l[2] - cl).min(q[2] - cr).min(0.0);
+                    let mut sr = (l[2] + cl).max(q[2] + cr).max(0.0);
+                    if self.opt.robust && (hl <= self.dry) != (hr <= self.dry) {
+                        // A front on dry ground runs at u + 2c (Toro 2001), not u + c.
+                        if hr <= self.dry {
+                            (sl, sr) = ((l[2] - cl).min(0.0), (l[2] + 2.0 * cl).max(0.0));
+                        } else {
+                            (sl, sr) = ((q[2] - 2.0 * cr).min(0.0), (q[2] + cr).max(0.0));
+                        }
+                    }
                     if sr - sl < 1e-12 {
                         continue;
                     }
@@ -360,87 +374,23 @@ impl Sim {
             }
         }
     }
-    /// Enforce the vertical balance on enriched cells. Returns solver iterations.
-    fn project(&mut self, h: &[f64], m: &mut [Vec<f64>; 3], dt: f64) -> usize {
+    fn settle(&mut self, h: &mut [f64], m: &mut [Vec<f64>; 3]) {
         for c in 0..h.len() {
-            if self.near[c] && !self.on[c] {
-                m[2][c] = h[c] * self.kinematic(c, h, m);
-            }
-        }
-        if self.nodes == 0 {
-            return 0;
-        }
-        let (nx, ny, r) = (self.nx, self.ny, 0.25 / self.dx);
-        let dummy = self.nodes;
-        let corner = |k: usize| {
-            let (i, j) = (k % (nx + 1), k / (nx + 1));
-            let (mut s, mut n) = (0.0, 0.0);
-            for jj in j.saturating_sub(1)..=j.min(ny - 1) {
-                for ii in i.saturating_sub(1)..=i.min(nx - 1) {
-                    s += h[jj * nx + ii];
-                    n += 1.0;
+            if h[c] <= self.dry {
+                self.clipped += (-h[c]).max(0.0);
+                h[c] = h[c].max(0.0);
+                for v in m.iter_mut() {
+                    v[c] = 0.0;
                 }
             }
-            s / n
-        };
-        let mut diag = vec![0.0; dummy + 1];
-        let mut rhs = vec![0.0; dummy + 1];
-        let cells: Vec<Cell> = self
-            .list
-            .iter()
-            .map(|&c| {
-                let (k, nb) = (self.corners(c), self.nb(c));
-                let bx = 0.25 * (self.b[nb[1]] - self.b[nb[0]]) * 0.5 / self.dx;
-                let by = 0.25 * (self.b[nb[3]] - self.b[nb[2]]) * 0.5 / self.dx;
-                let mut e = Cell {
-                    c,
-                    n: [dummy; 4],
-                    gx: [0.0; 4],
-                    gy: [0.0; 4],
-                    ih: 1.0 / h[c].max(DRY),
-                    hg: 0.0,
-                };
-                if ny > 1 {
-                    e.hg = 0.25 * (h[c] * r).powi(2) * e.ih;
-                }
-                for i in 0..4 {
-                    if self.node[k[i]] != usize::MAX {
-                        e.n[i] = self.node[k[i]];
-                    }
-                    let hc = corner(k[i]) * r;
-                    e.gx[i] = (if i % 2 == 1 { hc } else { -hc }) + bx;
-                    e.gy[i] = if ny == 1 {
-                        0.0
-                    } else {
-                        (if i > 1 { hc } else { -hc }) + by
-                    };
-                    diag[e.n[i]] += (e.gx[i].powi(2) + e.gy[i].powi(2) + 0.0625) * e.ih + e.hg;
-                    rhs[e.n[i]] +=
-                        (e.gx[i] * m[0][c] + e.gy[i] * m[1][c] - 0.25 * m[2][c]) * e.ih / dt;
-                }
-                e
-            })
-            .collect();
-        for d in &mut diag {
-            *d = if *d > 0.0 { 1.0 / *d } else { 0.0 };
         }
-        diag[dummy] = 0.0;
-        rhs[dummy] = 0.0;
-        self.q.resize(dummy + 1, 0.0);
-        self.q[dummy] = 0.0;
-        let mut w = std::array::from_fn(|_| vec![0.0; dummy + 1]);
-        let it = cg(&cells, &diag, &rhs, &mut self.q, &mut w);
-        for e in &cells {
-            for i in 0..4 {
-                let v = dt * self.q[e.n[i]];
-                m[0][e.c] -= e.gx[i] * v;
-                m[1][e.c] -= e.gy[i] * v;
-                m[2][e.c] += 0.25 * v;
-            }
-        }
-        it
     }
-    /// Two-stage, second-order step. Pressure acts implicitly in each stage.
+    /// Second-order step: Heun for the balances, trapezoidal rule for the pressure.
+    /// Projecting each Heun stage and averaging would be first order, because the two
+    /// stages push with the geometry of t + dt and t + 2 dt. Here a corner that stays
+    /// active takes part of its previous force and the rest from a new one, which makes the
+    /// final state satisfy the constraint on the final depth. A corner that has just become
+    /// active, or is fading near the shore, is fully implicit.
     pub fn step(&mut self, dt: f64) -> usize {
         if matches!(self.level, Level::Adaptive(_))
             && self.count.is_multiple_of(10)
@@ -450,29 +400,58 @@ impl Sim {
         }
         self.count += 1;
         self.clock += dt;
-        let (h0, m0) = (self.h.clone(), self.m.clone());
-        let mut it = 0;
-        for _ in 0..2 {
-            let (mut h, mut m) = (self.h.clone(), self.m.clone());
-            self.balances(&self.h, &self.m, dt, &mut h, &mut m);
-            for c in 0..h.len() {
-                if h[c] <= DRY {
-                    h[c] = h[c].max(0.0);
-                    for k in 0..3 {
-                        m[k][c] = 0.0;
-                    }
-                }
-            }
-            it += self.project(&h, &mut m, dt);
-            self.h = h;
-            self.m = m;
+        let moving = self.opt.robust && !matches!(self.level, Level::Hydrostatic);
+        if moving {
+            self.follow_shore();
         }
-        for c in 0..h0.len() {
-            self.h[c] = 0.5 * (h0[c] + self.h[c]);
+        let (h0, m0) = (self.h.clone(), self.m.clone());
+        let (mut h, mut free) = (h0.clone(), m0.clone());
+        self.balances(&h0, &m0, dt, &mut h, &mut free);
+        self.settle(&mut h, &mut free);
+        let mut m = free.clone();
+        if self.opt.manning > 0.0 {
+            self.friction(&h, &mut m, dt);
+        }
+        let mut it = self.project(&h, &mut m, dt);
+        (self.h, self.m) = (h.clone(), m);
+        if moving {
+            self.follow_shore();
+        }
+        let mut m = free;
+        self.balances(&self.h, &self.m, dt, &mut h, &mut m);
+        for c in 0..h.len() {
+            h[c] = 0.5 * (h0[c] + h[c]);
             for k in 0..3 {
-                self.m[k][c] = 0.5 * (m0[k][c] + self.m[k][c]);
+                m[k][c] = 0.5 * (m0[k][c] + m[k][c]);
             }
+        }
+        self.settle(&mut h, &mut m);
+        (self.h, self.m) = (h.clone(), m);
+        if moving {
+            self.follow_shore();
+        }
+        let mut m = self.m.clone();
+        let part = self.push_old(&h0, &h, &mut m, dt);
+        if self.opt.manning > 0.0 {
+            self.friction(&h, &mut m, dt);
+        }
+        it += self.project(&h, &mut m, dt);
+        self.keep_force(&part);
+        self.m = m;
+        if self.opt.breaking && !matches!(self.level, Level::Hydrostatic) {
+            self.flag_fronts(&h0, dt);
         }
         it
+    }
+    /// Manning friction, implicit: solves m = m* - dt g n^2 |m| m / h^(7/3) exactly.
+    fn friction(&self, h: &[f64], m: &mut [Vec<f64>; 3], dt: f64) {
+        for c in 0..h.len() {
+            if h[c] > self.dry {
+                let k = dt * G * self.opt.manning.powi(2) / h[c].powf(7.0 / 3.0);
+                let f = 2.0 / (1.0 + (1.0 + 4.0 * k * m[0][c].hypot(m[1][c])).sqrt());
+                m[0][c] *= f;
+                m[1][c] *= f;
+            }
+        }
     }
 }
