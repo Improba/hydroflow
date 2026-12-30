@@ -12,7 +12,7 @@ use std::{fmt, io};
 use hydroflow_model::contract::ContractError;
 
 pub use archive::{ArchiveWriter, RunArchive, resolved_study_bytes, resolved_study_sha256};
-pub use fields::{FieldFrame, FieldReader};
+pub use fields::{FieldFrame, FieldReader, planned_field_metadata_bytes};
 pub use records::SeriesSample;
 
 const MANIFEST: &str = "manifest.json";
