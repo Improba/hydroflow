@@ -2,12 +2,16 @@ use std::{
     fs,
     path::{Path, PathBuf},
     process::{Command, Output, Stdio},
+    sync::atomic::{AtomicU64, Ordering},
 };
 
 use serde_json::Value;
 
 #[path = "fixtures/campaign/mod.rs"]
 mod fixture;
+#[cfg(target_os = "linux")]
+#[path = "campaign/interruption.rs"]
+mod interruption;
 #[path = "campaign/rejection.rs"]
 mod rejection;
 
@@ -20,7 +24,12 @@ impl Workspace {
     fn new() -> Self {
         let parent = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/cli-campaign-tests");
         fs::create_dir_all(&parent).unwrap();
-        let path = parent.join(std::process::id().to_string());
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let path = parent.join(format!(
+            "{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
         fs::create_dir(&path).unwrap();
         fixture::write(&path.join("bundle"));
         Self(path)
