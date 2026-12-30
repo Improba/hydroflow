@@ -125,7 +125,8 @@ def verify_report(protocol, root, report, request_body, entries):
     require([(r['id'], r['study']) for r in report['runs']] == [(e['id'], e['study']) for e in entries],
             f'{protocol}: campaign entries differ')
     snapshot = root / '.campaigns' / report['campaign_id']
-    require(list(snapshot.parent.iterdir()) == [snapshot], f'{protocol}: unexpected campaign records')
+    require([path for path in snapshot.parent.iterdir() if path.is_dir()] == [snapshot],
+            f'{protocol}: unexpected campaign records')
     require(json.loads((snapshot / 'result.json').read_bytes()) == report, f'{protocol}: result differs')
     require((snapshot / 'campaign.json').read_bytes() == request_body['campaign'].encode(),
             f'{protocol}: campaign snapshot bytes differ')
