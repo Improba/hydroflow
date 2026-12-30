@@ -295,3 +295,25 @@ unchanged whatever the result. A further shared-state qualification or U5
 proposal needs a distinct preregistered item and its own entry decision.
 Stop at two working days and archive partial evidence rather than tune
 or continue an unbounded implementation campaign.
+## Audit file interface
+
+Build `scripts/research/mixed/main.rs` using the flags above. Invoke
+`binary CASE CURRENT SHEAR OUTPUT [AUDIT_DIRECTORY]`. Only the exact
+tokens `0 0` are admitted for the two known conditions. Require fresh
+paths. Print a JSON work ledger on stdout. `mixed`, `one` and `cubic`
+use the full grid. `small-a`, `small-b`, `small-one` and `small-cubic`
+use 12 cells, 8 steps, the same h and dt, and analytical launch values
+
+    eta_i = A (cos(2 pi (i+1/2)/12) + 0.3 sin(4 pi (i+1/2)/12)),
+    Q_j   = A (0.8 sin(2 pi j/12) + 0.2 cos(4 pi j/12)).
+
+`constant` uses the small-a layout with eta = A and Q = A/2.
+No small control is a physical forecast. In the audit directory use
+headerless contiguous little-endian arrays in C order. `mask.bin` holds
+one byte (1 or 2) per unique face from index zero. `time.bin`, `eta.bin`
+and `psi.bin` hold all endpoints in native order as binary64, including
+the duplicate seam in psi. `pressure.bin` holds all interval midpoint
+coefficients as binary64. Read endpoint bed pressure from OUTPUT.
+Present these arrays to verification as consecutive 32-step views
+(eight on small controls) sharing their common endpoint. Do not write
+a second endpoint copy between blocks. Retain the seam check.

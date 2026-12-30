@@ -543,6 +543,14 @@ decision and U5 deferral. No production change follows.
 [The screen](../science/transition-results.md) ruled out the sufficient
 energy estimate at the near probe. Mixed accuracy remains unknown.
 
+### Direct fixed mixed response
+
+[Q12-N](../science/mixed-response.md) tests the fixed Q12-M equations
+against the two Q12-E requests. Freeze the equations, physical checks,
+adverse controls and cost rule before implementation. Verify a separate
+native solution independently before scoring. A signal miss skips
+timing. Keep the U4 rejection and U5 deferral. No production change.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
