@@ -184,14 +184,11 @@ fn campaign_attribution_requires_a_consistent_snapshot() {
     let root = TestRoot::new("campaign-attribution");
     let app = root.app();
     let directory = root.0.join(".campaigns/campaign-01");
-    let entry = directory.join("studies/base");
-    fs::create_dir_all(&entry).unwrap();
+    fs::create_dir_all(&directory).unwrap();
     let original = include_bytes!("../../../hydroflow-model/examples/dummy.json");
     let resolved =
         hydroflow_store::resolved_study_bytes(&crate::validate_study(original).unwrap()).unwrap();
     let digest = |bytes: &[u8]| Sha256::new(&format!("{:x}", Hasher::digest(bytes))).unwrap();
-    fs::write(entry.join("source.json"), original).unwrap();
-    fs::write(entry.join("study.resolved.json"), &resolved).unwrap();
     let campaign =
         json!({"schema_version":1, "max_parallel":1, "runs":[{"id":"base", "study":"base.json"}]})
             .to_string();
@@ -216,6 +213,60 @@ fn campaign_attribution_requires_a_consistent_snapshot() {
         lookup().studies.into_iter().collect::<Vec<_>>(),
         [digest(&resolved)]
     );
-    fs::write(entry.join("source.json"), b"{}\n").unwrap();
-    assert!(lookup().studies.is_empty(), "mismatched source bytes");
+    complete["campaign_sha256"] = json!(digest(b"different campaign"));
+    fs::write(&inventory, complete.to_string()).unwrap();
+    assert!(lookup().studies.is_empty(), "mismatched campaign digest");
+}
+
+#[test]
+fn large_campaigns_with_shared_study_paths_are_attributed_on_each_poll() {
+    use sha2::{Digest, Sha256 as Hasher};
+
+    let root = TestRoot::new("campaign-polling");
+    let app = root.app();
+    let path = root.0.join(".campaigns/campaign-01");
+    fs::create_dir_all(&path).unwrap();
+    let study = include_str!("../../../hydroflow-model/examples/dummy.json");
+    let runs = (0..32)
+        .map(|index| json!({"id":format!("run-{index}"), "study":"base.json"}))
+        .collect::<Vec<_>>();
+    let campaign = format!(
+        "{}{}",
+        " ".repeat(40 * 1024),
+        json!({"schema_version":1, "max_parallel":1, "runs":runs})
+    );
+    let arguments = json!({"campaign":campaign, "studies":{"base.json":study}});
+    let admitted = crate::campaign::CampaignBundle::decode(arguments.to_string().as_bytes())
+        .unwrap()
+        .prepare()
+        .unwrap();
+    let expected = admitted.runs()[0].resolved_sha256().clone();
+    let entries = admitted.runs().iter().map(|run| json!({
+        "id":run.entry().id, "study":run.entry().study, "original_sha256":run.original_sha256(),
+        "resolved_study_sha256":run.resolved_sha256(),
+    })).collect::<Vec<_>>();
+    let mut inventory = json!({"schema_version":1,
+        "campaign_sha256":format!("{:x}", Hasher::digest(admitted.original_bytes())), "runs":entries});
+    fs::write(path.join("campaign.json"), admitted.original_bytes()).unwrap();
+    let inventory_path = path.join("inputs.json");
+    fs::write(&inventory_path, inventory.to_string()).unwrap();
+
+    let filter = json!({"campaign_id":"campaign-01"});
+    let poll = || activity_studies(&app, ActivityTool::CampaignResult, &filter, None);
+    // The attribution reader only needs the campaign and compact inventory.
+    assert!(!path.join("studies").exists());
+    for _ in 0..3 {
+        let scope = poll();
+        assert_eq!(
+            scope.studies,
+            std::collections::BTreeSet::from([expected.clone()])
+        );
+        assert!(scope.storage_error.is_none());
+    }
+    inventory["runs"][31]["resolved_study_sha256"] = json!("0".repeat(64));
+    fs::write(&inventory_path, inventory.to_string()).unwrap();
+    assert!(
+        poll().studies.is_empty(),
+        "a shared path must have consistent digests"
+    );
 }

@@ -203,31 +203,43 @@ fn terrain_uploads_can_continue_across_http_transports() {
 fn mcp_reads_the_campaign_report_through_the_shared_http_host() {
     let root = TestRoot::new();
     let server = root.start();
-    let input = json!({
-        "campaign": r#"{"schema_version":1,"max_parallel":1,"runs":[{"id":"base","study":"base.json"}]}"#,
-        "studies": {"base.json": STUDY}
-    });
+    let campaign = format!(
+        "{}{}",
+        " ".repeat(40 * 1024),
+        json!({
+            "schema_version":1, "max_parallel":1, "runs":[
+                {"id":"base", "study":"base.json"}, {"id":"replica", "study":"base.json"}
+            ]
+        })
+    );
+    let input = json!({"campaign":campaign, "studies":{"base.json":STUDY}});
     let launched = planned(&server, "campaign_launch", &input);
     let id = launched["campaign_id"].as_str().unwrap();
     let args = json!({"campaign_id":id}).to_string();
     let deadline = std::time::Instant::now() + TIMEOUT;
+    let mut polls = 0;
     loop {
         let reply = invoke(&server, "campaign_result", &args).json(200);
+        polls += 1;
         let report = &reply["result"]["structuredContent"];
-        match report["runs"][0]["state"].as_str() {
-            Some("queued" | "running") => {
-                assert!(std::time::Instant::now() < deadline, "{report}");
-                thread::sleep(Duration::from_millis(10));
-            }
-            Some("completed") => {
-                assert_eq!(
-                    report,
-                    &server.get(&format!("/api/v1/campaigns/{id}")).json(200)
-                );
-                break;
-            }
-            _ => panic!("unexpected campaign report: {reply}"),
+        let runs = report["runs"].as_array().unwrap();
+        assert_eq!(runs.len(), 2);
+        if runs.iter().all(|run| run["state"] == "completed") {
+            assert_eq!(
+                report,
+                &server.get(&format!("/api/v1/campaigns/{id}")).json(200)
+            );
+            break;
         }
+        assert!(
+            runs.iter().all(|run| matches!(
+                run["state"].as_str(),
+                Some("queued" | "running" | "completed")
+            )),
+            "unexpected campaign report: {reply}"
+        );
+        assert!(std::time::Instant::now() < deadline, "{report}");
+        thread::sleep(Duration::from_millis(10));
     }
     let validated = server.post(VALIDATE, STUDY).json(200);
     let filter = json!({"study_sha256":validated["resolved_study_sha256"]});
@@ -235,7 +247,13 @@ fn mcp_reads_the_campaign_report_through_the_shared_http_host() {
     assert_eq!(page["entries"][0]["tool"], "plan");
     assert_eq!(page["entries"][0]["planned_tool"], "campaign_launch");
     assert_eq!(page["entries"][1]["tool"], "campaign_launch");
-    assert_eq!(page["entries"][2]["tool"], "campaign_result");
+    let entries = page["entries"].as_array().unwrap();
+    assert_eq!(entries.len(), (2 + polls).min(64));
+    assert!(
+        entries[2..]
+            .iter()
+            .all(|entry| entry["tool"] == "campaign_result")
+    );
 
     use std::os::unix::fs::PermissionsExt;
     let inventory = root.0.join(".campaigns").join(id).join("inputs.json");

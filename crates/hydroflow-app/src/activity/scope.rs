@@ -1,6 +1,6 @@
 //! Attribute an MCP call using typed study identities and local records.
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     fs::File,
     io::{self, Read},
 };
@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256 as Hasher};
 use super::{ActivityTool, DIRECTORY_FLAGS, directory_at};
 use crate::{
     Application,
-    campaign::{Campaign, CampaignBundle, CampaignInventory},
+    campaign::{Campaign, CampaignBundle, CampaignInventory, MAX_BUNDLE_BYTES},
     decode_json, resolved_study_sha256, validate_study,
 };
 
@@ -160,38 +160,33 @@ fn campaign_studies(app: &Application, value: &Value) -> io::Result<Vec<Sha256>>
     let directory = directory_at(&campaigns, id.as_str())?;
     let inventory: CampaignInventory =
         read_record(&directory, "inputs.json", CAMPAIGN_INVENTORY_LIMIT)?;
-    let bytes = read_bytes(&directory, "campaign.json", CAMPAIGN_INVENTORY_LIMIT)?;
+    let bytes = read_bytes(&directory, "campaign.json", MAX_BUNDLE_BYTES as u64)?;
     let campaign = Campaign::decode(&bytes).map_err(|_| invalid_record())?;
     if format!("{:x}", Hasher::digest(&bytes)) != inventory.campaign_sha256.as_str()
         || inventory.runs.len() != campaign.runs.len()
     {
         return Err(invalid_record());
     }
-    let studies = directory_at(&directory, "studies")?;
-    inventory
+    let mut study_paths = BTreeMap::new();
+    for (record, entry) in inventory.runs.iter().zip(&campaign.runs) {
+        if record.id != entry.id || record.study != entry.study {
+            return Err(invalid_record());
+        }
+        // Preparation resolves a shared path once. Its saved digests agree for
+        // every entry, so polling needs only the validated input inventory.
+        let digests = (&record.original_sha256, &record.resolved_study_sha256);
+        if study_paths
+            .insert(&record.study, digests)
+            .is_some_and(|previous| previous != digests)
+        {
+            return Err(invalid_record());
+        }
+    }
+    Ok(inventory
         .runs
         .into_iter()
-        .zip(campaign.runs)
-        .map(|(record, entry)| {
-            if record.id != entry.id || record.study != entry.study {
-                return Err(invalid_record());
-            }
-            let directory = directory_at(&studies, entry.id.as_str())?;
-            check_digest(
-                &directory,
-                "source.json",
-                STUDY_FILE_LIMIT,
-                &record.original_sha256,
-            )?;
-            check_digest(
-                &directory,
-                "study.resolved.json",
-                STUDY_FILE_LIMIT,
-                &record.resolved_study_sha256,
-            )?;
-            Ok(record.resolved_study_sha256)
-        })
-        .collect()
+        .map(|record| record.resolved_study_sha256)
+        .collect())
 }
 
 fn read_record<T: serde::de::DeserializeOwned>(

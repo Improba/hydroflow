@@ -32,10 +32,11 @@ include an expired approval for a valid study and a rejected cancellation for
 an existing run. An invalid study, an unknown run or campaign, or a call
 rejected before dispatch may offer no usable identity. Attribution reads only
 local regular records. Run attribution checks the manifest and the resolved
-study digest. Campaign attribution checks the inventory against the campaign
-file and snapshot study digests. It skips missing, malformed, or oversized
-records. The limits are 16 MiB per run manifest or study file and 32 KiB per
-campaign document or inventory. Global listing, discovery, terrain transfer
+study digest. Campaign attribution checks the saved input inventory against
+its campaign document and uses the digests established during preparation.
+The host skips missing, malformed, or oversized records. The limits are
+16 MiB per run manifest or study file, 2 MiB per campaign document, and
+32 KiB per campaign inventory. Global listing, discovery, terrain transfer
 and import, and activity readback have no study attribution. Actions outside
 MCP, including native HTTP API requests, do not enter this log.
 

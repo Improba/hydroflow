@@ -9,7 +9,7 @@ use serde::Deserialize;
 use super::PreparedCampaign;
 use crate::{Error, Result, decode_json};
 
-const MAX_BYTES: usize = 2 * 1024 * 1024;
+pub(crate) const MAX_BUNDLE_BYTES: usize = 2 * 1024 * 1024;
 const MAX_RUNS: usize = 32;
 const MAX_PARALLEL: u32 = 4;
 
@@ -25,7 +25,7 @@ pub struct CampaignBundle {
 
 impl CampaignBundle {
     pub(crate) fn decode(bytes: &[u8]) -> Result<Self> {
-        if bytes.len() > MAX_BYTES {
+        if bytes.len() > MAX_BUNDLE_BYTES {
             return Err(Error::invalid("Campaign arguments exceed 2 MiB."));
         }
         decode_json(bytes)
