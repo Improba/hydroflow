@@ -80,7 +80,9 @@ Use the ID of an `interrupted` run with a verified [checkpoint](../contracts/res
 The CLI command is `hydroflow --root PATH resume ID`. For HTTP, send
 `POST /api/v1/runs/ID/resume` with an empty body. Resume selects the target
 from the parent manifest and checks the recorded engine and CUDA device and
-build information. Keep the same installation and device configuration.
+build information. The recorded adapter name identifies the model. Two cards
+with the same name and build settings are equivalent for this check.
+Keep the same installation and device configuration.
 A successful continuation has a new run ID and records the parent in
 `resumed_from`. An unavailable or incompatible backend causes an error.
 
@@ -108,3 +110,19 @@ and binary64 arithmetic. Compare CPU and CUDA fields against the
 The normal [study and archive limits](../contracts/resume.md#choose-a-sampling-period)
 and [model limitations](../science/limits.md) apply. The launch options in
 this guide are for individual CLI and HTTP runs.
+
+## Verify the installation
+
+For a quick check, run the supplied example above and inspect its execution
+metadata. For numerical qualification, prepare the pinned
+[comparison inputs and fields](../../validation/reports/gates/d5/agreement.md)
+and the local [software profile](../testing.md). Set
+`HYDROFLOW_CUDA_PYTHON` to an absolute Python executable with NumPy
+and `HYDROFLOW_CUDA_REFERENCE` to the absolute frozen directory containing
+`manifest.json`, inputs and fields. Keep the loader settings from installation.
+Run `scripts/validate.sh logiciel` to build a private companion and exercise
+both interfaces on the dry-bed release. The receipt is under
+`.work/cuda-*/controls/`. Omitting both variables skips the device checks.
+A system-wide NVRTC install may prevent the missing-compiler control.
+Such a result is inconclusive. Use a host with a private compiler directory
+to exercise that control without altering the system.
