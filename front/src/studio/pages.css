@@ -37,6 +37,10 @@
 .example-copy p { margin-top: 4px; color: var(--muted); font-size: .83rem; }
 .example-action { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 13px; font-size: .81rem; font-weight: 690; color: var(--accent); }
 .example-action svg { width: 15px; height: 15px; }
+.reyran-example { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; padding: 14px 16px; }
+.reyran-example h3 { font-size: 1.07rem; }
+.reyran-example p { margin-top: 4px; color: var(--muted); font-size: .83rem; }
+.reyran-example .import-error { flex-basis: 100%; }
 .saved-studies .message { min-height: 129px; }
 .saved-studies ul { padding: 0; list-style: none; }
 .saved-studies li + li { border-top: 1px solid var(--hairline); }

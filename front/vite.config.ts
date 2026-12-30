@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, searchForWorkspaceRoot } from 'vite'
 import { readApiOrigin, studioProxyAccess, studioProxyPaths } from './tools/studio-proxy.ts'
 
 const host = '127.0.0.1'
@@ -41,6 +42,7 @@ export default defineConfig(({ command, isPreview }) => {
     ],
     server: {
       ...ui,
+      fs: { allow: [searchForWorkspaceRoot(process.cwd()), fileURLToPath(new URL('../data/examples/bridge/', import.meta.url))] },
       proxy: Object.fromEntries(studioProxyPaths.map(path => [path, localProxy])),
     },
   }

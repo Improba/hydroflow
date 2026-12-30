@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import type { Archive, Study } from '../studio/api.ts'
+import { bridgeProbe, isBridgeExercise } from '../studio/example-studies.ts'
 import { number } from '../studio/grid.ts'
 import { useProfile } from './observations.ts'
 import type { Observations } from './observations.ts'
@@ -31,17 +32,17 @@ export function ApplicabilityNote({ decision }: { decision: Applicability }) {
     data-position={decision.status === 'excluded' ? decision.position : undefined}>{text}</span>
 }
 
-function PeakButton({ name, label, unit, peak, choose }: {
-  name: string; label: string; unit: string; peak: Peak; choose: Time['choose']
+function PeakButton({ name, label, unit, peak, choose, bridgeDepth = false }: {
+  name: string; label: string; unit: string; peak: Peak; choose: Time['choose']; bridgeDepth?: boolean
 }) {
   return <button type="button" className="reading-peak" disabled={!peak} data-testid={`peak-${name}`}
     data-value={peak?.value} data-elapsed={peak?.elapsed_s}
     onClick={() => peak && choose(peak.frame_index)}>
-    {label} <strong>{peak ? `${number(peak.value)} ${unit} at ${number(peak.elapsed_s)} s` : 'Unavailable'}</strong>
+    {label} <strong>{peak ? `${bridgeDepth ? peak.value.toFixed(2) : number(peak.value)} ${unit} at ${number(peak.elapsed_s)} s` : 'Unavailable'}</strong>
   </button>
 }
 
-function Samples({ series, index, choose }: Time & { series: SampledSeries }) {
+function Samples({ series, index, choose, bridgeDepth }: Time & { series: SampledSeries; bridgeDepth: boolean }) {
   const { source, data } = series
   const at = data.samples[index]
   return <>
@@ -54,7 +55,7 @@ function Samples({ series, index, choose }: Time & { series: SampledSeries }) {
     <div className="reading-peaks" data-testid="probe-peaks">
       {data.kind === 'point' ? <>
         <ApplicabilityNote decision={data.applicability} />
-        <PeakButton name="depth" label="Peak depth" unit="m" peak={data.peaks.depth} choose={choose} />
+        <PeakButton name="depth" label="Peak depth" unit="m" peak={data.peaks.depth} choose={choose} bridgeDepth={bridgeDepth} />
         <PeakButton name="speed" label="Peak speed" unit="m/s" peak={data.peaks.speed} choose={choose} />
       </> : <>
         <span>Positive flow crosses to the left from start to end.</span>
@@ -69,6 +70,7 @@ function Samples({ series, index, choose }: Time & { series: SampledSeries }) {
 export function Readings({ obs, archive, index, choose }: Props) {
   const { domain } = archive.study
   const { target, select, startLine, resource, series, drawing, profile, showProfile, line } = obs
+  const bridgeDepth = target?.target === 'probe' && target.id === bridgeProbe && isBridgeExercise(archive.study)
   const value = !target ? '' : 'id' in target ? `${target.target}:${target.id}` : target.target
   function selectNamed(value: string) {
     if (value.startsWith('probe:')) select({ target: 'probe', id: value.slice(6) })
@@ -101,7 +103,7 @@ export function Readings({ obs, archive, index, choose }: Props) {
     </div>}
     <Suspense fallback={<p role="status">Opening plot…</p>}>
       {line && profile ? <Profile id={archive.manifest.run_id} line={line} index={index} terrain={domain.terrain_metadata} />
-        : series && <Samples series={series} index={index} choose={choose} />}
+        : series && <Samples series={series} index={index} choose={choose} bridgeDepth={bridgeDepth} />}
     </Suspense>
   </section>
 }

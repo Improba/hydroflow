@@ -5,6 +5,7 @@ import { listRuns, modelLabels, stateLabels } from '../runs.ts'
 import { archive, archiveStudyName, errorMessage } from '../studio/api.ts'
 import type { Archive, EvidenceDocument } from '../studio/api.ts'
 import { EvidenceViewer } from '../studio/Evidence.tsx'
+import { ReyranAssumptions } from '../studio/ExampleInputs.tsx'
 import { fieldLabels } from '../studio/grid.ts'
 import { Icon } from '../studio/Icon.tsx'
 import { RunStatus } from '../studio/RunHistory.tsx'
@@ -74,6 +75,7 @@ function RunCard({ record, id, summary, side, error }: {
       {record && <span>{record.frame_count} saved {record.frame_count === 1 ? 'frame' : 'frames'} · {record.period_s} s interval</span>}
     </div>
     {error && <p className="comparison-warning" role="alert">{error}</p>}
+    {record && <ReyranAssumptions study={record.study} />}
     {record && <RunExports key={id} record={record} />}
   </section>
 }

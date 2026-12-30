@@ -5,7 +5,9 @@ import '../prepare/terrain.css'
 import { modelLabels } from '../runs.ts'
 import { Icon } from './Icon.tsx'
 import { EvidenceLinks } from './Evidence.tsx'
+import { BridgeInput, ReyranAssumptions } from './ExampleInputs.tsx'
 import type { Manifest, Study } from './api.ts'
+import { reyranBed } from './example-studies.ts'
 import { fieldLabels, mapGrid, number } from './grid.ts'
 import { RunStatus } from './RunHistory.tsx'
 
@@ -106,7 +108,8 @@ export function DetailPanel({ study, manifest, section }: { study: Study; manife
   return <aside className="inspector" aria-labelledby="inspector-title">
     <div className="pane-heading"><Icon name={section === 'diagnostics' ? 'signal' : 'sliders'} /><h2 id="inspector-title">{title}</h2></div>
     <div className="inspector-content">
-      {metadata && <section className="details-block terrain-editor" aria-label="Riverbed declaration">
+      <ReyranAssumptions study={study} />
+      {metadata && (!reyranBed(study) || section === 'terrain') && <section className="details-block terrain-editor" aria-label="Riverbed declaration">
         <h3>{bedName(metadata.bed)}</h3>
         <p className="panel-note">{bedText(metadata.bed)}</p>
         {section === 'terrain' && <Provenance entries={metadata.provenance ?? []} artefact={metadata.artefact_sha256} />}
@@ -115,6 +118,7 @@ export function DetailPanel({ study, manifest, section }: { study: Study; manife
         <h3>{section === 'diagnostics' ? 'Run state' : detailSections.find(item => item.id === section)?.label}</h3>
         {section === 'diagnostics' ? <Diagnostics manifest={manifest} /> : <StudyDetails study={study} section={section} />}
       </section>
+      {(section === 'overview' || section === 'conditions') && <BridgeInput study={study} />}
       {manifest && section !== 'diagnostics' && <section className="details-block" aria-label="Diagnostic summary">
         <h3>Run diagnostics</h3><Diagnostics manifest={manifest} />
       </section>}

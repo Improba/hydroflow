@@ -88,7 +88,7 @@ function ChangeRows({ change, studies, indices, preview }: {
   const mask = change.path === 'domain.exclusion_mask.excluded'
   return <table className="assumption-list" aria-label={`${change.label}${preview ? ' preview' : ' changes'}`}
     data-testid={preview ? 'assumption-change-preview' : 'assumption-change-list'}>
-    <thead><tr><th scope="col">{change.cell ? 'Location' : 'Entry'}</th><th scope="col">A · Original</th><th scope="col">B · Variant</th></tr></thead>
+    <thead><tr><th scope="col">{change.cell ? 'Location' : 'Entry'}</th><th scope="col">Run A</th><th scope="col">Run B</th></tr></thead>
     <tbody>{indices.map(index => {
       const a = entryAt(change.left, index)
       const b = entryAt(change.right, index)
@@ -149,7 +149,7 @@ export const Assumptions = memo(function Assumptions({ left, right }: { left: St
     <div className="panel-heading"><h2 id="assumptions-title">Differing assumptions</h2></div>
     {changes.length ? <div className="comparison-table assumption-table" role="region" aria-label="Differing assumptions" tabIndex={0}>
       <table data-testid="assumption-differences" aria-labelledby="assumptions-title">
-        <thead><tr><th scope="col">Setting</th><th scope="col">A · Original</th><th scope="col">B · Variant</th></tr></thead>
+        <thead><tr><th scope="col">Setting</th><th scope="col">Run A</th><th scope="col">Run B</th></tr></thead>
         <tbody>{changes.slice(page * pageSize, (page + 1) * pageSize).map(change => <Fragment key={change.path}>
           <tr data-setting={change.path}>
             <th scope="row" aria-label={change.unit ? `${change.label} (${change.unit})` : change.label}

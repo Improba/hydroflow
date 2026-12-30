@@ -10,6 +10,7 @@ import { modelLabels } from '../runs.ts'
 import { CopyVariant } from './CopyVariant.tsx'
 import { DetailPanel, Diagnostics, detailSections } from './Details.tsx'
 import type { DetailSection } from './Details.tsx'
+import { openExample } from './example-studies.ts'
 import { Icon } from './Icon.tsx'
 import { ApiError, archive, example, frame, manifest, savedStudy } from './api.ts'
 import type { Archive, FieldName, Manifest, Study } from './api.ts'
@@ -265,7 +266,7 @@ export function Workspace({ source }: { source: Source }) {
       const defaults = await example('lake-at-rest', signal)
       return { study: { ...defaults, name: 'New terrain study' } }
     }
-    if (kind === 'example') return { study: await example(id, signal) }
+    if (kind === 'example') return { study: await openExample(id, signal) }
     if (kind === 'study') return { study: (await savedStudy(id, signal)).study }
     try {
       const record = await archive(id, signal)
