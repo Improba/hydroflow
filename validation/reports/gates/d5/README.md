@@ -1,5 +1,7 @@
 # GPU access at D5 entry
 
+See the [CPU measurements and branch decision](cpu-results.md) for what follows this probe.
+
 Run the [local CUDA probe](../../../../scripts/probe_gpu.py) from the repository
 root on 64-bit Linux. It uses Python's standard library and the installed NVIDIA
 driver. It checks access to one CUDA-visible device, ordinal 0 by default.
