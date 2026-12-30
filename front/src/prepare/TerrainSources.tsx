@@ -16,7 +16,7 @@ type SourceProps = {
 
 const inputText = (values: FormData, key: string) => String(values.get(key) ?? '').trim()
 
-export function TerrainImport({ disabled, run, prepare, dirty }: SourceProps) {
+export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourceProps & { empty: boolean }) {
   const [imported, setImported] = useState<Awaited<ReturnType<typeof inspectTerrain>> | null>(null)
   const [crop, setCrop] = useState(false)
   const id = useId()
@@ -50,7 +50,7 @@ export function TerrainImport({ disabled, run, prepare, dirty }: SourceProps) {
     event.preventDefault()
     if (!imported) return
     const values = new FormData(event.currentTarget)
-    run('Preparing the replacement grid…', async signal => {
+    run(empty ? 'Preparing the terrain grid…' : 'Preparing the replacement grid…', async signal => {
       if (imported.report.quality.missing_cells && !crop) {
         throw new Error('The raster contains missing elevations. Select a smaller area with complete coverage or import a different file.')
       }
@@ -114,7 +114,7 @@ export function TerrainImport({ disabled, run, prepare, dirty }: SourceProps) {
               <small className="editor-note" id={`${id}-block-help`}>{blockRationale}</small>
             </label>
             <BedFields />
-            <button type="submit" className="button primary">Prepare replacement grid</button>
+            <button type="submit" className="button primary">{empty ? 'Prepare terrain grid' : 'Prepare replacement grid'}</button>
           </fieldset>
         </form>
       </section>}
