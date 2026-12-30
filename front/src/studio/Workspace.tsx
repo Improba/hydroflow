@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import type { MapCell } from '../map/StudioMap.tsx'
+import type { DraftMap } from '../prepare/Preparation.tsx'
+import { studioGeometry } from '../prepare/geometry.ts'
 import { modelLabels } from '../runs.ts'
 import { DetailPanel, Diagnostics, detailSections } from './Details.tsx'
 import type { DetailSection } from './Details.tsx'
@@ -14,6 +16,8 @@ import { Message } from './ui.tsx'
 import { useResource } from './useResource.ts'
 
 const StudioMap = lazy(() => import('../map/StudioMap.tsx').then(module => ({ default: module.StudioMap })))
+
+const Preparation = lazy(() => import('../prepare/Preparation.tsx').then(module => ({ default: module.Preparation })))
 
 type Source = { kind: 'example' | 'study' | 'run'; id: string }
 type WorkspaceData = { study: Study; archive?: Archive } | { manifest: Manifest }
@@ -67,10 +71,13 @@ function CellReading({ selected, quantity, field, terrain, unit, ready }: {
   </section>
 }
 
-function MapWorkspace({ study, record }: { study: Study; record?: Archive }) {
+function MapWorkspace({ study, record, selection }: { study: Study; record?: Archive; selection?: DraftMap['selection'] }) {
   const [mode, setMode] = useState<'plan' | 'relief'>('plan')
   const [effectiveMode, setEffectiveMode] = useState<'plan' | 'relief'>('plan')
-  const [selected, setSelected] = useState<MapCell | null>(null)
+  const [localSelection, setLocal] = useState<MapCell | null>(null)
+  const selected = selection ? selection.selected : localSelection
+  const setSelected = selection ? selection.pick : setLocal
+  const geometry = useMemo(() => studioGeometry(study.domain), [study.domain])
   const [index, setIndex] = useState(0)
   const grid = useMemo(() => mapGrid(study), [study])
   const terrain = useMemo(() => terrainValues(study), [study])
@@ -136,6 +143,7 @@ function MapWorkspace({ study, record }: { study: Study; record?: Archive }) {
     <div className="map-view" role="region" aria-label={`${effectiveMode === 'plan' ? 'Plan' : 'Relief'} terrain viewport`}>
       <Suspense fallback={<Message title="Loading the map…" loading />}>
         <StudioMap grid={grid} terrain={terrain} field={unknownWetness ? null : field} wetMask={mask} mode={mode}
+          geometry={geometry} cropPreview={selection?.crop}
           selectedCell={selected} onSelectCell={setSelected} fieldLabel={fieldLabel} fieldUnits={unit} fieldKind={fieldKind}
           onEffectiveModeChange={setEffectiveMode} />
       </Suspense>
@@ -159,12 +167,21 @@ function MapWorkspace({ study, record }: { study: Study; record?: Archive }) {
 
 function FullWorkspace({ source, study, archive: record }: { source: Source; study: Study; archive?: Archive }) {
   const [section, setSection] = useState<DetailSection>('overview')
+  const [preparing, setPreparing] = useState(false)
+  if (preparing) return <Suspense fallback={<Message title="Opening preparation…" loading />}>
+    <Preparation original={study} close={() => setPreparing(false)} Map={MapWorkspace} />
+  </Suspense>
   return <main id="main" className="study-page" data-catalogue={screenFeatures.study}>
     <div className="study-heading">
       <Breadcrumb kind={source.kind} />
       <div className="study-title-row">
         <div><h1>{study.name}</h1><p>{record ? <code>Run {record.manifest.run_id}</code> : modelLabels[study.model]}</p></div>
-        {record ? <RunStatus state={record.manifest.state} /> : <span className="text-chip"><Icon name="file" /> {source.kind === 'example' ? 'Example inputs' : 'Local study'}</span>}
+        <div className="workspace-actions">
+          {record ? <RunStatus state={record.manifest.state} /> :
+            <span className="text-chip"><Icon name="file" /> {source.kind === 'example' ? 'Example inputs' : 'Local study'}</span>}
+          {!record && study.model === 'swe_2d' && <button className="button primary"
+            onClick={() => setPreparing(true)}><Icon name="sliders" /> Prepare study</button>}
+        </div>
       </div>
     </div>
     <div className="instrument">

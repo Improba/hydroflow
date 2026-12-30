@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react'
+import { bedName, Provenance } from '../prepare/TerrainFacts.tsx'
+import { bedText } from '../prepare/terrain.ts'
+import '../prepare/terrain.css'
 import { modelLabels } from '../runs.ts'
 import { Icon } from './Icon.tsx'
 import { EvidenceLinks } from './Evidence.tsx'
@@ -98,10 +101,16 @@ export function Diagnostics({ manifest }: { manifest?: Manifest }) {
 }
 
 export function DetailPanel({ study, manifest, section }: { study: Study; manifest?: Manifest; section: DetailSection }) {
+  const metadata = study.domain.terrain_metadata
   const title = section === 'diagnostics' ? 'Diagnostics' : 'Properties'
   return <aside className="inspector" aria-labelledby="inspector-title">
     <div className="pane-heading"><Icon name={section === 'diagnostics' ? 'signal' : 'sliders'} /><h2 id="inspector-title">{title}</h2></div>
     <div className="inspector-content">
+      {metadata && <section className="details-block terrain-editor" aria-label="Riverbed declaration">
+        <h3>{bedName(metadata.bed)}</h3>
+        <p className="panel-note">{bedText(metadata.bed)}</p>
+        {section === 'terrain' && <Provenance entries={metadata.provenance} artefact={metadata.artefact_sha256} />}
+      </section>}
       <section className="details-block" aria-label={detailSections.find(item => item.id === section)?.label}>
         <h3>{section === 'diagnostics' ? 'Run state' : detailSections.find(item => item.id === section)?.label}</h3>
         {section === 'diagnostics' ? <Diagnostics manifest={manifest} /> : <StudyDetails study={study} section={section} />}

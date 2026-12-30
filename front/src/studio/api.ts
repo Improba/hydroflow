@@ -21,11 +21,11 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path: string, signal?: AbortSignal, body?: string) {
+export async function request(path: string, signal?: AbortSignal, body?: string, headers?: Record<string, string>) {
   const response = await fetch(path, {
     signal,
     credentials: 'omit',
-    ...(body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }),
+    ...(body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body }),
   }).catch((error: unknown) => {
     if (signal?.aborted) throw error
     throw new Error('Check that the local HydroFlow server is running, then try again.')
@@ -41,7 +41,7 @@ async function request(path: string, signal?: AbortSignal, body?: string) {
   return response
 }
 
-async function json<T>(path: string, signal?: AbortSignal, body?: string): Promise<T> {
+export async function json<T>(path: string, signal?: AbortSignal, body?: string): Promise<T> {
   const response = await request(path, signal, body)
   return response.json() as Promise<T>
 }

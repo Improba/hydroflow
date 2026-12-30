@@ -236,7 +236,16 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   await capture('run-history')
   await completedLink.click()
   await page.getByRole('slider', { name: 'Saved time' }).waitFor()
+  const declaration = page.getByRole('region', { name: 'Riverbed declaration' })
+  await declaration.getByText('Assumed bed', { exact: true }).waitFor()
+  await declaration.getByText(study.domain.terrain_metadata.bed.description, { exact: true }).waitFor()
   await capture('run-results')
+  await button('Terrain & grid').click()
+  const original = study.domain.terrain_metadata.provenance[0]
+  await declaration.getByText(original.source, { exact: true }).waitFor()
+  await declaration.getByText('Source evidence', { exact: true }).click()
+  await declaration.getByText(original.input_sha256, { exact: true }).first().waitFor()
+  await capture('run-provenance')
 
   return {
     estimate,

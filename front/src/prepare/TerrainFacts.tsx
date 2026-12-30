@@ -21,7 +21,7 @@ export function bedName(bed?: Bed) {
   return bed.kind === 'bathymetry' ? 'Supplied bathymetry' : 'Assumed bed'
 }
 
-function Provenance({ entries, artefact }: { entries: TerrainProvenance[]; artefact?: string }) {
+export function Provenance({ entries, artefact }: { entries: TerrainProvenance[]; artefact?: string }) {
   if (!entries.length) return <p className="editor-note">No raster provenance is recorded for this study.</p>
   return <section className="terrain-sources" aria-label="Source provenance">
     {entries.map((source, index) => <div className="terrain-source" key={`${source.input_sha256}-${index}`}>

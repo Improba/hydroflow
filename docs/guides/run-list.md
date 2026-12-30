@@ -16,7 +16,52 @@ The server accepts connections from this computer only. Stop it with Ctrl+C.
   [study JSON file](../contracts/README.md) into that store.
 - Check **Terrain & grid**, **Flow conditions** and **Output fields** in the study tree.
   **Overview** links to the model sheet, limits, validation matrix and report.
-  Creating or opening a study does not run it. Use the [CLI](cli.md) for calculation.
+  Opening a study leaves it unchanged. Choose **Prepare study** on a hydraulic
+  study to edit a working copy or use the [CLI](cli.md).
+
+## Prepare and launch a calculation
+
+Start with **Synthetic lake at rest** to learn the controls without downloading
+any data. Use the map to check the location of each change. Each side panel
+explains its starting values. Apply or discard pending edits before moving on.
+The original file remains available.
+
+1. In **Terrain & bed**, keep the example terrain or select a
+   [local elevation file](../contracts/terrain.md). Check the coordinate system,
+   vertical reference, gaps, licence, source and recorded transformations.
+   A bed assumption explains how the elevations are being used. For surveyed
+   depths, supply a grid that already contains the surveyed bed elevations.
+   A declaration alone cannot change the elevations.
+2. **Use verified cache** reads the registered Reyran terrain from the local
+   server. Only **Download missing IGN tiles** authorises a request to IGN.
+   The server requests registered tiles and clips the selection locally.
+   Check the replacement grid before accepting it. Replacing the grid removes
+   previous observations and cell-specific settings, closes the boundaries
+   and starts the water at rest with zero depth. Review the flow inputs again.
+3. In **Domain & probes**, select two opposite cells to crop the grid. Check
+   the preview before applying the crop. Place a named probe or a directed
+   section by picking cells or entering projected coordinates. Positive flow
+   crosses to the left when looking from start to end.
+4. In **Flow conditions**, check initial depth, inflow or outflow at the edges
+   and the resistance to flow. Record the source of each roughness value.
+   A dry domain with closed edges will stay dry.
+5. In **Run settings**, name the copy and check the time window, output interval,
+   worker threads and fields. Saving less often can miss a peak. Keep depth
+   and both velocity components for section flow. **Advanced settings** also
+   exposes the full study document. **Apply settings** updates the working copy.
+6. **Save as new study** writes a local snapshot. **Saved locally** opens that
+   snapshot. Save again after changing inputs. Leave the workspace only after
+   saving any changes you want to keep.
+7. In **Check & run**, choose **Validate and estimate**. Check the bed,
+   model limits and [resource estimates](../contracts/study-estimate.md).
+   Runtime and memory can fall outside these ranges. A successful input check
+   does not establish accuracy. **Start local run** submits the checked version.
+   After an edit, check the study again before starting another run.
+
+Follow the reported simulation time. To stop a calculation, request cancellation
+and wait for a terminal state. Use **Monitor run** in **Run history** to return
+to an active job. An interrupted or cancelled result is partial. A failed
+calculation or one that reaches its step budget cannot provide a complete result.
 
 ## Inspect a run
 
