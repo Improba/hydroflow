@@ -1,5 +1,8 @@
 """Matched archived outputs and Q7 accuracy and timing decisions. All quantities in SI."""
 
+import hashlib
+import json
+import re
 from copy import deepcopy
 from math import fsum, isfinite
 from statistics import median
@@ -18,6 +21,12 @@ ORDER = "CFABBAFC"*2
 def _check(test, reason):
     if not test:
         raise ValueError(reason)
+
+
+def output_sha256(out):
+    """Hash the complete publication, including clock, gauges, peaks and cut roles."""
+    data = json.dumps(out, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(data.encode("utf-8") + b"\n").hexdigest()
 
 
 def _series(values):
@@ -130,7 +139,7 @@ def score(name, out, ref):
                         "passed": max(diff) <= 0.10*dose and diff[-1] <= 0.01*dose}
     passed = all(e["passed"] for row in gauges.values() for e in row.values())
     error = fsum(gauges[str(x)]["depth"]["history"] for x in exact.GAUGES[1:])/3
-    return {"gauges": gauges, "volumes": volumes, "E": error,
+    return {"gauges": gauges, "volumes": volumes, "E": error, "output_sha256": output_sha256(out),
             "passed": passed and all(v["passed"] for v in volumes.values())}
 
 
@@ -180,6 +189,10 @@ def _timings(rows):
 def decision(rows, comparisons, controls_ok):
     """Consume ordered request intervals in monotonic ns, including publication."""
     times = _timings(rows)
+    for i, row in enumerate(rows):
+        digest = comparisons[row["name"]].get("output_sha256")
+        _check(isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest)
+               and row.get("output_sha256") == digest, f"unscored publication at request {i+1}")
     medians = {n: median(t) for n, t in times.items()}
     valid = {n: all(r["valid"] is True for r in rows if r["name"] == n) for n in LAYOUT}
     qualified = [n for n in ("C", "F") if valid[n] and comparisons[n]["passed"]]
@@ -219,7 +232,7 @@ def _fixtures(ref):
         runs = [{"id": f"{i}-{j}", "start": start+10+20*j, "published": start+25+20*j}
                 for j in range(len(LAYOUT[n]))]
         rows.append({"name": n, "start": start, "published": start+(100 if n in "CF" else 60),
-                     "runs": runs, "valid": True})
+                     "runs": runs, "valid": True, "output_sha256": output_sha256(result[n])})
     return result, rows
 
 
@@ -288,8 +301,17 @@ def controls(ref):
         a = comparisons["A"]
         targeted = (a["passed"] and not a["improved"] if key == "coarse_copy"
                     else a["gauges"]["352"]["discharge"]["peak_fraction"] > .1)
-        checks[key] = targeted and not decision(rows, comparisons, True)["placements"]["A"]["passed"]
+        replay = deepcopy(rows)
+        for row in replay:
+            row["output_sha256"] = output_sha256(changed[row["name"]])
+        checks[key] = targeted and not decision(replay, comparisons, True)["placements"]["A"]["passed"]
     comparisons = compare(examples, ref)
+    changed = deepcopy(rows)
+    alternate = deepcopy(examples["A"])
+    alternate["volumes"]["128:inlet"][12] += 0.11*ref["dose"]
+    changed[10]["output_sha256"] = output_sha256(alternate)
+    reject("unscored_repetition", lambda: decision(changed, comparisons, True),
+           "unscored publication at request 11")
     noisy = deepcopy(rows)
     for i in (2, 10):
         noisy[i]["published"] += 20

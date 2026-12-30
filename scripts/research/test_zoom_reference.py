@@ -1,8 +1,10 @@
 """Small analytical and scoring fixtures. No solver, archive or performance run."""
 
+import hashlib
 import json
 import sys
 import unittest
+from copy import deepcopy
 from math import fsum
 from pathlib import Path
 
@@ -85,6 +87,43 @@ class Protocol(unittest.TestCase):
         rows[0]["valid"] = False
         self.assertFalse(scores.decision(rows, report, True)["passed"])
 
+    def test_every_timed_publication_is_scored(self):
+        def fresh_digest(out):
+            payload = json.dumps(out, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            return hashlib.sha256((payload + "\n").encode()).hexdigest()
+
+        examples, rows = scores._fixtures(self.ref)
+        report = scores.compare(examples, self.ref)
+        for i, row in enumerate(rows):
+            with self.subTest(request=i+1):
+                name = row["name"]
+                edited = deepcopy(examples[name])
+                self.assertEqual(fresh_digest(edited), report[name]["output_sha256"])
+                if name in "AB":
+                    # Exercise both sides of the interface as well as the second section.
+                    role = list(edited["volumes"])[(i//4) % 3]
+                    edited["volumes"][role][18] += 0.11*self.ref["dose"]
+                else:
+                    v = edited["gauges"]["288"]["discharge"]
+                    v[v.index(max(v))] += 2.
+                    edited["peaks"] = scores._peaks(edited["gauges"])
+                replay = deepcopy(rows)
+                replay[i]["output_sha256"] = fresh_digest(edited)
+                with self.assertRaisesRegex(ValueError, f"unscored publication at request {i+1}$"):
+                    scores.decision(replay, report, True)
+
+    def test_missing_and_invalid_publication_hash(self):
+        examples, rows = scores._fixtures(self.ref)
+        report = scores.compare(examples, self.ref)
+        del rows[-1]["output_sha256"]
+        with self.assertRaisesRegex(ValueError, "unscored publication"):
+            scores.decision(rows, report, True)
+        report["C"]["output_sha256"] = "bad"
+        for row in rows:
+            if row["name"] == "C":
+                row["output_sha256"] = "bad"
+        with self.assertRaisesRegex(ValueError, "unscored publication"):
+            scores.decision(rows, report, True)
 
 if __name__ == "__main__":
     unittest.main()
