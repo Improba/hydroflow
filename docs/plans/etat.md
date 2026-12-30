@@ -33,4 +33,4 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 | D2-8 | Comparing and exporting in the Studio | D2-4, D2-7 | complete | [#64](https://github.com/Improba/hydroflow/pull/64) |
 | D2-9 | Bounded MCP responses and execution plan | D2-4, D2-6 | complete | [#63](https://github.com/Improba/hydroflow/pull/63) |
 | D2-10 | Examples, replay, and offline operation | D2-6 to D2-8 | complete | [#66](https://github.com/Improba/hydroflow/pull/66) |
-| D2-11 | Usability runs, fixes, and guides | D2-1, D2-10 | in progress | `feat/lot/studio-missions` |
+| D2-11 | Usability runs, fixes, and guides | D2-1, D2-10 | in progress | [Qualification stopped](../../validation/reports/usage.md), `feat/lot/studio-missions` |
