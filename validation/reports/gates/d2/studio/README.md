@@ -68,3 +68,22 @@ request. It checks the layer, bounds, dimensions and absence of cookies and
 referrer. A second opt-in simulates an outage. No external tile is fetched.
 The initial view, disclosure before consent and local playback after
 disable make no imagery requests. No live service availability is inferred.
+
+## Supplemental velocity-only review
+
+The independent technical review rejected the first velocity-only display.
+A second release archive at the same grid and output times stores eastward
+velocity without depth. All 360 initial velocities are zero, including both
+wet and dry cells. Treating every zero as a wet reading misrepresented the
+flooded area. The corrected [Giro3D](giro3d-velocity-only.png) and
+[Canvas](canvas-velocity-only.png) views show terrain, retain the raw point
+value and unit and explain why wetness is unknown. Both independent screenshot
+reviewers accepted these two additional states at `ed2463d`. The technical
+reviewer independently checked the saved field hashes and approved the fix.
+
+The [latest replay](checks.json) also requires that imagery changes a dry
+16 by 16 pixel patch and that disabling the layer restores its original pixels.
+The [opening-time log](measurements.jsonl) records one observation per
+example and renderer from the click to map availability, with no speed
+threshold. Canvas rows can include an early fallback while the browser
+determines that WebGL is unavailable.
