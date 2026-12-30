@@ -68,19 +68,38 @@ export async function importTerrain({ button, page, capture, checkDefaults, post
   assert.equal(await file.inputValue(), '')
   await capture('terrain-empty')
 
-  async function inspectFile(name, bytes, status) {
+  async function inspectFile(name, bytes, status, showLoading = false) {
     await file.setInputFiles({ name, mimeType: 'image/tiff', buffer: bytes })
     await page.getByLabel('Terrain source', { exact: true }).fill(source)
     await page.getByLabel('Licence', { exact: true }).fill(licence)
     await page.getByLabel(/^Source edition date/).fill(date)
+    let release
+    if (showLoading) {
+      const gate = new Promise(resolve => { release = resolve })
+      await page.route('**/api/v1/terrain/import', async route => {
+        await gate
+        await route.continue()
+      }, { times: 1 })
+    }
     const upload = post('/api/v1/terrain/upload-chunk', 200)
     const imported = post('/api/v1/terrain/import', status)
-    await inspect.click()
-    const { request } = await upload
-    assert.deepEqual(request, {
-      input_sha256: sha(bytes), size_bytes: bytes.length, offset_bytes: 0,
-      data_base64: bytes.toString('base64'),
-    })
+    try {
+      await inspect.click()
+      const { request } = await upload
+      assert.deepEqual(request, {
+        input_sha256: sha(bytes), size_bytes: bytes.length, offset_bytes: 0,
+        data_base64: bytes.toString('base64'),
+      })
+      if (showLoading) {
+        const decoding = page.getByRole('status').filter({ hasText: 'Decoding the verified terrain file…' })
+        await decoding.waitFor()
+        assert.ok(await inspect.isDisabled(), 'The current import must finish before selecting another file')
+        assert.equal(await page.getByRole('heading', { name: 'Inspected file', exact: true }).count(), 0)
+        await capture('terrain-import-loading', decoding)
+      }
+    } finally {
+      release?.()
+    }
     return (await imported).reply
   }
 
@@ -99,8 +118,8 @@ export async function importTerrain({ button, page, capture, checkDefaults, post
 
   await page.getByText('Get IGN terrain', { exact: true }).click()
   await button('Use Reyran sample extent').click()
-  await bedField.fill(bed)
   await checkDefaults('terrain-ign')
+  await bedField.fill(bed)
   const cached = post('/api/v1/studio/terrain/ign', 409)
   await button('Use verified cache').click()
   assert.equal((await cached).request.allow_network, false)
@@ -109,7 +128,7 @@ export async function importTerrain({ button, page, capture, checkDefaults, post
   await openImport()
 
   const bytes = fixtureTiff()
-  const imported = await inspectFile('registered.tif', bytes, 200)
+  const imported = await inspectFile('registered.tif', bytes, 200, true)
   const { provenance, quality } = imported.report
   assert.equal(provenance.source, source)
   assert.equal(provenance.licence, licence)
@@ -127,6 +146,10 @@ export async function importTerrain({ button, page, capture, checkDefaults, post
   await page.getByText('Source evidence', { exact: true }).click()
   assert.equal(await digestLine(/^Input SHA-256$/).innerText(), provenance.input_sha256)
   await checkDefaults('terrain-import')
+  const crop = page.getByRole('checkbox', { name: 'Select a smaller area', exact: true })
+  await crop.check()
+  await checkDefaults('terrain-import-extent', [], { edited: ['input[name="crop"]'] })
+  await crop.uncheck()
   await bedField.fill(bed)
   const domainResponse = post('/api/v1/studio/terrain/domain', 200)
   await button('Prepare replacement grid').click()

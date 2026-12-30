@@ -21,6 +21,25 @@ function point(row, column) {
   }
 }
 
+async function checkEmptyStudy({ page, button, capture }) {
+  await button('Start from terrain').click()
+  const map = page.getByRole('region', { name: 'Empty terrain map', exact: true })
+  await map.getByRole('heading', { name: 'No terrain yet', exact: true }).waitFor()
+  const editor = page.getByRole('region', { name: 'Add terrain', exact: true })
+  await editor.getByText('Import local terrain', { exact: true }).waitFor()
+  await editor.getByText('Get IGN terrain', { exact: true }).waitFor()
+  assert.equal(await page.locator('.studio-map').count(), 0)
+  const steps = page.getByRole('navigation', { name: 'Preparation steps' })
+  for (const step of ['Domain & probes', 'Flow conditions', 'Run settings', 'Check & run']) {
+    assert.ok(await steps.getByRole('button', { name: step, exact: true }).isDisabled(), step + ' requires terrain')
+  }
+  assert.ok(await button('Save as new study').isDisabled())
+  assert.equal(await button('Start local run').count(), 0)
+  await capture('study-without-terrain', map)
+  await button('Back to studies').click()
+  await page.getByRole('heading', { name: 'Hydraulic studies', exact: true }).waitFor()
+}
+
 async function drawGeometry({ page, button, capture, checkDefaults }) {
   await button('Domain & probes').click()
   const map = page.locator('.studio-map[data-painted="true"] [data-renderer="canvas"]')
@@ -87,17 +106,18 @@ function assertDomain(domain, metadata) {
 
 async function setConditions({ page, button, capture, checkDefaults }) {
   await button('Flow conditions').click()
+  await page.getByText('Initial discharge', { exact: true }).click()
+  await page.locator('#conditions-edge-east').click()
+  await checkDefaults('inherited-conditions')
   await page.locator('#conditions-depth-mode').selectOption('uniform')
   await page.locator('#conditions-depth-value').fill(String(initialDepth))
   await button('Apply initial water').click()
-  await page.locator('#conditions-edge-east').click()
   await page.locator('#conditions-east-type').selectOption('outflow')
   await button('Apply boundary').click()
   await page.locator('#conditions-friction-mode').selectOption('uniform')
   await page.locator('#conditions-manning-n').fill(String(roughness.n))
   await page.locator('#conditions-manning-source').fill(roughness.source)
   await button('Apply roughness').click()
-  await page.getByText('Initial discharge', { exact: true }).click()
   await checkDefaults('conditions')
   await capture('water-boundary-roughness', page.locator('#conditions-manning-n'))
 }
@@ -134,22 +154,27 @@ function screenChecks(ctx) {
     assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10])
     screens[name] = { filename, catalogue, sha256: sha(png) }
   }
-  async function checkDefaults(name, controls = []) {
-    const labels = await page.locator('[data-default]:visible').evaluateAll(nodes => nodes.map(node => {
-      const rationale = node.getAttribute('data-rationale')
-      const explanation = node.getAttribute('aria-describedby')?.split(' ').map(id => document.getElementById(id))
-        .find(element => element?.textContent.includes(rationale)) ||
-        [...(node.closest('label')?.querySelectorAll('small') ?? []),
-          ...(node.closest('fieldset')?.querySelectorAll('p') ?? [])]
-          .find(element => element.textContent.includes(rationale))
-      return {
-        label: node.getAttribute('aria-label') || node.id || node.name || node.closest('label')?.innerText.trim(),
-        value: node.type === 'checkbox' ? String(node.checked) : node.value,
-        marker: node.getAttribute('data-default'),
-        rationale,
-        explanationVisible: Boolean(explanation?.checkVisibility()),
-      }
-    }))
+  async function checkDefaults(name, controls = [], { blank = [], edited = [] } = {}) {
+    // Infer prefilled values from the actual controls before inspecting their disclosure attributes.
+    const labels = await page.locator('.preparation .editor-scroll')
+      .locator('input:visible, select:visible, textarea:visible').evaluateAll((nodes, { blank, edited }) =>
+        nodes.flatMap(node => {
+          if (node.type === 'file' || (node.type === 'radio' && !node.checked)) return []
+          if (edited.some(selector => node.matches(selector))) return []
+          const label = node.getAttribute('aria-label') || node.id || node.name || node.closest('label')?.innerText.trim()
+          const value = ['checkbox', 'radio'].includes(node.type) ? String(node.checked) : node.value
+          if (value === '' && !blank.includes(label)) return []
+          const rationale = node.getAttribute('data-rationale')
+          const explanation = node.getAttribute('aria-describedby')?.split(' ').map(id => document.getElementById(id))
+            .find(element => element?.textContent.includes(rationale)) ||
+            [...(node.closest('label')?.querySelectorAll('small') ?? []),
+              ...(node.closest('fieldset')?.querySelectorAll('p') ?? [])]
+              .find(element => element.textContent.includes(rationale))
+          return [{
+            label, value, marker: node.getAttribute('data-default'), rationale,
+            explanationVisible: Boolean(explanation?.checkVisibility()),
+          }]
+        }), { blank, edited })
     assert.ok(labels.length, `No explicit defaults on ${name}`)
     for (const { label, marker, rationale, explanationVisible } of labels) {
       assert.ok(label, 'Default without a label')
@@ -217,15 +242,34 @@ export async function replayPreparation({ browser, base, checkCatalogue, evidenc
     const examplePath = '/api/v1/studio/examples/fictional-wave'
     const original = await (await local(examplePath)).text()
     await page.goto(base)
+    await checkEmptyStudy(ctx)
     await page.locator('a[href="#/example/fictional-wave"]').click()
     await button('Prepare study').click()
     const terrain = await importTerrain(ctx)
     await drawGeometry(ctx)
     await setConditions(ctx)
     await button('Run settings').click()
-    await page.getByText('Advanced settings', { exact: true }).click()
-    await ctx.checkDefaults('run-settings', ['Study name', 'Duration (s)', 'Save every (s)', 'Worker threads'])
-    await ctx.capture('run-settings-defaults')
+    const advanced = page.locator('summary').filter({ hasText: /^Advanced settings/ })
+    const courant = page.getByLabel('Courant number', { exact: true })
+    const courantLabel = courant.locator('..')
+    assert.match(await advanced.innerText(), /4 total.*0 changed/)
+    assert.equal(await courant.isVisible(), false)
+    await ctx.capture('run-settings-advanced-collapsed', advanced)
+    await advanced.click()
+    await ctx.checkDefaults('run-settings', ['Study name', 'Duration (s)', 'Save every (s)', 'Worker threads'], {
+      blank: ['Integration time limit (ms)'],
+    })
+    await ctx.capture('run-settings-defaults', courant)
+    await courantLabel.getByText('Prefilled', { exact: true }).waitFor()
+    const initialCourant = await courant.inputValue()
+    await courant.fill(initialCourant === '0.5' ? '0.6' : '0.5')
+    await courantLabel.getByText('Edited', { exact: true }).waitFor()
+    assert.match(await advanced.innerText(), /4 total.*1 changed/)
+    await ctx.capture('run-settings-advanced-edited', courant)
+    await courant.fill(initialCourant)
+    await button('Edit full study JSON').click()
+    await ctx.checkDefaults('study-json', ['Study JSON'])
+    await button('Discard edits').click()
     await setSettings({ name: preparedName, duration: 12, period: 3, threads: 2 })
 
     const saving = post('/api/v1/studio/studies', 200)
