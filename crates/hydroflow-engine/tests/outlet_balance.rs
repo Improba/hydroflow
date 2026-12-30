@@ -97,6 +97,9 @@ fn study(order: RowOrder, segments: Vec<BoundarySegment>, h: f64, qx: f64, qy: f
                 elevation_m: vec![finite(0.0); NX * NY],
             },
             terrain_metadata: None,
+            exclusion_mask: None,
+            probes: Vec::new(),
+            sections: Vec::new(),
         },
         conditions: Conditions {
             start_time_utc: Timestamp::new("2026-01-01T00:00:00Z").unwrap(),
