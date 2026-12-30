@@ -52,9 +52,10 @@ def load_bound(folder, record, complete=True):
     return history
 
 
-def execute(binary, folder, name):
+def execute(binary, folder, name, start):
     """Prepare, solve, replay and publish, with no reuse between consecutive requests."""
-    start = now()
+    ready = now()
+    require(0 < start <= ready, "Invalid launch timestamp")
     records, grids = [], []
     donor = None
     for i, (origin, dx) in enumerate(scores.LAYOUT[name]):
@@ -73,7 +74,7 @@ def execute(binary, folder, name):
     end = now()
     require(end - start <= 300_000_000_000, "Request exceeded 300 s")
     write(folder / "receipt.json", dict(name=name, start=start, published=end,
-                                        runs=records, output_sha256=output_sha256))
+                                        ready=ready, runs=records, output_sha256=output_sha256))
 
 
 def rss(pid):
@@ -92,8 +93,10 @@ def rss(pid):
 def measure(binary, folder, name, core):
     folder.mkdir()
     command = ["taskset", "-c", str(core), sys.executable, "-B", __file__, binary, folder, name]
-    limit = now() + 305_000_000_000
     peak = samples = 0
+    start = now()
+    command.append(str(start))
+    limit = start + 305_000_000_000
     with subprocess.Popen(command, start_new_session=True) as process:
         try:
             while process.poll() is None:
@@ -109,6 +112,8 @@ def measure(binary, folder, name, core):
         require(process.returncode == 0 and peak > 0, f"Invalid measurement in {folder}")
     row = read(folder / "receipt.json")
     require(row["name"] == name, "Mislabeled request")
+    require(row["start"] == start and start <= row["ready"] <= row["runs"][0]["start"]
+            and row["published"] - start <= 300_000_000_000, "Incomplete launch interval")
     row.update(sampled_peak_tree_rss_bytes=peak, rss_samples=samples)
     return row
 
@@ -149,4 +154,4 @@ def verify_request(folder, row, expected=None):
 
 
 if __name__ == "__main__":
-    execute(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])
+    execute(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], int(sys.argv[4]))
