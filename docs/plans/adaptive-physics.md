@@ -283,7 +283,7 @@ not determine a packet's return across two interfaces.
 
 #### Higher wavenumber packet
 
-Q12-H tests whether vertical degree matters for a return when the packet
+[Q12-H](../science/detail-protocol.md) tests whether vertical degree matters for a return when the packet
 occupies the whole difference between the two certified bands. This is a
 two-day research diagnostic. Use [Q12-C](../science/packet-challenge.md)
 as the low-frequency control. Both uniform orders passed there.
