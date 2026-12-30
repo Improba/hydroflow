@@ -58,7 +58,7 @@ The following `docs/PRODUCT.md` row is currently `under consideration`.
 |---|---|
 | `smoke` in CI | Must pass for each PR to protect the existing models |
 | `rapide` | Rerun if shared code changes, such as the linear solver |
-| `standard` | Rerun before the gate to check 2D, 1D and the layered model |
+| `standard` | Rerun before the gate to check 2D, the layered model and any integrated 1D behaviour |
 | `logiciel` | End-to-end test of the CLI command and research labelling |
 | `etendu` | The research trial, including laboratory case and third-party runs |
 

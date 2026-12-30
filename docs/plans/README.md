@@ -293,7 +293,8 @@ Label all resources created outside Git. The script is scoped to the project's l
 | CPU meets CAP-1 and all example targets | Reduce D5 to its benchmark item and advance both D3 and D6 |
 | D2 shows the uniform grid makes the demonstrator infeasible | Run a mesh trial before D3 |
 | D3 fails its benefit criterion | Retain the failure, leave 1D `under consideration`, and continue |
-| Agents cannot use the reference GPU | Record a D5 deferral after the CPU baseline and hardware probe. D3 and D6 can start. Retry D5 after D4a |
+| GPU needed but unavailable | Record a D5 deferral after the CPU baseline and hardware probe. D3 and D6 can start. Retry D5 after D4a |
+| Capacity blocks measurements with no observed miss | Follow the [two-day D5-1 decision](d5.md#capacity-branch-of-d5-1). A reviewed deferral permits only the verified CPU scope. Keep CAP-1 open |
 
 ## 9. Material outside the repository
 
