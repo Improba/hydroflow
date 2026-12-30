@@ -319,11 +319,26 @@
       "type": "object",
       "properties": {
         "grid": {
+          "description": "The full computational rectangle and its georeferencing.",
           "$ref": "#/$defs/Grid"
+        },
+        "probes": {
+          "description": "Named points in the study's projected coordinate system.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Probe"
+          }
         },
         "projected_crs": {
           "description": "A projected CRS in metres. Verify the EPSG reference against source metadata.",
           "$ref": "#/$defs/ProjectedCrs"
+        },
+        "sections": {
+          "description": "Named straight sections in the study's projected coordinate system.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Section"
+          }
         },
         "terrain": {
           "$ref": "#/$defs/Terrain"
@@ -747,6 +762,23 @@
       "exclusiveMinimum": 0,
       "maximum": 1.7976931348623157e+308
     },
+    "Probe": {
+      "description": "A named location on or inside the computational rectangle.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Label"
+        },
+        "point": {
+          "$ref": "#/$defs/StudyPoint"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "point"
+      ]
+    },
     "ProjectedCrs": {
       "type": "object",
       "properties": {
@@ -811,6 +843,27 @@
       "required": [
         "time_s",
         "value"
+      ]
+    },
+    "Section": {
+      "description": "A named, directed straight segment on or inside the computational rectangle.",
+      "type": "object",
+      "properties": {
+        "end": {
+          "$ref": "#/$defs/StudyPoint"
+        },
+        "id": {
+          "$ref": "#/$defs/Label"
+        },
+        "start": {
+          "$ref": "#/$defs/StudyPoint"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "start",
+        "end"
       ]
     },
     "Sha256": {
@@ -878,6 +931,23 @@
       "maxLength": 2048,
       "minLength": 8,
       "pattern": "^https?://(?=[^/?#])[!-~]+(?![\\s\\S])"
+    },
+    "StudyPoint": {
+      "description": "Coordinates in the study's metric projected horizontal CRS.",
+      "type": "object",
+      "properties": {
+        "easting_m": {
+          "$ref": "#/$defs/Finite"
+        },
+        "northing_m": {
+          "$ref": "#/$defs/Finite"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "easting_m",
+        "northing_m"
+      ]
     },
     "Terrain": {
       "oneOf": [

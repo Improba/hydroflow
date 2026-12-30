@@ -15,6 +15,9 @@ have no hydraulic interpretation. D1 adds [hydraulic execution and restart](resu
 
 ## Synthetic study
 
+See [study geometry](study-geometry.md) for grid registration and optional named
+probes and sections.
+
 The example has four columns and three rows. Four one-second updates
 produce output at 0, 2 and 4 seconds. The artificial warning at step two
 exercises reporting. The study has no display mode. Choosing a map view

@@ -26,7 +26,7 @@ impl Study {
     }
 
     fn validate_dummy(&self) -> Result<(), ContractError> {
-        self.domain.grid.validate_geometry()?;
+        self.domain.validate_geometry()?;
         if !matches!(self.domain.terrain, Terrain::SyntheticFlat { .. }) {
             return Err(ContractError::new(
                 "model dummy requires domain.terrain.kind synthetic_flat",
@@ -112,8 +112,8 @@ impl Study {
                 "hydraulic conversion requires model swe_2d",
             ));
         }
+        self.domain.validate_geometry()?;
         let grid = &self.domain.grid;
-        grid.validate_geometry()?;
         if grid.row_order != RowOrder::NorthToSouth {
             return Err(ContractError::new(
                 "model swe_2d requires domain.grid.row_order north_to_south",
