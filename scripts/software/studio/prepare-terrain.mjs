@@ -108,7 +108,17 @@ export async function importTerrain({ button, page, capture, checkDefaults, post
     } finally {
       release?.()
     }
-    return (await imported).reply
+    const result = (await imported).reply
+    if (status === 200) {
+      const heading = page.getByRole('heading', { name: 'Inspected file', exact: true })
+      await heading.waitFor()
+      await page.locator('.terrain-inspected').getByText(name, { exact: true }).waitFor()
+      assert.ok(await heading.evaluate(node => {
+        const rect = node.getBoundingClientRect()
+        return node.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
+      }), 'The inspection result must be visible after upload')
+    }
+    return result
   }
 
   await inspectFile('rejected.tif', Buffer.from('This is not a TIFF file.'), 400)

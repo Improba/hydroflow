@@ -21,7 +21,12 @@ export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourcePr
   const [crop, setCrop] = useState(false)
   const id = useId()
   const inspected = useRef<HTMLHeadingElement>(null)
-  useEffect(() => { if (imported) inspected.current?.focus() }, [imported])
+  const [filename, setFilename] = useState('')
+  useEffect(() => {
+    if (!imported || !inspected.current) return
+    inspected.current.focus({ preventScroll: true })
+    inspected.current.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [imported])
 
   const inspect = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -47,7 +52,10 @@ export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourcePr
         ...(digest ? { expected_sha256: digest } : {}),
       }, signal, received => progress(received === 1 ? 'Decoding the verified terrain file…'
         : `Uploading to the local service · ${Math.floor(received * 10) * 10}%`))
-      if (!signal.aborted) setImported(result)
+      if (!signal.aborted) {
+        setFilename(file.name)
+        setImported(result)
+      }
     })
   }
 
@@ -102,6 +110,7 @@ export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourcePr
       </form>
       {imported && <section className="terrain-inspected">
         <h4 ref={inspected} tabIndex={-1}>Inspected file</h4>
+        <p className="terrain-wrap">{filename}</p>
         <TerrainFactsPanel facts={importFacts(imported.report, imported.artefact_sha256)} />
         {imported.report.quality.missing_cells > 0 && <p className="terrain-caution" role="status">Choose an area with complete elevations. Missing cells prevent use as a simulation grid.</p>}
         <form onSubmit={prepareGrid} onChange={dirty}>
