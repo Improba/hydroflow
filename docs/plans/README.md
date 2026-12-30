@@ -1,6 +1,6 @@
 # Implementation guide
 
-> Status as of 29 December 2026. This roadmap gives the phase sequence and shared rules. Each phase has a detailed plan.
+> Status as of 30 December 2026. This roadmap gives the phase sequence and shared rules. Each phase has a detailed plan.
 > The [conventions](conventions.md) are authoritative and use the same numbering for sections 3 to 9. See [launch instructions](lancement.md) to start or resume agents and the [progress tracker](etat.md) for current work.
 > Plans define what to do, in what order, and with what evidence. The project owner chooses agents and how to launch them at each launch.
 > `docs/PRODUCT.md` governs product scope and takes precedence over architecture decisions in `docs/architecture/adr/`, which take precedence over phase plans.
@@ -35,9 +35,10 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 | [S0](archive/s0.md) | `closed` | Phase closed on 29 December 2026 with Closeout complete | Already closed |
 | [R0](archive/r0.md), [R0 trials](archive/r0-essais.md), [R0 product](archive/r0-produit.md) | `closed` | Closed with exceptions on 29 December 2026. See the [closeout](archive/r0.md#13-closeout) | Already closed |
 | [D0](archive/d0.md) | `closed` | Closed on 29 December 2026 | [Closeout](archive/d0.md#13-closeout) |
-| [D1](d1.md) | `active` | Entered on 29 December 2026 | [Entry evidence](archive/d0.md#d1-entry) |
-| [D2](d2.md) | `ready` | Costed plan with explicit entry conditions | Check entry after D1 |
-| [C1](c1.md), [D3](d3.md), [D5](d5.md), [D6](d6.md), [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |
+| [D1](archive/d1.md) | `closed` | Closed with a transient measurement exception on 30 December 2026 | [Closeout](archive/d1.md#13-closeout) |
+| [D2](d2.md) | `active` | Entered on 30 December 2026, 28 calendar days | [Entry evidence](archive/d1.md#d2-entry) |
+| [C1](c1.md) | `active` | Entered on 30 December 2026, seven calendar days | [Entry evidence](archive/d1.md#c1-entry) |
+| [D3](d3.md), [D5](d5.md), [D6](d6.md), [D4a](d4a.md), [D4b](d4b.md) | `outline` | Goal, scope, entry, gate, candidate work items, and risks. Details remain open | Coordinator at phase start, checked by the independent reviewer |
 
 The [decisions](decisions.md) record decisions (T), defaults (V), decisions reserved to the project owner (X), and questions for trials (O). Closed plans move into `archive/`.
 
@@ -75,7 +76,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Gate | `validate`, `run`, `inspect`, and `compare` work for the dummy case. CLI and API field and resolved-study hashes match, and manifests differ only in a defined set of fields. CI meets its budget. Deliver the CLI guide, contracts, and architecture overview |
 | Result | The [gate evidence](../../validation/reports/gates/d0/README.md) covers the selected contracts and measured budgets |
 
-### D1. 2D solver ([plan](d1.md))
+### D1. 2D solver ([plan](archive/d1.md))
 
 | | |
 |---|---|
@@ -83,7 +84,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Work | Start with the selected first-order scheme on one thread, with boundary conditions, wetting and drying, friction, and checkpoints. Add parallel threads with identical results. Add second order only if a trial justifies it. The engine author works from published papers and leaves references and thresholds to verification |
 | Entry | D0 closed. Corpus and thresholds frozen in R0 before engine results |
 | Gate | Mandatory cases pass from a clean clone. Run all preregistered cases, retain results regardless of outcome, and explain them in the limitations. Create regression baselines using the R0 procedure. Deliver the model sheet, limitations, protocol, and validation matrix |
-| Open | Check the frozen case set at entry. Qualify transient measurement evidence for F-2D-008. Trial second order during D1 (O8) |
+| Open | The transient comparison for F-2D-008 remains outstanding. The [trial](../architecture/adr/0014-second-order.md) retained first order |
 
 ### D2. Studio and first study ([plan](d2.md))
 
@@ -103,7 +104,7 @@ S0 has one day, R0 has two one-week waves followed by three days for synthesis, 
 | Work | Run a local campaign. Generate a batch through the CLI, submit it explicitly to local containerised Slurm, then collect and verify runs |
 | Entry | D1 closed. C1 can run alongside D2 |
 | Gate | Demonstrate submission, monitoring, cancellation, collection, and reruns on local Slurm. Record the real cluster trial as outstanding until access is available (V16, X8) |
-| Open | Define detailed items at phase start |
+| Open | The real cluster trial needs owner approval and access |
 
 ### D5. Scaling ([plan](d5.md))
 
@@ -178,8 +179,8 @@ Only a failed mandatory case stops the chain. From the R0 gate onwards, three re
 
 | Topic | Who decides and when | Where it is recorded |
 |---|---|---|
-| 2D scheme (O1) | Science workstream and independent reviewer, R0 gate | Architecture decision and [D1](d1.md) |
-| Third-party reference code (O7) | Validation workstream, R0 wave 2 | Architecture decision and [D1](d1.md) |
+| 2D scheme (O1) | Science workstream and independent reviewer, R0 gate | Architecture decision and [D1](archive/d1.md) |
+| Third-party reference code (O7) | Validation workstream, R0 wave 2 | Architecture decision and [D1](archive/d1.md) |
 | Demonstrator site and focus (O2, V8) | Synthesis agent, R0 gate | `docs/data/sites.md` and [D2](d2.md) |
 | Renderer (O3), UI framework (O4), plotting library | Architecture agent, R0 gate, based on trials | Architecture decisions, [D0](archive/d0.md), and [D2](d2.md) |
 | Field format, contracts, raster reading (O5), and CI budgets (O6) | Architecture agent, R0 wave 1, based on trials | Architecture decisions, [D0](archive/d0.md), and `docs/testing.md` |

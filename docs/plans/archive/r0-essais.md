@@ -180,7 +180,7 @@ Resolve open technical decisions through bounded trials.
 
 ## 5. Evidence required at the R0 gate
 
-Merge one architecture decision per trial with independent review recorded and measurements retained. If the trial is inconclusive at the deadline, use its default and record that decision. R-SYN applies decisions to the [D0](d0.md), [D1](../d1.md), and [D2](../d2.md) plans.
+Merge one architecture decision per trial with independent review recorded and measurements retained. If the trial is inconclusive at the deadline, use its default and record that decision. R-SYN applies decisions to the [D0](d0.md), [D1](d1.md), and [D2](../d2.md) plans.
 
 ## 6. Trial risks
 

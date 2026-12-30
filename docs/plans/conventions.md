@@ -1,6 +1,6 @@
 # Implementation plans and conventions
 
-> Status as of 29 December 2026. This document governs the detailed roadmap and conventions. The [implementation guide](README.md) summarises them and uses the same numbering for sections 3 to 9. Resolve discrepancies in the guide. `docs/testing.md` governs verification profiles and usability tests once available.
+> Status as of 30 December 2026. This document governs the detailed roadmap and conventions. The [implementation guide](README.md) summarises them and uses the same numbering for sections 3 to 9. Resolve discrepancies in the guide. `docs/testing.md` governs verification profiles and usability tests once available.
 > The project owner chooses agents and how to launch them at each launch. The plans define scope, sequencing, and evidence. See [launch instructions](lancement.md) and the [progress tracker](etat.md).
 > These plans are based on version 1.0 of the design archive dated 29 December 2026, which includes the implementation plan, repository rules, and decisions. A clone suffices to execute the plans except as described in section 9.
 > `docs/PRODUCT.md` takes precedence over architecture decisions in `docs/architecture/adr/`, which take precedence over phase plans. Resolve any conflict in the lower-ranking document.
@@ -17,7 +17,7 @@
 | [S0](archive/s0.md) | Repository foundations, closed plan |
 | [R0](archive/r0.md), [R0 trials](archive/r0-essais.md), [R0 product](archive/r0-produit.md) | Consolidation of science, validation, data, and synthesis, plus technical trials, product, and mockups. Closed plans |
 | [D0](archive/d0.md) | Foundations |
-| [D1](d1.md) | 2D solver |
+| [D1](archive/d1.md) | 2D solver |
 | [D2](d2.md) | Studio and first study, forming the first demonstrator |
 | [C1](c1.md) | Campaigns |
 | [D3](d3.md) | 1D model and nesting |
@@ -54,9 +54,9 @@ D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (afte
 | 1 | S0, repository foundations | [S0](archive/s0.md) | Project owner starts execution | One day (V2) |
 | 2 | R0, consolidation | [R0](archive/r0.md) | S0 closed | Two one-week waves, then three days for synthesis and gate (V2) |
 | 3 | D0, foundations | [D0](archive/d0.md) | R0 gate passed (V12) | 14 calendar days from entry (O10) |
-| 4 | D1, 2D solver | [D1](d1.md) | D0 closed. Corpus and thresholds frozen | 21 calendar days from entry (O10) |
+| 4 | D1, 2D solver | [D1](archive/d1.md) | D0 closed. Corpus and thresholds frozen | 21 calendar days from entry (O10) |
 | 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Mockups and usability tasks reviewed | 28 calendar days from entry (O10) |
-| 5a | C1, campaigns | [C1](c1.md) | D1 closed. Runs alongside D2 | Set at phase start. Proposed one week |
+| 5a | C1, campaigns | [C1](c1.md) | D1 closed. Runs alongside D2 | Seven calendar days from entry |
 | 6 | D5, scaling | [D5](d5.md) | D2 closed. If the CPU already meets CAP-1, do only the benchmark item | Set at phase start. Proposed two weeks |
 | 7 | D3, 1D and nesting | [D3](d3.md) | D5 closed. 1D and coupling cases frozen | Set at phase start. Proposed three weeks |
 | 8 | D6, integrated alpha | [D6](d6.md) | D3 and D5 closed | Set at phase start. Proposed three weeks |
@@ -95,14 +95,15 @@ From the R0 gate onwards, three readers unfamiliar with the project review the r
 | `active` | Phase in progress |
 | `closed` | Closeout completed and plan archived |
 
-| Plan | Status as of 29 December 2026 | Finalisation |
+| Plan | Status as of 30 December 2026 | Finalisation |
 |---|---|---|
 | S0 | `closed` on 29 December 2026 | Already closed |
 | R0 | `closed` with exceptions on 29 December 2026 | [Closeout](archive/r0.md#13-closeout) |
 | D0 | `closed` on 29 December 2026 | [Closeout](archive/d0.md#13-closeout) |
-| D1 | `active` since 29 December 2026 | [Entry evidence](archive/d0.md#d1-entry) |
-| D2 | `ready` | R-SYN planning inputs recorded. Each plan requires its own entry checks |
-| C1, D3, D5, D6, D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
+| D1 | `closed` with an exception on 30 December 2026 | [Closeout](archive/d1.md#13-closeout) |
+| D2 | `active` since 30 December 2026 | [Entry evidence](archive/d1.md#d2-entry) |
+| C1 | `active` since 30 December 2026 | [Entry evidence](archive/d1.md#c1-entry) |
+| D3, D5, D6, D4a, D4b | `outline` | Coordinator at phase start, checked by the independent reviewer |
 
 The coordinator updates this table in the PR that changes plan status. Present design defaults as defaults, and identify unsettled values as open with when and where they will be decided.
 

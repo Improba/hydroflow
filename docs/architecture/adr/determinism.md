@@ -24,6 +24,6 @@ writes into disjoint regions. Preserve the sequence of accepted times and
 run the observer on the calling thread. Combine boundary blocks serially.
 The requested and effective pool sizes must match.
 
-The [scheme](0010-schema-2d.md) defines physical choices. The [D1 plan](../../plans/d1.md)
+The [scheme](0010-schema-2d.md) defines physical choices. The [D1 plan](../../plans/archive/d1.md)
 requires thread-count comparisons and a reversed-reduction control before
 claiming bitwise reproducibility. No cross-platform guarantee follows here.

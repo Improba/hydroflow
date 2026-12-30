@@ -1,6 +1,6 @@
 # Decisions, defaults, and open questions
 
-> Status as of 29 December 2026. Plans refer to the T, V, X, and O identifiers in this companion to the [roadmap](README.md).
+> Status as of 30 December 2026. Plans refer to the T, V, X, and O identifiers in this companion to the [roadmap](README.md).
 > The [conventions](conventions.md), section 5.4, propose roles and models. The project owner chooses which agents to launch.
 > Agents can proceed using these defaults. If the project owner changes a default, the coordinator records the change in a PR and applies it from the next work item.
 > When a trial settles a choice, record it in an architecture decision in `docs/architecture/adr/` and link it from the corresponding O row.
@@ -75,6 +75,6 @@ Agents resolve these questions through trials or measurements, and record each i
 | O5 | Field format, contracts, raster reading | Architecture agent, R0 wave 1 | [GeoTIFF](../architecture/adr/lecture-rasters.md), [Zarr v3](../architecture/adr/format-champs.md), [contracts](../architecture/adr/chaine-contrats.md) | [R0 trials](archive/r0-essais.md) |
 | O6 | CI budgets and cap on the cold-cache exception | Architecture agent, R0 wave 1 | E7 trial | Decided in [CI budgets](../architecture/adr/budgets-ci.md) |
 | O7 | Third-party reference code and licence | Validation workstream, R0 wave 2 | [TELEMAC qualification](../architecture/adr/0011-code-tiers-oracle.md) within its tested scope | R-B3 in the [R0 plan](archive/r0.md) |
-| O8 | Second-order solver | Coordinator, third stage of D1 | [Keep first order](../architecture/adr/0014-second-order.md) | D1-10 in the [D1 plan](d1.md) |
+| O8 | Second-order solver | Coordinator, third stage of D1 | [Keep first order](../architecture/adr/0014-second-order.md) | D1-10 in the [D1 plan](archive/d1.md) |
 | O9 | GPU strategy, library and single precision | Architecture agent, start of D5 | Bounded trial against the CPU engine | [D5 plan](d5.md) |
 | O10 | Workload and pace from D0 to D2 | Coordinator, R0 gate | [Workload and calendar caps](../architecture/adr/0013-workload.md) | R-SYN in the [R0 plan](archive/r0.md) |

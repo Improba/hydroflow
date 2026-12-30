@@ -6,7 +6,7 @@ Estimates include review. Allow time for integration, reruns and corrections.
 | Plan | Baseline items | Agent-days | Calendar cap |
 |---|---|---:|---:|
 | [D0](../../plans/archive/d0.md) | 1 to 10 | 14 | 14 days |
-| [D1](../../plans/d1.md) | 1 to 10 | 15 | 21 days |
+| [D1](../../plans/archive/d1.md) | 1 to 10 | 15 | 21 days |
 | [D2](../../plans/d2.md) | 1 to 11 | 28 | 28 days |
 
 D1 includes the two-day second-order decision. Implementation would add three

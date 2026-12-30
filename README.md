@@ -12,13 +12,14 @@ Imagine a river rising beside a village.
 
 - **Which roads would flood?** A map would show where the water spreads.
 - **How deep would it get near the school?** The map would show the greatest depth reached there.
-- **When would the water reach the bridge?** A graph would show water depth over time, starting before the water arrives.
+- **When would the water reach the bridge?** Read the time when the depth graph first rises above zero at the dry bridge site.
 - **What if less water came down the river?** Two maps would show which streets would stay dry under the changed conditions.
 
 ## How would it work?
 
 You would supply the ground heights and describe how much water enters and leaves the area over time.
-Your computer would calculate how the water moves using published laws of physics.
+Your own computer would calculate how the water moves.
+Every numerical result would come from published laws of physics.
 For example, the calculation must account for water that enters the area but has yet to leave.
 
 Think of a road map of a valley and a street map of one village.
@@ -32,19 +33,26 @@ You could change the incoming water in the copy and compare the two results with
 
 Programs would check that the water adds up and compare answers with cases whose results are already known.
 A **software agent** is a program that follows instructions to perform a task.
-Agents would inspect the evidence and try the instructions. The physics calculation supplies all the numbers.
+Agents would inspect the evidence and try the instructions. Only the physics calculation supplies the numbers.
 Each result would identify its data sources, assumptions and limits.
 HydroFlow is for offline studies. It is unsuitable for live warnings, safety decisions or regulatory approval.
 
 ## Try it
 
-You can run a small example on Linux to check that the software works.
-It produces invented numbers so you can test how a study is saved. It cannot predict a flood.
+There are three ways to explore HydroFlow today.
+The first two use Linux, the software that manages your computer in these examples.
+
+1. Run a small Linux example with invented numbers to check how a study is saved. It cannot predict a flood.
+2. Calculate what happens to a lake on an invented landscape.
+3. Open fictional screens in a browser to explore the steps in a planned study.
+
+### Save your first study
 
 Start with a local copy made with Git, a tool that keeps track of project versions.
 Rust is the language used to write HydroFlow. Use version 1.93.1 with Cargo, its tool for building programs.
-You also need the usual Linux tools for compiling C programs.
-The first command downloads missing packages and builds the programs in this folder.
+You also need Linux tools that turn code written in another language, C, into programs your computer can run.
+The project groups its code into parts called **packages**.
+The first command downloads any missing code and builds the programs in this folder.
 The second checks the example. The third runs it.
 
 Open a terminal, where you type commands, in the top folder of the project.
@@ -65,7 +73,16 @@ target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/dummy.
 
 Look for `completed` beside `state` in the last command's output.
 Each run has its own folder under `.work/runs`, with the study, results and a record of how it ran.
-The [step-by-step guide](docs/guides/cli.md) shows how to compare two runs.
+
+### Try a water calculation
+
+The [lake guide](docs/guides/cli.md#run-and-compare-the-example) shows how to run and compare two calculations using the same invented landscape.
+A lake starts still above an uneven bed. The surface should stay level even where the water is deeper.
+
+HydroFlow calculates how water moves across each small patch of ground.
+It describes the water's speed and direction using an average over the full depth.
+It cannot tell you how fast the water moves near the bottom compared with the top.
+The [checks and limits](docs/science/limits.md) explain why a flood could arrive earlier or later than a calculation suggests.
 
 ### Explore the planned screens
 
