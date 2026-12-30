@@ -55,6 +55,7 @@ try {
   }
   await saveRaster('terrain', 'terrain.f32')
   const depth = await saveRaster('150', 'depth.f32')
+  const nextDepth = await saveRaster('420', 'next-depth.f32')
   const probeBytes = await readFile(join(archive, 'probes.json'))
   const probes = JSON.parse(probeBytes).sondes.map(probe => {
     const { ligne, colonne, x_m: x, y_m: y, nom: name } = probe
@@ -98,6 +99,7 @@ try {
   await page.goto(origin)
   const map = page.locator('.studio-map')
   await map.locator('[data-renderer="giro3d"]').waitFor()
+  await map.and(page.locator('[data-painted="true"]')).waitFor()
   const planReadyMs = Math.round(performance.now() - start)
   const box = await map.boundingBox()
   assert.ok(box)
@@ -111,12 +113,15 @@ try {
     corners.push({ row, column, observed: await page.locator('output').textContent() })
   }
   const readings = []
+  let reliefRepaintMs
   await mkdir(outputDirectory, { recursive: true })
   assert.deepEqual(await readdir(outputDirectory), [], 'Use an empty output directory')
   for (const label of ['Plan', 'Relief']) {
     const mode = label.toLowerCase()
+    const viewStart = performance.now()
     await page.getByRole('button', { name: label, exact: true }).click()
-    await map.and(page.locator(`[data-view="${mode}"]`)).waitFor()
+    await map.and(page.locator(`[data-view="${mode}"][data-painted="true"]`)).waitFor()
+    if (mode === 'relief') reliefRepaintMs = Math.round(performance.now() - viewStart)
     for (const probe of probes) {
       const { name, row, column, depthMetres } = probe
       await page.getByRole('button', { name, exact: true }).click()
@@ -145,6 +150,18 @@ try {
     await map.locator(`.studio-map-pin[data-cell-index="${row * columns + column}"]`).waitFor()
     await page.screenshot({ path: join(outputDirectory, `${mode}.png`) })
   }
+  const { row, column } = probes[1]
+  const offset = ((rows - row - 1) * columns + column) * 4
+  const expectedDepthMetres = nextDepth.readFloatLE(offset)
+  assert.notEqual(expectedDepthMetres, depth.readFloatLE(offset))
+  const frameStart = performance.now()
+  await page.getByRole('button', { name: '420 s', exact: true }).click()
+  await page.getByRole('heading', { name: 'Archived Reyran extract · Water depth at 420 s' }).waitFor()
+  await map.and(page.locator('[data-view="relief"][data-painted="true"]')).waitFor()
+  const fieldRepaintMs = Math.round(performance.now() - frameStart)
+  const observed = await page.locator('output').textContent()
+  assert.equal(observed, `${row}/${column} ${expectedDepthMetres}`)
+  const frameChange = { timeSeconds: 420, row, column, expectedDepthMetres, observed }
   assert.deepEqual(pageErrors, [])
   assert.deepEqual(offOriginRequests, [])
   const renderer = await map.locator('[data-renderer="giro3d"] canvas').evaluate(canvas => {
@@ -153,9 +170,9 @@ try {
     return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null
   })
   const report = {
-    browser: browser.version(), renderer, viewport, planReadyMs, timeSeconds: 150, grid,
+    browser: browser.version(), renderer, viewport, planReadyMs, reliefRepaintMs, fieldRepaintMs, timeSeconds: 150, grid,
     frontLockSha256: hash(await readFile(join(front, 'package-lock.json'))),
-    manifestSha256: hash(manifestBytes), probesSha256: hash(probeBytes), inputs, corners, readings,
+    manifestSha256: hash(manifestBytes), probesSha256: hash(probeBytes), inputs, corners, readings, frameChange,
     offOriginRequests, pageErrors,
   }
   await writeFile(join(outputDirectory, 'report.json'), `${JSON.stringify(report, null, 2)}\n`)

@@ -11,7 +11,10 @@ south-first archive rows for the Studio. It checks all four Plan corner cell
 centres. In each view it locates the three archived probes, clears each seeded
 selection, clicks the projected marker position, and compares the selected
 cell and depth with the original archive. It blocks every off-origin request.
-The [report](report.json) records the six readings, device and startup duration.
+The [report](report.json) records the six readings, device, startup duration
+and time from the test click to the completed Relief view and 420 s frame.
+Both frames are preloaded in this witness. The frame change also checks the
+selected Confluence reading against the archive at 420 s.
 
 [Plan](plan.png) and [Relief](relief.png) show the same Confluence selection.
 

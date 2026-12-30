@@ -5,7 +5,9 @@
     "width": 1200,
     "height": 1110
   },
-  "planReadyMs": 1835,
+  "planReadyMs": 1225,
+  "reliefRepaintMs": 261,
+  "fieldRepaintMs": 53,
   "timeSeconds": 150,
   "grid": {
     "columns": 190,
@@ -27,6 +29,10 @@
     "150.f32.gz": {
       "gzipSha256": "91cf5a30c8a847832da5f2f57b0dd6de0b60252ae25222457a7be5f62effcdb8",
       "sha256": "c073984808694d447ab1a8deb9cdd5994dd1f071f9426dca051f28381d76b8d5"
+    },
+    "420.f32.gz": {
+      "gzipSha256": "98992735db053d06c0e9631666ad2c012e9c3c4de2d7a646fd9bb3cb2b89a389",
+      "sha256": "bd793c1b70431d9be85d72112dfe7c48fdda3f48e8af4f1a730b9012c6b35594"
     }
   },
   "corners": [
@@ -113,6 +119,13 @@
       "observed": "401/31 0"
     }
   ],
+  "frameChange": {
+    "timeSeconds": 420,
+    "row": 174,
+    "column": 138,
+    "expectedDepthMetres": 18.106592178344727,
+    "observed": "174/138 18.106592178344727"
+  },
   "offOriginRequests": [],
   "pageErrors": []
 }
