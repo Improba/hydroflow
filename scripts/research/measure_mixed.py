@@ -70,10 +70,10 @@ def write(path, data):
 
 
 def build(folder, name, result):
-    exe = folder / name
+    exe = folder / (name + "-solver")
     src = f"scripts/research/{name}/main.rs"
     subprocess.run(compute(*BUILD, src, "-o", exe), cwd=ROOT, check=True, timeout=120)
-    result[name] = dict(build=[*BUILD, src, "-o", name], binary_sha256=checksum(exe))
+    result[name] = dict(build=[*BUILD, src, "-o", exe.name], binary_sha256=checksum(exe))
     return exe
 
 
