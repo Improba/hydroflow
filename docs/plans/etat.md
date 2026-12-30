@@ -32,7 +32,7 @@ gates. D4a follows D6. See [the dependency rules](conventions.md).
 | U1a | Reassess the critical path before specialising the GPU | U1 | complete | [#72](https://github.com/Improba/hydroflow/pull/72) |
 | U2 | Specify closures and freeze decision tests | U1a | complete | [#73](https://github.com/Improba/hydroflow/pull/73) |
 | U3 | Compare vertical modes and cost before GPU specialisation | U2 | complete | [#74](https://github.com/Improba/hydroflow/pull/74) |
-| U4 | Run a shared-state fixed patch and returning wave before D5-4 | U3 | pending | |
+| U4 | Run a shared-state fixed patch and returning wave before D5-4 | U3 | in progress | `feat/lot/shared-patch` |
 | U5 | Test output estimates and refusals for the D6 review | U4 | pending | |
 
 ## D2
