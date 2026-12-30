@@ -3,6 +3,27 @@ use super::*;
 const LAKE: &str = include_str!("../../../hydroflow-model/examples/hydraulic.json");
 
 #[test]
+fn missing_cuda_companion_is_rejected_without_queuing_a_run() {
+    let workspace = Workspace::new();
+    fs::write(workspace.0.join("lake.json"), LAKE).unwrap();
+    let rejected = workspace
+        .isolated_cli()
+        .args([
+            "--root",
+            "run records",
+            "run",
+            "lake.json",
+            "--target",
+            "cuda",
+        ])
+        .output()
+        .unwrap();
+    diagnostic(&rejected, 1, "CUDA runner is not installed");
+    assert!(stderr(&rejected).contains("hydroflow-cuda-runner"));
+    assert_eq!(output_json(&workspace.in_root(&["list"]), 0), json!([]));
+}
+
+#[test]
 fn discovery_needs_no_run_root_or_access_to_an_arbitrary_path() {
     let workspace = Workspace::new();
     let result = output_json(&workspace.execute(&["models"]), 0);
