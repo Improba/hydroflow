@@ -9,11 +9,16 @@ use crate::{
     hydraulic::{Boundary, Manning, cfl_schema, depths_schema},
 };
 
+mod exclusion_mask;
 mod geometry;
 pub(crate) mod spatial;
 mod terrain_metadata;
 mod validation;
 
+pub use exclusion_mask::{
+    ExclusionMask, ExclusionMaskProvenance, ExclusionMaskRegistration, ExclusionPosition,
+    ProbeApplicability, ProbeApplicabilityReason,
+};
 pub use geometry::{GridAxis, Probe, Section, StudyPoint};
 use spatial::{PixelRegistrationWire, ProjectedCrsWire, RowOrderWire, vertical_datum};
 pub use terrain_metadata::{BedDeclaration, TerrainMetadata};
@@ -61,6 +66,14 @@ pub struct Domain {
     )]
     #[schemars(with = "TerrainMetadata")]
     pub terrain_metadata: Option<TerrainMetadata>,
+    /// Optional spatial evidence for the applicability of point readings.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "ExclusionMask")]
+    pub exclusion_mask: Option<ExclusionMask>,
     /// Named points in the study's projected coordinate system.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub probes: Vec<Probe>,

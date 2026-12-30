@@ -162,6 +162,9 @@ impl Grid {
 impl Domain {
     pub(crate) fn validate_geometry(&self) -> Result<(), ContractError> {
         let (easting, northing) = self.grid.storage_axes()?;
+        if let Some(mask) = &self.exclusion_mask {
+            mask.registered_axes(self)?;
+        }
         let contains = |point: StudyPoint| {
             easting.contains(point.easting_m.get()) && northing.contains(point.northing_m.get())
         };
