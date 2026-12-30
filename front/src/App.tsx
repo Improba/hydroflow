@@ -1,150 +1,47 @@
 import { useEffect, useState } from 'react'
-import { listRuns, modelLabels, stateLabels } from './runs.ts'
-
-type Runs = Awaited<ReturnType<typeof listRuns>>
-type Page =
-  | { kind: 'loading' }
-  | { kind: 'ready'; runs: Runs }
-  | { kind: 'error'; message: string }
-
-const utc = new Intl.DateTimeFormat('en-GB', {
-  dateStyle: 'medium',
-  timeStyle: 'medium',
-  timeZone: 'UTC',
-})
+import { Home } from './studio/Home.tsx'
+import { Icon } from './studio/Icon.tsx'
+import { RunHistory } from './studio/RunHistory.tsx'
+import { Workspace } from './studio/Workspace.tsx'
+import { routeFromHash } from './studio/screens.ts'
 
 export default function App() {
-  const [page, setPage] = useState<Page>({ kind: 'loading' })
-  const [attempt, setAttempt] = useState(0)
-
+  const [route, setRoute] = useState(() => routeFromHash(window.location.hash))
   useEffect(() => {
-    const request = new AbortController()
-
-    async function loadRuns() {
-      try {
-        const runs = await listRuns((url, options) => fetch(url, { ...options, signal: request.signal }))
-        if (!request.signal.aborted) setPage({ kind: 'ready', runs })
-      } catch (error) {
-        if (request.signal.aborted) return
-        const message = error instanceof Error ? error.message : 'Try again.'
-        setPage({ kind: 'error', message })
-      }
+    function navigate() {
+      setRoute(routeFromHash(window.location.hash))
     }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
 
-    void loadRuns()
-    return () => request.abort()
-  }, [attempt])
+  const page = route.page
+  const routeId = 'id' in route ? route.id : ''
+  useEffect(() => {
+    const title = page === 'runs' ? 'Local runs' : page === 'home' ? 'Studies' : 'Studio'
+    document.title = `${title} | HydroFlow`
+  }, [page])
+  useEffect(() => { window.scrollTo(0, 0) }, [page, routeId])
 
-  function refresh() {
-    setPage({ kind: 'loading' })
-    setAttempt(previous => previous + 1)
-  }
-
-  return (
-    <>
-      <header className="masthead">
-        <div className="frame masthead-content">
-          <div className="wordmark">
-            <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
-            HydroFlow
-          </div>
-          <span className="masthead-label">Local archive</span>
-        </div>
-      </header>
-
-      <main className="frame workspace">
-        <div className="page-heading">
-          <div>
-            <h1>Local runs</h1>
-            <p>Review hydraulic studies and synthetic tests saved on this computer.</p>
-          </div>
-          <button type="button" disabled={page.kind === 'loading'} onClick={refresh}>
-            <span aria-hidden="true">↻</span>
-            {page.kind === 'error' ? 'Retry' : 'Refresh'}
-          </button>
-        </div>
-
-        <section className="archive" aria-labelledby="archive-heading">
-          <div className="archive-heading">
-            <h2 id="archive-heading">Run history</h2>
-            {page.kind === 'ready' && (
-              <span className="count" role="status">
-                {page.runs.length} {page.runs.length === 1 ? 'run' : 'runs'}
-              </span>
-            )}
-          </div>
-
-          <RunHistory page={page} />
-        </section>
-      </main>
-    </>
-  )
-}
-
-function RunHistory({ page }: { page: Page }) {
-  switch (page.kind) {
-    case 'loading':
-      return (
-        <div className="message" role="status">
-          <span className="spinner" aria-hidden="true" />
-          <p>Loading run history…</p>
-        </div>
-      )
-    case 'error':
-      return (
-        <div className="message message-error" role="alert">
-          <span className="state-icon" aria-hidden="true">!</span>
-          <p><strong>Could not load runs</strong></p>
-          <p>{page.message}</p>
-        </div>
-      )
-    case 'ready':
-      if (page.runs.length > 0) return <RunTable runs={page.runs} />
-      return (
-        <div className="message">
-          <span className="state-icon empty-icon" aria-hidden="true" />
-          <p><strong>No runs yet</strong></p>
-          <p>Run a study from the command line or local API, then refresh this list.</p>
-        </div>
-      )
-  }
-}
-
-function RunTable({ runs }: { runs: Runs }) {
-  return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label="Run table">
-      <table aria-labelledby="archive-heading">
-        <thead>
-          <tr>
-            <th scope="col">Run ID</th>
-            <th scope="col">State</th>
-            <th scope="col">Queued at <span className="utc">(UTC)</span></th>
-            <th scope="col">Study SHA-256</th>
-          </tr>
-        </thead>
-        <tbody>
-          {runs.map(run => (
-            <tr key={run.run_id}>
-              <th scope="row">
-                <code className="run-id">{run.run_id}</code>
-                <span className="model-name">{modelLabels[run.model]}</span>
-              </th>
-              <td>
-                <span className="mobile-label" aria-hidden="true">State</span>
-                <span className="run-state" data-state={run.state}>{stateLabels[run.state]}</span>
-              </td>
-              <td>
-                <span className="mobile-label" aria-hidden="true">Queued (UTC)</span>
-                <time dateTime={run.queued_at}>{utc.format(new Date(run.queued_at))}</time>
-              </td>
-              <td>
-                <span className="mobile-label" aria-hidden="true">Study SHA-256</span>
-                <code className="digest" title={run.resolved_study_sha256}>{run.resolved_study_sha256}</code>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
+  return <>
+    <a className="skip-link" href="#main" onClick={event => {
+      event.preventDefault()
+      const main = document.querySelector<HTMLElement>('main')
+      main?.setAttribute('tabindex', '-1')
+      main?.focus()
+    }}>Skip to content</a>
+    <header className="studio-bar">
+      <a href="#/" className="wordmark" aria-label="HydroFlow Studio home">
+        <span className="brand-mark"><Icon name="wave" /></span>
+        <span>HydroFlow</span><span className="brand-studio">Studio</span>
+      </a>
+      <nav className="app-nav" aria-label="Studio navigation">
+        <a href="#/" aria-current={page === 'home' ? 'page' : page === 'study' || page === 'example' ? 'location' : undefined}><Icon name="folder" /> Studies</a>
+        <a href="#/runs" aria-current={page === 'runs' ? 'page' : page === 'run' ? 'location' : undefined}><Icon name="archive" /> Run history</a>
+      </nav>
+      <span className="local-status"><span aria-hidden="true" /> Local workspace</span>
+    </header>
+    {page === 'home' ? <Home /> : page === 'runs' ? <RunHistory /> :
+      <Workspace key={`${page}/${routeId}`} source={{ kind: page, id: routeId }} />}
+  </>
 }

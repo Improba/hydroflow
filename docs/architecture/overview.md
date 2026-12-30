@@ -68,8 +68,9 @@ as tested by the [independent reader](../../validation/reports/gates/d0/intercha
 All entry points use the same synchronous application layer. The host
 selects a trusted local root. A dedicated worker publishes each terminal
 archive. The MCP adapter reuses a matching active or completed study for the same revision. The [browser list](../guides/run-list.md)
-uses the generated HTTP contract to read those run summaries. The Studio
-follows in D2.
+uses the generated HTTP contract to read those run summaries. The [Studio](../contracts/studio.md) also reads verified binary field slices
+from the local service. React owns the controls and view state. Giro3D renders the map,
+with a canvas fallback for Plan. View changes never select a different hydraulic model.
 
 The [software profile](../testing.md#software-verification) executes the
 CLI and server as separate processes. It verifies study and field bytes

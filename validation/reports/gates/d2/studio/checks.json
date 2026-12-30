@@ -1,0 +1,145 @@
+{
+  "revision": "d3fe686d9f3484aded72e1471f6fbf61be51d191",
+  "records": [
+    {
+      "renderer": "giro3d",
+      "screens": {
+        "home": "F-STU-001 F-DIS-001 F-DIS-002",
+        "example-fictional-wave": "F-STU-002 F-STU-008 F-STU-010",
+        "example-terrain": "F-STU-002 F-STU-008 F-STU-010",
+        "example-conditions": "F-STU-002 F-STU-008 F-STU-010",
+        "example-outputs": "F-STU-002 F-STU-008 F-STU-010",
+        "example-diagnostics": "F-STU-002 F-STU-008 F-STU-010",
+        "example-evidence": "F-STU-002 F-STU-008 F-STU-010",
+        "example-lake-at-rest": "F-STU-002 F-STU-008 F-STU-010",
+        "example-dummy-signal": "F-STU-002 F-STU-008 F-STU-010",
+        "create-study-dialog": "F-STU-001 F-DIS-001 F-DIS-002",
+        "created-study": "F-STU-002 F-STU-008 F-STU-010",
+        "narrow-study": "F-STU-002 F-STU-008 F-STU-010",
+        "rejected-study-file": "F-STU-001 F-DIS-001 F-DIS-002",
+        "imported-study-file": "F-STU-002 F-STU-008 F-STU-010",
+        "run-history": "F-STU-002 F-EXE-002 F-API-001",
+        "run-diagnostics": "F-STU-002 F-STU-008 F-STU-010",
+        "archived-run": "F-STU-002 F-STU-008 F-STU-010",
+        "plan": "F-STU-002 F-STU-008 F-STU-010",
+        "relief": "F-STU-002 F-STU-008 F-STU-010",
+        "consent": "F-STU-002 F-STU-008 F-STU-010",
+        "fixture": "F-STU-002 F-STU-008 F-STU-010",
+        "outage": "F-STU-002 F-STU-008 F-STU-010",
+        "last": "F-STU-002 F-STU-008 F-STU-010",
+        "velocity-only": "F-STU-002 F-STU-008 F-STU-010"
+      },
+      "samples": {
+        "point": {
+          "label": "Cell 15, 6",
+          "index": 1,
+          "sha": "a0321bba21b2749ee76864bdffb6e393dcaddedab0f34bbbca1dff4c90333b0d",
+          "text": "0 m"
+        },
+        "last": {
+          "label": "Cell 15, 6",
+          "index": 20,
+          "sha": "9f7732ee95a33bd6ce0d83a83544aafd509ba37fadb0e14e88d7615ab0853cb4",
+          "text": "1.26778297 m"
+        },
+        "planPaint": {
+          "dryAndDepthBands": [
+            239,
+            30,
+            20,
+            70,
+            0
+          ]
+        },
+        "reliefPaint": {
+          "wet": 276
+        },
+        "lastPaint": {
+          "dryAndDepthBands": [
+            86,
+            108,
+            88,
+            77,
+            0
+          ]
+        },
+        "localPatch": "efa1e7e93d5338ce23dd379e14609c4c15022df7bdd728b9dea22d9300a80823",
+        "imageryPatch": "23869431ef25ec3d67194304870a18822f8cafd7ad3aaac6169154e0a82fb2d2"
+      },
+      "intercepted": 2
+    },
+    {
+      "renderer": "canvas",
+      "screens": {
+        "home": "F-STU-001 F-DIS-001 F-DIS-002",
+        "example-fictional-wave": "F-STU-002 F-STU-008 F-STU-010",
+        "example-terrain": "F-STU-002 F-STU-008 F-STU-010",
+        "example-conditions": "F-STU-002 F-STU-008 F-STU-010",
+        "example-outputs": "F-STU-002 F-STU-008 F-STU-010",
+        "example-diagnostics": "F-STU-002 F-STU-008 F-STU-010",
+        "example-evidence": "F-STU-002 F-STU-008 F-STU-010",
+        "example-lake-at-rest": "F-STU-002 F-STU-008 F-STU-010",
+        "example-dummy-signal": "F-STU-002 F-STU-008 F-STU-010",
+        "create-study-dialog": "F-STU-001 F-DIS-001 F-DIS-002",
+        "created-study": "F-STU-002 F-STU-008 F-STU-010",
+        "narrow-study": "F-STU-002 F-STU-008 F-STU-010",
+        "rejected-study-file": "F-STU-001 F-DIS-001 F-DIS-002",
+        "imported-study-file": "F-STU-002 F-STU-008 F-STU-010",
+        "run-history": "F-STU-002 F-EXE-002 F-API-001",
+        "run-diagnostics": "F-STU-002 F-STU-008 F-STU-010",
+        "archived-run": "F-STU-002 F-STU-008 F-STU-010",
+        "plan": "F-STU-002 F-STU-008 F-STU-010",
+        "relief": "F-STU-002 F-STU-008 F-STU-010",
+        "consent": "F-STU-002 F-STU-008 F-STU-010",
+        "fixture": "F-STU-002 F-STU-008 F-STU-010",
+        "outage": "F-STU-002 F-STU-008 F-STU-010",
+        "last": "F-STU-002 F-STU-008 F-STU-010",
+        "velocity-only": "F-STU-002 F-STU-008 F-STU-010"
+      },
+      "samples": {
+        "point": {
+          "label": "Cell 15, 6",
+          "index": 1,
+          "sha": "a0321bba21b2749ee76864bdffb6e393dcaddedab0f34bbbca1dff4c90333b0d",
+          "text": "0 m"
+        },
+        "last": {
+          "label": "Cell 15, 6",
+          "index": 20,
+          "sha": "9f7732ee95a33bd6ce0d83a83544aafd509ba37fadb0e14e88d7615ab0853cb4",
+          "text": "1.26778297 m"
+        },
+        "planPaint": {
+          "dryAndDepthBands": [
+            239,
+            30,
+            20,
+            70,
+            0
+          ]
+        },
+        "reliefPaint": {
+          "dryAndDepthBands": [
+            239,
+            30,
+            20,
+            70,
+            0
+          ]
+        },
+        "lastPaint": {
+          "dryAndDepthBands": [
+            86,
+            108,
+            88,
+            77,
+            0
+          ]
+        },
+        "localPatch": "53cbee8c4ba130e2702f641e523aecab513967bd59e4e37f1a9555b103a7a536",
+        "imageryPatch": "a24c2264d42eee300cd5aa0efefc961538dd011ce919daaa06ef4c6f96478b0a"
+      },
+      "intercepted": 2
+    }
+  ]
+}

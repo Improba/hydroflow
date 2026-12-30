@@ -141,7 +141,12 @@ precede the verifier and math-library optimization. The separate hygiene job run
 with an unoptimized verifier. It never uses this build to time a case.
 The Rust job and the cache warmer share the same source digest calculation.
 The [test script](../scripts/ci_rust_tests.sh) keeps the optimized verifier and application
-for integration tests and smoke. It compiles the separate unit test targets
+for integration tests and smoke. The `ci` profile uses optimization level
+one for the application and two for the verifier after a [warm run](https://github.com/Improba/hydroflow/actions/runs/52667227763)
+exhausted its three-minute budget during smoke. This reduces compilation
+work while retaining the optimized kernel, frozen tests, all-state verification
+and 30-second smoke limit. Release builds are unchanged.
+The script compiles the separate unit test targets
 with optimization level zero for `xtask` and `hydroflow-app`. The engine
 retains its normal CI profile throughout. The script also compiles workspace
 examples and runs documentation tests. Run `scripts/ci.sh rust` for the full check.
@@ -368,7 +373,18 @@ such as the gate clone, leaving them intact.
 ### Software verification
 
 Run `scripts/validate.sh logiciel` with the locked Rust dependencies already
-available, Python 3.11+, Docker and the local `alpine:3` image. Allow a
+available, Python 3.11+, Docker and the local `alpine:3` image. For the Studio
+install Chrome and prime both npm caches before the offline run.
+
+```sh
+npm --prefix front ci --ignore-scripts --no-audit --no-fund
+npm --prefix scripts/software/studio ci --ignore-scripts --no-audit --no-fund
+```
+
+The [browser checks](../scripts/software/studio/check.mjs) use a fresh local
+study store, intercept external requests, and test the same archived hydraulic
+run with WebGL enabled and disabled. Screenshots, catalogue links and
+opening times are written to a new `.work/studio-check-*` directory. Allow a
 loopback listener. Use `--list` to see the checks. The profile builds the
 workspace binaries under the `ci` profile and runs all checks in sequence.
 It replaces `validation/reports/logiciel.md` on success. A nonzero exit

@@ -1,0 +1,65 @@
+export interface MapGrid {
+  columns: number
+  rows: number
+  west: number
+  south: number
+  cellWidth: number
+  cellHeight: number
+  crs: string | null
+}
+
+export interface MapCell {
+  row: number
+  column: number
+  index: number
+  x: number
+  y: number
+}
+
+export type MapMode = 'plan' | 'relief'
+export type FieldKind = 'depth' | 'velocity' | 'scalar'
+export type Samples = Float32Array | Float64Array
+
+export function gridSize(grid: MapGrid) {
+  return { width: grid.columns * grid.cellWidth, height: grid.rows * grid.cellHeight }
+}
+
+export function cellCentre(grid: MapGrid, row: number, column: number): MapCell | null {
+  if (!Number.isInteger(row) || !Number.isInteger(column) ||
+      row < 0 || column < 0 || row >= grid.rows || column >= grid.columns) return null
+  return {
+    row, column, index: row * grid.columns + column,
+    x: grid.west + (column + 0.5) * grid.cellWidth,
+    y: grid.south + (grid.rows - row - 0.5) * grid.cellHeight,
+  }
+}
+
+/** Local coordinates are relative to the southwest grid corner, in metres. */
+export function cellAtLocalPoint(grid: MapGrid, x: number, y: number): MapCell | null {
+  const { width, height } = gridSize(grid)
+  // The study origin is northwest. Outer north and west edges belong to the grid.
+  if (!(x >= 0 && x < width && y > 0 && y <= height)) return null
+  const column = Math.min(grid.columns - 1, Math.floor(x / grid.cellWidth))
+  const row = Math.min(grid.rows - 1, Math.floor((height - y) / grid.cellHeight))
+  return cellCentre(grid, row, column)
+}
+
+export function sampleState(value: number | undefined, wet: number | undefined, kind: FieldKind) {
+  if (value === undefined || !Number.isFinite(value) || (kind === 'depth' && value < 0)) return 'missing'
+  if (kind === 'velocity' && wet === undefined) return 'unknown'
+  if (wet === 0 || (wet === undefined && kind === 'depth' && value === 0)) return 'dry'
+  return 'wet'
+}
+
+const direction: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0],
+}
+
+export function keyboardCell(grid: MapGrid, previous: MapCell | null, key: string) {
+  const step = direction[key]
+  if (!step) return null
+  if (!previous) return cellCentre(grid, Math.floor(grid.rows / 2), Math.floor(grid.columns / 2))
+  const row = Math.max(0, Math.min(grid.rows - 1, previous.row + step[0]))
+  const column = Math.max(0, Math.min(grid.columns - 1, previous.column + step[1]))
+  return cellCentre(grid, row, column)
+}

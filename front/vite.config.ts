@@ -1,27 +1,35 @@
 import { defineConfig } from 'vite'
-import { runListPath } from './src/run-list-path.ts'
-import { isAllowedRunListRequest, readApiOrigin } from './tools/run-list-proxy.ts'
+import { readApiOrigin, studioProxyAccess, studioProxyPaths } from './tools/studio-proxy.ts'
 
 const host = '127.0.0.1'
 
 export default defineConfig(({ command, isPreview }) => {
   const ui = { host, port: 5173, strictPort: true }
   if (command === 'build' || isPreview) {
-    return { preview: ui }
+    return { preview: ui, build: { license: { fileName: 'THIRD-PARTY-NOTICES.md' } } }
   }
 
   const target = readApiOrigin(process.env.HYDROFLOW_API_ORIGIN)
+  const localProxy = {
+    target,
+    changeOrigin: true,
+    configure(proxy) {
+      proxy.on('proxyReq', (outgoing, incoming) => {
+        if (incoming.headers.origin !== undefined) outgoing.setHeader('origin', target)
+      })
+    },
+  } satisfies import('vite').ProxyOptions
   return {
     plugins: [
       {
-        name: 'local-run-list-proxy',
+        name: 'local-studio-proxy',
         configureServer(server) {
           const authority = `${host}:${server.config.server.port ?? ui.port}`
           if (target === new URL(`http://${authority}`).origin) {
             throw new Error('The local API and Vite need different ports.')
           }
           server.middlewares.use((request, response, next) => {
-            if (request.url === runListPath && !isAllowedRunListRequest(request, authority)) {
+            if (studioProxyAccess(request, authority) === 'denied') {
               response.statusCode = 403
               response.end()
               return
@@ -33,19 +41,7 @@ export default defineConfig(({ command, isPreview }) => {
     ],
     server: {
       ...ui,
-      proxy: {
-        [`^${runListPath}$`]: {
-          target,
-          changeOrigin: true,
-          configure(proxy) {
-            proxy.on('proxyReq', (outgoing, incoming) => {
-              if (incoming.headers.origin !== undefined) {
-                outgoing.setHeader('origin', target)
-              }
-            })
-          },
-        },
-      },
+      proxy: Object.fromEntries(studioProxyPaths.map(path => [path, localProxy])),
     },
   }
 })

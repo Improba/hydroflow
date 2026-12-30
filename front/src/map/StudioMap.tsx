@@ -1,0 +1,114 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { Scene, SceneContent, SceneView } from './giro-scene.ts'
+import type { FieldKind, MapCell, MapGrid, MapMode, Samples } from './grid.ts'
+import { fieldRaster, terrainRaster } from './rasters.ts'
+import type { ColourRaster } from './rasters.ts'
+import { BasemapControl } from './BasemapControl.tsx'
+import { MapLegend } from './MapLegend.tsx'
+import { PlanCanvas } from './PlanCanvas.tsx'
+import './studio-map.css'
+
+export type { MapCell, MapGrid, MapMode } from './grid.ts'
+
+export interface StudioMapProps {
+  grid: MapGrid
+  terrain: Samples | null
+  field: Samples | null
+  wetMask?: Uint8Array | null
+  fieldKind?: FieldKind
+  fieldLabel?: string
+  fieldUnits?: string
+  mode: MapMode
+  selectedCell: MapCell | null
+  onSelectCell: (cell: MapCell) => void
+  onEffectiveModeChange?: (mode: MapMode) => void
+}
+
+export function StudioMap(props: StudioMapProps) {
+  const { columns, rows, west, south, cellWidth, cellHeight, crs } = props.grid
+  const key = JSON.stringify([columns, rows, west, south, cellWidth, cellHeight, crs])
+  const grid = useMemo(() => ({ columns, rows, west, south, cellWidth, cellHeight, crs }), [columns, rows, west, south, cellWidth, cellHeight, crs])
+  return <MapScene key={key} {...props} grid={grid} />
+}
+
+function MapScene({
+  grid, terrain, field, wetMask = null, fieldKind = 'depth', fieldLabel, fieldUnits,
+  mode, selectedCell, onSelectCell, onEffectiveModeChange,
+}: StudioMapProps) {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
+  const [paintedContent, setPaintedContent] = useState<SceneContent | null>(null)
+  const [basemap, setBasemap] = useState<ColourRaster | null>(null)
+  const groundRaster = useMemo(() => terrainRaster(grid, terrain), [grid, terrain])
+  const resultRaster = useMemo(() => fieldRaster(grid, field, wetMask, fieldKind), [grid, field, wetMask, fieldKind])
+  const host = useRef<HTMLDivElement>(null)
+  const marker = useRef<HTMLDivElement>(null)
+  const scene = useRef<Scene | null>(null)
+  const sceneMode = groundRaster ? mode : 'plan'
+  const content = useMemo<SceneContent>(() => ({
+    mode: sceneMode, fieldRaster: resultRaster, basemapRaster: mode === 'plan' ? basemap : null,
+  }), [sceneMode, resultRaster, mode, basemap])
+  const view = useMemo<SceneView>(() => ({ content, selectedCell }), [content, selectedCell])
+  const currentView = useRef(view)
+  const select = useRef(onSelectCell)
+  const ready = status === 'ready'
+  const painted = status === 'unavailable' || (ready && paintedContent === content)
+  const effectiveMode = ready && paintedContent ? paintedContent.mode : 'plan'
+
+  useEffect(() => { onEffectiveModeChange?.(effectiveMode) }, [effectiveMode, onEffectiveModeChange])
+
+  useLayoutEffect(() => {
+    currentView.current = view
+    select.current = onSelectCell
+    scene.current?.update(view)
+  }, [onSelectCell, view])
+
+  useEffect(() => {
+    let active = true
+    const element = host.current
+    const dot = marker.current
+    if (!element || !dot) return
+    setStatus('loading')
+    setPaintedContent(null)
+    function unavailable() {
+      if (!active) return
+      scene.current?.dispose()
+      scene.current = null
+      setStatus('unavailable')
+    }
+    void import('./giro-scene.ts').then(async ({ createScene }) => {
+      if (!active) return
+      const created = createScene(element, dot, { grid, ground: terrain, groundRaster }, currentView.current,
+        cell => select.current(cell), setPaintedContent, unavailable)
+      scene.current = created
+      await created.ready
+      if (active && scene.current === created) setStatus('ready')
+    }).catch(unavailable)
+    return () => {
+      active = false
+      scene.current?.dispose()
+      scene.current = null
+    }
+  }, [grid, terrain, groundRaster])
+
+  const description = !painted ? 'Rendering map…' : mode === 'relief'
+    ? !groundRaster ? 'Relief unavailable. This archive has no terrain elevations. Showing Plan.'
+      : status === 'unavailable' ? 'Relief unavailable. This device could not render the terrain. Showing Plan.'
+        : 'Relief · Terrain view · Vertical scale 1×'
+    : status === 'unavailable' ? 'Plan · Local rendering' : null
+
+  return (
+    <div className="studio-map" data-product="F-STU-008" data-view={effectiveMode} data-painted={painted} aria-label="Study map">
+      {!ready && <PlanCanvas grid={grid} groundRaster={groundRaster} fieldRaster={resultRaster}
+        basemapRaster={content.basemapRaster} selectedCell={selectedCell} onSelectCell={onSelectCell} />}
+      <div className="studio-map-giro" data-renderer={ready ? 'giro3d' : undefined} aria-hidden={!ready} inert={!ready}>
+        <div className="studio-map-giro-target" ref={host} />
+        <div className="studio-map-pin" ref={marker} hidden aria-hidden />
+      </div>
+      {description && <span className="studio-map-view" role="status">{description}</span>}
+      {mode === 'plan' && <span className="studio-map-north" aria-label="North is up">↑ N</span>}
+      {field ? <MapLegend kind={fieldKind} label={fieldLabel} units={fieldUnits} contourInterval={groundRaster?.contourInterval} />
+        : groundRaster?.contourInterval && <div className="studio-map-legend">Terrain contours every {groundRaster.contourInterval} m</div>}
+      {mode === 'plan' && <BasemapControl grid={grid} onRaster={setBasemap} />}
+    </div>
+  )
+}

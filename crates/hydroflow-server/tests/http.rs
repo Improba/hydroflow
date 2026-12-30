@@ -2,7 +2,7 @@ use std::{
     fs, io,
     io::{BufRead, BufReader, Read, Write},
     net::{SocketAddr, TcpStream},
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::{
         atomic::{AtomicU64, Ordering},
@@ -44,14 +44,21 @@ impl TestRoot {
     }
 
     fn start(&self) -> Server {
-        let child = Command::new(env!("CARGO_BIN_EXE_hydroflow-server"))
+        self.start_with(None)
+    }
+
+    fn start_with(&self, studio: Option<&Path>) -> Server {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_hydroflow-server"));
+        command
             .arg("--root")
             .arg(&self.0)
             .args(["--port", "0"])
             .env("HYDROFLOW_LOT", "d0-7")
-            .stdout(Stdio::piped())
-            .spawn()
-            .unwrap();
+            .stdout(Stdio::piped());
+        if let Some(directory) = studio {
+            command.arg("--studio-dir").arg(directory);
+        }
+        let child = command.spawn().unwrap();
         let mut server = Server {
             child,
             address: None,
@@ -395,3 +402,6 @@ mod hydraulic;
 
 #[path = "http/mcp.rs"]
 mod mcp;
+
+#[path = "http/studio.rs"]
+mod studio;

@@ -1,0 +1,253 @@
+import Instance from '@giro3d/giro3d/core/Instance.js'
+import CoordinateSystem from '@giro3d/giro3d/core/geographic/CoordinateSystem.js'
+import Extent from '@giro3d/giro3d/core/geographic/Extent.js'
+import ColorLayer from '@giro3d/giro3d/core/layer/ColorLayer.js'
+import ElevationLayer from '@giro3d/giro3d/core/layer/ElevationLayer.js'
+import GiroMap from '@giro3d/giro3d/entities/Map.js'
+import { LinearFilter, NearestFilter, OrthographicCamera, Plane, Raycaster, Vector2, Vector3, WebGLRenderer } from 'three'
+import { cellAtLocalPoint, gridSize, keyboardCell } from './grid.ts'
+import type { MapCell, MapGrid, MapMode, Samples } from './grid.ts'
+import { basemapOpacity, elevationRange, mapBackground, rasterSize } from './rasters.ts'
+import type { ColourRaster } from './rasters.ts'
+import { basemapSize } from './basemap.ts'
+import { navigation } from './giro-camera.ts'
+import { colourTexture, elevationTexture, GridImage } from './giro-layers.ts'
+
+interface SceneInputs {
+  grid: MapGrid
+  ground: Samples | null
+  groundRaster: ColourRaster | null
+}
+
+export interface SceneContent {
+  fieldRaster: ColourRaster | null
+  basemapRaster: ColourRaster | null
+  mode: MapMode
+}
+
+export interface SceneView {
+  content: SceneContent
+  selectedCell: MapCell | null
+}
+
+export function createScene(
+  host: HTMLDivElement,
+  marker: HTMLDivElement,
+  { grid, ground, groundRaster }: SceneInputs,
+  view: SceneView,
+  onPick: (cell: MapCell) => void,
+  onPainted: (content: SceneContent) => void,
+  onUnavailable: () => void,
+) {
+  const { width, height } = gridSize(grid)
+  // Use a scene-relative origin even for large projected coordinates. No layer reprojects the study.
+  const crs = CoordinateSystem.unknown
+  const extent = new Extent(crs, 0, width, 0, height)
+  const range = elevationRange(ground)
+  const reliefHeight = range ? range.max - range.min : 0
+  const span = Math.max(width, height, reliefHeight, 1)
+  const camera = new OrthographicCamera(-1, 1, 1, -1, span / 10000, 10 * span)
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('webgl2', { antialias: true })
+  if (!context?.getExtension('EXT_color_buffer_float')) throw new Error('WebGL terrain rendering is unavailable.')
+  const renderer = new WebGLRenderer({ canvas, context })
+  const instance = new Instance({ target: host, crs, camera, renderer, backgroundColor: mapBackground })
+  // The orthographic Plan projects the same mesh straight down. Keeping it registered in both views
+  // avoids a stale flat CPU raycast mesh when the Relief camera first tilts.
+  const terrain = { enabled: Boolean(range), segments: 128, stitching: true, skirts: { enabled: false, depth: 0 } }
+  const map = new GiroMap({ extent, terrain, maxSubdivisionLevel: 2, lighting: false })
+  const maxTextureSize = Math.min(2048, instance.renderer.capabilities.maxTextureSize)
+  const elevation = ground && range ? new ElevationLayer({
+    name: 'Archived terrain elevation',
+    source: new GridImage(extent, elevationTexture(grid, ground, range.min, maxTextureSize), { elevation: true }),
+    minmax: { min: 0, max: reliefHeight },
+  }) : null
+  const landSource = new GridImage(extent, colourTexture(groundRaster, true))
+  const basemapSource = new GridImage(extent, colourTexture(view.content.basemapRaster, true), { size: basemapSize(grid) })
+  const fieldSource = new GridImage(extent, colourTexture(view.content.fieldRaster, false), { size: rasterSize(grid, 2048) })
+  const basemapLayer = new ColorLayer({
+    name: 'Plan IGN', source: basemapSource, opacity: basemapOpacity, minFilter: LinearFilter, magFilter: LinearFilter,
+  })
+  basemapLayer.visible = Boolean(view.content.basemapRaster)
+  const layers = [
+    ...(elevation ? [elevation] : []),
+    new ColorLayer({ name: 'Terrain hillshade', source: landSource, minFilter: LinearFilter, magFilter: LinearFilter }),
+    basemapLayer,
+    new ColorLayer({ name: 'Archived field', source: fieldSource, minFilter: NearestFilter, magFilter: NearestFilter }),
+  ]
+  const nav = navigation(instance, host, width, height, reliefHeight)
+  const listeners = new AbortController()
+  const listen = { signal: listeners.signal }
+  const editor = instance.domElement
+  const ray = new Raycaster()
+  const plane = new Plane(new Vector3(0, 0, 1), 0)
+  const intersection = new Vector3()
+  const markerPosition = new Vector3()
+  const pointer = new Vector2()
+  let disposed = false
+  let added = false
+  let mode = view.content.mode
+  let renderedMode: MapMode | null = null
+  let painted: SceneContent | null = null
+  let selectedCell = view.selectedCell
+  let resolveFirst: () => void
+  const firstRender = new Promise<void>(resolve => { resolveFirst = resolve })
+  const render = () => instance.notifyChange(map)
+
+  editor.tabIndex = 0
+  editor.style.touchAction = 'none'
+  editor.addEventListener('webglcontextlost', onUnavailable, listen)
+
+  function setMode(next: MapMode) {
+    mode = next
+    editor.setAttribute('aria-label', mode === 'plan' ? 'Plan map, Giro3D' : 'Relief map, Giro3D')
+    renderedMode = null
+    marker.hidden = true
+    nav.fit(mode)
+    render()
+  }
+
+  function pick(x: number, y: number) {
+    if (mode === 'plan') {
+      pointer.set(2 * x / editor.clientWidth - 1, 1 - 2 * y / editor.clientHeight)
+      ray.setFromCamera(pointer, camera)
+      const point = ray.ray.intersectPlane(plane, intersection)
+      return point ? cellAtLocalPoint(grid, point.x, point.y) : null
+    }
+    pointer.set(x, y)
+    const [result] = instance.pickObjectsAt(pointer, { where: [map], gpuPicking: false, limit: 1 })
+    return result ? cellAtLocalPoint(grid, result.point.x, result.point.y) : null
+  }
+
+  function reportPainted() {
+    if (!added || painted === view.content) return
+    let complete = true
+    let visibleTile = false
+    map.traverseTiles(tile => {
+      if (!tile.visible || !tile.material.visible) return
+      visibleTile = true
+      complete &&= layers.every(layer => !layer.visible || layer.isLoaded(tile.id))
+    })
+    if (complete && (visibleTile || painted)) {
+      painted = view.content
+      resolveFirst()
+      onPainted(painted)
+    }
+  }
+
+  function afterRender() {
+    reportPainted()
+    renderedMode = mode
+    marker.hidden = true
+    if (!selectedCell || !added) return
+    const x = (selectedCell.column + 0.5) * grid.cellWidth
+    const y = (grid.rows - selectedCell.row - 0.5) * grid.cellHeight
+    const archived = ground?.[selectedCell.index]
+    const height = range && archived !== undefined && Number.isFinite(archived) ? archived - range.min : 0
+    const z = mode === 'plan' ? 0 : (map.getElevationFast(x, y)?.elevation ?? height)
+    const point = markerPosition.set(x, y, z).project(camera)
+    if (Math.abs(point.x) > 1 || Math.abs(point.y) > 1 || Math.abs(point.z) > 1) return
+    marker.style.left = `${(point.x + 1) * editor.clientWidth / 2}px`
+    marker.style.top = `${(1 - point.y) * editor.clientHeight / 2}px`
+    marker.dataset.cellIndex = String(selectedCell.index)
+    marker.hidden = false
+  }
+
+  let gesture: { id: number; x: number; y: number; dragged: boolean } | null = null
+  editor.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false }
+    editor.focus({ preventScroll: true })
+    if (mode === 'plan') editor.setPointerCapture(event.pointerId)
+  }, listen)
+  editor.addEventListener('pointermove', event => {
+    if (gesture?.id !== event.pointerId) return
+    const dx = event.clientX - gesture.x
+    const dy = event.clientY - gesture.y
+    if (!gesture.dragged && Math.hypot(dx, dy) < 4) return
+    gesture.dragged = true
+    nav.pan(dx, dy)
+    gesture.x = event.clientX
+    gesture.y = event.clientY
+  }, listen)
+  editor.addEventListener('pointercancel', () => { gesture = null }, listen)
+  editor.addEventListener('pointerup', event => {
+    if (gesture?.id !== event.pointerId) return
+    const { dragged } = gesture
+    gesture = null
+    if (dragged || !added || renderedMode !== mode) return
+    const bounds = editor.getBoundingClientRect()
+    const cell = pick(event.clientX - bounds.left, event.clientY - bounds.top)
+    if (cell) onPick(cell)
+  }, listen)
+  editor.addEventListener('wheel', event => {
+    if (mode !== 'plan') return
+    event.preventDefault()
+    nav.zoom(event.deltaY)
+  }, { ...listen, passive: false })
+  editor.addEventListener('keydown', event => {
+    const cell = keyboardCell(grid, selectedCell, event.key)
+    if (cell) onPick(cell)
+    else if (event.key === 'Home') nav.fit()
+    else if (mode === 'plan' && (event.key === '+' || event.key === '=')) nav.zoom(-120)
+    else if (mode === 'plan' && event.key === '-') nav.zoom(120)
+    else return
+    event.preventDefault()
+  }, listen)
+
+  instance.addEventListener('after-render', afterRender)
+  setMode(mode)
+  const attached = new Set<typeof layers[number]>()
+  const registration = (async () => {
+    await instance.add(map)
+    if (disposed) return
+    for (const layer of layers) {
+      attached.add(layer)
+      await map.addLayer(layer)
+      if (disposed) return
+    }
+    added = true
+    render()
+  })()
+  let timeout: ReturnType<typeof setTimeout>
+  const deadline = new Promise<never>((_, reject) => {
+    timeout = setTimeout(() => reject(new Error('Giro3D did not finish drawing the local map.')), 12000)
+  })
+  const ready = Promise.race([registration.then(() => firstRender), deadline]).finally(() => clearTimeout(timeout))
+
+  return {
+    ready,
+    update(next: SceneView) {
+      const previous = view.content
+      const { content } = next
+      view = next
+      // Queue one frame before changing sources, which can otherwise trigger an immediate draw.
+      render()
+      if (content.fieldRaster !== previous.fieldRaster) fieldSource.replace(colourTexture(content.fieldRaster, false))
+      if (content.basemapRaster !== previous.basemapRaster) {
+        basemapSource.replace(colourTexture(content.basemapRaster, true))
+        basemapLayer.visible = Boolean(content.basemapRaster)
+      }
+      if (content.mode !== mode) setMode(content.mode)
+      if (next.selectedCell?.index !== selectedCell?.index) marker.hidden = true
+      selectedCell = next.selectedCell
+    },
+    dispose() {
+      if (disposed) return
+      disposed = true
+      resolveFirst()
+      listeners.abort()
+      instance.removeEventListener('after-render', afterRender)
+      nav.dispose()
+      const release = () => {
+        instance.dispose()
+        renderer.forceContextLoss()
+        for (const layer of layers) if (!attached.has(layer)) layer.dispose()
+      }
+      if (added) release()
+      else void registration.then(release, release)
+    },
+  }
+}
+
+export type Scene = ReturnType<typeof createScene>

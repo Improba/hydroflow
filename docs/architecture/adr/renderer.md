@@ -1,6 +1,6 @@
 # Studio renderer
 
-**Status** Start D2 with Giro3D for both views, at the owner's request (O3).
+**Status** D2-5 uses Giro3D for both views, at the owner's request (O3).
 
 Mount the map in React. Open in a top-down orthographic Plan with an optional
 basemap. Let the user switch to Relief and back without changing time, probe,
@@ -14,10 +14,11 @@ Resolve values from the original grid, never from colours or the rendered mesh.
 Keep time, palettes, masks, probes and sections independent of React and Giro3D.
 Distinguish dry and missing cells. Label any future interpolation.
 
-Before production integration, review the dependency graph and notices, measure
-startup and frame times at demonstrator scale, and verify registration at actual
-grid edges, local coordinates, optional basemaps and fallback behaviour.
-Windows, the full Tauri shell and production performance remain unverified.
+The [browser checks](../../../validation/reports/gates/d2/studio/README.md)
+cover archive colours, image consent and fallback. The [grid witness](../../../validation/reports/gates/d2/studio/registration/README.md)
+checks projected coordinates, edges and repaint times. The locked build emits
+third-party notices. The optional Giro3D chunk is about 275 kB gzipped.
+Windows, Tauri and sustained playback on the full demonstrator remain unverified.
 
 The [earlier E1 comparison](../../../validation/reports/gates/r0/renderer/README.md)
 covered MapLibre GL JS with deck.gl, three.js and CesiumJS. Keep the first two

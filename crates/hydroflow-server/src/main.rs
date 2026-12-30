@@ -6,12 +6,13 @@ async fn main() -> io::Result<()> {
     let usage = || {
         io::Error::new(
             io::ErrorKind::InvalidInput,
-            "usage: hydroflow-server --root PATH [--port PORT]",
+            "usage: hydroflow-server --root PATH [--port PORT] [--studio-dir DIST]",
         )
     };
     let mut args = env::args_os().skip(1);
     let mut root = None;
     let mut port = None;
+    let mut studio = None;
     while let Some(flag) = args.next() {
         match flag.to_str() {
             Some("--root") if root.is_none() => {
@@ -24,9 +25,12 @@ async fn main() -> io::Result<()> {
                         .ok_or_else(usage)?,
                 )
             }
+            Some("--studio-dir") if studio.is_none() => {
+                studio = Some(PathBuf::from(args.next().ok_or_else(usage)?))
+            }
             _ => return Err(usage()),
         }
     }
     let app = Application::local(&root.ok_or_else(usage)?).map_err(io::Error::other)?;
-    hydroflow_server::serve(app, port.unwrap_or(0)).await
+    hydroflow_server::serve_with_studio(app, port.unwrap_or(0), studio).await
 }

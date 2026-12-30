@@ -39,12 +39,13 @@ HydroFlow is for offline studies. It is unsuitable for live warnings, safety dec
 
 ## Try it
 
-There are three ways to explore HydroFlow today.
-The first two use Linux, the software that manages your computer in these examples.
+There are four ways to explore HydroFlow today.
+The first three use Linux, the software that manages your computer in these examples.
 
 1. Run a small Linux example with invented numbers to check how a study is saved. It cannot predict a flood.
 2. Calculate what happens to a lake on an invented landscape.
-3. Open fictional screens in a browser to explore the steps in a planned study.
+3. Open a saved result in the local browser application, called the Studio.
+4. Open fictional screens in a browser to explore the steps in a planned study.
 
 ### Save your first study
 
@@ -83,6 +84,14 @@ HydroFlow calculates how water moves across each small patch of ground.
 It describes the water's speed and direction using an average over the full depth.
 It cannot tell you how fast the water moves near the bottom compared with the top.
 The [checks and limits](docs/science/limits.md) explain why a flood could arrive earlier or later than a calculation suggests.
+
+### Inspect a saved result
+
+Follow the [Studio guide](docs/guides/run-list.md) to start the application on your computer.
+Choose **Run history**, open a saved calculation and select a patch of ground.
+Move the time control to see how the depth there changes.
+**Plan** shows the area from above. **Relief** tilts the view to show the shape of the ground.
+Both views use the same calculation. The map can work offline.
 
 ### Explore the planned screens
 

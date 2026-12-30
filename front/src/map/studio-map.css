@@ -1,0 +1,93 @@
+.studio-map {
+  position: relative;
+  isolation: isolate;
+  block-size: 100%;
+  inline-size: 100%;
+  min-block-size: 260px;
+  overflow: hidden;
+  background: #26323a;
+  color: #eef4f7;
+  font-size: .75rem;
+}
+
+.studio-map-surface,
+.studio-map-giro,
+.studio-map-giro-target {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: none;
+}
+
+.studio-map-surface,
+.studio-map-giro canvas { cursor: crosshair; }
+
+.studio-map-surface:active,
+.studio-map-giro canvas:active { cursor: grabbing; }
+
+.studio-map-surface:focus-visible,
+.studio-map-giro canvas:focus-visible {
+  outline: 2px solid #9deccd;
+  outline-offset: -2px;
+}
+
+.studio-map-giro[aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.studio-map-pin {
+  position: absolute;
+  inline-size: 14px;
+  block-size: 14px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f2cb70 25%, #142027 30%);
+  box-shadow: 0 1px 3px #142027;
+}
+
+.studio-map-north,
+.studio-map-view,
+.studio-map-legend,
+.studio-basemap {
+  position: absolute;
+  padding: .4rem .6rem;
+  max-inline-size: calc(100% - 1.5rem);
+  border: 1px solid #647783;
+  border-radius: 5px;
+  background: #1b262ded;
+  color: #f0f4f6;
+  box-shadow: 0 2px 6px #101a2259;
+}
+
+.studio-map-north { inset: .65rem .65rem auto auto; }
+.studio-map-view { inset: .65rem auto auto .65rem; max-inline-size: calc(100% - 4.5rem); }
+.studio-map-legend { inset: auto auto .65rem .65rem; max-inline-size: min(17rem, 55%); }
+.studio-map-legend-values { display: flex; flex-wrap: wrap; gap: .15rem .5rem; margin-block-start: .2rem; }
+.studio-map-legend-values > span { display: inline-flex; gap: .25rem; align-items: center; white-space: nowrap; }
+.studio-map-legend i { width: .65rem; height: .65rem; border-radius: 2px; }
+.studio-map-legend .studio-map-key-dry { border: 1px solid #9da789; }
+.studio-map-legend .studio-map-key-missing { background: repeating-linear-gradient(45deg, #c5956d 0 2px, #644f4a 2px 4px); }
+
+.studio-basemap {
+  inset: auto .65rem .65rem auto;
+  max-inline-size: min(12rem, 37%);
+  z-index: 1;
+}
+
+.studio-basemap span { display: block; margin-block-start: .25rem; }
+.studio-basemap button {
+  padding: .3rem .5rem;
+  border: 1px solid #8196a3;
+  border-radius: 4px;
+  background: #354b5a;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.studio-basemap button:hover { background: #486474; }
+.studio-basemap button:focus-visible { outline: 2px solid #9deccd; outline-offset: 2px; }
+.studio-basemap summary { cursor: pointer; }
+.studio-basemap-extent { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

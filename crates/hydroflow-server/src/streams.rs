@@ -2,8 +2,7 @@ use std::{
     convert::Infallible,
     fs::File,
     io::{self, BufRead, BufReader, Read, Seek, SeekFrom},
-    os::unix::fs::MetadataExt,
-    path::{Component, Path},
+    path::Path,
     time::Duration,
 };
 
@@ -16,13 +15,12 @@ use axum::{
 };
 use hydroflow_app::{Application, Error, RunEvent};
 use hydroflow_model::manifest::{ArtefactKind, RunId, RunState, Sha256};
-use rustix::fs::{Mode, OFlags, open, openat};
 use serde::Serialize;
 use sha2::{Digest, Sha256 as Hasher};
 use tokio::{sync::mpsc, task::spawn_blocking};
 use tokio_stream::wrappers::ReceiverStream;
 
-use crate::ApiError;
+use crate::{ApiError, files::open_regular};
 
 pub async fn field(app: Application, id: RunId, digest: Sha256) -> Result<Response, ApiError> {
     let (bytes, tag) = spawn_blocking(move || read_field(&app, &id, &digest)).await??;
@@ -248,29 +246,4 @@ fn terminal_batch(app: &Application, id: &RunId, mut cursor: Cursor) -> Result<B
         cursor,
         state,
     })
-}
-
-/// Open each component relative to an already opened directory. NOFOLLOW and
-/// NONBLOCK also reject symlinks and avoid waiting on a replacement FIFO.
-fn open_regular(root: &Path, relative: &Path) -> io::Result<File> {
-    let flags = OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOFOLLOW;
-    let mut directory = open(root, flags | OFlags::DIRECTORY, Mode::empty())?;
-    let mut components = relative.components().peekable();
-    while let Some(Component::Normal(name)) = components.next() {
-        if components.peek().is_none() {
-            let file = File::from(openat(
-                &directory,
-                name,
-                flags | OFlags::NONBLOCK,
-                Mode::empty(),
-            )?);
-            let meta = file.metadata()?;
-            if !meta.is_file() || meta.nlink() != 1 {
-                return Err(io::Error::other("expected a regular file with one link"));
-            }
-            return Ok(file);
-        }
-        directory = openat(&directory, name, flags | OFlags::DIRECTORY, Mode::empty())?;
-    }
-    Err(io::Error::other("expected a relative file path"))
 }
