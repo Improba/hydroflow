@@ -16,14 +16,20 @@
 //!
 //! rustc --edition 2024 -O -C target-cpu=native main.rs -o unified
 //! unified CASE LEVEL OUT      CASE: disp:<kH> | rest | flat | bar | shoal
+//!                             or a hard case listed in cases.rs
 //!                             LEVEL: sw | full | adapt:<tol> | box:<x0>:<x1>
+//! Environment: DX, END, BREAK=1, MANNING=<n>, ROBUST=0|1 (shoreline handling; on by
+//! default in the hard cases, off in the first ones so that they repeat byte for byte).
 use std::{env, fs, io::Write, time::Instant};
 const G: f64 = 9.81;
 const DRY: f64 = 1e-3;
 
+mod cases;
+mod pressure;
+mod region;
 mod solve;
 mod water;
-use water::{Level, Sim};
+use water::{Level, Opt, Sim};
 
 fn smooth(x: f64, a: f64, b: f64) -> f64 {
     let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
@@ -40,6 +46,16 @@ fn main() {
         ["box", x0, x1] => Level::Box(x0.parse().unwrap(), x1.parse().unwrap()),
         _ => panic!("level"),
     };
+    let var = |k: &str| env::var(k).ok().map(|v| v.parse::<f64>().unwrap());
+    let hard = cases::NAMES.contains(&case.split(':').next().unwrap());
+    let opt = Opt {
+        robust: var("ROBUST").map_or(hard, |v| v > 0.0),
+        breaking: var("BREAK").is_some_and(|v| v > 0.0),
+        manning: var("MANNING").unwrap_or(0.0),
+    };
+    if hard {
+        return cases::run(case, &a[2], level, opt, out);
+    }
     let scale: f64 = env::var("DX").ok().map_or(0.0, |v| v.parse().unwrap());
     let or = |d: f64| if scale > 0.0 { scale } else { d };
     let depth = 10.0;
@@ -50,7 +66,7 @@ fn main() {
         let k = kh.parse::<f64>().unwrap() / depth;
         let l = std::f64::consts::PI / k;
         let n = (128.0 / or(1.0)) as usize;
-        let mut s = Sim::new(n, 1, l / n as f64, level);
+        let mut s = Sim::new(n, 1, l / n as f64, level, opt);
         s.fill(|_, _| -depth, |x, _| (1e-3 * (k * x).cos(), 0.0));
         (
             s,
@@ -68,7 +84,7 @@ fn main() {
                 (400.0 / dx) as usize
             },
         );
-        let mut s = Sim::new(nx, ny, dx, level);
+        let mut s = Sim::new(nx, ny, dx, level, opt);
         let bar =
             |x: f64, _: f64| -depth + 7.5 * (smooth(x, 1400.0, 1500.0) - smooth(x, 1600.0, 1700.0));
         let shoal = |x: f64, y: f64| {
