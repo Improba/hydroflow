@@ -98,3 +98,26 @@ retain all timings. A missing comparison, dominant interference or expiry
 of the two-day limit means abstain. A missed threshold stops the trial.
 Even a win leaves [U4 rejected and U5 deferred](../plans/adaptive-physics.md#cost-of-the-far-request).
 No transition, regional saving or deployment decision follows.
+
+## Reproduce the untimed comparison
+
+Use a clean checkout of the recorded measurement revision and an empty
+destination on Linux with Python 3.12.3, NumPy 2.6.0 and Rust 1.93.1.
+Allow 2 GB for the native verification files. Run these commands from
+the repository root before any time comparison.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+mkdir -p .work
+rustc --edition 2024 -O -C codegen-units=1 -Dwarnings --test scripts/research/cost/main.rs -o .work/wave-tests
+.work/wave-tests
+python3 -I -B scripts/research/measure_distant.py --pin "$(git rev-parse HEAD)" --archive .work/qualification
+```
+
+The [driver](../../scripts/research/measure_distant.py) saves
+`qualification.json` with source and executable digests, including failed
+checks when available. The [auditor](../../scripts/research/check_distant.py)
+compares the solver with the [independent solution](../../scripts/research/distant_oracle.py)
+and [complete spectrum](../../scripts/research/distant_observations.py).
+Retain the archive outside version control. Require a complete record,
+the qualifying pattern and written review before any timing run.
