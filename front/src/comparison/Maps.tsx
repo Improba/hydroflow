@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import type { MapCell, MapMode } from '../map/StudioMap.tsx'
 import type { MapApplicability } from '../map/exclusions.ts'
 import { studioGeometry } from '../prepare/geometry.ts'
+import { qualityLabels } from '../prepare/run-api.ts'
 import type { FieldName } from '../studio/api.ts'
 import { fieldLabels, mapGrid, number, terrainValues } from '../studio/grid.ts'
 import { Icon } from '../studio/Icon.tsx'
@@ -86,12 +87,12 @@ export function ComparisonMaps({ runs, index, choose, time, blocked, ready, same
       <div className="comparison-map-grid">
         <Suspense fallback={<Message title="Opening maps…" loading />}>
           <div className="comparison-map-pane" data-testid="comparison-map-a" data-frame={frames ? index : undefined}>
-            <h3>A · {a.study.name}</h3>
+            <h3>A · {a.study.name}<small>{qualityLabels[a.quality]}</small></h3>
             <div className="map-view"><StudioMap {...attrs} terrain={terrainA} field={frames?.[0].values ?? null}
               fieldKind={velocity ? 'velocity' : 'depth'} wetMask={frames?.[0].wet} geometry={geometryA} applicability={masks[0]} /></div>
           </div>
           <div className="comparison-map-pane" data-testid="comparison-map-b" data-frame={frames ? index : undefined}>
-            <h3>B · {b.study.name}</h3>
+            <h3>B · {b.study.name}<small>{qualityLabels[b.quality]}</small></h3>
             <div className="map-view"><StudioMap {...attrs} terrain={terrainB} field={frames?.[1].values ?? null}
               fieldKind={velocity ? 'velocity' : 'depth'} wetMask={frames?.[1].wet} geometry={geometryB} applicability={masks[1]} /></div>
           </div>

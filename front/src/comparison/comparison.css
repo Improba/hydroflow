@@ -32,6 +32,7 @@
 .comparison-map-pane { display: grid; min-width: 0; grid-template-rows: auto 1fr; }
 .comparison-map-pane + .comparison-map-pane { border-left: 1px solid var(--line); }
 .comparison-map-pane h3 { padding: 8px 13px; font-size: .85rem; overflow-wrap: anywhere; }
+.comparison-map-pane h3 small { display: block; color: var(--muted); font-size: .77rem; font-weight: 500; }
 .comparison-map-pane .map-view { height: clamp(275px, 42vh, 500px); }
 .comparison-map-refusal {
   display: grid; justify-items: center; align-content: center; gap: 8px;
