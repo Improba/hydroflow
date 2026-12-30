@@ -1,6 +1,8 @@
 """Reduce executor-only records. Displayed numbers and tester claims are never inputs."""
 import hashlib
 import json
+import re
+from copy import deepcopy
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from pathlib import Path
 
@@ -29,10 +31,11 @@ def dry_fixture():
         run["river_bed"] = {"origin": "assumed"}
         pins[label] = pin(run)
         runs[label] = run
+    document = {"name": "Original", "inputs": deepcopy(runs["original"]["inputs"])}
     return {
-        "schema_version": 1, "synthetic": True,
+        "schema_version": 1, "synthetic": True, "original_document_digest": digest(document),
         "sampling_s": data["sampling_s"], "period_s": data["period_s"], "probe": data["probe"],
-        "pins": pins, "reference": {"runs": runs, "original_digest": pins["original"]["study_digest"]},
+        "pins": pins, "reference": {"runs": runs, "original_study": document},
     }
 
 
@@ -115,7 +118,8 @@ def _derive(mission, fixture, state, preparing):
         fresh = not preparing and kind in ("reference", "recovery")
         validate_run(run, fixture["pins"][label], quality, fresh)
     if checks.get("original_unchanged"):
-        require(state["original_digest"] == fixture["pins"]["original"]["study_digest"],
+        require(isinstance(state["original_study"], dict) and state["original_study"]
+                and digest(state["original_study"]) == fixture["original_document_digest"],
                 "source changed")
     if kind in ("reference", "compare", "read"):
         peak = bridge(fixture, runs["original"])
@@ -144,7 +148,10 @@ def _derive(mission, fixture, state, preparing):
         expected["original.river_bed.origin"] = origin
     if kind == "recovery":
         cause = state["rejection"]["missing_field"]
-        name = runs["corrected"]["terrain"]["file_name"]
+        terrain = runs["corrected"]["inputs"]["terrain"]
+        name = terrain["file_name"]
+        require(re.fullmatch(r"[a-f0-9]{64}", terrain["sha256"])
+                and terrain["sha256"] == fixture["corrected_sha256"], "incorrect terrain bytes")
         require(cause and cause == fixture["missing_field"] and name
                 and name == fixture["corrected_file"], "unexpected rejection or corrected terrain")
         expected.update({"rejection.missing_field": cause, "corrected.terrain.file_name": name})

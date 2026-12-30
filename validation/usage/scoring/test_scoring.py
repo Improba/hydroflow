@@ -83,7 +83,12 @@ class ScoreTests(unittest.TestCase):
             self.state["runs"]["copy"][attr] = value
             self.assertFalse(self.grade()["success"])
         self.state = replay(self.fixture, "-new")
-        self.state["original_digest"] = "changed"
+        self.state["original_study"]["name"] = "changed"
+        self.assertFalse(self.grade()["success"])
+
+    def test_original_study_rehashed_after_copy(self):
+        self.state["original_digest"] = self.fixture["original_document_digest"]
+        self.state["original_study"] = {"name": "Modified after launch"}
         self.assertFalse(self.grade()["success"])
 
     def test_metric_boundaries(self):
@@ -142,9 +147,16 @@ class ScoreTests(unittest.TestCase):
         task = mission("recover-terrain")
         run = f["reference"]["runs"]["original"]
         run["terrain"] = {"file_name": "corrected.tif"}
+        run["inputs"]["terrain"] = {"file_name": "first.tif", "sha256": "a" * 64}
         f.update(missing_field="vertical_datum", corrected_file="corrected.tif")
         f["reference"]["runs"] = {"corrected": run}
         f["reference"]["rejection"] = {"missing_field": f["missing_field"]}
+        f["corrected_sha256"] = "b" * 64
+        f["pins"]["corrected"] = pin(run)
+        with self.assertRaises(ValueError):
+            preflight(task, f)
+        run["inputs"]["terrain"] = {"file_name": "corrected.tif", "sha256": "b" * 64}
+        f["corrected_sha256"] = "b" * 64
         f["pins"]["corrected"] = pin(run)
         state = replay(f, "-recovered")
         state["events"] = task["checks"]["observed_in_order"][1:]
