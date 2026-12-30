@@ -405,3 +405,6 @@ mod mcp;
 
 #[path = "http/studio.rs"]
 mod studio;
+
+#[path = "http/campaign.rs"]
+mod campaign;

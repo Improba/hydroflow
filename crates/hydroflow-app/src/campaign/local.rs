@@ -1,5 +1,6 @@
 use std::{
-    path::Path,
+    fs::File,
+    path::{Path, PathBuf},
     thread::{self, JoinHandle},
     time::Duration,
 };
@@ -52,7 +53,15 @@ impl Application {
         campaign: &PreparedCampaign,
         interrupted: impl Fn() -> bool,
     ) -> Result<CampaignReport> {
-        let mut report = CampaignReport {
+        let (report, snapshot, _lease) = self.initialize_campaign(campaign)?;
+        self.execute_campaign(campaign, report, &snapshot, interrupted)
+    }
+
+    pub(super) fn initialize_campaign(
+        &self,
+        campaign: &PreparedCampaign,
+    ) -> Result<(CampaignReport, PathBuf, File)> {
+        let report = CampaignReport {
             schema_version: Version1,
             campaign_id: allocate_id("campaign")?,
             max_parallel: campaign.max_parallel(),
@@ -62,7 +71,17 @@ impl Application {
                 .map(|run| CampaignRow::queued(&run.entry))
                 .collect(),
         };
-        let snapshot = snapshot::publish(self.root(), campaign, &report)?;
+        let (snapshot, lease) = snapshot::publish(self.root(), campaign, &report)?;
+        Ok((report, snapshot, lease))
+    }
+
+    pub(super) fn execute_campaign(
+        &self,
+        campaign: &PreparedCampaign,
+        mut report: CampaignReport,
+        snapshot: &Path,
+        interrupted: impl Fn() -> bool,
+    ) -> Result<CampaignReport> {
         let result_path = snapshot.join("result.json");
         let mut active: Vec<ActiveRun> = Vec::new();
         let mut next = 0;

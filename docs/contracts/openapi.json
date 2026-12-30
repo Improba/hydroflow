@@ -205,6 +205,42 @@
         ],
         "type": "object"
       },
+      "InputCampaignBundle": {
+        "additionalProperties": false,
+        "description": "Inline campaign bundle, limited to 2 MiB of JSON arguments.",
+        "properties": {
+          "campaign": {
+            "description": "Exact UTF-8 campaign JSON text, with at most 32 entries and max_parallel at most 4.",
+            "type": "string"
+          },
+          "studies": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Exact UTF-8 study JSON texts keyed by the distinct bundle paths in the campaign.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "campaign",
+          "studies"
+        ],
+        "title": "CampaignBundle",
+        "type": "object"
+      },
+      "InputCampaignIdInput": {
+        "additionalProperties": false,
+        "properties": {
+          "campaign_id": {
+            "$ref": "#/components/schemas/InputRunId"
+          }
+        },
+        "required": [
+          "campaign_id"
+        ],
+        "title": "CampaignIdInput",
+        "type": "object"
+      },
       "InputCompareInput": {
         "additionalProperties": false,
         "properties": {
@@ -1191,6 +1227,100 @@
         "title": "BinaryField",
         "type": "string"
       },
+      "OutputCampaignReport": {
+        "additionalProperties": false,
+        "properties": {
+          "campaign_id": {
+            "$ref": "#/components/schemas/OutputRunId"
+          },
+          "max_parallel": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/OutputCampaignRow"
+            },
+            "type": "array"
+          },
+          "schema_version": {
+            "$ref": "#/components/schemas/OutputVersion1"
+          }
+        },
+        "required": [
+          "schema_version",
+          "campaign_id",
+          "max_parallel",
+          "runs"
+        ],
+        "title": "CampaignReport",
+        "type": "object"
+      },
+      "OutputCampaignRow": {
+        "additionalProperties": false,
+        "properties": {
+          "archive": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputRunId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Archive directory, relative to the run root."
+          },
+          "compute_cost_thread_s": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/OutputRunId"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputRunId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/OutputRunState"
+          },
+          "study": {
+            "$ref": "#/components/schemas/OutputRelativePath"
+          },
+          "wall_time_s": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "study",
+          "state",
+          "run_id",
+          "archive",
+          "wall_time_s",
+          "compute_cost_thread_s",
+          "error"
+        ],
+        "type": "object"
+      },
       "OutputCancellation": {
         "additionalProperties": false,
         "properties": {
@@ -1489,6 +1619,19 @@
         "minLength": 1,
         "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f])(?=[\\s\\S]*\\S)",
         "type": "string"
+      },
+      "OutputLaunchedCampaign": {
+        "additionalProperties": false,
+        "properties": {
+          "campaign_id": {
+            "$ref": "#/components/schemas/OutputRunId"
+          }
+        },
+        "required": [
+          "campaign_id"
+        ],
+        "title": "LaunchedCampaign",
+        "type": "object"
       },
       "OutputLaunchedRun": {
         "additionalProperties": false,
@@ -2257,6 +2400,101 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/campaigns": {
+      "post": {
+        "operationId": "campaign_launch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputCampaignBundle"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputLaunchedCampaign"
+                }
+              }
+            },
+            "description": "Validate and start an inline local campaign and return its ID."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run or field."
+          },
+          "409": {
+            "description": "A campaign coordinator is already active or the host is shutting down."
+          },
+          "413": {
+            "description": "The request body exceeds 2 MiB."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Validate and start an inline local campaign and return its ID."
+      }
+    },
+    "/api/v1/campaigns/{campaign_id}": {
+      "get": {
+        "operationId": "campaign_result",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/InputRunId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputCampaignReport"
+                }
+              }
+            },
+            "description": "Read a local campaign report with ordered run summaries and archive references."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown campaign."
+          },
+          "409": {
+            "description": "The campaign report is inconsistent or the coordinator stopped before saving a terminal report."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Read a local campaign report with ordered run summaries and archive references."
+      }
+    },
     "/api/v1/compare": {
       "post": {
         "operationId": "compare",

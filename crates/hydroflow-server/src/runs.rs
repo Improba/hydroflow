@@ -26,16 +26,25 @@ pub fn route(op: Operation) -> MethodRouter<Service> {
     match op {
         Operation::Events => on(method(op), events),
         Operation::Field => on(method(op), field),
-        Operation::Inspect | Operation::Monitor | Operation::Cancel | Operation::Resume => {
+        Operation::Inspect
+        | Operation::Monitor
+        | Operation::Cancel
+        | Operation::Resume
+        | Operation::CampaignResult => {
+            let (key, kind) = if op == Operation::CampaignResult {
+                ("campaign_id", "campaign")
+            } else {
+                ("run_id", "run")
+            };
             let handler = move |State(service): State<Service>,
                                 Path(id): Path<String>,
                                 body: Bytes| async move {
                 if !body.is_empty() {
-                    return Err(ApiError::from(Error::invalid(
-                        "use the run ID in the path only",
-                    )));
+                    return Err(ApiError::from(Error::invalid(format!(
+                        "use the {kind} ID in the path only"
+                    ))));
                 }
-                invoke(service, op, json!({"run_id":id}).to_string().into_bytes()).await
+                invoke(service, op, json!({key:id}).to_string().into_bytes()).await
             };
             on(method(op), handler)
         }
@@ -64,7 +73,7 @@ pub async fn invoke(service: Service, op: Operation, bytes: Vec<u8>) -> Result<R
 pub(crate) fn success_status(op: Operation) -> StatusCode {
     if matches!(
         op,
-        Operation::Launch | Operation::Cancel | Operation::Resume
+        Operation::Launch | Operation::Cancel | Operation::Resume | Operation::CampaignLaunch
     ) {
         StatusCode::ACCEPTED
     } else {
