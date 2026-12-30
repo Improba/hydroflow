@@ -10,6 +10,7 @@ import re
 import shutil
 import signal
 import subprocess
+import tempfile
 import time
 import uuid
 
@@ -25,9 +26,9 @@ ACTIVE = {"PENDING", "RUNNING", "COMPLETING", "CONFIGURING"}
 ELF_MACHINE = "Advanced Micro Devices X86-64"
 
 
-def command(*args, check=True, timeout=60, env=None):
+def command(*args, check=True, timeout=60, env=None, cwd=ROOT):
     result = subprocess.run(
-        args, cwd=ROOT, capture_output=True, text=True, timeout=timeout, env=env,
+        args, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env,
         stdin=subprocess.DEVNULL,
     )
     if check and result.returncode:
@@ -256,22 +257,25 @@ def run_probe(container, work, binaries, study, commit, evidence, summary):
     summary["probe"] = verify_archive(container, commit, evidence)
 
 
-def cleanup(lot, container, foreign, image, volume, network, evidence):
-    # The lot has a unique ID and no branch. Disable Git transport for both previews.
+def phase_preview(scope, resources, foreign, evidence):
+    # The isolated, unused network exists solely to exercise phase discovery.
     env = dict(os.environ, GIT_ALLOW_PROTOCOL="")
-    if network:
-        # The isolated, unused network exists solely to exercise phase discovery.
-        phase = command("scripts/clean.sh", "phase", "--keep-image", REFERENCE_IMAGE, timeout=120, env=env)
-        discovered = (container, image, volume, network)
-        rows = [line for line in phase.stdout.splitlines() if any(item in line for item in discovered)]
-        (evidence / "cleanup-phase.log").write_text("\n".join(rows) + "\n", encoding="utf-8")
-        require(all(any(item in row for row in rows) for item in discovered) and foreign not in phase.stdout,
-                "phase cleanup discovery differed from the labelled resources")
-    preview = command("scripts/clean.sh", "lot", lot, env=env)
+    phase = command("scripts/clean.sh", "phase", "--keep-image", REFERENCE_IMAGE, timeout=120, env=env, cwd=scope)
+    rows = [line for line in phase.stdout.splitlines()
+            if any(item in line for item in resources + (REFERENCE_IMAGE,))]
+    (evidence / "cleanup-phase.log").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    require(all(any(item in row and row.startswith("Candidat") for row in rows) for item in resources)
+            and foreign not in phase.stdout, "phase cleanup discovery differed from the labelled resources")
+
+
+def clean_lot(scope, lot, container, foreign, evidence):
+    env = dict(os.environ, GIT_ALLOW_PROTOCOL="")
+    preview = command("scripts/clean.sh", "lot", lot, env=env, cwd=scope)
     record(evidence / "cleanup-lot-preview.log", preview)
     require(not container or container in preview.stdout, "lot cleanup missed the Slurm container")
     require(not foreign or foreign not in preview.stdout, "lot cleanup included the unrelated container")
-    record(evidence / "cleanup-lot.log", command("scripts/clean.sh", "lot", lot, "--apply", env=env))
+    applied = command("scripts/clean.sh", "lot", lot, "--apply", env=env, cwd=scope, check=False)
+    require(record(evidence / "cleanup-lot.log", applied) == 0, "lot cleanup failed")
     if container:
         require(docker("container", "inspect", container, check=False).returncode != 0,
                 "labelled scheduler container survived lot cleanup")
@@ -280,20 +284,32 @@ def cleanup(lot, container, foreign, image, volume, network, evidence):
 
 
 def probe():
-    common = command("git", "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
     commit = command("git", "rev-parse", "HEAD").stdout.strip()
-    workspace = Path(common).resolve().parent / ".work"
+    workspace = ROOT / ".work"
+    require(workspace.resolve() == workspace, "probe scratch must be local to this worktree")
     lot = f"scheduler-{uuid.uuid4().hex[:12]}"
-    work = workspace / "lots" / lot
     evidence = workspace / "evidence" / lot
-    work.mkdir(parents=True)
     evidence.mkdir(parents=True)
+    print(f"Slurm probe evidence will be saved to {evidence}", flush=True)
+    with tempfile.TemporaryDirectory(prefix=f"{lot}-", dir=workspace) as directory:
+        scope = Path(directory)
+        command("git", "init", "--quiet", "--template=", cwd=scope)
+        (scope / "scripts").mkdir()
+        for name in ("clean.sh", "cleanup.py", "cleanup_docker.py", "cleanup_git.py", "cleanup_github.py"):
+            shutil.copy2(ROOT / "scripts" / name, scope / "scripts" / name)
+        work = scope / ".work" / "lots" / lot
+        work.mkdir(parents=True)
+        run_trial(scope, work, lot, commit, evidence)
+    print(f"Slurm probe passed. Evidence at {evidence / 'report.json'}")
+
+
+def run_trial(scope, work, lot, commit, evidence):
     summary = {"commit": commit, "lot": lot, "passed": False}
     container = foreign = image = volume = network = None
-    print(f"Slurm probe evidence will be saved to {evidence}", flush=True)
     try:
         # Check daemon access before copying the Cargo cache.
-        docker("version", "--format", "{{.Server.Version}}")
+        version = docker("version", "--format", "{{.Server.Version}}").stdout.strip()
+        summary["docker_version"] = version
         binaries, source = build_binaries(work, lot, evidence, commit)
         summary["build"] = {
             "image": RUST_IMAGE, "target": TARGET, "lock_sha256": sha256(source / "Cargo.lock"),
@@ -326,6 +342,10 @@ def probe():
             "network", "create", "--internal", "--label=project=hydroflow", "--label=component=local-slurm",
             f"--label=lot={lot}", f"hydroflow-{lot}",
         ).stdout.strip()
+        phase_preview(scope, (container, image, volume, network), foreign, evidence)
+    except BaseException as error:
+        summary["failure"] = str(error) or type(error).__name__
+        raise
     finally:
         try:
             if container:
@@ -334,25 +354,27 @@ def probe():
                     node_command(container, "scancel", job, check=False)
                 docker("cp", f"{container}:/probe/work/job.log", evidence / "job.log", check=False)
                 record(evidence / "slurm.log", docker("logs", container, check=False))
-            # The exported sources contain the protected validation tree. Discard
-            # this exact disposable snapshot before the lot cleaner walks the root.
+            # The exported sources contain a validation tree that the cleaner
+            # protects. Remove this exact disposable snapshot before the preview.
             source_snapshot = work / "source"
             if source_snapshot.exists():
                 shutil.rmtree(source_snapshot)
-            cleanup(lot, container, foreign, image, volume, network, evidence)
+            clean_lot(scope, lot, container, foreign, evidence)
             require(not work.exists(), "lot scratch directory survived cleanup")
             if network:
                 summary["cleanup"] = {
                     "container_removed": container, "unrelated_container_preserved": foreign,
                     "phase_volume": volume, "phase_network": network, "phase_image": image,
                 }
+            summary["passed"] = "failure" not in summary and "cleanup" in summary and "probe" in summary
+        except BaseException as error:
+            summary["cleanup_failure"] = str(error) or type(error).__name__
+            raise
         finally:
             if foreign:
                 docker("container", "rm", "--force", "--", foreign, check=False)
-            summary["passed"] = "cleanup" in summary and "probe" in summary
             json_file(evidence / "report.json", summary)
     require(summary["passed"], "Slurm probe did not pass")
-    print(f"Slurm probe passed. Evidence at {evidence / 'report.json'}")
 
 
 def interrupt(_signal, _frame):
@@ -367,7 +389,7 @@ def main():
     try:
         probe()
     except (OSError, RuntimeError, subprocess.SubprocessError, KeyboardInterrupt) as error:
-        parser.exit(1, f"Slurm probe failed: {error or 'interrupted'}\n")
+        parser.exit(1, f"Slurm probe failed: {str(error) or 'interrupted'}\n")
 
 
 if __name__ == "__main__":
