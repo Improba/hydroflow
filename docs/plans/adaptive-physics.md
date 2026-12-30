@@ -450,6 +450,21 @@ cubic. Do not retry a local patch on these uniform requests. Require
 a demonstrated local need and a cheaper qualifying representation
 elsewhere before the next independently frozen transition experiment.
 
+### Laboratory load eligibility
+
+Q12-F checks whether an external measurement can challenge the wave
+pressure response before any score is computed.
+
+1. Register the FloWave source and its licence. Verify the archive and
+   inventory, including quiet controls. Report missing timing information,
+   count discrepancies and exceptional runs without repairing them.
+2. Derive the observation for a finite plate independently. Separate
+   incident forcing, surface observations and loads. Identify assumptions
+   about sign, direction, phase, alignment and measurement uncertainty.
+3. Withhold scores where inputs, uncertainty or independence are missing.
+   Freeze a separate prospective protocol before any numerical comparison.
+   This check cannot qualify a wall return, reopen U4 or start U5.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
