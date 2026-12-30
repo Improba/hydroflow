@@ -91,3 +91,7 @@ class ExampleBalance(unittest.TestCase):
         balance = examples._balance(diagnostics, [])
         self.assertIsNone(balance["first_backflow_s"])
         self.assertIsNone(balance["first_approximate_outflow_s"])
+
+
+if __name__ == "__main__":
+    unittest.main()
