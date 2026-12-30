@@ -38,3 +38,5 @@ validation/reports/research/uniform-modes.json	data
 validation/reports/research/patch-controls.json	data
 validation/reports/research/patch-trial.json	data
 validation/reports/research/uniform-packet.json	data
+validation/reports/research/packet-controls.json	data
+validation/reports/research/packet-results.json	data
