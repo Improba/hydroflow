@@ -245,6 +245,12 @@ the Q12-B proof. Use the existing U4 signal gates and no solver timings.
    A successful diagnostic permits study of a transition only. It cannot
    justify an interface, speedup, production change or U5.
 
+[Both uniform columns passed](../science/packet-results.md) on the new
+packet. The cubic is a necessary cost comparator. Study the mathematical
+transition and identify a regime where the cheaper representation
+loses accuracy before spending time on another fixed-patch experiment.
+Keep U4 rejected and U5 deferred.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
