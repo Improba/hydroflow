@@ -177,8 +177,12 @@ def beta0(x):
         total += 2 * (z / z.sin())**2
     z = arb.pi() / 2
     nyquist = (arb.pi() * (x - p["h"] / 2) / p["h"]).cos()
-    total += (nyquist * z / z.sin())**2  # Real Nyquist counted once.
-    return (total / (4 * NCELL * p["h"])).sqrt()
+    edge = nyquist * z / z.sin()
+    total += edge * edge  # Real Nyquist counted once, including a zero crossing.
+    result = (total / (4 * NCELL * p["h"])).sqrt()
+    if not result.is_finite() or not (result > 0):
+        raise ArithmeticError("invalid point functional norm")
+    return result
 
 
 def norm(values):
