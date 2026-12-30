@@ -33,7 +33,7 @@ macro_rules! operations {
         }
 
         impl Operation {
-            pub const ALL: [Self; 14] = [$(Self::$variant),+];
+            pub const ALL: [Self; 16] = [$(Self::$variant),+];
 
             pub const fn name(self) -> &'static str {
                 match self { $(Self::$variant => $name),+ }
