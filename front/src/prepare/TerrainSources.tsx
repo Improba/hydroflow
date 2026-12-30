@@ -21,7 +21,12 @@ export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourcePr
   const [crop, setCrop] = useState(false)
   const id = useId()
   const inspected = useRef<HTMLHeadingElement>(null)
-  useEffect(() => { if (imported) inspected.current?.focus() }, [imported])
+  const [filename, setFilename] = useState('')
+  useEffect(() => {
+    if (!imported || !inspected.current) return
+    inspected.current.focus({ preventScroll: true })
+    inspected.current.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [imported])
 
   const inspect = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -32,6 +37,11 @@ export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourcePr
       const source = inputText(values, 'source')
       const licence = inputText(values, 'licence')
       const source_date = inputText(values, 'source_date')
+      const day = Date.parse(source_date + 'T00:00:00Z')
+      if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/u.test(source_date) || source_date.startsWith('0000')
+        || !Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== source_date) {
+        throw new Error('Enter a real source edition date in YYYY-MM-DD format.')
+      }
       const evidence = inputText(values, 'vertical_evidence')
       const digest = inputText(values, 'expected_sha256').toLowerCase()
       if (!source || !licence) throw new Error('Enter the terrain source and its licence.')
@@ -42,7 +52,10 @@ export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourcePr
         ...(digest ? { expected_sha256: digest } : {}),
       }, signal, received => progress(received === 1 ? 'Decoding the verified terrain file…'
         : `Uploading to the local service · ${Math.floor(received * 10) * 10}%`))
-      if (!signal.aborted) setImported(result)
+      if (!signal.aborted) {
+        setFilename(file.name)
+        setImported(result)
+      }
     })
   }
 
@@ -77,8 +90,9 @@ export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourcePr
           </label>
           <label className="editor-field">Terrain source<input name="source" required maxLength={160} /></label>
           <label className="editor-field">Licence<input name="licence" required maxLength={160} /></label>
-          <label className="editor-field"><span id={`${id}-date-label`}>Source edition date</span><input name="source_date" aria-labelledby={`${id}-date-label`} aria-describedby={`${id}-date-help`} type="date" required />
-            <small className="editor-note" id={`${id}-date-help`}>Use the date recorded by the data producer.</small>
+          <label className="editor-field"><span id={`${id}-date-label`}>Source edition date</span><input name="source_date" aria-labelledby={`${id}-date-label`} aria-describedby={`${id}-date-help`} type="text"
+              placeholder="YYYY-MM-DD" autoComplete="off" spellCheck={false} required />
+            <small className="editor-note" id={`${id}-date-help`}>Enter or paste the producer’s date as YYYY-MM-DD.</small>
           </label>
           <details className="terrain-evidence">
             <summary>Reference evidence</summary>
@@ -96,6 +110,7 @@ export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourcePr
       </form>
       {imported && <section className="terrain-inspected">
         <h4 ref={inspected} tabIndex={-1}>Inspected file</h4>
+        <p className="terrain-wrap">{filename}</p>
         <TerrainFactsPanel facts={importFacts(imported.report, imported.artefact_sha256)} />
         {imported.report.quality.missing_cells > 0 && <p className="terrain-caution" role="status">Choose an area with complete elevations. Missing cells prevent use as a simulation grid.</p>}
         <form onSubmit={prepareGrid} onChange={dirty}>

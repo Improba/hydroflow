@@ -48,14 +48,57 @@ file with this shape. Use actual model names and provider names.
 ```sh
 scripts/validate.sh usage --plan 1 --testers /path/to/testers.json
 scripts/validate.sh usage --batch 1 --testers /path/to/testers.json \
-  --adapter /path/to/studio-adapter.mjs --out .work/usage-batch
+  --adapter validation/usage/live/adapter.mjs --out .work/usage-batch
 ```
 
 The plan lists three repeats per mission and model, 27 attempts in each public
 batch. The runner rejects invalid model declarations and plans exceeding 50
-attempts. A live batch needs an executor adapter for the real Studio and its
-archives. Real hydraulic fixtures and the D2 offline example arrive in later
-work items. The dry adapter only implements the run-list control.
+attempts. The [live adapter](live/adapter.mjs) needs the binaries and build
+above and Python's `markdown-it-py` for the installed README. Set
+`HYDROFLOW_USAGE_BIN_DIR` for an alternative binary directory. No model
+client is included. Connect the coordinator described below before starting.
+
+Each pass rechecks the build and fixture tree against their preflight digests.
+It uses a fresh loopback server and records HTTP completions and browser
+observations with the same monotonic clock. The reference starts with the
+rendered README, its diagram and the installed Studio entry under Try it.
+The other links are inert. Reading tasks restore independently verified runs.
+The recovery task restores the study and two files with chooser metadata.
+It requires a new rejection followed by a corrected import, inspection and
+a new completed run with matching terrain. See [terrain evidence](live/terrain.py).
+
+The [archive reader](live/records.py) checks raw states, publication inventory,
+study inputs, the saved time axis and masks. It cross-checks the bridge
+samples against the series export, independently of the displayed peak.
+The failed quality fixture must have exhausted exactly 100,000 accepted
+steps. A cancelled or unrelated failed run cannot substitute for it.
+The dry adapter only implements the run-list control.
+
+### Running a batch across several process invocations
+
+Add `--checkpoint-after 720` to the batch command to check a 720-second
+monotonic invocation budget after each finished attempt. Allow enough
+wall-clock time for the last attempt started before the boundary, its
+verification and the checkpoint write. Each tester keeps the original timer
+and action budget throughout their attempt.
+
+At a clean boundary the runner emits `paused` with `completed`, `next_id`
+and `checkpoint_sha256`, then exits successfully. Keep that SHA-256 in the
+trusted coordinator, outside the trace directory. Restart the same command
+with the same output directory, plan, models and adapter, adding
+`--resume <checkpoint_sha256>`. Keep `--checkpoint-after` on each restart.
+A paused invocation produces no report. The last invocation sends `complete`
+and uses the original batch verdict as its exit status.
+
+The receipt seals the fixture tree, batch plan, all prior trace files, session
+IDs and previous receipts. Resume requires the original absolute trace path
+and clean tracked revision. It verifies the runner, scorer, adapter entry,
+catalog and environment pins and independently recomputes every previous
+score before starting the next scheduled row. Keep coordinator files outside
+the trace directory. A receipt can be claimed once. A process killed during
+an attempt leaves an incomplete series that cannot be resumed. Failed
+attempts stay in the scheduled prefix. A blocked batch follows the original
+unexecuted-attempt reporting path.
 
 ### Executor adapter
 
@@ -113,13 +156,13 @@ Report each model's success count separately.
 Connect a trusted coordinator to the runner's line-delimited JSON stdin and
 stdout. Each object occupies one line. The runner has no model client or
 credentials. The coordinator independently opens a fresh tester context for
-each attempt and prevents access to the repository, other sessions, filesystem,
-web, source, application API and system tools. Pass through only the
+each attempt and instructs the tester to work only from the supplied screen
+and its own attempt history. Pass through only the
 assignment, screenshots, available chooser labels and generic gesture and
 answer instructions. Keep routing metadata, budgets and scoring private.
 
 1. For runner `prepare`, use the declared model and return a message such as
-   `{"type":"ready","id":"01-first-study","session_id":"distinct-session","isolation":"fresh tool-free context"}`.
+   `{"type":"ready","id":"01-first-study","session_id":"distinct-session","isolation":"fresh context with screen-only instructions"}`.
    Every session identifier must be unique. Record the actual isolation method.
 2. On runner `start`, provide the `assignment` object and render `png` as a
    1280 by 900 screenshot. On `frame`, render the new screenshot.
@@ -156,6 +199,59 @@ use time only. The runner pauses to capture state after submission without
 charging that time to the tester. Ineffective clicks are flagged by equal
 before and after screenshots. Delayed responses can affect that observation.
 
+### Isolated screenshot decisions
+
+Use the [response guide](response-guide.md) unchanged across the panel.
+On 30 December 2026 the owner chose instruction-based testing.
+Give the same screen-only instruction to every tester in a fresh
+context. Start directly on the task. No file probe, preliminary
+screen exercise or proof of tool unavailability is required.
+Keep the ordinary read-only options. Do not send source code, other
+attempts or expected answers. Only the dispatcher acts on the browser.
+
+Record the actual method, command, model, context identifiers, guide
+and coordinator digests, raw responses and normalized actions.
+Report tool events separately. A tool event alone does not stop the
+batch or replace a final response. Forward only a valid final command.
+Disclose any evidence of outside assistance and distinguish affected
+observations. This method cannot establish technical isolation.
+Run each public batch once with the same panel and original thresholds.
+Retain all outcomes and previous failures. Holdouts remain sealed until
+the gate. The revised method also applies to the gate testers.
+
+Each attempt can use separate ephemeral decisions. Replay only the original
+assignment and that attempt's own previous answers verbatim, alongside the
+latest screenshot and currently available labels. Retain all wait times.
+Do not replay hidden reasoning or provide corrections or summaries.
+For lists of physical inputs, encode the guide's exact field names by
+replacing spaces with underscores. Encode the exact condition `step limit`
+as `accepted_step_limit`. Reject private spellings and unmapped fields.
+Use literal answers elsewhere. No approximate matching or numerical repairs.
+
+### Frame evidence
+
+For the live adapter, observe the displayed facts and completed HTTP
+transactions immediately before and after screenshot capture. A change
+during capture discards the intermediate image. Allow up to five captures
+for a stable pair, then fail closed. Store the number of captures and the
+digest of the final image in the observation log. After the initial view,
+all of this work is charged to the attempt. Only the image sent to the
+tester contributes evidence. The final verification image cannot establish
+a missing earlier event.
+
+### Typed command envelope
+
+The second public series uses a response schema for all models. The only
+outer key is `response`. It holds a normal gesture, observation, submission
+or abandonment. Optional notes and memory can be null. The schema limits
+command syntax and leaves question answers open. It includes no mission
+names, expected values, action sequence or application labels. The executor
+removes the envelope and null optional fields. It preserves the verbatim
+response for subsequent screens within the same attempt. An invalid
+packet is an execution failure. The executor never forwards malformed
+commands. Earlier series also rejected tool requests and used a file
+probe. Preserve their historical verdicts under the original conditions.
+
 ### Traces
 
 The output directory must be new and outside Git or under the checkout's
@@ -168,3 +264,42 @@ contains the full schedule. `summary.json` or `dry-summary.json` holds
 independent results. The runner compresses the trace next to the output
 directory and refreshes the [versioned summary](../reports/usage.md). Keep
 the latest compressed trace and gate traces outside Git.
+
+### Scroll control
+
+Launch Chrome with smooth scrolling disabled. A screenshot taken partway
+through a page turn can show a link at coordinates that have already changed
+by the next click. Run `node --test validation/usage/runner/scroll.test.mjs`
+to check frame stability and a delayed click on an independent local page.
+This browser setting applies to every attempt. It changes no action counts,
+timeouts, application code or scoring rules.
+
+### Historical dispatcher check after the third public assessment
+
+The following procedure applied to the fourth series only. It is superseded
+by the [current tester instructions](#isolated-screenshot-decisions).
+
+Tool requests continued despite a typed response. The revised launch
+assigns an explicit tool-free response role to every tester. The dispatcher
+alone controls the browser, and stopping without answers uses the existing
+abandonment command. Keep the same schema, file probe, history, rejection
+rules, vocabulary and three models. Reject any tool event, even one
+followed by a well-formed response. Do not recover partial answers.
+
+Freeze the command, role, guide, test script, six stationery screens and
+schema by digest before the test. First inject an invalid packet and a
+tool event followed by a valid message. Both must fail before dispatch.
+Require the strict file probe above for every tester. Then use one fresh
+six-screen sequence per model in panel order. Ask for a click, a fresh
+observation, two clicks with a remembered stock count, a comparison and
+a stop without an answer. Retain verbatim history for that sequence.
+These are unrelated static screens with no product task or scoring data.
+
+Require distinct decision contexts, zero tool events, valid typed commands
+of the requested kinds and clicks within the three visible buttons.
+Report arithmetic separately. It cannot change model selection or serve as
+a product score. Run the finite schedule once, no replacement or retries.
+An isolation failure, provider error or failed transport check stops
+qualification. A passing channel check permits independent review of the
+exact configuration before any measured run. It cannot replace a measured
+task or guarantee that later decisions remain tool-free.

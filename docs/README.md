@@ -6,12 +6,12 @@
 |---|---|
 | New to HydroFlow | [Overview](../README.md) and [product at a glance](PRODUCT.md#1-product-at-a-glance) |
 | Engineer | [Main workflow](PRODUCT.md#13-main-workflow) and [user profiles](design/personas.md) |
-| First installation | [Three commands](../README.md#try-it) and [reader trials](../validation/reports/gates/d0/usage/README.md) |
+| First installation | [Build and save a test study](../README.md#save-your-first-study) and [reader trials](../validation/reports/gates/d0/usage/README.md) |
 | Software verification | [Replay instructions](testing.md#software-verification) and [CLI/API evidence](../validation/reports/gates/d0/logiciel.md) |
 | Command line user | [Run and compare the lake example](guides/cli.md) and [run campaigns](guides/campaigns.md) |
 | Designer | [Principles](design/principles.md), [workflows](design/journeys.md) and [mockups](design/mockups/README.md) |
 | Scientist | [Verification](testing.md), [product principles](PRODUCT.md#2-product-principles) and [model limits](science/limits.md) |
-| Browser user | [Open the Studio](guides/run-list.md), [compare two local studies](guides/examples/local-studies.md) and [run the local service](contracts/studio.md) |
+| Browser user | [Get started](guides/getting-started.md), [work through the bridge example](guides/examples/bridge.md), [open the Studio](guides/run-list.md), [compare two local studies](guides/examples/local-studies.md) and [run the local service](contracts/studio.md) |
 | API user | [Local HTTP workflow](contracts/http.md) and [OpenAPI document](contracts/openapi.json) |
 | Agent developer | [Local MCP tools](contracts/mcp.md) and [client replay](../validation/reports/gates/d0/mcp/README.md) |
 | Contributor | [Contributor guide](../AGENTS.md), [conventions](plans/conventions.md) and [architecture decisions](#architecture-decisions) |

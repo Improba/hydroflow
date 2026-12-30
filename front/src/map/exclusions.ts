@@ -41,7 +41,17 @@ export function exclusionRaster(grid: MapGrid, excluded: Uint8Array): ColourRast
       if (!excluded[row * columns + col]) continue
       const stripe = (x + y) % 12
       const offset = (y * width + x) * 4
-      if (stripe === 0) pixels.set(hatchShadow, offset)
+      // A point marker can cover the centre of a small exclusion. Outline the
+      // outer edge inside the mask when the texture has enough pixels per cell.
+      const index = row * columns + col
+      const edge = scale === 16 && (
+        (x % scale === 0 && (col === 0 || !excluded[index - 1])) ||
+        (x % scale === scale - 1 && (col + 1 === columns || !excluded[index + 1])) ||
+        (y % scale === 0 && (row === 0 || !excluded[index - columns])) ||
+        (y % scale === scale - 1 && (row + 1 === rows || !excluded[index + columns]))
+      )
+      if (edge) pixels.set(stripe < 6 ? hatchLight : hatchShadow, offset)
+      else if (stripe === 0) pixels.set(hatchShadow, offset)
       else if (stripe <= 2) pixels.set(hatchLight, offset)
       // Keep subpixel hatch gaps distinguishable when the texture has few pixels per cell.
       else if (scale < 4) pixels.set(hatchTint, offset)

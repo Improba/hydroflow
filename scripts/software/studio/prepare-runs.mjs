@@ -66,6 +66,7 @@ async function prepareLaunch(ctx, expected, showLoading = false) {
   const { cells, frames, steps, runtime_s, peak_memory_bytes, output_bytes } = estimate.reply
   const panel = page.getByTestId('run-estimate')
   await panel.waitFor()
+  await panel.getByText(/Actual runtime, peak worker memory and field storage can exceed these estimates/).waitFor()
   const field = label => panel.getByText(label, { exact: true })
   for (const [label, value] of [['Cells', cells], ['Stored frames', frames]]) {
     assert.match(await field(label).evaluate(node => node.parentElement.innerText),
@@ -203,14 +204,27 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   await capture('run-failed', page.getByTestId('run-results'))
 
   const nav = page.getByRole('navigation', { name: 'Studio navigation' })
+  const discard = page.getByRole('dialog', { name: 'Discard unsaved changes?', exact: true })
+  const keepEditing = discard.getByRole('button', { name: 'Keep editing', exact: true })
+  const discardChanges = discard.getByRole('button', { name: 'Discard changes', exact: true })
+  const focused = page.locator(':focus')
   async function leaveDraft(link) {
-    let message
-    page.once('dialog', async dialog => {
-      message = dialog.message()
-      await dialog.accept()
-    })
-    await nav.getByRole('link', { name: link, exact: true }).click()
-    assert.match(message, /discard unsaved changes/i)
+    const trigger = nav.getByRole('link', { name: link, exact: true })
+    const destination = await trigger.getAttribute('href')
+    const source = page.url()
+    await trigger.click()
+    await keepEditing.and(focused).waitFor()
+    if (link === 'Studies') await capture('discard-draft', discard)
+    await page.keyboard.press('Enter')
+    await discard.waitFor({ state: 'hidden' })
+    await trigger.and(focused).waitFor()
+    assert.equal(page.url(), source)
+    await page.getByText('Unsaved changes', { exact: true }).waitFor()
+    await page.getByTestId('run-results').waitFor()
+    await trigger.click()
+    assert.equal(page.url(), source)
+    await discardChanges.click()
+    await page.waitForURL(new URL(destination, source).href)
   }
   await leaveDraft('Studies')
   const lakePath = prefix + '/examples/lake-at-rest'
@@ -218,6 +232,22 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   lake.conditions.duration_s = 1000000
   lake.outputs.every_steps = lake.conditions.duration_s
   await page.locator('a[href="#/example/lake-at-rest"]').click()
+  await button('Prepare study').click()
+  const draftName = 'Lake at rest draft for discard check'
+  const draftHeading = page.getByRole('heading', { name: draftName, exact: true })
+  const back = button('Back to original')
+  await setSettings({ name: draftName })
+  await draftHeading.waitFor()
+  await back.click()
+  await keepEditing.and(focused).waitFor()
+  await page.keyboard.press('Escape')
+  await discard.waitFor({ state: 'hidden' })
+  await back.and(focused).waitFor()
+  await draftHeading.waitFor()
+  await back.click()
+  await discardChanges.click()
+  await draftHeading.waitFor({ state: 'hidden' })
+  await page.getByRole('heading', { name: lake.name, exact: true }).waitFor()
   await button('Prepare study').click()
   await setSettings({ duration: lake.conditions.duration_s, period: lake.outputs.every_steps })
   const budget = await prepareLaunch(ctx, lake)
@@ -230,6 +260,12 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   await capture('run-unconverged', page.getByTestId('run-results'))
 
   await leaveDraft('Run history')
+  await page.getByRole('link', { name: cappedArchive.id, exact: true }).click()
+  const notice = page.getByTestId('reading-quality')
+  await notice.filter({ hasText: 'solver reached its step limit' }).waitFor()
+  assert.match(await notice.innerText(), /100[ ,]?000 steps/)
+  await capture('run-step-limit')
+  await page.getByRole('link', { name: 'Local run history', exact: true }).click()
   const cancelledLink = page.getByRole('link', { name: cancelledArchive.id, exact: true })
   await cancelledLink.waitFor()
   await page.getByRole('row').filter({ has: cancelledLink }).getByText('Partial results', { exact: true }).waitFor()
@@ -238,16 +274,23 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   await capture('run-history')
   await completedLink.click()
   await page.getByRole('slider', { name: 'Saved time' }).waitFor()
-  const declaration = page.getByRole('region', { name: 'Riverbed declaration' })
+  const declaration = page.getByRole('region', { name: 'Riverbed declaration', exact: true })
+  const metadata = completeArchive.manifest.terrain_metadata
+  await declaration.getByRole('heading', { name: 'Bed elevation source', exact: true }).waitFor()
   await declaration.getByText('Assumed bed', { exact: true }).waitFor()
-  await declaration.getByText(study.domain.terrain_metadata.bed.description, { exact: true }).waitFor()
+  await declaration.getByText(metadata.bed.description, { exact: true }).waitFor()
   await capture('run-results')
-  await button('Terrain & grid').click()
-  const original = study.domain.terrain_metadata.provenance[0]
-  await declaration.getByText(original.source, { exact: true }).waitFor()
-  await declaration.getByText('Source evidence', { exact: true }).click()
-  await declaration.getByText(original.input_sha256, { exact: true }).first().waitFor()
-  await declaration.getByText(/Clipped to the requested extent/).waitFor()
+  const terrain = button('Terrain & bed')
+  await terrain.click()
+  assert.equal(await terrain.getAttribute('aria-current'), 'true')
+  const sources = declaration.getByRole('region', { name: 'Source provenance', exact: true })
+  const original = metadata.provenance[0]
+  await sources.getByText(original.source, { exact: true }).waitFor()
+  await sources.getByText('Source evidence', { exact: true }).click()
+  const inputDigest = sources.getByText('Input SHA-256', { exact: true }).locator('xpath=following-sibling::dd[1]')
+  await inputDigest.waitFor()
+  assert.equal(await inputDigest.innerText(), original.input_sha256)
+  await sources.getByText(/Clipped to the requested extent/).waitFor()
   await capture('run-provenance')
 
   return {

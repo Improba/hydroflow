@@ -9,6 +9,7 @@ The server accepts connections from this computer only. Stop it with Ctrl+C.
 
 ## Open or create a study
 
+For a first calculation, [start with the bridge](getting-started.md).
 For the bridge and the Reyran, follow the [local exercise guide](examples/local-studies.md).
 
 - Open **Fictional dam-break wave** to see a synthetic valley and the initial water release.
@@ -20,7 +21,9 @@ For the bridge and the Reyran, follow the [local exercise guide](examples/local-
 - **New study** saves a named copy of one of the examples in the local store.
   Reopen it from **Saved studies**. **Open study file** imports a valid
   [study JSON file](../contracts/README.md) into that store.
-- Check **Terrain & grid**, **Flow conditions** and **Output fields** in the study tree.
+- Check **Terrain & bed**, **Flow conditions** and **Output fields** in the study tree.
+  **Bed elevation source** in Properties shows the study's bed declaration when
+  one is recorded. **Terrain & bed** also shows any recorded raster sources.
   **Overview** links to the model sheet, limits, validation matrix and report.
   Opening a study leaves it unchanged. Choose **Prepare study** on a hydraulic
   study to edit a working copy or use the [CLI](cli.md).
@@ -32,12 +35,14 @@ any data. Use the map to check the location of each change. Each side panel
 explains its starting values. Apply or discard pending edits before moving on.
 The original file remains available.
 
-1. In **Terrain & bed**, keep the example terrain or select a
-   [local elevation file](../contracts/terrain.md). Check the coordinate system,
-   vertical reference, gaps, licence, source and recorded transformations.
-   A bed assumption explains how the elevations are being used. For surveyed
-   depths, supply a grid that already contains the surveyed bed elevations.
-   A declaration alone cannot change the elevations.
+1. In **Terrain & bed**, decide whether to keep the current elevations.
+   To keep them, use **Declare bed** or **Edit bed declaration** to describe
+   how the grid represents the riverbed. Save or discard these edits before
+   switching to another grid. To use a survey file, open **Replace terrain**
+   and choose **Import local terrain**. Select a [local elevation file](../contracts/terrain.md)
+   that already contains the surveyed bed elevations. Enter the producer’s
+   edition date as `YYYY-MM-DD`. Check the coordinate system, vertical
+   reference, gaps, licence, source and recorded transformations.
 2. **Use verified cache** reads the registered Reyran terrain from the local
    server. Only **Download missing IGN tiles** authorises a request to IGN.
    The server requests registered tiles and clips the selection locally.
@@ -57,7 +62,8 @@ The original file remains available.
    exposes the full study document. **Apply settings** updates the working copy.
 6. **Save as new study** writes a local snapshot. **Saved locally** opens that
    snapshot. Save again after changing inputs. Leave the workspace only after
-   saving any changes you want to keep.
+   saving any changes you want to keep. In the discard dialog, press Escape
+   or choose **Keep editing** to return to the draft.
 7. In **Check & run**, choose **Validate and estimate**. Check the bed,
    model limits and [resource estimates](../contracts/study-estimate.md).
    Runtime and memory can fall outside these ranges. A successful input check
@@ -179,15 +185,22 @@ changes, validate the inputs and launch it. The original remains available.
    and the copy as B. Check their status, then choose **Compare runs**.
 2. Check the differing assumptions first. Expand a changed array to inspect
    all edited entries. The summary shows a selection when many values differ.
-3. Move the shared timeline. A positive signed value means B exceeds A.
-   The difference map and plot use the same saved time. The difference
-   **between saved peaks** subtracts A's maximum from B's maximum. The two
-   maxima may occur at different times. This value can differ from every
-   point on the instantaneous difference plot.
-4. Check the warnings beside each reading. All-grid statistics include
+3. Check the study name beside each probe reading. The displayed
+   difference always subtracts **Run A from Run B**. With the copy in B,
+   a positive depth difference means the copy is deeper. Swapping the
+   runs reverses the sign. Check the names above the signed values before
+   reporting a change.
+4. Move the shared timeline. The difference map and plot use the same
+   saved time. The difference **between saved peaks** subtracts A's maximum
+   from B's maximum. The two maxima may occur at different times. This value
+   can differ from every point on the instantaneous difference plot.
+5. Check the warnings beside each reading. All-grid statistics include
    excluded cells. They cannot establish that a local difference is usable.
    Resolve missing or uncertain masks before drawing a conclusion at a probe.
-   On narrow screens, scroll the statistics table to read all columns.
+   On narrow screens, scroll the **Numerical summary** horizontally to
+   bring each column into view. Its quantity and unit stay on the left.
+   With a keyboard, tab to the table and use the left and right arrows.
+   Read the entire number, including any sign and exponent.
 
 ## Export a run
 

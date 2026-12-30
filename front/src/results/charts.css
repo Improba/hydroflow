@@ -21,8 +21,10 @@
 .chart-slider input { flex: 1 1 0; min-width: 0; min-height: 25px; margin: 0 5px; accent-color: #087564; }
 .chart-selected, .chart-preview { padding: 7px 9px; border: 1px solid #d5e5e0; border-radius: 6px; background: #f3f9f6; }
 .chart-preview { border: 1px dashed #b6cbd0; background: var(--subtle); }
+.chart-diagnostic { border-color: #b47736; background: #fff6e5; }
 .chart-reading-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; color: #244b4d; font-size: .78rem; }
 .chart-status { padding: 1px 5px; border-radius: 4px; color: #465e68; background: #e4edef; font-size: .72rem; }
+.chart-status.diagnostic { color: #724916; background: #f7e4c4; font-weight: 650; }
 .chart-status.thin_film { color: #714618; background: #faecd7; }
 .chart-status.missing { color: #8d3650; background: #f9e8ed; }
 .chart-readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 4px 9px; margin-top: 4px; }

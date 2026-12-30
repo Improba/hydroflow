@@ -1,29 +1,25 @@
-# Studio runner dry run
+# Studio public assessment in progress
 
-Local execution with the [usage runner](../usage/runner.md).
+The [fourth assessment](gates/d2/usage/round-four.md) failed on
+interpretation, input recovery and the response channel. All outcomes
+remain recorded. The [software checks](logiciel.md) now cover the
+displayed subtraction order, readable units, terrain provenance and
+recovery guidance. They cannot establish that a tester can use them.
 
-- Revision `d28d8d9bcc454e8ef62325825aba79928661b7ec`, clean tracked checkout. Browser Chrome 159.0.8154.107.
-- Local compressed trace SHA-256 `27f7f200fd178e85c2b0f482583a3ea1a0e5d0290aae0aa4b5a19099036386ed`.
+On 30 December 2026 the owner requested a fresh series based on
+[instructions](../usage/runner.md#isolated-screenshot-decisions).
+The public sessions use revision `d698b25307b091c7df45f728f83280fa08fe491c`
+with the same application as the software run on `9785ebd`.
+The only changes between these commits concern the testing method.
 
-The scripted browser control uses the D0 run list and a synthetic scoring fixture.
-The second route hides the example after successful preparation.
-Both attempts submit the expected answers. Neither supplies the required hydraulic archives.
-The removed example fails independently of any submitted answer or claimed result.
-A passing dry run requires both observations and two failed missions.
-There were no blind testers or scored Studio missions.
+Schedule both existing public batches once each. Keep the panel, missions,
+budgets, required application evidence and scores unchanged. Show the
+tester only the assigned task, current screen, available chooser labels,
+generic response instructions and that attempt's own previous answers.
+Report every attempt with observed tool events as possibly assisted,
+including unresolved requests. Count unflagged successes separately.
+An event alone cannot establish what the tester learned. The procedure
+cannot guarantee technical isolation or establish human usability.
 
-| Control | Example visible | Route witnessed | Mission success |
-|---|---|---|---|
-| example-present | True | True | False |
-| example-removed | False | True | False |
-
-**Dry-run checks passed.**
-
-| Attempt | Status | Actions | Seconds | Difficulty flag | Console errors | Success |
-|---|---|---|---|---|---|---|
-| example-present | submitted | 1 | 1.551 | False | 0 | False |
-| example-removed | submitted | 1 | 1.528 | False | 0 | False |
-
-The private trace contains the detailed metrics and immediate observations.
-
-The intact screen lacks the hydraulic run pair. The broken route fails the example availability check.
+The gate remains open pending results and independent review. This public
+assessment does not include any reserved tasks or use a gate retry.

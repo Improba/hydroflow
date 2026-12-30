@@ -49,3 +49,31 @@ Reproduce with `scripts/validate.sh logiciel` after the prerequisites in
 [Testing](../../../../../docs/testing.md). The [comparison journey](../../../../../scripts/software/studio/compare-check.mjs)
 writes `comparison.json` in the Studio evidence directory. Timing, IDs and
 image hashes depend on the session. Scored usability remains a separate test.
+
+## Keeping the quantity beside the number
+
+Two fresh visual reviewers, GPT-6.1 Terra and GPT-6.2 Sol, examined
+the corrected terrain and comparison screens. The first captures cut
+off some terrain replacement consequences and numerical columns.
+Additional scroll positions showed the three reset warnings and all
+actions above the fixed footer at 1440 × 960. The narrow table could
+reach every column, but both reviewers found that the quantity and unit
+disappeared while reading the signed mean. The number itself wrapped.
+
+The [before](summary-before.png) and [after](summary-after.png) captures
+show the same position at 320 px with native scrollbars. On the corrected
+screen, scroll horizontally until the full heading and its value are in
+view. A neighbouring column can still appear partially at the edge.
+The quantity stays pinned. Decimal and exponential numbers stay on one
+line. The browser comparison uses the unrounded CLI strings.
+
+The [integrated replay](../../../logiciel.md) on `4bca71d` ran in Chrome
+159 with both run orders. The [layout check](../../../../../scripts/software/studio/compare-layout.mjs)
+uses the reversed order. It checked the text and visible bounds of all
+three quantities, paired counts, maximum and mean absolute differences,
+and signed means at 1440, 390 and 320 px. Tab reached the table and
+right-arrow scrolling exposed the last column without moving the page.
+Focused replays with both default and visible scrollbars passed.
+These desktop viewport checks leave touch devices, other browsers,
+unseen data ranges and first-time interpretation open. They do not
+replace the [usability assessment](../../../usage.md).

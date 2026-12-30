@@ -50,8 +50,12 @@ test('exclusion hatching remains within flagged cells with gaps for the underlyi
     for (let x = 0; x < width; x++) {
       const alpha = pixels[(y * width + x) * 4 + 3]
       if (x < width * 2 / 3 || y >= height / 2) assert.equal(alpha, 0)
-      else if (alpha) hatch++
-      else gaps++
+      else {
+        const border = x === width * 2 / 3 || y === 0 || x === width - 1 || y === height / 2 - 1
+        if (border) assert.ok(alpha !== undefined && alpha > 0, 'Outline must survive a marker covering the cell centre')
+        if (alpha) hatch++
+        else gaps++
+      }
     }
   }
   assert.ok(hatch > 0 && gaps > hatch)

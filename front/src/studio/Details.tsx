@@ -18,7 +18,7 @@ export type DetailSection = 'overview' | 'terrain' | 'conditions' | 'outputs' | 
 
 export const detailSections: { id: DetailSection; label: string; icon: 'file' | 'map' | 'sliders' | 'layers' | 'signal' }[] = [
   { id: 'overview', label: 'Overview', icon: 'file' },
-  { id: 'terrain', label: 'Terrain & grid', icon: 'map' },
+  { id: 'terrain', label: 'Terrain & bed', icon: 'map' },
   { id: 'conditions', label: 'Flow conditions', icon: 'sliders' },
   { id: 'outputs', label: 'Output fields', icon: 'layers' },
   { id: 'diagnostics', label: 'Diagnostics', icon: 'signal' },
@@ -124,7 +124,13 @@ export function DetailPanel({ study, manifest, section }: { study: Study; manife
       <ReyranAssumptions study={study} />
       {metadata && (!reyran || section === 'terrain') && <section className="details-block terrain-editor"
         aria-label={reyran ? 'Terrain provenance' : 'Riverbed declaration'}>
-        {!reyran && <><h3>{bedName(metadata.bed)}</h3><p className="panel-note">{bedText(metadata.bed)}</p></>}
+        {!reyran && <>
+          <h3>Bed elevation source</h3>
+          <div className="panel-note">
+            <strong>{bedName(metadata.bed)}</strong>
+            <p>{bedText(metadata.bed)}</p>
+          </div>
+        </>}
         {section === 'terrain' && <Provenance entries={metadata.provenance ?? []} artefact={metadata.artefact_sha256} />}
       </section>}
       <section className="details-block" aria-label={detailSections.find(item => item.id === section)?.label}>

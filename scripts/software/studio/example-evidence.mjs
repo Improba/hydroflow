@@ -118,8 +118,25 @@ async function openCopy({ page, capture }, expected, originalName) {
 
 async function inspectAssumptions({ page, capture }, expected, label) {
   const tree = page.getByRole('complementary', { name: 'Study tree' })
-  const bed = page.getByRole('region', { name: 'Riverbed declaration' })
+  const bed = page.getByRole('region', { name: 'Riverbed declaration', exact: true })
+  const sourceHeading = bed.getByRole('heading', { name: 'Bed elevation source', exact: true })
+  await sourceHeading.waitFor()
+  const visible = await sourceHeading.evaluate(element => new Promise(resolve => {
+    const observer = new IntersectionObserver(([entry]) => {
+      observer.disconnect()
+      resolve(entry.intersectionRatio === 1)
+    })
+    observer.observe(element)
+  }))
+  assert.ok(visible, 'The bed source heading is visible on opening the study')
+  await bed.getByText('Assumed bed', { exact: true }).waitFor()
   await bed.getByText(expected.domain.terrain_metadata.bed.description, { exact: true }).waitFor()
+  const terrain = button(tree, 'Terrain & bed')
+  await terrain.click()
+  assert.equal(await terrain.getAttribute('aria-current'), 'true')
+  if (bridge) {
+    await bed.getByText('No raster provenance is recorded for this study.', { exact: true }).waitFor()
+  }
   await button(tree, 'Flow conditions').click()
   const conditions = page.getByRole('region', { name: 'Flow conditions', exact: true })
   const boundaries = conditions.getByRole('list', { name: 'Boundary conditions', exact: true })
@@ -267,7 +284,7 @@ async function inspectQuality({ page, capture }, archive, label) {
   }
   for (const warning of manifest.warnings) assert.ok(report.displayed.includes(warning))
   if (label === 'original') {
-    await button(tree, 'Terrain & grid').click()
+    await button(tree, 'Terrain & bed').click()
     const sources = page.getByRole('region', { name: 'Source provenance', exact: true })
     const provenance = manifest.terrain_metadata?.provenance
     if (provenance?.length) {

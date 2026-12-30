@@ -4,6 +4,10 @@ import { mapApplicability } from '../map/exclusions.ts'
 import type { DraftMap } from '../prepare/Preparation.tsx'
 import { qualityLabels } from '../prepare/run-api.ts'
 import { useObservations } from '../results/observations.ts'
+import type { Observations } from '../results/observations.ts'
+import type { Peak } from '../results/types.ts'
+import { savedDepthText } from '../results/peak-depth.ts'
+import { EvidenceViewer } from './Evidence.tsx'
 import { Readings } from '../results/Readings.tsx'
 import { depthStates, extentValues, loadPeak, peakCellStates, speedValues } from '../results/fields.ts'
 import { modelLabels } from '../runs.ts'
@@ -13,7 +17,7 @@ import type { DetailSection } from './Details.tsx'
 import { openExample } from './example-studies.ts'
 import { Icon } from './Icon.tsx'
 import { ApiError, archive, example, frame, manifest, savedStudy } from './api.ts'
-import type { Archive, FieldName, Manifest, Study } from './api.ts'
+import type { Archive, EvidenceDocument, FieldName, Manifest, Study } from './api.ts'
 import { fieldLabels, mapGrid, northFirst, number, range, terrainValues } from './grid.ts'
 import { RunStatus } from './RunHistory.tsx'
 import { RunExports } from './RunExports.tsx'
@@ -48,10 +52,20 @@ function StudyTree({ name, section, choose }: { name: string; section: DetailSec
 
 function RunNotice({ archive: record }: { archive: Archive }) {
   const { manifest: run, frame_count: frames } = record
+  const [active, setActive] = useState<EvidenceDocument | null>(null)
   return <div className="reading-quality" data-testid="reading-quality" data-quality={record.quality} role="status">
-    <strong>{qualityLabels[record.quality]}</strong>
+    <strong>{record.quality === 'complete' ? 'Run completed' : qualityLabels[record.quality]}</strong>
     <span>{frames ? `${number(frames)} saved frames · 0 to ${number((frames - 1) * record.period_s)} s` : 'No saved field frames'}</span>
+    {record.quality === 'unconverged' && run.diagnostics && <span>
+      The solver reached its step limit after {number(run.diagnostics.step_count)} steps.
+      Do not use these results as a completed calculation.
+    </span>}
     {record.quality !== 'complete' && <span>Incomplete record · Check diagnostics before interpretation.</span>}
+    {record.study.model === 'swe_2d' && <span className="run-research">
+      Research model · Flood prediction outside validated scope.
+      <button type="button" onClick={() => setActive('limits')}>Model evidence and limits</button>
+    </span>}
+    {active && <EvidenceViewer active={active} close={() => setActive(null)} open={setActive} />}
     {run.warnings.length > 0 && <span>{run.warnings.length} {run.warnings.length === 1 ? 'warning' : 'warnings'} in the run diagnostics.</span>}
   </div>
 }
@@ -63,11 +77,43 @@ function Breadcrumb({ kind }: { kind: Source['kind'] }) {
   </nav>
 }
 
-function CellReading({ selected, quantity, field, terrain, unit, ready, state, excluded }: {
+type CellDepthPeak = { peak: NonNullable<Peak>; unit: string; allDry: boolean } | { message: string }
+
+function savedCellDepthPeak(record: Archive, row: number, column: number,
+  series: Observations['series']): CellDepthPeak {
+  const { grid } = record.study.domain
+  const storedRow = grid.row_order === 'north_to_south' ? row : grid.rows - row - 1
+  if (!series || series.data.kind !== 'point' || series.source.run_id !== record.manifest.run_id ||
+      series.data.cell?.row !== storedRow || series.data.cell.column !== column) {
+    return { message: 'Unavailable for this cell' }
+  }
+  const { source, data } = series
+  if (data.applicability.status === 'excluded') return { message: 'Withheld for excluded location' }
+  if (data.applicability.status !== 'outside_mask') return { message: 'Location unverified' }
+  const { frame_count: count, period_s: period } = record
+  if (source.quality !== 'complete' || source.stored_frames !== count || source.scheduled_frames !== count ||
+      source.period_s !== period || source.interval?.first_elapsed_s !== 0 ||
+      source.interval.last_elapsed_s !== (count - 1) * period || data.samples.length !== count ||
+      data.samples.some((sample, index) => sample.frame_index !== index || sample.elapsed_s !== index * period ||
+        sample.depth_m === null || !Number.isFinite(sample.depth_m) || sample.depth_m < 0 || sample.wetness === 'missing')) {
+    return { message: 'Incomplete saved depth coverage' }
+  }
+  const peak = data.peaks.depth
+  const sample = peak && data.samples[peak.frame_index]
+  if (!peak || !sample || sample.depth_m !== peak.value || sample.elapsed_s !== peak.elapsed_s) {
+    return { message: 'Unavailable for this cell' }
+  }
+  return { peak, unit: data.units.depth, allDry: data.samples.every(sample => sample.wetness !== 'wet') }
+}
+
+function CellReading({ selected, quantity, field, terrain, unit, ready, state, excluded, peakLimit, recordedDepth }: {
+  peakLimit: string
+  recordedDepth?: { elapsed: number; peak: CellDepthPeak }
   state?: number | undefined
   excluded: boolean
   selected: MapCell | null; quantity: Quantity; field: Float64Array | null; terrain: Float64Array; unit: string; ready: boolean
 }) {
+  const savedPeak = recordedDepth?.peak
   const value = selected ? (quantity === 'terrain' ? terrain[selected.index] : field?.[selected.index]) : undefined
   const valid = value !== undefined && Number.isFinite(value)
   const reading = !valid ? 'Missing' : quantity === 'extent' ? value ? 'Wet' : 'Dry'
@@ -77,9 +123,26 @@ function CellReading({ selected, quantity, field, terrain, unit, ready, state, e
     {selected ? <>
       <strong>Cell {selected.column + 1}, {selected.row + 1}</strong>
       <span className="cell-coordinate">E {number(selected.x)} m · N {number(selected.y)} m</span>
-      <span className="cell-value">{ready ? reading : 'Loading frame…'}</span>
-      {excluded && <span className="cell-excluded">In registered exclusion</span>}
-      {state === peakCellStates.dry && <span>All saved samples dry</span>}
+      {recordedDepth && savedPeak ? <div className="cell-depth-readings">
+        <div className="cell-depth-reading" data-testid="cell-frame-depth">
+          <strong>Frame water depth at {number(recordedDepth.elapsed)} s</strong>
+          <span className="cell-value">{ready ? reading : 'Loading frame…'}</span>
+          {ready && valid && state === peakCellStates.dry && <span>{value === 0 ? 'Dry' : 'Thin film'}</span>}
+        </div>
+        <div className="cell-depth-reading" data-testid="cell-saved-peak-depth">
+          <strong>Saved peak water depth</strong>
+          {'message' in savedPeak ? <span>{savedPeak.message}</span> : <>
+            <span className="cell-peak-value" data-value={savedPeak.peak.value} data-elapsed={savedPeak.peak.elapsed_s}>
+              {savedDepthText(savedPeak.peak, savedPeak.unit, 'rounded')}
+            </span>
+            {savedPeak.allDry && <span>All saved samples dry</span>}
+          </>}
+        </div>
+      </div> : ready && valid && peakLimit ? <span className="cell-peak-limit" data-testid="cell-peak-limit">
+        <strong>Diagnostic only</strong> · <span className="cell-value">{reading}</span> · {peakLimit}. Do not compare.
+      </span> : <span className="cell-value">{ready ? reading : 'Loading frame…'}</span>}
+      {excluded && !(peakLimit && valid && ready) && <span className="cell-excluded">In registered exclusion</span>}
+      {!recordedDepth && state === peakCellStates.dry && <span>All saved samples dry</span>}
       {state === peakCellStates.unknown && <span>Wetness unknown</span>}
     </> : <span>Select a cell in the map to inspect its value.</span>}
   </section>
@@ -149,6 +212,24 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
     : quantity === 'speed' || quantity === 'peak_speed' ? 'speed'
     : quantity === 'initial' || quantity === 'depth' || quantity === 'peak_depth' ? 'depth' : 'velocity'
 
+  const excluded = !!(selected && applicability?.kind === 'registered' && applicability.excluded?.[selected.index])
+  const peakLimit = peak && meta ? [
+    excluded ? 'Excluded cell' : applicability?.kind !== 'registered' ? 'Unverified location' : '',
+    record?.quality !== 'complete' || meta.quality !== 'complete' || meta.sampled_frame_count !== meta.expected_frame_count
+      ? 'Incomplete record' : '',
+  ].filter(Boolean).join(' · ') : ''
+  const selectedRow = selected?.row
+  const selectedColumn = selected?.column
+  const pointTarget = obs.target?.target === 'point' || obs.target?.target === 'probe'
+  const cellDepthPeak = useMemo((): CellDepthPeak | undefined => {
+    if (!record || !obs.enabled || quantity !== 'depth' || selectedRow === undefined || selectedColumn === undefined) return
+    if (record.quality !== 'complete') return { message: 'Unavailable for an incomplete run' }
+    if (excluded) return { message: 'Withheld for excluded cell' }
+    if (applicability?.kind !== 'registered') return { message: 'Exclusion mask unverified' }
+    if (pointTarget && obs.resource.kind === 'loading') return { message: 'Reading saved depth…' }
+    return savedCellDepthPeak(record, selectedRow, selectedColumn, obs.series)
+  }, [record, obs.enabled, quantity, selectedRow, selectedColumn, excluded, applicability, pointTarget, obs.resource.kind, obs.series])
+
   return <div className="map-workspace">
     <div className="map-toolbar">
       <h2><Icon name="map" /> <span>Map</span></h2>
@@ -174,7 +255,9 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
     </div>
     {record && <RunNotice archive={record} />}
     {meta && <div role="status" className="run-notice" data-testid="peak-interval">
-      {meta.sampled_frame_count ? `Sampled every ${meta.period_s} s · ${meta.first_elapsed_s} to ${meta.last_elapsed_s} s. Maximum over saved frames. Timeline controls plots only.`
+      {meta.sampled_frame_count === 1 && meta.first_elapsed_s === 0
+        ? `Only the initial frame was saved · 0 to 0 s. Scheduled every ${meta.period_s} s. No later maximum is available.`
+        : meta.sampled_frame_count ? `Sampled every ${meta.period_s} s · ${meta.first_elapsed_s} to ${meta.last_elapsed_s} s. Maximum over saved frames. Timeline controls plots only.`
         : 'No saved samples for this quantity. All map values are missing.'}
     </div>}
     {unknownWetness && <div className="run-notice" role="status">
@@ -201,8 +284,8 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
       <span title="Horizontal coordinate reference system">{grid.crs}</span>
     </div>
     <CellReading selected={selected} terrain={terrain} quantity={quantity} field={field} unit={unit} ready={readingReady}
-      excluded={!!(selected && applicability?.kind === 'registered' && applicability.excluded?.[selected.index])}
-      state={peak && selected ? states?.[selected.index] : undefined} />
+      excluded={excluded} peakLimit={peakLimit} recordedDepth={cellDepthPeak && { elapsed: index * period, peak: cellDepthPeak }}
+      state={(peak || cellDepthPeak) && selected ? states?.[selected.index] : undefined} />
     <Timeline index={index} choose={setIndex} count={count} period={period} ready={resource.kind === 'ready'} archived={archived} />
     {record && obs.enabled && <Readings obs={obs} archive={record} index={index} choose={setIndex} />}
     {elevationRange && <div className="grid-status"><Icon name="grid" /> {grid.columns} × {grid.rows} cells

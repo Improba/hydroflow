@@ -3,10 +3,11 @@ import { spawnSync } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
-  archivedField, button, cli, copyAndRun, makeComparisonFixtures, openComparison, probes, selectRuns,
+  archivedField, button, cli, copyAndRun, makeComparisonFixtures, openComparison, postResponse, probes, selectRuns,
 } from './compare-fixtures.mjs'
 import { inspectComparisonPeak } from './example-readings.mjs'
 import { checkExports } from './compare-exports.mjs'
+import { checkSummaryLayouts } from './compare-layout.mjs'
 import { checkAdditionalStates } from './compare-states.mjs'
 import { checkSharedFrames, clickMapCell, mapPane, probePanel, probePicker, timeline } from './compare-maps.mjs'
 import { sha } from './read-export.mjs'
@@ -162,6 +163,38 @@ async function withheldPlot(page) {
 
 const clearProbe = { status: 'outside_mask', wording: /Outside exclusion mask/ }
 
+async function checkSignedPeakDifference(page, probe, runs, peaks) {
+  const [nameA, nameB] = runs.map(run => run.study.name)
+  assert.notEqual(nameA, nameB, 'The fixture study names must distinguish the two sides')
+  await probePicker(page).selectOption(probe)
+
+  const output = peakDifference(page)
+  await output.waitFor()
+  const delta = peaks[1].value - peaks[0].value
+  const sign = delta > 0 ? '+' : ''
+  const shown = await output.innerText()
+  assert.equal(shown, `${sign}${new Intl.NumberFormat('en-GB', { maximumSignificantDigits: 9 }).format(delta)} m`)
+  assert.equal(await output.getAttribute('aria-label'), `Saved peak depth difference, B minus A: ${sign}${delta} m`)
+  assert.equal(await output.getAttribute('data-value'), String(delta))
+  const depthPeak = page.locator('.comparison-peak-delta').filter({ has: output })
+  await depthPeak.getByText(delta < 0 ? 'Lower in B' : 'Higher in B', { exact: true }).waitFor()
+
+  const sideLabels = []
+  for (const [side, name] of [['A', nameA], ['B', nameB]]) {
+    const reading = probePanel(page).locator(`.comparison-probe-reading[data-side="${side.toLowerCase()}"]`)
+    const heading = reading.locator(':scope > strong')
+    assert.ok(await heading.isVisible(), `Run ${side} needs a visible study label`)
+    const label = await heading.innerText()
+    assert.equal(label, `Run ${side} · ${name}`)
+    sideLabels.push(label)
+  }
+  const caption = diffPlot(page).locator('.comparison-probe-order')
+  assert.ok(await caption.isVisible(), 'The named subtraction order must be visible')
+  const subtraction = await caption.innerText()
+  assert.equal(subtraction, `The signed difference is Run B (${nameB}) minus Run A (${nameA}).`)
+  return { delta, shown, sideLabels, subtraction }
+}
+
 async function checkPeakDifference(page, left, right, capture) {
   const { id, row, column } = probes.negative
   const cell = row * left.study.domain.grid.columns + column
@@ -178,15 +211,7 @@ async function checkPeakDifference(page, left, right, capture) {
   assert.notEqual(peaks[0].elapsed, peaks[1].elapsed)
   assert.ok(delta < 0 && !simultaneous.includes(delta))
 
-  await probePicker(page).selectOption(id)
-  const output = peakDifference(page)
-  await output.waitFor()
-  const shown = await output.innerText()
-  assert.equal(shown, `${new Intl.NumberFormat('en-GB', { maximumSignificantDigits: 9 }).format(delta)} m`)
-  assert.equal(await output.getAttribute('aria-label'), `Saved peak depth difference, B minus A: ${delta} m`)
-  assert.equal(await output.getAttribute('data-value'), String(delta))
-  const depthPeak = page.locator('.comparison-peak-delta').filter({ has: output })
-  await depthPeak.getByText('Lower in B', { exact: true }).waitFor()
+  const signed = await checkSignedPeakDifference(page, id, runs, peaks)
   for (const [i, side] of ['a', 'b'].entries()) {
     const reading = page.locator(`[data-side="${side}"]`)
     const { value, elapsed } = peaks[i]
@@ -194,11 +219,11 @@ async function checkPeakDifference(page, left, right, capture) {
   }
   await timeline(page).press('End')
   await diffPlot(page).locator(`.chart-selected[data-frame="${left.frame_count - 1}"]`).waitFor()
-  assert.equal(await output.innerText(), shown)
+  assert.equal(await peakDifference(page).innerText(), signed.shown)
   await capture('saved-peak-difference')
   await timeline(page).press('Home')
   return {
-    probe: id, samples, peaks, delta, simultaneous, shown,
+    probe: id, samples, peaks, simultaneous, ...signed,
     frameSha256: series.map(frames => frames.map(({ sha256 }) => sha256)),
   }
 }
@@ -276,6 +301,52 @@ function describe(fixture) {
   }
 }
 
+async function compareRecentRuns(page, left, right, capture) {
+  const recent = page.getByRole('list', { name: 'Recent saved runs', exact: true })
+  const row = run => recent.locator(`[data-run-id="${run.id}"]`)
+  const useA = button(row(left), 'Use as A')
+  const useB = button(row(right), 'Use as B')
+  const compare = button(page, 'Compare runs')
+  const picker = side => page.getByLabel(`Run ${side}`, { exact: true })
+  await row(left).getByText(left.study.name, { exact: true }).waitFor()
+  await row(right).getByText(right.study.name, { exact: true }).waitFor()
+  await row(left).getByText(left.id, { exact: true }).waitFor()
+  await row(right).getByText('Completed', { exact: true }).waitFor()
+  assert.ok(await recent.getByRole('listitem').count() <= 4)
+  assert.ok(await compare.isDisabled())
+  await capture('run-choice')
+
+  const viewport = page.viewportSize()
+  await page.setViewportSize({ width: 320, height: 844 })
+  try {
+    const buttons = await recent.getByRole('button').evaluateAll(elements => elements.map(element => {
+      const { left, right, height } = element.getBoundingClientRect()
+      return left >= 0 && right <= document.documentElement.clientWidth && height >= 44
+    }))
+    assert.ok(buttons.length && buttons.every(Boolean))
+    assert.ok(await recent.locator('code').evaluateAll(ids => ids.every(id => id.scrollWidth <= id.clientWidth)))
+  } finally {
+    await page.setViewportSize(viewport)
+  }
+
+  await useA.press('Enter')
+  assert.equal(await useA.getAttribute('aria-pressed'), 'true')
+  assert.ok(await button(row(left), 'Use as B').isDisabled())
+  assert.equal(await picker('A').inputValue(), left.id)
+  assert.ok(await compare.isDisabled())
+  await useB.click()
+  assert.equal(await useB.getAttribute('aria-pressed'), 'true')
+  assert.equal(await picker('B').inputValue(), right.id)
+  assert.equal(await summary(page).count(), 0)
+
+  const compared = postResponse(page, '/api/v1/compare')
+  await compare.click()
+  await recent.waitFor({ state: 'hidden' })
+  const response = await compared
+  assert.deepEqual(response.request().postDataJSON(), { left_run_id: left.id, right_run_id: right.id })
+  return response
+}
+
 export async function replayComparison(env) {
   const { browser, base, checkCatalogue, evidence, revision } = env
   const page = await browser.newPage({
@@ -314,9 +385,7 @@ export async function replayComparison(env) {
     proof.copy = { originalStudyId: fixtures.saved.id, originalFileSha256: sha(original), copiedId, variantId }
 
     await page.getByRole('link', { name: 'Compare', exact: true }).click()
-    await page.getByLabel('Run A', { exact: true }).waitFor()
-    await capture('run-choice')
-    const response = await openComparison(page, left, right)
+    const response = await compareRecentRuns(page, left, right, capture)
     for (const side of ['a', 'b']) {
       const completed = page.locator(`[data-testid="comparison-quality-${side}"][data-quality="complete"]`)
       await completed.getByText('Complete results', { exact: true }).waitFor()
@@ -327,6 +396,17 @@ export async function replayComparison(env) {
     proof.applicability = await applicability(page, [clearProbe, clearProbe])
     proof.peakDifference = await checkPeakDifference(page, left, right, capture)
     proof.exclusions = await checkExclusions(page, left, capture)
+
+    // Release B's run so it can be selected as A.
+    await page.getByLabel('Run B', { exact: true }).selectOption('')
+    const reversed = await openComparison(page, right, left)
+    assert.equal(reversed.status(), 200)
+    const { probe, peaks } = proof.peakDifference
+    proof.peakDifference.reversed = await checkSignedPeakDifference(page, probe, [right, left], [peaks[1], peaks[0]])
+    const reversedSummary = await checkAggregate(env, page, reversed, right, left)
+    proof.summaryLayouts = await checkSummaryLayouts(page, reversedSummary.cli)
+    // Release the original A run before the existing checks select it as A again.
+    await page.getByLabel('Run B', { exact: true }).selectOption('')
     proof.refusals = await checkRefusals(env, page, left, fixtures, capture)
     proof.coverage = {}
     await checkAdditionalStates(env, { page, guard, capture }, left, right, proof.coverage)

@@ -28,25 +28,30 @@ async function readPoint(runId: string, target: PointTarget | null, signal: Abor
   }
 }
 
-function ProbeReading({ side, result }: { side: string; result: ProbeResult }) {
-  if (result === null) return <p><strong>{side}</strong> · No probe with this name.</p>
-  if (result.status === 'rejected') return <p role="alert"><strong>{side}</strong> · {String(result.reason)}</p>
-  const { data, source } = result.value
-  const depth = data.peaks.depth
+function ProbeReading({ side, studyName, result }: { side: 'A' | 'B'; studyName: string; result: ProbeResult }) {
+  const reading = result?.status === 'fulfilled' ? result.value : null
+  const depth = reading?.data.peaks.depth
   return <div className="comparison-probe-reading" data-side={side.toLowerCase()}>
-    <strong>{side} · {qualityLabels[source.quality]}</strong>
-    <ApplicabilityNote decision={data.applicability} />
-    <dl>
-      <div><dt>Recorded peak depth</dt><dd>
-        <span data-testid="comparison-formatted-peak-depth">{depth
-          ? savedDepthText(depth, data.units.depth, 'rounded')
-          : <span data-testid="comparison-recorded-peak-depth">Unavailable</span>}</span>
-        {depth && <ExactDepth peak={depth} unit={data.units.depth} testId="comparison-recorded-peak-depth" />}
-      </dd></div>
-      <div><dt>Recorded peak speed</dt><dd data-testid="comparison-recorded-peak-speed">
-        {data.peaks.speed ? `${data.peaks.speed.value} ${data.units.velocity} at ${data.peaks.speed.elapsed_s} s` : 'Unavailable'}
-      </dd></div>
-    </dl>
+    <strong>Run {side} · {studyName}</strong>
+    {result === null && <p>No probe with this name.</p>}
+    {result?.status === 'rejected' && <p role="alert">{String(result.reason)}</p>}
+    {reading && <>
+      <p className="comparison-probe-quality">{qualityLabels[reading.source.quality]}</p>
+      <ApplicabilityNote decision={reading.data.applicability} />
+      <dl>
+        <div><dt>Recorded peak depth</dt><dd>
+          <span data-testid="comparison-formatted-peak-depth">{depth
+            ? savedDepthText(depth, reading.data.units.depth, 'rounded')
+            : <span data-testid="comparison-recorded-peak-depth">Unavailable</span>}</span>
+          {depth && <ExactDepth peak={depth} unit={reading.data.units.depth} testId="comparison-recorded-peak-depth" />}
+        </dd></div>
+        <div><dt>Recorded peak speed</dt><dd data-testid="comparison-recorded-peak-speed">
+          {reading.data.peaks.speed
+            ? `${reading.data.peaks.speed.value} ${reading.data.units.velocity} at ${reading.data.peaks.speed.elapsed_s} s`
+            : 'Unavailable'}
+        </dd></div>
+      </dl>
+    </>}
   </div>
 }
 
@@ -100,6 +105,7 @@ function ProbeResults({ records, runs, blocked, ready, time, index, choose }: {
   records: Pair<ProbeResult>; runs: ArchivePair; blocked: string; ready: boolean
   time: Time; index: number; choose: (index: number) => void
 }) {
+  const [runA, runB] = runs
   const a = records[0]?.status === 'fulfilled' ? records[0].value : null
   const b = records[1]?.status === 'fulfilled' ? records[1].value : null
   const { depth, speed, sameSchedule, reason: probeReason, order } = compareProbe(runs, a, b)
@@ -109,11 +115,14 @@ function ProbeResults({ records, runs, blocked, ready, time, index, choose }: {
     [ready, reason, a, b, time, quantity])
   return <>
     <div className="comparison-probe-grid">
-      <ProbeReading side="A" result={records[0]} />
-      <ProbeReading side="B" result={records[1]} />
+      <ProbeReading side="A" studyName={runA.study.name} result={records[0]} />
+      <ProbeReading side="B" studyName={runB.study.name} result={records[1]} />
     </div>
     <div className="comparison-probe-difference" data-testid="comparison-probe-difference">
       <h3>Probe difference · B − A</h3>
+      <p className="comparison-probe-order">
+        The signed difference is <strong>Run B ({runB.study.name})</strong> minus <strong>Run A ({runA.study.name})</strong>.
+      </p>
       {reason ? <p className="comparison-warning" role="status"><strong>Comparison withheld.</strong> {reason}</p>
         : !ready ? <p role="status">Checking comparison compatibility…</p>
           : data && a && b && <>

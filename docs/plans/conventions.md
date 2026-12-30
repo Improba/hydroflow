@@ -187,8 +187,10 @@ Use an independent agent with a fresh context and a different model. Supply the
 revision, task, allowed evidence and evaluation criteria without the author's
 conversation. Record the model, scope, reproduced checks, objections and
 disposition. A reviewer can request missing inputs or a correction. Technical
-reviewers may read the relevant sources and run isolated replays. The stricter
-blind reader and tester rules above still apply. Earlier provider availability
+reviewers may read the relevant sources and run isolated replays. The blind reader rules above still apply. On 30 December 2026 the owner
+chose [screen-only instructions](../../validation/usage/runner.md#isolated-screenshot-decisions)
+for Studio testers. These replace the technical isolation prerequisite for
+those testers. Keep the same missions, budgets, models and scoring. Earlier provider availability
 notes describe the original runs. No provider retry or repeat review is due
 solely because two models share a provider.
 

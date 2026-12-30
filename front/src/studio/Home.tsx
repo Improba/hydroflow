@@ -149,8 +149,7 @@ export function Home() {
 
       <section className="home-section" aria-labelledby="example-heading">
         <div className="section-heading">
-          <div><h2 id="example-heading">Example studies</h2><p>Explore the terrain and inputs for each example.</p></div>
-          <span className="text-chip"><Icon name="lock" /> Available offline</span>
+          <div><h2 id="example-heading">Example studies</h2><p>Open any bundled example offline.</p></div>
         </div>
         {exampleList.resource.kind === 'loading' && <Message title="Loading examples…" loading />}
         {exampleList.resource.kind === 'error' && <Message title="Could not load examples" error>
@@ -160,7 +159,9 @@ export function Home() {
         <article className="surface reyran-example" aria-labelledby="reyran-example-title">
           <div>
             <h3 id="reyran-example-title">Fictional Reyran gorge exercise</h3>
-            <p>A fictional release over present-day terrain. Open a prepared Reyran study JSON from your computer.</p>
+            <p>A fictional release over present-day terrain. To prepare it, follow <code>data/examples/reyran/README.md</code> in your
+              HydroFlow checkout. Preparation works offline once you have the six IGN terrain tiles.</p>
+            <p>When preparation is complete, open <code>baseline.json</code> from the output directory.</p>
           </div>
           <button type="button" className="button" disabled={importing} onClick={() => reyranPicker.current?.click()}>
             <Icon name="folder" /> Open prepared Reyran study

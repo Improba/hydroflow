@@ -27,7 +27,8 @@ The aim is to calculate the whole valley, then repeat the calculation in finer d
 Enlarging the picture alone cannot reveal more detail.
 
 A **variant** is a copy of a study with a change.
-You could change the incoming water in the copy and compare the two results without losing the original.
+Change one thing in the copy, such as the incoming water.
+Keep the original so you can compare the two results.
 
 ## How would you judge a result?
 
@@ -40,15 +41,35 @@ Do not use the results to issue live warnings, make safety decisions or certify 
 
 ## Try it
 
-There are four ways to explore HydroFlow today.
-The first three use Linux, the software that manages your computer in these examples.
+Studio opens in your browser and calculates on your computer.
+Follow the [setup guide](docs/guides/getting-started.md) if needed.
+In Studio, open **Fictional bridge flood**.
 
-1. **Save a test study.** The first example uses made-up numbers to test how files are saved. It makes no prediction about water.
-2. **Calculate a lake at rest.** The landscape is imaginary. HydroFlow uses physics to calculate the water depth above each part of the lake bed.
-3. **Read the calculated depths.** The Studio is a browser application on your computer. It opens the files saved by the lake calculation.
-4. **Preview the planned screens.** These separate drawings use fictional data. They show how an engineer could work through a study.
+### Compare two floods
+
+1. Choose **Prepare study**, then **Check & run**. Select **Validate and estimate** and review the assumptions.
+2. Choose **Start local run**. When the calculation finishes, open its results and check for warnings.
+3. Choose **Bridge** under **Saved points**. Read the highest saved water depth there.
+4. Choose **Copy as variant**, change just one input, then check and run your copy.
+5. In **Compare run**, choose the original as A and the copy as B. Check what changed before comparing the readings.
+
+The ground and water inputs are invented. HydroFlow calculates the depths from physical laws.
+The [worked example](docs/guides/examples/bridge.md) explains how to check the results.
+The bridge marks a location. This exercise cannot predict whether a real bridge would flood.
+
+### Other ways to explore HydroFlow
+
+These examples run on Linux, the software that manages the computer used for testing.
+
+- **Save a test study.** This separate example uses made-up numbers to test how files are saved. It makes no prediction about water.
+- **Calculate a lake at rest.** The landscape is imaginary. HydroFlow calculates the depth above each part of the ground under the water.
+- **Read the calculated depths.** Studio opens the files saved by the lake calculation.
+- **Preview the planned screens.** These separate drawings use fictional data. They show how an engineer could work through a study.
 
 ### Save your first study
+
+This installation test puts made-up values in files on your computer. It does no water calculation.
+Use the bridge or lake to calculate water depths. Use the screen drawings to explore a planned workflow with fictional data.
 
 Start with a local copy made with Git, a tool that keeps track of project versions.
 Rust is the language used to write HydroFlow. Use version 1.93.1 with Cargo, its tool for building programs.
@@ -75,6 +96,7 @@ target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/dummy.
 
 Look for `completed` beside `state` in the last command's output.
 Each run has its own folder under `.work/runs`, with the study, results and a record of how it ran.
+Here, `completed` means the storage test worked. The numbers in these files cannot predict a flood.
 
 ### Try a water calculation
 
@@ -84,6 +106,8 @@ The lake bed is the ground under the water. A lake starts still above an uneven 
 HydroFlow calculates how water moves across each small patch of ground.
 It describes the water's speed and direction using an average over the full depth.
 It cannot tell you how fast the water moves near the bottom compared with the top.
+The research goal is one model that can describe more detail where needed.
+The engineer would choose how precise the result should be and approve where to add detail.
 The [checks and limits](docs/science/limits.md) explain why a flood could arrive earlier or later than a calculation suggests.
 
 ### Inspect a saved result
