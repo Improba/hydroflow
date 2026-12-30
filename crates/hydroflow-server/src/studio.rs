@@ -20,6 +20,8 @@ use axum::{
 use hydroflow_app::{Application, operations::Operation};
 
 const MAX_STUDIO_STUDY_BYTES: usize = 32 * 1024 * 1024;
+// The variant request wraps the study with a label of up to 160 characters.
+const MAX_STUDIO_VARIANT_BYTES: usize = MAX_STUDIO_STUDY_BYTES + 2 * 1024;
 
 #[derive(Clone)]
 struct Studio {
@@ -55,6 +57,10 @@ pub fn router(
         .route(
             "/api/v1/studio/studies",
             get(saved::list).post(saved::save).layer(study_limit),
+        )
+        .route(
+            "/api/v1/studio/studies/variant",
+            post(saved::variant).layer(DefaultBodyLimit::max(MAX_STUDIO_VARIANT_BYTES)),
         )
         .route(
             "/api/v1/studio/validate",

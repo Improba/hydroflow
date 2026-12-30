@@ -26,10 +26,13 @@ test('the proxy target must name the local server with an explicit port', () => 
 
 const calls = [
   ['POST', '/api/v1/runs/list'],
+  ['POST', '/api/v1/compare'],
   ['POST', '/api/v1/document'],
+  ['POST', '/api/v1/exports'],
   ['GET', '/api/v1/runs/run-1'],
   ['GET', '/api/v1/runs/run-1/monitor'],
   ['POST', '/api/v1/runs/run-1/cancel'],
+  ['GET', `/api/v1/runs/run-1/exports/${'a'.repeat(64)}`],
   ['POST', '/api/v1/terrain/upload-chunk'],
   ['POST', '/api/v1/terrain/import'],
   ['POST', '/api/v1/studio/validate'],
@@ -41,6 +44,7 @@ const calls = [
   ['GET', '/api/v1/studio/examples/fictional-wave'],
   ['GET', '/api/v1/studio/studies'],
   ['POST', '/api/v1/studio/studies'],
+  ['POST', '/api/v1/studio/studies/variant'],
   ['GET', `/api/v1/studio/studies/${'a'.repeat(64)}`],
   ['GET', '/api/v1/studio/runs/run-1'],
   ['GET', '/api/v1/studio/runs/run-1/peaks/depth'],
@@ -75,11 +79,15 @@ test('the dev proxy rejects other methods, hosts, and browser origins before for
   }
   for (const [method, url] of [
     ['GET', '/api/v1/document'],
+    ['GET', '/api/v1/compare'],
+    ['GET', '/api/v1/exports'],
+    ['POST', `/api/v1/runs/run-1/exports/${'a'.repeat(64)}`],
     ['POST', '/api/v1/runs/run-1'],
     ['GET', '/api/v1/runs/list'],
     ['GET', '/api/v1/runs/run-1/cancel'],
     ['POST', '/api/v1/runs/run-1/monitor'],
     ['GET', '/api/v1/studio/launch'],
+    ['GET', '/api/v1/studio/studies/variant'],
     ['GET', '/api/v1/studio/terrain/ign'],
   ]) {
     assert.equal(studioProxyAccess({ method, url, headersDistinct: sameOrigin }, authority), 'denied', url)
@@ -95,6 +103,9 @@ test('the dev proxy excludes neighbouring operations, suffixes, and malformed ID
     '/api/v1/runs/',
     '/api/v1/runs/run-1/events',
     '/api/v1/runs/run-1/resume',
+    '/api/v1/exports/series',
+    `/api/v1/runs/run-1/exports/${'a'.repeat(63)}`,
+    `/api/v1/runs/run-1/exports/${'A'.repeat(64)}`,
     '/api/v1/runs/run--1/monitor',
     '/api/v1/runs/run-1/cancel?force=true',
     '/api/v1/runs/run%2d1',
@@ -103,6 +114,7 @@ test('the dev proxy excludes neighbouring operations, suffixes, and malformed ID
     '/api/v1/studies/validate',
     '/api/v1/studies/estimate',
     '/api/v1/studio/launch/',
+    '/api/v1/studio/studies/variant/',
     '/api/v1/studio/terrain/import',
     '/api/v1/studio/terrain/ign?cache=off',
     '/api/v1/terrain/upload',

@@ -177,6 +177,55 @@ fn saves_reopens_and_verifies_studies_across_restart() {
 }
 
 #[test]
+fn saves_named_variant_from_a_full_size_studio_request() {
+    let root = TestRoot::new();
+    let dist = build_fixture();
+    let server = root.start_with(Some(&dist.0));
+    let original = server.post(SAVED, HYDRAULIC).json(200);
+    let source = original["study"].clone();
+    let variant_route = format!("{SAVED}/variant");
+    let original_name = source["name"].as_str().unwrap();
+    let unchanged = json!({"study": source, "name": format!(" {original_name} ")});
+    server
+        .post(&variant_route, &unchanged.to_string())
+        .assert_status(400);
+
+    let name = "Reduced inflow";
+    let compact = source.to_string();
+    let padding = " ".repeat(32 * 1024 * 1024 - compact.len());
+    let request = format!("{{\"study\":{padding}{compact},\"name\":\"{name}\"}}");
+    let result = server.post(&variant_route, &request).json(200);
+    let mut expected = source;
+    expected["name"] = json!(name);
+    assert_eq!(result["study"], expected);
+    let original_id = original["id"].as_str().unwrap();
+    let variant_id = result["id"].as_str().unwrap();
+    assert_ne!(original_id, variant_id);
+    assert_eq!(
+        server.post(VALIDATE, &expected.to_string()).json(200)["resolved_study_sha256"],
+        variant_id
+    );
+    assert_eq!(
+        server.get(&format!("{SAVED}/{variant_id}")).json(200),
+        result
+    );
+    assert_eq!(
+        server.get(&format!("{SAVED}/{original_id}")).json(200),
+        original
+    );
+    assert_eq!(
+        fs::read_to_string(
+            root.0
+                .join(".studio-studies")
+                .join(format!("{original_id}.json"))
+        )
+        .unwrap(),
+        HYDRAULIC
+    );
+    assert_eq!(server.post(LIST, "{}").json(200)["runs"], json!([]));
+}
+
+#[test]
 fn published_example_frames_preserve_geometry_units_and_verified_values() {
     let root = TestRoot::new();
     let dist = build_fixture();
