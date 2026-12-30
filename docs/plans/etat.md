@@ -15,6 +15,7 @@ The [open and periodic boundary checks](../../validation/reports/gates/d1/bounda
 cover all 19 smoke cases. The [restart checks](../../validation/reports/gates/d1/restart/README.md)
 compare resumed fields, diagnostics and the archived A03 drift.
 The [CPU worker checks](../../validation/reports/gates/d1/threads/README.md) cover bitwise replay and measured throughput.
+The [interface checks](../../validation/reports/gates/d1/interfaces/README.md) cover hydraulic execution, discovery and mixed archives.
 At D1 closeout, revisit [adaptive accuracy](../science/precision-adaptable.md)
 under Q12 using the paired D1-9 outputs. Keep the 2D reference separate
 from display choices and record which vertical effects remain unverified.
@@ -33,8 +34,8 @@ See also [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 | D1-5 | Add boundary regimes, time series and periodic verification | D1-4 | complete | [#42](https://github.com/Improba/hydroflow/pull/42) |
 | D1-6 | Add checkpoint/restart, runtime limit and diagnostics | D1-5 | complete | [#43](https://github.com/Improba/hydroflow/pull/43) |
 | D1-7 | Parallelise and verify bitwise identity across core counts | D1-6 | complete | [#44](https://github.com/Improba/hydroflow/pull/44) |
-| D1-8 | Connect the CLI, API and MCP to the shared model | D1-6, with final core-count integration after D1-7 | in progress | `feat/lot/interfaces` |
-| D1-9 | Run full evidence profiles, establish baselines and measure the prepared site | D1-7, D1-8 | pending | |
+| D1-8 | Connect the CLI, API and MCP to the shared model | D1-6, with final core-count integration after D1-7 | complete | [#45](https://github.com/Improba/hydroflow/pull/45) |
+| D1-9 | Run full evidence profiles, establish baselines and measure the prepared site | D1-7, D1-8 | in progress | `feat/lot/evidence` |
 | D1-10 | Run the time-boxed second-order trial | D1-9 | pending | |
 | D1-11 | Implement and verify optional second order | Favourable D1-10 result, F-2D-004 `planned` and an agreed cap | pending | Conditional, no separate cap agreed |
 
