@@ -71,6 +71,12 @@ def main():
             evidence = capture([sys.executable, "-B", "crates/hydroflow-server/tests/parity.py", str(target)])
             if not evidence.strip():
                 raise RuntimeError("no parity report")
+            campaigns = capture([
+                sys.executable, "-B", "crates/hydroflow-server/tests/campaign_parity.py", str(target),
+            ])
+            if not campaigns.startswith("## Campaign parity"):
+                raise RuntimeError("no campaign evidence")
+            evidence = evidence.rstrip() + "\n\n" + campaigns
             evidence = evidence.rstrip() + "\n\n" + local_scheduler(work, env)
             out.write(evidence.rstrip() + "\n\n## Software profile\n\n")
             out.write("Run `scripts/validate.sh logiciel` with locked dependencies and local Docker.\n")
