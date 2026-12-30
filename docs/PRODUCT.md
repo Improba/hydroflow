@@ -235,12 +235,12 @@ The Studio is HydroFlow's single interface. Its design combines the Relief terra
 | F-STU-001 | From the home screen, open an existing study, choose an example, or create a study. | delivered | D2 | Interface | [Studio evidence](../validation/reports/gates/d2/studio/README.md) | [Studio guide](guides/run-list.md) |
 | F-STU-002 | Work in one Studio with a central view, study tree, properties and diagnostics panel, and results panel with a timeline. | in progress | D2 | Interface | [Studio evidence](../validation/reports/gates/d2/studio/README.md) | [Studio guide](guides/run-list.md) |
 | F-STU-003 | See and edit every default and read its rationale. Advanced settings remain accessible in collapsible sections. | delivered | D2 | Interface | [Studio preparation](../validation/reports/gates/d2/preparation/README.md) | [Prepare a study](guides/run-list.md#prepare-and-launch-a-calculation) |
-| F-STU-004 | Read water depth, velocity, and inundation extent on the map with units, a legend, and an accessible colour palette. | planned | D2 | Interface | End-to-end test on both examples | `docs/design/` |
-| F-STU-005 | Scrub through time with a slider and animate the results. Label any display interpolation. | planned | D2 | Interface | End-to-end test | `docs/design/` |
-| F-STU-006 | Read plots synchronised with the map and timeline, showing depth and velocity at a point or discharge through a section. | planned | D2 | Interface | Plots match exported series | `docs/design/` |
-| F-STU-007 | Draw a cross-section and a longitudinal profile. | planned | D2 | Interface | End-to-end test | `docs/design/` |
+| F-STU-004 | Read water depth, velocity, and inundation extent on the map with units, a legend, and an accessible colour palette. | in progress | D2 | Interface | End-to-end test on both examples | `docs/design/` |
+| F-STU-005 | Scrub through time with a slider and animate the results. Label any display interpolation. | in progress | D2 | Interface | End-to-end test | `docs/design/` |
+| F-STU-006 | Read plots synchronised with the map and timeline, showing depth and velocity at a point or discharge through a section. | in progress | D2 | Interface | Plots match exported series | `docs/design/` |
+| F-STU-007 | Draw a cross-section and a longitudinal profile. | in progress | D2 | Interface | End-to-end test | `docs/design/` |
 | F-STU-008 | Switch manually between a lightweight Plan view and Relief at any time. Open in Plan. Keep the same run, time, variables and probes. Label the physics separately from the terrain view. | in progress | D2 | Interface | [Studio evidence](../validation/reports/gates/d2/studio/README.md) | [Studio guide](guides/run-list.md) |
-| F-STU-009 | Display a map of peak depth and velocity over the run. | planned | D2 | Interface | Map matches maxima computed from the exported fields | `docs/design/` |
+| F-STU-009 | Display a map of peak depth and velocity over the run. | in progress | D2 | Interface | Map matches maxima computed from the exported fields | `docs/design/` |
 | F-STU-010 | Display a basemap from an external service that can be turned off in one action. | delivered | D2 | Interface | [Studio evidence](../validation/reports/gates/d2/studio/README.md) | [Studio guide](guides/run-list.md) |
 | F-STU-011 | Render photorealistic water. | excluded | none |  |  | Section 5 |
 | F-STU-012 | Display velocity vectors and find a place by name. | under consideration | D2 | Interface |  |  |
