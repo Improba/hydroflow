@@ -258,7 +258,7 @@ fn mcp_reads_the_campaign_report_through_the_shared_http_host() {
     use std::os::unix::fs::PermissionsExt;
     let inventory = root.0.join(".campaigns").join(id).join("inputs.json");
     let permissions = fs::metadata(&inventory).unwrap().permissions();
-    fs::set_permissions(&inventory, fs::Permissions::from_mode(0)).unwrap();
+    fs::set_permissions(&inventory, fs::Permissions::from_mode(0o000)).unwrap();
     // A privileged test process can read mode-000 files. The app unit test
     // supplies PermissionDenied directly on hosts where this control cannot.
     if let Err(why) = fs::File::open(&inventory) {
