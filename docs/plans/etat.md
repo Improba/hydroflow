@@ -39,6 +39,9 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 | D5 observation | [Lossless transfer trial](../../validation/reports/gates/d5/observation-protocol.md) | D5-5 product slowdown | complete | [#97](https://github.com/Improba/hydroflow/pull/97), [CPU wins both product pairs](../../validation/reports/gates/d5/observation.md) |
 | D5-6 | Conditional distributed trial | D5-1 node capacity evidence | pending | |
 
+D5 closeout is in progress on `feat/lot/scaling-close`. D3 and D6
+entry remains conditional on the independent gate review.
+
 ## Unified physics research
 
 [Q12 research](adaptive-physics.md) continues alongside D5. F-ADP-001 remains under consideration.
