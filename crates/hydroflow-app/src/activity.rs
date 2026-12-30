@@ -40,6 +40,7 @@ pub enum ActivityTool {
     Monitor,
     Inspect,
     Compare,
+    StudySummary,
     CampaignLaunch,
     CampaignResult,
 }

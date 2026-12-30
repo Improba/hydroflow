@@ -4,6 +4,7 @@ use std::sync::Arc;
 use hydroflow_app::{
     activity::{ActivityInput, ActivityPage},
     operations::Operation,
+    summary::SummaryInput,
 };
 use rmcp::model::{JsonObject, Tool};
 use schemars::{JsonSchema, generate::SchemaSettings};
@@ -12,6 +13,7 @@ use serde_json::{Value, json};
 use crate::{
     plans::OPERATIONS,
     references::{DocumentReference, VariantReceipt},
+    summary::SummaryReceipt,
 };
 
 #[derive(Clone, Copy)]
@@ -19,6 +21,7 @@ pub(crate) enum Dispatch {
     Operation(Operation),
     Plan,
     StudyActivity,
+    StudySummary,
 }
 
 pub(crate) struct RegisteredTool {
@@ -40,7 +43,7 @@ pub(crate) fn tools() -> Vec<RegisteredTool> {
             )
         })
         .map(operation_tool)
-        .chain([plan_tool(), activity_tool()])
+        .chain([plan_tool(), activity_tool(), summary_tool()])
         .collect()
 }
 
@@ -84,6 +87,22 @@ fn operation_tool(operation: Operation) -> RegisteredTool {
     RegisteredTool {
         dispatch: Dispatch::Operation(operation),
         tool: make_tool(operation.name(), description, input, output),
+    }
+}
+
+fn summary_tool() -> RegisteredTool {
+    let input = SchemaSettings::default()
+        .into_generator()
+        .into_root_schema_for::<SummaryInput>()
+        .to_value();
+    RegisteredTool {
+        dispatch: Dispatch::StudySummary,
+        tool: make_tool(
+            "study_summary",
+            "Read a reproducible summary of archived runs with assumptions, results, provenance and limits.",
+            input,
+            output_schema::<SummaryReceipt>(),
+        ),
     }
 }
 

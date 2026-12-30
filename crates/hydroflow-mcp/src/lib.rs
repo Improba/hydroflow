@@ -5,6 +5,7 @@ mod plans;
 mod references;
 mod schema;
 mod stdio;
+mod summary;
 
 use std::{
     io,
@@ -73,6 +74,7 @@ impl HydroTools {
                     .study_activity(hydroflow_app::decode_json(bytes)?)?;
                 return limits::structured(serde_json::to_value(page)?);
             }
+            Dispatch::StudySummary => return summary::invoke(&self.app, bytes),
             Dispatch::Operation(operation) => operation,
         };
         if plans::OPERATIONS.contains(&operation) {

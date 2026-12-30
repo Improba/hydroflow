@@ -19,9 +19,9 @@ use crate::{
 
 // Only the selected root's manifests and small campaign inventories identify
 // a study for calls that supply run or campaign IDs instead of study bytes.
-const RUN_MANIFEST_LIMIT: u64 = 16 * 1024 * 1024;
+const RUN_MANIFEST_LIMIT: u64 = 128 * 1024 * 1024;
 const CAMPAIGN_INVENTORY_LIMIT: u64 = 32 * 1024;
-const STUDY_FILE_LIMIT: u64 = 16 * 1024 * 1024;
+const STUDY_FILE_LIMIT: u64 = 128 * 1024 * 1024;
 
 #[derive(Default)]
 pub struct ActivityScope {
@@ -68,6 +68,18 @@ pub fn activity_studies(
                 scope.studies.insert(digest);
             } else {
                 scope.add_lookup(run_study(app, &arguments["run_id"]));
+            }
+        }
+        StudySummary => {
+            if let Some(ids) = arguments["run_ids"].as_array()
+                && ids.len() <= crate::summary::MAX_SUMMARY_RUNS
+            {
+                let mut seen = BTreeSet::new();
+                for id in ids {
+                    if id.as_str().is_some_and(|s| seen.insert(s)) {
+                        scope.add_lookup(run_study(app, id));
+                    }
+                }
             }
         }
         Compare => {

@@ -322,6 +322,8 @@ fn plan_cancels_the_active_run_it_described() {
 
 #[path = "stdio/campaign.rs"]
 mod campaign;
+#[path = "stdio/summary.rs"]
+mod summary;
 
 #[test]
 fn study_tools_return_json_and_accept_only_local_run_references() {

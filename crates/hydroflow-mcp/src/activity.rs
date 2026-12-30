@@ -27,7 +27,7 @@ pub(crate) fn record(
                     .find(|operation| operation.name() == name)
             });
             (
-                target,
+                target.and_then(activity_tool),
                 &arguments["arguments"],
                 output.and_then(|out| out.pointer("/preview/source")),
                 true,
@@ -35,12 +35,13 @@ pub(crate) fn record(
         }
         Dispatch::Operation(operation) if OPERATIONS.contains(&operation) => {
             let submitted = arguments.get("arguments").unwrap_or(arguments);
-            (Some(operation), submitted, output, false)
+            (activity_tool(operation), submitted, output, false)
         }
-        Dispatch::Operation(operation) => (Some(operation), arguments, output, false),
+        Dispatch::Operation(operation) => (activity_tool(operation), arguments, output, false),
+        Dispatch::StudySummary => (Some(ActivityTool::StudySummary), arguments, output, false),
         Dispatch::StudyActivity => return Ok(()),
     };
-    let Some(tool) = tool.and_then(activity_tool) else {
+    let Some(tool) = tool else {
         return Ok(());
     };
     let outcome = if result

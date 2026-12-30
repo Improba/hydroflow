@@ -22,6 +22,7 @@ The MCP host records a call once for each distinct study it can identify:
 | `validate`, `estimate`, `launch` | The resolved submitted study if valid |
 | `variant` | The valid source study and, on success, the named copy |
 | `monitor`, `inspect`, `resume`, `export_series`, `cancel` | The local run's study |
+| `study_summary` | One entry per distinct identifiable study in a selection of up to 100 runs |
 | `compare` | Each identifiable local run's study |
 | `campaign_launch` | Distinct studies in the validated inline bundle |
 | `campaign_result` | Distinct studies in the saved campaign input inventory |
@@ -35,7 +36,7 @@ local regular records. Run attribution checks the manifest and the resolved
 study digest. Campaign attribution checks the saved input inventory against
 its campaign document and uses the digests established during preparation.
 The host skips missing, malformed, or oversized records. The limits are
-16 MiB per run manifest or study file, 2 MiB per campaign document, and
+128 MiB per run manifest or study file, 2 MiB per campaign document, and
 32 KiB per campaign inventory. Global listing, discovery, terrain transfer
 and import, and activity readback have no study attribution. Actions outside
 MCP, including native HTTP API requests, do not enter this log.
