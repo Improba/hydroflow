@@ -4,6 +4,7 @@ mod plans;
 mod references;
 mod schema;
 mod stdio;
+mod summary;
 
 use std::{
     io,
@@ -24,7 +25,7 @@ use rmcp::{
 
 pub use limits::{MCP_RESPONSE_LIMIT, bound_rpc_error, oversized_rpc_response, request_id_error};
 use plans::Plans;
-use schema::RegisteredTool;
+use schema::{Dispatch, RegisteredTool};
 pub use stdio::serve_stdio;
 
 #[derive(Clone)]
@@ -49,19 +50,17 @@ impl HydroTools {
             .find(|registered| registered.tool.name == name)
     }
 
-    fn invoke(
-        &self,
-        operation: Option<Operation>,
-        arguments: JsonObject,
-    ) -> Result<CallToolResult> {
+    fn invoke(&self, dispatch: Dispatch, arguments: JsonObject) -> Result<CallToolResult> {
         let bytes = serde_json::to_vec(&arguments)?;
         let lock_plans = || {
             self.plans
                 .lock()
                 .map_err(|_| io::Error::other("execution plan state is unavailable"))
         };
-        let Some(operation) = operation else {
-            return lock_plans()?.create(&self.app, &bytes);
+        let operation = match dispatch {
+            Dispatch::Operation(operation) => operation,
+            Dispatch::Plan => return lock_plans()?.create(&self.app, &bytes),
+            Dispatch::StudySummary => return summary::invoke(&self.app, &bytes),
         };
         if plans::OPERATIONS.contains(&operation) {
             return lock_plans()?.execute(&self.app, operation, &bytes);
@@ -100,16 +99,15 @@ impl ServerHandler for HydroTools {
         request: CallToolRequestParams,
         _: RequestContext<RoleServer>,
     ) -> std::result::Result<CallToolResponse, ErrorData> {
-        let operation = self
+        let dispatch = self
             .find(&request.name)
             .ok_or_else(|| {
                 ErrorData::new(ErrorCode::METHOD_NOT_FOUND, "Unknown HydroFlow tool", None)
             })?
-            .operation;
+            .dispatch;
         let handler = self.clone();
         let arguments = request.arguments.unwrap_or_default();
-        let result =
-            tokio::task::spawn_blocking(move || handler.invoke(operation, arguments)).await;
+        let result = tokio::task::spawn_blocking(move || handler.invoke(dispatch, arguments)).await;
         let response = match result {
             Ok(Ok(response)) => response,
             Ok(Err(

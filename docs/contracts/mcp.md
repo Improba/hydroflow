@@ -45,6 +45,7 @@ a null `state` are invalid.
 | `cancel` | A reviewed `plan_id` and `run_id` inside `arguments` | Acknowledgement of a stop request. Check the final state with `monitor` |
 | `campaign_launch` | A reviewed `plan_id` and an [inline campaign bundle](campaign.md#inline-bundle) in `arguments` | `campaign_id` after validation and snapshot publication |
 | `monitor` | `run_id` | State, result quality, most recent step and warning when available |
+| `study_summary` | `run_ids` with 1 to 100 distinct published run IDs | [Study summary](study-summary.md) with SHA-256 and length, inline or by local reconstruction |
 | `inspect` | `run_id` | Result quality and manifest with relative artefact references and hashes |
 | `compare` | `left_run_id` and `right_run_id` | Aggregated differences on matching quantities and both quality labels |
 | `list` | `{}` or one `state` | Run summaries with quality, optionally filtered |

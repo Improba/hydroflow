@@ -88,7 +88,12 @@ impl FieldLayout {
         })
     }
 
-    pub fn verify(&self, root: &Path, complete: bool) -> Result<usize> {
+    pub fn verify(
+        &self,
+        root: &Path,
+        complete: bool,
+        metadata_limit: Option<u64>,
+    ) -> Result<usize> {
         verify_entries(
             root,
             [(METADATA, EntryKind::File)].into_iter().chain(
@@ -97,7 +102,7 @@ impl FieldLayout {
                     .map(|array| (array.directory, EntryKind::Directory)),
             ),
         )?;
-        let group = read_metadata(root)?;
+        let group = read_metadata(root, metadata_limit)?;
         let frames = group
             .pointer("/attributes/time/frame_count")
             .and_then(Value::as_u64)
@@ -111,7 +116,7 @@ impl FieldLayout {
         }
         for array in &self.arrays {
             let directory = root.join(array.directory);
-            array.verify(&directory, frames, self.precision)?;
+            array.verify(&directory, frames, self.precision, metadata_limit)?;
         }
         Ok(frames)
     }
@@ -171,13 +176,19 @@ impl ArrayLayout {
         })
     }
 
-    fn verify(&self, path: &Path, frames: usize, precision: FloatPrecision) -> Result<()> {
+    fn verify(
+        &self,
+        path: &Path,
+        frames: usize,
+        precision: FloatPrecision,
+        metadata_limit: Option<u64>,
+    ) -> Result<()> {
         let mut entries = vec![(METADATA, EntryKind::File)];
         if frames != 0 {
             entries.push(("c", EntryKind::Directory));
         }
         verify_entries(path, entries)?;
-        if read_metadata(path)? != self.metadata(frames, precision) {
+        if read_metadata(path, metadata_limit)? != self.metadata(frames, precision) {
             return Err(Error::invalid(format!(
                 "Zarr field metadata for {} does not match the study",
                 self.directory
@@ -208,10 +219,13 @@ impl ArrayLayout {
     }
 }
 
-fn read_metadata(directory: &Path) -> Result<Value> {
-    Ok(serde_json::from_slice(&fs::read(
-        directory.join(METADATA),
-    )?)?)
+fn read_metadata(directory: &Path, limit: Option<u64>) -> Result<Value> {
+    let path = directory.join(METADATA);
+    let bytes = match limit {
+        Some(limit) => crate::inventory::read_bounded_file(&path, limit)?,
+        None => fs::read(path)?,
+    };
+    Ok(serde_json::from_slice(&bytes)?)
 }
 
 const fn field_directory(name: FieldName) -> &'static str {

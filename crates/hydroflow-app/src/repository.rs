@@ -62,6 +62,14 @@ impl Application {
     }
 
     pub fn archive(&self, id: &RunId) -> Result<RunArchive> {
+        let archive = RunArchive::open(&self.archive_path(id)?)?;
+        if &archive.manifest().run_id != id {
+            return Err(Error::invalid("archive ID differs from directory name"));
+        }
+        Ok(archive)
+    }
+
+    pub(crate) fn archive_path(&self, id: &RunId) -> Result<PathBuf> {
         let path = self.root.join(id.as_str());
         if !path.try_exists()? {
             return if self.live(id).try_exists()? {
@@ -72,11 +80,7 @@ impl Application {
                 Err(missing(id))
             };
         }
-        let archive = RunArchive::open(&path)?;
-        if &archive.manifest().run_id != id {
-            return Err(Error::invalid("archive ID differs from directory name"));
-        }
-        Ok(archive)
+        Ok(path)
     }
 
     pub(crate) fn resume_archive(&self, id: &RunId) -> Result<RunArchive> {

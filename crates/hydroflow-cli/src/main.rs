@@ -52,6 +52,7 @@ const USAGE: &str = "Usage:
   hydroflow --root PATH resume ID
   hydroflow --root PATH inspect ID
   hydroflow --root PATH compare LEFT_ID RIGHT_ID
+  hydroflow --root PATH study-summary RUN_ID [RUN_ID ...]
   hydroflow --root PATH export series|fields|study ID OUTPUT_FILE
   hydroflow --root PATH list
   hydroflow --root PATH events ID
@@ -223,6 +224,7 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
                 })?;
             json(&report)
         }
+        (Some("study-summary"), ids) => study_tools::summary(root, ids),
         (Some("export"), [kind, id, output]) => {
             study_tools::export_file(root, kind, id, Path::new(output))
         }
