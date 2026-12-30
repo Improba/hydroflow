@@ -190,9 +190,7 @@ fn matching_walls_share_updates_and_a_signed_zero_restores_all_budgets() {
             let mut x = Sweep::new(&grid, Axis::X).unwrap();
             let mut y = Sweep::new(&grid, Axis::Y).unwrap();
             for sweep in [&mut x, &mut y] {
-                sweep
-                    .evaluate(&grid, &state, study.gravity, study.dry_depth)
-                    .unwrap();
+                sweep.evaluate(&grid, &state).unwrap();
             }
             let fallback = prepare_update(&mut grid, &mut x, &mut y);
             // The interior HLLC mass flux carries -0 for two negative
@@ -229,9 +227,7 @@ fn a_different_wall_flux_forces_the_budget_check_at_that_cell() {
             let mut x = Sweep::new(&grid, Axis::X).unwrap();
             let mut y = Sweep::new(&grid, Axis::Y).unwrap();
             for sweep in [&mut x, &mut y] {
-                sweep
-                    .evaluate(&grid, &state, study.gravity, study.dry_depth)
-                    .unwrap();
+                sweep.evaluate(&grid, &state).unwrap();
             }
             // Inject an unphysical outward flux at just one end of the last line.
             // If either wall is ignored, the high-side error can escape detection.
@@ -257,16 +253,7 @@ fn a_different_wall_flux_forces_the_budget_check_at_that_cell() {
                 },
             );
             assert_eq!(prepare_update(&mut grid, &mut x, &mut y), Some(axis));
-            let err = advance(
-                &grid,
-                &state,
-                &mut state.clone(),
-                &x,
-                &y,
-                0.125,
-                study.dry_depth,
-            )
-            .unwrap_err();
+            let err = advance(&grid, &state, &mut state.clone(), &x, &y, 0.125, None).unwrap_err();
             assert!(
                 err.contains(&format!("cell {cell}:")) && err.contains("outflow depth=2"),
                 "{err}"

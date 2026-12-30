@@ -3,41 +3,19 @@
 use super::state::{Cell, Grid, State};
 use crate::Real;
 use libm::{cbrt, frexp, hypot, scalbn};
-use rayon::prelude::*;
 
 /// Transport has already validated the state and zeroed inactive discharges.
 pub(super) fn apply(grid: &Grid, next: &mut State, coefficients: &[Real], dt: Real, gravity: Real) {
-    let update = |cell: Cell, n: Real| {
-        if n == 0.0 || (cell.qx == 0.0 && cell.qy == 0.0) {
-            (cell.qx, cell.qy)
-        } else {
-            damp(cell, dt, gravity, n)
-        }
-    };
-    if grid.parallel && grid.repeated.is_none() {
-        (
-            next.h.par_chunks(Grid::BLOCK),
-            next.qx.par_chunks_mut(Grid::BLOCK),
-            next.qy.par_chunks_mut(Grid::BLOCK),
-            coefficients.par_chunks(Grid::BLOCK),
-        )
-            .into_par_iter()
-            .for_each(|(h, x, y, n)| {
-                for j in 0..h.len() {
-                    (x[j], y[j]) = update(
-                        Cell {
-                            h: h[j],
-                            qx: x[j],
-                            qy: y[j],
-                        },
-                        n[j],
-                    );
-                }
-            });
+    for i in grid.representative_blocks().flatten() {
+        (next.qx[i], next.qy[i]) = update(next.cell(i), dt, gravity, coefficients[i]);
+    }
+}
+
+pub(super) fn update(cell: Cell, dt: Real, gravity: Real, n: Real) -> (Real, Real) {
+    if n == 0.0 || (cell.qx == 0.0 && cell.qy == 0.0) {
+        (cell.qx, cell.qy)
     } else {
-        for i in grid.representative_blocks().flatten() {
-            (next.qx[i], next.qy[i]) = update(next.cell(i), coefficients[i]);
-        }
+        damp(cell, dt, gravity, n)
     }
 }
 

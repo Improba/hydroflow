@@ -1,6 +1,7 @@
 //! Evaluate each face once, sharing a single flux across each periodic seam.
 
 use super::{
+    active::Active,
     flux::{Face, Flux, flux},
     reconstruction::{BedStep, BedSteps},
     state::{Axis, Grid, State},
@@ -42,19 +43,15 @@ impl Sweep {
         self.tangent[f] = flux.tangent;
     }
 
-    pub fn evaluate(
-        &mut self,
-        grid: &Grid,
-        state: &State,
-        gravity: Real,
-        dry_depth: Real,
-    ) -> Result<(), String> {
+    pub fn evaluate(&mut self, grid: &Grid, state: &State) -> Result<(), String> {
         // The parallel face order differs from cell order on the south
         // edge. On failure replay just this sweep in the original order
         // to report exactly the serial face, state and error.
-        if grid.parallel && grid.repeated.is_none() {
-            if let Err(why) = self.parallel_faces(grid, state, gravity, dry_depth) {
-                self.serial_faces(grid, state, gravity, dry_depth)?;
+        if let Some(active) = &grid.active
+            && grid.repeated.is_none()
+        {
+            if let Err(why) = self.parallel_faces(grid, state, active) {
+                self.serial_faces(grid, state, grid.gravity, grid.dry_depth)?;
                 return Err(format!(
                     "parallel {:?} sweep failed only on workers: {why}",
                     self.axis
@@ -62,7 +59,7 @@ impl Sweep {
             }
             return Ok(());
         }
-        self.serial_faces(grid, state, gravity, dry_depth)
+        self.serial_faces(grid, state, grid.gravity, grid.dry_depth)
     }
 
     fn serial_faces(
@@ -116,73 +113,82 @@ impl Sweep {
         Ok(())
     }
 
-    /// Partition the staggered arrays themselves. This keeps all four
-    /// outputs for a face under one writer, even across a block boundary.
-    /// The open faces are prefilled. Handle periodic copies after joining.
+    /// Each worker owns whole rows of the staggered arrays. Interior
+    /// faces then use fixed strides, without inverting a face index.
     fn parallel_faces(
         &mut self,
         grid: &Grid,
         state: &State,
-        gravity: Real,
-        dry_depth: Real,
+        active: &Active,
     ) -> Result<(), &'static str> {
         let axis = self.axis;
         let [_, high] = grid.sides(axis);
         let bed = &self.bed;
+        let nx = grid.nx;
+        let width = nx + usize::from(axis == Axis::X);
         let fields = (
-            self.mass.par_chunks_mut(Grid::BLOCK),
-            self.normal_left.par_chunks_mut(Grid::BLOCK),
-            self.normal_right.par_chunks_mut(Grid::BLOCK),
-            self.tangent.par_chunks_mut(Grid::BLOCK),
+            self.mass.par_chunks_mut(width),
+            self.normal_left.par_chunks_mut(width),
+            self.normal_right.par_chunks_mut(width),
+            self.tangent.par_chunks_mut(width),
         );
+        let face = |bed| Face {
+            gravity: grid.gravity,
+            dry_depth: grid.dry_depth,
+            bed,
+        };
         fields.into_par_iter().enumerate().try_for_each(
-            |(block, (mass, left, right, tangent))| {
-                for j in 0..mass.len() {
-                    let f = block * Grid::BLOCK + j;
-                    // Invert Grid::faces. A low edge belongs to its first
-                    // cell. Other faces belong to the cell west or south.
-                    let (i, first) = match axis {
-                        Axis::X => {
-                            let row = f / (grid.nx + 1);
-                            let first = f.is_multiple_of(grid.nx + 1);
-                            (f - row - usize::from(!first), first)
-                        }
-                        Axis::Y if f < grid.nx => (f, true),
-                        Axis::Y => (f - grid.nx, false),
-                    };
-                    let here = state.cell(i);
-                    let (a, b, step) = if first {
-                        if !matches!(grid.boundary(axis, false, i), Boundary::Wall) {
-                            continue;
-                        }
-                        (here.mirror(axis), here, BedStep::default())
-                    } else {
-                        let (pos, len, stride) = grid.line(i, axis);
-                        let other = if pos + 1 < len {
-                            state.cell(i + stride)
-                        } else {
-                            match grid.boundary(axis, true, i) {
-                                Boundary::Wall => here.mirror(axis),
-                                Boundary::Periodic { .. } => state.cell(i - pos * stride),
-                                _ => continue,
-                            }
-                        };
-                        (here, other, bed.get(i))
-                    };
-                    let flow = flux::<true>(
-                        Face {
-                            gravity,
-                            dry_depth,
-                            bed: step,
-                        },
-                        a,
-                        b,
-                        axis,
-                    )?;
+            |(row, (mass, left, right, tangent))| {
+                let mut store = |j: usize, flow: Flux| {
                     mass[j] = flow.mass;
                     left[j] = flow.normal_left;
                     right[j] = flow.normal_right;
                     tangent[j] = flow.tangent;
+                };
+                let mut edge = |j, i, high| -> Result<(), &'static str> {
+                    let here = state.cell(i);
+                    let flow = match (high, grid.boundary(axis, high, i)) {
+                        (false, Boundary::Wall) => {
+                            flux::<true>(face(BedStep::default()), here.mirror(axis), here, axis)?
+                        }
+                        (true, Boundary::Wall) => {
+                            flux::<true>(face(bed.get(i)), here, here.mirror(axis), axis)?
+                        }
+                        (true, Boundary::Periodic { .. }) => {
+                            let opposite = if axis == Axis::X { i + 1 - nx } else { j };
+                            flux::<true>(face(bed.get(i)), here, state.cell(opposite), axis)?
+                        }
+                        // Open fluxes are prefilled. Copy low periodic faces after joining.
+                        _ => return Ok(()),
+                    };
+                    store(j, flow);
+                    Ok(())
+                };
+                let (start, len, stride, offset) = match axis {
+                    Axis::X => {
+                        let start = row * nx;
+                        edge(0, start, false)?;
+                        edge(nx, start + nx - 1, true)?;
+                        (start, nx - 1, 1, 1)
+                    }
+                    Axis::Y if row == 0 || row == grid.ny => {
+                        let start = row.saturating_sub(1) * nx;
+                        for j in 0..nx {
+                            edge(j, start + j, row != 0)?;
+                        }
+                        return Ok(());
+                    }
+                    Axis::Y => ((row - 1) * nx, nx, nx, 0),
+                };
+                for j in active.faces(start, len, stride) {
+                    let i = start + j;
+                    let flow = flux::<true>(
+                        face(bed.get(i)),
+                        state.cell(i),
+                        state.cell(i + stride),
+                        axis,
+                    )?;
+                    store(j + offset, flow);
                 }
                 Ok(())
             },
@@ -290,8 +296,7 @@ impl Sweep {
         }
     }
 
-    pub fn balance(&self, grid: &Grid, i: usize) -> Balance {
-        let [lo, hi] = grid.faces(i, self.axis);
+    pub fn balance(&self, [lo, hi]: [usize; 2]) -> Balance {
         Balance {
             low: self.mass[lo],
             high: self.mass[hi],

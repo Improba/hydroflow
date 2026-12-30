@@ -1,7 +1,9 @@
 //! Two-dimensional CFL and unsplit forward Euler update.
 
 use super::{
-    state::{Cell, Grid, State},
+    active::{WIDTH, WORDS, offsets},
+    friction,
+    state::{Axis, Cell, Grid, State},
     sweep::Sweep,
 };
 use crate::Real;
@@ -9,33 +11,42 @@ use rayon::prelude::*;
 
 /// No finite CFL limit is needed when every depth is exactly zero.
 pub(super) fn cfl_step(
-    grid: &Grid,
+    grid: &mut Grid,
     state: &State,
-    gravity: Real,
     cfl: Real,
-    dry_depth: Real,
     trace_max: [Real; 2],
-    maxima: &mut [[Real; 2]],
 ) -> Result<Option<Real>, String> {
+    let (gravity, dry_depth) = (grid.gravity, grid.dry_depth);
     // Mirroring only changes signs, so wall traces add no larger speeds.
     let [mut ax, mut ay] = trace_max;
-    if grid.parallel && grid.repeated.is_none() {
-        // Each block writes one preallocated slot. Search in block order,
-        // never allowing a later failing worker to mask an earlier error.
-        let error = maxima
+    if let Some(active) = &mut grid.active
+        && grid.repeated.is_none()
+    {
+        // Preserve the block reduction and order of failures. A +0
+        // depth has projected discharge and contributes only +0 speeds.
+        let error = active
+            .maxima
             .par_iter_mut()
+            .zip(active.words.par_chunks_mut(WORDS))
+            .zip(state.h.par_chunks(Grid::BLOCK))
             .enumerate()
-            .find_map_first(|(index, slot)| {
+            .find_map_first(|(index, ((slot, words), depths))| {
                 let start = index * Grid::BLOCK;
-                let block = start..(start + Grid::BLOCK).min(grid.bed.len());
-                speeds(state, gravity, dry_depth, block)
+                let cells = words
+                    .iter_mut()
+                    .zip(depths.chunks(WIDTH))
+                    .enumerate()
+                    .flat_map(|(j, (word, h))| {
+                        offsets(word.refresh(h)).map(move |bit| start + WIDTH * j + bit)
+                    });
+                speeds(state, gravity, dry_depth, cells)
                     .map(|pair| *slot = pair)
                     .err()
             });
         if let Some(error) = error {
             return Err(error);
         }
-        for &[bx, by] in maxima.iter() {
+        for &[bx, by] in &active.maxima {
             ax = ax.max(bx);
             ay = ay.max(by);
         }
@@ -85,8 +96,9 @@ pub(super) fn advance(
     x: &Sweep,
     y: &Sweep,
     dt: Real,
-    dry_depth: Real,
+    damping: Option<&[Real]>,
 ) -> Result<(), String> {
+    let dry_depth = grid.dry_depth;
     let cx = dt / grid.dx;
     let cy = dt / grid.dy;
     if !cx.is_finite() || !cy.is_finite() || cx == 0.0 || cy == 0.0 {
@@ -96,9 +108,9 @@ pub(super) fn advance(
     }
     // A repeated stencil has bit-identical old state and both pairs
     // of face inputs. Its outflow, dry check and update are identical too.
-    let predict = |i| -> Result<Cell, String> {
-        let a = x.balance(grid, i);
-        let b = y.balance(grid, i);
+    let predict = |i, east_west, north_south| -> Result<Cell, String> {
+        let a = x.balance(east_west);
+        let b = y.balance(north_south);
         let cell = old.cell(i);
         let ox = a.outflow();
         let oy = b.outflow();
@@ -122,21 +134,27 @@ pub(super) fn advance(
         }
         Ok(Cell { h, qx, qy })
     };
-    if grid.parallel && grid.repeated.is_none() {
+    if let Some(active) = &grid.active
+        && grid.repeated.is_none()
+    {
         let chunks = (
-            next.h.par_chunks_mut(Grid::BLOCK),
-            next.qx.par_chunks_mut(Grid::BLOCK),
-            next.qy.par_chunks_mut(Grid::BLOCK),
+            next.h.par_chunks_mut(grid.nx),
+            next.qx.par_chunks_mut(grid.nx),
+            next.qy.par_chunks_mut(grid.nx),
         );
         let error = chunks
             .into_par_iter()
             .enumerate()
-            .find_map_first(|(index, (h, x, y))| {
-                for j in 0..h.len() {
-                    let cell = match predict(index * Grid::BLOCK + j) {
+            .find_map_first(|(row, (h, x, y))| {
+                for j in active.cells(row, grid) {
+                    let i = row * grid.nx + j;
+                    let mut cell = match predict(i, [i + row, i + row + 1], [i, i + grid.nx]) {
                         Ok(cell) => cell.project(dry_depth),
                         Err(error) => return Some(error),
                     };
+                    if let Some(n) = damping {
+                        (cell.qx, cell.qy) = friction::update(cell, dt, grid.gravity, n[i]);
+                    }
                     (h[j], x[j], y[j]) = (cell.h, cell.qx, cell.qy);
                 }
                 None
@@ -146,7 +164,8 @@ pub(super) fn advance(
         }
     } else {
         for i in grid.representative_blocks().flatten() {
-            next.set(i, predict(i)?, dry_depth);
+            let cell = predict(i, grid.faces(i, Axis::X), grid.faces(i, Axis::Y))?;
+            next.set(i, cell, dry_depth);
         }
     }
     Ok(())
