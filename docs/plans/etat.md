@@ -7,7 +7,13 @@ branch or PR exists, `in progress` for a draft or open PR, `complete` after merg
 
 ## Current phases
 
-[D2](d2.md) entered on 30 December 2026. Its cap expires on 27 January 2027.
+The owner moved all remaining Studio work to the end on 30 December
+2026. [D5](d5.md) is next, using the merged D1 engine, D2 examples
+and C1 infrastructure. See [the order decision](decisions.md#1-decisions-in-force-t).
+[D2](d2.md) is on hold after ten merged items. Resume the draft,
+including fresh usage evidence and the full gate, only after the
+non-Studio work. The first demonstrator remains unqualified.
+
 The [D1 closeout](archive/d1.md#13-closeout) records the missing transient comparison,
 the failed M01 comparison and the [adaptive physics review](archive/d1.md#adaptive-physics).
 Use the 2D reference for the fictional exercise. Measure the gorge before committing to its runtime.
@@ -18,6 +24,12 @@ No site cluster trial has been run. Rebuild the labelled scheduler image before 
 
 See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-closeout),
 [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
+
+## Scaling
+
+| ID | Work item | Depends on | Status | PR or branch |
+|---|---|---|---|---|
+| D5 entry | Record Studio deferral, review the plan and verify the reference GPU | D1, C1, D2-10 | in progress | `feat/lot/scaling-entry` |
 
 ## Unified physics research
 
@@ -60,4 +72,4 @@ gates. D4a follows D6. See [the dependency rules](conventions.md).
 | D2-8 | Comparing and exporting in the Studio | D2-4, D2-7 | complete | [#64](https://github.com/Improba/hydroflow/pull/64) |
 | D2-9 | Bounded MCP responses and execution plan | D2-4, D2-6 | complete | [#63](https://github.com/Improba/hydroflow/pull/63) |
 | D2-10 | Examples, replay, and offline operation | D2-6 to D2-8 | complete | [#66](https://github.com/Improba/hydroflow/pull/66) |
-| D2-11 | Usability runs, fixes, and guides | D2-1, D2-10 | pending | |
+| D2-11 | Usability runs, fixes, and guides | D2-1, D2-10 | in progress | [#69](https://github.com/Improba/hydroflow/pull/69), parked until final integration |
