@@ -23,7 +23,7 @@ print(md.render(Path("README.md").read_text()))
   const { stdout } = await execute('python3', ['-B', '-c', script], { cwd: root, signal })
   if (!stdout.includes('<h2>Try it</h2>')) throw new Error('README product entry section missing')
   return '<!doctype html><html lang="en"><meta charset="utf-8"><title>HydroFlow README</title>' +
-    '<link rel="icon" href="data:,">' +
+    '<link rel="icon" href="/study-icon.svg">' +
     '<style>body{max-width:52rem;margin:2rem auto;font:17px/1.5 system-ui;color:#222}img{max-width:100%}pre{overflow:auto}td,th{padding:.35rem;text-align:left}</style>' +
     '<main>' + stdout.replace('<h2>Try it</h2>', '<h2>Try it</h2><p><a href="/">Open HydroFlow Studio</a></p>') + '</main></html>'
 }
@@ -129,6 +129,11 @@ export async function startStudio(options) {
     if (req.headers.host !== server.address().address + ':' + server.address().port ||
         (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) {
       res.writeHead(403).end()
+    } else if (readme && req.method === 'GET' && req.url === '/study-icon.svg') {
+      res.writeHead(200, {
+        'Content-Type': 'image/svg+xml', 'Content-Security-Policy': "default-src 'none'", 'Cache-Control': 'no-store',
+      }).end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#112d32"/>' +
+        '<path d="M4 13q3-5 8 0t8 0t8 0M4 20q3-5 8 0t8 0t8 0" fill="none" stroke="#70e2ce" stroke-width="2"/></svg>')
     } else if (readme && req.method === 'GET' && [readmePath, diagramPath].includes(req.url)) {
       const isPage = req.url === readmePath
       res.writeHead(200, {
