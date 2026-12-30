@@ -120,6 +120,8 @@ fn study_domain(
         grid,
         terrain: Terrain::Grid { elevation_m },
         terrain_metadata,
+        probes: Vec::new(),
+        sections: Vec::new(),
     })
 }
 

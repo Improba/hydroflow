@@ -4,17 +4,17 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    contract::{
-        ContractError, Count, Finite, Index, Label, Positive, Timestamp, Version1, present,
-    },
+    contract::{Count, Finite, Index, Label, Positive, Timestamp, Version1, present},
     coordinates::{PixelRegistration, ProjectedCrs, RowOrder, VerticalDatum},
     hydraulic::{Boundary, Manning, cfl_schema, depths_schema},
 };
 
+mod geometry;
 pub(crate) mod spatial;
 mod terrain_metadata;
 mod validation;
 
+pub use geometry::{GridAxis, Probe, Section, StudyPoint};
 use spatial::{PixelRegistrationWire, ProjectedCrsWire, RowOrderWire, vertical_datum};
 pub use terrain_metadata::{BedDeclaration, TerrainMetadata};
 
@@ -51,6 +51,7 @@ pub struct Domain {
     #[serde(with = "vertical_datum")]
     #[schemars(with = "vertical_datum::Wire")]
     pub vertical_datum: VerticalDatum,
+    /// The full computational rectangle and its georeferencing.
     pub grid: Grid,
     pub terrain: Terrain,
     #[serde(
@@ -60,6 +61,12 @@ pub struct Domain {
     )]
     #[schemars(with = "TerrainMetadata")]
     pub terrain_metadata: Option<TerrainMetadata>,
+    /// Named points in the study's projected coordinate system.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub probes: Vec<Probe>,
+    /// Named straight sections in the study's projected coordinate system.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sections: Vec<Section>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -87,51 +94,6 @@ pub struct Grid {
 impl Grid {
     pub fn cell_count(&self) -> u64 {
         u64::from(self.columns.get()) * u64::from(self.rows.get())
-    }
-
-    pub(crate) fn validate_geometry(&self) -> Result<(), ContractError> {
-        let (expected_corner, northing_direction) = match self.row_order {
-            RowOrder::NorthToSouth => (OriginCorner::NorthWest, -1.0),
-            RowOrder::SouthToNorth => (OriginCorner::SouthWest, 1.0),
-        };
-        if self.origin_corner != expected_corner {
-            return Err(ContractError::new(format!(
-                "domain.grid.origin_corner must be {} for this row_order",
-                expected_corner.as_str()
-            )));
-        }
-
-        let intervals = [
-            (
-                "easting",
-                self.origin_easting_m.get(),
-                self.cell_width_m.get(),
-                self.columns.get(),
-            ),
-            (
-                "northing",
-                self.origin_northing_m.get(),
-                northing_direction * self.cell_height_m.get(),
-                self.rows.get(),
-            ),
-        ];
-        for (axis, origin, increment, count) in intervals {
-            let start = match self.pixel_registration {
-                PixelRegistration::CellCorner => origin,
-                PixelRegistration::CellCentre => origin - increment / 2.0,
-            };
-            let end = start + increment * f64::from(count);
-            if !start.is_finite()
-                || !end.is_finite()
-                || start + increment == start
-                || end - increment == end
-            {
-                return Err(ContractError::new(format!(
-                    "domain.grid {axis} extent must be finite and represent a cell increment at both ends"
-                )));
-            }
-        }
-        Ok(())
     }
 }
 

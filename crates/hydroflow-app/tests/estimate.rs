@@ -1,0 +1,82 @@
+use hydroflow_app::{
+    duplicate_variant, estimate,
+    model::{contract::Label, study::FieldDimensions},
+    resolved_study_sha256, validate_study,
+};
+use serde_json::{Value, json};
+
+const DUMMY: &[u8] = include_bytes!("../../hydroflow-model/examples/dummy.json");
+const HYDRAULIC: &[u8] = include_bytes!("../../hydroflow-model/examples/hydraulic.json");
+
+#[test]
+fn variant_changes_only_the_name_and_remains_independently_editable() {
+    let mut document: Value = serde_json::from_slice(HYDRAULIC).unwrap();
+    document["domain"]["probes"] = json!([{
+        "id": "Bridge",
+        "point": {"easting_m": 700002.75, "northing_m": 6599999.25}
+    }]);
+    let source = validate_study(&serde_json::to_vec(&document).unwrap()).unwrap();
+    let original = resolved_study_sha256(&source).unwrap();
+    let mut copy = duplicate_variant(&source, &Label::new("Reduced inflow").unwrap()).unwrap();
+    assert_ne!(resolved_study_sha256(&copy).unwrap(), original);
+    copy.name.clone_from(&source.name);
+    assert_eq!(copy, source);
+    copy.conditions.initial.as_mut().unwrap().depth_m.reverse();
+    assert_ne!(copy, source);
+    assert_eq!(resolved_study_sha256(&source).unwrap(), original);
+    assert!(duplicate_variant(&source, &source.name).is_err());
+    let ambiguous = format!(" {} ", source.name.as_str());
+    assert!(duplicate_variant(&source, &Label::new(&ambiguous).unwrap()).is_err());
+}
+
+#[test]
+fn dummy_estimate_counts_mixed_scalar_and_grid_storage() {
+    let mut study = validate_study(DUMMY).unwrap();
+    study.outputs.fields[0].dimensions = FieldDimensions::Scalar {};
+    let e = estimate(&study).unwrap();
+    assert_eq!((e.cells, e.frames, e.chunks), (12, 3, 9));
+    assert_eq!((e.reference_steps, e.steps.low, e.steps.high), (4, 4, 4));
+    assert_eq!(e.raw_field_bytes, (1 + 12 + 12) * 3 * 8);
+    assert!(!e.reference_exceeds_step_budget);
+    assert!(e.output_bytes.low >= e.metadata_bytes);
+    assert!(e.output_bytes.high > e.metadata_bytes + e.raw_field_bytes);
+    assert_eq!(
+        e.resolved_study_sha256,
+        resolved_study_sha256(&study).unwrap()
+    );
+    assert_eq!(e.runtime_limit_ms, None);
+    assert!(e.runtime_s.low > 0.0 && e.runtime_s.high >= e.runtime_s.low);
+    assert!(e.peak_memory_bytes.high >= e.peak_memory_bytes.low);
+    study.outputs.fields.clear();
+    assert!(estimate(&study).is_err());
+    assert!(duplicate_variant(&study, &Label::new("copy").unwrap()).is_err());
+}
+
+#[test]
+fn hydraulic_steps_account_for_cfl_and_output_ticks() {
+    let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
+    value["numerics"]["gravity"] = json!(4.0);
+    value["numerics"]["cfl"] = json!(0.5);
+    value["domain"]["grid"]["cell_width_m"] = json!(4.0);
+    value["domain"]["grid"]["cell_height_m"] = json!(4.0);
+    value["numerics"]["max_runtime_ms"] = json!(7);
+    let calc =
+        |v: &Value| estimate(&validate_study(&serde_json::to_vec(v).unwrap()).unwrap()).unwrap();
+    // Fastest interior wave travels 2 m/s along each axis, giving a 0.5 s reference step.
+    let e = calc(&value);
+    assert_eq!((e.steps.low, e.reference_steps, e.steps.high), (4, 8, 16));
+    assert_eq!(e.raw_field_bytes, 6 * 3 * 3 * 8);
+    assert_eq!(e.runtime_limit_ms, Some(7));
+    value["conditions"]["initial"]["depth_m"] = json!(vec![0.0; 6]);
+    let dry = calc(&value);
+    assert_eq!(
+        (dry.steps.low, dry.reference_steps, dry.steps.high),
+        (2, 2, 2)
+    );
+    value["conditions"]["initial"]["depth_m"] = json!(vec![1.0; 6]);
+    value["numerics"]["cfl"] = json!(1e-12);
+    let capped = calc(&value);
+    assert!(capped.reference_exceeds_step_budget);
+    assert_eq!(capped.reference_steps, 100_000);
+    assert!(serde_json::to_vec(&capped).is_ok());
+}

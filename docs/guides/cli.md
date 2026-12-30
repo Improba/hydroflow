@@ -37,6 +37,29 @@ solver with moving shorelines and optional zonal friction. The `bc-` entries
 describe wall, inflow, stage, free outflow and shifted periodic boundaries.
 A validation case that requires an unavailable capability cannot pass.
 
+## Prepare a variant and estimate its run
+
+The study's `domain.grid` defines the computational rectangle. Add
+projected coordinates for [probes and sections](../contracts/study-geometry.md)
+under `domain`, then validate the study before launching it.
+
+```sh
+cli=target/ci/hydroflow
+study=crates/hydroflow-model/examples/hydraulic.json
+mkdir -p .work/cli-example
+"$cli" variant "$study" "Higher roughness" .work/cli-example/roughness.json
+# Edit the intended parameters in roughness.json.
+"$cli" validate .work/cli-example/roughness.json
+"$cli" estimate .work/cli-example/roughness.json
+```
+
+`variant` requires a new output file and a distinct name. Edit the new
+study file to apply your changes. [`estimate`](../contracts/study-estimate.md)
+reports cell and frame counts and estimated ranges for steps, runtime in
+seconds, memory and output in bytes. Read the assumptions with the ranges, especially for hydraulic
+runs with adaptive steps. The estimate includes the resolved study hash
+so you can compare it against the actual run.
+
 ## Record a hydraulic verification trace
 
 The internal command `hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]` runs the
@@ -152,12 +175,32 @@ parameters, build and worker count. Use the new ID for further progress
 checks. See the [continuation rules](../contracts/resume.md#stop-and-continue).
 Cancelling a study precludes continuation.
 
+## Export the results
+
+Use the run ID from the terminal manifest.
+
+```sh
+"$cli" --root "$runs" export series "$id" .work/cli-example/series.csv
+"$cli" --root "$runs" export fields "$id" .work/cli-example/fields.zip
+"$cli" --root "$runs" export study "$id" .work/cli-example/study.zip
+```
+
+Each destination must be a new file. The CSV contains the available
+stored series. The fields ZIP contains a gzip Zarr v3 directory. The study
+ZIP contains the resolved study, verified data references, run manifest
+and archived outputs. Use the export's `quality`, `state` and SHA-256 to
+record which results you used. An interrupted or cancelled run has
+`partial` quality. A run that exhausts the hydraulic step budget has
+`unconverged` quality. Other failed runs have `failed` quality.
+
 ## Standard output
 
 Each result is a single UTF-8 JSON value followed by a newline. Diagnostics,
 the early run ID, the model label and help text go to standard error. An
 error before writing a result leaves standard output empty. A run that
 publishes a failed, cancelled or interrupted manifest still prints it.
+Manifest and event commands record the run's quality on standard error
+as `result_quality=VALUE run_id=ID`.
 
 | Command | JSON result |
 |---|---|
@@ -165,13 +208,16 @@ publishes a failed, cancelled or interrupted manifest still prints it.
 | `document NAME` | Document identifier, repository source, media type and exact content |
 | `resume ID` | New terminal manifest referencing the parent in `resumed_from` |
 | `validate FILE` | Validated version 1 [study object](../contracts/study.schema.json) |
+| `estimate FILE` | Cell and frame counts, step, runtime, memory and output ranges, assumptions and the resolved study hash |
+| `variant FILE NAME OUTPUT_FILE` | Study object written to the new output file |
 | `verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]` | Object with integer `steps` and numeric `elapsed_s` for the final update, plus `boundary_balance` when boundaries are specified |
 | `verify-2d-final STUDY_JSON OUTPUT_DIR` | Same summary with a two-record trace |
 | `run FILE` | Terminal version 1 [run manifest](../contracts/manifest.schema.json) |
 | `inspect ID` | Current version 1 [run manifest](../contracts/manifest.schema.json) |
 | `list` | Array of run manifests, newest queued timestamp first and descending ID for ties |
 | `events ID` | Array of objects with integer `step`, `total_steps`, and `elapsed_s` and optional string `warning`, in recorded order. `elapsed_s` measures model time |
-| `compare LEFT_ID RIGHT_ID` | Object with string `left_run_id`, string `right_run_id`, integer `frame_count`, and array `variables`. Each variable has string `name` and `unit`, integer `sample_count`, and numeric `max_absolute_difference`, `mean_absolute_difference`, and `signed_bias`. Bias is the mean of right minus left |
+| `compare LEFT_ID RIGHT_ID` | Run IDs and quality labels, integer `frame_count`, and array `variables`. Each variable has string `name` and `unit`, integer `sample_count`, and numeric `max_absolute_difference`, `mean_absolute_difference`, and `signed_bias`. Bias is the mean of right minus left |
+| `export KIND ID OUTPUT_FILE` | Export metadata with file size, SHA-256, suggested filename, media type, state and quality |
 | `cancel ID` | Object with string `run_id` and boolean `cancel_requested` set to `true` |
 | `--help` or `-h` | Empty |
 

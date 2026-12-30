@@ -13,7 +13,16 @@ fn assert_terminal(server: &Server, run_path: &str, state: &str) {
         .find_map(|line| line.strip_prefix("data:"))
         .map(|payload| serde_json::from_str(payload).unwrap())
         .expect("terminal SSE state");
-    assert_eq!(terminal, json!({"state": state}), "{body}");
+    let quality = if state == "completed" {
+        "complete"
+    } else {
+        "partial"
+    };
+    assert_eq!(
+        terminal,
+        json!({"state": state, "quality": quality}),
+        "{body}"
+    );
 }
 
 #[test]
@@ -98,6 +107,24 @@ fn resume_uses_an_empty_post_and_keeps_the_parent_archive() {
     let parent_path = format!("{RUNS}/{parent}");
     assert_terminal(&server, &parent_path, "interrupted");
     let parent_record = server.get(&parent_path).json(200);
+    assert_eq!(parent_record["quality"], "partial");
+    let input = json!({"run_id": parent}).to_string();
+    assert_eq!(
+        server.get(&format!("{parent_path}/monitor")).json(200)["quality"],
+        "partial"
+    );
+    let inspected_via_mcp = super::mcp::invoke(&server, "inspect", &input).json(200);
+    assert_eq!(
+        inspected_via_mcp["result"]["structuredContent"]["quality"],
+        "partial"
+    );
+    let exported = server.post("/api/v1/exports/series", &input).json(200);
+    let exported_via_mcp = super::mcp::invoke(&server, "export_series", &input).json(200);
+    assert_eq!(exported_via_mcp["result"]["structuredContent"], exported);
+    assert_eq!(exported["artifact"]["quality"], "partial");
+    let response = server.get(exported["download_path"].as_str().unwrap());
+    response.assert_status(200);
+    assert_eq!(response.header("hydroflow-result-quality"), Some("partial"));
     let resume_path = format!("{parent_path}/resume");
     server
         .request("POST", &resume_path, &[], "{}")

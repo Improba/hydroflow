@@ -19,6 +19,17 @@ use hydroflow_model::{
 use crate::{Error, FIELDS, Result, inventory};
 use layout::{ArrayLayout, FieldLayout, METADATA};
 
+/// Byte count of the published Zarr metadata for a completed run.
+pub fn planned_field_metadata_bytes(study: &Study, precision: FloatPrecision) -> Result<u64> {
+    let layout = FieldLayout::new(study, precision)?;
+    let frames = (study.step_count() / study.outputs.every_steps.get() + 1) as usize;
+    let mut size = serde_json::to_vec_pretty(&layout.group_metadata(frames))?.len();
+    for array in &layout.arrays {
+        size += serde_json::to_vec_pretty(&array.metadata(frames, precision))?.len();
+    }
+    Ok(size as u64)
+}
+
 /// One output instant with exactly one value slice per declared field.
 ///
 /// Grid slices follow the study's row order, with columns varying fastest.

@@ -250,7 +250,7 @@ fn assert_terminal_events(response: Response) {
                 }
             }
             "state" => {
-                assert_eq!(value, json!({"state": "completed"}));
+                assert_eq!(value, json!({"state": "completed", "quality": "complete"}));
                 completed = true;
             }
             _ => panic!("unexpected SSE event: {block}"),
@@ -277,7 +277,8 @@ fn launch_and_inspect(server: &Server, study: &str) -> RunManifest {
     assert_terminal_events(server.get(&format!("{run_path}/events")));
 
     let inspected = server.get(&run_path).json(200);
-    assert_keys(&inspected, &["label", "manifest"]);
+    assert_keys(&inspected, &["label", "manifest", "quality"]);
+    assert_eq!(inspected["quality"], "complete");
     assert_eq!(inspected["label"], SYNTHETIC_LABEL);
     let manifest: RunManifest = serde_json::from_value(inspected["manifest"].clone()).unwrap();
     manifest.validate().unwrap();
@@ -291,6 +292,7 @@ fn launch_and_inspect(server: &Server, study: &str) -> RunManifest {
             "label": SYNTHETIC_LABEL,
             "run_id": id,
             "state": "completed",
+            "quality": "complete",
             "step": 4,
             "total_steps": 4,
             "elapsed_s": 4,
@@ -362,6 +364,7 @@ fn runs_synthetic_studies_streams_events_and_rebuilds_the_index() {
             "run_id": manifest.run_id,
             "model": "dummy",
             "state": "completed",
+            "quality": "complete",
             "queued_at": manifest.timestamps.queued_at,
             "resolved_study_sha256": manifest.resolved_study_sha256,
         });
@@ -408,3 +411,6 @@ mod studio;
 
 #[path = "http/campaign.rs"]
 mod campaign;
+
+#[path = "http/study_tools.rs"]
+mod study_tools;

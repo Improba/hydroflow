@@ -1,0 +1,231 @@
+//! Pre-launch workload scenarios. Calibration and scope are documented in study-estimate.md.
+use hydroflow_model::{
+    hydraulic::MAX_STEPS,
+    manifest::{FloatPrecision, Sha256},
+    study::{FieldDimensions, Model, Numerics, Study},
+};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::{Error, Result, resolved_study_sha256};
+
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+pub struct Range<T> {
+    pub low: T,
+    pub high: T,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+pub struct StudyEstimate {
+    pub model: Model,
+    pub resolved_study_sha256: Sha256,
+    pub cells: u64,
+    pub requested_threads: u32,
+    pub frames: u64,
+    pub chunks: u64,
+    pub reference_steps: u64,
+    pub steps: Range<u64>,
+    pub reference_exceeds_step_budget: bool,
+    pub runtime_limit_ms: Option<u32>,
+    pub runtime_s: Range<f64>,
+    pub peak_memory_bytes: Range<u64>,
+    pub raw_field_bytes: u64,
+    pub metadata_bytes: u64,
+    pub output_bytes: Range<u64>,
+    pub assumptions: Vec<String>,
+}
+
+struct Work {
+    steps: Range<u64>,
+    reference_steps: u64,
+    exceeds_budget: bool,
+    runtime_s: Range<f64>,
+    peak_memory_bytes: Range<u64>,
+}
+
+/// Estimate the work for a complete fresh run without advancing the solver.
+pub fn estimate(study: &Study) -> Result<StudyEstimate> {
+    // The store validates the study before interpreting the schedule or field dimensions.
+    let metadata_bytes = hydroflow_store::planned_field_metadata_bytes(study, FloatPrecision::F64)
+        .map_err(|why| Error::invalid(why.to_string()))?;
+    let cells = study.domain.grid.cell_count();
+    let frames = 1 + u64::from(study.conditions.duration_s.get() / study.period_s());
+    let chunks = frames * study.outputs.fields.len() as u64;
+    let mut bytes_per_frame = 0;
+    let mut stored_block_overhead = 0;
+    for field in &study.outputs.fields {
+        let samples = match field.dimensions {
+            FieldDimensions::HorizontalGrid { .. } => cells,
+            FieldDimensions::Scalar {} => 1,
+        };
+        let bytes = 8 * samples;
+        bytes_per_frame += bytes;
+        stored_block_overhead += 18 + 5 * bytes.div_ceil(16_384);
+    }
+    let raw_field_bytes = frames * bytes_per_frame;
+    let output_bytes = Range {
+        low: metadata_bytes + 20 * chunks,
+        high: metadata_bytes + raw_field_bytes + frames * stored_block_overhead,
+    };
+    let mut assumptions = vec![
+        "Fresh run to completion. The initial and final frames are included. \
+         Actual costs may fall outside these scenarios.".into(),
+        "Output counts Zarr field files only: exact metadata, binary64 payload before compression, \
+         then minimal gzip framing or uncompressed 16 KiB blocks. Compare manifest.resources.field_bytes.".into(),
+        "Runtime includes small-study launch and publication overhead. Memory models peak worker RSS. \
+         Host, build, storage and output cadence affect both.".into(),
+        "Calibration and formulas: docs/contracts/study-estimate.md. \
+         No solver steps or hardware probes are run by estimate.".into(),
+    ];
+    let work = match study.numerics {
+        Numerics::Dummy { .. } => {
+            assumptions.push(
+                "Exact fixed steps. Scale D1 synthetic end-to-end throughput and RSS; \
+                the second scenario adds output costs. Fixed costs use D2 small-study observations."
+                    .into(),
+            );
+            synthetic_work(study, cells, chunks, raw_field_bytes)
+        }
+        Numerics::Hydraulic {
+            gravity,
+            cfl,
+            dry_depth,
+            ..
+        } => {
+            assumptions.push("Use initial interior CFL speeds at half, unchanged and double magnitude, \
+                clipping to output times and the 100000-step solver cap. Boundary forcing, signal knots \
+                and later wetting can change the step count.".into());
+            assumptions.push("Use the neighboring measured D1 thread counts for dense wet integration. \
+                The slower scenario adds archive work at the synthetic reference rate. Different hardware, \
+                flow or a deadline can change the outcome.".into());
+            let initial = study
+                .conditions
+                .initial
+                .as_ref()
+                .expect("validated hydraulic state");
+            let mut max_x: f64 = 0.0;
+            let mut max_y: f64 = 0.0;
+            for ((depth, qx), qy) in initial
+                .depth_m
+                .iter()
+                .zip(&initial.qx_m2_s)
+                .zip(&initial.qy_m2_s)
+            {
+                let h = depth.get();
+                let c = (gravity * h).sqrt();
+                let u = if h > dry_depth {
+                    qx.get().abs() / h
+                } else {
+                    0.0
+                };
+                let v = if h > dry_depth {
+                    qy.get().abs() / h
+                } else {
+                    0.0
+                };
+                max_x = max_x.max(u + c);
+                max_y = max_y.max(v + c);
+            }
+            let grid = &study.domain.grid;
+            let inverse_dt =
+                (max_x / grid.cell_width_m.get() + max_y / grid.cell_height_m.get()) / cfl;
+            hydraulic_work(study, inverse_dt, frames, chunks, bytes_per_frame)
+        }
+    };
+    Ok(StudyEstimate {
+        model: study.model,
+        resolved_study_sha256: resolved_study_sha256(study)?,
+        cells,
+        requested_threads: study.threads(),
+        frames,
+        chunks,
+        reference_steps: work.reference_steps,
+        steps: work.steps,
+        reference_exceeds_step_budget: work.exceeds_budget,
+        runtime_limit_ms: study.runtime_ms(),
+        runtime_s: work.runtime_s,
+        peak_memory_bytes: work.peak_memory_bytes,
+        raw_field_bytes,
+        metadata_bytes,
+        output_bytes,
+        assumptions,
+    })
+}
+
+// A deliberately slow output scenario includes setup, callbacks and verification.
+// The reference saved two full-grid frames (256 x 256 x three float64 fields).
+fn archive_seconds(raw_bytes: u64) -> f64 {
+    raw_bytes as f64 / (2.0 * 65_536.0 * 3.0 * 8.0) * 1.248
+}
+
+fn synthetic_work(study: &Study, cells: u64, chunks: u64, raw_bytes: u64) -> Work {
+    let count = u64::from(study.step_count());
+    let updates = (count * cells) as f64;
+    Work {
+        reference_steps: count,
+        steps: Range {
+            low: count,
+            high: count,
+        },
+        exceeds_budget: false,
+        runtime_s: Range {
+            low: 0.052 + updates / 1_779_000.0,
+            high: 0.056 * (chunks as f64 / 9.0).max(1.0)
+                + updates / 1_600_000.0
+                + archive_seconds(raw_bytes),
+        },
+        peak_memory_bytes: Range {
+            low: 6_300_000 + 8 * cells,
+            high: 6_600_000 + 108 * cells,
+        },
+    }
+}
+
+// Three measured dense-grid integration samples per worker count, rounded outward.
+const RATES: [(u32, f64, f64); 4] = [
+    (1, 7_289_000.0, 7_433_000.0),
+    (2, 14_360_000.0, 15_229_000.0),
+    (8, 47_234_000.0, 52_564_000.0),
+    (22, 62_428_000.0, 67_628_000.0),
+];
+
+fn hydraulic_work(
+    study: &Study,
+    inverse_dt: f64,
+    frames: u64,
+    chunks: u64,
+    frame_bytes: u64,
+) -> Work {
+    let intervals = frames - 1;
+    let reference = inverse_dt * f64::from(study.period_s());
+    let project = |multiplier: f64| {
+        let per_interval = (reference * multiplier).ceil().max(1.0) as u64;
+        per_interval.saturating_mul(intervals)
+    };
+    let reference_steps = project(1.0);
+    let steps = Range {
+        low: project(0.5).min(MAX_STEPS),
+        high: project(2.0).min(MAX_STEPS),
+    };
+    let threads = study.threads();
+    let slow = RATES.iter().rev().find(|r| r.0 <= threads).unwrap().1;
+    let fast = RATES.iter().find(|r| r.0 >= threads).unwrap_or(&RATES[3]).2;
+    let cells = study.domain.grid.cell_count();
+    let runtime_s = Range {
+        low: 0.058 + (cells * steps.low) as f64 / fast,
+        high: 0.062 * (chunks as f64 / 9.0).max(1.0)
+            + (cells * steps.high) as f64 / slow
+            + archive_seconds(frames * frame_bytes),
+    };
+    let peak_memory_bytes = Range {
+        low: 6_500_000 + 32 * cells,
+        high: 6_600_000 + (216 + 32 + 24) * cells + 2 * frame_bytes + 16 * steps.high,
+    };
+    Work {
+        reference_steps: reference_steps.min(MAX_STEPS),
+        exceeds_budget: reference_steps > MAX_STEPS,
+        steps,
+        runtime_s,
+        peak_memory_bytes,
+    }
+}

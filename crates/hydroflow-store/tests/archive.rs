@@ -406,3 +406,41 @@ fn symlinks_are_rejected_even_when_target_bytes_match() {
     assert!(reader.read_frame(FieldName::DummySignal, 0).is_err());
     assert!(RunArchive::open(archive.path()).is_err());
 }
+
+#[test]
+fn legacy_study_retains_its_resolved_digest() {
+    // Measured with the v1 serializer before adding the optional geometry fields.
+    let expected = "5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063";
+    assert_eq!(resolved_study_sha256(&study()).unwrap().as_str(), expected);
+}
+
+#[test]
+fn archived_geometry_is_retained_and_replays_deterministically() {
+    let sandbox = Sandbox::new();
+    let mut document: Value = serde_json::from_slice(STUDY).unwrap();
+    document["domain"]["probes"] = json!([
+        {"id": "bridge", "point": {"easting_m": 700002.75, "northing_m": 6599998.25}}
+    ]);
+    document["domain"]["sections"] = json!([
+        {
+            "id": "reach",
+            "start": {"easting_m": 700000.25, "northing_m": 6600000.75},
+            "end": {"easting_m": 700010.25, "northing_m": 6599993.25}
+        }
+    ]);
+    let with_geometry: Study = serde_json::from_value(document).unwrap();
+    assert_ne!(
+        resolved_study_sha256(&with_geometry).unwrap(),
+        resolved_study_sha256(&study()).unwrap()
+    );
+
+    let first = complete_writer(sandbox.path(), "geometry", &with_geometry)
+        .finish(manifest("geometry"))
+        .unwrap();
+    let archived = RunArchive::open(first.path()).unwrap();
+    assert_eq!(archived.study(), &with_geometry);
+    let second = complete_writer(sandbox.path(), "geometry-replay", archived.study())
+        .finish(manifest("geometry-replay"))
+        .unwrap();
+    assert!(archived.manifest().matches_replay(second.manifest()));
+}

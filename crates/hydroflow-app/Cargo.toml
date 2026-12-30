@@ -27,3 +27,4 @@ sha2 = "0.10"
 time = { version = "0.3", default-features = false, features = ["std"] }
 rustix = { version = "1", features = ["fs", "process"] }
 signal-hook = "0.3.18"
+zip = { version = "=7.2.0", default-features = false }

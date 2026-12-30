@@ -1,0 +1,54 @@
+{
+  "commit": "3f2c30e90cade59acb05307270649cf630c74037",
+  "profile": "ci",
+  "machine": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+  "cli_sha256": "66cfefc95a53a65ffeaf4d897df7b68edff9cccafc47981e4132e27c048b79ca",
+  "worker_sha256": "be14d3881f5365dd07f129b1497f9cfac1cb057868470e82310c65cffc66e4fa",
+  "method": "Warm local build. perf_counter around blocking CLI invocation. GNU time maximum RSS of worker only. Separate empty roots in alternating order. No CPU pinning.",
+  "samples": [
+    {
+      "fixture": "crates/hydroflow-model/examples/dummy.json",
+      "study_sha256": "5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063",
+      "wall_s": 0.05270774895325303,
+      "worker_peak_rss_bytes": 6344704,
+      "field_bytes": 3617
+    },
+    {
+      "fixture": "crates/hydroflow-model/examples/hydraulic.json",
+      "study_sha256": "8ec8e7690e51b76564f901a3f5b1ff8f49cabe53de3bb31393afeeefb40d2703",
+      "wall_s": 0.05895188101567328,
+      "worker_peak_rss_bytes": 6582272,
+      "field_bytes": 3617
+    },
+    {
+      "fixture": "crates/hydroflow-model/examples/dummy.json",
+      "study_sha256": "5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063",
+      "wall_s": 0.05521184089593589,
+      "worker_peak_rss_bytes": 6574080,
+      "field_bytes": 3617
+    },
+    {
+      "fixture": "crates/hydroflow-model/examples/hydraulic.json",
+      "study_sha256": "8ec8e7690e51b76564f901a3f5b1ff8f49cabe53de3bb31393afeeefb40d2703",
+      "wall_s": 0.061615968006663024,
+      "worker_peak_rss_bytes": 6586368,
+      "field_bytes": 3617
+    },
+    {
+      "fixture": "crates/hydroflow-model/examples/dummy.json",
+      "study_sha256": "5ded76cf6edc3200cc74d7deb3d9019d968c663e4f01d02b8c80ffe30dad9063",
+      "wall_s": 0.05229096091352403,
+      "worker_peak_rss_bytes": 6553600,
+      "field_bytes": 3617
+    },
+    {
+      "fixture": "crates/hydroflow-model/examples/hydraulic.json",
+      "study_sha256": "8ec8e7690e51b76564f901a3f5b1ff8f49cabe53de3bb31393afeeefb40d2703",
+      "wall_s": 0.05872313701547682,
+      "worker_peak_rss_bytes": 6598656,
+      "field_bytes": 3617
+    }
+  ]
+}

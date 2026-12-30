@@ -21,7 +21,7 @@ pub(crate) fn digest(bytes: &[u8]) -> Sha256 {
     digest_hex(Hasher::digest(bytes))
 }
 
-fn digest_hex(digest: impl std::fmt::LowerHex) -> Sha256 {
+pub(crate) fn digest_hex(digest: impl std::fmt::LowerHex) -> Sha256 {
     Sha256::new(&format!("{digest:x}")).expect("SHA-256 emits 64 lowercase hex digits")
 }
 

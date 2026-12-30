@@ -9,8 +9,11 @@ pub fn document() -> Value {
     schemas.insert(
         "OutputTerminalEvent".into(),
         json!({
-            "type":"object","additionalProperties":false,"required":["state"],
-            "properties":{"state":{"enum":["completed","cancelled","failed","interrupted"]}}
+            "type":"object","additionalProperties":false,"required":["state","quality"],
+            "properties":{
+                "state":{"enum":["completed","cancelled","failed","interrupted"]},
+                "quality":{"$ref":"#/components/schemas/OutputResultQuality"}
+            }
         }),
     );
     schemas.insert(
@@ -20,7 +23,7 @@ pub fn document() -> Value {
             "properties":{"message":{"type":"string"}}
         }),
     );
-    for op in Operation::ALL {
+    for &op in Operation::ALL {
         let input = register(op.input_schema(), "Input", &mut schemas);
         let output = register(op.output_schema(), "Output", &mut schemas);
         let status = success_status(op);
@@ -40,6 +43,7 @@ pub fn document() -> Value {
                 }),
             ),
             Operation::Field => ("application/octet-stream", output),
+            Operation::DownloadExport => ("application/zip", output),
             _ => ("application/json", output),
         };
         let mut route = json!({
@@ -49,12 +53,28 @@ pub fn document() -> Value {
                 status:{"description":op.description(),"content":{media:{"schema":schema}}},
                 "400":{"description":"Invalid input. Correct the indicated field or JSON syntax."},
                 "403":{"description":"The host or origin is disallowed."},
-                "404":{"description":"Unknown run or field."},
+                "404":{"description":"Unknown run, field or export."},
                 "409":{"description":"The run state or archive does not permit the operation."},
                 "415":{"description":"A JSON body requires application/json."},
                 "500":{"description":"Local operation failed."}
             }
         });
+        if matches!(op, Operation::Field | Operation::DownloadExport) {
+            route["responses"][status]["headers"] = json!({
+                "HydroFlow-Result-Quality":{
+                    "description":"Quality of the archived result.",
+                    "schema":{"$ref":"#/components/schemas/OutputResultQuality"}
+                },
+                "ETag":{"description":"Quoted SHA-256 digest of the bytes.","schema":{"type":"string"}}
+            });
+        }
+        if op == Operation::DownloadExport {
+            route["responses"][status]["content"]["text/csv"] = json!({"schema":schema});
+            route["responses"][status]["headers"]["Content-Disposition"] = json!({
+                "description":"Attachment filename including the run ID and result quality.",
+                "schema":{"type":"string"}
+            });
+        }
         if op.path().contains('{') {
             let input_key = input["$ref"].as_str().unwrap().rsplit('/').next().unwrap();
             let properties = schemas[input_key]["properties"].as_object().unwrap();
@@ -113,7 +133,24 @@ fn register(mut root: Value, prefix: &str, schemas: &mut Map<String, Value>) -> 
 
 fn insert(name: String, mut schema: Value, prefix: &str, schemas: &mut Map<String, Value>) {
     relocate(&mut schema, prefix);
-    if let Some(previous) = schemas.get(&name) {
+    if let Some(previous) = schemas.get_mut(&name) {
+        // A type can appear both as a titled root and as a nested definition.
+        if let Some(title) = schema
+            .get("title")
+            .or_else(|| previous.get("title"))
+            .cloned()
+        {
+            schema
+                .as_object_mut()
+                .unwrap()
+                .entry("title")
+                .or_insert_with(|| title.clone());
+            previous
+                .as_object_mut()
+                .unwrap()
+                .entry("title")
+                .or_insert(title);
+        }
         assert_eq!(&schema, previous, "conflicting definition for {name}");
     } else {
         schemas.insert(name, schema);
@@ -175,7 +212,7 @@ mod tests {
     fn published_description_matches_the_registered_operations() {
         let root = document();
         check_refs(&root, &root);
-        for op in Operation::ALL {
+        for &op in Operation::ALL {
             let route = &root["paths"][op.path()][op.method().to_lowercase()];
             assert_eq!(route["operationId"], op.name());
         }

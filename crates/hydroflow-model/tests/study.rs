@@ -4,6 +4,9 @@ use hydroflow_model::{
 };
 use serde_json::{Value, json};
 
+#[path = "study/geometry.rs"]
+mod geometry;
+
 #[path = "study/hydraulic.rs"]
 mod hydraulic;
 

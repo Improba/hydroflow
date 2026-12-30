@@ -8,6 +8,8 @@ use std::{
 use serde_json::{Value, json};
 
 mod hydraulics;
+#[path = "study_tools/workflow.rs"]
+mod study_tools;
 mod verification;
 
 const DUMMY: &str = include_str!("../../hydroflow-model/examples/dummy.json");
@@ -115,7 +117,7 @@ fn validates_runs_inspects_and_compares_archived_dummy_studies() {
     assert_eq!(left["exit_code"], 0);
     assert_eq!(
         stderr(&first),
-        format!("run_id={id}\nSynthetic dummy model\n")
+        format!("run_id={id}\nSynthetic dummy model\nresult_quality=complete run_id={id}\n")
     );
     assert_eq!(output_json(&workspace.in_root(&["inspect", id]), 0), left);
     let archive = workspace.0.join("run records").join(id);
@@ -145,6 +147,8 @@ fn validates_runs_inspects_and_compares_archived_dummy_studies() {
     let comparison = output_json(&workspace.in_root(&["compare", id, second]), 0);
     assert_eq!(comparison["left_run_id"], id);
     assert_eq!(comparison["right_run_id"], second);
+    assert_eq!(comparison["left_quality"], "complete");
+    assert_eq!(comparison["right_quality"], "complete");
     assert_eq!(comparison["frame_count"], 3);
     let variables = comparison["variables"].as_array().unwrap();
     assert_eq!(variables.len(), 3);
@@ -217,6 +221,7 @@ fn missing_runner_publishes_a_failed_manifest() {
         .unwrap();
     let manifest = output_json(&failed, 1);
     assert_eq!(manifest["state"], "failed");
+    assert!(stderr(&failed).contains("result_quality=failed"));
     assert!(
         manifest["warnings"][0]
             .as_str()
@@ -362,10 +367,9 @@ mod stops {
         assert_eq!(terminal["state"], state);
         assert_eq!(run_id(&terminal), id);
         assert!(terminal["timestamps"]["finished_at"].is_string());
-        assert_eq!(
-            output_json(&workspace.in_root(&["inspect", id]), 0),
-            terminal
-        );
+        let inspection = workspace.in_root(&["inspect", id]);
+        assert_eq!(output_json(&inspection, 0), terminal);
+        assert!(stderr(&inspection).contains("result_quality=partial"));
         assert!(
             !Path::new("/proc")
                 .join(child.as_raw_nonzero().to_string())

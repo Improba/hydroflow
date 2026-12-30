@@ -1,9 +1,11 @@
 //! Synchronous local operations shared by the command line, HTTP and MCP.
 mod compare;
+mod estimate;
 mod launch;
 mod repository;
 mod terrain;
 mod validation;
+mod variant;
 mod verification;
 mod worker;
 
@@ -16,6 +18,7 @@ use std::{fmt, fs, io, path::Path};
 use time::OffsetDateTime;
 
 pub use compare::{Comparison, VariableComparison, compare};
+pub use estimate::{StudyEstimate, estimate};
 pub use hydroflow_engine::{CAPABILITIES, SYNTHETIC_LABEL};
 pub use hydroflow_model as model;
 pub use hydroflow_store::{RunArchive, resolved_study_sha256};
@@ -23,6 +26,7 @@ pub use launch::LaunchPolicy;
 pub use repository::Application;
 pub use terrain::TerrainImport;
 pub use validation::{decode_json, validate_study};
+pub use variant::duplicate_variant;
 pub use verification::{
     VerificationBalance, VerificationSummary, verify_2d, verify_2d_final, verify_2d_with_threads,
 };
@@ -127,4 +131,5 @@ fn write_json(path: &Path, value: &impl Serialize) -> Result<()> {
 
 pub mod campaign;
 pub mod evidence;
+pub mod export;
 pub mod operations;
