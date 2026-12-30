@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Build and run the offline single-node Slurm portability probe."""
+"""Build and exercise HydroFlow on a single local Slurm node."""
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,180 +14,25 @@ import time
 import uuid
 
 
-ROOT = Path(__file__).resolve().parents[2]
-RECIPE = ROOT / "scripts/software/slurm"
-RUST_IMAGE = "rust@sha256:4fec02de605563c297c78a31064c8335bc004fa2b0bf406b1b99441da64e2d2d"
+from slurm_support import (
+    BINARIES, RECIPE, ROOT, RUST_IMAGE, TARGET, build_binaries, command, container_running, docker, json_file,
+    node_command, record, require, sha256, slurm_image, wait_for_node, write_study,
+)
+
+from slurm_workflow import EXTENDED_TASKS, STAGING, collect_job_logs, run_workflow
+
+
 REFERENCE_IMAGE = "sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7"
-TARGET = "x86_64-unknown-linux-musl"
-BINARIES = ("hydroflow", "hydroflow-runner")
 JOB_STATE = re.compile(r"(?:^| )JobState=(\S+)")
 ACTIVE = {"PENDING", "RUNNING", "COMPLETING", "CONFIGURING"}
-ELF_MACHINE = "Advanced Micro Devices X86-64"
 
 
-def command(*args, check=True, timeout=60, env=None, cwd=ROOT):
-    result = subprocess.run(
-        args, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env,
-        stdin=subprocess.DEVNULL,
-    )
-    if check and result.returncode:
-        display = " ".join(map(str, args))
-        raise RuntimeError(f"{display} failed ({result.returncode}): {result.stderr.strip()}")
-    return result
-
-
-def docker(*args, **options):
-    return command("docker", *args, **options)
-
-
-def require(condition, message):
-    if not condition:
-        raise RuntimeError(message)
-
-
-def sha256(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
-def json_file(path, data):
-    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-
-
-def record(path, result):
-    path.write_text(result.stdout + result.stderr, encoding="utf-8")
-    return result.returncode
-
-
-def static_binary(path):
-    output = command("readelf", "-hW", "-lW", "-dW", path).stdout
-    return ELF_MACHINE in output and not re.search(r"^\s*INTERP\b|\(NEEDED\)", output, re.MULTILINE)
-
-
-def build_binaries(work, lot, evidence, commit):
-    source = work / "source"
-    registry = work / "cargo/registry"
-    (source / ".work").mkdir(parents=True)
-    (work / "target").mkdir()
-    registry.mkdir(parents=True)
-    with (work / "source.tar").open("wb") as stream:
-        subprocess.run(["git", "archive", commit], cwd=ROOT, stdout=stream, check=True, timeout=60)
-    command("tar", "-xf", work / "source.tar", "-C", source)
-    cargo_home = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
-    for entry in ("cache", "index"):
-        shutil.copytree(cargo_home / "registry" / entry, registry / entry)
-    if docker("image", "inspect", RUST_IMAGE, check=False).returncode:
-        docker("pull", "--platform=linux/amd64", RUST_IMAGE, timeout=300)
-    # Use the toolchain already installed in the image. Rustup would try to
-    # resolve the toolchain file's extra components even though Cargo is offline.
-    build = (
-        'toolchain_dir=$(echo /usr/local/rustup/toolchains/*-x86_64-unknown-linux-musl); '
-        'export PATH="$toolchain_dir/bin:$PATH"; '
-        'rustc -vV && '
-        f'cargo build --frozen --release --target {TARGET} '
-        '-p hydroflow-app --bin hydroflow-runner -p hydroflow-cli --bin hydroflow && '
-        f'cargo test --frozen --release --target {TARGET} '
-        '--config profile.release.package.xtask.opt-level=0 '
-        '-p xtask --bin xtask export_water_column_for_diagnostics -- --ignored --nocapture'
-    )
-    result = docker(
-        "run", "--rm", "--pull=never", "--network=none", "--platform=linux/amd64",
-        "--label=project=hydroflow", f"--label=lot={lot}", "--user", f"{os.getuid()}:{os.getgid()}",
-        "-e", "CARGO_HOME=/cargo", "-e", "CARGO_TARGET_DIR=/target", "-e", "CARGO_BUILD_JOBS=2",
-        "-e", f"HYDROFLOW_BUILD_COMMIT={commit}", "-e", f"HYDROFLOW_LOT={lot}",
-        "--mount", f"type=bind,src={work / 'cargo'},dst=/cargo",
-        "--mount", f"type=bind,src={source},dst=/source",
-        "--mount", f"type=bind,src={work / 'target'},dst=/target",
-        "--workdir=/source", RUST_IMAGE, "sh", "-ec", build, timeout=600, check=False,
-    )
-    require(record(evidence / "build.log", result) == 0, "locked musl build failed")
-    require(not static_binary(Path("/bin/sh")), "dynamic ELF control was accepted")
-    binaries = work / "target" / TARGET / "release"
-    for name in BINARIES:
-        require(static_binary(binaries / name), f"{name} is not a static x86-64 ELF")
-    return binaries, source
-
-
-def write_study(source, evidence):
-    frozen = source / ".work/a03.json"
-    initial = json.loads(frozen.read_bytes())
-    # Adapt the exact exported A03 fields to the production time-based form.
-    # Retain the frozen geometry, state, walls and roughness, with four seconds
-    # of simulated time to exercise two writes and a final frame.
-    study = json.loads((source / "crates/hydroflow-model/examples/hydraulic.json").read_bytes())
-    study["name"] = "A03 dry-front Slurm portability probe"
-    domain = study["domain"]
-    width = initial["nx"]
-    domain["grid"].update(columns=width, rows=initial["ny"],
-                          cell_width_m=initial["dx"], cell_height_m=initial["dy"])
-    # The frozen solver fixture starts at the southwest corner. The public
-    # SWE study stores its rows from north to south.
-    for field in ("bed", "h", "qx", "qy"):
-        values = initial[field]
-        initial[field] = [
-            value for row in reversed(range(initial["ny"])) for value in values[row * width:(row + 1) * width]
-        ]
-    domain["terrain"]["elevation_m"] = initial["bed"]
-    conditions = study["conditions"]
-    conditions["initial"] = {key: initial[field] for key, field in (
-        ("depth_m", "h"), ("qx_m2_s", "qx"), ("qy_m2_s", "qy"),
-    )}
-    for boundary in conditions["boundaries"]:
-        boundary["end_index_exclusive"] = domain["grid"][
-            "columns" if boundary["edge"] in {"north", "south"} else "rows"
-        ]
-    study["numerics"].update({key: initial[key] for key in ("gravity", "cfl", "dry_depth", "manning")})
-    path = evidence / "study.json"
-    json_file(path, study)
-    return path, sha256(frozen)
-
-
-def build_image(evidence):
-    recipe = {path.name: sha256(path) for path in sorted(RECIPE.iterdir()) if path.is_file()}
-    recipe_id = hashlib.sha256(json.dumps(recipe, sort_keys=True).encode()).hexdigest()
-    tag = f"hydroflow-slurm:{recipe_id}"
-    existing = docker("image", "inspect", tag, check=False)
-    if existing.returncode:
-        result = docker(
-            "build", "--platform=linux/amd64", "--label", f"recipe={recipe_id}", "--tag", tag,
-            RECIPE, check=False, timeout=300,
-        )
-        require(record(evidence / "image-build.log", result) == 0, "Slurm image build failed")
-        existing = docker("image", "inspect", tag)
-    image = json.loads(existing.stdout)[0]
-    labels = image["Config"]["Labels"]
-    require(labels.get("project") == "hydroflow" and labels.get("recipe") == recipe_id
-            and image["Architecture"] == "amd64", "local Slurm image identity differs from recipe")
-    base = (RECIPE / "Dockerfile").read_text(encoding="utf-8").splitlines()[0].split()[1]
-    return {"base": base, "id": image["Id"], "tag": tag, "recipe_sha256": recipe}
-
-
-def container_running(container):
-    status = docker("container", "inspect", "--format", "{{.State.Running}}", container, check=False)
-    return status.returncode == 0 and status.stdout.strip() == "true"
-
-
-def node_command(container, *args, **options):
-    return docker("exec", "--user", "hydroflow", container, *args, **options)
-
-
-def wait_for_node(container):
-    deadline = time.monotonic() + 30
-    while time.monotonic() < deadline:
-        require(container_running(container), "Slurm controller container exited")
-        result = node_command(container, "sinfo", "--noheader", "--format", "%t %N", check=False, timeout=5)
-        if result.returncode == 0 and result.stdout.strip() == "idle hydroflow-node":
-            return result.stdout.strip()
-        time.sleep(0.5)
-    raise RuntimeError("local Slurm node did not become idle")
-
-
-def stage(container, work, binaries, study):
+def stage(container, work, binaries, study, recipe):
     docker("exec", container, "install", "-d", "/probe/bin")
     docker("exec", container, "install", "-d", "-o", "hydroflow", "/probe/work")
     for name in BINARIES:
         docker("cp", binaries / name, f"{container}:/probe/bin/{name}")
-    docker("cp", RECIPE / "probe.sh", f"{container}:/probe/probe.sh")
+    docker("cp", recipe / "probe.sh", f"{container}:/probe/probe.sh")
     docker("cp", study, f"{container}:/probe/study.json")
     invalid = json.loads(study.read_bytes())
     invalid["conditions"]["duration_s"] = 0
@@ -241,15 +85,14 @@ def verify_archive(container, commit, evidence):
     return {"run_id": run_id, "archive_inventory_verified": True, "changed_inventory_rejected": True}
 
 
-def run_probe(container, work, binaries, study, commit, evidence, summary):
-    scheduler = summary["scheduler"] = {"node": wait_for_node(container)}
-    scheduler["version"] = node_command(container, "sbatch", "--version").stdout.strip()
+def run_probe(container, work, binaries, study, commit, evidence, summary, recipe):
+    scheduler = summary["scheduler"]
     packages = node_command(
         container, "dpkg-query", "-W", "-f=${Package} ${Version}\\n",
         "munge", "slurm-client", "slurmctld", "slurmd", "slurm-wlm-basic-plugins",
     )
     record(evidence / "packages.log", packages)
-    stage(container, work, binaries, study)
+    stage(container, work, binaries, study, recipe)
     cli = "/probe/bin/hydroflow"
     invalid = node_command(container, cli, "validate", "/probe/invalid.json", check=False)
     require(record(evidence / "study-rejection.log", invalid) == 3,
@@ -297,14 +140,21 @@ def clean_lot(scope, lot, container, foreign, evidence):
         require(container_running(foreign), "unrelated container did not survive lot cleanup")
 
 
-def probe():
+def trial(mode, evidence_dir):
     commit = command("git", "rev-parse", "HEAD").stdout.strip()
     workspace = ROOT / ".work"
-    require(workspace.resolve() == workspace, "probe scratch must be local to this worktree")
-    lot = f"scheduler-{uuid.uuid4().hex[:12]}"
-    evidence = workspace / "evidence" / lot
+    require(workspace.resolve() == workspace and not workspace.is_mount(), "trial scratch must be local")
+    workspace.mkdir(exist_ok=True)
+    evidence_root = evidence_dir or workspace / "evidence"
+    if evidence_dir:
+        require(evidence_root.is_dir() and not any(evidence_root.iterdir()),
+                "the evidence parent must be an existing empty directory")
+    require(evidence_root.absolute() == evidence_root.resolve()
+            and evidence_root.resolve().is_relative_to(workspace), "trial evidence must be inside .work")
+    lot = f"{'scheduler' if mode == 'probe' else 'dispatch'}-{uuid.uuid4().hex[:12]}"
+    evidence = evidence_root.resolve() / lot
     evidence.mkdir(parents=True)
-    print(f"Slurm probe evidence will be saved to {evidence}", flush=True)
+    print(f"Slurm {mode} evidence will be saved to {evidence}", flush=True)
     with tempfile.TemporaryDirectory(prefix=f"{lot}-", dir=workspace) as directory:
         scope = Path(directory)
         command("git", "init", "--quiet", "--template=", cwd=scope)
@@ -313,8 +163,8 @@ def probe():
             shutil.copy2(ROOT / "scripts" / name, scope / "scripts" / name)
         work = scope / ".work" / "lots" / lot
         work.mkdir(parents=True)
-        run_trial(scope, work, lot, commit, evidence)
-    print(f"Slurm probe passed. Evidence at {evidence / 'report.json'}")
+        run_trial(scope, work, lot, commit, evidence, mode)
+    print(f"Slurm {mode} passed. Evidence at {evidence / 'report.json'}")
 
 
 def local_docker_version():
@@ -328,13 +178,50 @@ def local_docker_version():
     return docker("version", "--format", "{{.Server.Version}}").stdout.strip()
 
 
-def run_trial(scope, work, lot, commit, evidence):
-    summary = {"commit": commit, "lot": lot, "passed": False}
+def stop_trial_jobs(container, evidence):
+    if not container_running(container):
+        return []
+    initial = node_command(container, "squeue", "--noheader", "--format", "%F")
+    jobs = sorted(set(initial.stdout.split()))
+    require(all(re.fullmatch(r"[1-9][0-9]*", job) for job in jobs), "unexpected Slurm cleanup job IDs")
+    if jobs:
+        # The Docker node is isolated from other schedulers and its jobs are private to this trial.
+        cancelled = node_command(container, "scancel", *jobs, check=False)
+        record(evidence / "cleanup-cancel.log", cancelled)
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            queued = node_command(container, "squeue", "--noheader", "--format", "%F")
+            if not queued.stdout.strip():
+                return jobs
+            time.sleep(0.5)
+        raise RuntimeError("outstanding trial jobs survived cancellation")
+    return jobs
+
+
+def remove_trial_volume(lot, volume, evidence):
+    inspected = docker("volume", "inspect", "--format", "{{json .Labels}}", volume)
+    labels = json.loads(inspected.stdout)
+    require(labels == {"project": "hydroflow", "component": "local-slurm", "lot": lot},
+            "scheduler volume ownership changed")
+    result = docker("volume", "rm", "--", volume, check=False)
+    require(record(evidence / "cleanup-volume.log", result) == 0, "trial scheduler volume removal failed")
+    require(docker("volume", "inspect", volume, check=False).returncode != 0,
+            "trial scheduler volume survived cleanup")
+
+
+def record_scheduler(container, summary):
+    scheduler = summary["scheduler"] = {"node": wait_for_node(container)}
+    scheduler["version"] = node_command(container, "sbatch", "--version").stdout.strip()
+
+
+def run_trial(scope, work, lot, commit, evidence, mode):
+    summary = {"schema_version": 1, "commit": commit, "lot": lot, "passed": False, "mode": mode}
     container = foreign = image = volume = network = None
+    offline = mode != "probe"
     try:
         # Check daemon access before copying the Cargo cache.
         summary["docker_version"] = local_docker_version()
-        binaries, source = build_binaries(work, lot, evidence, commit)
+        binaries, source = build_binaries(work, lot, evidence, commit, offline=offline)
         summary["build"] = {
             "image": RUST_IMAGE, "target": TARGET, "lock_sha256": sha256(source / "Cargo.lock"),
             "binaries_sha256": {name: sha256(binaries / name) for name in BINARIES},
@@ -342,7 +229,8 @@ def run_trial(scope, work, lot, commit, evidence):
         }
         study, frozen_digest = write_study(source, evidence)
         summary["fixture"] = {"study_sha256": sha256(study), "frozen_a03_export_sha256": frozen_digest}
-        summary["image"] = build_image(evidence)
+        recipe = source / RECIPE
+        summary["image"] = slurm_image(recipe, evidence, offline=offline)
         image = summary["image"]["id"]
         volume = docker(
             "volume", "create", "--label=project=hydroflow", "--label=component=local-slurm",
@@ -357,43 +245,34 @@ def run_trial(scope, work, lot, commit, evidence):
         policy = json.loads(docker("container", "inspect", container).stdout)[0]["HostConfig"]
         require(policy["NetworkMode"] == "none" and not policy["Privileged"] and not policy["CapAdd"],
                 "unexpected Docker isolation settings")
-        summary["isolation"] = {"network": "none", "privileged": False, "added_capabilities": []}
-        run_probe(container, work, binaries, study, commit, evidence, summary)
-        # Docker inherits labels from its image. Override the project label
-        # so this live control falls outside both lot and phase ownership.
-        foreign = docker(
-            "run", "--detach", "--rm", "--pull=never", "--network=none", "--entrypoint=/bin/sleep",
-            "--label=project=slurm-control", image, "180",
-        ).stdout.strip()
-        network = docker(
-            "network", "create", "--internal", "--label=project=hydroflow", "--label=component=local-slurm",
-            f"--label=lot={lot}", f"hydroflow-{lot}",
-        ).stdout.strip()
-        phase_preview(scope, (container, image, volume, network), foreign, evidence)
+        summary["isolation"] = {
+            "network": "none", "privileged": False, "added_capabilities": [],
+            "cpus": policy["NanoCpus"] / 1e9, "memory_bytes": policy["Memory"],
+        }
+        record_scheduler(container, summary)
+        if offline:
+            count = EXTENDED_TASKS if mode == "extended" else 2
+            run_workflow(container, binaries, study, commit, evidence, summary, count)
+        else:
+            run_probe(container, work, binaries, study, commit, evidence, summary, recipe)
+            # Override the image's inherited project label for this unrelated control.
+            foreign = docker(
+                "run", "--detach", "--rm", "--pull=never", "--network=none", "--entrypoint=/bin/sleep",
+                "--label=project=slurm-control", image, "180",
+            ).stdout.strip()
+            network = docker(
+                "network", "create", "--internal", "--label=project=hydroflow",
+                "--label=component=local-slurm",
+                f"--label=lot={lot}", f"hydroflow-{lot}",
+            ).stdout.strip()
+            phase_preview(scope, (container, image, volume, network), foreign, evidence)
     except BaseException as error:
         summary["failure"] = str(error) or type(error).__name__
         raise
     finally:
         try:
-            if container:
-                job = summary.get("scheduler", {}).get("job_id")
-                if job and summary["scheduler"].get("state") in ACTIVE | {None}:
-                    node_command(container, "scancel", job, check=False)
-                docker("cp", f"{container}:/probe/work/job.log", evidence / "job.log", check=False)
-                record(evidence / "slurm.log", docker("logs", container, check=False))
-            # The exported sources contain a validation tree that the cleaner
-            # protects. Remove this exact disposable snapshot before the preview.
-            source_snapshot = work / "source"
-            if source_snapshot.exists():
-                shutil.rmtree(source_snapshot)
-            clean_lot(scope, lot, container, foreign, evidence)
-            require(not work.exists(), "lot scratch directory survived cleanup")
-            if network:
-                summary["cleanup"] = {
-                    "container_removed": container, "unrelated_container_preserved": foreign,
-                    "phase_volume": volume, "phase_network": network, "phase_image": image,
-                }
-            summary["passed"] = "failure" not in summary and "cleanup" in summary and "probe" in summary
+            cleanup_trial(scope, work, lot, container, foreign, volume, network, image, evidence, summary)
+            summary["passed"] = "failure" not in summary
         except BaseException as error:
             summary["cleanup_failure"] = str(error) or type(error).__name__
             raise
@@ -401,7 +280,37 @@ def run_trial(scope, work, lot, commit, evidence):
             if foreign:
                 docker("container", "rm", "--force", "--", foreign, check=False)
             json_file(evidence / "report.json", summary)
-    require(summary["passed"], "Slurm probe did not pass")
+    require(summary["passed"], f"Slurm {mode} did not pass")
+
+
+def cleanup_trial(scope, work, lot, container, foreign, volume, network, image, evidence, summary):
+    cleanup = summary["cleanup"] = {}
+    try:
+        if container:
+            record(evidence / "slurm.log", docker("logs", container, check=False))
+            cleanup["jobs_cancelled"] = stop_trial_jobs(container, evidence)
+            if summary["mode"] == "probe":
+                docker("cp", f"{container}:/probe/work/job.log", evidence / "job.log", check=False)
+            elif container_running(container):
+                collect_job_logs(container, evidence, STAGING)
+    finally:
+        # The exported sources contain a validation tree that the cleaner protects.
+        source = work / "source"
+        if source.exists():
+            shutil.rmtree(source)
+        clean_lot(scope, lot, container, foreign, evidence)
+        require(not work.exists(), "lot scratch directory survived cleanup")
+        cleanup["container_removed"] = container
+        cleanup["scratch_removed"] = True
+        if volume and summary["mode"] != "probe":
+            remove_trial_volume(lot, volume, evidence)
+            cleanup["volume_removed"] = volume
+        if network:
+            cleanup.update(unrelated_container_preserved=foreign, phase_volume=volume,
+                           phase_network=network, phase_image=image)
+        if image:
+            docker("image", "inspect", image)
+            cleanup["image_retained"] = image
 
 
 def interrupt(_signal, _frame):
@@ -410,13 +319,20 @@ def interrupt(_signal, _frame):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--probe", action="store_true", required=True, help="run the offline probe")
-    parser.parse_args()
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--probe", dest="mode", action="store_const", const="probe",
+                       help="run the offline portability probe")
+    modes.add_argument("--workflow", dest="mode", action="store_const", const="workflow",
+                       help="verify the two-task campaign and held cancellation on local Slurm")
+    modes.add_argument("--extended", dest="mode", action="store_const", const="extended",
+                       help=f"repeat the same verification with {EXTENDED_TASKS} completed tasks")
+    parser.add_argument("--evidence-dir", type=Path, help="existing empty evidence parent inside .work")
+    args = parser.parse_args()
     signal.signal(signal.SIGTERM, interrupt)
     try:
-        probe()
-    except (OSError, RuntimeError, subprocess.SubprocessError, KeyboardInterrupt) as error:
-        parser.exit(1, f"Slurm probe failed: {str(error) or 'interrupted'}\n")
+        trial(args.mode, args.evidence_dir)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError, KeyboardInterrupt) as error:
+        parser.exit(1, f"Slurm {args.mode} failed: {str(error) or 'interrupted'}\n")
 
 
 if __name__ == "__main__":
