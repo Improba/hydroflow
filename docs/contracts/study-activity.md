@@ -84,4 +84,4 @@ a tool call, the MCP error asks the caller to check the operation state before
 retrying because the operation may have taken effect. A multi-study call
 writes each study log independently. This local file is mutable. To verify
 completeness, compare with a separately retained call sequence, as in the
-[restart and deletion checks](../../crates/hydroflow-mcp/tests/stdio/activity.rs).
+[restart and deletion replay](../../validation/reports/gates/d6/activity.md).
