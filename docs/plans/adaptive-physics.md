@@ -175,6 +175,58 @@ exceed the return error limit. Both polynomial alternatives reduce
 that error but give an incorrect sign on a short-wave check for at least
 one quantity. No change to U4, U5 or the D5 decision follows.
 
+#### Uniform wave bounds
+
+Q12-B is a technical analysis of the [short-wave sign failures](../science/uniform-packet.md#exploratory-alternatives)
+under Q12-D, capped at two days. The question is whether any continuous
+band of linear, progressive waves admits useful guarantees at the earlier
+time horizon. This does not reopen U4 or authorise U5. Keep D1 unchanged.
+
+1. Science derives sufficient bounds for the uniform odd cubic and quintic
+   columns at zero shear. Use the existing horizontal step 1/16, time step
+   1/32 and dimensionless horizon 224. Test bands up to dimensionless
+   wavenumbers 2.1 and 2.7 respectively, chosen after exploration. Preserve
+   signs at the bed and check the phase and pressure requests. Derive a
+   separate bound of 0.35 on normalised complex harmonic errors. Never
+   transfer this number to a relative point history without evidence.
+2. Certify the inequalities with rational arithmetic. Independent
+   verification checks individual modes by direct assembly. Retain the
+   known adverse case at 2.5 and sign reversals at discrete wavenumber 6.
+   Distinguish an inconclusive certificate from a counterexample.
+3. Save the scripts under `scripts/research/`, generated evidence in
+   `validation/reports/research/` and the proof in `docs/science/`.
+   Check the proof and replay independently under V4. Archive logs,
+   remove disposable caches and state what remains untested.
+
+The [continuous proof](../science/wave-band.md) covers individual harmonics
+and one-way spatial norms. It cannot certify relative histories at a probe.
+A separate sampled calculation checks the signs and retains a case where
+phase and pressure gain alone miss a large waveform error.
+
+#### What would change the decision?
+
+1. **Uniform propagation.** Freeze a new packet spectrum, travel distance,
+   probes, time windows and independent reference checks before replaying
+   the unchanged cubic and quintic from `078c7eb`. Require the existing U4
+   signal limits on the outgoing and reflected histories, pressure and
+   spurious reflection. Retain the old packet for regression. A success
+   admits a representation for further study only.
+2. **Local benefit.** Before another shared-state trial, justify the
+   transition mathematically and freeze independent tests. Use the same
+   pressure and return requirements at both placements. Close all U4
+   budgets and refuse unknown shear. Compare the complete cost with the
+   cheapest qualifying uniform option, including the cubic if eligible.
+   Stop if uniform propagation already achieves the request more cheaply.
+   Only a successful shared-state trial opens U5.
+3. **Output decision.** Require the U5 error and refusal evidence below.
+   In parallel, identify laboratory records with compatible forcing,
+   geometry, synchronised observations and documented uncertainty.
+   Keep imposed data separate from scored quantities. Plan independent
+   comparisons on HydroFlow cases with a qualified external solver.
+   Freeze numerical tests before implementation. At D6 apply V11 per
+   output. Delivery still requires D4a validation and the product checks
+   in section 3.
+
 #### Uniform packet challenge
 
 [Q12-C](../science/packet-challenge.md) tests the unchanged polynomial columns from `078c7eb` at a new
