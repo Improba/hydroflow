@@ -47,8 +47,10 @@ if [[ $job == hygiene || $job == all ]]; then
     run_step Secrets 5 python3 scripts/check_files.py secrets
     run_step NpmPolicy 5 python3 scripts/check_npm.py
     run_step Controls 25 python3 -m unittest discover -s scripts/tests -v
-    run_step Policy 35 cargo run --quiet --frozen --profile ci -p xtask -- policy
-    run_step Rejections 10 cargo test --frozen --profile ci -p xtask --test policy
+    # The policy command needs no hydraulic optimization in this independent job.
+    policy=(--frozen --profile ci -p xtask --config 'profile.ci.package.xtask.opt-level=0')
+    run_step Policy 35 cargo run --quiet "${policy[@]}" -- policy
+    run_step Rejections 10 cargo test "${policy[@]}" --test policy
 fi
 if [[ $job == rust || $job == all ]]; then
     # Compile the same verifier for tests, corpus checks and timed smoke.
@@ -61,7 +63,7 @@ if [[ $job == rust || $job == all ]]; then
     fi
     run_step Rustfmt 10 cargo fmt --all -- --check
     run_step Clippy "$budget" cargo clippy --workspace --profile ci --frozen --all-targets -- -D warnings
-    run_step Tests "$budget" cargo test --workspace --profile ci --frozen
+    run_step Tests "$budget" scripts/ci_rust_tests.sh
     run_step Corpus 30 scripts/check_cases.sh
     run_step Smoke 30 python3 -B scripts/check_smoke.py
 fi

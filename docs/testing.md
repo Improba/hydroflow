@@ -137,8 +137,14 @@ to check compilation locally with `CARGO_TARGET_DIR=$(mktemp -d) scripts/ci.sh r
 The CI profile optimizes the numerical kernel, `libm`, the trace writer,
 SHA-256 and the independent `xtask` verifier. The latter decodes every state, including dense friction
 runs, under the same smoke budget. The [shoreline timings](../validation/reports/gates/d1/shoreline/README.md)
-precede the verifier and math-library optimization. The Rust job compiles
-the verifier with the same input digest for the tests and smoke profile.
+precede the verifier and math-library optimization. The separate hygiene job runs the dependency policy and its rejection tests
+with an unoptimized verifier. It never uses this build to time a case.
+The Rust job and the cache warmer share the same source digest calculation.
+The [test script](../scripts/ci_rust_tests.sh) keeps the optimized verifier and application
+for integration tests and smoke. It compiles the separate unit test targets
+with optimization level zero for `xtask` and `hydroflow-app`. The engine
+retains its normal CI profile throughout. The script also compiles workspace
+examples and runs documentation tests. Run `scripts/ci.sh rust` for the full check.
 Corpus and smoke reuse the workspace binary targets so Cargo keeps one
 dependency feature set throughout the job.
 The validation script still verifies both the executable digest binding and
