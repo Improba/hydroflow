@@ -35,7 +35,7 @@ The following `docs/PRODUCT.md` rows are currently `under consideration`.
 | F-LOC-004, full 3D calculation of a bounded case | Phase [D4b](d4b.md), a time-boxed research trial |
 | F-LOC-005, general-purpose 3D CFD | `excluded` |
 | F-1D-004, two-way coupling | `excluded`. The 2D model supplies the local study in one direction |
-| F-2D-005, hydraulic structure laws within the 2D model | `under consideration`, `unscheduled`. The local model is a separate calculation |
+| F-2D-005, hydraulic structure laws within the 2D model | Under consideration for D5 in the product catalogue. The local model is a separate calculation |
 | Spillway jets, detached nappes and intake vortices | Outside the domain of a single-valued free-surface model. Addressed by [D4b](d4b.md) |
 
 ## 3. Entry requirements
@@ -74,7 +74,7 @@ and continue the independently justified local scope.
 |---|---|
 | `smoke` in CI | Include short mandatory layered-model cases and keep the 2D checks passing |
 | `rapide` | Run before pushing changes to the local model or its linear solver |
-| `standard` | Rerun daily when the engine changes to verify 2D and 1D behaviour |
+| `standard` | Rerun daily when the engine changes to verify 2D and any integrated 1D behaviour |
 | `logiciel` | Compare CLI, API and MCP for a local study and test the scene in a browser |
 | `usage` | Required for the local scene, sections and probes. Write missions and thresholds before screen code as specified in `docs/testing.md` |
 | `etendu` | Run laboratory benchmarks and third-party software before the gate |
