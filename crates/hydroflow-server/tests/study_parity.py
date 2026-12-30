@@ -40,9 +40,10 @@ def prepare(work, study):
     require(copy == {**study, "name": name} == json.loads(variant.read_bytes()), "unexpected copy")
     require(source.read_bytes() == canonical(study), "changed source document")
     estimate = command("estimate", source)
-    require(command("estimate", variant)["resolved_study_sha256"] != estimate["resolved_study_sha256"],
-            "the renamed variant still has its original digest")
-    return source, copy, estimate
+    variant_digest = command("estimate", variant)["resolved_study_sha256"]
+    require(variant_digest != estimate["resolved_study_sha256"],
+            "the renamed variant kept its original digest")
+    return source, copy, estimate, variant_digest
 
 
 def measured(work, runs, source, estimate):
@@ -106,11 +107,13 @@ def exports(work, runs, run_id):
     return artifacts
 
 
-def parity(runs, study, copy, estimate, artifacts, partial):
+def parity(runs, study, copy, estimate, variant_digest, artifacts, partial):
     with http_server(runs) as base:
         require(request(base, "/api/v1/studies/estimate", study) == estimate, "HTTP estimate")
         body = {"study": study, "name": copy["name"]}
         require(request(base, "/api/v1/studies/variant", body) == copy, "HTTP variant")
+        http_digest = request(base, "/api/v1/studies/validate", copy)["resolved_study_sha256"]
+        require(http_digest == variant_digest, "HTTP and CLI variant digests differ")
         for kind, (artifact, path) in artifacts.items():
             entry = {"run_id": artifact["run_id"], "kind": kind}
             response = request(base, "/api/v1/exports", entry)
@@ -130,8 +133,10 @@ def parity(runs, study, copy, estimate, artifacts, partial):
     with service(MCP, runs, stdin=subprocess.PIPE) as process:
         mcp = McpClient(process)
         require(mcp.call("estimate", study) == estimate, "MCP estimate")
-        require(mcp.call("variant", body) == copy, "MCP variant")
-        require(mcp.call("export_series", series) == reference, "MCP export reference")
+        require(mcp.call("variant", body) ==
+                {"name": copy["name"], "model": copy["model"], "study_sha256": variant_digest}, "MCP variant")
+        plan = mcp.plan("export_series", series)
+        require(mcp.execute("export_series", series, plan) == reference, "MCP export reference")
         require(mcp.call("inspect", {"run_id": partial}) == inspected, "MCP inspection")
         require(mcp.call("monitor", {"run_id": partial}) == monitored, "MCP monitor")
         require(mcp.call("list", {"state": "interrupted"}) == listed, "MCP list")
@@ -155,11 +160,11 @@ def main():
         work = Path(temp)
         runs = work / "runs"
         study = study_fixture()
-        source, copy, estimate = prepare(work, study)
+        source, copy, estimate, variant_digest = prepare(work, study)
         manifest, actual = measured(work, runs, source, estimate)
         partial = interrupted(work, runs)
         artifacts = exports(work, runs, manifest["run_id"])
-        parity(runs, study, copy, estimate, artifacts, partial)
+        parity(runs, study, copy, estimate, variant_digest, artifacts, partial)
         damaged(work, runs, manifest["run_id"])
         check = subprocess.check_output([python, "-I", "-B", READERS / "verify.py", work, BIN],
                                         cwd=ROOT, timeout=150)
@@ -171,7 +176,7 @@ def main():
 def report(estimate, actual, results, run_id, partial):
     print("## Study preparation and interchange\n")
     print(f"Run `{run_id}` reproduced study `{estimate['resolved_study_sha256']}`.")
-    print("CLI, HTTP and MCP agreed on the variant and estimate. The original stayed byte-identical.")
+    print("CLI, HTTP and MCP agreed on the variant digest and estimate. The original stayed byte-identical.")
     print("The 2,304-cell grid produced three frames, nine chunks and",
           f"{estimate['raw_field_bytes']} raw bytes plus {estimate['metadata_bytes']} metadata bytes.\n")
     print("| Quantity | Low | High | Observed | Within scenarios |")

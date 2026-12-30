@@ -72,13 +72,19 @@ def uploaded_import(upload, finish, data, options, *, chunk_size=CHUNK_LIMIT):
 
 
 def import_parity(command, roots, path, options_path, options, http, mcp, chunk_size):
+    def finish_mcp(args):
+        destination = roots[2] / 'terrain-imports'
+        before = set(destination.glob('*.json'))
+        plan = mcp.plan('import_terrain', args)
+        require(set(destination.glob('*.json')) == before, 'terrain plan published an import')
+        return mcp.execute('import_terrain', args, plan)
+
     data = path.read_bytes()
     cli = command('--root', roots[0], 'import-terrain', path, options_path)
     repeated = command('--root', roots[0], 'import-terrain', path, options_path)
     api = uploaded_import(lambda args: http(CHUNK_ROUTE, args), lambda args: http(IMPORT_ROUTE, args),
                           data, options, chunk_size=chunk_size)
-    tool = uploaded_import(lambda args: mcp.call('upload_terrain_chunk', args),
-                           lambda args: mcp.call('import_terrain', args),
+    tool = uploaded_import(lambda args: mcp.call('upload_terrain_chunk', args), finish_mcp,
                            data, options, chunk_size=chunk_size)
     require(cli == repeated == api == tool, 'terrain import differs across repeated CLI, HTTP and MCP calls')
     require(set(cli) == {'artefact_path', 'artefact_sha256', 'report'}, cli.keys())
@@ -137,7 +143,7 @@ def negative_controls(work, command, source, options_path, http, mcp):
     import_args = {'input_sha256': sha256, 'options': FIXTURE_OPTIONS}
     path_args = dict(import_args, path=str(source))
     reject_http(http, IMPORT_ROUTE, path_args, 400, 'unknown field')
-    tool = mcp.rpc('tools/call', {'name': 'import_terrain', 'arguments': path_args})
+    tool = mcp.raw_call('plan', {'tool': 'import_terrain', 'arguments': path_args})
     require(tool['isError'] and 'unknown field' in tool['content'][0]['text'], tool)
     reject_http(http, CHUNK_ROUTE, dict(first, data_base64='***='), 400, 'base64')
     reject_http(http, CHUNK_ROUTE, dict(first, size_bytes=INPUT_LIMIT + 1), 400, 'upload size')

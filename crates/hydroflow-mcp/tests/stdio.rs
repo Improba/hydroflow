@@ -10,6 +10,9 @@ use std::{
     time::Duration,
 };
 
+#[path = "support/plans.rs"]
+mod plans;
+
 struct Session {
     child: Child,
     replies: mpsc::Receiver<Value>,
@@ -73,7 +76,14 @@ impl Session {
         );
         let response = self.request(&raw);
         assert_eq!(response["id"], 9);
+        plans::assert_response_size(&response);
         response
+    }
+
+    fn planned(&mut self, tool: &str, arguments: &Value) -> Value {
+        let plan =
+            plans::structured(self.call("plan", &plans::plan_args(tool, arguments).to_string()));
+        self.call(tool, &plans::execute_args(&plan, arguments).to_string())
     }
 }
 
@@ -91,8 +101,14 @@ fn raw_arguments_survive_protocol_decoding() {
     let text = include_str!("../../hydroflow-model/examples/dummy.json").replace('\n', "");
     let duplicate = text.replace("\"columns\": 4", "\"columns\": 4, \"columns\": 4");
     assert_eq!(client.call("validate", &duplicate)["error"]["code"], -32600);
+    let plan_request = |study: &str| format!(r#"{{"tool":"launch","arguments":{study}}}"#);
+    assert_eq!(
+        client.call("plan", &plan_request(&duplicate))["error"]["code"],
+        -32600
+    );
     let float = text.replace("\"duration_s\": 4", "\"duration_s\": 42.0");
     assert_eq!(client.call("validate", &float)["result"]["isError"], true);
+    plans::assert_tool_error(client.call("plan", &plan_request(&float)));
     let valid = text.replace("\"duration_s\": 4", "\"duration_s\": 42");
     let data = client.call("validate", &valid);
     assert_eq!(
@@ -112,9 +128,43 @@ fn raw_arguments_survive_protocol_decoding() {
 }
 
 #[test]
+fn stdio_protocol_errors_fit_the_wire_budget() {
+    let mut client = Session::start("protocol-error-budget");
+    let key = json!(format!("private-key{}", "\\".repeat(45 * 1024)));
+    let duplicate = format!(r#"{{{key}:["private-value"],{key}:[]}}"#);
+    let response = client.call("validate", &duplicate);
+    assert_eq!(response["id"], 9);
+    assert_eq!(response["error"]["code"], -32600);
+    let wire = serde_json::to_string(&response).unwrap();
+    assert!(wire.len() <= 128 * 1024);
+    assert!(wire.contains("MCP size limit"));
+    assert!(!wire.contains("private-"));
+
+    let id = json!("\\".repeat(70 * 1024));
+    let request = format!(
+        r#"{{"jsonrpc":"2.0","id":{id},"method":"tools/call","params":{{"name":"unknown"}}}}"#,
+    );
+    let response = client.request(&request);
+    assert_eq!(response["error"]["code"], -32600);
+    assert!(response.get("id").is_none());
+    assert!(serde_json::to_vec(&response).unwrap().len() <= 128 * 1024);
+
+    let ping = client.request(r#"{"jsonrpc":"2.0","id":10,"method":"ping"}"#);
+    assert_eq!(ping["id"], 10);
+    assert!(ping["result"].is_object());
+}
+
+#[test]
+fn stdio_enforces_request_id_and_response_budgets_before_launch() {
+    let mut client = Session::start("request-id-budget");
+    plans::assert_request_id_budget(|request, _| client.request(&request.to_string()));
+}
+
+#[test]
 fn hydraulic_tool_discovery_exposes_reviewed_documents() {
     let mut client = Session::start("discovery");
     let list = client.request(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#);
+    plans::assert_response_size(&list);
     let tools = list["result"]["tools"].as_array().unwrap();
     let tool = |name| tools.iter().find(|tool| tool["name"] == name).unwrap();
     let models: Vec<_> = tool("validate")["inputSchema"]["$defs"]["Model"]["oneOf"]
@@ -124,7 +174,14 @@ fn hydraulic_tool_discovery_exposes_reviewed_documents() {
         .map(|model| model["const"].as_str().unwrap())
         .collect();
     assert_eq!(models, ["dummy", "swe_2d"]);
-    assert_eq!(tool("resume")["inputSchema"]["required"], json!(["run_id"]));
+    assert_eq!(
+        tool("resume")["inputSchema"]["required"],
+        json!(["plan_id", "arguments"])
+    );
+    assert_eq!(
+        tool("plan")["inputSchema"]["required"],
+        json!(["tool", "arguments"])
+    );
     assert!(
         tool("resume")["outputSchema"]["required"]
             .as_array()
@@ -162,18 +219,77 @@ fn hydraulic_tool_discovery_exposes_reviewed_documents() {
         hydraulic["documents"],
         json!(documents.map(|(key, _, _)| key))
     );
-    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     for (key, source, media_type) in documents {
         let response = client.call("document", &json!({"document": key}).to_string());
+        let reference = plans::structured(response);
+        let sha256 = reference["sha256"].as_str().unwrap();
+        assert_eq!(sha256.len(), 64);
+        assert!(sha256.bytes().all(|byte| byte.is_ascii_hexdigit()));
         assert_eq!(
-            response["result"]["structuredContent"],
+            reference,
             json!({
                 "document": key,
                 "source": source,
                 "media_type": media_type,
-                "content": fs::read_to_string(repo.join(source)).unwrap(),
+                "sha256": sha256,
             })
         );
+    }
+}
+
+#[test]
+fn plans_bind_to_the_exact_tool_arguments_and_host() {
+    let mut client = Session::start("plans");
+    let mut foreign = Session::start("foreign-plans");
+    plans::assert_launch_gate(
+        |name, args| client.call(name, args),
+        |name, args| foreign.call(name, args),
+    );
+}
+
+#[test]
+fn oversized_errors_stay_within_the_wire_budget() {
+    let mut client = Session::start("large-errors");
+    plans::assert_oversized_error(|name, args| client.call(name, args));
+}
+
+#[test]
+fn plan_cancels_the_active_run_it_described() {
+    let mut client = Session::start("cancel");
+    let mut study: Value =
+        serde_json::from_str(include_str!("../../hydroflow-model/examples/dummy.json")).unwrap();
+    study["conditions"]["duration_s"] = json!(100_000);
+    study["outputs"]["every_steps"] = json!(1_000);
+    let started = plans::structured(client.planned("launch", &study));
+    let target = json!({"run_id": started["run_id"]});
+    let input = target.to_string();
+    let deadline = std::time::Instant::now() + Duration::from_secs(8);
+    loop {
+        let progress = plans::structured(client.call("monitor", &input));
+        if progress["state"] == "running" {
+            break;
+        }
+        assert_eq!(progress["state"], "queued", "{progress}");
+        assert!(std::time::Instant::now() < deadline, "{progress}");
+        thread::sleep(Duration::from_millis(10));
+    }
+
+    let plan_input = plans::plan_args("cancel", &target);
+    let plan = plans::structured(client.call("plan", &plan_input.to_string()));
+    assert_eq!(plan["preview"]["source"]["run_id"], started["run_id"]);
+    assert_eq!(plan["preview"]["source"]["state"], "running");
+    let confirmed =
+        plans::structured(client.call("cancel", &plans::execute_args(&plan, &target).to_string()));
+    assert_eq!(confirmed["cancellation_requested"], true);
+    loop {
+        let progress = plans::structured(client.call("monitor", &input));
+        if progress["state"] == "cancelled" {
+            assert_eq!(progress["quality"], "partial");
+            break;
+        }
+        assert_eq!(progress["state"], "running", "{progress}");
+        assert!(std::time::Instant::now() < deadline, "{progress}");
+        thread::sleep(Duration::from_millis(10));
     }
 }
 
@@ -199,11 +315,19 @@ fn study_tools_return_json_and_accept_only_local_run_references() {
     );
     let mut expected = study;
     expected["name"] = json!("Alternative");
-    assert_eq!(variant["result"]["structuredContent"], expected);
+    let validated_variant = plans::structured(client.call("validate", &expected.to_string()));
+    assert_eq!(
+        plans::structured(variant),
+        json!({
+            "name": "Alternative",
+            "model": "dummy",
+            "study_sha256": validated_variant["resolved_study_sha256"]
+        })
+    );
     assert_eq!(
         client.call(
-            "export_series",
-            r#"{"run_id":"run-1-2-3","path":"/tmp/test"}"#
+            "plan",
+            r#"{"tool":"export_series","arguments":{"run_id":"run-1-2-3","path":"/tmp/test"}}"#
         )["result"]["isError"],
         true
     );

@@ -466,3 +466,6 @@ fn check_references(root: &Value, schema: &Value) {
         _ => (),
     }
 }
+
+#[path = "operations/preview.rs"]
+mod preview;

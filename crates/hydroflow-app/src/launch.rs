@@ -13,7 +13,7 @@ use hydroflow_model::{
         EngineProvenance, ExitCode, FloatPrecision, GitCommit, RunId, RunManifest, RunResources,
         RunState, RunTimestamps, Sha256,
     },
-    study::{Model, Study},
+    study::Study,
 };
 use hydroflow_store::{ArchiveWriter, RunArchive, resolved_study_sha256};
 use rustix::process::{Pid, Signal, kill_process};
@@ -69,13 +69,7 @@ impl Application {
     }
 
     pub(crate) fn resume_with_digest(&self, id: &RunId) -> Result<(RunId, Sha256)> {
-        let parent = self.archive(id)?;
-        if parent.manifest().state != RunState::Interrupted || parent.study().model != Model::Swe2d
-        {
-            return Err(Error::Conflict(
-                "Resume requires an interrupted hydraulic run with a checkpoint.".into(),
-            ));
-        }
+        let parent = self.resume_archive(id)?;
         self.enqueue(
             parent.study(),
             LaunchPolicy::Fresh,
@@ -357,8 +351,7 @@ pub(crate) fn allocate_id(prefix: &str) -> Result<RunId> {
     ))?)
 }
 
-fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
-    let run_id = allocate_id("run")?;
+pub(crate) fn engine(study: &Study) -> Result<EngineProvenance> {
     let cpu = fs::read_to_string("/proc/cpuinfo")
         .ok()
         .and_then(|text| {
@@ -374,6 +367,18 @@ fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
         std::env::consts::ARCH,
         cpu
     );
+    Ok(EngineProvenance {
+        version: Label::new(env!("CARGO_PKG_VERSION"))?,
+        commit: GitCommit::new(env!("HYDROFLOW_COMMIT"))?,
+        toolchain: Label::new(env!("HYDROFLOW_COMPILER"))?,
+        machine: Label::new(machine.trim())?,
+        threads: Count::new(study.threads())?,
+        precision: FloatPrecision::F64,
+    })
+}
+
+fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
+    let run_id = allocate_id("run")?;
     let record = RunManifest {
         model: study.model,
         schema_version: Version1,
@@ -387,14 +392,7 @@ fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
         resolved_study_sha256,
         terrain_metadata: study.domain.terrain_metadata.clone(),
         inputs: vec![],
-        engine: EngineProvenance {
-            version: Label::new(env!("CARGO_PKG_VERSION"))?,
-            commit: GitCommit::new(env!("HYDROFLOW_COMMIT"))?,
-            toolchain: Label::new(env!("HYDROFLOW_COMPILER"))?,
-            machine: Label::new(machine.trim())?,
-            threads: Count::new(study.threads())?,
-            precision: FloatPrecision::F64,
-        },
+        engine: engine(study)?,
         resources: RunResources {
             cpu_threads: Index::new(0)?,
             field_bytes: SafeUint::new(0)?,
