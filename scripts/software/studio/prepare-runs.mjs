@@ -230,6 +230,12 @@ export async function runPreparation(ctx, setSettings, study, initialDepth) {
   await capture('run-unconverged', page.getByTestId('run-results'))
 
   await leaveDraft('Run history')
+  await page.getByRole('link', { name: cappedArchive.id, exact: true }).click()
+  const notice = page.getByTestId('reading-quality')
+  await notice.filter({ hasText: 'solver reached its step limit' }).waitFor()
+  assert.match(await notice.innerText(), /100[ ,]?000 steps/)
+  await capture('run-step-limit')
+  await page.getByRole('link', { name: 'Local run history', exact: true }).click()
   const cancelledLink = page.getByRole('link', { name: cancelledArchive.id, exact: true })
   await cancelledLink.waitFor()
   await page.getByRole('row').filter({ has: cancelledLink }).getByText('Partial results', { exact: true }).waitFor()

@@ -51,6 +51,10 @@ function RunNotice({ archive: record }: { archive: Archive }) {
   return <div className="reading-quality" data-testid="reading-quality" data-quality={record.quality} role="status">
     <strong>{qualityLabels[record.quality]}</strong>
     <span>{frames ? `${number(frames)} saved frames · 0 to ${number((frames - 1) * record.period_s)} s` : 'No saved field frames'}</span>
+    {record.quality === 'unconverged' && run.diagnostics && <span>
+      The solver reached its step limit after {number(run.diagnostics.step_count)} steps.
+      Do not use these results as a completed calculation.
+    </span>}
     {record.quality !== 'complete' && <span>Incomplete record · Check diagnostics before interpretation.</span>}
     {run.warnings.length > 0 && <span>{run.warnings.length} {run.warnings.length === 1 ? 'warning' : 'warnings'} in the run diagnostics.</span>}
   </div>
