@@ -2,6 +2,7 @@
 mod compare;
 mod launch;
 mod repository;
+mod terrain;
 mod validation;
 mod verification;
 mod worker;
@@ -20,6 +21,7 @@ pub use hydroflow_model as model;
 pub use hydroflow_store::{RunArchive, resolved_study_sha256};
 pub use launch::LaunchPolicy;
 pub use repository::Application;
+pub use terrain::TerrainImport;
 pub use validation::{decode_json, validate_study};
 pub use verification::{
     VerificationBalance, VerificationSummary, verify_2d, verify_2d_final, verify_2d_with_threads,

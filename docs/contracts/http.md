@@ -38,6 +38,8 @@ See the [generated OpenAPI document](openapi.json), also available at
 |---|---|---|
 | POST | `/models` | Send `{}` to discover model identifiers, labels and documents |
 | POST | `/document` | Send `{"document":"sheet"}` or request `limits`, `matrix` or `report`. Returns source, media type and embedded content |
+| POST | `/terrain/upload-chunk` | Upload a chunk of [terrain bytes](terrain.md) by expected SHA-256, total size and offset. Returns the next offset |
+| POST | `/terrain/import` | Verify a complete upload and return its terrain report and artefact reference |
 | POST | `/runs/{run_id}/resume` | Empty body. Continue a verified interrupted hydraulic run. HTTP 202 returns the new ID and study hash |
 | POST | `/studies/validate` | A [study](README.md) returns its resolved hash |
 | POST | `/runs` | A study starts a fresh local worker and returns its ID and resolved hash |

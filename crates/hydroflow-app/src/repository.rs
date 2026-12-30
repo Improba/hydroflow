@@ -3,6 +3,7 @@ use std::{
     fs::{self, File},
     io,
     path::{Path, PathBuf},
+    sync::Arc,
     thread,
     time::{Duration, Instant},
 };
@@ -13,13 +14,14 @@ use hydroflow_model::{
 };
 use hydroflow_store::RunArchive;
 
-use crate::{Comparison, Error, Result, RunEvent, compare};
+use crate::{Comparison, Error, Result, RunEvent, compare, terrain::TerrainImports};
 
 /// A local run root and the dedicated executable selected by the host.
 #[derive(Clone, Debug)]
 pub struct Application {
     pub(crate) root: PathBuf,
     pub(crate) worker: PathBuf,
+    pub(crate) terrain: Arc<TerrainImports>,
 }
 
 impl Application {
@@ -34,6 +36,7 @@ impl Application {
         Ok(Self {
             root,
             worker: std::path::absolute(worker)?,
+            terrain: Arc::default(),
         })
     }
 

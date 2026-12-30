@@ -47,6 +47,7 @@ const USAGE: &str = "Usage:
   hydroflow --root PATH list
   hydroflow --root PATH events ID
   hydroflow --root PATH cancel ID
+  hydroflow --root PATH import-terrain FILE OPTIONS_JSON
   hydroflow --help
 ";
 
@@ -206,6 +207,10 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
             Application::local(root)?.cancel(&id)?;
             json(&serde_json::json!({ "run_id": id, "cancel_requested": true }))
         }
+        (Some("import-terrain"), [source, options]) => json(
+            &Application::local(root)?
+                .import_terrain_file(Path::new(source), Path::new(options))?,
+        ),
         _ => Err(Failure::usage()),
     }
 }

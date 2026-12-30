@@ -874,6 +874,13 @@
           }
         ]
       },
+      "InputSourceDate": {
+        "format": "date",
+        "maxLength": 10,
+        "minLength": 10,
+        "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "type": "string"
+      },
       "InputStudy": {
         "additionalProperties": false,
         "description": "A resolved v1 study. All settings needed for replay are explicit.",
@@ -955,12 +962,90 @@
           }
         ]
       },
+      "InputTerrainChunk": {
+        "additionalProperties": false,
+        "properties": {
+          "data_base64": {
+            "contentEncoding": "base64",
+            "maxLength": 699052,
+            "minLength": 4,
+            "type": "string"
+          },
+          "input_sha256": {
+            "$ref": "#/components/schemas/InputSha256"
+          },
+          "offset_bytes": {
+            "format": "uint32",
+            "maximum": 67108864,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "size_bytes": {
+            "format": "uint32",
+            "maximum": 67108864,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_sha256",
+          "size_bytes",
+          "offset_bytes",
+          "data_base64"
+        ],
+        "title": "TerrainChunk",
+        "type": "object"
+      },
+      "InputTerrainImportOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_sha256": {
+            "$ref": "#/components/schemas/InputSha256",
+            "description": "If supplied, check the exact uploaded bytes before opening them."
+          },
+          "licence": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "source": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "source_date": {
+            "$ref": "#/components/schemas/InputSourceDate"
+          },
+          "vertical_reference": {
+            "$ref": "#/components/schemas/InputVerticalReference"
+          }
+        },
+        "required": [
+          "source",
+          "licence",
+          "source_date"
+        ],
+        "type": "object"
+      },
       "InputTimestamp": {
         "format": "date-time",
         "maxLength": 24,
         "minLength": 20,
         "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{3})?Z(?![\\s\\S])",
         "type": "string"
+      },
+      "InputUploadedTerrain": {
+        "additionalProperties": false,
+        "properties": {
+          "input_sha256": {
+            "$ref": "#/components/schemas/InputSha256"
+          },
+          "options": {
+            "$ref": "#/components/schemas/InputTerrainImportOptions"
+          }
+        },
+        "required": [
+          "input_sha256",
+          "options"
+        ],
+        "title": "UploadedTerrain",
+        "type": "object"
       },
       "InputVersion1": {
         "const": 1,
@@ -999,6 +1084,23 @@
             "type": "object"
           }
         ]
+      },
+      "InputVerticalReference": {
+        "additionalProperties": false,
+        "description": "Source-backed declaration of the vertical CRS and metre elevation units.",
+        "properties": {
+          "epsg": {
+            "$ref": "#/components/schemas/InputCount"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/InputLabel"
+          }
+        },
+        "required": [
+          "epsg",
+          "evidence"
+        ],
+        "type": "object"
       },
       "InputVerticalSampling": {
         "oneOf": [
@@ -1077,6 +1179,12 @@
           "documents"
         ],
         "type": "object"
+      },
+      "OutputAxisOrder": {
+        "enum": [
+          "easting_northing"
+        ],
+        "type": "string"
       },
       "OutputBinaryField": {
         "format": "binary",
@@ -1265,6 +1373,13 @@
         "pattern": "^[0-9a-f]{40}$",
         "type": "string"
       },
+      "OutputHorizontalReference": {
+        "enum": [
+          "epsg_geo_key",
+          "ign_lambert93_citation"
+        ],
+        "type": "string"
+      },
       "OutputHydraulicDiagnostics": {
         "additionalProperties": false,
         "description": "Diagnostics accumulated through the last observed hydraulic state.",
@@ -1396,6 +1511,31 @@
         "title": "LaunchedRun",
         "type": "object"
       },
+      "OutputMissingExtent": {
+        "additionalProperties": false,
+        "description": "Inclusive zero-based bounding rectangle of all missing cells, in raster order.",
+        "properties": {
+          "first_column": {
+            "$ref": "#/components/schemas/OutputIndex"
+          },
+          "first_row": {
+            "$ref": "#/components/schemas/OutputIndex"
+          },
+          "last_column": {
+            "$ref": "#/components/schemas/OutputIndex"
+          },
+          "last_row": {
+            "$ref": "#/components/schemas/OutputIndex"
+          }
+        },
+        "required": [
+          "first_column",
+          "last_column",
+          "first_row",
+          "last_row"
+        ],
+        "type": "object"
+      },
       "OutputModel": {
         "oneOf": [
           {
@@ -1426,6 +1566,54 @@
         "title": "ModelsOutput",
         "type": "object"
       },
+      "OutputNoDataMarker": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "value",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/components/schemas/OutputFinite"
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "nan",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "OutputOriginCorner": {
+        "enum": [
+          "north_west",
+          "south_west"
+        ],
+        "type": "string"
+      },
+      "OutputPixelRegistration": {
+        "enum": [
+          "cell_corner",
+          "cell_centre"
+        ],
+        "type": "string"
+      },
       "OutputPositive": {
         "exclusiveMinimum": 0,
         "maximum": 1.7976931348623157e+308,
@@ -1435,6 +1623,13 @@
         "maxLength": 240,
         "minLength": 1,
         "pattern": "^(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[./]|(?![\\s\\S])))[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[./]|(?![\\s\\S])))[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*(?![\\s\\S])",
+        "type": "string"
+      },
+      "OutputRowOrder": {
+        "enum": [
+          "north_to_south",
+          "south_to_north"
+        ],
         "type": "string"
       },
       "OutputRunArtefact": {
@@ -1731,6 +1926,13 @@
         "pattern": "^[0-9a-f]{64}$",
         "type": "string"
       },
+      "OutputSourceDate": {
+        "format": "date",
+        "maxLength": 10,
+        "minLength": 10,
+        "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "type": "string"
+      },
       "OutputStreamError": {
         "additionalProperties": false,
         "properties": {
@@ -1758,6 +1960,208 @@
         "required": [
           "state"
         ],
+        "type": "object"
+      },
+      "OutputTerrainGrid": {
+        "additionalProperties": false,
+        "description": "Geometry in metres. Columns increase eastward, and rows follow `row_order`.",
+        "properties": {
+          "axis_order": {
+            "$ref": "#/components/schemas/OutputAxisOrder"
+          },
+          "cell_height_m": {
+            "$ref": "#/components/schemas/OutputPositive"
+          },
+          "cell_width_m": {
+            "$ref": "#/components/schemas/OutputPositive"
+          },
+          "columns": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "origin_corner": {
+            "$ref": "#/components/schemas/OutputOriginCorner"
+          },
+          "origin_easting_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "origin_northing_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "pixel_registration": {
+            "$ref": "#/components/schemas/OutputPixelRegistration"
+          },
+          "row_order": {
+            "$ref": "#/components/schemas/OutputRowOrder"
+          },
+          "rows": {
+            "$ref": "#/components/schemas/OutputCount"
+          }
+        },
+        "required": [
+          "columns",
+          "rows",
+          "origin_easting_m",
+          "origin_northing_m",
+          "origin_corner",
+          "pixel_registration",
+          "axis_order",
+          "row_order",
+          "cell_width_m",
+          "cell_height_m"
+        ],
+        "type": "object"
+      },
+      "OutputTerrainImport": {
+        "additionalProperties": false,
+        "properties": {
+          "artefact_path": {
+            "$ref": "#/components/schemas/OutputRelativePath"
+          },
+          "artefact_sha256": {
+            "$ref": "#/components/schemas/OutputSha256"
+          },
+          "report": {
+            "$ref": "#/components/schemas/OutputTerrainReport"
+          }
+        },
+        "required": [
+          "artefact_path",
+          "artefact_sha256",
+          "report"
+        ],
+        "title": "TerrainImport",
+        "type": "object"
+      },
+      "OutputTerrainProvenance": {
+        "additionalProperties": false,
+        "properties": {
+          "archive_member": {
+            "$ref": "#/components/schemas/OutputRelativePath"
+          },
+          "horizontal_reference": {
+            "$ref": "#/components/schemas/OutputHorizontalReference"
+          },
+          "input_sha256": {
+            "$ref": "#/components/schemas/OutputSha256"
+          },
+          "licence": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "raster_sha256": {
+            "$ref": "#/components/schemas/OutputSha256"
+          },
+          "source": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "source_date": {
+            "$ref": "#/components/schemas/OutputSourceDate"
+          },
+          "transformations": {
+            "items": {
+              "$ref": "#/components/schemas/OutputTerrainTransformation"
+            },
+            "type": "array"
+          },
+          "vertical_reference": {
+            "$ref": "#/components/schemas/OutputVerticalReference"
+          }
+        },
+        "required": [
+          "source",
+          "licence",
+          "source_date",
+          "input_sha256",
+          "raster_sha256",
+          "horizontal_reference",
+          "transformations"
+        ],
+        "type": "object"
+      },
+      "OutputTerrainQuality": {
+        "additionalProperties": false,
+        "properties": {
+          "max_elevation_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "min_elevation_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "missing_cells": {
+            "$ref": "#/components/schemas/OutputSafeUint"
+          },
+          "missing_extent": {
+            "$ref": "#/components/schemas/OutputMissingExtent"
+          },
+          "no_data": {
+            "$ref": "#/components/schemas/OutputNoDataMarker"
+          },
+          "rows_with_missing_cells": {
+            "$ref": "#/components/schemas/OutputSafeUint"
+          },
+          "valid_cells": {
+            "$ref": "#/components/schemas/OutputSafeUint"
+          }
+        },
+        "required": [
+          "valid_cells",
+          "missing_cells",
+          "rows_with_missing_cells"
+        ],
+        "type": "object"
+      },
+      "OutputTerrainReport": {
+        "additionalProperties": false,
+        "properties": {
+          "grid": {
+            "$ref": "#/components/schemas/OutputTerrainGrid"
+          },
+          "horizontal_epsg": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/OutputTerrainProvenance"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/OutputTerrainQuality"
+          },
+          "vertical_epsg": {
+            "$ref": "#/components/schemas/OutputCount"
+          }
+        },
+        "required": [
+          "grid",
+          "horizontal_epsg",
+          "vertical_epsg",
+          "provenance",
+          "quality"
+        ],
+        "type": "object"
+      },
+      "OutputTerrainTransformation": {
+        "enum": [
+          "extract_zip_member",
+          "map_no_data_to_missing"
+        ],
+        "type": "string"
+      },
+      "OutputTerrainUpload": {
+        "additionalProperties": false,
+        "properties": {
+          "input_sha256": {
+            "$ref": "#/components/schemas/OutputSha256"
+          },
+          "received_bytes": {
+            "format": "uint32",
+            "maximum": 67108864,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_sha256",
+          "received_bytes"
+        ],
+        "title": "TerrainUpload",
         "type": "object"
       },
       "OutputTimestamp": {
@@ -1826,6 +2230,23 @@
       "OutputVersion1": {
         "const": 1,
         "type": "integer"
+      },
+      "OutputVerticalReference": {
+        "additionalProperties": false,
+        "description": "Source-backed declaration of the vertical CRS and metre elevation units.",
+        "properties": {
+          "epsg": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/OutputLabel"
+          }
+        },
+        "required": [
+          "epsg",
+          "evidence"
+        ],
+        "type": "object"
       }
     }
   },
@@ -2419,6 +2840,98 @@
           }
         },
         "summary": "Validate a study and return its resolved digest."
+      }
+    },
+    "/api/v1/terrain/import": {
+      "post": {
+        "operationId": "import_terrain",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputUploadedTerrain"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputTerrainImport"
+                }
+              }
+            },
+            "description": "Verify and import an uploaded terrain file and return its provenance and quality report."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run or field."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Verify and import an uploaded terrain file and return its provenance and quality report."
+      }
+    },
+    "/api/v1/terrain/upload-chunk": {
+      "post": {
+        "operationId": "upload_terrain_chunk",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputTerrainChunk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputTerrainUpload"
+                }
+              }
+            },
+            "description": "Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run or field."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256."
       }
     }
   }

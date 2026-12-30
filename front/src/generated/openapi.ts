@@ -208,6 +208,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/terrain/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify and import an uploaded terrain file and return its provenance and quality report. */
+        post: operations["import_terrain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/terrain/upload-chunk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256. */
+        post: operations["upload_terrain_chunk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -436,6 +470,8 @@ export interface components {
                 samples: components["schemas"]["InputSample"][];
             };
         };
+        /** Format: date */
+        InputSourceDate: string;
         /**
          * Study
          * @description A resolved v1 study. All settings needed for replay are explicit.
@@ -458,8 +494,30 @@ export interface components {
             /** @constant */
             kind: "grid";
         };
+        /** TerrainChunk */
+        InputTerrainChunk: {
+            data_base64: string;
+            input_sha256: components["schemas"]["InputSha256"];
+            /** Format: uint32 */
+            offset_bytes: number;
+            /** Format: uint32 */
+            size_bytes: number;
+        };
+        InputTerrainImportOptions: {
+            /** @description If supplied, check the exact uploaded bytes before opening them. */
+            expected_sha256?: components["schemas"]["InputSha256"];
+            licence: components["schemas"]["InputLabel"];
+            source: components["schemas"]["InputLabel"];
+            source_date: components["schemas"]["InputSourceDate"];
+            vertical_reference?: components["schemas"]["InputVerticalReference"];
+        };
         /** Format: date-time */
         InputTimestamp: string;
+        /** UploadedTerrain */
+        InputUploadedTerrain: {
+            input_sha256: components["schemas"]["InputSha256"];
+            options: components["schemas"]["InputTerrainImportOptions"];
+        };
         /** @constant */
         InputVersion1: 1;
         InputVerticalDatum: {
@@ -469,6 +527,11 @@ export interface components {
             epsg: components["schemas"]["InputEpsgCode"];
             /** @constant */
             kind: "epsg";
+        };
+        /** @description Source-backed declaration of the vertical CRS and metre elevation units. */
+        InputVerticalReference: {
+            epsg: components["schemas"]["InputCount"];
+            evidence: components["schemas"]["InputLabel"];
         };
         InputVerticalSampling: {
             /** @constant */
@@ -488,6 +551,8 @@ export interface components {
             label: string;
             model: components["schemas"]["OutputModel"];
         };
+        /** @enum {string} */
+        OutputAxisOrder: "easting_northing";
         /**
          * BinaryField
          * Format: binary
@@ -540,6 +605,8 @@ export interface components {
         /** @enum {string} */
         OutputFloatPrecision: "f32" | "f64";
         OutputGitCommit: string;
+        /** @enum {string} */
+        OutputHorizontalReference: "epsg_geo_key" | "ign_lambert93_citation";
         /** @description Diagnostics accumulated through the last observed hydraulic state. */
         OutputHydraulicDiagnostics: {
             affected_volume_fraction: components["schemas"]["OutputFinite"];
@@ -576,13 +643,34 @@ export interface components {
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             run_id: components["schemas"]["OutputRunId"];
         };
+        /** @description Inclusive zero-based bounding rectangle of all missing cells, in raster order. */
+        OutputMissingExtent: {
+            first_column: components["schemas"]["OutputIndex"];
+            first_row: components["schemas"]["OutputIndex"];
+            last_column: components["schemas"]["OutputIndex"];
+            last_row: components["schemas"]["OutputIndex"];
+        };
         OutputModel: "dummy" | "swe_2d";
         /** ModelsOutput */
         OutputModelsOutput: {
             models: components["schemas"]["OutputAvailableModel"][];
         };
+        OutputNoDataMarker: {
+            /** @constant */
+            kind: "value";
+            value: components["schemas"]["OutputFinite"];
+        } | {
+            /** @constant */
+            kind: "nan";
+        };
+        /** @enum {string} */
+        OutputOriginCorner: "north_west" | "south_west";
+        /** @enum {string} */
+        OutputPixelRegistration: "cell_corner" | "cell_centre";
         OutputPositive: number;
         OutputRelativePath: string;
+        /** @enum {string} */
+        OutputRowOrder: "north_to_south" | "south_to_north";
         OutputRunArtefact: {
             kind: components["schemas"]["OutputArtefactKind"];
             path: components["schemas"]["OutputRelativePath"];
@@ -661,12 +749,68 @@ export interface components {
         };
         OutputSafeUint: number;
         OutputSha256: string;
+        /** Format: date */
+        OutputSourceDate: string;
         OutputStreamError: {
             message: string;
         };
         OutputTerminalEvent: {
             /** @enum {unknown} */
             state: "completed" | "cancelled" | "failed" | "interrupted";
+        };
+        /** @description Geometry in metres. Columns increase eastward, and rows follow `row_order`. */
+        OutputTerrainGrid: {
+            axis_order: components["schemas"]["OutputAxisOrder"];
+            cell_height_m: components["schemas"]["OutputPositive"];
+            cell_width_m: components["schemas"]["OutputPositive"];
+            columns: components["schemas"]["OutputCount"];
+            origin_corner: components["schemas"]["OutputOriginCorner"];
+            origin_easting_m: components["schemas"]["OutputFinite"];
+            origin_northing_m: components["schemas"]["OutputFinite"];
+            pixel_registration: components["schemas"]["OutputPixelRegistration"];
+            row_order: components["schemas"]["OutputRowOrder"];
+            rows: components["schemas"]["OutputCount"];
+        };
+        /** TerrainImport */
+        OutputTerrainImport: {
+            artefact_path: components["schemas"]["OutputRelativePath"];
+            artefact_sha256: components["schemas"]["OutputSha256"];
+            report: components["schemas"]["OutputTerrainReport"];
+        };
+        OutputTerrainProvenance: {
+            archive_member?: components["schemas"]["OutputRelativePath"];
+            horizontal_reference: components["schemas"]["OutputHorizontalReference"];
+            input_sha256: components["schemas"]["OutputSha256"];
+            licence: components["schemas"]["OutputLabel"];
+            raster_sha256: components["schemas"]["OutputSha256"];
+            source: components["schemas"]["OutputLabel"];
+            source_date: components["schemas"]["OutputSourceDate"];
+            transformations: components["schemas"]["OutputTerrainTransformation"][];
+            vertical_reference?: components["schemas"]["OutputVerticalReference"];
+        };
+        OutputTerrainQuality: {
+            max_elevation_m?: components["schemas"]["OutputFinite"];
+            min_elevation_m?: components["schemas"]["OutputFinite"];
+            missing_cells: components["schemas"]["OutputSafeUint"];
+            missing_extent?: components["schemas"]["OutputMissingExtent"];
+            no_data?: components["schemas"]["OutputNoDataMarker"];
+            rows_with_missing_cells: components["schemas"]["OutputSafeUint"];
+            valid_cells: components["schemas"]["OutputSafeUint"];
+        };
+        OutputTerrainReport: {
+            grid: components["schemas"]["OutputTerrainGrid"];
+            horizontal_epsg: components["schemas"]["OutputCount"];
+            provenance: components["schemas"]["OutputTerrainProvenance"];
+            quality: components["schemas"]["OutputTerrainQuality"];
+            vertical_epsg: components["schemas"]["OutputCount"];
+        };
+        /** @enum {string} */
+        OutputTerrainTransformation: "extract_zip_member" | "map_no_data_to_missing";
+        /** TerrainUpload */
+        OutputTerrainUpload: {
+            input_sha256: components["schemas"]["OutputSha256"];
+            /** Format: uint32 */
+            received_bytes: number;
         };
         /** Format: date-time */
         OutputTimestamp: string;
@@ -695,6 +839,11 @@ export interface components {
         };
         /** @constant */
         OutputVersion1: 1;
+        /** @description Source-backed declaration of the vertical CRS and metre elevation units. */
+        OutputVerticalReference: {
+            epsg: components["schemas"]["OutputCount"];
+            evidence: components["schemas"]["OutputLabel"];
+        };
     };
     responses: never;
     parameters: never;
@@ -1439,6 +1588,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OutputValidatedStudy"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run or field. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    import_terrain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputUploadedTerrain"];
+            };
+        };
+        responses: {
+            /** @description Verify and import an uploaded terrain file and return its provenance and quality report. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputTerrainImport"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run or field. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    upload_terrain_chunk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputTerrainChunk"];
+            };
+        };
+        responses: {
+            /** @description Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputTerrainUpload"];
                 };
             };
             /** @description Invalid input. Correct the indicated field or JSON syntax. */

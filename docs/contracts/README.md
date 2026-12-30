@@ -100,3 +100,6 @@ See the [run directory layout](run-directory.md) for storage, checks and replay.
 The [local API](http.md) exposes the shared operations over HTTP.
 
 The [MCP tools](mcp.md) reuse these operations through two local transports.
+
+See [terrain import](terrain.md) to decode a local elevation file and inspect
+its provenance, coordinate system and missing cells through any of the three surfaces.
