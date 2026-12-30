@@ -17,11 +17,14 @@
 //! rustc --edition 2024 -O -C target-cpu=native main.rs -o unified
 //! unified CASE LEVEL OUT      CASE: disp:<kH> | rest | flat | bar | shoal | flume:<H>
 //!                             LEVEL: sw | full | adapt:<tol> | box:<x0>:<x1>
+//!                             | layers:<map>, see layers_run.rs
 use std::{env, fs, io::Write, time::Instant};
 const G: f64 = 9.81;
 const DRY: f64 = 1e-3;
 
 mod flume;
+mod layers;
+mod layers_run;
 mod solve;
 mod water;
 use water::{Level, Sim};
@@ -34,6 +37,9 @@ fn smooth(x: f64, a: f64, b: f64) -> f64 {
 fn main() {
     let a: Vec<String> = env::args().collect();
     let (case, level, out) = (&a[1], &a[2], &a[3]);
+    if let Some(map) = level.strip_prefix("layers:") {
+        return layers_run::run(case, map, out);
+    }
     let level = match level.split(':').collect::<Vec<_>>()[..] {
         ["sw"] => Level::Hydrostatic,
         ["full"] => Level::Everywhere,
