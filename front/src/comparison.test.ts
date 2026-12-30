@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { coordinates, differingAssumptions, listIndices, previewIndices } from './comparison/assumptions.ts'
-import { fieldDifference, peakDifference, savedFrame } from './comparison/model.ts'
+import { compareProbe, fieldDifference, peakDifference, savedFrame } from './comparison/model.ts'
 import type { SavedFrame } from './comparison/model.ts'
 import { fieldRaster } from './map/rasters.ts'
+import { savedDepthText } from './results/peak-depth.ts'
+import type { PointSeries, SamplingSource } from './results/types.ts'
 import type { Archive, Study } from './studio/api.ts'
 import { mapGrid } from './studio/grid.ts'
 
@@ -92,6 +94,56 @@ test('withholds the difference when either peak is unavailable', () => {
   assert.equal(peakDifference(null, peak), null)
   assert.equal(peakDifference(peak, null), null)
   assert.equal(peakDifference(peak, { ...peak, value: Infinity }), null)
+})
+
+function pointReading(run: Archive, value: number): { source: SamplingSource; data: PointSeries } {
+  return {
+    source: {
+      run_id: run.manifest.run_id, state: 'completed', quality: 'complete', model: run.study.model,
+      start_time_utc: run.study.conditions.start_time_utc, stored_frames: 1, scheduled_frames: 1,
+      period_s: run.period_s, interval: { first_elapsed_s: 0, last_elapsed_s: 0 },
+    },
+    data: {
+      kind: 'point', id: 'Downstream gauge', point: { easting_m: 2, northing_m: 3 },
+      applicability: { status: 'outside_mask' }, units: { depth: 'm', velocity: 'm/s' }, samples: [],
+      peaks: { depth: { value, frame_index: 0, elapsed_s: 0 }, speed: null },
+    },
+  }
+}
+
+test('describes the greater saved depth by its current study name and run side at an unrelated probe', () => {
+  const left = archived('a', { ...study('hydraulic'), name: 'Channel baseline' })
+  const right = archived('b', { ...study('hydraulic'), name: 'Channel roughness variant' })
+  const a = pointReading(left, 1.503)
+  const b = pointReading(right, 1.504)
+  assert.equal(savedDepthText(a.data.peaks.depth, 'm', 'rounded'), '1.50 m at 0 s')
+  assert.equal(savedDepthText(b.data.peaks.depth, 'm', 'rounded'), '1.50 m at 0 s')
+  assert.equal(savedDepthText(b.data.peaks.depth, 'm', 'exact'), '1.504 m at 0 s')
+  assert.deepEqual(compareProbe([left, right], a, b).order,
+    { kind: 'greater', side: 'B', studyName: 'Channel roughness variant' })
+  right.study.name = 'Renamed roughness test'
+  assert.deepEqual(compareProbe([right, left], b, a).order,
+    { kind: 'greater', side: 'A', studyName: 'Renamed roughness test' })
+  assert.deepEqual(compareProbe([right, left], b, pointReading(left, 1.504)).order, { kind: 'equal' })
+})
+
+test('withholds saved peak ordering for missing or inapplicable observations', () => {
+  const left = archived('a', study('hydraulic'))
+  const right = archived('b', study('hydraulic'))
+  const a = pointReading(left, 1.75)
+  const b = pointReading(right, 1.5)
+  const runs = [left, right] as const
+  assert.equal(compareProbe(runs, a, null).order, null)
+  b.data.applicability = { status: 'excluded', position: 'edge' }
+  assert.equal(compareProbe(runs, a, b).order, null)
+  b.data.applicability = { status: 'unverified', reason: 'missing_mask' }
+  assert.equal(compareProbe(runs, a, b).order, null)
+  b.data.applicability = { status: 'outside_mask' }
+  b.source.period_s += 1
+  assert.equal(compareProbe(runs, a, b).order, null)
+  b.source.period_s = a.source.period_s
+  b.data.peaks.depth = null
+  assert.equal(compareProbe(runs, a, b).order, null)
 })
 
 test('counts and locates changed grid cells while retaining every entry for inspection', () => {

@@ -6,7 +6,7 @@ import { Icon } from './Icon.tsx'
 import type { IconName } from './Icon.tsx'
 import { ApiError, examples, savedStudies, saveStudy, errorMessage } from './api.ts'
 import type { Example } from './api.ts'
-import { bridgeExample, checkReyranFile, openExample } from './example-studies.ts'
+import { bridgeExample, openExample, readReyranFile } from './example-studies.ts'
 import { routeHref, screenFeatures } from './screens.ts'
 import { Dialog, Message } from './ui.tsx'
 import { useResource } from './useResource.ts'
@@ -107,8 +107,7 @@ export function Home() {
     setImporting(true)
     setImportProblem(null)
     try {
-      const source = await file.text()
-      if (preparedReyran) checkReyranFile(source)
+      const source = preparedReyran ? await readReyranFile(file) : await file.text()
       const saved = await saveStudy(source)
       window.location.hash = routeHref('study', saved.id)
     } catch (error) {

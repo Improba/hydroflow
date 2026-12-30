@@ -104,14 +104,15 @@ export function Diagnostics({ manifest }: { manifest?: Manifest }) {
 
 export function DetailPanel({ study, manifest, section }: { study: Study; manifest?: Manifest; section: DetailSection }) {
   const metadata = study.domain.terrain_metadata
+  const reyran = reyranBed(study)
   const title = section === 'diagnostics' ? 'Diagnostics' : 'Properties'
   return <aside className="inspector" aria-labelledby="inspector-title">
     <div className="pane-heading"><Icon name={section === 'diagnostics' ? 'signal' : 'sliders'} /><h2 id="inspector-title">{title}</h2></div>
     <div className="inspector-content">
       <ReyranAssumptions study={study} />
-      {metadata && (!reyranBed(study) || section === 'terrain') && <section className="details-block terrain-editor" aria-label="Riverbed declaration">
-        <h3>{bedName(metadata.bed)}</h3>
-        <p className="panel-note">{bedText(metadata.bed)}</p>
+      {metadata && (!reyran || section === 'terrain') && <section className="details-block terrain-editor"
+        aria-label={reyran ? 'Terrain provenance' : 'Riverbed declaration'}>
+        {!reyran && <><h3>{bedName(metadata.bed)}</h3><p className="panel-note">{bedText(metadata.bed)}</p></>}
         {section === 'terrain' && <Provenance entries={metadata.provenance ?? []} artefact={metadata.artefact_sha256} />}
       </section>}
       <section className="details-block" aria-label={detailSections.find(item => item.id === section)?.label}>

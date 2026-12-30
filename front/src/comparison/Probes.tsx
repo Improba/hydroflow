@@ -1,16 +1,17 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import type { MapCell } from '../map/grid.ts'
+import { ExactDepth } from '../results/ExactDepth.tsx'
 import { pointSeries } from '../results/observations.ts'
+import { savedDepthText } from '../results/peak-depth.ts'
 import { ApplicabilityNote } from '../results/Readings.tsx'
 import type { PlotData } from '../results/chart-data.ts'
 import type { Peak, PointSample, PointTarget } from '../results/types.ts'
 import { qualityLabels } from '../prepare/run-api.ts'
 import { errorMessage } from '../studio/api.ts'
-import { bridgeProbe, isBridgeExercise } from '../studio/example-studies.ts'
 import { number } from '../studio/grid.ts'
 import { useResource } from '../studio/useResource.ts'
-import { commonOutputs, difference, dryThreshold, peakDifference, sameValue } from './model.ts'
-import type { ArchivePair, Pair } from './model.ts'
+import { compareProbe, difference, peakDifference } from './model.ts'
+import type { ArchivePair, DepthOrder, Pair } from './model.ts'
 
 const DifferenceChart = lazy(() => import('../results/Charts.tsx').then(module => ({ default: module.DifferenceChart })))
 
@@ -27,11 +28,7 @@ async function readPoint(runId: string, target: PointTarget | null, signal: Abor
   }
 }
 
-function peakText(peak: Peak, unit: string, bridgeDepth = false) {
-  return peak ? `${bridgeDepth ? peak.value.toFixed(2) : peak.value} ${unit} at ${peak.elapsed_s} s` : 'Unavailable'
-}
-
-function ProbeReading({ side, result, bridgeDepth }: { side: string; result: ProbeResult; bridgeDepth: boolean }) {
+function ProbeReading({ side, result }: { side: string; result: ProbeResult }) {
   if (result === null) return <p><strong>{side}</strong> · No probe with this name.</p>
   if (result.status === 'rejected') return <p role="alert"><strong>{side}</strong> · {String(result.reason)}</p>
   const { data, source } = result.value
@@ -39,14 +36,22 @@ function ProbeReading({ side, result, bridgeDepth }: { side: string; result: Pro
   return <div className="comparison-probe-reading" data-side={side.toLowerCase()}>
     <strong>{side} · {qualityLabels[source.quality]}</strong>
     <ApplicabilityNote decision={data.applicability} />
-    <dl><div><dt>Recorded peak depth</dt><dd data-testid="comparison-recorded-peak-depth"
-      data-value={depth?.value} data-elapsed={depth?.elapsed_s}>{peakText(depth, data.units.depth, bridgeDepth)}</dd></div>
-      <div><dt>Recorded peak speed</dt><dd data-testid="comparison-recorded-peak-speed">{peakText(data.peaks.speed, data.units.velocity)}</dd></div></dl>
+    <dl>
+      <div><dt>Recorded peak depth</dt><dd>
+        <span data-testid="comparison-formatted-peak-depth">{depth
+          ? savedDepthText(depth, data.units.depth, 'rounded')
+          : <span data-testid="comparison-recorded-peak-depth">Unavailable</span>}</span>
+        {depth && <ExactDepth peak={depth} unit={data.units.depth} testId="comparison-recorded-peak-depth" />}
+      </dd></div>
+      <div><dt>Recorded peak speed</dt><dd data-testid="comparison-recorded-peak-speed">
+        {data.peaks.speed ? `${data.peaks.speed.value} ${data.units.velocity} at ${data.peaks.speed.elapsed_s} s` : 'Unavailable'}
+      </dd></div>
+    </dl>
   </div>
 }
 
-function PeakDelta({ quantity, left, right, unit, studyNames }: {
-  quantity: 'depth' | 'speed'; left: Peak; right: Peak; unit: string; studyNames?: Pair<string>
+function PeakDelta({ quantity, left, right, unit, order }: {
+  quantity: 'depth' | 'speed'; left: Peak; right: Peak; unit: string; order?: DepthOrder | null
 }) {
   const result = peakDifference(left, right)
   const label = `Saved peak ${quantity} difference`
@@ -58,10 +63,11 @@ function PeakDelta({ quantity, left, right, unit, studyNames }: {
         aria-label={`${label}, B minus A: ${sign}${result.value} ${unit}`}>
         {sign}{number(result.value)} {unit}
       </output>
-      <span>{result.direction}</span>
+      {order?.kind === 'equal' ? <span data-testid="comparison-depth-order" data-order="equal">{result.direction}</span>
+        : <span>{result.direction}</span>}
     </p> : <p>Withheld · Both saved peaks are required.</p>}
-    {studyNames && result && result.value !== 0 && <p data-testid="bridge-deeper-study">
-      <strong>{studyNames[result.value > 0 ? 1 : 0]}</strong> recorded the greater peak depth at the bridge.
+    {order?.kind === 'greater' && <p data-testid="comparison-depth-order" data-order={order.side.toLowerCase()}>
+      Greater saved peak depth in <strong>Run {order.side} · {order.studyName}</strong>
     </p>}
   </div>
 }
@@ -90,35 +96,21 @@ function probePlot([a, b]: Pair<PointResult>, time: Time, quantity: 'depth' | 's
   }
 }
 
-function ProbeResults({ records, runs, blocked, ready, time, index, choose, bridgeDepth }: {
+function ProbeResults({ records, runs, blocked, ready, time, index, choose }: {
   records: Pair<ProbeResult>; runs: ArchivePair; blocked: string; ready: boolean
-  time: Time; index: number; choose: (index: number) => void; bridgeDepth: boolean
+  time: Time; index: number; choose: (index: number) => void
 }) {
   const a = records[0]?.status === 'fulfilled' ? records[0].value : null
   const b = records[1]?.status === 'fulfilled' ? records[1].value : null
-  const quantities = commonOutputs(runs)
-  const has = (name: string) => quantities.some(output => output.name === name)
-  const depth = has('depth') && a?.data.units.depth === b?.data.units.depth
-  const speed = depth && has('velocity_east') && has('velocity_north')
-    && a?.data.units.velocity === b?.data.units.velocity
-    && dryThreshold(runs[0].study) === dryThreshold(runs[1].study)
-  const sameSchedule = !!a && !!b &&
-    a.source.start_time_utc === b.source.start_time_utc && a.source.period_s === b.source.period_s &&
-    a.source.stored_frames === b.source.stored_frames && a.source.scheduled_frames === b.source.scheduled_frames
+  const { depth, speed, sameSchedule, reason: probeReason, order } = compareProbe(runs, a, b)
   const [quantity, setQuantity] = useState<'depth' | 'speed'>(depth ? 'depth' : 'speed')
-  const reason = blocked || (!a || !b ? 'Both runs must contain a reading at this probe.' :
-    a.source.quality !== 'complete' || b.source.quality !== 'complete' ? 'Both probe series must come from complete results.' :
-    !sameValue(a.data.point, b.data.point) ? 'The recorded probe coordinates differ.' :
-    a.data.applicability.status !== 'outside_mask' || b.data.applicability.status !== 'outside_mask'
-      ? 'Both locations must be verified outside their exclusion masks.'
-      : !depth && !speed ? 'The runs share no supported saved probe quantities.'
-        : '')
+  const reason = blocked || probeReason
   const data = useMemo(() => ready && !reason && a && b ? probePlot([a, b], time, quantity) : null,
     [ready, reason, a, b, time, quantity])
   return <>
     <div className="comparison-probe-grid">
-      <ProbeReading side="A" result={records[0]} bridgeDepth={bridgeDepth} />
-      <ProbeReading side="B" result={records[1]} bridgeDepth={bridgeDepth} />
+      <ProbeReading side="A" result={records[0]} />
+      <ProbeReading side="B" result={records[1]} />
     </div>
     <div className="comparison-probe-difference" data-testid="comparison-probe-difference">
       <h3>Probe difference · B − A</h3>
@@ -129,7 +121,7 @@ function ProbeResults({ records, runs, blocked, ready, time, index, choose, brid
               <p>Each run’s peak is taken over its saved samples.</p>
               {sameSchedule ? <div>
                 {depth && <PeakDelta quantity="depth" left={a.data.peaks.depth} right={b.data.peaks.depth} unit={a.data.units.depth}
-                  studyNames={bridgeDepth ? [runs[0].study.name, runs[1].study.name] : undefined} />}
+                  order={order} />}
                 {speed && <PeakDelta quantity="speed" left={a.data.peaks.speed} right={b.data.peaks.speed} unit={a.data.units.velocity} />}
               </div> : <p className="comparison-warning">Peak differences withheld. The probe sampling schedules differ.</p>}
             </section>
@@ -159,7 +151,6 @@ export function Probes({ runs, blocked, ready, time, index, choose, cell }: {
   const namesB = b.study.domain.probes
   const names = useMemo(() => [...new Set([...(namesA ?? []), ...(namesB ?? [])].map(probe => probe.id))], [namesA, namesB])
   const [id, setId] = useState(names[0] ?? '')
-  const bridgeDepth = id === bridgeProbe && isBridgeExercise(a.study) && isBridgeExercise(b.study)
   const point = id ? null : cell
   const load = useCallback((signal: AbortSignal) => {
     const atCell: PointTarget | null = point ? { target: 'point', point: { easting_m: point.x, northing_m: point.y } } : null
@@ -184,8 +175,7 @@ export function Probes({ runs, blocked, ready, time, index, choose, cell }: {
       : <div className="comparison-probe-body">
         {resource.kind === 'loading' && <p role="status">Reading both probe archives…</p>}
         {resource.kind === 'ready' && <>
-          <ProbeResults records={resource.value} runs={runs} blocked={blocked} ready={ready} time={time} index={index} choose={choose}
-            bridgeDepth={bridgeDepth} />
+          <ProbeResults records={resource.value} runs={runs} blocked={blocked} ready={ready} time={time} index={index} choose={choose} />
           {resource.value.some(entry => entry?.status === 'rejected') &&
             <button type="button" className="button" onClick={refresh}>Retry probe readings</button>}
         </>}

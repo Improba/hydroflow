@@ -1,6 +1,7 @@
 import bridgeSource from '../../../data/examples/bridge/study.json' with { type: 'json' }
 import originalInflowSource from '../../../data/examples/bridge/original-inflow.json' with { type: 'json' }
 import reducedInflowSource from '../../../data/examples/bridge/reduced-inflow.json' with { type: 'json' }
+import reyranManifest from '../../../data/examples/reyran/manifest.json' with { type: 'json' }
 import { sameValue } from '../comparison/model.ts'
 import type { Signal } from '../prepare/conditions-model.ts'
 import { example } from './api.ts'
@@ -10,7 +11,8 @@ const bridgeStudy = bridgeSource as Study
 const originalInflow = originalInflowSource as Signal
 const reducedInflow = reducedInflowSource as Signal
 const bridgeBed = bridgeStudy.domain.terrain_metadata?.bed
-export const bridgeProbe = 'Bridge'
+const bridgeProbe = 'Bridge'
+const preparedReyranInputs = [reyranManifest.inputs.baseline, reyranManifest.inputs.rougher]
 
 export const bridgeExample: Example = {
   id: 'bridge',
@@ -23,7 +25,7 @@ export async function openExample(id: string, signal?: AbortSignal) {
   return id === bridgeExample.id ? bridgeStudy : example(id, signal)
 }
 
-export function isBridgeExercise(study: Study) {
+function isBridgeExercise(study: Study) {
   return study.model === 'swe_2d' && sameValue(study.domain.terrain_metadata?.bed, bridgeBed)
     && study.domain.probes?.some(probe => probe.id === bridgeProbe) === true
 }
@@ -48,24 +50,15 @@ export function reyranBed(study: Study | null) {
     && typeof bed.description === 'string' && bed.description.startsWith('Fictional 85 m NGF release.') ? bed : undefined
 }
 
-export function checkReyranFile(source: string) {
-  let study: Study | null
-  try {
-    study = JSON.parse(source) as Study | null
-  } catch {
-    throw new Error('Choose a prepared Reyran study in HydroFlow JSON format.')
-  }
-  const grid = study?.domain?.grid
-  const numerics = study?.numerics
-  const manning = numerics && typeof numerics === 'object' && 'dry_depth' in numerics ? numerics.manning : undefined
-  const provenance = study?.domain?.terrain_metadata?.provenance
-  const lidar = Array.isArray(provenance) && provenance.some(entry => typeof entry?.source === 'string'
-    && entry.source.startsWith('IGN, MNT LiDAR HD'))
-  if (!reyranBed(study) || !lidar || study?.domain?.terrain?.kind !== 'grid'
-    || grid?.columns !== 400 || grid.rows !== 600 || grid.cell_width_m !== 5 || grid.cell_height_m !== 5
-    || !manning || ![0.035, 0.045].includes(manning.default?.n) || manning.zones?.length !== 0) {
-    throw new Error('Choose a prepared 5 m Reyran gorge study with the fictional release declaration and its supplied roughness.')
-  }
+export async function readReyranFile(file: Blob) {
+  const expected = preparedReyranInputs.find(input => input.input_bytes === file.size)
+  const message = 'Choose a prepared Reyran baseline or rougher file that matches the example manifest. Use Open study file for an edited study.'
+  if (!expected) throw new Error(message)
+  const bytes = await file.arrayBuffer()
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  const hexadecimal = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
+  if (hexadecimal !== expected.input_sha256) throw new Error(message)
+  return new TextDecoder().decode(bytes)
 }
 
 export function examplePreset(study: Study) {

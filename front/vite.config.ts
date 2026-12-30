@@ -42,7 +42,9 @@ export default defineConfig(({ command, isPreview }) => {
     ],
     server: {
       ...ui,
-      fs: { allow: [searchForWorkspaceRoot(process.cwd()), fileURLToPath(new URL('../data/examples/bridge/', import.meta.url))] },
+      fs: { allow: [searchForWorkspaceRoot(process.cwd()),
+        fileURLToPath(new URL('../data/examples/bridge/', import.meta.url)),
+        fileURLToPath(new URL('../data/examples/reyran/manifest.json', import.meta.url))] },
       proxy: Object.fromEntries(studioProxyPaths.map(path => [path, localProxy])),
     },
   }

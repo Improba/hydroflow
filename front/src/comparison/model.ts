@@ -4,7 +4,7 @@ import type { MapApplicability } from '../map/exclusions.ts'
 import { fieldCellStates } from '../map/grid.ts'
 import type { FieldKind } from '../map/grid.ts'
 import { depthStates } from '../results/fields.ts'
-import type { Peak } from '../results/types.ts'
+import type { Peak, PointSeries, SamplingSource } from '../results/types.ts'
 import { frame, json } from '../studio/api.ts'
 import type { Archive, FieldName, Study } from '../studio/api.ts'
 import { northFirst } from '../studio/grid.ts'
@@ -130,6 +130,35 @@ export function peakDifference(left: Peak, right: Peak) {
   if (value === null) return null
   if (value === 0) return { value: 0, direction: 'Same in both runs' }
   return { value, direction: value > 0 ? 'Higher in B' : 'Lower in B' }
+}
+
+type SavedPointSeries = { source: SamplingSource; data: PointSeries }
+export type DepthOrder = { kind: 'equal' } | { kind: 'greater'; side: 'A' | 'B'; studyName: string }
+
+export function compareProbe(runs: ArchivePair, a: SavedPointSeries | null, b: SavedPointSeries | null) {
+  const outputs = commonOutputs(runs)
+  const has = (name: string) => outputs.some(output => output.name === name)
+  const depth = !!a && !!b && has('depth') && a.data.units.depth === b.data.units.depth
+  const speed = depth && has('velocity_east') && has('velocity_north')
+    && a.data.units.velocity === b.data.units.velocity
+    && dryThreshold(runs[0].study) === dryThreshold(runs[1].study)
+  const sameSchedule = !!a && !!b &&
+    a.source.start_time_utc === b.source.start_time_utc && a.source.period_s === b.source.period_s &&
+    a.source.stored_frames === b.source.stored_frames && a.source.scheduled_frames === b.source.scheduled_frames
+  const reason = !a || !b ? 'Both runs must contain a reading at this probe.' :
+    a.source.quality !== 'complete' || b.source.quality !== 'complete' ? 'Both probe series must come from complete results.' :
+    !sameValue(a.data.point, b.data.point) ? 'The recorded probe coordinates differ.' :
+    a.data.applicability.status !== 'outside_mask' || b.data.applicability.status !== 'outside_mask'
+      ? 'Both locations must be verified outside their exclusion masks.'
+      : !depth && !speed ? 'The runs share no supported saved probe quantities.' : ''
+  const delta = !reason && sameSchedule && depth ? peakDifference(a.data.peaks.depth, b.data.peaks.depth) : null
+  let order: DepthOrder | null = null
+  if (delta) {
+    order = delta.value === 0 ? { kind: 'equal' }
+      : delta.value > 0 ? { kind: 'greater', side: 'B', studyName: runs[1].study.name }
+        : { kind: 'greater', side: 'A', studyName: runs[0].study.name }
+  }
+  return { depth, speed, sameSchedule, reason, order }
 }
 
 export function fieldDifference([a, b]: Pair<SavedFrame>, excluded: Uint8Array | null, wetOnly: boolean) {
