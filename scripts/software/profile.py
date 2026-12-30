@@ -71,6 +71,13 @@ def main():
             evidence = capture([sys.executable, "-B", "crates/hydroflow-server/tests/parity.py", str(target)])
             if not evidence.strip():
                 raise RuntimeError("no parity report")
+            subprocess.run(["scripts/software/interchange/build.sh"], check=True, env=env, cwd=ROOT)
+            studies = capture([
+                sys.executable, "-B", "crates/hydroflow-server/tests/study_parity.py", str(target),
+            ])
+            if not studies.strip():
+                raise RuntimeError("no study report")
+            evidence = evidence.rstrip() + "\n\n" + studies
             campaigns = capture([
                 sys.executable, "-B", "crates/hydroflow-server/tests/campaign_parity.py", str(target),
             ])

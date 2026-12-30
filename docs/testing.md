@@ -413,6 +413,30 @@ bytes and diagnostic values. A separate discovery check compares the
 model list and embedded sheet, limits, matrix and report with local sources.
 These checks cover interface parity. Scientific accuracy is assessed separately.
 
+The [study checks](../crates/hydroflow-server/tests/study_parity.py)
+compare estimates with an actual run, preserve the original document
+and check partial-result labels on all three interfaces. Independent readers
+check the CSV and Zarr exports. GNU time measures worker RSS. Replay runs
+in a fresh container without networking. The exported archive is read-only
+and the disposable index is writable. Use Python 3.12 for the reader environment
+and provision its dependencies before the offline profile.
+
+```sh
+python3.12 -m venv .work/readers
+.work/readers/bin/python -m pip install -r scripts/software/interchange/requirements.txt
+docker pull ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+mkdir -p .work/zarr-reader/src
+cp validation/reports/gates/d0/interchange/trial.toml .work/zarr-reader/Cargo.toml
+cp validation/reports/gates/d0/interchange/trial.lock .work/zarr-reader/Cargo.lock
+cp scripts/software/interchange/read_fields.rs .work/zarr-reader/src/main.rs
+cargo fetch --locked --manifest-path .work/zarr-reader/Cargo.toml
+```
+
+Set `HYDROFLOW_READER_PYTHON` to the absolute path of the prepared interpreter
+when checking a separate clean clone. These local readers stay outside the
+production workspace and PR CI. A measured duration or memory use outside
+the scenario range is reported and retained.
+
 The [Git controls](../scripts/software/test_cleanup.py) protect modified work,
 external files, evidence and unregistered processes. Two Docker trials
 exercise [lot](../scripts/software/docker.sh) and isolated
