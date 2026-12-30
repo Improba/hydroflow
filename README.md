@@ -65,7 +65,15 @@ target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/dummy.
 
 Look for `completed` beside `state` in the last command's output.
 Each run has its own folder under `.work/runs`, with the study, results and a record of how it ran.
-The [step-by-step guide](docs/guides/cli.md) shows how to compare two runs.
+### Try a water calculation
+
+The [lake guide](docs/guides/cli.md#run-and-compare-the-example) shows how to run and compare two calculations using the same invented landscape.
+A lake starts still above an uneven bed. The surface should stay level even where the water is deeper.
+
+HydroFlow calculates how water moves across each small patch of ground.
+It uses one average current from the bed to the surface.
+It cannot tell you how fast the water moves near the bottom compared with the top.
+The [checks and limits](docs/science/limits.md) explain why a flood could arrive earlier or later than a calculation suggests.
 
 ### Explore the planned screens
 
