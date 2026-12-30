@@ -41,6 +41,14 @@ impl Workspace {
         self.command(binary())
     }
 
+    fn isolated_cli(&self) -> Command {
+        let isolated = fs::canonicalize(&self.0).unwrap().join("hydroflow");
+        fs::hard_link(binary(), &isolated)
+            .or_else(|_| fs::copy(binary(), &isolated).map(|_| ()))
+            .unwrap();
+        self.command(&isolated)
+    }
+
     fn execute(&self, args: &[&str]) -> Output {
         self.cli().args(args).output().unwrap()
     }
@@ -133,7 +141,10 @@ fn validates_runs_inspects_and_compares_archived_dummy_studies() {
     );
     assert_eq!(records[2]["warning"], left["warnings"][0]);
 
-    let right = output_json(&workspace.in_root(&["run", "dummy.json"]), 0);
+    let right = output_json(
+        &workspace.in_root(&["run", "dummy.json", "--target", "cpu"]),
+        0,
+    );
     let second = run_id(&right);
     assert_ne!(id, second);
     assert_eq!(
@@ -141,6 +152,7 @@ fn validates_runs_inspects_and_compares_archived_dummy_studies() {
         right["resolved_study_sha256"]
     );
     assert_eq!(left["artefacts"], right["artefacts"]);
+    assert_eq!(left["engine"], right["engine"]);
     let listed = output_json(&workspace.in_root(&["list"]), 0);
     assert_eq!(listed, json!([right, left]));
 
@@ -208,14 +220,25 @@ fn help_usage_invalid_study_and_missing_run_have_distinct_statuses() {
 }
 
 #[test]
+fn malformed_targets_are_rejected_before_reading_the_study_or_creating_the_root() {
+    let workspace = Workspace::new();
+    for args in [
+        &["run", "missing.json", "--target", "gpu"][..],
+        &["run", "missing.json", "--target"],
+        &["run", "missing.json", "--target", "cpu", "--target", "cpu"],
+        &["run", "missing.json", "--target", "cuda", "--target", "cpu"],
+        &["run", "--target", "cuda"],
+    ] {
+        diagnostic(&workspace.in_root(args), 2, "[--target cpu|cuda]");
+        assert!(!workspace.0.join("run records").exists());
+    }
+}
+
+#[test]
 fn missing_runner_publishes_a_failed_manifest() {
     let workspace = Workspace::new();
-    let isolated = fs::canonicalize(&workspace.0).unwrap().join("hydroflow");
-    fs::hard_link(binary(), &isolated)
-        .or_else(|_| fs::copy(binary(), &isolated).map(|_| ()))
-        .unwrap();
     let failed = workspace
-        .command(&isolated)
+        .isolated_cli()
         .args(["--root", "run records", "run", "dummy.json"])
         .output()
         .unwrap();

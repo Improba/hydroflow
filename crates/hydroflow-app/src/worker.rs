@@ -9,9 +9,11 @@ use std::time::{Duration, Instant};
 
 use hydroflow_engine::{
     RunError, SYNTHETIC_WARNING_MESSAGE, SyntheticEvent, SyntheticStep, run_dummy,
+    solver2d::{BoundaryBalance, Restart},
 };
 use hydroflow_model::{
     contract::{Finite, Index, Label},
+    hydraulic::HydraulicStudy,
     manifest::{EngineProvenance, ExecutionTarget, ExitCode, RunId, RunManifest, RunState},
     study::{FieldName, Model, Study},
 };
@@ -32,8 +34,46 @@ pub(crate) fn check_resume(parent: &RunArchive, engine: &EngineProvenance) -> Re
     Ok(())
 }
 
-/// Runs a queued study inside the dedicated runner process.
+/// Receives the accepted step, time, depth and two discharges, and cumulative
+/// boundary balance. Returning false ends integration at this state.
+pub type HydraulicObserver<'a> =
+    dyn FnMut(u64, f64, [&[f64]; 3], BoundaryBalance) -> std::result::Result<bool, String> + 'a;
+
+/// Hydraulic integration supplied by a dedicated accelerator runner.
+pub trait HydraulicBackend {
+    /// Verify the actual runtime provenance against `expected` before calling
+    /// the observer. Report the initial or restored state and every accepted
+    /// update on the calling thread, clipping updates to the absolute output
+    /// clock. Propagate observer errors and stop immediately on false.
+    fn integrate(
+        &mut self,
+        study: &HydraulicStudy,
+        restart: Option<&Restart>,
+        period_s: Option<u32>,
+        expected: &EngineProvenance,
+        observer: &mut HydraulicObserver<'_>,
+    ) -> std::result::Result<(), String>;
+}
+
+/// Runs a queued CPU study inside the dedicated CPU runner process.
 pub fn execute(root: &Path, id: &RunId) -> Result<()> {
+    execute_with_backend(root, id, None)
+}
+
+/// Runs a queued CUDA study inside the dedicated accelerator runner process.
+pub fn execute_accelerated(
+    root: &Path,
+    id: &RunId,
+    backend: &mut dyn HydraulicBackend,
+) -> Result<()> {
+    execute_with_backend(root, id, Some(backend))
+}
+
+fn execute_with_backend(
+    root: &Path,
+    id: &RunId,
+    backend: Option<&mut dyn HydraulicBackend>,
+) -> Result<()> {
     #[cfg(feature = "measure-output")]
     let worker_started = Instant::now();
     let live = root.join(".active").join(id.as_str());
@@ -51,8 +91,14 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
             "install the runner from the same build as the launcher",
         ));
     }
-    if matches!(manifest.engine.execution, ExecutionTarget::Cuda { .. }) {
-        return Err(Error::invalid("this runner only supports CPU execution"));
+    match (&manifest.engine.execution, backend.is_some()) {
+        (ExecutionTarget::Cuda { .. }, false) => {
+            return Err(Error::invalid("this runner only supports CPU execution"));
+        }
+        (ExecutionTarget::Cpu {}, true) => {
+            return Err(Error::invalid("this runner only supports CUDA execution"));
+        }
+        _ => {}
     }
     if &manifest.run_id != id || manifest.state != RunState::Queued {
         return Err(Error::invalid(
@@ -112,7 +158,7 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
         };
         match study.model {
             Model::Dummy => output.run_dummy(&study, &stop)?,
-            Model::Swe2d => output.run_hydraulic(root, &study, &stop)?,
+            Model::Swe2d => output.run_hydraulic(root, &study, &stop, backend)?,
         }
     };
 

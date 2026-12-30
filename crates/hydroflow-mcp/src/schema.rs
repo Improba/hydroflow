@@ -35,7 +35,11 @@ pub(crate) fn tools() -> Vec<RegisteredTool> {
 }
 
 fn operation_tool(operation: Operation) -> RegisteredTool {
-    let input = operation.input_schema();
+    let mut input = operation.input_schema();
+    if matches!(operation, Operation::Estimate) {
+        // Validate and launch already include the full Study annotations.
+        strip_descriptions(&mut input);
+    }
     let (description, input) = if OPERATIONS.contains(&operation) {
         let description = format!(
             "Execute a reviewed plan. {} Get the plan_id from the plan tool.",
@@ -158,7 +162,7 @@ fn embed(schema: Value, field: &str, mut wrapper: Value) -> Value {
 }
 
 // The launch schema already documents the shared Study fields in detail.
-// Keep the full shape in the optional baseline without duplicating those annotations.
+// Keep the full shape for estimates and optional baselines without repeating annotations.
 fn strip_descriptions(schema: &mut Value) {
     match schema {
         Value::Array(values) => values.iter_mut().for_each(strip_descriptions),
@@ -196,5 +200,21 @@ fn schema_object(mut schema: Value) -> JsonObject {
     match schema {
         Value::Object(object) => object,
         _ => unreachable!("operation schemas have object roots"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn estimate_keeps_every_study_constraint() {
+        let validate = operation_tool(Operation::Validate).tool;
+        let estimate = operation_tool(Operation::Estimate).tool;
+        let mut annotated = Value::Object((*validate.input_schema).clone());
+        let compact = Value::Object((*estimate.input_schema).clone());
+        assert_ne!(annotated, compact);
+        strip_descriptions(&mut annotated);
+        assert_eq!(annotated, compact);
     }
 }

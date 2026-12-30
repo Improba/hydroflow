@@ -13,7 +13,7 @@ use std::{
 };
 
 use hydroflow_app::{
-    Application, Error, LaunchPolicy,
+    Application, Error, LaunchPolicy, Target,
     evidence::{Document, available_models},
     model::{
         manifest::{RunId, RunState},
@@ -40,7 +40,7 @@ const USAGE: &str = "Usage:
   hydroflow variant FILE NAME OUTPUT_FILE
   hydroflow verify-2d-final STUDY_JSON OUTPUT_DIR
   hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]
-  hydroflow --root PATH run FILE
+  hydroflow --root PATH run FILE [--target cpu|cuda] (default: cpu)
   hydroflow --root PATH campaign run FILE
   hydroflow campaign slurm prepare CAMPAIGN_FILE BATCH_DIR
   hydroflow campaign slurm verify BATCH_DIR
@@ -187,10 +187,19 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
 
 fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
     match (command.to_str(), args) {
-        (Some("run"), [file]) => {
+        (Some("run"), [file, options @ ..]) if file != "--target" => {
+            let target = match options {
+                [] => Target::Cpu,
+                [flag, target] if flag == "--target" => match target.to_str() {
+                    Some("cpu") => Target::Cpu,
+                    Some("cuda") => Target::Cuda,
+                    _ => return Err(Failure::usage()),
+                },
+                _ => return Err(Failure::usage()),
+            };
             let study = study(Path::new(file))?;
             run(root, study.model, |app| {
-                app.launch(&study, LaunchPolicy::Fresh)
+                app.launch_on(&study, LaunchPolicy::Fresh, target)
             })
         }
         (Some("campaign"), args) => campaign::dispatch(root, args),

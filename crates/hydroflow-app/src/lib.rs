@@ -22,7 +22,7 @@ pub use estimate::{StudyEstimate, estimate};
 pub use hydroflow_engine::{CAPABILITIES, SYNTHETIC_LABEL};
 pub use hydroflow_model as model;
 pub use hydroflow_store::{RunArchive, resolved_study_sha256};
-pub use launch::LaunchPolicy;
+pub use launch::{LaunchPolicy, Target, runner_identity};
 pub use repository::Application;
 pub use terrain::{
     IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, RegisteredTerrainCache,
@@ -33,7 +33,7 @@ pub use variant::duplicate_variant;
 pub use verification::{
     VerificationBalance, VerificationSummary, verify_2d, verify_2d_final, verify_2d_with_threads,
 };
-pub use worker::execute;
+pub use worker::{HydraulicBackend, HydraulicObserver, execute, execute_accelerated};
 
 pub type Result<T> = std::result::Result<T, Error>;
 

@@ -257,7 +257,7 @@ Use the [driver protocol](../validation/reports/gates/d5/driver-protocol.md)
 and [replay commands](../validation/reports/gates/d5/driver.md#controls)
 for the optional binary64 backend. Use a single long validation at a time.
 The sample-output solver timing excludes full product diagnostics.
-Local `logiciel` checks cover CLI and API target selection at D5-5.
+For CLI and API controls with local `logiciel`, see [opt-in checks](guides/cuda.md#verify-the-installation).
 Fresh screen assessments wait for [final integration](plans/conventions.md#studio-last).
 
 ### Cases, thresholds and evidence

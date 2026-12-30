@@ -14,7 +14,10 @@ resolver = "3"
 default = []
 cuda = ["dep:hydroflow-engine", "dep:hydroflow-model", "dep:serde_json"]
 
+runner = ["cuda", "dep:hydroflow-app"]
+
 [dependencies]
+hydroflow-app = { path = "../../crates/hydroflow-app", optional = true }
 hydroflow-engine = { path = "../../crates/hydroflow-engine", optional = true }
 hydroflow-model = { path = "../../crates/hydroflow-model", optional = true }
 serde_json = { version = "1", features = ["float_roundtrip"], optional = true }
@@ -22,6 +25,11 @@ serde_json = { version = "1", features = ["float_roundtrip"], optional = true }
 [dev-dependencies]
 bytemuck = "1.25"
 serde = "1"
+
+[[bin]]
+name = "hydroflow-cuda-runner"
+path = "src/main.rs"
+required-features = ["runner"]
 
 [[example]]
 name = "compare"

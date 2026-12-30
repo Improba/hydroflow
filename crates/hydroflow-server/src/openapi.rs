@@ -92,6 +92,18 @@ pub fn document() -> Value {
                 json!({"required":true,"content":{"application/json":{"schema":input}}});
         }
         match op {
+            Operation::Launch => {
+                route["parameters"] = json!([{
+                    "name":"target",
+                    "in":"query",
+                    "required":false,
+                    "description":"Execution target. Specify at most one value. CUDA requires an available companion runner and device.",
+                    "schema":{"type":"string","enum":["cpu","cuda"],"default":"cpu"}
+                }]);
+                route["responses"]["400"] = json!({
+                    "description":"Invalid study or query, or the requested execution target is unavailable."
+                });
+            }
             Operation::CampaignLaunch => {
                 route["responses"]["409"] = json!({"description":"A campaign coordinator is already active or the host is shutting down."});
                 route["responses"]["413"] =
@@ -231,6 +243,16 @@ mod tests {
         let schemas = &root["components"]["schemas"];
         let launch = &paths["/api/v1/runs"]["post"];
         let resume = &paths["/api/v1/runs/{run_id}/resume"]["post"];
+        let target = &launch["parameters"][0];
+        assert_eq!(target["name"], "target");
+        assert_eq!(target["in"], "query");
+        assert_eq!(target["required"], false);
+        assert_eq!(target["schema"]["enum"], json!(["cpu", "cuda"]));
+        assert_eq!(target["schema"]["default"], "cpu");
+        assert_eq!(
+            launch["requestBody"]["content"]["application/json"]["schema"]["$ref"],
+            "#/components/schemas/InputStudy"
+        );
         assert!(resume.get("requestBody").is_none());
         assert_eq!(resume["parameters"][0]["name"], "run_id");
         assert_eq!(resume["parameters"][0]["in"], "path");

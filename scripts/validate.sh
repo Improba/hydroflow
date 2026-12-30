@@ -116,7 +116,7 @@ if [[ "$profile" == logiciel ]]; then
     if (( list )); then
         printf '%s\n' cleanup-git cleanup-docker-lot cleanup-docker-phase cli-http-parity archive-replay \
             hydraulic-parity model-discovery studio-browser slurm-workflow campaign-parity study-interchange \
-            bridge-replay gorge-replay
+            bridge-replay gorge-replay cuda-execution-opt-in
         exit 0
     fi
     exec python3 -B scripts/software/profile.py

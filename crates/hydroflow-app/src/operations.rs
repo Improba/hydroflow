@@ -13,7 +13,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 use crate::{
-    Application, Comparison, Error, LaunchPolicy, Result, RunEvent, StudyEstimate,
+    Application, Comparison, Error, LaunchPolicy, Result, RunEvent, StudyEstimate, Target,
     campaign::{CampaignBundle, CampaignReport},
     decode_json,
     evidence::{DocumentInput, DocumentOutput, ModelsInput, ModelsOutput, document, models},
@@ -277,13 +277,30 @@ fn validate(_: &Application, study: Study, _: LaunchPolicy) -> Result<ValidatedS
 }
 
 fn launch(app: &Application, study: Study, policy: LaunchPolicy) -> Result<LaunchedRun> {
-    launch_study(app, &study, policy, None)
+    launch_study(app, &study, policy, Target::Cpu, None)
+}
+
+/// Start a validated study on the requested target.
+pub fn launch_on(
+    app: &Application,
+    input: &[u8],
+    policy: LaunchPolicy,
+    target: Target,
+) -> Result<LaunchedRun> {
+    require_object(input)?;
+    launch_study(app, &validate_study(input)?, policy, target, None)
 }
 
 /// Launch only when the submitted study still resolves to its validated digest.
 pub fn launch_checked(app: &Application, input: &[u8], expected: &Sha256) -> Result<LaunchedRun> {
     let study = validate_study(input)?;
-    launch_study(app, &study, LaunchPolicy::Fresh, Some(expected))
+    launch_study(
+        app,
+        &study,
+        LaunchPolicy::Fresh,
+        Target::Cpu,
+        Some(expected),
+    )
 }
 
 /// Keep the planned study identity pinned through the launcher's reuse check.
@@ -298,6 +315,7 @@ pub fn launch_with_verified_digest(
         app,
         &study,
         policy,
+        Target::Cpu,
         Some(expected),
     )?)?)
 }
@@ -306,9 +324,11 @@ fn launch_study(
     app: &Application,
     study: &Study,
     policy: LaunchPolicy,
+    target: Target,
     expected: Option<&Sha256>,
 ) -> Result<LaunchedRun> {
-    let (run_id, resolved_study_sha256) = app.launch_with_digest(study, policy, expected)?;
+    let (run_id, resolved_study_sha256) =
+        app.launch_with_digest(study, policy, target, expected)?;
     Ok(LaunchedRun {
         label: model_label(study.model),
         resolved_study_sha256,

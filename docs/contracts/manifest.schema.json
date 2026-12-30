@@ -126,6 +126,43 @@
       "maximum": 4294967295,
       "minimum": 1
     },
+    "CudaBuild": {
+      "description": "Actual CUDA compiler and driver settings. No machine-unique identifier is stored.",
+      "type": "object",
+      "properties": {
+        "architecture": {
+          "$ref": "#/$defs/Label"
+        },
+        "driver_api": {
+          "$ref": "#/$defs/Count"
+        },
+        "fmad": {
+          "type": "boolean"
+        },
+        "ftz": {
+          "type": "boolean"
+        },
+        "nvrtc": {
+          "$ref": "#/$defs/Label"
+        },
+        "prec_div": {
+          "type": "boolean"
+        },
+        "prec_sqrt": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "driver_api",
+        "nvrtc",
+        "architecture",
+        "fmad",
+        "ftz",
+        "prec_div",
+        "prec_sqrt"
+      ]
+    },
     "EngineProvenance": {
       "type": "object",
       "properties": {
@@ -180,6 +217,17 @@
         {
           "type": "object",
           "properties": {
+            "build": {
+              "description": "Earlier standalone test manifests recorded the device only.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CudaBuild"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "device": {
               "$ref": "#/$defs/Label"
             },

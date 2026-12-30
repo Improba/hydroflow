@@ -48,7 +48,11 @@ impl TestRoot {
     }
 
     fn start_with(&self, studio: Option<&Path>) -> Server {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_hydroflow-server"));
+        self.start_program(Path::new(env!("CARGO_BIN_EXE_hydroflow-server")), studio)
+    }
+
+    fn start_program(&self, program: &Path, studio: Option<&Path>) -> Server {
+        let mut command = Command::new(program);
         command
             .arg("--root")
             .arg(&self.0)
@@ -414,3 +418,6 @@ mod campaign;
 
 #[path = "http/study_tools.rs"]
 mod study_tools;
+
+#[path = "http/targets.rs"]
+mod targets;
