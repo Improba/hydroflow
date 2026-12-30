@@ -23,10 +23,11 @@ use crate::{
 
 /// Hashes the same resolved-study bytes that a new archive will store.
 pub fn resolved_study_sha256(study: &Study) -> Result<Sha256> {
-    Ok(inventory::digest(&study_bytes(study)?))
+    Ok(inventory::digest(&resolved_study_bytes(study)?))
 }
 
-fn study_bytes(study: &Study) -> Result<Vec<u8>> {
+/// Encodes the resolved study exactly as stored in a run archive.
+pub fn resolved_study_bytes(study: &Study) -> Result<Vec<u8>> {
     study.validate()?;
     let mut bytes = serde_json::to_vec_pretty(study)?;
     bytes.push(b'\n');
@@ -56,7 +57,7 @@ impl ArchiveWriter {
         study: &Study,
         precision: FloatPrecision,
     ) -> Result<Self> {
-        let bytes = study_bytes(study)?;
+        let bytes = resolved_study_bytes(study)?;
         let parent = absolute_directory_path(parent)?;
         fs::create_dir_all(&parent)?;
         inventory::check_directory(&parent)?;
