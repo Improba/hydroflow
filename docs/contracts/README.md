@@ -11,6 +11,7 @@ have no hydraulic interpretation. D1 adds [hydraulic execution and restart](resu
 | Study v1 | [Small synthetic grid](../../crates/hydroflow-model/examples/dummy.json) | [Study](study.schema.json) |
 | Run v1 | [Format fixture with illustrative digests](../../crates/hydroflow-model/examples/manifest.json) | [Manifest](manifest.schema.json) |
 | [Campaign v1](campaign.md) | [Two-study campaign](campaign.md) | [Campaign](campaign.schema.json) |
+| [Slurm batch v1](slurm-batch.md) | [Batch preparation](slurm-batch.md) | |
 
 ## Synthetic study
 

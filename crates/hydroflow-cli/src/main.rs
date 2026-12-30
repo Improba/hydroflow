@@ -38,6 +38,9 @@ const USAGE: &str = "Usage:
   hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]
   hydroflow --root PATH run FILE
   hydroflow --root PATH campaign run FILE
+  hydroflow campaign slurm prepare CAMPAIGN_FILE BATCH_DIR
+  hydroflow campaign slurm verify BATCH_DIR
+  hydroflow campaign slurm task BATCH_DIR INDEX
   hydroflow --root PATH resume ID
   hydroflow --root PATH inspect ID
   hydroflow --root PATH compare LEFT_ID RIGHT_ID
@@ -156,6 +159,9 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
             })?;
             json(&summary)
         }
+        [command, backend, args @ ..] if command == "campaign" && backend == "slurm" => {
+            campaign::slurm::dispatch(args)
+        }
         [option, root, command, args @ ..] if option == "--root" => {
             in_root(Path::new(root), command, args)
         }
@@ -223,7 +229,14 @@ fn run(
     model: Model,
     launch: impl FnOnce(&Application) -> hydroflow_app::Result<RunId>,
 ) -> Result<u8> {
-    let app = Application::local(root)?;
+    run_with(Application::local(root)?, model, launch)
+}
+
+fn run_with(
+    app: Application,
+    model: Model,
+    launch: impl FnOnce(&Application) -> hydroflow_app::Result<RunId>,
+) -> Result<u8> {
     let interrupted = Arc::new(AtomicBool::new(false));
     for signal in [SIGINT, SIGTERM] {
         flag::register(signal, Arc::clone(&interrupted))?;

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "max_parallel": 1,
+  "cpus_per_task": 3,
+  "time_limit_minutes": 3,
+  "tasks": [
+    {
+      "index": 0,
+      "id": "baseline",
+      "run_id": "batch-@CAMPAIGN_PREFIX@-0",
+      "study": "studies/baseline/study.resolved.json",
+      "resolved_study_sha256": "@BASELINE_SHA256@",
+      "threads": 2,
+      "max_runtime_ms": 50000
+    },
+    {
+      "index": 1,
+      "id": "rougher",
+      "run_id": "batch-@CAMPAIGN_PREFIX@-1",
+      "study": "studies/rougher/study.resolved.json",
+      "resolved_study_sha256": "@ROUGHER_SHA256@",
+      "threads": 3,
+      "max_runtime_ms": 60001
+    }
+  ]
+}

@@ -77,6 +77,30 @@ struct StudySource {
     resolved_sha256: Sha256,
 }
 
+impl Campaign {
+    pub fn decode(bytes: &[u8]) -> Result<Self> {
+        if !bytes.trim_ascii_start().starts_with(b"{") {
+            return Err(Error::invalid("expected a campaign JSON object"));
+        }
+        let campaign: Self = decode_json(bytes)?;
+        if campaign.runs.is_empty() {
+            return Err(Error::invalid("provide at least one campaign run"));
+        }
+        let mut ids = BTreeSet::new();
+        for entry in &campaign.runs {
+            RelativePath::new(entry.id.as_str())
+                .map_err(|why| Error::invalid(format!("entry {}: {why}", entry.id.as_str())))?;
+            if !ids.insert(&entry.id) {
+                return Err(Error::invalid(format!(
+                    "duplicate campaign entry ID {}",
+                    entry.id.as_str()
+                )));
+            }
+        }
+        Ok(campaign)
+    }
+}
+
 impl PreparedCampaign {
     /// Resolve study paths against the campaign file's parent directory.
     /// Each relative component is opened without following symbolic links.
@@ -104,24 +128,7 @@ impl PreparedCampaign {
         original: Vec<u8>,
         mut read: impl FnMut(&RelativePath) -> io::Result<Vec<u8>>,
     ) -> Result<Self> {
-        if !original.trim_ascii_start().starts_with(b"{") {
-            return Err(Error::invalid("expected a campaign JSON object"));
-        }
-        let campaign: Campaign = decode_json(&original)?;
-        if campaign.runs.is_empty() {
-            return Err(Error::invalid("provide at least one campaign run"));
-        }
-        let mut ids = BTreeSet::new();
-        for entry in &campaign.runs {
-            RelativePath::new(entry.id.as_str())
-                .map_err(|why| Error::invalid(format!("entry {}: {why}", entry.id.as_str())))?;
-            if !ids.insert(&entry.id) {
-                return Err(Error::invalid(format!(
-                    "duplicate campaign entry ID {}",
-                    entry.id.as_str()
-                )));
-            }
-        }
+        let campaign = Campaign::decode(&original)?;
         let mut studies = BTreeMap::new();
         let runs = campaign
             .runs
