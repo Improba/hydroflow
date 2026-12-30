@@ -1,0 +1,945 @@
+{
+  "aborted_qualification": {
+    "finished": 1798654602,
+    "pin": "8ce1203bd7d1aace593a09665745b9969f56455d",
+    "raw_sha256": "9f2bfbd313873cb21b8902feacfa7ca53c76ab0fb43aa6e8dd9e8a84b85932e7",
+    "started": 1798654492,
+    "status": "inconclusive"
+  },
+  "attempt": "round-5-cubic",
+  "complete": true,
+  "decision": {
+    "median": 5.719262922145744,
+    "ratios": [
+      5.741479761773312,
+      5.719286522160995,
+      5.683774955136267,
+      5.647278565774717,
+      5.719262922145744
+    ],
+    "status": "threshold_missed",
+    "strict_wins": 0
+  },
+  "eligibility": {
+    "cubic": {
+      "far": true,
+      "near": true
+    },
+    "mixed": {
+      "far": true,
+      "near": true
+    }
+  },
+  "finished_ns": 1798655563845662938,
+  "freeze": {
+    "clock": "perf_counter_ns from GNU time launch through exit after flushed and closed page-cache writes",
+    "deadline": 1798826760,
+    "eligibility_review": {
+      "reviewer": "review_q_integrated / gpt-6.2-astra",
+      "sha256": "4d740ba7242d2d390091121ab2708a0c98f43719bc3a8b07731b775b60c78132"
+    },
+    "environment": {
+      "LC_ALL": "C",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "experiments": {
+      "cubic": {
+        "build": [
+          "rustc",
+          "--edition",
+          "2024",
+          "-O",
+          "-C",
+          "codegen-units=1",
+          "-Dwarnings",
+          "scripts/research/cost/main.rs",
+          "-o",
+          "cost-solver"
+        ],
+        "command": [
+          "/usr/bin/time",
+          "-q",
+          "-f",
+          "%M %c %w",
+          "-o",
+          "METRICS",
+          "cost-solver",
+          "spacing",
+          "O",
+          "cubic",
+          "0",
+          "PAYLOAD"
+        ],
+        "executable_sha256": "73bc19df87fafd558b0676bd705dbb847ff3cda40a339661c44d5f786dc54d0c",
+        "native_face_coefficients": 16384,
+        "payload_sha256": "f4b24f6fc7da9de8db97c670b82b845dffdc8c150ab278c3b13d8e020caa6037",
+        "stdout_sha256": "2c41f303d592886658212a76e5d1a5ad47212f43c008947ed7174e67e88cfc3f",
+        "work": {
+          "bytes": 352532488,
+          "cells": 8192,
+          "coefficients": 2,
+          "endpoint_solves": 1793,
+          "estimates": 0,
+          "factorizations": 2,
+          "iterations": 0,
+          "launch_solves": 0,
+          "midpoint_solves": 7168,
+          "retries": 0,
+          "saves": 1793,
+          "steps": 7168,
+          "transfers": 0
+        }
+      },
+      "mixed": {
+        "build": [
+          "rustc",
+          "--edition",
+          "2024",
+          "-O",
+          "-C",
+          "codegen-units=1",
+          "-Dwarnings",
+          "scripts/research/mixed/main.rs",
+          "-o",
+          "mixed-solver"
+        ],
+        "command": [
+          "/usr/bin/time",
+          "-q",
+          "-f",
+          "%M %c %w",
+          "-o",
+          "METRICS",
+          "mixed-solver",
+          "mixed",
+          "0",
+          "0",
+          "PAYLOAD"
+        ],
+        "executable_sha256": "14c6caab08354d24660156616c1cdb819cdbb39611e3f97fae9db9614d929368",
+        "native_face_coefficients": 14849,
+        "payload_sha256": "ddde98ab4829f6d1ee4599ba72ce4b8b116845c8316fbdf1af24fc6f666d31c8",
+        "stdout_sha256": "63a325c90be5655ddf8a82bb8fac40f077d66bb953d418e6db37c671e5eb525e",
+        "work": {
+          "audit_bytes": 0,
+          "bytes": 352532488,
+          "cells": 8192,
+          "coefficients": 14849,
+          "cubic_faces": 6657,
+          "endpoint_solves": 1793,
+          "estimates": 0,
+          "factorizations": 3,
+          "iterations": 0,
+          "launch_factorizations": 1,
+          "launch_solves": 1,
+          "midpoint_solves": 7168,
+          "one_faces": 1535,
+          "retries": 0,
+          "saves": 1793,
+          "setup_rhs_solves": 5,
+          "steps": 7168,
+          "transfers": 0
+        }
+      }
+    },
+    "factorization": {
+      "cubic": "original uniform Q12-E reflected-block direct",
+      "mixed": "variable-block cyclic direct with constrained mixed launch"
+    },
+    "host": {
+      "compiler": "rustc 1.93.1 (01f6ddf75 2026-02-11)\nbinary: rustc\ncommit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf\ncommit-date: 2026-02-11\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.1\nLLVM version: 21.1.8",
+      "cpu": 12,
+      "cpu_model": "Intel(R) Core(TM) Ultra 7 155H",
+      "governor": "powersave",
+      "kernel": "7.0.0-44-generic",
+      "machine": "x86_64",
+      "microcode": "0x28",
+      "python": "3.12.3",
+      "siblings": "12",
+      "timer": "time (GNU Time) UNKNOWN",
+      "timer_sha256": "3b11dec50514a8473e9f6efa7a34d584d0657538c09988f61b72d38ad4991a10"
+    },
+    "interference": "Abstain if time outside child CPU execution exceeds half of any invocation",
+    "native_input": "Fixed Q12-E joint spacing launch, zero current and shear",
+    "output": "Little-endian binary64, 1793 rows: time, 8192 eta, 8192 q, 8192 endpoint p",
+    "output_bytes": 352532488,
+    "pin": "7e46659a20261ca671d6d5881c2df8f060482eb3",
+    "protocol": "ea5c7a301959e9e314e20557536cd36a02d8eea6",
+    "reference_sha256": {
+      "airy": "3164432a93f06ba927354703de3766eac1d9c1b64bbc441aa15031ba6d986118",
+      "uniform": "ff9ec7fd16d1c3a358ff35659510b080624d356f3a8e43d8121c58a34e0d08e4"
+    },
+    "rounds": [
+      [
+        "mixed",
+        "cubic"
+      ],
+      [
+        "cubic",
+        "mixed"
+      ],
+      [
+        "mixed",
+        "cubic"
+      ],
+      [
+        "cubic",
+        "mixed"
+      ],
+      [
+        "mixed",
+        "cubic"
+      ]
+    ],
+    "source_sha256": {
+      "docs/science/cost-protocol.md": "b2071f31b5358c08b8f991655f930b9e2ad4930525157e7d9489cfcef5505c0f",
+      "docs/science/distant-cost.md": "15d0baf0a4bd6b9d9814794ee5d5d9ccaa1771c09b6e8813717ff105d32263ea",
+      "docs/science/mixed-response.md": "952868581d1229f1d00a036fbdbdae7ca10ee273b4f282a7121c01d9ba75a6df",
+      "scripts/research/time_mixed.py": "c0d45dfb04498bc3158997d9851554416760d18f570d1784fa433616d01f7882",
+      "validation/reports/research/distant-qualification.json": "ff9ec7fd16d1c3a358ff35659510b080624d356f3a8e43d8121c58a34e0d08e4"
+    },
+    "verification_pin": "e4bf78c6bb42475a7c4dd6183c2aa8b1d4eddd73",
+    "verification_sha256": "abc77a8d650a784180fe8f86dc68b5965c7ad9908a412074a0e488c8291a5b62",
+    "warmup": [
+      "mixed",
+      "cubic"
+    ]
+  },
+  "freeze_sha256": "03b1bf6152a10d184512e070aa4405221e631e314c980e9d9c43be40447b0487",
+  "raw_sha256": "ba440d81105bae6185b5c25a65b8d385fb385c2011ad08f74f27fbac9499df46",
+  "rounds": [
+    {
+      "order": [
+        "mixed",
+        "cubic"
+      ],
+      "runs": {
+        "cubic": {
+          "child_cpu_ns": 990969000,
+          "dominant_interference": false,
+          "elapsed_ns": 991393876,
+          "exit": 0,
+          "involuntary_context_switches": 11,
+          "load_after": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59463,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063920,
+              "user": 6604047
+            },
+            "load_average": [
+              4.19189453125,
+              4.03515625,
+              4.986328125
+            ]
+          },
+          "load_before": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59463,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063909,
+              "user": 6603958
+            },
+            "load_average": [
+              4.19189453125,
+              4.03515625,
+              4.986328125
+            ]
+          },
+          "native_face_coefficients": 16384,
+          "outside_child_cpu_ns": 424876,
+          "payload_bytes": 352532488,
+          "payload_retained": false,
+          "payload_sha256": "f4b24f6fc7da9de8db97c670b82b845dffdc8c150ab278c3b13d8e020caa6037",
+          "peak_rss_kib": 3820,
+          "space": "cubic",
+          "started_ns": 1798655533168834137,
+          "stdout_sha256": "2c41f303d592886658212a76e5d1a5ad47212f43c008947ed7174e67e88cfc3f",
+          "verified": true,
+          "voluntary_context_switches": 1,
+          "warmup": false
+        },
+        "mixed": {
+          "child_cpu_ns": 5690443000,
+          "dominant_interference": false,
+          "elapsed_ns": 5692067875,
+          "exit": 0,
+          "involuntary_context_switches": 61,
+          "load_after": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59463,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063901,
+              "user": 6603942
+            },
+            "load_average": [
+              4.19189453125,
+              4.03515625,
+              4.986328125
+            ]
+          },
+          "load_before": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59463,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063885,
+              "user": 6603388
+            },
+            "load_average": [
+              4.47021484375,
+              4.08642578125,
+              5.00830078125
+            ]
+          },
+          "native_face_coefficients": 14849,
+          "outside_child_cpu_ns": 1624875,
+          "payload_bytes": 352532488,
+          "payload_retained": false,
+          "payload_sha256": "ddde98ab4829f6d1ee4599ba72ce4b8b116845c8316fbdf1af24fc6f666d31c8",
+          "peak_rss_kib": 4712,
+          "space": "mixed",
+          "started_ns": 1798655527220028741,
+          "stdout_sha256": "63a325c90be5655ddf8a82bb8fac40f077d66bb953d418e6db37c671e5eb525e",
+          "verified": true,
+          "voluntary_context_switches": 1,
+          "warmup": false
+        }
+      }
+    },
+    {
+      "order": [
+        "cubic",
+        "mixed"
+      ],
+      "runs": {
+        "cubic": {
+          "child_cpu_ns": 995332000,
+          "dominant_interference": false,
+          "elapsed_ns": 995759253,
+          "exit": 0,
+          "involuntary_context_switches": 10,
+          "load_after": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59463,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063940,
+              "user": 6604152
+            },
+            "load_average": [
+              4.19189453125,
+              4.03515625,
+              4.986328125
+            ]
+          },
+          "load_before": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59463,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063929,
+              "user": 6604063
+            },
+            "load_average": [
+              4.19189453125,
+              4.03515625,
+              4.986328125
+            ]
+          },
+          "native_face_coefficients": 16384,
+          "outside_child_cpu_ns": 427253,
+          "payload_bytes": 352532488,
+          "payload_retained": false,
+          "payload_sha256": "f4b24f6fc7da9de8db97c670b82b845dffdc8c150ab278c3b13d8e020caa6037",
+          "peak_rss_kib": 3852,
+          "space": "cubic",
+          "started_ns": 1798655534412709331,
+          "stdout_sha256": "2c41f303d592886658212a76e5d1a5ad47212f43c008947ed7174e67e88cfc3f",
+          "verified": true,
+          "voluntary_context_switches": 1,
+          "warmup": false
+        },
+        "mixed": {
+          "child_cpu_ns": 5692848000,
+          "dominant_interference": false,
+          "elapsed_ns": 5695032475,
+          "exit": 0,
+          "involuntary_context_switches": 74,
+          "load_after": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59463,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063964,
+              "user": 6604721
+            },
+            "load_average": [
+              3.8544921875,
+              3.96728515625,
+              4.9541015625
+            ]
+          },
+          "load_before": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59463,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063947,
+              "user": 6604168
+            },
+            "load_average": [
+              4.19189453125,
+              4.03515625,
+              4.986328125
+            ]
+          },
+          "native_face_coefficients": 14849,
+          "outside_child_cpu_ns": 2184475,
+          "payload_bytes": 352532488,
+          "payload_retained": false,
+          "payload_sha256": "ddde98ab4829f6d1ee4599ba72ce4b8b116845c8316fbdf1af24fc6f666d31c8",
+          "peak_rss_kib": 4704,
+          "space": "mixed",
+          "started_ns": 1798655535651828326,
+          "stdout_sha256": "63a325c90be5655ddf8a82bb8fac40f077d66bb953d418e6db37c671e5eb525e",
+          "verified": true,
+          "voluntary_context_switches": 1,
+          "warmup": false
+        }
+      }
+    },
+    {
+      "order": [
+        "mixed",
+        "cubic"
+      ],
+      "runs": {
+        "cubic": {
+          "child_cpu_ns": 992882000,
+          "dominant_interference": false,
+          "elapsed_ns": 993562547,
+          "exit": 0,
+          "involuntary_context_switches": 12,
+          "load_after": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59464,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2064005,
+              "user": 6605394
+            },
+            "load_average": [
+              3.62548828125,
+              3.91796875,
+              4.9326171875
+            ]
+          },
+          "load_before": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59464,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063996,
+              "user": 6605303
+            },
+            "load_average": [
+              3.62548828125,
+              3.91796875,
+              4.9326171875
+            ]
+          },
+          "native_face_coefficients": 16384,
+          "outside_child_cpu_ns": 680547,
+          "payload_bytes": 352532488,
+          "payload_retained": false,
+          "payload_sha256": "f4b24f6fc7da9de8db97c670b82b845dffdc8c150ab278c3b13d8e020caa6037",
+          "peak_rss_kib": 3816,
+          "space": "cubic",
+          "started_ns": 1798655547494256656,
+          "stdout_sha256": "2c41f303d592886658212a76e5d1a5ad47212f43c008947ed7174e67e88cfc3f",
+          "verified": true,
+          "voluntary_context_switches": 3,
+          "warmup": false
+        },
+        "mixed": {
+          "child_cpu_ns": 5645446000,
+          "dominant_interference": false,
+          "elapsed_ns": 5647185921,
+          "exit": 0,
+          "involuntary_context_switches": 72,
+          "load_after": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59464,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063988,
+              "user": 6605287
+            },
+            "load_average": [
+              3.62548828125,
+              3.91796875,
+              4.9326171875
+            ]
+          },
+          "load_before": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59464,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2063972,
+              "user": 6604738
+            },
+            "load_average": [
+              3.8544921875,
+              3.96728515625,
+              4.9541015625
+            ]
+          },
+          "native_face_coefficients": 14849,
+          "outside_child_cpu_ns": 1739921,
+          "payload_bytes": 352532488,
+          "payload_retained": false,
+          "payload_sha256": "ddde98ab4829f6d1ee4599ba72ce4b8b116845c8316fbdf1af24fc6f666d31c8",
+          "peak_rss_kib": 4772,
+          "space": "mixed",
+          "started_ns": 1798655541600416521,
+          "stdout_sha256": "63a325c90be5655ddf8a82bb8fac40f077d66bb953d418e6db37c671e5eb525e",
+          "verified": true,
+          "voluntary_context_switches": 1,
+          "warmup": false
+        }
+      }
+    },
+    {
+      "order": [
+        "cubic",
+        "mixed"
+      ],
+      "runs": {
+        "cubic": {
+          "child_cpu_ns": 998190000,
+          "dominant_interference": false,
+          "elapsed_ns": 998672731,
+          "exit": 0,
+          "involuntary_context_switches": 15,
+          "load_after": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59465,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2064023,
+              "user": 6605499
+            },
+            "load_average": [
+              3.62548828125,
+              3.91796875,
+              4.9326171875
+            ]
+          },
+          "load_before": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59465,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2064012,
+              "user": 6605411
+            },
+            "load_average": [
+              3.62548828125,
+              3.91796875,
+              4.9326171875
+            ]
+          },
+          "native_face_coefficients": 16384,
+          "outside_child_cpu_ns": 482731,
+          "payload_bytes": 352532488,
+          "payload_retained": false,
+          "payload_sha256": "f4b24f6fc7da9de8db97c670b82b845dffdc8c150ab278c3b13d8e020caa6037",
+          "peak_rss_kib": 3832,
+          "space": "cubic",
+          "started_ns": 1798655548734122491,
+          "stdout_sha256": "2c41f303d592886658212a76e5d1a5ad47212f43c008947ed7174e67e88cfc3f",
+          "verified": true,
+          "voluntary_context_switches": 1,
+          "warmup": false
+        },
+        "mixed": {
+          "child_cpu_ns": 5637767000,
+          "dominant_interference": false,
+          "elapsed_ns": 5639783108,
+          "exit": 0,
+          "involuntary_context_switches": 72,
+          "load_after": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59465,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2064047,
+              "user": 6606064
+            },
+            "load_average": [
+              3.4150390625,
+              3.869140625,
+              4.9111328125
+            ]
+          },
+          "load_before": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59465,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2064032,
+              "user": 6605515
+            },
+            "load_average": [
+              3.62548828125,
+              3.91796875,
+              4.9326171875
+            ]
+          },
+          "native_face_coefficients": 14849,
+          "outside_child_cpu_ns": 2016108,
+          "payload_bytes": 352532488,
+          "payload_retained": false,
+          "payload_sha256": "ddde98ab4829f6d1ee4599ba72ce4b8b116845c8316fbdf1af24fc6f666d31c8",
+          "peak_rss_kib": 4704,
+          "space": "mixed",
+          "started_ns": 1798655549984806472,
+          "stdout_sha256": "63a325c90be5655ddf8a82bb8fac40f077d66bb953d418e6db37c671e5eb525e",
+          "verified": true,
+          "voluntary_context_switches": 1,
+          "warmup": false
+        }
+      }
+    },
+    {
+      "order": [
+        "mixed",
+        "cubic"
+      ],
+      "runs": {
+        "cubic": {
+          "child_cpu_ns": 992122000,
+          "dominant_interference": false,
+          "elapsed_ns": 992604344,
+          "exit": 0,
+          "involuntary_context_switches": 14,
+          "load_after": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59466,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2064088,
+              "user": 6606741
+            },
+            "load_average": [
+              3.04296875,
+              3.7744140625,
+              4.86865234375
+            ]
+          },
+          "load_before": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59466,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2064078,
+              "user": 6606651
+            },
+            "load_average": [
+              3.04296875,
+              3.7744140625,
+              4.86865234375
+            ]
+          },
+          "native_face_coefficients": 16384,
+          "outside_child_cpu_ns": 482344,
+          "payload_bytes": 352532488,
+          "payload_retained": false,
+          "payload_sha256": "f4b24f6fc7da9de8db97c670b82b845dffdc8c150ab278c3b13d8e020caa6037",
+          "peak_rss_kib": 3828,
+          "space": "cubic",
+          "started_ns": 1798655561817700241,
+          "stdout_sha256": "2c41f303d592886658212a76e5d1a5ad47212f43c008947ed7174e67e88cfc3f",
+          "verified": true,
+          "voluntary_context_switches": 1,
+          "warmup": false
+        },
+        "mixed": {
+          "child_cpu_ns": 5675436000,
+          "dominant_interference": false,
+          "elapsed_ns": 5676965221,
+          "exit": 0,
+          "involuntary_context_switches": 66,
+          "load_after": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59466,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2064071,
+              "user": 6606633
+            },
+            "load_average": [
+              3.04296875,
+              3.7744140625,
+              4.86865234375
+            ]
+          },
+          "load_before": {
+            "cpu_ticks": {
+              "guest": 0,
+              "guest_nice": 0,
+              "idle": 94114455,
+              "iowait": 59466,
+              "irq": 0,
+              "nice": 541749,
+              "softirq": 25451,
+              "steal": 0,
+              "system": 2064055,
+              "user": 6606081
+            },
+            "load_average": [
+              3.4150390625,
+              3.869140625,
+              4.9111328125
+            ]
+          },
+          "native_face_coefficients": 14849,
+          "outside_child_cpu_ns": 1529221,
+          "payload_bytes": 352532488,
+          "payload_retained": false,
+          "payload_sha256": "ddde98ab4829f6d1ee4599ba72ce4b8b116845c8316fbdf1af24fc6f666d31c8",
+          "peak_rss_kib": 4680,
+          "space": "mixed",
+          "started_ns": 1798655555882138909,
+          "stdout_sha256": "63a325c90be5655ddf8a82bb8fac40f077d66bb953d418e6db37c671e5eb525e",
+          "verified": true,
+          "voluntary_context_switches": 1,
+          "warmup": false
+        }
+      }
+    }
+  ],
+  "superseded_freeze_sha256": "c0ff592314752fe384a2023e76951cc5a5948b1bc507e745b5f53e93cf3f930e",
+  "timing_review": {
+    "reviewer": "clock_review / gpt-6.3-astra",
+    "sha256": "92648b7da307c19193a75212660c922be2cbb452453748ae089b05ecb06f49a4"
+  },
+  "warmups": {
+    "cubic": {
+      "child_cpu_ns": 1011482000,
+      "dominant_interference": false,
+      "elapsed_ns": 1011986823,
+      "exit": 0,
+      "involuntary_context_switches": 15,
+      "load_after": {
+        "cpu_ticks": {
+          "guest": 0,
+          "guest_nice": 0,
+          "idle": 94114455,
+          "iowait": 59462,
+          "irq": 0,
+          "nice": 541749,
+          "softirq": 25451,
+          "steal": 0,
+          "system": 2063876,
+          "user": 6603372
+        },
+        "load_average": [
+          4.47021484375,
+          4.08642578125,
+          5.00830078125
+        ]
+      },
+      "load_before": {
+        "cpu_ticks": {
+          "guest": 0,
+          "guest_nice": 0,
+          "idle": 94114455,
+          "iowait": 59462,
+          "irq": 0,
+          "nice": 541749,
+          "softirq": 25451,
+          "steal": 0,
+          "system": 2063866,
+          "user": 6603281
+        },
+        "load_average": [
+          4.7724609375,
+          4.138671875,
+          5.0302734375
+        ]
+      },
+      "native_face_coefficients": 16384,
+      "outside_child_cpu_ns": 504823,
+      "payload_bytes": 352532488,
+      "payload_retained": true,
+      "payload_sha256": "f4b24f6fc7da9de8db97c670b82b845dffdc8c150ab278c3b13d8e020caa6037",
+      "peak_rss_kib": 3800,
+      "space": "cubic",
+      "started_ns": 1798655525953993340,
+      "stdout_sha256": "2c41f303d592886658212a76e5d1a5ad47212f43c008947ed7174e67e88cfc3f",
+      "verified": true,
+      "voluntary_context_switches": 1,
+      "warmup": true
+    },
+    "mixed": {
+      "child_cpu_ns": 5667868000,
+      "dominant_interference": false,
+      "elapsed_ns": 5669653916,
+      "exit": 0,
+      "involuntary_context_switches": 70,
+      "load_after": {
+        "cpu_ticks": {
+          "guest": 0,
+          "guest_nice": 0,
+          "idle": 94114455,
+          "iowait": 59462,
+          "irq": 0,
+          "nice": 541749,
+          "softirq": 25451,
+          "steal": 0,
+          "system": 2063858,
+          "user": 6603264
+        },
+        "load_average": [
+          4.7724609375,
+          4.138671875,
+          5.0302734375
+        ]
+      },
+      "load_before": {
+        "cpu_ticks": {
+          "guest": 0,
+          "guest_nice": 0,
+          "idle": 94114455,
+          "iowait": 59462,
+          "irq": 0,
+          "nice": 541749,
+          "softirq": 25451,
+          "steal": 0,
+          "system": 2063841,
+          "user": 6602714
+        },
+        "load_average": [
+          5.10107421875,
+          4.19189453125,
+          5.05224609375
+        ]
+      },
+      "native_face_coefficients": 14849,
+      "outside_child_cpu_ns": 1785916,
+      "payload_bytes": 352532488,
+      "payload_retained": true,
+      "payload_sha256": "ddde98ab4829f6d1ee4599ba72ce4b8b116845c8316fbdf1af24fc6f666d31c8",
+      "peak_rss_kib": 4704,
+      "space": "mixed",
+      "started_ns": 1798655520028154576,
+      "stdout_sha256": "63a325c90be5655ddf8a82bb8fac40f077d66bb953d418e6db37c671e5eb525e",
+      "verified": true,
+      "voluntary_context_switches": 1,
+      "warmup": true
+    }
+  }
+}
