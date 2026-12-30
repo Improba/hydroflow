@@ -72,7 +72,15 @@ export async function importTerrain({ button, page, capture, checkDefaults, post
     await file.setInputFiles({ name, mimeType: 'image/tiff', buffer: bytes })
     await page.getByLabel('Terrain source', { exact: true }).fill(source)
     await page.getByLabel('Licence', { exact: true }).fill(licence)
-    await page.getByLabel(/^Source edition date/).fill(date)
+    const edition = page.getByLabel(/^Source edition date/)
+    if (name === 'rejected.tif') {
+      for (const invalid of ['2026-02-29', '01/02/2026']) {
+        await edition.fill(invalid)
+        await inspect.click()
+        await alert.filter({ hasText: 'Enter a real source edition date in YYYY-MM-DD format.' }).waitFor()
+      }
+    }
+    await edition.fill(date)
     let release
     if (showLoading) {
       const gate = new Promise(resolve => { release = resolve })

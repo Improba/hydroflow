@@ -32,6 +32,11 @@ export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourcePr
       const source = inputText(values, 'source')
       const licence = inputText(values, 'licence')
       const source_date = inputText(values, 'source_date')
+      const day = Date.parse(source_date + 'T00:00:00Z')
+      if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/u.test(source_date) || source_date.startsWith('0000')
+        || !Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== source_date) {
+        throw new Error('Enter a real source edition date in YYYY-MM-DD format.')
+      }
       const evidence = inputText(values, 'vertical_evidence')
       const digest = inputText(values, 'expected_sha256').toLowerCase()
       if (!source || !licence) throw new Error('Enter the terrain source and its licence.')
@@ -77,8 +82,9 @@ export function TerrainImport({ disabled, run, prepare, dirty, empty }: SourcePr
           </label>
           <label className="editor-field">Terrain source<input name="source" required maxLength={160} /></label>
           <label className="editor-field">Licence<input name="licence" required maxLength={160} /></label>
-          <label className="editor-field"><span id={`${id}-date-label`}>Source edition date</span><input name="source_date" aria-labelledby={`${id}-date-label`} aria-describedby={`${id}-date-help`} type="date" required />
-            <small className="editor-note" id={`${id}-date-help`}>Use the date recorded by the data producer.</small>
+          <label className="editor-field"><span id={`${id}-date-label`}>Source edition date</span><input name="source_date" aria-labelledby={`${id}-date-label`} aria-describedby={`${id}-date-help`} type="text"
+              placeholder="YYYY-MM-DD" autoComplete="off" spellCheck={false} required />
+            <small className="editor-note" id={`${id}-date-help`}>Enter or paste the producer’s date as YYYY-MM-DD.</small>
           </label>
           <details className="terrain-evidence">
             <summary>Reference evidence</summary>
