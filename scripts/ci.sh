@@ -46,6 +46,7 @@ if [[ $job == hygiene || $job == all ]]; then
     run_step Documentation 10 python3 scripts/check_docs.py
     run_step Secrets 5 python3 scripts/check_files.py secrets
     run_step NpmPolicy 5 python3 scripts/check_npm.py
+    run_step Accelerator 5 python3 scripts/check_accelerator.py
     run_step Controls 25 python3 -m unittest discover -s scripts/tests -v
     # The policy command needs no hydraulic optimization in this independent job.
     policy=(--frozen --profile ci -p xtask --config 'profile.ci.package.xtask.opt-level=0')

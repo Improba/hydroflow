@@ -48,7 +48,12 @@ selection out of the study's physical state. The [transport trial](../../validat
 uses a disposable workspace. It adds no GPU dependency to the root lock.
 
 The [resident CUDA backend](../../accelerators/cuda/Cargo.toml) has
-a separate lock and an empty default feature set. Enable `cuda` only
+a separate lock and an empty default feature set. The [offline check](../../scripts/check_accelerator.py)
+pins the manifest and lock, matches registry digests against the root graph
+and checks the separately reviewed bytemuck release under MIT. Dependency
+edits require a fresh all-feature metadata review. No GPU toolchain runs
+in hosted CI. The [direct driver](adr/device-transport.md) keeps the
+native symbols private to the optional Linux build. Enable `cuda` only
 on the reference host for the [comparison](../../validation/reports/gates/d5/resident.md).
 D1 provides the physical clock, edge reconstruction and ordered balance
 updates. The backend owns the resident grid, dispatch, failure checks
