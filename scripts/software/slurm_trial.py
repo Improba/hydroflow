@@ -118,7 +118,8 @@ def write_study(source, evidence):
     study["name"] = "A03 dry-front Slurm portability probe"
     domain = study["domain"]
     domain["grid"].update(columns=initial["nx"], rows=initial["ny"],
-                          cell_width_m=initial["dx"], cell_height_m=initial["dy"])
+                          cell_width_m=initial["dx"], cell_height_m=initial["dy"],
+                          origin_corner="south_west", row_order="south_to_north")
     domain["terrain"]["elevation_m"] = initial["bed"]
     conditions = study["conditions"]
     conditions["initial"] = {key: initial[field] for key, field in (
@@ -260,7 +261,9 @@ def run_probe(container, work, binaries, study, commit, evidence, summary):
 def phase_preview(scope, resources, foreign, evidence):
     # The isolated, unused network exists solely to exercise phase discovery.
     env = dict(os.environ, GIT_ALLOW_PROTOCOL="")
-    phase = command("scripts/clean.sh", "phase", "--keep-image", REFERENCE_IMAGE, timeout=120, env=env, cwd=scope)
+    phase = command(
+        "scripts/clean.sh", "phase", "--keep-image", REFERENCE_IMAGE, timeout=120, env=env, cwd=scope,
+    )
     rows = [line for line in phase.stdout.splitlines()
             if any(item in line for item in resources + (REFERENCE_IMAGE,))]
     (evidence / "cleanup-phase.log").write_text("\n".join(rows) + "\n", encoding="utf-8")
