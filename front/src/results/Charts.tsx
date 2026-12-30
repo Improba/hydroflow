@@ -2,6 +2,9 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import uPlot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
+import { bedName, Provenance } from '../prepare/TerrainFacts.tsx'
+import { bedText } from '../prepare/terrain.ts'
+import type { Study } from '../studio/api.ts'
 import { frameOffset, profilePlot, profileSpanAt, sampleAtOrBefore, sampleMarks, seriesMark, seriesPlot } from './chart-data.ts'
 import type { PlotColumn, PlotData, SampleMark } from './chart-data.ts'
 import type { SampledProfile, SampledSeries, SamplingSource } from './types.ts'
@@ -294,7 +297,7 @@ export function SeriesChart({ series, index, choose }: { series: SampledSeries; 
   </figure>
 }
 
-export function ProfileChart({ profile }: { profile: SampledProfile }) {
+export function ProfileChart({ profile, terrain }: { profile: SampledProfile; terrain: Study['domain']['terrain_metadata'] }) {
   const data = useMemo(() => profilePlot(profile), [profile])
   const [selected, setSelected] = useState(0)
   const index = Math.min(selected, profile.spans.length - 1)
@@ -307,6 +310,15 @@ export function ProfileChart({ profile }: { profile: SampledProfile }) {
 
   return <figure className="result-chart profile-chart" aria-label="Bed and water surface profile">
     {quality && <p className="chart-quality">{quality}</p>}
+    <div className="chart-provenance">
+      {terrain ? <p><strong>{bedName(terrain.bed)}</strong> <span>{bedText(terrain.bed)}</span></p>
+        : <p><strong>Bed provenance unknown</strong> <span>This run records no bed source or assumption.</span></p>}
+      <p><strong>Calculated water surface</strong> <span>Bed elevation plus saved water depth.</span></p>
+      {!!terrain?.provenance?.length && <details className="terrain-evidence">
+        <summary>Terrain source details</summary>
+        <Provenance entries={terrain.provenance} artefact={terrain.artefact_sha256} />
+      </details>}
+    </div>
     {span ? <>
       <ChartLegend data={data} />
       <ChartPlot data={data} cursors={{ selected: selection }} onPick={({ value }) => {

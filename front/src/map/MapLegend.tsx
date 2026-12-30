@@ -1,3 +1,4 @@
+import type { MapApplicability } from './exclusions.ts'
 import type { FieldKind } from './grid.ts'
 import { fieldBands } from './rasters.ts'
 
@@ -12,25 +13,39 @@ const labels = {
 const titles = { depth: 'Water depth', velocity: 'Velocity', scalar: 'Signal', speed: 'Speed', extent: 'Inundation extent' }
 const unitsByKind = { depth: 'm', velocity: 'm/s', scalar: '', speed: 'm/s', extent: '' }
 
-export function MapLegend({ kind, label, units, contourInterval }: {
-  kind: FieldKind
+function ApplicabilityKey({ applicability }: { applicability: MapApplicability }) {
+  if (applicability.kind === 'unverified') return <span className="studio-map-applicability" data-testid="map-applicability" data-status="unverified">
+    Applicability unverified · {applicability.reason === 'missing_mask' ? 'No exclusion mask' : 'Uncertain mask registration'}
+  </span>
+  return <span className="studio-map-applicability" data-testid="map-applicability" data-status="registered">
+    {applicability.excluded ? <><i className="studio-map-key-excluded" aria-hidden="true" />Registered exclusion</>
+      : 'Registered mask has no excluded cells'}
+  </span>
+}
+
+export function MapLegend({ kind, label, units, contourInterval, applicability }: {
+  kind?: FieldKind
   label?: string
   units?: string
   contourInterval?: number | null
+  applicability?: MapApplicability
 }) {
-  const palette = fieldBands[kind]
-  const unitLabel = units ?? unitsByKind[kind]
+  if (!kind && !contourInterval && !applicability) return null
+  const unitLabel = units ?? (kind ? unitsByKind[kind] : '')
   return (
     <div className="studio-map-legend" aria-label="Map legend">
-      <b>{label ?? titles[kind]}{unitLabel ? ` (${unitLabel})` : ''}</b>
+      {kind && <>
+        <b>{label ?? titles[kind]}{unitLabel ? ` (${unitLabel})` : ''}</b>
+        <span className="studio-map-legend-values">
+          {fieldBands[kind].colours.map((colour, index) => <span key={colour}><i style={{ backgroundColor: colour }} />{labels[kind][index]}</span>)}
+        </span>
+      </>}
       <span className="studio-map-legend-values">
-        {palette.colours.map((colour, index) => <span key={colour}><i style={{ backgroundColor: colour }} />{labels[kind][index]}</span>)}
-      </span>
-      <span className="studio-map-legend-values">
-        {kind !== 'scalar' && <span><i className="studio-map-key-dry" />Dry</span>}
-        <span><i className="studio-map-key-missing" />Missing</span>
+        {kind && kind !== 'scalar' && <span><i className="studio-map-key-dry" />Dry</span>}
+        {kind && <span><i className="studio-map-key-missing" />Missing</span>}
         {contourInterval && <span>Terrain contours every {contourInterval} m</span>}
       </span>
+      {applicability && <span className="studio-map-legend-values"><ApplicabilityKey applicability={applicability} /></span>}
     </div>
   )
 }

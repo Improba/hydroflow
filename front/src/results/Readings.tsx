@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import type { Archive } from '../studio/api.ts'
+import type { Archive, Study } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
 import { useProfile } from './observations.ts'
 import type { Observations } from './observations.ts'
@@ -12,11 +12,13 @@ const ProfileChart = lazy(() => import('./Charts.tsx').then(module => ({ default
 type Time = { index: number; choose: (index: number) => void }
 type Props = Time & { obs: Observations; archive: Archive }
 
-function Profile({ id, line, index }: { id: string; line: LineTarget; index: number }) {
+function Profile({ id, line, index, terrain }: {
+  id: string; line: LineTarget; index: number; terrain: Study['domain']['terrain_metadata']
+}) {
   const { resource, refresh } = useProfile(id, line, index)
   if (resource.kind === 'error') return <p role="alert">{resource.message} <button onClick={refresh}>Retry</button></p>
   if (resource.kind === 'loading') return <p role="status">Reading the saved profile…</p>
-  return <ProfileChart profile={resource.value} />
+  return <ProfileChart profile={resource.value} terrain={terrain} />
 }
 
 function ApplicabilityNote({ decision }: { decision: Applicability }) {
@@ -98,7 +100,7 @@ export function Readings({ obs, archive, index, choose }: Props) {
       <button className="button" aria-pressed={profile} onClick={() => showProfile(true)}>Profile</button>
     </div>}
     <Suspense fallback={<p role="status">Opening plot…</p>}>
-      {line && profile ? <Profile id={archive.manifest.run_id} line={line} index={index} />
+      {line && profile ? <Profile id={archive.manifest.run_id} line={line} index={index} terrain={domain.terrain_metadata} />
         : series && <Samples series={series} index={index} choose={choose} />}
     </Suspense>
   </section>

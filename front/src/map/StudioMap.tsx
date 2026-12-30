@@ -4,6 +4,8 @@ import type { FieldKind, MapCell, MapGrid, MapMode, Samples } from './grid.ts'
 import type { MapBounds, MapGeometry } from './geometry-overlay.ts'
 import { fieldRaster, terrainRaster } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
+import { exclusionRaster } from './exclusions.ts'
+import type { MapApplicability } from './exclusions.ts'
 import { BasemapControl } from './BasemapControl.tsx'
 import { MapLegend } from './MapLegend.tsx'
 import { PlanCanvas } from './PlanCanvas.tsx'
@@ -27,6 +29,7 @@ export interface StudioMapProps {
   onEffectiveModeChange?: (mode: MapMode) => void
   geometry?: MapGeometry
   cropPreview?: MapBounds | null
+  applicability?: MapApplicability
 }
 
 export function StudioMap(props: StudioMapProps) {
@@ -38,7 +41,7 @@ export function StudioMap(props: StudioMapProps) {
 
 function MapScene({
   grid, terrain, field, wetMask = null, cellStates, fieldKind = 'depth', fieldLabel, fieldUnits,
-  mode, selectedCell, onSelectCell, onEffectiveModeChange, geometry, cropPreview,
+  mode, selectedCell, onSelectCell, onEffectiveModeChange, geometry, cropPreview, applicability,
 }: StudioMapProps) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const [paintedContent, setPaintedContent] = useState<SceneContent | null>(null)
@@ -46,6 +49,8 @@ function MapScene({
   const groundRaster = useMemo(() => terrainRaster(grid, terrain), [grid, terrain])
   const resultRaster = useMemo(() => fieldRaster(grid, field, wetMask, fieldKind, undefined, cellStates),
     [grid, field, wetMask, fieldKind, cellStates])
+  const excluded = applicability?.kind === 'registered' ? applicability.excluded : null
+  const exclusions = useMemo(() => excluded ? exclusionRaster(grid, excluded) : null, [grid, excluded])
   const host = useRef<HTMLDivElement>(null)
   const marker = useRef<HTMLDivElement>(null)
   const annotations = useRef<HTMLCanvasElement>(null)
@@ -85,7 +90,7 @@ function MapScene({
     }
     void import('./giro-scene.ts').then(async ({ createScene }) => {
       if (!active) return
-      const created = createScene(element, dot, { grid, ground: terrain, groundRaster, overlay }, currentView.current,
+      const created = createScene(element, dot, { grid, ground: terrain, groundRaster, exclusions, overlay }, currentView.current,
         cell => select.current(cell), setPaintedContent, unavailable)
       scene.current = created
       await created.ready
@@ -96,7 +101,7 @@ function MapScene({
       scene.current?.dispose()
       scene.current = null
     }
-  }, [grid, terrain, groundRaster])
+  }, [grid, terrain, groundRaster, exclusions])
 
   const description = !painted ? 'Rendering map…' : mode === 'relief'
     ? !groundRaster ? 'Relief unavailable. This archive has no terrain elevations. Showing Plan.'
@@ -107,7 +112,7 @@ function MapScene({
   return (
     <div className="studio-map" data-product="F-STU-008" data-view={effectiveMode} data-painted={painted} aria-label="Study map">
       {!ready && <PlanCanvas grid={grid} groundRaster={groundRaster} fieldRaster={resultRaster}
-        basemapRaster={content.basemapRaster} selectedCell={selectedCell} onSelectCell={onSelectCell}
+        basemapRaster={content.basemapRaster} exclusions={exclusions} selectedCell={selectedCell} onSelectCell={onSelectCell}
         geometry={geometry} cropPreview={cropPreview} />}
       <div className="studio-map-giro" data-renderer={ready ? 'giro3d' : undefined} aria-hidden={!ready} inert={!ready}>
         <div className="studio-map-giro-target" ref={host} />
@@ -116,8 +121,8 @@ function MapScene({
       </div>
       {description && <span className="studio-map-view" role="status">{description}</span>}
       {mode === 'plan' && <span className="studio-map-north" aria-label="North is up">↑ N</span>}
-      {field ? <MapLegend kind={fieldKind} label={fieldLabel} units={fieldUnits} contourInterval={groundRaster?.contourInterval} />
-        : groundRaster?.contourInterval && <div className="studio-map-legend">Terrain contours every {groundRaster.contourInterval} m</div>}
+      <MapLegend kind={field ? fieldKind : undefined} label={fieldLabel} units={fieldUnits}
+        contourInterval={groundRaster?.contourInterval} applicability={applicability} />
       {mode === 'plan' && <BasemapControl grid={grid} onRaster={setBasemap} />}
     </div>
   )

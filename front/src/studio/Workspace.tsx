@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import type { MapCell } from '../map/StudioMap.tsx'
+import { mapApplicability } from '../map/exclusions.ts'
 import type { DraftMap } from '../prepare/Preparation.tsx'
 import { qualityLabels } from '../prepare/run-api.ts'
 import { useObservations } from '../results/observations.ts'
@@ -59,8 +60,9 @@ function Breadcrumb({ kind }: { kind: Source['kind'] }) {
   </nav>
 }
 
-function CellReading({ selected, quantity, field, terrain, unit, ready, state }: {
+function CellReading({ selected, quantity, field, terrain, unit, ready, state, excluded }: {
   state?: number | undefined
+  excluded: boolean
   selected: MapCell | null; quantity: Quantity; field: Float64Array | null; terrain: Float64Array; unit: string; ready: boolean
 }) {
   const value = selected ? (quantity === 'terrain' ? terrain[selected.index] : field?.[selected.index]) : undefined
@@ -73,6 +75,7 @@ function CellReading({ selected, quantity, field, terrain, unit, ready, state }:
       <strong>Cell {selected.column + 1}, {selected.row + 1}</strong>
       <span className="cell-coordinate">E {number(selected.x)} m · N {number(selected.y)} m</span>
       <span className="cell-value">{ready ? reading : 'Loading frame…'}</span>
+      {excluded && <span className="cell-excluded">In registered exclusion</span>}
       {state === peakCellStates.dry && <span>All saved samples dry</span>}
       {state === peakCellStates.unknown && <span>Wetness unknown</span>}
     </> : <span>Select a cell in the map to inspect its value.</span>}
@@ -93,6 +96,7 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
   const initial = study.conditions.initial
   const initialDepth = useMemo(() => initial ? northFirst(study, initial.depth_m) : null, [initial, study])
   const archived = record !== undefined
+  const applicability = useMemo(() => archived && study.model === 'swe_2d' ? mapApplicability(study) : undefined, [archived, study])
   const count = record?.frame_count ?? (initialDepth ? 1 : 0)
   const period = record?.period_s ?? 0
   const gridOutputs = study.outputs.fields.filter(output => output.dimensions.kind === 'horizontal_grid')
@@ -178,7 +182,7 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
     <div className="map-view" role="region" aria-label={`${effectiveMode === 'plan' ? 'Plan' : 'Relief'} terrain viewport`}>
       <Suspense fallback={<Message title="Loading the map…" loading />}>
         <StudioMap grid={grid} terrain={terrain} field={unknownWetness ? null : field} cellStates={states} mode={mode}
-          geometry={geometry} cropPreview={selection?.crop}
+          geometry={geometry} cropPreview={selection?.crop} applicability={applicability}
           selectedCell={selected} onSelectCell={setSelected} fieldLabel={fieldLabel} fieldUnits={unit} fieldKind={fieldKind}
           onEffectiveModeChange={setEffectiveMode} />
       </Suspense>
@@ -194,6 +198,7 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
       <span title="Horizontal coordinate reference system">{grid.crs}</span>
     </div>
     <CellReading selected={selected} terrain={terrain} quantity={quantity} field={field} unit={unit} ready={readingReady}
+      excluded={!!(selected && applicability?.kind === 'registered' && applicability.excluded?.[selected.index])}
       state={peak && selected ? states?.[selected.index] : undefined} />
     <Timeline index={index} choose={setIndex} count={count} period={period} ready={resource.kind === 'ready'} archived={archived} />
     {record && obs.enabled && <Readings obs={obs} archive={record} index={index} choose={setIndex} />}
@@ -211,7 +216,7 @@ function FullWorkspace({ source, study, archive: record }: { source: Source; stu
   if (preparing) return <Suspense fallback={<Message title="Opening preparation…" loading />}>
     <Preparation original={study} close={() => setPreparing(false)} Map={MapWorkspace} />
   </Suspense>
-  return <main id="main" className="study-page" data-catalogue={screenFeatures.study}>
+  return <main id="main" className="study-page" data-catalogue={record?.study.model === 'swe_2d' ? screenFeatures.results : screenFeatures.study}>
     <div className="study-heading">
       <Breadcrumb kind={source.kind} />
       <div className="study-title-row">

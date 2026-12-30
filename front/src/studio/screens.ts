@@ -1,6 +1,9 @@
+const study = 'F-STU-002 F-STU-008 F-STU-010'
+
 export const screenFeatures = {
   home: 'F-STU-001 F-DIS-001 F-DIS-002',
-  study: 'F-STU-002 F-STU-008 F-STU-010',
+  study,
+  results: `${study} F-STU-004 F-STU-005 F-STU-006 F-STU-007 F-STU-009 F-2D-001 F-QUA-003 F-QUA-004 F-QUA-005 F-QUA-006 F-QUA-007`,
   runs: 'F-STU-002 F-EXE-002 F-API-001',
 } as const
 

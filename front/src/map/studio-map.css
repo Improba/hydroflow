@@ -78,6 +78,11 @@
 .studio-map-legend i { width: .65rem; height: .65rem; border-radius: 2px; }
 .studio-map-legend .studio-map-key-dry { border: 1px solid #9da789; }
 .studio-map-legend .studio-map-key-missing { background: repeating-linear-gradient(45deg, #c5956d 0 2px, #644f4a 2px 4px); }
+.studio-map-legend .studio-map-key-excluded {
+  flex: 0 0 .85rem;
+  background: repeating-linear-gradient(135deg, #1b2533 0 1px, #fff19a 1px 3px, #576b75 3px 7px);
+}
+.studio-map-legend .studio-map-applicability { white-space: normal; }
 
 .studio-basemap {
   inset: auto .65rem .65rem auto;
