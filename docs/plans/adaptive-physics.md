@@ -444,6 +444,12 @@ misses. Keep the zero-shear restriction and the adverse sign check.
    advantage nor agreement on these waves qualifies an adaptive
    region, reopens U4 or starts U5.
 
+[The reduced space saves time](../science/cost-results.md) on the higher
+and crossing packets. It offers no useful saving over a qualifying
+cubic. Do not retry a local patch on these uniform requests. Require
+a demonstrated local need and a cheaper qualifying representation
+elsewhere before the next independently frozen transition experiment.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
