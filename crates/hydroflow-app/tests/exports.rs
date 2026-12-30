@@ -64,14 +64,13 @@ fn study() -> Study {
     }]);
     let start = json!({"easting_m": middle_column_edge, "northing_m": top});
     let end = json!({"easting_m": middle_column_edge, "northing_m": south});
+    let northwest = json!({"easting_m": 700000.25, "northing_m": top});
+    let southeast = json!({"easting_m": 700010.25, "northing_m": south});
     study["domain"]["sections"] = json!([
         {"id": "southward", "start": start, "end": end},
         {"id": "northward", "start": end, "end": start},
-        {
-            "id": "diagonal",
-            "start": {"easting_m": 700000.25, "northing_m": top},
-            "end": {"easting_m": 700010.25, "northing_m": south}
-        },
+        {"id": "diagonal", "start": northwest, "end": southeast},
+        {"id": "reverse diagonal", "start": southeast, "end": northwest},
     ]);
     serde_json::from_value(study).unwrap()
 }
@@ -172,14 +171,16 @@ fn series_preserves_coordinates_units_time_and_signed_flux() {
     ));
     assert!(csv.contains(",section,\"southward\",discharge,m3/s,42,left_normal_cell_integral,"));
     assert!(csv.contains(",section,\"northward\",discharge,m3/s,-42,left_normal_cell_integral,"));
-    let diagonal = csv
-        .lines()
-        .find(|line| line.contains(",section,\"diagonal\","))
-        .unwrap();
-    let value: f64 = diagonal.split(',').nth(16).unwrap().parse().unwrap();
     // Two equal spans spanning rows 0 and 1, columns 0 and 1. East velocity
     // is 2 m/s, and the projection of each span on the north axis is 3 m.
-    assert!((value - 36.0).abs() < 1e-12);
+    for (id, expected) in [("diagonal", 36.0), ("reverse diagonal", -36.0)] {
+        let diagonal = csv
+            .lines()
+            .find(|line| line.contains(&format!(",section,\"{id}\",")))
+            .unwrap();
+        let value: f64 = diagonal.split(',').nth(16).unwrap().parse().unwrap();
+        assert!((value - expected).abs() < 1e-12);
+    }
     assert!(!csv.contains(&format!("{metadata},4,")));
 }
 
@@ -269,6 +270,8 @@ fn source_and_download_tampering_fail_before_presentation() {
     for kind in [ExportKind::Series, ExportKind::Fields, ExportKind::Study] {
         assert!(app.export(&input(&archive, kind)).is_err());
     }
+    fs::remove_file(chunk).unwrap();
+    assert!(app.export(&request).is_err());
     let mut previous = Vec::new();
     fetch(&app, &export).read_to_end(&mut previous).unwrap();
     let payload = sandbox
@@ -280,6 +283,42 @@ fn source_and_download_tampering_fail_before_presentation() {
     previous[0] ^= 0x80;
     fs::write(&payload, previous).unwrap();
     assert!(app.open_export(&export.run_id, &export.sha256).is_err());
+}
+
+#[test]
+fn failed_hydraulic_step_limit_is_labelled_unconverged() {
+    let sandbox = Sandbox::new();
+    let app = sandbox.app();
+    let archive = run(&app, &study(), RunState::Failed, &[0]);
+    let mut manifest = serde_json::to_value(archive.manifest()).unwrap();
+    manifest["diagnostics"] = json!({
+        "elapsed_s": 1.0,
+        "step_count": hydroflow_model::hydraulic::MAX_STEPS,
+        "initial_volume_m3": 1.0,
+        "final_volume_m3": 1.0,
+        "inflow_m3": 0.0,
+        "outflow_m3": 0.0,
+        "backflow_m3": 0.0,
+        "residual_m3": 0.0,
+        "volume_scale_m3": 1.0,
+        "relative_residual": 0.0,
+        "max_abs_residual_m3": 0.0,
+        "max_residual_step": 0,
+        "max_residual_scale_m3": 1.0,
+        "min_depth_m": 0.0,
+        "min_dt_s": 0.00001,
+        "median_dt_s": 0.00001,
+        "affected_volume_fraction": 0.0,
+        "max_affected_volume_fraction": 0.0
+    });
+    fs::write(
+        archive.path().join("manifest.json"),
+        serde_json::to_vec(&manifest).unwrap(),
+    )
+    .unwrap();
+    let csv = app.export(&input(&archive, ExportKind::Series)).unwrap();
+    assert_eq!(csv.quality, ResultQuality::Unconverged);
+    assert!(table(&app, &csv).contains("hydraulic-test,failed,unconverged,swe_2d,"));
 }
 
 #[test]
