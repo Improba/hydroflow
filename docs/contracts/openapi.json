@@ -357,11 +357,26 @@
         "additionalProperties": false,
         "properties": {
           "grid": {
-            "$ref": "#/components/schemas/InputGrid"
+            "$ref": "#/components/schemas/InputGrid",
+            "description": "The full computational rectangle and its georeferencing."
+          },
+          "probes": {
+            "description": "Named points in the study's projected coordinate system.",
+            "items": {
+              "$ref": "#/components/schemas/InputProbe"
+            },
+            "type": "array"
           },
           "projected_crs": {
             "$ref": "#/components/schemas/InputProjectedCrs",
             "description": "A projected CRS in metres. Verify the EPSG reference against source metadata."
+          },
+          "sections": {
+            "description": "Named straight sections in the study's projected coordinate system.",
+            "items": {
+              "$ref": "#/components/schemas/InputSection"
+            },
+            "type": "array"
           },
           "terrain": {
             "$ref": "#/components/schemas/InputTerrain"
@@ -429,6 +444,31 @@
         "maximum": 4294967295,
         "minimum": 1,
         "type": "integer"
+      },
+      "InputExportInput": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/InputExportKind"
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/InputRunId"
+          }
+        },
+        "required": [
+          "run_id",
+          "kind"
+        ],
+        "title": "ExportInput",
+        "type": "object"
+      },
+      "InputExportKind": {
+        "enum": [
+          "series",
+          "fields",
+          "study"
+        ],
+        "type": "string"
       },
       "InputFieldDimensions": {
         "oneOf": [
@@ -817,6 +857,23 @@
         "maximum": 1.7976931348623157e+308,
         "type": "number"
       },
+      "InputProbe": {
+        "additionalProperties": false,
+        "description": "A named location on or inside the computational rectangle.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "point": {
+            "$ref": "#/components/schemas/InputStudyPoint"
+          }
+        },
+        "required": [
+          "id",
+          "point"
+        ],
+        "type": "object"
+      },
       "InputProjectedCrs": {
         "additionalProperties": false,
         "properties": {
@@ -910,6 +967,27 @@
         "required": [
           "time_s",
           "value"
+        ],
+        "type": "object"
+      },
+      "InputSection": {
+        "additionalProperties": false,
+        "description": "A named, directed straight segment on or inside the computational rectangle.",
+        "properties": {
+          "end": {
+            "$ref": "#/components/schemas/InputStudyPoint"
+          },
+          "id": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "start": {
+            "$ref": "#/components/schemas/InputStudyPoint"
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end"
         ],
         "type": "object"
       },
@@ -1015,6 +1093,23 @@
           "outputs"
         ],
         "title": "Study",
+        "type": "object"
+      },
+      "InputStudyPoint": {
+        "additionalProperties": false,
+        "description": "Coordinates in the study's metric projected horizontal CRS.",
+        "properties": {
+          "easting_m": {
+            "$ref": "#/components/schemas/InputFinite"
+          },
+          "northing_m": {
+            "$ref": "#/components/schemas/InputFinite"
+          }
+        },
+        "required": [
+          "easting_m",
+          "northing_m"
+        ],
         "type": "object"
       },
       "InputTerrain": {
@@ -1233,6 +1328,23 @@
         "title": "UploadedTerrain",
         "type": "object"
       },
+      "InputVariantInput": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "study": {
+            "$ref": "#/components/schemas/InputStudy"
+          }
+        },
+        "required": [
+          "study",
+          "name"
+        ],
+        "title": "VariantInput",
+        "type": "object"
+      },
       "InputVersion1": {
         "const": 1,
         "type": "integer"
@@ -1417,6 +1529,207 @@
         "title": "BinaryField",
         "type": "string"
       },
+      "OutputBoundary": {
+        "description": "Boundary condition for one side of the grid.",
+        "oneOf": [
+          {
+            "const": "wall",
+            "description": "Mirror wall.",
+            "type": "string"
+          },
+          {
+            "const": "outflow",
+            "description": "Free outflow with constant extrapolation of the interior state.",
+            "type": "string"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Subcritical prescribed free-surface elevation in metres.",
+            "properties": {
+              "level": {
+                "additionalProperties": false,
+                "properties": {
+                  "stage_m": {
+                    "$ref": "#/components/schemas/OutputSignal"
+                  },
+                  "tangent_m_s": {
+                    "$ref": "#/components/schemas/OutputSignal",
+                    "default": {
+                      "constant": 0.0
+                    }
+                  }
+                },
+                "required": [
+                  "stage_m",
+                  "tangent_m_s"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "level"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Subcritical inflow with positive discharge per unit width in m²/s.",
+            "properties": {
+              "discharge": {
+                "additionalProperties": false,
+                "properties": {
+                  "inflow_m2_s": {
+                    "$ref": "#/components/schemas/OutputSignal"
+                  },
+                  "tangent_m_s": {
+                    "$ref": "#/components/schemas/OutputSignal",
+                    "default": {
+                      "constant": 0.0
+                    }
+                  }
+                },
+                "required": [
+                  "inflow_m2_s",
+                  "tangent_m_s"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "discharge"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Supercritical inflow with prescribed depth and discharge per unit width.",
+            "properties": {
+              "supercritical_inflow": {
+                "additionalProperties": false,
+                "properties": {
+                  "depth_m": {
+                    "$ref": "#/components/schemas/OutputSignal"
+                  },
+                  "inflow_m2_s": {
+                    "$ref": "#/components/schemas/OutputSignal"
+                  },
+                  "tangent_m_s": {
+                    "$ref": "#/components/schemas/OutputSignal",
+                    "default": {
+                      "constant": 0.0
+                    }
+                  }
+                },
+                "required": [
+                  "depth_m",
+                  "inflow_m2_s",
+                  "tangent_m_s"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "supercritical_inflow"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Couple to the opposite side and add the given offset to its bed elevation.",
+            "properties": {
+              "periodic": {
+                "additionalProperties": false,
+                "properties": {
+                  "bed_offset_m": {
+                    "$ref": "#/components/schemas/OutputFinite"
+                  }
+                },
+                "required": [
+                  "bed_offset_m"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "periodic"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "OutputBoundaryCondition": {
+        "description": "Boundary metadata or hydraulic condition for a segment.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "wall",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "open",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "hydraulic",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/components/schemas/OutputBoundary"
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "OutputBoundarySegment": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "$ref": "#/components/schemas/OutputBoundaryCondition"
+          },
+          "edge": {
+            "$ref": "#/components/schemas/OutputEdge"
+          },
+          "end_index_exclusive": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "start_index": {
+            "$ref": "#/components/schemas/OutputIndex",
+            "description": "Zero-based index of the first edge cell. North and south index columns,\neast and west index rows, following the grid's storage order."
+          }
+        },
+        "required": [
+          "edge",
+          "start_index",
+          "end_index_exclusive",
+          "condition"
+        ],
+        "type": "object"
+      },
       "OutputCampaignReport": {
         "additionalProperties": false,
         "properties": {
@@ -1558,8 +1871,14 @@
             "minimum": 0,
             "type": "integer"
           },
+          "left_quality": {
+            "$ref": "#/components/schemas/OutputResultQuality"
+          },
           "left_run_id": {
             "$ref": "#/components/schemas/OutputRunId"
+          },
+          "right_quality": {
+            "$ref": "#/components/schemas/OutputResultQuality"
           },
           "right_run_id": {
             "$ref": "#/components/schemas/OutputRunId"
@@ -1575,8 +1894,38 @@
         "required": [
           "left_run_id",
           "right_run_id",
+          "left_quality",
+          "right_quality",
           "frame_count",
           "variables"
+        ],
+        "type": "object"
+      },
+      "OutputConditions": {
+        "additionalProperties": false,
+        "properties": {
+          "boundaries": {
+            "description": "Segments partition the four edges of the rectangular grid.",
+            "items": {
+              "$ref": "#/components/schemas/OutputBoundarySegment"
+            },
+            "type": "array"
+          },
+          "duration_s": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "initial": {
+            "$ref": "#/components/schemas/OutputInitialWater",
+            "description": "Initial water state for the hydraulic model."
+          },
+          "start_time_utc": {
+            "$ref": "#/components/schemas/OutputTimestamp"
+          }
+        },
+        "required": [
+          "start_time_utc",
+          "duration_s",
+          "boundaries"
         ],
         "type": "object"
       },
@@ -1619,6 +1968,93 @@
         "title": "DocumentOutput",
         "type": "object"
       },
+      "OutputDomain": {
+        "additionalProperties": false,
+        "properties": {
+          "grid": {
+            "$ref": "#/components/schemas/OutputGrid",
+            "description": "The full computational rectangle and its georeferencing."
+          },
+          "probes": {
+            "description": "Named points in the study's projected coordinate system.",
+            "items": {
+              "$ref": "#/components/schemas/OutputProbe"
+            },
+            "type": "array"
+          },
+          "projected_crs": {
+            "$ref": "#/components/schemas/OutputProjectedCrs",
+            "description": "A projected CRS in metres. Verify the EPSG reference against source metadata."
+          },
+          "sections": {
+            "description": "Named straight sections in the study's projected coordinate system.",
+            "items": {
+              "$ref": "#/components/schemas/OutputSection"
+            },
+            "type": "array"
+          },
+          "terrain": {
+            "$ref": "#/components/schemas/OutputTerrain"
+          },
+          "terrain_metadata": {
+            "$ref": "#/components/schemas/OutputTerrainMetadata"
+          },
+          "vertical_datum": {
+            "$ref": "#/components/schemas/OutputVerticalDatum"
+          }
+        },
+        "required": [
+          "projected_crs",
+          "vertical_datum",
+          "grid",
+          "terrain"
+        ],
+        "type": "object"
+      },
+      "OutputDummyWarning": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "disabled",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Emit one synthetic warning after completing this one-based step.",
+            "properties": {
+              "kind": {
+                "const": "at_step",
+                "type": "string"
+              },
+              "step": {
+                "$ref": "#/components/schemas/OutputCount"
+              }
+            },
+            "required": [
+              "kind",
+              "step"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "OutputEdge": {
+        "enum": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "type": "string"
+      },
       "OutputEngineProvenance": {
         "additionalProperties": false,
         "properties": {
@@ -1651,10 +2087,116 @@
         ],
         "type": "object"
       },
+      "OutputEpsgCode": {
+        "maximum": 4294967295,
+        "minimum": 1,
+        "type": "integer"
+      },
       "OutputExitCode": {
         "maximum": 2147483647,
         "minimum": -2147483648,
         "type": "integer"
+      },
+      "OutputExportArtifact": {
+        "additionalProperties": false,
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OutputExportKind"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/OutputResultQuality"
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/OutputRunId"
+          },
+          "sha256": {
+            "$ref": "#/components/schemas/OutputSha256"
+          },
+          "size_bytes": {
+            "$ref": "#/components/schemas/OutputSafeUint"
+          },
+          "state": {
+            "$ref": "#/components/schemas/OutputRunState"
+          }
+        },
+        "required": [
+          "run_id",
+          "kind",
+          "sha256",
+          "size_bytes",
+          "filename",
+          "media_type",
+          "quality",
+          "state"
+        ],
+        "type": "object"
+      },
+      "OutputExportKind": {
+        "enum": [
+          "series",
+          "fields",
+          "study"
+        ],
+        "type": "string"
+      },
+      "OutputExportReference": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "$ref": "#/components/schemas/OutputExportArtifact"
+          },
+          "download_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact",
+          "download_path"
+        ],
+        "title": "ExportReference",
+        "type": "object"
+      },
+      "OutputFieldDimensions": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "A time series with one value per output time.",
+            "properties": {
+              "kind": {
+                "const": "scalar",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Dimensions in storage order are time, row, column.",
+            "properties": {
+              "kind": {
+                "const": "horizontal_grid",
+                "type": "string"
+              },
+              "vertical": {
+                "$ref": "#/components/schemas/OutputVerticalSampling"
+              }
+            },
+            "required": [
+              "kind",
+              "vertical"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "OutputFieldName": {
         "enum": [
@@ -1692,6 +2234,60 @@
         "minLength": 40,
         "pattern": "^[0-9a-f]{40}$",
         "type": "string"
+      },
+      "OutputGrid": {
+        "additionalProperties": false,
+        "properties": {
+          "axis_order": {
+            "$ref": "#/components/schemas/OutputAxisOrder",
+            "description": "Coordinates are easting then northing. Columns increase eastward."
+          },
+          "cell_height_m": {
+            "$ref": "#/components/schemas/OutputPositive"
+          },
+          "cell_width_m": {
+            "$ref": "#/components/schemas/OutputPositive"
+          },
+          "columns": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "missing_data": {
+            "$ref": "#/components/schemas/OutputMissingData"
+          },
+          "origin_corner": {
+            "$ref": "#/components/schemas/OutputOriginCorner",
+            "description": "Corner containing the first raster cell, regardless of registration."
+          },
+          "origin_easting_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "origin_northing_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "pixel_registration": {
+            "$ref": "#/components/schemas/OutputPixelRegistration"
+          },
+          "row_order": {
+            "$ref": "#/components/schemas/OutputRowOrder"
+          },
+          "rows": {
+            "$ref": "#/components/schemas/OutputCount"
+          }
+        },
+        "required": [
+          "columns",
+          "rows",
+          "origin_easting_m",
+          "origin_northing_m",
+          "origin_corner",
+          "pixel_registration",
+          "axis_order",
+          "row_order",
+          "cell_width_m",
+          "cell_height_m",
+          "missing_data"
+        ],
+        "type": "object"
       },
       "OutputHorizontalReference": {
         "enum": [
@@ -1787,6 +2383,43 @@
         "minimum": 0,
         "type": "integer"
       },
+      "OutputInitialWater": {
+        "additionalProperties": false,
+        "properties": {
+          "depth_m": {
+            "description": "Cell depths in metres.",
+            "items": {
+              "maximum": 1.7976931348623157e+308,
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "qx_m2_s": {
+            "description": "Discharge per unit width in m²/s, positive eastward.",
+            "items": {
+              "$ref": "#/components/schemas/OutputFinite"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "qy_m2_s": {
+            "description": "Discharge per unit width in m²/s, positive northward.",
+            "items": {
+              "$ref": "#/components/schemas/OutputFinite"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "depth_m",
+          "qx_m2_s",
+          "qy_m2_s"
+        ],
+        "type": "object"
+      },
       "OutputInspectedRun": {
         "additionalProperties": false,
         "properties": {
@@ -1795,14 +2428,34 @@
           },
           "manifest": {
             "$ref": "#/components/schemas/OutputRunManifest"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/OutputResultQuality"
           }
         },
         "required": [
           "label",
+          "quality",
           "manifest"
         ],
         "title": "InspectedRun",
         "type": "object"
+      },
+      "OutputInterpolation": {
+        "description": "Interpolation between time series knots. Both modes hold the final value.",
+        "oneOf": [
+          {
+            "enum": [
+              "linear"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "hold",
+            "description": "Right-continuous hold of the most recent sample.",
+            "type": "string"
+          }
+        ]
       },
       "OutputLabel": {
         "maxLength": 160,
@@ -1843,6 +2496,47 @@
         ],
         "title": "LaunchedRun",
         "type": "object"
+      },
+      "OutputManning": {
+        "additionalProperties": false,
+        "description": "Time-independent Manning roughness by cell.",
+        "properties": {
+          "default": {
+            "$ref": "#/components/schemas/OutputRoughness",
+            "description": "Roughness used by cells with zone ID zero."
+          },
+          "zone_ids": {
+            "description": "One zone ID per cell in the same row-major order as the bed. Both arrays may be empty for uniform roughness.",
+            "items": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "zones": {
+            "description": "Zone overrides ordered by ID starting at one.",
+            "items": {
+              "$ref": "#/components/schemas/OutputRoughness"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "default",
+          "zones",
+          "zone_ids"
+        ],
+        "type": "object"
+      },
+      "OutputMissingData": {
+        "oneOf": [
+          {
+            "const": "reject",
+            "description": "Every cell must have a value.",
+            "type": "string"
+          }
+        ]
       },
       "OutputMissingExtent": {
         "additionalProperties": false,
@@ -1933,12 +2627,108 @@
           }
         ]
       },
+      "OutputNumerics": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "time_step_s": {
+                "$ref": "#/components/schemas/OutputCount",
+                "description": "Fixed length of one dummy time step in whole seconds."
+              },
+              "warning": {
+                "$ref": "#/components/schemas/OutputDummyWarning"
+              }
+            },
+            "required": [
+              "time_step_s",
+              "warning"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "cfl": {
+                "exclusiveMaximum": 1,
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "dry_depth": {
+                "$ref": "#/components/schemas/OutputPositive"
+              },
+              "gravity": {
+                "$ref": "#/components/schemas/OutputPositive"
+              },
+              "manning": {
+                "$ref": "#/components/schemas/OutputManning"
+              },
+              "max_runtime_ms": {
+                "$ref": "#/components/schemas/OutputCount",
+                "description": "Maximum integration time in milliseconds per invocation."
+              },
+              "threads": {
+                "maximum": 64,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "gravity",
+              "cfl",
+              "dry_depth",
+              "threads"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "OutputOriginCorner": {
         "enum": [
           "north_west",
           "south_west"
         ],
         "type": "string"
+      },
+      "OutputOutputField": {
+        "additionalProperties": false,
+        "properties": {
+          "dimensions": {
+            "$ref": "#/components/schemas/OutputFieldDimensions"
+          },
+          "name": {
+            "$ref": "#/components/schemas/OutputFieldName"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/OutputFieldUnit"
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "dimensions"
+        ],
+        "type": "object"
+      },
+      "OutputOutputs": {
+        "additionalProperties": false,
+        "properties": {
+          "every_steps": {
+            "$ref": "#/components/schemas/OutputCount",
+            "description": "Store initial and final states with a regular interval in dummy steps or hydraulic seconds."
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/OutputOutputField"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "every_steps",
+          "fields"
+        ],
+        "type": "object"
       },
       "OutputPixelRegistration": {
         "enum": [
@@ -1952,11 +2742,108 @@
         "maximum": 1.7976931348623157e+308,
         "type": "number"
       },
+      "OutputProbe": {
+        "additionalProperties": false,
+        "description": "A named location on or inside the computational rectangle.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "point": {
+            "$ref": "#/components/schemas/OutputStudyPoint"
+          }
+        },
+        "required": [
+          "id",
+          "point"
+        ],
+        "type": "object"
+      },
+      "OutputProjectedCrs": {
+        "additionalProperties": false,
+        "properties": {
+          "epsg": {
+            "$ref": "#/components/schemas/OutputEpsgCode"
+          }
+        },
+        "required": [
+          "epsg"
+        ],
+        "type": "object"
+      },
+      "OutputRange": {
+        "properties": {
+          "high": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "low": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "low",
+          "high"
+        ],
+        "type": "object"
+      },
+      "OutputRange2": {
+        "properties": {
+          "high": {
+            "format": "double",
+            "type": "number"
+          },
+          "low": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "low",
+          "high"
+        ],
+        "type": "object"
+      },
       "OutputRelativePath": {
         "maxLength": 240,
         "minLength": 1,
         "pattern": "^(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[./]|(?![\\s\\S])))[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[./]|(?![\\s\\S])))[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*(?![\\s\\S])",
         "type": "string"
+      },
+      "OutputResultQuality": {
+        "enum": [
+          "pending",
+          "complete",
+          "partial",
+          "failed",
+          "unconverged"
+        ],
+        "type": "string"
+      },
+      "OutputRoughness": {
+        "additionalProperties": false,
+        "description": "A Manning coefficient with its provenance.",
+        "properties": {
+          "n": {
+            "description": "Finite, nonnegative Manning coefficient in seconds per cube root of metre.",
+            "maximum": 1.7976931348623157e+308,
+            "minimum": 0,
+            "type": "number"
+          },
+          "source": {
+            "description": "Citation or documented assumption supporting the coefficient.",
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "n",
+          "source"
+        ],
+        "type": "object"
       },
       "OutputRowOrder": {
         "enum": [
@@ -2148,6 +3035,9 @@
           "label": {
             "type": "string"
           },
+          "quality": {
+            "$ref": "#/components/schemas/OutputResultQuality"
+          },
           "run_id": {
             "$ref": "#/components/schemas/OutputRunId"
           },
@@ -2171,7 +3061,8 @@
         "required": [
           "label",
           "run_id",
-          "state"
+          "state",
+          "quality"
         ],
         "title": "RunProgress",
         "type": "object"
@@ -2211,6 +3102,9 @@
           "model": {
             "$ref": "#/components/schemas/OutputModel"
           },
+          "quality": {
+            "$ref": "#/components/schemas/OutputResultQuality"
+          },
           "queued_at": {
             "$ref": "#/components/schemas/OutputTimestamp"
           },
@@ -2228,6 +3122,7 @@
           "run_id",
           "model",
           "state",
+          "quality",
           "queued_at",
           "resolved_study_sha256"
         ],
@@ -2256,11 +3151,98 @@
         "minimum": 0,
         "type": "integer"
       },
+      "OutputSample": {
+        "additionalProperties": false,
+        "description": "One time series knot.",
+        "properties": {
+          "time_s": {
+            "maximum": 1.7976931348623157e+308,
+            "minimum": 0,
+            "type": "number"
+          },
+          "value": {
+            "$ref": "#/components/schemas/OutputFinite"
+          }
+        },
+        "required": [
+          "time_s",
+          "value"
+        ],
+        "type": "object"
+      },
+      "OutputSection": {
+        "additionalProperties": false,
+        "description": "A named, directed straight segment on or inside the computational rectangle.",
+        "properties": {
+          "end": {
+            "$ref": "#/components/schemas/OutputStudyPoint"
+          },
+          "id": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "start": {
+            "$ref": "#/components/schemas/OutputStudyPoint"
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end"
+        ],
+        "type": "object"
+      },
       "OutputSha256": {
         "maxLength": 64,
         "minLength": 64,
         "pattern": "^[0-9a-f]{64}$",
         "type": "string"
+      },
+      "OutputSignal": {
+        "description": "Constant or sampled boundary input in the units of its field.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "constant": {
+                "$ref": "#/components/schemas/OutputFinite"
+              }
+            },
+            "required": [
+              "constant"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "series": {
+                "additionalProperties": false,
+                "properties": {
+                  "interpolation": {
+                    "$ref": "#/components/schemas/OutputInterpolation"
+                  },
+                  "samples": {
+                    "description": "Ordered sample times, starting at zero.",
+                    "items": {
+                      "$ref": "#/components/schemas/OutputSample"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "interpolation",
+                  "samples"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "series"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "OutputSourceDate": {
         "format": "date",
@@ -2287,9 +3269,161 @@
         ],
         "type": "object"
       },
+      "OutputStudy": {
+        "additionalProperties": false,
+        "description": "A resolved v1 study. All settings needed for replay are explicit.",
+        "properties": {
+          "conditions": {
+            "$ref": "#/components/schemas/OutputConditions"
+          },
+          "domain": {
+            "$ref": "#/components/schemas/OutputDomain"
+          },
+          "model": {
+            "$ref": "#/components/schemas/OutputModel"
+          },
+          "name": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "numerics": {
+            "$ref": "#/components/schemas/OutputNumerics"
+          },
+          "outputs": {
+            "$ref": "#/components/schemas/OutputOutputs"
+          },
+          "schema_version": {
+            "$ref": "#/components/schemas/OutputVersion1"
+          }
+        },
+        "required": [
+          "schema_version",
+          "name",
+          "model",
+          "domain",
+          "conditions",
+          "numerics",
+          "outputs"
+        ],
+        "title": "Study",
+        "type": "object"
+      },
+      "OutputStudyEstimate": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "cells": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chunks": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "frames": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "metadata_bytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "model": {
+            "$ref": "#/components/schemas/OutputModel"
+          },
+          "output_bytes": {
+            "$ref": "#/components/schemas/OutputRange"
+          },
+          "peak_memory_bytes": {
+            "$ref": "#/components/schemas/OutputRange"
+          },
+          "raw_field_bytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reference_exceeds_step_budget": {
+            "type": "boolean"
+          },
+          "reference_steps": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "requested_threads": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "resolved_study_sha256": {
+            "$ref": "#/components/schemas/OutputSha256"
+          },
+          "runtime_limit_ms": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "runtime_s": {
+            "$ref": "#/components/schemas/OutputRange2"
+          },
+          "steps": {
+            "$ref": "#/components/schemas/OutputRange"
+          }
+        },
+        "required": [
+          "model",
+          "resolved_study_sha256",
+          "cells",
+          "requested_threads",
+          "frames",
+          "chunks",
+          "reference_steps",
+          "steps",
+          "reference_exceeds_step_budget",
+          "runtime_limit_ms",
+          "runtime_s",
+          "peak_memory_bytes",
+          "raw_field_bytes",
+          "metadata_bytes",
+          "output_bytes",
+          "assumptions"
+        ],
+        "title": "StudyEstimate",
+        "type": "object"
+      },
+      "OutputStudyPoint": {
+        "additionalProperties": false,
+        "description": "Coordinates in the study's metric projected horizontal CRS.",
+        "properties": {
+          "easting_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "northing_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          }
+        },
+        "required": [
+          "easting_m",
+          "northing_m"
+        ],
+        "type": "object"
+      },
       "OutputTerminalEvent": {
         "additionalProperties": false,
         "properties": {
+          "quality": {
+            "$ref": "#/components/schemas/OutputResultQuality"
+          },
           "state": {
             "enum": [
               "completed",
@@ -2300,9 +3434,53 @@
           }
         },
         "required": [
-          "state"
+          "state",
+          "quality"
         ],
         "type": "object"
+      },
+      "OutputTerrain": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "elevation_m": {
+                "$ref": "#/components/schemas/OutputFinite"
+              },
+              "kind": {
+                "const": "synthetic_flat",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "elevation_m"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "One bed elevation per cell in the grid's storage order.",
+            "properties": {
+              "elevation_m": {
+                "items": {
+                  "$ref": "#/components/schemas/OutputFinite"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "kind": {
+                "const": "grid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "elevation_m"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "OutputTerrainGrid": {
         "additionalProperties": false,
@@ -2609,6 +3787,40 @@
         "const": 1,
         "type": "integer"
       },
+      "OutputVerticalDatum": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "unknown",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "epsg": {
+                "$ref": "#/components/schemas/OutputEpsgCode"
+              },
+              "kind": {
+                "const": "epsg",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "epsg"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "OutputVerticalReference": {
         "additionalProperties": false,
         "description": "Source-backed declaration of the vertical CRS and metre elevation units.",
@@ -2625,6 +3837,54 @@
           "evidence"
         ],
         "type": "object"
+      },
+      "OutputVerticalSampling": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "surface",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "depth_average",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Elevation in metres above the study's vertical datum.",
+            "properties": {
+              "elevation_m": {
+                "$ref": "#/components/schemas/OutputFinite"
+              },
+              "kind": {
+                "const": "elevation",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "elevation_m"
+            ],
+            "type": "object"
+          }
+        ]
       }
     }
   },
@@ -2666,7 +3926,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "A campaign coordinator is already active or the host is shutting down."
@@ -2761,7 +4021,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -2807,7 +4067,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -2820,6 +4080,98 @@
           }
         },
         "summary": "Read the model sheet, limitations, validation matrix or validation report."
+      }
+    },
+    "/api/v1/exports": {
+      "post": {
+        "operationId": "export",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputExportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputExportReference"
+                }
+              }
+            },
+            "description": "Prepare a verified CSV, fields ZIP or study ZIP download for a run."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run, field or export."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Prepare a verified CSV, fields ZIP or study ZIP download for a run."
+      }
+    },
+    "/api/v1/exports/series": {
+      "post": {
+        "operationId": "export_series",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputRunIdInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputExportReference"
+                }
+              }
+            },
+            "description": "Prepare the verified CSV series download and return its reference."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run, field or export."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Prepare the verified CSV series download and return its reference."
       }
     },
     "/api/v1/models": {
@@ -2853,7 +4205,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -2899,7 +4251,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -2945,7 +4297,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -2991,7 +4343,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -3037,7 +4389,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -3108,7 +4460,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -3121,6 +4473,85 @@
           }
         },
         "summary": "Stream run progress and warnings as server-sent events."
+      }
+    },
+    "/api/v1/runs/{run_id}/exports/{sha256}": {
+      "get": {
+        "operationId": "download_export",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/InputRunId"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sha256",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/InputSha256"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputBinaryField"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputBinaryField"
+                }
+              }
+            },
+            "description": "Download a verified run export by SHA-256 digest.",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Attachment filename including the run ID and result quality.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Quoted SHA-256 digest of the bytes.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "HydroFlow-Result-Quality": {
+                "description": "Quality of the archived result.",
+                "schema": {
+                  "$ref": "#/components/schemas/OutputResultQuality"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run, field or export."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Download a verified run export by SHA-256 digest."
       }
     },
     "/api/v1/runs/{run_id}/fields/{sha256}": {
@@ -3153,7 +4584,21 @@
                 }
               }
             },
-            "description": "Read verified field artefact bytes by SHA-256 digest."
+            "description": "Read verified field artefact bytes by SHA-256 digest.",
+            "headers": {
+              "ETag": {
+                "description": "Quoted SHA-256 digest of the bytes.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "HydroFlow-Result-Quality": {
+                "description": "Quality of the archived result.",
+                "schema": {
+                  "$ref": "#/components/schemas/OutputResultQuality"
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid input. Correct the indicated field or JSON syntax."
@@ -3162,7 +4607,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -3208,7 +4653,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -3254,7 +4699,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -3267,6 +4712,52 @@
           }
         },
         "summary": "Continue an interrupted hydraulic run from its verified checkpoint and return a new run ID."
+      }
+    },
+    "/api/v1/studies/estimate": {
+      "post": {
+        "operationId": "estimate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputStudy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputStudyEstimate"
+                }
+              }
+            },
+            "description": "Estimate cells, steps, runtime, memory and output size without running the study."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run, field or export."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Estimate cells, steps, runtime, memory and output size without running the study."
       }
     },
     "/api/v1/studies/validate": {
@@ -3300,7 +4791,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -3313,6 +4804,52 @@
           }
         },
         "summary": "Validate a study and return its resolved digest."
+      }
+    },
+    "/api/v1/studies/variant": {
+      "post": {
+        "operationId": "variant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputVariantInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputStudy"
+                }
+              }
+            },
+            "description": "Return a separately named copy of a study for editing."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run, field or export."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Return a separately named copy of a study for editing."
       }
     },
     "/api/v1/terrain/import": {
@@ -3346,7 +4883,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."
@@ -3392,7 +4929,7 @@
             "description": "The host or origin is disallowed."
           },
           "404": {
-            "description": "Unknown run or field."
+            "description": "Unknown run, field or export."
           },
           "409": {
             "description": "The run state or archive does not permit the operation."

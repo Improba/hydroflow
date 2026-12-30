@@ -6,7 +6,10 @@ use hydroflow_store::{FieldReader, RunArchive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::{Error, Result};
+use crate::{
+    Error, Result,
+    export::{ResultQuality, result_quality},
+};
 
 /// Aggregate field differences between two archived runs.
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
@@ -14,6 +17,8 @@ use crate::{Error, Result};
 pub struct Comparison {
     pub left_run_id: RunId,
     pub right_run_id: RunId,
+    pub left_quality: ResultQuality,
+    pub right_quality: ResultQuality,
     pub frame_count: usize,
     /// Common quantities in the order declared by the left study.
     pub variables: Vec<VariableComparison>,
@@ -92,6 +97,8 @@ pub fn compare(left: &RunArchive, right: &RunArchive) -> Result<Comparison> {
     Ok(Comparison {
         left_run_id: left.manifest().run_id.clone(),
         right_run_id: right.manifest().run_id.clone(),
+        left_quality: result_quality(left.manifest()),
+        right_quality: result_quality(right.manifest()),
         frame_count,
         variables,
     })

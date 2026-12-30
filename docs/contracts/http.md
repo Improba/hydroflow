@@ -26,6 +26,7 @@ study=crates/hydroflow-model/examples/hydraulic.json
 curl --json '{}' "$base/api/v1/models"
 curl --json '{"document":"limits"}' "$base/api/v1/document"
 curl --json "@$study" "$base/api/v1/studies/validate"
+curl --json "@$study" "$base/api/v1/studies/estimate"
 curl --json "@$study" "$base/api/v1/runs"
 curl -N "$base/api/v1/runs/$id/events"
 curl "$base/api/v1/runs/$id"
@@ -43,16 +44,21 @@ See the [generated OpenAPI document](openapi.json), also available at
 | POST | `/terrain/import` | Verify a complete upload and return its terrain report and artefact reference |
 | POST | `/runs/{run_id}/resume` | Empty body. Continue a verified interrupted hydraulic run. HTTP 202 returns the new ID and study hash |
 | POST | `/studies/validate` | A [study](README.md) returns its resolved hash |
+| POST | `/studies/estimate` | A study returns the grid cell and frame counts, estimated step, runtime, memory and output ranges, and assumptions |
+| POST | `/studies/variant` | Send a `study` object and a distinct `name`. Returns the full study with the new name for editing |
 | POST | `/runs` | A study starts a fresh local worker and returns its ID and resolved hash |
-| POST | `/runs/list` | `{}` returns run summaries with a `model` identifier per row. An optional `state` string filters them |
-| GET | `/runs/{run_id}` | Inspect the live or terminal manifest and stored file references |
-| GET | `/runs/{run_id}/monitor` | Read state, latest progress and the last warning when available |
+| POST | `/runs/list` | `{}` returns run summaries with `model` and `quality` per row. An optional `state` string filters them |
+| GET | `/runs/{run_id}` | Inspect result quality and the live or terminal manifest with file references |
+| GET | `/runs/{run_id}/monitor` | Read state, quality, latest progress and the last warning when available |
 | GET | `/runs/{run_id}/events` | Follow progress as server-sent events until a terminal state |
 | POST | `/runs/{run_id}/cancel` | Empty body. HTTP 202 acknowledges the request. Inspect the final state |
-| POST | `/compare` | Send `left_run_id` and `right_run_id` to quantify differences |
+| POST | `/compare` | Send `left_run_id` and `right_run_id` to quantify differences. The comparison carries both quality labels |
 | GET | `/runs/{run_id}/fields/{sha256}` | Retrieve one verified binary chunk by its manifest digest |
 | POST | `/campaigns` | Send an [inline campaign bundle](campaign.md#inline-bundle). HTTP 202 returns `campaign_id` |
 | GET | `/campaigns/{campaign_id}` | Read the [campaign report](campaign.md#report) using the ID in the path. Send an empty body |
+| POST | `/exports` | Send `run_id` and a `kind` of `series`, `fields` or `study` to prepare a download |
+| POST | `/exports/series` | Send `run_id` to prepare a CSV download. Shares the MCP `export_series` contract |
+| GET | `/runs/{run_id}/exports/{sha256}` | Download the verified file referenced by its run and content digest |
 
 A hydraulic study configures worker count and wall-clock allowance in
 `numerics`. Read [diagnostics](diagnostics.md) from the inspection
@@ -63,8 +69,8 @@ For JSON requests use `Content-Type: application/json`. Request bodies
 are limited to 2 MiB. Duplicate keys, positional arguments and fractional
 tokens for integer fields (including `42.0`) are invalid. Omitting `state`
 is distinct from `null`, which is invalid, and from a known value such as
-`"completed"`. Input errors return HTTP 400. A missing run or unknown
-chunk returns 404. Conflicting state and failed archive verification
+`"completed"`. Input errors return HTTP 400. A missing run, chunk or
+export returns 404. Conflicting state and failed archive verification
 return 409. Correct the request before retrying.
 
 For campaigns, an unknown ID returns 404. An active campaign coordinator in
@@ -76,7 +82,7 @@ report, returns 409 on the corresponding launch or result operation.
 An SSE subscription starts at the beginning of the log. Each `progress`
 or `warning` event carries a JSON object with `step`, `total_steps` and
 `elapsed_s`. A warning also has `warning` text. A `state` event carries
-the terminal `state`. A read failure after headers produces an `error`
+the terminal `state` and `quality`. A read failure after headers produces an `error`
 event with a `message`. Close a browser EventSource on termination to
 prevent automatic replay.
 
@@ -85,6 +91,19 @@ stored gzip member with media type `application/octet-stream`. Its ETag
 is the quoted digest of those exact bytes. Metadata and arbitrary paths
 are outside this route. The [archive contract](run-directory.md) defines
 the sample layout. JSON results contain references and summaries only.
+
+An export response returns `artifact` metadata and a relative
+`download_path`. Download from that path on the same local server.
+The response carries `Content-Disposition` with the suggested filename
+and an `ETag` with the quoted SHA-256. CSV uses `text/csv; charset=utf-8`.
+Field and study archives use `application/zip`.
+
+The `HydroFlow-Result-Quality` header labels field and export downloads.
+`pending` denotes a queued or running calculation. A `complete` result
+reached the requested stop. `partial` denotes an interrupted or cancelled
+calculation. A run that exhausts the hydraulic step budget is
+`unconverged`. Other failed runs have quality `failed`. For the bounds on
+physical interpretation, check the model documentation and the run diagnostics.
 
 ## Index and verification
 

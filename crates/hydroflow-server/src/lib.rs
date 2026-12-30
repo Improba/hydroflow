@@ -1,5 +1,6 @@
 //! Loopback HTTP adapter. Run directories remain the source of truth.
 mod errors;
+mod exports;
 mod files;
 mod index;
 mod mcp;
@@ -62,7 +63,7 @@ pub async fn serve_with_studio(
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port)).await?;
     let address = listener.local_addr()?;
     let mut routes = Router::<Service>::new();
-    for op in Operation::ALL {
+    for &op in Operation::ALL {
         let handler = match op {
             Operation::Validate => studies::validate(op),
             _ => runs::route(op),

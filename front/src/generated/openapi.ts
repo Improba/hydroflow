@@ -72,6 +72,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare a verified CSV, fields ZIP or study ZIP download for a run. */
+        post: operations["export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exports/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare the verified CSV series download and return its reference. */
+        post: operations["export_series"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/models": {
         parameters: {
             query?: never;
@@ -174,6 +208,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/exports/{sha256}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a verified run export by SHA-256 digest. */
+        get: operations["download_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/fields/{sha256}": {
         parameters: {
             query?: never;
@@ -225,6 +276,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studies/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Estimate cells, steps, runtime, memory and output size without running the study. */
+        post: operations["estimate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studies/validate": {
         parameters: {
             query?: never;
@@ -236,6 +304,23 @@ export interface paths {
         put?: never;
         /** Validate a study and return its resolved digest. */
         post: operations["validate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studies/variant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Return a separately named copy of a study for editing. */
+        post: operations["variant"];
         delete?: never;
         options?: never;
         head?: never;
@@ -388,9 +473,14 @@ export interface components {
             document: components["schemas"]["InputDocument"];
         };
         InputDomain: {
+            /** @description The full computational rectangle and its georeferencing. */
             grid: components["schemas"]["InputGrid"];
+            /** @description Named points in the study's projected coordinate system. */
+            probes?: components["schemas"]["InputProbe"][];
             /** @description A projected CRS in metres. Verify the EPSG reference against source metadata. */
             projected_crs: components["schemas"]["InputProjectedCrs"];
+            /** @description Named straight sections in the study's projected coordinate system. */
+            sections?: components["schemas"]["InputSection"][];
             terrain: components["schemas"]["InputTerrain"];
             terrain_metadata?: components["schemas"]["InputTerrainMetadata"];
             vertical_datum: components["schemas"]["InputVerticalDatum"];
@@ -406,6 +496,13 @@ export interface components {
         /** @enum {string} */
         InputEdge: "north" | "east" | "south" | "west";
         InputEpsgCode: number;
+        /** ExportInput */
+        InputExportInput: {
+            kind: components["schemas"]["InputExportKind"];
+            run_id: components["schemas"]["InputRunId"];
+        };
+        /** @enum {string} */
+        InputExportKind: "series" | "fields" | "study";
         InputFieldDimensions: {
             /** @constant */
             kind: "scalar";
@@ -498,6 +595,11 @@ export interface components {
         /** @enum {string} */
         InputPixelRegistration: "cell_corner" | "cell_centre";
         InputPositive: number;
+        /** @description A named location on or inside the computational rectangle. */
+        InputProbe: {
+            id: components["schemas"]["InputLabel"];
+            point: components["schemas"]["InputStudyPoint"];
+        };
         InputProjectedCrs: {
             epsg: components["schemas"]["InputEpsgCode"];
         };
@@ -522,6 +624,12 @@ export interface components {
         InputSample: {
             time_s: number;
             value: components["schemas"]["InputFinite"];
+        };
+        /** @description A named, directed straight segment on or inside the computational rectangle. */
+        InputSection: {
+            end: components["schemas"]["InputStudyPoint"];
+            id: components["schemas"]["InputLabel"];
+            start: components["schemas"]["InputStudyPoint"];
         };
         InputSha256: string;
         /** @description Constant or sampled boundary input in the units of its field. */
@@ -549,6 +657,11 @@ export interface components {
             numerics: components["schemas"]["InputNumerics"];
             outputs: components["schemas"]["InputOutputs"];
             schema_version: components["schemas"]["InputVersion1"];
+        };
+        /** @description Coordinates in the study's metric projected horizontal CRS. */
+        InputStudyPoint: {
+            easting_m: components["schemas"]["InputFinite"];
+            northing_m: components["schemas"]["InputFinite"];
         };
         InputTerrain: {
             elevation_m: components["schemas"]["InputFinite"];
@@ -607,6 +720,11 @@ export interface components {
             input_sha256: components["schemas"]["InputSha256"];
             options: components["schemas"]["InputTerrainImportOptions"];
         };
+        /** VariantInput */
+        InputVariantInput: {
+            name: components["schemas"]["InputLabel"];
+            study: components["schemas"]["InputStudy"];
+        };
         /** @constant */
         InputVersion1: 1;
         InputVerticalDatum: {
@@ -657,6 +775,65 @@ export interface components {
          * Format: binary
          */
         OutputBinaryField: string;
+        /** @description Boundary condition for one side of the grid. */
+        OutputBoundary: "wall" | "outflow" | {
+            level: {
+                stage_m: components["schemas"]["OutputSignal"];
+                /**
+                 * @default {
+                 *       "constant": 0
+                 *     }
+                 */
+                tangent_m_s: components["schemas"]["OutputSignal"];
+            };
+        } | {
+            discharge: {
+                inflow_m2_s: components["schemas"]["OutputSignal"];
+                /**
+                 * @default {
+                 *       "constant": 0
+                 *     }
+                 */
+                tangent_m_s: components["schemas"]["OutputSignal"];
+            };
+        } | {
+            supercritical_inflow: {
+                depth_m: components["schemas"]["OutputSignal"];
+                inflow_m2_s: components["schemas"]["OutputSignal"];
+                /**
+                 * @default {
+                 *       "constant": 0
+                 *     }
+                 */
+                tangent_m_s: components["schemas"]["OutputSignal"];
+            };
+        } | {
+            periodic: {
+                bed_offset_m: components["schemas"]["OutputFinite"];
+            };
+        };
+        /** @description Boundary metadata or hydraulic condition for a segment. */
+        OutputBoundaryCondition: {
+            /** @constant */
+            kind: "wall";
+        } | {
+            /** @constant */
+            kind: "open";
+        } | {
+            /** @constant */
+            kind: "hydraulic";
+            value: components["schemas"]["OutputBoundary"];
+        };
+        OutputBoundarySegment: {
+            condition: components["schemas"]["OutputBoundaryCondition"];
+            edge: components["schemas"]["OutputEdge"];
+            end_index_exclusive: components["schemas"]["OutputCount"];
+            /**
+             * @description Zero-based index of the first edge cell. North and south index columns,
+             *     east and west index rows, following the grid's storage order.
+             */
+            start_index: components["schemas"]["OutputIndex"];
+        };
         /** CampaignReport */
         OutputCampaignReport: {
             campaign_id: components["schemas"]["OutputRunId"];
@@ -692,10 +869,20 @@ export interface components {
         OutputComparison: {
             /** Format: uint */
             frame_count: number;
+            left_quality: components["schemas"]["OutputResultQuality"];
             left_run_id: components["schemas"]["OutputRunId"];
+            right_quality: components["schemas"]["OutputResultQuality"];
             right_run_id: components["schemas"]["OutputRunId"];
             /** @description Common quantities in the order declared by the left study. */
             variables: components["schemas"]["OutputVariableComparison"][];
+        };
+        OutputConditions: {
+            /** @description Segments partition the four edges of the rectangular grid. */
+            boundaries: components["schemas"]["OutputBoundarySegment"][];
+            duration_s: components["schemas"]["OutputCount"];
+            /** @description Initial water state for the hydraulic model. */
+            initial?: components["schemas"]["OutputInitialWater"];
+            start_time_utc: components["schemas"]["OutputTimestamp"];
         };
         OutputCount: number;
         /** @enum {string} */
@@ -707,6 +894,29 @@ export interface components {
             media_type: string;
             source: string;
         };
+        OutputDomain: {
+            /** @description The full computational rectangle and its georeferencing. */
+            grid: components["schemas"]["OutputGrid"];
+            /** @description Named points in the study's projected coordinate system. */
+            probes?: components["schemas"]["OutputProbe"][];
+            /** @description A projected CRS in metres. Verify the EPSG reference against source metadata. */
+            projected_crs: components["schemas"]["OutputProjectedCrs"];
+            /** @description Named straight sections in the study's projected coordinate system. */
+            sections?: components["schemas"]["OutputSection"][];
+            terrain: components["schemas"]["OutputTerrain"];
+            terrain_metadata?: components["schemas"]["OutputTerrainMetadata"];
+            vertical_datum: components["schemas"]["OutputVerticalDatum"];
+        };
+        OutputDummyWarning: {
+            /** @constant */
+            kind: "disabled";
+        } | {
+            /** @constant */
+            kind: "at_step";
+            step: components["schemas"]["OutputCount"];
+        };
+        /** @enum {string} */
+        OutputEdge: "north" | "east" | "south" | "west";
         OutputEngineProvenance: {
             commit: components["schemas"]["OutputGitCommit"];
             machine: components["schemas"]["OutputLabel"];
@@ -715,7 +925,33 @@ export interface components {
             toolchain: components["schemas"]["OutputLabel"];
             version: components["schemas"]["OutputLabel"];
         };
+        OutputEpsgCode: number;
         OutputExitCode: number;
+        OutputExportArtifact: {
+            filename: string;
+            kind: components["schemas"]["OutputExportKind"];
+            media_type: string;
+            quality: components["schemas"]["OutputResultQuality"];
+            run_id: components["schemas"]["OutputRunId"];
+            sha256: components["schemas"]["OutputSha256"];
+            size_bytes: components["schemas"]["OutputSafeUint"];
+            state: components["schemas"]["OutputRunState"];
+        };
+        /** @enum {string} */
+        OutputExportKind: "series" | "fields" | "study";
+        /** ExportReference */
+        OutputExportReference: {
+            artifact: components["schemas"]["OutputExportArtifact"];
+            download_path: string;
+        };
+        OutputFieldDimensions: {
+            /** @constant */
+            kind: "scalar";
+        } | {
+            /** @constant */
+            kind: "horizontal_grid";
+            vertical: components["schemas"]["OutputVerticalSampling"];
+        };
         /** @enum {string} */
         OutputFieldName: "dummy_signal" | "dummy_east_component" | "dummy_north_component" | "depth" | "velocity_east" | "velocity_north";
         /** @enum {string} */
@@ -724,6 +960,21 @@ export interface components {
         /** @enum {string} */
         OutputFloatPrecision: "f32" | "f64";
         OutputGitCommit: string;
+        OutputGrid: {
+            /** @description Coordinates are easting then northing. Columns increase eastward. */
+            axis_order: components["schemas"]["OutputAxisOrder"];
+            cell_height_m: components["schemas"]["OutputPositive"];
+            cell_width_m: components["schemas"]["OutputPositive"];
+            columns: components["schemas"]["OutputCount"];
+            missing_data: components["schemas"]["OutputMissingData"];
+            /** @description Corner containing the first raster cell, regardless of registration. */
+            origin_corner: components["schemas"]["OutputOriginCorner"];
+            origin_easting_m: components["schemas"]["OutputFinite"];
+            origin_northing_m: components["schemas"]["OutputFinite"];
+            pixel_registration: components["schemas"]["OutputPixelRegistration"];
+            row_order: components["schemas"]["OutputRowOrder"];
+            rows: components["schemas"]["OutputCount"];
+        };
         /** @enum {string} */
         OutputHorizontalReference: "epsg_geo_key" | "ign_lambert93_citation";
         /** @description Diagnostics accumulated through the last observed hydraulic state. */
@@ -750,11 +1001,22 @@ export interface components {
             volume_scale_m3: components["schemas"]["OutputFinite"];
         };
         OutputIndex: number;
+        OutputInitialWater: {
+            /** @description Cell depths in metres. */
+            depth_m: number[];
+            /** @description Discharge per unit width in m²/s, positive eastward. */
+            qx_m2_s: components["schemas"]["OutputFinite"][];
+            /** @description Discharge per unit width in m²/s, positive northward. */
+            qy_m2_s: components["schemas"]["OutputFinite"][];
+        };
         /** InspectedRun */
         OutputInspectedRun: {
             label: string;
             manifest: components["schemas"]["OutputRunManifest"];
+            quality: components["schemas"]["OutputResultQuality"];
         };
+        /** @description Interpolation between time series knots. Both modes hold the final value. */
+        OutputInterpolation: "linear" | "hold";
         OutputLabel: string;
         /** LaunchedCampaign */
         OutputLaunchedCampaign: {
@@ -766,6 +1028,16 @@ export interface components {
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             run_id: components["schemas"]["OutputRunId"];
         };
+        /** @description Time-independent Manning roughness by cell. */
+        OutputManning: {
+            /** @description Roughness used by cells with zone ID zero. */
+            default: components["schemas"]["OutputRoughness"];
+            /** @description One zone ID per cell in the same row-major order as the bed. Both arrays may be empty for uniform roughness. */
+            zone_ids: number[];
+            /** @description Zone overrides ordered by ID starting at one. */
+            zones: components["schemas"]["OutputRoughness"][];
+        };
+        OutputMissingData: "reject";
         /** @description Inclusive zero-based bounding rectangle of all missing cells, in raster order. */
         OutputMissingExtent: {
             first_column: components["schemas"]["OutputIndex"];
@@ -786,12 +1058,64 @@ export interface components {
             /** @constant */
             kind: "nan";
         };
+        OutputNumerics: {
+            /** @description Fixed length of one dummy time step in whole seconds. */
+            time_step_s: components["schemas"]["OutputCount"];
+            warning: components["schemas"]["OutputDummyWarning"];
+        } | {
+            cfl: number;
+            dry_depth: components["schemas"]["OutputPositive"];
+            gravity: components["schemas"]["OutputPositive"];
+            manning?: components["schemas"]["OutputManning"];
+            /** @description Maximum integration time in milliseconds per invocation. */
+            max_runtime_ms?: components["schemas"]["OutputCount"];
+            threads: number;
+        };
         /** @enum {string} */
         OutputOriginCorner: "north_west" | "south_west";
+        OutputOutputField: {
+            dimensions: components["schemas"]["OutputFieldDimensions"];
+            name: components["schemas"]["OutputFieldName"];
+            unit: components["schemas"]["OutputFieldUnit"];
+        };
+        OutputOutputs: {
+            /** @description Store initial and final states with a regular interval in dummy steps or hydraulic seconds. */
+            every_steps: components["schemas"]["OutputCount"];
+            fields: components["schemas"]["OutputOutputField"][];
+        };
         /** @enum {string} */
         OutputPixelRegistration: "cell_corner" | "cell_centre";
         OutputPositive: number;
+        /** @description A named location on or inside the computational rectangle. */
+        OutputProbe: {
+            id: components["schemas"]["OutputLabel"];
+            point: components["schemas"]["OutputStudyPoint"];
+        };
+        OutputProjectedCrs: {
+            epsg: components["schemas"]["OutputEpsgCode"];
+        };
+        OutputRange: {
+            /** Format: uint64 */
+            high: number;
+            /** Format: uint64 */
+            low: number;
+        };
+        OutputRange2: {
+            /** Format: double */
+            high: number;
+            /** Format: double */
+            low: number;
+        };
         OutputRelativePath: string;
+        /** @enum {string} */
+        OutputResultQuality: "pending" | "complete" | "partial" | "failed" | "unconverged";
+        /** @description A Manning coefficient with its provenance. */
+        OutputRoughness: {
+            /** @description Finite, nonnegative Manning coefficient in seconds per cube root of metre. */
+            n: number;
+            /** @description Citation or documented assumption supporting the coefficient. */
+            source: string;
+        };
         /** @enum {string} */
         OutputRowOrder: "north_to_south" | "south_to_north";
         OutputRunArtefact: {
@@ -843,6 +1167,7 @@ export interface components {
             /** Format: uint32 */
             elapsed_s?: number;
             label: string;
+            quality: components["schemas"]["OutputResultQuality"];
             run_id: components["schemas"]["OutputRunId"];
             state: components["schemas"]["OutputRunState"];
             /** Format: uint32 */
@@ -861,6 +1186,7 @@ export interface components {
         OutputRunState: "queued" | "running" | "completed" | "failed" | "cancelled" | "interrupted";
         OutputRunSummary: {
             model: components["schemas"]["OutputModel"];
+            quality: components["schemas"]["OutputResultQuality"];
             queued_at: components["schemas"]["OutputTimestamp"];
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             run_id: components["schemas"]["OutputRunId"];
@@ -872,16 +1198,92 @@ export interface components {
             started_at?: components["schemas"]["OutputTimestamp"];
         };
         OutputSafeUint: number;
+        /** @description One time series knot. */
+        OutputSample: {
+            time_s: number;
+            value: components["schemas"]["OutputFinite"];
+        };
+        /** @description A named, directed straight segment on or inside the computational rectangle. */
+        OutputSection: {
+            end: components["schemas"]["OutputStudyPoint"];
+            id: components["schemas"]["OutputLabel"];
+            start: components["schemas"]["OutputStudyPoint"];
+        };
         OutputSha256: string;
+        /** @description Constant or sampled boundary input in the units of its field. */
+        OutputSignal: {
+            constant: components["schemas"]["OutputFinite"];
+        } | {
+            series: {
+                interpolation: components["schemas"]["OutputInterpolation"];
+                /** @description Ordered sample times, starting at zero. */
+                samples: components["schemas"]["OutputSample"][];
+            };
+        };
         /** Format: date */
         OutputSourceDate: string;
         OutputSourceUrl: string;
         OutputStreamError: {
             message: string;
         };
+        /**
+         * Study
+         * @description A resolved v1 study. All settings needed for replay are explicit.
+         */
+        OutputStudy: {
+            conditions: components["schemas"]["OutputConditions"];
+            domain: components["schemas"]["OutputDomain"];
+            model: components["schemas"]["OutputModel"];
+            name: components["schemas"]["OutputLabel"];
+            numerics: components["schemas"]["OutputNumerics"];
+            outputs: components["schemas"]["OutputOutputs"];
+            schema_version: components["schemas"]["OutputVersion1"];
+        };
+        /** StudyEstimate */
+        OutputStudyEstimate: {
+            assumptions: string[];
+            /** Format: uint64 */
+            cells: number;
+            /** Format: uint64 */
+            chunks: number;
+            /** Format: uint64 */
+            frames: number;
+            /** Format: uint64 */
+            metadata_bytes: number;
+            model: components["schemas"]["OutputModel"];
+            output_bytes: components["schemas"]["OutputRange"];
+            peak_memory_bytes: components["schemas"]["OutputRange"];
+            /** Format: uint64 */
+            raw_field_bytes: number;
+            reference_exceeds_step_budget: boolean;
+            /** Format: uint64 */
+            reference_steps: number;
+            /** Format: uint32 */
+            requested_threads: number;
+            resolved_study_sha256: components["schemas"]["OutputSha256"];
+            /** Format: uint32 */
+            runtime_limit_ms: number | null;
+            runtime_s: components["schemas"]["OutputRange2"];
+            steps: components["schemas"]["OutputRange"];
+        };
+        /** @description Coordinates in the study's metric projected horizontal CRS. */
+        OutputStudyPoint: {
+            easting_m: components["schemas"]["OutputFinite"];
+            northing_m: components["schemas"]["OutputFinite"];
+        };
         OutputTerminalEvent: {
+            quality: components["schemas"]["OutputResultQuality"];
             /** @enum {unknown} */
             state: "completed" | "cancelled" | "failed" | "interrupted";
+        };
+        OutputTerrain: {
+            elevation_m: components["schemas"]["OutputFinite"];
+            /** @constant */
+            kind: "synthetic_flat";
+        } | {
+            elevation_m: components["schemas"]["OutputFinite"][];
+            /** @constant */
+            kind: "grid";
         };
         /** @description Geometry in metres. Columns increase eastward, and rows follow `row_order`. */
         OutputTerrainGrid: {
@@ -975,10 +1377,29 @@ export interface components {
         };
         /** @constant */
         OutputVersion1: 1;
+        OutputVerticalDatum: {
+            /** @constant */
+            kind: "unknown";
+        } | {
+            epsg: components["schemas"]["OutputEpsgCode"];
+            /** @constant */
+            kind: "epsg";
+        };
         /** @description Source-backed declaration of the vertical CRS and metre elevation units. */
         OutputVerticalReference: {
             epsg: components["schemas"]["OutputCount"];
             evidence: components["schemas"]["OutputLabel"];
+        };
+        OutputVerticalSampling: {
+            /** @constant */
+            kind: "surface";
+        } | {
+            /** @constant */
+            kind: "depth_average";
+        } | {
+            elevation_m: components["schemas"]["OutputFinite"];
+            /** @constant */
+            kind: "elevation";
         };
     };
     responses: never;
@@ -1025,7 +1446,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1162,7 +1583,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1228,7 +1649,139 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputExportInput"];
+            };
+        };
+        responses: {
+            /** @description Prepare a verified CSV, fields ZIP or study ZIP download for a run. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputExportReference"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run, field or export. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    export_series: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputRunIdInput"];
+            };
+        };
+        responses: {
+            /** @description Prepare the verified CSV series download and return its reference. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputExportReference"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1294,7 +1847,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1360,7 +1913,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1426,7 +1979,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1490,7 +2043,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1554,7 +2107,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1618,7 +2171,79 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    download_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: components["schemas"]["InputRunId"];
+                sha256: components["schemas"]["InputSha256"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Download a verified run export by SHA-256 digest. */
+            200: {
+                headers: {
+                    /** @description Attachment filename including the run ID and result quality. */
+                    "Content-Disposition"?: string;
+                    /** @description Quoted SHA-256 digest of the bytes. */
+                    ETag?: string;
+                    /** @description Quality of the archived result. */
+                    "HydroFlow-Result-Quality"?: components["schemas"]["OutputResultQuality"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": components["schemas"]["OutputBinaryField"];
+                    "text/csv": components["schemas"]["OutputBinaryField"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1663,6 +2288,10 @@ export interface operations {
             /** @description Read verified field artefact bytes by SHA-256 digest. */
             200: {
                 headers: {
+                    /** @description Quoted SHA-256 digest of the bytes. */
+                    ETag?: string;
+                    /** @description Quality of the archived result. */
+                    "HydroFlow-Result-Quality"?: components["schemas"]["OutputResultQuality"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -1683,7 +2312,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1747,7 +2376,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1811,7 +2440,73 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    estimate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputStudy"];
+            };
+        };
+        responses: {
+            /** @description Estimate cells, steps, runtime, memory and output size without running the study. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputStudyEstimate"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1877,7 +2572,73 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    variant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputVariantInput"];
+            };
+        };
+        responses: {
+            /** @description Return a separately named copy of a study for editing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputStudy"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1943,7 +2704,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -2009,7 +2770,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown run or field. */
+            /** @description Unknown run, field or export. */
             404: {
                 headers: {
                     [name: string]: unknown;

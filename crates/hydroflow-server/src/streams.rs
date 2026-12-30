@@ -7,13 +7,16 @@ use std::{
 };
 
 use axum::{
-    http::header::{CONTENT_TYPE, ETAG},
+    http::header::{CONTENT_TYPE, ETAG, HeaderName, HeaderValue},
     response::{
         IntoResponse, Response, Sse,
         sse::{Event, KeepAlive},
     },
 };
-use hydroflow_app::{Application, Error, RunEvent};
+use hydroflow_app::{
+    Application, Error, RunEvent,
+    export::{ResultQuality, result_quality},
+};
 use hydroflow_model::manifest::{ArtefactKind, RunId, RunState, Sha256};
 use serde::Serialize;
 use sha2::{Digest, Sha256 as Hasher};
@@ -22,20 +25,26 @@ use tokio_stream::wrappers::ReceiverStream;
 
 use crate::{ApiError, files::open_regular};
 
+pub const QUALITY_HEADER: HeaderName = HeaderName::from_static("hydroflow-result-quality");
+
 pub async fn field(app: Application, id: RunId, digest: Sha256) -> Result<Response, ApiError> {
-    let (bytes, tag) = spawn_blocking(move || read_field(&app, &id, &digest)).await??;
-    Ok((
+    let (bytes, tag, quality) = spawn_blocking(move || read_field(&app, &id, &digest)).await??;
+    let mut response = (
         [(CONTENT_TYPE, "application/octet-stream"), (ETAG, &tag)],
         bytes,
     )
-        .into_response())
+        .into_response();
+    response
+        .headers_mut()
+        .insert(QUALITY_HEADER, HeaderValue::from_static(quality.as_str()));
+    Ok(response)
 }
 
 fn read_field(
     app: &Application,
     id: &RunId,
     digest: &Sha256,
-) -> Result<(Vec<u8>, String), ApiError> {
+) -> Result<(Vec<u8>, String, ResultQuality), ApiError> {
     let archive = app.archive(id)?;
     // The verified Zarr layout allows only metadata and chunks under fields/.
     let chunk = archive
@@ -63,7 +72,11 @@ fn read_field(
         )
         .into());
     }
-    Ok((bytes, format!("\"{actual}\"")))
+    Ok((
+        bytes,
+        format!("\"{actual}\""),
+        result_quality(archive.manifest()),
+    ))
 }
 
 pub async fn events(app: Application, id: RunId) -> Result<Response, ApiError> {
@@ -82,18 +95,19 @@ const BATCH_SIZE: usize = 256;
 struct Cursor {
     bytes: u64,
     lines: usize,
-    archive: Option<(BufReader<File>, RunState)>,
+    archive: Option<(BufReader<File>, StateEvent)>,
 }
 
 struct Batch {
     events: Vec<RunEvent>,
     cursor: Cursor,
-    state: Option<RunState>,
+    state: Option<StateEvent>,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Copy, Serialize)]
 struct StateEvent {
     state: RunState,
+    quality: ResultQuality,
 }
 
 async fn send_events(
@@ -115,9 +129,7 @@ async fn send_events(
             }
         }
         if let Some(state) = batch.state {
-            let _ = sender
-                .send(Ok(json_event("state", StateEvent { state })))
-                .await;
+            let _ = sender.send(Ok(json_event("state", state))).await;
             return;
         }
 
@@ -225,7 +237,13 @@ fn terminal_batch(app: &Application, id: &RunId, mut cursor: Cursor) -> Result<B
                 return Err(io::Error::other("archive is missing published run events").into());
             }
         }
-        cursor.archive = Some((reader, archive.manifest().state));
+        cursor.archive = Some((
+            reader,
+            StateEvent {
+                state: archive.manifest().state,
+                quality: result_quality(archive.manifest()),
+            },
+        ));
     }
     let (reader, terminal) = cursor.archive.as_mut().expect("verified event log");
     let mut events = Vec::new();

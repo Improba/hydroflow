@@ -18,6 +18,10 @@ use serde_json::Value;
 
 pub use stdio::serve_stdio;
 
+const TOOL_RESULT_LIMIT: usize = 128 * 1024;
+// Model discovery also exposes the existing bundled, versioned validation report.
+const DOCUMENT_RESULT_LIMIT: usize = 5 * 1024 * 1024;
+
 #[derive(Clone)]
 pub struct HydroTools {
     app: Application,
@@ -27,8 +31,17 @@ pub struct HydroTools {
 impl HydroTools {
     pub fn new(app: Application) -> Self {
         let tools = Operation::ALL
-            .into_iter()
-            .filter(|op| !matches!(op, Operation::Events | Operation::Field))
+            .iter()
+            .copied()
+            .filter(|op| {
+                !matches!(
+                    op,
+                    Operation::Events
+                        | Operation::Field
+                        | Operation::Export
+                        | Operation::DownloadExport
+                )
+            })
             .map(|op| {
                 let tool = Tool::new(
                     op.name(),
@@ -93,7 +106,21 @@ impl ServerHandler for HydroTools {
             Ok(Err(Error::Timeout)) => tool_error(Error::Timeout.to_string()),
             Ok(Err(Error::Io(_) | Error::Json(_))) | Err(_) => tool_error("Local operation failed"),
         };
-        Ok(response.into())
+        Ok(bounded_result(op, response).into())
+    }
+}
+
+fn bounded_result(op: Operation, response: CallToolResult) -> CallToolResult {
+    let limit = if op == Operation::Document {
+        DOCUMENT_RESULT_LIMIT
+    } else {
+        TOOL_RESULT_LIMIT
+    };
+    match serde_json::to_vec(&response) {
+        Ok(bytes) if bytes.len() <= limit => response,
+        _ => tool_error(
+            "Result exceeds the MCP size limit. Use the local HTTP API or CLI for details.",
+        ),
     }
 }
 
@@ -133,4 +160,18 @@ fn schema_object(mut schema: Value) -> JsonObject {
 
 fn tool_error(message: impl Into<String>) -> CallToolResult {
     CallToolResult::error(vec![ContentBlock::text(message)])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn size_limit_includes_text_and_structured_content() {
+        let value = serde_json::json!({"detail": "x".repeat(TOOL_RESULT_LIMIT / 2)});
+        assert!(serde_json::to_vec(&value).unwrap().len() < TOOL_RESULT_LIMIT);
+        let response = bounded_result(Operation::Inspect, CallToolResult::structured(value));
+        assert_eq!(response.is_error, Some(true));
+        assert!(serde_json::to_vec(&response).unwrap().len() < 1024);
+    }
 }

@@ -1,6 +1,6 @@
 use super::*;
 
-fn invoke(server: &Server, name: &str, arguments: &str) -> Response {
+pub(super) fn invoke(server: &Server, name: &str, arguments: &str) -> Response {
     let request = format!(
         r#"{{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{{"name":"{name}","arguments":{arguments}}}}}"#
     );

@@ -124,6 +124,7 @@ fn dispatched_run_shares_digest_and_reports_bounded_summaries() {
     let input = json!({"run_id": id}).to_string();
     let inspection = invoke(Operation::Inspect, input.as_bytes());
     assert_eq!(inspection["label"], SYNTHETIC_LABEL);
+    assert_eq!(inspection["quality"], "complete");
     assert_eq!(
         inspection["manifest"],
         serde_json::to_value(&manifest).unwrap()
@@ -145,6 +146,7 @@ fn dispatched_run_shares_digest_and_reports_bounded_summaries() {
             "label": SYNTHETIC_LABEL,
             "run_id": id,
             "state": "completed",
+            "quality": "complete",
             "step": 4,
             "total_steps": 4,
             "elapsed_s": 4,
@@ -170,6 +172,7 @@ fn dispatched_run_shares_digest_and_reports_bounded_summaries() {
                 "run_id": id,
                 "model": "dummy",
                 "state": "completed",
+                "quality": "complete",
                 "queued_at": manifest.timestamps.queued_at,
                 "resolved_study_sha256": manifest.resolved_study_sha256,
             }],

@@ -25,8 +25,8 @@ Standard output carries protocol messages only.
 
 Use `tools/list` to discover the current input and output schemas. Each
 name comes from the same [registry](../../crates/hydroflow-app/src/operations.rs)
-as the [HTTP API](http.md). Arguments are JSON objects. Pass the fields of
-a study directly, with no path or wrapper. Duplicate keys, floating-point
+as the [HTTP API](http.md). Arguments are JSON objects. For `validate`,
+`estimate` and `launch`, pass the fields of a study directly. Duplicate keys, floating-point
 tokens for integer fields and a null `state` are invalid.
 
 | Tool | Arguments | Result |
@@ -37,11 +37,14 @@ tokens for integer fields and a null `state` are invalid.
 | `import_terrain` | `input_sha256`, `options` | Terrain quality report and local artefact reference |
 | `resume` | `run_id` | New run ID and resolved hash for an interrupted hydraulic study with a valid checkpoint |
 | `validate` | The study | Resolved study SHA-256 |
+| `estimate` | The study | Cell and frame counts, ranges for steps, runtime, memory and output, and assumptions |
+| `variant` | `study`, `name` | A full study document with the new name, ready for parameter edits |
 | `launch` | The study | Run ID and study hash without waiting for completion |
-| `monitor` | `run_id` | State, most recent step and warning when available |
-| `inspect` | `run_id` | Manifest with relative artefact references and hashes |
-| `compare` | `left_run_id` and `right_run_id` | Aggregated differences on matching quantities |
-| `list` | `{}` or one `state` | Run summaries, optionally filtered |
+| `monitor` | `run_id` | State, result quality, most recent step and warning when available |
+| `inspect` | `run_id` | Result quality and manifest with relative artefact references and hashes |
+| `compare` | `left_run_id` and `right_run_id` | Aggregated differences on matching quantities and both quality labels |
+| `list` | `{}` or one `state` | Run summaries with quality, optionally filtered |
+| `export_series` | `run_id` | Verified CSV reference with result quality, SHA-256, filename and relative download route |
 | `cancel` | `run_id` | Acknowledgement of a stop request. Check the final state with `monitor` |
 | `campaign_launch` | `campaign` and `studies` in an [inline bundle](campaign.md#inline-bundle) | `campaign_id` after validation and snapshot publication |
 | `campaign_result` | `campaign_id` | [Campaign report](campaign.md#report) with ordered run summaries and archive references |
@@ -58,10 +61,19 @@ Each entry in `campaign_launch` also receives a fresh run ID. Poll
 `campaign_result` while a row is queued or running. A new launch returns
 a tool error while another hosted campaign holds the slot in this root.
 
+Use `variant` to copy a baseline, edit its parameters and call `estimate`
+before `launch`. The estimate gives the assumptions for each size and
+cost range. Check the [quality label](http.md#events-and-binary-results)
+before interpreting or sharing any result.
+
 Tools return structured JSON and a text representation. A tool error
-sets `isError`. Clients receive no field arrays. Use the separate
-[HTTP field route](http.md#events-and-binary-results) for binary chunks.
-No MCP tool takes an executable or arbitrary filesystem path.
+sets `isError`. The combined tool result has a 128 KiB limit. For
+`document` the limit is 5 MiB to accommodate the bundled validation report.
+Use the local HTTP API or CLI when a result exceeds the limit.
+To retrieve the CSV for `export_series`, use the relative `download_path`
+on the local HTTP server running against the same root. Use the CLI or
+[HTTP API](http.md#events-and-binary-results) for field and study files.
+The operator selects the run root when starting the host.
 
 See the [official client replay](../../validation/reports/gates/d0/mcp/README.md)
 and [recorded sessions](../../validation/reports/gates/d0/mcp/trace.json).

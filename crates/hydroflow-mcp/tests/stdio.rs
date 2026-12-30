@@ -179,3 +179,33 @@ fn hydraulic_tool_discovery_exposes_reviewed_documents() {
 
 #[path = "stdio/campaign.rs"]
 mod campaign;
+
+#[test]
+fn study_tools_return_json_and_accept_only_local_run_references() {
+    let mut client = Session::start("study-tools");
+    let study: Value =
+        serde_json::from_str(include_str!("../../hydroflow-model/examples/dummy.json")).unwrap();
+    let validated = client.call("validate", &study.to_string());
+    let estimated = client.call("estimate", &study.to_string());
+    let result = &estimated["result"]["structuredContent"];
+    assert_eq!(result["cells"], 12);
+    assert_eq!(
+        result["resolved_study_sha256"],
+        validated["result"]["structuredContent"]["resolved_study_sha256"],
+    );
+    let variant = client.call(
+        "variant",
+        &json!({"study": study, "name": "Alternative"}).to_string(),
+    );
+    let mut expected = study;
+    expected["name"] = json!("Alternative");
+    assert_eq!(variant["result"]["structuredContent"], expected);
+    assert_eq!(
+        client.call(
+            "export_series",
+            r#"{"run_id":"run-1-2-3","path":"/tmp/test"}"#
+        )["result"]["isError"],
+        true
+    );
+    assert!(client.call("download_export", "{}").get("error").is_some());
+}

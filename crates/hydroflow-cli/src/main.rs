@@ -28,6 +28,7 @@ use signal_hook::{
 };
 
 mod campaign;
+mod study_tools;
 mod terrain;
 
 const USAGE: &str = "Usage:
@@ -35,6 +36,8 @@ const USAGE: &str = "Usage:
   hydroflow models
   hydroflow document sheet|limits|matrix|report
   hydroflow validate FILE
+  hydroflow estimate FILE
+  hydroflow variant FILE NAME OUTPUT_FILE
   hydroflow verify-2d-final STUDY_JSON OUTPUT_DIR
   hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]
   hydroflow --root PATH run FILE
@@ -49,6 +52,7 @@ const USAGE: &str = "Usage:
   hydroflow --root PATH resume ID
   hydroflow --root PATH inspect ID
   hydroflow --root PATH compare LEFT_ID RIGHT_ID
+  hydroflow --root PATH export series|fields|study ID OUTPUT_FILE
   hydroflow --root PATH list
   hydroflow --root PATH events ID
   hydroflow --root PATH cancel ID
@@ -134,6 +138,10 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
             json(&document.read())
         }
         [command, file] if command == "validate" => json(&study(Path::new(file))?),
+        [command, file] if command == "estimate" => study_tools::estimate_file(Path::new(file)),
+        [command, file, name, output] if command == "variant" => {
+            study_tools::variant_file(Path::new(file), name, Path::new(output))
+        }
         [command, file, output, options @ ..]
             if command == "verify-2d" || (command == "verify-2d-final" && options.is_empty()) =>
         {
@@ -192,7 +200,9 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
         }
         (Some("inspect"), [id]) => {
             let id = run_id(id)?;
-            json(&Application::local(root)?.inspect(&id)?)
+            let manifest = Application::local(root)?.inspect(&id)?;
+            study_tools::report_quality(&manifest);
+            json(&manifest)
         }
         (Some("compare"), [left, right]) => {
             let (left, right) = (run_id(left)?, run_id(right)?);
@@ -204,10 +214,22 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
                 })?;
             json(&report)
         }
-        (Some("list"), []) => json(&Application::local(root)?.list()?),
+        (Some("export"), [kind, id, output]) => {
+            study_tools::export_file(root, kind, id, Path::new(output))
+        }
+        (Some("list"), []) => {
+            let manifests = Application::local(root)?.list()?;
+            for manifest in &manifests {
+                study_tools::report_quality(manifest);
+            }
+            json(&manifests)
+        }
         (Some("events"), [id]) => {
             let id = run_id(id)?;
-            json(&Application::local(root)?.events(&id)?)
+            let app = Application::local(root)?;
+            let events = app.events(&id)?;
+            study_tools::report_quality(&app.inspect(&id)?);
+            json(&events)
         }
         (Some("cancel"), [id]) => {
             let id = run_id(id)?;
@@ -275,6 +297,7 @@ fn run_with(
             Err(error) => return Err(Failure::new(FAILURE, error)),
         }
     };
+    study_tools::report_quality(&manifest);
     json(&manifest)?;
     Ok(match manifest.state {
         RunState::Completed => 0,

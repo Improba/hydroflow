@@ -1,4 +1,5 @@
 //! Typed operation contracts for HTTP and MCP adapters.
+mod study_tools;
 
 use hydroflow_model::{
     contract::{Label, Timestamp},
@@ -11,16 +12,18 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 use crate::{
-    Application, Comparison, Error, LaunchPolicy, Result, RunEvent,
+    Application, Comparison, Error, LaunchPolicy, Result, RunEvent, StudyEstimate,
     campaign::{CampaignBundle, CampaignReport},
     decode_json,
     evidence::{DocumentInput, DocumentOutput, ModelsInput, ModelsOutput, document, models},
+    export::{ExportInput, ResultQuality, result_quality},
     model_label,
     terrain::{
         TerrainChunk, TerrainImport, TerrainUpload, UploadedTerrain, import_uploaded, upload_chunk,
     },
     validate_study,
 };
+use study_tools::{ExportReference, VariantInput, estimate, export, export_series, variant};
 
 macro_rules! operations {
     ($(
@@ -33,7 +36,7 @@ macro_rules! operations {
         }
 
         impl Operation {
-            pub const ALL: [Self; 16] = [$(Self::$variant),+];
+            pub const ALL: &'static [Self] = &[$(Self::$variant),+];
 
             pub const fn name(self) -> &'static str {
                 match self { $(Self::$variant => $name),+ }
@@ -82,6 +85,10 @@ macro_rules! operations {
 operations! {
     Validate "validate" "POST" "/api/v1/studies/validate" "Validate a study and return its resolved digest.",
     Study => ValidatedStudy, validate_study, validate;
+    Estimate "estimate" "POST" "/api/v1/studies/estimate" "Estimate cells, steps, runtime, memory and output size without running the study.",
+    Study => StudyEstimate, validate_study, estimate;
+    Variant "variant" "POST" "/api/v1/studies/variant" "Return a separately named copy of a study for editing.",
+    VariantInput => Study, decode_json, variant;
     Launch "launch" "POST" "/api/v1/runs" "Start a run and return its ID immediately.",
     Study => LaunchedRun, validate_study, launch;
     Resume "resume" "POST" "/api/v1/runs/{run_id}/resume" "Continue an interrupted hydraulic run from its verified checkpoint and return a new run ID.",
@@ -99,6 +106,12 @@ operations! {
     Compare "compare" "POST" "/api/v1/compare" "Compare common field quantities in two compatible runs of the same model.",
     CompareInput => ComparedRuns, decode_json, compare;
     Field "field" "GET" "/api/v1/runs/{run_id}/fields/{sha256}" "Read verified field artefact bytes by SHA-256 digest.",
+    FieldInput => BinaryField;
+    Export "export" "POST" "/api/v1/exports" "Prepare a verified CSV, fields ZIP or study ZIP download for a run.",
+    ExportInput => ExportReference, decode_json, export;
+    ExportSeries "export_series" "POST" "/api/v1/exports/series" "Prepare the verified CSV series download and return its reference.",
+    RunIdInput => ExportReference, decode_json, export_series;
+    DownloadExport "download_export" "GET" "/api/v1/runs/{run_id}/exports/{sha256}" "Download a verified run export by SHA-256 digest.",
     FieldInput => BinaryField;
     Models "models" "POST" "/api/v1/models" "List available models with their evidence document references.",
     ModelsInput => ModelsOutput, decode_json, models;
@@ -206,6 +219,7 @@ struct RunSummary {
     run_id: RunId,
     model: Model,
     state: RunState,
+    quality: ResultQuality,
     queued_at: Timestamp,
     resolved_study_sha256: Sha256,
 }
@@ -214,6 +228,7 @@ struct RunSummary {
 #[serde(deny_unknown_fields)]
 struct InspectedRun {
     label: &'static str,
+    quality: ResultQuality,
     manifest: RunManifest,
 }
 
@@ -223,6 +238,7 @@ struct RunProgress {
     label: &'static str,
     run_id: RunId,
     state: RunState,
+    quality: ResultQuality,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schemars(with = "u32")]
     step: Option<u32>,
@@ -305,6 +321,7 @@ fn summarize_runs(runs: &[RunManifest], input: ListInput) -> RunList {
             run_id: run.run_id.clone(),
             model: run.model,
             state: run.state,
+            quality: result_quality(run),
             queued_at: run.timestamps.queued_at.clone(),
             resolved_study_sha256: run.resolved_study_sha256.clone(),
         })
@@ -322,6 +339,7 @@ fn inspect(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<Insp
     let manifest = app.inspect(&input.run_id)?;
     Ok(InspectedRun {
         label: model_label(manifest.model),
+        quality: result_quality(&manifest),
         manifest,
     })
 }
@@ -341,6 +359,7 @@ fn monitor(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<RunP
     };
     Ok(RunProgress {
         label: model_label(manifest.model),
+        quality: result_quality(&manifest),
         run_id: manifest.run_id,
         state: manifest.state,
         step: latest.map(|event| event.step),

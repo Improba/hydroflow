@@ -1,4 +1,4 @@
-use crate::{ApiError, Service, streams};
+use crate::{ApiError, Service, exports, streams};
 use axum::{
     Json,
     body::Bytes,
@@ -26,6 +26,7 @@ pub fn route(op: Operation) -> MethodRouter<Service> {
     match op {
         Operation::Events => on(method(op), events),
         Operation::Field => on(method(op), field),
+        Operation::DownloadExport => on(method(op), exports::download),
         Operation::Inspect
         | Operation::Monitor
         | Operation::Cancel
