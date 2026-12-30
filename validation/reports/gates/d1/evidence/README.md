@@ -17,6 +17,7 @@ comparison is still missing. No physical setting or earlier threshold changed.
 | [Standard](standard.json) | All 29 ready cases passed. Two drafts were excluded |
 | [Extended](etendu.json) | 29 passed, five drafts excluded. [M01](steady.md) ended with an execution error and no score |
 | [Software](logiciel.md) | The same clean revision passed interface, replay and cleanup checks before the report update |
+| [Final interface replay](interfaces.md) | CLI, API and MCP returned the same reviewed 2,061,043-byte report at `a05e3f4` |
 | [Grid comparison](adaptive.md) | The depth estimator covered the observed errors with the proposed margin. A shared bias defeated it |
 | [Reyran cost](site.md) | A full valley variant on prepared terrain exceeded three minutes before adding the product workflow |
 
