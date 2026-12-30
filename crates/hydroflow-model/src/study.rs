@@ -73,7 +73,7 @@ pub struct Domain {
         skip_serializing_if = "Option::is_none"
     )]
     #[schemars(with = "ExclusionMask")]
-    pub exclusion_mask: Option<ExclusionMask>,
+    pub exclusion_mask: Option<Box<ExclusionMask>>,
     /// Named points in the study's projected coordinate system.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub probes: Vec<Probe>,

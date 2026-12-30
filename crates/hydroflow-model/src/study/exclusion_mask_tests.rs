@@ -22,7 +22,7 @@ fn point(x_from_west: f64, y_from_north: f64) -> StudyPoint {
 }
 
 fn register(domain: &mut Domain, excluded: Vec<bool>) {
-    domain.exclusion_mask = Some(ExclusionMask {
+    domain.exclusion_mask = Some(Box::new(ExclusionMask {
         registration: ExclusionMaskRegistration::Registered {
             projected_crs: domain.projected_crs,
             grid: domain.grid.clone(),
@@ -33,7 +33,7 @@ fn register(domain: &mut Domain, excluded: Vec<bool>) {
             source_sha256: None,
         },
         excluded,
-    });
+    }));
 }
 
 fn unverified(reason: ProbeApplicabilityReason) -> ProbeApplicability {
