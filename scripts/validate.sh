@@ -10,6 +10,7 @@ usage :
   scripts/validate.sh --list
   scripts/validate.sh <scientific profile> [--list | --case <id>]
   scripts/validate.sh logiciel [--list]
+  scripts/validate.sh usage --help
 
 Scientific profiles are smoke, rapide, standard, etendu and campagne.
 Local software verification requires Docker. See validation/reports/logiciel.md.
@@ -24,6 +25,11 @@ fail() {
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." > /dev/null && pwd -P)"
 cd -- "$root"
+
+if [[ "${1:-}" == usage ]]; then
+    shift
+    exec node validation/usage/runner/main.mjs "$@"
+fi
 
 source_digest() {
     python3 - <<'PYTHON'
