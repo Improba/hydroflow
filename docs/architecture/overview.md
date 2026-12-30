@@ -59,7 +59,14 @@ D1 provides the physical clock, edge reconstruction and ordered balance
 updates. The backend owns the resident grid, dispatch, failure checks
 and selective downloads. Run records can distinguish CPU and CUDA
 execution without changing the physical study. CPU workers refuse
-queued GPU work. Product target selection follows in D5-5.
+queued GPU work. The [optional companion](../guides/cuda.md) enables
+the `runner` feature and links the application observer into the separate
+binary. CLI and HTTP launches default to CPU. A CUDA request probes the
+installed companion before queueing. The worker checks its opened device
+and build again before stepping. Resume follows the parent target.
+Both paths keep the full observation history for maxima, warnings,
+interruption and checkpoint publication. This requires a host transfer
+at every accepted CUDA step even between saved frames.
 
 The pinned crates.io package `rayon-core` 1.13.0 uses `links` for a
 single scheduler version. Its reviewed build script emits only a rebuild

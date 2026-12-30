@@ -912,6 +912,16 @@ export interface components {
             start_time_utc: components["schemas"]["OutputTimestamp"];
         };
         OutputCount: number;
+        /** @description Actual CUDA compiler and driver settings. No machine-unique identifier is stored. */
+        OutputCudaBuild: {
+            architecture: components["schemas"]["OutputLabel"];
+            driver_api: components["schemas"]["OutputCount"];
+            fmad: boolean;
+            ftz: boolean;
+            nvrtc: components["schemas"]["OutputLabel"];
+            prec_div: boolean;
+            prec_sqrt: boolean;
+        };
         /** @enum {string} */
         OutputDocument: "sheet" | "limits" | "matrix" | "report";
         /** DocumentOutput */
@@ -986,6 +996,8 @@ export interface components {
             /** @constant */
             target: "cpu";
         } | {
+            /** @description Earlier standalone test manifests recorded the device only. */
+            build?: components["schemas"]["OutputCudaBuild"] | null;
             device: components["schemas"]["OutputLabel"];
             /** @constant */
             target: "cuda";
@@ -1943,7 +1955,10 @@ export interface operations {
     };
     launch: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Execution target. Specify at most one value. CUDA requires an available companion runner and device. */
+                target?: "cpu" | "cuda";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1963,7 +1978,7 @@ export interface operations {
                     "application/json": components["schemas"]["OutputLaunchedRun"];
                 };
             };
-            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            /** @description Invalid study or query, or the requested execution target is unavailable. */
             400: {
                 headers: {
                     [name: string]: unknown;

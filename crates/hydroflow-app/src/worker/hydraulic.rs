@@ -14,7 +14,7 @@ use hydroflow_model::{
 use hydroflow_store::{FieldFrame, RunArchive};
 
 use super::{
-    Output, StopRequests, checkpoint,
+    HydraulicBackend, Output, StopRequests, checkpoint,
     diagnostics::{History, MapScratch},
 };
 use crate::{Error, Result, RunEvent, write_json};
@@ -30,6 +30,7 @@ impl Output<'_> {
         root: &Path,
         study: &Study,
         stop: &StopRequests,
+        backend: Option<&mut dyn HydraulicBackend>,
     ) -> Result<RunState> {
         #[cfg(feature = "measure-output")]
         let preparation_started = Instant::now();
@@ -51,6 +52,7 @@ impl Output<'_> {
         } else {
             (None, History::new(&hydraulic), 0)
         };
+        let expected = self.manifest.engine.clone();
         let mut run = Integration {
             output: self,
             study,
@@ -75,23 +77,38 @@ impl Output<'_> {
         let mut timing = IntegrationTiming::new(preparation_started);
         #[cfg(feature = "measure-output")]
         let output_before = *run.output.output_time;
-        let outcome = integrate_threaded_with_workers(
-            &hydraulic,
-            restart.as_ref(),
-            Some(run.period_s),
-            study.threads() as usize,
-            |step, time, state, balance, workers| {
-                #[cfg(feature = "measure-output")]
-                let entered = timing.enter(step, workers);
-                let result = run.observe(step, time, state, balance, workers);
-                #[cfg(feature = "measure-output")]
-                timing.leave(entered);
-                result.map_err(|error| {
-                    observer_error = Some(error);
-                    "hydraulic observation failed".to_owned()
-                })
-            },
-        );
+        let period = Some(run.period_s);
+        let threads = study.threads() as usize;
+        let mut observe = |step, time, state: [&[f64]; 3], balance, workers: &Workers<'_>| {
+            #[cfg(feature = "measure-output")]
+            let entered = timing.enter(step, workers);
+            let result = run.observe(step, time, state, balance, workers);
+            #[cfg(feature = "measure-output")]
+            timing.leave(entered);
+            result.map_err(|error| {
+                observer_error = Some(error);
+                "hydraulic observation failed".to_owned()
+            })
+        };
+        let outcome = match backend {
+            Some(backend) => Workers::with(threads, |workers| {
+                backend.integrate(
+                    &hydraulic,
+                    restart.as_ref(),
+                    period,
+                    &expected,
+                    &mut |step, time, state, balance| observe(step, time, state, balance, workers),
+                )?;
+                Ok(workers.count())
+            }),
+            None => integrate_threaded_with_workers(
+                &hydraulic,
+                restart.as_ref(),
+                period,
+                threads,
+                observe,
+            ),
+        };
         #[cfg(feature = "measure-output")]
         let integration_ended = Instant::now();
         #[cfg(feature = "measure-output")]
@@ -115,8 +132,14 @@ impl Output<'_> {
         }
         match outcome {
             Err(message) => return run.failure(&message),
-            Ok(count) if count != study.threads() as usize => {
+            Ok(count) if count != threads => {
                 return run.failure("the worker pool differs from the requested thread count");
+            }
+            Ok(_)
+                if run.terminal == RunState::Completed
+                    && run.accepted_time != Some(f64::from(study.step_count())) =>
+            {
+                return run.failure("the hydraulic backend stopped before the requested time");
             }
             Ok(_) => {
                 #[cfg(feature = "measure-output")]

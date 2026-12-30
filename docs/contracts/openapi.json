@@ -2030,6 +2030,43 @@
         "minimum": 1,
         "type": "integer"
       },
+      "OutputCudaBuild": {
+        "additionalProperties": false,
+        "description": "Actual CUDA compiler and driver settings. No machine-unique identifier is stored.",
+        "properties": {
+          "architecture": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "driver_api": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "fmad": {
+            "type": "boolean"
+          },
+          "ftz": {
+            "type": "boolean"
+          },
+          "nvrtc": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "prec_div": {
+            "type": "boolean"
+          },
+          "prec_sqrt": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "driver_api",
+          "nvrtc",
+          "architecture",
+          "fmad",
+          "ftz",
+          "prec_div",
+          "prec_sqrt"
+        ],
+        "type": "object"
+      },
       "OutputDocument": {
         "enum": [
           "sheet",
@@ -2306,6 +2343,17 @@
           {
             "additionalProperties": false,
             "properties": {
+              "build": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/OutputCudaBuild"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Earlier standalone test manifests recorded the device only."
+              },
               "device": {
                 "$ref": "#/components/schemas/OutputLabel"
               },
@@ -4453,6 +4501,22 @@
     "/api/v1/runs": {
       "post": {
         "operationId": "launch",
+        "parameters": [
+          {
+            "description": "Execution target. Specify at most one value. CUDA requires an available companion runner and device.",
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "default": "cpu",
+              "enum": [
+                "cpu",
+                "cuda"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -4475,7 +4539,7 @@
             "description": "Start a run and return its ID immediately."
           },
           "400": {
-            "description": "Invalid input. Correct the indicated field or JSON syntax."
+            "description": "Invalid study or query, or the requested execution target is unavailable."
           },
           "403": {
             "description": "The host or origin is disallowed."

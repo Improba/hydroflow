@@ -8,7 +8,7 @@
 | Engineer | [Main workflow](PRODUCT.md#13-main-workflow) and [user profiles](design/personas.md) |
 | First installation | [Three commands](../README.md#try-it) and [reader trials](../validation/reports/gates/d0/usage/README.md) |
 | Software verification | [Replay instructions](testing.md#software-verification) and [CLI/API evidence](../validation/reports/gates/d0/logiciel.md) |
-| Command line user | [Run and compare the lake example](guides/cli.md) and [run campaigns](guides/campaigns.md) |
+| Command line user | [Run and compare the lake example](guides/cli.md), [run campaigns](guides/campaigns.md) or [select CUDA](guides/cuda.md) |
 | Designer | [Principles](design/principles.md), [workflows](design/journeys.md) and [mockups](design/mockups/README.md) |
 | Scientist | [Verification](testing.md), [product principles](PRODUCT.md#2-product-principles) and [model limits](science/limits.md) |
 | Browser user | [Open the Studio](guides/run-list.md), [compare two local studies](guides/examples/local-studies.md) and [run the local service](contracts/studio.md) |

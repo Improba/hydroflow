@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CUDA = ROOT / "accelerators/cuda"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 # Review both files together with all-feature cargo metadata before changing these pins.
-MANIFEST = "d2e3e573ceee48618f8cc9024726ced9ac1042239a1a895c3d75064caf34ae38"
-LOCK = "cc8830e1eacd871d1f28aa6fe046de98fecfbce83b207e978ce46d6a5cafeb2e"
+MANIFEST = "cce2ad1d1b271230207cf7ee07d466c58923f373b390cee164a78ec44b6c0c4d"
+LOCK = "0f4bf6df07fc19d283a4bd6aae9b32f7941e01ede3b873cc8b442ff985ce2254"
 # Only these releases fall outside the root licence traversal.
 EXTRA = {
     ("bytemuck", "1.25.2", "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"): "MIT",
@@ -30,7 +30,8 @@ def check(manifest, lock, workspace, allowed):
     packages = tomllib.loads(lock.decode())["package"]
     for package in packages:
         if "source" not in package and package["name"] in {
-            "hydroflow-model", "hydroflow-engine", "hydroflow-gpu"
+            "hydroflow-model", "hydroflow-engine", "hydroflow-gpu",
+            "hydroflow-app", "hydroflow-geo", "hydroflow-store"
         }:
             continue
         if package.get("source") != REGISTRY:

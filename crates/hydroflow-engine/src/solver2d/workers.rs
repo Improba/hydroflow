@@ -84,6 +84,16 @@ pub fn integrate_threaded_with_workers(
 pub struct Workers<'a>(Option<&'a ThreadPool>);
 
 impl Workers<'_> {
+    /// Runs a callback on its caller with a private pool for block operations.
+    /// A single worker uses the caller directly.
+    pub fn with<T>(
+        threads: usize,
+        run: impl FnOnce(&Workers<'_>) -> Result<T, String>,
+    ) -> Result<T, String> {
+        let (pool, _) = create(threads)?;
+        run(&Workers(pool.as_ref()))
+    }
+
     /// The number of workers, including the serial case.
     pub fn count(&self) -> usize {
         self.0.map_or(1, ThreadPool::current_num_threads)

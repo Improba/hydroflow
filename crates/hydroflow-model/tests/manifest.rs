@@ -378,3 +378,27 @@ fn optional_hydraulic_summary_and_parent_are_validated_and_compared_on_replay() 
     value["resumed_from"] = value["run_id"].clone();
     assert!(decode(value).validate().is_err());
 }
+
+#[test]
+fn cuda_build_settings_matter_for_replay_and_precision() {
+    let mut value = document();
+    value["model"] = json!("swe_2d");
+    value["engine"]["precision"] = json!("f64");
+    value["engine"]["execution"] = json!({
+        "target": "cuda", "device": "Example GPU",
+        "build": {"driver_api": 13000, "nvrtc":"12.8", "architecture":"compute_89",
+                  "fmad":false, "ftz":false, "prec_div":true, "prec_sqrt":true}
+    });
+    let qualified = decode(value.clone());
+    qualified.validate().unwrap();
+    for key in ["fmad", "ftz", "prec_div", "prec_sqrt"] {
+        let mut wrong = value.clone();
+        let flag = &mut wrong["engine"]["execution"]["build"][key];
+        *flag = json!(!flag.as_bool().unwrap());
+        assert!(decode(wrong).validate().is_err());
+    }
+    value["engine"]["execution"]["build"]["driver_api"] = json!(13001);
+    assert!(!qualified.matches_replay(&decode(value.clone())));
+    value["engine"]["execution"]["build"] = Value::Null;
+    assert!(serde_json::from_value::<RunManifest>(value).is_err());
+}

@@ -76,12 +76,34 @@ pub enum FloatPrecision {
     F64,
 }
 
+/// Actual CUDA compiler and driver settings. No machine-unique identifier is stored.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CudaBuild {
+    pub driver_api: Count,
+    pub nvrtc: Label,
+    pub architecture: Label,
+    pub fmad: bool,
+    pub ftz: bool,
+    pub prec_div: bool,
+    pub prec_sqrt: bool,
+}
+
 /// Backend and, for CUDA, the device that executed the run.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "target", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ExecutionTarget {
     Cpu {},
-    Cuda { device: Label },
+    Cuda {
+        device: Label,
+        /// Earlier standalone test manifests recorded the device only.
+        #[serde(
+            default,
+            deserialize_with = "present",
+            skip_serializing_if = "Option::is_none"
+        )]
+        build: Option<CudaBuild>,
+    },
 }
 
 impl Default for ExecutionTarget {
@@ -113,7 +135,10 @@ impl EngineProvenance {
     /// Records binary64 CUDA execution on the selected device.
     pub fn with_cuda(mut self, device: Label) -> Self {
         self.precision = FloatPrecision::F64;
-        self.execution = ExecutionTarget::Cuda { device };
+        self.execution = ExecutionTarget::Cuda {
+            device,
+            build: None,
+        };
         self
     }
 }
@@ -226,6 +251,13 @@ impl RunManifest {
     /// Checks the lifecycle, engine provenance, portable file inventory and resources.
     pub fn validate(&self) -> Result<(), ContractError> {
         self.validate_lifecycle()?;
+        if let ExecutionTarget::Cuda {
+            build: Some(build), ..
+        } = &self.engine.execution
+            && (build.fmad || build.ftz || !build.prec_div || !build.prec_sqrt)
+        {
+            return Err(ContractError::new("unsupported CUDA arithmetic settings"));
+        }
         if matches!(self.engine.execution, ExecutionTarget::Cuda { .. })
             && (self.model != Model::Swe2d || self.engine.precision != FloatPrecision::F64)
         {

@@ -1,17 +1,17 @@
 use std::{
     fs::{self, File},
     path::Path,
-    process::{Child, Command, ExitStatus, Stdio},
+    process::{Child, ExitStatus, Stdio},
     sync::atomic::{AtomicU64, Ordering},
     thread::{self, JoinHandle},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 use hydroflow_model::{
-    contract::{Count, Index, Label, SafeUint, Version1},
+    contract::{Index, Label, SafeUint, Version1},
     manifest::{
-        EngineProvenance, ExecutionTarget, ExitCode, FloatPrecision, GitCommit, RunId, RunManifest,
-        RunResources, RunState, RunTimestamps, Sha256,
+        EngineProvenance, ExecutionTarget, ExitCode, RunId, RunManifest, RunResources, RunState,
+        RunTimestamps, Sha256,
     },
     study::Study,
 };
@@ -21,6 +21,11 @@ use rustix::process::{Pid, Signal, kill_process};
 use std::os::unix::process::CommandExt;
 
 use crate::{Application, Error, Result, now, write_json};
+
+mod runner;
+
+use runner::Runner;
+pub use runner::{Target, runner_identity};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LaunchPolicy {
@@ -33,7 +38,12 @@ type Enqueued = (RunId, Sha256, Option<JoinHandle<()>>);
 
 impl Application {
     pub fn launch(&self, study: &Study, policy: LaunchPolicy) -> Result<RunId> {
-        self.launch_with_digest(study, policy, None)
+        self.launch_on(study, policy, Target::Cpu)
+    }
+
+    /// Request a specific local execution target.
+    pub fn launch_on(&self, study: &Study, policy: LaunchPolicy, target: Target) -> Result<RunId> {
+        self.launch_with_digest(study, policy, target, None)
             .map(|(id, _)| id)
     }
 
@@ -41,21 +51,30 @@ impl Application {
         &self,
         study: &Study,
         policy: LaunchPolicy,
+        target: Target,
         expected: Option<&Sha256>,
     ) -> Result<(RunId, Sha256)> {
-        self.enqueue(study, policy, None, None, expected)
+        self.enqueue(study, policy, target, None, None, expected)
             .map(|(id, digest, _)| (id, digest))
     }
 
     /// Launch a fresh study under an ID assigned by a verified batch.
     pub fn launch_fresh_with_id(&self, study: &Study, id: &RunId) -> Result<RunId> {
-        self.enqueue(study, LaunchPolicy::Fresh, None, Some(id), None)
-            .map(|(id, _, _)| id)
+        self.enqueue(
+            study,
+            LaunchPolicy::Fresh,
+            Target::Cpu,
+            None,
+            Some(id),
+            None,
+        )
+        .map(|(id, _, _)| id)
     }
 
     /// Keep a supervisor handle so a campaign only releases a slot after reaping.
     pub(crate) fn launch_supervised(&self, study: &Study) -> Result<(RunId, JoinHandle<()>)> {
-        let (id, _, supervisor) = self.enqueue(study, LaunchPolicy::Fresh, None, None, None)?;
+        let (id, _, supervisor) =
+            self.enqueue(study, LaunchPolicy::Fresh, Target::Cpu, None, None, None)?;
         Ok((
             id,
             supervisor.expect("a fresh launch always has a supervisor"),
@@ -73,6 +92,7 @@ impl Application {
         self.enqueue(
             parent.study(),
             LaunchPolicy::Fresh,
+            Target::from(&parent.manifest().engine.execution),
             Some(&parent),
             None,
             None,
@@ -84,6 +104,7 @@ impl Application {
         &self,
         study: &Study,
         policy: LaunchPolicy,
+        target: Target,
         parent: Option<&RunArchive>,
         assigned_id: Option<&RunId>,
         expected_digest: Option<&Sha256>,
@@ -94,7 +115,8 @@ impl Application {
                 "Study changed after validation. Validate again before launching.".into(),
             ));
         }
-        let mut manifest = queued(hash, study)?;
+        let (runner, engine) = Runner::select(&self.worker, study, target)?;
+        let mut manifest = queued(hash, study, engine)?;
         if let Some(id) = assigned_id {
             manifest.run_id = id.clone();
         }
@@ -159,7 +181,7 @@ impl Application {
             .spawn(move || {
                 let _lease = lease;
                 let live = app.live(&run_id);
-                match app.supervise(&run_id) {
+                match app.supervise(&run_id, &runner) {
                     Ok(()) => {
                         let _ = fs::remove_dir_all(live);
                     }
@@ -227,7 +249,7 @@ impl Application {
         Ok(())
     }
 
-    fn supervise(&self, id: &RunId) -> Result<()> {
+    fn supervise(&self, id: &RunId, runner: &Runner) -> Result<()> {
         let live = self.live(id);
         let stderr = if cfg!(feature = "measure-output")
             && std::env::var_os("HYDROFLOW_MEASURE_OUTPUT").is_some_and(|value| value == "1")
@@ -236,12 +258,10 @@ impl Application {
         } else {
             Stdio::null()
         };
-        let mut command = Command::new(&self.worker);
+        let mut command = runner.command();
         command
             .arg(&self.root)
             .arg(id.as_str())
-            .env_clear()
-            .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(stderr);
         // The supervisor forwards terminal stops once the worker has installed handlers.
@@ -288,7 +308,14 @@ impl Application {
         record.timestamps.finished_at =
             Some(now().max(started.unwrap_or(&record.timestamps.queued_at).clone()));
         let message = if status.is_none() && started.is_none() {
-            "Worker could not start. Check the hydroflow-runner path and permissions."
+            match record.engine.execution {
+                ExecutionTarget::Cpu {} => {
+                    "Worker could not start. Check the hydroflow-runner path and permissions."
+                }
+                ExecutionTarget::Cuda { .. } => {
+                    "Worker could not start. Check the hydroflow-cuda-runner path and permissions."
+                }
+            }
         } else {
             "Worker exited before publication. Check available disk space and the worker installation."
         };
@@ -351,34 +378,11 @@ pub(crate) fn allocate_id(prefix: &str) -> Result<RunId> {
     ))?)
 }
 
-pub(crate) fn engine(study: &Study) -> Result<EngineProvenance> {
-    let cpu = fs::read_to_string("/proc/cpuinfo")
-        .ok()
-        .and_then(|text| {
-            text.lines()
-                .filter_map(|line| line.split_once(':'))
-                .find(|(key, _)| key.trim() == "model name")
-                .map(|(_, value)| value.trim().to_owned())
-        })
-        .unwrap_or_default();
-    let machine = format!(
-        "{} {} {}",
-        std::env::consts::OS,
-        std::env::consts::ARCH,
-        cpu
-    );
-    Ok(EngineProvenance {
-        version: Label::new(env!("CARGO_PKG_VERSION"))?,
-        commit: GitCommit::new(env!("HYDROFLOW_COMMIT"))?,
-        toolchain: Label::new(env!("HYDROFLOW_COMPILER"))?,
-        machine: Label::new(machine.trim())?,
-        threads: Count::new(study.threads())?,
-        precision: FloatPrecision::F64,
-        execution: ExecutionTarget::default(),
-    })
-}
-
-fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
+fn queued(
+    resolved_study_sha256: Sha256,
+    study: &Study,
+    engine: EngineProvenance,
+) -> Result<RunManifest> {
     let run_id = allocate_id("run")?;
     let record = RunManifest {
         model: study.model,
@@ -393,7 +397,7 @@ fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
         resolved_study_sha256,
         terrain_metadata: study.domain.terrain_metadata.clone(),
         inputs: vec![],
-        engine: engine(study)?,
+        engine,
         resources: RunResources {
             cpu_threads: Index::new(0)?,
             field_bytes: SafeUint::new(0)?,
@@ -409,89 +413,4 @@ fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use std::path::PathBuf;
-
-    struct Scratch(PathBuf);
-    impl Drop for Scratch {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.0);
-        }
-    }
-
-    fn fixture() -> (Scratch, Application, RunManifest, File) {
-        let study: Study =
-            serde_json::from_str(include_str!("../../hydroflow-model/examples/dummy.json"))
-                .unwrap();
-        let record = queued(resolved_study_sha256(&study).unwrap(), &study).unwrap();
-        let path = std::env::temp_dir().join(format!("hydroflow-{}", record.run_id.as_str()));
-        fs::create_dir(&path).unwrap();
-        let scratch = Scratch(path);
-        let app = Application::new(&scratch.0, Path::new("unused")).unwrap();
-        let live = app.live(&record.run_id);
-        fs::create_dir(&live).unwrap();
-        let lock = File::create_new(live.join("lease")).unwrap();
-        lock.lock_shared().unwrap();
-        File::create_new(live.join("events.jsonl")).unwrap();
-        write_json(&live.join("study.json"), &study).unwrap();
-        write_json(&live.join("manifest.json"), &record).unwrap();
-        (scratch, app, record, lock)
-    }
-
-    #[test]
-    fn cancellation_before_start_uses_no_threads() {
-        let (_scratch, app, record, _lock) = fixture();
-        app.cancel(&record.run_id).unwrap();
-        crate::execute(app.root(), &record.run_id).unwrap();
-        let archive = app.archive(&record.run_id).unwrap();
-        assert_eq!(archive.manifest().state, RunState::Cancelled);
-        assert!(archive.manifest().timestamps.started_at.is_none());
-        assert_eq!(archive.manifest().resources.cpu_threads.get(), 0);
-    }
-
-    #[test]
-    fn only_recover_when_both_host_and_worker_have_gone() {
-        let (_scratch, app, mut record, lock) = fixture();
-        let id = &record.run_id;
-        let live = app.live(id);
-        let worker = File::open(live.join("lease")).unwrap();
-        worker.lock_shared().unwrap();
-        record.state = RunState::Running;
-        record.timestamps.started_at = Some(now());
-        record.resources.cpu_threads = Index::new(1).unwrap();
-        write_json(&live.join("manifest.json"), &record).unwrap();
-        fs::write(
-            live.join("events.jsonl"),
-            b"{\"step\":1,\"total_steps\":4,\"elapsed_s\":1}\n{\"step\":2",
-        )
-        .unwrap();
-        drop(lock);
-        assert_eq!(app.inspect(id).unwrap().state, RunState::Running);
-        assert_eq!(app.events(id).unwrap().len(), 1);
-        drop(worker);
-        let recovered = app.wait(id, Duration::from_secs(2)).unwrap();
-        assert_eq!(recovered.state, RunState::Interrupted);
-        assert_eq!(app.inspect(id).unwrap(), recovered);
-        let events = app.events(id).unwrap();
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].step, 1);
-        assert!(!live.exists());
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn nonzero_exit_after_start_is_failed() {
-        use std::os::unix::process::ExitStatusExt;
-        let (_scratch, app, mut record, _lock) = fixture();
-        record.state = RunState::Running;
-        record.timestamps.started_at = Some(now());
-        record.resources.cpu_threads = Index::new(1).unwrap();
-        write_json(&app.live(&record.run_id).join("manifest.json"), &record).unwrap();
-        app.publish_failure(&record.run_id, Some(ExitStatus::from_raw(7 << 8)))
-            .unwrap();
-        let failed = app.inspect(&record.run_id).unwrap();
-        assert_eq!(failed.state, RunState::Failed);
-        assert_eq!(failed.exit_code, Some(ExitCode(7)));
-    }
-}
+mod tests;
