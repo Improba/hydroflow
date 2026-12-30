@@ -197,7 +197,10 @@ changes, validate the inputs and launch it. The original remains available.
 5. Check the warnings beside each reading. All-grid statistics include
    excluded cells. They cannot establish that a local difference is usable.
    Resolve missing or uncertain masks before drawing a conclusion at a probe.
-   On narrow screens, scroll the statistics table to read all columns.
+   On narrow screens, scroll the **Numerical summary** horizontally to
+   bring each column into view. Its quantity and unit stay on the left.
+   With a keyboard, tab to the table and use the left and right arrows.
+   Read the entire number, including any sign and exponent.
 
 ## Export a run
 

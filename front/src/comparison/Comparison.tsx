@@ -106,7 +106,7 @@ function ComparisonSummary({ summary, blocked, loading, unverified, retry }: {
           <thead><tr><th scope="col">Quantity</th><th scope="col">Paired samples</th><th scope="col">Maximum absolute difference</th>
             <th scope="col">Mean absolute difference</th><th scope="col">Mean B − A</th></tr></thead>
           <tbody>{summary.variables.map(variable => <tr key={variable.name} data-field={variable.name}>
-            <th scope="row">{fieldLabels[variable.name]} ({variable.unit})</th><td>{variable.sample_count}</td>
+            <th scope="row"><span>{fieldLabels[variable.name]} ({variable.unit})</span></th><td>{variable.sample_count}</td>
             <td>{variable.max_absolute_difference}</td><td>{variable.mean_absolute_difference}</td><td>{variable.signed_bias}</td>
           </tr>)}</tbody>
         </table>

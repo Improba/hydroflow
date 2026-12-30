@@ -7,6 +7,7 @@ import {
 } from './compare-fixtures.mjs'
 import { inspectComparisonPeak } from './example-readings.mjs'
 import { checkExports } from './compare-exports.mjs'
+import { checkSummaryLayouts } from './compare-layout.mjs'
 import { checkAdditionalStates } from './compare-states.mjs'
 import { checkSharedFrames, clickMapCell, mapPane, probePanel, probePicker, timeline } from './compare-maps.mjs'
 import { sha } from './read-export.mjs'
@@ -398,9 +399,12 @@ export async function replayComparison(env) {
 
     // Release B's run so it can be selected as A.
     await page.getByLabel('Run B', { exact: true }).selectOption('')
-    assert.equal((await openComparison(page, right, left)).status(), 200)
+    const reversed = await openComparison(page, right, left)
+    assert.equal(reversed.status(), 200)
     const { probe, peaks } = proof.peakDifference
     proof.peakDifference.reversed = await checkSignedPeakDifference(page, probe, [right, left], [peaks[1], peaks[0]])
+    const reversedSummary = await checkAggregate(env, page, reversed, right, left)
+    proof.summaryLayouts = await checkSummaryLayouts(page, reversedSummary.cli)
     // Release the original A run before the existing checks select it as A again.
     await page.getByLabel('Run B', { exact: true }).selectOption('')
     proof.refusals = await checkRefusals(env, page, left, fixtures, capture)
