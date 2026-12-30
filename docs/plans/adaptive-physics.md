@@ -169,6 +169,12 @@ diagnostic is retrospective and cannot qualify a new solver or start U5.
    Obtain independent review and record the next falsifiable question.
    Retain raw U4 evidence outside Git and remove disposable replay files.
 
+[Q12-D results](../science/uniform-packet.md#reconstruction-of-the-failed-return)
+reproduce the uniform histories. The four-interval column alone can
+exceed the return error limit. Both polynomial alternatives reduce
+that error but give an incorrect sign on a short-wave check for at least
+one quantity. No change to U4, U5 or the D5 decision follows.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an

@@ -1,0 +1,1416 @@
+{
+  "band": {
+    "exact": {
+      "carrier": {
+        "bed_gain_error": 0.00020386986166137655,
+        "bed_slope_error": 0.0001600429137148529,
+        "horizontal_rad": 0.059653010627684466,
+        "midpoint_rad": 0.027793094346051817,
+        "total_rad": 0.08744610497373628,
+        "vertical_rad": 0.0
+      },
+      "max_absolute": {
+        "bed_gain_error": 0.0003637227114902386,
+        "bed_slope_error": 0.0004670188452566837,
+        "horizontal_rad": 0.1375100269093963,
+        "midpoint_rad": 0.055511223001765586,
+        "total_rad": 0.19302124991116187,
+        "vertical_rad": 4.973799150320701e-14
+      },
+      "vertical_fraction_range": [
+        -9.116758188900234e-13,
+        1.2242045050739517e-12
+      ]
+    },
+    "odd-1": {
+      "carrier": {
+        "bed_gain_error": -0.06483475417002327,
+        "bed_slope_error": 0.2870953694590659,
+        "horizontal_rad": 0.059653010627684466,
+        "midpoint_rad": 0.025722546665768675,
+        "total_rad": 6.654767514554017,
+        "vertical_rad": 6.569391957260564
+      },
+      "max_absolute": {
+        "bed_gain_error": 0.14002500512682214,
+        "bed_slope_error": 0.49503594614372315,
+        "horizontal_rad": 0.1375100269093963,
+        "midpoint_rad": 0.044921126168219416,
+        "total_rad": 22.30819481874643,
+        "vertical_rad": 22.125763665668813
+      },
+      "vertical_fraction_range": [
+        0.963415579783782,
+        0.9918222359738265
+      ]
+    },
+    "odd-3": {
+      "carrier": {
+        "bed_gain_error": 0.001050654750093305,
+        "bed_slope_error": -0.012294505833685188,
+        "horizontal_rad": 0.059653010627684466,
+        "midpoint_rad": 0.027789402852356204,
+        "total_rad": 0.09885941812947152,
+        "vertical_rad": 0.01141700464943085
+      },
+      "max_absolute": {
+        "bed_gain_error": 0.004879846520453174,
+        "bed_slope_error": 0.04272094558329348,
+        "horizontal_rad": 0.1375100269093963,
+        "midpoint_rad": 0.05543448062595502,
+        "total_rad": 0.34267825385934003,
+        "vertical_rad": 0.14973374632398873
+      },
+      "vertical_fraction_range": [
+        0.004212278967551279,
+        0.4369514103613073
+      ]
+    },
+    "odd-5": {
+      "carrier": {
+        "bed_gain_error": 0.00019640936063092251,
+        "bed_slope_error": 0.0003883559553381488,
+        "horizontal_rad": 0.059653010627684466,
+        "midpoint_rad": 0.02779309321426382,
+        "total_rad": 0.08744960397125823,
+        "vertical_rad": 3.500129309941258e-06
+      },
+      "max_absolute": {
+        "bed_gain_error": 0.0002804677680598999,
+        "bed_slope_error": 0.002163583509526501,
+        "horizontal_rad": 0.1375100269093963,
+        "midpoint_rad": 0.055511122931314105,
+        "total_rad": 0.19321630966238246,
+        "vertical_rad": 0.00019515982167206403
+      },
+      "vertical_fraction_range": [
+        1.1104512991685707e-07,
+        0.0010100587368275357
+      ]
+    },
+    "p1-2": {
+      "carrier": {
+        "bed_gain_error": -0.013511405152833056,
+        "bed_slope_error": 0.05764619442525998,
+        "horizontal_rad": 0.059653010627684466,
+        "midpoint_rad": 0.027180287974353234,
+        "total_rad": 1.9961285668619908,
+        "vertical_rad": 1.909295268259953
+      },
+      "max_absolute": {
+        "bed_gain_error": 0.02496561091768057,
+        "bed_slope_error": 0.07560752565533135,
+        "horizontal_rad": 0.1375100269093963,
+        "midpoint_rad": 0.05223320628941508,
+        "total_rad": 6.712700757900116,
+        "vertical_rad": 6.5229575247013045
+      },
+      "vertical_fraction_range": [
+        0.8850684761692763,
+        0.9717336970554654
+      ]
+    },
+    "p1-4": {
+      "carrier": {
+        "bed_gain_error": -0.0030963438869932025,
+        "bed_slope_error": 0.013895005812639805,
+        "horizontal_rad": 0.059653010627684466,
+        "midpoint_rad": 0.027633261187403946,
+        "total_rad": 0.5825447642574488,
+        "vertical_rad": 0.4952584924423604
+      },
+      "max_absolute": {
+        "bed_gain_error": 0.005570866079986914,
+        "bed_slope_error": 0.0179172538259621,
+        "horizontal_rad": 0.1375100269093963,
+        "midpoint_rad": 0.05463754177931435,
+        "total_rad": 1.9050359767780876,
+        "vertical_rad": 1.712888408089377
+      },
+      "vertical_fraction_range": [
+        0.6659896950706069,
+        0.8991370393887876
+      ]
+    },
+    "p1-8": {
+      "carrier": {
+        "bed_gain_error": -0.0006135071918716983,
+        "bed_slope_error": 0.003556755649797405,
+        "horizontal_rad": 0.059653010627684466,
+        "midpoint_rad": 0.027752708652009517,
+        "total_rad": 0.21236508445120705,
+        "vertical_rad": 0.12495936517151307
+      },
+      "max_absolute": {
+        "bed_gain_error": 0.0010968389701961345,
+        "bed_slope_error": 0.004756638958489878,
+        "horizontal_rad": 0.1375100269093963,
+        "midpoint_rad": 0.055289121910661265,
+        "total_rad": 0.626524587476041,
+        "vertical_rad": 0.43372543865598345
+      },
+      "vertical_fraction_range": [
+        0.33455727899127224,
+        0.6922720150588976
+      ]
+    }
+  },
+  "max_absolute_difference_from_u4_relative_l2": {
+    "O": 2.0883295093199195e-13,
+    "W": 3.33510996597397e-13
+  },
+  "raw_digests_checked": 12,
+  "reference_sha256": "901591a1ff5543f0f9898f078ddd5be94ad32b104d885639b4219a588cbe40b4",
+  "relative_l2": {
+    "O": {
+      "exact": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.002295188818020799,
+            "pressure": 0.0021269189574634846
+          },
+          "transmitted": {
+            "directional_eta": 0.010590706359828998,
+            "pressure": 0.00981011854343648
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.007308789522263768,
+            "pressure": 0.00675952102665368
+          },
+          "transmitted": {
+            "directional_eta": 0.03373272206003363,
+            "pressure": 0.03111419518280617
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.005013247606782544,
+            "pressure": 0.004693338459012137
+          },
+          "transmitted": {
+            "directional_eta": 0.023141457444752916,
+            "pressure": 0.021320123510431256
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.007308789522263768,
+            "pressure": 0.006789343495854501
+          },
+          "transmitted": {
+            "directional_eta": 0.03373272206003363,
+            "pressure": 0.031129164542989845
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 1.820913685604884e-15,
+            "pressure": 1.8449858496764605e-15
+          },
+          "transmitted": {
+            "directional_eta": 5.951830531440456e-15,
+            "pressure": 6.675367252124585e-15
+          }
+        }
+      },
+      "odd-1": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.6629984369919864,
+            "pressure": 0.5544347987650581
+          },
+          "transmitted": {
+            "directional_eta": 1.70766074250416,
+            "pressure": 1.5531130440804988
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.6673866257507021,
+            "pressure": 0.6019602838838496
+          },
+          "transmitted": {
+            "directional_eta": 1.7093939194082122,
+            "pressure": 1.6923003409255546
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.6651977529324425,
+            "pressure": 0.5563890856678144
+          },
+          "transmitted": {
+            "directional_eta": 1.708549346144568,
+            "pressure": 1.5557999674898495
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.6673866257507021,
+            "pressure": 0.5582133265342984
+          },
+          "transmitted": {
+            "directional_eta": 1.7093939194082122,
+            "pressure": 1.5575959334036262
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 0.6608069129018709,
+            "pressure": 0.5526113246615558
+          },
+          "transmitted": {
+            "directional_eta": 1.706751805955387,
+            "pressure": 1.5512596063452195
+          }
+        }
+      },
+      "odd-3": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.0037803099176805044,
+            "pressure": 0.003982513497181705
+          },
+          "transmitted": {
+            "directional_eta": 0.01748447925183718,
+            "pressure": 0.01560129235930677
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.008759900383407272,
+            "pressure": 0.007944042244183103
+          },
+          "transmitted": {
+            "directional_eta": 0.04050346170987332,
+            "pressure": 0.03662783376009782
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.0064797095089144646,
+            "pressure": 0.006510476037677899
+          },
+          "transmitted": {
+            "directional_eta": 0.02996629835588457,
+            "pressure": 0.02706714397085349
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.008759900383407272,
+            "pressure": 0.008361308477019833
+          },
+          "transmitted": {
+            "directional_eta": 0.04050346170987332,
+            "pressure": 0.03678882410427064
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 0.0016048086331733418,
+            "pressure": 0.002820270840663943
+          },
+          "transmitted": {
+            "directional_eta": 0.007314708736198259,
+            "pressure": 0.0065056080134084475
+          }
+        }
+      },
+      "odd-5": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.0022958327305614866,
+            "pressure": 0.002132782613518632
+          },
+          "transmitted": {
+            "directional_eta": 0.010593897742903124,
+            "pressure": 0.009813434516243778
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.007309445850624384,
+            "pressure": 0.00676001168100461
+          },
+          "transmitted": {
+            "directional_eta": 0.033735954052161295,
+            "pressure": 0.031116600408835564
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.005013908536841463,
+            "pressure": 0.0046941518987945255
+          },
+          "transmitted": {
+            "directional_eta": 0.0231447059669893,
+            "pressure": 0.02132219987217325
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.007309445850624384,
+            "pressure": 0.006791647637729562
+          },
+          "transmitted": {
+            "directional_eta": 0.033735954052161295,
+            "pressure": 0.031131415645884702
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 9.364177989279475e-07,
+            "pressure": 2.6668965090618345e-05
+          },
+          "transmitted": {
+            "directional_eta": 4.209891153393268e-06,
+            "pressure": 2.6775332158797876e-05
+          }
+        }
+      },
+      "p1-2": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.18480862656453115,
+            "pressure": 0.16420254173879467
+          },
+          "transmitted": {
+            "directional_eta": 0.8051198379786354,
+            "pressure": 0.7115553928852947
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.189769070437227,
+            "pressure": 0.16968778048831376
+          },
+          "transmitted": {
+            "directional_eta": 0.8249310390541802,
+            "pressure": 0.7448555636532128
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.1874594784764579,
+            "pressure": 0.16652405663126696
+          },
+          "transmitted": {
+            "directional_eta": 0.8156869105402353,
+            "pressure": 0.7217371678166603
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.189769070437227,
+            "pressure": 0.16861771710293666
+          },
+          "transmitted": {
+            "directional_eta": 0.8249310390541802,
+            "pressure": 0.730390268780706
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 0.18250018950261312,
+            "pressure": 0.16211343782028603
+          },
+          "transmitted": {
+            "directional_eta": 0.795814575869189,
+            "pressure": 0.7028616082327187
+          }
+        }
+      },
+      "p1-4": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.04851924030503055,
+            "pressure": 0.043640717061799346
+          },
+          "transmitted": {
+            "directional_eta": 0.22226536318576054,
+            "pressure": 0.19772349339899864
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.053505710339963396,
+            "pressure": 0.04796073480869135
+          },
+          "transmitted": {
+            "directional_eta": 0.24505776274164368,
+            "pressure": 0.21966040208508344
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.051218810245861716,
+            "pressure": 0.04600148108802533
+          },
+          "transmitted": {
+            "directional_eta": 0.23460187386021167,
+            "pressure": 0.2090769130262453
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.053505710339963396,
+            "pressure": 0.04810847748576315
+          },
+          "transmitted": {
+            "directional_eta": 0.24505776274164368,
+            "pressure": 0.21874279026151755
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 0.04623749173532805,
+            "pressure": 0.041545345325977645
+          },
+          "transmitted": {
+            "directional_eta": 0.21180882176358312,
+            "pressure": 0.1880682594110064
+          }
+        }
+      },
+      "p1-8": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.01386146911523017,
+            "pressure": 0.012536923105781085
+          },
+          "transmitted": {
+            "directional_eta": 0.06378674315179055,
+            "pressure": 0.0571516993923734
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.018857438396255453,
+            "pressure": 0.017057819985374423
+          },
+          "transmitted": {
+            "directional_eta": 0.0868414335285205,
+            "pressure": 0.07843347186208866
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.016572223889060607,
+            "pressure": 0.01494858988695795
+          },
+          "transmitted": {
+            "directional_eta": 0.07629575975856928,
+            "pressure": 0.0686050097801047
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.018857438396255453,
+            "pressure": 0.017066131967241615
+          },
+          "transmitted": {
+            "directional_eta": 0.0868414335285205,
+            "pressure": 0.07836936308619036
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 0.011587589213590328,
+            "pressure": 0.010440182255278062
+          },
+          "transmitted": {
+            "directional_eta": 0.05327632541168461,
+            "pressure": 0.04743150707074475
+          }
+        }
+      }
+    },
+    "W": {
+      "exact": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.0022951888180208,
+            "pressure": 0.002126980083695745
+          },
+          "returned": {
+            "directional_eta": 0.025092730673239933,
+            "pressure": 0.023202132327319255
+          },
+          "transmitted": {
+            "directional_eta": 0.010590706359828969,
+            "pressure": 0.009823765400249861
+          },
+          "wall_return": {
+            "directional_eta": 0.01692106109887687,
+            "pressure": 0.015940314272048367
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.007310408601713959,
+            "pressure": 0.006760753906116111
+          },
+          "returned": {
+            "directional_eta": 0.07974603273914437,
+            "pressure": 0.0734448925956283
+          },
+          "transmitted": {
+            "directional_eta": 0.03373272206003361,
+            "pressure": 0.031069772241907535
+          },
+          "wall_return": {
+            "directional_eta": 0.05388669210180827,
+            "pressure": 0.050586837253027865
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.00501488343313036,
+            "pressure": 0.004694639118158802
+          },
+          "returned": {
+            "directional_eta": 0.05468250334564921,
+            "pressure": 0.05027225206271088
+          },
+          "transmitted": {
+            "directional_eta": 0.0231414574447529,
+            "pressure": 0.021270710890610955
+          },
+          "wall_return": {
+            "directional_eta": 0.036968327301116655,
+            "pressure": 0.03465416225376351
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.007310408601713959,
+            "pressure": 0.006790619843356761
+          },
+          "returned": {
+            "directional_eta": 0.07974603273914437,
+            "pressure": 0.07346784223842687
+          },
+          "transmitted": {
+            "directional_eta": 0.03373272206003361,
+            "pressure": 0.03108653449152251
+          },
+          "wall_return": {
+            "directional_eta": 0.05388669210180827,
+            "pressure": 0.05059833144876741
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 1.8638662947169452e-15,
+            "pressure": 2.9701869996887557e-15
+          },
+          "returned": {
+            "directional_eta": 1.8163332609900622e-14,
+            "pressure": 3.214624504660704e-14
+          },
+          "transmitted": {
+            "directional_eta": 5.950539909295765e-15,
+            "pressure": 5.8566224072668286e-15
+          },
+          "wall_return": {
+            "directional_eta": 1.2103746508203536e-14,
+            "pressure": 1.461274599115891e-14
+          }
+        }
+      },
+      "odd-1": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.6630316698067349,
+            "pressure": 0.5544585284035626
+          },
+          "returned": {
+            "directional_eta": 1.2791386677106915,
+            "pressure": 1.3455988045207328
+          },
+          "transmitted": {
+            "directional_eta": 1.70766074250416,
+            "pressure": 1.4346244288966372
+          },
+          "wall_return": {
+            "directional_eta": 1.5455085606983254,
+            "pressure": 1.551754747734081
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.6674205941076987,
+            "pressure": 0.6020010850755628
+          },
+          "returned": {
+            "directional_eta": 1.2774470008505803,
+            "pressure": 1.4066842658203829
+          },
+          "transmitted": {
+            "directional_eta": 1.709393919408212,
+            "pressure": 1.5497631830969083
+          },
+          "wall_return": {
+            "directional_eta": 1.5417805091684311,
+            "pressure": 1.6865642038779
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.6652318438615461,
+            "pressure": 0.5564126116207102
+          },
+          "returned": {
+            "directional_eta": 1.2782663987511473,
+            "pressure": 1.3456975356707326
+          },
+          "transmitted": {
+            "directional_eta": 1.708549346144568,
+            "pressure": 1.4376099271699927
+          },
+          "wall_return": {
+            "directional_eta": 1.5436617980341527,
+            "pressure": 1.549681049104089
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.6674205941076987,
+            "pressure": 0.558236713517854
+          },
+          "returned": {
+            "directional_eta": 1.2774470008505803,
+            "pressure": 1.3454112761188641
+          },
+          "transmitted": {
+            "directional_eta": 1.709393919408212,
+            "pressure": 1.439879178108684
+          },
+          "wall_return": {
+            "directional_eta": 1.5417805091684311,
+            "pressure": 1.5469770509657348
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 0.6608402643211885,
+            "pressure": 0.5526351913545752
+          },
+          "returned": {
+            "directional_eta": 1.2800354630445612,
+            "pressure": 1.345898664853517
+          },
+          "transmitted": {
+            "directional_eta": 1.7067518059553868,
+            "pressure": 1.432322739744717
+          },
+          "wall_return": {
+            "directional_eta": 1.5473660239261624,
+            "pressure": 1.5543954143940588
+          }
+        }
+      },
+      "odd-3": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.003780278167725258,
+            "pressure": 0.003982846411515614
+          },
+          "returned": {
+            "directional_eta": 0.040228207133496875,
+            "pressure": 0.03567115282065569
+          },
+          "transmitted": {
+            "directional_eta": 0.01748447925183715,
+            "pressure": 0.01529826399654922
+          },
+          "wall_return": {
+            "directional_eta": 0.02787654679231736,
+            "pressure": 0.025373861759173003
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.008761473022200999,
+            "pressure": 0.007945917912901817
+          },
+          "returned": {
+            "directional_eta": 0.09462289861725914,
+            "pressure": 0.08560009366650025
+          },
+          "transmitted": {
+            "directional_eta": 0.0405034617098733,
+            "pressure": 0.03624571171853734
+          },
+          "wall_return": {
+            "directional_eta": 0.06464393499796858,
+            "pressure": 0.05972824772467483
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.006481270682163629,
+            "pressure": 0.006512308703597214
+          },
+          "returned": {
+            "directional_eta": 0.06967296018082941,
+            "pressure": 0.06267609362189482
+          },
+          "transmitted": {
+            "directional_eta": 0.029966298355884557,
+            "pressure": 0.02670455590725398
+          },
+          "wall_return": {
+            "directional_eta": 0.04781005844239213,
+            "pressure": 0.04398925456703568
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.008761473022200999,
+            "pressure": 0.008363116228116595
+          },
+          "returned": {
+            "directional_eta": 0.09462289861725914,
+            "pressure": 0.08579574444508914
+          },
+          "transmitted": {
+            "directional_eta": 0.0405034617098733,
+            "pressure": 0.036441306661334306
+          },
+          "wall_return": {
+            "directional_eta": 0.06464393499796858,
+            "pressure": 0.0598456835418826
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 0.0016047206110899137,
+            "pressure": 0.0028204817896435486
+          },
+          "returned": {
+            "directional_eta": 0.015858917533612862,
+            "pressure": 0.01326475609421159
+          },
+          "transmitted": {
+            "directional_eta": 0.00731470873619823,
+            "pressure": 0.006146069167772813
+          },
+          "wall_return": {
+            "directional_eta": 0.011601239111272319,
+            "pressure": 0.010314127133519991
+          }
+        }
+      },
+      "odd-5": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.002295832706808041,
+            "pressure": 0.002132845255872083
+          },
+          "returned": {
+            "directional_eta": 0.025099383253125898,
+            "pressure": 0.023206845792811025
+          },
+          "transmitted": {
+            "directional_eta": 0.010593897742903112,
+            "pressure": 0.009826056985923655
+          },
+          "wall_return": {
+            "directional_eta": 0.016926120970031936,
+            "pressure": 0.015945579624373863
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.007311064705088489,
+            "pressure": 0.006761244967035517
+          },
+          "returned": {
+            "directional_eta": 0.07975268425664911,
+            "pressure": 0.07344995035160225
+          },
+          "transmitted": {
+            "directional_eta": 0.033735954052161274,
+            "pressure": 0.03107198017092959
+          },
+          "wall_return": {
+            "directional_eta": 0.05389180327003209,
+            "pressure": 0.05059082788414488
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.005015544039099832,
+            "pressure": 0.004695456858425352
+          },
+          "returned": {
+            "directional_eta": 0.05468920197981333,
+            "pressure": 0.05027620132420784
+          },
+          "transmitted": {
+            "directional_eta": 0.02314470596698929,
+            "pressure": 0.0212719667977468
+          },
+          "wall_return": {
+            "directional_eta": 0.03697346398087344,
+            "pressure": 0.03465875472757314
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.007311064705088489,
+            "pressure": 0.006792927187320312
+          },
+          "returned": {
+            "directional_eta": 0.07975268425664911,
+            "pressure": 0.0734715681725764
+          },
+          "transmitted": {
+            "directional_eta": 0.033735954052161274,
+            "pressure": 0.03108791964158944
+          },
+          "wall_return": {
+            "directional_eta": 0.05389180327003209,
+            "pressure": 0.05060279415727121
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 9.365053698897433e-07,
+            "pressure": 2.6666165185308183e-05
+          },
+          "returned": {
+            "directional_eta": 8.080298540337248e-06,
+            "pressure": 2.5030606585933574e-05
+          },
+          "transmitted": {
+            "directional_eta": 4.209891153339482e-06,
+            "pressure": 2.4954819015332075e-05
+          },
+          "wall_return": {
+            "directional_eta": 6.593369644526277e-06,
+            "pressure": 2.936011866474878e-05
+          }
+        }
+      },
+      "p1-2": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.18482161767516556,
+            "pressure": 0.16422734361005606
+          },
+          "returned": {
+            "directional_eta": 1.4930479807635577,
+            "pressure": 1.3689092762529107
+          },
+          "transmitted": {
+            "directional_eta": 0.8051198379786352,
+            "pressure": 0.68508122652273
+          },
+          "wall_return": {
+            "directional_eta": 1.1846770173893193,
+            "pressure": 1.1005610277278337
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.18978370627530866,
+            "pressure": 0.16971634024332702
+          },
+          "returned": {
+            "directional_eta": 1.5169668000108403,
+            "pressure": 1.4186868192929327
+          },
+          "transmitted": {
+            "directional_eta": 0.82493103905418,
+            "pressure": 0.7165107230814569
+          },
+          "wall_return": {
+            "directional_eta": 1.209519098212533,
+            "pressure": 1.1484530436428086
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.18747413980669733,
+            "pressure": 0.1665500328265828
+          },
+          "returned": {
+            "directional_eta": 1.5057220287323196,
+            "pressure": 1.3829130392537863
+          },
+          "transmitted": {
+            "directional_eta": 0.8156869105402352,
+            "pressure": 0.6947992603778899
+          },
+          "wall_return": {
+            "directional_eta": 1.1979007030855502,
+            "pressure": 1.1142698466533145
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.18978370627530866,
+            "pressure": 0.16864367026757035
+          },
+          "returned": {
+            "directional_eta": 1.5169668000108403,
+            "pressure": 1.3947991182736095
+          },
+          "transmitted": {
+            "directional_eta": 0.82493103905418,
+            "pressure": 0.7030996654694324
+          },
+          "wall_return": {
+            "directional_eta": 1.209519098212533,
+            "pressure": 1.1260167958355802
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 0.1825132004762245,
+            "pressure": 0.16213825647008231
+          },
+          "returned": {
+            "directional_eta": 1.4812981370529563,
+            "pressure": 1.3565903559272359
+          },
+          "transmitted": {
+            "directional_eta": 0.7958145758691888,
+            "pressure": 0.6767348341397162
+          },
+          "wall_return": {
+            "directional_eta": 1.1728364960488633,
+            "pressure": 1.088642939259347
+          }
+        }
+      },
+      "p1-4": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.04852256823205946,
+            "pressure": 0.04364756617729852
+          },
+          "returned": {
+            "directional_eta": 0.5056715696054276,
+            "pressure": 0.45071035460392694
+          },
+          "transmitted": {
+            "directional_eta": 0.22226536318576046,
+            "pressure": 0.19305471380106112
+          },
+          "wall_return": {
+            "directional_eta": 0.35260443498664557,
+            "pressure": 0.32276290424196274
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.053510790450200546,
+            "pressure": 0.04796938654679492
+          },
+          "returned": {
+            "directional_eta": 0.5565252531241064,
+            "pressure": 0.50036535623548
+          },
+          "transmitted": {
+            "directional_eta": 0.24505776274164362,
+            "pressure": 0.21459574533072087
+          },
+          "wall_return": {
+            "directional_eta": 0.388388320806096,
+            "pressure": 0.3580474051864691
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.05122390282760627,
+            "pressure": 0.04600979968923644
+          },
+          "returned": {
+            "directional_eta": 0.5331288109130932,
+            "pressure": 0.476359048811976
+          },
+          "transmitted": {
+            "directional_eta": 0.23460187386021156,
+            "pressure": 0.20422453055724143
+          },
+          "wall_return": {
+            "directional_eta": 0.3719720093471928,
+            "pressure": 0.3409995210120611
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.053510790450200546,
+            "pressure": 0.04811677615457921
+          },
+          "returned": {
+            "directional_eta": 0.5565252531241064,
+            "pressure": 0.49824932562643537
+          },
+          "transmitted": {
+            "directional_eta": 0.24505776274164362,
+            "pressure": 0.21378346940816248
+          },
+          "wall_return": {
+            "directional_eta": 0.388388320806096,
+            "pressure": 0.356511325562397
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 0.0462408193679025,
+            "pressure": 0.041552195221164344
+          },
+          "returned": {
+            "directional_eta": 0.48205247169104265,
+            "pressure": 0.42867075495204027
+          },
+          "transmitted": {
+            "directional_eta": 0.21180882176358307,
+            "pressure": 0.1835066694952785
+          },
+          "wall_return": {
+            "directional_eta": 0.3361372430600203,
+            "pressure": 0.30722675299439095
+          }
+        }
+      },
+      "p1-8": {
+        "exact_horizontal_only": {
+          "incident": {
+            "directional_eta": 0.01386231119559849,
+            "pressure": 0.012538665117489089
+          },
+          "returned": {
+            "directional_eta": 0.14854173477170157,
+            "pressure": 0.13263132155553287
+          },
+          "transmitted": {
+            "directional_eta": 0.06378674315179053,
+            "pressure": 0.056091977050664876
+          },
+          "wall_return": {
+            "directional_eta": 0.10177666685731,
+            "pressure": 0.09349964393238357
+          }
+        },
+        "exact_pressure_only": {
+          "incident": {
+            "directional_eta": 0.018860014953306175,
+            "pressure": 0.01706107986332556
+          },
+          "returned": {
+            "directional_eta": 0.20263287895151208,
+            "pressure": 0.182642974244028
+          },
+          "transmitted": {
+            "directional_eta": 0.08684143352852045,
+            "pressure": 0.07722709382587362
+          },
+          "wall_return": {
+            "directional_eta": 0.13854167891391314,
+            "pressure": 0.12807769114095952
+          }
+        },
+        "exact_time_only": {
+          "incident": {
+            "directional_eta": 0.01657482153703813,
+            "pressure": 0.014951811069142019
+          },
+          "returned": {
+            "directional_eta": 0.17783195254625445,
+            "pressure": 0.1595101798778252
+          },
+          "transmitted": {
+            "directional_eta": 0.07629575975856924,
+            "pressure": 0.06744087930805912
+          },
+          "wall_return": {
+            "directional_eta": 0.1217231609786121,
+            "pressure": 0.11213409191471989
+          }
+        },
+        "full": {
+          "incident": {
+            "directional_eta": 0.018860014953306175,
+            "pressure": 0.017069311121228305
+          },
+          "returned": {
+            "directional_eta": 0.20263287895151208,
+            "pressure": 0.18248972434312036
+          },
+          "transmitted": {
+            "directional_eta": 0.08684143352852045,
+            "pressure": 0.07717223966792651
+          },
+          "wall_return": {
+            "directional_eta": 0.13854167891391314,
+            "pressure": 0.12798036052526746
+          }
+        },
+        "vertical_only": {
+          "incident": {
+            "directional_eta": 0.011588426143986296,
+            "pressure": 0.010441918366108303
+          },
+          "returned": {
+            "directional_eta": 0.12372495131548603,
+            "pressure": 0.1096820893299413
+          },
+          "transmitted": {
+            "directional_eta": 0.05327632541168459,
+            "pressure": 0.04641499300072424
+          },
+          "wall_return": {
+            "directional_eta": 0.08499738977696492,
+            "pressure": 0.0777086045521027
+          }
+        }
+      }
+    }
+  },
+  "scope": "Retrospective linear uniform diagnostic only. No fixed-patch decision or cost model.",
+  "short_wave_kappa_6": {
+    "exact": {
+      "bed_gain": 0.004957473893560379,
+      "bed_slope": 0.029745208880876162,
+      "exact_gain": 0.004957473893560379,
+      "exact_slope": 0.02974520888087616,
+      "wrong_gain_sign": false,
+      "wrong_slope_sign": false
+    },
+    "odd-1": {
+      "bed_gain": -0.38461538461538464,
+      "bed_slope": 1.0,
+      "exact_gain": 0.004957473893560379,
+      "exact_slope": 0.02974520888087616,
+      "wrong_gain_sign": true,
+      "wrong_slope_sign": false
+    },
+    "odd-3": {
+      "bed_gain": 0.10625620655412116,
+      "bed_slope": -0.3548387096774194,
+      "exact_gain": 0.004957473893560379,
+      "exact_slope": 0.02974520888087616,
+      "wrong_gain_sign": false,
+      "wrong_slope_sign": true
+    },
+    "odd-5": {
+      "bed_gain": -0.008381549775590764,
+      "bed_slope": 0.1252847380410023,
+      "exact_gain": 0.004957473893560379,
+      "exact_slope": 0.02974520888087616,
+      "wrong_gain_sign": true,
+      "wrong_slope_sign": false
+    },
+    "p1-2": {
+      "bed_gain": 0.007874015748031496,
+      "bed_slope": -0.125,
+      "exact_gain": 0.004957473893560379,
+      "exact_slope": 0.02974520888087616,
+      "wrong_gain_sign": false,
+      "wrong_slope_sign": true
+    },
+    "p1-4": {
+      "bed_gain": 0.0023255554356602535,
+      "bed_slope": 0.024328532502919428,
+      "exact_gain": 0.004957473893560379,
+      "exact_slope": 0.02974520888087616,
+      "wrong_gain_sign": false,
+      "wrong_slope_sign": false
+    },
+    "p1-8": {
+      "bed_gain": 0.004266355059459544,
+      "bed_slope": 0.028900915062626587,
+      "exact_gain": 0.004957473893560379,
+      "exact_slope": 0.02974520888087616,
+      "wrong_gain_sign": false,
+      "wrong_slope_sign": false
+    }
+  },
+  "sources": {
+    "check_uniform_packet.py": "94398eb13918e628466924dca5e1577e171aaa92595237cdeeb4e3e61f90f29a",
+    "diagnose_packet.py": "1c65fa0336fb861d468a89eb74cbfcab9928f5fb6a5624321ff189dc316f3e0c",
+    "uniform_packet.py": "16031348b401b19f218154f87684794a2554d18d85b643ff13cc7452cdcc627d"
+  },
+  "u4_sha256": "3aa5a8711220c0fef3ab6c26512484671563e3b69d72285d6234bc3f5be893d6",
+  "verification": {
+    "adverse_controls": {
+      "absolute_limit": 1e-11,
+      "midpoint_pressure_smallest_peak_p_error": 7.309496793223061e-06,
+      "omitted_initial_face_factor_smallest_peak_q_error": 4.1293541302989383e-07,
+      "passed": true
+    },
+    "columns": {
+      "absolute_limit": 1e-10,
+      "at_kappa_6_in_R_gain_slope_order": {
+        "exact": [
+          6.000073731001259,
+          0.004957473893560379,
+          0.029745208880876162
+        ],
+        "odd-1": [
+          13.0,
+          -0.38461538461538464,
+          1.0
+        ],
+        "odd-3": [
+          6.4967741935483865,
+          0.10625620655412116,
+          -0.3548387096774194
+        ],
+        "odd-5": [
+          6.017897819720144,
+          -0.008381549775590764,
+          0.1252847380410023
+        ],
+        "p1-2": [
+          7.9375,
+          0.007874015748031496,
+          -0.125
+        ],
+        "p1-4": [
+          6.538366095757104,
+          0.0023255554356602535,
+          0.024328532502919428
+        ],
+        "p1-8": [
+          6.139070450180309,
+          0.004266355059459544,
+          0.028900915062626587
+        ]
+      },
+      "max_abs_error": {
+        "R": 2.398081733190338e-14,
+        "bed_pressure_gain": 5.88418203051333e-15,
+        "bed_slope": 1.9872992140790302e-14
+      },
+      "minimum_nested_R_gaps": {
+        "odd-1/odd-3": 0.007983346487898224,
+        "odd-3/odd-5": 1.2803884616996442e-06,
+        "odd-5/exact": 3.3612446159736464e-11,
+        "p1-2/p1-4": 0.0017285154769632882,
+        "p1-4/p1-8": 0.00045143620019638675,
+        "p1-8/exact": 0.00015218660358673475
+      },
+      "packet_minima_in_gain_slope_order": {
+        "exact": [
+          0.22802097600050136,
+          0.5054310727015335
+        ],
+        "odd-1": [
+          0.087632248162189,
+          1.0
+        ],
+        "odd-3": [
+          0.2325370998094643,
+          0.46224310827298337
+        ],
+        "odd-5": [
+          0.2279339816174676,
+          0.5071276373658034
+        ],
+        "p1-2": [
+          0.20269164237133055,
+          0.5805715795116082
+        ],
+        "p1-4": [
+          0.2220863872090242,
+          0.522881307682239
+        ],
+        "p1-8": [
+          0.226560414318815,
+          0.5097206928147667
+        ]
+      },
+      "packet_modes": 29,
+      "passed": true,
+      "sign_mismatches": 0
+    },
+    "passed": true,
+    "raw_traces": {
+      "absolute_limit": 1e-11,
+      "passed": true,
+      "runs": {
+        "O/four": {
+          "max_abs_error": {
+            "eta": 8.825405684032006e-17,
+            "p": 3.898384436443192e-17,
+            "q": 6.899591575154629e-17
+          },
+          "passed": true,
+          "saved_samples_per_probe": 929
+        },
+        "O/two": {
+          "max_abs_error": {
+            "eta": 2.0062483575486456e-16,
+            "p": 8.47947742837335e-17,
+            "q": 1.5474953133157165e-16
+          },
+          "passed": true,
+          "saved_samples_per_probe": 929
+        },
+        "W/four": {
+          "max_abs_error": {
+            "eta": 1.72740511131253e-16,
+            "p": 7.46710364981501e-17,
+            "q": 1.1759527813320902e-16
+          },
+          "passed": true,
+          "saved_samples_per_probe": 1793
+        },
+        "W/two": {
+          "max_abs_error": {
+            "eta": 3.7730574415674456e-16,
+            "p": 1.570746367717847e-16,
+            "q": 2.7716950913234117e-16
+          },
+          "passed": true,
+          "saved_samples_per_probe": 1793
+        }
+      }
+    },
+    "replay": {
+      "absolute_limit": 1e-13,
+      "exact_limit_max_abs_error_by_field": {
+        "O": {
+          "eta": 6.061103072755756e-18,
+          "left": 4.886321314473245e-20,
+          "p": 2.7149258844072445e-18,
+          "q": 4.7401022519534715e-18,
+          "right": 6.040244886429619e-18
+        },
+        "W": {
+          "eta": 2.8772015152334074e-17,
+          "left": 1.5310967554568733e-17,
+          "p": 1.3457659465976324e-17,
+          "q": 1.3010426069826053e-17,
+          "right": 1.3417001884508117e-17
+        }
+      },
+      "max_abs_error_by_variant": {
+        "exact_horizontal": 2.502694367934391e-16,
+        "exact_horizontal_and_time": 2.5692033949527987e-16,
+        "exact_pressure": 1.9347587768003827e-16,
+        "exact_time": 1.95590071916385e-16,
+        "native": 1.9347587768003827e-16
+      },
+      "max_abs_initial_error": {
+        "eta": 8.137141121806644e-19,
+        "q": 6.910730058411023e-19
+      },
+      "passed": true
+    },
+    "shear_refusal": {
+      "accepted_invalid_inputs": [],
+      "attempts": 56,
+      "passed": true
+    }
+  }
+}
