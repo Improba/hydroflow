@@ -295,6 +295,7 @@ unchanged whatever the result. A further shared-state qualification or U5
 proposal needs a distinct preregistered item and its own entry decision.
 Stop at two working days and archive partial evidence rather than tune
 or continue an unbounded implementation campaign.
+
 ## Audit file interface
 
 Build `scripts/research/mixed/main.rs` using the flags above. Invoke
