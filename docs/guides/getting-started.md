@@ -38,6 +38,9 @@ To restart with the same studies and results, use the same `--root`.
    **Peak depth** button below the observation to jump to the highest saved
    depth at that point. Each frame is six seconds apart, so a higher depth
    could occur between frames.
+   When you select a cell on the depth map, compare the **Frame water
+   depth** at the selected time with the **Saved peak water depth** and
+   its time. A missing or excluded location cannot support a peak reading.
 5. Follow the [worked bridge example](examples/bridge.md) to create the reduced
    inflow variant, compare both peaks and check the results before using them.
 

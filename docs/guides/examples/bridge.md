@@ -23,7 +23,9 @@ results from **Run history** and start at step 3.
    point's highest saved depth. The map menu also has a **Peak depth** option.
    That map shows each cell's largest depth over all saved frames, and those
    peaks can occur at different times. Expand **Exact saved peak depth** to
-   see the stored value with more digits.
+   see the stored value with more digits. A click on a cell also shows
+   its depth at the selected frame and, when supported, the highest
+   saved depth with its own time. Use the named point for comparison.
 4. Open **Diagnostics**. Check **Simulated time**, the recorded warnings and
    the volume residual. For this exercise, use complete results that cover all
    360 simulated seconds. A small residual shows that water volumes balance

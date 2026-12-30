@@ -59,7 +59,8 @@ The original file remains available.
    exposes the full study document. **Apply settings** updates the working copy.
 6. **Save as new study** writes a local snapshot. **Saved locally** opens that
    snapshot. Save again after changing inputs. Leave the workspace only after
-   saving any changes you want to keep.
+   saving any changes you want to keep. In the discard dialog, press Escape
+   or choose **Keep editing** to return to the draft.
 7. In **Check & run**, choose **Validate and estimate**. Check the bed,
    model limits and [resource estimates](../contracts/study-estimate.md).
    Runtime and memory can fall outside these ranges. A successful input check

@@ -217,6 +217,17 @@ replacing spaces with underscores. Encode the exact condition `step limit`
 as `accepted_step_limit`. Reject private spellings and unmapped fields.
 Use literal answers elsewhere. No approximate matching or numerical repairs.
 
+### Frame evidence
+
+For the live adapter, observe the displayed facts and completed HTTP
+transactions immediately before and after screenshot capture. A change
+during capture discards the intermediate image. Allow up to five captures
+for a stable pair, then fail closed. Store the number of captures and the
+digest of the final image in the observation log. After the initial view,
+all of this work is charged to the attempt. Only the image sent to the
+tester contributes evidence. The final verification image cannot establish
+a missing earlier event.
+
 ### Typed command envelope
 
 The second public series uses a response schema for all models. The only
