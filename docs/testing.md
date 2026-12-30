@@ -187,7 +187,7 @@ for how to reproduce the local measurements.
 For `standard` and longer profiles first generate the [local basin inputs](../validation/reports/gates/d1/basins/README.md)
 using the pinned scientific Python environment. Leave `HYDROFLOW_A12_OUTPUT`
 unset for ordinary validation. To retain A12 fields for the adaptive
-precision study, set it to a new JSON path in an existing writable directory.
+precision study, set it to a new file directly under the existing `.work/` directory.
 For `etendu` set `DATA_CACHE` to the absolute path of the verified data
 cache. Before scoring the [steady comparison](science/protocol.md#1-a-case-is-data)
 verify the workbook and reproduce the frozen inputs.
