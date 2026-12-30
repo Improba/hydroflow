@@ -1,0 +1,21 @@
+4297c0238cfcffbda7e064dbfb86c78719c2c72f
+0e457928b0896bd5aa0cd04b5f2d3a9ffaabf66b5a53d57acd6bc13b8422d75f  validation/cases.lock
+Conformes : 2, téléchargés : 0, en échec : 0.
+833cef7b523299d28f5621c23cadb18772132f5ed4258f5b79d516f2a92a637d  .work/inputs.json
+Verified snapshots.csv
+Verified probes.csv
+Verified summary.json
+test_gate_and_outlet_are_excluded (__main__.ExtractionControls.test_gate_and_outlet_are_excluded) ... ok
+test_m01_cannot_substitute_for_transient_data (__main__.ExtractionControls.test_m01_cannot_substitute_for_transient_data) ... ok
+test_missing_surface_never_creates_a_depth_or_dry_timestamp (__main__.ExtractionControls.test_missing_surface_never_creates_a_depth_or_dry_timestamp) ... ok
+test_pinned_snapshot_rows_and_corrected_depth (__main__.ExtractionControls.test_pinned_snapshot_rows_and_corrected_depth) ... ok
+test_sampled_peaks_use_the_observed_integer_times (__main__.ExtractionControls.test_sampled_peaks_use_the_observed_integer_times) ... ok
+test_spatial_gap_and_bounds (__main__.ExtractionControls.test_spatial_gap_and_bounds) ... ok
+test_time_and_datum_changes_are_rejected (__main__.ExtractionControls.test_time_and_datum_changes_are_rejected) ... ok
+test_wrong_version_or_source_bytes_are_rejected (__main__.ExtractionControls.test_wrong_version_or_source_bytes_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.201s
+
+OK
+All eight steady initial profiles and R0 scoring controls match.
