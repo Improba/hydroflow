@@ -240,6 +240,22 @@ same identity verifier to reject the changed boundary ledger. The physical
 fields must stay identical in this probe. Run from a Git checkout with the
 locked crates cached. The extra build stays in `target/reduction-control`.
 
+### Scaling checks
+
+[D5](plans/d5.md) measures the CPU first. Run the hardware probe locally
+only. A positive result requires an actual device operation. Missing
+access in a sandbox is distinct from a missing device on the host.
+
+Before D5-3, freeze the D5-2 case IDs, norms, limits and negative control.
+Use `standard` for compact still-water, wet/dry, non-flat bed, friction,
+boundary and conservation comparisons, including a deliberate perturbation.
+Use `etendu` for fine grids, the long transient cases, both supported
+examples and precision stress at large bed elevations. Publish each
+attempt's target and precision, including refusals. Keep CPU validation
+and historical exceptions independent of hardware availability.
+Local `logiciel` checks cover CLI and API target selection at D5-5.
+Fresh screen assessments wait for [final integration](plans/conventions.md#studio-last).
+
 ### Cases, thresholds and evidence
 
 A single program discovers cases. Each `validation/cases/<id>/case.toml` records

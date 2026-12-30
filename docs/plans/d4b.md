@@ -37,8 +37,8 @@ The following `docs/PRODUCT.md` row is currently `under consideration`.
 
 ## 3. Entry requirements
 
-1. [D4a](d4a.md) passes its gate.
-2. At the D4a gate the phase lead moves F-LOC-004 to `planned` for the trial only (V11).
+1. The [D4a](d4a.md) scientific handoff passes independent review under [T10](conventions.md#studio-last).
+2. At the D4a scientific handoff the phase lead moves F-LOC-004 to `planned` for the trial only (V11).
 3. Preregister the question, laboratory case, observables, criteria and time box before coding (D4b-1).
 4. Finalize this plan (section 11).
 

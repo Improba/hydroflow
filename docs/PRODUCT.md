@@ -144,7 +144,7 @@ The catalogue records each surface at its first delivery. Follow the [progress t
 | D5 | Scaling |
 | D6 | Integrated alpha release |
 
-After D2, the order follows the product goals in section 1.5. C1 runs alongside D2. D5 tackles speed first. D3 and the alpha (D6) can then proceed in parallel. D4a follows D6, and the bounded D4b research trial follows D4a. The project owner can change this order. The value `unscheduled` marks a capability with no assigned phase. The value `none` accompanies the `excluded` status.
+On 30 December 2026 the project owner moved Studio completion to the end. Use the existing engine, campaigns and examples for D5. D3 and the non-UI work for D6 follow in parallel. D4a follows the D6 technical review, then D4b tests one bounded research question. Complete Studio and its outstanding checks last, including the demonstrator and integrated alpha. The [handoff rules](plans/conventions.md#studio-last) preserve each gate. The value `unscheduled` marks a capability with no assigned phase. The value `none` accompanies the `excluded` status.
 
 ## 4. Feature catalogue
 
@@ -374,7 +374,7 @@ The [R0 closeout](plans/archive/r0.md#13-closeout) records planning choices, evi
 | Q3 | Use present-day Reyran terrain unchanged. Test a lowered bed, varied roughness, the A8 crossing and sea level. Quimperlé is a conditional fallback. | F-PRJ-003, F-PRJ-006 | [Site assessment](data/sites.md), recheck in D1 and D2 |
 | Q4 | Use React, TypeScript and Vite, Giro3D as the first candidate for Plan and optional Relief, and uPlot for curves. | F-STU-002 to F-STU-010 | [D2 trials and limits](plans/d2.md#4-selected-parameters-and-sizing) |
 | Q5 | Use Zarr v3 with unsharded gzip chunks per variable and external hashes. | F-CMP-004, F-API-003 | [Field format](architecture/adr/format-champs.md), verify in D0 |
-| Q6 | Keep GPU measurements first after D2. Review the [common-state prototype](plans/adaptive-physics.md) before D5-4. D3 starts with a local zoom trial. D6 can proceed alongside D3 using qualified features only. | Areas 4.2 to 4.5 and 4.12 | [V13](plans/decisions.md) revised on 30 December 2026, revisit at each phase start |
+| Q6 | Measure scaling now. Keep the backend reversible after the rejected shared-state trial. D3 starts with a local zoom trial. Complete Studio last and release only qualified features. | Areas 4.2 to 4.5 and 4.12 | [T10 and V13](plans/decisions.md), 30 December 2026 |
 | Q7 | Keep the uniform baseline. Test the cost and validity of a fixed horizontal zoom separately from variable vertical detail. | F-2D-006, F-2D-007 | D3 opening trial, earlier if the demonstrator proves infeasible. A general adaptive mesh remains unscheduled |
 | Q8 | Evaluate GPU acceleration libraries and precision in a bounded trial. The [R0 GPU trial](architecture/adr/calcul-gpu.md) informs the candidate selection. | F-EXE-009 | Decide at D5 entry |
 | Q9 | Trial on a real cluster. The default is evidence from a local scheduler, with a real cluster subject to the project owner's decision. | F-EXE-007 | No deadline |
