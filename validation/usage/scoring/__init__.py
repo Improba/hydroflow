@@ -72,7 +72,7 @@ def score(mission, attempt, fixture, state):
     result = {
         "mission_id": mission["id"], "tester": attempt["tester"], "repeat": attempt["repeat"],
         "status": status, "metrics": metrics, "console_errors": errors, "success": False,
-        "synthetic": fixture.get("synthetic", False) is not False,
+        "synthetic": fixture.get("synthetic") is not False,
         "abandoned": exhausted or status == "tester_abandoned", "wrong_readings": 0,
         "reason": status, "unverified": False, "missed": [],
     }
@@ -87,6 +87,9 @@ def score(mission, attempt, fixture, state):
     if status not in {"submitted", "tester_abandoned", "execution_error"}:
         raise ValueError("unrecognized attempt status")
     if status != "submitted":
+        return result
+    if mission["kind"] == "reference" and state.get("example_exposed") is False:
+        result.update(reason="example_unavailable")
         return result
     try:
         preflight(mission, fixture)

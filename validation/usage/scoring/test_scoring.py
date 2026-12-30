@@ -48,6 +48,10 @@ class ScoreTests(unittest.TestCase):
     def test_broken_example_cannot_be_self_certified(self):
         self.state = {"example_exposed": False, "success": True}
         self.assertFalse(self.grade()["success"])
+        self.assertEqual(self.grade()["reason"], "example_unavailable")
+        self.state = dict(replay(self.fixture, "-new"), example_exposed=False)
+        self.assertFalse(self.grade()["success"])
+        self.state = {}
         self.assertTrue(self.grade()["unverified"])
         self.state = self.fixture["reference"]
         self.assertFalse(self.grade()["success"])

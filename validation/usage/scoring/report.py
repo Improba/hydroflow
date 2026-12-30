@@ -73,6 +73,7 @@ def render(directory):
             "The scripted browser control uses the D0 run list and a synthetic scoring fixture.",
             "The second route hides the example after successful preparation.",
             "Both attempts submit the expected answers. Neither supplies the required hydraulic archives.",
+            "The removed example fails independently of any submitted answer or claimed result.",
             "A passing dry run requires both observations and two failed missions.",
             "There were no blind testers or scored Studio missions.",
             "",
@@ -111,6 +112,9 @@ def render(directory):
                      f"| {metrics['elapsed_seconds']:.3f} | {metrics['difficulty']} "
                      f"| {decision['console_errors']} | {decision['success']} |")
     lines.extend(["", "The private trace contains the detailed metrics and immediate observations."])
+    if dry:
+        lines.extend(["", "The intact screen lacks the hydraulic run pair. "
+                      "The broken route fails the example availability check."])
     with tempfile.NamedTemporaryFile(mode="w", dir=REPORT.parent, delete=False) as output:
         output.write("\n".join(lines) + "\n")
     os.replace(output.name, REPORT)
