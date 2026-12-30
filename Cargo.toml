@@ -28,14 +28,14 @@ codegen-units = 1
 
 # Check every hydraulic state, including the dense zonal-friction traces.
 [profile.ci.package.xtask]
-opt-level = 2
+opt-level = 1
 
 [profile.ci.package.libm]
 opt-level = 2
 
 # Serialize and verify the complete time history, including long channel runs.
 [profile.ci.package.hydroflow-app]
-opt-level = 3
+opt-level = 1
 
 [profile.ci.package.sha2]
 opt-level = 2

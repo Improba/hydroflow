@@ -141,7 +141,12 @@ precede the verifier and math-library optimization. The separate hygiene job run
 with an unoptimized verifier. It never uses this build to time a case.
 The Rust job and the cache warmer share the same source digest calculation.
 The [test script](../scripts/ci_rust_tests.sh) keeps the optimized verifier and application
-for integration tests and smoke. It compiles the separate unit test targets
+for integration tests and smoke. Both use optimization level one in the
+`ci` profile after a [warm run](https://github.com/Improba/hydroflow/actions/runs/52667227763)
+exhausted its three-minute budget during smoke. This reduces compilation
+work while retaining the optimized kernel, frozen tests, all-state verification
+and 30-second smoke limit. Release builds are unchanged.
+The script compiles the separate unit test targets
 with optimization level zero for `xtask` and `hydroflow-app`. The engine
 retains its normal CI profile throughout. The script also compiles workspace
 examples and runs documentation tests. Run `scripts/ci.sh rust` for the full check.
