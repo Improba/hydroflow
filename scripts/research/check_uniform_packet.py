@@ -225,7 +225,8 @@ def _replays(replay):
                         ics[field] = max(ics[field], float(difference))
                 if name == "exact_horizontal_and_time" and kind == "exact":
                     limits[geometry] = _field_errors(actual, frozen)
-    passed = max(*checks.values(), *ics.values(), *(max(e.values()) for e in limits.values())) <= REFERENCE_LIMIT
+    passed = max(*checks.values(), *ics.values(),
+                 *(max(e.values()) for e in limits.values())) <= REFERENCE_LIMIT
     return {
         "passed": bool(passed), "absolute_limit": REFERENCE_LIMIT,
         "max_abs_error_by_variant": checks, "max_abs_initial_error": ics,
@@ -324,6 +325,7 @@ def verify(column, replay, traces=None):
         except (ValueError, TypeError, KeyError, OverflowError, NotImplementedError) as error:
             report[name] = {"passed": False, "error": str(error)}
     report["raw_traces"] = (_archives(Path(traces), native) if traces is not None
-                            else {"passed": None, "status": "skipped", "reason": "No trace directory supplied"})
+                            else {"passed": None, "status": "skipped",
+                                  "reason": "No trace directory supplied"})
     report["passed"] = all(check["passed"] is not False for check in report.values())
     return report
