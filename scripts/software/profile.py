@@ -43,6 +43,19 @@ def local_scheduler(work, env):
     )
 
 
+def examples(target, env):
+    # The unoptimised test build is unsuitable for reference-machine timings.
+    subprocess.run(["cargo", "build", "--frozen", "--release", "--workspace", "--bins"],
+                   cwd=ROOT, check=True, env=env)
+    result = subprocess.check_output([
+        sys.executable, "-B", "crates/hydroflow-server/tests/example_parity.py",
+        str(target.parent / "release"),
+    ], cwd=ROOT, text=True, env=env, timeout=2400)
+    if not result.startswith("## Studio example replay") or result.count("### ") != 2:
+        raise RuntimeError("expected both example journeys and replays")
+    return result
+
+
 def main():
     start = time.monotonic()
     work = ROOT / ".work"
@@ -85,6 +98,7 @@ def main():
                 raise RuntimeError("no campaign evidence")
             evidence = evidence.rstrip() + "\n\n" + campaigns
             evidence = evidence.rstrip() + "\n\n" + local_scheduler(work, env)
+            evidence = evidence.rstrip() + "\n\n" + examples(target, env)
             out.write(evidence.rstrip() + "\n\n## Software profile\n\n")
             out.write("Run `scripts/validate.sh logiciel` with locked dependencies and local Docker.\n")
             out.write("The hydraulic runs check software reproducibility. "

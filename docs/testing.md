@@ -379,6 +379,14 @@ such as the gate clone, leaving them intact.
 
 ### Software verification
 
+For the [fictional gorge study](../data/examples/reyran/README.md), prepare the
+six registered IGN tiles in advance. Set `HYDROFLOW_TERRAIN_CACHE` to the
+absolute path of the cache, or use `data/cache`. The profile rebuilds the two
+examples with the release binaries and records browser and CLI runtimes
+separately. Runtime estimates and targets are reported even when exceeded.
+The bridge CLI replays run in a local container without networking.
+The public exercise never downloads terrain during validation.
+
 Run `scripts/validate.sh logiciel` with the locked Rust dependencies already
 available, Python 3.11+, Docker and the local `alpine:3` image. For the Studio
 install Chrome and prime both npm caches before the offline run.
