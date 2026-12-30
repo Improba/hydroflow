@@ -39,7 +39,7 @@ Keep one authoritative account of each topic. Link to it from other documents.
 | Known limitations and retained failures | [Model limits](science/limits.md) |
 | How to establish, freeze and revise evidence | [Validation protocol](science/protocol.md) and [generated matrix](science/validation.md) |
 | When waves require more detailed physics | [Adaptive accuracy](science/precision-adaptable.md) |
-| What the unified model must demonstrate | [Research sequence](plans/adaptive-physics.md), [signed shear](science/signed-shear.md), [vertical closure](science/vertical-closure.md) and [frozen trial](science/vertical-protocol.md) |
+| What the unified model must demonstrate | [Research sequence](plans/adaptive-physics.md), [signed shear](science/signed-shear.md), [vertical closure](science/vertical-closure.md), [frozen trial](science/vertical-protocol.md) and [uniform results](science/uniform-modes.md) |
 | Scientific sources and confidence in each claim | [Bibliography](science/bibliography.md) and [review of coupling methods](science/couplages-etat-de-l-art.md) |
 | Validation cases, usability tasks, reference results and reports | [Validation references](../validation/references/README.md), [usability tests](../validation/usage/README.md) and [R0 reports](../validation/reports/gates/r0/README.md) |
 | Data rights and retrieval | [Sources](data/sources.md), [Malpasset](data/malpasset.md), [field measurements](data/cas-reels.md) and [site selection and Reyran trials](data/sites.md), [gorge boundary preflight](science/gorge-boundaries.md), [fictional gorge study](../data/examples/reyran/README.md) |

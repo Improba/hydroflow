@@ -100,6 +100,9 @@ checks the analytical solution only. Candidate results belong to U3.
    may be required. Avoid baking a fixed layer count into study or GPU contracts.
    Report D1 throughput separately. No production GPU pressure solver is due here.
 
+[U3 results](../science/uniform-modes.md) admit the piecewise-linear column
+at uniform order four for this test set. Local transitions remain unverified.
+
 ### U4. Test whether local detail pays for itself
 
 1. Immediately after U3, verification freezes a finite wave packet, two
