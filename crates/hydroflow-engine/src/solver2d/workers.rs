@@ -1,5 +1,6 @@
-//! A pool belongs to one invocation. Callbacks always stay on the caller's
-//! thread, including callbacks that borrow non-Send state.
+//! A pool belongs to one invocation. The ordinary entry points keep
+//! callbacks on the caller's thread, including non-Send observers.
+//! The application opts into a worker-owned loop with a Send observer.
 
 use hydroflow_model::{hydraulic::HydraulicStudy, study::MAX_THREADS};
 use rayon::prelude::*;
@@ -77,6 +78,42 @@ pub fn integrate_threaded_with_workers(
         pool.as_ref(),
         |step, time, h, qx, qy, balance| observer(step, time, [h, qx, qy], balance, &workers),
     )?;
+    Ok(count)
+}
+
+/// Run an entire integration in one pool job. The observer may borrow the
+/// application's output state but must permit execution on that worker.
+/// This avoids waking the caller twice per accepted step, once for the
+/// transport update and once for the diagnostic map. One thread stays local.
+pub fn integrate_on_worker(
+    study: &HydraulicStudy,
+    restart: Option<&Restart>,
+    period_s: Option<u32>,
+    threads: usize,
+    mut observer: impl FnMut(
+        u64,
+        Real,
+        [&[Real]; 3],
+        BoundaryBalance,
+        &Workers<'_>,
+    ) -> Result<bool, String>
+    + Send,
+) -> Result<usize, String> {
+    let (pool, count) = create(threads)?;
+    let workers = Workers(pool.as_ref());
+    let mut run = || {
+        evolve::<true>(
+            study,
+            restart,
+            period_s,
+            pool.as_ref(),
+            |step, time, h, qx, qy, balance| observer(step, time, [h, qx, qy], balance, &workers),
+        )
+    };
+    match pool.as_ref() {
+        Some(pool) => pool.install(run)?,
+        None => run()?,
+    };
     Ok(count)
 }
 

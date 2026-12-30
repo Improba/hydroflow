@@ -23,7 +23,10 @@ pub use restart::Restart;
 use state::{Axis, Grid, State};
 use step::{advance, cfl_step};
 use sweep::Sweep;
-pub use workers::{Workers, integrate_threaded, integrate_threaded_with_workers, solve_threaded};
+pub use workers::{
+    Workers, integrate_on_worker, integrate_threaded, integrate_threaded_with_workers,
+    solve_threaded,
+};
 
 /// Observe the initial state, then every accepted update, as borrowed arrays
 /// (h, qx, qy) in the input's order. Boundaries default to walls.
