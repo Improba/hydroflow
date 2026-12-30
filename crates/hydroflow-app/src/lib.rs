@@ -24,7 +24,10 @@ pub use hydroflow_model as model;
 pub use hydroflow_store::{RunArchive, resolved_study_sha256};
 pub use launch::LaunchPolicy;
 pub use repository::Application;
-pub use terrain::TerrainImport;
+pub use terrain::{
+    IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, RegisteredTerrainCache,
+    TerrainImport,
+};
 pub use validation::{decode_json, validate_study};
 pub use variant::duplicate_variant;
 pub use verification::{

@@ -1,0 +1,81 @@
+{
+  "status": "passed",
+  "browser": "159.0.8154.107",
+  "extent": {
+    "min_easting_m": 1003989.75,
+    "min_northing_m": 6274400.25,
+    "max_easting_m": 1004019.75,
+    "max_northing_m": 6274430.25
+  },
+  "cellSizeMetres": 5,
+  "projection": 2154,
+  "elevationDatum": 5720,
+  "quality": {
+    "valid_cells": 36,
+    "missing_cells": 0,
+    "rows_with_missing_cells": 0,
+    "min_elevation_m": 36.18104465484619,
+    "max_elevation_m": 40.78416202545166
+  },
+  "licence": "Licence Ouverte 2.0",
+  "editionDate": "2025-03-13",
+  "bed": {
+    "kind": "assumption",
+    "description": "Use the registered LiDAR ground surface as the assumed riverbed. No surveyed bathymetry is supplied for this study."
+  },
+  "tiles": [
+    {
+      "cache_path": "ign/lidar-hd-mnt/LHD_FXX_1003_6275_MNT_O_0M50_LAMB93_IGN69.tif",
+      "size_bytes": 16000513,
+      "extent": {
+        "min_easting_m": 1002999.75,
+        "min_northing_m": 6274000.25,
+        "max_easting_m": 1003999.75,
+        "max_northing_m": 6275000.25
+      },
+      "source": "IGN, MNT LiDAR HD (Géoplateforme, WMS raster)",
+      "licence": "Licence Ouverte 2.0",
+      "source_date": "2025-03-13",
+      "source_url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1002999.75,6274000.25,1003999.75,6275000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1003_6275_MNT_O_0M50_LAMB93_IGN69.tif",
+      "licence_url": "https://www.data.gouv.fr/datasets/mnt-lidar-hd",
+      "attribution": "IGN, LiDAR HD, acquisition 2022-06-14 à 2022-06-14, éditions 2025-03-13",
+      "input_sha256": "1b2466d4ed99e5cce0826ca0832155006f197f6af46bc49d09206e138eb5a95e",
+      "raster_sha256": "1b2466d4ed99e5cce0826ca0832155006f197f6af46bc49d09206e138eb5a95e",
+      "vertical_reference": {
+        "epsg": 5720,
+        "evidence": "IGN LiDAR HD product metadata, LAMB93 IGN69 elevations in metres"
+      },
+      "horizontal_reference": "ign_lambert93_citation",
+      "transformations": []
+    },
+    {
+      "cache_path": "ign/lidar-hd-mnt/LHD_FXX_1004_6275_MNT_O_0M50_LAMB93_IGN69.tif",
+      "size_bytes": 16000513,
+      "extent": {
+        "min_easting_m": 1003999.75,
+        "min_northing_m": 6274000.25,
+        "max_easting_m": 1004999.75,
+        "max_northing_m": 6275000.25
+      },
+      "source": "IGN, MNT LiDAR HD (Géoplateforme, WMS raster)",
+      "licence": "Licence Ouverte 2.0",
+      "source_date": "2025-03-13",
+      "source_url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1003999.75,6274000.25,1004999.75,6275000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1004_6275_MNT_O_0M50_LAMB93_IGN69.tif",
+      "licence_url": "https://www.data.gouv.fr/datasets/mnt-lidar-hd",
+      "attribution": "IGN, LiDAR HD, acquisition 2022-06-14 à 2022-06-14, éditions 2025-03-13",
+      "input_sha256": "e235038177dca65bf658c1536cbc6fd378abcb2555ff1bedef7b578340db28b2",
+      "raster_sha256": "e235038177dca65bf658c1536cbc6fd378abcb2555ff1bedef7b578340db28b2",
+      "vertical_reference": {
+        "epsg": 5720,
+        "evidence": "IGN LiDAR HD product metadata, LAMB93 IGN69 elevations in metres"
+      },
+      "horizontal_reference": "ign_lambert93_citation",
+      "transformations": []
+    }
+  ],
+  "studyId": "3f2eae72bc612321f2b12171f23f52940b5588c20970112ace11500d6eecc31a",
+  "reopenedFromFreshContext": true,
+  "exactElevationMatches": 36,
+  "externalPageRequests": 0,
+  "browserErrors": []
+}

@@ -44,9 +44,22 @@ pub async fn serve_with_studio(
     port: u16,
     directory: Option<PathBuf>,
 ) -> io::Result<()> {
+    serve_with_studio_cache(app, port, directory, None).await
+}
+
+/// Serve Studio with an optional operator-selected registered terrain cache.
+pub async fn serve_with_studio_cache(
+    app: Application,
+    port: u16,
+    directory: Option<PathBuf>,
+    terrain_cache: Option<PathBuf>,
+) -> io::Result<()> {
     let studio = if let Some(directory) = directory {
         let app = app.clone();
-        Some(tokio::task::spawn_blocking(move || studio::router(app, &directory)).await??)
+        Some(
+            tokio::task::spawn_blocking(move || studio::router(app, &directory, terrain_cache))
+                .await??,
+        )
     } else {
         None
     };

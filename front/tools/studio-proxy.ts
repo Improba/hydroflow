@@ -7,8 +7,12 @@ const sliceField = 'depth|velocity_east|velocity_north|dummy_signal|dummy_east_c
 const routes = [
   { path: runListPath, methods: ['POST'] },
   { path: '/api/v1/document', methods: ['POST'] },
+  { path: '/api/v1/terrain/(?:upload-chunk|import)', methods: ['POST'] },
   { path: `/api/v1/runs/(?!list$)${runId}`, methods: ['GET'] },
+  { path: `/api/v1/runs/${runId}/monitor`, methods: ['GET'] },
+  { path: `/api/v1/runs/${runId}/cancel`, methods: ['POST'] },
   { path: `${studioRoot}/studies`, methods: ['GET', 'POST'] },
+  { path: `${studioRoot}/(?:validate|estimate|launch|terrain/(?:domain|ign))`, methods: ['POST'] },
   {
     path: `${studioRoot}/(?:examples(?:/(?:fictional-wave|lake-at-rest|dummy-signal))?|studies/[a-f0-9]{64}|runs/${runId}(?:/frames/(?:0|[1-9][0-9]*)/(?:${sliceField}))?)`,
     methods: ['GET'],

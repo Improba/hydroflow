@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { readBoundary, readSignal, signalDraft, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
+import type { BoundaryCondition } from './prepare/conditions-model.ts'
+import type { Study } from './studio/api.ts'
+
+function lake(): Study {
+  const file = new URL('../../crates/hydroflow-model/examples/hydraulic.json', import.meta.url)
+  return JSON.parse(readFileSync(file, 'utf8')) as Study
+}
+
+test('a pasted reduced hydrograph changes only the incoming flow', () => {
+  const study = lake()
+  const east = study.conditions.boundaries.find(segment => segment.edge === 'east')!
+  const existing = { kind: 'hydraulic', value: { supercritical_inflow: {
+    inflow_m2_s: { series: { interpolation: 'hold', samples: [{ time_s: 0, value: 0.6 }, { time_s: 4, value: 0.3 }] } },
+    depth_m: { constant: 0.2 },
+    tangent_m_s: { series: { interpolation: 'linear', samples: [{ time_s: 0, value: -0.07 }, { time_s: 4, value: 0.01 }] } },
+  } } } satisfies BoundaryCondition
+  const original = updateBoundary(study, 'east', east, existing)
+  const snapshot = structuredClone(original)
+  const segment = original.conditions.boundaries.find(item => item.edge === 'east')!
+  const inflow = {
+    ...signalDraft(existing.value.supercritical_inflow.inflow_m2_s),
+    samples: 'time_s,value\r\n0,0.5\r\n4,0.25',
+  }
+  const condition = readBoundary({ type: 'supercritical_inflow', inflow }, segment.condition, 0.000001)
+  const actual = updateBoundary(original, 'east', segment, condition)
+  const expected = structuredClone(original)
+  const value = expected.conditions.boundaries.find(item => item.edge === 'east')!.condition
+  assert(value.kind === 'hydraulic' && typeof value.value === 'object' && 'supercritical_inflow' in value.value)
+  value.value.supercritical_inflow.inflow_m2_s = {
+    series: { interpolation: 'hold', samples: [{ time_s: 0, value: 0.5 }, { time_s: 4, value: 0.25 }] },
+  }
+  assert.deepEqual(actual, expected)
+  assert.deepEqual(original, snapshot)
+})
+
+test('signals identify the first invalid sample or value', () => {
+  const draft = { ...signalDraft(), mode: 'series' as const }
+  assert.throws(() => readSignal(draft, 'Inflow', 0), /at least one sample/)
+  assert.throws(() => readSignal({ ...draft, samples: '1,0.1' }, 'Inflow', 0), /start at time 0/)
+  assert.throws(() => readSignal({ ...draft, samples: '0,0.1\n0,0.2' }, 'Inflow', 0), /sample 2 time must be greater than 0/)
+  assert.throws(() => readSignal({ ...draft, samples: '0,0.1\n2,0' }, 'Inflow', 0), /sample 2 value must be greater than 0/)
+  assert.throws(() => readSignal({ ...draft, samples: '0,0.1\n2,1e999' }, 'Inflow', 0), /sample 2 value must be a finite number/)
+  assert.deepEqual(readSignal({ ...draft, samples: '0\t-0.1\n2\t0.4' }, 'Water level'), {
+    series: { interpolation: 'linear', samples: [{ time_s: 0, value: -0.1 }, { time_s: 2, value: 0.4 }] },
+  })
+})
+
+test('a new periodic edge uses the paired opposite offset and keeps other edges intact', () => {
+  const study = lake()
+  const west = study.conditions.boundaries.find(segment => segment.edge === 'west')!
+  const periodic = readBoundary({ type: 'periodic', offset: '0.25' }, west.condition, 0)
+  const paired = updateBoundary(study, 'west', west, periodic)
+  assert.deepEqual(paired.conditions.boundaries.map(segment => segment.condition), [
+    { kind: 'wall' },
+    { kind: 'hydraulic', value: { periodic: { bed_offset_m: -0.25 } } },
+    { kind: 'wall' },
+    { kind: 'hydraulic', value: { periodic: { bed_offset_m: 0.25 } } },
+  ])
+  const pairedWest = paired.conditions.boundaries.find(segment => segment.edge === 'west')!
+  const reopened = updateBoundary(paired, 'west', pairedWest, { kind: 'hydraulic', value: 'outflow' })
+  assert.deepEqual(reopened.conditions.boundaries.map(segment => segment.condition), [
+    { kind: 'wall' }, { kind: 'wall' }, { kind: 'wall' }, { kind: 'hydraulic', value: 'outflow' },
+  ])
+})
+
+test('editing one component of initial water retains spatial values in the other components', () => {
+  const study = lake()
+  const initial = study.conditions.initial!
+  const depth = updateInitialWater(study, { depth_m: { mode: 'grid', text: '1, 0.8, 0.7\n0.61, 0.5, 0.4' } })
+  assert.deepEqual(depth.conditions.initial, { ...initial, depth_m: [1, 0.8, 0.7, 0.61, 0.5, 0.4] })
+  const north = updateInitialWater(study, { qy_m2_s: { mode: 'uniform', text: '-0.25' } })
+  assert.deepEqual(north.conditions.initial, { ...initial, qy_m2_s: Array<number>(6).fill(-0.25) })
+  assert.throws(() => updateInitialWater(study, { depth_m: { mode: 'grid', text: '1 2 3\n2 -1 3' } }),
+    /row 2, column 2 must be nonnegative/)
+})
+
+test('zonal Manning changes preserve storage order and require valid zone assignments and sources', () => {
+  const study = lake()
+  assert('manning' in study.numerics && study.numerics.manning)
+  const original = study.numerics.manning
+  const base = { n: '0.05', source: 'Test assumption for this grid' }
+  const updated = updateManning(study, { mode: 'zoned', base, grid: '0 1 1\n1 0 0' })
+  assert('manning' in updated.numerics && updated.numerics.manning)
+  assert.deepEqual(updated.numerics.manning, {
+    default: { n: 0.05, source: base.source },
+    zones: original.zones,
+    zone_ids: [0, 1, 1, 1, 0, 0],
+  })
+  assert.throws(() => updateManning(study, { mode: 'zoned', grid: '0 1 1\n2 0 0' }), /row 2, column 1/)
+  assert.throws(() => updateManning(study, { mode: 'zoned', zones: [] }), /complete zone ID grid/)
+  assert.throws(() => updateManning(study, { mode: 'zoned', base: { ...base, source: ' ' } }), /citation or documented assumption/)
+  assert.deepEqual(updateManning(study, { mode: 'uniform' }).numerics, {
+    ...study.numerics, manning: { default: original.default, zones: [], zone_ids: [] },
+  })
+  assert.equal('manning' in updateManning(study, { mode: 'off' }).numerics, false)
+})

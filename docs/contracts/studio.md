@@ -40,6 +40,11 @@ These routes support the built frontend. Paths are relative to
 | GET | `/studies` | Read `{studies: [{id, name, model}]}` ordered by name and ID |
 | POST | `/studies` | Save a study supplied as a JSON object |
 | GET | `/studies/{id}` | Reopen a saved study and verify its resolved digest |
+| POST | `/validate` | Validate a full study and return its resolved digest |
+| POST | `/estimate` | Estimate the resources and duration of a full study |
+| POST | `/launch` | Launch a full study using its validated digest |
+| POST | `/terrain/domain` | Prepare a study domain from a verified imported artefact |
+| POST | `/terrain/ign` | Prepare a study domain using the pinned IGN catalogue |
 | GET | `/runs/{run_id}` | Read the published archive metadata described below |
 | GET | `/runs/{run_id}/frames/{index}/{field}` | Read one decoded binary field slice at a stored output time |
 
@@ -54,8 +59,60 @@ The ID equals the resolved study digest used by the local API and run
 archives. The server validates the submitted study and publishes a local
 file under `.studio-studies/` in the run root. Saving the same resolved
 study reuses its ID. Saving changed inputs creates a new entry. Changes
-to saved study files can cause verification to fail. Write requests use
-`application/json` and the local API's 2 MiB limit.
+to saved study files can cause verification to fail.
+
+Save, validation, estimate, and launch take the full version 1 study as
+`application/json`, with a 32 MiB request limit for these Studio routes
+and the corresponding saved file. Validation, estimate and launch return
+the same response objects as the [local API](http.md). For launch, send
+the digest from validation in the `X-HydroFlow-Study-SHA256` header. The
+server verifies it before allocating a run and returns HTTP 409 if the
+study changed. Use the run ID with the standard monitor, events and
+cancellation routes. Other request bodies retain the 2 MiB local API limit.
+
+## Terrain domains
+
+The browser sends a GeoTIFF or ZIP through the
+[existing terrain upload API](terrain.md#http-and-mcp). Use the resulting
+`artefact_sha256` in a request to `/terrain/domain`. The server opens
+the locally stored import by digest and verifies its bytes. The body
+requires `artefact_sha256` and `bed`, and accepts optional
+`requested_extent` and `block_size`. The extent uses Lambert-93 metre
+coordinates `min_easting_m`, `min_northing_m`, `max_easting_m` and
+`max_northing_m`. An omitted extent selects the whole raster. A supplied
+extent must stay inside the raster and snaps inward to source cell
+edges. The positive integer block size defaults to one. The service
+takes the arithmetic mean within each whole block and discards partial
+blocks at the ends of the storage axes. Cell order and registration
+follow the source grid. The response is `{domain, report}`. The report
+describes the selected grid and its quality. The domain retains the
+source provenance, transformations, and import digest.
+
+Send `requested_extent`, `cell_size_m`, and `bed` to `/terrain/ign`.
+The request uses the same extent fields and output size rules as the
+[registered IGN command](terrain.md#registered-ign-terrain-by-area).
+The response includes the requested and actual grid extents, pinned
+source provenance, transformations, quality, and complete `domain`.
+The service reads the registered terrain cache under
+`<run-root>/terrain-cache` by default. An operator can supply
+`--terrain-cache PATH` at startup to share a cache with the CLI.
+Set `allow_network` to `true` for the individual request to download
+missing tiles. This requires `curl` and sends only the pinned WMS tile
+requests to `https://data.geopf.fr`. An omitted or false value uses
+the cache offline. The server verifies tile size and SHA-256 before
+use, refuses redirects, and fails if a cached tile has changed.
+Client request bodies accept coordinates and digests for these routes.
+
+An imported raster requires either a bed assumption
+`{"kind":"assumption","description":"…"}` or supplied bathymetry
+`{"kind":"bathymetry","source":"…"}`. Choose bathymetry when the imported
+raster already incorporates the cited riverbed data. IGN uses the pinned
+heights with an assumption. Both routes require complete selected
+elevations and limit the output to 240,000 cells. A selected block is
+missing if any source cell in the block is missing. Invalid requests
+and missing output cells return HTTP 400. A missing imported digest
+returns HTTP 404. Verification failures and unavailable cache tiles
+return HTTP 409.
 
 ## Field slices
 

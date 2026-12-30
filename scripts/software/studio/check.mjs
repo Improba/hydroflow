@@ -9,10 +9,12 @@ import { createInterface } from 'node:readline'
 import { chromium } from 'playwright'
 import { paintedDepths } from './pixels.mjs'
 import { journey } from './journey.mjs'
+import { inspectHistory } from './history.mjs'
+import { replayPreparation } from './prepare.mjs'
 
 const target = process.argv[2] ?? 'target/ci'
 const catalogue = await readFile('docs/PRODUCT.md', 'utf8')
-const ids = new Set(Array.from(catalogue.matchAll(/^\| (F-[A-Z]+-\d+) \|/gm), m => m[1]))
+const ids = new Set(Array.from(catalogue.matchAll(/^\| (F-[A-Z0-9]+-\d+) \|/gm), m => m[1]))
 function checkCatalogue(value) {
   assert.ok(value)
   for (const id of value.split(' ')) assert.ok(ids.has(id), 'Missing product entry ' + id)
@@ -62,6 +64,7 @@ async function prepare() {
   assert.match(notices.headers.get('content-type'), /^text\/plain/)
   assert.match(await notices.text(), /@giro3d\/giro3d/)
   const study = await (await local('/api/v1/studio/examples/fictional-wave')).json()
+  await inspectHistory({ chromium, base, checkCatalogue, evidence, local, study, revision })
   const id = await launch(study)
   const velocity = structuredClone(study)
   velocity.outputs.fields = study.outputs.fields.filter(field => field.name === 'velocity_east')
@@ -263,6 +266,15 @@ try {
   const { id, study, velocityId } = await prepare()
   const records = []
   for (const renderer of ['giro3d', 'canvas']) records.push(await replay(renderer, id, study, velocityId))
+  const browser = await chromium.launch({
+    channel: 'chrome', args: ['--disable-background-networking', '--disable-webgl'],
+  })
+  try {
+    const preparation = await replayPreparation({ browser, base, checkCatalogue, evidence, local, root })
+    await writeFile(join(evidence, 'preparation.json'), JSON.stringify({ revision, ...preparation }, null, 2) + '\n')
+  } finally {
+    await browser.close()
+  }
   await writeFile(join(evidence, 'checks.json'), JSON.stringify({ revision, records }, null, 2) + '\n')
   await writeFile(join(evidence, 'measurements.jsonl'), measurements.map(row => JSON.stringify(row) + '\n').join(''))
   console.log('Studio checks passed with local imagery fixtures and external requests blocked.')

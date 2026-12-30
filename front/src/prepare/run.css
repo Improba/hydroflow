@@ -1,0 +1,39 @@
+.run-editor, .run-editor .editor-group, .run-monitor, .run-estimate, .run-summary {
+  display: grid;
+  gap: 10px;
+}
+.run-editor h3, .run-monitor h3 { font-size: .88rem; font-weight: 720; }
+.run-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.run-editor .run-actions > * { flex: 1 1 auto; }
+.run-estimate dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--hairline); }
+.run-estimate dl > div { background: var(--subtle); padding: 6px 8px; }
+.run-estimate dt { color: var(--muted); font-size: .73rem; }
+.run-estimate dd { color: var(--ink); font-size: .86rem; font-weight: 680; overflow-wrap: anywhere; }
+.run-assumptions, .run-monitor, .run-editor { overflow-wrap: anywhere; }
+.run-assumptions { color: var(--muted); font-size: .81rem; }
+.run-assumptions summary { cursor: pointer; color: var(--accent); font-weight: 670; }
+.run-assumptions ul { display: grid; gap: 5px; padding: 7px 0 0 18px; }
+.run-validation { display: grid; gap: 4px; background: var(--wash); padding: 7px 8px; border-radius: 6px; }
+.run-validation-status { display: flex; gap: 6px; align-items: center; color: var(--accent); font-size: .82rem; font-weight: 690; }
+.run-validation-status svg, .run-warning svg, .run-history-link svg { width: 15px; height: 15px; }
+.run-identifier { color: var(--muted); font-size: .74rem; }
+.run-identifier span { display: block; }
+.run-identifier code { color: var(--ink); overflow-wrap: anywhere; }
+.run-monitor-heading { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.run-summary { font-size: .84rem; }
+.run-summary .button { justify-self: start; }
+.run-progress { display: grid; gap: 4px; color: var(--muted); }
+.run-progress p { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; }
+.run-progress progress { display: block; width: 100%; height: 8px; accent-color: var(--accent); }
+.run-warning { display: flex; align-items: flex-start; gap: 6px; padding: 7px 8px; background: #fff5e3; color: #704b16; border-radius: 6px; font-size: .81rem; }
+.run-warning svg { margin-top: 2px; }
+.run-outcome { color: var(--muted); }
+.run-outcome strong { color: var(--ink); }
+.run-history-link { display: inline-flex; gap: 6px; align-items: center; justify-self: start; color: var(--accent); font-size: .84rem; font-weight: 670; }
+.run-history-link:hover { text-decoration: underline; }
+.archive-page .history-monitor { margin-bottom: 14px; }
+.archive-page .run-monitor { padding: 14px 16px; }
+.archive-page .run-monitor .editor-note { color: var(--muted); font-size: .84rem; }
+.archive-page .run-monitor .editor-error { color: #923711; }
+.archive-page .history-monitor-action { display: block; margin-top: 6px; }
+.archive-page .history-quality { display: block; color: var(--muted); font-size: .76rem; margin-top: 3px; }

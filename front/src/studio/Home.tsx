@@ -126,6 +126,9 @@ export function Home() {
             <button type="button" className="button" disabled={importing} onClick={() => picker.current?.click()}>
               <Icon name="folder" /> {importing ? 'Opening…' : 'Open study file'}
             </button>
+            <button type="button" className="button" onClick={() => { window.location.hash = '#/terrain' }}>
+              <Icon name="map" /> Start from terrain
+            </button>
             <input ref={picker} type="file" accept=".json,application/json" hidden onChange={openFile} />
           </div>
           {importProblem && <div role="alert" className="import-error">

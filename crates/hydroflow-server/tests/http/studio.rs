@@ -260,3 +260,6 @@ fn published_example_frames_preserve_geometry_units_and_verified_values() {
         .get(&format!("{path}/frames/0/depth"))
         .assert_status(409);
 }
+
+#[path = "studio/prepare.rs"]
+mod prepare;

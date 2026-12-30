@@ -2,6 +2,8 @@ import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { cellAtLocalPoint, gridSize, keyboardCell } from './grid.ts'
 import type { MapCell, MapGrid } from './grid.ts'
+import { paintGeometry } from './geometry-overlay.ts'
+import type { MapBounds, MapGeometry } from './geometry-overlay.ts'
 import { basemapOpacity, mapBackground, rasterCanvas } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
 
@@ -12,9 +14,11 @@ interface Props {
   basemapRaster: ColourRaster | null
   selectedCell: MapCell | null
   onSelectCell: (cell: MapCell) => void
+  geometry?: MapGeometry
+  cropPreview?: MapBounds | null
 }
 
-export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, selectedCell, onSelectCell }: Props) {
+export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, selectedCell, onSelectCell, geometry, cropPreview }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const view = useRef({ x: 0, y: 0, zoom: 1 })
   const gesture = useRef<{ id: number; x: number; y: number; dragged: boolean } | null>(null)
@@ -60,6 +64,10 @@ export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, sel
       context.imageSmoothingEnabled = false
       context.drawImage(field, left, top, mapWidth, mapHeight)
     }
+    if (geometry || cropPreview) paintGeometry(context, geometry, cropPreview, (x, y) => [
+      left + (x - grid.west) * metresToPixels,
+      top + mapHeight - (y - grid.south) * metresToPixels,
+    ])
     if (selectedCell) {
       const x = left + (selectedCell.column + 0.5) * grid.cellWidth * metresToPixels
       const y = top + (selectedCell.row + 0.5) * grid.cellHeight * metresToPixels
@@ -75,7 +83,7 @@ export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, sel
       context.fillStyle = '#f2cb70'
       context.fill()
     }
-  }, [basemap, field, grid.cellHeight, grid.cellWidth, ground, placement, selectedCell])
+  }, [basemap, cropPreview, field, geometry, grid.cellHeight, grid.cellWidth, grid.south, grid.west, ground, placement, selectedCell])
 
   const zoom = useCallback((delta: number) => {
     view.current.zoom = Math.max(0.65, Math.min(24, view.current.zoom * Math.exp(-delta * 0.0015)))

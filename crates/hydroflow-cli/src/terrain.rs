@@ -1,8 +1,9 @@
-mod cache;
-
 use std::{ffi::OsString, path::Path};
 
-use hydroflow_app::model::{contract::Label, study::BedDeclaration};
+use hydroflow_app::{
+    RegisteredTerrainCache,
+    model::{contract::Label, study::BedDeclaration},
+};
 use hydroflow_geo::ign::{AreaPlan, Extent};
 
 use crate::{FAILURE, Failure, Result, USAGE_ERROR, json};
@@ -46,7 +47,7 @@ pub fn fetch(args: &[OsString]) -> Result<u8> {
 
     let plan = AreaPlan::registered(requested, measure(cell_size)?)
         .map_err(|error| Failure::new(FAILURE, error))?;
-    let mut cache = cache::Cache::open(Path::new(cache), allow_network)?;
+    let mut cache = RegisteredTerrainCache::open(Path::new(cache), allow_network)?;
     let result = plan
         .read(bed, |tile| cache.read(tile))
         .map_err(|error| Failure::new(FAILURE, error))?;

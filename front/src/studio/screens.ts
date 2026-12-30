@@ -4,11 +4,11 @@ export const screenFeatures = {
   runs: 'F-STU-002 F-EXE-002 F-API-001',
 } as const
 
-export type Route = { page: 'home' | 'runs' } | { page: 'study' | 'run' | 'example'; id: string }
+export type Route = { page: 'home' | 'runs' | 'terrain' } | { page: 'study' | 'run' | 'example'; id: string }
 
 export function routeFromHash(hash: string): Route {
   const [page, encoded, ...remainder] = hash.replace(/^#\/?/, '').split('/')
-  if (page === 'runs' && encoded === undefined) return { page }
+  if ((page === 'runs' || page === 'terrain') && encoded === undefined) return { page }
   if ((page === 'study' || page === 'run' || page === 'example') && encoded && remainder.length === 0) {
     try {
       return { page, id: decodeURIComponent(encoded) }

@@ -12,7 +12,7 @@ use hydroflow_model::{
     manifest::RelativePath,
     study::{AxisOrder, BedDeclaration, Domain, OriginCorner, TerrainMetadata},
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 pub use catalogue::RegisteredTile;
 
@@ -22,7 +22,8 @@ use crate::{
     TerrainQuality, TerrainTransformation, import_terrain, raster, study_domain,
 };
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Extent {
     pub min_easting_m: f64,
     pub min_northing_m: f64,
@@ -31,7 +32,7 @@ pub struct Extent {
 }
 
 impl Extent {
-    fn is_area(self) -> bool {
+    pub(crate) fn is_area(self) -> bool {
         [
             self.min_easting_m,
             self.min_northing_m,
@@ -200,6 +201,10 @@ impl AreaPlan {
         })
     }
 
+    pub fn cell_count(&self) -> u64 {
+        u64::from(self.grid.columns.get()) * u64::from(self.grid.rows.get())
+    }
+
     /// Build the requested grid from exact tile bytes supplied by the caller.
     pub fn read(
         self,
@@ -207,7 +212,7 @@ impl AreaPlan {
         mut read_tile: impl FnMut(&RegisteredTile) -> io::Result<Vec<u8>>,
     ) -> Result<AcquiredTerrain, TerrainError> {
         let columns = self.grid.columns.get();
-        let cells = u64::from(columns) * u64::from(self.grid.rows.get());
+        let cells = self.cell_count();
         let mut sums = vec![0.0; cells as usize];
         let mut provenance = Vec::new();
         let mut transformations = Vec::new();

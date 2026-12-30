@@ -33,18 +33,29 @@ type Enqueued = (RunId, Sha256, Option<JoinHandle<()>>);
 
 impl Application {
     pub fn launch(&self, study: &Study, policy: LaunchPolicy) -> Result<RunId> {
-        self.enqueue(study, policy, None, None).map(|(id, _, _)| id)
+        self.launch_with_digest(study, policy, None)
+            .map(|(id, _)| id)
+    }
+
+    pub(crate) fn launch_with_digest(
+        &self,
+        study: &Study,
+        policy: LaunchPolicy,
+        expected: Option<&Sha256>,
+    ) -> Result<(RunId, Sha256)> {
+        self.enqueue(study, policy, None, None, expected)
+            .map(|(id, digest, _)| (id, digest))
     }
 
     /// Launch a fresh study under an ID assigned by a verified batch.
     pub fn launch_fresh_with_id(&self, study: &Study, id: &RunId) -> Result<RunId> {
-        self.enqueue(study, LaunchPolicy::Fresh, None, Some(id))
+        self.enqueue(study, LaunchPolicy::Fresh, None, Some(id), None)
             .map(|(id, _, _)| id)
     }
 
     /// Keep a supervisor handle so a campaign only releases a slot after reaping.
     pub(crate) fn launch_supervised(&self, study: &Study) -> Result<(RunId, JoinHandle<()>)> {
-        let (id, _, supervisor) = self.enqueue(study, LaunchPolicy::Fresh, None, None)?;
+        let (id, _, supervisor) = self.enqueue(study, LaunchPolicy::Fresh, None, None, None)?;
         Ok((
             id,
             supervisor.expect("a fresh launch always has a supervisor"),
@@ -65,8 +76,14 @@ impl Application {
                 "Resume requires an interrupted hydraulic run with a checkpoint.".into(),
             ));
         }
-        self.enqueue(parent.study(), LaunchPolicy::Fresh, Some(&parent), None)
-            .map(|(id, digest, _)| (id, digest))
+        self.enqueue(
+            parent.study(),
+            LaunchPolicy::Fresh,
+            Some(&parent),
+            None,
+            None,
+        )
+        .map(|(id, digest, _)| (id, digest))
     }
 
     fn enqueue(
@@ -75,8 +92,14 @@ impl Application {
         policy: LaunchPolicy,
         parent: Option<&RunArchive>,
         assigned_id: Option<&RunId>,
+        expected_digest: Option<&Sha256>,
     ) -> Result<Enqueued> {
         let hash = resolved_study_sha256(study)?;
+        if expected_digest.is_some_and(|expected| *expected != hash) {
+            return Err(Error::Conflict(
+                "Study changed after validation. Validate again before launching.".into(),
+            ));
+        }
         let mut manifest = queued(hash, study)?;
         if let Some(id) = assigned_id {
             manifest.run_id = id.clone();

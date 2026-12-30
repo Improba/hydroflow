@@ -32,8 +32,8 @@ run_step() {
 }
 
 job=${1:-all}
-if [[ $# -gt 1 || ! "$job" =~ ^(hygiene|rust|front|all)$ ]]; then
-    echo "Usage: scripts/ci.sh [hygiene|rust|front|all]" >&2
+if [[ $# -gt 1 || ! "$job" =~ ^(hygiene|rust|rust-unit|front|all)$ ]]; then
+    echo "Usage: scripts/ci.sh [hygiene|rust|rust-unit|front|all]" >&2
     exit 2
 fi
 if ! command -v cargo >/dev/null 2>&1 && [[ -x "${HOME:-}/.cargo/bin/cargo" ]]; then
@@ -52,7 +52,7 @@ if [[ $job == hygiene || $job == all ]]; then
     run_step Policy 35 cargo run --quiet "${policy[@]}" -- policy
     run_step Rejections 10 cargo test "${policy[@]}" --test policy
 fi
-if [[ $job == rust || $job == all ]]; then
+if [[ $job == rust* || $job == all ]]; then
     # Compile the same verifier for tests, corpus checks and timed smoke.
     # validate.sh still rechecks the digest against the binary and the live sources.
     HYDROFLOW_XTASK_BUILD_INPUTS_SHA256=$(scripts/validate.sh --build-inputs-sha256)
@@ -61,11 +61,15 @@ if [[ $job == rust || $job == all ]]; then
     if [[ ${CACHE_HIT:-false} != true ]]; then
         budget=280
     fi
-    run_step Rustfmt 10 cargo fmt --all -- --check
-    run_step Clippy "$budget" cargo clippy --workspace --profile ci --frozen --all-targets -- -D warnings
-    run_step Tests "$budget" scripts/ci_rust_tests.sh
-    run_step Corpus 30 scripts/check_cases.sh
-    run_step Smoke 30 python3 -B scripts/check_smoke.py
+    if [[ $job != rust ]]; then
+        run_step Rustfmt 10 cargo fmt --all -- --check
+        run_step Clippy "$budget" cargo clippy --workspace --profile ci --frozen --all-targets -- -D warnings
+    fi
+    run_step Tests "$budget" scripts/ci_rust_tests.sh "$job"
+    if [[ $job != rust-unit ]]; then
+        run_step Corpus 30 scripts/check_cases.sh
+        run_step Smoke 30 python3 -B scripts/check_smoke.py
+    fi
 fi
 
 if [[ $job == front || $job == all ]]; then

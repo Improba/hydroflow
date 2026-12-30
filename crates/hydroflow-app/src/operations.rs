@@ -200,7 +200,7 @@ struct ValidatedStudy {
 
 #[derive(Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-struct LaunchedRun {
+pub struct LaunchedRun {
     label: &'static str,
     resolved_study_sha256: Sha256,
     run_id: RunId,
@@ -276,8 +276,22 @@ fn validate(_: &Application, study: Study, _: LaunchPolicy) -> Result<ValidatedS
 }
 
 fn launch(app: &Application, study: Study, policy: LaunchPolicy) -> Result<LaunchedRun> {
-    let resolved_study_sha256 = resolved_study_sha256(&study)?;
-    let run_id = app.launch(&study, policy)?;
+    launch_study(app, &study, policy, None)
+}
+
+/// Launch only when the submitted study still resolves to its validated digest.
+pub fn launch_checked(app: &Application, input: &[u8], expected: &Sha256) -> Result<LaunchedRun> {
+    let study = validate_study(input)?;
+    launch_study(app, &study, LaunchPolicy::Fresh, Some(expected))
+}
+
+fn launch_study(
+    app: &Application,
+    study: &Study,
+    policy: LaunchPolicy,
+    expected: Option<&Sha256>,
+) -> Result<LaunchedRun> {
+    let (run_id, resolved_study_sha256) = app.launch_with_digest(study, policy, expected)?;
     Ok(LaunchedRun {
         label: model_label(study.model),
         resolved_study_sha256,
