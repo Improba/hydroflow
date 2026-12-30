@@ -50,6 +50,7 @@ NumPy 2.6.0 and python-flint 0.8.0 in a separate environment. Arb works
 at 160 bits. Supply a new destination outside tracked files.
 
 ```sh
+mkdir -p .work
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 taskset -c 10 nice -n 10 timeout 120 python -IB scripts/research/measure_transition.py \
   --pin "$(git rev-parse HEAD)" --output .work/measurement.json
