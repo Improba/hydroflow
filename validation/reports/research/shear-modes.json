@@ -1,0 +1,61 @@
+{
+  "common_prediction_meets_both": false,
+  "common_prediction_minimax_cycles": 0.23840584404423493,
+  "erased_negative_mode": {
+    "bed_pressure_transfer": 0.7193430242532319,
+    "omega": 0.9528235832208081,
+    "residuals": {
+      "bed_pressure_transfer": 0.2982674024040225,
+      "surface_dynamic": 0.2982674024040215
+    },
+    "s": -0.5,
+    "unwrapped_cycles": 3.811294332883232,
+    "verified": false
+  },
+  "failures": [],
+  "gap_cycles": 0.47681168808846985,
+  "horizon": 25.132741228718345,
+  "modes": [
+    {
+      "bed_pressure_transfer": 0.5381405415497109,
+      "omega": 0.8336206611986905,
+      "residuals": {
+        "bed_pressure_transfer": 8.881784197001252e-16,
+        "surface_dynamic": 0.0
+      },
+      "s": -0.5,
+      "unwrapped_cycles": 3.334482644794762,
+      "verified": true
+    },
+    {
+      "bed_pressure_transfer": 0.6480542736638853,
+      "omega": 0.8726936208978296,
+      "residuals": {
+        "bed_pressure_transfer": 1.1102230246251565e-16,
+        "still_water_bed_transfer": -1.1102230246251565e-16,
+        "surface_dynamic": -1.1102230246251565e-16
+      },
+      "s": 0.0,
+      "unwrapped_cycles": 3.4907744835913186,
+      "verified": true
+    },
+    {
+      "bed_pressure_transfer": 0.7193430242532319,
+      "omega": 0.9528235832208081,
+      "residuals": {
+        "bed_pressure_transfer": -2.220446049250313e-16,
+        "surface_dynamic": 0.0
+      },
+      "s": 0.5,
+      "unwrapped_cycles": 3.811294332883232,
+      "verified": true
+    }
+  ],
+  "numerical_tolerance": 1.673722888679347e-14,
+  "requested_cycles": 0.125,
+  "signed_pair_common_base": {
+    "depth": 1,
+    "discharge": 0,
+    "integrated_speed_squared": 0.020833333333333332
+  }
+}

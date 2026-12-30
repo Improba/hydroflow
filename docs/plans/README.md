@@ -20,13 +20,20 @@ R0  Consolidation            Wave 1. Disposable vertical slice, science, data ac
 D0  Foundations              Contracts, run record, CLI, API, local MCP, dummy case
 D1  2D solver                Core verified case by case
 D2  Studio and first study   Real terrain, interface, variant comparison
-         |  == First demonstrator. End-to-end workflow tested by agents ==
 C1  Campaigns                After D1, alongside D2
+Q12 Unified physics research in parallel from D2, with a D4a decision
+         |  == First demonstrator. End-to-end workflow tested by agents ==
          |
     Default order after the first demonstrator (V13)
 D5  Scaling  ->  D3  1D and nesting  ->  D6  Integrated alpha
 D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (after D4a)
 ```
+
+[Unified physics](adaptive-physics.md) starts during D2. U1 tests what depth
+averaging loses. U2 and U3 specify and test a vertical hierarchy before GPU
+specialisation. U4 checks transfers during D3. U5 tests the error estimate
+before the D6 decision. D4a is the first conditional delivery target for
+F-ADP-001. The demonstrator and alpha use qualified capabilities only.
 
 **Product goals.** Section 1.5 of `docs/PRODUCT.md` targets a simulation of a real valley at terrain data resolution, on the user's own machine, at the speed of the best published codes, with reproducible evidence. To prioritise speed, on 29 December 2026 the project owner put GPU work (D5) ahead of 1D (D3) after the first demonstrator (V13). Later phases are finalised at their start.
 

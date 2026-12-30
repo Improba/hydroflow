@@ -20,6 +20,7 @@
 | [D1](archive/d1.md) | 2D solver |
 | [D2](d2.md) | Studio and first study, forming the first demonstrator |
 | [C1](archive/c1.md) | Campaigns |
+| [Unified physics](adaptive-physics.md) | Technical research alongside delivery, starting in D2 |
 | [D3](d3.md) | 1D model and nesting |
 | [D5](d5.md) | Scaling |
 | [D6](d6.md) | Integrated alpha release |
@@ -41,13 +42,20 @@ R0  Consolidation            Wave 1. Disposable vertical slice, science, data ac
 D0  Foundations              Contracts, run record, CLI, API, local MCP, dummy case
 D1  2D solver                Verified core, verification ladder, benchmarks
 D2  Studio and first study   Terrain import, interface, variant comparison
-         |  == First demonstrator. End-to-end workflow tested by agents ==
 C1  Campaigns                Batches and local Slurm, after D1 and alongside D2
+Q12 Unified physics research in parallel from D2, with a D4a decision
+         |  == First demonstrator. End-to-end workflow tested by agents ==
          |
     Default order after the first demonstrator (V13)
 D5  Scaling  ->  D3  1D and nesting  ->  D6  Integrated alpha
 D4a Non-hydrostatic model (after D6)     D4b Bounded 3D CFD research trial (after D4a)
 ```
+
+[Unified physics](adaptive-physics.md) starts during D2. U1 tests what depth
+averaging loses. U2 and U3 specify and test a vertical hierarchy before GPU
+specialisation. U4 checks transfers during D3. U5 tests the error estimate
+before the D6 decision. D4a is the first conditional delivery target for
+F-ADP-001. The demonstrator and alpha use qualified capabilities only.
 
 | Order | Phase | Plan | Entry condition | Time cap |
 |---|---|---|---|---|
