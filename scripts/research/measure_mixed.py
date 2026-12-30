@@ -1,6 +1,7 @@
 """Reproduce the fixed Q12-N experiment in a clean checkout. No timing in this command."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -42,9 +43,18 @@ def check_checkout(pin):
 
 
 def check_threads():
-    require(os.sched_getaffinity(0) <= {12, 13, 14, 15}, "use only the four reserved science cores")
+    require(os.sched_getaffinity(0) == {12, 13, 14, 15}, "use the four reserved science cores")
     for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         require(os.environ.get(name) == "1", f"set {name}=1")
+
+
+def compute(*args):
+    return ["taskset", "-c", "12,13", *args]
+
+
+def verify(function, case, output, audit):
+    os.sched_setaffinity(0, {14, 15})
+    return function(case, output, audit)
 
 
 def checksum(path):
@@ -61,7 +71,7 @@ def write(path, data):
 def build(folder, name, result):
     exe = folder / name
     src = f"scripts/research/{name}/main.rs"
-    subprocess.run([*BUILD, src, "-o", exe], cwd=ROOT, check=True, timeout=120)
+    subprocess.run(compute(*BUILD, src, "-o", exe), cwd=ROOT, check=True, timeout=120)
     result[name] = dict(build=[*BUILD, src, "-o", name], binary_sha256=checksum(exe))
     return exe
 
@@ -94,7 +104,7 @@ def refuse_invalid(exe, folder):
             args = ["0", "0"]
             args[field:field+1] = [] if token is None else [token]
             output = folder / "invalid.bin"
-            rejected = subprocess.run([exe, "small-a", *args, output], capture_output=True, timeout=10)
+            rejected = subprocess.run(compute(exe, "small-a", *args, output), capture_output=True, timeout=10)
             require(rejected.returncode != 0 and not output.exists() and not rejected.stdout,
                     "invalid shear or current produced a prediction")
             checked.append(["current" if field == 0 else "shear", token])
@@ -110,7 +120,7 @@ def simulate(case, folder, exe, entry):
         output = dest / f"{mode}.bin"
         extra = [audit] if mode == "diagnostic" else []
         with (dest / f"{mode}.stderr").open("xb") as err:
-            raw = subprocess.check_output([*args, output, *extra], stderr=err, timeout=600)
+            raw = subprocess.check_output(compute(*args, output, *extra), stderr=err, timeout=600)
         (dest / f"{mode}.json").write_bytes(raw)
         saved = json.loads(raw)
         ledger(case, saved, output, audit if extra else None)
@@ -123,13 +133,17 @@ def verify_case(case, folder, exe, result):
     print(f"Checking {case}", flush=True)
     entry = result["cases"][case] = {}
     output, audit = simulate(case, folder, exe, entry)
-    entry["audit"] = mixed_audit.verify(case, output, audit)
-    entry["independent"] = mixed_oracle.verify(case, output, audit)
-    if case == "small-a":
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        step = pool.submit(verify, mixed_audit.verify, case, output, audit)
+        reference = pool.submit(verify, mixed_oracle.verify, case, output, audit)
+        entry["audit"] = step.result()
+        entry["independent"] = reference.result()
+    if case in ("small-a", "small-b"):
         entry["mutations"] = mixed_controls.controls(case, output, audit)
         entry["reference_faults"] = mixed_oracle.controls(case, output, audit)
     if case in ("one", "cubic"):
-        entry["uniform"] = mixed_score.verify_uniform(case, output, audit)
+        entry["uniform"] = mixed_score.verify_uniform(
+            case, output, audit, history_path=output.parent / "histories.json")
         require(entry["uniform"]["eligible"] == (case == "cubic"), "uniform eligibility changed")
     return output
 
