@@ -6,13 +6,19 @@ import { json } from '../studio/api.ts'
 import type { Archive, Study } from '../studio/api.ts'
 import { mapGrid } from '../studio/grid.ts'
 import { useResource } from '../studio/useResource.ts'
-import type { LineTarget, SampledProfile, SampledSeries, SeriesTarget, StudyPoint } from './types.ts'
+import type { LineTarget, PointTarget, SampledProfile, SampledSeries, SeriesTarget, StudyPoint } from './types.ts'
 
 type Draw = { profile: boolean; start?: StudyPoint }
 const point = (cell: MapCell): StudyPoint => ({ easting_m: cell.x, northing_m: cell.y })
 
 function sample<T>(id: string, operation: string, selection: object, signal: AbortSignal) {
   return json<T>(`/api/v1/studio/runs/${encodeURIComponent(id)}/${operation}`, signal, JSON.stringify(selection))
+}
+
+export async function pointSeries(runId: string, target: PointTarget, signal: AbortSignal) {
+  const { data, source } = await sample<SampledSeries>(runId, 'series', target, signal)
+  if (data.kind !== 'point') throw new Error('The saved observation is not a point series.')
+  return { data, source }
 }
 
 export function useObservations(study: Study, archive?: Archive) {

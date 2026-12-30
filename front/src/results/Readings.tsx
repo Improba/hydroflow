@@ -21,7 +21,7 @@ function Profile({ id, line, index, terrain }: {
   return <ProfileChart profile={resource.value} terrain={terrain} />
 }
 
-function ApplicabilityNote({ decision }: { decision: Applicability }) {
+export function ApplicabilityNote({ decision }: { decision: Applicability }) {
   const text = decision.status === 'outside_mask' ? 'Outside exclusion mask · Other model limits still apply.'
     : decision.status === 'excluded'
       ? `Excluded · ${decision.position === 'edge' ? 'On the mask edge' : 'Inside the exclusion mask'}. Do not use this peak for comparison.`

@@ -7,6 +7,7 @@ import { useObservations } from '../results/observations.ts'
 import { Readings } from '../results/Readings.tsx'
 import { depthStates, extentValues, loadPeak, peakCellStates, speedValues } from '../results/fields.ts'
 import { modelLabels } from '../runs.ts'
+import { CopyVariant } from './CopyVariant.tsx'
 import { DetailPanel, Diagnostics, detailSections } from './Details.tsx'
 import type { DetailSection } from './Details.tsx'
 import { Icon } from './Icon.tsx'
@@ -14,7 +15,8 @@ import { ApiError, archive, example, frame, manifest, savedStudy } from './api.t
 import type { Archive, FieldName, Manifest, Study } from './api.ts'
 import { fieldLabels, mapGrid, northFirst, number, range, terrainValues } from './grid.ts'
 import { RunStatus } from './RunHistory.tsx'
-import { screenFeatures } from './screens.ts'
+import { RunExports } from './RunExports.tsx'
+import { comparisonHref, screenFeatures } from './screens.ts'
 import { Timeline } from './Timeline.tsx'
 import { Message } from './ui.tsx'
 import { useResource } from './useResource.ts'
@@ -224,6 +226,11 @@ function FullWorkspace({ source, study, archive: record }: { source: Source; stu
         <div className="workspace-actions">
           {record ? <RunStatus state={record.manifest.state} /> :
             <span className="text-chip"><Icon name="file" /> {source.kind === 'example' ? 'Example inputs' : 'Local study'}</span>}
+          <CopyVariant study={study} />
+          {record && <>
+            <a className="button" href={comparisonHref(record.manifest.run_id)}>Compare run</a>
+            <RunExports record={record} />
+          </>}
           {!record && study.model === 'swe_2d' && <button className="button primary"
             onClick={() => setPreparing(true)}><Icon name="sliders" /> Prepare study</button>}
         </div>

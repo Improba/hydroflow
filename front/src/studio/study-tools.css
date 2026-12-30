@@ -1,0 +1,19 @@
+.variant-form, .run-exports { display: grid; gap: 12px; }
+.variant-form > p, .export-formats p { overflow-wrap: anywhere; }
+.variant-form label { font-weight: 650; }
+.variant-form input {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #cbd9dc;
+  border-radius: 6px;
+}
+.variant-form input[aria-invalid='true'] { border-color: #b24b2c; }
+.variant-form button[aria-disabled='true'], .run-exports button[aria-disabled='true'] { opacity: .53; cursor: default; }
+.export-context { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; overflow-wrap: anywhere; }
+.export-context strong { flex-basis: 100%; }
+.export-context .text-chip:not([data-quality='complete']) { color: #85411c; background: #fff3e8; border-color: #f0d7c2; }
+.export-formats { padding: 0; list-style: none; }
+.export-formats li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.export-formats p { flex: 0 0 100%; font-size: .88rem; }
+.export-formats p:not(.inline-error), .export-status { color: var(--muted); }
+.export-status { min-height: 1.32em; font-size: .88rem; }

@@ -39,6 +39,7 @@ These routes support the built frontend. Paths are relative to
 | GET | `/examples/{id}` | Open the example as a [study](README.md) |
 | GET | `/studies` | Read `{studies: [{id, name, model}]}` ordered by name and ID |
 | POST | `/studies` | Save a study supplied as a JSON object |
+| POST | `/studies/variant` | Duplicate and save a study under a distinct name |
 | GET | `/studies/{id}` | Reopen a saved study and verify its resolved digest |
 | POST | `/validate` | Validate a full study and return its resolved digest |
 | POST | `/estimate` | Estimate the resources and duration of a full study |
@@ -63,6 +64,12 @@ archives. The server validates the submitted study and publishes a local
 file under `.studio-studies/` in the run root. Saving the same resolved
 study reuses its ID. Saving changed inputs creates a new entry. Changes
 to saved study files can cause verification to fail.
+
+The variant route accepts `{study, name}` and returns the same saved study
+response. It applies the [variant operation](study-estimate.md) used by
+the CLI, HTTP and MCP, then publishes the copy using the saved study rules.
+The request limit includes 2 KiB for the name and JSON wrapper on top of
+the 32 MiB saved study limit.
 
 Save, validation, estimate, and launch take the full version 1 study as
 `application/json`, with a 32 MiB request limit for these Studio routes

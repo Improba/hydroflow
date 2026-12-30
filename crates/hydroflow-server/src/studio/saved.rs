@@ -10,7 +10,7 @@ use axum::{
     body::Bytes,
     extract::{Path as RoutePath, State},
 };
-use hydroflow_app::{Error, validate_study};
+use hydroflow_app::{Error, LaunchPolicy, operations::Operation, validate_study};
 use hydroflow_model::{
     contract::Label,
     manifest::Sha256,
@@ -121,6 +121,9 @@ impl SavedStudies {
     }
 
     fn save(&self, body: &[u8]) -> Result<SavedStudy, ApiError> {
+        if body.len() > MAX_STUDIO_STUDY_BYTES {
+            return Err(Error::invalid("the saved study exceeds 32 MiB").into());
+        }
         let study = validate_study(body)?;
         let id = resolved_study_sha256(&study)?;
         let name = format!("{}.json", id.as_str());
@@ -188,4 +191,16 @@ pub async fn open(
 
 pub async fn save(State(state): State<Studio>, body: Bytes) -> Result<Json<SavedStudy>, ApiError> {
     spawn_blocking(move || state.studies.save(&body).map(Json)).await?
+}
+
+pub async fn variant(
+    State(state): State<Studio>,
+    body: Bytes,
+) -> Result<Json<SavedStudy>, ApiError> {
+    spawn_blocking(move || {
+        let variant = Operation::Variant.invoke(&state.app, &body, LaunchPolicy::Fresh)?;
+        let bytes = serde_json::to_vec(&variant).map_err(Error::from)?;
+        state.studies.save(&bytes).map(Json)
+    })
+    .await?
 }

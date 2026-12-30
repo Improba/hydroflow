@@ -1,7 +1,7 @@
 import type { PointSample, ProfileSpan, SampledProfile, SampledSeries, SectionSample } from './types.ts'
 
 type TimedSample = PointSample | SectionSample
-export type PlotScale = 'depth' | 'velocity' | 'discharge' | 'elevation'
+export type PlotScale = 'depth' | 'velocity' | 'discharge' | 'elevation' | 'difference'
 export type PlotColumn = {
   label: string
   unit: string

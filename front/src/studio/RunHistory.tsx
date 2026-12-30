@@ -3,7 +3,7 @@ import { RunMonitor, RunStatus, useRunMonitor } from '../prepare/RunMonitor.tsx'
 import { isActiveRun, qualityLabels } from '../prepare/run-api.ts'
 import { listRuns, modelLabels } from '../runs.ts'
 import { Icon } from './Icon.tsx'
-import { routeHref, screenFeatures } from './screens.ts'
+import { comparisonHref, routeHref, screenFeatures } from './screens.ts'
 import { Message } from './ui.tsx'
 import { useResource } from './useResource.ts'
 
@@ -60,9 +60,12 @@ export function RunHistory() {
     <main id="main" className="wide-frame archive-page" data-catalogue={screenFeatures.runs}>
       <div className="section-heading page-heading">
         <div><h1>Local runs</h1><p>Inspect calculations and software tests saved on this computer.</p></div>
-        <button type="button" className="button" disabled={resource.kind === 'loading'} onClick={refresh}>
-          <Icon name="refresh" /> {resource.kind === 'error' ? 'Retry' : 'Refresh'}
-        </button>
+        <div className="workspace-actions">
+          <a className="button" href={comparisonHref()}><Icon name="layers" /> Compare variants</a>
+          <button type="button" className="button" disabled={resource.kind === 'loading'} onClick={refresh}>
+            <Icon name="refresh" /> {resource.kind === 'error' ? 'Retry' : 'Refresh'}
+          </button>
+        </div>
       </div>
       {watched && <div className="surface history-monitor">
         <RunMonitor key={watched.run_id} runId={watched.run_id} model={watched.model} knownState={watched.state} monitor={monitor} />

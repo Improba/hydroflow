@@ -59,7 +59,7 @@ function EvidenceArticle({ content, source, document, open }: {
   </article>
 }
 
-function EvidenceViewer({ active, close, open }: { active: EvidenceDocument; close: () => void; open: OpenDocument }) {
+export function EvidenceViewer({ active, close, open }: { active: EvidenceDocument; close: () => void; open: OpenDocument }) {
   const load = useCallback((signal: AbortSignal) => evidence(active, signal), [active])
   const { resource, refresh } = useResource(load)
   return <Dialog title={documentTitles[active]} close={close} className="evidence-dialog" closeText="Close">

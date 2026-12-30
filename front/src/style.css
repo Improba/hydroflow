@@ -114,7 +114,7 @@ svg { display: block; flex-shrink: 0; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .inline-error { color: #923711; font-size: .87rem; overflow-wrap: anywhere; }
 
-@media (max-width: 670px) {
+@media (max-width: 760px) {
   .studio-bar { grid-template-columns: auto 1fr; min-height: 54px; gap: 8px; }
   .app-nav { justify-self: end; }
   .app-nav a { gap: 4px; padding-inline: 8px; font-size: .77rem; }
@@ -123,4 +123,10 @@ svg { display: block; flex-shrink: 0; }
 @media (max-width: 350px) {
   .studio-bar { padding-inline: 10px; }
   .app-nav a svg { display: none; }
+}
+@media (max-width: 400px) {
+  .studio-bar { grid-template-columns: 1fr; gap: 0; }
+  .wordmark { min-height: 44px; }
+  .app-nav { justify-self: stretch; }
+  .app-nav a { min-height: 44px; }
 }
