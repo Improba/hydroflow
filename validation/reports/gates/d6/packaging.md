@@ -180,6 +180,89 @@ runner's actual OS and native versions. Native desktop qualification,
 AppImage assembly and Windows installation require separate evidence.
 The commands and workflow remain unrun.
 
+### Per-user installer trial preparation
+
+The [AppImage installer and removal command](../../../../scripts/software/packaging/appimage.py)
+uses an isolated XDG data directory under the selected `.work/packaging` label
+and requires the SHA-256 from the trusted build record. It verifies the copied
+bytes and the x86-64 Type 2 format, refuses an existing installation, and
+removes the two recorded files only when their checks still pass. The study
+root is separate. A real AppImage and provenance-verified tooling are still
+needed. The current headless AppDir provides payload staging. Its metadata and
+the packaging runtime remain to be selected before assembly. On the local
+host without `/dev/fuse`, exercise extraction-based launch only if supported
+by the identified runtime and record that mode explicitly.
+
+Once a trusted trial AppImage exists, run the following in a fresh trial.
+Replace the digest and artifact path with values from its build record.
+Keep the study sentinels in the trial, outside `xdg-data`.
+
+```sh
+mkdir -p .work/packaging/installer/studies
+python3 -B scripts/software/packaging/appimage.py installer install "$artifact" "$sha256"
+# Run the installed AppImage with --root pointing into the disposable studies directory.
+python3 -B scripts/software/packaging/appimage.py installer remove
+```
+
+The [NSIS recipe](../../../../scripts/software/packaging/trial.nsi) confines
+the unsigned trial to the current user's `%LOCALAPPDATA%\HydroFlowPackagingTrial`
+and an HKCU uninstall key. Removal enumerates the application's own filenames.
+It does not recursively remove directories. Run on a disposable standard-user
+Windows profile when the native payload is available. The recipe is still
+uncompiled and its Windows behavior is unverified. With a trusted NSIS
+installation, run this from PowerShell after setting `$stage` to the verified
+absolute directory of the four x64 executables and `$installer` to a
+disposable output path.
+
+```powershell
+makensis.exe "/DPAYLOAD_DIR=$stage" "/DOUTPUT_FILE=$installer" scripts/software/packaging/trial.nsi
+Get-FileHash -Algorithm SHA256 $installer
+```
+
+The native Windows portability checkpoint is a locked build of all four
+real binaries, starting with the following compile check after the pinned
+Rust target and MSVC build tools are available. Record the actual Windows
+edition, display version, OS build and machine architecture. Windows 11 Pro
+25H2 x64 is the direct qualification target.
+
+```powershell
+cargo check --locked --target x86_64-pc-windows-msvc -p hydroflow-app -p hydroflow-cli -p hydroflow-server -p hydroflow-mcp --bins
+```
+
+Static inspection found these specific porting boundaries.
+
+- Preserve handle-relative open, no-follow and regular-file checks across
+  terrain publication, exported files, verification and static serving.
+  The current app and server use unconditional `rustix` calls and Unix
+  metadata traits, for example in
+  [terrain artefacts](../../../../crates/hydroflow-app/src/terrain/artefacts.rs)
+  and [server file handling](../../../../crates/hydroflow-server/src/files.rs).
+  Give these operations a Windows implementation that treats reparse points
+  and paths outside the trusted root explicitly, then replay the same negative
+  controls. The [store publication](../../../../crates/hydroflow-store/src/staging.rs)
+  code already has a Windows directory rename branch, which still needs
+  native contention and failure checks.
+- Resolve the installed `hydroflow-runner.exe` from the package location for
+  CLI, HTTP and stdio MCP. Cover an unrelated working directory and paths
+  with spaces. The existing [worker path](../../../../crates/hydroflow-app/src/repository.rs)
+  has no explicit executable suffix.
+- Adapt POSIX signal handling in [worker stop](../../../../crates/hydroflow-app/src/worker/stop.rs),
+  [hosted campaigns](../../../../crates/hydroflow-app/src/campaign/hosted.rs)
+  and the [CLI entry point](../../../../crates/hydroflow-cli/src/main.rs).
+  Preserve cooperative cancellation and use native process lifetime ownership
+  for forced exit. Treat real Slurm submission as a platform capability with
+  an explicit refusal where it cannot run. Keep Linux controls in place.
+- After compilation, inspect PE machine and imports, build and launch the
+  installer, repeat archive replay and process and listener shutdown, and
+  verify per-user removal with unchanged study bytes. Record required native
+  runtimes separately from WebView2, which belongs to the later Tauri shell.
+
+The inert Linux fixture checks passed for install and removal, digest and
+format rejection, protection of changed or unrelated files, symlink refusal,
+and preservation of study bytes. Run them with
+`python3 -B scripts/software/packaging/test_appimage.py`. These checks use
+only generated fixtures under `.work/packaging`.
+
 ## Outstanding qualification
 
 Linux staged-payload launch, AppImage assembly and installation, Windows NSIS
