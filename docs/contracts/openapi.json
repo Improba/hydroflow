@@ -620,7 +620,8 @@
                 "description": "Maximum integration time in milliseconds per invocation."
               },
               "threads": {
-                "const": 1,
+                "maximum": 64,
+                "minimum": 1,
                 "type": "integer"
               }
             },

@@ -151,4 +151,8 @@ fi
 args=(run "$profile")
 if [ -n "$case_id" ]; then args+=(--case "$case_id"); fi
 if [[ -x "$cli" && -x "$worker" ]]; then args+=(--cli "$cli"); fi
+# Keep the adverse build out of the scientific report and out of smoke CI.
+if [[ "$profile" == rapide && ( -z "$case_id" || "$case_id" == l08-identite-fils ) ]]; then
+    python3 -B scripts/check_reduction.py "$cli" "$cargo_profile"
+fi
 exec "$xtask" "${args[@]}"

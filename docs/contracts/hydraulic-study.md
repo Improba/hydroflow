@@ -2,7 +2,7 @@
 
 The `verify-2d` command reads a UTF-8 JSON object conforming to the
 [generated schema](hydraulic-study.schema.json). It supplies the complete
-initial state and boundary conditions for the single-threaded, first-order
+initial state and boundary conditions for the first-order
 shallow-water solver with optional Manning bed friction. See the
 [2D model specification](../science/models/shallow-water-2d.md).
 

@@ -326,8 +326,7 @@ export interface components {
             manning?: components["schemas"]["InputManning"];
             /** @description Maximum integration time in milliseconds per invocation. */
             max_runtime_ms?: components["schemas"]["InputCount"];
-            /** @constant */
-            threads: 1;
+            threads: number;
         };
         /** @enum {string} */
         InputOriginCorner: "north_west" | "south_west";

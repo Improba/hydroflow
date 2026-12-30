@@ -35,6 +35,7 @@ const USAGE: &str = "usage : xtask [--root <chemin> [--no-git]] <commande>
   xtask policy
   xtask run <profil> [--case <id>] [--cli <path>] [--allow-empty]
   xtask control-smoke --cli <path>
+  xtask check-worker-identity STUDY REFERENCE_CLI CANDIDATE_CLI
 profils : smoke, rapide, standard, etendu, campagne
 racine : celle du worktree git ; hors git, --root <chemin> --no-git est obligatoire";
 
@@ -163,6 +164,11 @@ fn dispatch(args: &[String]) -> Result<u8, Failure> {
         ["run", profile, rest @ ..] if !profile.starts_with("--") => {
             let o = parse(rest, &["--allow-empty"], &["--case", "--cli"])?;
             cmd_run(profile, o.case, o.has("--allow-empty"), o.cli, false)
+        }
+        ["check-worker-identity", study, reference, candidate] => {
+            execution::check_identity(Path::new(study), Path::new(reference), Path::new(candidate))
+                .map_err(|why| Failure::Fatal(why, 1))?;
+            Ok(0)
         }
         ["control-smoke", rest @ ..] => {
             let o = parse(rest, &[], &["--cli"])?;

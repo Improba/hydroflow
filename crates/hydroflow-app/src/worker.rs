@@ -60,6 +60,11 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
     let mut archive = ArchiveWriter::new(root, id.clone(), &study, manifest.engine.precision)?;
     #[cfg(feature = "measure-output")]
     let mut output_time = started.elapsed();
+    if study.threads() != manifest.engine.threads.get() {
+        return Err(Error::invalid(
+            "queued study worker count differs from the manifest",
+        ));
+    }
     if study.model != manifest.model {
         return Err(Error::invalid(
             "queued study model differs from the manifest",

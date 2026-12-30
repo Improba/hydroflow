@@ -263,3 +263,37 @@ fn rejects_missing_friction_provenance_before_creating_a_trace() {
     diagnostic(&verify(&workspace), 3, "source");
     assert!(!workspace.0.join("trace output").exists());
 }
+
+#[test]
+fn explicit_worker_counts_report_the_pool_size_and_keep_the_same_trace() {
+    let dir = Workspace::new();
+    write_study(&dir, &wet_study(json!({"steps": 3})));
+    output_json(&verify(&dir), 0);
+    let bytes = fs::read(dir.0.join("trace output/trace.bin")).unwrap();
+    for workers in [1, 2, 8] {
+        let name = format!("workers-{workers}");
+        let result = dir.execute(&[
+            "verify-2d",
+            "wet.json",
+            &name,
+            "--threads",
+            &workers.to_string(),
+        ]);
+        let summary = output_json(&result, 0);
+        assert_eq!(summary["requested_threads"], workers);
+        assert_eq!(summary["effective_threads"], workers);
+        assert_eq!(fs::read(dir.0.join(name).join("trace.bin")).unwrap(), bytes);
+    }
+    for (count, code) in [
+        ("0", 3),
+        ("65", 3),
+        ("-1", 2),
+        ("+3", 2),
+        ("2.0", 2),
+        ("", 2),
+    ] {
+        let result = dir.execute(&["verify-2d", "wet.json", "bad", "--threads", count]);
+        assert_exit(&result, code);
+        assert!(!dir.0.join("bad").exists());
+    }
+}

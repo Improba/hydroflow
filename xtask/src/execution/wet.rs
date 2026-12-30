@@ -8,6 +8,7 @@ mod invariants;
 mod manning;
 mod slopes;
 mod trace;
+pub(super) mod workers;
 
 use super::{Cli, Comparison, Measurement, Outcome, Run, Scratch, read_response, sha256};
 use crate::model::{Case, Metric};
@@ -55,14 +56,20 @@ impl MetricValue {
 struct Summary {
     steps: u64,
     elapsed_s: f64,
-    #[serde(default, deserialize_with = "present_balance")]
+    #[serde(default, deserialize_with = "present")]
     boundary_balance: Option<BoundaryBalance>,
+    #[serde(default, deserialize_with = "present")]
+    requested_threads: Option<u32>,
+    #[serde(default, deserialize_with = "present")]
+    effective_threads: Option<u32>,
 }
 
-fn present_balance<'de, D: serde::Deserializer<'de>>(
-    deserializer: D,
-) -> Result<Option<BoundaryBalance>, D::Error> {
-    BoundaryBalance::deserialize(deserializer).map(Some)
+fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -78,6 +85,16 @@ struct BoundaryBalance {
 }
 
 impl Summary {
+    fn validate_threads(&self, requested: Option<u32>) -> Result<(), String> {
+        if self.requested_threads == requested && self.effective_threads == requested {
+            return Ok(());
+        }
+        Err(format!(
+            "worker-count metadata disagrees with invocation {:?}: reported requested {:?}, effective {:?}",
+            requested, self.requested_threads, self.effective_threads
+        ))
+    }
+
     fn validate_boundary_balance(&self, study: &HydraulicStudy) -> Result<(), String> {
         let balance = match (&study.boundaries, &self.boundary_balance) {
             (None, None) => return Ok(()),
@@ -155,12 +172,16 @@ pub struct HydraulicRun {
     conservation: Option<manning::Conservation>,
     #[serde(skip_serializing_if = "Option::is_none")]
     boundary_balance: Option<BoundaryBalance>,
+    #[serde(flatten, skip_serializing_if = "Option::is_none")]
+    worker_identity: Option<Box<workers::IdentityEvidence>>,
 }
 
 pub(super) fn evaluate(root: &Path, case: &Case, cli: &Cli) -> Option<Outcome> {
     let start = Instant::now();
     let mut outcome = Outcome::default();
-    let result = if basins::supports(&case.id) {
+    let result = if case.id == workers::CASE {
+        workers::measure(root, case, cli, &mut outcome)
+    } else if basins::supports(&case.id) {
         basins::measure(root, case, cli, &mut outcome)
     } else if matches!(case.id.as_str(), manning::A03 | manning::L07) {
         manning::measure(root, case, cli, &mut outcome)
@@ -344,6 +365,18 @@ fn run_with_observer(
     max_steps: u64,
     observe: impl FnMut(u64, f64, &Frame) -> Result<(), String>,
 ) -> Result<(HydraulicRun, Frame), String> {
+    run_with_worker_count(cli, scratch, index, input, max_steps, None, observe)
+}
+
+fn run_with_worker_count(
+    cli: &Cli,
+    scratch: &Path,
+    index: usize,
+    input: &StudyRun,
+    max_steps: u64,
+    requested_threads: Option<u32>,
+    observe: impl FnMut(u64, f64, &Frame) -> Result<(), String>,
+) -> Result<(HydraulicRun, Frame), String> {
     let study = &input.study;
     study
         .validate()
@@ -354,15 +387,21 @@ fn run_with_observer(
     let study_sha256 = sha256(&bytes);
     fs::write(&study_path, bytes).map_err(|error| format!("write study: {error}"))?;
     let start = Instant::now();
+    let mut command = Command::new(&cli.path);
+    command
+        .arg("verify-2d")
+        .arg(&study_path)
+        .arg(scratch.join(&output_name));
+    if let Some(count) = requested_threads {
+        command.arg("--threads").arg(count.to_string());
+    }
     let summary: Summary = read_response(
-        Command::new(&cli.path)
-            .arg("verify-2d")
-            .arg(&study_path)
-            .arg(scratch.join(&output_name))
+        command
             .output()
             .map_err(|error| format!("launch verification CLI: {error}"))?,
     )?;
     let cli_duration_s = start.elapsed().as_secs_f64();
+    summary.validate_threads(requested_threads)?;
     summary.validate_boundary_balance(study)?;
     let start = Instant::now();
     let (frame, trace_sha256) =
@@ -379,7 +418,7 @@ fn run_with_observer(
             cells: study.h.len(),
             steps: summary.steps,
             elapsed_s: summary.elapsed_s,
-            threads: 1,
+            threads: summary.effective_threads.unwrap_or(1),
             cli_duration_s,
             trace_duration_s,
             study_sha256,
@@ -389,6 +428,7 @@ fn run_with_observer(
             input_sha256: None,
             conservation: None,
             boundary_balance: summary.boundary_balance,
+            worker_identity: None,
         },
         frame,
     ))

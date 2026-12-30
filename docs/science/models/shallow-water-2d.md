@@ -12,7 +12,7 @@ The [bibliography](../bibliography.md) records the source and status of claims f
 
 The [verification input](../../contracts/hydraulic-study.md) currently covers
 nonnegative depth, optional zonal Manning friction, walls, open and periodic boundaries,
-first-order HLLC and one CPU thread. HLL is a flux control. See the
+first-order HLLC and a configurable CPU worker count. HLL is a flux control. See the
 [determinism rules](../../architecture/adr/determinism.md). Changing the view
 has no effect on the hydrostatic reference for [adaptive physics](../precision-adaptable.md).
 

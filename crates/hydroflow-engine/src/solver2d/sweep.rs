@@ -7,6 +7,7 @@ use super::{
 };
 use crate::Real;
 use hydroflow_model::hydraulic::Boundary;
+use rayon::prelude::*;
 
 pub(super) struct Sweep {
     axis: Axis,
@@ -42,6 +43,29 @@ impl Sweep {
     }
 
     pub fn evaluate(
+        &mut self,
+        grid: &Grid,
+        state: &State,
+        gravity: Real,
+        dry_depth: Real,
+    ) -> Result<(), String> {
+        // The parallel face order differs from cell order on the south
+        // edge. On failure replay just this sweep in the original order
+        // to report exactly the serial face, state and error.
+        if grid.parallel && grid.repeated.is_none() {
+            if let Err(why) = self.parallel_faces(grid, state, gravity, dry_depth) {
+                self.serial_faces(grid, state, gravity, dry_depth)?;
+                return Err(format!(
+                    "parallel {:?} sweep failed only on workers: {why}",
+                    self.axis
+                ));
+            }
+            return Ok(());
+        }
+        self.serial_faces(grid, state, gravity, dry_depth)
+    }
+
+    fn serial_faces(
         &mut self,
         grid: &Grid,
         state: &State,
@@ -87,6 +111,97 @@ impl Sweep {
             self.store(hi, flow);
             if pos + 1 == len && matches!(high, Boundary::Periodic { .. }) {
                 self.store(grid.faces(i - pos * stride, axis)[0], flow);
+            }
+        }
+        Ok(())
+    }
+
+    /// Partition the staggered arrays themselves. This keeps all four
+    /// outputs for a face under one writer, even across a block boundary.
+    /// The open faces are prefilled. Handle periodic copies after joining.
+    fn parallel_faces(
+        &mut self,
+        grid: &Grid,
+        state: &State,
+        gravity: Real,
+        dry_depth: Real,
+    ) -> Result<(), &'static str> {
+        let axis = self.axis;
+        let [low, high] = grid.sides(axis);
+        let bed = &self.bed;
+        let fields = (
+            self.mass.par_chunks_mut(Grid::BLOCK),
+            self.normal_left.par_chunks_mut(Grid::BLOCK),
+            self.normal_right.par_chunks_mut(Grid::BLOCK),
+            self.tangent.par_chunks_mut(Grid::BLOCK),
+        );
+        fields.into_par_iter().enumerate().try_for_each(
+            |(block, (mass, left, right, tangent))| {
+                for j in 0..mass.len() {
+                    let f = block * Grid::BLOCK + j;
+                    // Invert Grid::faces. A low edge belongs to its first
+                    // cell. Other faces belong to the cell west or south.
+                    let (i, first) = match axis {
+                        Axis::X => {
+                            let row = f / (grid.nx + 1);
+                            let first = f.is_multiple_of(grid.nx + 1);
+                            (f - row - usize::from(!first), first)
+                        }
+                        Axis::Y if f < grid.nx => (f, true),
+                        Axis::Y => (f - grid.nx, false),
+                    };
+                    let here = state.cell(i);
+                    let (a, b, step) = if first {
+                        if !matches!(low, Boundary::Wall) {
+                            continue;
+                        }
+                        (here.mirror(axis), here, BedStep::default())
+                    } else {
+                        let (pos, len, stride) = grid.line(i, axis);
+                        let other = if pos + 1 < len {
+                            state.cell(i + stride)
+                        } else {
+                            match high {
+                                Boundary::Wall => here.mirror(axis),
+                                Boundary::Periodic { .. } => state.cell(i - pos * stride),
+                                _ => continue,
+                            }
+                        };
+                        (here, other, bed.get(i))
+                    };
+                    let flow = flux::<true>(
+                        Face {
+                            gravity,
+                            dry_depth,
+                            bed: step,
+                        },
+                        a,
+                        b,
+                        axis,
+                    )?;
+                    mass[j] = flow.mass;
+                    left[j] = flow.normal_left;
+                    right[j] = flow.normal_right;
+                    tangent[j] = flow.tangent;
+                }
+                Ok(())
+            },
+        )?;
+        if matches!(high, Boundary::Periodic { .. }) {
+            for field in [
+                &mut self.mass,
+                &mut self.normal_left,
+                &mut self.normal_right,
+                &mut self.tangent,
+            ] {
+                match axis {
+                    Axis::X => {
+                        for row in field.chunks_exact_mut(grid.nx + 1) {
+                            row[0] = row[grid.nx];
+                        }
+                    }
+                    Axis::Y => field.copy_within(grid.bed.len().., 0),
+                }
             }
         }
         Ok(())

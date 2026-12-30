@@ -20,14 +20,21 @@ A validation case that requires an unavailable capability cannot pass.
 
 ## Record a hydraulic verification trace
 
-The internal command `hydroflow verify-2d STUDY_JSON OUTPUT_DIR` runs the
-single-threaded, first-order shallow-water solver with configurable boundaries
+The internal command `hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]` runs the
+first-order shallow-water solver with configurable boundaries
 and optional Manning friction. It reads a [version 1 hydraulic study](../contracts/hydraulic-study.md).
 Omit `manning` for frictionless flow. Otherwise supply the default
 coefficient, its source and any overrides. Retain the study with the
 trace to preserve the zone map and sources.
 The output directory must be new and its parent must exist. On success it
 contains `trace.bin`.
+
+Without `--threads` the command uses one CPU worker. To compare worker
+counts on the same input, set `--threads` explicitly, including for the
+single-worker control. It accepts integers from 1 to 64. The JSON summary
+then includes `requested_threads` and `effective_threads`. Effective
+count measures the configured pool size. It does not imply that every
+worker has work in each step. The binary trace layout stays the same.
 
 If the study supplies `boundaries`, the summary also includes `boundary_balance`.
 Read `inflow_m3` and `outflow_m3` as positive gross volumes. `backflow_m3`
@@ -120,7 +127,7 @@ publishes a failed, cancelled or interrupted manifest still prints it.
 | Command | JSON result |
 |---|---|
 | `validate FILE` | Validated version 1 [study object](../contracts/study.schema.json) |
-| `verify-2d STUDY_JSON OUTPUT_DIR` | Object with integer `steps` and numeric `elapsed_s` for the final update, plus `boundary_balance` when boundaries are specified |
+| `verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]` | Object with integer `steps` and numeric `elapsed_s` for the final update, plus `boundary_balance` when boundaries are specified |
 | `run FILE` | Terminal version 1 [run manifest](../contracts/manifest.schema.json) |
 | `inspect ID` | Current version 1 [run manifest](../contracts/manifest.schema.json) |
 | `list` | Array of run manifests, newest queued timestamp first and descending ID for ties |

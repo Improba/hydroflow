@@ -3,6 +3,8 @@ use crate::execution::{sha256, wet::invariants::AllSteps};
 
 const SUMMARY: Summary = Summary {
     boundary_balance: None,
+    requested_threads: None,
+    effective_threads: None,
     steps: 2,
     elapsed_s: 0.75,
 };

@@ -131,10 +131,11 @@ impl Study {
                 "model swe_2d requires numerics.gravity, cfl, dry_depth and threads",
             ));
         };
-        if threads.get() != 1 {
-            return Err(ContractError::new(
-                "numerics.threads must be 1 for model swe_2d",
-            ));
+        if threads.get() > super::MAX_THREADS {
+            return Err(ContractError::new(format!(
+                "numerics.threads must be at most {} for model swe_2d",
+                super::MAX_THREADS
+            )));
         }
         self.validate_hydraulic_schedule()?;
         self.validate_outputs()?;

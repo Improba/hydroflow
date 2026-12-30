@@ -294,3 +294,23 @@ fn compression_and_filesystem_packages_still_require_a_permitted_choice() {
         }
     }
 }
+
+#[test]
+fn rejects_local_crate_borrowing_the_scheduler_marker() {
+    let fixture = Fixture::new(
+        "",
+        r#"
+[dependencies]
+rayon-core = { path = "../../vendor/rayon-core" }
+"#,
+    );
+    fixture.package(
+        "vendor/rayon-core",
+        "rayon-core",
+        "license = \"MIT\"\nlinks = \"rayon-core\"",
+        "",
+    );
+    fixture.write("vendor/rayon-core/build.rs", "fn main() {}");
+    fixture.lock();
+    fixture.reject(&["native library `rayon-core`"]);
+}

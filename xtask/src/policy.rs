@@ -226,9 +226,34 @@ impl<'a> Graph<'a> {
     }
 }
 
+// This exact crates.io release uses links to prevent two copies of its
+// scheduler. Its audited build script emits only a rerun-if-changed line.
+// A changed manifest or build script requires a new review.
+fn singleton_scheduler(package: &Package) -> bool {
+    if package.name != "rayon-core"
+        || package.version != "1.13.0"
+        || package.source.as_deref() != Some(CRATES_IO)
+        || package.links.as_deref() != Some("rayon-core")
+    {
+        return false;
+    }
+    let matches = |file: &Path, digest: &str| {
+        fs::read(file).is_ok_and(|bytes| crate::execution::sha256(&bytes) == digest)
+    };
+    matches(
+        &package.manifest_path,
+        "ab50ad4709436f6bda04e5345444f1197b1eda2bd3b49f9412c0cb318111b5a2",
+    ) && matches(
+        &package.manifest_path.with_file_name("build.rs"),
+        "fa31cb198b772600d100a7c403ddedccef637d2e6b2da431fa7f02ca41307fc6",
+    )
+}
+
 fn engine_violation(package: &Package) -> Option<String> {
     let name = package.name.replace('_', "-");
-    if let Some(links) = &package.links {
+    if let Some(links) = &package.links
+        && !singleton_scheduler(package)
+    {
         return Some(format!("native library `{links}`"));
     }
     if name.ends_with("-sys")

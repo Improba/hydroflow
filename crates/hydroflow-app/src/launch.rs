@@ -57,7 +57,7 @@ impl Application {
         if self.synthetic_only && study.model != Model::Dummy {
             return Err(Error::invalid("hydraulic launches are under verification"));
         }
-        let mut manifest = queued(hash, study.model)?;
+        let mut manifest = queued(hash, study)?;
         if let Some(parent) = parent {
             // Validate before allocating a live directory. The worker verifies
             // everything again before it copies the prefix or steps the solver.
@@ -275,7 +275,7 @@ fn monitor(child: &mut Child, live: &Path) -> Result<ExitStatus> {
     }
 }
 
-fn queued(resolved_study_sha256: Sha256, model: Model) -> Result<RunManifest> {
+fn queued(resolved_study_sha256: Sha256, study: &Study) -> Result<RunManifest> {
     static SEQUENCE: AtomicU64 = AtomicU64::new(0);
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -302,7 +302,7 @@ fn queued(resolved_study_sha256: Sha256, model: Model) -> Result<RunManifest> {
         cpu
     );
     let record = RunManifest {
-        model,
+        model: study.model,
         schema_version: Version1,
         run_id,
         state: RunState::Queued,
@@ -318,7 +318,7 @@ fn queued(resolved_study_sha256: Sha256, model: Model) -> Result<RunManifest> {
             commit: GitCommit::new(env!("HYDROFLOW_COMMIT"))?,
             toolchain: Label::new(env!("HYDROFLOW_COMPILER"))?,
             machine: Label::new(machine.trim())?,
-            threads: Count::new(1)?,
+            threads: Count::new(study.threads())?,
             precision: FloatPrecision::F64,
         },
         resources: RunResources {
@@ -351,7 +351,7 @@ mod tests {
         let study: Study =
             serde_json::from_str(include_str!("../../hydroflow-model/examples/dummy.json"))
                 .unwrap();
-        let record = queued(resolved_study_sha256(&study).unwrap(), study.model).unwrap();
+        let record = queued(resolved_study_sha256(&study).unwrap(), &study).unwrap();
         let path = std::env::temp_dir().join(format!("hydroflow-{}", record.run_id.as_str()));
         fs::create_dir(&path).unwrap();
         let scratch = Scratch(path);

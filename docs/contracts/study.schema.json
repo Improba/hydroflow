@@ -624,7 +624,8 @@
             },
             "threads": {
               "type": "integer",
-              "const": 1
+              "maximum": 64,
+              "minimum": 1
             }
           },
           "additionalProperties": false,

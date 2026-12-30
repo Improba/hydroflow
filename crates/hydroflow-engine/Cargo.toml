@@ -9,3 +9,4 @@ description = "Synchronous HydroFlow engine for synthetic studies and 2D verific
 [dependencies]
 hydroflow-model = { path = "../hydroflow-model" }
 libm = "0.2.16"
+rayon = "1.12.0"

@@ -109,7 +109,11 @@ fn validates_model_specific_settings_and_outputs() {
         ("/numerics/gravity", json!(0.0), "gravity"),
         ("/numerics/cfl", json!(1.0), "cfl"),
         ("/numerics/dry_depth", json!(-1.0), "dry_depth"),
-        ("/numerics/threads", json!(2), "numerics.threads must be 1"),
+        (
+            "/numerics/threads",
+            json!(65),
+            "numerics.threads must be at most 64",
+        ),
         (
             "/domain/terrain",
             dummy["domain"]["terrain"].clone(),
@@ -261,7 +265,8 @@ fn schema_exposes_the_hydraulic_wire_types() {
         .iter()
         .find(|variant| variant["properties"].get("gravity").is_some())
         .unwrap();
-    assert_eq!(numerics["properties"]["threads"]["const"], 1);
+    assert_eq!(numerics["properties"]["threads"]["minimum"], 1);
+    assert_eq!(numerics["properties"]["threads"]["maximum"], 64);
     assert_eq!(
         numerics["properties"]["max_runtime_ms"]["$ref"],
         "#/$defs/Count"

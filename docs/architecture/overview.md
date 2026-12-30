@@ -35,7 +35,16 @@ serialization and schema packages from crates.io. The engine can depend on
 model types. A traversal from the engine rejects declared native linkage,
 native build tools and recognized asynchronous, server and interface
 packages through indirect edges and aliases. Check unfamiliar dependencies
-in review too. Cargo metadata alone cannot detect undeclared native calls
+in review too.
+
+The pinned crates.io package `rayon-core` 1.13.0 uses `links` for a
+single scheduler version. Its reviewed build script emits only a rebuild
+instruction, with no native library. The checker verifies the package
+name, version, source, marker and SHA-256 digests of both `Cargo.toml`
+and `build.rs` before accepting that marker. A version change requires
+review. All dependencies still undergo the full traversal and licence check.
+
+Cargo metadata alone cannot detect undeclared native calls
 or every asynchronous implementation.
 
 The checker evaluates declared licence expressions against

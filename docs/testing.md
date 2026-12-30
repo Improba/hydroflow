@@ -148,7 +148,7 @@ Full scientific `smoke` runs schedule up to four independent cases at once.
 Longer strips start first using a size estimate from the study setup.
 The [timing replay](../validation/reports/gates/d1/boundaries/transpose/README.md)
 covers the CI build with the optimized observer and step loop.
-Each hydraulic study still has one solver thread and its own temporary
+Each smoke study still has one solver thread and its own temporary
 directory. Paired checks stay together on the same worker. The report
 preserves corpus order. Case durations overlap, so use elapsed wall time
 for the budget. The other scientific profiles and the negative control
@@ -198,6 +198,14 @@ The `usage` profile follows with production screens. Durations are targets.
 | `usage` | 30 to 90 min | Changes to reference workflows and before closing a phase that delivers a screen |
 | `etendu` | Several hours | Before a phase gate or published result, experimental benchmarks, fine grids and real case |
 | `campagne` | Several days | As recorded by the coordinator in the plan, with manifest and compute budget |
+
+The `rapide` profile also runs L08 on 1, 2 and 8 workers. It compares
+canonical final bytes and full trace digests. In a separate open-boundary
+probe it checks a binary64 sum in both orders, builds the CLI with the
+combination order reversed in a temporary source copy, and requires the
+same identity verifier to reject the changed boundary ledger. The physical
+fields must stay identical in this probe. Run from a Git checkout with the
+locked crates cached. The extra build stays in `target/reduction-control`.
 
 ### Cases, thresholds and evidence
 

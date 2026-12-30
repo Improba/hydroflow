@@ -4,6 +4,7 @@ mod archive;
 mod control;
 pub mod smoke;
 mod wet;
+pub(crate) use wet::workers::check_identity;
 
 use crate::fields::{hex, valid_capability};
 use crate::model::{Case, Threshold};
@@ -201,10 +202,10 @@ pub fn evaluate(
     if control_capabilities.is_some() {
         return control::evaluate(case, cli);
     }
-    if case.id == "l08-identite-fils" {
+    if case.id == "l08-identite-fils" && !cli.capabilities.contains("worker-count") {
         return Outcome {
             verdict: "skipped",
-            reason: Some("worker-count control for 2 and 8 threads is deferred to D1-7; it is required in addition to the frozen case capabilities".into()),
+            reason: Some("D1-7 requires actual worker-count control for 1, 2 and 8 threads in addition to the frozen case capabilities".into()),
             missing_capabilities: vec!["worker-count".into()],
             ..Outcome::default()
         };

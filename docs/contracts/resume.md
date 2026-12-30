@@ -34,7 +34,12 @@ Choose `wall` or set `kind` to `hydraulic` and supply the
 [boundary prescription](hydraulic-study.md) in `value`.
 
 Give `gravity`, `cfl`, `dry_depth` and `threads` in `numerics`.
-The current execution path uses one CPU thread. Omitting `manning`
+Choose 1 to 64 CPU workers. A single worker runs directly on the caller.
+Larger requests create a private pool. The count describes computational
+workers, even when the operating system schedules them on fewer cores.
+If the requested pool cannot be created the calculation fails. Keep the
+same count on resume. The manifest checks the resolved allocation.
+Omitting `manning`
 disables friction. Omitting `max_runtime_ms` disables the wall-clock limit.
 A supplied limit must be a positive whole number of milliseconds.
 
