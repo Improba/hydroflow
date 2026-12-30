@@ -68,7 +68,7 @@ function NewStudy({ items, close }: { items: Example[]; close: () => void }) {
     <Dialog title="Create a local study" close={close}>
       <form className="dialog-body create-form" onSubmit={create}>
         <label>Study name<input name="name" autoFocus required maxLength={120} placeholder="e.g. North valley review" /></label>
-        <label>Starting study<select name="template" required>
+        <label><span id="starting-study-label">Starting study</span><select name="template" aria-labelledby="starting-study-label" required>
           <option value="">Choose an example</option>
           {items.map(item => <option key={item.id} value={item.id}>{exampleTitle(item)}</option>)}
         </select></label>

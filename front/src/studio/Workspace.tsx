@@ -69,6 +69,7 @@ function CellReading({ selected, quantity, field, terrain, unit, ready }: {
 
 function MapWorkspace({ study, record }: { study: Study; record?: Archive }) {
   const [mode, setMode] = useState<'plan' | 'relief'>('plan')
+  const [effectiveMode, setEffectiveMode] = useState<'plan' | 'relief'>('plan')
   const [selected, setSelected] = useState<MapCell | null>(null)
   const [index, setIndex] = useState(0)
   const grid = useMemo(() => mapGrid(study), [study])
@@ -112,8 +113,8 @@ function MapWorkspace({ study, record }: { study: Study; record?: Archive }) {
     <div className="map-toolbar">
       <h2><Icon name="map" /> <span>Map</span></h2>
       <div className="map-tools">
-        <label className="quantity-select"><span className="visually-hidden">Map quantity</span>
-          <Icon name="layers" /><select value={quantity} onChange={event => setQuantity(event.currentTarget.value as Quantity)}>
+        <label className="quantity-select"><span id="map-quantity-label" className="visually-hidden">Map quantity</span>
+          <Icon name="layers" /><select aria-labelledby="map-quantity-label" value={quantity} onChange={event => setQuantity(event.currentTarget.value as Quantity)}>
             <option value="terrain">Terrain elevation</option>
             {initialDepth && <option value="initial">Initial water depth</option>}
             {available.map(item => <option value={item.name} key={item.name}>{fieldLabels[item.name]}</option>)}
@@ -126,10 +127,11 @@ function MapWorkspace({ study, record }: { study: Study; record?: Archive }) {
       </div>
     </div>
     {record && <RunNotice archive={record} />}
-    <div className="map-view" role="region" aria-label={`${mode === 'plan' ? 'Plan' : 'Relief'} terrain viewport`}>
+    <div className="map-view" role="region" aria-label={`${effectiveMode === 'plan' ? 'Plan' : 'Relief'} terrain viewport`}>
       <Suspense fallback={<Message title="Loading the map…" loading />}>
         <StudioMap grid={grid} terrain={terrain} field={field} wetMask={mask} mode={mode}
-          selectedCell={selected} onSelectCell={setSelected} fieldLabel={fieldLabel} fieldUnits={unit} fieldKind={fieldKind} />
+          selectedCell={selected} onSelectCell={setSelected} fieldLabel={fieldLabel} fieldUnits={unit} fieldKind={fieldKind}
+          onEffectiveModeChange={setEffectiveMode} />
       </Suspense>
       {fieldName && resource.kind === 'loading' && <div className="map-notice" role="status"><span className="spinner" /> Loading saved frame…</div>}
       {fieldName && resource.kind === 'error' && <div className="map-notice map-error" role="alert">
@@ -138,7 +140,7 @@ function MapWorkspace({ study, record }: { study: Study; record?: Archive }) {
       </div>}
     </div>
     <div className="map-status">
-      <span>{mode === 'plan' ? 'Top-down view' : 'Terrain view'} · {study.model === 'swe_2d' ? '2D shallow water' : 'Software test'}</span>
+      <span>{effectiveMode === 'plan' ? 'Top-down view' : 'Terrain view'} · {study.model === 'swe_2d' ? '2D shallow water' : 'Software test'}</span>
       <span>{quantity === 'initial' ? 'Prescribed input at 0 s' : output ? 'Calculated field' : 'Terrain input'}</span>
       <span title="Horizontal coordinate reference system">{grid.crs}</span>
     </div>
