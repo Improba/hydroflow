@@ -19,6 +19,15 @@ No site cluster trial has been run. Rebuild the labelled scheduler image before 
 See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-closeout),
 [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
 
+## Unified physics research
+
+Q12 research runs alongside delivery from D2. F-ADP-001 remains under consideration.
+Keep the D1 hydrostatic reference and the production phase order.
+
+| ID | Work item | Depends on | Status | PR or branch |
+|---|---|---|---|---|
+| U1 | Plan the adaptive hierarchy and test what a depth average loses | D1 | in progress | `feat/lot/unified-path` |
+
 ## D2
 
 | ID | Work item | Depends on | Status | PR or branch |
