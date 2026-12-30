@@ -128,6 +128,40 @@ async function checkPeakReading(page, fixture, quantity, summary) {
   return { frame, time, value: summary.value, text: await peak.innerText() }
 }
 
+async function checkCellDepthSummary(page, fixture, renderer) {
+  const { grid, exclusion_mask: mask } = fixture.study.domain
+  const frames = fixture.fields.data.arrays.depth
+  const peaks = fixture.peaks.expected.depth
+  const cell = peaks.findIndex(({ value }, i) => !mask.excluded[i] && value > frames[0][i] + 1e-8)
+  const excluded = mask.excluded.indexOf(true)
+  assert.ok(cell >= 0 && excluded >= 0)
+  const pick = i => {
+    const row = Math.floor(i / grid.columns)
+    return clickCell(page, fixture, renderer, i % grid.columns,
+      grid.row_order === 'north_to_south' ? row : grid.rows - row - 1)
+  }
+
+  await pick(cell)
+  const frame = page.getByTestId('cell-frame-depth')
+  await frame.getByText('Frame water depth at 0 s', { exact: true }).waitFor()
+  const reading = await frame.locator('.cell-value').innerText()
+  exactish(Number(reading.replaceAll(',', '').replace(/ m$/, '')), frames[0][cell], 'Frame depth', 5e-6)
+  const peakFrame = frames.findIndex(depth => depth[cell] === peaks[cell].value)
+  const summary = page.getByTestId('cell-saved-peak-depth')
+  const peak = summary.locator('[data-value]')
+  await peak.waitFor()
+  assert.match(await summary.innerText(), /Saved peak water depth/)
+  exactish(Number(await peak.getAttribute('data-value')), peaks[cell].value, 'Saved peak depth')
+  const elapsed = peakFrame * fixture.archive.period_s
+  assert.equal(Number(await peak.getAttribute('data-elapsed')), elapsed)
+  const shownTime = / m at ([\d,]+) s$/.exec(await peak.innerText())
+  assert.equal(Number(shownTime?.[1].replaceAll(',', '')), elapsed)
+
+  await pick(excluded)
+  await summary.getByText('Withheld for excluded cell', { exact: true }).waitFor()
+  assert.equal(await peak.count(), 0)
+}
+
 async function checkSavedPointShortcut(page, fixture) {
   const viewport = page.viewportSize()
   await page.setViewportSize({ width: 390, height: 640 })
@@ -155,6 +189,7 @@ async function checkSavedPointShortcut(page, fixture) {
 
 export async function checkPoint(ctx, fixture) {
   const { page, renderer, capture } = ctx
+  await checkCellDepthSummary(page, fixture, renderer)
   await checkSavedPointShortcut(page, fixture)
   const witnesses = []
   for (const [id, expected, words] of [
@@ -374,6 +409,7 @@ export async function checkAbsentMask(ctx, fixture) {
   assert.equal(response.status(), 200)
   const expected = { status: 'unverified', reason: 'missing_mask' }
   assert.deepEqual((await response.json()).data.applicability, expected)
+  await page.getByTestId('cell-saved-peak-depth').getByText('Exclusion mask unverified', { exact: true }).waitFor()
   const shown = await showApplicability(page, expected, /unverified.*no exclusion mask/i)
   const mapApplicability = await checkUnverifiedMask(page, await painted(page, renderer), /unverified.*no exclusion mask/i)
   await capture('probe-absent-mask')
@@ -426,6 +462,7 @@ export async function checkPartial(ctx, fixture) {
   assert.match(await quality.innerText(), /partial/i)
   await page.getByText('Interrupted', { exact: true }).first().waitFor()
   const result = await chooseObservation(page, fixture, 'probe', probe)
+  await page.getByTestId('cell-saved-peak-depth').getByText('Unavailable for an incomplete run', { exact: true }).waitFor()
   compareProbeSeries(fixture, result)
   assert.equal(await timeline(page).isDisabled(), count === 1)
   if (count > 1) await timeline(page).press('End')
