@@ -105,7 +105,9 @@ hydroflow campaign slurm submit "$demo/batch"
 hydroflow campaign slurm status "$demo/batch"
 ```
 
-Keep the returned job ID and check each task state. Repeat `status`
+Keep the returned job ID and check each task state. Slurm can assign
+individual job IDs out of order. Use the [array ID and task index](https://slurm.schedmd.com/job_array.html)
+from the scheduler records to identify an entry. Repeat `status`
 until both entries are `COMPLETED`. Collect promptly, while the
 controller still retains the job records.
 
