@@ -203,3 +203,12 @@ contains the full schedule. `summary.json` or `dry-summary.json` holds
 independent results. The runner compresses the trace next to the output
 directory and refreshes the [versioned summary](../reports/usage.md). Keep
 the latest compressed trace and gate traces outside Git.
+
+### Scroll control
+
+Launch Chrome with smooth scrolling disabled. A screenshot taken partway
+through a page turn can show a link at coordinates that have already changed
+by the next click. Run `node --test validation/usage/runner/scroll.test.mjs`
+to check frame stability and a delayed click on an independent local page.
+This browser setting applies to every attempt. It changes no action counts,
+timeouts, application code or scoring rules.

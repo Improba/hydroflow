@@ -85,7 +85,8 @@ export async function openBrowser(url, directory) {
     child = spawn(process.env.HYDROFLOW_USAGE_CHROME || 'google-chrome', [
       '--headless=new', '--remote-debugging-pipe', `--user-data-dir=${profile}`, '--no-first-run',
       '--no-default-browser-check', '--disable-background-networking', '--disable-component-update',
-      '--disable-sync', '--disable-extensions',
+      // A frame captured mid-scroll can show a target that moves before the next gesture.
+      '--disable-smooth-scrolling', '--disable-sync', '--disable-extensions',
       '--proxy-server=http://127.0.0.1:1', `--proxy-bypass-list=<-loopback>;${origin}`,
       '--disable-quic', '--no-pings', '--disable-features=MediaRouter,OptimizationHints,Translate',
       'about:blank',
