@@ -28,7 +28,7 @@ See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-clos
 | D2-3 | Public terrain data, caching, and bed assumptions | D2-2 | complete | [#58](https://github.com/Improba/hydroflow/pull/58) |
 | D2-4 | Domain, probes, variants, estimates, and exports outside the UI | D2-2 | complete | [#59](https://github.com/Improba/hydroflow/pull/59) |
 | D2-5 | Studio foundations and local service | D1, alongside D2-2 | complete | [#54](https://github.com/Improba/hydroflow/pull/54) |
-| D2-6 | Preparing and launching a run in the Studio | D2-3, D2-4, D2-5 | pending | |
+| D2-6 | Preparing and launching a run in the Studio | D2-3, D2-4, D2-5 | in progress | `feat/lot/prepare` |
 | D2-7 | Reading results | D2-4, D2-5, alongside D2-6 | pending | |
 | D2-8 | Comparing and exporting in the Studio | D2-4, D2-7 | pending | |
 | D2-9 | Bounded MCP responses and execution plan | D2-4, D2-6 | pending | |

@@ -234,7 +234,7 @@ The Studio is HydroFlow's single interface. Its design combines the Relief terra
 |---|---|---|---|---|---|---|
 | F-STU-001 | From the home screen, open an existing study, choose an example, or create a study. | delivered | D2 | Interface | [Studio evidence](../validation/reports/gates/d2/studio/README.md) | [Studio guide](guides/run-list.md) |
 | F-STU-002 | Work in one Studio with a central view, study tree, properties and diagnostics panel, and results panel with a timeline. | in progress | D2 | Interface | [Studio evidence](../validation/reports/gates/d2/studio/README.md) | [Studio guide](guides/run-list.md) |
-| F-STU-003 | See and edit every default and read its rationale. Advanced settings remain accessible in collapsible sections. | planned | D2 | Interface | Test that every default has a visible rationale | `docs/design/` |
+| F-STU-003 | See and edit every default and read its rationale. Advanced settings remain accessible in collapsible sections. | in progress | D2 | Interface | Test that every default has a visible rationale | `docs/design/` |
 | F-STU-004 | Read water depth, velocity, and inundation extent on the map with units, a legend, and an accessible colour palette. | planned | D2 | Interface | End-to-end test on both examples | `docs/design/` |
 | F-STU-005 | Scrub through time with a slider and animate the results. Label any display interpolation. | planned | D2 | Interface | End-to-end test | `docs/design/` |
 | F-STU-006 | Read plots synchronised with the map and timeline, showing depth and velocity at a point or discharge through a section. | planned | D2 | Interface | Plots match exported series | `docs/design/` |
