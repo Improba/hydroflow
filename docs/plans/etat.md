@@ -91,6 +91,7 @@ scopes. D4a follows the D6 technical review. See [the dependency rules](conventi
 | Q12-E | [Measure the cost of the far request](adaptive-physics.md#cost-of-the-far-request) | Q12-S | complete | [#89](https://github.com/Improba/hydroflow/pull/89), uniform saving on the far request only |
 | Q12-M | [Screen an energy bound at one fixed transition](../science/transition-bound.md) | Q12-E | complete | [#92](https://github.com/Improba/hydroflow/pull/92), [bound too loose](../science/transition-results.md) |
 | Q12-N | [Direct fixed mixed response](../science/mixed-response.md) | Q12-M | complete | [#96](https://github.com/Improba/hydroflow/pull/96), [signals pass, cost fails](../science/mixed-results.md) |
+| Q12 | Can the signed first moment identify phase on curved currents? | U1 | in progress | `feat/lot/curved-shear` |
 | U5 | Test output estimates and refusals for the D6 review | U4 | deferred | No qualifying shared-state result in [U4](../science/patch-trial.md) |
 
 ## D2
