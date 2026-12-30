@@ -128,3 +128,36 @@ Even a positive result only motivates a measured cost test against all
 qualifying uniform alternatives before considering a transition.
 This cannot qualify a patch, establish savings or change the [U4
 rejection](patch-trial.md#decision-on-30-december-2026) or U5 deferral.
+
+## Reproducing the scorer controls
+
+Run the [analytical and synthetic controls](../../scripts/research/spacing_controls.py)
+from the repository root and compare the output with the
+[frozen report](../../validation/reports/research/spacing-controls.json).
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python3 -I -B scripts/research/spacing_controls.py
+```
+
+The [scorer](../../scripts/research/spacing_scoring.py) reads the eligible
+reference record by digest. `score_candidate(space, eta, q, p, *, times,
+modes, shear)` accepts `one`, `reduced`, `cubic` or `quintic`. Each input
+field is a finite `complex128` array with shape `(833, 111)` in SI units.
+Rows are the saved times. Columns are increasing positive Fourier indices,
+6 through 35 followed by 72 through 152. The real point value is
+`Re sum(hat * exp(ikd))`, with d measured from launch. Each coefficient
+includes the conjugate partner's amplitude. Supply the actual time array,
+integer mode indices and known numeric zero shear. The experiment assumes
+unit depth, gravity and density, and zero current throughout.
+
+`observations` takes the same fields and metadata and returns `near` and
+`far` dictionaries, each with 833 samples of `eta`, `q`, `p`, `right` and
+`left` in their single-band scales. Positive lag denotes a late signal.
+For `decide(scores, replay_errors=...)` key both mappings by space. For
+each space record the independently evaluated maximum absolute complex
+coefficient differences `mode_eta`, `mode_q`, `mode_p` and all ten real
+probe-history differences, keyed e.g. `near_right`. Use each field's
+single-band scale. A missing, nonfinite or excessive discrepancy makes
+the comparison inconclusive. An invalid input exception also requires
+abstention. Check the initial condition separately at launch time.
