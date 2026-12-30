@@ -272,6 +272,9 @@ fn engine_violation(package: &Package) -> Option<String> {
                     .is_some_and(|suffix| suffix.starts_with('-'))
         })
     };
+    if has_family(&["wgpu", "cudarc", "cubecl", "vulkan", "ash", "hydroflow-gpu"]) {
+        return Some("GPU backend or support library".into());
+    }
     if has_family(&[
         "async",
         "futures",

@@ -33,9 +33,19 @@ including build and development dependencies. The model depends
 only on the approved
 serialization and schema packages from crates.io. The engine can depend on
 model types. A traversal from the engine rejects declared native linkage,
-native build tools and recognized asynchronous, server and interface
+native build tools and recognized GPU, asynchronous, server and interface
 packages through indirect edges and aliases. Check unfamiliar dependencies
 in review too.
+
+An optional accelerator must sit outside the default CPU build. It may
+consume the engine's synchronous interfaces. The engine cannot depend on
+the accelerator, even through a target-specific or optional edge.
+The [policy](../../xtask/src/policy.rs) checks the resolved names of
+`hydroflow-gpu`, wgpu, cudarc, CubeCL, Vulkan and ash families even
+without Cargo's `links` marker. The [fixtures](../../xtask/tests/policy.rs)
+exercise both dependency directions. Keep device buffers and precision
+selection out of the study's physical state. The [transport trial](../../validation/reports/gates/d5/trial-protocol.md)
+uses a disposable workspace. It adds no GPU dependency to the root lock.
 
 The pinned crates.io package `rayon-core` 1.13.0 uses `links` for a
 single scheduler version. Its reviewed build script emits only a rebuild

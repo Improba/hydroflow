@@ -78,5 +78,5 @@ Agents resolve these questions through trials or measurements, and record each i
 | O6 | CI budgets and cap on the cold-cache exception | Architecture agent, R0 wave 1 | E7 trial | Decided in [CI budgets](../architecture/adr/budgets-ci.md) |
 | O7 | Third-party reference code and licence | Validation workstream, R0 wave 2 | [TELEMAC qualification](../architecture/adr/0011-code-tiers-oracle.md) within its tested scope | R-B3 in the [R0 plan](archive/r0.md) |
 | O8 | Second-order solver | Coordinator, third stage of D1 | [Keep first order](../architecture/adr/0014-second-order.md) | D1-10 in the [D1 plan](archive/d1.md) |
-| O9 | GPU strategy, library and single precision | Architecture agent, start of D5 | Bounded trial against the CPU engine | [D5 plan](d5.md) |
+| O9 | GPU strategy, library and single precision | Architecture agent, start of D5 | [CUDA binary64 candidate](../architecture/adr/device-transport.md) | [Bounded transport trial](../../validation/reports/gates/d5/transport.md) |
 | O10 | Workload and pace from D0 to D2 | Coordinator, R0 gate | [Workload and calendar caps](../architecture/adr/0013-workload.md) | R-SYN in the [R0 plan](archive/r0.md) |
