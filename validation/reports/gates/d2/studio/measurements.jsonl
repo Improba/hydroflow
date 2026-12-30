@@ -1,0 +1,6 @@
+{"revision":"d34d3c404e6b954f9df8fbaead974b113b5da59e","browser":"159.0.8154.107","renderer":"giro3d","example":"fictional-wave","opening_ms":1480.523943}
+{"revision":"d34d3c404e6b954f9df8fbaead974b113b5da59e","browser":"159.0.8154.107","renderer":"giro3d","example":"lake-at-rest","opening_ms":1505.4717609999998}
+{"revision":"d34d3c404e6b954f9df8fbaead974b113b5da59e","browser":"159.0.8154.107","renderer":"giro3d","example":"dummy-signal","opening_ms":1202.5256629999994}
+{"revision":"d34d3c404e6b954f9df8fbaead974b113b5da59e","browser":"159.0.8154.107","renderer":"canvas","example":"fictional-wave","opening_ms":844.6242729999976}
+{"revision":"d34d3c404e6b954f9df8fbaead974b113b5da59e","browser":"159.0.8154.107","renderer":"canvas","example":"lake-at-rest","opening_ms":58.64331200000015}
+{"revision":"d34d3c404e6b954f9df8fbaead974b113b5da59e","browser":"159.0.8154.107","renderer":"canvas","example":"dummy-signal","opening_ms":75.73932600000262}

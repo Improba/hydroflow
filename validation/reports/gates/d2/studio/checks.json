@@ -1,0 +1,139 @@
+{
+  "revision": "d34d3c404e6b954f9df8fbaead974b113b5da59e",
+  "records": [
+    {
+      "renderer": "giro3d",
+      "screens": {
+        "home": "F-STU-001 F-DIS-001 F-DIS-002",
+        "example-fictional-wave": "F-STU-002 F-STU-008 F-STU-010",
+        "example-terrain": "F-STU-002 F-STU-008 F-STU-010",
+        "example-conditions": "F-STU-002 F-STU-008 F-STU-010",
+        "example-outputs": "F-STU-002 F-STU-008 F-STU-010",
+        "example-diagnostics": "F-STU-002 F-STU-008 F-STU-010",
+        "example-evidence": "F-STU-002 F-STU-008 F-STU-010",
+        "example-lake-at-rest": "F-STU-002 F-STU-008 F-STU-010",
+        "example-dummy-signal": "F-STU-002 F-STU-008 F-STU-010",
+        "create-study-dialog": "F-STU-001 F-DIS-001 F-DIS-002",
+        "created-study": "F-STU-002 F-STU-008 F-STU-010",
+        "narrow-study": "F-STU-002 F-STU-008 F-STU-010",
+        "rejected-study-file": "F-STU-001 F-DIS-001 F-DIS-002",
+        "imported-study-file": "F-STU-002 F-STU-008 F-STU-010",
+        "run-history": "F-STU-002 F-EXE-002 F-API-001",
+        "run-diagnostics": "F-STU-002 F-STU-008 F-STU-010",
+        "archived-run": "F-STU-002 F-STU-008 F-STU-010",
+        "plan": "F-STU-002 F-STU-008 F-STU-010",
+        "relief": "F-STU-002 F-STU-008 F-STU-010",
+        "consent": "F-STU-002 F-STU-008 F-STU-010",
+        "fixture": "F-STU-002 F-STU-008 F-STU-010",
+        "outage": "F-STU-002 F-STU-008 F-STU-010",
+        "last": "F-STU-002 F-STU-008 F-STU-010"
+      },
+      "samples": {
+        "point": {
+          "label": "Cell 15, 6",
+          "index": 1,
+          "sha": "a0321bba21b2749ee76864bdffb6e393dcaddedab0f34bbbca1dff4c90333b0d",
+          "text": "0 m"
+        },
+        "last": {
+          "label": "Cell 15, 6",
+          "index": 20,
+          "sha": "9f7732ee95a33bd6ce0d83a83544aafd509ba37fadb0e14e88d7615ab0853cb4",
+          "text": "1.26778297 m"
+        },
+        "planPaint": {
+          "dryAndDepthBands": [
+            239,
+            30,
+            20,
+            70,
+            0
+          ]
+        },
+        "reliefPaint": {
+          "wet": 276
+        },
+        "lastPaint": {
+          "dryAndDepthBands": [
+            86,
+            108,
+            88,
+            77,
+            0
+          ]
+        }
+      },
+      "intercepted": 2
+    },
+    {
+      "renderer": "canvas",
+      "screens": {
+        "home": "F-STU-001 F-DIS-001 F-DIS-002",
+        "example-fictional-wave": "F-STU-002 F-STU-008 F-STU-010",
+        "example-terrain": "F-STU-002 F-STU-008 F-STU-010",
+        "example-conditions": "F-STU-002 F-STU-008 F-STU-010",
+        "example-outputs": "F-STU-002 F-STU-008 F-STU-010",
+        "example-diagnostics": "F-STU-002 F-STU-008 F-STU-010",
+        "example-evidence": "F-STU-002 F-STU-008 F-STU-010",
+        "example-lake-at-rest": "F-STU-002 F-STU-008 F-STU-010",
+        "example-dummy-signal": "F-STU-002 F-STU-008 F-STU-010",
+        "create-study-dialog": "F-STU-001 F-DIS-001 F-DIS-002",
+        "created-study": "F-STU-002 F-STU-008 F-STU-010",
+        "narrow-study": "F-STU-002 F-STU-008 F-STU-010",
+        "rejected-study-file": "F-STU-001 F-DIS-001 F-DIS-002",
+        "imported-study-file": "F-STU-002 F-STU-008 F-STU-010",
+        "run-history": "F-STU-002 F-EXE-002 F-API-001",
+        "run-diagnostics": "F-STU-002 F-STU-008 F-STU-010",
+        "archived-run": "F-STU-002 F-STU-008 F-STU-010",
+        "plan": "F-STU-002 F-STU-008 F-STU-010",
+        "relief": "F-STU-002 F-STU-008 F-STU-010",
+        "consent": "F-STU-002 F-STU-008 F-STU-010",
+        "fixture": "F-STU-002 F-STU-008 F-STU-010",
+        "outage": "F-STU-002 F-STU-008 F-STU-010",
+        "last": "F-STU-002 F-STU-008 F-STU-010"
+      },
+      "samples": {
+        "point": {
+          "label": "Cell 15, 6",
+          "index": 1,
+          "sha": "a0321bba21b2749ee76864bdffb6e393dcaddedab0f34bbbca1dff4c90333b0d",
+          "text": "0 m"
+        },
+        "last": {
+          "label": "Cell 15, 6",
+          "index": 20,
+          "sha": "9f7732ee95a33bd6ce0d83a83544aafd509ba37fadb0e14e88d7615ab0853cb4",
+          "text": "1.26778297 m"
+        },
+        "planPaint": {
+          "dryAndDepthBands": [
+            239,
+            30,
+            20,
+            70,
+            0
+          ]
+        },
+        "reliefPaint": {
+          "dryAndDepthBands": [
+            239,
+            30,
+            20,
+            70,
+            0
+          ]
+        },
+        "lastPaint": {
+          "dryAndDepthBands": [
+            86,
+            108,
+            88,
+            77,
+            0
+          ]
+        }
+      },
+      "intercepted": 2
+    }
+  ]
+}
