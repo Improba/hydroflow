@@ -33,12 +33,18 @@ type Enqueued = (RunId, Sha256, Option<JoinHandle<()>>);
 
 impl Application {
     pub fn launch(&self, study: &Study, policy: LaunchPolicy) -> Result<RunId> {
-        self.enqueue(study, policy, None).map(|(id, _, _)| id)
+        self.enqueue(study, policy, None, None).map(|(id, _, _)| id)
+    }
+
+    /// Launch a fresh study under an ID assigned by a verified batch.
+    pub fn launch_fresh_with_id(&self, study: &Study, id: &RunId) -> Result<RunId> {
+        self.enqueue(study, LaunchPolicy::Fresh, None, Some(id))
+            .map(|(id, _, _)| id)
     }
 
     /// Keep a supervisor handle so a campaign only releases a slot after reaping.
     pub(crate) fn launch_supervised(&self, study: &Study) -> Result<(RunId, JoinHandle<()>)> {
-        let (id, _, supervisor) = self.enqueue(study, LaunchPolicy::Fresh, None)?;
+        let (id, _, supervisor) = self.enqueue(study, LaunchPolicy::Fresh, None, None)?;
         Ok((
             id,
             supervisor.expect("a fresh launch always has a supervisor"),
@@ -59,7 +65,7 @@ impl Application {
                 "Resume requires an interrupted hydraulic run with a checkpoint.".into(),
             ));
         }
-        self.enqueue(parent.study(), LaunchPolicy::Fresh, Some(&parent))
+        self.enqueue(parent.study(), LaunchPolicy::Fresh, Some(&parent), None)
             .map(|(id, digest, _)| (id, digest))
     }
 
@@ -68,9 +74,13 @@ impl Application {
         study: &Study,
         policy: LaunchPolicy,
         parent: Option<&RunArchive>,
+        assigned_id: Option<&RunId>,
     ) -> Result<Enqueued> {
         let hash = resolved_study_sha256(study)?;
         let mut manifest = queued(hash, study)?;
+        if let Some(id) = assigned_id {
+            manifest.run_id = id.clone();
+        }
         if let Some(parent) = parent {
             if manifest.resolved_study_sha256 != parent.manifest().resolved_study_sha256 {
                 return Err(Error::invalid(
@@ -102,8 +112,18 @@ impl Application {
             return Ok((run.run_id, run.resolved_study_sha256, None));
         }
         let id = manifest.run_id.clone();
+        let conflict = || Error::Conflict(format!("run ID {} already exists", id.as_str()));
+        match fs::symlink_metadata(self.root.join(id.as_str())) {
+            Ok(_) => return Err(conflict()),
+            Err(why) if why.kind() == std::io::ErrorKind::NotFound => (),
+            Err(why) => return Err(why.into()),
+        }
         let live = self.live(&id);
-        fs::create_dir(&live)?;
+        match fs::create_dir(&live) {
+            Ok(()) => (),
+            Err(why) if why.kind() == std::io::ErrorKind::AlreadyExists => return Err(conflict()),
+            Err(why) => return Err(why.into()),
+        }
         let prepare = || -> Result<File> {
             let lease = File::create_new(live.join("lease"))?;
             lease.lock_shared()?;
