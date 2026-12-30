@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import type { Study } from '../studio/api.ts'
+import { number } from '../studio/grid.ts'
 import { ConditionActions, ConditionField, ConditionNumber, prefilled, useConditionsDraft } from './ConditionsFields.tsx'
 import { ConditionsSignal } from './ConditionsSignals.tsx'
-import { boundarySignals, boundaryType, boundaryTypes, edgeNames, edges, oppositeEdge, readBoundary, signalDraft, updateBoundary } from './conditions-model.ts'
+import { boundarySignals, boundaryType, boundaryTypes, edgeNames, edges, hydraulicSegmentSpan, oppositeEdge, readBoundary, segmentedHydraulicTypes, signalDraft, updateBoundary } from './conditions-model.ts'
 import type { BoundaryDraft, BoundaryType, Edge, Segment, Signal } from './conditions-model.ts'
 
 const reasons: Record<BoundaryType, string> = {
-  wall: 'A mirror wall blocks flow across this edge.',
+  wall: 'A mirror wall blocks flow across the boundary.',
   open: 'The diagnostic study marks this segment as open.',
-  outflow: 'The solver copies the interior state at the edge.',
+  outflow: 'The solver copies the interior state at the boundary.',
   level: 'The study prescribes the water-surface elevation at this edge.',
   discharge: 'The study prescribes inward discharge per unit width.',
   supercritical_inflow: 'The study prescribes both inlet depth and inward discharge.',
@@ -42,6 +43,10 @@ export function ConditionsBoundaries({ study, change, onPending }: {
   const hydraulic = study.model === 'swe_2d'
   const segments = boundaries.filter(segment => segment.edge === edge)
   const segment = segments[position]
+  const segmented = hydraulic && segments.length > 1
+  const span = segmented && segment ? hydraulicSegmentSpan(study, segment) : undefined
+  const editable = !segmented || segments.every(item => segmentedHydraulicTypes.includes(boundaryType(item.condition)))
+  const types = segmented ? segmentedHydraulicTypes : hydraulic ? hydraulicTypes : dummyTypes
   const originalType = segment ? boundaryType(segment.condition) : undefined
   const currentType = draft?.type ?? originalType ?? ''
   const label = edge ? edgeNames[edge] : ''
@@ -83,25 +88,31 @@ export function ConditionsBoundaries({ study, change, onPending }: {
       </button>)}
     </div>
     {edge && <div className="conditions-edge-panel" id="conditions-edge-panel" aria-label={`${label} boundary controls`}>
-      {hydraulic && segments.length > 1 ? <p className="editor-error">
-        The {label.toLowerCase()} edge has {segments.length} segments. Use the advanced study editor to provide one full segment for this edge.
+      {!editable ? <p className="editor-error">
+        Segmented hydraulic edges support only mirror walls and free outflow. Use the full study editor to correct this edge.
       </p> : <>
         {segments.length > 1 && <ConditionField id={`${id}-segment`} label={`${label} segment`}>
           <select id={`${id}-segment`} value={position} disabled={draft !== undefined}
+            aria-describedby={span ? `${id}-segment-span` : undefined}
             onChange={event => setPosition(Number(event.target.value))}>
             {segments.map((item, index) => <option value={index} key={item.start_index}>
-              Cells {item.start_index + 1} to {item.end_index_exclusive}
+              {segmented ? `${hydraulicSegmentSpan(study, item).cells} · ${boundaryTypes[boundaryType(item.condition)]}`
+                : `Cells ${item.start_index + 1} to ${item.end_index_exclusive}`}
             </option>)}
           </select>
         </ConditionField>}
-        <ConditionField id={`${id}-type`} label={`${label} boundary`} rationale={modeReason}>
+        {span && <p className="editor-note" id={`${id}-segment-span`}>
+          {span.indices} {span.axis} {number(span.start_m)} to {number(span.end_m)} m · {number(span.length_m)} m along the edge.
+        </p>}
+        <ConditionField id={`${id}-type`} label={`${label} ${segmented ? 'segment condition' : 'boundary'}`} rationale={modeReason}>
           <select id={`${id}-type`} value={currentType} {...prefilled(`${id}-type`, modeReason)}
             onChange={event => {
               const type = event.target.value as BoundaryType
-              edit({ ...draft, type })
+              if (segmented && type === originalType) discard()
+              else edit({ ...draft, type })
             }}>
             {!currentType && <option value="" disabled>Choose a boundary condition</option>}
-            {(hydraulic ? hydraulicTypes : dummyTypes).map(type => <option value={type} key={type}>
+            {types.map(type => <option value={type} key={type}>
               {boundaryTypes[type]}
             </option>)}
           </select>

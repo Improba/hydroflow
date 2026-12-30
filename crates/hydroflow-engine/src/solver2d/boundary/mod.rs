@@ -48,7 +48,8 @@ impl Forcing {
         };
         match side {
             Boundary::Wall | Boundary::Periodic { .. } => Self::Closed,
-            Boundary::Outflow => Self::Outflow,
+            // Only the open faces of a partition enter this loop.
+            Boundary::Outflow | Boundary::Partition { .. } => Self::Outflow,
             Boundary::Level {
                 stage_m,
                 tangent_m_s,
@@ -148,6 +149,10 @@ impl OpenFaces {
                 if pos != (if high { len - 1 } else { 0 }) {
                     continue;
                 }
+                let boundary = grid.boundary(axis, high, cell);
+                if matches!(boundary, Boundary::Wall) {
+                    continue;
+                }
                 let inward = if len == 1 {
                     cell
                 } else if high {
@@ -160,7 +165,7 @@ impl OpenFaces {
                     Axis::X => grid.dy,
                     Axis::Y => grid.dx,
                 };
-                let free = matches!(grid.sides(axis)[high as usize], Boundary::Outflow);
+                let free = matches!(boundary, Boundary::Outflow);
                 result.faces.push(OpenFace {
                     side,
                     cell,

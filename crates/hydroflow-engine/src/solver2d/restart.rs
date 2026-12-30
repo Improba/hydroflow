@@ -64,7 +64,7 @@ impl Restart {
         let mut level = false;
         if let Some(sides) = &study.boundaries {
             for side in [&sides.west, &sides.east, &sides.south, &sides.north] {
-                free |= matches!(side, Boundary::Outflow);
+                free |= matches!(side, Boundary::Outflow | Boundary::Partition { .. });
                 inlet |= matches!(
                     side,
                     Boundary::Discharge { .. } | Boundary::SupercriticalInflow { .. }

@@ -28,6 +28,11 @@ pub enum Boundary {
     Wall,
     /// Free outflow with constant extrapolation of the interior state.
     Outflow,
+    /// Solver-only partition from Study segments. True means free outflow.
+    /// Faces run south to north on west/east and west to east on south/north.
+    /// Persist the original Study. The verification JSON accepts full sides only.
+    #[serde(skip)]
+    Partition { outflow: Vec<bool> },
     /// Subcritical prescribed free-surface elevation in metres.
     Level {
         stage_m: Signal,
@@ -201,9 +206,18 @@ fn validate_value(
 }
 
 impl Boundary {
-    fn validate_signals(&self, side: &str, dry_depth: f64) -> Result<(), ContractError> {
+    fn validate(&self, side: &str, length: usize, dry_depth: f64) -> Result<(), ContractError> {
         match self {
             Self::Wall | Self::Outflow | Self::Periodic { .. } => Ok(()),
+            Self::Partition { outflow } => {
+                if outflow.len() != length || !outflow.contains(&true) || !outflow.contains(&false)
+                {
+                    return Err(ContractError::new(format!(
+                        "boundaries.{side} partition must contain {length} faces with both wall and free outflow"
+                    )));
+                }
+                Ok(())
+            }
             Self::Level {
                 stage_m,
                 tangent_m_s,
@@ -248,13 +262,13 @@ impl Boundary {
 
 impl Boundaries {
     pub(super) fn validate(&self, study: &HydraulicStudy) -> Result<(), ContractError> {
-        for (side, boundary) in [
-            ("west", &self.west),
-            ("east", &self.east),
-            ("south", &self.south),
-            ("north", &self.north),
+        for (side, boundary, length) in [
+            ("west", &self.west, study.ny),
+            ("east", &self.east, study.ny),
+            ("south", &self.south, study.nx),
+            ("north", &self.north, study.nx),
         ] {
-            boundary.validate_signals(side, study.dry_depth)?;
+            boundary.validate(side, length, study.dry_depth)?;
         }
         validate_periodic_pair(
             ["west", "east"],

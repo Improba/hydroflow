@@ -76,12 +76,12 @@ impl Sweep {
         if grid.repeated == Some(axis) && axis.positive_zero_normals(grid, state) {
             return self.still_transverse(grid, state, gravity, dry_depth);
         }
-        let [low, high] = grid.sides(axis);
+        let [_, high] = grid.sides(axis);
         for i in grid.face_cells(axis) {
             let (pos, len, stride) = grid.line(i, axis);
             let [lo, hi] = grid.faces(i, axis);
             let here = state.cell(i);
-            if pos == 0 && matches!(low, Boundary::Wall) {
+            if pos == 0 && matches!(grid.boundary(axis, false, i), Boundary::Wall) {
                 let wall = Face {
                     gravity,
                     dry_depth,
@@ -92,7 +92,7 @@ impl Sweep {
                 self.store(lo, flow);
             }
             let right = if pos + 1 == len {
-                match high {
+                match grid.boundary(axis, true, i) {
                     Boundary::Wall => here.mirror(axis),
                     Boundary::Periodic { .. } => state.cell(i - pos * stride),
                     _ => continue, // Physical open flux already set before the CFL scan.
@@ -127,7 +127,7 @@ impl Sweep {
         dry_depth: Real,
     ) -> Result<(), &'static str> {
         let axis = self.axis;
-        let [low, high] = grid.sides(axis);
+        let [_, high] = grid.sides(axis);
         let bed = &self.bed;
         let fields = (
             self.mass.par_chunks_mut(Grid::BLOCK),
@@ -152,7 +152,7 @@ impl Sweep {
                     };
                     let here = state.cell(i);
                     let (a, b, step) = if first {
-                        if !matches!(low, Boundary::Wall) {
+                        if !matches!(grid.boundary(axis, false, i), Boundary::Wall) {
                             continue;
                         }
                         (here.mirror(axis), here, BedStep::default())
@@ -161,7 +161,7 @@ impl Sweep {
                         let other = if pos + 1 < len {
                             state.cell(i + stride)
                         } else {
-                            match high {
+                            match grid.boundary(axis, true, i) {
                                 Boundary::Wall => here.mirror(axis),
                                 Boundary::Periodic { .. } => state.cell(i - pos * stride),
                                 _ => continue,

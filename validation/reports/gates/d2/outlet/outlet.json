@@ -1,0 +1,105 @@
+{
+  "originalId": "33c78716a1841cfa2fbaf32ed6075de4d63a7efd040ebd4e0946dd028c8567fc",
+  "editedId": "e983e7e80bd27717133b8f3f48fdfa5afce6f7de97b2213d65335b4dfbdb15f2",
+  "before": [
+    {
+      "edge": "north",
+      "start_index": 0,
+      "end_index_exclusive": 30,
+      "condition": {
+        "kind": "wall"
+      }
+    },
+    {
+      "edge": "east",
+      "start_index": 0,
+      "end_index_exclusive": 12,
+      "condition": {
+        "kind": "wall"
+      }
+    },
+    {
+      "edge": "south",
+      "start_index": 0,
+      "end_index_exclusive": 30,
+      "condition": {
+        "kind": "wall"
+      }
+    },
+    {
+      "edge": "west",
+      "start_index": 0,
+      "end_index_exclusive": 4,
+      "condition": {
+        "kind": "wall"
+      }
+    },
+    {
+      "edge": "west",
+      "start_index": 4,
+      "end_index_exclusive": 12,
+      "condition": {
+        "kind": "hydraulic",
+        "value": "outflow"
+      }
+    }
+  ],
+  "after": [
+    {
+      "edge": "north",
+      "start_index": 0,
+      "end_index_exclusive": 30,
+      "condition": {
+        "kind": "wall"
+      }
+    },
+    {
+      "edge": "east",
+      "start_index": 0,
+      "end_index_exclusive": 12,
+      "condition": {
+        "kind": "wall"
+      }
+    },
+    {
+      "edge": "south",
+      "start_index": 0,
+      "end_index_exclusive": 30,
+      "condition": {
+        "kind": "wall"
+      }
+    },
+    {
+      "edge": "west",
+      "start_index": 0,
+      "end_index_exclusive": 4,
+      "condition": {
+        "kind": "hydraulic",
+        "value": "outflow"
+      }
+    },
+    {
+      "edge": "west",
+      "start_index": 4,
+      "end_index_exclusive": 12,
+      "condition": {
+        "kind": "hydraulic",
+        "value": "outflow"
+      }
+    }
+  ],
+  "screens": {
+    "north-wall": {
+      "filename": "outlet-north-wall.png",
+      "catalogue": "F-STU-003 F-PRJ-004 F-PRJ-005 F-PRJ-006 F-PRJ-007 F-PRJ-008 F-EXE-005 F-EXE-001 F-EXE-002 F-2D-002 F-2D-003"
+    },
+    "south-free-outflow": {
+      "filename": "outlet-south-free-outflow.png",
+      "catalogue": "F-STU-003 F-PRJ-004 F-PRJ-005 F-PRJ-006 F-PRJ-007 F-PRJ-008 F-EXE-005 F-EXE-001 F-EXE-002 F-2D-002 F-2D-003"
+    },
+    "reopened-north-free-outflow": {
+      "filename": "outlet-reopened-north-free-outflow.png",
+      "catalogue": "F-STU-003 F-PRJ-004 F-PRJ-005 F-PRJ-006 F-PRJ-007 F-PRJ-008 F-EXE-005 F-EXE-001 F-EXE-002 F-2D-002 F-2D-003"
+    }
+  }
+}

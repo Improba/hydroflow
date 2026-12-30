@@ -1,0 +1,37 @@
+{
+  "fields_compared": [
+    "id",
+    "status",
+    "verdict",
+    "metrics",
+    "thresholds",
+    "reason",
+    "missing_capabilities"
+  ],
+  "rapide": {
+    "reference": "4297c0238cfcffbda7e064dbfb86c78719c2c72f",
+    "revision": "4819343c72831141fd34976d07b18047a95a6371",
+    "reference_sha256": "2103f242fcf7d0ffd4aab5ba4c7d7fb4968ddee6210172f3abfdcdbf294587e3",
+    "current_sha256": "223ba9e6e3b0ab180399e157845384df63796f62149034ae8cbebb740dc32133",
+    "verdicts": {
+      "pass": 24
+    },
+    "matching_rows": 24
+  },
+  "standard": {
+    "reference": "4297c0238cfcffbda7e064dbfb86c78719c2c72f",
+    "revision": "4819343c72831141fd34976d07b18047a95a6371",
+    "reference_sha256": "bb830091af046b2b19298698c1c2d1bd8d465a330c9c2283747a3df4f9ec2a25",
+    "current_sha256": "ab24f56ce476f6161e00cc6dd3d004b83b548f6d11d962b41f580dd55765a13c",
+    "verdicts": {
+      "pass": 29,
+      "draft-not-counted": 2
+    },
+    "matching_rows": 31
+  },
+  "adaptive_pairs": {
+    "reference_sha256": "1f51c24fcb30c107e9231c41c1cefae7ad54492539075e7eebf29d64792460af",
+    "current_sha256": "1f51c24fcb30c107e9231c41c1cefae7ad54492539075e7eebf29d64792460af",
+    "same_json": true
+  }
+}

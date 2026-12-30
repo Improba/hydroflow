@@ -180,7 +180,7 @@ fn validates_array_lengths_and_depth_in_study_row_order() {
 }
 
 #[test]
-fn hydraulic_boundaries_cover_full_edges_and_exclude_dummy_open() {
+fn hydraulic_boundaries_exclude_dummy_open_and_require_periodic_pairs() {
     let mut source = document();
     source["conditions"]["boundaries"][0]["condition"] = json!({"kind": "open"});
     reject(
@@ -189,18 +189,90 @@ fn hydraulic_boundaries_cover_full_edges_and_exclude_dummy_open() {
     );
 
     let mut source = document();
-    let boundaries = source["conditions"]["boundaries"].as_array_mut().unwrap();
-    let mut additional = boundaries[0].clone();
-    additional["start_index"] = json!(1);
-    boundaries[0]["end_index_exclusive"] = json!(1);
-    boundaries.push(additional);
-    reject(source, "requires one full segment per edge");
-
-    let mut source = document();
     source["conditions"]["boundaries"][0]["condition"] = json!({
         "kind": "hydraulic", "value": {"periodic": {"bed_offset_m": 0}}
     });
     reject(source, "boundaries.south must also be periodic");
+}
+
+fn split_edges() -> Value {
+    let mut source = document();
+    let boundaries = source["conditions"]["boundaries"].as_array_mut().unwrap();
+    // In study order, keep the first face closed and open the rest.
+    for index in 0..4 {
+        let mut tail = boundaries[index].clone();
+        tail["start_index"] = json!(1);
+        tail["condition"] = json!({"kind": "hydraulic", "value": "outflow"});
+        boundaries[index]["end_index_exclusive"] = json!(1);
+        boundaries.push(tail);
+    }
+    boundaries.reverse();
+    source
+}
+
+#[test]
+fn partitions_follow_columns_and_flip_rows_without_changing_the_archived_study() {
+    let source = split_edges();
+    let study: Study = serde_json::from_value(source.clone()).unwrap();
+    let input = study.hydraulic_study().unwrap();
+    let horizontal = Boundary::Partition {
+        outflow: vec![false, true, true],
+    };
+    let vertical = Boundary::Partition {
+        outflow: vec![true, false],
+    };
+    assert_eq!(
+        input.boundaries,
+        Some(Boundaries {
+            west: vertical.clone(),
+            east: vertical,
+            north: horizontal.clone(),
+            south: horizontal,
+        })
+    );
+    assert_eq!(serde_json::to_value(study).unwrap(), source);
+    // There is no second wire spelling of a partition in verification JSON.
+    assert!(serde_json::to_value(input).is_err());
+    assert!(
+        serde_json::from_value::<Boundary>(json!({"partition":{"outflow":[true,false]}})).is_err()
+    );
+}
+
+#[test]
+fn equivalent_wall_and_outlet_segments_use_full_edge_conditions() {
+    for (name, value) in [("wall", Boundary::Wall), ("outflow", Boundary::Outflow)] {
+        let mut source = split_edges();
+        for segment in source["conditions"]["boundaries"].as_array_mut().unwrap() {
+            segment["condition"] = json!({"kind": "hydraulic", "value": name});
+        }
+        let study: Study = serde_json::from_value(source).unwrap();
+        let sides = study.hydraulic_study().unwrap().boundaries.unwrap();
+        for side in [sides.west, sides.east, sides.north, sides.south] {
+            assert_eq!(side, value);
+        }
+    }
+}
+
+#[test]
+fn segmented_edges_reject_missing_duplicate_or_unsupported_conditions() {
+    for start in [0, 2, 3] {
+        let mut source = split_edges();
+        source["conditions"]["boundaries"][3]["start_index"] = json!(start);
+        reject(source, "north edge from 0 to 3");
+    }
+    for value in [
+        json!({"level":{"stage_m":{"constant":1}}}),
+        json!({"periodic":{"bed_offset_m":0}}),
+        json!({"discharge":{"inflow_m2_s":{"constant":1}}}),
+        json!({"supercritical_inflow":{"depth_m":{"constant":1},"inflow_m2_s":{"constant":4}}}),
+    ] {
+        let mut source = split_edges();
+        source["conditions"]["boundaries"][0]["condition"]["value"] = value;
+        reject(
+            source,
+            "only wall and free outflow on a segmented west edge",
+        );
+    }
 }
 
 #[test]

@@ -1,6 +1,6 @@
 use super::{
-    BoundaryCondition, DummyWarning, Edge, FieldDimensions, FieldName, Model, Numerics, Study,
-    Terrain, VerticalSampling,
+    BoundaryCondition, BoundarySegment, DummyWarning, Edge, FieldDimensions, FieldName, Model,
+    Numerics, Study, Terrain, VerticalSampling,
 };
 use crate::{
     contract::{ContractError, Finite},
@@ -48,7 +48,9 @@ impl Study {
             ));
         };
         self.validate_dummy_schedule(time_step_s.get(), warning)?;
-        self.validate_boundaries()?;
+        for edge in [Edge::North, Edge::East, Edge::South, Edge::West] {
+            self.edge_segments(edge)?;
+        }
         if self
             .conditions
             .boundaries
@@ -106,6 +108,8 @@ impl Study {
     }
 
     /// Validate and convert a hydraulic study to the solver's south-to-north row order.
+    /// For mixed edges the result contains a solver-only face mask. Serialize
+    /// the original Study for replay, since verification JSON has no such mask.
     pub fn hydraulic_study(&self) -> Result<HydraulicStudy, ContractError> {
         if self.model != Model::Swe2d {
             return Err(ContractError::new(
@@ -140,8 +144,12 @@ impl Study {
         }
         self.validate_hydraulic_schedule()?;
         self.validate_outputs()?;
-        self.validate_boundaries()?;
-        let boundaries = self.hydraulic_boundaries()?;
+        let boundaries = Boundaries {
+            north: self.hydraulic_edge(Edge::North)?,
+            east: self.hydraulic_edge(Edge::East)?,
+            south: self.hydraulic_edge(Edge::South)?,
+            west: self.hydraulic_edge(Edge::West)?,
+        };
         let Terrain::Grid { elevation_m } = &self.domain.terrain else {
             return Err(ContractError::new(
                 "model swe_2d requires domain.terrain.kind grid",
@@ -246,65 +254,83 @@ impl Study {
         Ok(())
     }
 
-    fn hydraulic_boundaries(&self) -> Result<Boundaries, ContractError> {
-        let mut result = Boundaries::default();
-        if self.conditions.boundaries.len() != 4 {
-            return Err(ContractError::new(
-                "model swe_2d requires one full segment per edge in conditions.boundaries",
-            ));
-        }
-        for segment in &self.conditions.boundaries {
-            let side = match segment.edge {
-                Edge::West => &mut result.west,
-                Edge::East => &mut result.east,
-                Edge::South => &mut result.south,
-                Edge::North => &mut result.north,
-            };
-            *side = match &segment.condition {
-                BoundaryCondition::Wall {} => Boundary::Wall,
-                BoundaryCondition::Hydraulic { value } => value.clone(),
+    fn hydraulic_edge(&self, edge: Edge) -> Result<Boundary, ContractError> {
+        let segments = self.edge_segments(edge)?;
+        let mut outflow = Vec::new();
+        for segment in &segments {
+            let condition = match &segment.condition {
+                BoundaryCondition::Wall {} => &Boundary::Wall,
+                BoundaryCondition::Hydraulic {
+                    value: Boundary::Partition { .. },
+                } => {
+                    return Err(ContractError::new(
+                        "use conditions.boundaries segments to partition a study edge",
+                    ));
+                }
+                BoundaryCondition::Hydraulic { value } => value,
                 BoundaryCondition::Open {} => {
                     return Err(ContractError::new(format!(
                         "conditions.boundaries on the {} edge must specify wall or a hydraulic condition",
-                        segment.edge.as_str()
+                        edge.as_str()
                     )));
                 }
             };
+            if segments.len() == 1 {
+                return Ok(condition.clone());
+            }
+            let free = match condition {
+                Boundary::Wall => false,
+                Boundary::Outflow => true,
+                _ => {
+                    return Err(ContractError::new(format!(
+                        "conditions.boundaries allows only wall and free outflow on a segmented {} edge. Use one full segment for a prescribed or periodic condition",
+                        edge.as_str()
+                    )));
+                }
+            };
+            outflow.resize(segment.end_index_exclusive.get() as usize, free);
         }
-        Ok(result)
+        // Keep uniform partitions on the same execution path as whole sides.
+        if !outflow.contains(&true) {
+            return Ok(Boundary::Wall);
+        }
+        if !outflow.contains(&false) {
+            return Ok(Boundary::Outflow);
+        }
+        if matches!(edge, Edge::West | Edge::East) {
+            outflow.reverse();
+        }
+        Ok(Boundary::Partition { outflow })
     }
 
-    fn validate_boundaries(&self) -> Result<(), ContractError> {
+    fn edge_segments(&self, edge: Edge) -> Result<Vec<&BoundarySegment>, ContractError> {
         let grid = &self.domain.grid;
-        for (edge, length) in [
-            (Edge::North, grid.columns.get()),
-            (Edge::East, grid.rows.get()),
-            (Edge::South, grid.columns.get()),
-            (Edge::West, grid.rows.get()),
-        ] {
-            let mut segments: Vec<_> = self
-                .conditions
-                .boundaries
-                .iter()
-                .filter(|segment| segment.edge == edge)
-                .collect();
-            segments.sort_unstable_by_key(|segment| segment.start_index.get());
-            let mut next_index = 0;
-            for segment in segments {
-                let end_index = segment.end_index_exclusive.get();
-                if segment.start_index.get() != next_index
-                    || end_index <= next_index
-                    || end_index > length
-                {
-                    return Err(boundary_coverage_error(edge, length));
-                }
-                next_index = end_index;
-            }
-            if next_index != length {
+        let length = match edge {
+            Edge::North | Edge::South => grid.columns.get(),
+            Edge::West | Edge::East => grid.rows.get(),
+        };
+        let mut segments: Vec<_> = self
+            .conditions
+            .boundaries
+            .iter()
+            .filter(|segment| segment.edge == edge)
+            .collect();
+        segments.sort_unstable_by_key(|segment| segment.start_index.get());
+        let mut next_index = 0;
+        for segment in &segments {
+            let end_index = segment.end_index_exclusive.get();
+            if segment.start_index.get() != next_index
+                || end_index <= next_index
+                || end_index > length
+            {
                 return Err(boundary_coverage_error(edge, length));
             }
+            next_index = end_index;
         }
-        Ok(())
+        if next_index != length {
+            return Err(boundary_coverage_error(edge, length));
+        }
+        Ok(segments)
     }
 
     fn validate_outputs(&self) -> Result<(), ContractError> {
