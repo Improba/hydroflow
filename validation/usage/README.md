@@ -1,6 +1,6 @@
 # Studio missions
 
-These files define future D2 checks. They supply no measured results. The
+These files define the public D2 checks. See the [runner](runner.md) for execution instructions. The
 [testing protocol](../../docs/testing.md) governs execution. The [independent review](../../docs/plans/archive/d1.md#d2-entry)
 approved the public protocol before screen development. Revisit thresholds only at a phase gate.
 
@@ -28,7 +28,7 @@ failure to expose the supplied example, counts as a failed pass.
 | `offline_example` | Fresh installation with the supplied local example, one bridge and a second incoming flow series named Reduced. The two inputs differ only in that series. |
 | `completed_study` | A finished example with a bridge recording, a known time axis and an explicitly assumed river bed. For `bridge-peak`, require an admissible recording. For `bed-source`, check the provenance of the bed against the input manifest. |
 | `paired_studies` | Two finished studies with admissible recordings for the same bridge point, depth in metres and the same period. Only the incoming flow may differ. The two peaks must round to distinct values. |
-| `failed_convergence` | A completed calculation whose stored quality check failed. The failed check must be identifiable. |
+| `failed_convergence` | A finished study with a finalized readable archive and an identifiable failed check. The live negative control requires solver failure at the accepted step limit, with unconverged quality. This exception never qualifies a numerical reading. |
 | `invalid_terrain` | A ready study with two local ground files. The first lacks the height reference. The second has the correct reference. |
 | `archives_valid` | Each requested run finished and has its own readable archive. Check the study identity, state, data fingerprints and all required records. |
 | `original_unchanged` | The original study and inputs still match the digests taken before the copy. |
@@ -96,8 +96,8 @@ missing required record or unsupported schema prevents the batch from running.
    only after subtraction.
 
 The [public fixture controls](../reports/gates/r0/fixture-controls/README.md) exercise
-these rules on synthetic records. D2 still needs preflight against its real archive
-contracts and run-specific masks. The Arvenne mockup has missing masks and multiple
+these rules on synthetic records. The [live adapter](live/adapter.mjs) also preflights real archive contracts
+and run-specific masks before every batch. The Arvenne mockup has missing masks and multiple
 input changes, so it is ineligible as a positive fixture.
 
 ### Separate refusal witness

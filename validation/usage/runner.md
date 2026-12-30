@@ -48,14 +48,31 @@ file with this shape. Use actual model names and provider names.
 ```sh
 scripts/validate.sh usage --plan 1 --testers /path/to/testers.json
 scripts/validate.sh usage --batch 1 --testers /path/to/testers.json \
-  --adapter /path/to/studio-adapter.mjs --out .work/usage-batch
+  --adapter validation/usage/live/adapter.mjs --out .work/usage-batch
 ```
 
 The plan lists three repeats per mission and model, 27 attempts in each public
 batch. The runner rejects invalid model declarations and plans exceeding 50
-attempts. A live batch needs an executor adapter for the real Studio and its
-archives. Real hydraulic fixtures and the D2 offline example arrive in later
-work items. The dry adapter only implements the run-list control.
+attempts. The [live adapter](live/adapter.mjs) needs the binaries and build
+above and Python's `markdown-it-py` for the installed README. Set
+`HYDROFLOW_USAGE_BIN_DIR` for an alternative binary directory. No model
+client is included. Connect the coordinator described below before starting.
+
+Each pass rechecks the build and fixture tree against their preflight digests.
+It uses a fresh loopback server and records HTTP completions and browser
+observations with the same monotonic clock. The reference starts with the
+rendered README, its diagram and the installed Studio entry under Try it.
+The other links are inert. Reading tasks restore independently verified runs.
+The recovery task restores the study and two files with chooser metadata.
+It requires a new rejection followed by a corrected import, inspection and
+a new completed run with matching terrain. See [terrain evidence](live/terrain.py).
+
+The [archive reader](live/records.py) checks raw states, publication inventory,
+study inputs, the saved time axis and masks. It cross-checks the bridge
+samples against the series export, independently of the displayed peak.
+The failed quality fixture must have exhausted exactly 100,000 accepted
+steps. A cancelled or unrelated failed run cannot substitute for it.
+The dry adapter only implements the run-list control.
 
 ### Executor adapter
 
@@ -155,6 +172,24 @@ Reaching either limit ends the pass in exhaustion. Observation and submission
 use time only. The runner pauses to capture state after submission without
 charging that time to the tester. Ineffective clicks are flagged by equal
 before and after screenshots. Delayed responses can affect that observation.
+
+### Isolated screenshot decisions
+
+Use the [response guide](response-guide.md) unchanged across the panel.
+For every model, first run the [file isolation check](../../docs/testing.md#isolated-session)
+with the exact decision configuration. Use fresh, empty working directories.
+Keep the probe separate. Reject tool use in measured decisions.
+Record the isolation result, command, model, context identifiers, guide
+and coordinator digests, raw responses and normalized actions with the trace.
+
+Each attempt can use separate ephemeral decisions. Replay only the original
+assignment and that attempt's own previous answers verbatim, alongside the
+latest screenshot and currently available labels. Retain all wait times.
+Do not replay hidden reasoning or provide corrections or summaries.
+For lists of physical inputs, encode the guide's exact field names by
+replacing spaces with underscores. Encode the exact condition `step limit`
+as `accepted_step_limit`. Reject private spellings and unmapped fields.
+Use literal answers elsewhere. No approximate matching or numerical repairs.
 
 ### Traces
 
