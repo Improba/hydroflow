@@ -71,6 +71,18 @@ pub fn document() -> Value {
             route["requestBody"] =
                 json!({"required":true,"content":{"application/json":{"schema":input}}});
         }
+        match op {
+            Operation::CampaignLaunch => {
+                route["responses"]["409"] = json!({"description":"A campaign coordinator is already active or the host is shutting down."});
+                route["responses"]["413"] =
+                    json!({"description":"The request body exceeds 2 MiB."});
+            }
+            Operation::CampaignResult => {
+                route["responses"]["404"] = json!({"description":"Unknown campaign."});
+                route["responses"]["409"] = json!({"description":"The campaign report is inconsistent or the coordinator stopped before saving a terminal report."});
+            }
+            _ => {}
+        }
         paths[op.path()][op.method().to_lowercase()] = route;
     }
     json!({

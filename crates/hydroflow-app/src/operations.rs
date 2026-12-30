@@ -11,7 +11,9 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 use crate::{
-    Application, Comparison, Error, LaunchPolicy, Result, RunEvent, decode_json,
+    Application, Comparison, Error, LaunchPolicy, Result, RunEvent,
+    campaign::{CampaignBundle, CampaignReport},
+    decode_json,
     evidence::{DocumentInput, DocumentOutput, ModelsInput, ModelsOutput, document, models},
     model_label,
     terrain::{
@@ -31,7 +33,7 @@ macro_rules! operations {
         }
 
         impl Operation {
-            pub const ALL: [Self; 14] = [$(Self::$variant),+];
+            pub const ALL: [Self; 16] = [$(Self::$variant),+];
 
             pub const fn name(self) -> &'static str {
                 match self { $(Self::$variant => $name),+ }
@@ -106,6 +108,10 @@ operations! {
     TerrainChunk => TerrainUpload, decode_json, upload_chunk;
     ImportTerrain "import_terrain" "POST" "/api/v1/terrain/import" "Verify and import an uploaded terrain file and return its provenance and quality report.",
     UploadedTerrain => TerrainImport, decode_json, import_uploaded;
+    CampaignLaunch "campaign_launch" "POST" "/api/v1/campaigns" "Validate and start an inline local campaign and return its ID.",
+    CampaignBundle => LaunchedCampaign, decode_campaign, campaign_launch;
+    CampaignResult "campaign_result" "GET" "/api/v1/campaigns/{campaign_id}" "Read a local campaign report with ordered run summaries and archive references.",
+    CampaignIdInput => CampaignReport, decode_json, campaign_result;
 }
 
 fn input_schema<T: JsonSchema>() -> Value {
@@ -359,4 +365,37 @@ fn compare(app: &Application, input: CompareInput, _: LaunchPolicy) -> Result<Co
         label: model_label(model),
         comparison,
     })
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct CampaignIdInput {
+    campaign_id: RunId,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct LaunchedCampaign {
+    campaign_id: RunId,
+}
+
+fn decode_campaign(bytes: &[u8]) -> Result<CampaignBundle> {
+    CampaignBundle::decode(bytes)
+}
+
+fn campaign_launch(
+    app: &Application,
+    input: CampaignBundle,
+    _: LaunchPolicy,
+) -> Result<LaunchedCampaign> {
+    let campaign_id = app.launch_campaign(input)?;
+    Ok(LaunchedCampaign { campaign_id })
+}
+
+fn campaign_result(
+    app: &Application,
+    input: CampaignIdInput,
+    _: LaunchPolicy,
+) -> Result<CampaignReport> {
+    app.campaign_result(&input.campaign_id)
 }

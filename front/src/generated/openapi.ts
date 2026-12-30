@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate and start an inline local campaign and return its ID. */
+        post: operations["campaign_launch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaigns/{campaign_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a local campaign report with ordered run summaries and archive references. */
+        get: operations["campaign_result"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/compare": {
         parameters: {
             query?: never;
@@ -307,6 +341,22 @@ export interface components {
              */
             start_index: components["schemas"]["InputIndex"];
         };
+        /**
+         * CampaignBundle
+         * @description Inline campaign bundle, limited to 2 MiB of JSON arguments.
+         */
+        InputCampaignBundle: {
+            /** @description Exact UTF-8 campaign JSON text, with at most 32 entries and max_parallel at most 4. */
+            campaign: string;
+            /** @description Exact UTF-8 study JSON texts keyed by the distinct bundle paths in the campaign. */
+            studies: {
+                [key: string]: string;
+            };
+        };
+        /** CampaignIdInput */
+        InputCampaignIdInput: {
+            campaign_id: components["schemas"]["InputRunId"];
+        };
         /** CompareInput */
         InputCompareInput: {
             left_run_id: components["schemas"]["InputRunId"];
@@ -558,6 +608,26 @@ export interface components {
          * Format: binary
          */
         OutputBinaryField: string;
+        /** CampaignReport */
+        OutputCampaignReport: {
+            campaign_id: components["schemas"]["OutputRunId"];
+            max_parallel: components["schemas"]["OutputCount"];
+            runs: components["schemas"]["OutputCampaignRow"][];
+            schema_version: components["schemas"]["OutputVersion1"];
+        };
+        OutputCampaignRow: {
+            /** @description Archive directory, relative to the run root. */
+            archive: components["schemas"]["OutputRunId"] | null;
+            /** Format: double */
+            compute_cost_thread_s: number | null;
+            error: string | null;
+            id: components["schemas"]["OutputRunId"];
+            run_id: components["schemas"]["OutputRunId"] | null;
+            state: components["schemas"]["OutputRunState"];
+            study: components["schemas"]["OutputRelativePath"];
+            /** Format: double */
+            wall_time_s: number | null;
+        };
         /** Cancellation */
         OutputCancellation: {
             cancellation_requested: boolean;
@@ -637,6 +707,10 @@ export interface components {
             manifest: components["schemas"]["OutputRunManifest"];
         };
         OutputLabel: string;
+        /** LaunchedCampaign */
+        OutputLaunchedCampaign: {
+            campaign_id: components["schemas"]["OutputRunId"];
+        };
         /** LaunchedRun */
         OutputLaunchedRun: {
             label: string;
@@ -853,6 +927,143 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    campaign_launch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputCampaignBundle"];
+            };
+        };
+        responses: {
+            /** @description Validate and start an inline local campaign and return its ID. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputLaunchedCampaign"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run or field. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A campaign coordinator is already active or the host is shutting down. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request body exceeds 2 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    campaign_result: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: components["schemas"]["InputRunId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Read a local campaign report with ordered run summaries and archive references. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputCampaignReport"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown campaign. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The campaign report is inconsistent or the coordinator stopped before saving a terminal report. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     compare: {
         parameters: {
             query?: never;

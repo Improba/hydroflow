@@ -120,15 +120,17 @@ impl PreparedCampaign {
         };
         let (root, original) =
             bundle().map_err(|why| Error::invalid(format!("read {}: {why}", path.display())))?;
-        Self::prepare(original, |path| read_study(&root, path))
+        Self::prepare(original, |_| Ok(()), |path| read_study(&root, path))
             .map_err(|why| Error::invalid(format!("{}: {why}", path.display())))
     }
 
-    fn prepare(
+    pub(super) fn prepare(
         original: Vec<u8>,
+        check_campaign: impl FnOnce(&Campaign) -> Result<()>,
         mut read: impl FnMut(&RelativePath) -> io::Result<Vec<u8>>,
     ) -> Result<Self> {
         let campaign = Campaign::decode(&original)?;
+        check_campaign(&campaign)?;
         let mut studies = BTreeMap::new();
         let runs = campaign
             .runs
@@ -228,14 +230,18 @@ fn read_study(root: &File, path: &RelativePath) -> io::Result<Vec<u8>> {
     read_regular(directory.as_ref().unwrap_or(root), Path::new(name))
 }
 
-fn read_regular(root: &File, name: &Path) -> io::Result<Vec<u8>> {
+pub(super) fn open_regular(root: &File, name: &Path) -> io::Result<File> {
     let flags = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC | OFlags::NONBLOCK;
-    let mut file = File::from(openat(root, name, flags, Mode::empty())?);
+    let file = File::from(openat(root, name, flags, Mode::empty())?);
     if !file.metadata()?.is_file() {
         return Err(io::Error::other("expected a regular file"));
     }
+    Ok(file)
+}
+
+fn read_regular(root: &File, name: &Path) -> io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
-    file.read_to_end(&mut bytes)?;
+    open_regular(root, name)?.read_to_end(&mut bytes)?;
     Ok(bytes)
 }
 
@@ -257,9 +263,11 @@ mod tests {
             r#"{"schema_version":1,"max_parallel":1,"runs":[{"id":"a","study":"a.json"},{"id":"a","study":"b.json"}]}"#,
         ] {
             assert!(
-                PreparedCampaign::prepare(document.as_bytes().to_vec(), |_| {
-                    panic!("read before preflight: {document}")
-                })
+                PreparedCampaign::prepare(
+                    document.as_bytes().to_vec(),
+                    |_| Ok(()),
+                    |_| { panic!("read before preflight: {document}") }
+                )
                 .is_err(),
                 "{document}"
             );
@@ -270,10 +278,14 @@ mod tests {
     fn shared_study_path_uses_one_snapshot() {
         let document = br#"{"schema_version":1,"max_parallel":1,"runs":[{"id":"a","study":"a.json"},{"id":"b","study":"a.json"}]}"#;
         let mut reads = 0;
-        let campaign = PreparedCampaign::prepare(document.to_vec(), |_| {
-            reads += 1;
-            Ok(DUMMY.to_vec())
-        })
+        let campaign = PreparedCampaign::prepare(
+            document.to_vec(),
+            |_| Ok(()),
+            |_| {
+                reads += 1;
+                Ok(DUMMY.to_vec())
+            },
+        )
         .unwrap();
         assert_eq!(reads, 1);
         assert_eq!(campaign.runs()[0].original_sha256(), &digest(DUMMY));

@@ -43,6 +43,8 @@ tokens for integer fields and a null `state` are invalid.
 | `compare` | `left_run_id` and `right_run_id` | Aggregated differences on matching quantities |
 | `list` | `{}` or one `state` | Run summaries, optionally filtered |
 | `cancel` | `run_id` | Acknowledgement of a stop request. Check the final state with `monitor` |
+| `campaign_launch` | `campaign` and `studies` in an [inline bundle](campaign.md#inline-bundle) | `campaign_id` after validation and snapshot publication |
+| `campaign_result` | `campaign_id` | [Campaign report](campaign.md#report) with ordered run summaries and archive references |
 
 For `swe_2d` choose `numerics.threads` and an optional
 `numerics.max_runtime_ms`. Read the [diagnostics](diagnostics.md) in
@@ -52,6 +54,9 @@ For the same resolved study and build revision, `launch` reuses a queued,
 running or completed record within this root. Failed or stopped attempts
 can be retried. Changing a parameter creates a different study hash.
 The CLI and HTTP run endpoint support independent fresh executions.
+Each entry in `campaign_launch` also receives a fresh run ID. Poll
+`campaign_result` while a row is queued or running. A new launch returns
+a tool error while another hosted campaign holds the slot in this root.
 
 Tools return structured JSON and a text representation. A tool error
 sets `isError`. Clients receive no field arrays. Use the separate

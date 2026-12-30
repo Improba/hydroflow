@@ -32,5 +32,6 @@ async fn main() -> io::Result<()> {
         }
     }
     let app = Application::local(&root.ok_or_else(usage)?).map_err(io::Error::other)?;
+    let _shutdown = app.campaign_shutdown()?;
     hydroflow_server::serve_with_studio(app, port.unwrap_or(0), studio).await
 }

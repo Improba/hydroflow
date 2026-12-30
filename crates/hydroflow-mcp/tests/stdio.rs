@@ -176,3 +176,6 @@ fn hydraulic_tool_discovery_exposes_reviewed_documents() {
         );
     }
 }
+
+#[path = "stdio/campaign.rs"]
+mod campaign;

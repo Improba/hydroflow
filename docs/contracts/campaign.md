@@ -1,8 +1,9 @@
 # Campaign v1
 
 A campaign runs independent [studies](README.md) using the local
-`hydroflow-runner`. Put the campaign JSON and its study files in one directory
-tree. Each variant is a complete study.
+`hydroflow-runner`. For the CLI, put the campaign JSON and its study files in one
+directory tree. The API and MCP accept an inline bundle with the same documents.
+Each variant is a complete study.
 
 ```json
 {
@@ -35,6 +36,35 @@ Run it with `hydroflow --root PATH campaign run FILE`. Follow the
   its original bytes using the regular study validator. Version 1 study data
   is embedded in the study.
 
+## Inline bundle
+
+Send a JSON object with two properties to the
+[HTTP launch route](http.md) or the [MCP launch tool](mcp.md).
+`campaign` is a string containing the campaign JSON text.
+`studies` is an object containing exactly one property for each distinct
+study path referenced by the campaign. Its keys are the relative paths and
+its values are strings containing the corresponding study JSON text. The
+launcher preserves the UTF-8 bytes of each decoded string, including
+whitespace. It validates every document before publishing the snapshot.
+Study paths identify entries of the submitted bundle.
+
+The API and MCP accept up to 2 MiB of JSON launch arguments, 32 entries
+per campaign and `max_parallel` up to 4. HTTP also limits the whole request
+body to 2 MiB, including the protocol envelope for MCP over HTTP.
+At most one API or MCP campaign coordinator can hold the launch slot for
+a given run root. A second hosted launch receives a conflict while the
+slot is held. CLI campaigns and individual runs have their own launch
+rules. Each study keeps its validated thread count and optional runtime
+limit.
+
+Launch returns `campaign_id` after the snapshot is published. Poll the
+result with that ID while any row is `queued` or `running`. A terminal
+report remains available after restart. SIGINT or SIGTERM on the host,
+or closing the input of the stdio host, requests campaign interruption
+and lets worker supervision finish before the host exits. If the
+coordinator disappears before saving a terminal report, polling returns
+a conflict and the published run archives remain available for inspection.
+
 ## Snapshot and execution
 
 Before starting workers, the launcher publishes
@@ -48,6 +78,8 @@ Before starting workers, the launcher publishes
 | `inputs.json` | Version 1 input inventory with the campaign SHA-256 and ordered entries listing the ID, original study path, source SHA-256 and resolved study SHA-256 |
 | `result.json` | Version 1 campaign report, atomically updated during execution |
 
+The coordinator holds a local lease while updating the report.
+
 The launcher dispatches entries in list order up to the cap and releases
 a slot after the worker has been reaped. Each dispatch uses a fresh run ID.
 A worker failure is recorded for its entry and the campaign continues.
@@ -58,7 +90,8 @@ publish terminal archives for failed, cancelled or interrupted workers.
 
 ## Report
 
-The completed command writes the report as a single JSON object with
+The completed CLI command writes the same report as the HTTP and MCP result
+operations, as a single JSON object with
 `schema_version`, `campaign_id`, `max_parallel` and an ordered `runs` array.
 The report has one row per entry. A row contains the following fields.
 

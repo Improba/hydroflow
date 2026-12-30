@@ -104,3 +104,37 @@ fn terrain_uploads_can_continue_across_http_transports() {
             .contains("upload terrain bytes")
     );
 }
+
+#[test]
+fn mcp_reads_the_campaign_report_through_the_shared_http_host() {
+    let root = TestRoot::new();
+    let server = root.start();
+    let input = json!({
+        "campaign": r#"{"schema_version":1,"max_parallel":1,"runs":[{"id":"base","study":"base.json"}]}"#,
+        "studies": {"base.json": STUDY}
+    });
+    let launched = invoke(&server, "campaign_launch", &input.to_string()).json(200);
+    let id = launched["result"]["structuredContent"]["campaign_id"]
+        .as_str()
+        .unwrap();
+    let args = json!({"campaign_id":id}).to_string();
+    let deadline = std::time::Instant::now() + TIMEOUT;
+    loop {
+        let reply = invoke(&server, "campaign_result", &args).json(200);
+        let report = &reply["result"]["structuredContent"];
+        match report["runs"][0]["state"].as_str() {
+            Some("queued" | "running") => {
+                assert!(std::time::Instant::now() < deadline, "{report}");
+                thread::sleep(Duration::from_millis(10));
+            }
+            Some("completed") => {
+                assert_eq!(
+                    report,
+                    &server.get(&format!("/api/v1/campaigns/{id}")).json(200)
+                );
+                break;
+            }
+            _ => panic!("unexpected campaign report: {reply}"),
+        }
+    }
+}

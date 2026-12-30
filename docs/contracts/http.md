@@ -51,6 +51,8 @@ See the [generated OpenAPI document](openapi.json), also available at
 | POST | `/runs/{run_id}/cancel` | Empty body. HTTP 202 acknowledges the request. Inspect the final state |
 | POST | `/compare` | Send `left_run_id` and `right_run_id` to quantify differences |
 | GET | `/runs/{run_id}/fields/{sha256}` | Retrieve one verified binary chunk by its manifest digest |
+| POST | `/campaigns` | Send an [inline campaign bundle](campaign.md#inline-bundle). HTTP 202 returns `campaign_id` |
+| GET | `/campaigns/{campaign_id}` | Read the [campaign report](campaign.md#report) using the ID in the path. Send an empty body |
 
 A hydraulic study configures worker count and wall-clock allowance in
 `numerics`. Read [diagnostics](diagnostics.md) from the inspection
@@ -64,6 +66,10 @@ is distinct from `null`, which is invalid, and from a known value such as
 `"completed"`. Input errors return HTTP 400. A missing run or unknown
 chunk returns 404. Conflicting state and failed archive verification
 return 409. Correct the request before retrying.
+
+For campaigns, an unknown ID returns 404. An active campaign coordinator in
+the same root, or a coordinator that stopped before saving a terminal
+report, returns 409 on the corresponding launch or result operation.
 
 ## Events and binary results
 

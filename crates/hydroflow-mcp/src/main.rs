@@ -16,5 +16,6 @@ async fn main() -> io::Result<()> {
         }
     };
     let app = Application::local(&root).map_err(io::Error::other)?;
+    let _shutdown = app.campaign_shutdown()?;
     serve_stdio(HydroTools::new(app)).await
 }

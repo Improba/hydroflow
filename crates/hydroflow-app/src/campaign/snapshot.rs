@@ -33,25 +33,34 @@ pub(super) fn publish(
     root: &Path,
     campaign: &PreparedCampaign,
     report: &CampaignReport,
-) -> Result<PathBuf> {
-    let parent = root.join(".campaigns");
-    fs::create_dir_all(&parent)?;
-    if !fs::symlink_metadata(&parent)?.is_dir() {
-        return Err(Error::invalid("use a local directory for campaign records"));
-    }
+) -> Result<(PathBuf, File)> {
+    let parent = directory(root)?;
     let id = report.campaign_id.as_str();
     let destination = parent.join(id);
     let staging = parent.join(format!(".staging-{id}"));
     fs::create_dir(&staging)?;
 
-    let result = write_snapshot(&staging, campaign, report)
-        .and_then(|()| publish_directory(&staging, &destination));
+    let result = (|| {
+        let lease = File::create_new(staging.join("lease"))?;
+        lease.lock()?;
+        write_snapshot(&staging, campaign, report)?;
+        publish_directory(&staging, &destination)?;
+        File::open(parent)?.sync_all()?;
+        Ok((destination, lease))
+    })();
     if result.is_err() {
         let _ = fs::remove_dir_all(staging);
     }
-    result?;
-    File::open(parent)?.sync_all()?;
-    Ok(destination)
+    result
+}
+
+pub(super) fn directory(root: &Path) -> Result<PathBuf> {
+    let parent = root.join(".campaigns");
+    fs::create_dir_all(&parent)?;
+    if !fs::symlink_metadata(&parent)?.is_dir() {
+        return Err(Error::invalid("use a local directory for campaign records"));
+    }
+    Ok(parent)
 }
 
 fn write_snapshot(
