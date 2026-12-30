@@ -1,0 +1,422 @@
+{
+  "revision": "f035daa9947d1d94a30f31c4881a22161cb80ac1",
+  "chrome": "159.0.8154.107",
+  "renderer": "canvas",
+  "screenshots": {
+    "compare-original-study.png": {
+      "sha256": "197e331e6e145094722eabf9309dabdb2392ed98bbe8e3d515b8f44bb65648ce",
+      "route": "#/study/3ad99af132c3130d6935d2b89ff5e493f2468e07068623f9aedb2bad960b3e77",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-copy-dialog.png": {
+      "sha256": "93bad974a8ec82215336811d2657b93e6ebfb71b5c0e1ada7649544e1cec1eb7",
+      "route": "#/study/3ad99af132c3130d6935d2b89ff5e493f2468e07068623f9aedb2bad960b3e77",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-copied-study.png": {
+      "sha256": "f83d07cdb20a02e4dd4b3ffed00271fea7df82a49f4785df16675ab32f4531fb",
+      "route": "#/study/880a9ab77bca7011e7e30735f50b647590211062cb9d3186918b034c6f1a5bcd",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-variant-edit.png": {
+      "sha256": "600465f03b969005ee70f48cf5e024a969f19311508068945ec7ca508ad5d7d9",
+      "route": "#/study/880a9ab77bca7011e7e30735f50b647590211062cb9d3186918b034c6f1a5bcd",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-variant-complete.png": {
+      "sha256": "99a8d5d0d751af0cc0fc82ea01d20a821e8ab0005620a62b1a9b8eb9fe6bc6d4",
+      "route": "#/study/880a9ab77bca7011e7e30735f50b647590211062cb9d3186918b034c6f1a5bcd",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-run-choice.png": {
+      "sha256": "0aebb90daedfb25569da85a2aa3740ef05ea93642ffb9a33d8b64c43a7365a8f",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-assumptions-changes-first-page.png": {
+      "sha256": "6f3f677d9f06915d7bdd254da9b51d8391c8be87c01a104536ed3bcf97eb67d9",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-assumptions-changes-last-page.png": {
+      "sha256": "651c974539c99d0f32836794b3b68ff77883e8ee50d807d6011f64603f69c708",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-shared-initial.png": {
+      "sha256": "2c9475525ad57a9a6a9351585b3c812b563295dfda6b9ae5095c8b3f42bc31cb",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-shared-final.png": {
+      "sha256": "08c95f8243fdbb34826bdda629957135d040130d850a2f310e32e013e03cda97",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-shared-plot-selection.png": {
+      "sha256": "5ba95f5c7c41ea2dfd860832703245c3cc313ef440cbea4dcdca1a0007d01f24",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-negative-cell.png": {
+      "sha256": "3517d6be1bad195d2523c6f1136a97f9ca0a6eb429be4c7bce9a7e7000481e3e",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-saved-peak-difference.png": {
+      "sha256": "ad0936c3d34c581117d174b27033fb7221694bf094c3914250ba87306b2c2815",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-probe-excluded.png": {
+      "sha256": "b044c3f50454e048454573f14212e21671f418174c9eedf5d40c3c30d6bb1cc0",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-probe-edge.png": {
+      "sha256": "a1f1f74b415d40e1098e11ec50619e79629a5a47cebc1e06388c0a005a4ff7fd",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-assumptions-mask-details.png": {
+      "sha256": "287f319fa813756fa106ddf96535a1a6062d036f6cee858ca78195e9ad23647f",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-unverified-mask.png": {
+      "sha256": "530b50314c0d6e70a3801ff59a4cf0dee44e02a0ce3320ed93a069dcc58cf9e2",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-partial-results.png": {
+      "sha256": "58b43feaf33e1589d2b093a39679354cf687a0b8d25567fe7bdfb8a993eaacad",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-disjoint-saved-quantities.png": {
+      "sha256": "8d19a07992db4ff39ff4d734a51ddea46385813beb807980c1726af67fcb67b0",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-unconverged-comparison.png": {
+      "sha256": "09cb8b89534d52d2feedbb9b4a019431a3f060e9518617519ea401d1b1840a29",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-loading-archives.png": {
+      "sha256": "76c28b37a553b74e141cff2cbf60a404e11396421fc47e50cef809fc3febe614",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-local-connection-error.png": {
+      "sha256": "35c5a6d22cd53a30fdcee6b9386ab1d5649e8f99d5e6ccc512dbb689c5f29845",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-local-connection-retried.png": {
+      "sha256": "9dab28ebb7922d739486f7b271714c800bed9b0d97e261722c692596c18f3e1f",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-relief-canvas.png": {
+      "sha256": "bf95872a10b735d10eda4af742e9cf79c6c16f6dee472682a216288c0bbdcc15",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-relief-giro3d.png": {
+      "sha256": "db7ea9f367a67378f29adf45e4b1601ff9830287e82e01b9ae64d97e89560333",
+      "route": "#/compare",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-narrow-390.png": {
+      "sha256": "2d9ad420513fe87e5a70d61e4e212b035a6c426acf210ce2a2713af20bb99b4a",
+      "route": "#/compare",
+      "viewport": {"width": 390, "height": 844}
+    },
+    "compare-narrow-model-limits-390.png": {
+      "sha256": "a893b8618ec2bd5f7f926a656d1520c38ee8d80646a7de3af1b976dff1d41710",
+      "route": "#/compare",
+      "viewport": {"width": 390, "height": 844}
+    },
+    "compare-narrow-320.png": {
+      "sha256": "795f7dd727a02cf1aec7e193dc523acd78eedb5b050bee420209b85e178f5e38",
+      "route": "#/compare",
+      "viewport": {"width": 320, "height": 844}
+    },
+    "compare-narrow-model-limits-320.png": {
+      "sha256": "5ef9ef435352d395852d67b5ef31783bff23e967f2ce9f8b986e21aa5ac1ba44",
+      "route": "#/compare",
+      "viewport": {"width": 320, "height": 844}
+    },
+    "compare-export-complete-dialog.png": {
+      "sha256": "789dec84a488a4b4e9bf278a0162e53678a49e6eabffba5634d2965e477e6f53",
+      "route": "#/run/run-18f5ed7d1f2401c6-20f4b7-3",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-export-complete-series.png": {
+      "sha256": "4a9a0007a6238efcb02149136541dba01c138dc9ffdcbdf0fc627dfb24bec07e",
+      "route": "#/run/run-18f5ed7d1f2401c6-20f4b7-3",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-export-complete-fields.png": {
+      "sha256": "e92c2d1209fb1eed6b0bc3db2ecc2f430d98ad682a8029cd477fa5f34ed745c4",
+      "route": "#/run/run-18f5ed7d1f2401c6-20f4b7-3",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-export-complete-study.png": {
+      "sha256": "1a90b41144c0e63deb148557fb5eaaf3320f1e5ce219fbdf6bcda52495ef5359",
+      "route": "#/run/run-18f5ed7d1f2401c6-20f4b7-3",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-export-partial-dialog.png": {
+      "sha256": "d544ea7d5a63637b4388332a0d50f134599cf7087b6f9c7709d45549db9b724f",
+      "route": "#/run/run-18f5ed7c7bfe98e6-20f4b7-2",
+      "viewport": {"width": 1440, "height": 960}
+    },
+    "compare-export-partial-series.png": {
+      "sha256": "d4ee426c24f4f62745834b37727852e309319c5ff33314c0f8847ecf13f73580",
+      "route": "#/run/run-18f5ed7c7bfe98e6-20f4b7-2",
+      "viewport": {"width": 1440, "height": 960}
+    }
+  },
+  "blocked": [],
+  "errors": [],
+  "fixtures": {
+    "left": {
+      "id": "run-18f5ed7c6d00bc3f-20f4b7-0",
+      "name": "Variant A: fictional valley baseline",
+      "quality": "complete",
+      "state": "completed",
+      "studySha256": "3ad99af132c3130d6935d2b89ff5e493f2468e07068623f9aedb2bad960b3e77",
+      "frames": 5,
+      "period": 2
+    },
+    "unknown": {
+      "id": "run-18f5ed7c74db19cf-20f4b7-1",
+      "name": "Variant with no mask",
+      "quality": "complete",
+      "state": "completed",
+      "studySha256": "7d97c7220672498d9262fc479726159c9ed50f0615b00a02ae0c37054491f2a9",
+      "frames": 5,
+      "period": 2
+    },
+    "partial": {
+      "id": "run-18f5ed7c7bfe98e6-20f4b7-2",
+      "name": "Variant interrupted before completion",
+      "quality": "partial",
+      "state": "interrupted",
+      "studySha256": "1532cd5207a0c3fbb36e7dfd2cd7e0b3d39265d3ecb0c1844ee61c0c4370c24a",
+      "frames": 1,
+      "period": 40
+    },
+    "right": {
+      "id": "run-18f5ed7d1f2401c6-20f4b7-3",
+      "name": "Variant B: redistributed initial water",
+      "quality": "complete",
+      "state": "completed",
+      "studySha256": "3f8fdda81bdf1ee41303ff26c818d2b29e3d817c2acf48bb228ef36b382b14b5",
+      "frames": 5,
+      "period": 2
+    }
+  },
+  "copy": {
+    "originalStudyId": "3ad99af132c3130d6935d2b89ff5e493f2468e07068623f9aedb2bad960b3e77",
+    "originalFileSha256": "0b6684ba8e70ce07fe176f49ad8456c4a5b94b1f49465fbc39ccf757362b06d5",
+    "copiedId": "880a9ab77bca7011e7e30735f50b647590211062cb9d3186918b034c6f1a5bcd",
+    "variantId": "3f8fdda81bdf1ee41303ff26c818d2b29e3d817c2acf48bb228ef36b382b14b5"
+  },
+  "assumptions": {
+    "changed": [
+      {"index": 122, "row": 5, "column": 3, "a": 2.644, "b": 2.894, "position": "Row 5, column 3", "displayed": {"a": "2.644 m", "b": "2.894 m"}},
+      {"index": 123, "row": 5, "column": 4, "a": 2.689, "b": 2.939, "position": "Row 5, column 4", "displayed": {"a": "2.689 m", "b": "2.939 m"}},
+      {"index": 124, "row": 5, "column": 5, "a": 2.734, "b": 2.484, "position": "Row 5, column 5", "displayed": {"a": "2.734 m", "b": "2.484 m"}},
+      {"index": 125, "row": 5, "column": 6, "a": 2.779, "b": 2.529, "position": "Row 5, column 6", "displayed": {"a": "2.779 m", "b": "2.529 m"}},
+      {"index": 152, "row": 6, "column": 3, "a": 2.814, "b": 3.064, "position": "Row 6, column 3", "displayed": {"a": "2.814 m", "b": "3.064 m"}},
+      {"index": 153, "row": 6, "column": 4, "a": 2.859, "b": 3.109, "position": "Row 6, column 4", "displayed": {"a": "2.859 m", "b": "3.109 m"}},
+      {"index": 154, "row": 6, "column": 5, "a": 2.904, "b": 2.654, "position": "Row 6, column 5", "displayed": {"a": "2.904 m", "b": "2.654 m"}},
+      {"index": 155, "row": 6, "column": 6, "a": 2.949, "b": 2.699, "position": "Row 6, column 6", "displayed": {"a": "2.949 m", "b": "2.699 m"}},
+      {"index": 182, "row": 7, "column": 3, "a": 2.814, "b": 3.064, "position": "Row 7, column 3", "displayed": {"a": "2.814 m", "b": "3.064 m"}},
+      {"index": 183, "row": 7, "column": 4, "a": 2.859, "b": 3.109, "position": "Row 7, column 4", "displayed": {"a": "2.859 m", "b": "3.109 m"}},
+      {"index": 184, "row": 7, "column": 5, "a": 2.904, "b": 2.654, "position": "Row 7, column 5", "displayed": {"a": "2.904 m", "b": "2.654 m"}},
+      {"index": 185, "row": 7, "column": 6, "a": 2.949, "b": 2.699, "position": "Row 7, column 6", "displayed": {"a": "2.949 m", "b": "2.699 m"}},
+      {"index": 212, "row": 8, "column": 3, "a": 2.644, "b": 2.894, "position": "Row 8, column 3", "displayed": {"a": "2.644 m", "b": "2.894 m"}},
+      {"index": 213, "row": 8, "column": 4, "a": 2.689, "b": 2.939, "position": "Row 8, column 4", "displayed": {"a": "2.689 m", "b": "2.939 m"}},
+      {"index": 214, "row": 8, "column": 5, "a": 2.734, "b": 2.484, "position": "Row 8, column 5", "displayed": {"a": "2.734 m", "b": "2.484 m"}},
+      {"index": 215, "row": 8, "column": 6, "a": 2.779, "b": 2.529, "position": "Row 8, column 6", "displayed": {"a": "2.779 m", "b": "2.529 m"}}
+    ],
+    "examples": [
+      {"index": 122, "row": 5, "column": 3, "a": 2.644, "b": 2.894, "position": "Row 5, column 3", "displayed": {"a": "2.644 m", "b": "2.894 m"}},
+      {"index": 124, "row": 5, "column": 5, "a": 2.734, "b": 2.484, "position": "Row 5, column 5", "displayed": {"a": "2.734 m", "b": "2.484 m"}}
+    ],
+    "pages": 2
+  },
+  "aggregate": {
+    "cli": {
+      "left_run_id": "run-18f5ed7c6d00bc3f-20f4b7-0",
+      "right_run_id": "run-18f5ed7d1f2401c6-20f4b7-3",
+      "left_quality": "complete",
+      "right_quality": "complete",
+      "frame_count": 5,
+      "variables": [{"name": "depth", "unit": "m", "sample_count": 1800, "max_absolute_difference": 0.25, "mean_absolute_difference": 0.007656722468179995, "signed_bias": -6.056028436318753e-19}, {"name": "velocity_east", "unit": "m/s", "sample_count": 1800, "max_absolute_difference": 0.2835469289100251, "mean_absolute_difference": 0.012903288651427178, "signed_bias": 0.0006894509409098016}, {"name": "velocity_north", "unit": "m/s", "sample_count": 1800, "max_absolute_difference": 0.2685030939702686, "mean_absolute_difference": 0.009225648240535594, "signed_bias": -1.4168519650093157e-20}]
+    },
+    "displayed": [
+      {"field": "depth", "cells": ["Water depth (m)", "1800", "0.25", "0.007656722468179995", "-6.056028436318753e-19"]},
+      {"field": "velocity_east", "cells": ["Eastward velocity (m/s)", "1800", "0.2835469289100251", "0.012903288651427178", "0.0006894509409098016"]},
+      {"field": "velocity_north", "cells": ["Northward velocity (m/s)", "1800", "0.2685030939702686", "0.009225648240535594", "-1.4168519650093157e-20"]}
+    ]
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "elapsed": 0,
+      "frameSha256": ["a615041083794275b542d41bf71cb104751d2822bbcc4170d1aa337fc16e0609", "e0e8f2a34da6f2166bbc1fa32588398ba2860adb15947bc66ffc48ee857fcf9a"],
+      "values": {"a": "2.859 m", "b": "3.109 m", "difference": "0.25 m", "plot": "0.25 m"},
+      "colours": [{"cell": 123, "difference": 0.25, "sign": 1, "rgb": [105, 197, 188]}, {"cell": 125, "difference": -0.25, "sign": -1, "rgb": [190, 135, 178]}, {"cell": 140, "difference": 0, "sign": 0, "rgb": [224, 223, 206]}]
+    },
+    {
+      "frame": 1,
+      "elapsed": 2,
+      "frameSha256": ["a0321bba21b2749ee76864bdffb6e393dcaddedab0f34bbbca1dff4c90333b0d", "8a3d751100f1d72285ff229a26afd2948cc53b876c967aab56902a435e91b799"],
+      "values": {"a": "2.859 m", "b": "2.8648095946378414 m", "difference": "0.005809594637841364 m", "plot": "0.005809594637841364 m"},
+      "colours": [{"cell": 123, "difference": -0.007267914910209949, "sign": -1, "rgb": [190, 135, 178]}, {"cell": 125, "difference": -0.10167888363385691, "sign": -1, "rgb": [190, 135, 178]}, {"cell": 140, "difference": 0, "sign": 0, "rgb": [224, 223, 206]}]
+    },
+    {
+      "frame": 2,
+      "elapsed": 4,
+      "frameSha256": ["12eebdcfb6b5e0891e1d5518726aede9d4e4e36b4fdf88f5a43aca4cd34c56e0", "6bfb4c1cf836f372256ac7d5d2987687d7d49be6341d5dff96cc6468e302b640"],
+      "values": {"a": "2.764548661480306 m", "b": "2.706107783599866 m", "difference": "-0.058440877880439945 m", "plot": "-0.058440877880439945 m"},
+      "colours": [{"cell": 123, "difference": -0.07062089947851113, "sign": -1, "rgb": [190, 135, 178]}, {"cell": 125, "difference": 0.009189412615987269, "sign": 1, "rgb": [105, 197, 188]}, {"cell": 140, "difference": 0, "sign": 0, "rgb": [224, 223, 206]}]
+    },
+    {
+      "frame": 3,
+      "elapsed": 6,
+      "frameSha256": ["29a1a3209630b8b65c4ccc0f3d8aac25b9113d7001b7ca81eb372e088963da9c", "7f0441c752ea9d9dce8bd5ddd34e30a4fa66221d8fde3383e1f5588f879f4925"],
+      "values": {"a": "2.5550011335070364 m", "b": "2.5358599078343196 m", "difference": "-0.01914122567271681 m", "plot": "-0.01914122567271681 m"},
+      "colours": [{"cell": 123, "difference": -0.04727137849173735, "sign": -1, "rgb": [190, 135, 178]}, {"cell": 125, "difference": 0.03760592732404899, "sign": 1, "rgb": [105, 197, 188]}, {"cell": 140, "difference": 0, "sign": 0, "rgb": [224, 223, 206]}]
+    },
+    {
+      "frame": 4,
+      "elapsed": 8,
+      "frameSha256": ["b32bda03da9222bf50d5604f0fa4625f50b653baf4c6361d36919e5309079308", "473982d7dbb029f47916da3f279326a758174400bf7831957a9fb4efbe9ee972"],
+      "values": {"a": "2.394460614194806 m", "b": "2.405757635574384 m", "difference": "0.011297021379577998 m", "plot": "0.011297021379577998 m"},
+      "colours": [{"cell": 123, "difference": -0.0074804707597424525, "sign": -1, "rgb": [190, 135, 178]}, {"cell": 125, "difference": 0.0333080365296039, "sign": 1, "rgb": [105, 197, 188]}, {"cell": 140, "difference": 0, "sign": 0, "rgb": [224, 223, 206]}]
+    }
+  ],
+  "applicability": [
+    "Outside exclusion mask · Other model limits still apply.",
+    "Outside exclusion mask · Other model limits still apply."
+  ],
+  "peakDifference": {
+    "probe": "Eastern clear probe",
+    "samples": [
+      [2.904, 2.8708057615437537, 2.5835784276085136, 2.358079880344833, 2.2270329776078865],
+      [2.654, 2.8510974836719254, 2.6202236525492997, 2.377174603623726, 2.2401164200032944]
+    ],
+    "peaks": [
+      {"value": 2.904, "elapsed": 0},
+      {"value": 2.8510974836719254, "elapsed": 2}
+    ],
+    "delta": -0.05290251632807452,
+    "simultaneous": [
+      -0.25,
+      -0.019708277871828273,
+      0.036645224940786036,
+      0.019094723278892722,
+      0.013083442395407818
+    ],
+    "shown": "-0.0529025163 m",
+    "frameSha256": [
+      ["a615041083794275b542d41bf71cb104751d2822bbcc4170d1aa337fc16e0609", "a0321bba21b2749ee76864bdffb6e393dcaddedab0f34bbbca1dff4c90333b0d", "12eebdcfb6b5e0891e1d5518726aede9d4e4e36b4fdf88f5a43aca4cd34c56e0", "29a1a3209630b8b65c4ccc0f3d8aac25b9113d7001b7ca81eb372e088963da9c", "b32bda03da9222bf50d5604f0fa4625f50b653baf4c6361d36919e5309079308"],
+      ["e0e8f2a34da6f2166bbc1fa32588398ba2860adb15947bc66ffc48ee857fcf9a", "8a3d751100f1d72285ff229a26afd2948cc53b876c967aab56902a435e91b799", "6bfb4c1cf836f372256ac7d5d2987687d7d49be6341d5dff96cc6468e302b640", "7f0441c752ea9d9dce8bd5ddd34e30a4fa66221d8fde3383e1f5588f879f4925", "473982d7dbb029f47916da3f279326a758174400bf7831957a9fb4efbe9ee972"]
+    ]
+  },
+  "exclusions": {
+    "excluded": {
+      "applicability": ["Excluded · Inside the exclusion mask. Do not use this peak for comparison.", "Excluded · Inside the exclusion mask. Do not use this peak for comparison."],
+      "plot": "Probe difference · B − A\n\nComparison withheld. Both locations must be verified outside their exclusion masks."
+    },
+    "edge": {
+      "applicability": ["Excluded · On the mask edge. Do not use this peak for comparison.", "Excluded · On the mask edge. Do not use this peak for comparison."],
+      "plot": "Probe difference · B − A\n\nComparison withheld. Both locations must be verified outside their exclusion masks."
+    }
+  },
+  "refusals": {
+    "unknown": {
+      "assumption": "Exclusion mask\t\nRegistered exclusion mask\n\n1 of 360 cells excluded\n\nMask details\nSource\nFictional comparison fixture\nDescription\nOne excluded cell on the grid\nProjected CRS\nEPSG:2154\nRegistration grid\nColumns\n30\nRows\n12\nOrigin easting m\n700000.25\nOrigin northing m\n6600000.75\nOrigin corner\nnorth_west\nPixel registration\ncell_corner\nAxis order\neasting_northing\nRow order\nnorth_to_south\nCell width m\n10\nCell height m\n10\nMissing data\nreject\n\tNo exclusion mask",
+      "applicability": ["Outside exclusion mask · Other model limits still apply.", "Unverified · No exclusion mask. Comparison withheld."],
+      "plot": "Probe difference · B − A\n\nComparison withheld. Both locations must be verified outside their exclusion masks."
+    },
+    "partial": {
+      "applicability": ["Outside exclusion mask · Other model limits still apply.", "Outside exclusion mask · Other model limits still apply."],
+      "plot": "Probe difference · B − A\n\nComparison withheld. Both runs must have complete results.",
+      "cliExit": 5,
+      "cliError": "hydroflow: run time axes differ; compare runs with the same stored UTC instants",
+      "map": "Difference · B − A\nDifferences withheld.\n\nBoth runs must have complete results."
+    }
+  },
+  "coverage": {
+    "disjoint": {
+      "runIds": ["run-18f5ed7e910ffab5-20f4b7-4", "run-18f5ed7e9871015b-20f4b7-5"],
+      "quality": "Complete results\n5 saved frames · 2 s interval",
+      "message": "Differences withheld. The runs have no matching saved quantities.",
+      "savedOutputs": [["depth"], ["velocity_east"]]
+    },
+    "unconverged": {
+      "runIds": ["run-18f5ed7c6d00bc3f-20f4b7-0", "run-18f5ed7edc2f1b25-20f4b7-6"],
+      "quality": "Unconverged\n1 saved frame · 1000000 s interval",
+      "message": "Differences withheld. Both runs must have complete results.",
+      "steps": 100000
+    },
+    "connection": {
+      "loading": "Delayed one real archive request",
+      "outage": "Aborted one local comparison request",
+      "message": "Differences withheld. Check that the local HydroFlow server is running, then try again. Retry comparison",
+      "retried": 200
+    },
+    "reliefFallback": {
+      "requested": "relief",
+      "rendered": "plan",
+      "renderer": "canvas",
+      "frame": 1,
+      "probeDifference": 0.005809594637841364
+    },
+    "relief": {
+      "requested": "relief",
+      "rendered": "relief",
+      "renderer": "giro3d",
+      "frame": 1,
+      "probeDifference": 0.005809594637841364,
+      "planSha256": ["61575a758943dd48820d6f45d9eb18348832d6d0dda0482db19d0d417e4b5f16", "94ca59d72ef28a108f2252476930337fadf67c987014d175770ea1e757509c4c", "684e781118635caa98bbbf6517f015f15263209316d340057be0e7238a0a8b7c"],
+      "reliefSha256": ["1ad3dae7a2163efd927bbb66ea933758e12c90207221c7ad9660e6cdb4d7711e", "80e6fb08b50488a35ecc75ef873fec7f9e09eca3363989d9abaf8ce4291b7703", "95169086761c80295f8178adb501964fe241629b2f55f86cb88098cfe677f648"]
+    },
+    "layout": [
+      {"width": 390, "dimensions": {"viewport": 390, "page": 390, "main": 390}, "mapBounds": [{"left": 11, "top": 1205.796875, "width": 368}, {"left": 11, "top": 1612.703125, "width": 368}, {"left": 11, "top": 2020.609375, "width": 368}], "targets": [{"name": "Run A", "width": 332, "height": 44}, {"name": "Run B", "width": 332, "height": 44}, {"name": "Compare runs", "width": 332, "height": 44}, {"name": "Map quantity", "width": 147, "height": 44}, {"name": "Plan", "width": 62.34375, "height": 44}, {"name": "Relief", "width": 69.796875, "height": 44}, {"name": "Previous saved frame", "width": 44, "height": 44}, {"name": "Play saved frames", "width": 44, "height": 44}, {"name": "Next saved frame", "width": 44, "height": 44}, {"name": "Saved time", "width": 192, "height": 44}, {"name": "Probe", "width": 161, "height": 44}, {"name": "Probe quantity", "width": 111, "height": 44}, {"name": "Model evidence and limits", "width": 192.0625, "height": 44}], "contrast": [{"name": "Run completeness", "foreground": [0, 103, 85], "background": [255, 255, 255], "ratio": 6.83}, {"name": "Research notice", "foreground": [99, 61, 22], "background": [255, 244, 219], "ratio": 8.69}, {"name": "Selected time", "foreground": [29, 94, 85], "background": [237, 246, 244], "ratio": 6.85}, {"name": "Probe applicability", "foreground": [82, 102, 113], "background": [255, 255, 255], "ratio": 6}, {"name": "Assumption heading", "foreground": [23, 47, 57], "background": [255, 255, 255], "ratio": 13.98}, {"name": "Compare action", "foreground": [255, 255, 255], "background": [8, 117, 100], "ratio": 5.61}], "closeTarget": {"name": "Close dialog", "width": 83.78125, "height": 44}, "evidenceView": {"viewport": 390, "page": 390, "main": 390}, "evidenceContrast": {"foreground": [82, 102, 113], "background": [255, 255, 255], "ratio": 6}},
+      {"width": 320, "dimensions": {"viewport": 320, "page": 320, "main": 320}, "mapBounds": [{"left": 11, "top": 1273.1875, "width": 298}, {"left": 11, "top": 1680.09375, "width": 298}, {"left": 11, "top": 2088, "width": 298}], "targets": [{"name": "Run A", "width": 262, "height": 44}, {"name": "Run B", "width": 262, "height": 44}, {"name": "Compare runs", "width": 262, "height": 44}, {"name": "Map quantity", "width": 147, "height": 44}, {"name": "Plan", "width": 62.34375, "height": 44}, {"name": "Relief", "width": 69.796875, "height": 44}, {"name": "Previous saved frame", "width": 44, "height": 44}, {"name": "Play saved frames", "width": 44, "height": 44}, {"name": "Next saved frame", "width": 44, "height": 44}, {"name": "Saved time", "width": 274, "height": 44}, {"name": "Probe", "width": 127.546875, "height": 44}, {"name": "Probe quantity", "width": 111, "height": 44}, {"name": "Model evidence and limits", "width": 192.0625, "height": 44}], "contrast": [{"name": "Run completeness", "foreground": [0, 103, 85], "background": [255, 255, 255], "ratio": 6.83}, {"name": "Research notice", "foreground": [99, 61, 22], "background": [255, 244, 219], "ratio": 8.69}, {"name": "Selected time", "foreground": [29, 94, 85], "background": [237, 246, 244], "ratio": 6.85}, {"name": "Probe applicability", "foreground": [82, 102, 113], "background": [255, 255, 255], "ratio": 6}, {"name": "Assumption heading", "foreground": [23, 47, 57], "background": [255, 255, 255], "ratio": 13.98}, {"name": "Compare action", "foreground": [255, 255, 255], "background": [8, 117, 100], "ratio": 5.61}], "closeTarget": {"name": "Close dialog", "width": 83.78125, "height": 44}, "evidenceView": {"viewport": 320, "page": 320, "main": 320}, "evidenceContrast": {"foreground": [82, 102, 113], "background": [255, 255, 255], "ratio": 6}}
+    ]
+  },
+  "exports": {
+    "series": {
+      "file": "compare-run-18f5ed7d1f2401c6-20f4b7-3-complete-series.csv",
+      "artifact": {"filename": "run-18f5ed7d1f2401c6-20f4b7-3-complete-series.csv", "kind": "series", "media_type": "text/csv; charset=utf-8", "quality": "complete", "run_id": "run-18f5ed7d1f2401c6-20f4b7-3", "sha256": "f3d1733f5f1036668457c0e2b299573e3ea5ab0a2849fb0ec613fb57a2b7c1d2", "size_bytes": 34344, "state": "completed"},
+      "content": {"rows": 164, "checkedDepthSamples": 5, "metadata": {"run_id": "run-18f5ed7d1f2401c6-20f4b7-3", "run_state": "completed", "result_quality": "complete", "model": "swe_2d", "start_time_utc": "2026-01-01T00:00:00.000Z", "projected_crs": "EPSG:2154", "vertical_datum": "EPSG:5720", "pixel_registration": "cell_corner", "row_order": "north_to_south", "stored_frames": "5", "scheduled_frames": "5", "elapsed_s": "", "source": "run", "id": "", "quantity": "", "unit": "", "value": "", "applicability": "metadata", "easting_m": "", "northing_m": "", "end_easting_m": "", "end_northing_m": ""}}
+    },
+    "fields": {
+      "file": "compare-run-18f5ed7d1f2401c6-20f4b7-3-complete-fields.zip",
+      "artifact": {"filename": "run-18f5ed7d1f2401c6-20f4b7-3-complete-fields.zip", "kind": "fields", "media_type": "application/zip", "quality": "complete", "run_id": "run-18f5ed7d1f2401c6-20f4b7-3", "sha256": "5ea7a1339e61ba8b8953ac6e9a85f08d2007398d84664727c7fac8194e8c67e9", "size_bytes": 18166, "state": "completed"},
+      "content": {"metadata": {"schema_version": 1, "run_id": "run-18f5ed7d1f2401c6-20f4b7-3", "kind": "fields", "quality": "complete", "state": "completed", "model": "swe_2d", "resolved_study_sha256": "3f8fdda81bdf1ee41303ff26c818d2b29e3d817c2acf48bb228ef36b382b14b5", "stored_frames": 5, "scheduled_frames": 5, "field_artefacts": [{"path": "fields/depth/c/0/0/0", "kind": "field", "size_bytes": 319, "sha256": "ab70aa03153bd4b3bf14e9fa404fd0c02effb2fe31bab32841f8021956ae35f3"}, {"path": "fields/depth/c/1/0/0", "kind": "field", "size_bytes": 576, "sha256": "6436a4f301dfc14610e341c669b08d0ff0cc4bd4b5e52ada0671e26323c761d3"}, {"path": "fields/depth/c/2/0/0", "kind": "field", "size_bytes": 712, "sha256": "ab99b2fef05fd909f50161fa8e6574dc05ac5f3c65d676940e7eb19229cae16b"}, {"path": "fields/depth/c/3/0/0", "kind": "field", "size_bytes": 861, "sha256": "afa89f2a9a902ed500d84cf571188ed249e772572097d5083bdd668f5d4c2cdd"}, {"path": "fields/depth/c/4/0/0", "kind": "field", "size_bytes": 1002, "sha256": "f535a76895f19a376ff8b10a15bdb0fc364ff98bd822a8b2727f6d15846582c8"}, {"path": "fields/depth/zarr.json", "kind": "field", "size_bytes": 805, "sha256": "1ca74e588dd997a61da9cdc9b116775fd7f0ebc5ea6a8839bdd6f94be77e1b0c"}, {"path": "fields/velocity_east/c/0/0/0", "kind": "field", "size_bytes": 37, "sha256": "b9beb96425ee4cc69763dcec26ba0120503151a6872d0005a86dfe38063ede56"}, {"path": "fields/velocity_east/c/1/0/0", "kind": "field", "size_bytes": 574, "sha256": "740da94ceca88001c9e0e517d6591ecd27ac28ff151b8d0f79932626ced627d7"}, {"path": "fields/velocity_east/c/2/0/0", "kind": "field", "size_bytes": 657, "sha256": "c81793e56ae3806c662fbde586ab628cecdf2bcac866265a62d5df8ffa9a6b03"}, {"path": "fields/velocity_east/c/3/0/0", "kind": "field", "size_bytes": 692, "sha256": "f0ef8e4a7208585c24143d0baceacf1853287ab0808a6f527d89163542b5f0e1"}, {"path": "fields/velocity_east/c/4/0/0", "kind": "field", "size_bytes": 729, "sha256": "d2170cb0a836185bc24fd63169721e6d04fc377bb53d3d4175415f3ba6bf5ce9"}, {"path": "fields/velocity_east/zarr.json", "kind": "field", "size_bytes": 807, "sha256": "f947b286b0861085854430a23e5b2dc39eb9495ff7c458c0bbb74f72a8a1a3de"}, {"path": "fields/velocity_north/c/0/0/0", "kind": "field", "size_bytes": 37, "sha256": "b9beb96425ee4cc69763dcec26ba0120503151a6872d0005a86dfe38063ede56"}, {"path": "fields/velocity_north/c/1/0/0", "kind": "field", "size_bytes": 649, "sha256": "9a6d635a7124f35608e16b07bc44d151bdc8b5d5d41811f24d051e29f566696d"}, {"path": "fields/velocity_north/c/2/0/0", "kind": "field", "size_bytes": 830, "sha256": "2541dc425d1c0fad7d415342b92347ca31c9df122912d1dfa0397090cc8ffd00"}, {"path": "fields/velocity_north/c/3/0/0", "kind": "field", "size_bytes": 877, "sha256": "9239d4203b7c521bee9201505b6f804f043825fce475dd895bfde5dc7e4e2858"}, {"path": "fields/velocity_north/c/4/0/0", "kind": "field", "size_bytes": 927, "sha256": "fcb7b2dbdd440ce4b374d1030e75120b37c5945d159f4af379121d71ec5836c2"}, {"path": "fields/velocity_north/zarr.json", "kind": "field", "size_bytes": 807, "sha256": "f947b286b0861085854430a23e5b2dc39eb9495ff7c458c0bbb74f72a8a1a3de"}, {"path": "fields/zarr.json", "kind": "field", "size_bytes": 687, "sha256": "ad42439273a2a88b5b92174df527b5d8446cac898dd6835884fef9b295206c0b"}]}, "checkedEntries": 19}
+    },
+    "study": {
+      "file": "compare-run-18f5ed7d1f2401c6-20f4b7-3-complete-study.zip",
+      "artifact": {"filename": "run-18f5ed7d1f2401c6-20f4b7-3-complete-study.zip", "kind": "study", "media_type": "application/zip", "quality": "complete", "run_id": "run-18f5ed7d1f2401c6-20f4b7-3", "sha256": "7233b26ee44683b437e80cbf03e995d92389265774204661c85fa9654ec3eaef", "size_bytes": 61348, "state": "completed"},
+      "content": {"metadata": {"schema_version": 1, "run_id": "run-18f5ed7d1f2401c6-20f4b7-3", "kind": "study", "quality": "complete", "state": "completed", "model": "swe_2d", "resolved_study_sha256": "3f8fdda81bdf1ee41303ff26c818d2b29e3d817c2acf48bb228ef36b382b14b5", "stored_frames": 5, "scheduled_frames": 5}, "checkedEntries": 24}
+    }
+  },
+  "partialExport": {
+    "series": {
+      "file": "compare-run-18f5ed7c7bfe98e6-20f4b7-2-partial-series.csv",
+      "artifact": {"filename": "run-18f5ed7c7bfe98e6-20f4b7-2-partial-series.csv", "kind": "series", "media_type": "text/csv; charset=utf-8", "quality": "partial", "run_id": "run-18f5ed7c7bfe98e6-20f4b7-2", "sha256": "50be00b72501723d514a91dd1d602c912d88567697bd73352587793de1d930d7", "size_bytes": 6777, "state": "interrupted"},
+      "content": {"rows": 32, "checkedDepthSamples": 1, "metadata": {"run_id": "run-18f5ed7c7bfe98e6-20f4b7-2", "run_state": "interrupted", "result_quality": "partial", "model": "swe_2d", "start_time_utc": "2026-01-01T00:00:00.000Z", "projected_crs": "EPSG:2154", "vertical_datum": "EPSG:5720", "pixel_registration": "cell_corner", "row_order": "north_to_south", "stored_frames": "1", "scheduled_frames": "101", "elapsed_s": "", "source": "run", "id": "", "quantity": "", "unit": "", "value": "", "applicability": "metadata", "easting_m": "", "northing_m": "", "end_easting_m": "", "end_northing_m": ""}}
+    }
+  },
+  "passed": true
+}
