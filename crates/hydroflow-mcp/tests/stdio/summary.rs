@@ -64,6 +64,9 @@ fn returns_exact_summary_bytes_for_local_verified_runs() {
     assert!(error["result"].get("structuredContent").is_none());
     assert!(!plans::assert_tool_error(error).is_empty());
 
+    let duplicates = json!({"run_ids": [&first, &first]}).to_string();
+    plans::assert_tool_error(session.call("study_summary", &duplicates));
+
     // Two runs of the same study produce only one record per tool call.
     let digest = hydroflow_app::resolved_study_sha256(&study).unwrap();
     let page = plans::structured(session.call(

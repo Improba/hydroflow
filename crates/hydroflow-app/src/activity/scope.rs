@@ -19,9 +19,8 @@ use crate::{
 
 // Only the selected root's manifests and small campaign inventories identify
 // a study for calls that supply run or campaign IDs instead of study bytes.
-const RUN_MANIFEST_LIMIT: u64 = 128 * 1024 * 1024;
+const RUN_MANIFEST_LIMIT: u64 = 16 * 1024 * 1024;
 const CAMPAIGN_INVENTORY_LIMIT: u64 = 32 * 1024;
-const STUDY_FILE_LIMIT: u64 = 128 * 1024 * 1024;
 
 #[derive(Default)]
 pub struct ActivityScope {
@@ -71,14 +70,14 @@ pub fn activity_studies(
             }
         }
         StudySummary => {
+            // Only a valid selection whose summary failed needs a fallback lookup.
+            // Divide the ordinary per-file budget across all selected runs.
             if let Some(ids) = arguments["run_ids"].as_array()
-                && ids.len() <= crate::summary::MAX_SUMMARY_RUNS
+                && (1..=crate::summary::MAX_SUMMARY_RUNS).contains(&ids.len())
             {
-                let mut seen = BTreeSet::new();
+                let share = RUN_MANIFEST_LIMIT / ids.len() as u64;
                 for id in ids {
-                    if id.as_str().is_some_and(|s| seen.insert(s)) {
-                        scope.add_lookup(run_study(app, id));
-                    }
+                    scope.add_lookup(lookup_run(app, id, share));
                 }
             }
         }
@@ -117,13 +116,17 @@ fn campaign_bundle(arguments: &Value) -> Option<Vec<Sha256>> {
 }
 
 fn run_study(app: &Application, value: &Value) -> io::Result<Option<Sha256>> {
+    lookup_run(app, value, RUN_MANIFEST_LIMIT)
+}
+
+fn lookup_run(app: &Application, value: &Value, limit: u64) -> io::Result<Option<Sha256>> {
     let Some(id) = value.as_str().and_then(|value| RunId::new(value).ok()) else {
         return Ok(None);
     };
     let root = File::from(open(app.root(), DIRECTORY_FLAGS, Mode::empty())?);
     let read = |parent: &File, terminal: bool| -> io::Result<Sha256> {
         let directory = directory_at(parent, id.as_str())?;
-        let manifest: RunManifest = read_record(&directory, "manifest.json", RUN_MANIFEST_LIMIT)?;
+        let manifest: RunManifest = read_record(&directory, "manifest.json", limit)?;
         manifest.validate().map_err(|_| invalid_record())?;
         if manifest.run_id != id || manifest.state.is_terminal() != terminal {
             return Err(invalid_record());
@@ -138,9 +141,9 @@ fn run_study(app: &Application, value: &Value) -> io::Result<Option<Sha256>> {
             if !listed {
                 return Err(invalid_record());
             }
-            check_digest(&directory, STUDY, STUDY_FILE_LIMIT, &digest)?;
+            check_digest(&directory, STUDY, limit, &digest)?;
         } else {
-            let bytes = read_bytes(&directory, "study.json", STUDY_FILE_LIMIT)?;
+            let bytes = read_bytes(&directory, "study.json", limit)?;
             let study = validate_study(&bytes).map_err(|_| invalid_record())?;
             if resolved_study_sha256(&study).map_err(|_| invalid_record())? != digest {
                 return Err(invalid_record());

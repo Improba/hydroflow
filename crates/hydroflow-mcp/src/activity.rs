@@ -1,7 +1,7 @@
 //! Study attribution and outcome capture at the shared MCP tool boundary.
 use hydroflow_app::{
     Application, Error, Result,
-    activity::{ActivityOutcome, ActivityTool, activity_studies},
+    activity::{ActivityOutcome, ActivityScope, ActivityTool, activity_studies},
     operations::Operation,
 };
 use rmcp::model::CallToolResult;
@@ -38,12 +38,28 @@ pub(crate) fn record(
             (activity_tool(operation), submitted, output, false)
         }
         Dispatch::Operation(operation) => (activity_tool(operation), arguments, output, false),
-        Dispatch::StudySummary => (Some(ActivityTool::StudySummary), arguments, output, false),
+        Dispatch::StudySummary => return Ok(()), // The summary records its verified identities directly.
         Dispatch::StudyActivity => return Ok(()),
     };
     let Some(tool) = tool else {
         return Ok(());
     };
+    let (record_tool, planned_tool) = if plan {
+        (ActivityTool::Plan, Some(tool))
+    } else {
+        (tool, None)
+    };
+    let scope = activity_studies(app, tool, arguments, output);
+    record_scope(app, scope, record_tool, planned_tool, result)
+}
+
+pub(crate) fn record_scope(
+    app: &Application,
+    scope: ActivityScope,
+    record_tool: ActivityTool,
+    planned_tool: Option<ActivityTool>,
+    result: &Result<CallToolResult>,
+) -> Result<()> {
     let outcome = if result
         .as_ref()
         .is_ok_and(|call| call.is_error != Some(true))
@@ -52,12 +68,6 @@ pub(crate) fn record(
     } else {
         ActivityOutcome::Error
     };
-    let (record_tool, planned_tool) = if plan {
-        (ActivityTool::Plan, Some(tool))
-    } else {
-        (tool, None)
-    };
-    let scope = activity_studies(app, tool, arguments, output);
     let mut failed = scope.storage_error.is_some();
     for digest in scope.studies {
         failed |= app

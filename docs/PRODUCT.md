@@ -291,7 +291,7 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 | F-MCP-004 | Keep responses bounded to summaries, probe series, and file references. Exclude full fields from the conversation. | delivered | D2 | MCP | [Paired Studio and agent runs](../validation/reports/gates/d2/agent/README.md) and [response limits](../crates/hydroflow-mcp/src/limits.rs) | [MCP contract](contracts/mcp.md) |
 | F-MCP-005 | Inspect the execution plan, requested resources, and altered assumptions before any costly run or persistent change. | delivered | D2 | MCP | [Paired Studio and agent runs](../validation/reports/gates/d2/agent/README.md) and [response limits](../crates/hydroflow-mcp/src/limits.rs) | [MCP contract](contracts/mcp.md) |
 | F-MCP-006 | Use MCP remotely with authentication and study-level permissions. | under consideration | unscheduled | MCP |  |  |
-| F-MCP-007 | Retrieve a log of an agent's actions on a study. | in progress | D6 | MCP, Interface |  |  |
+| F-MCP-007 | Retrieve a log of an agent's actions on a study. | in progress | D6 | MCP, Interface | [Replay](../validation/reports/gates/d6/activity.md) | [Local activity](contracts/study-activity.md). Studio pending |
 | F-MCP-008 | Give an agent unrestricted access to the filesystem, secrets, or a terminal. | excluded | none |  |  | Section 5 |
 
 ### 4.11. Traceability and quality
