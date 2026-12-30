@@ -12,13 +12,12 @@ resolver = "3"
 
 [features]
 default = []
-cuda = ["dep:cudarc", "dep:hydroflow-engine", "dep:hydroflow-model", "dep:serde_json"]
+cuda = ["dep:hydroflow-engine", "dep:hydroflow-model", "dep:serde_json"]
 
 [dependencies]
 hydroflow-engine = { path = "../../crates/hydroflow-engine", optional = true }
 hydroflow-model = { path = "../../crates/hydroflow-model", optional = true }
 serde_json = { version = "1", features = ["float_roundtrip"], optional = true }
-cudarc = { version = "=0.19.4", default-features = false, features = ["cuda-12080", "std", "driver", "dynamic-loading", "nvrtc"], optional = true }
 
 [dev-dependencies]
 bytemuck = "1.25"
