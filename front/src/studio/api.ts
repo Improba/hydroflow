@@ -8,7 +8,7 @@ export type Evidence = components['schemas']['OutputDocumentOutput']
 export type StudySummary = { id: string; name: string; model: Study['model'] }
 export type Example = StudySummary & { description: string }
 export type SavedStudy = { id: string; study: Study; resolved_study_sha256: string }
-export type Archive = { study: Study; manifest: Manifest; frame_count: number; period_s: number }
+export type Archive = { study: Study; manifest: Manifest; quality: components['schemas']['OutputResultQuality']; frame_count: number; period_s: number }
 
 const api = '/api/v1'
 const studio = `${api}/studio`

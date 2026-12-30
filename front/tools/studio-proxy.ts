@@ -5,6 +5,8 @@ const studioRoot = '/api/v1/studio'
 const runId = '(?=[a-z0-9-]{1,64}(?:/|$))[a-z0-9]+(?:-[a-z0-9]+)*'
 const sliceField = 'depth|velocity_east|velocity_north|dummy_signal|dummy_east_component|dummy_north_component'
 const routes = [
+  { path: `${studioRoot}/runs/${runId}/(?:series|profile)`, methods: ['POST'] },
+  { path: `${studioRoot}/runs/${runId}/peaks/(?:depth|speed)`, methods: ['GET'] },
   { path: runListPath, methods: ['POST'] },
   { path: '/api/v1/document', methods: ['POST'] },
   { path: '/api/v1/terrain/(?:upload-chunk|import)', methods: ['POST'] },

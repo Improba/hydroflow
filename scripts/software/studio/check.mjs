@@ -11,6 +11,7 @@ import { paintedDepths } from './pixels.mjs'
 import { journey } from './journey.mjs'
 import { inspectHistory } from './history.mjs'
 import { replayPreparation } from './prepare.mjs'
+import { replayReadings } from './read-check.mjs'
 
 const target = process.argv[2] ?? 'target/ci'
 const catalogue = await readFile('docs/PRODUCT.md', 'utf8')
@@ -236,7 +237,9 @@ async function replay(renderer, id, study, velocityId) {
       await page.getByText(/Depth was not saved/).waitFor()
       await page.locator(`.studio-map[data-painted="true"] [data-renderer="${renderer}"]`).waitFor()
       await page.locator('.studio-map').click()
-      await page.getByText('0 m/s', { exact: true }).waitFor()
+      for (const name of ['Selected grid cell', 'Point time series']) {
+        await page.getByLabel(name, { exact: true }).getByText('0 m/s', { exact: true }).waitFor()
+      }
       assert.equal(await page.locator('.studio-map-legend-values').count(), 0)
       await capture('velocity-only')
       assert.equal(requests.length, 2)
@@ -266,6 +269,7 @@ try {
   const { id, study, velocityId } = await prepare()
   const records = []
   for (const renderer of ['giro3d', 'canvas']) records.push(await replay(renderer, id, study, velocityId))
+  await replayReadings({ chromium, base, checkCatalogue, evidence, local, revision, id, study })
   const browser = await chromium.launch({
     channel: 'chrome', args: ['--disable-background-networking', '--disable-webgl'],
   })

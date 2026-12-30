@@ -1,4 +1,5 @@
 mod examples;
+mod readings;
 mod saved;
 mod slices;
 mod static_files;
@@ -26,6 +27,7 @@ struct Studio {
     files: Arc<static_files::StudioFiles>,
     studies: Arc<saved::SavedStudies>,
     terrain_cache: Arc<PathBuf>,
+    sampling: Arc<tokio::sync::Semaphore>,
 }
 
 pub fn router(
@@ -41,6 +43,7 @@ pub fn router(
         files: Arc::new(files),
         studies: Arc::new(studies),
         terrain_cache: Arc::new(cache),
+        sampling: Arc::new(tokio::sync::Semaphore::new(2)),
     };
     let study_limit = DefaultBodyLimit::max(MAX_STUDIO_STUDY_BYTES);
     Ok(Router::new()
@@ -72,6 +75,18 @@ pub fn router(
         .route(
             "/api/v1/studio/runs/{id}/frames/{index}/{field}",
             get(slices::frame),
+        )
+        .route(
+            "/api/v1/studio/runs/{id}/series",
+            post(readings::series).layer(DefaultBodyLimit::max(16 * 1024)),
+        )
+        .route(
+            "/api/v1/studio/runs/{id}/profile",
+            post(readings::profile).layer(DefaultBodyLimit::max(16 * 1024)),
+        )
+        .route(
+            "/api/v1/studio/runs/{id}/peaks/{field}",
+            get(readings::peaks),
         )
         .with_state(state))
 }

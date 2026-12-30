@@ -123,6 +123,9 @@ export function cropStudy(study: Study, cells: CropCells): CropResult {
   if (![left, top, right, bottom].every(Number.isInteger) || left < 0 || top < 0 || right > grid.columns
     || bottom > grid.rows || right <= left || bottom <= top) return { error: 'Choose a rectangle inside the current domain.' }
   if (left === 0 && top === 0 && right === grid.columns && bottom === grid.rows) return { study }
+  if (domain.exclusion_mask) {
+    return { error: 'The exclusion mask is tied to this grid. Supply a checked mask for the new grid in the full study JSON.' }
+  }
 
   const { rowStep } = axes(grid)
   const rowStart = rowStep < 0 ? top : grid.rows - bottom

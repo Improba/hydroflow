@@ -43,6 +43,10 @@ const calls = [
   ['POST', '/api/v1/studio/studies'],
   ['GET', `/api/v1/studio/studies/${'a'.repeat(64)}`],
   ['GET', '/api/v1/studio/runs/run-1'],
+  ['GET', '/api/v1/studio/runs/run-1/peaks/depth'],
+  ['GET', '/api/v1/studio/runs/run-1/peaks/speed'],
+  ['POST', '/api/v1/studio/runs/run-1/series'],
+  ['POST', '/api/v1/studio/runs/run-1/profile'],
   ['GET', '/api/v1/studio/runs/run-1/frames/0/depth'],
 ] as const
 
@@ -102,6 +106,8 @@ test('the dev proxy excludes neighbouring operations, suffixes, and malformed ID
     '/api/v1/studio/terrain/import',
     '/api/v1/studio/terrain/ign?cache=off',
     '/api/v1/terrain/upload',
+    '/api/v1/studio/runs/run-1/peaks/velocity_east',
+    '/api/v1/studio/runs/run-1/series/other',
     '/api/v1/studio/runs/run-1/frames/00/depth',
     '/api/v1/studio/runs/run-1/frames/0/other',
   ]) {

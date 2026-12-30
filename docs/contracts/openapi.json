@@ -356,6 +356,10 @@
       "InputDomain": {
         "additionalProperties": false,
         "properties": {
+          "exclusion_mask": {
+            "$ref": "#/components/schemas/InputExclusionMask",
+            "description": "Optional spatial evidence for the applicability of point readings."
+          },
           "grid": {
             "$ref": "#/components/schemas/InputGrid",
             "description": "The full computational rectangle and its georeferencing."
@@ -444,6 +448,98 @@
         "maximum": 4294967295,
         "minimum": 1,
         "type": "integer"
+      },
+      "InputExclusionMask": {
+        "additionalProperties": false,
+        "description": "A frozen raster describing where the study's point readings are excluded.",
+        "properties": {
+          "excluded": {
+            "description": "One flag per cell in the study grid's storage order. True marks an excluded cell.",
+            "items": {
+              "type": "boolean"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/InputExclusionMaskProvenance"
+          },
+          "registration": {
+            "$ref": "#/components/schemas/InputExclusionMaskRegistration"
+          }
+        },
+        "required": [
+          "registration",
+          "provenance",
+          "excluded"
+        ],
+        "type": "object"
+      },
+      "InputExclusionMaskProvenance": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "$ref": "#/components/schemas/InputLabel",
+            "description": "Why the area was excluded and how the recorded cells were selected."
+          },
+          "source": {
+            "$ref": "#/components/schemas/InputLabel",
+            "description": "Evidence or authoring record from which the excluded cells were derived."
+          },
+          "source_sha256": {
+            "$ref": "#/components/schemas/InputSha256"
+          }
+        },
+        "required": [
+          "source",
+          "description"
+        ],
+        "type": "object"
+      },
+      "InputExclusionMaskRegistration": {
+        "description": "Registration evidence for the frozen raster.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "The source and registration were checked before the mask was aligned to the study grid.",
+            "properties": {
+              "grid": {
+                "$ref": "#/components/schemas/InputGrid"
+              },
+              "kind": {
+                "const": "registered",
+                "type": "string"
+              },
+              "projected_crs": {
+                "$ref": "#/components/schemas/InputProjectedCrs"
+              }
+            },
+            "required": [
+              "kind",
+              "projected_crs",
+              "grid"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The raster cannot establish the position of a probe relative to the excluded area.",
+            "properties": {
+              "kind": {
+                "const": "unverified",
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/InputLabel"
+              }
+            },
+            "required": [
+              "kind",
+              "reason"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "InputExportInput": {
         "additionalProperties": false,
@@ -1971,6 +2067,10 @@
       "OutputDomain": {
         "additionalProperties": false,
         "properties": {
+          "exclusion_mask": {
+            "$ref": "#/components/schemas/OutputExclusionMask",
+            "description": "Optional spatial evidence for the applicability of point readings."
+          },
           "grid": {
             "$ref": "#/components/schemas/OutputGrid",
             "description": "The full computational rectangle and its georeferencing."
@@ -2091,6 +2191,98 @@
         "maximum": 4294967295,
         "minimum": 1,
         "type": "integer"
+      },
+      "OutputExclusionMask": {
+        "additionalProperties": false,
+        "description": "A frozen raster describing where the study's point readings are excluded.",
+        "properties": {
+          "excluded": {
+            "description": "One flag per cell in the study grid's storage order. True marks an excluded cell.",
+            "items": {
+              "type": "boolean"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/OutputExclusionMaskProvenance"
+          },
+          "registration": {
+            "$ref": "#/components/schemas/OutputExclusionMaskRegistration"
+          }
+        },
+        "required": [
+          "registration",
+          "provenance",
+          "excluded"
+        ],
+        "type": "object"
+      },
+      "OutputExclusionMaskProvenance": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "$ref": "#/components/schemas/OutputLabel",
+            "description": "Why the area was excluded and how the recorded cells were selected."
+          },
+          "source": {
+            "$ref": "#/components/schemas/OutputLabel",
+            "description": "Evidence or authoring record from which the excluded cells were derived."
+          },
+          "source_sha256": {
+            "$ref": "#/components/schemas/OutputSha256"
+          }
+        },
+        "required": [
+          "source",
+          "description"
+        ],
+        "type": "object"
+      },
+      "OutputExclusionMaskRegistration": {
+        "description": "Registration evidence for the frozen raster.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "The source and registration were checked before the mask was aligned to the study grid.",
+            "properties": {
+              "grid": {
+                "$ref": "#/components/schemas/OutputGrid"
+              },
+              "kind": {
+                "const": "registered",
+                "type": "string"
+              },
+              "projected_crs": {
+                "$ref": "#/components/schemas/OutputProjectedCrs"
+              }
+            },
+            "required": [
+              "kind",
+              "projected_crs",
+              "grid"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The raster cannot establish the position of a probe relative to the excluded area.",
+            "properties": {
+              "kind": {
+                "const": "unverified",
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/OutputLabel"
+              }
+            },
+            "required": [
+              "kind",
+              "reason"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "OutputExitCode": {
         "maximum": 2147483647,

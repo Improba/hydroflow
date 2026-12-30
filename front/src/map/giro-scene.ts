@@ -19,6 +19,7 @@ interface SceneInputs {
   grid: MapGrid
   ground: Samples | null
   groundRaster: ColourRaster | null
+  exclusions: ColourRaster | null
   overlay: HTMLCanvasElement
 }
 
@@ -38,7 +39,7 @@ export interface SceneView {
 export function createScene(
   host: HTMLDivElement,
   marker: HTMLDivElement,
-  { grid, ground, groundRaster, overlay }: SceneInputs,
+  { grid, ground, groundRaster, exclusions, overlay }: SceneInputs,
   view: SceneView,
   onPick: (cell: MapCell) => void,
   onPainted: (content: SceneContent) => void,
@@ -79,6 +80,10 @@ export function createScene(
     new ColorLayer({ name: 'Terrain hillshade', source: landSource, minFilter: LinearFilter, magFilter: LinearFilter }),
     basemapLayer,
     new ColorLayer({ name: 'Archived field', source: fieldSource, minFilter: NearestFilter, magFilter: NearestFilter }),
+    ...(exclusions ? [new ColorLayer({
+      name: 'Registered exclusions', source: new GridImage(extent, colourTexture(exclusions, false)),
+      minFilter: NearestFilter, magFilter: NearestFilter,
+    })] : []),
   ]
   const nav = navigation(instance, host, width, height, reliefHeight)
   const listeners = new AbortController()

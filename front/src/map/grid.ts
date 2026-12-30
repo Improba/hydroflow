@@ -17,8 +17,10 @@ export interface MapCell {
 }
 
 export type MapMode = 'plan' | 'relief'
-export type FieldKind = 'depth' | 'velocity' | 'scalar'
+export type FieldKind = 'depth' | 'velocity' | 'scalar' | 'speed' | 'extent'
 export type Samples = Float32Array | Float64Array
+
+export const fieldCellStates = { missing: 0, dry: 1, wet: 2, unknown: 3 } as const
 
 export function gridSize(grid: MapGrid) {
   return { width: grid.columns * grid.cellWidth, height: grid.rows * grid.cellHeight }
@@ -44,10 +46,17 @@ export function cellAtLocalPoint(grid: MapGrid, x: number, y: number): MapCell |
   return cellCentre(grid, row, column)
 }
 
-export function sampleState(value: number | undefined, wet: number | undefined, kind: FieldKind) {
-  if (value === undefined || !Number.isFinite(value) || (kind === 'depth' && value < 0)) return 'missing'
-  if (kind === 'velocity' && wet === undefined) return 'unknown'
-  if (wet === 0 || (wet === undefined && kind === 'depth' && value === 0)) return 'dry'
+export function sampleState(value: number | undefined, wet: number | undefined, kind: FieldKind, state?: number) {
+  if (value === undefined || !Number.isFinite(value) || ((kind === 'depth' || kind === 'speed') && value < 0)) return 'missing'
+  if (kind === 'extent' && value !== 0 && value !== 1) return 'missing'
+  if (state !== undefined) {
+    if (state === fieldCellStates.dry) return 'dry'
+    if (state === fieldCellStates.wet) return 'wet'
+    if (state === fieldCellStates.unknown) return 'unknown'
+    return 'missing'
+  }
+  if ((kind === 'velocity' || kind === 'speed') && wet === undefined) return 'unknown'
+  if (wet === 0 || (wet === undefined && (kind === 'depth' || kind === 'extent') && value === 0)) return 'dry'
   return 'wet'
 }
 

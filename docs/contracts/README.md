@@ -16,7 +16,8 @@ have no hydraulic interpretation. D1 adds [hydraulic execution and restart](resu
 ## Synthetic study
 
 See [study geometry](study-geometry.md) for grid registration and optional named
-probes and sections. See [estimating and duplicating a study](study-estimate.md)
+probes and sections. A [registered exclusion mask](exclusion-mask.md) records where
+point readings must be excluded from a comparison. See [estimating and duplicating a study](study-estimate.md)
 for workload scenarios and how to compare them with measurements.
 
 The example has four columns and three rows. Four one-second updates

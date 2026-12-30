@@ -58,7 +58,8 @@
 
 .studio-map-north,
 .studio-map-view,
-.studio-map-legend,
+.studio-map-field-legend,
+.studio-map-applicability,
 .studio-basemap {
   position: absolute;
   padding: .4rem .6rem;
@@ -72,12 +73,24 @@
 
 .studio-map-north { inset: .65rem .65rem auto auto; }
 .studio-map-view { inset: .65rem auto auto .65rem; max-inline-size: calc(100% - 4.5rem); }
-.studio-map-legend { inset: auto auto .65rem .65rem; max-inline-size: min(17rem, 55%); }
+.studio-map-field-legend { inset: auto auto .65rem .65rem; max-inline-size: min(17rem, 55%); }
+.studio-map-applicability {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  inset: .65rem 3.2rem auto auto;
+  max-inline-size: calc(100% - 4.5rem);
+}
+.studio-map-view ~ .studio-map-legend .studio-map-applicability { inset: 3rem .65rem auto auto; }
 .studio-map-legend-values { display: flex; flex-wrap: wrap; gap: .15rem .5rem; margin-block-start: .2rem; }
 .studio-map-legend-values > span { display: inline-flex; gap: .25rem; align-items: center; white-space: nowrap; }
 .studio-map-legend i { width: .65rem; height: .65rem; border-radius: 2px; }
 .studio-map-legend .studio-map-key-dry { border: 1px solid #9da789; }
 .studio-map-legend .studio-map-key-missing { background: repeating-linear-gradient(45deg, #c5956d 0 2px, #644f4a 2px 4px); }
+.studio-map-legend .studio-map-key-excluded {
+  flex: 0 0 .85rem;
+  background: repeating-linear-gradient(135deg, #1b2533 0 1px, #fff19a 1px 3px, #576b75 3px 7px);
+}
 
 .studio-basemap {
   inset: auto .65rem .65rem auto;

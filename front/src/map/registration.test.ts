@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { basemapRequest } from './basemap.ts'
+import { exclusionRaster } from './exclusions.ts'
 import { cellAtLocalPoint, cellCentre, keyboardCell, sampleState } from './grid.ts'
 import type { MapGrid } from './grid.ts'
 import { fieldRaster, terrainRaster } from './rasters.ts'
@@ -38,6 +39,22 @@ test('the north-first map palette keeps dry, missing, wet zero velocity and sign
   assert.ok(ground)
   assert.notDeepEqual(ground.pixels.slice(0, 4), ground.pixels.slice(12, 16))
   assert.equal(ground.pixels[11], 255)
+})
+
+test('exclusion hatching remains within flagged cells with gaps for the underlying field', () => {
+  const mask = Uint8Array.of(0, 0, 1, 0, 0, 0)
+  const { pixels, width, height } = exclusionRaster(grid, mask)
+  let hatch = 0
+  let gaps = 0
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const alpha = pixels[(y * width + x) * 4 + 3]
+      if (x < width * 2 / 3 || y >= height / 2) assert.equal(alpha, 0)
+      else if (alpha) hatch++
+      else gaps++
+    }
+  }
+  assert.ok(hatch > 0 && gaps > hatch)
 })
 
 test('Plan IGN sends only a registered Lambert-93 bounding box and the allowlisted layer', () => {

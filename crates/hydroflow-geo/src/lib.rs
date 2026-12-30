@@ -153,6 +153,7 @@ fn study_domain(
         grid,
         terrain: Terrain::Grid { elevation_m },
         terrain_metadata,
+        exclusion_mask: None,
         probes: Vec::new(),
         sections: Vec::new(),
     })

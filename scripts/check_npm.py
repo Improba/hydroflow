@@ -13,7 +13,7 @@ APPROVED = {
 
 # These two map graphs were reviewed separately. Any transitive change needs a new review.
 STUDIO = "front/package-lock.json"
-STUDIO_SHA256 = "960f99a9be95ce00a5ac26838590f795d6003232b5022dbebff4b9091b281fe5"
+STUDIO_SHA256 = "3895ec2e8cf717643a11c9ec4f4f099ff5bbe85e4932e38f1d5d1a8e9690f836"
 TRIAL = "validation/reports/gates/d1/giro3d/package-lock.json"
 TRIAL_SHA256 = "c8150e44a50eded14f4b61f9a854b6b5328c6569ac535620992a6289807bce44"
 MAP_TERMS = {

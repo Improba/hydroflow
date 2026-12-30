@@ -12,19 +12,21 @@ interface Props {
   groundRaster: ColourRaster | null
   fieldRaster: ColourRaster | null
   basemapRaster: ColourRaster | null
+  exclusions: ColourRaster | null
   selectedCell: MapCell | null
   onSelectCell: (cell: MapCell) => void
   geometry?: MapGeometry
   cropPreview?: MapBounds | null
 }
 
-export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, selectedCell, onSelectCell, geometry, cropPreview }: Props) {
+export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, exclusions, selectedCell, onSelectCell, geometry, cropPreview }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const view = useRef({ x: 0, y: 0, zoom: 1 })
   const gesture = useRef<{ id: number; x: number; y: number; dragged: boolean } | null>(null)
   const ground = useMemo(() => rasterCanvas(groundRaster), [groundRaster])
   const field = useMemo(() => rasterCanvas(fieldRaster), [fieldRaster])
   const basemap = useMemo(() => rasterCanvas(basemapRaster), [basemapRaster])
+  const exclusionOverlay = useMemo(() => rasterCanvas(exclusions), [exclusions])
   const extent = gridSize(grid)
 
   const placement = useCallback((width: number, height: number) => {
@@ -60,10 +62,9 @@ export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, sel
       context.drawImage(basemap, left, top, mapWidth, mapHeight)
       context.globalAlpha = 1
     }
-    if (field) {
-      context.imageSmoothingEnabled = false
-      context.drawImage(field, left, top, mapWidth, mapHeight)
-    }
+    context.imageSmoothingEnabled = false
+    if (field) context.drawImage(field, left, top, mapWidth, mapHeight)
+    if (exclusionOverlay) context.drawImage(exclusionOverlay, left, top, mapWidth, mapHeight)
     if (geometry || cropPreview) paintGeometry(context, geometry, cropPreview, (x, y) => [
       left + (x - grid.west) * metresToPixels,
       top + mapHeight - (y - grid.south) * metresToPixels,
@@ -83,7 +84,7 @@ export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, sel
       context.fillStyle = '#f2cb70'
       context.fill()
     }
-  }, [basemap, cropPreview, field, geometry, grid.cellHeight, grid.cellWidth, grid.south, grid.west, ground, placement, selectedCell])
+  }, [basemap, cropPreview, exclusionOverlay, field, geometry, grid.cellHeight, grid.cellWidth, grid.south, grid.west, ground, placement, selectedCell])
 
   const zoom = useCallback((delta: number) => {
     view.current.zoom = Math.max(0.65, Math.min(24, view.current.zoom * Math.exp(-delta * 0.0015)))

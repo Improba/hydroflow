@@ -263,3 +263,56 @@ fn published_example_frames_preserve_geometry_units_and_verified_values() {
 
 #[path = "studio/prepare.rs"]
 mod prepare;
+
+#[test]
+fn studio_samples_exact_recorded_frames_and_rejects_bad_selections() {
+    let root = TestRoot::new();
+    let dist = build_fixture();
+    let server = root.start_with(Some(&dist.0));
+    let study = server
+        .get(&format!("{STUDIO}/examples/fictional-wave"))
+        .json(200);
+    let launch = server.post(RUNS, &study.to_string()).json(202);
+    let id = launch["run_id"].as_str().unwrap();
+    server
+        .get(&format!("{RUNS}/{id}/events"))
+        .assert_status(200);
+    let path = format!("{STUDIO}/runs/{id}");
+    assert_eq!(server.get(&path).json(200)["quality"], "complete");
+    let start = serde_json::json!({"easting_m":700010.25,"northing_m":6599990.75});
+    let end = serde_json::json!({"easting_m":700080.25,"northing_m":6599960.75});
+    let point = serde_json::json!({"target":"point","point":start});
+    let series = server
+        .post(&format!("{path}/series"), &point.to_string())
+        .json(200);
+    assert_eq!(series["source"]["stored_frames"], 21);
+    assert_eq!(series["data"]["applicability"]["reason"], "missing_mask");
+    assert_eq!(series["data"]["samples"][1]["elapsed_s"], 2);
+    let line = serde_json::json!({"target":"segment","start":start,"end":end,"frame_index":1});
+    let profile = server
+        .post(&format!("{path}/profile"), &line.to_string())
+        .json(200);
+    assert_eq!(profile["elapsed_s"], 2);
+    assert!(profile["spans"].as_array().unwrap().len() > 1);
+    server
+        .post(&format!("{path}/profile"), &point.to_string())
+        .assert_status(400);
+    server
+        .post(&format!("{path}/series"), &line.to_string())
+        .assert_status(400);
+    server
+        .post(&format!("{path}/series"), &"x".repeat(16385))
+        .assert_status(413);
+    server
+        .get(&format!("{path}/peaks/momentum"))
+        .assert_status(404);
+    for quantity in ["depth", "speed"] {
+        let response = server.get(&format!("{path}/peaks/{quantity}"));
+        response.assert_status(200);
+        let len = u32::from_le_bytes(response.body[..4].try_into().unwrap()) as usize;
+        let meta: serde_json::Value = serde_json::from_slice(&response.body[4..4 + len]).unwrap();
+        assert_eq!(meta["field"], quantity);
+        assert_eq!(meta["sampled_frame_count"], 21);
+        assert_eq!(response.body.len(), 4 + len + 9 * 30 * 12);
+    }
+}

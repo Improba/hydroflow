@@ -1,0 +1,91 @@
+# D2-7 engineer visual re-review, ae592b9
+
+**Verdict: Accept the 77 supplied captures for visual conformance, with no blocking visual finding.** This is a visual review against D2-7, relevant PRODUCT entries and the results, plan, local and evidence mockups using the R-D3 rubric. It is not proof of numerical or interactive correctness.
+
+- **Orientation: pass.** Study, status, field, map, timeline, observations and Plan/Relief are identifiable. The Relief and return captures retain the reading context; the canvas fallback labels its unavailable Relief view.
+- **Professional terminology: pass.** Field legends carry units and ranges; sections, profiles and signed discharge are named. The profile explicitly identifies the assumed bed and computed water surface, with different line styles and units. See `registered-section-profile` and `missing-profile-missing-water-surface`.
+- **Feedback: pass.** The plot preview, selected saved time, timeline and map are visually distinguished. The peak labels show sampling and saved-frame limits. Screenshots cannot prove the actions synchronize.
+- **Error prevention: pass.** Inside and edge probe warnings appear adjacent to peaks; outside, absent mask and uncertain registration have distinct labels. Missing peak fields use a visible diagonal pattern and a matching missing legend. Registered exclusion has a separate labelled symbol and patterned area in the Plan and Relief captures. The exclusion fixture occupies a very small region among probe labels, so its legibility in denser studies should be checked in usability testing.
+- **Quality and limitations: pass.** Partial runs are identified near map and plots; missing section and profile data remain identifiable. Assumed bed is disclosed next to the profile and in properties. Diagnostics, model sheet and validation matrix are present in their captures.
+
+All 77 files below were inspected, including both renderer variants, each field and mask case, timing, partial and missing results, sections and both views. The captures do not establish numerical maxima, mask registration, interpolation semantics, interaction or state preservation in operation. Empty, loading, failed, unconverged and offline states are not demonstrated by this set. Contrast, target size, responsive fit and first-click behavior require the separately prescribed measurements and usability work.
+
+## Capture inventory
+
+- `.work/studio-check-U6jugN/read-canvas-baseline-all-dry-cell.png`
+- `.work/studio-check-U6jugN/read-canvas-baseline-paint-depth.png`
+- `.work/studio-check-U6jugN/read-canvas-baseline-paint-extent.png`
+- `.work/studio-check-U6jugN/read-canvas-baseline-paint-peak_depth.png`
+- `.work/studio-check-U6jugN/read-canvas-baseline-paint-peak_speed.png`
+- `.work/studio-check-U6jugN/read-canvas-baseline-paint-speed.png`
+- `.work/studio-check-U6jugN/read-canvas-baseline-probe-absent-mask.png`
+- `.work/studio-check-U6jugN/read-canvas-missing-missing-peak_depth.png`
+- `.work/studio-check-U6jugN/read-canvas-missing-missing-peak_speed.png`
+- `.work/studio-check-U6jugN/read-canvas-missing-probe-uncertain-registration-missing-fields.png`
+- `.work/studio-check-U6jugN/read-canvas-missing-profile-missing-water-surface.png`
+- `.work/studio-check-U6jugN/read-canvas-missing-section-missing-discharge.png`
+- `.work/studio-check-U6jugN/read-canvas-partial-partial-peak-series-last-saved-frame.png`
+- `.work/studio-check-U6jugN/read-canvas-partial-partial-section-and-profile.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-cell-depth.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-cell-extent.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-cell-velocity_east.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-cell-velocity_north.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-chart-keyboard-next-sample.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-drawn-profile.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-drawn-series.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-exclusion-plan-depth.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-exclusion-plan-speed.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-exclusion-relief-depth.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-exclusion-relief-speed.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-plot-preview-between-saved-frames.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-plot-to-timeline-and-map.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-point-peak-jump.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-probe-edge.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-probe-inside.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-probe-outside_mask.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-profile-follows-saved-time.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-relief-canvas-fallback.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-return-to-plan.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-section-profile.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-section-signed-discharge.png`
+- `.work/studio-check-U6jugN/read-canvas-registered-timeline-to-plot.png`
+- `.work/studio-check-U6jugN/read-giro3d-baseline-all-dry-cell.png`
+- `.work/studio-check-U6jugN/read-giro3d-baseline-paint-depth.png`
+- `.work/studio-check-U6jugN/read-giro3d-baseline-paint-extent.png`
+- `.work/studio-check-U6jugN/read-giro3d-baseline-paint-peak_depth.png`
+- `.work/studio-check-U6jugN/read-giro3d-baseline-paint-peak_speed.png`
+- `.work/studio-check-U6jugN/read-giro3d-baseline-paint-speed.png`
+- `.work/studio-check-U6jugN/read-giro3d-baseline-probe-absent-mask.png`
+- `.work/studio-check-U6jugN/read-giro3d-missing-missing-peak_depth.png`
+- `.work/studio-check-U6jugN/read-giro3d-missing-missing-peak_speed.png`
+- `.work/studio-check-U6jugN/read-giro3d-missing-probe-uncertain-registration-missing-fields.png`
+- `.work/studio-check-U6jugN/read-giro3d-missing-profile-missing-water-surface.png`
+- `.work/studio-check-U6jugN/read-giro3d-missing-section-missing-discharge.png`
+- `.work/studio-check-U6jugN/read-giro3d-partial-partial-peak-series-last-saved-frame.png`
+- `.work/studio-check-U6jugN/read-giro3d-partial-partial-section-and-profile.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-cell-depth.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-cell-extent.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-cell-velocity_east.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-cell-velocity_north.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-chart-keyboard-next-sample.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-diagnostic-evidence.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-drawn-profile.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-drawn-series.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-exclusion-plan-depth.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-exclusion-plan-speed.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-exclusion-relief-depth.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-exclusion-relief-speed.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-model-sheet.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-plot-preview-between-saved-frames.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-plot-to-timeline-and-map.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-point-peak-jump.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-probe-edge.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-probe-inside.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-probe-outside_mask.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-profile-follows-saved-time.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-relief.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-return-to-plan.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-section-profile.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-section-signed-discharge.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-timeline-to-plot.png`
+- `.work/studio-check-U6jugN/read-giro3d-registered-validation-matrix.png`

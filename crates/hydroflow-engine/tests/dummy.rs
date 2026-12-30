@@ -40,6 +40,7 @@ fn dummy() -> Study {
                 elevation_m: Finite::new(120.0).unwrap(),
             },
             terrain_metadata: None,
+            exclusion_mask: None,
             probes: Vec::new(),
             sections: Vec::new(),
         },

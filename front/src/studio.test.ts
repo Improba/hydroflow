@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { mapApplicability } from './map/exclusions.ts'
 import { readFrame } from './studio/api.ts'
 import type { Study } from './studio/api.ts'
 import { mapGrid, northFirst } from './studio/grid.ts'
@@ -37,6 +38,24 @@ test('recorded slices preserve f64 values and enforce the expected cell count', 
   const bytes = Uint8Array.of(0, 0, 0, 0, 0, 0, 224, 63, 0, 0, 0, 0, 0, 0, 0, 192).buffer
   assert.deepEqual(readFrame(bytes, 2), Float64Array.of(0.5, -2))
   assert.throws(() => readFrame(bytes, 1), /frame size does not match/)
+})
+
+test('only registered exclusions are placed on the north-first map', () => {
+  const study = dummyStudy()
+  const { domain } = study
+  domain.grid = { ...domain.grid, columns: 2, rows: 3, row_order: 'south_to_north', origin_corner: 'south_west' }
+  assert.deepEqual(mapApplicability(study), { kind: 'unverified', reason: 'missing_mask' })
+  const mask: NonNullable<Study['domain']['exclusion_mask']> = {
+    registration: { kind: 'unverified', reason: 'Unknown source coordinates' },
+    provenance: { source: 'Test fixture', description: 'One exclusion on each edge' },
+    excluded: [true, false, false, false, false, true],
+  }
+  domain.exclusion_mask = mask
+  assert.deepEqual(mapApplicability(study), { kind: 'unverified', reason: 'registration' })
+  mask.registration = { kind: 'registered', projected_crs: domain.projected_crs, grid: domain.grid }
+  assert.deepEqual(mapApplicability(study), { kind: 'registered', excluded: Uint8Array.of(0, 1, 0, 0, 1, 0) })
+  mask.excluded.fill(false)
+  assert.deepEqual(mapApplicability(study), { kind: 'registered', excluded: null })
 })
 
 test('study and run deep links escape IDs and invalid locations return to Studies', () => {

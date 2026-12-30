@@ -66,6 +66,7 @@
 .map-status span:last-child, .cell-coordinate, .cell-value, .grid-status span { font-family: var(--mono); }
 .cell-reading { min-height: 38px; border-bottom: 1px solid var(--line); background: #fff; font-size: .79rem; }
 .cell-reading strong { color: var(--ink); }
+.cell-excluded { font-weight: 650; color: #8c410a; }
 .cell-reading svg, .grid-status svg { width: 15px; height: 15px; color: #396e68; }
 .cell-coordinate, .cell-value { font-size: .76rem; }
 .cell-value { margin-left: auto; color: #075e50; font-weight: 660; }

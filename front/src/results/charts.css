@@ -1,0 +1,31 @@
+.result-chart { display: grid; min-width: 0; gap: 7px; margin: 0; }
+.chart-legend { display: flex; padding: 0; flex-wrap: wrap; align-items: center; gap: 4px 14px; list-style: none; }
+.chart-legend li { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: .75rem; }
+.chart-swatch { display: inline-block; flex: 0 0 16px; height: 0; border-top: 2px solid currentColor; }
+.chart-swatch.dashed { border-top-style: dashed; }
+.chart-swatch.dotted { border-top-style: dotted; }
+.chart-mark { width: 10px; height: 3px; }
+.chart-saved-mark { width: 2px; height: 11px; margin-inline: 3px; background: #193f44; }
+.result-plot { width: 100%; min-width: 0; height: clamp(172px, 30vw, 218px); overflow: hidden; }
+.result-plot .u-over { cursor: crosshair; }
+.plot-cursor { position: absolute; inset: 0 auto 0 0; pointer-events: none; }
+.plot-cursor-selected { border-left: 2px solid #193f44; }
+.plot-cursor-selected.plot-span { border: solid #1b6c66; border-width: 0 1px; background: #267c651c; }
+.plot-cursor-preview { border-left: 1px dashed #5b7782; }
+.chart-note { color: var(--muted); font-size: .76rem; }
+.chart-quality { padding: 5px 8px; border-left: 2px solid #996527; color: #724916; background: #fff6e5; font-size: .77rem; }
+.chart-provenance { display: grid; gap: 3px; padding: 7px 9px; color: var(--muted); background: var(--subtle); font-size: .78rem; }
+.chart-provenance strong { margin-inline-end: 4px; color: var(--ink); }
+.chart-slider { display: flex; width: 100%; min-height: 29px; align-items: center; gap: 8px; }
+.chart-slider > span { flex: 0 0 auto; color: var(--muted); font-size: .76rem; font-weight: 650; }
+.chart-slider input { flex: 1 1 0; min-width: 0; min-height: 25px; margin: 0 5px; accent-color: #087564; }
+.chart-selected, .chart-preview { padding: 7px 9px; border: 1px solid #d5e5e0; border-radius: 6px; background: #f3f9f6; }
+.chart-preview { border: 1px dashed #b6cbd0; background: var(--subtle); }
+.chart-reading-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; color: #244b4d; font-size: .78rem; }
+.chart-status { padding: 1px 5px; border-radius: 4px; color: #465e68; background: #e4edef; font-size: .72rem; }
+.chart-status.thin_film { color: #714618; background: #faecd7; }
+.chart-status.missing { color: #8d3650; background: #f9e8ed; }
+.chart-readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 4px 9px; margin-top: 4px; }
+.chart-readings dt { color: var(--muted); font-size: .72rem; }
+.chart-readings dd { color: var(--ink); font: 650 .77rem var(--mono); overflow-wrap: anywhere; }
+@media (pointer: coarse) { .chart-slider input { min-height: 44px; } }

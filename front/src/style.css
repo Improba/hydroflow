@@ -43,6 +43,7 @@ svg { display: block; flex-shrink: 0; }
   white-space: nowrap;
 }
 .skip-link { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 9px 14px; background: #fff; transform: translateY(-200%); }
+.skip-link:not(:focus) { clip-path: inset(100%); }
 .skip-link:focus { transform: none; }
 .muted { color: var(--muted); }
 .monospace, code, output, time { font-family: var(--mono); }
