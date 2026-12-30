@@ -77,8 +77,8 @@ review decides D4a eligibility independently of screen readiness.
 | 5 | D2, Studio and first study | [D2](d2.md) | D1 closed. Remaining work parked until final integration | 28 active calendar days, paused under T10 |
 | 5a | C1, campaigns | [C1](archive/c1.md) | D1 closed. Runs alongside D2 | Seven calendar days from entry |
 | 6 | D5, scaling | [D5](archive/d5.md) | D1, C1 and D2-10 complete. Run only the benchmark if all targets pass | 14 calendar days, three on the reduced branch |
-Q calendar days for technical work |
-L days for technical work, seven at final integration |
+| 7a | D3, zoom trial, 1D and nesting | [D3](d3.md) | D5 closed or formally deferred. Freeze cases before coding | 21 calendar days for technical work |
+| 7b | D6, integrated alpha | [D6](d6.md) | D5 closed or formally deferred. D3 is independent | 14 days for technical work, seven at final integration |
 | 8 | D4a, non-hydrostatic model | [D4a](d4a.md) | D6 technical review. Freeze corpus and thresholds before coding | Set at phase start. Proposed four weeks |
 | 9 | D4b, 3D CFD | [D4b](d4b.md) | D4a scientific review | Set at phase start. Proposed two weeks for a bounded trial |
 | 10 | Studio integration | [Return to D2](d2.md) | All non-UI work accounted for under T10 | Reconcile remaining caps at restart |
