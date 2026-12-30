@@ -15,6 +15,11 @@
 
 Extend the 2D model with a layered local model for non-hydrostatic flow, such as a broad-crested weir, undular hydraulic jump or moderate curvature. The model introduces a linear system at every time step and follows the [D6](d6.md) alpha. The primary evidence comes from published laboratory measurements and independently executed third-party software. The engine agent works from publications and has no access to the third-party source.
 
+Before D4a-1, review [U1 to U5](adaptive-physics.md) and the D6 decision.
+Record whether a shared-state hierarchy can proceed, must be restricted to a
+separate local study or needs further research. A separate local study alone
+cannot deliver F-ADP-001.
+
 ## 2. Scope and exclusions
 
 The following `docs/PRODUCT.md` rows are currently `under consideration`.
@@ -52,6 +57,16 @@ The following `docs/PRODUCT.md` rows are currently `under consideration`.
 | D4a-5 | Feed a local study from a 2D simulation in one direction, with a transfer balance. Measure the effect of the chosen vertical profile reconstruction from depth-averaged values | Development (Opus) and science (Fable) for reconstruction | Transfer balance closes. The report quantifies sensitivity to reconstruction | F-LOC-003 |
 | D4a-6 | Two-day rendering trial comparing the R0 choice (O3) with VTK.js. Design mockups and usage missions before screen implementation. Expose the local model through the study file, CLI, API and MCP | Architecture (Fable), product and interface (Opus), and development (Opus) | Scene architecture decision, matching CLI/API/MCP hashes and `usage` report | F-LOC-001, F-LOC-002, F-LOC-003 |
 | D4a-7 | Validate the local model against measured cases and executed third-party code. Document limitations | Execution (Sonnet) and science (Fable) for limitations | `etendu` report retains each case result, including failures | F-LOC-001 |
+
+### Conditional adaptive implementation
+
+F-ADP-001 remains under consideration. Only promote it at the D6 gate under V11
+with independent evidence from [U2 to U5](adaptive-physics.md). If promoted,
+add separate work items during finalization for the common-state engine,
+its physical and error checks, engineer-approved proposals, replay and usage
+tests. Freeze their cases before coding. The one-way study in D4a-5 stays
+a comparator. If the evidence is insufficient, record the failed condition
+and continue the independently justified local scope.
 
 ## 5. Required checks
 

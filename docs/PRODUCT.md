@@ -322,11 +322,11 @@ AI agents use HydroFlow through MCP, which provides the same operations and chec
 
 ### 4.13. Adaptive-accuracy model
 
-Continue the research on a single model for large and small scales alongside areas 4.2 to 4.4. Use the hydrostatic 2D result as the reference limit for a [multilayer candidate](science/precision-adaptable.md). Check conservation, shear, pressure and wave reflection before using local enrichment. A view change never changes the physics. Product support for adaptive accuracy still requires evidence.
+Start the [unified physics workstream](plans/adaptive-physics.md) during D2, alongside areas 4.2 to 4.4. Test information loss and a small vertical prototype before committing to a GPU layout. Target a first bounded application in D4a only if the evidence supports it. Use the hydrostatic 2D result as the reference limit for a [multilayer candidate](science/precision-adaptable.md). Check conservation, shear, pressure and wave reflection before using local enrichment. A view change never changes the physics. Product support for adaptive accuracy still requires evidence.
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-ADP-001 | Choose an accuracy target for a single model that represents flow at both large and small scales. The tool proposes, displays, and justifies refinement areas, the engineer approves or adjusts them, and the estimated error is displayed with its domain of reliability. | under consideration | unscheduled | Interface, CLI, API, MCP |  |  |
+| F-ADP-001 | Choose an accuracy target for a single model that represents flow at both large and small scales. The tool proposes, displays, and justifies refinement areas, the engineer approves or adjusts them, and the estimated error is displayed with its domain of reliability. | under consideration | D4a | Interface, CLI, API, MCP |  |  |
 
 ## 5. Out of scope
 
@@ -380,7 +380,7 @@ The [R0 closeout](plans/archive/r0.md#13-closeout) records planning choices, evi
 | Q9 | Trial on a real cluster. The default is evidence from a local scheduler, with a real cluster subject to the project owner's decision. | F-EXE-007 | No deadline |
 | Q10 | Operating systems supported by the desktop application and installer signing. | F-DIS-003, F-DIS-004 | Before D6 |
 | Q11 | Licence, public or private repository, and public product name. | Entire product | Before any external demonstration |
-| Q12 | Investigate one model with adjustable vertical detail. Test recovery of hydrostatic flow, effects of shear and pressure, and accuracy of individual outputs. Keep phase order while feasibility remains open. | F-ADP-001, areas 4.2 to 4.4, CAP-6 | [Research tests](science/precision-adaptable.md), [D1 review](plans/archive/d1.md#adaptive-physics), revisit at D4a entry |
+| Q12 | Investigate one model with adjustable vertical detail. Test recovery of hydrostatic flow, effects of shear and pressure, and accuracy of individual outputs. Start the mathematics now and retain the delivery order. | F-ADP-001, areas 4.2 to 4.4, CAP-6 | [Research tests](science/precision-adaptable.md), [D1 review](plans/archive/d1.md#adaptive-physics), [U1 to U5](plans/adaptive-physics.md) from D2, review at the D6 gate and D4a entry |
 | Q13 | Use depth-averaged flow for long waves within its limits. Compare multilayer non-hydrostatic and Serre-Green-Naghdi predictions for short waves. Bound the breaking-wave study to a local impact. Moving-bed generation stays out of scope. | F-2D-008, F-LOC-006 to F-LOC-008 | D1 long waves, D4a dispersion, D4b impact |
 
 ## 7. Maintenance rules

@@ -1,0 +1,158 @@
+# Unified physics with adjustable accuracy
+
+| Item | Decision |
+|---|---|
+| Scope | Technical research for Q12 and CAP-6, active alongside D2 from 30 December 2026 |
+| Owner | Science lead, independent verification and V4 review. Coordinator records each decision in the [tracker](etat.md) |
+| Product target | [F-ADP-001](../PRODUCT.md#413-adaptive-accuracy-model), conditional first delivery in D4a. Under consideration |
+| Dependencies | [D1 reference](archive/d1.md#adaptive-physics), [R0 results](../science/precision-adaptable.md), [V11 and V13](decisions.md) |
+| Budget | Two working days per technical trial. Record an inconclusive result at the cap and retain the reference path |
+
+## 1. What would count as one model?
+
+The engineer specifies an output, a location or area, a time window and a tolerance
+in physical units. Start with one saved peak depth at a named point in a smooth,
+fully wet case. Distinguish the maximum over saved samples from a continuous peak.
+Later outputs such as arrival time and pressure need their own error evidence.
+
+Derive the coarse and enriched updates from one set of balances. They must advance
+one study state with conservative exchanges between neighbouring regions. Vary
+horizontal resolution, time step or vertical detail only with a recorded rule.
+A common interface, a shared flux function or a second local simulation driven
+by a one-way replay cannot establish this property.
+
+The first candidate is a velocity representation with adjustable vertical detail
+and a non-hydrostatic pressure correction. Compare a layered basis with a signed
+shear mode and a depth-averaged dispersive control. Recover the D1 update by
+**explicit hydrostatic closure** with the corresponding velocity assumptions.
+One non-hydrostatic layer can still be dispersive.
+
+## 2. Research sequence
+
+U1 starts now. Start U2 when U1 merges. Start U3 on its reviewed inputs.
+Use available time alongside the demonstrator. Each item has its own branch,
+evidence and review. Prioritise the short mathematics and reference checks
+before making GPU storage decisions. A missing research result leaves the
+GPU benchmark on the D1 reference and the storage choice reversible.
+Observe V5 and keep scored usage sessions isolated.
+
+### U1. Determine what information is missing
+
+1. Science and verification start from the D1 review and the published
+   linear wave equations. Freeze the [signed shear question](../science/signed-shear.md).
+2. Run the sign-erased negative control before the correct signed modes.
+   Compare phase and independent pressure residuals. Use the existing synthetic
+   one-eighth-cycle request, without fitting it to a numerical candidate.
+3. Keep the [program](../../scripts/research/shear_modes.py), its
+   [record](../../validation/reports/research/shear-modes.json) and the scope of
+   the counterexample. Pass the need for signed information or abstention to U2.
+
+### U2. Specify a family and freeze the tests
+
+1. After U1, science derives the column variables and updates in `docs/science/`.
+   State the pressure boundary conditions at bed, surface and lateral boundaries.
+   Give the shear closure, hydrostatic reduction, energy budget, reconstruction
+   assumptions, and the domain of stable, real propagation modes.
+2. Verification independently specifies test inputs, units, norms, thresholds,
+   sampling, adverse controls and held-back combinations in a versioned protocol
+   before any prototype. Separate algebraic tolerances from physical requests.
+   The reviewer derives residuals directly from the papers. Require the
+   sign-erased, hydrostatic-pressure and shared-bias controls to fail their
+   respective tests. Compare shear signs and the zero-shear limit.
+3. Freeze the baseline commit, a reference generator and adverse-control report.
+   Reject a candidate that needs unknown input without an explicit refusal path,
+   cannot recover the hydrostatic limit or produces unexplained unstable modes.
+   Record the reason and the simplest remaining candidate, if any.
+
+### U3. Test vertical resolution before specialising the GPU
+
+1. After U2 approval, science builds an isolated, small CPU prototype under
+   `scripts/research/`. Compute the linear modes at 1, 2, 4 and 8 layers or
+   corresponding declared orders. Vary wavelength and shear independently.
+   Compare phase, bed pressure and computational cost with U2 references.
+2. Use a uniform enriched run and D1 as separate controls. Hold the horizontal
+   grid fixed while changing vertical detail, then reverse the experiment.
+   Include the cost of pressure iterations, memory, transfers and estimation.
+   Compare like outputs at like error. Report cases where no level suffices.
+3. Save the table, failures and command in `validation/reports/research/`.
+   Recommend one candidate for U4 only if it passes the frozen tests.
+   At [D5](d5.md) design review, document which arrays and pressure operations
+   may be required. Avoid baking a fixed layer count into study or GPU contracts.
+   Report D1 throughput separately. No production GPU pressure solver is due here.
+
+### U4. Test whether local detail pays for itself
+
+1. After U3, during [D3](d3.md) research, verification freezes a finite wave
+   packet, interface positions, observation windows and acceptance tests.
+   Compare an all-coarse, all-enriched and fixed enriched patch on the same
+   flat channel. Repeat with a downstream reflector and move the patch.
+2. Science tests restriction, reconstruction and a common face flux. Track
+   volume, both horizontal momenta including source impulses, pressure work,
+   energy losses and reflected and transmitted waves in both directions.
+   Close budgets against independent reductions, including the return signal.
+   Test whether coarsening destroys signed information on re-entry.
+3. Record phase, amplitude, upstream reflection, peak error and end-to-end
+   time relative to uniform enrichment. Reject an artificial source, lost
+   return signal, unacceptable reflection or lack of benefit at equal accuracy.
+   A fixed patch precedes any moving boundary. D3 one-way nesting remains a
+   separate control. This work does not enable two-way coupling of two solvers.
+
+### U5. Make the accuracy decision falsifiable
+
+1. After U4, verification reserves independent cases before science tunes an
+   indicator. Include smooth flows, coarse and fine runs sharing a bias,
+   unknown profiles, dry fronts, shocks and sparse output times. Use the
+   [D1 false acceptance](../../validation/reports/gates/d1/evidence/adaptive.md)
+   as a required adverse control.
+2. Estimate horizontal, vertical, temporal and output-sampling effects separately.
+   Report uncertain inputs and missing physics separately from discretisation.
+   Check the chosen output against independent solutions or qualified data.
+   Report false acceptances, unnecessary enrichment, refusals and cost.
+   Require zero false acceptances on the frozen set and a successful, useful
+   decision on supported cases. Abstaining everywhere fails. Retain the
+   existing CAP-6 limits for A12. Do not extrapolate them to other outputs.
+3. At [D6](d6.md) closeout, publish an evidence table for each candidate output.
+   If a test is missing or fails, keep the relevant claim unavailable. The
+   alpha ships only established capabilities. Record the decision separately
+   from the alpha verdict.
+
+## 3. D4a implementation decision
+
+At the D6 gate, consider F-ADP-001 for D4a under V11 only for outputs backed
+by U2 to U5. Recheck the decision at [D4a](d4a.md) entry before selecting
+the model family. Record one outcome and its evidence in the architecture
+decision, even if a trial did not finish.
+
+- **Proceed within a declared envelope.** Schedule a common-state implementation
+  behind the existing engine contract. First verify a full D1 step, bed sources,
+  rest, friction and wet/dry regression with enrichment disabled. Then verify
+  the enriched study against the frozen interface tests, laboratory observations
+  and independent software. Include wave phase, pressure and applicability.
+- **Restrict.** Retain useful uniform multilayer or separate local calculations
+  under F-LOC-001 and F-LOC-003 if qualified. Leave unsupported adaptive
+  outputs unavailable and record what evidence would reopen the question.
+- **Defer.** Preserve failures and D1. Reopen only on new evidence addressing
+  the failed hypothesis. Do not lower thresholds or represent a separate
+  local replay as adaptive delivery.
+
+For a successful candidate, first expose a preview of the proposed refinement
+areas with reasons, uncertainty, run cost and unsupported regions. Require
+engineer approval or adjustment. Re-evaluate the edited proposal before
+execution. Save the approved map, inputs, level history, achieved estimate,
+limits and refusals. Replay through CLI, API, MCP and Studio. Test that changing
+Plan or Relief cannot alter physics. Verify interpretation in fresh usage
+sessions before marking F-ADP-001 delivered.
+
+## 4. Limits and housekeeping
+
+The initial domain is a single-valued free surface over a fixed bed.
+Overturning sheets, entrained air and impact loads require separate evidence.
+[D4b](d4b.md) remains a bounded investigation. No general CFD product, hidden
+model switch, automatic approval or safety qualification follows from this work.
+
+The coordinator runs local CI for each PR and obtains independent written V4
+review. Follow [shared controls](conventions.md) for engine changes, frozen
+evidence and mandatory failures. Remove only disposable runs and caches after
+archiving commands, inputs, scripts, hashes, counterexamples and decisions.
+A failed research hypothesis closes that branch of research. It cannot waive
+a delivery gate or prevent independent work on the validated reference.

@@ -17,6 +17,7 @@
 | T6 | Agents produce and review mockups. The project owner can participate while work continues | [R0 product plan](archive/r0-produit.md) |
 | T7 | English is the default language of the repository, including its documentation and README. The project owner may communicate in French | Revised in R0 (see V1) |
 | T8 | The 500-line limit is enforced for code, tests, and scripts, and advisory for documents | Check delivered in S0 |
+| T9 | Put [unified physics](adaptive-physics.md) on the roadmap now. Begin with mathematical feasibility alongside D2 | Owner direction on 30 December 2026 to plan the path. The coordinator chose an immediate technical trial and a conditional D4a target. V11 still governs implementation and V13 still governs phase order |
 
 The project owner starts plan execution.
 
