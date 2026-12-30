@@ -40,6 +40,7 @@ HydroFlow is for offline studies. It is unsuitable for live warnings, safety dec
 ## Try it
 
 There are three ways to explore HydroFlow today.
+The first two use Linux, the software that manages your computer in these examples.
 
 1. Run a small Linux example with invented numbers to check how a study is saved. It cannot predict a flood.
 2. Calculate what happens to a lake on an invented landscape.
