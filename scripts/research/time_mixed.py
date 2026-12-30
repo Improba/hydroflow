@@ -22,6 +22,7 @@ Optional written notes may follow. Keep both reviews outside Git.
 """
 
 import argparse
+from contextlib import suppress
 from fractions import Fraction
 import fcntl
 import hashlib
@@ -267,22 +268,26 @@ def child_cpu_ns():
 
 def execute(cmd, stdout, stderr, item):
     with stdout.open("xb") as out, stderr.open("xb") as err:
-        remaining()
+        def expired(_signal, _frame):
+            raise TimeoutError("two-day trial deadline expired")
+        timeout = remaining()
+        previous = signal.signal(signal.SIGALRM, expired)
         cpu, start = child_cpu_ns(), time.perf_counter_ns()
         try:
             process = subprocess.Popen(cmd, cwd=ROOT, env=ENV, stdout=out, stderr=err, start_new_session=True)
             try:
-                item["exit"] = process.wait(timeout=remaining())
-            except (subprocess.TimeoutExpired, TimeoutError, KeyboardInterrupt):
-                try:
+                signal.setitimer(signal.ITIMER_REAL, timeout)
+                item["exit"] = process.wait()
+            except (TimeoutError, KeyboardInterrupt):
+                with suppress(ProcessLookupError):
                     os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
                 item["exit"] = process.wait()
                 raise
         finally:
             item["elapsed_ns"] = time.perf_counter_ns() - start
             item["child_cpu_ns"] = child_cpu_ns() - cpu
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, previous)
 
 
 def verify_payload(trace, original, expected, size=SIZE):
