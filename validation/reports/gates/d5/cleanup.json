@@ -1,0 +1,49 @@
+{
+  "recheck": {
+    "candidates": 1,
+    "removed": 0,
+    "retained": 35,
+    "unmanaged_worktrees": 30,
+    "other_retained": [
+      ".work/evidence",
+      "feat/lot/scaling-close",
+      "feat/lot/studio-missions",
+      "lot/e7",
+      "Docker image sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7"
+    ],
+    "removed_objects": [],
+    "raw_sha256": "36828b5126af36bb2f07c196291784b92c418ada8cc7f8b02f561429c366182b"
+  },
+  "cleanup": {
+    "candidates": 1,
+    "removed": 1,
+    "retained": 35,
+    "unmanaged_worktrees": 30,
+    "other_retained": [
+      ".work/evidence",
+      "feat/lot/scaling-close",
+      "feat/lot/studio-missions",
+      "lot/e7",
+      "Docker image sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7"
+    ],
+    "removed_objects": [
+      "Docker image sha256:b6030eebaa55c8fb30ecd71e60b1dacb36bc0717ff33735a8074b3f5433398b9"
+    ],
+    "raw_sha256": "46f40c6709574bdca78861591d52bfd74fc8128aff4f98c105515176dca601e4"
+  },
+  "after": {
+    "candidates": 0,
+    "removed": 0,
+    "retained": 35,
+    "unmanaged_worktrees": 30,
+    "other_retained": [
+      ".work/evidence",
+      "feat/lot/scaling-close",
+      "feat/lot/studio-missions",
+      "lot/e7",
+      "Docker image sha256:8ff78d2aebee4ca38c915ca340219b9cd374bff341b1b5638acd812d481efcd7"
+    ],
+    "removed_objects": [],
+    "raw_sha256": "27f8b05177a5c0d77b118928cfac03444f14bf808db336178fa1d4bab2393d7d"
+  }
+}

@@ -96,7 +96,7 @@ checks the analytical solution only. Candidate results belong to U3.
    Compare like outputs at like error. Report cases where no level suffices.
 3. Save the table, failures and command in `validation/reports/research/`.
    Recommend one candidate for U4 only if it passes the frozen tests.
-   At [D5](d5.md) design review, document which arrays and pressure operations
+   At [D5](archive/d5.md) design review, document which arrays and pressure operations
    may be required. Avoid baking a fixed layer count into study or GPU contracts.
    Report D1 throughput separately. No production GPU pressure solver is due here.
 
