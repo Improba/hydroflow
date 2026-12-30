@@ -236,6 +236,23 @@ fn mcp_reads_the_campaign_report_through_the_shared_http_host() {
     assert_eq!(page["entries"][0]["planned_tool"], "campaign_launch");
     assert_eq!(page["entries"][1]["tool"], "campaign_launch");
     assert_eq!(page["entries"][2]["tool"], "campaign_result");
+
+    use std::os::unix::fs::PermissionsExt;
+    let inventory = root.0.join(".campaigns").join(id).join("inputs.json");
+    let permissions = fs::metadata(&inventory).unwrap().permissions();
+    fs::set_permissions(&inventory, fs::Permissions::from_mode(0)).unwrap();
+    // A privileged test process can read mode-000 files. The app unit test
+    // supplies PermissionDenied directly on hosts where this control cannot.
+    if let Err(why) = fs::File::open(&inventory) {
+        assert_eq!(why.kind(), io::ErrorKind::PermissionDenied);
+        assert_eq!(server.get(&format!("/api/v1/campaigns/{id}")).status, 200);
+        let error = plans::assert_tool_error(invoke(&server, "campaign_result", &args).json(200));
+        assert!(error.contains("Study activity could not be recorded"));
+        let readback =
+            plans::structured(invoke(&server, "study_activity", &filter.to_string()).json(200));
+        assert_eq!(readback, page);
+    }
+    fs::set_permissions(&inventory, permissions).unwrap();
 }
 
 #[test]
