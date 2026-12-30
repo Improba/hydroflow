@@ -1,0 +1,234 @@
+{
+  "available_executables": {
+    "clang": false,
+    "gcc": true,
+    "glslc": false,
+    "nvcc": false,
+    "spirv-as": false,
+    "spirv-val": false
+  },
+  "cargo": "cargo 1.93.1 (083ac5135 2025-12-15)",
+  "cargo_locks": {
+    "cubecl-cuda": {
+      "dependencies_of_interest": [
+        {
+          "name": "cubecl",
+          "rust_version": null,
+          "version": "0.11.4"
+        },
+        {
+          "name": "cubecl-cuda",
+          "rust_version": null,
+          "version": "0.11.4"
+        },
+        {
+          "name": "cubecl-monitoring",
+          "rust_version": "1.95",
+          "version": "0.11.4"
+        },
+        {
+          "name": "cubecl-wgpu",
+          "rust_version": null,
+          "version": "0.11.4"
+        },
+        {
+          "name": "cubecl-zspace",
+          "rust_version": "1.95",
+          "version": "0.11.4"
+        },
+        {
+          "name": "cudarc",
+          "rust_version": null,
+          "version": "0.19.10"
+        },
+        {
+          "name": "naga",
+          "rust_version": "1.87",
+          "version": "30.0.2"
+        },
+        {
+          "name": "wgpu",
+          "rust_version": "1.87.0",
+          "version": "30.0.2"
+        }
+      ],
+      "lock_packages_including_root_and_other_targets": 485,
+      "sha256": "90961cfebe904e619c0fdb73e232eb31c54e58f32f12e64d6e049d6925e88116"
+    },
+    "cubecl-cuda-legacy": {
+      "dependencies_of_interest": [
+        {
+          "name": "cubecl",
+          "rust_version": null,
+          "version": "0.10.0"
+        },
+        {
+          "name": "cubecl-cuda",
+          "rust_version": null,
+          "version": "0.10.0"
+        },
+        {
+          "name": "cubecl-wgpu",
+          "rust_version": null,
+          "version": "0.10.0"
+        },
+        {
+          "name": "cubecl-zspace",
+          "rust_version": "1.92",
+          "version": "0.10.0"
+        },
+        {
+          "name": "cudarc",
+          "rust_version": null,
+          "version": "0.19.10"
+        },
+        {
+          "name": "naga",
+          "rust_version": "1.87",
+          "version": "29.0.4"
+        },
+        {
+          "name": "wgpu",
+          "rust_version": "1.87.0",
+          "version": "29.0.4"
+        }
+      ],
+      "lock_packages_including_root_and_other_targets": 246,
+      "sha256": "71bfe011bef4d6cf170f8f5467139ae0062b0424fff6801720e777d3999fe23c"
+    },
+    "cubecl-vulkan": {
+      "dependencies_of_interest": [
+        {
+          "name": "cubecl",
+          "rust_version": null,
+          "version": "0.11.4"
+        },
+        {
+          "name": "cubecl-cuda",
+          "rust_version": null,
+          "version": "0.11.4"
+        },
+        {
+          "name": "cubecl-monitoring",
+          "rust_version": "1.95",
+          "version": "0.11.4"
+        },
+        {
+          "name": "cubecl-wgpu",
+          "rust_version": null,
+          "version": "0.11.4"
+        },
+        {
+          "name": "cubecl-zspace",
+          "rust_version": "1.95",
+          "version": "0.11.4"
+        },
+        {
+          "name": "cudarc",
+          "rust_version": null,
+          "version": "0.19.10"
+        },
+        {
+          "name": "naga",
+          "rust_version": "1.87",
+          "version": "30.0.2"
+        },
+        {
+          "name": "wgpu",
+          "rust_version": "1.87.0",
+          "version": "30.0.2"
+        }
+      ],
+      "lock_packages_including_root_and_other_targets": 489,
+      "sha256": "25e65531921c52f2de30bc22e420d67204615ab6581fbb2c7c0e1fdcd21992f0"
+    },
+    "cubecl-vulkan-legacy": {
+      "dependencies_of_interest": [
+        {
+          "name": "cubecl",
+          "rust_version": null,
+          "version": "0.10.0"
+        },
+        {
+          "name": "cubecl-cuda",
+          "rust_version": null,
+          "version": "0.10.0"
+        },
+        {
+          "name": "cubecl-wgpu",
+          "rust_version": null,
+          "version": "0.10.0"
+        },
+        {
+          "name": "cubecl-zspace",
+          "rust_version": "1.92",
+          "version": "0.10.0"
+        },
+        {
+          "name": "cudarc",
+          "rust_version": null,
+          "version": "0.19.10"
+        },
+        {
+          "name": "naga",
+          "rust_version": "1.87",
+          "version": "29.0.4"
+        },
+        {
+          "name": "wgpu",
+          "rust_version": "1.87.0",
+          "version": "29.0.4"
+        }
+      ],
+      "lock_packages_including_root_and_other_targets": 252,
+      "sha256": "55a3e45cc405f9e121b257efce0ae11bad1d9f08bb7eb77261f0dacfdf604548"
+    },
+    "cudarc": {
+      "dependencies_of_interest": [
+        {
+          "name": "cudarc",
+          "rust_version": null,
+          "version": "0.19.4"
+        }
+      ],
+      "lock_packages_including_root_and_other_targets": 5,
+      "sha256": "b7332a4d957b086c5b1369ff8cd5ad2d7ea7809db820378e5bccf3aa59f62490"
+    },
+    "naga": {
+      "dependencies_of_interest": [
+        {
+          "name": "naga",
+          "rust_version": "1.87",
+          "version": "31.0.1"
+        }
+      ],
+      "lock_packages_including_root_and_other_targets": 35,
+      "sha256": "fb32b3c238b6616ba10f46a731fb44401abd92905de74cf0dbd40203ad00996c"
+    },
+    "wgpu": {
+      "dependencies_of_interest": [
+        {
+          "name": "naga",
+          "rust_version": "1.87",
+          "version": "31.0.1"
+        },
+        {
+          "name": "wgpu",
+          "rust_version": "1.87.0",
+          "version": "31.0.1"
+        }
+      ],
+      "lock_packages_including_root_and_other_targets": 90,
+      "sha256": "9fe57082b99c8dcaa25d2fba5d5f228c30cc59e6586f44b55b68fcc244d5eb84"
+    }
+  },
+  "cuda_toolkit_paths_found": false,
+  "linker_cache_matches": {
+    "libLLVM.so.20.1": true,
+    "libcuda.so.1": true,
+    "libnvrtc": false,
+    "libvulkan.so.1": true
+  },
+  "revision": "a55db06d8461e2815a9cbc4c779f8e786189b196",
+  "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)"
+}

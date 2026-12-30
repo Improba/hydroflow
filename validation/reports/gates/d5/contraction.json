@@ -1,0 +1,884 @@
+{
+  "affinity": [
+    0,
+    1,
+    3,
+    6,
+    8,
+    10
+  ],
+  "commit": "a55db06d8461e2815a9cbc4c779f8e786189b196",
+  "executable_sha256": "decef9db3933678e65e2d40efadedfca531f7cd6391411e64acdaeba95484740",
+  "matrix_sha256": "88756763ce8ad343183470516d091839a0017ae941357aec7148287ecc7cd5ce",
+  "nice": 10,
+  "nvrtc_sha256": {
+    "libnvrtc-builtins.alt.so.12.8": "9e971f2dcced2628f327ddb037d02c41b834f2c3dbfbff03c9d2c3177f1b9b6d",
+    "libnvrtc-builtins.so.12.8": "eccaa824230ee7858a94a3055cb01f1cb634df05d313880d0bdcf195161fcb4e",
+    "libnvrtc.alt.so.12": "d8260dbfdba5820d0e710dd00f4370285d5ebe18c7d98ba2a6737deedf48d3eb",
+    "libnvrtc.so.12": "43731e24cd89e3749826304f304e8aa11fbecf1188715271b1f5018d6212b5e6"
+  },
+  "observations": [
+    {
+      "dry_mask_disagreements": 0,
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "d83c4e2b0ca5c6c91475205c2f8eeb1093de58ac141bd3874355cdcbc90aaef1",
+      "input_sha256": "689b02c3e2dad5a6a404da463944a8205611cad88a6123e6f1db015ea691f7ab",
+      "key": "a02",
+      "mode": "f64",
+      "passed": true,
+      "peak": {
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0002496992991542488,
+          "unit": "m",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0012358349945992518,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0012358349945992518,
+          "unit": "m2/s",
+          "value": 0.0
+        }
+      },
+      "process_s": 2.5686577070737258,
+      "returncode": 0,
+      "score_sha256": "4fd2472fbcd8f2b536f155b2c7adee30ae2bfdb09306916d5eace08e3078e8a1",
+      "start_unix": 1798647740.4548068,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "device_id": null,
+          "device_type": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driver_info": "CUDA driver API 13000",
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "vendor_id": 4318
+        },
+        "bed_upload_bytes": 131072,
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "bed_upload": 40128.00008058548,
+          "download": 4099903.991445899,
+          "upload": 7039840.012788773
+        },
+        "download_bytes": 26214400,
+        "host_ns": {
+          "bed_upload_and_submit": 34870,
+          "download_submit": 1051339,
+          "encode_and_submit": 1215398,
+          "readback_decode": 104065751,
+          "setup_wait": 26459,
+          "setup_wall": 2313496631,
+          "step_wall": 126694169,
+          "upload_pack_and_stage": 3575192,
+          "wait_for_mapped_result": 16760351
+        },
+        "kernel_ns": 7491904.139518738,
+        "launch_count": 200,
+        "non_kernel_wall_ns": 119202264.86048126,
+        "output_download_bytes": 26214400,
+        "precision": "f64",
+        "timed_launch_count": 200,
+        "timestamp_download_bytes": 0,
+        "timestamp_period_ns": null,
+        "timing_source": "CUDA event elapsed time on the transport stream",
+        "upload_bytes": 27996672
+      },
+      "steps": 200,
+      "wall_s": 2.453823371,
+      "write_s": 0.004147113
+    },
+    {
+      "dry_mask_disagreements": 0,
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "b21f03c96fd4f26f6a3da495a059ee86057e50f22438f47c54b0571d4e1b1a4f",
+      "input_sha256": "689b02c3e2dad5a6a404da463944a8205611cad88a6123e6f1db015ea691f7ab",
+      "key": "a02",
+      "mode": "f64",
+      "passed": true,
+      "peak": {
+        "h_maximum": {
+          "cell": {
+            "x": 27,
+            "y": 49
+          },
+          "frame": 188,
+          "threshold": 0.0002496992991542488,
+          "unit": "m",
+          "value": 2.220446049250313e-15
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 19,
+            "y": 14
+          },
+          "frame": 175,
+          "threshold": 0.0012358349945992518,
+          "unit": "m2/s",
+          "value": 9.04456299309301e-15
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 8,
+            "y": 53
+          },
+          "frame": 166,
+          "threshold": 0.0012358349945992518,
+          "unit": "m2/s",
+          "value": 8.721542886196781e-15
+        }
+      },
+      "process_s": 0.6150139570236206,
+      "returncode": 0,
+      "score_sha256": "31b5e1e9df2f1504ee3b663d2591af17f9788506efeded4fb82a6f62c1dcdc75",
+      "start_unix": 1798647743.1606812,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "device_id": null,
+          "device_type": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driver_info": "CUDA driver API 13000",
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "vendor_id": 4318
+        },
+        "bed_upload_bytes": 131072,
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": true,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "bed_upload": 42080.000042915344,
+          "download": 4074943.9895153046,
+          "upload": 7462624.004110694
+        },
+        "download_bytes": 26214400,
+        "host_ns": {
+          "bed_upload_and_submit": 35102,
+          "download_submit": 1087625,
+          "encode_and_submit": 1275217,
+          "readback_decode": 105158927,
+          "setup_wait": 26823,
+          "setup_wall": 318720808,
+          "step_wall": 135407117,
+          "upload_pack_and_stage": 3699509,
+          "wait_for_mapped_result": 24159979
+        },
+        "kernel_ns": 7224736.120551825,
+        "launch_count": 200,
+        "non_kernel_wall_ns": 128182380.87944818,
+        "output_download_bytes": 26214400,
+        "precision": "f64",
+        "timed_launch_count": 200,
+        "timestamp_download_bytes": 0,
+        "timestamp_period_ns": null,
+        "timing_source": "CUDA event elapsed time on the transport stream",
+        "upload_bytes": 27996672
+      },
+      "steps": 200,
+      "wall_s": 0.466925928,
+      "write_s": 0.004287413
+    },
+    {
+      "dry_mask_disagreements": 0,
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "c793c8ba484532ca6d92f35cbcda9f16fb40561f788db8b1c9eff60f36947eeb",
+      "input_sha256": "caf5ffab3dd71ac3f8b935d6f27e2540175f5f5290bc261c01877ddea895090a",
+      "key": "a03",
+      "mode": "f64",
+      "passed": true,
+      "peak": {
+        "h_maximum": {
+          "cell": {
+            "x": 14,
+            "y": 47
+          },
+          "frame": 265,
+          "threshold": 0.0004384310842418864,
+          "unit": "m",
+          "value": 3.06402173164827e-10
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 12,
+            "y": 47
+          },
+          "frame": 260,
+          "threshold": 0.0028753221502921416,
+          "unit": "m2/s",
+          "value": 2.1568058450327499e-10
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 14,
+            "y": 48
+          },
+          "frame": 286,
+          "threshold": 0.0028753221502921416,
+          "unit": "m2/s",
+          "value": 3.022544263486804e-10
+        }
+      },
+      "process_s": 0.815411694929935,
+      "returncode": 0,
+      "score_sha256": "44dd490fcb7d43da1e0442c188e62625626f6ad562c19f7fc0eaf7ee48492ec9",
+      "start_unix": 1798647744.3759124,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "device_id": null,
+          "device_type": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driver_info": "CUDA driver API 13000",
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "vendor_id": 4318
+        },
+        "bed_upload_bytes": 131072,
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": true,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "bed_upload": 44224.001467227936,
+          "download": 9790624.00572002,
+          "upload": 19220479.998737574
+        },
+        "download_bytes": 65536000,
+        "host_ns": {
+          "bed_upload_and_submit": 39623,
+          "download_submit": 3057457,
+          "encode_and_submit": 3650842,
+          "readback_decode": 269798306,
+          "setup_wait": 25856,
+          "setup_wall": 247053940,
+          "step_wall": 357786012,
+          "upload_pack_and_stage": 10571280,
+          "wait_for_mapped_result": 70625743
+        },
+        "kernel_ns": 17504736.304283142,
+        "launch_count": 500,
+        "non_kernel_wall_ns": 340281275.69571686,
+        "output_download_bytes": 65536000,
+        "precision": "f64",
+        "timed_launch_count": 500,
+        "timestamp_download_bytes": 0,
+        "timestamp_period_ns": null,
+        "timing_source": "CUDA event elapsed time on the transport stream",
+        "upload_bytes": 69795072
+      },
+      "steps": 500,
+      "wall_s": 0.709757148,
+      "write_s": 0.012246452
+    },
+    {
+      "dry_mask_disagreements": 0,
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "c7a6b0eb0b6f8540e0141c3139c2a49c80f4c562558fb29a73136ccb46203a54",
+      "input_sha256": "caf5ffab3dd71ac3f8b935d6f27e2540175f5f5290bc261c01877ddea895090a",
+      "key": "a03",
+      "mode": "f64",
+      "passed": true,
+      "peak": {
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0004384310842418864,
+          "unit": "m",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0028753221502921416,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0028753221502921416,
+          "unit": "m2/s",
+          "value": 0.0
+        }
+      },
+      "process_s": 0.8156579850474373,
+      "returncode": 0,
+      "score_sha256": "f22524a516f33bee459aefc6b1d6cd18b1ff36834c947c37cf0e6d04f13beef2",
+      "start_unix": 1798647745.399878,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "device_id": null,
+          "device_type": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driver_info": "CUDA driver API 13000",
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "vendor_id": 4318
+        },
+        "bed_upload_bytes": 131072,
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "bed_upload": 41216.00091457367,
+          "download": 9852383.941411972,
+          "upload": 19173344.008624554
+        },
+        "download_bytes": 65536000,
+        "host_ns": {
+          "bed_upload_and_submit": 33259,
+          "download_submit": 2839470,
+          "encode_and_submit": 3281477,
+          "readback_decode": 265046743,
+          "setup_wait": 27667,
+          "setup_wall": 275333301,
+          "step_wall": 353015204,
+          "upload_pack_and_stage": 9525654,
+          "wait_for_mapped_result": 72252345
+        },
+        "kernel_ns": 18207136.22495532,
+        "launch_count": 500,
+        "non_kernel_wall_ns": 334808067.7750447,
+        "output_download_bytes": 65536000,
+        "precision": "f64",
+        "timed_launch_count": 500,
+        "timestamp_download_bytes": 0,
+        "timestamp_period_ns": null,
+        "timing_source": "CUDA event elapsed time on the transport stream",
+        "upload_bytes": 69795072
+      },
+      "steps": 500,
+      "wall_s": 0.718316986,
+      "write_s": 0.010928727
+    },
+    {
+      "dry_mask_disagreements": 0,
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "d4f9005185180f6f0ce75d8e214fc02e3ce9516284c46cc835d0296185a82080",
+      "input_sha256": "a47d68e86ae4b42a783ba795b0dff584589c26e325d6815830d56e875796ff2e",
+      "key": "l02-planar",
+      "mode": "f64",
+      "passed": true,
+      "peak": {
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 9.997333333333393e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 9.900582857899904e-06,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 9.900582857899904e-06,
+          "unit": "m2/s",
+          "value": 0.0
+        }
+      },
+      "process_s": 43.09271831496153,
+      "returncode": 0,
+      "schedule_sha256": "4843366dd1bb3b7f17ee9362359cfa08f1682f4f92b9425adc68293878184bda",
+      "score_sha256": "baeecc9661e241627e7fe2c2d13b95722fdcdb4631f0db68899d541341e2f8f8",
+      "start_unix": 1798647764.9625049,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "device_id": null,
+          "device_type": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driver_info": "CUDA driver API 13000",
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "vendor_id": 4318
+        },
+        "bed_upload_bytes": 1280000,
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "bed_upload": 207775.9951353073,
+          "download": 1438705472.1862078,
+          "upload": 1634524830.60956
+        },
+        "download_bytes": 9690880000,
+        "host_ns": {
+          "bed_upload_and_submit": 147400,
+          "download_submit": 43362007,
+          "encode_and_submit": 59680300,
+          "readback_decode": 32820367163,
+          "setup_wait": 193406,
+          "setup_wall": 2222294529,
+          "step_wall": 38279794102,
+          "upload_pack_and_stage": 427335247,
+          "wait_for_mapped_result": 4927832473
+        },
+        "kernel_ns": 1457335938.5579824,
+        "launch_count": 7571,
+        "non_kernel_wall_ns": 36822458163.44202,
+        "output_download_bytes": 9690880000,
+        "precision": "f64",
+        "timed_launch_count": 7571,
+        "timestamp_download_bytes": 0,
+        "timestamp_period_ns": null,
+        "timing_source": "CUDA event elapsed time on the transport stream",
+        "upload_bytes": 9886462144
+      },
+      "steps": 7571,
+      "wall_s": 42.991902846,
+      "write_s": 0.020401845
+    },
+    {
+      "dry_mask_disagreements": 12300,
+      "effective_threads": null,
+      "failed": [
+        "h_mean",
+        "h_maximum",
+        "qx_mean",
+        "qx_maximum",
+        "qy_mean",
+        "qy_maximum",
+        "dry_mask_disagreement_depth"
+      ],
+      "fields_sha256": "d1943a0ca178ca6c585f741346ab43bc37a5212c933c5bb1d8e219a407c5908a",
+      "input_sha256": "a47d68e86ae4b42a783ba795b0dff584589c26e325d6815830d56e875796ff2e",
+      "key": "l02-planar",
+      "mode": "f64",
+      "passed": false,
+      "peak": {
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 37,
+            "y": 145
+          },
+          "frame": 75,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0003468673302529546
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 76,
+            "y": 142
+          },
+          "frame": 43,
+          "threshold": 9.997333333333393e-06,
+          "unit": "m",
+          "value": 0.005896347496940471
+        },
+        "h_mean": {
+          "frame": 69,
+          "threshold": 9.997333333333393e-07,
+          "unit": "m",
+          "value": 8.529815578067012e-05
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 76,
+            "y": 142
+          },
+          "frame": 43,
+          "threshold": 9.900582857899904e-06,
+          "unit": "m2/s",
+          "value": 0.006457726134490943
+        },
+        "qx_mean": {
+          "frame": 79,
+          "threshold": 9.900582857899906e-07,
+          "unit": "m2/s",
+          "value": 7.026224744199768e-05
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 147,
+            "y": 132
+          },
+          "frame": 51,
+          "threshold": 9.900582857899904e-06,
+          "unit": "m2/s",
+          "value": 0.00518776771735455
+        },
+        "qy_mean": {
+          "frame": 51,
+          "threshold": 9.900582857899906e-07,
+          "unit": "m2/s",
+          "value": 6.0221136072983025e-05
+        }
+      },
+      "process_s": 47.24769609188661,
+      "returncode": 0,
+      "schedule_sha256": "4843366dd1bb3b7f17ee9362359cfa08f1682f4f92b9425adc68293878184bda",
+      "score_sha256": "507ed4d9bd9a090d7d1b21665da01ddc568946d537932e2114938f41ffc4bee8",
+      "start_unix": 1798647808.368321,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "device_id": null,
+          "device_type": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driver_info": "CUDA driver API 13000",
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "vendor_id": 4318
+        },
+        "bed_upload_bytes": 1280000,
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": true,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "bed_upload": 204799.99482631683,
+          "download": 1464233791.8132544,
+          "upload": 1640220990.2852774
+        },
+        "download_bytes": 9690880000,
+        "host_ns": {
+          "bed_upload_and_submit": 125826,
+          "download_submit": 44258677,
+          "encode_and_submit": 60760857,
+          "readback_decode": 38886524781,
+          "setup_wait": 189718,
+          "setup_wall": 244603737,
+          "step_wall": 44314988647,
+          "upload_pack_and_stage": 432250086,
+          "wait_for_mapped_result": 4889870846
+        },
+        "kernel_ns": 1389551772.147417,
+        "launch_count": 7571,
+        "non_kernel_wall_ns": 42925436874.852585,
+        "output_download_bytes": 9690880000,
+        "precision": "f64",
+        "timed_launch_count": 7571,
+        "timestamp_download_bytes": 0,
+        "timestamp_period_ns": null,
+        "timing_source": "CUDA event elapsed time on the transport stream",
+        "upload_bytes": 9886462144
+      },
+      "steps": 7571,
+      "wall_s": 47.092604653,
+      "write_s": 0.020103979
+    },
+    {
+      "dry_mask_disagreements": 0,
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "cd9a1e52c64e3f4cb0e51656bcdd26e3f4445ccfeba34d1bccac201e7fb312d4",
+      "input_sha256": "8829f37d3865c11c6102122dc256b0a224fc3cedacb01ab7bbd61d0c43297600",
+      "key": "l02-radial",
+      "mode": "f64",
+      "passed": true,
+      "peak": {
+        "h_maximum": {
+          "cell": {
+            "x": 110,
+            "y": 92
+          },
+          "frame": 6,
+          "threshold": 1.2495833333333394e-05,
+          "unit": "m",
+          "value": 4.70375127736844e-11
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 109,
+            "y": 91
+          },
+          "frame": 6,
+          "threshold": 1.3835101184942378e-05,
+          "unit": "m2/s",
+          "value": 3.2752356382559356e-11
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 109,
+            "y": 91
+          },
+          "frame": 6,
+          "threshold": 1.3835101184942378e-05,
+          "unit": "m2/s",
+          "value": 3.2453824783812424e-11
+        }
+      },
+      "process_s": 16.24439974001143,
+      "returncode": 0,
+      "schedule_sha256": "3f2339504bf63546ececed9087aced0dd330395a79c53ad5bf93cedebd01a888",
+      "score_sha256": "c04ebb60f7cdca227603c7f1907e29c616a2275c859f3cdde63f5e4ee4a3409c",
+      "start_unix": 1798647861.527692,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "device_id": null,
+          "device_type": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driver_info": "CUDA driver API 13000",
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "vendor_id": 4318
+        },
+        "bed_upload_bytes": 1280000,
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": true,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "bed_upload": 204383.9991092682,
+          "download": 506909697.13032246,
+          "upload": 703017247.0659018
+        },
+        "download_bytes": 3248640000,
+        "host_ns": {
+          "bed_upload_and_submit": 121843,
+          "download_submit": 14686120,
+          "encode_and_submit": 20335922,
+          "readback_decode": 13007231931,
+          "setup_wait": 187664,
+          "setup_wall": 327112230,
+          "step_wall": 14853635777,
+          "upload_pack_and_stage": 143445371,
+          "wait_for_mapped_result": 1667510998
+        },
+        "kernel_ns": 331461823.8285184,
+        "launch_count": 2538,
+        "non_kernel_wall_ns": 14522173953.171482,
+        "output_download_bytes": 3248640000,
+        "precision": "f64",
+        "timed_launch_count": 2538,
+        "timestamp_download_bytes": 0,
+        "timestamp_period_ns": null,
+        "timing_source": "CUDA event elapsed time on the transport stream",
+        "upload_bytes": 3315055232
+      },
+      "steps": 2538,
+      "wall_s": 16.104171604,
+      "write_s": 0.019940828
+    },
+    {
+      "dry_mask_disagreements": 0,
+      "effective_threads": null,
+      "failed": [],
+      "fields_sha256": "1faf09f77063361a5d6785686f298dfc84b5e163caa6d2e7fa1001f63f7c9f33",
+      "input_sha256": "8829f37d3865c11c6102122dc256b0a224fc3cedacb01ab7bbd61d0c43297600",
+      "key": "l02-radial",
+      "mode": "f64",
+      "passed": true,
+      "peak": {
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.2495833333333394e-05,
+          "unit": "m",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.3835101184942378e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.3835101184942378e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        }
+      },
+      "process_s": 16.245055548031814,
+      "returncode": 0,
+      "schedule_sha256": "3f2339504bf63546ececed9087aced0dd330395a79c53ad5bf93cedebd01a888",
+      "score_sha256": "5add0391b1c7694f76fd435c37241f3b4cd703aea089d625a7e5e4eb12b5e68c",
+      "start_unix": 1798647878.2282324,
+      "stats": {
+        "adapter": {
+          "backend": "CUDA",
+          "compute_capability": "8.9",
+          "device_id": null,
+          "device_type": "DiscreteGpu",
+          "driver": "NVIDIA",
+          "driver_info": "CUDA driver API 13000",
+          "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+          "ordinal": 0,
+          "vendor_id": 4318
+        },
+        "bed_upload_bytes": 1280000,
+        "compiler": {
+          "architecture": "compute_89",
+          "fmad": false,
+          "ftz": false,
+          "name": "NVRTC",
+          "prec_div": true,
+          "prec_sqrt": true,
+          "version": "12.8"
+        },
+        "device_ns": {
+          "bed_upload": 204512.00008392334,
+          "download": 508289921.4029312,
+          "upload": 704736479.5953035
+        },
+        "download_bytes": 3248640000,
+        "host_ns": {
+          "bed_upload_and_submit": 121747,
+          "download_submit": 14690635,
+          "encode_and_submit": 20414648,
+          "readback_decode": 13026969218,
+          "setup_wait": 189146,
+          "setup_wall": 300427123,
+          "step_wall": 14894863291,
+          "upload_pack_and_stage": 144397091,
+          "wait_for_mapped_result": 1687998051
+        },
+        "kernel_ns": 349080508.36622715,
+        "launch_count": 2538,
+        "non_kernel_wall_ns": 14545782782.633774,
+        "output_download_bytes": 3248640000,
+        "precision": "f64",
+        "timed_launch_count": 2538,
+        "timestamp_download_bytes": 0,
+        "timestamp_period_ns": null,
+        "timing_source": "CUDA event elapsed time on the transport stream",
+        "upload_bytes": 3315055232
+      },
+      "steps": 2538,
+      "wall_s": 16.118792706,
+      "write_s": 0.019914795
+    }
+  ],
+  "source_sha256": {
+    "Cargo.lock": "d6e1c02bf54a55b25cc578c37a832adfbd738f4b879cec14f61672e19301b2c4",
+    "Cargo.toml": "956e786ca0413f230cba7718691a7b563ee2bb7bb696c37f14901c887616b6bc",
+    "diagnose.py": "5f68197135c49a7af4fd53cb020b852281a5bd575db65ee24307bc4ba33610e0",
+    "evaluate.py": "64ef938c2325b40c88fc0ce97bb43abc313f0de84be94fb523556f810b29ca5e",
+    "src/gpu.rs": "2cb8ed2594cab3fb185aad10246fb28c7b96c9e46376b644cd3509cb5b8f1005",
+    "src/kernel.cu": "b8fcdbcb4beeb867ef8880d5d7e23e2b36f137ba9621a6b6c0b9855ddc1c8b69",
+    "src/main.rs": "cd2f65313c7829e1eb2ed8722ea71a84bbdb6b37713c093d8f65a76764c524cc",
+    "src/solver2d/active.rs": "3366c5522defaf2c1550b7154a6ecdf05bc55c241fe204a3f5ba026038ae1d42",
+    "src/solver2d/boundary/mod.rs": "eccc8e9d4553aa92842513ddaa05f361c4f1a3698189d58654a7fae32564dd31",
+    "src/solver2d/boundary/trace.rs": "1fa8b86f646dfae6725d8f68fb4b9284f3fca020fa8a09ea16f420c6d99f53e6",
+    "src/solver2d/flux.rs": "3cc12e227d133bbe2bfbcbcf30550873110a00c294bfb7ca457f6fd581682bbf",
+    "src/solver2d/friction.rs": "a3b38129740748e997a0eef6a95ea593e1560bd4452323bdcd9bccddd9963eff",
+    "src/solver2d/mod.rs": "5b44853f83c6b077dd09e31f14fe5fc09cb20f63dad7a58d17ece92589250bb3",
+    "src/solver2d/reconstruction.rs": "d4a0a0e692a1c02fefade1c9261df432249d45bc7b3476eaea3173c206db1326",
+    "src/solver2d/repeat.rs": "1e23ee6c62422e95786aa5dbe05e0173ec6c3629ccd1b4f9b37407fcd0e7bf64",
+    "src/solver2d/restart.rs": "c8052ed9acd0e6e94e8014852ffea53b6fdfdea03802c286ed98ec8f47a457fd",
+    "src/solver2d/source.rs": "5d64beeb5ff348aec63765f1a96967fd5b8a10928a3bec2d8972105157575446",
+    "src/solver2d/state.rs": "3d599b4d2a010f618a013dea97eab3db655518b47789c51422e6801152fe8816",
+    "src/solver2d/step.rs": "3de34ec9837983900bfeeb4dbfe584c22ed81b1f411fca009de98c5e2eac4a21",
+    "src/solver2d/sweep.rs": "8a2ebdf6b973c49d26a7c6097cd32ed89a0e2feaeb43e1ce3ea5e7865d0baa80",
+    "src/solver2d/tests.rs": "d53b412fee01b2971b36996753a27ea69bb1099977cbe6362117199c60fcf59c",
+    "src/solver2d/tests/active.rs": "66af88b0bc1a9db4f92bccd804b0d1294a8e5c68e95911eac86b980b9d034763",
+    "src/solver2d/tests/boundary.rs": "f0b171d2c921f37727ea0d83da014f2c4a74662b8a3ba85303f385a4bcc34cb1",
+    "src/solver2d/tests/friction.rs": "f2440998c8e8c3818f3a228e37190221dabcc68a41536be1e713d1049e9cc21b",
+    "src/solver2d/tests/repeat.rs": "6bf55c9c39ab31e650aa28924e89ab0089f0d96522bf0bff2dcd0e791fcbf560",
+    "src/solver2d/trial.rs": "3b0ef6b2c6e1142422083e2b170ac756ce8bf12335b0f836e8437c2a3b20a1aa",
+    "src/solver2d/workers.rs": "13f301acf8e9d8c1c0788754edab353cb69321653de45780e25ba7cdf2bdb938",
+    "verify_toolchain.py": "ae53af58d368c62aa526d950d95995d894642175a1362587bd3aec9d64a9c458"
+  }
+}

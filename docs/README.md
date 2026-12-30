@@ -59,7 +59,7 @@ precedence over phase plans. The conventions govern the rules summarised in the 
 - [0004. Project label](architecture/adr/0004-etiquette-du-projet.md)
 - [CI budgets](architecture/adr/budgets-ci.md)
 - [Reyran vertical slice](architecture/adr/fil-vertical.md) and [first display](../validation/reports/gates/r0/affichage/README.md)
-- [GPU computing](architecture/adr/calcul-gpu.md), research
+- [GPU research](architecture/adr/calcul-gpu.md) and [D1 device selection](architecture/adr/device-transport.md)
 - [React interface](architecture/adr/cadre-interface.md), adopted
 - [GazFlow reuse inventory](architecture/reuse.md)
 - [Raster reader](architecture/adr/lecture-rasters.md), proposed

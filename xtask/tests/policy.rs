@@ -173,6 +173,92 @@ other = { package = "numerics", path = "../../vendor/numerics" }
 }
 
 #[test]
+fn rejects_aliased_gpu_backends_without_native_links() {
+    let fixture = Fixture::new(
+        "",
+        r#"
+[features]
+experimental = ["dep:bridge"]
+
+[dependencies]
+bridge = { path = "../../vendor/bridge", optional = true }
+
+[dev-dependencies]
+device = { package = "hydroflow-gpu", path = "../hydroflow-gpu" }
+
+[target.'cfg(windows)'.build-dependencies]
+bindings = { package = "ash", path = "../../vendor/ash" }
+"#,
+    );
+    fixture.package(
+        "vendor/bridge",
+        "bridge",
+        "license = \"MIT\"",
+        r#"
+[dependencies]
+graphics = { package = "wgpu", path = "../wgpu" }
+core = { package = "wgpu-core", path = "../wgpu-core" }
+cuda = { package = "cudarc", path = "../cudarc" }
+compute = { package = "cubecl_cuda", path = "../cubecl_cuda" }
+loader = { package = "vulkan-loader", path = "../vulkan-loader" }
+"#,
+    );
+    for name in [
+        "wgpu",
+        "wgpu-core",
+        "cudarc",
+        "cubecl_cuda",
+        "vulkan-loader",
+        "ash",
+    ] {
+        fixture.package(&format!("vendor/{name}"), name, "license = \"MIT\"", "");
+    }
+    fixture.package(
+        "crates/hydroflow-gpu",
+        "hydroflow-gpu",
+        "publish = false",
+        "",
+    );
+    fixture.lock();
+    fixture.reject(&[
+        "forbidden engine dependency (GPU backend or support library): hydroflow-engine -> bridge -> wgpu\n",
+        "forbidden engine dependency (GPU backend or support library): hydroflow-engine -> bridge -> wgpu-core",
+        "forbidden engine dependency (GPU backend or support library): hydroflow-engine -> bridge -> cudarc",
+        "forbidden engine dependency (GPU backend or support library): hydroflow-engine -> bridge -> cubecl_cuda",
+        "forbidden engine dependency (GPU backend or support library): hydroflow-engine -> bridge -> vulkan-loader",
+        "forbidden engine dependency (GPU backend or support library): hydroflow-engine -> ash",
+        "forbidden engine dependency (GPU backend or support library): hydroflow-engine -> hydroflow-gpu",
+    ]);
+}
+
+#[test]
+fn accepts_a_gpu_backend_outside_the_engine_dependency_graph() {
+    let fixture = Fixture::new("", "");
+    fixture.write(
+        "Cargo.toml",
+        r#"
+[workspace]
+resolver = "3"
+members = ["crates/hydroflow-model", "crates/hydroflow-engine", "crates/hydroflow-gpu"]
+"#,
+    );
+    fixture.package(
+        "crates/hydroflow-gpu",
+        "hydroflow-gpu",
+        "publish = false",
+        r#"
+[dependencies]
+hydroflow-engine = { path = "../hydroflow-engine" }
+wgpu = { path = "../../vendor/wgpu" }
+"#,
+    );
+    fixture.package("vendor/wgpu", "wgpu", "license = \"MIT\"", "");
+    fixture.lock();
+    let output = fixture.check();
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
 fn checks_actual_model_package_and_source_against_allowlist() {
     let fixture = Fixture::new(
         r#"
