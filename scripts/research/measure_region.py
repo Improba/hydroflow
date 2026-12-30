@@ -55,7 +55,8 @@ def failures(signal):
         failed.append(["spurious_reflection", "peak"])
     if signal["passed"] != (not failed):
         raise ValueError("Inconsistent signal decision")
-    return failed
+    # The pinned JSON sorts object keys. Preserve every failure independent of key order.
+    return sorted(failed)
 
 
 def compare_uniform(root, result, baseline):
