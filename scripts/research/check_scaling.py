@@ -277,6 +277,9 @@ def case_summary(name, case, report, timeout):
         "nominal_cell_updates": plain["nominal_cell_updates"],
         "frames": plain["frames"], "field_chunks": plain["field_chunks"], "field_bytes": plain["field_bytes"],
         "d2_reference": pin,
+        "requests": {count: {"sha256": r["sha256"],
+                             "resolved_sha256": r["estimate"]["resolved_study_sha256"]}
+                     for count, r in case["requests"].items()},
         "plain": {"run_id": plain["run_id"], "workers": delivered, "cli_wall_s": plain["cli_wall_s"],
                   "site_target_s": target, "within_site_target": plain.get("cli_wall_within_site_target")},
         "instrumented": instrumented,

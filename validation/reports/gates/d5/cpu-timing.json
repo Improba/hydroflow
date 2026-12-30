@@ -1,0 +1,1473 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "binaries_sha256": {
+    "measured": {
+      "hydroflow": "d6d07c51fafd79dc8ea25022aba1dec667f444851930be96ada8f3d39b4544fb",
+      "hydroflow-runner": "de07ec668f8e84b580fff3ff9e80514026c5c85aa36baa4a84ba213713711c20"
+    },
+    "plain": {
+      "hydroflow": "447b606928eee56ba53a12c39ffc1bb8a092d13571c78799a20162d2297314e2",
+      "hydroflow-runner": "2b5ce582c00fbd82dd8c8daa957e80fdf078cf5121600fa3714db860049dc1ac"
+    }
+  },
+  "build_profile": "release",
+  "case_order": [
+    "bridge",
+    "reduced-inflow",
+    "gorge",
+    "rougher"
+  ],
+  "cases": {
+    "bridge": {
+      "cells": 1440,
+      "d2_reference": {
+        "label": "original",
+        "path": "validation/reports/gates/d2/examples/bridge-replay.json",
+        "sha256": "20f5233d17e57f374c177cf7b6a463cca08aa8d62b4bcfed00c8b0f3fe9cb370"
+      },
+      "dimensions": {
+        "columns": 60,
+        "rows": 24
+      },
+      "field_bytes": 1752577,
+      "field_chunks": 183,
+      "frames": 61,
+      "instrumented": {
+        "1": {
+          "metrics": {
+            "archive_inside_observer_ns": {
+              "median": 57407661.5,
+              "samples": [
+                58991288,
+                55824035
+              ]
+            },
+            "archive_ns": {
+              "median": 479493691.5,
+              "samples": [
+                480168911,
+                478818472
+              ]
+            },
+            "archive_share_of_cli_wall": {
+              "median": 0.7500053733338005,
+              "samples": [
+                0.7481086061782247,
+                0.7519021404893762
+              ]
+            },
+            "archive_share_of_worker_wall": {
+              "median": 0.7706166273627324,
+              "samples": [
+                0.7694320310257389,
+                0.7718012236997259
+              ]
+            },
+            "cli_and_worker_completion_ns": {
+              "median": 639601484.5,
+              "samples": [
+                642047039,
+                637155930
+              ]
+            },
+            "cli_wall_ns": {
+              "median": 639326707.5,
+              "samples": [
+                641843854,
+                636809561
+              ]
+            },
+            "cli_wall_ratio_to_plain": {
+              "median": 0.9905363151264364,
+              "samples": [
+                0.9944362382635336,
+                0.9866363919893392
+              ]
+            },
+            "cli_wall_s": {
+              "median": 0.6393267075,
+              "samples": [
+                0.641843854,
+                0.636809561
+              ]
+            },
+            "final_diagnostics_ns": {
+              "median": 67416.0,
+              "samples": [
+                70128,
+                64704
+              ]
+            },
+            "hydraulic_preparation_ns": {
+              "median": 22646.5,
+              "samples": [
+                25616,
+                19677
+              ]
+            },
+            "nominal_cell_updates_per_s": {
+              "median": 8871233.37531146,
+              "samples": [
+                8783333.775078177,
+                8959132.975544743
+              ]
+            },
+            "nominal_cell_updates_per_s_per_worker": {
+              "median": 8871233.37531146,
+              "samples": [
+                8783333.775078177,
+                8959132.975544743
+              ]
+            },
+            "observer_ns": {
+              "median": 15913969.5,
+              "samples": [
+                16092843,
+                15735096
+              ]
+            },
+            "other_worker_ns": {
+              "median": 630577.5,
+              "samples": [
+                338474,
+                922681
+              ]
+            },
+            "setup_ns": {
+              "median": 118560.0,
+              "samples": [
+                135024,
+                102096
+              ]
+            },
+            "solver_ns": {
+              "median": 125974559.5,
+              "samples": [
+                127222764,
+                124726355
+              ]
+            },
+            "teardown_ns": {
+              "median": 2193.0,
+              "samples": [
+                2546,
+                1840
+              ]
+            },
+            "worker_ns": {
+              "median": 622223613.5,
+              "samples": [
+                624056306,
+                620390921
+              ]
+            },
+            "worker_peak_rss_bytes": {
+              "median": 5376000.0,
+              "samples": [
+                5488640,
+                5263360
+              ]
+            },
+            "worker_peak_rss_bytes_per_cell": {
+              "median": 3733.3333333333335,
+              "samples": [
+                3811.5555555555557,
+                3655.1111111111113
+              ]
+            }
+          },
+          "run_ids": [
+            "run-18f60f7f95268474-42-0",
+            "run-18f60f800c20a93a-77-0"
+          ],
+          "sample_labels": [
+            "1",
+            "4"
+          ]
+        },
+        "22": {
+          "metrics": {
+            "archive_inside_observer_ns": {
+              "median": 80684409.5,
+              "samples": [
+                80315345,
+                81053474
+              ]
+            },
+            "archive_ns": {
+              "median": 510256114.0,
+              "samples": [
+                509508437,
+                511003791
+              ]
+            },
+            "archive_share_of_cli_wall": {
+              "median": 0.7649464130513297,
+              "samples": [
+                0.7615318802344968,
+                0.7683609458681625
+              ]
+            },
+            "archive_share_of_worker_wall": {
+              "median": 0.7861541852350861,
+              "samples": [
+                0.782899094797707,
+                0.7894092756724651
+              ]
+            },
+            "cli_and_worker_completion_ns": {
+              "median": 667340111.5,
+              "samples": [
+                669415742,
+                665264481
+              ]
+            },
+            "cli_wall_ns": {
+              "median": 667057110.0,
+              "samples": [
+                669057265,
+                665056955
+              ]
+            },
+            "cli_wall_s": {
+              "median": 0.66705711,
+              "samples": [
+                0.669057265,
+                0.665056955
+              ]
+            },
+            "final_diagnostics_ns": {
+              "median": 95407.5,
+              "samples": [
+                100701,
+                90114
+              ]
+            },
+            "hydraulic_preparation_ns": {
+              "median": 29957.0,
+              "samples": [
+                38160,
+                21754
+              ]
+            },
+            "nominal_cell_updates_per_s": {
+              "median": 10786599.198652618,
+              "samples": [
+                10584931.615160024,
+                10988266.782145211
+              ]
+            },
+            "nominal_cell_updates_per_s_per_worker": {
+              "median": 490299.963575119,
+              "samples": [
+                481133.25523454655,
+                499466.6719156914
+              ]
+            },
+            "observer_ns": {
+              "median": 31994502.5,
+              "samples": [
+                32283362,
+                31705643
+              ]
+            },
+            "other_worker_ns": {
+              "median": 671449.5,
+              "samples": [
+                374075,
+                968824
+              ]
+            },
+            "setup_ns": {
+              "median": 2337220.5,
+              "samples": [
+                2868969,
+                1805472
+              ]
+            },
+            "solver_ns": {
+              "median": 103631433.0,
+              "samples": [
+                105568939,
+                101693927
+              ]
+            },
+            "teardown_ns": {
+              "median": 44591.0,
+              "samples": [
+                54427,
+                34755
+              ]
+            },
+            "worker_ns": {
+              "median": 649060675.0,
+              "samples": [
+                650797070,
+                647324280
+              ]
+            },
+            "worker_peak_rss_bytes": {
+              "median": 7616512.0,
+              "samples": [
+                7520256,
+                7712768
+              ]
+            },
+            "worker_peak_rss_bytes_per_cell": {
+              "median": 5289.2444444444445,
+              "samples": [
+                5222.4,
+                5356.0888888888885
+              ]
+            }
+          },
+          "run_ids": [
+            "run-18f60f7fbbd4274e-45-0",
+            "run-18f60f7fe414f8e2-5e-0"
+          ],
+          "sample_labels": [
+            "2",
+            "3"
+          ]
+        }
+      },
+      "nominal_cell_updates": 1117440,
+      "plain": {
+        "cli_wall_s": 0.6454349,
+        "run_id": "run-18f60f69ec57412b-a-0",
+        "site_target_s": null,
+        "within_site_target": null,
+        "workers": 1
+      },
+      "requests": {
+        "1": {
+          "resolved_sha256": "eaf2382b8b4a2e79500d159fdee181f1f5ef6fda1c63a053d154710d59ccdc40",
+          "sha256": "d3d4120ae8f4cddbdf98b69f275de6455e67b74b2d1cea9c6fb134de3a53de91"
+        },
+        "22": {
+          "resolved_sha256": "6eceb932e761e15ea36d8a7b973536398ba34433f9f5675f846d6e2d4c61b225",
+          "sha256": "2243baf5cf8cca86248f50e4c250a93edb08e89fad84fd55448f55b107b0d4e9"
+        }
+      },
+      "simulated_duration_s": 360,
+      "speedup_one_to_22": {
+        "cli": {
+          "median": 0.9584260453753715,
+          "samples": [
+            0.9593257372371556,
+            0.9575263535135874
+          ]
+        },
+        "solver": {
+          "median": 1.2158016181343938,
+          "samples": [
+            1.2051154932986492,
+            1.2264877429701382
+          ]
+        }
+      },
+      "steps": 776
+    },
+    "gorge": {
+      "cells": 240000,
+      "d2_reference": {
+        "label": "original",
+        "path": "validation/reports/gates/d2/examples/gorge-replay.json",
+        "sha256": "000ab47a4af3dc20899b6077854ec2b609bd416d8863866b97d76fe6ccdf13c8"
+      },
+      "dimensions": {
+        "columns": 400,
+        "rows": 600
+      },
+      "field_bytes": 32426960,
+      "field_chunks": 93,
+      "frames": 31,
+      "instrumented": {
+        "1": {
+          "metrics": {
+            "archive_inside_observer_ns": {
+              "median": 2845991557.5,
+              "samples": [
+                2847099733,
+                2844883382
+              ]
+            },
+            "archive_ns": {
+              "median": 3137404532.0,
+              "samples": [
+                3143520109,
+                3131288955
+              ]
+            },
+            "archive_share_of_cli_wall": {
+              "median": 0.00734812662911106,
+              "samples": [
+                0.007255096676666751,
+                0.007441156581555368
+              ]
+            },
+            "archive_share_of_worker_wall": {
+              "median": 0.007353890614811634,
+              "samples": [
+                0.007260810242023639,
+                0.007446970987599628
+              ]
+            },
+            "cli_and_worker_completion_ns": {
+              "median": 427045885738.5,
+              "samples": [
+                433284771550,
+                420806999927
+              ]
+            },
+            "cli_wall_ns": {
+              "median": 427045570537.0,
+              "samples": [
+                433284386011,
+                420806755063
+              ]
+            },
+            "cli_wall_s": {
+              "median": 427.045570537,
+              "samples": [
+                433.284386011,
+                420.806755063
+              ]
+            },
+            "final_diagnostics_ns": {
+              "median": 5055879.0,
+              "samples": [
+                5259827,
+                4851931
+              ]
+            },
+            "hydraulic_preparation_ns": {
+              "median": 6868760.0,
+              "samples": [
+                7567179,
+                6170341
+              ]
+            },
+            "nominal_cell_updates_per_s": {
+              "median": 19268819.744501054,
+              "samples": [
+                18986101.08617167,
+                19551538.402830433
+              ]
+            },
+            "nominal_cell_updates_per_s_per_worker": {
+              "median": 19268819.744501054,
+              "samples": [
+                18986101.08617167,
+                19551538.402830433
+              ]
+            },
+            "observer_ns": {
+              "median": 44994041315.0,
+              "samples": [
+                45662268526,
+                44325814104
+              ]
+            },
+            "other_worker_ns": {
+              "median": 32621270.5,
+              "samples": [
+                32101628,
+                33140913
+              ]
+            },
+            "setup_ns": {
+              "median": 22264869.0,
+              "samples": [
+                26489152,
+                18040586
+              ]
+            },
+            "solver_ns": {
+              "median": 378512551432.5,
+              "samples": [
+                384066215960,
+                372958886905
+              ]
+            },
+            "teardown_ns": {
+              "median": 8109.5,
+              "samples": [
+                10131,
+                6088
+              ]
+            },
+            "worker_ns": {
+              "median": 426710816167.5,
+              "samples": [
+                432943432512,
+                420478199823
+              ]
+            },
+            "worker_peak_rss_bytes": {
+              "median": 97081344.0,
+              "samples": [
+                97079296,
+                97083392
+              ]
+            },
+            "worker_peak_rss_bytes_per_cell": {
+              "median": 404.5056,
+              "samples": [
+                404.4970666666667,
+                404.51413333333335
+              ]
+            }
+          },
+          "run_ids": [
+            "run-18f60f80d9d903ad-b2-0",
+            "run-18f60ffae969bba8-e7-0"
+          ],
+          "sample_labels": [
+            "1",
+            "4"
+          ]
+        },
+        "22": {
+          "metrics": {
+            "archive_inside_observer_ns": {
+              "median": 3746159645.0,
+              "samples": [
+                3599999525,
+                3892319765
+              ]
+            },
+            "archive_ns": {
+              "median": 4073431766.0,
+              "samples": [
+                3931891593,
+                4214971939
+              ]
+            },
+            "archive_share_of_cli_wall": {
+              "median": 0.08997286340856178,
+              "samples": [
+                0.09003510318956999,
+                0.08991062362755357
+              ]
+            },
+            "archive_share_of_worker_wall": {
+              "median": 0.0906740815248407,
+              "samples": [
+                0.09075097310911776,
+                0.09059718994056365
+              ]
+            },
+            "cli_and_worker_completion_ns": {
+              "median": 45275582631.5,
+              "samples": [
+                43671197821,
+                46879967442
+              ]
+            },
+            "cli_wall_ns": {
+              "median": 45275113774.0,
+              "samples": [
+                43670651265,
+                46879576283
+              ]
+            },
+            "cli_wall_ratio_to_plain": {
+              "median": 1.0104405463580401,
+              "samples": [
+                0.974632486718531,
+                1.0462486059975493
+              ]
+            },
+            "cli_wall_s": {
+              "median": 45.275113774,
+              "samples": [
+                43.670651265,
+                46.879576283
+              ]
+            },
+            "final_diagnostics_ns": {
+              "median": 6253630.5,
+              "samples": [
+                6362536,
+                6144725
+              ]
+            },
+            "hydraulic_preparation_ns": {
+              "median": 5481512.0,
+              "samples": [
+                5636408,
+                5326616
+              ]
+            },
+            "nominal_cell_updates_per_s": {
+              "median": 229574739.55101645,
+              "samples": [
+                237919423.582945,
+                221230055.5190879
+              ]
+            },
+            "nominal_cell_updates_per_s_per_worker": {
+              "median": 10435215.434137112,
+              "samples": [
+                10814519.253770227,
+                10055911.614503996
+              ]
+            },
+            "observer_ns": {
+              "median": 8986852129.0,
+              "samples": [
+                8684360249,
+                9289344009
+              ]
+            },
+            "other_worker_ns": {
+              "median": 31682889.0,
+              "samples": [
+                32613203,
+                30752575
+              ]
+            },
+            "setup_ns": {
+              "median": 16734757.0,
+              "samples": [
+                16548219,
+                16921295
+              ]
+            },
+            "solver_ns": {
+              "median": 31804748692.0,
+              "samples": [
+                30648695639,
+                32960801745
+              ]
+            },
+            "teardown_ns": {
+              "median": 52937.5,
+              "samples": [
+                56692,
+                49183
+              ]
+            },
+            "worker_ns": {
+              "median": 44925238313.0,
+              "samples": [
+                43326164539,
+                46524312087
+              ]
+            },
+            "worker_peak_rss_bytes": {
+              "median": 102486016.0,
+              "samples": [
+                102518784,
+                102453248
+              ]
+            },
+            "worker_peak_rss_bytes_per_cell": {
+              "median": 427.0250666666667,
+              "samples": [
+                427.1616,
+                426.8885333333333
+              ]
+            }
+          },
+          "run_ids": [
+            "run-18f60fe5c2c80b54-b5-0",
+            "run-18f60feff6faf662-ce-0"
+          ],
+          "sample_labels": [
+            "2",
+            "3"
+          ]
+        }
+      },
+      "nominal_cell_updates": 7291920000,
+      "plain": {
+        "cli_wall_s": 44.80730107,
+        "run_id": "run-18f60f6a43905d3f-10-0",
+        "site_target_s": 60,
+        "within_site_target": true,
+        "workers": 22
+      },
+      "requests": {
+        "1": {
+          "resolved_sha256": "336036ce57adbbb88dc6682e2e71aa65f42b91f14cdaba4f7ba5154c1a81e3a3",
+          "sha256": "302f50f3c84e4c86d3e32f352f1cedb06116ff01c6596fef217b888f7800bbf4"
+        },
+        "22": {
+          "resolved_sha256": "5b36df8753f5588ad54ea91c693919d7ffcec9cb31f1693b288e7566c95d0898",
+          "sha256": "69483a06153a9c031cb9bebe9861cfeef6bebb77b4b912590092263e52dda0c8"
+        }
+      },
+      "simulated_duration_s": 1800,
+      "speedup_one_to_22": {
+        "cli": {
+          "median": 9.44898613848926,
+          "samples": [
+            9.921637838230668,
+            8.976334438747854
+          ]
+        },
+        "solver": {
+          "median": 11.92323338539208,
+          "samples": [
+            12.531241801732063,
+            11.3152249690521
+          ]
+        }
+      },
+      "steps": 30383
+    },
+    "reduced-inflow": {
+      "cells": 1440,
+      "d2_reference": {
+        "label": "variant",
+        "path": "validation/reports/gates/d2/examples/bridge-replay.json",
+        "sha256": "20f5233d17e57f374c177cf7b6a463cca08aa8d62b4bcfed00c8b0f3fe9cb370"
+      },
+      "dimensions": {
+        "columns": 60,
+        "rows": 24
+      },
+      "field_bytes": 1582338,
+      "field_chunks": 183,
+      "frames": 61,
+      "instrumented": {
+        "1": {
+          "metrics": {
+            "archive_inside_observer_ns": {
+              "median": 58872066.0,
+              "samples": [
+                54247602,
+                63496530
+              ]
+            },
+            "archive_ns": {
+              "median": 482373753.0,
+              "samples": [
+                475084295,
+                489663211
+              ]
+            },
+            "archive_share_of_cli_wall": {
+              "median": 0.756983133170622,
+              "samples": [
+                0.7699702340023376,
+                0.7439960323389067
+              ]
+            },
+            "archive_share_of_worker_wall": {
+              "median": 0.7808397995020122,
+              "samples": [
+                0.7945342594596569,
+                0.7671453395443676
+              ]
+            },
+            "cli_and_worker_completion_ns": {
+              "median": 637791778.0,
+              "samples": [
+                617208536,
+                658375020
+              ]
+            },
+            "cli_wall_ns": {
+              "median": 637584715.0,
+              "samples": [
+                617016443,
+                658152987
+              ]
+            },
+            "cli_wall_ratio_to_plain": {
+              "median": 1.0275108640888129,
+              "samples": [
+                0.9943637035024213,
+                1.0606580246752046
+              ]
+            },
+            "cli_wall_s": {
+              "median": 0.637584715,
+              "samples": [
+                0.617016443,
+                0.658152987
+              ]
+            },
+            "final_diagnostics_ns": {
+              "median": 61723.0,
+              "samples": [
+                61951,
+                61495
+              ]
+            },
+            "hydraulic_preparation_ns": {
+              "median": 36341.5,
+              "samples": [
+                48128,
+                24555
+              ]
+            },
+            "nominal_cell_updates_per_s": {
+              "median": 8882480.651382336,
+              "samples": [
+                9723425.792672642,
+                8041535.510092031
+              ]
+            },
+            "nominal_cell_updates_per_s_per_worker": {
+              "median": 8882480.651382336,
+              "samples": [
+                9723425.792672642,
+                8041535.510092031
+              ]
+            },
+            "observer_ns": {
+              "median": 15514576.0,
+              "samples": [
+                13854093,
+                17175059
+              ]
+            },
+            "other_worker_ns": {
+              "median": 533308.0,
+              "samples": [
+                554520,
+                512096
+              ]
+            },
+            "setup_ns": {
+              "median": 179325.5,
+              "samples": [
+                225642,
+                133009
+              ]
+            },
+            "solver_ns": {
+              "median": 119415674.0,
+              "samples": [
+                108110045,
+                130721303
+              ]
+            },
+            "teardown_ns": {
+              "median": 1912.5,
+              "samples": [
+                1930,
+                1895
+              ]
+            },
+            "worker_ns": {
+              "median": 618116613.5,
+              "samples": [
+                597940604,
+                638292623
+              ]
+            },
+            "worker_peak_rss_bytes": {
+              "median": 5419008.0,
+              "samples": [
+                5570560,
+                5267456
+              ]
+            },
+            "worker_peak_rss_bytes_per_cell": {
+              "median": 3763.2,
+              "samples": [
+                3868.4444444444443,
+                3657.9555555555557
+              ]
+            }
+          },
+          "run_ids": [
+            "run-18f60f803299fc36-7a-0",
+            "run-18f60f80a6a02172-af-0"
+          ],
+          "sample_labels": [
+            "1",
+            "4"
+          ]
+        },
+        "22": {
+          "metrics": {
+            "archive_inside_observer_ns": {
+              "median": 75794709.0,
+              "samples": [
+                77006317,
+                74583101
+              ]
+            },
+            "archive_ns": {
+              "median": 512998584.5,
+              "samples": [
+                499418870,
+                526578299
+              ]
+            },
+            "archive_share_of_cli_wall": {
+              "median": 0.7843415875416944,
+              "samples": [
+                0.7772639644245064,
+                0.7914192106588824
+              ]
+            },
+            "archive_share_of_worker_wall": {
+              "median": 0.8099795774204842,
+              "samples": [
+                0.8036612347463571,
+                0.8162979200946113
+              ]
+            },
+            "cli_and_worker_completion_ns": {
+              "median": 654211700.0,
+              "samples": [
+                642815379,
+                665608021
+              ]
+            },
+            "cli_wall_ns": {
+              "median": 653946978.0,
+              "samples": [
+                642534445,
+                665359511
+              ]
+            },
+            "cli_wall_s": {
+              "median": 0.653946978,
+              "samples": [
+                0.642534445,
+                0.665359511
+              ]
+            },
+            "final_diagnostics_ns": {
+              "median": 102346.5,
+              "samples": [
+                111267,
+                93426
+              ]
+            },
+            "hydraulic_preparation_ns": {
+              "median": 27810.5,
+              "samples": [
+                19894,
+                35727
+              ]
+            },
+            "nominal_cell_updates_per_s": {
+              "median": 11622111.901239475,
+              "samples": [
+                11329215.75831834,
+                11915008.04416061
+              ]
+            },
+            "nominal_cell_updates_per_s_per_worker": {
+              "median": 528277.8136927034,
+              "samples": [
+                514964.35265083367,
+                541591.2747345732
+              ]
+            },
+            "observer_ns": {
+              "median": 27509926.5,
+              "samples": [
+                27445776,
+                27574077
+              ]
+            },
+            "other_worker_ns": {
+              "median": 326125.5,
+              "samples": [
+                320314,
+                331937
+              ]
+            },
+            "setup_ns": {
+              "median": 1747344.0,
+              "samples": [
+                1288857,
+                2205831
+              ]
+            },
+            "solver_ns": {
+              "median": 90505759.5,
+              "samples": [
+                92786652,
+                88224867
+              ]
+            },
+            "teardown_ns": {
+              "median": 37409.5,
+              "samples": [
+                37958,
+                36861
+              ]
+            },
+            "worker_ns": {
+              "median": 633255306.5,
+              "samples": [
+                621429588,
+                645081025
+              ]
+            },
+            "worker_peak_rss_bytes": {
+              "median": 7290880.0,
+              "samples": [
+                7188480,
+                7393280
+              ]
+            },
+            "worker_peak_rss_bytes_per_cell": {
+              "median": 5063.111111111111,
+              "samples": [
+                4992.0,
+                5134.222222222223
+              ]
+            }
+          },
+          "run_ids": [
+            "run-18f60f8057c501ba-7d-0",
+            "run-18f60f807e830324-96-0"
+          ],
+          "sample_labels": [
+            "2",
+            "3"
+          ]
+        }
+      },
+      "nominal_cell_updates": 1051200,
+      "plain": {
+        "cli_wall_s": 0.620513843,
+        "run_id": "run-18f60f6a135e770c-d-0",
+        "site_target_s": null,
+        "within_site_target": null,
+        "workers": 1
+      },
+      "requests": {
+        "1": {
+          "resolved_sha256": "65e525392135d8adf27468f4ffafbf9215403e5996cc8584c8e8bd23bb286bfa",
+          "sha256": "952ff3f7dcc40cfbb7d2ecad8bdf67848aab3699f986f51a9f060e097aa6a61b"
+        },
+        "22": {
+          "resolved_sha256": "bde75dd820f7d15100010a07c5d512312bf7af9f0a05b90e558392baeebeb50b",
+          "sha256": "e1d9a24177fa831b4c33031e04bddf243dfec7ac97f5574d01e8978d2447adfd"
+        }
+      },
+      "simulated_duration_s": 360,
+      "speedup_one_to_22": {
+        "cli": {
+          "median": 0.9747271858780246,
+          "samples": [
+            0.9602853945051927,
+            0.9891689772508565
+          ]
+        },
+        "solver": {
+          "median": 1.3234148602714333,
+          "samples": [
+            1.1651465234460663,
+            1.4816831970968003
+          ]
+        }
+      },
+      "steps": 730
+    },
+    "rougher": {
+      "cells": 240000,
+      "d2_reference": {
+        "label": "variant",
+        "path": "validation/reports/gates/d2/examples/gorge-replay.json",
+        "sha256": "000ab47a4af3dc20899b6077854ec2b609bd416d8863866b97d76fe6ccdf13c8"
+      },
+      "dimensions": {
+        "columns": 400,
+        "rows": 600
+      },
+      "field_bytes": 32096007,
+      "field_chunks": 93,
+      "frames": 31,
+      "instrumented": {
+        "1": {
+          "metrics": {
+            "archive_inside_observer_ns": {
+              "median": 2780145994.0,
+              "samples": [
+                2761425277,
+                2798866711
+              ]
+            },
+            "archive_ns": {
+              "median": 3106494470.0,
+              "samples": [
+                3035944501,
+                3177044439
+              ]
+            },
+            "archive_share_of_cli_wall": {
+              "median": 0.007541182999225236,
+              "samples": [
+                0.00740522357550956,
+                0.007677142422940913
+              ]
+            },
+            "archive_share_of_worker_wall": {
+              "median": 0.007547207801517477,
+              "samples": [
+                0.007411074722883129,
+                0.007683340880151824
+              ]
+            },
+            "cli_and_worker_completion_ns": {
+              "median": 411902820901.0,
+              "samples": [
+                409973769190,
+                413831872612
+              ]
+            },
+            "cli_wall_ns": {
+              "median": 411902507414.5,
+              "samples": [
+                409973374881,
+                413831639948
+              ]
+            },
+            "cli_wall_s": {
+              "median": 411.90250741449995,
+              "samples": [
+                409.973374881,
+                413.831639948
+              ]
+            },
+            "final_diagnostics_ns": {
+              "median": 4948388.0,
+              "samples": [
+                4884065,
+                5012711
+              ]
+            },
+            "hydraulic_preparation_ns": {
+              "median": 5098271.5,
+              "samples": [
+                5271880,
+                4924663
+              ]
+            },
+            "nominal_cell_updates_per_s": {
+              "median": 19687335.733015273,
+              "samples": [
+                19779551.951637328,
+                19595119.514393218
+              ]
+            },
+            "nominal_cell_updates_per_s_per_worker": {
+              "median": 19687335.733015273,
+              "samples": [
+                19779551.951637328,
+                19595119.514393218
+              ]
+            },
+            "observer_ns": {
+              "median": 43219676488.5,
+              "samples": [
+                43079834733,
+                43359518244
+              ]
+            },
+            "other_worker_ns": {
+              "median": 32733499.0,
+              "samples": [
+                29307275,
+                36159723
+              ]
+            },
+            "setup_ns": {
+              "median": 15819264.0,
+              "samples": [
+                16041921,
+                15596607
+              ]
+            },
+            "solver_ns": {
+              "median": 365188964051.0,
+              "samples": [
+                363478405253,
+                366899522849
+              ]
+            },
+            "teardown_ns": {
+              "median": 5883.5,
+              "samples": [
+                5527,
+                6240
+              ]
+            },
+            "worker_ns": {
+              "median": 411573740315.5,
+              "samples": [
+                409649695155,
+                413497785476
+              ]
+            },
+            "worker_peak_rss_bytes": {
+              "median": 98349056.0,
+              "samples": [
+                98385920,
+                98312192
+              ]
+            },
+            "worker_peak_rss_bytes_per_cell": {
+              "median": 409.78773333333334,
+              "samples": [
+                409.9413333333333,
+                409.63413333333335
+              ]
+            }
+          },
+          "run_ids": [
+            "run-18f6105cea83f4c1-ea-0",
+            "run-18f610d0da3bb594-11f-0"
+          ],
+          "sample_labels": [
+            "1",
+            "4"
+          ]
+        },
+        "22": {
+          "metrics": {
+            "archive_inside_observer_ns": {
+              "median": 3679224798.0,
+              "samples": [
+                3541086976,
+                3817362620
+              ]
+            },
+            "archive_ns": {
+              "median": 4005942511.0,
+              "samples": [
+                3875891615,
+                4135993407
+              ]
+            },
+            "archive_share_of_cli_wall": {
+              "median": 0.09154933456396472,
+              "samples": [
+                0.09227092987138359,
+                0.09082773925654583
+              ]
+            },
+            "archive_share_of_worker_wall": {
+              "median": 0.09227806171330377,
+              "samples": [
+                0.0930253096690445,
+                0.09153081375756304
+              ]
+            },
+            "cli_and_worker_completion_ns": {
+              "median": 43771435044.5,
+              "samples": [
+                42005947616,
+                45536922473
+              ]
+            },
+            "cli_wall_ns": {
+              "median": 43771115875.0,
+              "samples": [
+                42005554950,
+                45536676800
+              ]
+            },
+            "cli_wall_ratio_to_plain": {
+              "median": 0.938230716433638,
+              "samples": [
+                0.9003860451599932,
+                0.9760753877072827
+              ]
+            },
+            "cli_wall_s": {
+              "median": 43.771115875,
+              "samples": [
+                42.00555495,
+                45.5366768
+              ]
+            },
+            "final_diagnostics_ns": {
+              "median": 6042704.0,
+              "samples": [
+                6238139,
+                5847269
+              ]
+            },
+            "hydraulic_preparation_ns": {
+              "median": 5185848.0,
+              "samples": [
+                5368107,
+                5003589
+              ]
+            },
+            "nominal_cell_updates_per_s": {
+              "median": 234480196.16276246,
+              "samples": [
+                244070756.33632204,
+                224889635.98920286
+              ]
+            },
+            "nominal_cell_updates_per_s_per_worker": {
+              "median": 10658190.734671019,
+              "samples": [
+                11094125.288014637,
+                10222256.181327403
+              ]
+            },
+            "observer_ns": {
+              "median": 8643811031.5,
+              "samples": [
+                8269103782,
+                9018518281
+              ]
+            },
+            "other_worker_ns": {
+              "median": 35193851.0,
+              "samples": [
+                35654711,
+                34732991
+              ]
+            },
+            "setup_ns": {
+              "median": 17123331.5,
+              "samples": [
+                16239016,
+                18007647
+              ]
+            },
+            "solver_ns": {
+              "median": 30712561839.0,
+              "samples": [
+                29456376126,
+                31968747552
+              ]
+            },
+            "teardown_ns": {
+              "median": 44601.5,
+              "samples": [
+                43448,
+                45755
+              ]
+            },
+            "worker_ns": {
+              "median": 43425905717.5,
+              "samples": [
+                41664914944,
+                45186896491
+              ]
+            },
+            "worker_peak_rss_bytes": {
+              "median": 102451200.0,
+              "samples": [
+                102400000,
+                102502400
+              ]
+            },
+            "worker_peak_rss_bytes_per_cell": {
+              "median": 426.88,
+              "samples": [
+                426.6666666666667,
+                427.0933333333333
+              ]
+            }
+          },
+          "run_ids": [
+            "run-18f610bc66beb783-ed-0",
+            "run-18f610c637b33515-106-0"
+          ],
+          "sample_labels": [
+            "2",
+            "3"
+          ]
+        }
+      },
+      "nominal_cell_updates": 7189440000,
+      "plain": {
+        "cli_wall_s": 46.652827613,
+        "run_id": "run-18f60f74bb441386-29-0",
+        "site_target_s": 60,
+        "within_site_target": true,
+        "workers": 22
+      },
+      "requests": {
+        "1": {
+          "resolved_sha256": "229c58b16fa075327bfb40b541c84e7afe523aba3aa032812506131b94353a00",
+          "sha256": "6395236ea608f3b3b1d08545e533180564fd74113d59d7e372748ec7d2328d8b"
+        },
+        "22": {
+          "resolved_sha256": "c182a68522d3579877fe29389f26729a8e9edd8faffc007651c2cba01a77b9db",
+          "sha256": "5df2c882de617148e29fd6434bb003f1fa6f6eb7e0787e3c0610d65c3eef8e97"
+        }
+      },
+      "simulated_duration_s": 1800,
+      "speedup_one_to_22": {
+        "cli": {
+          "median": 9.423927630041812,
+          "samples": [
+            9.759979968577941,
+            9.087875291505682
+          ]
+        },
+        "solver": {
+          "median": 11.908184046333492,
+          "samples": [
+            12.339549294801804,
+            11.476818797865178
+          ]
+        }
+      },
+      "steps": 29956
+    }
+  },
+  "commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+  "finished_at_utc": "2026-12-30T15:20:04.173628+00:00",
+  "frozen_at_utc": "2026-12-30T14:45:03.191824+00:00",
+  "kernel": "7.0.0-44-generic",
+  "machine": "linux x86_64 Intel(R) Core(TM) Ultra 7 155H",
+  "method": {
+    "archive": "Archive includes archive_inside_observer. Observer excludes that subtotal.",
+    "cli_wall": "Launch through CLI exit after publication. Target status uses the plain run.",
+    "environment": "Local CPU, storage and scheduling. Uncontrolled thermal state. Terrain preparation timing and CAP-1 have separate evidence.",
+    "rss": "Linux worker peak RSS includes fixed overhead. RSS per cell is an aggregate ratio.",
+    "scope": "The launcher verifies archive completion, diagnostics, warnings and raw worker logs. This check uses the resulting JSON records and pinned D2 references.",
+    "speedup": "Ratios for samples 1 over 2 and 4 over 3, with their median.",
+    "throughput": "Cells times accepted steps divided by solver time. Per-worker rates divide by logical workers. Face skipping and physical-core sharing affect this comparison.",
+    "worker": "Worker wall sums disjoint stages and other_worker. Worker exit can follow CLI exit."
+  },
+  "nice": 10,
+  "preflight_wall_s": 1.6002110979752615,
+  "protocol_sha256": "c6e7fd91a6b49d09bcc1be3e593087202da6c671176508e325bb87d80957822d",
+  "report_sha256": "37d736baae3fe66775253c268910dc63184e88110a526a8570333dfbdab43e24",
+  "sample_order": [
+    1,
+    22,
+    22,
+    1
+  ],
+  "started_at_utc": "2026-12-30T14:47:28.789471+00:00",
+  "timeout_s": 3600,
+  "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)"
+}
