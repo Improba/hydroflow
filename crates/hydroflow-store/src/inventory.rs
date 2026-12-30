@@ -35,6 +35,50 @@ pub(crate) fn check_file(path: &Path) -> Result<()> {
     Ok(())
 }
 
+pub(crate) fn read_bounded_file(path: &Path, limit: u64) -> Result<Vec<u8>> {
+    check_file(path)?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let file = {
+        use rustix::fs::{Mode, OFlags, open, openat};
+
+        let directory = path.parent().expect("archive file has a parent directory");
+        let name = path.file_name().expect("archive file has a filename");
+        let flags = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+        let directory = File::from(
+            open(directory, flags | OFlags::DIRECTORY, Mode::empty())
+                .map_err(std::io::Error::from)?,
+        );
+        File::from(
+            openat(&directory, name, flags | OFlags::NONBLOCK, Mode::empty())
+                .map_err(std::io::Error::from)?,
+        )
+    };
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    let file = File::open(path)?;
+    let metadata = file.metadata()?;
+    if !metadata.is_file() {
+        return Err(Error::invalid(format!(
+            "expected a regular file at {}",
+            path.display()
+        )));
+    }
+    let oversize = || {
+        Error::invalid(format!(
+            "{} exceeds the {limit}-byte read limit",
+            path.display()
+        ))
+    };
+    if metadata.len() > limit {
+        return Err(oversize());
+    }
+    let mut bytes = Vec::new();
+    file.take(limit.saturating_add(1)).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > limit {
+        return Err(oversize());
+    }
+    Ok(bytes)
+}
+
 pub(crate) fn check_directory(path: &Path) -> Result<()> {
     if !fs::symlink_metadata(path)?.is_dir() {
         return Err(Error::invalid(format!(
