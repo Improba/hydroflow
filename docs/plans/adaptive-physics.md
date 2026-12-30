@@ -251,6 +251,12 @@ of a proposed transition without reopening the rejected U4 experiment.
    patch, an error at a probe, wave pressure validation or a speed benefit.
    No U5, D5 or production decision follows from this analysis alone.
 
+The [single-junction derivation](../science/wave-junction.md) rules out
+perfect transmission at an isolated sharp change of degree strictly
+inside the common band. The [computed reflected amplitudes](../../validation/reports/research/wave-junction.json)
+are small at the sampled frequencies. Their size at one interface does
+not determine a packet's return across two interfaces.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
