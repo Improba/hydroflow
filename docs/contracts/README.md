@@ -101,5 +101,8 @@ The [local API](http.md) exposes the shared operations over HTTP.
 
 The [MCP tools](mcp.md) reuse these operations through two local transports.
 
+Both interfaces launch campaigns from the same
+[inline bundle](campaign.md#inline-bundle) and return the shared campaign report.
+
 See [terrain import](terrain.md) to decode a local elevation file and inspect
 its provenance, coordinate system and missing cells through any of the three surfaces.
