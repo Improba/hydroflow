@@ -12,6 +12,7 @@ use crate::Real;
 mod active;
 mod boundary;
 mod friction;
+mod perimeter;
 mod repeat;
 
 const FLAT: Face = Face {

@@ -84,7 +84,8 @@ impl Sweep {
                     dry_depth,
                     bed: BedStep::default(),
                 };
-                let flow = flux::<true>(wall, here.mirror(axis), here, axis)
+                let flow = wall
+                    .wall_flux(here, axis, false)
                     .map_err(|why| format!("{why} at {axis:?} wall, cell {i}: {here:?}"))?;
                 self.store(lo, flow);
             }
@@ -152,11 +153,9 @@ impl Sweep {
                     let here = state.cell(i);
                     let flow = match (high, grid.boundary(axis, high, i)) {
                         (false, Boundary::Wall) => {
-                            flux::<true>(face(BedStep::default()), here.mirror(axis), here, axis)?
+                            face(BedStep::default()).wall_flux(here, axis, false)?
                         }
-                        (true, Boundary::Wall) => {
-                            flux::<true>(face(bed.get(i)), here, here.mirror(axis), axis)?
-                        }
+                        (true, Boundary::Wall) => face(bed.get(i)).wall_flux(here, axis, true)?,
                         (true, Boundary::Periodic { .. }) => {
                             let opposite = if axis == Axis::X { i + 1 - nx } else { j };
                             flux::<true>(face(bed.get(i)), here, state.cell(opposite), axis)?
@@ -249,7 +248,8 @@ impl Sweep {
         let offset = (len - 1) * stride;
         for i in grid.representative_blocks().flatten() {
             let here = state.cell(i);
-            let flow = flux::<true>(face, here.mirror(axis), here, axis)
+            let flow = face
+                .wall_flux(here, axis, false)
                 .map_err(|why| format!("{why} at {axis:?} wall, cell {i}: {here:?}"))?;
             let [low, inside] = grid.faces(i, axis);
             self.store(low, flow);
