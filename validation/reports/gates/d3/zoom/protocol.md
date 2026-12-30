@@ -59,9 +59,23 @@ Read the published fields. At x = 96, 224, 288 and 352 m, use the square
 `[x,x+1] × [4,5]` m for point depth and stage and the same 1 m longitudinal
 average across all 8 m for section discharge (sum face widths times
 depth times east velocity **before** averaging along x). Weight by overlap.
-For A and B use C strictly upstream and local fields downstream.
+For A and B use their own donor strictly upstream and local fields downstream.
 Compare each run directly to the exact averages. Also report A and B
 against F. No interpolation, continuous peak or arrival claim.
+
+All four requests include cumulative volume across **both** sections
+at every save. Integrate actual eastward numerical fluxes from the
+indicated run and grid. Score each listed history separately.
+
+| Request | x = 128 m | x = 160 m |
+|---|---|---|
+| C or F | Own interior | Own interior |
+| A | A donor interior and A receiver inlet | A receiver interior |
+| B | B donor interior | B donor interior and B receiver inlet |
+
+At the active interface retain both removed and admitted histories.
+Never add them together or substitute a discarded overlap or a different
+run, even if its numerical values agree.
 
 * At **each** gauge require the sum of absolute errors over all 37 times
   divided by the sum of absolute exact departures from ambient to be at
@@ -70,10 +84,9 @@ against F. No interpolation, continuous peak or arrival claim.
   exact sampled peak rise. Reject zero denominators. Retain the series,
   SI errors and peak times. This requests resolution of a tenth of each
   pulse, without letting base flow dilute the error.
-* At each relevant cut independently compare actual cumulative crossing
-  volume in m³ to `40 t + D - 8 ∫[0,cut] (h(x,t)-1) dx`, where
-  `D = 8 ∫[40,120] (h(a,0)-1) da`. Check C and F at both cuts and A and B
-  on **both** transfer sides at their respective cut. Limit error to
+* At each cut compare each cumulative volume in m³ to
+  `40 t + D - 8 ∫[0,cut] (h(x,t)-1) dx`, where
+  `D = 8 ∫[40,120] (h(a,0)-1) da`. Limit absolute error to
   0.10 D at every save and 0.01 D at completion, when all excess has
   crossed and timing no longer explains a dose error.
 * The primary local error E is the arithmetic mean of the three downstream
@@ -155,9 +168,9 @@ Test zero flow with equal depth and balanced pressure at rest as an
 operator check only. Change one datum. Substitute time-mean discharge
 at constant depth for two equal intervals with 5 and 6 m²/s. Mass sums
 agree but advective impulse must fail independently. Reject a missing
-frame, changed peak, shifted reference, unchanged coarse copy, wrong
-digest, reused donor, omitted donor time or publication, noisy pairs
-and an inaccurate faster candidate.
+frame, missing second cut, wrong source grid, changed peak, shifted
+reference, unchanged coarse copy, wrong digest, reused donor, omitted
+donor time or publication, noisy pairs and an inaccurate faster candidate.
 
 Run these physical and history challenges at **both** cuts outside timing.
 
@@ -171,8 +184,15 @@ Run these physical and history challenges at **both** cuts outside timing.
   without the pulse. Close the east wall at time zero. In full C and F
   require the reflected shock to cross each cut by 36 s. Independently
   solve `5 = (H-1) sqrt(g(H+1)/(2H))` for H > 1, check both jump balances,
-  and compare predicted arrival `(208-cut)(H-1)/5` with first downstream
-  adjacent depth above `(1+H)/2`. Require detection and ineligibility.
+  and set shock speed magnitude `s = 5/(H-1)`. For every row compare
+  predicted cut arrival `(208-cut)/s` with the first accepted time when
+  the adjacent downstream depth exceeds `(1+H)/2`. Require absolute
+  timing error at most `4 dx/s + dt`, using that grid's spacing and
+  crossing step. This gross timing screen allows one cell for the
+  footprint, three for a smeared front and one sample interval. The
+  spatial allowance is at most one eighth of the distance between cuts.
+  Reject a synthetic arrival shifted by 8 m of travel. Require detection
+  and ineligibility of the reflected runs even when timing passes.
   Separately drive each local wall run with the actual uniform trace
   from an unobstructed C run so the donor remains supercritical. Require
   loss of local margin at the inlet or D1 refusal there with the offending
@@ -210,10 +230,13 @@ Warm each once separately. Time four blocks in order `C F A B`,
 `B A F C`, `C F A B`, `B A F C`. No discarded samples. Use monotonic wall
 time from request launch before preparation through final publication,
 including all CLI processes, diagnostics, history writes and reads,
-projection, both solves and both archives for each zoom. Keep independent
-post-run verification and compilation outside timing equally. Record
-stage boundaries, all totals and ratios, steps, peak process-tree memory
-and bytes by archive and history. Limit each request to 300 wall seconds.
+projection, both solves and both archives for each zoom. In every request
+include extraction and publication of all series at four gauges, sampled
+peaks and both cut volumes, including both sides at an active interface.
+Exclude compilation and independent post-run verification in every case.
+Record stage boundaries, all totals and ratios, steps, peak process-tree
+memory and bytes by archive and history. Limit each request to 300 wall
+seconds.
 
 Qualify a uniform grid only if it passes every output, archive and safety
 requirement in every run. Choose the qualifying uniform run with lowest
