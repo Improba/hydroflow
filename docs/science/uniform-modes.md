@@ -61,9 +61,9 @@ The count is the number meeting both requests at 128 cells.
 | Configuration | Continuous phase | Continuous pressure | 128 phase | 128 pressure | Count |
 |---|---:|---:|---:|---:|---:|
 | Hydrostatic | 3.398754 | 0.852046 | 3.395542 | 0.852046 | 3 |
-| Depth-averaged dispersive | 1.435962 | 0.206373 | 1.436863 | 0.206078 | 7 |
+| Depth-averaged dispersive | 1.435961 | 0.206373 | 1.436863 | 0.206078 | 7 |
 | 1 interval | 0.437196 | 0.153400 | 0.437225 | 0.153027 | 9 |
-| 2 intervals | 0.128996 | 0.026411 | 0.129370 | 0.026165 | 14 |
+| 2 intervals | 0.128996 | 0.026412 | 0.129370 | 0.026165 | 14 |
 | 4 intervals | 0.033806 | 0.006060 | 0.034290 | 0.005829 | 15 |
 | 8 intervals | 0.008555 | 0.001483 | 0.009068 | 0.001255 | 15 |
 
