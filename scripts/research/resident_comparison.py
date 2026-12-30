@@ -105,6 +105,7 @@ def run(key, mode, root, campaign, args):
 
 def check_device(s, campaign):
     stats = s["stats"]
+    require(stats["compact"] is True, "expected the product observation transport")
     require(stats["precision"] == "f64" and stats["launch_count"] == s["steps"],
             "unexpected precision or dispatch count")
     require(stats["adapter"]["name"] == "NVIDIA GeForce RTX 4070 Laptop GPU",
