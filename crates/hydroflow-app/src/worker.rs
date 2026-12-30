@@ -34,6 +34,8 @@ pub(crate) fn check_resume(parent: &RunArchive, engine: &EngineProvenance) -> Re
 
 /// Runs a queued study inside the dedicated runner process.
 pub fn execute(root: &Path, id: &RunId) -> Result<()> {
+    #[cfg(feature = "measure-output")]
+    let worker_started = Instant::now();
     let live = root.join(".active").join(id.as_str());
     let lease = File::open(live.join("lease"))?;
     lease.lock_shared()?;
@@ -131,7 +133,9 @@ pub fn execute(root: &Path, id: &RunId) -> Result<()> {
     #[cfg(feature = "measure-output")]
     {
         output_time += started.elapsed();
+        let worker_time = worker_started.elapsed();
         eprintln!("hydroflow-output-nanos={}", output_time.as_nanos());
+        eprintln!("hydroflow-worker-nanos={}", worker_time.as_nanos());
     }
     Ok(())
 }

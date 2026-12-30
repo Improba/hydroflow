@@ -31,6 +31,8 @@ impl Output<'_> {
         study: &Study,
         stop: &StopRequests,
     ) -> Result<RunState> {
+        #[cfg(feature = "measure-output")]
+        let preparation_started = Instant::now();
         let hydraulic = study.hydraulic_study()?;
         let (restart, history, frames) = if let Some(parent_id) = &self.manifest.resumed_from {
             let parent = RunArchive::open(&root.join(parent_id.as_str()))?;
@@ -69,34 +71,57 @@ impl Output<'_> {
             terminal: RunState::Completed,
         };
         let mut observer_error = None;
+        #[cfg(feature = "measure-output")]
+        let mut timing = IntegrationTiming::new(preparation_started);
+        #[cfg(feature = "measure-output")]
+        let output_before = *run.output.output_time;
         let outcome = integrate_threaded_with_workers(
             &hydraulic,
             restart.as_ref(),
             Some(run.period_s),
             study.threads() as usize,
             |step, time, state, balance, workers| {
-                run.observe(step, time, state, balance, workers)
-                    .map_err(|error| {
-                        observer_error = Some(error);
-                        "hydraulic observation failed".to_owned()
-                    })
+                #[cfg(feature = "measure-output")]
+                let entered = timing.enter(step, workers);
+                let result = run.observe(step, time, state, balance, workers);
+                #[cfg(feature = "measure-output")]
+                timing.leave(entered);
+                result.map_err(|error| {
+                    observer_error = Some(error);
+                    "hydraulic observation failed".to_owned()
+                })
             },
         );
+        #[cfg(feature = "measure-output")]
+        let integration_ended = Instant::now();
+        #[cfg(feature = "measure-output")]
+        let stream_time = *run.output.output_time - output_before;
         if let Some(error) = observer_error {
             return run.failure(&error.to_string());
         }
+        #[cfg(feature = "measure-output")]
+        let mut final_diagnostics = Duration::ZERO;
         if run.accepted_time.is_some() {
             run.output.manifest.diagnostics = Some(run.history.summary()?);
-            run.output
-                .archive
-                .write_maxima(&run.history.maxima(&hydraulic)?)?;
+            let maxima = run.history.maxima(&hydraulic)?;
+            #[cfg(feature = "measure-output")]
+            let write_started = Instant::now();
+            run.output.archive.write_maxima(&maxima)?;
+            #[cfg(feature = "measure-output")]
+            {
+                final_diagnostics = write_started - integration_ended;
+                *run.output.output_time += write_started.elapsed();
+            }
         }
         match outcome {
             Err(message) => return run.failure(&message),
             Ok(count) if count != study.threads() as usize => {
                 return run.failure("the worker pool differs from the requested thread count");
             }
-            Ok(_) => {}
+            Ok(_) => {
+                #[cfg(feature = "measure-output")]
+                timing.report(integration_ended, stream_time, final_diagnostics);
+            }
         }
         Ok(run.terminal)
     }
@@ -143,8 +168,14 @@ impl Integration<'_, '_> {
             self.warn(balance)?;
             let next_tick = self.frames as u64 * u64::from(self.period_s);
             if time == next_tick as f64 {
+                #[cfg(feature = "measure-output")]
+                let write_started = Instant::now();
                 self.frame(elapsed_s, state)?;
                 self.progress(elapsed_s)?;
+                #[cfg(feature = "measure-output")]
+                {
+                    *self.output.output_time += write_started.elapsed();
+                }
             }
         }
 
@@ -210,11 +241,18 @@ impl Integration<'_, '_> {
         if count == known {
             return Ok(());
         }
+        #[cfg(feature = "measure-output")]
+        let write_started = Instant::now();
         for (time, message) in physics_warnings(balance).skip(known) {
             self.output.manifest.warnings.push(Label::new(&message)?);
             self.event(time as u32, Some(message))?;
         }
-        write_json(self.output.manifest_path, self.output.manifest)
+        let result = write_json(self.output.manifest_path, self.output.manifest);
+        #[cfg(feature = "measure-output")]
+        {
+            *self.output.output_time += write_started.elapsed();
+        }
+        result
     }
 
     fn progress(&mut self, elapsed_s: u32) -> Result<()> {
@@ -256,6 +294,73 @@ impl Integration<'_, '_> {
         write_json(self.output.manifest_path, self.output.manifest)?;
         self.event(time as u32, Some(format!("{context}{message}{advice}")))?;
         Ok(RunState::Failed)
+    }
+}
+
+#[cfg(feature = "measure-output")]
+struct IntegrationTiming {
+    preparation: Duration,
+    started: Instant,
+    setup: Duration,
+    solver: Duration,
+    observer: Duration,
+    last_exit: Option<Instant>,
+    last_step: u64,
+    observations: u64,
+    effective_workers: usize,
+}
+
+#[cfg(feature = "measure-output")]
+impl IntegrationTiming {
+    fn new(preparation_started: Instant) -> Self {
+        let started = Instant::now();
+        Self {
+            preparation: started - preparation_started,
+            started,
+            setup: Duration::ZERO,
+            solver: Duration::ZERO,
+            observer: Duration::ZERO,
+            last_exit: None,
+            last_step: 0,
+            observations: 0,
+            effective_workers: 0,
+        }
+    }
+
+    fn enter(&mut self, step: u64, workers: &Workers<'_>) -> Instant {
+        let entered = Instant::now();
+        if let Some(last_exit) = self.last_exit {
+            self.solver += entered - last_exit;
+        } else {
+            self.setup = entered - self.started;
+            self.effective_workers = workers.count();
+        }
+        self.last_step = step;
+        self.observations += 1;
+        entered
+    }
+
+    fn leave(&mut self, entered: Instant) {
+        let exited = Instant::now();
+        self.observer += exited - entered;
+        self.last_exit = Some(exited);
+    }
+
+    fn report(self, ended: Instant, output: Duration, final_diagnostics: Duration) {
+        let teardown = self.last_exit.map_or(Duration::ZERO, |last| ended - last);
+        let timing = serde_json::json!({
+            "preparation": self.preparation.as_nanos(),
+            "setup": self.setup.as_nanos(),
+            "solver": self.solver.as_nanos(),
+            "observer": self.observer.as_nanos(),
+            "stream_output": output.as_nanos(),
+            "teardown": teardown.as_nanos(),
+            "final_diagnostics": final_diagnostics.as_nanos(),
+            "last_step": self.last_step,
+            "observations": self.observations,
+            "effective_workers": self.effective_workers,
+        });
+        eprintln!("hydroflow-hydraulic-nanos={timing}");
     }
 }
 
