@@ -62,3 +62,45 @@ fn mcp_exposes_hydraulic_operations_over_http() {
     let missing = invoke(&server, "resume", r#"{"run_id":"run-1-2-3"}"#).json(200);
     assert_eq!(missing["result"]["isError"], true);
 }
+
+#[test]
+fn terrain_uploads_can_continue_across_http_transports() {
+    let root = TestRoot::new();
+    let server = root.start();
+    // SHA-256 of the three exact bytes abc, deliberately not a GeoTIFF.
+    let sha256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+    let first = json!({
+        "input_sha256": sha256, "size_bytes": 3, "offset_bytes": 0, "data_base64": "YQ=="
+    });
+    let received = server
+        .post("/api/v1/terrain/upload-chunk", &first.to_string())
+        .json(200);
+    assert_eq!(received["received_bytes"], 1);
+
+    let rest = json!({
+        "input_sha256": sha256, "size_bytes": 3, "offset_bytes": 1, "data_base64": "YmM="
+    });
+    let received = invoke(&server, "upload_terrain_chunk", &rest.to_string()).json(200);
+    assert_eq!(received["result"]["structuredContent"]["received_bytes"], 3);
+
+    let input = json!({"input_sha256": sha256, "options": {
+        "source": "Control", "licence": "Project test fixture", "source_date": "2026-01-01"
+    }});
+    let rejected = invoke(&server, "import_terrain", &input.to_string()).json(200);
+    assert_eq!(rejected["result"]["isError"], true);
+    assert!(
+        rejected["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("GeoTIFF")
+    );
+    let consumed = server
+        .post("/api/v1/terrain/import", &input.to_string())
+        .json(400);
+    assert!(
+        consumed["message"]
+            .as_str()
+            .unwrap()
+            .contains("upload terrain bytes")
+    );
+}
