@@ -52,12 +52,14 @@ def canonical(value):
     return json.dumps(value, allow_nan=False, sort_keys=True, separators=(',', ':')).encode()
 
 
-def request(base, path, body=None, *, binary=False):
+def request(base, path, body=None, *, binary=False, status=None):
     data = None if body is None else json.dumps(body).encode()
     headers = {} if data is None else {'Content-Type': 'application/json'}
     req = urllib.request.Request(base + path, data=data, headers=headers)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(req, timeout=30) as r:
+        if status is not None:
+            require(r.status == status, f'HTTP {path} returned {r.status}, expected {status}')
         if binary:
             return r.read()
         return json.load(r)
@@ -81,9 +83,9 @@ def terminal(base, study):
 
 
 @contextmanager
-def service(executable, root, *args, **pipes):
+def service(executable, root, *args, lot='d1-8', **pipes):
     with subprocess.Popen([str(executable), '--root', str(root), *args], stdout=subprocess.PIPE,
-                          text=True, encoding='utf-8', env={**os.environ, 'HYDROFLOW_LOT': 'd1-8'},
+                          text=True, encoding='utf-8', env={**os.environ, 'HYDROFLOW_LOT': lot},
                           **pipes) as child:
         try:
             yield child
@@ -98,8 +100,8 @@ def service(executable, root, *args, **pipes):
 
 
 @contextmanager
-def http_server(root):
-    with service(SERVER, root, '--port', '0') as server:
+def http_server(root, *, lot='d1-8'):
+    with service(SERVER, root, '--port', '0', lot=lot) as server:
         ready, _, _ = select.select([server.stdout], [], [], 10)
         require(ready, 'server did not start')
         base = server.stdout.readline().strip()
