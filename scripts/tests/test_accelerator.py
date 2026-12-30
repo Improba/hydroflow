@@ -13,6 +13,11 @@ class AcceleratorPolicy(unittest.TestCase):
         self.workspace = tomllib.loads((ROOT / "Cargo.lock").read_text())["package"]
         self.allowed = tomllib.loads((ROOT / "deny.toml").read_text())["licenses"]["allow"]
 
+    def test_rejects_accelerator_in_root_lock(self):
+        for name in ("hydroflow-gpu", "cudarc"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "root CPU workspace"):
+                check(self.manifest, self.lock, [*self.workspace, {"name": name}], self.allowed)
+
     def test_pins_both_files(self):
         for manifest, lock in ((self.manifest + b"\n", self.lock), (self.manifest, self.lock + b"\n")):
             with self.assertRaisesRegex(ValueError, "changed CUDA"):

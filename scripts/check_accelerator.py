@@ -23,6 +23,9 @@ def identity(package):
 def check(manifest, lock, workspace, allowed):
     if sha256(manifest).hexdigest() != MANIFEST or sha256(lock).hexdigest() != LOCK:
         raise ValueError("review the changed CUDA dependencies and licence choices")
+    for package in workspace:
+        if package["name"] in {"hydroflow-gpu", "cudarc"}:
+            raise ValueError("the root CPU workspace must not resolve the CUDA backend")
     shared = {identity(p) for p in workspace if p.get("source") == REGISTRY}
     packages = tomllib.loads(lock.decode())["package"]
     for package in packages:
