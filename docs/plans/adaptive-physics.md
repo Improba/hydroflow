@@ -306,6 +306,14 @@ as the low-frequency control. Both uniform orders passed there.
    attribution first. A shared pass leaves the cubic as cost comparator.
    No interface, error estimator, timing or delivery claim is due here.
 
+[Only the uniform quintic passes this packet](../science/detail-results.md).
+Even with ideal horizontal and time operators, the cubic misses the
+upstream return history limits. This justifies investigating two
+interfaces with the prescribed packet and both fixed placements. The
+Q12-C control still requires comparison with a qualifying uniform cubic
+in its own regime. Do not select placements from measured errors or
+assume savings. A new U4 decision needs the full shared-state protocol.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
