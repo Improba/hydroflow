@@ -31,11 +31,13 @@ Failed calls are recorded when the same rules establish a study. Examples
 include an expired approval for a valid study and a rejected cancellation for
 an existing run. An invalid study, an unknown run or campaign, or a call
 rejected before dispatch may offer no usable identity. Attribution reads only
-local regular records. It skips records that are missing, malformed, or too
-large to read for attribution (16 MiB per run manifest and 32 KiB per campaign
-inventory). Global listing, discovery, terrain transfer and import, and
-activity readback have no study attribution. Actions outside MCP, including
-native HTTP API requests, do not enter this log.
+local regular records. Run attribution checks the manifest and the resolved
+study digest. Campaign attribution checks the inventory against the campaign
+file and snapshot study digests. It skips missing, malformed, or oversized
+records. The limits are 16 MiB per run manifest or study file and 32 KiB per
+campaign document or inventory. Global listing, discovery, terrain transfer
+and import, and activity readback have no study attribution. Actions outside
+MCP, including native HTTP API requests, do not enter this log.
 
 ## Read a page
 
@@ -79,7 +81,7 @@ shared lock, and successive pages can include concurrent appends.
 
 A malformed record, cross-study record, or incomplete final line produces a
 read error. An incomplete final line also blocks appends until the local
-operator inspects and repairs or restores the file. If an append fails after
+operator inspects and repairs or restores the file. If an unexpected storage error prevents attribution or an append after
 a tool call, the MCP error asks the caller to check the operation state before
 retrying because the operation may have taken effect. A multi-study call
 writes each study log independently. This local file is mutable. To verify

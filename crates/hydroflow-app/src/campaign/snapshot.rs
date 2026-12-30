@@ -8,24 +8,26 @@ use hydroflow_model::{
     contract::Version1,
     manifest::{RelativePath, RunId, Sha256},
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use super::{CampaignReport, PreparedCampaign, inputs::digest};
 use crate::{Error, Result, write_json};
 
-#[derive(Serialize)]
-struct Inventory<'a> {
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Inventory {
     schema_version: Version1,
-    campaign_sha256: Sha256,
-    runs: Vec<Entry<'a>>,
+    pub(crate) campaign_sha256: Sha256,
+    pub(crate) runs: Vec<Entry>,
 }
 
-#[derive(Serialize)]
-struct Entry<'a> {
-    id: &'a RunId,
-    study: &'a RelativePath,
-    original_sha256: &'a Sha256,
-    resolved_study_sha256: &'a Sha256,
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Entry {
+    pub(crate) id: RunId,
+    pub(crate) study: RelativePath,
+    pub(crate) original_sha256: Sha256,
+    pub(crate) resolved_study_sha256: Sha256,
 }
 
 /// Publish the whole input snapshot before any worker receives a run.
@@ -80,10 +82,10 @@ fn write_snapshot(
         write_bytes(&directory.join("study.resolved.json"), run.resolved_bytes())?;
         File::open(directory)?.sync_all()?;
         runs.push(Entry {
-            id: &entry.id,
-            study: &entry.study,
-            original_sha256: run.original_sha256(),
-            resolved_study_sha256: run.resolved_sha256(),
+            id: entry.id.clone(),
+            study: entry.study.clone(),
+            original_sha256: run.original_sha256().clone(),
+            resolved_study_sha256: run.resolved_sha256().clone(),
         });
     }
     File::open(studies)?.sync_all()?;

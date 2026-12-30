@@ -16,7 +16,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{Application, Error, Result, now};
-pub use scope::activity_studies;
+pub use scope::{ActivityScope, activity_studies};
 
 const DIRECTORY: &str = ".study-activity";
 const PAGE_SIZE: usize = 64;

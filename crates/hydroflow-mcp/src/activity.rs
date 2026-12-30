@@ -56,8 +56,9 @@ pub(crate) fn record(
     } else {
         (tool, None)
     };
-    let mut failed = false;
-    for digest in activity_studies(app, tool, arguments, output) {
+    let scope = activity_studies(app, tool, arguments, output);
+    let mut failed = scope.storage_error.is_some();
+    for digest in scope.studies {
         failed |= app
             .record_activity(&digest, record_tool, planned_tool, outcome)
             .is_err();

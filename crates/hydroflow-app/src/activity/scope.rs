@@ -2,76 +2,85 @@
 use std::{
     collections::BTreeSet,
     fs::File,
-    io::{self, BufReader, Read},
+    io::{self, Read},
 };
 
-use hydroflow_model::{
-    contract::Version1,
-    manifest::{RunId, Sha256},
-};
+use hydroflow_model::manifest::{RunId, RunManifest, Sha256};
 use rustix::fs::{Mode, OFlags, fstat, open, openat};
-use serde::Deserialize;
 use serde_json::Value;
+use sha2::{Digest, Sha256 as Hasher};
 
 use super::{ActivityTool, DIRECTORY_FLAGS, directory_at};
-use crate::{Application, campaign::CampaignBundle, resolved_study_sha256, validate_study};
+use crate::{
+    Application,
+    campaign::{Campaign, CampaignBundle, CampaignInventory},
+    decode_json, resolved_study_sha256, validate_study,
+};
 
 // Only the selected root's manifests and small campaign inventories identify
 // a study for calls that supply run or campaign IDs instead of study bytes.
 const RUN_MANIFEST_LIMIT: u64 = 16 * 1024 * 1024;
 const CAMPAIGN_INVENTORY_LIMIT: u64 = 32 * 1024;
+const STUDY_FILE_LIMIT: u64 = 16 * 1024 * 1024;
+
+#[derive(Default)]
+pub struct ActivityScope {
+    pub studies: BTreeSet<Sha256>,
+    pub storage_error: Option<io::Error>,
+}
+
+impl ActivityScope {
+    fn add_lookup(&mut self, result: io::Result<impl IntoIterator<Item = Sha256>>) {
+        match result {
+            Ok(studies) => self.studies.extend(studies),
+            Err(why) if expected_record_error(&why) => (),
+            Err(why) => {
+                self.storage_error.get_or_insert(why);
+            }
+        }
+    }
+}
 
 pub fn activity_studies(
     app: &Application,
     tool: ActivityTool,
     arguments: &Value,
     output: Option<&Value>,
-) -> BTreeSet<Sha256> {
+) -> ActivityScope {
     use ActivityTool::*;
 
-    let mut studies = BTreeSet::new();
+    let mut scope = ActivityScope::default();
     match tool {
         Validate | Estimate | Launch => {
-            studies
+            scope
+                .studies
                 .extend(digest_field(output, "resolved_study_sha256").or_else(|| study(arguments)));
         }
         Variant => {
-            studies.extend(study(&arguments["study"]));
-            studies.extend(digest_field(output, "study_sha256"));
+            scope.studies.extend(study(&arguments["study"]));
+            scope.studies.extend(digest_field(output, "study_sha256"));
         }
         Resume | Inspect | Monitor | Cancel | ExportSeries => {
-            let identified = match tool {
-                Resume => digest_field(output, "resolved_study_sha256"),
-                Inspect => digest_field(
-                    output.and_then(|out| out.get("manifest")),
-                    "resolved_study_sha256",
-                ),
-                _ => None,
-            };
-            studies.extend(identified.or_else(|| run_study(app, &arguments["run_id"])));
-        }
-        Compare => {
-            studies.extend(run_study(app, &arguments["left_run_id"]));
-            studies.extend(run_study(app, &arguments["right_run_id"]));
-        }
-        CampaignLaunch => {
-            if let Some(record) = output.and_then(|out| campaign_studies(app, &out["campaign_id"]))
-            {
-                studies.extend(record);
-            } else if let Some(bundle) = campaign_bundle(arguments) {
-                studies.extend(bundle);
+            let identified = (tool == Resume)
+                .then(|| digest_field(output, "resolved_study_sha256"))
+                .flatten();
+            if let Some(digest) = identified {
+                scope.studies.insert(digest);
+            } else {
+                scope.add_lookup(run_study(app, &arguments["run_id"]));
             }
         }
-        CampaignResult => {
-            studies.extend(
-                campaign_studies(app, &arguments["campaign_id"])
-                    .into_iter()
-                    .flatten(),
-            );
+        Compare => {
+            scope.add_lookup(run_study(app, &arguments["left_run_id"]));
+            scope.add_lookup(run_study(app, &arguments["right_run_id"]));
         }
+        CampaignLaunch => scope
+            .studies
+            .extend(campaign_bundle(arguments).into_iter().flatten()),
+        CampaignResult => scope.add_lookup(campaign_studies(app, &arguments["campaign_id"])),
         Plan => (),
     }
-    studies
+    scope
 }
 
 fn digest_field(value: Option<&Value>, field: &str) -> Option<Sha256> {
@@ -95,63 +104,94 @@ fn campaign_bundle(arguments: &Value) -> Option<Vec<Sha256>> {
     )
 }
 
-#[derive(Deserialize)]
-struct RunStudy {
-    #[serde(rename = "schema_version")]
-    _schema_version: Version1,
-    run_id: RunId,
-    resolved_study_sha256: Sha256,
-}
-
-fn run_study(app: &Application, value: &Value) -> Option<Sha256> {
-    let id = RunId::new(value.as_str()?).ok()?;
-    let root = File::from(open(app.root(), DIRECTORY_FLAGS, Mode::empty()).ok()?);
-    let read = |parent: &File| -> io::Result<RunStudy> {
-        read_record(
-            &directory_at(parent, id.as_str())?,
-            "manifest.json",
-            RUN_MANIFEST_LIMIT,
-        )
+fn run_study(app: &Application, value: &Value) -> io::Result<Option<Sha256>> {
+    let Some(id) = value.as_str().and_then(|value| RunId::new(value).ok()) else {
+        return Ok(None);
     };
-    let record = read(&root)
+    let root = File::from(open(app.root(), DIRECTORY_FLAGS, Mode::empty())?);
+    let read = |parent: &File, terminal: bool| -> io::Result<Sha256> {
+        let directory = directory_at(parent, id.as_str())?;
+        let manifest: RunManifest = read_record(&directory, "manifest.json", RUN_MANIFEST_LIMIT)?;
+        manifest.validate().map_err(|_| invalid_record())?;
+        if manifest.run_id != id || manifest.state.is_terminal() != terminal {
+            return Err(invalid_record());
+        }
+        let digest = manifest.resolved_study_sha256;
+        if terminal {
+            const STUDY: &str = "study.resolved.json";
+            let listed = manifest
+                .artefacts
+                .iter()
+                .any(|entry| entry.path.as_str() == STUDY && entry.sha256 == digest);
+            if !listed {
+                return Err(invalid_record());
+            }
+            check_digest(&directory, STUDY, STUDY_FILE_LIMIT, &digest)?;
+        } else {
+            let bytes = read_bytes(&directory, "study.json", STUDY_FILE_LIMIT)?;
+            let study = validate_study(&bytes).map_err(|_| invalid_record())?;
+            if resolved_study_sha256(&study).map_err(|_| invalid_record())? != digest {
+                return Err(invalid_record());
+            }
+        }
+        Ok(digest)
+    };
+    read(&root, true)
         .or_else(|why| {
             if why.kind() != io::ErrorKind::NotFound {
                 return Err(why);
             }
             let active = directory_at(&root, ".active")?;
-            // The worker can publish the final archive during lookup.
-            read(&active).or_else(|_| read(&root))
+            match read(&active, false) {
+                // The worker can publish the final archive during lookup.
+                Err(why) if why.kind() == io::ErrorKind::NotFound => read(&root, true),
+                result => result,
+            }
         })
-        .ok()?;
-    (record.run_id == id).then_some(record.resolved_study_sha256)
+        .map(Some)
 }
 
-#[derive(Deserialize)]
-struct CampaignStudies {
-    #[serde(rename = "schema_version")]
-    _schema_version: Version1,
-    runs: Vec<CampaignStudy>,
-}
-
-#[derive(Deserialize)]
-struct CampaignStudy {
-    resolved_study_sha256: Sha256,
-}
-
-fn campaign_studies(app: &Application, value: &Value) -> Option<Vec<Sha256>> {
-    let id = RunId::new(value.as_str()?).ok()?;
-    let root = File::from(open(app.root(), DIRECTORY_FLAGS, Mode::empty()).ok()?);
-    let campaigns = directory_at(&root, ".campaigns").ok()?;
-    let directory = directory_at(&campaigns, id.as_str()).ok()?;
-    let record: CampaignStudies =
-        read_record(&directory, "inputs.json", CAMPAIGN_INVENTORY_LIMIT).ok()?;
-    Some(
-        record
-            .runs
-            .into_iter()
-            .map(|run| run.resolved_study_sha256)
-            .collect(),
-    )
+fn campaign_studies(app: &Application, value: &Value) -> io::Result<Vec<Sha256>> {
+    let Some(id) = value.as_str().and_then(|value| RunId::new(value).ok()) else {
+        return Ok(Vec::new());
+    };
+    let root = File::from(open(app.root(), DIRECTORY_FLAGS, Mode::empty())?);
+    let campaigns = directory_at(&root, ".campaigns")?;
+    let directory = directory_at(&campaigns, id.as_str())?;
+    let inventory: CampaignInventory =
+        read_record(&directory, "inputs.json", CAMPAIGN_INVENTORY_LIMIT)?;
+    let bytes = read_bytes(&directory, "campaign.json", CAMPAIGN_INVENTORY_LIMIT)?;
+    let campaign = Campaign::decode(&bytes).map_err(|_| invalid_record())?;
+    if format!("{:x}", Hasher::digest(&bytes)) != inventory.campaign_sha256.as_str()
+        || inventory.runs.len() != campaign.runs.len()
+    {
+        return Err(invalid_record());
+    }
+    let studies = directory_at(&directory, "studies")?;
+    inventory
+        .runs
+        .into_iter()
+        .zip(campaign.runs)
+        .map(|(record, entry)| {
+            if record.id != entry.id || record.study != entry.study {
+                return Err(invalid_record());
+            }
+            let directory = directory_at(&studies, entry.id.as_str())?;
+            check_digest(
+                &directory,
+                "source.json",
+                STUDY_FILE_LIMIT,
+                &record.original_sha256,
+            )?;
+            check_digest(
+                &directory,
+                "study.resolved.json",
+                STUDY_FILE_LIMIT,
+                &record.resolved_study_sha256,
+            )?;
+            Ok(record.resolved_study_sha256)
+        })
+        .collect()
 }
 
 fn read_record<T: serde::de::DeserializeOwned>(
@@ -159,11 +199,66 @@ fn read_record<T: serde::de::DeserializeOwned>(
     name: &str,
     limit: u64,
 ) -> io::Result<T> {
+    decode_json(&read_bytes(parent, name, limit)?).map_err(|_| invalid_record())
+}
+
+fn read_bytes(parent: &File, name: &str, limit: u64) -> io::Result<Vec<u8>> {
+    let mut file = bounded_file(parent, name, limit)?;
+    let mut bytes = Vec::new();
+    if file.read_to_end(&mut bytes)? > limit as usize {
+        return Err(invalid_record());
+    }
+    Ok(bytes)
+}
+
+fn check_digest(parent: &File, name: &str, limit: u64, expected: &Sha256) -> io::Result<()> {
+    let mut file = bounded_file(parent, name, limit)?;
+    let mut hasher = Hasher::new();
+    if io::copy(&mut file, &mut hasher)? > limit
+        || format!("{:x}", hasher.finalize()) != expected.as_str()
+    {
+        return Err(invalid_record());
+    }
+    Ok(())
+}
+
+fn bounded_file(parent: &File, name: &str, limit: u64) -> io::Result<io::Take<File>> {
     let flags = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC | OFlags::NONBLOCK;
     let file = File::from(openat(parent, name, flags, Mode::empty())?);
     let metadata = file.metadata()?;
     if !metadata.is_file() || metadata.len() > limit || fstat(&file)?.st_nlink != 1 {
-        return Err(io::ErrorKind::InvalidData.into());
+        return Err(invalid_record());
     }
-    Ok(serde_json::from_reader(BufReader::new(file.take(limit)))?)
+    Ok(file.take(limit + 1))
+}
+
+fn invalid_record() -> io::Error {
+    io::ErrorKind::InvalidData.into()
+}
+
+fn expected_record_error(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::NotFound | io::ErrorKind::InvalidData | io::ErrorKind::NotADirectory
+    ) || error.raw_os_error() == Some(rustix::io::Errno::LOOP.raw_os_error())
+}
+
+#[cfg(test)]
+#[test]
+fn distinguishes_unavailable_storage_from_unattributable_records() {
+    let mut scope = ActivityScope::default();
+    for kind in [io::ErrorKind::NotFound, io::ErrorKind::InvalidData] {
+        scope.add_lookup(Err::<Option<Sha256>, _>(kind.into()));
+    }
+    assert!(scope.storage_error.is_none());
+    scope.add_lookup(Err::<Option<Sha256>, _>(
+        io::ErrorKind::PermissionDenied.into(),
+    ));
+    let digest = Sha256::new(&"a".repeat(64)).unwrap();
+    scope.add_lookup(Ok([digest.clone()]));
+    assert!(scope.studies.contains(&digest));
+    assert_eq!(
+        scope.storage_error.unwrap().kind(),
+        io::ErrorKind::PermissionDenied
+    );
 }
