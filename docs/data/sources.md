@@ -1,6 +1,6 @@
 # Public data sources
 
-> Access tested with live requests on 29 December 2026. This note records what each source provides, its reuse terms and its gaps.
+> This note records what each source provides, its reuse terms and its gaps. The original access checks ran on 29 December 2026.
 > An unknown right is one the search could not establish. Obtain evidence before relying on it.
 > Verification used scripted requests and checksums. A review by another model was recorded in the PR.
 
@@ -20,6 +20,7 @@
 | Laboratory free-surface and bed profiles | ROLLER v.2, University of Córdoba | CC BY 4.0 | Pinned ZIP members with offline workbook checks |
 | Laboratory urban district depths and outlet shares | Liège urban district, Zenodo 5254164 | CC BY 4.0 | Offline checks of the two deposited RAR files |
 | Laboratory weir surface profiles | VAMONOS v3, Zenodo 5062775 | CC BY 4.0 | Offline checks of the archive, description, and selected ZIP members |
+| Laboratory wave elevations and bottom loads | FloWave, Edinburgh DataShare 3120 | CC BY 4.0 | Offline checks of the deposited ZIP and measurement tables |
 
 The optional [Plan IGN](https://www.data.gouv.fr/datasets/plan-ign) background
 uses the IGN Géoplateforme [WMS service](https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities).
@@ -216,5 +217,38 @@ downstream survey section and hold that section out if it supplies the stage. Us
 physical outlet requires a justified level transfer. The survey transform, crest masks and
 observation uncertainties also require review. The 5% value in the package description is
 a sampling design bound studied on Weir 4. [Measurement coverage and offline inspection](../../validation/reports/gates/r0/measurement-coverage/README.md)
+
+## 10. FloWave wave elevations and bottom loads
+
+`flowave-datashare-3120` registers `DataShareET.zip` for explicit local staging. The
+[University of Edinburgh full record](https://datashare.ed.ac.uk/items/b23f0540-5a96-40cc-b5d6-394d1dfeb17a/full)
+reports MD5 `0bd98348b73345bf8421131672421c54`, which matched the original retrieved on
+30 December 2026. The [manifest](../../data/manifest.toml) pins the original's byte count and SHA-256.
+Credit Roman Gabl, Samuel Draycott, Ajit C. Pillai and Thomas Davey (2021), University of
+Edinburgh, preserve the CC BY 4.0 notice, and identify any changes when reusing the files.
+[Deposit](https://doi.org/10.7488/ds/3120) · [Licence](https://creativecommons.org/licenses/by/4.0/)
+
+From the repository root, set `flowave_original` to the deposited ZIP. The verifier and
+inventory use Python 3.11 or later and run offline. The inventory reads selected text tables
+directly from the verified ZIP and writes JSON to standard output.
+
+```sh
+flowave_original=/path/to/DataShareET.zip
+flowave_cache=${DATA_CACHE:-data/cache}
+flowave_target="$flowave_cache/data/flowave-datashare-3120"
+mkdir -p "$flowave_target"
+cp "$flowave_original" "$flowave_target/"
+scripts/fetch_data.sh --check --cache "$flowave_cache" flowave-datashare-3120
+python3 -B scripts/inspect_flowave.py --cache "$flowave_cache" > "$flowave_cache/flowave-inventory.json"
+```
+
+The inventory reports each run's measurement files, column labels and units, sample counts,
+and differences from the nominal capture durations and rates. Conditions follow Tables 2
+through 4 of the [methods article](https://doi.org/10.3390/data6100103), including the nominally
+quiet runs ETD0001 and ETD0012. WG4 measures surface elevation in mm at the gauge over the
+centre of the force plate. Fz records vertical force in N. Sample timestamps are absent from
+the text tables. The reported common trigger and nominal rates leave the exact sample offsets
+and gap locations unresolved. Count discrepancies, including the larger force sample count
+for ETG0001, remain visible without repair.
 
 See also [Malpasset and the Reyran Valley](malpasset.md), [field cases with measurements](cas-reels.md) and [candidate sites](sites.md).

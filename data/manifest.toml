@@ -341,6 +341,19 @@ file = [
   { path = "data/vamonos-zenodo-5062775/Processed_data/Weir9-Diag45Slope/W9_Geometry.pdf", url = "https://zenodo.org/api/records/5062775/files/Processed_data.zip/content", archive_member = "Processed_data/Weir9-Diag45Slope/W9_Geometry.pdf", bytes = 191024, sha256 = "241ee570e662e0cb2cecda5014777918af4bf750b647b97053cb67784e38769e" },
 ]
 
+[[dataset]]
+id = "flowave-datashare-3120"
+default = false
+title = "Dataset - Bottom Pressure and Free Surface Elevation Including Waves and Current Interaction"
+source = "University of Edinburgh DataShare, FloWave Ocean Energy Research Facility, https://doi.org/10.7488/ds/3120"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+attribution = "Roman Gabl, Samuel Draycott, Ajit C. Pillai and Thomas Davey, 2021, University of Edinburgh"
+retrieved = "2026-12-30"
+file = [
+  { path = "data/flowave-datashare-3120/DataShareET.zip", bytes = 77410602, sha256 = "7275a2c6c580bde15b8f1ed0ab89aea3d52da436c43580fa08608b01cc457e3f", url = "https://datashare.ed.ac.uk/bitstreams/3aa548d3-2d0b-4cff-8f69-9e333170e6ca/download", stage_only = true },
+]
+
 # Extrait dérivé, conservé dans le dépôt. La récupération ne le télécharge pas.
 [[local_dataset]]
 id = "river-axes"
