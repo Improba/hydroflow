@@ -46,3 +46,5 @@ pub(super) fn dispatch(root: &Path, args: &[OsString]) -> Result<u8> {
         },
     )
 }
+
+pub(super) mod slurm;
