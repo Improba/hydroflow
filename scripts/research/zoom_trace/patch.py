@@ -9,6 +9,7 @@ SNIPPETS = Path(__file__).parent
 LOCKED = "e29862ff881845580ba32d213de70f2749bd61df"
 ENGINE = "crates/hydroflow-engine/src/solver2d/"
 WORKER = "crates/hydroflow-app/src/worker/hydraulic.rs"
+RUNNER = "crates/hydroflow-app/src/launch/runner.rs"
 
 
 def git(clone, *args, **kwargs):
@@ -180,6 +181,14 @@ def patch_bytes(clone):
         ENGINE + "boundary/mod.rs": boundary,
         ENGINE + "zoom_trace.rs": lambda _: snippet("trace.rs"),
         WORKER: worker,
+        RUNNER: lambda old: replace(
+            old,
+            "        command.env_clear().stdin(Stdio::null());",
+            """        command.env_clear().stdin(Stdio::null());
+        if let Some(path) = env::var_os("HYDROFLOW_ZOOM_TRACE") {
+            command.env("HYDROFLOW_ZOOM_TRACE", path);
+        }""",
+        ),
     }
     parts = []
     for path, edit in edits.items():
