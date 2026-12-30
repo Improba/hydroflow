@@ -86,3 +86,11 @@ the media type, the byte count and the SHA-256 of those bytes. It returns exact 
 `content` for small responses or a `retrieve` instruction for regenerating the bytes with
 the CLI against the same archive selection. Compare the regenerated SHA-256 with the
 reference to confirm that it describes the same inputs and output format.
+
+## Verification
+
+The [release-profile replay](../../validation/reports/gates/d6/summary.md)
+at `6de12a1` compares the fictional valley fields with independent gzip
+decoding, then checks byte identity, two alterations and restoration.
+The digest applies to this run. Re-executing the study creates a new run
+ID and may also change the engine revision recorded in the summary.
