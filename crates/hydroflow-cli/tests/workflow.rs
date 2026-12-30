@@ -10,6 +10,8 @@ use serde_json::{Value, json};
 mod hydraulics;
 #[path = "study_tools/workflow.rs"]
 mod study_tools;
+#[path = "study_tools/summary.rs"]
+mod summary;
 mod verification;
 
 const DUMMY: &str = include_str!("../../hydroflow-model/examples/dummy.json");

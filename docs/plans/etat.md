@@ -56,7 +56,7 @@ Defer Studio changes, new screen trials and the alpha gate under T10.
 | D3-6 | Connect study contracts, service tools and trace provenance | D3-5 | pending | |
 | D3-7 | Review technical evidence and compare full costs | D3-6 | pending | |
 | D6-2 | Trial user-level packaging and service lifetime | D5 review | in progress | `feat/lot/package-probe` |
-| D6-4 | Produce a study summary with traceable sources | D6 technical entry | pending | |
+| D6-4 | Produce a study summary with traceable sources | D6 technical entry | complete | [#100](https://github.com/Improba/hydroflow/pull/100), [CLI and MCP](../../validation/reports/gates/d6/summary.md). Studio pending |
 | D6-5 | Record study-scoped agent activity | D6 technical entry | pending | |
 | D6-6 | Rehearse release builds and review Q12 by output | D6-2, D6-4, D6-5 | pending | |
 | D6-1 | Freeze desktop usage missions before screen work | Final Studio integration | pending | |

@@ -140,6 +140,23 @@ application creates the root on first use. Choose a directory on a local
 filesystem where only trusted users can write. `validate` reads a study from
 the supplied file and requires no run root. Commands never prompt for input.
 
+## Summarize the two archived runs
+
+Use the IDs from the example above. Either order produces the same file.
+
+```sh
+"$cli" --root "$runs" study-summary "$first" "$second" > .work/cli-example/summary.json
+sha256sum .work/cli-example/summary.json
+```
+
+Check each run's quality, warnings and limitations before using its
+figures. The ranges describe the **last saved frame**. An interrupted
+run can stop before the requested end. Each range identifies the
+archived field file you can check. The command verifies all selected
+archives before writing JSON. If it fails, discard the redirected file.
+See the [summary contract](../contracts/study-summary.md) for missing
+data, source hashes and size limits.
+
 ## Monitor or stop a foreground run
 
 While `run` is active, use its ID from standard error in another terminal.
