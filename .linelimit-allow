@@ -35,3 +35,5 @@ validation/reports/gates/d1/giro3d/package-lock.json	dependency lock
 validation/reports/gates/c1/dispatch/extended.json	data
 validation/reports/gates/c1/evidence/checks.log	data
 validation/reports/research/uniform-modes.json	data
+validation/reports/research/patch-controls.json	data
+validation/reports/research/patch-trial.json	data

@@ -105,6 +105,10 @@ at uniform order four for this test set. Local transitions remain unverified.
 
 ### U4. Test whether local detail pays for itself
 
+See the [shared-state equations](../science/patch-physics.md) and
+the [prospective verification protocol](../science/patch-protocol.md).
+See also the [trial procedure](../science/patch-trial.md).
+
 1. Immediately after U3, verification freezes a finite wave packet, two
    patch positions, probe locations on both sides, a time step, saved times,
    observation windows and limits for reflection, phase, amplitude, pressure,
@@ -127,6 +131,19 @@ at uniform order four for this test set. Local transitions remain unverified.
    return signal, unacceptable reflection or lack of benefit at equal accuracy.
    A fixed patch precedes any moving boundary. D3 one-way nesting remains a
    separate control. This work does not enable two-way coupling of two solvers.
+
+**Outcome on 30 December 2026.** [U4 rejected this fixed patch](../science/patch-trial.md#decision-on-30-december-2026).
+The balances closed. The transmitted and returning wave histories failed,
+including a return failure at uniform order four. A placement also missed
+the timing target. Keep D1 and the reversible D5 path. Defer U5 until a
+shared-state trial succeeds. No moving patch follows from this result.
+
+Before reconsidering a local transition, require evidence of accurate
+uniform broadband propagation over the full journey. Isolate horizontal,
+time and vertical errors. A candidate with fewer vertical unknowns must
+still reproduce pressure, preserve signed information or refuse, and
+identify unsupported short waves. Freeze new independent challenges
+before judging any change. Keep the failed packet as a regression case.
 
 ### U5. Make the accuracy decision falsifiable
 
