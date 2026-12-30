@@ -6,6 +6,7 @@ export const section = 'Valley cross-section'
 export const sectionColumn = 7
 export const sectionFirstRow = 2
 export const sectionLastRow = 9
+export const assumedBed = 'The fictional valley elevations are used as the model bed.'
 
 function observations(example) {
   const study = structuredClone(example)
@@ -15,6 +16,7 @@ function observations(example) {
     northing_m: grid.origin_northing_m - row * grid.cell_height_m,
   })
   study.name = 'Saved readings with a registered mask'
+  study.domain.terrain_metadata = { bed: { kind: 'assumption', description: assumedBed } }
   study.domain.probes = [
     { id: probe, point: point(6.5, 5.5) },
     { id: 'Mask boundary probe', point: point(7, 5.5) },

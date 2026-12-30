@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { makeFixtures } from './read-fixtures.mjs'
 import { sha } from './read-export.mjs'
-import { button, checkMapPaint, painted } from './read-map.mjs'
+import { button, checkMapPaint, checkRegisteredPaint, painted } from './read-map.mjs'
 import {
   checkAbsentMask, checkDrawing, checkMissing, checkPartial, checkPoint, checkSection, checkViewSwitch,
 } from './read-observations.mjs'
@@ -64,6 +64,7 @@ async function replay(browser, renderer, fixtures, env, report) {
     report.absent = await checkAbsentMask(ctx, await open('baseline'))
     report.paint = await checkMapPaint(ctx, await open('baseline'))
     const registered = await open('registered')
+    report.registeredPaint = await checkRegisteredPaint(ctx, registered)
     report.point = await checkPoint(ctx, registered)
     await checkViewSwitch(ctx, registered, report.point)
     report.section = await checkSection(ctx, registered, report.point.frame)

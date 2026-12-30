@@ -18,8 +18,13 @@ export async function selectedFrame(page, fixture, frame) {
   assert.equal(await timeline(page).getAttribute('aria-valuetext'), `${frame * period} seconds, frame ${frame + 1} of ${count}`)
 }
 
-function cellPixel({ width, height }, grid, column, row) {
-  const metres = 0.88 * Math.min(width / (grid.columns * grid.cell_width_m), height / (grid.rows * grid.cell_height_m))
+function planScale({ width, height }, grid) {
+  return 0.88 * Math.min(width / (grid.columns * grid.cell_width_m), height / (grid.rows * grid.cell_height_m))
+}
+
+function cellPixel(viewport, grid, column, row) {
+  const { width, height } = viewport
+  const metres = planScale(viewport, grid)
   return {
     x: width / 2 + (column + 0.5 - grid.columns / 2) * grid.cell_width_m * metres,
     y: height / 2 + (row + 0.5 - grid.rows / 2) * grid.cell_height_m * metres,
@@ -63,13 +68,13 @@ function closeColour(a, b, delta) {
 
 const missingColours = ['c5956d', '644f4a'].map(paletteColour)
 
-async function planPixels(page, map, grid) {
-  // Hide only the floating controls during pixel measurement. The evidence
-  // screenshot of the same view keeps them. No observation is selected here.
+async function mapPixels(page, map, options) {
+  // Measure the browser composite without the floating controls. The evidence
+  // screenshots of the same views keep all controls and legend entries.
   const png = await map.screenshot({
     style: '.studio-map-legend,.studio-map-view,.studio-map-north,.studio-basemap {visibility:hidden}',
   })
-  return page.evaluate(async ({ base64, grid }) => {
+  return page.evaluate(async ({ base64, grid, exclusion }) => {
     const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0))
     const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
     const { width, height } = bitmap
@@ -77,6 +82,44 @@ async function planPixels(page, map, grid) {
     context.drawImage(bitmap, 0, 0)
     bitmap.close()
     const rgba = context.getImageData(0, 0, width, height).data
+    if (exclusion) {
+      const { stripe, area, field } = exclusion
+      const stripeBounds = { left: width, top: height, right: -1, bottom: -1 }
+      const verticalRuns = new Uint16Array(width)
+      const previousRow = new Uint8Array(width)
+      let horizontalRuns = 0
+      let fieldPixels = 0
+      let stripePixels = 0
+      for (let y = 0; y < height; y++) {
+        let runs = 0
+        let previousPixel = false
+        for (let x = 0; x < width; x++) {
+          const offset = (y * width + x) * 4
+          const yellow = stripe.every((channel, i) => Math.abs(rgba[offset + i] - channel) <= 16)
+          if (yellow) {
+            if (!previousPixel) runs++
+            if (!previousRow[x]) verticalRuns[x]++
+            stripePixels++
+            stripeBounds.left = Math.min(stripeBounds.left, x)
+            stripeBounds.top = Math.min(stripeBounds.top, y)
+            stripeBounds.right = Math.max(stripeBounds.right, x)
+            stripeBounds.bottom = Math.max(stripeBounds.bottom, y)
+          }
+          if (field && field.every((channel, i) => Math.abs(rgba[offset + i] - channel) <= 18)) {
+            const dx = x + 0.5 - area.x
+            const dy = y + 0.5 - area.y
+            const { east, south, determinant } = area
+            const column = (south[1] * dx - south[0] * dy) / determinant
+            const row = (east[0] * dy - east[1] * dx) / determinant
+            if (Math.abs(column) < 0.42 && Math.abs(row) < 0.42) fieldPixels++
+          }
+          previousPixel = yellow
+          previousRow[x] = yellow
+        }
+        horizontalRuns = Math.max(horizontalRuns, runs)
+      }
+      return { stripePixels, stripeBounds, fieldPixels, stripeRuns: Math.max(horizontalRuns, ...verticalRuns) }
+    }
     const dx = grid.cell_width_m
     const dy = grid.cell_height_m
     const scale = 0.88 * Math.min(width / (grid.columns * dx), height / (grid.rows * dy))
@@ -86,7 +129,107 @@ async function planPixels(page, map, grid) {
       const offset = (y * width + x) * 4
       return Array.from(rgba.slice(offset, offset + 3))
     })
-  }, { base64: png.toString('base64'), grid })
+  }, { base64: png.toString('base64'), ...options })
+}
+
+function planPixels(page, map, grid) {
+  return mapPixels(page, map, { grid })
+}
+
+const exclusionStripe = paletteColour('fff19a')
+
+function projectCell(viewport, grid, elevations, cell, view) {
+  const { columns, rows, cell_width_m: dx, cell_height_m: dy } = grid
+  const column = cell % columns
+  const row = Math.floor(cell / columns)
+  if (view === 'plan') {
+    const scale = planScale(viewport, grid)
+    return { ...cellPixel(viewport, grid, column, row), east: [dx * scale, 0], south: [0, dy * scale] }
+  }
+
+  // Orthographic projection for the initial Relief pose, using archived terrain
+  // and a fixed view direction. No renderer geometry or DOM marker is consulted.
+  const minimum = Math.min(...elevations)
+  const range = Math.max(...elevations) - minimum
+  const unit = vector => vector.map(value => value / Math.hypot(...vector))
+  const right = unit([1, 0.81, 0])
+  const down = unit([0.88 * 0.81, -0.88, -(1 + 0.81 ** 2)])
+  const enclosingSpan = basis => basis.reduce((span, value, axis) =>
+    span + Math.abs(value) * [columns * dx, rows * dy, range][axis], 0)
+  const { width, height } = viewport
+  const scale = 0.88 * Math.min(width / enclosingSpan(right), height / enclosingSpan(down))
+  const position = [(column + 0.5 - columns / 2) * dx, (rows / 2 - row - 0.5) * dy,
+    elevations[cell] - minimum - range / 2]
+  const projected = basis => scale * basis.reduce((offset, value, axis) => offset + value * position[axis], 0)
+  return {
+    x: width / 2 + projected(right), y: height / 2 + projected(down),
+    east: [right[0] * dx * scale, down[0] * dx * scale],
+    south: [-right[1] * dy * scale, -down[1] * dy * scale],
+  }
+}
+
+async function checkExclusionPaint(page, map, fixture, frame, quantity, view) {
+  const { grid, terrain, exclusion_mask: mask } = fixture.study.domain
+  assert.equal(mask.registration.kind, 'registered')
+  const excluded = mask.excluded.flatMap((value, i) => value ? [i] : [])
+  assert.deepEqual(excluded, [5 * grid.columns + 6])
+  const [cell] = excluded
+  const { arrays } = fixture.fields.data
+  assert.ok(arrays.depth[frame][cell] > fixture.study.numerics.dry_depth, 'The excluded witness must be wet')
+  const { breaks, colours, title } = legends[quantity]
+  const legend = map.locator('.studio-map-legend')
+  await legend.getByText(title, { exact: true }).waitFor()
+  const applicability = legend.getByTestId('map-applicability')
+  await applicability.waitFor()
+  assert.equal(await applicability.innerText(), 'Registered exclusion')
+  assert.equal(await applicability.getAttribute('data-status'), 'registered')
+  const value = savedFrame(arrays, quantity, frame)[cell]
+  const field = paletteColour(colours[breaks.filter(limit => value >= limit).length])
+  const area = projectCell(await map.boundingBox(), grid, terrain.elevation_m, cell, view)
+  const { x, y, east, south } = area
+  area.determinant = east[0] * south[1] - east[1] * south[0]
+  const sample = await mapPixels(page, map, { exclusion: { stripe: exclusionStripe, area, field } })
+  const message = `${view} ${quantity}, excluded cell ${cell}: ${JSON.stringify(sample)}`
+  assert.ok(sample.stripeRuns >= 2, 'Expected repeated exclusion stripes in ' + message)
+  assert.ok(sample.fieldPixels > 0, 'Expected visible field colour in hatch gaps: ' + message)
+  // Allow for subpixel raster edges and the local terrain slope in Relief.
+  const halfX = (Math.abs(east[0]) + Math.abs(south[0])) / 2 + 3
+  const halfY = (Math.abs(east[1]) + Math.abs(south[1])) / 2 + 3
+  const { left, top, right, bottom } = sample.stripeBounds
+  assert.ok(left >= x - halfX && right <= x + halfX && top >= y - halfY && bottom <= y + halfY,
+    'Exclusion stripes outside the registered cell: ' + message)
+  return sample
+}
+
+export async function checkUnverifiedMask(page, map, wording) {
+  const legend = map.locator('.studio-map-legend').getByTestId('map-applicability')
+  await legend.waitFor()
+  assert.equal(await legend.getAttribute('data-status'), 'unverified')
+  assert.match(await legend.innerText(), wording)
+  const sample = await mapPixels(page, map, { exclusion: { stripe: exclusionStripe } })
+  assert.equal(sample.stripePixels, 0, 'Unverified registration must not paint an exclusion stripe')
+  return await legend.innerText()
+}
+
+export async function checkRegisteredPaint({ page, renderer, capture }, fixture) {
+  await button(page, 'Next saved frame').click()
+  const frame = 1
+  await selectedFrame(page, fixture, frame)
+  const result = {}
+  for (const [mode, quantity] of [['Plan', 'depth'], ['Relief', 'depth'], ['Relief', 'speed'], ['Plan', 'speed']]) {
+    await button(page, mode).click()
+    await quantities(page).selectOption(quantity)
+    const view = renderer === 'canvas' ? 'plan' : mode.toLowerCase()
+    const map = await painted(page, renderer, view)
+    const label = mode.toLowerCase() + '-' + quantity
+    result[label] = await checkExclusionPaint(page, map, fixture, frame, quantity, view)
+    await capture('exclusion-' + label)
+  }
+  await quantities(page).selectOption('depth')
+  await timeline(page).press('Home')
+  await selectedFrame(page, fixture, 0)
+  await painted(page, renderer)
+  return result
 }
 
 function comparePixels(legend, pixels, ground, expected, quantity) {

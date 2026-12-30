@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { csvAt, exactish, runPath } from './read-export.mjs'
-import { probe, section, sectionColumn, sectionFirstRow, sectionLastRow } from './read-fixtures.mjs'
-import { button, checkMissingPaint, clickCell, painted, quantities, selectedFrame, shownCell, timeline } from './read-map.mjs'
+import { assumedBed, probe, section, sectionColumn, sectionFirstRow, sectionLastRow } from './read-fixtures.mjs'
+import { button, checkMissingPaint, checkUnverifiedMask, clickCell, painted, quantities, selectedFrame, shownCell, timeline } from './read-map.mjs'
 
 const observation = page => page.getByRole('combobox', { name: 'Observation' })
 const chart = page => page.locator('.series-chart')
@@ -262,6 +262,16 @@ async function profileAt(ctx, fixture, frame, activate) {
   return reply
 }
 
+async function shownProvenance(page, fixture) {
+  assert.deepEqual(fixture.study.domain.terrain_metadata.bed, { kind: 'assumption', description: assumedBed })
+  const provenance = profileChart(page).locator('.chart-provenance')
+  await provenance.getByText('Assumed bed', { exact: true }).waitFor()
+  await provenance.getByText(assumedBed, { exact: true }).waitFor()
+  await provenance.getByText('Calculated water surface', { exact: true }).waitFor()
+  await provenance.getByText('Bed elevation plus saved water depth.', { exact: true }).waitFor()
+  return await provenance.innerText()
+}
+
 export async function checkSection(ctx, fixture, frame) {
   const { page, capture } = ctx
   const result = await chooseObservation(page, fixture, 'section', section)
@@ -292,6 +302,7 @@ export async function checkSection(ctx, fixture, frame) {
   const last = sectionLastRow - sectionFirstRow
   const readout = profileChart(page).locator(`.chart-selected[data-span="${last}"]`)
   await readout.waitFor()
+  const provenance = await shownProvenance(page, fixture)
   let span = expectedSpan(fixture, last, frame)
   await shownValue(readout, 'Bed', span.bed, / m$/)
   await shownValue(readout, 'Water surface', span.surface, / m$/)
@@ -304,8 +315,9 @@ export async function checkSection(ctx, fixture, frame) {
   await page.getByRole('slider', { name: 'Profile span' }).press('End')
   span = expectedSpan(fixture, last, next)
   await shownValue(readout, 'Water surface', span.surface, / m$/)
+  assert.equal(await shownProvenance(page, fixture), provenance)
   await capture('profile-follows-saved-time')
-  return { frame, values: before, lastSpan: span }
+  return { frame, values: before, lastSpan: span, provenance }
 }
 
 export async function checkDrawing(ctx, fixture) {
@@ -322,6 +334,7 @@ export async function checkDrawing(ctx, fixture) {
     assert.deepEqual(target.start, fixture.study.domain.sections[0].start)
     assert.deepEqual(target.end, fixture.study.domain.sections[0].end)
     await (operation === 'series' ? chart(page) : profileChart(page)).locator('.result-plot .u-over').waitFor()
+    if (operation === 'profile') await shownProvenance(page, fixture)
     await capture('drawn-' + operation)
   }
 }
@@ -336,8 +349,9 @@ export async function checkAbsentMask(ctx, fixture) {
   const expected = { status: 'unverified', reason: 'missing_mask' }
   assert.deepEqual((await response.json()).data.applicability, expected)
   const shown = await showApplicability(page, expected, /unverified.*no exclusion mask/i)
+  const mapApplicability = await checkUnverifiedMask(page, await painted(page, renderer), /unverified.*no exclusion mask/i)
   await capture('probe-absent-mask')
-  return shown
+  return { applicability: shown, mapApplicability }
 }
 
 export async function checkMissing(ctx, fixture) {
@@ -347,6 +361,7 @@ export async function checkMissing(ctx, fixture) {
   assert.deepEqual(result.data.applicability, expected)
   const shown = await showApplicability(page, expected, /unverified/i)
   assert.match(shown, /registration/i)
+  const mapApplicability = await checkUnverifiedMask(page, await painted(page, renderer), /unverified.*uncertain mask registration/i)
   assert.deepEqual(result.data.peaks, { depth: null, speed: null })
   const pointReadout = chart(page).locator('.chart-selected[data-frame="0"]')
   await shownValue(pointReadout, 'Water depth', null, / m$/)
@@ -370,9 +385,11 @@ export async function checkMissing(ctx, fixture) {
   await capture('section-missing-discharge')
   await profileAt(ctx, fixture, 0, () => button(page, 'Profile').click())
   const profileReadout = profileChart(page).locator('.chart-selected[data-span="0"]')
+  const provenance = await shownProvenance(page, fixture)
+  await shownValue(profileReadout, 'Bed', expectedSpan(fixture, 0, 0).bed, / m$/)
   await shownValue(profileReadout, 'Water surface', null, / m$/)
   await capture('profile-missing-water-surface')
-  return { applicability: shown, missingCellColours: hatches }
+  return { applicability: shown, mapApplicability, missingCellColours: hatches, provenance }
 }
 
 export async function checkPartial(ctx, fixture) {
@@ -400,8 +417,11 @@ export async function checkPartial(ctx, fixture) {
   await shownSeries(page, fixture, 'section', section, last)
   await profileAt(ctx, fixture, last, () => button(page, 'Profile').click())
   assert.match(await profileChart(page).locator('.chart-quality').innerText(), /partial/i)
-  await shownValue(profileChart(page).locator('.chart-selected[data-span="0"]'),
-    'Water surface', expectedSpan(fixture, 0, last).surface, / m$/)
+  const provenance = await shownProvenance(page, fixture)
+  const readout = profileChart(page).locator('.chart-selected[data-span="0"]')
+  const span = expectedSpan(fixture, 0, last)
+  await shownValue(readout, 'Bed', span.bed, / m$/)
+  await shownValue(readout, 'Water surface', span.surface, / m$/)
   await capture('partial-section-and-profile')
-  return { storedFrames: count, scheduledFrames: result.source.scheduled_frames, lastElapsed: last * period }
+  return { storedFrames: count, scheduledFrames: result.source.scheduled_frames, lastElapsed: last * period, provenance }
 }
