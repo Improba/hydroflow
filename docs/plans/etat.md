@@ -15,6 +15,7 @@ Use the 2D reference for the fictional exercise. Measure the gorge before commit
 Start Studio in Plan with optional Relief. Screen changes never select equations.
 Verify both run fingerprints against the external fixture before scoring usability.
 C1 uses local Slurm. No cluster access has been requested.
+The C1 gate is in progress on the integrated revision `6e57741`.
 
 See [D1 work items](archive/d1.md#work-item-history), [D0](archive/d0.md#13-closeout),
 [R0](archive/r0.md#13-closeout) and [S0](archive/s0.md#12-closeout).
