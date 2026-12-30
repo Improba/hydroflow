@@ -35,7 +35,8 @@ Programs would check that the water adds up and compare answers with cases whose
 A **software agent** is a program that follows instructions to perform a task.
 Agents would inspect the evidence and try the instructions. Only the physics calculation supplies the numbers.
 Each result would identify its data sources, assumptions and limits.
-HydroFlow is for offline studies. It is unsuitable for live warnings, safety decisions or regulatory approval.
+HydroFlow is for studies you prepare in advance. You can run them on your computer without an internet connection.
+Do not use the results to issue live warnings, make safety decisions or certify that a project meets legal requirements.
 
 ## Try it
 
@@ -91,7 +92,7 @@ Follow the [Studio guide](docs/guides/run-list.md) to start the application on y
 Choose **Run history**, open a saved calculation and select a patch of ground.
 Move the time control to see how the depth there changes.
 **Plan** shows the area from above. **Relief** tilts the view to show the shape of the ground.
-Both views use the same calculation. The map can work offline.
+Both views use the same calculation. You can use the map without an internet connection.
 
 ### Explore the planned screens
 
@@ -99,7 +100,7 @@ Open [the example screens](docs/design/mockups/index.html) from a local copy of 
 These pages use fictional data. They cannot run a calculation or display real results.
 
 1. Start with the example of a dam breaking.
-2. Open the terrain page and review the assumption about the river bed.
+2. Open **Terrain**, the page about ground heights, and review the assumption about the river bed.
 3. Review the conditions, then follow the example through to the list of calculations.
 4. Read which graph would show when water reaches the bridge.
 5. Compare the original with a variant and review what changed at the dam.
