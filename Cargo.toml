@@ -28,7 +28,7 @@ codegen-units = 1
 
 # Check every hydraulic state, including the dense zonal-friction traces.
 [profile.ci.package.xtask]
-opt-level = 1
+opt-level = 2
 
 [profile.ci.package.libm]
 opt-level = 2
