@@ -7,6 +7,7 @@ mod cases;
 mod channels;
 mod invariants;
 mod manning;
+pub(super) mod oracle_inputs;
 mod regression;
 mod slopes;
 mod trace;

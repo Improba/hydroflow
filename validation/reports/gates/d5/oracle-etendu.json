@@ -1,0 +1,3026 @@
+{
+  "candidate_commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+  "candidate_manifest_sha256": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+  "cases": {
+    "a02": {
+      "case": "a02",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "clock_relative": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "lake_depth_change": true,
+        "lake_mask_change": true,
+        "lake_speed": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "steps": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 148,
+          "threshold": 0.07251215903023205,
+          "unit": "m3",
+          "value": 9.094947017729282e-13
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "clock_relative": {
+          "error_s": 0.0,
+          "frame": 1,
+          "threshold": 1e-05,
+          "threshold_s": 9.092207706567563e-07,
+          "unit": "1",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0002496992991542488,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 2.4969929915424883e-05,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "lake_depth_change": {
+          "cell": {
+            "x": 27,
+            "y": 49
+          },
+          "frame": 188,
+          "source": "reference",
+          "threshold": 0.001,
+          "unit": "m",
+          "value": 2.6645352591003757e-15
+        },
+        "lake_mask_change": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "lake_speed": {
+          "cell": {
+            "x": 24,
+            "y": 35
+          },
+          "frame": 165,
+          "source": "reference",
+          "threshold": 0.01,
+          "unit": "m/s",
+          "value": 6.868063045069624e-15
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0012358349945992518,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 0.00012358349945992519,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0012358349945992518,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 0.00012358349945992519,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 148,
+          "threshold": 0.07251215903023205,
+          "unit": "m3",
+          "value": 9.094947017729282e-13
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 7251.215903023203
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 2.496992991542488,
+        "discharge_m2_s": 12.358349945992517
+      },
+      "steps": {
+        "candidate": 200,
+        "reference": 200
+      }
+    },
+    "a03": {
+      "case": "a03",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "clock_relative": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "steps": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 4,
+          "threshold": 0.012592,
+          "unit": "m3",
+          "value": 2.2737367544323206e-13
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "clock_relative": {
+          "error_s": 0.0,
+          "frame": 1,
+          "threshold": 1e-05,
+          "threshold_s": 6.86163071810243e-07,
+          "unit": "1",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0004384310842418864,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 4.384310842418864e-05,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0028753221502921416,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 0.00028753221502921417,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0028753221502921416,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 0.00028753221502921417,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 4,
+          "threshold": 0.012592,
+          "unit": "m3",
+          "value": 2.2737367544323206e-13
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 1259.2
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 4.384310842418864,
+        "discharge_m2_s": 28.753221502921416
+      },
+      "steps": {
+        "candidate": 500,
+        "reference": 500
+      }
+    },
+    "a09-x": {
+      "case": "a09-x",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "backflow_m3": true,
+        "candidate_balance_residual": true,
+        "clock_exact": true,
+        "clock_relative": true,
+        "dry_mask_disagreement_depth": true,
+        "first_approximate_outflow_s": true,
+        "first_backflow_s": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "inflow_m3": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "outflow_m3": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_balance_residual": true,
+        "steps": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "backflow_m3": {
+          "candidate": 0.0,
+          "reference": 0.0,
+          "threshold": 0.007751089289578114,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "candidate_balance_residual": {
+          "threshold": 0.007751089289578114,
+          "unit": "m3",
+          "value": 6.821210263296962e-13,
+          "volume_scale_m3": 775.1089289578114
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "clock_relative": {
+          "error_s": 0.0,
+          "frame": 1,
+          "threshold": 1e-05,
+          "threshold_s": 2.500668425229154e-06,
+          "unit": "1",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "first_approximate_outflow_s": {
+          "candidate": null,
+          "reference": null,
+          "threshold": 0.0002500668425229157,
+          "unit": "s",
+          "value": null
+        },
+        "first_backflow_s": {
+          "candidate": null,
+          "reference": null,
+          "threshold": 0.0002500668425229157,
+          "unit": "s",
+          "value": null
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 9.688861611972635e-05,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 9.688861611972636e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "inflow_m3": {
+          "candidate": 200.05347401833257,
+          "reference": 200.05347401833257,
+          "threshold": 0.007751089289578114,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "outflow_m3": {
+          "candidate": 200.0534740183311,
+          "reference": 200.0534740183311,
+          "threshold": 0.007751089289578114,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.00029870578453344127,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 2.9870578453344127e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.00029870578453344127,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 2.9870578453344127e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_balance_residual": {
+          "threshold": 0.007751089289578114,
+          "unit": "m3",
+          "value": 6.821210263296962e-13,
+          "volume_scale_m3": 775.1089289578114
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 775.1089289578106
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.9688861611972635,
+        "discharge_m2_s": 2.9870578453344123
+      },
+      "steps": {
+        "candidate": 100,
+        "reference": 100
+      }
+    },
+    "a09-y": {
+      "case": "a09-y",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "backflow_m3": true,
+        "candidate_balance_residual": true,
+        "clock_exact": true,
+        "clock_relative": true,
+        "dry_mask_disagreement_depth": true,
+        "first_approximate_outflow_s": true,
+        "first_backflow_s": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "inflow_m3": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "outflow_m3": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_balance_residual": true,
+        "steps": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "backflow_m3": {
+          "candidate": 0.0,
+          "reference": 0.0,
+          "threshold": 0.007751089289578116,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "candidate_balance_residual": {
+          "threshold": 0.007751089289578116,
+          "unit": "m3",
+          "value": 5.684341886080801e-13,
+          "volume_scale_m3": 775.1089289578115
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "clock_relative": {
+          "error_s": 0.0,
+          "frame": 1,
+          "threshold": 1e-05,
+          "threshold_s": 2.500668425229154e-06,
+          "unit": "1",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "first_approximate_outflow_s": {
+          "candidate": null,
+          "reference": null,
+          "threshold": 0.0002500668425229157,
+          "unit": "s",
+          "value": null
+        },
+        "first_backflow_s": {
+          "candidate": null,
+          "reference": null,
+          "threshold": 0.0002500668425229157,
+          "unit": "s",
+          "value": null
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 9.688861611972635e-05,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 9.688861611972636e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "inflow_m3": {
+          "candidate": 200.05347401833257,
+          "reference": 200.05347401833257,
+          "threshold": 0.007751089289578116,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "outflow_m3": {
+          "candidate": 200.0534740183311,
+          "reference": 200.0534740183311,
+          "threshold": 0.007751089289578116,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.00029870578453344127,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 2.9870578453344127e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.00029870578453344127,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 2.9870578453344127e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_balance_residual": {
+          "threshold": 0.007751089289578116,
+          "unit": "m3",
+          "value": 5.684341886080801e-13,
+          "volume_scale_m3": 775.1089289578115
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 775.1089289578106
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.9688861611972635,
+        "discharge_m2_s": 2.9870578453344123
+      },
+      "steps": {
+        "candidate": 100,
+        "reference": 100
+      }
+    },
+    "bridge": {
+      "case": "bridge",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "backflow_m3": true,
+        "candidate_balance_residual": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "first_approximate_outflow_s": true,
+        "first_backflow_s": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "inflow_m3": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "outflow_m3": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_balance_residual": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "backflow_m3": {
+          "candidate": 0.0,
+          "reference": 0.0,
+          "threshold": 0.20711856480046062,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "candidate_balance_residual": {
+          "threshold": 0.20711856480046062,
+          "unit": "m3",
+          "value": 7.457856554538012e-11,
+          "volume_scale_m3": 20711.85648004606
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "first_approximate_outflow_s": {
+          "candidate": null,
+          "reference": null,
+          "threshold": 0.0036000000000000003,
+          "unit": "s",
+          "value": null
+        },
+        "first_backflow_s": {
+          "candidate": null,
+          "reference": null,
+          "threshold": 0.0036000000000000003,
+          "unit": "s",
+          "value": null
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.00012660000000000001,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 1.266e-05,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "inflow_m3": {
+          "candidate": 17753.079626192655,
+          "reference": 17753.079626192655,
+          "threshold": 0.20711856480046062,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "outflow_m3": {
+          "candidate": 15357.773146146521,
+          "reference": 15357.773146146521,
+          "threshold": 0.20711856480046062,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0004461542786050584,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 4.461542786050584e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0004461542786050584,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 4.461542786050584e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_balance_residual": {
+          "threshold": 0.20711856480046062,
+          "unit": "m3",
+          "value": 7.457856554538012e-11,
+          "volume_scale_m3": 20711.85648004606
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 18316.55
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 1.266,
+        "discharge_m2_s": 4.461542786050583
+      },
+      "steps": {
+        "candidate": 776,
+        "reference": 776
+      }
+    },
+    "gorge": {
+      "case": "gorge",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "backflow_m3": true,
+        "candidate_balance_residual": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "first_approximate_outflow_s": true,
+        "first_backflow_s": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "inflow_m3": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "outflow_m3": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_balance_residual": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "backflow_m3": {
+          "candidate": 349574.9716861996,
+          "reference": 349574.9716861996,
+          "threshold": 80.29167748864174,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "candidate_balance_residual": {
+          "threshold": 80.29167748864174,
+          "unit": "m3",
+          "value": 1.955777406692505e-08,
+          "volume_scale_m3": 8029167.748864174
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "first_approximate_outflow_s": {
+          "candidate": 327.5707917351409,
+          "reference": 327.5707917351409,
+          "threshold": 0.018000000000000002,
+          "unit": "s",
+          "value": 0.0
+        },
+        "first_backflow_s": {
+          "candidate": 567.9935931195396,
+          "reference": 567.9935931195396,
+          "threshold": 0.018000000000000002,
+          "unit": "s",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.001,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 0.000398272603225708,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "inflow_m3": {
+          "candidate": 349574.9716861996,
+          "reference": 349574.9716861996,
+          "threshold": 80.29167748864174,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "outflow_m3": {
+          "candidate": 7153063.028784053,
+          "reference": 7153063.028784053,
+          "threshold": 80.29167748864174,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.07872363749033943,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 0.007872363749033945,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.07872363749033943,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 0.007872363749033945,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_balance_residual": {
+          "threshold": 80.29167748864174,
+          "unit": "m3",
+          "value": 1.955777406692505e-08,
+          "volume_scale_m3": 8029167.748864174
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 8029167.748864174
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 39.8272603225708,
+        "discharge_m2_s": 787.2363749033943
+      },
+      "steps": {
+        "candidate": 30383,
+        "reference": 30383
+      }
+    },
+    "high-lake": {
+      "case": "high-lake",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "clock_relative": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "lake_depth_change": true,
+        "lake_mask_change": true,
+        "lake_speed": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "steps": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 0,
+          "threshold": 0.0007251215903023507,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "clock_relative": {
+          "error_s": 0.0,
+          "frame": 1,
+          "threshold": 1e-05,
+          "threshold_s": 9.09220770656946e-06,
+          "unit": "1",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2.496992991541447e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 2.496992991541447e-07,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "lake_depth_change": {
+          "cell": {
+            "x": 0,
+            "y": 13
+          },
+          "frame": 190,
+          "source": "reference",
+          "threshold": 0.001,
+          "unit": "m",
+          "value": 1.3877787807814457e-17
+        },
+        "lake_mask_change": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "lake_speed": {
+          "cell": {
+            "x": 19,
+            "y": 50
+          },
+          "frame": 151,
+          "source": "reference",
+          "threshold": 0.01,
+          "unit": "m/s",
+          "value": 4.554756654847748e-16
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.2358349945984785e-06,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 1.2358349945984785e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.2358349945984785e-06,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 1.2358349945984785e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 0,
+          "threshold": 0.0007251215903023507,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 72.51215903023507
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.02496992991541447,
+        "discharge_m2_s": 0.012358349945984785
+      },
+      "steps": {
+        "candidate": 200,
+        "reference": 200
+      }
+    },
+    "l01-ritter-x": {
+      "case": "l01-ritter-x",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 0,
+          "threshold": 3.1250000000000003e-09,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 5.000000000000001e-07,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 5.0000000000000004e-08,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 0,
+          "threshold": 3.1250000000000003e-09,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 0.0003125
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.005,
+        "discharge_m2_s": 0.001107361729517505
+      },
+      "steps": {
+        "candidate": 1318,
+        "reference": 1318
+      }
+    },
+    "l01-ritter-y": {
+      "case": "l01-ritter-y",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 0,
+          "threshold": 3.1250000000000003e-09,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 5.000000000000001e-07,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 5.0000000000000004e-08,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 0,
+          "threshold": 3.1250000000000003e-09,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 0.0003125
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.005,
+        "discharge_m2_s": 0.001107361729517505
+      },
+      "steps": {
+        "candidate": 1318,
+        "reference": 1318
+      }
+    },
+    "l01-stoker-x": {
+      "case": "l01-stoker-x",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 0,
+          "threshold": 3.7500000000000005e-09,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 5.000000000000001e-07,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 5.0000000000000004e-08,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 0,
+          "threshold": 3.7500000000000005e-09,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 0.000375
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.005,
+        "discharge_m2_s": 0.001107361729517505
+      },
+      "steps": {
+        "candidate": 1080,
+        "reference": 1080
+      }
+    },
+    "l01-stoker-y": {
+      "case": "l01-stoker-y",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 0,
+          "threshold": 3.7500000000000005e-09,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 5.000000000000001e-07,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 5.0000000000000004e-08,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 0,
+          "threshold": 3.7500000000000005e-09,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 0.000375
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.005,
+        "discharge_m2_s": 0.001107361729517505
+      },
+      "steps": {
+        "candidate": 1080,
+        "reference": 1080
+      }
+    },
+    "l02-planar": {
+      "case": "l02-planar",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 2,
+          "threshold": 1.5707963267948969e-06,
+          "unit": "m3",
+          "value": 2.7755575615628914e-17
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 9.997333333333393e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 9.997333333333393e-07,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 9.900582857899904e-06,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 9.900582857899906e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 9.900582857899904e-06,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 9.900582857899906e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 2,
+          "threshold": 1.5707963267948969e-06,
+          "unit": "m3",
+          "value": 2.7755575615628914e-17
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 0.15707963267948968
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.09997333333333391,
+        "discharge_m2_s": 0.09900582857899905
+      },
+      "steps": {
+        "candidate": 7571,
+        "reference": 7571
+      }
+    },
+    "l02-radial": {
+      "case": "l02-radial",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 1,
+          "threshold": 1.5707963267948967e-06,
+          "unit": "m3",
+          "value": 2.7755575615628914e-17
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.2495833333333394e-05,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 1.2495833333333395e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.3835101184942378e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 1.3835101184942378e-06,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.3835101184942378e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 1.3835101184942378e-06,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 1,
+          "threshold": 1.5707963267948967e-06,
+          "unit": "m3",
+          "value": 2.7755575615628914e-17
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 0.15707963267948966
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.12495833333333393,
+        "discharge_m2_s": 0.13835101184942378
+      },
+      "steps": {
+        "candidate": 2538,
+        "reference": 2538
+      }
+    },
+    "r02-x": {
+      "case": "r02-x",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 1,
+          "threshold": 2.5000000000000002e-08,
+          "unit": "m3",
+          "value": 4.336808689942018e-19
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 5.000000000000001e-07,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 5.0000000000000004e-08,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 1,
+          "threshold": 2.5000000000000002e-08,
+          "unit": "m3",
+          "value": 4.336808689942018e-19
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 0.0025
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.005,
+        "discharge_m2_s": 0.001107361729517505
+      },
+      "steps": {
+        "candidate": 154,
+        "reference": 154
+      }
+    },
+    "r02-y": {
+      "case": "r02-y",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "candidate_volume_drift": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_volume_drift": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "candidate_volume_drift": {
+          "frame": 1,
+          "threshold": 2.5000000000000002e-08,
+          "unit": "m3",
+          "value": 4.336808689942018e-19
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 5.000000000000001e-07,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 5.0000000000000004e-08,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 1.1073617295175051e-07,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 1.1073617295175051e-08,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_volume_drift": {
+          "frame": 1,
+          "threshold": 2.5000000000000002e-08,
+          "unit": "m3",
+          "value": 4.336808689942018e-19
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 0.0025
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 0.005,
+        "discharge_m2_s": 0.001107361729517505
+      },
+      "steps": {
+        "candidate": 154,
+        "reference": 154
+      }
+    },
+    "reduced-inflow": {
+      "case": "reduced-inflow",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "backflow_m3": true,
+        "candidate_balance_residual": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "first_approximate_outflow_s": true,
+        "first_backflow_s": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "inflow_m3": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "outflow_m3": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_balance_residual": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "backflow_m3": {
+          "candidate": 0.0,
+          "reference": 0.0,
+          "threshold": 0.1961242973605544,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "candidate_balance_residual": {
+          "threshold": 0.1961242973605544,
+          "unit": "m3",
+          "value": 1.2732925824820995e-11,
+          "volume_scale_m3": 19612.429736055437
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "first_approximate_outflow_s": {
+          "candidate": null,
+          "reference": null,
+          "threshold": 0.0036000000000000003,
+          "unit": "s",
+          "value": null
+        },
+        "first_backflow_s": {
+          "candidate": null,
+          "reference": null,
+          "threshold": 0.0036000000000000003,
+          "unit": "s",
+          "value": null
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.00012660000000000001,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 1.266e-05,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "inflow_m3": {
+          "candidate": 11729.409048791264,
+          "reference": 11729.409048791264,
+          "threshold": 0.1961242973605544,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "outflow_m3": {
+          "candidate": 10433.529312735813,
+          "reference": 10433.529312735813,
+          "threshold": 0.1961242973605544,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0004461542786050584,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 4.461542786050584e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.0004461542786050584,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 4.461542786050584e-05,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_balance_residual": {
+          "threshold": 0.1961242973605544,
+          "unit": "m3",
+          "value": 1.2732925824820995e-11,
+          "volume_scale_m3": 19612.429736055437
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 18316.55
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 1.266,
+        "discharge_m2_s": 4.461542786050583
+      },
+      "steps": {
+        "candidate": 730,
+        "reference": 730
+      }
+    },
+    "rougher": {
+      "case": "rougher",
+      "dry_mask_disagreements": 0,
+      "gates": {
+        "backflow_m3": true,
+        "candidate_balance_residual": true,
+        "clock_exact": true,
+        "dry_mask_disagreement_depth": true,
+        "first_approximate_outflow_s": true,
+        "first_backflow_s": true,
+        "h_maximum": true,
+        "h_mean": true,
+        "inactive_discharge": true,
+        "inflow_m3": true,
+        "negative_depth": true,
+        "nonfinite_cells": true,
+        "outflow_m3": true,
+        "qx_maximum": true,
+        "qx_mean": true,
+        "qy_maximum": true,
+        "qy_mean": true,
+        "reference_balance_residual": true,
+        "volume_difference": true
+      },
+      "limits": {
+        "clock": 1e-05,
+        "depth_cap_m": 0.001,
+        "lake_speed_m_s": 0.01,
+        "maximum": 0.0001,
+        "mean": 1e-05,
+        "volume": 1e-05
+      },
+      "metrics": {
+        "backflow_m3": {
+          "candidate": 295078.6961855975,
+          "reference": 295078.6961855975,
+          "threshold": 80.29167748864174,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "candidate_balance_residual": {
+          "threshold": 80.29167748864174,
+          "unit": "m3",
+          "value": 2.2351741790771484e-07,
+          "volume_scale_m3": 8029167.748864174
+        },
+        "clock_exact": {
+          "frame": 0,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.0
+        },
+        "dry_mask_disagreement_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 2e-06,
+          "unit": "m",
+          "value": 0.0
+        },
+        "first_approximate_outflow_s": {
+          "candidate": 352.9382790876161,
+          "reference": 352.9382790876161,
+          "threshold": 0.018000000000000002,
+          "unit": "s",
+          "value": 0.0
+        },
+        "first_backflow_s": {
+          "candidate": 521.1807701182398,
+          "reference": 521.1807701182398,
+          "threshold": 0.018000000000000002,
+          "unit": "s",
+          "value": 0.0
+        },
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.001,
+          "unit": "m",
+          "value": 0.0
+        },
+        "h_mean": {
+          "frame": 0,
+          "threshold": 0.000398272603225708,
+          "unit": "m",
+          "value": 0.0
+        },
+        "inactive_discharge": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "inflow_m3": {
+          "candidate": 295078.6961855975,
+          "reference": 295078.6961855975,
+          "threshold": 80.29167748864174,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "negative_depth": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "m",
+          "value": 0.0
+        },
+        "nonfinite_cells": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "source": "reference",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 0.0
+        },
+        "outflow_m3": {
+          "candidate": 6958495.5226330245,
+          "reference": 6958495.5226330245,
+          "threshold": 80.29167748864174,
+          "unit": "m3",
+          "value": 0.0
+        },
+        "qx_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.07872363749033943,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qx_mean": {
+          "frame": 0,
+          "threshold": 0.007872363749033945,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 0,
+          "threshold": 0.07872363749033943,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "qy_mean": {
+          "frame": 0,
+          "threshold": 0.007872363749033945,
+          "unit": "m2/s",
+          "value": 0.0
+        },
+        "reference_balance_residual": {
+          "threshold": 80.29167748864174,
+          "unit": "m3",
+          "value": 2.2351741790771484e-07,
+          "volume_scale_m3": 8029167.748864174
+        },
+        "volume_difference": {
+          "error_m3": 0.0,
+          "frame": 0,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 0.0,
+          "volume_scale_m3": 8029167.748864174
+        }
+      },
+      "passed": true,
+      "scales": {
+        "depth_m": 39.8272603225708,
+        "discharge_m2_s": 787.2363749033943
+      },
+      "steps": {
+        "candidate": 29956,
+        "reference": 29956
+      }
+    }
+  },
+  "executable_sha256": "447b606928eee56ba53a12c39ffc1bb8a092d13571c78799a20162d2297314e2",
+  "precision": "f64",
+  "profile": "etendu",
+  "reference_manifest_sha256": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+  "status": "pass",
+  "target": "cpu"
+}

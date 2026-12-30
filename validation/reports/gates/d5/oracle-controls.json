@@ -1,0 +1,238 @@
+{
+  "controls": {
+    "bad_pin": {
+      "precision": "f64",
+      "profile": "standard",
+      "reason": "CPU reference differs from independent pins",
+      "status": "refused",
+      "target": "control"
+    },
+    "dry_momentum": {
+      "candidate_commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+      "candidate_manifest_sha256": "701600defef4b43415d3cd3a621c5ffcad3ce30f3f889f738ca90a4656f41157",
+      "case": "a02",
+      "executable_sha256": "447b606928eee56ba53a12c39ffc1bb8a092d13571c78799a20162d2297314e2",
+      "failures": [
+        "inactive_discharge"
+      ],
+      "field_sha256": "2a5c6ff56967d03da1acee42371103376ef6907d5b505b45b9d162bc8ada5540",
+      "observations": {
+        "inactive_discharge": {
+          "cell": {
+            "x": 44,
+            "y": 10
+          },
+          "frame": 1,
+          "source": "candidate",
+          "threshold": 0.0,
+          "unit": "indicator",
+          "value": 1.0
+        }
+      },
+      "precision": "f64",
+      "profile": "standard",
+      "reference_manifest_sha256": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+      "status": "fail",
+      "target": "control"
+    },
+    "exact": {
+      "candidate_commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+      "candidate_manifest_sha256": "e193b97e15cc117e17b68c1443706cd5f4deef9e0483a4bc56a731ee3cb02607",
+      "case": "a02",
+      "executable_sha256": "447b606928eee56ba53a12c39ffc1bb8a092d13571c78799a20162d2297314e2",
+      "failures": [],
+      "field_sha256": "2fd48ad6f96946bc315e54afa49c7173be3928d6b71da520a3f0a0b9e4f5f7ec",
+      "observations": {},
+      "precision": "f64",
+      "profile": "standard",
+      "reference_manifest_sha256": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+      "status": "pass",
+      "target": "control"
+    },
+    "false_target": {
+      "precision": "f64",
+      "profile": "standard",
+      "reason": "candidate target or precision mismatch",
+      "status": "refused",
+      "target": "control"
+    },
+    "local_depth": {
+      "candidate_commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+      "candidate_manifest_sha256": "6b190d8de9698985379563d73d4db0d0a7c9b0b1513802356b36c049d6b6f217",
+      "case": "a02",
+      "executable_sha256": "447b606928eee56ba53a12c39ffc1bb8a092d13571c78799a20162d2297314e2",
+      "failures": [
+        "h_maximum"
+      ],
+      "field_sha256": "a18f23e74ff088fdc0bb9cd2e1f43c7df5d50c5871b2dbfe8bb88c7043b2031d",
+      "observations": {
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 1,
+          "threshold": 0.0002496992991542488,
+          "unit": "m",
+          "value": 0.0004993985983083871
+        }
+      },
+      "precision": "f64",
+      "profile": "standard",
+      "reference_manifest_sha256": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+      "status": "fail",
+      "target": "control"
+    },
+    "mean_bias": {
+      "candidate_commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+      "candidate_manifest_sha256": "18d396f48be1cc7f284893bb57636d1297bdd1fba07a924c4acfc08d9d3227eb",
+      "case": "a09-x",
+      "executable_sha256": "447b606928eee56ba53a12c39ffc1bb8a092d13571c78799a20162d2297314e2",
+      "failures": [
+        "h_mean",
+        "volume_difference",
+        "candidate_balance_residual"
+      ],
+      "field_sha256": "b356833fd3452a0561b063bb4fde7b90db7ab3857b08b63fc6f7f81888b86d15",
+      "observations": {
+        "candidate_balance_residual": {
+          "threshold": 0.007751244311363906,
+          "unit": "m3",
+          "value": 0.01550217857845837,
+          "volume_scale_m3": 775.1244311363905
+        },
+        "h_mean": {
+          "frame": 100,
+          "threshold": 9.688861611972636e-06,
+          "unit": "m",
+          "value": 1.937772322391229e-05
+        },
+        "volume_difference": {
+          "error_m3": 0.015502178579140491,
+          "frame": 100,
+          "threshold": 1e-05,
+          "unit": "1",
+          "value": 1.9999999999979697e-05,
+          "volume_scale_m3": 775.1089289578114
+        }
+      },
+      "precision": "f64",
+      "profile": "standard",
+      "reference_manifest_sha256": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+      "status": "fail",
+      "target": "control"
+    },
+    "missing_case": {
+      "precision": "f64",
+      "profile": "standard",
+      "reason": "wrong candidate case inventory",
+      "status": "refused",
+      "target": "control"
+    },
+    "missing_frame": {
+      "precision": "f64",
+      "profile": "standard",
+      "reason": "Invalid times or frame count",
+      "status": "refused",
+      "target": "control"
+    },
+    "reversed_flow": {
+      "candidate_commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+      "candidate_manifest_sha256": "298b41dee1a0afe7914e44b43bf35c779f9589710ee7886feadb1609bba35cc3",
+      "case": "a09-y",
+      "executable_sha256": "447b606928eee56ba53a12c39ffc1bb8a092d13571c78799a20162d2297314e2",
+      "failures": [
+        "qy_mean",
+        "qy_maximum"
+      ],
+      "field_sha256": "10fec351ce63ffd04d22c7bfa2018887e49da60f53a6b07ae67bd7a6955adb3a",
+      "observations": {
+        "qy_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 100,
+          "threshold": 0.00029870578453344127,
+          "unit": "m2/s",
+          "value": 1.9999999999999996
+        },
+        "qy_mean": {
+          "frame": 100,
+          "threshold": 2.9870578453344127e-05,
+          "unit": "m2/s",
+          "value": 1.999999999999993
+        }
+      },
+      "precision": "f64",
+      "profile": "standard",
+      "reference_manifest_sha256": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+      "status": "fail",
+      "target": "control"
+    },
+    "shifted_frame": {
+      "candidate_commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+      "candidate_manifest_sha256": "2aeb1cf98af7a0e6461276c2a0349d2cd38597da89fb3ea65d42f41a299d1ba5",
+      "case": "r02-x",
+      "executable_sha256": "447b606928eee56ba53a12c39ffc1bb8a092d13571c78799a20162d2297314e2",
+      "failures": [
+        "clock_exact"
+      ],
+      "field_sha256": "d4f01be20142ed4e8f2bb4b653eddbb28374d2b29f66e2c2d4506c06984c3d20",
+      "observations": {
+        "clock_exact": {
+          "frame": 1,
+          "threshold": 0.0,
+          "unit": "s",
+          "value": 0.125
+        }
+      },
+      "precision": "f64",
+      "profile": "standard",
+      "reference_manifest_sha256": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+      "status": "fail",
+      "target": "control"
+    },
+    "within_limit": {
+      "candidate_commit": "24a280903cb43a5c5cac2b0430abc37be46274c9",
+      "candidate_manifest_sha256": "209218ff0eacc21a321e536aa98f3c495baf8c189324c409ef67c69ad91098fd",
+      "case": "a02",
+      "executable_sha256": "447b606928eee56ba53a12c39ffc1bb8a092d13571c78799a20162d2297314e2",
+      "failures": [],
+      "field_sha256": "58bf14dc9acc86898ba5cd8bb80bede9fb512b36702782be027f47753b5d7cb9",
+      "observations": {
+        "h_maximum": {
+          "cell": {
+            "x": 0,
+            "y": 0
+          },
+          "frame": 1,
+          "threshold": 0.0002496992991542488,
+          "unit": "m",
+          "value": 6.242482478846512e-05
+        }
+      },
+      "precision": "f64",
+      "profile": "standard",
+      "reference_manifest_sha256": "0de0be3eab6eed0a538ccf9bd2a4a68f6b55e48341b64562349ab71aea167f71",
+      "status": "pass",
+      "target": "control"
+    },
+    "wrong_fields": {
+      "precision": "f64",
+      "profile": "standard",
+      "reason": "a02 field digest mismatch",
+      "status": "refused",
+      "target": "control"
+    },
+    "wrong_input": {
+      "precision": "f64",
+      "profile": "standard",
+      "reason": "a02 input mismatch",
+      "status": "refused",
+      "target": "control"
+    }
+  },
+  "passed": true,
+  "pins_sha256": "5c4f75cd2534ce0062a1566a62c7b9c14e43e6aab27ad9642ce42188c685f13e"
+}

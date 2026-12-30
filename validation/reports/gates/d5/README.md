@@ -1,6 +1,7 @@
 # GPU access at D5 entry
 
 See the [CPU measurements and branch decision](cpu-results.md) for what follows this probe.
+The [agreement report](agreement.md) freezes the CPU controls before device trials.
 
 Run the [local CUDA probe](../../../../scripts/probe_gpu.py) from the repository
 root on 64-bit Linux. It uses Python's standard library and the installed NVIDIA

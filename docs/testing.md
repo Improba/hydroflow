@@ -246,7 +246,7 @@ locked crates cached. The extra build stays in `target/reduction-control`.
 only. A positive result requires an actual device operation. Missing
 access in a sandbox is distinct from a missing device on the host.
 
-Before D5-3, freeze the D5-2 case IDs, norms, limits and negative control.
+The [CPU comparison protocol](science/device-agreement.md) fixes the D5-2 case IDs, norms, limits and negative controls before D5-3. See the [replay and controls](../validation/reports/gates/d5/agreement.md).
 Use `standard` for compact still-water, wet/dry, non-flat bed, friction,
 boundary and conservation comparisons, including a deliberate perturbation.
 Use `etendu` for fine grids, the long transient cases, both supported

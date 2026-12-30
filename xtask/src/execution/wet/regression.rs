@@ -5,13 +5,13 @@ mod archive;
 mod tests;
 
 use super::{
-    Case, Cli, Frame, MetricValue, Outcome, Run, Scratch, attach_measurements, cases,
+    Case, Cli, Frame, MetricValue, Outcome, Run, Scratch, StudyRun, attach_measurements, cases,
     run_with_observer, step_cap,
 };
 use std::path::Path;
 
 const R01: &str = "r01-circular-dam-break";
-const R02: &str = "r02-dry-bed-dam-break";
+pub(super) const R02: &str = "r02-dry-bed-dam-break";
 const METRICS: [&str; 3] = [
     "final-depth-linf",
     "final-discharge-x-linf",
@@ -30,16 +30,21 @@ fn source_case(id: &str) -> Option<&'static str> {
     }
 }
 
+pub(super) fn studies(case: &Case) -> Result<(&'static str, Vec<StudyRun>), String> {
+    let source_id = source_case(&case.id).ok_or("unknown regression case")?;
+    let mut study_case = case.clone();
+    study_case.id = source_id.into();
+    let studies = cases::studies(&study_case)?.ok_or("regression study fixture missing")?;
+    Ok((source_id, studies))
+}
+
 pub(super) fn measure(
     root: &Path,
     case: &Case,
     cli: &Cli,
     outcome: &mut Outcome,
 ) -> Result<(), String> {
-    let source_id = source_case(&case.id).ok_or("unknown regression case")?;
-    let mut study_case = case.clone();
-    study_case.id = source_id.into();
-    let studies = cases::studies(&study_case)?.ok_or("regression study fixture missing")?;
+    let (source_id, studies) = studies(case)?;
     let frames = archive::load(root, case, source_id, &studies)?;
     let scratch = Scratch::new().map_err(|error| format!("create temporary run root: {error}"))?;
     let mut maxima = [0.0_f64; 3];

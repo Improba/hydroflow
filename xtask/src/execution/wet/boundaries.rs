@@ -14,7 +14,7 @@ use hydroflow_model::hydraulic::{
 };
 use std::path::Path;
 
-const UNIFORM: &str = "a09-ecoulement-uniforme";
+pub(super) const UNIFORM: &str = "a09-ecoulement-uniforme";
 const DECAY: &str = "a10-mise-au-repos";
 const DECAY_INVARIANTS: &str = "a10-mise-au-repos-invariants";
 
@@ -69,7 +69,7 @@ pub(super) fn measure(
 }
 
 #[derive(Clone, Copy)]
-enum Direction {
+pub(super) enum Direction {
     X,
     Y,
 }
@@ -90,7 +90,7 @@ impl Direction {
     }
 }
 
-struct Strip {
+pub(super) struct Strip {
     uniform: bool,
     along: usize,
     across: usize,
@@ -107,7 +107,7 @@ struct Strip {
 }
 
 impl Strip {
-    fn new(case: &Case) -> Result<Self, String> {
+    pub(super) fn new(case: &Case) -> Result<Self, String> {
         let setup = Setup(case.setup.as_ref().ok_or("missing boundary case setup")?);
         let uniform = case.id == UNIFORM;
         let number = |name| setup.number(name);
@@ -198,7 +198,7 @@ impl Strip {
         })
     }
 
-    fn study(&self, case: &Case, direction: Direction) -> StudyRun {
+    pub(super) fn study(&self, case: &Case, direction: Direction) -> StudyRun {
         let mut boundaries = Boundaries::default();
         let tangent = Signal::Constant(0.0);
         let (inlet, outlet) = if self.uniform {

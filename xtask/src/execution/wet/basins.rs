@@ -18,7 +18,7 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
 const A11: &str = "a11-thacker-plan";
-const L02: &str = "l02-thacker-dix-periodes";
+pub(super) const L02: &str = "l02-thacker-dix-periodes";
 
 pub(super) fn supports(id: &str) -> bool {
     matches!(id.strip_suffix("-invariants").unwrap_or(id), A11 | L02)
@@ -67,6 +67,10 @@ impl Basin {
         }
     }
 
+    fn intervals(self) -> u32 {
+        if self == Self::OnePeriod { 1 } else { 100 }
+    }
+
     fn time(self, tick: u32) -> f64 {
         if self == Self::OnePeriod {
             self.period() * f64::from(tick)
@@ -74,6 +78,27 @@ impl Basin {
             self.period() * (f64::from(tick) / 10.0)
         }
     }
+}
+
+pub(super) fn l02_oracle_inputs(
+    root: &Path,
+    case: &Case,
+) -> Result<[(HydraulicStudy, Vec<f64>); 2], String> {
+    inputs::check_setup(case, L02)?;
+    let derived = inputs::Derived::load(root)?;
+    let load = |basin: Basin| {
+        let study = derived.initial(basin).map_err(|error| {
+            format!(
+                "{error}; supply the locked L02 initializers in .work/thacker/ with \
+                 python3 -B scripts/generate_basin_references.py and the pinned dependencies"
+            )
+        })?;
+        let times = (0..=basin.intervals())
+            .map(|tick| basin.time(tick))
+            .collect();
+        Ok::<_, String>((study, times))
+    };
+    Ok([load(Basin::Planar)?, load(Basin::Radial)?])
 }
 
 struct BasinResult {
@@ -171,7 +196,7 @@ fn trajectory(basin: Basin, data: Data, cli: &Cli) -> Result<BasinResult, String
     let mut samples = Samples::default();
     let mut aggregate: Option<HydraulicRun> = None;
     let mut trace_chain = Sha256::new();
-    let intervals = if basin == Basin::OnePeriod { 1 } else { 100 };
+    let intervals = basin.intervals();
     for tick in 1..=intervals {
         let time = basin.time(tick);
         input.study.stop = Stop::Time(time - basin.time(tick - 1));

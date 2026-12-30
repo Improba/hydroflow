@@ -50,3 +50,4 @@ validation/reports/research/reduced-results.json	data
 validation/reports/research/cost-results.json	data
 validation/reports/research/flowave-inventory.json	data
 validation/reports/gates/d5/cpu-timing.json	data
+validation/reports/gates/d5/oracle-etendu.json	data
