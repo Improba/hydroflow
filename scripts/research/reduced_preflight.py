@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import sys
 
+import numpy as np
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
@@ -18,12 +20,21 @@ def checked_column():
     check = reduced_column.self_check()
     if check["status"] != "passed":
         raise ValueError("Reduced column calculation not verified")
-    for shear in (None, False, "0", 0.2, -0.2, float("nan"), float("inf"), 0j):
+    for shear in (None, False, "0", 0.2, -0.2, np.nan, np.inf, 0j, np.bool_(False), np.timedelta64(0, "s")):
         try:
             reduced_column.column(1, shear=shear)
         except ValueError:
             continue
         raise ValueError("Unsupported shear accepted")
+    for value in (True, np.bool_(True), np.timedelta64(1, "ns"), np.timedelta64(1, "s")):
+        try:
+            reduced_column.column(value, shear=0)
+        except ValueError:
+            continue
+        raise ValueError("Invalid wavenumber accepted")
+    expected = reduced_column.column(1, shear=0)
+    if reduced_column.column(np.float64(1), shear=np.int64(0)) != expected:
+        raise ValueError("Numeric scalar regression")
     return check
 
 

@@ -63,6 +63,13 @@ within `6.93e-13` of the natural scales across every save and field.
 The original comparisons agree within `3.12e-15`. Every deliberately
 altered final pressure sample was rejected.
 
+Independent review reproduced all trajectories and found that the
+standalone column accepted a NumPy duration of zero as shear. A duration
+in nanoseconds could also be converted to a wavenumber. Typed scalar
+validation now excludes these inputs and retains integer and real
+scalars. The run interface already excluded duration-valued shear.
+The full experiment was repeated after this change.
+
 Run the [driver](../../scripts/research/measure_reduced.py) in the
 [reference environment](region-results.md#checks-and-reproduction)
 from the repository root with a new archive directory. Any failed

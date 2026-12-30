@@ -32,11 +32,18 @@ def _transfers(x):
     return f / d, p / f, slope / d
 
 
+def _real_scalar(value):
+    # Some duration scalars register as numbers.Real. Keep the rational checks
+    # dependency-free while restricting typed inputs to integer and float kinds.
+    kind = getattr(getattr(value, "dtype", None), "kind", None)
+    return isinstance(value, Real) and not isinstance(value, bool) and kind in (None, "i", "u", "f")
+
+
 def column(kappa, *, shear=None):
     """Return R, instantaneous bed pressure gain G and bed slope S at staggered kappa."""
-    if isinstance(shear, bool) or not isinstance(shear, Real) or shear != 0:
+    if not _real_scalar(shear) or shear != 0:
         raise ValueError("the reduced column requires explicit zero shear")
-    if isinstance(kappa, bool) or not isinstance(kappa, Real) or not kappa > 0:
+    if not _real_scalar(kappa) or not kappa > 0:
         raise ValueError("expected a positive real staggered wavenumber")
     kappa = float(kappa)
     x = kappa * kappa
