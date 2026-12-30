@@ -86,7 +86,8 @@ class CoastalInputTest(unittest.TestCase):
         self.assertEqual(metadata["inputs_sha256"], self.digests)
         self.assertEqual(metadata["sha256"], hashlib.sha256(data).hexdigest())
         self.assertEqual(metadata["bytes"], len(data))
-        self.assertEqual(metadata["initial_depth_sha256"], hashlib.sha256(struct.pack("<6d", *depth)).hexdigest())
+        packed = struct.pack("<6d", *depth)
+        self.assertEqual(metadata["initial_depth_sha256"], hashlib.sha256(packed).hexdigest())
 
     def test_each_payload_requires_its_pin(self):
         for name, original in self.payloads.items():
