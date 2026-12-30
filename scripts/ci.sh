@@ -61,7 +61,7 @@ if [[ $job == rust || $job == all ]]; then
     fi
     run_step Rustfmt 10 cargo fmt --all -- --check
     run_step Clippy "$budget" cargo clippy --workspace --profile ci --frozen --all-targets -- -D warnings
-    run_step Tests "$budget" cargo test --workspace --profile ci --frozen
+    run_step Tests "$budget" scripts/ci_rust_tests.sh
     run_step Corpus 30 scripts/check_cases.sh
     run_step Smoke 30 python3 -B scripts/check_smoke.py
 fi
