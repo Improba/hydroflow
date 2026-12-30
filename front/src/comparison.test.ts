@@ -2,12 +2,82 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { coordinates, differingAssumptions, listIndices, previewIndices } from './comparison/assumptions.ts'
-import { peakDifference } from './comparison/model.ts'
-import type { Study } from './studio/api.ts'
+import { fieldDifference, peakDifference, savedFrame } from './comparison/model.ts'
+import type { SavedFrame } from './comparison/model.ts'
+import { fieldRaster } from './map/rasters.ts'
+import type { Archive, Study } from './studio/api.ts'
+import { mapGrid } from './studio/grid.ts'
 
-function study(): Study {
-  return JSON.parse(readFileSync(new URL('../../crates/hydroflow-model/examples/dummy.json', import.meta.url), 'utf8')) as Study
+function study(example = 'dummy'): Study {
+  const path = new URL(`../../crates/hydroflow-model/examples/${example}.json`, import.meta.url)
+  return JSON.parse(readFileSync(path, 'utf8')) as Study
 }
+
+function archived(runId: string, inputs: Study): Archive {
+  inputs.domain.grid = { ...inputs.domain.grid, columns: 3, rows: 1 }
+  return {
+    study: inputs, quality: 'complete', frame_count: 1, period_s: 2,
+    manifest: {
+      run_id: runId, state: 'completed', schema_version: 1, resolved_study_sha256: '0'.repeat(64),
+      engine: { version: 'test', commit: '0'.repeat(40), toolchain: 'test', machine: 'test', precision: 'f64', threads: 1 },
+      resources: { cpu_threads: 1, field_bytes: 24 }, timestamps: { queued_at: inputs.conditions.start_time_utc },
+      inputs: [], artefacts: [], warnings: [],
+    },
+  }
+}
+
+function frameResponse(values: number[]) {
+  const buffer = new ArrayBuffer(values.length * 8)
+  const view = new DataView(buffer)
+  values.forEach((value, i) => view.setFloat64(i * 8, value, true))
+  return new Response(buffer)
+}
+
+function painted(study: Study, { values, fieldKind, cellStates }: SavedFrame) {
+  const raster = fieldRaster(mapGrid(study), values, null, fieldKind, undefined, cellStates)
+  assert.ok(raster)
+  return Array.from(raster.pixels)
+}
+
+test('comparison depth maps follow each run’s dry threshold while signed differences retain raw depths', async t => {
+  const inputs = study('hydraulic')
+  assert.ok('dry_depth' in inputs.numerics)
+  inputs.numerics.dry_depth = 0.001
+  const depth = inputs.outputs.fields.find(field => field.name === 'depth')
+  assert.ok(depth)
+  const a = archived('a', inputs)
+  const b = archived('b', { ...structuredClone(inputs), numerics: { ...inputs.numerics, dry_depth: 0.002 } })
+  const leftDepth = [0.0005, 0.001, 0.0015]
+  const rightDepth = [0.001, 0.0005, 0.0015]
+  t.mock.method(globalThis, 'fetch', async (path: string) => {
+    if (path === '/api/v1/studio/runs/a/frames/0/depth') return frameResponse(leftDepth)
+    if (path === '/api/v1/studio/runs/b/frames/0/depth') return frameResponse(rightDepth)
+    assert.fail(`Unexpected frame request ${path}`)
+  })
+  const signal = new AbortController().signal
+  const [left, right] = await Promise.all([savedFrame(a, 0, depth, signal), savedFrame(b, 0, depth, signal)])
+  assert.deepEqual(painted(a.study, left), [0, 0, 0, 0, 0, 0, 0, 0, 167, 236, 210, 242])
+  assert.deepEqual(painted(b.study, right), new Array<number>(12).fill(0))
+  assert.deepEqual(Array.from(left.values), leftDepth)
+  assert.deepEqual(Array.from(right.values), rightDepth)
+  const delta = fieldDifference([left, right], null, false)
+  assert.deepEqual(Array.from(delta), [0.0005, -0.0005, 0])
+  assert.deepEqual(painted(a.study, { values: delta, fieldKind: 'scalar', cellStates: null }),
+    [103, 200, 192, 242, 193, 135, 181, 242, 231, 229, 212, 242])
+})
+
+test('dummy grids preserve negative, zero and positive samples in the scalar palette', async t => {
+  const run = archived('dummy', study())
+  const output = run.study.outputs.fields[0]!
+  t.mock.method(globalThis, 'fetch', async (path: string) => {
+    assert.equal(path, '/api/v1/studio/runs/dummy/frames/0/dummy_signal')
+    return frameResponse([-1, 0, 1])
+  })
+  const frame = await savedFrame(run, 0, output, new AbortController().signal)
+  assert.deepEqual(Array.from(frame.values), [-1, 0, 1])
+  assert.equal(frame.cellStates, null)
+  assert.deepEqual(painted(run.study, frame), [193, 135, 181, 242, 231, 229, 212, 242, 103, 200, 192, 242])
+})
 
 test('subtracts the saved peaks even when they occur at different times', () => {
   const a = { value: 1.5, frame_index: 0, elapsed_s: 0 }

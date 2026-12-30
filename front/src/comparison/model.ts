@@ -1,6 +1,9 @@
 import type { components } from '../generated/openapi.ts'
 import { mapApplicability } from '../map/exclusions.ts'
 import type { MapApplicability } from '../map/exclusions.ts'
+import { fieldCellStates } from '../map/grid.ts'
+import type { FieldKind } from '../map/grid.ts'
+import { depthStates } from '../results/fields.ts'
 import type { Peak } from '../results/types.ts'
 import { frame, json } from '../studio/api.ts'
 import type { Archive, FieldName, Study } from '../studio/api.ts'
@@ -102,18 +105,19 @@ export function dryThreshold(study: Study) {
   return 'dry_depth' in study.numerics ? study.numerics.dry_depth : 0
 }
 
-export async function savedFrame(run: Archive, elapsed: number, output: Output, signal: AbortSignal) {
+export type SavedFrame = { values: Float64Array; cellStates: Uint8Array | null; fieldKind: FieldKind }
+
+export async function savedFrame(run: Archive, elapsed: number, output: Output, signal: AbortSignal): Promise<SavedFrame> {
   const { rows, columns } = run.study.domain.grid
   const index = elapsed / run.period_s
   const read = async (name: FieldName) =>
     northFirst(run.study, await frame(run.manifest.run_id, index, name, rows * columns, signal))
-  const hasDepth = run.study.outputs.fields.some(field => field.name === 'depth')
-  const [values, depth] = await Promise.all([read(output.name), isVelocity(output.name) && hasDepth ? read('depth') : null])
-  const dry = dryThreshold(run.study)
-  return { values, wet: depth ? Uint8Array.from(depth, value => Number(Number.isFinite(value) && value > dry)) : null }
+  const fieldKind = run.study.model === 'dummy' ? 'scalar' : isVelocity(output.name) ? 'velocity' : 'depth'
+  const needsDepth = fieldKind === 'velocity' && run.study.outputs.fields.some(field => field.name === 'depth')
+  const [values, water] = await Promise.all([read(output.name), needsDepth ? read('depth') : null])
+  const depth = fieldKind === 'depth' ? values : water
+  return { values, fieldKind, cellStates: depth ? depthStates(depth, dryThreshold(run.study)) : null }
 }
-
-export type SavedFrame = Awaited<ReturnType<typeof savedFrame>>
 
 export function difference(left: number | null | undefined, right: number | null | undefined) {
   if (left == null || right == null) return null
@@ -130,7 +134,8 @@ export function peakDifference(left: Peak, right: Peak) {
 
 export function fieldDifference([a, b]: Pair<SavedFrame>, excluded: Uint8Array | null, wetOnly: boolean) {
   return a.values.map((value, i) => {
-    if (excluded?.[i] || (wetOnly && (!a.wet?.[i] || !b.wet?.[i]))) return NaN
+    if (excluded?.[i]) return NaN
+    if (wetOnly && (a.cellStates?.[i] !== fieldCellStates.wet || b.cellStates?.[i] !== fieldCellStates.wet)) return NaN
     return difference(value, b.values[i]) ?? NaN
   })
 }

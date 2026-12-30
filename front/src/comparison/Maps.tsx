@@ -89,12 +89,12 @@ export function ComparisonMaps({ runs, index, choose, time, blocked, ready, same
           <div className="comparison-map-pane" data-testid="comparison-map-a" data-frame={frames ? index : undefined}>
             <h3>A · {a.study.name}<small>{qualityLabels[a.quality]}</small></h3>
             <div className="map-view"><StudioMap {...attrs} terrain={terrainA} field={frames?.[0].values ?? null}
-              fieldKind={velocity ? 'velocity' : 'depth'} wetMask={frames?.[0].wet} geometry={geometryA} applicability={masks[0]} /></div>
+              fieldKind={frames?.[0].fieldKind} cellStates={frames?.[0].cellStates} geometry={geometryA} applicability={masks[0]} /></div>
           </div>
           <div className="comparison-map-pane" data-testid="comparison-map-b" data-frame={frames ? index : undefined}>
             <h3>B · {b.study.name}<small>{qualityLabels[b.quality]}</small></h3>
             <div className="map-view"><StudioMap {...attrs} terrain={terrainB} field={frames?.[1].values ?? null}
-              fieldKind={velocity ? 'velocity' : 'depth'} wetMask={frames?.[1].wet} geometry={geometryB} applicability={masks[1]} /></div>
+              fieldKind={frames?.[1].fieldKind} cellStates={frames?.[1].cellStates} geometry={geometryB} applicability={masks[1]} /></div>
           </div>
           <div className="comparison-map-pane" data-testid="comparison-difference-map" data-frame={delta ? index : undefined}>
             <h3>Difference · B − A</h3>
