@@ -79,6 +79,11 @@ research disposition at the D5 decision without waiting for a GPU trial. Observe
    cannot recover the hydrostatic limit or produces unexplained unstable modes.
    Record the reason and the simplest remaining candidate, if any.
 
+The [uniform column proposal](../science/vertical-closure.md) and
+[verification protocol](../science/vertical-protocol.md) define the initial
+test. The [reference report](../../validation/reports/research/vertical-reference.json)
+checks the analytical solution only. Candidate results belong to U3.
+
 ### U3. Test vertical resolution before specialising the GPU
 
 1. After U2 approval, science builds an isolated, small CPU prototype under

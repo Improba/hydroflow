@@ -1,0 +1,397 @@
+{
+  "accepted": true,
+  "baseline_commit": "5179a7e751985b0cb6abe5d3dbf0b48003dd95d9",
+  "cases": [
+    {
+      "bed_gain": 0.9568252574032362,
+      "k": 0.25,
+      "omega": 0.2536389387757741,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 2.220446049250313e-16,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 1.3877787807814457e-17,
+        "horizontal_euler": 9.71445146547012e-17,
+        "maximum": 2.220446049250313e-16,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 2.220446049250313e-16
+      },
+      "s": -0.5,
+      "simpson_absolute_error_bound": 3.307881030436921e-18,
+      "suite": "development"
+    },
+    {
+      "bed_gain": 0.9695436291402145,
+      "k": 0.25,
+      "omega": 0.24744628831511553,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 1.1102230246251565e-16,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 0.0,
+        "horizontal_euler": 2.7755575615628914e-17,
+        "maximum": 1.1102230246251565e-16,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 1.1102230246251565e-16
+      },
+      "s": 0.0,
+      "simpson_absolute_error_bound": 7.553176060027599e-20,
+      "suite": "development"
+    },
+    {
+      "bed_gain": 0.9773354223831984,
+      "k": 0.25,
+      "omega": 0.25617960757391944,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 3.3306690738754696e-16,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 2.7755575615628914e-17,
+        "horizontal_euler": 6.938893903907228e-17,
+        "maximum": 3.3306690738754696e-16,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 3.3306690738754696e-16
+      },
+      "s": 0.5,
+      "simpson_absolute_error_bound": 2.0271498460308323e-18,
+      "suite": "development"
+    },
+    {
+      "bed_gain": 0.5381405415497108,
+      "k": 1.0,
+      "omega": 0.8336206611986905,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 7.771561172376096e-16,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 0.0,
+        "horizontal_euler": 3.240349031045288e-16,
+        "maximum": 8.881784197001252e-16,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 8.881784197001252e-16
+      },
+      "s": -0.5,
+      "simpson_absolute_error_bound": 1.2694708307576675e-15,
+      "suite": "development"
+    },
+    {
+      "bed_gain": 0.6480542736638855,
+      "k": 1.0,
+      "omega": 0.8726936208978296,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 2.220446049250313e-16,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 0.0,
+        "horizontal_euler": 2.220446049250313e-16,
+        "maximum": 2.220446049250313e-16,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 2.220446049250313e-16
+      },
+      "s": 0.0,
+      "simpson_absolute_error_bound": 2.4050897560520602e-16,
+      "suite": "development"
+    },
+    {
+      "bed_gain": 0.7193430242532318,
+      "k": 1.0,
+      "omega": 0.952823583220808,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 4.440892098500626e-16,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 1.0933215045799679e-16,
+        "horizontal_euler": 1.4311054047029055e-16,
+        "maximum": 4.440892098500626e-16,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 4.440892098500626e-16
+      },
+      "s": 0.5,
+      "simpson_absolute_error_bound": 8.498208309478102e-16,
+      "suite": "development"
+    },
+    {
+      "bed_gain": 0.1479539378079017,
+      "k": 2.0,
+      "omega": 1.1503115049590167,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 1.2795320358804929e-14,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 8.15282970309575e-17,
+        "horizontal_euler": 4.51924279643122e-15,
+        "maximum": 1.2878587085651816e-14,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 1.2878587085651816e-14
+      },
+      "s": -0.5,
+      "simpson_absolute_error_bound": 3.106082506625847e-14,
+      "suite": "development"
+    },
+    {
+      "bed_gain": 0.26580222883407967,
+      "k": 2.0,
+      "omega": 1.3885442593420037,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 3.552713678800501e-15,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 5.75825343367169e-17,
+        "horizontal_euler": 1.9428902930940208e-15,
+        "maximum": 3.552713678800501e-15,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 3.552713678800501e-15
+      },
+      "s": 0.0,
+      "simpson_absolute_error_bound": 9.741977516021475e-15,
+      "suite": "development"
+    },
+    {
+      "bed_gain": 0.34923004758194726,
+      "k": 2.0,
+      "omega": 1.6682977149211078,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 2.942091015256665e-15,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 1.4395633584179226e-16,
+        "horizontal_euler": 1.2490009027033033e-15,
+        "maximum": 2.942091015256665e-15,
+        "surface_kinematic": 2.220446049250313e-16,
+        "surface_pressure_from_vertical_euler": 2.886579864025407e-15
+      },
+      "s": 0.5,
+      "simpson_absolute_error_bound": 2.5046484154856816e-14,
+      "suite": "development"
+    },
+    {
+      "bed_gain": 0.7363491520546781,
+      "k": 0.75,
+      "omega": 0.6803846218948455,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 0.0,
+        "bed_normal_velocity": 0.0,
+        "continuity": 7.827730686351082e-17,
+        "dispersion": 2.3157264749465486e-17,
+        "horizontal_euler": 1.3186097633608164e-16,
+        "maximum": 1.3186097633608164e-16,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 0.0
+      },
+      "s": -0.25,
+      "simpson_absolute_error_bound": 1.816654979718597e-16,
+      "suite": "reserved"
+    },
+    {
+      "bed_gain": 0.7723896738572643,
+      "k": 0.75,
+      "omega": 0.6901896219811374,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 2.220446049250313e-16,
+        "bed_normal_velocity": 0.0,
+        "continuity": 8.665625302484084e-17,
+        "dispersion": 1.1102230246251565e-16,
+        "horizontal_euler": 1.6085092142388476e-16,
+        "maximum": 2.220446049250313e-16,
+        "surface_kinematic": 1.1102230246251565e-16,
+        "surface_pressure_from_vertical_euler": 2.220446049250313e-16
+      },
+      "s": 0.0,
+      "simpson_absolute_error_bound": 4.759809689296666e-17,
+      "suite": "reserved"
+    },
+    {
+      "bed_gain": 0.8010377153925385,
+      "k": 0.75,
+      "omega": 0.7090973837980238,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 1.1102230246251565e-16,
+        "bed_normal_velocity": 0.0,
+        "continuity": 9.89094391631564e-17,
+        "dispersion": 1.249000902703301e-16,
+        "horizontal_euler": 9.239873090379233e-17,
+        "maximum": 2.220446049250313e-16,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 2.220446049250313e-16
+      },
+      "s": 0.25,
+      "simpson_absolute_error_bound": 1.4616845510605712e-16,
+      "suite": "reserved"
+    },
+    {
+      "bed_gain": 0.36531893969861956,
+      "k": 1.5,
+      "omega": 1.0963372744214892,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 2.0539125955565396e-15,
+        "bed_normal_velocity": 0.0,
+        "continuity": 1.1040276111642661e-16,
+        "dispersion": 1.0103725240025792e-16,
+        "horizontal_euler": 9.755060540071356e-16,
+        "maximum": 2.0539125955565396e-15,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 1.9984014443252818e-15
+      },
+      "s": -0.25,
+      "simpson_absolute_error_bound": 4.902655110627464e-15,
+      "suite": "reserved"
+    },
+    {
+      "bed_gain": 0.4250960349422805,
+      "k": 1.5,
+      "omega": 1.1652134484579637,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 9.43689570931383e-16,
+        "bed_normal_velocity": 0.0,
+        "continuity": 9.184638651777352e-17,
+        "dispersion": 0.0,
+        "horizontal_euler": 4.440892098500624e-16,
+        "maximum": 9.43689570931383e-16,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 8.881784197001252e-16
+      },
+      "s": 0.0,
+      "simpson_absolute_error_bound": 2.170619492894889e-15,
+      "suite": "reserved"
+    },
+    {
+      "bed_gain": 0.4743369169045222,
+      "k": 1.5,
+      "omega": 1.2450502110102728,
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 1.1102230246251565e-16,
+        "bed_normal_velocity": 0.0,
+        "continuity": 7.479907389702634e-17,
+        "dispersion": 6.132824209484422e-17,
+        "horizontal_euler": 1.168158649146831e-16,
+        "maximum": 1.168158649146831e-16,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 1.1102230246251565e-16
+      },
+      "s": 0.25,
+      "simpson_absolute_error_bound": 4.289954229784851e-15,
+      "suite": "reserved"
+    }
+  ],
+  "distinct_case_count": 15,
+  "generator_sha256": "b51048bc67cfa369555c048a543657973e2cbc2b3e1faa0b16ac405c50b2ffd2",
+  "input_sha256": "84e36be5efb33a0f5e6c86b0cfb4e5290463539903919fb48de4cf2e25e7d083",
+  "limits": {
+    "bias_omega": 0.0625,
+    "phase_limit_cycles": 0.125,
+    "pressure_limit": 0.05,
+    "residual_limit": 1e-10,
+    "time_pi": 8.0
+  },
+  "maximum_reference_residual": 1.2878587085651816e-14,
+  "maximum_simpson_absolute_error_bound_including_controls": 3.106082506625847e-14,
+  "negative_controls": [
+    {
+      "accepted": false,
+      "bed_gain": 0.7193430242532318,
+      "bed_gain_absolute_error": 0.18120248270352102,
+      "control": "erase-sign",
+      "euler_pass": false,
+      "expected_failure_observed": true,
+      "k": 1.0,
+      "omega": 0.952823583220808,
+      "phase_error_cycles": 0.47681168808846985,
+      "phase_pass": false,
+      "pressure_pass": false,
+      "required_physical_check": "phase_pass",
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 0.2982674024040224,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 0.0851927023972474,
+        "horizontal_euler": 2.337706341414456e-16,
+        "maximum": 0.2982674024040224,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 0.2982674024040224
+      },
+      "s": -0.5,
+      "simpson_absolute_error_bound": 1.4543970370089119e-15
+    },
+    {
+      "accepted": false,
+      "bed_gain": 1.0,
+      "bed_gain_absolute_error": 0.35194572633611454,
+      "control": "hydrostatic",
+      "euler_pass": false,
+      "expected_failure_observed": true,
+      "k": 1.0,
+      "omega": 0.8726936208978296,
+      "phase_error_cycles": 0.0,
+      "phase_pass": true,
+      "pressure_pass": false,
+      "required_physical_check": "pressure_pass",
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 0.35194572633611476,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 0.0,
+        "horizontal_euler": 0.21355226703407262,
+        "maximum": 0.35194572633611476,
+        "surface_kinematic": 0.0,
+        "surface_pressure_from_vertical_euler": 0.35194572633611476
+      },
+      "s": 0.0,
+      "simpson_absolute_error_bound": 2.4050897560520602e-16
+    },
+    {
+      "accepted": false,
+      "agreement_only_would_accept": true,
+      "bed_gain": 0.6480542736638855,
+      "bed_gain_absolute_error": 0.0,
+      "coarse": {
+        "bed_gain": 0.6480542736638855,
+        "omega": 0.9351936208978296
+      },
+      "control": "shared-bias",
+      "euler_pass": false,
+      "expected_failure_observed": true,
+      "fine": {
+        "bed_gain": 0.6480542736638855,
+        "omega": 0.9351936208978296
+      },
+      "interlevel_bed_gain_difference": 0.0,
+      "interlevel_phase_difference_cycles": 0.0,
+      "k": 1.0,
+      "omega": 0.9351936208978296,
+      "phase_error_cycles": 0.25,
+      "phase_pass": false,
+      "pressure_pass": true,
+      "required_physical_check": "phase_pass",
+      "residuals": {
+        "bed_gain_from_surface_vertical_euler": 0.05221598205157818,
+        "bed_normal_velocity": 0.0,
+        "continuity": 0.0,
+        "dispersion": 0.06905894540059862,
+        "horizontal_euler": 0.06905894540059862,
+        "maximum": 0.06905894540059862,
+        "surface_kinematic": 1.1102230246251565e-16,
+        "surface_pressure_from_vertical_euler": 0.05221598205157818
+      },
+      "s": 0.0,
+      "simpson_absolute_error_bound": 2.7619178523663015e-16
+    }
+  ],
+  "normalization": {
+    "eta_amplitude": 1.0,
+    "g": 1.0,
+    "h": 1.0
+  },
+  "residual_scaling": {
+    "bed_gain_and_boundary_conditions": "absolute",
+    "horizontal_euler_continuity_dispersion": "abs(sum(terms))/max(1,sum(abs(terms)))",
+    "maximum": "maximum of the individually scaled residuals"
+  },
+  "sampling": {
+    "simpson_subintervals_per_integral": 2048,
+    "vertical_points": 17
+  },
+  "schema_version": 1,
+  "scope": "Independent analytic reference and integrated linear Euler residuals; no candidate",
+  "source": "https://arxiv.org/pdf/1311.1073v2, section 3, equations 19-27",
+  "zero_shear_limit_maximum_absolute_error": 2.220446049250313e-16
+}
