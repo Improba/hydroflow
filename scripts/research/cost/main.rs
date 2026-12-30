@@ -1,5 +1,6 @@
 //! Uniform wave cost trial. Build directly with rustc --edition 2024 -O -C codegen-units=1.
 //! Usage: BINARY PACKET GEOMETRY KIND 0 NEW_OUTPUT_PATH
+//! Launch diagnostic: BINARY spacing-faces O KIND 0 NEW_OUTPUT_PATH
 
 mod factor;
 mod launch;
@@ -20,6 +21,7 @@ const SAVE: usize = 4;
 const LAMBDA: f64 = 1287.0 / 8870.0;
 
 enum Kind {
+    One,
     Pair(f64),
     Quintic,
 }
@@ -28,6 +30,7 @@ struct Request {
     packet: Packet,
     periodic: bool,
     kind: Kind,
+    faces_only: bool,
 }
 
 impl Request {
@@ -38,13 +41,17 @@ impl Request {
         if shear != "0" || path.is_empty() {
             return None;
         }
-        let packet = Packet::parse(packet.to_str()?)?;
+        let name = packet.to_str()?;
+        let faces_only = name == "spacing-faces";
+        let packet_name = if faces_only { "spacing" } else { name };
+        let packet = Packet::parse(packet_name)?;
         let periodic = match geometry.to_str()? {
             "O" => true,
-            "W" => false,
+            "W" if packet.supports_wall() => false,
             _ => return None,
         };
         let kind = match kind.to_str()? {
+            "one" if packet_name == "spacing" => Kind::One,
             "cubic" => Kind::Pair(0.0),
             "reduced" => Kind::Pair(LAMBDA),
             "quintic" => Kind::Quintic,
@@ -55,6 +62,7 @@ impl Request {
                 packet,
                 periodic,
                 kind,
+                faces_only,
             },
             path,
         ))
@@ -70,10 +78,8 @@ struct State<const N: usize> {
 
 impl<const N: usize> State<N> {
     fn new(column: &Column<N>, request: &Request) -> Self {
-        let n = request.packet.cells(request.periodic);
-        let mut eta = vec![0.0; n];
-        let mut psi = vec![[0.0; N]; n + 1];
-        column.launch(&request.packet, request.periodic, &mut eta, &mut psi);
+        let (eta, psi) = column.launch(&request.packet, request.periodic);
+        let n = eta.len();
         Self {
             eta,
             psi,
@@ -165,16 +171,45 @@ fn run<const N: usize>(request: &Request, column: Column<N>, mut output: File) -
     Ok(())
 }
 
+// Headerless little-endian coefficients in face order, including the seam.
+fn save_launch_faces<const N: usize>(
+    request: &Request,
+    column: &Column<N>,
+    mut output: impl Write,
+) -> io::Result<()> {
+    let (_, psi) = column.launch(&request.packet, request.periodic);
+    if !psi.iter().flatten().all(|value| value.is_finite()) {
+        return Err(io::Error::other("nonfinite face profile"));
+    }
+    let bytes: Vec<_> = psi.into_iter().flatten().map(f64::to_le_bytes).collect();
+    output.write_all(bytes.as_flattened())?;
+    output.flush()
+}
+
+fn execute<const N: usize>(
+    request: &Request,
+    path: &OsString,
+    column: Column<N>,
+) -> io::Result<()> {
+    let output = File::create_new(path)?;
+    if request.faces_only {
+        save_launch_faces(request, &column, output)
+    } else {
+        run(request, column, output)
+    }
+}
+
 fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let (request, path) = Request::parse(&args).ok_or_else(|| {
-        io::Error::other(
+        io::Error::other(concat!(
             "expected (lower|higher|crossing|original) (O|W) (cubic|quintic|reduced) 0 NEW_OUTPUT_PATH",
-        )
+            " or (spacing|spacing-faces) O (one|cubic|quintic|reduced) 0 NEW_OUTPUT_PATH"
+        ))
     })?;
-    let output = File::create_new(path)?;
     match request.kind {
-        Kind::Pair(lambda) => run(&request, Column::pair(lambda), output),
-        Kind::Quintic => run(&request, Column::quintic(), output),
+        Kind::One => execute(&request, path, Column::one()),
+        Kind::Pair(lambda) => execute(&request, path, Column::pair(lambda)),
+        Kind::Quintic => execute(&request, path, Column::quintic()),
     }
 }
