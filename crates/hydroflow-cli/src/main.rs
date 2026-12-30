@@ -27,6 +27,8 @@ use signal_hook::{
     flag,
 };
 
+mod campaign;
+
 const USAGE: &str = "Usage:
   hydroflow capabilities
   hydroflow models
@@ -35,6 +37,7 @@ const USAGE: &str = "Usage:
   hydroflow verify-2d-final STUDY_JSON OUTPUT_DIR
   hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]
   hydroflow --root PATH run FILE
+  hydroflow --root PATH campaign run FILE
   hydroflow --root PATH resume ID
   hydroflow --root PATH inspect ID
   hydroflow --root PATH compare LEFT_ID RIGHT_ID
@@ -168,6 +171,7 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
                 app.launch(&study, LaunchPolicy::Fresh)
             })
         }
+        (Some("campaign"), args) => campaign::dispatch(root, args),
         (Some("resume"), [id]) => {
             let id = run_id(id)?;
             run(root, Model::Swe2d, |app| app.resume(&id))
