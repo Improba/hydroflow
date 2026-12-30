@@ -376,6 +376,43 @@ spend another shared-state trial on moving the same region. First
 investigate whether a lower-cost column can reduce the propagation
 error over the full journey. Retain the uniform quintic as a control.
 
+#### Reduced vertical space
+
+Q12-R is a prospective, two-day **uniform** screen. Use just one new
+two-coefficient subspace of the [junction basis](../science/wave-junction.md).
+Keep the same balances, launch, pressure recovery and observations.
+Choose span {b₀, b₁ + λ b₂} with λ = 1287/8870. This ratio comes from
+the last free row of the quintic kinetic stationarity equations at
+X = 117/20. Use the mean of the squared numerical values 2.1 and 2.7
+as a design convention for X. Those original cuts were physical kH,
+not staggered κH. Use this same constant for every mode and experiment.
+Do not optimise the coefficient or fit a pressure correction.
+
+1. Verification freezes the candidate, eligibility and all signal
+   controls before scoring. Retain the lower and higher packet experiments,
+   including their original cubic and quintic results. Add one challenge
+   with disjoint frequencies. Take period 130 m, walls at 0 and 65 m,
+   modes 37 to 49 centred on the index nearest kH = 2.1. Preserve all
+   other physical inputs, mesh, times between saves, launch and probes.
+   Scale the original Q12-C windows and horizons by the ratio of exact
+   carrier group speeds. Add the travel time of the extra two metres
+   at the new group speed for both W return windows, the W spurious
+   reflection window and W horizon. Round once to the nearest save.
+   Confirm observability, clean replays and adverse controls first.
+2. Science derives the reduced dispersion and endpoint pressure, checks
+   exact agreement at the anchor and identifies the long-wave penalty.
+   Establish positivity of pressure and horizontal bed velocity transfers
+   through kH = 2.7. Report the adverse κH = 6 control and refuse unknown
+   or nonzero shear. Check the original U4 packet as a regression.
+3. Compare against both uniform controls with independent column matrices
+   and probe histories. Require all three packet journeys in both
+   geometries to pass all original signal gates for the reduced column.
+   A failed consistency check or ineligible reference means abstention.
+   Reject any signal or sign miss in scope. Retain adverse results.
+   No speed claim follows from counting coefficients. Do not retry
+   different anchors, tune placements, reopen U4 or start U5 from this
+   experiment. Record a decision on whether a useful cost test remains.
+
 ### U5. Make the accuracy decision falsifiable
 
 1. Immediately after U4 passes, verification reserves independent cases before science tunes an
