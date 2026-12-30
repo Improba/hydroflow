@@ -33,7 +33,7 @@ pub use variant::duplicate_variant;
 pub use verification::{
     VerificationBalance, VerificationSummary, verify_2d, verify_2d_final, verify_2d_with_threads,
 };
-pub use worker::execute;
+pub use worker::{HydraulicBackend, HydraulicObserver, execute, execute_accelerated};
 
 pub type Result<T> = std::result::Result<T, Error>;
 

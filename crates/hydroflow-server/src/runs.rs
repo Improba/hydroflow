@@ -68,7 +68,9 @@ async fn launch(
         None | Some("" | "target=cpu") => Target::Cpu,
         Some("target=cuda") => Target::Cuda,
         _ => {
-            return Err(Error::invalid("use one query parameter: target=cpu or target=cuda").into());
+            return Err(
+                Error::invalid("use one query parameter: target=cpu or target=cuda").into(),
+            );
         }
     };
     let launched = tokio::task::spawn_blocking(move || {
