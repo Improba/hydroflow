@@ -87,6 +87,25 @@ Retain every significant failure here with its supporting report.
 
 The science workstream (Claude Fable) wrote the initial document. Codex (GPT-6) reviewed it twice on 29 December 2026 and then revised it. A second provider was unavailable for the revision (V4). The independent checks below cover the pre-engine comparisons. No hydraulic engineer has reviewed this document.
 
+### D1. No steady stage score for Córdoba
+
+The [eight registered experiments](../../validation/reports/gates/d1/evidence/steady.md)
+ended without an eligible observation. In the first seven, none of 1,400
+windows satisfied the joint depth and discharge change criterion. The
+smallest observed maximum of the two relative changes was 9.82e-10
+against a strict 1e-10 limit. The largest relative volume residual was
+about 1.29e-12. Volume conservation does not imply stationarity.
+The histories cannot uniquely explain the remaining changes.
+
+In experiment 8 the prescribed stage gave a face Froude number above
+one while the adjacent interior was still subcritical. The solver
+stopped at 3.95 s because the prescribed-stage regime was invalid.
+Keep the [execution error](../../validation/reports/gates/d1/evidence/etendu.json).
+There is no aggregate result, no verdict against 0.2 mm and no basis
+for a claim about jump position, front timing or peak depth. The
+[transient data review](../../validation/reports/gates/d1/evidence/scope.md)
+leaves an experimental check of a moving front open.
+
 ## 5. Limits of the pre-engine comparisons
 
 The [independent reviews and signed margins](../../validation/reports/gates/r0/freeze/README.md)

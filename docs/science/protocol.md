@@ -7,7 +7,11 @@ requires a full clean scientific run with verified inputs and the matching
 case lock. It checks case coverage and recomputes threshold comparisons.
 A missing archive or a different case lock leaves ready entries awaiting
 results. A malformed matching report stops generation. Replaying a local
-profile alone cannot update the published verdicts.
+profile alone cannot update the published verdicts. For a preregistered
+experiment that stops before scoring, the matrix can display the recorded
+`execution-error` when the report preserves the run error and its reason.
+This never converts an abort into a scored comparison. The raw report
+and exit code remain unchanged.
 
 > Claude Opus drafted this document on 29 December 2026 for R-B1 from the R0 plan and the work item specification. The science workstream (Claude Fable) revised sections 3, 5, 9 and 10 after the independent reviewer (Codex, gpt-6.2-sol) withheld approval on five points. Responses to the third independent review address convergence, provenance of evidence and format checks. The [independent review](../../validation/reports/gates/r0/tooling-review/README.md) accepts the tooling and draft format at revision 9d7b803. Thresholds require separate approval.
 

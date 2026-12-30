@@ -154,7 +154,7 @@ fn hydraulic_tool_discovery_exposes_reviewed_documents() {
         ("matrix", "docs/science/validation.md", "text/markdown"),
         (
             "report",
-            "validation/reports/gates/d1/threads/standard.json",
+            "validation/reports/gates/d1/evidence/etendu.json",
             "application/json",
         ),
     ];

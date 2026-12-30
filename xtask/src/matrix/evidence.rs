@@ -24,6 +24,7 @@ pub(super) enum Verdict {
     Pass,
     Fail,
     DraftNotCounted,
+    ExecutionError,
 }
 
 impl Verdict {
@@ -31,6 +32,7 @@ impl Verdict {
         match self {
             Self::Pass => "pass",
             Self::Fail => "fail",
+            Self::ExecutionError => "execution-error",
             Self::DraftNotCounted => "draft-not-counted",
         }
     }
@@ -69,7 +71,12 @@ struct ReportCase {
     metrics: Vec<Measurement>,
     missing_capabilities: Vec<IgnoredAny>,
     reason: Option<String>,
-    runs: Vec<IgnoredAny>,
+    runs: Vec<ReportRun>,
+}
+
+#[derive(Deserialize)]
+struct ReportRun {
+    execution_error: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -186,6 +193,24 @@ impl ReportCase {
             || self.runs.is_empty()
             || !case.requires.iter().all(|cap| capabilities.contains(cap))
         {
+            return false;
+        }
+        let errors = self
+            .runs
+            .iter()
+            .filter_map(|run| run.execution_error.as_deref());
+        if matches!(self.verdict, Verdict::ExecutionError) {
+            // Display unsuccessful registered attempts without assigning a numerical score.
+            let Some(reason) = self.reason.as_deref() else {
+                return false;
+            };
+            let mut messages = errors.peekable();
+            return case.class == "pre-registered"
+                && self.metrics.is_empty()
+                && messages.peek().is_some()
+                && messages.all(|message| !message.trim().is_empty() && reason.contains(message));
+        }
+        if errors.count() != 0 {
             return false;
         }
         if self.metrics.is_empty() {
@@ -357,6 +382,33 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(evidence.verdicts[ID].label(), "fail");
+    }
+
+    #[test]
+    fn preserves_an_interrupted_experiment_without_reporting_a_score() {
+        let mut cases = cases();
+        let mut report = gate();
+        let result = &mut report["cases"][0];
+        result["verdict"] = json!("execution-error");
+        result["reason"] = json!("run 8: incompatible trace");
+        result["metrics"] = json!([]);
+        result["runs"][0]["execution_error"] = json!("incompatible trace");
+        assert!(parse(&report.to_string(), &lock_digest(), &cases).is_err());
+        cases[0].case.class = "pre-registered".into();
+        let evidence = parse(&report.to_string(), &lock_digest(), &cases)
+            .unwrap()
+            .unwrap();
+        assert_eq!(evidence.verdicts[ID].label(), "execution-error");
+        for (field, invalid) in [
+            ("verdict", json!("fail")),
+            ("reason", json!("unrelated failure")),
+            ("metrics", gate()["cases"][0]["metrics"].clone()),
+            ("runs", json!([{}])),
+        ] {
+            let mut altered = report.clone();
+            altered["cases"][0][field] = invalid;
+            assert!(parse(&altered.to_string(), &lock_digest(), &cases).is_err());
+        }
     }
 
     #[test]

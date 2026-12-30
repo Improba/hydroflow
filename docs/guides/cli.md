@@ -19,10 +19,11 @@ target/ci/hydroflow document report
 ```
 
 Read `content` as Markdown for the first three documents and parse the
-last as JSON. The report is a [reviewed standard snapshot](../../validation/reports/gates/d1/threads/standard.json).
+last as JSON. The report is a [reviewed extended report](../../validation/reports/gates/d1/evidence/etendu.json).
 Its commit identifies the build under test. Compare it with the current
-run's provenance before interpreting a result. The matrix includes cases
-outside this profile. A case absent from the report has no verdict there.
+run's provenance before interpreting a result. The matrix links to the same report. Inspect failed comparisons
+and drafts separately. The former record an observed limitation. The latter
+are still research and cannot count as successes.
 
 `target/ci/hydroflow capabilities` prints the identifiers supported by this
 engine build without creating a run. The response is

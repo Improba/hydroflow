@@ -322,3 +322,20 @@ trace hashes and both adjacent orders for each convergence check.
 The [shoreline checks](../../../validation/reports/gates/d1/shoreline/README.md)
 show that the first-order scheme can miss a very thin front and damp
 oscillations substantially despite excellent volume conservation.
+
+## 9. D1 verification
+
+An independent GPT-6.3 Astra agent checked the equations and proof,
+compared them with the solver, and tested the boundary argument by hand.
+The first review found discrepancies in the description of thin outlets,
+periodic beds, required settings and available fields. The reviewer
+approved the corrections at `8be8384`. The [D1 results](../../../validation/reports/gates/d1/evidence/README.md)
+connect the registered inputs to the observed verdicts.
+
+The [Córdoba experiments](../../../validation/reports/gates/d1/evidence/steady.md)
+gave no qualifying steady comparison. Seven missed the stability criterion
+and one stopped at a prescribed outlet. No experimental accuracy for
+upstream stage or a moving front follows from these runs. In particular,
+small volume residuals and close agreement between two grids do not establish
+the accuracy of a predicted arrival or a peak. See the [common error
+control](../../../validation/reports/gates/d1/evidence/adaptive.md).

@@ -35,7 +35,7 @@ PUBLIC_DOCUMENTS = {
     'sheet': ('docs/science/models/shallow-water-2d.md', 'text/markdown'),
     'limits': ('docs/science/limits.md', 'text/markdown'),
     'matrix': ('docs/science/validation.md', 'text/markdown'),
-    'report': ('validation/reports/gates/d1/threads/standard.json', 'application/json'),
+    'report': ('validation/reports/gates/d1/evidence/etendu.json', 'application/json'),
 }
 
 

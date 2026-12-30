@@ -335,6 +335,16 @@ Their difference stays fixed while the true error can become arbitrarily large.
 A discretisation estimator alone must fail as a total error estimator. Inflating
 its margin cannot extend it to other error sources.
 
+### D1 observations
+
+The [paired study](../../validation/reports/gates/d1/evidence/adaptive.md)
+met the smooth-wave target on both grid pairs along both axes. With a
+shared one-metre depth bias the estimate still accepted all four pairs
+at 2 mm. The analytical reference rejected all four. This is a concrete
+reason to test physical model error separately, including the recovery
+of the depth-averaged limit as vertical detail changes. These results
+do not qualify automatic refinement or a single model for every regime.
+
 ### Fronts, shorelines and shocks
 
 Moving a depth jump of size `a` by `δ` gives a cross-sectional L1 error of `|aδ|`

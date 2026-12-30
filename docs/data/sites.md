@@ -41,6 +41,13 @@ The estimator uses a CFL number of 0.5 and rounds the step count up to the next 
 
 ## Reyran preparation trials
 
+The [D1 engine trial](../../validation/reports/gates/d1/evidence/site.md)
+took 365 s for an hour on 960,000 prepared cells with 22 workers,
+including minute-by-minute raw snapshots. This exceeds the provisional
+three minutes per variant. Measure the smaller gorge configuration in
+D2 and state the coverage loss. Neither prototype projections nor a
+direct engine run measure the end-to-end Studio workflow.
+
 At 1 m, the local check intersects the main BD TOPAGE centre line with A8 segments from BD TOPO. The two crossings are close to the same bridge, and their connection elevations are close to the upstream channel bed. The 1 m averaging and connectivity check suggest a possible route for flow. Check the deck, openings and the effect of the crossing on the D2 grid. [A8 diagnostic](../../validation/reports/gates/r0/reyran-a8.json).
 
 The sea is initialized at 0 m NGF with a fictitious seabed at −1 m on missing tile 1004-6265. The initial seawater occupies the connected component below the sea level that touches this tile. The prototype uses walls to the north and west and free outflow to the east and south. Test a time-varying or prescribed-level coastal boundary. Relative to the reference case, one variant raises uniform Manning’s n from 0.035 to 0.045. Another lowers the cells along the BD TOPAGE centre line south of the dam by one metre, excluding the reservoir and initially inundated sea. The report compares maximum depths and arrival times at two probes, as well as newly wetted area. Repeat these sensitivity trials with a qualified channel bed and structures on the delivered grid. [Variant diagnostic](../../validation/reports/gates/r0/reyran-vallee-mer.json).
