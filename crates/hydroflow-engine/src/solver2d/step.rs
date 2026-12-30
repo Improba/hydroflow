@@ -155,8 +155,7 @@ pub(super) fn advance(
                         Err(error) => return Some(error),
                     };
                     if let Some(n) = damping {
-                        (cell.qx, cell.qy) =
-                            friction::parallel_update(cell, dt, grid.gravity, n[i]);
+                        (cell.qx, cell.qy) = friction::update(cell, dt, grid.gravity, n[i]);
                     }
                     (h[j], x[j], y[j]) = (cell.h, cell.qx, cell.qy);
                 }
