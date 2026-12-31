@@ -5,17 +5,17 @@ use tiff::{decoder::Decoder, tags::Tag};
 
 use crate::{HorizontalReference, TerrainError, VerticalReference};
 
-const MODEL: u16 = 1024;
-const RASTER: u16 = 1025;
+pub const MODEL: u16 = 1024;
+pub const RASTER: u16 = 1025;
 const CITATION: u16 = 1026;
-const PROJECTED_CRS: u16 = 3072;
-const PROJECTED_UNITS: u16 = 3076;
+pub const PROJECTED_CRS: u16 = 3072;
+pub const PROJECTED_UNITS: u16 = 3076;
 const VERTICAL_CRS: u16 = 4096;
 const VERTICAL_UNITS: u16 = 4099;
-const METRE: u16 = 9001;
+pub const METRE: u16 = 9001;
 const LAMBERT_93: u16 = 2154;
 const NGF_IGN69: u16 = 5720;
-const USER_DEFINED: u16 = 32767;
+pub const USER_DEFINED: u16 = 32767;
 
 pub struct References {
     pub horizontal_epsg: Count,
