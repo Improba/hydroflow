@@ -1,6 +1,6 @@
 use super::{
-    BoundaryCondition, BoundarySegment, DummyWarning, Edge, FieldDimensions, FieldName, Model,
-    Numerics, Study, Terrain, VerticalSampling,
+    BoundaryCondition, BoundarySegment, DummyWarning, Edge, FieldDimensions, FieldName,
+    MAX_HYDRAULIC_CELLS, Model, Numerics, Study, Terrain, VerticalSampling,
 };
 use crate::{
     contract::{ContractError, Finite},
@@ -11,9 +11,8 @@ use crate::{
 const MAX_DUMMY_CELLS: u64 = 240_000;
 const MAX_DUMMY_STEPS: u32 = 100_000;
 const MAX_DUMMY_CELL_STEPS: u64 = 24_000_000;
-const MAX_HYDRAULIC_CELLS: u64 = 240_000;
 const MAX_OUTPUT_INTERVALS: u32 = 100_000;
-const MAX_CELL_INTERVALS: u64 = 24_000_000;
+const MAX_CELL_INTERVALS: u64 = 500_000_000;
 
 impl Study {
     /// Check relationships that cannot be expressed as individual field constraints.

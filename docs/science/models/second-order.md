@@ -13,15 +13,20 @@ experimental and run on the CPU only. Results are in the
 
 ## 1. Shallow water at second order
 
-**Space.** Each cell carries linear profiles of depth, level and velocity, limited by
-the monotonised central rule. Slopes never exceed twice the smaller neighbouring
-difference, so face depths stay nonnegative. At a face, the higher of the two beds
+**Space.** Each cell carries linear profiles of level, bed and velocity, limited by the
+monotonised central rule. The depth is the level minus the bed. The profile is flat
+where a face depth would leave the range set by a neighbour by more than 5% of the depth,
+or would be negative. The bed of a face therefore stays between the beds of the two
+cells. Without this rule a vertical step raises a sill that the terrain does not have.
+At a face, the higher of the two beds
 cuts the water below it, as in hydrostatic reconstruction. The bed inside the cell
 adds `g h (change of level - change of depth)`.
 
 **Thin water.** Below `0.01 min(cell, 1)` m, in a cell or beside it, the profile is
 flat. The water then follows the bed towards the face, as in the reference scheme.
-The two sides of a face share the level difference. A uniform sheet on a plane slope
+The two sides of a face share the level difference. An open side adds only the part that
+the face behind the cell has not applied. Water on ground above the level of its neighbour
+pushes on it in proportion to its own depth, so a film on a bank leaves a lake at rest. A uniform sheet on a plane slope
 keeps the exact Manning velocity. The same rule applies beside open sides.
 
 **Fluxes.** HLLC, with the speed `u + 2c` for a front on dry ground. Mirror walls and
@@ -78,6 +83,15 @@ They are not requalified for this scheme.
 | `l09`, isolated building | Invariants pass. The first step is compared with a single Euler update, which does not apply to two stages |
 | `r01`, `r02` | Archived first-order results, so a difference is expected |
 
+Critical flow over a weir 1 m high and 10 m long needs a known head without friction.
+The excess below is computed with cells of 0.5 m. The levee is 2 m high, on cells of 5 m.
+
+| Head above the ideal value | First order | Second order |
+|---|---:|---:|
+| Vertical faces, 0.3, 1 and 3 m²/s | 28, 16, 9% | 9, 7, 4% |
+| Faces sloping 1 in 10, 1 m²/s | 2% | 0% |
+| Levee one cell wide, 0.3 m²/s | 24% | 4% |
+
 The [solver tests](../../../crates/hydroflow-engine/src/solver2d/second/tests.rs) cover
 an island at rest, retried steps, conservation, order, dispersion on both axes, the
 region, worker counts and restarts.
@@ -87,6 +101,10 @@ region, worker counts and restarts.
 - Enrichment refuses periodic sides, and both schemes refuse the CUDA target.
 - One pressure per column. Accuracy falls beyond `kh = 2`. Overturning water, jets and
   falling sheets stay outside this family.
+- A grid of two cells between two prescribed levels can be unstable over a steep bed drop,
+  at first order too. Keep several cells between open sides. On 699 random lakes of 4 to 11
+  cells beside prescribed levels, started with a ripple of 1e-9 m, second order stayed at
+  rest in all and first order in 661.
 - Thresholds are not calibrated for engineering use. Repeat a run with half the
   threshold before relying on it.
 - Cost depends on the share of enriched water. On a dense 18,750-cell grid and one worker,
@@ -97,5 +115,8 @@ region, worker counts and restarts.
 Verification: Claude Opus wrote the engine scheme and this sheet. Claude Sonnet reviewed
 the code against it in a fresh context on 31 December 2026 and found six defects, among
 them still water pushed beside a dry bank and enriched flow disturbed at open sides. They
-are fixed and tested. The fixes had no second review. No hydraulic engineer has
+are fixed and tested. A simulated engineering critique, also by a model, then found the
+false sill at vertical steps. The profile rule of section 1 removes it. A second review
+found a lake disturbed by a film on its bank and still water unstable beside an open side
+with a falling bed. Both are fixed, and its random tests pass. No hydraulic engineer has
 reviewed it.

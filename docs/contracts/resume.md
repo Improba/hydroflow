@@ -84,10 +84,36 @@ what happens between outputs.
 
 The solver clips its step to the next output, signal knot or end time
 whenever needed. A different sampling period can change the numerical
-trajectory. A view change cannot. The application allows at most 240,000
-cells, 100,000 output intervals and 24 million cell-intervals. The solver
-also caps the whole trajectory at 100,000 accepted updates across all
-continuations. A demanding study can reach this limit before its end time.
+trajectory. A view change cannot.
+
+## Size limits
+
+| Limit | Value | Reason |
+|---|---|---|
+| Cells | 4,000,000 | The run needed 1.7 GB of memory, a 130 MB study file and a 310 MB resolved study at this size |
+| Cells times output intervals | 500 million | Three binary64 fields take 12 GB before compression. This allows 26 hours of output every five minutes on 1.6 million cells |
+| Output intervals | 100,000 | One file per field and output time |
+| Accepted updates across all continuations | 1,000,000 | The clock history takes 24 MB of memory. A 10 m grid with 40 m of water makes about five updates per second of model time, so the previous 100,000 ended near five hours |
+
+These limits bound resources. They say nothing about accuracy. A demanding
+study can reach the update limit before its end time.
+
+The following figures come from a synthetic valley of 1,587,920 cells
+(1726 by 920 at 10 m, 2% wet at the start) on an Intel Core Ultra 7 155H with
+three workers and a release build. The machine was shared, so read the times as
+indicative.
+
+| Stage | Time | Peak memory |
+|---|---|---|
+| `validate`, `estimate` | 1 s | 180 MB |
+| `run`, start and publication | 3 s | 570 MB |
+| One saved instant of three fields | 0.1 s, or 0.9 s with every cell wet and irregular | |
+| Diagnostics at each update | 1.7 ms, next to 5.5 ms for the solver | |
+| `resume`, before and after integration | 6 s | 670 MB |
+| `inspect`, `export`, `study-summary` | 1 to 2 s | 250 MB |
+
+Every command that reads a run checks all its files first, so `list` takes
+this time for each run in the root. [Studio](studio.md) accepts smaller grids.
 
 ## Stop and continue
 

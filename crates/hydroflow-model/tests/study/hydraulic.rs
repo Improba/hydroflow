@@ -280,12 +280,12 @@ fn hydraulic_schedule_limits_cells_and_scheduled_outputs() {
     for (duration, period, columns, problem) in [
         (5, 2, 3, "must divide conditions.duration_s"),
         (100_001, 1, 3, "at most 100000 output intervals"),
-        (4, 2, 120_001, "at most 240000 grid cells"),
+        (4, 2, 2_000_001, "at most 4000000 grid cells"),
         (
             500,
             2,
-            120_000,
-            "at most 24000000 grid cells times output intervals",
+            1_000_001,
+            "at most 500000000 grid cells times output intervals",
         ),
     ] {
         let mut source = document();

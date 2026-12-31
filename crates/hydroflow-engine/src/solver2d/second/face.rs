@@ -3,41 +3,51 @@
 use super::{
     super::{reconstruction::minmod, state::Grid},
     flow::Point,
+    profile::Profile,
 };
 use crate::Real;
 
-/// Water beside a face. With a flat profile it stands at the centre of its cell,
-/// and `rise` is that of a smooth bed from there to the face.
+/// Water beside a face. `rise` is the part of a smooth bed, from the centre of
+/// the cell to the face, that the profile leaves out, and `rest` its share.
 #[derive(Clone, Copy, Default)]
 pub(super) struct Side {
     pub at: Point,
     pub rise: Real,
-    pub flat: bool,
+    pub rest: Real,
 }
+
 impl Side {
-    /// Water of a cell at its low or high side, from its slope if it has one.
+    /// Water of a cell at its low or high side.
     #[inline(always)]
-    pub fn new(p: &Point, slope: &Option<Point>, rise: Real, high: bool) -> Self {
-        let mut at = *p;
+    pub fn new(p: &Point, profile: &Profile, rise: Real, high: bool) -> Self {
         let sign = if high { 1.0 } else { -1.0 };
-        match slope {
-            Some(s) => {
-                for k in 0..5 {
-                    at[k] += 0.5 * sign * s[k];
-                }
-                Self {
-                    at,
-                    rise: 0.0,
-                    flat: false,
-                }
-            }
-            None => Self {
-                at,
-                rise: sign * rise,
-                flat: true,
-            },
+        Self {
+            at: std::array::from_fn(|k| p[k] + sign * profile.half[k]),
+            rise: sign * profile.rest * rise,
+            rest: profile.rest,
         }
     }
+
+    /// Part of a level difference at a face that this side takes from the other.
+    #[inline(always)]
+    pub fn part(&self, other: &Self) -> Real {
+        let both = self.rest + other.rest;
+        if both > 0.0 { self.rest / both } else { 0.0 }
+    }
+}
+
+/// Share of a level difference that passes to water of depth `h` from water of
+/// depth `other` on ground higher by `dz`. A film above a lake must not push it
+/// like a full depth. Nothing changes between depths within a factor of two:
+/// a share that follows the depths there makes uniform sheets unstable.
+#[inline(always)]
+pub(super) fn reach(h: Real, other: Real, dz: Real) -> Real {
+    let delta = other + dz - h;
+    if 2.0 * other >= h || delta <= 0.0 {
+        return 1.0;
+    }
+    let above = if delta < other { delta / other } else { 1.0 };
+    1.0 - above * (1.0 - 2.0 * other / h)
 }
 
 /// Mass, normal momentum seen from the low and high cells, tangential
@@ -53,22 +63,11 @@ pub(super) fn flux(grid: &Grid, left: &Side, right: &Side, a: usize, fastest: &m
         return [0.0; 5];
     }
     let dz = (r[1] - r[0]) - (l[1] - l[0]);
-    // Dry ground above the water acts as a wall.
-    if (r[0] == 0.0 && dz >= l[0]) || (l[0] == 0.0 && -dz >= r[0]) {
-        let still = |h: Real| 0.5 * g * h * h;
-        for p in [l, r] {
-            if p[0] > 0.0 {
-                *fastest = fastest.max(p[2 + a].abs() + (g * p[0]).sqrt());
-            }
-        }
-        return [0.0, still(l[0]), still(r[0]), 0.0, 0.0];
-    }
-    // Move the water of a flat profile along its bed to the face, as far as the
-    // levels ask for it. Two flat sides share the difference.
+    // Move the water along the bed that its profile leaves out, as far as the
+    // levels ask for it.
     let delta = (r[0] - l[0]) + dz;
-    let share = if left.flat && right.flat { 0.5 } else { 1.0 };
-    let ahead = minmod(left.rise, share * delta);
-    let back = minmod(right.rise, -share * delta);
+    let ahead = reach(l[0], r[0], dz) * minmod(left.rise, left.part(right) * delta);
+    let back = reach(r[0], l[0], -dz) * minmod(right.rise, -right.part(left) * delta);
     // What remains is a step, which cuts the water below it.
     let step = (dz - ahead) + back;
     let (hl, hr) = (
@@ -78,6 +77,15 @@ pub(super) fn flux(grid: &Grid, left: &Side, right: &Side, a: usize, fastest: &m
     let pl = 0.5 * g * (l[0] - hl) * (l[0] + hl) + g * l[0] * ahead;
     let pr = 0.5 * g * (r[0] - hr) * (r[0] + hr) + g * r[0] * back;
     let (ul, ur) = (l[2 + a], r[2 + a]);
+    if hl <= 0.0 && hr <= 0.0 {
+        // Ground above the water acts as a wall.
+        for p in [l, r] {
+            if p[0] > 0.0 {
+                *fastest = fastest.max(p[2 + a].abs() + (g * p[0]).sqrt());
+            }
+        }
+        return [0.0, pl, pr, 0.0, 0.0];
+    }
     let (cl, cr) = ((g * hl).sqrt(), (g * hr).sqrt());
     let mut sl = (ul - cl).min(ur - cr).min(0.0);
     let mut sr = (ul + cl).max(ur + cr).max(0.0);

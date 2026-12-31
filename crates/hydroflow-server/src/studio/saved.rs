@@ -24,7 +24,7 @@ use rustix::{
 use serde::Serialize;
 use tokio::task::spawn_blocking;
 
-use super::{MAX_STUDIO_STUDY_BYTES, Studio};
+use super::{MAX_STUDIO_STUDY_BYTES, Studio, size};
 use crate::{
     ApiError,
     files::{open_directory, open_directory_at, open_regular_at},
@@ -124,6 +124,7 @@ impl SavedStudies {
         if body.len() > MAX_STUDIO_STUDY_BYTES {
             return Err(Error::invalid("the saved study exceeds 32 MiB").into());
         }
+        size::check_study(body)?;
         let study = validate_study(body)?;
         let id = resolved_study_sha256(&study)?;
         let name = format!("{}.json", id.as_str());

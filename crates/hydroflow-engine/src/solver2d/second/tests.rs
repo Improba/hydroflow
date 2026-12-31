@@ -5,9 +5,15 @@ use hydroflow_model::hydraulic::{
 use super::super::{Restart, integrate_threaded_with_workers};
 use crate::Real;
 
-const G: Real = 9.81;
+pub(super) const G: Real = 9.81;
 
-fn study(nx: usize, ny: usize, d: Real, threshold: Option<Real>, stop: Stop) -> HydraulicStudy {
+pub(super) fn study(
+    nx: usize,
+    ny: usize,
+    d: Real,
+    threshold: Option<Real>,
+    stop: Stop,
+) -> HydraulicStudy {
     let zero = vec![0.0; nx * ny];
     HydraulicStudy {
         schema_version: 1,
@@ -31,7 +37,7 @@ fn study(nx: usize, ny: usize, d: Real, threshold: Option<Real>, stop: Stop) -> 
     }
 }
 
-fn rough(n: Real) -> Option<Manning> {
+pub(super) fn rough(n: Real) -> Option<Manning> {
     Some(Manning {
         default: Roughness {
             n,
@@ -43,7 +49,7 @@ fn rough(n: Real) -> Option<Manning> {
 }
 
 /// Every accepted state of a run.
-fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Vec<Restart> {
+pub(super) fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Vec<Restart> {
     let mut states = vec![];
     let used = integrate_threaded_with_workers(
         study,
@@ -72,7 +78,7 @@ fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Vec<Re
     states
 }
 
-fn volume(state: &Restart) -> Real {
+pub(super) fn volume(state: &Restart) -> Real {
     state.h.iter().sum()
 }
 
@@ -399,4 +405,64 @@ fn an_isolated_puddle_keeps_its_time_step_and_friction() {
     s.scheme = None;
     let first = run(&s, None, 1).pop().unwrap().qx[4];
     assert!((end / first - 1.0).abs() < 0.01, "{end} {first}");
+}
+
+/// Critical flow over a crest needs a head of 1.5 (q^2/g)^(1/3). The margin
+/// allows for the loss at vertical faces.
+#[test]
+fn vertical_steps_do_not_raise_a_sill() {
+    let (q, bed) = (1.0, |x: Real| if x > 25.0 && x < 35.0 { 1.0 } else { 0.0 });
+    let mut study = study(120, 1, 0.5, None, Stop::Time(120.0));
+    for i in 0..120 {
+        let x = 0.5 * (i as Real + 0.5);
+        study.bed[i] = bed(x);
+        study.h[i] = if x < 25.0 { 1.7 } else { 0.0 };
+    }
+    study.boundaries = Some(Boundaries {
+        west: Boundary::Discharge {
+            inflow_m2_s: Signal::Constant(q),
+            tangent_m_s: Signal::Constant(0.0),
+        },
+        east: Boundary::Outflow,
+        south: Boundary::Wall,
+        north: Boundary::Wall,
+    });
+    let states = run(&study, None, 1);
+    let h = states.last().unwrap().h[20];
+    let head = h + q * q / (2.0 * G * h * h) - 1.0;
+    let ideal = 1.5 * (q * q / G).cbrt();
+    assert!(
+        (head / ideal - 1.0).abs() < 0.1,
+        "head {head}, ideal {ideal}"
+    );
+}
+
+#[test]
+fn still_water_ignores_films_on_banks_and_falling_beds_at_open_sides() {
+    let still = |s: &HydraulicStudy, limit: Real| {
+        for state in run(s, None, 1) {
+            let most = state.qx.iter().fold(0.0, |a: Real, q| a.max(q.abs()));
+            assert!(most < limit, "{most} at step {}", state.step);
+        }
+    };
+    for film in [1e-12, 1e-9, 1e-6] {
+        let mut s = study(3, 1, 1.0, None, Stop::Steps(50));
+        s.bed = vec![0.0, 1.0, 1.0];
+        s.h = vec![0.5, film, film];
+        still(&s, 10.0 * film);
+    }
+    let mut s = study(3, 1, 1.0, None, Stop::Steps(3000));
+    s.bed = vec![1.8, 1.8, 0.46];
+    s.h = s.bed.iter().map(|z| 3.0 - z).collect();
+    let level = || Boundary::Level {
+        stage_m: Signal::Constant(3.0),
+        tangent_m_s: Signal::Constant(0.0),
+    };
+    s.boundaries = Some(Boundaries {
+        west: level(),
+        east: level(),
+        south: Boundary::Wall,
+        north: Boundary::Wall,
+    });
+    still(&s, 1e-12);
 }

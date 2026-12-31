@@ -76,6 +76,19 @@ impl Pressure {
         self.guessed = self.pressed.clone();
     }
 
+    /// Go back to the first guess of the accepted state.
+    pub fn forget(&mut self, grid: &Grid) {
+        for (mask, source) in [(&self.guessed, None), (&self.pressed, Some(&self.last))] {
+            for j in 0..=grid.ny {
+                for i in mask.runs(j).flatten() {
+                    let k = place(grid, i, j);
+                    self.guess[k] = source.map_or(0.0, |last| last[k]);
+                }
+            }
+        }
+        self.guessed.clone_from(&self.pressed);
+    }
+
     pub fn save(&self, grid: &Grid) -> (Vec<Real>, Vec<u8>) {
         let corners = (0..=grid.ny).flat_map(|j| (0..=grid.nx).map(move |i| place(grid, i, j)));
         let pressure = corners.map(|k| self.guess[k]).collect();

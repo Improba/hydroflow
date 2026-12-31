@@ -1,5 +1,7 @@
 use super::*;
 
+mod large;
+
 const LAKE: &str = include_str!("../../../hydroflow-model/examples/hydraulic.json");
 
 #[test]

@@ -92,9 +92,9 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
             dry_depth,
             ..
         } => {
-            assumptions.push("Use initial interior CFL speeds at half, unchanged and double magnitude, \
-                clipping to output times and the 100000-step solver cap. Boundary forcing, signal knots \
-                and later wetting can change the step count.".into());
+            assumptions.push(format!("Use initial interior CFL speeds at half, unchanged and double magnitude, \
+                clipping to output times and the {MAX_STEPS}-step solver cap. Boundary forcing, signal knots \
+                and later wetting can change the step count."));
             assumptions.push("Use the neighboring measured D1 thread counts for dense wet integration. \
                 The slower scenario adds archive work at the synthetic reference rate. Different hardware, \
                 flow or a deadline can change the outcome.".into());
@@ -241,8 +241,8 @@ fn hydraulic_work(
     let peak_memory_bytes = Range {
         low: 6_500_000 + (32 + buffers) * cells,
         high: 6_600_000
-            + (216 + 32 + 24 + buffers + if enriched { 400 } else { 0 }) * cells
-            + 2 * frame_bytes
+            + (216 + 80 + 24 + buffers + if enriched { 400 } else { 0 }) * cells
+            + 3 * frame_bytes
             + 16 * steps.high,
     };
     Work {

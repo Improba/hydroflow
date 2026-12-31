@@ -8,7 +8,7 @@ use super::{
         state::{Axis, Grid},
     },
     flow::Point,
-    profile::inner,
+    profile::{Profile, inner},
 };
 use crate::Real;
 
@@ -19,13 +19,7 @@ pub(super) fn seam(grid: &Grid, axis: Axis) -> Real {
     }
 }
 
-pub(super) fn slope(
-    grid: &Grid,
-    points: &[Point],
-    c: usize,
-    axis: Axis,
-    thin: Real,
-) -> Option<Point> {
+pub(super) fn slope(grid: &Grid, points: &[Point], c: usize, axis: Axis, thin: Real) -> Profile {
     let p = points[c];
     let (pos, len, stride) = grid.line(c, axis);
     let a = axis as usize;
@@ -59,7 +53,7 @@ pub(super) fn slope(
     let (low, high) = (side(false), side(true));
     // Prescribed values hold at the centre of the cell beside an open side.
     if open {
-        return None;
+        return Profile::FLAT;
     }
     inner(&p, &low, &high, thin)
 }

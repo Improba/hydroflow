@@ -42,6 +42,8 @@ struct Line<'a> {
     deep: &'a mut [u64],
     near: Option<&'a [u64]>,
     manning: Option<&'a [Real]>,
+    /// The step ends here, so friction weighs both of its ends.
+    last: bool,
     failed: bool,
 }
 
@@ -79,7 +81,11 @@ impl Line<'_> {
             }
         }
         if let Some(manning) = self.manning {
-            damp(input.grid, &mut new, manning[i], input.dt);
+            if self.last {
+                settle(input.grid, old, &mut new, manning[i], input.dt);
+            } else {
+                damp(input.grid, &mut new, manning[i], input.dt);
+            }
         }
         self.rows[i] = new;
     }
@@ -88,6 +94,38 @@ impl Line<'_> {
 fn damp(grid: &Grid, row: &mut Row, n: Real, dt: Real) {
     let [h, qx, qy, _] = *row;
     (row[1], row[2]) = friction::update(Cell { h, qx, qy }, dt, grid.gravity, n);
+}
+
+/// Friction of a whole step. The part at its start is explicit and at most one
+/// half, which gives second order. It fades where friction acts faster than the
+/// step or could turn the flow around: there the step is implicit.
+#[inline(always)]
+fn settle(grid: &Grid, old: &Row, row: &mut Row, n: Real, dt: Real) {
+    if n == 0.0 || row[0] <= grid.dry_depth {
+        return;
+    }
+    let scale = dt * grid.gravity * n * n;
+    let pull = |[h, qx, qy, _]: Row| {
+        if h > grid.dry_depth {
+            scale * (qx * qx + qy * qy).sqrt() / (h * h * libm::cbrt(h))
+        } else {
+            0.0
+        }
+    };
+    let (first, last) = (pull(*old), pull(*row));
+    let along = first * (old[1] * row[1] + old[2] * row[2]);
+    let most = 0.5 * (row[1] * row[1] + row[2] * row[2]);
+    let mut share = 0.5 / (1.0 + first + last);
+    if share * along > most {
+        share = most / along;
+    }
+    if old[0] <= grid.dry_depth || !(share * first).is_finite() {
+        share = 0.0;
+    } else {
+        row[1] -= share * first * old[1];
+        row[2] -= share * first * old[2];
+    }
+    damp(grid, row, n, (1.0 - share) * dt);
 }
 
 /// Set next = now + dt * rates, and the points of the flow if it comes next.
@@ -124,6 +162,7 @@ pub(super) fn first(
                 deep: &mut deep[bits],
                 near: input.near.map(|near| near.row(j)),
                 manning: manning.map(|n| &n[row.clone()]),
+                last: false,
                 failed: false,
             };
             let changing = input.changing.row(j);
@@ -189,6 +228,7 @@ pub(super) fn second(
                 deep,
                 near: input.near.map(|near| near.row(j)),
                 manning: manning.map(|n| &n[j * nx..(j + 1) * nx]),
+                last: true,
                 failed: false,
             })
             .collect();
@@ -241,7 +281,8 @@ pub(super) fn push(
             region.push_last(grid, old, j, rows, dt);
             if let Some(manning) = manning {
                 for i in wet.runs(j).flatten() {
-                    damp(grid, &mut rows[i], manning[j * nx + i], dt);
+                    let c = j * nx + i;
+                    settle(grid, &old[c], &mut rows[i], manning[c], dt);
                 }
             }
         }

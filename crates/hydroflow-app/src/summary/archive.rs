@@ -1,4 +1,7 @@
-use hydroflow_model::manifest::{RunId, RunManifest, Sha256};
+use hydroflow_model::{
+    manifest::{RunId, RunManifest, Sha256},
+    study::MAX_HYDRAULIC_CELLS,
+};
 use hydroflow_store::RunArchive;
 use serde_json::Value;
 
@@ -7,11 +10,12 @@ use crate::{Application, Error, Result};
 use super::{SummarySource, artefact_source};
 
 const MAX_MANIFEST_BYTES: u64 = 128 * 1024 * 1024;
-const MAX_STUDY_BYTES: u64 = 128 * 1024 * 1024;
+// Four indented binary64 values and a roughness zone per cell, plus boundaries and labels.
+const MAX_STUDY_BYTES: u64 = 160 * MAX_HYDRAULIC_CELLS + 128 * 1024 * 1024;
 const MAX_RECORD_BYTES: u64 = 256 * 1024 * 1024;
 const MAX_FIELD_METADATA_BYTES: u64 = 64 * 1024;
-// A production grid has at most 240,000 cells, or 1,920,000 raw bytes at float64 precision.
-const MAX_FIELD_CHUNK_BYTES: u64 = 4 * 1024 * 1024;
+// Gzip adds less than one byte per cell to eight raw bytes at float64 precision.
+const MAX_FIELD_CHUNK_BYTES: u64 = 9 * MAX_HYDRAULIC_CELLS;
 const FIELD_GROUP: &str = "fields/zarr.json";
 
 pub(super) fn open(app: &Application, id: &RunId) -> Result<(RunArchive, Sha256)> {

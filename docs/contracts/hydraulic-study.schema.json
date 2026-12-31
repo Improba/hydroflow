@@ -468,7 +468,7 @@
             "steps": {
               "type": "integer",
               "format": "uint64",
-              "maximum": 100000,
+              "maximum": 1000000,
               "minimum": 1
             }
           },

@@ -14,10 +14,10 @@ use super::{
         state::{Axis, Cell, Grid},
     },
     edges::{bed_rise, seam, slope},
-    face::{Face, Side, flux},
+    face::{Face, Side, flux, reach},
     mask::{Mask, runs},
     parallel::{Team, split},
-    profile::inner,
+    profile::{Profile, inner},
     region::Water,
 };
 use crate::Real;
@@ -53,9 +53,9 @@ pub(super) struct Scratch {
     south: Vec<Face>,
     north: Vec<Face>,
     /// Slopes along the row, then across it for this row and the next.
-    along: Vec<Option<Point>>,
-    here: Vec<Option<Point>>,
-    next: Vec<Option<Point>>,
+    along: Vec<Profile>,
+    here: Vec<Profile>,
+    next: Vec<Profile>,
 }
 
 impl Scratch {
@@ -65,7 +65,7 @@ impl Scratch {
             faces.resize(nx, [0.0; 5]);
         }
         for slopes in [&mut self.along, &mut self.here, &mut self.next] {
-            slopes.resize(nx, None);
+            slopes.resize(nx, Profile::FLAT);
         }
     }
 }
@@ -198,19 +198,24 @@ impl Flow {
         (cell, self.edge_rise(grid, i, axis, high))
     }
 
-    /// Rise of the water over the last half cell, no more than its bed.
+    /// Rise of the water over the last half cell, no more than its bed. The face
+    /// behind the cell already pushes with a part of the level difference.
     fn edge_rise(&self, grid: &Grid, i: usize, axis: Axis, high: bool) -> Real {
         let (_, len, stride) = grid.line(i, axis);
         if len == 1 {
             return 0.0;
         }
-        let side = self.edge(grid, i, axis, high);
         let inward = if high { i - stride } else { i + stride };
-        // A dry bank has no water level to compare with.
-        if self.points[inward][0] <= grid.dry_depth {
-            return 0.0;
-        }
-        minmod(side.rise, 0.5 * (side.at[1] - self.points[inward][1]))
+        let side = self.edge(grid, i, axis, high);
+        let behind = self.edge(grid, inward, axis, high);
+        let ahead = self.edge(grid, i, axis, !high);
+        let whole = self.points[i][1] - self.points[inward][1];
+        let pushed = minmod(
+            side.rise,
+            ahead.part(&behind) * (ahead.at[1] - behind.at[1]),
+        );
+        let dz = grid.bed[inward] - grid.bed[i];
+        reach(self.points[i][0], self.points[inward][0], dz) * minmod(side.rise, whole - pushed)
     }
 
     /// Vertical momentum crosses an open side with the velocity of its cell.
@@ -251,7 +256,7 @@ impl Flow {
             Boundary::Wall => {
                 let mut p = self.edge(grid, c, axis, upper);
                 let h = p.at[0];
-                if p.flat {
+                if p.rest > 0.0 {
                     push = grid.gravity * h * self.edge_rise(grid, c, axis, upper);
                     p.rise = 0.0;
                 }
@@ -264,13 +269,10 @@ impl Flow {
                 let first = c - pos * stride;
                 let last = first + (len - 1) * stride;
                 let shift = seam(grid, axis);
-                let mut low = self.edge(grid, last, axis, true);
+                // Both ends of the seam must find the same flux to the last bit.
+                let low = self.edge(grid, last, axis, true);
                 let mut high = self.edge(grid, first, axis, false);
-                if upper {
-                    high.at[1] += shift;
-                } else {
-                    low.at[1] -= shift;
-                }
+                high.at[1] += shift;
                 (low, high)
             }
             // Physical open fluxes are known before the sweep.
@@ -286,14 +288,7 @@ impl Flow {
     }
 
     /// Slopes of cells of one row along an axis.
-    fn slopes(
-        &self,
-        grid: &Grid,
-        axis: Axis,
-        j: usize,
-        cells: Range<usize>,
-        out: &mut [Option<Point>],
-    ) {
+    fn slopes(&self, grid: &Grid, axis: Axis, j: usize, cells: Range<usize>, out: &mut [Profile]) {
         let (nx, thin, stride) = (
             grid.nx,
             self.thin,
@@ -311,11 +306,7 @@ impl Flow {
             let (low, here, high) = (row(first - stride), row(first), row(first + stride));
             for (at, out) in out[inside.clone()].iter_mut().enumerate() {
                 let p = &here[at];
-                *out = if p[0] < thin {
-                    None
-                } else {
-                    inner(p, &low[at], &high[at], thin)
-                };
+                *out = inner(p, &low[at], &high[at], thin);
             }
         }
         for i in
@@ -326,16 +317,12 @@ impl Flow {
     }
 
     /// Slope of any cell, beside a side or not.
-    fn slope(&self, grid: &Grid, c: usize, axis: Axis) -> Option<Point> {
-        if self.points[c][0] < self.thin {
-            None
-        } else {
-            slope(grid, &self.points, c, axis, self.thin)
-        }
+    fn slope(&self, grid: &Grid, c: usize, axis: Axis) -> Profile {
+        slope(grid, &self.points, c, axis, self.thin)
     }
 
     /// Slopes across a row, for all cells beside an active one.
-    fn slopes_across(&self, grid: &Grid, j: usize, out: &mut [Option<Point>]) {
+    fn slopes_across(&self, grid: &Grid, j: usize, out: &mut [Profile]) {
         let row = |j: usize| self.active.row(j);
         let (south, here, north) = (row(j.max(1) - 1), row(j), row((j + 1).min(grid.ny - 1)));
         for run in runs(here.len(), |w| south[w] | here[w] | north[w]) {
@@ -381,9 +368,9 @@ impl Flow {
                     let (w, e) = (&east[at], &east[at + 1]);
                     let (s, n) = (&south[at], &north[at]);
                     let h = points[at][0];
-                    // The bed inside the cell. With a flat profile the faces carry it.
-                    let [bx, by] = [&along[at], &across[at]]
-                        .map(|s| s.as_ref().map_or(0.0, |s| g * h * (s[1] - s[0])));
+                    // The bed inside the cell. The faces carry what the profile leaves out.
+                    let [bx, by] =
+                        [&along[at], &across[at]].map(|s| 2.0 * g * h * (s.half[1] - s.half[0]));
                     let rates = [
                         -rx * (e[0] - w[0]) - ry * (n[0] - s[0]),
                         -rx * ((e[1] - w[2]) + bx) - ry * (n[3] - s[3]),

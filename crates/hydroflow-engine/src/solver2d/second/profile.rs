@@ -3,24 +3,63 @@
 use super::flow::Point;
 use crate::Real;
 
-/// Monotonised central difference. It keeps face depths nonnegative.
+/// Shares of the depth that a face may leave the range of its neighbours by.
+const SLACK: Real = 0.05;
+
+/// Change of the water from the centre of a cell to its high side, and the share
+/// of the bed that this change leaves to the faces.
+#[derive(Clone, Copy)]
+pub(super) struct Profile {
+    pub half: Point,
+    pub rest: Real,
+}
+
+impl Profile {
+    pub const FLAT: Self = Self {
+        half: [0.0; 5],
+        rest: 1.0,
+    };
+}
+
+/// Half the monotonised central difference.
 #[inline(always)]
-pub(super) fn limited(a: Real, b: Real) -> Real {
+fn limited(a: Real, b: Real) -> Real {
     let least = if a.abs() < b.abs() { a.abs() } else { b.abs() };
     let mean = 0.25 * (a + b).abs();
-    let size = 2.0 * if least < mean { least } else { mean };
+    let size = if least < mean { least } else { mean };
     if a * b > 0.0 { size.copysign(a) } else { 0.0 }
 }
 
-/// Slopes of a cell away from every side.
+/// Profile of a cell between two neighbours.
+///
+/// Level and bed are limited, and the depth follows from them. Limiting the
+/// depth instead can put the bed of a face above both cells: water then meets
+/// a sill that the terrain does not have. The whole profile shrinks where a
+/// face depth would leave the range of its neighbours, and towards thin water.
+/// It never switches, since rounding would then choose between two results.
 #[inline(always)]
-pub(super) fn inner(p: &Point, low: &Point, high: &Point, thin: Real) -> Option<Point> {
-    if low[0] < thin || high[0] < thin {
-        return None;
+pub(super) fn inner(p: &Point, low: &Point, high: &Point, thin: Real) -> Profile {
+    let least = p[0].min(low[0]).min(high[0]);
+    if least <= thin {
+        return Profile::FLAT;
     }
-    let mut s = [0.0; 5];
-    for k in 0..5 {
-        s[k] = limited(p[k] - low[k], high[k] - p[k]);
+    let mut half = [0.0; 5];
+    for k in 1..5 {
+        half[k] = limited(p[k] - low[k], high[k] - p[k]);
     }
-    Some(s)
+    let bed = |q: &Point| q[1] - q[0];
+    half[0] = half[1] - limited(bed(p) - bed(low), bed(high) - bed(p));
+    let (a, b) = (p[0] - low[0], high[0] - p[0]);
+    let mut most = SLACK * p[0];
+    if a * b > 0.0 && half[0] * a > 0.0 {
+        most = most.max(a.abs().min(b.abs()));
+    }
+    let mut share = (least / thin - 1.0).min(1.0);
+    if half[0].abs() > most {
+        share *= most / half[0].abs();
+    }
+    Profile {
+        half: half.map(|v| share * v),
+        rest: 1.0 - share,
+    }
 }

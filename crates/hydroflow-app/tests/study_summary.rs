@@ -383,7 +383,7 @@ fn rejects_an_oversized_chunk_declaration_before_inventory_verification() {
     let app = Application::new(&root.0, Path::new("unused-runner")).unwrap();
     let error = app.study_summary(&input(&["selected"])).unwrap_err();
     assert!(error.to_string().contains(&format!(
-        "{path} exceeds the 4194304-byte study summary limit"
+        "{path} exceeds the 36000000-byte study summary limit"
     )));
     assert_eq!(fs::metadata(run.join(path)).unwrap().len(), len);
 }

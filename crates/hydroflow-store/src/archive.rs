@@ -2,6 +2,7 @@ use std::{
     fs::{self, File},
     io::{self, BufReader, Read, Write},
     path::{self, Path, PathBuf},
+    sync::Arc,
 };
 
 mod verified;
@@ -21,26 +22,14 @@ use crate::{
     payloads::{CHECKPOINT, MAXIMA},
     records,
     staging::{Staging, require_absent, sync_directory},
+    study_file,
 };
-
-/// Hashes the same resolved-study bytes that a new archive will store.
-pub fn resolved_study_sha256(study: &Study) -> Result<Sha256> {
-    Ok(inventory::digest(&resolved_study_bytes(study)?))
-}
-
-/// Encodes the resolved study exactly as stored in a run archive.
-pub fn resolved_study_bytes(study: &Study) -> Result<Vec<u8>> {
-    study.validate()?;
-    let mut bytes = serde_json::to_vec_pretty(study)?;
-    bytes.push(b'\n');
-    Ok(bytes)
-}
 
 /// Streams a run into a private staging directory. Dropping the writer abandons
 /// the run. Only `finish` can make it visible under its final name.
 pub struct ArchiveWriter {
     run_id: RunId,
-    study: Study,
+    study: Arc<Study>,
     study_hash: Sha256,
     precision: FloatPrecision,
     destination: PathBuf,
@@ -59,22 +48,32 @@ impl ArchiveWriter {
         study: &Study,
         precision: FloatPrecision,
     ) -> Result<Self> {
-        let bytes = resolved_study_bytes(study)?;
+        Self::shared(parent, run_id, Arc::new(study.clone()), precision)
+    }
+
+    /// As [`Self::new`], sharing the caller's study instead of copying its arrays.
+    pub fn shared(
+        parent: &Path,
+        run_id: RunId,
+        study: Arc<Study>,
+        precision: FloatPrecision,
+    ) -> Result<Self> {
+        study.validate()?;
         let parent = absolute_directory_path(parent)?;
         fs::create_dir_all(&parent)?;
         inventory::check_directory(&parent)?;
         let destination = parent.join(run_id.as_str());
         require_absent(&destination)?;
         let staging = Staging::new(&parent)?;
-        File::create_new(staging.path().join(STUDY))?.write_all(&bytes)?;
+        let study_hash = study_file::encode(&study, File::create_new(staging.path().join(STUDY))?)?;
         let events = File::create_new(staging.path().join(EVENTS))?;
         let mut series = File::create_new(staging.path().join(SERIES))?;
         series.write_all(records::SERIES_HEADER.as_bytes())?;
 
         Ok(Self {
             run_id,
-            study: study.clone(),
-            study_hash: inventory::digest(&bytes),
+            study,
+            study_hash,
             precision,
             destination,
             fields: None,
@@ -127,13 +126,21 @@ impl ArchiveWriter {
     /// Atomically replaces the latest checkpoint in the staging directory.
     /// Only an interrupted run publishes the checkpoint.
     pub fn write_checkpoint(&mut self, bytes: &[u8]) -> Result<()> {
-        let result = CHECKPOINT.write(self.staging.path(), bytes);
+        self.write_checkpoint_with(|output| output.write_all(bytes))
+    }
+
+    /// As [`Self::write_checkpoint`], streaming the payload to a buffered file.
+    pub fn write_checkpoint_with(
+        &mut self,
+        write: impl FnOnce(&mut dyn Write) -> io::Result<()>,
+    ) -> Result<()> {
+        let result = CHECKPOINT.write(self.staging.path(), write);
         self.record_write(result)
     }
 
     /// Writes the diagnostic maxima payload in the staging directory.
     pub fn write_maxima(&mut self, bytes: &[u8]) -> Result<()> {
-        let result = MAXIMA.write(self.staging.path(), bytes);
+        let result = MAXIMA.write(self.staging.path(), |output| output.write_all(bytes));
         self.record_write(result)
     }
 
@@ -297,7 +304,7 @@ impl ArchiveWriter {
 pub struct RunArchive {
     path: PathBuf,
     manifest: RunManifest,
-    study: Study,
+    study: Arc<Study>,
     fields: Option<FieldReader>,
 }
 
@@ -384,7 +391,7 @@ impl RunArchive {
         let archive = Self {
             path,
             manifest,
-            study,
+            study: Arc::new(study),
             fields,
         };
         archive.verify_events()?;

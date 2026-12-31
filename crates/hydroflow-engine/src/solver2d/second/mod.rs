@@ -2,6 +2,8 @@
 //! matters. See docs/science/models/second-order.md.
 
 mod assemble;
+#[cfg(test)]
+mod balance_tests;
 mod edges;
 mod face;
 mod flow;
@@ -10,7 +12,6 @@ mod growth;
 mod mask;
 mod parallel;
 mod pressure;
-
 mod profile;
 mod region;
 mod solve;
@@ -150,8 +151,10 @@ impl Solver<'_> {
             return Ok(false);
         }
         if let Some(region) = &mut self.region {
-            region.project(&self.grid, &mut self.next.rows, dt, false, self.team)?;
+            // Cells that this stage dries carry no pressure.
             region.number(&self.grid, &mut self.next);
+            region.weaken(&self.grid, &self.next, self.team);
+            region.project(&self.grid, &mut self.next.rows, dt, false, self.team)?;
             // Cells just reached start the whole step with their kinematic value.
             region.seed(&self.grid, &mut self.now.rows);
             self.flow.load(&self.grid, &self.next, self.team);
@@ -230,6 +233,7 @@ impl Solver<'_> {
                 region.near.clone_from(near);
                 region.number(&self.grid, &mut self.now);
                 region.weaken(&self.grid, &self.now, team);
+                region.pressure.forget(&self.grid);
             }
             (dt, end) = (0.5 * dt, time + 0.5 * dt);
         }

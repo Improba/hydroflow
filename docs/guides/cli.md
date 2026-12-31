@@ -95,7 +95,7 @@ north. The file starts with the projected initial state at index and time zero a
 continues with every accepted update, including the final one.
 
 The command accepts regular JSON files up to 32 MiB, at most 240,000 cells
-and at most 100,000 updates. It caps the trace at 1 GiB, including the
+and at most 1,000,000 updates. It caps the trace at 1 GiB, including the
 initial state. It publishes the trace after the solver reaches the requested
 stop and completes the write.
 
@@ -139,6 +139,23 @@ Use the same explicit `--root PATH` before each run-related command. The
 application creates the root on first use. Choose a directory on a local
 filesystem where only trusted users can write. `validate` reads a study from
 the supplied file and requires no run root. Commands never prompt for input.
+
+## Run a large grid
+
+`validate`, `estimate`, `run`, `resume` and `export` accept hydraulic studies up to
+four million cells. A study file of 1.6 million cells takes about 50 MB. Read
+the [size limits and measured costs](../contracts/resume.md#size-limits) first.
+
+- Use a release build. Add `--release` in place of `--profile ci` in the build
+  command above and take the executables from `target/release`.
+- Write the JSON arrays without spaces or line breaks. The archive keeps its own
+  indented copy, which is two to three times larger.
+- Give `numerics.max_runtime_ms` or press Ctrl+C to stop with a checkpoint, then
+  use `resume`. Each continuation costs a few seconds.
+- Choose the output period with disk space in mind. `estimate` gives
+  `output_bytes` for the whole run.
+
+Studio, the HTTP API and MCP have their own smaller limits.
 
 ## Summarize the two archived runs
 

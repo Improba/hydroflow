@@ -4,7 +4,9 @@ mod cache;
 mod studio;
 
 pub use cache::RegisteredTerrainCache;
-pub use studio::{IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest};
+pub use studio::{
+    IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, MAX_STUDIO_CELLS,
+};
 
 use std::{
     collections::BTreeMap,
