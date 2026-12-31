@@ -208,8 +208,14 @@ impl Solver<'_> {
         }
         let limits = self.balances(0, time)?;
         let limit = cfl_limit(&self.grid, self.study.cfl, limits.speeds)?;
-        let (mut dt, mut end) =
-            restart::window(time, self.study.stop, period_s, limits.next_knot, limit);
+        let (limit, mut dt, mut end) = self.open.fit(
+            self.study,
+            time,
+            limit,
+            |limit| restart::window(time, self.study.stop, period_s, limits.next_knot, limit),
+            |speeds| cfl_limit(&self.grid, self.study.cfl, speeds),
+            None,
+        )?;
         let outward = self.open.fluxes();
         let marks = self
             .region
@@ -289,7 +295,7 @@ pub(super) fn evolve(
         .map_err(|error| error.to_string())?
         .filter(|coefficients| coefficients.iter().any(|&n| n > 0.0));
     let grid = Grid::new(study);
-    let mut open = OpenFaces::new(&grid);
+    let mut open = OpenFaces::new(study, &grid);
     let (step, mut time, fields) = match saved {
         Some(saved) => {
             open.balance = saved.balance;

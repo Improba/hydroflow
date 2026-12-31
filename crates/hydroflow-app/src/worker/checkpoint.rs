@@ -63,6 +63,12 @@ struct Balance {
         skip_serializing_if = "Option::is_none"
     )]
     first_approximate_outflow_s: Option<Finite>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    first_loose_level_s: Option<Finite>,
 }
 
 fn present<'de, D: Deserializer<'de>>(
@@ -130,6 +136,7 @@ pub(super) fn write(
                 .first_approximate_outflow_s
                 .map(Finite::new)
                 .transpose()?,
+            first_loose_level_s: balance.first_loose_level_s.map(Finite::new).transpose()?,
         },
         enriched,
         history,
@@ -184,6 +191,7 @@ pub(super) fn load(
             backflow_m3: balance.backflow_m3.get(),
             first_backflow_s: balance.first_backflow_s.map(Finite::get),
             first_approximate_outflow_s: balance.first_approximate_outflow_s.map(Finite::get),
+            first_loose_level_s: balance.first_loose_level_s.map(Finite::get),
         },
         enriched: payload.enriched.map(|extra| EnrichedState {
             vertical: values(extra.vertical),

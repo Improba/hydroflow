@@ -13,7 +13,7 @@ use super::{
         state::{Axis, Cell, Grid},
     },
     parallel::Team,
-    spans::{Span, around, join, merge, widen},
+    spans::{Span, around, fed, join, merge, widen},
 };
 use crate::Real;
 
@@ -46,6 +46,8 @@ pub(super) struct Flow {
     written: Vec<Span>,
     /// Columns whose water can change.
     pub active: Vec<Span>,
+    /// Columns that water can enter from a side even when all is dry.
+    fed: Vec<Span>,
     /// Profiles are flat below this depth.
     thin: Real,
     seams: bool,
@@ -67,6 +69,7 @@ impl Flow {
             wet: vec![0..0; grid.ny],
             written: vec![0..0; grid.ny],
             active: vec![0..0; grid.ny],
+            fed: fed(grid),
             thin,
             seams,
         }
@@ -100,7 +103,8 @@ impl Flow {
                 if self.seams {
                     0..nx
                 } else {
-                    around(&self.wet, j, widen(&self.wet[j], nx))
+                    let reach = around(&self.wet, j, widen(&self.wet[j], nx));
+                    join(&reach, &self.fed[j])
                 }
             })
             .collect();

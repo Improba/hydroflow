@@ -46,6 +46,9 @@ pub enum BoundaryKind {
     Discharge,
     SupercriticalInflow,
     Periodic,
+    RiverInflow,
+    RiverLevel,
+    NormalDepth,
 }
 
 impl BoundaryKind {
@@ -60,7 +63,10 @@ impl BoundaryKind {
                 Boundary::Discharge { .. } => Self::Discharge,
                 Boundary::SupercriticalInflow { .. } => Self::SupercriticalInflow,
                 Boundary::Periodic { .. } => Self::Periodic,
-                Boundary::Partition { .. } => {
+                Boundary::RiverInflow { .. } => Self::RiverInflow,
+                Boundary::RiverLevel { .. } => Self::RiverLevel,
+                Boundary::NormalDepth { .. } => Self::NormalDepth,
+                Boundary::Partition { .. } | Boundary::Segments { .. } => {
                     unreachable!("solver-only boundary has no study representation")
                 }
             },

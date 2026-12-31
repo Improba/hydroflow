@@ -1,6 +1,8 @@
 //! Open faces use physical fluxes, never a Riemann problem with a ghost cell.
 //! Walls and periodic seams use the ordinary face sweep.
 
+mod balance;
+mod river;
 mod trace;
 
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, Signal};
@@ -11,18 +13,10 @@ use super::{
     sweep::Sweep,
 };
 use crate::Real;
+pub use balance::BoundaryBalance;
+use river::River;
+pub(super) use river::uses_rivers;
 use trace::Trace;
-
-/// Cumulative physical boundary volumes. Inflow includes free outlet returns.
-/// Warning times are the start of the first affected Euler step, in seconds.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct BoundaryBalance {
-    pub inflow_m3: Real,
-    pub outflow_m3: Real,
-    pub backflow_m3: Real,
-    pub first_backflow_s: Option<Real>,
-    pub first_approximate_outflow_s: Option<Real>,
-}
 
 #[derive(Default)]
 pub(super) struct Limits {
@@ -37,6 +31,9 @@ enum Forcing {
     Level { stage: Real, tangent: Real },
     Discharge { q: Real, tangent: Real },
     SupercriticalInflow { h: Real, q: Real, tangent: Real },
+    RiverInflow { total: Real },
+    RiverLevel { stage: Real },
+    NormalDepth { root: Real },
 }
 
 impl Forcing {
@@ -74,7 +71,35 @@ impl Forcing {
                 q: read(inflow_m2_s),
                 tangent: read(tangent_m_s),
             },
+            Boundary::RiverInflow { discharge_m3_s } => Self::RiverInflow {
+                total: read(discharge_m3_s),
+            },
+            Boundary::RiverLevel { stage_m } => Self::RiverLevel {
+                stage: read(stage_m),
+            },
+            Boundary::NormalDepth { slope } => Self::NormalDepth { root: slope.sqrt() },
+            Boundary::Segments { .. } => unreachable!("each segment has its own forcing"),
         }
+    }
+
+    /// What to do when a strict condition refuses the flow.
+    fn advice(self) -> &'static str {
+        match self {
+            Self::Level { .. } => {
+                ". Use river_level, which accepts dry cells and supercritical outflow, or move the side"
+            }
+            Self::Discharge { .. } => {
+                ". Use river_inflow, which accepts dry cells and every regime, or move the side"
+            }
+            _ => "",
+        }
+    }
+
+    fn is_river(self) -> bool {
+        matches!(
+            self,
+            Self::RiverInflow { .. } | Self::RiverLevel { .. } | Self::NormalDepth { .. }
+        )
     }
 }
 
@@ -94,20 +119,12 @@ struct OpenFace {
     width: Real,
     outward_flux: Real,
     free: bool,
-}
-
-impl OpenFace {
-    fn volume(&self, dt: Real) -> Real {
-        let amount = self.outward_flux * dt;
-        if amount.is_normal() || self.outward_flux == 0.0 {
-            return amount * self.width;
-        }
-        // An extreme face width can bring a product back into range.
-        let (f, ef) = libm::frexp(self.outward_flux);
-        let (t, et) = libm::frexp(dt);
-        let (w, ew) = libm::frexp(self.width);
-        libm::scalbn(f * t * w, ef + et + ew)
-    }
+    /// Condition in [`OpenFaces::parts`].
+    part: usize,
+    rough: Real,
+    /// Share of a river and the water it met, kept to try another discharge.
+    unit: Real,
+    seen: Input,
 }
 
 impl Side {
@@ -126,20 +143,66 @@ impl Side {
 }
 
 /// Water beside an open face, and the rise towards it that pushes on the cell.
+/// A closed face pushes with the rise that a wall of the same scheme sees.
+#[derive(Clone, Copy)]
 struct Input {
     cell: Cell,
     push: Real,
+    wall_push: Real,
+    /// The same rise beside a river level.
+    level_push: Real,
+}
+
+impl Input {
+    const DRY: Self = Self {
+        cell: Cell {
+            h: 0.0,
+            qx: 0.0,
+            qy: 0.0,
+        },
+        push: 0.0,
+        wall_push: 0.0,
+        level_push: 0.0,
+    };
+}
+
+/// One condition on one side.
+#[derive(Clone, Copy)]
+struct Part {
+    side: Side,
+    index: usize,
+}
+
+impl Part {
+    fn condition(self, study: &HydraulicStudy) -> &Boundary {
+        let b = study
+            .boundaries
+            .as_ref()
+            .expect("open sides have a prescription");
+        let sides = [&b.west, &b.east, &b.south, &b.north];
+        &sides[self.side as usize].parts()[self.index]
+    }
 }
 
 #[derive(Default)]
 pub(super) struct OpenFaces {
     faces: Vec<OpenFace>,
+    parts: Vec<Part>,
+    rivers: Vec<River>,
+    units: Vec<Real>,
     pub balance: BoundaryBalance,
 }
 
 impl OpenFaces {
-    pub fn new(grid: &Grid) -> Self {
+    pub fn new(study: &HydraulicStudy, grid: &Grid) -> Self {
         let mut result = Self::default();
+        let mut starts = [0; 4];
+        for side in Side::ALL {
+            starts[side as usize] = result.parts.len();
+            let boundary = grid.sides(side.axis())[usize::from(side.high())];
+            let parts = 0..boundary.parts().len();
+            result.parts.extend(parts.map(|index| Part { side, index }));
+        }
         let [west, east] = grid.sides(Axis::X);
         let [south, north] = grid.sides(Axis::Y);
         let active = [west, east, south, north]
@@ -175,6 +238,11 @@ impl OpenFaces {
                     Axis::Y => grid.dx,
                 };
                 let free = matches!(boundary, Boundary::Outflow);
+                let along = match axis {
+                    Axis::X => cell / grid.nx,
+                    Axis::Y => cell % grid.nx,
+                };
+                let whole = grid.sides(axis)[usize::from(high)];
                 result.faces.push(OpenFace {
                     side,
                     cell,
@@ -183,7 +251,20 @@ impl OpenFaces {
                     width,
                     free,
                     outward_flux: 0.0,
+                    part: starts[side as usize] + whole.part_at(along),
+                    rough: study.roughness_at(cell),
+                    unit: 0.0,
+                    seen: Input::DRY,
                 });
+            }
+        }
+        for (part, place) in result.parts.iter().enumerate() {
+            if matches!(place.condition(study), Boundary::RiverInflow { .. }) {
+                let slots = (0..result.faces.len())
+                    .filter(|&slot| result.faces[slot].part == part)
+                    .collect();
+                let river = River::new(study, part, slots, &result.faces);
+                result.rivers.push(river);
             }
         }
         result
@@ -232,7 +313,14 @@ impl OpenFaces {
             } else {
                 Real::NAN
             };
-            Input { cell, push }
+            Input {
+                cell,
+                push,
+                wall_push: 0.0,
+                // The full rise amplifies ripples of a lake at rest. This one
+                // vanishes faster there and agrees in uniform flow.
+                level_push: if push < d { push * (push / d) } else { push },
+            }
         };
         self.visit(study, time, input, store)
     }
@@ -248,40 +336,16 @@ impl OpenFaces {
     ) -> Result<Limits, String> {
         let input = |_, face: &OpenFace| {
             let (cell, push) = read(face.cell, face.side.axis(), face.side.high());
-            Input { cell, push }
+            Input {
+                cell,
+                push,
+                wall_push: push,
+                level_push: push,
+            }
         };
         self.visit(study, time, input, |_, axis, index, flow| {
             store(axis, index, flow);
         })
-    }
-
-    /// Outward unit fluxes of the last preparation.
-    pub fn fluxes(&self) -> Vec<Real> {
-        self.faces.iter().map(|face| face.outward_flux).collect()
-    }
-
-    /// Account for a step whose two stages weigh the same. Backflow counts on
-    /// their mean, so that its volume and its first time always agree.
-    pub fn settle(
-        &mut self,
-        mut before: BoundaryBalance,
-        first: &[Real],
-        time: Real,
-        dt: Real,
-    ) -> Result<(), String> {
-        for (face, first) in self.faces.iter_mut().zip(first) {
-            let mean = 0.5 * (first + face.outward_flux);
-            // A subnormal rest of two opposite stages has no volume.
-            face.outward_flux = if mean.is_subnormal() { 0.0 } else { mean };
-            if face.free && face.outward_flux < 0.0 {
-                before.first_backflow_s.get_or_insert(time);
-            }
-        }
-        if self.balance.first_approximate_outflow_s.is_some() {
-            before.first_approximate_outflow_s.get_or_insert(time);
-        }
-        self.balance = before;
-        self.accumulate(dt)
     }
 
     fn visit(
@@ -295,19 +359,29 @@ impl OpenFaces {
         if self.faces.is_empty() {
             return Ok(limits);
         }
-        let b = study
-            .boundaries
-            .as_ref()
-            .expect("open sides have a prescription");
-        let forcing =
-            [&b.west, &b.east, &b.south, &b.north].map(|side| Forcing::at(side, time, &mut limits));
+        let forcing: Vec<_> = self
+            .parts
+            .iter()
+            .map(|part| Forcing::at(part.condition(study), time, &mut limits))
+            .collect();
+        for river in &self.rivers {
+            let Forcing::RiverInflow { total } = forcing[river.part] else {
+                unreachable!("only river inlets share a discharge");
+            };
+            for &slot in &river.slots {
+                let seen = input(slot, &self.faces[slot]);
+                self.faces[slot].seen = seen;
+            }
+            river.assign(study.gravity, total, &mut self.faces, &mut self.units);
+        }
         for (slot, face) in self.faces.iter_mut().enumerate() {
             let side = face.side;
             let axis = side.axis();
             let sign = if side.high() { 1.0 } else { -1.0 };
             let i = face.cell;
-            let Input { cell, push } = input(slot, face);
-            let data = forcing[side as usize];
+            let input = input(slot, face);
+            let Input { cell, push, .. } = input;
+            let data = forcing[face.part];
             let error = |why: String| {
                 format!(
                     "{side:?} boundary at cell {i}, {cell:?}, bed={}, {data:?}: {why}",
@@ -331,7 +405,19 @@ impl OpenFaces {
                 store(slot, axis, face.index, flow);
                 continue;
             }
-            let trace = Trace::new(study, i, cell, axis, sign, data).map_err(error)?;
+            if data.is_river() {
+                let (flow, speeds, loose) = face.close(study, input, data).map_err(error)?;
+                store(slot, axis, face.index, flow);
+                for (bound, speed) in limits.speeds.iter_mut().zip(speeds) {
+                    *bound = bound.max(speed);
+                }
+                if loose && face.outward_flux > 0.0 {
+                    self.balance.first_loose_level_s.get_or_insert(time);
+                }
+                continue;
+            }
+            let trace = Trace::new(study, i, cell, axis, sign, data)
+                .map_err(|why| error(format!("{why}{}", data.advice())))?;
             let flow = trace
                 .flux(sign, study.gravity, cell.h, push)
                 .map_err(error)?;
@@ -359,66 +445,5 @@ impl OpenFaces {
             }
         }
         Ok(limits)
-    }
-
-    /// Reduce in ascending cell blocks and west, east, south, north order at corners.
-    pub fn accumulate(&mut self, dt: Real) -> Result<(), String> {
-        for block in self
-            .faces
-            .chunk_by(|a, b| a.cell / Grid::BLOCK == b.cell / Grid::BLOCK)
-        {
-            let mut inflow = 0.0;
-            let mut outflow = 0.0;
-            let mut backflow = 0.0;
-            for face in block {
-                let v = face.volume(dt);
-                if !v.is_finite() || (v == 0.0 && face.outward_flux != 0.0) {
-                    return Err(format!(
-                        "unrepresentable {:?} volume at cell {}, f={}, dt={dt}, width={}",
-                        face.side, face.cell, face.outward_flux, face.width
-                    ));
-                }
-                if v < 0.0 {
-                    inflow -= v;
-                    if face.free {
-                        backflow -= v;
-                    }
-                } else {
-                    outflow += v;
-                }
-            }
-            self.balance.inflow_m3 += inflow;
-            self.balance.outflow_m3 += outflow;
-            self.balance.backflow_m3 += backflow;
-        }
-        if !self.balance.inflow_m3.is_finite() || !self.balance.outflow_m3.is_finite() {
-            return Err(format!(
-                "nonfinite cumulative boundary volumes: {:?}",
-                self.balance
-            ));
-        }
-        Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{OpenFace, Side};
-
-    #[test]
-    fn volume_preserves_a_representable_product_in_either_scaling_direction() {
-        for p in [-600, 600] {
-            let flux = libm::scalbn(1.0, p);
-            let face = OpenFace {
-                side: Side::West,
-                cell: 0,
-                inward: 0,
-                index: 0,
-                width: libm::scalbn(1.0, -p),
-                outward_flux: -flux,
-                free: true,
-            };
-            assert_eq!(face.volume(flux), -flux);
-        }
     }
 }

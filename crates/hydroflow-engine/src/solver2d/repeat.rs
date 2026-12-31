@@ -23,7 +23,7 @@ impl Grid<'_> {
         if [Axis::X, Axis::Y]
             .into_iter()
             .flat_map(|axis| self.sides(axis))
-            .any(|side| matches!(side, Boundary::Partition { .. }))
+            .any(|side| matches!(side, Boundary::Partition { .. } | Boundary::Segments { .. }))
         {
             return None;
         }

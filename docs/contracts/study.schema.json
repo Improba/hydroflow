@@ -186,6 +186,72 @@
           ]
         },
         {
+          "description": "River entering with a total discharge in m³/s, zero allowed. The segment\nshares it by conveyance below a common water level. Dry cells are accepted.",
+          "type": "object",
+          "properties": {
+            "river_inflow": {
+              "type": "object",
+              "properties": {
+                "discharge_m3_s": {
+                  "$ref": "#/$defs/Signal"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "discharge_m3_s"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "river_inflow"
+          ]
+        },
+        {
+          "description": "Water level outside the grid in metres. The bed above it lets water fall\nout. Supercritical water leaves freely unless the level can hold it.",
+          "type": "object",
+          "properties": {
+            "river_level": {
+              "type": "object",
+              "properties": {
+                "stage_m": {
+                  "$ref": "#/$defs/Signal"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "stage_m"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "river_level"
+          ]
+        },
+        {
+          "description": "Outflow at the Manning normal depth of the given positive energy slope.\nNo water enters. Dry cells are accepted.",
+          "type": "object",
+          "properties": {
+            "normal_depth": {
+              "type": "object",
+              "properties": {
+                "slope": {
+                  "$ref": "#/$defs/Positive"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "slope"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "normal_depth"
+          ]
+        },
+        {
           "description": "Couple to the opposite side and add the given offset to its bed elevation.",
           "type": "object",
           "properties": {

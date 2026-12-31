@@ -270,7 +270,8 @@ impl Integration<'_, '_> {
 
     fn warn(&mut self, balance: BoundaryBalance) -> Result<()> {
         let count = usize::from(balance.first_backflow_s.is_some())
-            + usize::from(balance.first_approximate_outflow_s.is_some());
+            + usize::from(balance.first_approximate_outflow_s.is_some())
+            + usize::from(balance.first_loose_level_s.is_some());
         let known = self.output.manifest.warnings.len();
         if count == known {
             return Ok(());
@@ -409,6 +410,11 @@ pub(super) fn physics_warnings(balance: BoundaryBalance) -> impl Iterator<Item =
             balance.first_backflow_s,
             "Free outflow admitted backflow",
             "Review the outlet prescription and diagnostics.backflow_m3.",
+        ),
+        (
+            balance.first_loose_level_s,
+            "Water left freely over a prescribed river level",
+            "The level had no effect there. Review it against the bed.",
         ),
     ];
     warnings.sort_by(|(a, _, _), (b, _, _)| {

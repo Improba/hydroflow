@@ -410,6 +410,18 @@ export interface components {
                 tangent_m_s?: components["schemas"]["InputSignal"];
             };
         } | {
+            river_inflow: {
+                discharge_m3_s: components["schemas"]["InputSignal"];
+            };
+        } | {
+            river_level: {
+                stage_m: components["schemas"]["InputSignal"];
+            };
+        } | {
+            normal_depth: {
+                slope: components["schemas"]["InputPositive"];
+            };
+        } | {
             periodic: {
                 bed_offset_m: components["schemas"]["InputFinite"];
             };
@@ -850,6 +862,18 @@ export interface components {
                  *     }
                  */
                 tangent_m_s: components["schemas"]["OutputSignal"];
+            };
+        } | {
+            river_inflow: {
+                discharge_m3_s: components["schemas"]["OutputSignal"];
+            };
+        } | {
+            river_level: {
+                stage_m: components["schemas"]["OutputSignal"];
+            };
+        } | {
+            normal_depth: {
+                slope: components["schemas"]["OutputPositive"];
             };
         } | {
             periodic: {

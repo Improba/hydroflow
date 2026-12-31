@@ -61,6 +61,7 @@ fn partition_corner_gathers_inward_cells_and_keeps_each_face_separate() {
             backflow_m3: 0.25 * dt,
             first_backflow_s: Some(0.0),
             first_approximate_outflow_s: Some(0.0),
+            first_loose_level_s: None,
         }
     );
     integrate(&study, None, None, |step, time, _, _, _, balance| {
@@ -201,4 +202,24 @@ fn malformed_inputs_are_rejected_before_launch() {
     assert!(Perimeter::new(&study, None, None).is_err());
     study.nx = usize::MAX;
     assert!(Perimeter::new(&study, None, None).is_err());
+}
+
+#[test]
+fn river_conditions_are_refused_by_the_external_solver() {
+    let level = Boundary::RiverLevel {
+        stage_m: Signal::Constant(1.0),
+    };
+    let segments = Boundary::Segments {
+        parts: vec![level.clone()],
+        faces: vec![0],
+    };
+    for east in [level, segments] {
+        let mut study = basin(3, 1);
+        study.boundaries = Some(Boundaries {
+            east,
+            ..Default::default()
+        });
+        let error = Perimeter::new(&study, None, None).err().unwrap();
+        assert!(error.contains("does not support river"), "{error}");
+    }
 }

@@ -150,6 +150,72 @@
           },
           {
             "additionalProperties": false,
+            "description": "River entering with a total discharge in m³/s, zero allowed. The segment\nshares it by conveyance below a common water level. Dry cells are accepted.",
+            "properties": {
+              "river_inflow": {
+                "additionalProperties": false,
+                "properties": {
+                  "discharge_m3_s": {
+                    "$ref": "#/components/schemas/InputSignal"
+                  }
+                },
+                "required": [
+                  "discharge_m3_s"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "river_inflow"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Water level outside the grid in metres. The bed above it lets water fall\nout. Supercritical water leaves freely unless the level can hold it.",
+            "properties": {
+              "river_level": {
+                "additionalProperties": false,
+                "properties": {
+                  "stage_m": {
+                    "$ref": "#/components/schemas/InputSignal"
+                  }
+                },
+                "required": [
+                  "stage_m"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "river_level"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Outflow at the Manning normal depth of the given positive energy slope.\nNo water enters. Dry cells are accepted.",
+            "properties": {
+              "normal_depth": {
+                "additionalProperties": false,
+                "properties": {
+                  "slope": {
+                    "$ref": "#/components/schemas/InputPositive"
+                  }
+                },
+                "required": [
+                  "slope"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "normal_depth"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
             "description": "Couple to the opposite side and add the given offset to its bed elevation.",
             "properties": {
               "periodic": {
@@ -1783,6 +1849,72 @@
             },
             "required": [
               "supercritical_inflow"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "River entering with a total discharge in m³/s, zero allowed. The segment\nshares it by conveyance below a common water level. Dry cells are accepted.",
+            "properties": {
+              "river_inflow": {
+                "additionalProperties": false,
+                "properties": {
+                  "discharge_m3_s": {
+                    "$ref": "#/components/schemas/OutputSignal"
+                  }
+                },
+                "required": [
+                  "discharge_m3_s"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "river_inflow"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Water level outside the grid in metres. The bed above it lets water fall\nout. Supercritical water leaves freely unless the level can hold it.",
+            "properties": {
+              "river_level": {
+                "additionalProperties": false,
+                "properties": {
+                  "stage_m": {
+                    "$ref": "#/components/schemas/OutputSignal"
+                  }
+                },
+                "required": [
+                  "stage_m"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "river_level"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Outflow at the Manning normal depth of the given positive energy slope.\nNo water enters. Dry cells are accepted.",
+            "properties": {
+              "normal_depth": {
+                "additionalProperties": false,
+                "properties": {
+                  "slope": {
+                    "$ref": "#/components/schemas/OutputPositive"
+                  }
+                },
+                "required": [
+                  "slope"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "normal_depth"
             ],
             "type": "object"
           },

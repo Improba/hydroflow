@@ -25,7 +25,7 @@ use boundary::OpenFaces;
 pub use restart::Restart;
 pub use second::{Enriched, EnrichedState};
 use state::{Axis, Grid, State};
-use step::{advance, cfl_step};
+use step::{advance, cfl_limit, cfl_step};
 use sweep::Sweep;
 pub use workers::{Workers, integrate_threaded, integrate_threaded_with_workers, solve_threaded};
 
@@ -115,7 +115,7 @@ fn evolve<const REUSE: bool>(
     grid.active = pool.map(|_| active::Active::new(grid.bed.len()));
     let mut x = Sweep::new(&grid, Axis::X)?;
     let mut y = Sweep::new(&grid, Axis::Y)?;
-    let mut open = OpenFaces::new(&grid);
+    let mut open = OpenFaces::new(study, &grid);
     let (step, mut time, mut state) = if let Some(saved) = restart {
         open.balance = saved.balance;
         (saved.step, saved.time, saved.state())
@@ -137,7 +137,19 @@ fn evolve<const REUSE: bool>(
                 .prepare(study, &state, time, &mut x, &mut y)
                 .map_err(context)?;
             let limit = cfl_step(&mut grid, &state, study.cfl, traces.speeds).map_err(context)?;
-            let (dt, end) = restart::window(time, study.stop, period_s, traces.next_knot, limit);
+            let (limit, dt, end) = open
+                .fit(
+                    study,
+                    time,
+                    limit,
+                    |limit| restart::window(time, study.stop, period_s, traces.next_knot, limit),
+                    |speeds| cfl_limit(&grid, study.cfl, speeds),
+                    Some(&mut |axis, face, flow| match axis {
+                        Axis::X => x.store(face, flow),
+                        Axis::Y => y.store(face, flow),
+                    }),
+                )
+                .map_err(context)?;
             if !end.is_finite() || end <= time {
                 return Err(context(format!("time failed to advance with dt={dt}")));
             }

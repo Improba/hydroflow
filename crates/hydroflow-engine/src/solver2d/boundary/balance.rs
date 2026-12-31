@@ -1,0 +1,130 @@
+//! Volumes that cross the open faces and first times of what a reader must know.
+
+use super::{super::state::Grid, OpenFace, OpenFaces};
+use crate::Real;
+
+/// Cumulative physical boundary volumes. Inflow includes free outlet returns.
+/// Warning times are the start of the first affected Euler step, in seconds.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct BoundaryBalance {
+    pub inflow_m3: Real,
+    pub outflow_m3: Real,
+    pub backflow_m3: Real,
+    pub first_backflow_s: Option<Real>,
+    pub first_approximate_outflow_s: Option<Real>,
+    /// Water left over a [`Boundary::RiverLevel`] without obeying it.
+    pub first_loose_level_s: Option<Real>,
+}
+
+impl OpenFace {
+    fn volume(&self, dt: Real) -> Real {
+        let amount = self.outward_flux * dt;
+        if amount.is_normal() || self.outward_flux == 0.0 {
+            return amount * self.width;
+        }
+        // An extreme face width can bring a product back into range.
+        let (f, ef) = libm::frexp(self.outward_flux);
+        let (t, et) = libm::frexp(dt);
+        let (w, ew) = libm::frexp(self.width);
+        libm::scalbn(f * t * w, ef + et + ew)
+    }
+}
+
+impl OpenFaces {
+    /// Outward unit fluxes of the last preparation.
+    pub fn fluxes(&self) -> Vec<Real> {
+        self.faces.iter().map(|face| face.outward_flux).collect()
+    }
+
+    /// Account for a step whose two stages weigh the same. Backflow counts on
+    /// their mean, so that its volume and its first time always agree.
+    pub fn settle(
+        &mut self,
+        mut before: BoundaryBalance,
+        first: &[Real],
+        time: Real,
+        dt: Real,
+    ) -> Result<(), String> {
+        for (face, first) in self.faces.iter_mut().zip(first) {
+            let mean = 0.5 * (first + face.outward_flux);
+            // A subnormal rest of two opposite stages has no volume.
+            face.outward_flux = if mean.is_subnormal() { 0.0 } else { mean };
+            if face.free && face.outward_flux < 0.0 {
+                before.first_backflow_s.get_or_insert(time);
+            }
+        }
+        if self.balance.first_approximate_outflow_s.is_some() {
+            before.first_approximate_outflow_s.get_or_insert(time);
+        }
+        if self.balance.first_loose_level_s.is_some() {
+            before.first_loose_level_s.get_or_insert(time);
+        }
+        self.balance = before;
+        self.accumulate(dt)
+    }
+
+    /// Reduce in ascending cell blocks and west, east, south, north order at corners.
+    pub fn accumulate(&mut self, dt: Real) -> Result<(), String> {
+        for block in self
+            .faces
+            .chunk_by(|a, b| a.cell / Grid::BLOCK == b.cell / Grid::BLOCK)
+        {
+            let mut inflow = 0.0;
+            let mut outflow = 0.0;
+            let mut backflow = 0.0;
+            for face in block {
+                let v = face.volume(dt);
+                if !v.is_finite() || (v == 0.0 && face.outward_flux != 0.0) {
+                    return Err(format!(
+                        "unrepresentable {:?} volume at cell {}, f={}, dt={dt}, width={}",
+                        face.side, face.cell, face.outward_flux, face.width
+                    ));
+                }
+                if v < 0.0 {
+                    inflow -= v;
+                    if face.free {
+                        backflow -= v;
+                    }
+                } else {
+                    outflow += v;
+                }
+            }
+            self.balance.inflow_m3 += inflow;
+            self.balance.outflow_m3 += outflow;
+            self.balance.backflow_m3 += backflow;
+        }
+        if !self.balance.inflow_m3.is_finite() || !self.balance.outflow_m3.is_finite() {
+            return Err(format!(
+                "nonfinite cumulative boundary volumes: {:?}",
+                self.balance
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{Input, OpenFace, Side};
+
+    #[test]
+    fn volume_preserves_a_representable_product_in_either_scaling_direction() {
+        for p in [-600, 600] {
+            let flux = libm::scalbn(1.0, p);
+            let face = OpenFace {
+                side: Side::West,
+                cell: 0,
+                inward: 0,
+                index: 0,
+                width: libm::scalbn(1.0, -p),
+                outward_flux: -flux,
+                free: true,
+                part: 0,
+                rough: 0.0,
+                unit: 0.0,
+                seen: Input::DRY,
+            };
+            assert_eq!(face.volume(flux), -flux);
+        }
+    }
+}

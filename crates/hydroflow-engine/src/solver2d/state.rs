@@ -141,6 +141,13 @@ impl<'a> Grid<'a> {
                     &Boundary::Wall
                 }
             }
+            side @ Boundary::Segments { parts, .. } => {
+                let along = match axis {
+                    Axis::X => cell / self.nx,
+                    Axis::Y => cell % self.nx,
+                };
+                &parts[side.part_at(along)]
+            }
             side => side,
         }
     }
