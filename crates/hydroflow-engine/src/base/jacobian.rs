@@ -3,8 +3,9 @@
 use rayon::prelude::*;
 
 use super::{
-    flow::{Motion, State, Step, Work, cross_fluxes, upwind},
-    frame::{DIAGONAL, NONE, OFFSETS},
+    flow::{State, Step, cross_fluxes, upwind},
+    frame::{DIAGONAL, G, Kind, NONE, OFFSETS},
+    rows::{Motion, Work},
 };
 
 /// Row-major 3 x 3 block.
@@ -239,8 +240,8 @@ fn assemble(step: &Step, work: &Work, x: &State, p: usize, blocks: &mut [Block; 
         let theta = 0.5 * (hl + hr);
         let press = step.slope(x, p, d);
         let weight = match step.frame.kind[p][d] {
-            super::frame::Kind::Free(_) => 0.0,
-            _ => super::frame::G,
+            Kind::Free(_) => 0.0,
+            _ => G,
         };
         let forward = face.motion == Motion::Forward;
         let (c, cl, cr) = if forward && press < 0.0 && hr > hl {
@@ -260,9 +261,20 @@ fn assemble(step: &Step, work: &Work, x: &State, p: usize, blocks: &mut [Block; 
         row.add(z, 1 + d, theta);
         if face.speed > 0.0 {
             row.add(z, 1 + d, face.kf * (face.speed + u * u / face.speed));
-            let cross = 0.25 * face.kf * u * face.cross / face.speed;
-            for slot in [z, at.p, at.tm, at.ptm] {
-                row.add(slot, 1 + e, cross);
+            // Through the weighted mean of the transverse velocities.
+            let cross = step.cross(x, p, d);
+            if cross.total > 0.0 {
+                let pull = face.kf * u * face.cross / (face.speed * cross.total);
+                // For each transverse face: its low cell, which owns it, then its high cell.
+                let slots = [(z, at.tp), (at.tm, z), (at.p, at.ptp), (at.ptm, at.p)];
+                for ((v, weight, slope), (low, high)) in cross.faces.into_iter().zip(slots) {
+                    if weight > 0.0 {
+                        row.add(low, 1 + e, pull * weight);
+                        for slot in [low, high] {
+                            row.add(slot, 0, pull * (0.5 * (v - cross.mean) + weight * slope));
+                        }
+                    }
+                }
             }
         }
     }

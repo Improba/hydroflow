@@ -63,6 +63,7 @@ pub(super) struct Frame {
     pub rough: Vec<[f64; 2]>,
     pub kind: Vec<[Kind; 2]>,
     pub sides: [Side; 4],
+    pub sigma: [f64; 2],
 }
 
 impl Frame {
@@ -72,6 +73,7 @@ impl Frame {
             bed,
             manning,
             sides,
+            sigma,
         } = setup;
         let (nx, ny, w) = (grid.nx, grid.ny, grid.nx + 2);
         if nx == 0 || ny == 0 || !(grid.dx > 0.0 && grid.dx.is_finite()) {
@@ -85,6 +87,9 @@ impl Frame {
         }
         if manning.len() != nx * ny || manning.iter().any(|n| !(*n >= 0.0 && n.is_finite())) {
             return Err("manning needs one finite value >= 0 per cell".into());
+        }
+        if !(sigma[0] < sigma[1] && sigma.iter().all(|s| s.is_finite())) {
+            return Err("sigma needs two finite increasing bounds".into());
         }
         for side in &sides {
             let valid = match *side {
@@ -107,6 +112,7 @@ impl Frame {
             rough: vec![[0.0; 2]; w * (ny + 2)],
             kind: vec![[Kind::Closed; 2]; w * (ny + 2)],
             sides,
+            sigma,
         };
         let mut n = vec![0.0; w * (ny + 2)];
         for j in 0..ny {

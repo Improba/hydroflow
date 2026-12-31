@@ -8,7 +8,8 @@
 //! step by two halves; there is no other fallback. A cell gives water during a step only if it
 //! held 1e-6 m at the start or ends above that depth, which keeps every speed computable.
 //!
-//! At a side, entering water has no tangential velocity.
+//! At an open side, leaving water takes its tangential velocity with it and entering water
+//! brings none.
 
 mod balance;
 mod flow;
@@ -16,6 +17,7 @@ mod frame;
 mod jacobian;
 mod linear;
 mod newton;
+mod rows;
 #[cfg(test)]
 mod tests;
 
@@ -67,6 +69,10 @@ pub struct Setup {
     pub manning: Vec<f64>,
     /// West, east, south and north sides.
     pub sides: [Side; 4],
+    /// Squared Froude numbers between which `sigma` goes from 0 to 1. The convention of the
+    /// scheme is `[0.64, 1.0]` and is not a setting; `[-2.0, -1.0]` forces `sigma = 1` in one
+    /// verification case.
+    pub sigma: [f64; 2],
 }
 
 /// Report of one converged step. Energies and volumes are per unit of cell area, summed over
@@ -119,7 +125,8 @@ pub struct Base {
 
 impl Base {
     /// Start from depths `h` and, when given, face velocities laid out as in [`Self::u`] and
-    /// [`Self::v`]. Velocities on walls, imposed discharges and dry faces are set to zero.
+    /// [`Self::v`]. Velocities are set to zero on walls, imposed discharges and faces whose
+    /// upstream cell holds less than the start threshold.
     pub fn new(
         setup: Setup,
         h: Vec<f64>,
@@ -155,7 +162,9 @@ impl Base {
         }
         for (d, values) in [(0, &u), (1, &v)] {
             for (p, value) in faces(&frame, d).zip(values) {
-                if frame.kind[p][d].moves() && state.h[p] + state.h[p + frame.stride(d)] > 0.0 {
+                // Water leaves a cell only above the start threshold; this covers dry faces.
+                let giver = if *value > 0.0 { p } else { p + frame.stride(d) };
+                if frame.kind[p][d].moves() && state.h[giver] >= EPS {
                     state.u[p][d] = *value;
                 }
             }

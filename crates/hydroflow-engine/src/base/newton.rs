@@ -4,10 +4,11 @@ use rayon::prelude::*;
 
 use super::{
     EPS,
-    flow::{Measure, Motion, State, Step, Work},
+    flow::{State, Step},
     frame::{Active, Frame, G, ROWS, open_cells},
     jacobian::System,
     linear::Solver,
+    rows::{Measure, Motion, Work},
 };
 
 /// Residual sought; required over the whole step; required of each row relative to its own terms.

@@ -2,8 +2,9 @@
 
 use super::{
     Side,
-    flow::{State, Step, Work, cross_fluxes, entry_speed, upwind},
+    flow::{State, Step, cross_fluxes, entry_speed, upwind},
     frame::{G, Kind},
+    rows::Work,
 };
 
 /// Per unit of cell area, like the energy: `E - E^n + loss = work`, `sum(h - h^n) = inflow`.
