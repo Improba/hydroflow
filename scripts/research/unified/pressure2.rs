@@ -207,7 +207,7 @@ impl Sim {
         let mut q: Vec<[f64; 2]> = self.q.chunks(2).take(dummy).map(|v| [v[0], v[1]]).collect();
         q.push([0.0; 2]);
         solve(&r, &mut z);
-        let goal = dot(&r, &z) * 1e-12 + 1e-20 * dummy as f64;
+        let goal = dot(&r, &z) * 1e-10 + 1e-20 * dummy as f64;
         apply(&cells, &extra, &q, &mut s);
         for (r, s) in r.iter_mut().zip(&s).take(dummy) {
             *r = [r[0] - s[0], r[1] - s[1]];
