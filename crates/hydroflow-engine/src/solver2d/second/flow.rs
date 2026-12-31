@@ -213,6 +213,11 @@ impl Flow {
         }
         let inward = if high { i - stride } else { i + stride };
         let side = self.edge(grid, i, axis, high);
+        // Ground that falls towards a free side goes on falling past it. A push
+        // bounded by the level would let uniform flow drift to another depth.
+        if matches!(grid.boundary(axis, high, i), Boundary::Outflow) && side.rise < 0.0 {
+            return side.rise;
+        }
         let behind = self.edge(grid, inward, axis, high);
         let ahead = self.edge(grid, i, axis, !high);
         let whole = self.points[i][1] - self.points[inward][1];

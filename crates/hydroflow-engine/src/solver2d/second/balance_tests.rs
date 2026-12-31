@@ -2,6 +2,7 @@
 
 use hydroflow_model::hydraulic::{Boundaries, Boundary, HydraulicStudy, Signal, Stop};
 
+use super::super::integrate_threaded_with_workers;
 use super::tests::{G, rough, run, study, volume};
 use crate::Real;
 
@@ -40,10 +41,10 @@ fn a_seam_keeps_all_water() {
 }
 
 /// Uniform flow down a slope, disturbed by the given share of its depth.
-fn sheet(h: Real, slope: Real, d: Real, share: Real) -> (HydraulicStudy, Real) {
-    let (n, nx) = (0.03, 24);
+fn sheet([h, slope, n, d]: [Real; 4], share: Real, time: Real) -> HydraulicStudy {
+    let nx = 24;
     let q = h.powf(5.0 / 3.0) * slope.sqrt() / n;
-    let mut s = study(nx, 1, d, None, Stop::Steps(400));
+    let mut s = study(nx, 1, d, None, Stop::Time(time));
     s.manning = rough(n);
     for i in 0..nx {
         s.bed[i] = -slope * d * i as Real;
@@ -55,18 +56,34 @@ fn sheet(h: Real, slope: Real, d: Real, share: Real) -> (HydraulicStudy, Real) {
         tangent_m_s: Signal::Constant(0.0),
     };
     s.boundaries = sides(inflow, Boundary::Outflow);
-    (s, h)
+    s
 }
 
+/// Thin sheets, and subcritical rivers up to a Froude number of 0.74.
 #[test]
-fn a_disturbed_sheet_returns_to_uniform_flow() {
-    for (depth, slope, d) in [(0.005, 0.001, 40.0), (0.02, 0.005, 40.0), (0.05, 0.02, 5.0)] {
-        for share in [0.0, 1e-9, 1e-3, 0.1] {
-            let (s, h) = sheet(depth, slope, d, share);
-            let states = run(&s, None, 1);
-            let error = far(&states.last().unwrap().h, &vec![h; s.nx]) / h;
-            let limit = 1e-12 + 0.02 * share;
-            assert!(error < limit, "{error} for {depth} {slope} {share}");
+fn disturbed_uniform_flow_returns_to_its_depth() {
+    for (flow, time) in [
+        ([0.005, 0.001, 0.03, 40.0], 90000.0),
+        ([0.02, 0.005, 0.03, 40.0], 30000.0),
+        ([1.0, 0.002, 0.03, 5.0], 8000.0),
+        ([3.0, 0.003, 0.03, 2.0], 3000.0),
+        ([3.0, 0.006, 0.04, 2.0], 3000.0),
+    ] {
+        for share in [0.0, 1e-6, 0.1] {
+            let s = sheet(flow, share, time);
+            let end = run(&s, None, 1).pop().unwrap();
+            let error = far(&end.h, &vec![flow[0]; s.nx]) / flow[0];
+            assert!(error < 1e-9, "{error} for {flow:?} {share}");
+            let mut back = s.clone();
+            back.bed.reverse();
+            back.h.reverse();
+            back.qx.iter_mut().for_each(|q| *q = -*q);
+            if let Some(b) = &mut back.boundaries {
+                std::mem::swap(&mut b.west, &mut b.east);
+            }
+            let mut mirror = run(&back, None, 1).pop().unwrap();
+            mirror.h.reverse();
+            assert!(far(&end.h, &mirror.h) / flow[0] < 1e-9, "{flow:?} {share}");
         }
     }
 }
@@ -227,4 +244,18 @@ fn a_front_at_the_dry_threshold_ignores_the_datum() {
     for datum in [0.8, 10.0, 1000.0] {
         assert!((depth(datum) - depth(0.0)).abs() < 1e-6);
     }
+}
+
+#[test]
+fn a_restart_counts_the_enriched_cells_at_once() {
+    let mut s = study(5, 3, 1.0, Some(0.0), Stop::Steps(4));
+    s.h.fill(1.0);
+    let states = run(&s, None, 1);
+    let mut seen = vec![];
+    integrate_threaded_with_workers(&s, Some(&states[2]), None, 1, |_, _, _, _, rich, _| {
+        seen.push(rich.cells());
+        Ok(true)
+    })
+    .unwrap();
+    assert_eq!(seen, [Some(15); 3]);
 }
