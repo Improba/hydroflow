@@ -26,7 +26,8 @@ for each of the following arrays.
 | `conditions.initial.qy_m2_s` | Discharge per unit width, positive north |
 | `numerics.manning.zone_ids` | Optional roughness zoning when Manning friction uses a zone grid |
 
-`numerics.scheme` selects [second order and local enrichment](../science/models/second-order.md).
+`numerics.scheme` selects [second order and local enrichment](../science/models/second-order.md)
+or the experimental [staggered scheme](../science/models/staggered.md), which refuses many studies.
 Omit it for the first-order scheme.
 
 The adapter reverses rows for the southwest-first solver, including the

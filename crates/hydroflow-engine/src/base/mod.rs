@@ -1,0 +1,337 @@
+//! Explicit base scheme for the two-dimensional shallow water equations.
+//!
+//! Depths in cells, normal speeds on the faces of a square grid. A step makes three passes of the
+//! same length, averaged with its start as Shu and Osher do. Depths stay positive without clipping,
+//! water is conserved and a lake stays at rest beside dry ground, whatever the relief.
+
+mod frame;
+mod pass;
+mod sides;
+#[cfg(test)]
+mod tests;
+
+use rayon::prelude::*;
+
+use frame::{DUALS, Duals, FLUX, Frame, G, SPEEDS, State, slot};
+use pass::{Mean, pass};
+
+/// Share of the largest admissible step, unless the caller asks for less.
+pub const SHARE: f64 = 0.9;
+
+fn finite(condition: bool) -> Result<(), String> {
+    condition
+        .then_some(())
+        .ok_or_else(|| "the state is no longer finite".into())
+}
+
+/// Regular square grid. Cell `(i, j)` has index `j * nx + i`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Grid {
+    pub nx: usize,
+    pub ny: usize,
+    /// Cell size, m.
+    pub dx: f64,
+}
+
+/// Condition along one side of the domain.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Side {
+    Wall,
+    /// Unit discharge `q >= 0` entering, m2/s, uniform along the side. Without a speed, the
+    /// water enters at `min(q / h, (g q)^(1/3))`, at most critical.
+    Discharge {
+        q: f64,
+        speed: Option<f64>,
+    },
+    /// Imposed water level, m; `speed > 0` enters and serves only entering water.
+    Level {
+        eta: f64,
+        speed: f64,
+    },
+    /// Free supercritical outflow.
+    Free,
+}
+
+#[derive(Clone, Debug)]
+pub struct Setup {
+    pub grid: Grid,
+    /// Bed elevation per cell, m.
+    pub bed: Vec<f64>,
+    /// Manning coefficient per cell, s m^(-1/3).
+    pub manning: Vec<f64>,
+    /// West, east, south and north sides.
+    pub sides: [Side; 4],
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StepInfo {
+    pub dt: f64,
+    /// Times the step started again because a later pass asked for a shorter one.
+    pub redone: u32,
+    /// `sum(h) - sum(h^n)` expected from the sides, m.
+    pub inflow: f64,
+}
+
+/// Simulation state and solver.
+pub struct Base {
+    frame: Frame,
+    /// Start of the step, then the starts of the two other passes.
+    states: [State; 3],
+    /// Duals at the start of each pass.
+    duals: [Duals; 3],
+    h: Vec<f64>,
+    u: Vec<f64>,
+    v: Vec<f64>,
+    fluxes: (Vec<f64>, Vec<f64>),
+    share: f64,
+}
+
+impl Base {
+    /// Start from depths `h` and, when given, face speeds laid out as in [`Self::u`] and
+    /// [`Self::v`]. Speeds are set to zero on walls, imposed discharges and dry faces.
+    pub fn new(
+        setup: Setup,
+        h: Vec<f64>,
+        u: Option<Vec<f64>>,
+        v: Option<Vec<f64>>,
+    ) -> Result<Self, String> {
+        let frame = Frame::new(setup)?;
+        let (nx, ny) = (frame.nx, frame.ny);
+        if h.len() != nx * ny || h.iter().any(|h| !(*h >= 0.0 && h.is_finite())) {
+            return Err("h needs one finite value >= 0 per cell".into());
+        }
+        let u = u.unwrap_or_else(|| vec![0.0; (nx + 1) * ny]);
+        let v = v.unwrap_or_else(|| vec![0.0; nx * (ny + 1)]);
+        if u.len() != (nx + 1) * ny || v.len() != nx * (ny + 1) {
+            return Err("u needs (nx + 1) * ny values and v needs nx * (ny + 1)".into());
+        }
+        if u.iter().chain(&v).any(|u| !u.is_finite()) {
+            return Err("speeds must be finite".into());
+        }
+        let mut base = Self {
+            states: [frame.state(), frame.state(), frame.state()],
+            duals: [frame.duals(), frame.duals(), frame.duals()],
+            fluxes: (vec![0.0; u.len()], vec![0.0; v.len()]),
+            frame,
+            h,
+            u,
+            v,
+            share: SHARE,
+        };
+        base.load();
+        base.publish();
+        Ok(base)
+    }
+
+    /// Take steps of this share of the largest admissible one, at most [`SHARE`].
+    pub fn set_share(&mut self, share: f64) -> Result<(), String> {
+        if !(share > 0.0 && share <= SHARE) {
+            return Err(format!(
+                "the share of the step must be in (0, {SHARE}], not {share}"
+            ));
+        }
+        self.share = share;
+        Ok(())
+    }
+
+    /// Change the values imposed on the sides for the next steps, not their kinds.
+    pub fn set_sides(&mut self, sides: [Side; 4]) -> Result<(), String> {
+        if sides == self.frame.sides {
+            return Ok(());
+        }
+        self.frame.replace_sides(sides)?;
+        self.frame.set_outside(&mut self.states[0]);
+        self.frame.stop_dry_levels(&mut self.states[0]);
+        Ok(())
+    }
+
+    /// One step of at most `dt_max`. On error the state is untouched.
+    pub fn step(&mut self, dt_max: f64) -> Result<StepInfo, String> {
+        let info = self.run(|base| base.next(dt_max))?;
+        self.publish_fluxes();
+        Ok(info)
+    }
+
+    /// Steps until `duration` is reached exactly. On error the state is that of the call.
+    pub fn advance(&mut self, duration: f64) -> Result<Vec<StepInfo>, String> {
+        let steps = self.run(|base| {
+            let (mut left, mut steps) = (duration, Vec::new());
+            loop {
+                let info = base.next(left)?;
+                steps.push(info);
+                if info.dt == left {
+                    return Ok(steps);
+                }
+                left -= info.dt;
+            }
+        })?;
+        self.publish_fluxes();
+        Ok(steps)
+    }
+
+    /// Run inside the thread pool, then publish the new state or go back to the published one.
+    fn run<T: Send>(
+        &mut self,
+        work: impl FnOnce(&mut Self) -> Result<T, String> + Send,
+    ) -> Result<T, String> {
+        // Entering the pool once spares a hand-over at each of the many short parallel loops.
+        let result = rayon::scope(|_| work(self));
+        match result {
+            Ok(_) => self.publish(),
+            Err(_) => self.load(),
+        }
+        result
+    }
+
+    fn next(&mut self, dt_max: f64) -> Result<StepInfo, String> {
+        if !(dt_max > 0.0 && dt_max.is_finite()) {
+            return Err(format!(
+                "the step must be positive and finite, not {dt_max}"
+            ));
+        }
+        let Self {
+            frame,
+            states: [start, one, two],
+            duals: [first, second, third],
+            share,
+            ..
+        } = self;
+        // Prepare a state for its pass and give the largest step that it admits.
+        let limit = |frame: &Frame, x: &mut State, q: &mut Duals| {
+            pass::duals(frame, x, q);
+            let limit = frame.dx / pass::rate(frame, x, q);
+            frame.set_entries(x, q);
+            finite(limit > 0.0).map(|()| limit)
+        };
+        let fits = |dt: f64, limit: f64| dt <= (1.0 - 1e-12) * limit;
+        let mut dt = dt_max.min(*share * limit(frame, start, first)?);
+        let with_start = |share| Mean {
+            share,
+            state: start,
+            duals: first,
+        };
+        let mut redone = 0;
+        loop {
+            finite(pass(frame, start, first, dt, with_start(0.0), one))?;
+            let mut largest = limit(frame, one, second)?;
+            if fits(dt, largest) {
+                finite(pass(frame, one, second, dt, with_start(0.75), two))?;
+                largest = limit(frame, two, third)?;
+                if fits(dt, largest) {
+                    break;
+                }
+            }
+            dt = *share * largest;
+            redone += 1;
+        }
+        finite(pass(frame, two, third, dt, with_start(1.0 / 3.0), one))?;
+        std::mem::swap(start, one);
+        let entering =
+            (frame.entering(first) + frame.entering(second) + 4.0 * frame.entering(third)) / 6.0;
+        Ok(StepInfo {
+            dt,
+            redone,
+            inflow: dt / frame.dx * entering,
+        })
+    }
+
+    /// Depths, index `j * nx + i`.
+    pub fn h(&self) -> &[f64] {
+        &self.h
+    }
+
+    /// Speeds on the `(nx + 1) * ny` vertical faces, index `j * (nx + 1) + i`.
+    pub fn u(&self) -> &[f64] {
+        &self.u
+    }
+
+    /// Speeds on the `nx * (ny + 1)` horizontal faces, index `j * nx + i`.
+    pub fn v(&self) -> &[f64] {
+        &self.v
+    }
+
+    /// Unit discharges of the last step on the vertical and horizontal faces, m2/s.
+    pub fn fluxes(&self) -> (&[f64], &[f64]) {
+        (&self.fluxes.0, &self.fluxes.1)
+    }
+
+    /// Kinetic energy on faces plus potential energy in cells, without the `dx` factor.
+    pub fn energy(&self) -> f64 {
+        let (frame, x) = (&self.frame, &self.states[0]);
+        let mut total = 0.0;
+        for j in 0..frame.rows {
+            for i in frame::common(frame.cells(j), (0, frame.w)) {
+                let p = j * frame.w + i;
+                total += G * x.h[p] * (0.5 * x.h[p] + frame.bed[p]);
+            }
+            for d in 0..2 {
+                for i in frame::common(frame.moving(d, j), (0, frame.w)) {
+                    let p = j * frame.w + i;
+                    let u = x.u[slot(frame.w, SPEEDS, d, p)];
+                    total += 0.25 * (x.h[p] + x.h[p + frame.stride(d)]) * u * u;
+                }
+            }
+        }
+        total
+    }
+
+    /// Set the start state from the public fields.
+    fn load(&mut self) {
+        let (frame, x) = (&self.frame, &mut self.states[0]);
+        let (nx, w) = (frame.nx, frame.w);
+        *x = frame.state();
+        for (j, row) in self.h.chunks_exact(nx).enumerate() {
+            let p = frame.cell(0, j);
+            x.h[p..p + nx].copy_from_slice(row);
+            x.span[j + 2] = (2, nx + 2);
+        }
+        frame.set_outside(x);
+        for (d, values) in [(0, &self.u), (1, &self.v)] {
+            let width = nx + 1 - d;
+            for (k, value) in values.iter().enumerate() {
+                let (i, j) = (k % width + 1 + d, k / width + 2 - d);
+                let p = j * w + i;
+                let (first, last) = frame.moving(d, j);
+                let wet = 0.5 * (x.h[p] + x.h[p + frame.stride(d)]) > 0.0;
+                if wet && (first..last).contains(&i) {
+                    x.u[slot(w, SPEEDS, d, p)] = *value;
+                }
+            }
+        }
+        frame.spread(x);
+    }
+
+    /// Copy the start state to the public fields.
+    fn publish(&mut self) {
+        let (frame, x) = (&self.frame, &self.states[0]);
+        let (nx, w) = (frame.nx, frame.w);
+        self.h
+            .par_chunks_exact_mut(nx)
+            .enumerate()
+            .for_each(|(j, row)| row.copy_from_slice(&x.h[frame.cell(0, j)..][..nx]));
+        for (d, out) in [(0, &mut self.u), (1, &mut self.v)] {
+            out.par_chunks_exact_mut(nx + 1 - d)
+                .enumerate()
+                .for_each(|(j, row)| {
+                    let from = slot(w, SPEEDS, d, (j + 2 - d) * w + 1 + d);
+                    row.copy_from_slice(&x.u[from..][..row.len()]);
+                });
+        }
+    }
+
+    /// Mean discharges of the three passes of the last step.
+    fn publish_fluxes(&mut self) {
+        let (w, [a, b, c]) = (self.frame.w, &self.duals);
+        for (d, out) in [(0, &mut self.fluxes.0), (1, &mut self.fluxes.1)] {
+            out.par_chunks_exact_mut(self.frame.nx + 1 - d)
+                .enumerate()
+                .for_each(|(j, row)| {
+                    let from = slot(w, DUALS, FLUX + d, (j + 2 - d) * w + 1 + d);
+                    let (a, b, c) = (&a.data[from..], &b.data[from..], &c.data[from..]);
+                    for (k, value) in row.iter_mut().enumerate() {
+                        *value = (a[k] + b[k] + 4.0 * c[k]) / 6.0;
+                    }
+                });
+        }
+    }
+}

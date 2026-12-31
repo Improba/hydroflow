@@ -260,7 +260,7 @@ impl Integration<'_, '_> {
             time,
             state,
             balance,
-            enriched.save(),
+            enriched,
         )?;
         self.output.manifest.warnings.push(Label::new(warning)?);
         self.terminal = RunState::Interrupted;

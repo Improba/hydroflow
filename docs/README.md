@@ -35,7 +35,7 @@ Keep one authoritative account of each topic. Link to it from other documents.
 | Architecture | [Workspace and data flow](architecture/overview.md), [architecture decisions](#architecture-decisions) |
 | Study and run formats | [Versioned contracts](contracts/README.md), [hazard maps](contracts/hazard.md) and [hydraulic verification input](contracts/hydraulic-study.md) |
 | Guides, model descriptions and interface design | `docs/` |
-| Equations, assumptions, numerical schemes and validity | [2D shallow water](science/models/shallow-water-2d.md), [second order and enrichment](science/models/second-order.md), [1D Saint-Venant](science/models/saint-venant-1d.md) and [local models](science/local-models.md) |
+| Equations, assumptions, numerical schemes and validity | [2D shallow water](science/models/shallow-water-2d.md), [second order and enrichment](science/models/second-order.md), [explicit staggered scheme](science/models/staggered.md), [1D Saint-Venant](science/models/saint-venant-1d.md) and [local models](science/local-models.md) |
 | Known limitations and retained failures | [Model limits](science/limits.md) |
 | How to establish, freeze and revise evidence | [Validation protocol](science/protocol.md) and [generated matrix](science/validation.md) |
 | When waves require more detailed physics | [Adaptive accuracy](science/precision-adaptable.md) and [two probes on one launch](science/spacing-results.md) and [their measured costs](science/distant-results.md) |

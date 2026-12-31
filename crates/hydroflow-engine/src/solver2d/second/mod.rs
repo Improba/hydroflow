@@ -51,22 +51,43 @@ const RETRIES: u32 = 40;
 /// shares of a cell where cells are small.
 const THIN_DEPTH: Real = 0.01;
 
-/// The part of the state that only enriched runs have.
+/// The part of the state that only some schemes have.
 #[derive(Clone, Copy)]
-pub struct Enriched<'a>(Option<(&'a Region, &'a Grid<'a>, &'a [Row])>);
+pub struct Enriched<'a> {
+    region: Option<(&'a Region, &'a Grid<'a>, &'a [Row])>,
+    faces: Option<[&'a [Real]; 2]>,
+}
 
 impl Enriched<'_> {
     /// Plain shallow water.
-    pub const NONE: Self = Self(None);
+    pub const NONE: Self = Self {
+        region: None,
+        faces: None,
+    };
 
     /// Copy what a restart needs. `None` without enrichment.
     pub fn save(&self) -> Option<EnrichedState> {
-        self.0.map(|(region, grid, rows)| region.save(grid, rows))
+        self.region
+            .map(|(region, grid, rows)| region.save(grid, rows))
     }
 
     /// Cells whose pressure is solved for at this step.
     pub fn cells(&self) -> Option<usize> {
-        self.0.map(|(region, ..)| region.count)
+        self.region.map(|(region, ..)| region.count)
+    }
+
+    /// Copy the face speeds that a restart needs. `None` unless they are unknowns.
+    pub fn save_faces(&self) -> Option<[Vec<Real>; 2]> {
+        self.faces.map(|faces| faces.map(<[Real]>::to_vec))
+    }
+}
+
+impl<'a> Enriched<'a> {
+    pub(super) fn with_faces(u: &'a [Real], v: &'a [Real]) -> Self {
+        Self {
+            region: None,
+            faces: Some([u, v]),
+        }
     }
 }
 
@@ -283,11 +304,10 @@ impl Solver<'_> {
     }
 
     fn enriched(&self) -> Enriched<'_> {
-        Enriched(
-            self.region
-                .as_ref()
-                .map(|r| (r, &self.grid, &self.now.rows[..])),
-        )
+        Enriched {
+            region: (self.region.as_ref()).map(|r| (r, &self.grid, &self.now.rows[..])),
+            faces: None,
+        }
     }
 }
 

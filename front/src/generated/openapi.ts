@@ -687,6 +687,9 @@ export interface components {
             enrichment?: components["schemas"]["InputEnrichment"];
             /** @constant */
             kind: "second_order";
+        } | {
+            /** @constant */
+            kind: "staggered";
         };
         /** @description A named, directed straight segment on or inside the computational rectangle. */
         InputSection: {
@@ -1350,6 +1353,9 @@ export interface components {
             enrichment?: components["schemas"]["OutputEnrichment"];
             /** @constant */
             kind: "second_order";
+        } | {
+            /** @constant */
+            kind: "staggered";
         };
         /** @description A named, directed straight segment on or inside the computational rectangle. */
         OutputSection: {

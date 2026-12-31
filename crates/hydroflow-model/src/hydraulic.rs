@@ -135,9 +135,9 @@ pub(crate) fn cfl_schema(_: &mut SchemaGenerator) -> Schema {
 }
 
 impl HydraulicStudy {
-    /// Whether the balances are second order in space and time.
-    pub fn is_second_order(&self) -> bool {
-        matches!(self.scheme, Some(Scheme::SecondOrder { .. }))
+    /// Whether the default scheme runs, asked for or not.
+    pub fn is_first_order(&self) -> bool {
+        matches!(self.scheme, None | Some(Scheme::FirstOrder {}))
     }
 
     /// Validate the complete initial state before execution.
@@ -244,7 +244,7 @@ impl HydraulicStudy {
             boundaries.validate(self)?;
         }
         if let Some(scheme) = &self.scheme {
-            scheme.validate(self.boundaries.as_ref())?;
+            scheme.validate(self)?;
         }
         Ok(cells)
     }

@@ -136,7 +136,7 @@ fn detects_maximum_cell_deviations_in_all_fields() {
 #[test]
 #[ignore = "requires the pinned release CLI"]
 fn replays_frozen_cli() {
-    let cli = Cli::open(&root().join(".work/reference-cli")).unwrap();
+    let cli = Cli::open(&root().join(".work/reference-cli"), None).unwrap();
     assert_eq!(
         cli.sha256,
         "de1fa93ae6a464a4f1969b6301a4d6b5a60e6e3ee3f5d0c591ff278bc8463eaa"

@@ -4,6 +4,7 @@ use crate::{
     discover::Loaded,
     execution::{self, Cli, Outcome},
 };
+use hydroflow_model::hydraulic::Scheme;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -160,6 +161,16 @@ pub fn verdict(status: &str) -> &'static str {
     }
 }
 
+/// What sets a run apart from the whole profile with the reference scheme.
+fn filter(only: Option<&str>, scheme: Option<&Scheme>) -> String {
+    let case = only.map(|id| format!("\"case\": {}", js(id)));
+    let scheme = scheme.map(|scheme| format!("\"scheme\": {}", serde_json::json!(scheme)));
+    match [case, scheme].into_iter().flatten().collect::<Vec<_>>() {
+        parts if parts.is_empty() => "null".into(),
+        parts => format!("{{{}}}", parts.join(", ")),
+    }
+}
+
 /// Report a profile, optionally limited to a case or running negative controls.
 pub fn run_report(
     profile: &str,
@@ -247,7 +258,7 @@ pub fn run_report(
          \"cases\": {cases_json}\n}}\n",
         js(profile),
         js(mode),
-        only.map_or("null".to_string(), |id| format!("{{\"case\": {}}}", js(id))),
+        filter(only, cli.and_then(|cli| cli.scheme.as_ref())),
         js(&ctx.commit),
         ctx.dirty.map_or("null".to_string(), |d| d.to_string()),
         ctx.lock_sha256.as_deref().map_or("null".to_string(), js),

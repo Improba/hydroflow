@@ -1,4 +1,5 @@
 use super::*;
+use hydroflow_model::hydraulic::{Boundaries, Boundary};
 
 fn with_scheme(scheme: Value) -> serde_json::Result<HydraulicStudy> {
     let mut document: Value = serde_json::from_str(STUDY_JSON).unwrap();
@@ -16,8 +17,10 @@ fn schemes_round_trip_and_stay_absent_when_omitted() {
         json!({"kind": "second_order"}),
         json!({"kind": "second_order", "enrichment": {"threshold": 0.002}}),
         json!({"kind": "second_order", "enrichment": {"threshold": 0.0}}),
+        json!({"kind": "staggered"}),
     ] {
-        let study = with_scheme(scheme.clone()).unwrap();
+        let mut study = with_scheme(scheme.clone()).unwrap();
+        study.dy = study.dx;
         study.validate().unwrap();
         assert_eq!(serde_json::to_value(&study).unwrap()["scheme"], scheme);
     }
@@ -31,6 +34,7 @@ fn schemes_reject_unknown_options_and_unusable_thresholds() {
         json!({"kind": "third_order"}),
         json!({"kind": "first_order", "enrichment": {"threshold": 0.1}}),
         json!({"kind": "second_order", "enrichment": null}),
+        json!({"kind": "staggered", "enrichment": {"threshold": 0.1}}),
         json!({"kind": "second_order", "enrichment": {}}),
         json!({"kind": "second_order", "enrichment": {"threshold": 0.1, "layers": 2}}),
     ] {
@@ -56,4 +60,65 @@ fn enrichment_rejects_periodic_sides() {
     });
     source.boundaries = Some(serde_json::from_value(periodic).unwrap());
     reject(&source, "scheme.enrichment");
+}
+
+#[test]
+fn the_staggered_scheme_refuses_what_it_does_not_compute() {
+    let mut plain = with_scheme(json!({"kind": "staggered"})).unwrap();
+    plain.dy = plain.dx;
+    plain.boundaries = Some(Boundaries::default());
+    plain.validate().unwrap();
+    type Change = fn(&mut HydraulicStudy);
+    let changes: [(Change, &str); 3] = [
+        (|s| s.dx *= 2.0, "square cells"),
+        (|s| s.gravity = 9.80665, "gravity"),
+        (|s| s.cfl = 0.95, "cfl"),
+    ];
+    for (change, part) in changes {
+        let mut study = plain.clone();
+        change(&mut study);
+        reject(&study, part);
+    }
+    let side = |value: Value| {
+        let mut study = plain.clone();
+        study.boundaries.as_mut().unwrap().north = serde_json::from_value(value).unwrap();
+        study
+    };
+    let signal = |value: f64| json!({"constant": value});
+    for (value, part) in [
+        (
+            json!({"supercritical_inflow": {"depth_m": signal(0.2), "inflow_m2_s": signal(1.0)}}),
+            "supercritical_inflow",
+        ),
+        (
+            json!({"river_inflow": {"discharge_m3_s": signal(1.0)}}),
+            "river_inflow",
+        ),
+        (
+            json!({"river_level": {"stage_m": signal(1.0)}}),
+            "river_level",
+        ),
+        (
+            json!({"level": {"stage_m": signal(2.0), "tangent_m_s": signal(0.1)}}),
+            "tangent_m_s",
+        ),
+        (
+            json!({"discharge": {"inflow_m2_s": signal(2.0), "tangent_m_s": signal(0.1)}}),
+            "tangent_m_s",
+        ),
+    ] {
+        reject(&side(value), part);
+    }
+    for value in [
+        json!("outflow"),
+        json!({"level": {"stage_m": signal(2.0)}}),
+        json!({"discharge": {"inflow_m2_s": signal(2.0)}}),
+    ] {
+        side(value).validate().unwrap();
+    }
+    let mut split = plain.clone();
+    let mut outflow = vec![false; split.nx];
+    outflow[0] = true;
+    split.boundaries.as_mut().unwrap().south = Boundary::Partition { outflow };
+    reject(&split, "several conditions on one side");
 }

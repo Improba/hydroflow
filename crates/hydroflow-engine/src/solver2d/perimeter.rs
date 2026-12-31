@@ -67,7 +67,7 @@ impl<'a> Perimeter<'a> {
             return Err("output period must be positive".into());
         }
         study.validate().map_err(|why| why.to_string())?;
-        if study.is_second_order() {
+        if !study.is_first_order() {
             return Err("the external solver supports only the first-order scheme".into());
         }
         if uses_rivers(study) {
