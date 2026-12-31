@@ -36,8 +36,13 @@ at once below the dry threshold.
 
 **Uniform flow.** A uniform sheet on a plane slope keeps the Manning velocity to rounding,
 and returns to it after a disturbance of 10%. Tests cover depths of 5 mm to 3 m and Froude
-numbers up to 0.74. Ground that falls towards a free side goes on falling past it, so water
-there runs out. Where the ground rises to that side, the push is bounded by the level.
+numbers up to 0.74.
+
+**Sides.** The bed is mirrored at a wall. Past an open side it goes on with the smaller of
+the last two slopes inside, or level if they disagree: a step there is not a slope. Water on
+ground that falls towards a free side therefore runs out, even from a lake. On ground that
+rises towards a free side, water can come back in and run down as from an endless slope.
+The run reports this backflow.
 
 **Fluxes.** HLLC, with the speed `u + 2c` for a front on dry ground. The speed changes
 gradually between ten times the dry threshold and once that depth. Mirror walls and
@@ -49,7 +54,8 @@ weight of the start is at most one half and fades when friction acts faster than
 It takes at most half of the discharge that the step leaves before friction. Signals that jump at the end of a step keep their earlier
 value for that step. No theorem guarantees positive depths at this step size. If a cell
 would go below zero, the step starts again from the same state with half the duration, up
-to 12 times, then the run fails. Negative depths are not clipped, except rounding below
+to 12 times, then the run fails. The same happens if the water of
+the first stage is too fast for the step. Negative depths are not clipped, except rounding below
 `8 eps` of the depth before the step.
 
 **Balances.** The two ends of a periodic side use the same flux to the last bit. Boundary
@@ -145,11 +151,12 @@ them still water pushed beside a dry bank and enriched flow disturbed at open si
 were fixed and tested. A simulated engineering critique, also by a model, then found the
 false sill at vertical steps. The profile rule of section 1 removes it. A second review
 found a lake disturbed by a film on its bank and still water unstable beside an open side
-with a falling bed. Both were fixed. GPT-6.3 Astra then reviewed the scheme twice
-through Codex. It found water created at periodic sides, unstable thin sheets, a dependence
+with a falling bed. Both were fixed. GPT-6.3 Astra then reviewed the scheme through
+Codex. It found water created at periodic sides, unstable thin sheets, a dependence
 on the vertical datum and five smaller defects. After a rewrite of the profile rules it
 found two steady states over crests, friction that could reverse a stopping flow, and
 three smaller defects. A second review by Claude Sonnet found that subcritical uniform flow
-drifted by 4% beside a free side. All are fixed, and its cases are now
+drifted by 4% beside a free side. A third review by Astra found that some of these fixes let
+films run away beside walls, steps and free sides. All are fixed, and its cases are now
 [tests](../../../crates/hydroflow-engine/src/solver2d/second/balance_tests.rs). No hydraulic
 engineer has reviewed the scheme.

@@ -194,15 +194,15 @@ pub(super) fn first(
     !fine.contains(&false)
 }
 
-/// Set next = now + dt / 2 * (rates + those of the loaded water).
-/// Returns false when a cell would hold less than no water.
+/// Set next = now + dt / 2 * (rates + those of the loaded water). Returns the
+/// speeds of the loaded water, or nothing when a cell would hold less than no water.
 pub(super) fn second(
     input: &Input,
     output: &mut Output,
     flow: &Flow,
     scratch: &mut Vec<Scratch>,
     team: Team,
-) -> Result<bool, String> {
+) -> Result<Option<[Real; 2]>, String> {
     let (nx, dt) = (input.grid.nx, input.dt);
     let words = output.water.wet.width;
     let bands = flow.bands(input.grid, scratch, team);
@@ -249,8 +249,8 @@ pub(super) fn second(
         });
         (speeds, lines.iter().all(|line| !line.failed))
     });
-    Speeds::join(done.iter().map(|&(speeds, _)| speeds))?;
-    Ok(done.iter().all(|&(_, fine)| fine))
+    let speeds = Speeds::join(done.iter().map(|&(speeds, _)| speeds))?;
+    Ok(done.iter().all(|&(_, fine)| fine).then_some(speeds))
 }
 
 #[inline(always)]

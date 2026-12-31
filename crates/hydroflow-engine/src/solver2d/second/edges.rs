@@ -85,6 +85,9 @@ pub(super) fn fed(grid: &Grid) -> Mask {
     })
 }
 
+/// Half the change of a smooth bed across a cell. The bed is mirrored at a wall. It
+/// goes on past an open side as far as the next cells inside agree: a step there
+/// is not a slope, and would push a film with its whole height.
 pub(super) fn bed_rise(grid: &Grid, c: usize, axis: Axis) -> Real {
     let (pos, len, stride) = grid.line(c, axis);
     let (z, shift) = (grid.bed, seam(grid, axis));
@@ -99,9 +102,12 @@ pub(super) fn bed_rise(grid: &Grid, c: usize, axis: Axis) -> Real {
     } else {
         around.then(|| z[c - pos * stride] - z[c] + shift)
     };
-    // Beside a side, the only difference counts for both.
-    match (low, high) {
-        (Some(a), Some(b)) => 0.5 * minmod(a, b),
-        (a, b) => 0.5 * a.or(b).unwrap_or(0.0),
-    }
+    let open = |high| !matches!(grid.boundary(axis, high, c), Boundary::Wall);
+    let (a, b) = match (low, high) {
+        (Some(a), Some(b)) => (a, b),
+        (None, Some(b)) if open(false) && len > 2 => (b, z[c + 2 * stride] - z[c + stride]),
+        (Some(a), None) if open(true) && len > 2 => (z[c - stride] - z[c - 2 * stride], a),
+        _ => return 0.0,
+    };
+    0.5 * minmod(a, b)
 }
