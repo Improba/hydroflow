@@ -43,7 +43,8 @@ def main(scheme):
         name, verdict, reason = case["id"], case["verdict"], case["reason"] or ""
         if name in stops and verdict == "execution-error" and reason.endswith(stops[name]):
             continue
-        missed = {m["name"]: m["value"] for m in case["metrics"] if not all(c["passed"] for c in m["comparisons"])}
+        failed = [m for m in case["metrics"] if not all(c["passed"] for c in m["comparisons"])]
+        missed = {m["name"]: m["value"] for m in failed}
         bounds = expected.get(name, {})
         same = missed.keys() == bounds.keys() and all(missed[m] <= bounds[m] for m in bounds)
         if name in stops or verdict not in ("pass", "fail") or not same:
