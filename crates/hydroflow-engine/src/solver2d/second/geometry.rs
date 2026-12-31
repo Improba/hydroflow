@@ -1,4 +1,8 @@
-//! Corners, neighbours and centred slopes of a cell.
+//! Corners, neighbours and vertical velocity of a cell.
+//!
+//! Pressure fields live on a padded grid of `nx + 3` by `ny + 3` points, where
+//! every cell and corner has all its neighbours. A cell has the place of its
+//! south-west corner.
 
 use hydroflow_model::hydraulic::Boundary;
 
@@ -8,14 +12,19 @@ use super::{
 };
 use crate::Real;
 
-pub(super) fn corners(nx: usize, c: usize) -> [usize; 4] {
-    let k = c + c / nx;
-    [k, k + 1, k + nx + 1, k + nx + 2]
+/// Points in a padded row.
+pub(super) fn width(grid: &Grid) -> usize {
+    grid.nx + 3
+}
+
+/// Place of a cell or corner on the padded grid.
+pub(super) fn place(grid: &Grid, i: usize, j: usize) -> usize {
+    (j + 1) * width(grid) + i + 1
 }
 
 /// Neighbours west, east, south and north. A side returns the cell itself.
-pub(super) fn neighbours(grid: &Grid, c: usize) -> [usize; 4] {
-    let (i, j) = (c % grid.nx, c / grid.nx);
+pub(super) fn neighbours(grid: &Grid, i: usize, j: usize) -> [usize; 4] {
+    let c = j * grid.nx + i;
     [
         if i > 0 { c - 1 } else { c },
         if i + 1 < grid.nx { c + 1 } else { c },
@@ -24,13 +33,26 @@ pub(super) fn neighbours(grid: &Grid, c: usize) -> [usize; 4] {
     ]
 }
 
-/// Mean vertical velocity implied by the horizontal motion.
-pub(super) fn kinematic(grid: &Grid, rows: &[Row], c: usize) -> Real {
+/// Smooth rise from zero to one between two values.
+pub(super) fn smooth(x: Real, (a, b): (Real, Real)) -> Real {
+    let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// Mean vertical velocity implied by the horizontal motion over a sloping bed.
+pub(super) fn kinematic(
+    grid: &Grid,
+    slopes: &[[Real; 2]],
+    rows: &[Row],
+    i: usize,
+    j: usize,
+) -> Real {
+    let c = j * grid.nx + i;
     let [h, qx, qy, _] = rows[c];
     if h <= grid.dry_depth {
         return 0.0;
     }
-    let n = neighbours(grid, c);
+    let n = neighbours(grid, i, j);
     let speed = |k: usize, high: bool| {
         let (o, axis) = (n[2 * k + usize::from(high)], [Axis::X, Axis::Y][k]);
         if o == c {
@@ -41,30 +63,17 @@ pub(super) fn kinematic(grid: &Grid, rows: &[Row], c: usize) -> Real {
                 rows[c][1 + k] / h
             };
         }
-        if rows[o][0] > grid.dry_depth {
-            rows[o][1 + k] / rows[o][0]
-        } else {
-            rows[c][1 + k] / h
+        let own = rows[c][1 + k] / h;
+        if rows[o][0] <= grid.dry_depth {
+            return own;
         }
+        // Water less than half as deep says less and less about this cell: a fast
+        // film cannot lift the deep water beside it.
+        let share = smooth(rows[o][0] / h, (0.0, 0.5));
+        own + share * (rows[o][1 + k] / rows[o][0] - own)
     };
     let (rx, ry) = (0.5 / grid.dx, 0.5 / grid.dy);
     let spread = (speed(0, true) - speed(0, false)) * rx + (speed(1, true) - speed(1, false)) * ry;
-    let [bx, by] = bed_slope(grid, c, &n);
+    let [bx, by] = slopes[c];
     -0.5 * h * spread + (qx * bx + qy * by) / h
-}
-
-/// Centred bed slope. The bed is level across a wall and goes on past an open side.
-pub(super) fn bed_slope(grid: &Grid, c: usize, n: &[usize; 4]) -> [Real; 2] {
-    let along = |axis: Axis, size: Real| {
-        let [low, high] = [n[2 * axis as usize], n[2 * axis as usize + 1]];
-        let open =
-            |o: usize, high| o == c && !matches!(grid.boundary(axis, high, c), Boundary::Wall);
-        let width = if open(low, false) || open(high, true) {
-            size
-        } else {
-            2.0 * size
-        };
-        (grid.bed[high] - grid.bed[low]) / width
-    };
-    [along(Axis::X, grid.dx), along(Axis::Y, grid.dy)]
 }

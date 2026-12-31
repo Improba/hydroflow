@@ -5,9 +5,15 @@ use hydroflow_model::hydraulic::{
 use super::super::{Restart, integrate_threaded_with_workers};
 use crate::Real;
 
-const G: Real = 9.81;
+pub(super) const G: Real = 9.81;
 
-fn study(nx: usize, ny: usize, d: Real, threshold: Option<Real>, stop: Stop) -> HydraulicStudy {
+pub(super) fn study(
+    nx: usize,
+    ny: usize,
+    d: Real,
+    threshold: Option<Real>,
+    stop: Stop,
+) -> HydraulicStudy {
     let zero = vec![0.0; nx * ny];
     HydraulicStudy {
         schema_version: 1,
@@ -31,7 +37,7 @@ fn study(nx: usize, ny: usize, d: Real, threshold: Option<Real>, stop: Stop) -> 
     }
 }
 
-fn rough(n: Real) -> Option<Manning> {
+pub(super) fn rough(n: Real) -> Option<Manning> {
     Some(Manning {
         default: Roughness {
             n,
@@ -43,7 +49,7 @@ fn rough(n: Real) -> Option<Manning> {
 }
 
 /// Every accepted state of a run.
-fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Vec<Restart> {
+pub(super) fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Vec<Restart> {
     let mut states = vec![];
     let used = integrate_threaded_with_workers(
         study,
@@ -51,9 +57,9 @@ fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Vec<Re
         None,
         threads,
         |step, time, [h, qx, qy], balance, enriched, _| {
-            if let Some((region, _)) = enriched.0 {
-                let marked = region.flags.iter().filter(|&&f| f & super::NEAR != 0);
-                assert_eq!(marked.count(), region.near.len(), "step {step}");
+            if let Some((region, ..)) = enriched.0 {
+                let mut cells = region.cells.flags().zip(region.near.flags());
+                assert!(cells.all(|(cell, near)| near || !cell), "step {step}");
             }
             states.push(Restart {
                 step,
@@ -72,7 +78,7 @@ fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Vec<Re
     states
 }
 
-fn volume(state: &Restart) -> Real {
+pub(super) fn volume(state: &Restart) -> Real {
     state.h.iter().sum()
 }
 
