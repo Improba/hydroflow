@@ -104,8 +104,16 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
                 .initial
                 .as_ref()
                 .expect("validated hydraulic state");
+            let grid = &study.domain.grid;
+            let single = grid.columns.get() == 1 || grid.rows.get() == 1;
+            let diagonal = if single {
+                1.0
+            } else {
+                std::f64::consts::SQRT_2
+            };
             let mut max_x: f64 = 0.0;
             let mut max_y: f64 = 0.0;
+            let mut max_sum: f64 = 0.0;
             for ((depth, qx), qy) in initial
                 .depth_m
                 .iter()
@@ -126,14 +134,18 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
                 };
                 max_x = max_x.max(u + c);
                 max_y = max_y.max(v + c);
+                max_sum = max_sum.max(u + v + diagonal * c);
             }
-            let grid = &study.domain.grid;
             let (width, height) = (grid.cell_width_m.get(), grid.cell_height_m.get());
-            let mut rate = max_x / width + max_y / height;
-            if !matches!(scheme, Some(Scheme::SecondOrder { .. })) {
+            let sum = max_x / width + max_y / height;
+            let rate = match scheme {
                 // The first order keeps waves within half a long cell.
-                rate = rate.max(2.0 * (max_x.min(max_y) / width.min(height)));
-            }
+                None | Some(Scheme::FirstOrder {}) => {
+                    sum.max(2.0 * (max_x.min(max_y) / width.min(height)))
+                }
+                Some(Scheme::SecondOrder { .. }) => sum,
+                Some(Scheme::Staggered {}) => max_sum / width,
+            };
             let inverse_dt = rate / cfl;
             hydraulic_work(study, inverse_dt, frames, chunks, bytes_per_frame)
         }
@@ -197,6 +209,9 @@ const RATES: [(u32, f64, f64); 4] = [
 
 // Second order took 3 times the first-order time on four workers in a mostly dry valley.
 const SECOND_ORDER: (f64, f64) = (1.5, 3.0);
+// The staggered scheme took 0.94 times the first-order time per step on one worker and 3.8 times
+// on six, in a mostly dry valley.
+const STAGGERED: (f64, f64) = (0.9, 4.0);
 // Cell steps per second with every cell enriched, on one worker. More workers gain little.
 const ENRICHED_RATE: f64 = 1_200_000.0;
 
@@ -229,7 +244,8 @@ fn hydraulic_work(
     let enriched = scheme.is_some_and(|s| s.enrichment().is_some());
     let ((least, most), buffers) = match scheme {
         Some(Scheme::SecondOrder { .. }) => (SECOND_ORDER, 400),
-        _ => ((1.0, 1.0), 0),
+        Some(Scheme::Staggered {}) => (STAGGERED, 256),
+        None | Some(Scheme::FirstOrder {}) => ((1.0, 1.0), 0),
     };
     let updates = (cells * steps.high) as f64;
     let pressure_s = if enriched {

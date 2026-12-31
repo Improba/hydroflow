@@ -1,4 +1,4 @@
-use hydroflow_engine::solver2d::{BoundaryBalance, EnrichedState, Restart};
+use hydroflow_engine::solver2d::{BoundaryBalance, Enriched, EnrichedState, Restart};
 use hydroflow_model::{
     contract::{Finite, Version1},
     hydraulic::HydraulicStudy,
@@ -30,6 +30,9 @@ struct Payload<H, V> {
     /// Only for studies with local enrichment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     enriched: Option<Extra<V>>,
+    /// Only for studies with the staggered scheme.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    faces: Option<[V; 2]>,
     history: H,
 }
 
@@ -99,9 +102,15 @@ pub(super) fn write(
     time: f64,
     state: [&[f64]; 3],
     balance: BoundaryBalance,
-    enriched: Option<EnrichedState>,
+    extra: Enriched<'_>,
 ) -> Result<()> {
     let [h, qx, qy] = state.map(finite);
+    let faces = extra.save_faces();
+    let faces = match &faces {
+        Some([u, v]) => Some([finite(u)?, finite(v)?]),
+        None => None,
+    };
+    let enriched = extra.save();
     let enriched = enriched
         .as_ref()
         .map(|state| -> Result<Extra<_>> {
@@ -139,6 +148,7 @@ pub(super) fn write(
             first_loose_level_s: balance.first_loose_level_s.map(Finite::new).transpose()?,
         },
         enriched,
+        faces,
         history,
     };
     Ok(archive.write_checkpoint_with(|output| Ok(serde_json::to_writer(output, &payload)?))?)
@@ -203,6 +213,7 @@ pub(super) fn load(
             clock: extra.clock.get(),
             phase: extra.phase,
         }),
+        faces: payload.faces.map(|faces| faces.map(values)),
     };
     let study = parent.study();
     let period_s = study.period_s();

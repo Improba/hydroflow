@@ -119,6 +119,7 @@ pub fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Ve
                 qy: qy.to_vec(),
                 balance,
                 enriched: enriched.save(),
+                faces: None,
             });
             Ok(true)
         },
@@ -152,6 +153,7 @@ pub fn end(study: &HydraulicStudy) -> Restart {
                     qy: qy.to_vec(),
                     balance,
                     enriched: None,
+                    faces: None,
                 });
             }
             Ok(true)

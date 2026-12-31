@@ -1,5 +1,5 @@
 //! Deterministic integration of the Saint-Venant equations. This module runs
-//! the first-order scheme and hands second-order studies to [`second`].
+//! the first-order scheme and hands the others to [`second`] and [`staggered`].
 //! See docs/science/models/shallow-water-2d.md, sections 5 to 7.
 
 mod active;
@@ -12,12 +12,13 @@ mod repeat;
 mod restart;
 mod second;
 mod source;
+mod staggered;
 mod state;
 mod step;
 mod sweep;
 mod workers;
 
-use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Stop};
+use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Scheme, Stop};
 
 use crate::Real;
 pub use boundary::BoundaryBalance;
@@ -107,8 +108,14 @@ fn evolve<const REUSE: bool>(
     if let Some(saved) = restart {
         saved.check(study, period_s)?;
     }
-    if study.is_second_order() {
-        return second::evolve(study, restart, period_s, pool, observer);
+    match study.scheme {
+        None | Some(Scheme::FirstOrder {}) => {}
+        Some(Scheme::SecondOrder { .. }) => {
+            return second::evolve(study, restart, period_s, pool, observer);
+        }
+        Some(Scheme::Staggered {}) => {
+            return staggered::evolve(study, restart, period_s, pool, observer);
+        }
     }
     let manning = study
         .resolved_manning()

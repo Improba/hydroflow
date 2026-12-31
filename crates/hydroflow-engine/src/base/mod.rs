@@ -15,8 +15,8 @@ use rayon::prelude::*;
 
 use frame::{DUALS, Duals, FLUX, Frame, G, SPEEDS, State, slot};
 
-/// Share of the largest admissible step.
-const SHARE: f64 = 0.9;
+/// Share of the largest admissible step, unless the caller asks for less.
+pub const SHARE: f64 = 0.9;
 
 /// Regular square grid. Cell `(i, j)` has index `j * nx + i`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -77,6 +77,7 @@ pub struct Base {
     u: Vec<f64>,
     v: Vec<f64>,
     fluxes: (Vec<f64>, Vec<f64>),
+    share: f64,
 }
 
 impl Base {
@@ -109,10 +110,33 @@ impl Base {
             h,
             u,
             v,
+            share: SHARE,
         };
         base.load();
         base.publish();
         Ok(base)
+    }
+
+    /// Take steps of this share of the largest admissible one, at most [`SHARE`].
+    pub fn set_share(&mut self, share: f64) -> Result<(), String> {
+        if !(share > 0.0 && share <= SHARE) {
+            return Err(format!(
+                "the share of the step must be in (0, {SHARE}], not {share}"
+            ));
+        }
+        self.share = share;
+        Ok(())
+    }
+
+    /// Change the values imposed on the sides for the next steps, not their kinds.
+    pub fn set_sides(&mut self, sides: [Side; 4]) -> Result<(), String> {
+        if sides == self.frame.sides {
+            return Ok(());
+        }
+        self.frame.replace_sides(sides)?;
+        self.frame.set_outside(&mut self.states[0]);
+        self.frame.stop_dry_levels(&mut self.states[0]);
+        Ok(())
     }
 
     /// One step of at most `dt_max`. On error the state is untouched.
@@ -163,8 +187,10 @@ impl Base {
             frame,
             states: [start, middle, end],
             duals: [first, second],
+            share,
             ..
         } = self;
+        let share = *share;
         let limit = |frame: &Frame, x: &State, q: &Duals| {
             let limit = frame.dx / pass::rate(frame, x, q);
             if limit > 0.0 {
@@ -174,7 +200,7 @@ impl Base {
             }
         };
         pass::duals(frame, start, first);
-        let mut dt = dt_max.min(SHARE * limit(frame, start, first)?);
+        let mut dt = dt_max.min(share * limit(frame, start, first)?);
         let mut redone = 0;
         loop {
             pass::pass(frame, start, first, dt, middle);
@@ -183,7 +209,7 @@ impl Base {
             if dt <= (1.0 - 1e-12) * limit {
                 break;
             }
-            dt = SHARE * limit;
+            dt = share * limit;
             redone += 1;
         }
         pass::pass(frame, middle, second, dt, end);

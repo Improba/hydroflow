@@ -1,6 +1,6 @@
 //! Accepted solver state, independent of the checkpoint storage format.
 
-use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Stop};
+use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Scheme, Stop};
 
 use super::{BoundaryBalance, EnrichedState, state::State};
 use crate::Real;
@@ -17,6 +17,8 @@ pub struct Restart {
     pub balance: BoundaryBalance,
     /// Present exactly when the study asks for enrichment.
     pub enriched: Option<EnrichedState>,
+    /// Speeds on the faces crossed by x, then by y. Present exactly with the staggered scheme.
+    pub faces: Option<[Vec<Real>; 2]>,
 }
 
 impl Restart {
@@ -57,12 +59,35 @@ impl Restart {
         }
         self.check_balance(study)?;
         self.check_fields(study)?;
+        self.check_faces(study)?;
         let wanted = study.scheme.as_ref().and_then(|s| s.enrichment()).is_some();
         match &self.enriched {
             Some(state) if wanted => state.check(study),
             None if !wanted => Ok(()),
             _ => Err("restart enrichment differs from the study".into()),
         }
+    }
+
+    fn check_faces(&self, study: &HydraulicStudy) -> Result<(), String> {
+        let wanted = matches!(study.scheme, Some(Scheme::Staggered {}));
+        let Some([u, v]) = &self.faces else {
+            return if wanted {
+                Err("restart of the staggered scheme needs its face speeds".into())
+            } else {
+                Ok(())
+            };
+        };
+        let (nx, ny) = (study.nx, study.ny);
+        if !wanted {
+            return Err("restart face speeds differ from the study".into());
+        }
+        if u.len() != (nx + 1) * ny || v.len() != nx * (ny + 1) {
+            return Err("restart face speeds do not match the grid".into());
+        }
+        if u.iter().chain(v).any(|speed| !speed.is_finite()) {
+            return Err("restart face speeds must be finite".into());
+        }
+        Ok(())
     }
 
     fn check_balance(&self, study: &HydraulicStudy) -> Result<(), String> {

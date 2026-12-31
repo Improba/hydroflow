@@ -1209,6 +1209,20 @@
               "kind"
             ],
             "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Experimental. Explicit scheme with depths in cells and speeds on faces. Refuses studies outside its scope.",
+            "properties": {
+              "kind": {
+                "const": "staggered",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
           }
         ]
       },
@@ -3730,6 +3744,20 @@
               },
               "kind": {
                 "const": "second_order",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Experimental. Explicit scheme with depths in cells and speeds on faces. Refuses studies outside its scope.",
+            "properties": {
+              "kind": {
+                "const": "staggered",
                 "type": "string"
               }
             },

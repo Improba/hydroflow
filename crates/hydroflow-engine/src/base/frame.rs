@@ -63,6 +63,20 @@ pub(super) struct Frame {
     fixed: Vec<Span>,
 }
 
+fn check(sides: &[Side; 4]) -> Result<(), String> {
+    let valid = |side: &Side| match *side {
+        Side::Wall | Side::Free => true,
+        Side::Discharge { q, speed } => {
+            q >= 0.0 && q.is_finite() && speed.is_none_or(f64::is_finite)
+        }
+        Side::Level { eta, speed } => eta.is_finite() && speed.is_finite(),
+    };
+    if !sides.iter().all(valid) {
+        return Err("a side needs finite values, and a discharge must enter".into());
+    }
+    Ok(())
+}
+
 impl Frame {
     pub fn new(setup: Setup) -> Result<Self, String> {
         let Setup {
@@ -81,18 +95,7 @@ impl Frame {
         if manning.len() != nx * ny || manning.iter().any(|n| !(*n >= 0.0 && n.is_finite())) {
             return Err("manning needs one finite value >= 0 per cell".into());
         }
-        for side in &sides {
-            let valid = match *side {
-                Side::Wall | Side::Free => true,
-                Side::Discharge { q, speed } => {
-                    q >= 0.0 && q.is_finite() && speed.is_none_or(f64::is_finite)
-                }
-                Side::Level { eta, speed } => eta.is_finite() && speed.is_finite(),
-            };
-            if !valid {
-                return Err("a side needs finite values, and a discharge must enter".into());
-            }
-        }
+        check(&sides)?;
         let (w, rows) = (nx + 4, ny + 4);
         let mut frame = Self {
             nx,
@@ -131,6 +134,17 @@ impl Frame {
             }
         }
         Ok(frame)
+    }
+
+    /// New values on sides of the same kinds.
+    pub fn replace_sides(&mut self, sides: [Side; 4]) -> Result<(), String> {
+        check(&sides)?;
+        let kind = std::mem::discriminant::<Side>;
+        if (sides.iter().zip(&self.sides)).any(|(new, old)| kind(new) != kind(old)) {
+            return Err("a side cannot change its kind during a run".into());
+        }
+        self.sides = sides;
+        Ok(())
     }
 
     pub fn state(&self) -> State {

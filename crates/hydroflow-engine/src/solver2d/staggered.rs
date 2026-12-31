@@ -1,0 +1,294 @@
+//! Runs the explicit base engine for a study. The engine knows neither time signals nor
+//! cell discharges, so they are handled here. See docs/science/models/staggered.md.
+
+use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Signal, Stop};
+use rayon::prelude::*;
+use rayon::{ThreadPool, ThreadPoolBuilder};
+
+use super::{BoundaryBalance, Enriched, Restart, restart, state::State};
+use crate::{
+    Real,
+    base::{Base, Grid, Setup, Side, StepInfo},
+};
+
+struct Run<'a> {
+    study: &'a HydraulicStudy,
+    base: Base,
+    /// Depths and discharges as the observer sees them.
+    fields: State,
+    balance: BoundaryBalance,
+}
+
+pub(super) fn evolve(
+    study: &HydraulicStudy,
+    saved: Option<&Restart>,
+    period_s: Option<u32>,
+    pool: Option<&ThreadPool>,
+    mut observer: impl FnMut(
+        u64,
+        Real,
+        [&[Real]; 3],
+        BoundaryBalance,
+        Enriched<'_>,
+    ) -> Result<bool, String>,
+) -> Result<BoundaryBalance, String> {
+    // Outside a pool the engine would take every core.
+    let single;
+    let pool = match pool {
+        Some(pool) => pool,
+        None => {
+            single = ThreadPoolBuilder::new()
+                .num_threads(1)
+                .build()
+                .map_err(|why| format!("cannot start the hydraulic worker: {why}"))?;
+            &single
+        }
+    };
+    let (step, mut time) = saved.map_or((0, 0.0), |saved| (saved.step, saved.time));
+    let mut run = pool.install(|| Run::new(study, saved))?;
+    if !run.show(step, time, &mut observer)? {
+        return Ok(run.balance);
+    }
+    for index in step + 1..=MAX_STEPS {
+        time = pool
+            .install(|| run.advance(time, period_s))
+            .map_err(|why| format!("step {index} at t={time}: {why}"))?;
+        let done = match study.stop {
+            Stop::Steps(count) => index == count,
+            Stop::Time(target) => time == target,
+        };
+        if !run.show(index, time, &mut observer)? || done {
+            return Ok(run.balance);
+        }
+    }
+    Err(format!(
+        "stop time not reached after {MAX_STEPS} steps at t={time}"
+    ))
+}
+
+impl<'a> Run<'a> {
+    fn new(study: &'a HydraulicStudy, saved: Option<&Restart>) -> Result<Self, String> {
+        let setup = Setup {
+            grid: Grid {
+                nx: study.nx,
+                ny: study.ny,
+                dx: study.dx,
+            },
+            bed: study.bed.clone(),
+            manning: study
+                .resolved_manning()
+                .map_err(|error| error.to_string())?
+                .unwrap_or_else(|| vec![0.0; study.bed.len()]),
+            sides: sides_at(study, saved.map_or(0.0, |saved| saved.time))?,
+        };
+        let (fields, [u, v]) = match saved {
+            Some(saved) => {
+                let faces = saved.faces.clone();
+                (saved.state(), faces.ok_or("restart without face speeds")?)
+            }
+            None => {
+                let fields = State::initial(study);
+                let speeds = face_speeds(study, &fields);
+                (fields, speeds)
+            }
+        };
+        let mut base = Base::new(setup, fields.h.clone(), Some(u), Some(v))?;
+        base.set_share(study.cfl)?;
+        Ok(Self {
+            study,
+            base,
+            fields,
+            balance: saved.map_or_else(BoundaryBalance::default, |saved| saved.balance),
+        })
+    }
+
+    /// Advance by one step with the side values of its start and return its end.
+    fn advance(&mut self, time: Real, period_s: Option<u32>) -> Result<Real, String> {
+        let study = self.study;
+        self.base.set_sides(sides_at(study, time)?)?;
+        // The engine finds its own limit. Without water it has none, so a request
+        // for a number of steps then moves by a second.
+        let dry = self.base.h().iter().all(|&h| h == 0.0);
+        let limit = match study.stop {
+            Stop::Steps(_) if !dry => Some(Real::MAX),
+            _ => None,
+        };
+        let (most, end) =
+            restart::window(time, study.stop, period_s, next_knot(study, time), limit);
+        let info = self.base.step(most)?;
+        let end = if info.dt == most { end } else { time + info.dt };
+        if !end.is_finite() || end <= time {
+            return Err(format!("time failed to advance with dt={}", info.dt));
+        }
+        self.settle(time, info)?;
+        self.publish();
+        Ok(end)
+    }
+
+    /// Add the volumes of a step, side by side, from its face discharges.
+    fn settle(&mut self, time: Real, info: StepInfo) -> Result<(), String> {
+        let (nx, ny) = (self.study.nx, self.study.ny);
+        let (x, y) = self.base.fluxes();
+        let area = self.study.dx * self.study.dx;
+        let scale = info.dt * self.study.dx;
+        let (mut entered, mut left) = (0.0, 0.0);
+        let mut free = false;
+        for (side, condition) in conditions(self.study).into_iter().enumerate() {
+            let outlet = matches!(condition, Boundary::Outflow);
+            let inward = if side % 2 == 0 { 1.0 } else { -1.0 };
+            let count = if side < 2 { ny } else { nx };
+            for k in 0..count {
+                let (q, cell) = match side {
+                    0 => (x[k * (nx + 1)], k * nx),
+                    1 => (x[k * (nx + 1) + nx], k * nx + nx - 1),
+                    2 => (y[k], k),
+                    _ => (y[ny * nx + k], (ny - 1) * nx + k),
+                };
+                let q = inward * q;
+                if q > 0.0 {
+                    entered += q;
+                } else {
+                    left -= q;
+                }
+                let h = self.base.h()[cell];
+                // Slower than the waves, the water should have felt what lies outside.
+                free |= outlet && h > 0.0 && -q <= h * (self.study.gravity * h).sqrt();
+            }
+        }
+        let balance = &mut self.balance;
+        balance.inflow_m3 += scale * entered;
+        balance.outflow_m3 += scale * left;
+        if free {
+            balance.first_approximate_outflow_s.get_or_insert(time);
+        }
+        if !balance.inflow_m3.is_finite() || !balance.outflow_m3.is_finite() {
+            return Err(format!(
+                "nonfinite cumulative boundary volumes: {balance:?}"
+            ));
+        }
+        debug_assert!(
+            (scale * (entered - left) - area * info.inflow).abs()
+                <= 1e-9 * (scale * (entered + left)),
+            "face discharges and step report disagree"
+        );
+        Ok(())
+    }
+
+    /// Depths, and discharges as the mean of the two faces of each cell.
+    fn publish(&mut self) {
+        let (nx, dry_depth) = (self.study.nx, self.study.dry_depth);
+        let (x, y) = self.base.fluxes();
+        let State { h, qx, qy } = &mut self.fields;
+        h.par_chunks_exact_mut(nx)
+            .zip(self.base.h().par_chunks_exact(nx))
+            .zip(qx.par_chunks_exact_mut(nx).zip(qy.par_chunks_exact_mut(nx)))
+            .enumerate()
+            .for_each(|(j, ((h, new), (qx, qy)))| {
+                h.copy_from_slice(new);
+                let x = &x[j * (nx + 1)..][..nx + 1];
+                let (south, north) = (&y[j * nx..][..nx], &y[(j + 1) * nx..][..nx]);
+                for i in 0..nx {
+                    let wet = h[i] > dry_depth;
+                    qx[i] = if wet { 0.5 * (x[i] + x[i + 1]) } else { 0.0 };
+                    qy[i] = if wet {
+                        0.5 * (south[i] + north[i])
+                    } else {
+                        0.0
+                    };
+                }
+            });
+    }
+
+    fn show(
+        &self,
+        step: u64,
+        time: Real,
+        observer: &mut impl FnMut(
+            u64,
+            Real,
+            [&[Real]; 3],
+            BoundaryBalance,
+            Enriched<'_>,
+        ) -> Result<bool, String>,
+    ) -> Result<bool, String> {
+        let faces = Enriched::with_faces(self.base.u(), self.base.v());
+        observer(step, time, self.fields.fields(), self.balance, faces)
+    }
+}
+
+/// West, east, south and north conditions.
+fn conditions(study: &HydraulicStudy) -> [&Boundary; 4] {
+    match &study.boundaries {
+        Some(b) => [&b.west, &b.east, &b.south, &b.north],
+        None => [&Boundary::Wall; 4],
+    }
+}
+
+fn sides_at(study: &HydraulicStudy, time: Real) -> Result<[Side; 4], String> {
+    let mut sides = [Side::Wall; 4];
+    for (side, condition) in sides.iter_mut().zip(conditions(study)) {
+        *side = match condition {
+            Boundary::Wall => Side::Wall,
+            Boundary::Outflow => Side::Free,
+            Boundary::Level { stage_m, .. } => Side::Level {
+                eta: stage_m.value_at(time),
+                speed: 0.0,
+            },
+            Boundary::Discharge { inflow_m2_s, .. } => Side::Discharge {
+                q: inflow_m2_s.value_at(time),
+                speed: None,
+            },
+            // Validation refuses the others.
+            other => return Err(format!("the staggered scheme does not support {other:?}")),
+        };
+    }
+    Ok(sides)
+}
+
+/// First sample of any side signal strictly after `time`.
+fn next_knot(study: &HydraulicStudy, time: Real) -> Option<Real> {
+    let signals = conditions(study).into_iter().filter_map(|side| match side {
+        Boundary::Level {
+            stage_m: signal, ..
+        }
+        | Boundary::Discharge {
+            inflow_m2_s: signal,
+            ..
+        } => Some(signal),
+        _ => None,
+    });
+    signals
+        .filter_map(|signal: &Signal| signal.next_knot(time))
+        .reduce(Real::min)
+}
+
+/// Mean discharge over mean depth on each face. A side face takes its only cell. No water
+/// crosses a bank: a dry cell above the water of its neighbour. The engine clears the
+/// faces that cannot move.
+fn face_speeds(study: &HydraulicStudy, fields: &State) -> [Vec<Real>; 2] {
+    let (nx, ny) = (study.nx, study.ny);
+    let speed = |q: &[Real], a: usize, b: usize| {
+        let (ha, hb) = (fields.h[a], fields.h[b]);
+        let bank = |dry: usize, wet: usize| {
+            fields.h[dry] == 0.0 && study.bed[dry] >= study.bed[wet] + fields.h[wet]
+        };
+        if ha + hb == 0.0 || bank(a, b) || bank(b, a) {
+            0.0
+        } else {
+            (q[a] + q[b]) / (ha + hb)
+        }
+    };
+    let cell = |i: usize, j: usize| j.min(ny - 1) * nx + i.min(nx - 1);
+    let u = (0..(nx + 1) * ny).map(|k| {
+        let (i, j) = (k % (nx + 1), k / (nx + 1));
+        speed(&fields.qx, cell(i.saturating_sub(1), j), cell(i, j))
+    });
+    let v = (0..nx * (ny + 1)).map(|k| {
+        let (i, j) = (k % nx, k / nx);
+        speed(&fields.qy, cell(i, j.saturating_sub(1)), cell(i, j))
+    });
+    [u.collect(), v.collect()]
+}
+
+#[cfg(test)]
+mod tests;

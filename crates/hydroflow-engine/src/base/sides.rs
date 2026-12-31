@@ -31,6 +31,25 @@ impl Frame {
         }
     }
 
+    /// Clear the speeds of the level faces that a new level leaves dry.
+    pub fn stop_dry_levels(&self, x: &mut State) {
+        for side in 0..4 {
+            if let Side::Level { .. } = self.sides[side] {
+                for Edge {
+                    ghost,
+                    inside,
+                    face,
+                    ..
+                } in self.edges(side)
+                {
+                    if x.h[ghost] + x.h[inside] == 0.0 {
+                        x.u[slot(self.w, SPEEDS, side / 2, face)] = 0.0;
+                    }
+                }
+            }
+        }
+    }
+
     /// Level the ghost of a free outflow with the water inside: no pressure on that face.
     pub fn set_outlets(&mut self, x: &State) {
         for side in 0..4 {

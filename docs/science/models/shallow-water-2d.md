@@ -281,7 +281,8 @@ A fully discrete entropy inequality, general steady flows with nonzero discharge
 
 ### 5.8. Optional schemes
 
-A study can ask for [second order and local enrichment](second-order.md). This section
+A study can ask for [second order and local enrichment](second-order.md) or for the
+[explicit staggered scheme](staggered.md). This section
 describes the default.
 
 ## 6. Boundary conditions

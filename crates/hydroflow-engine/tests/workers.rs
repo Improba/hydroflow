@@ -165,6 +165,7 @@ fn interruptions_can_change_worker_count_without_changing_the_trajectory() {
             if step == 3 {
                 saved = Some(Restart {
                     enriched: None,
+                    faces: None,
                     step,
                     time,
                     h: h.to_vec(),

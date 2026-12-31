@@ -2,17 +2,20 @@ use super::*;
 use hydroflow_model::{contract::Count, hydraulic::Scheme, study::Numerics};
 
 fn second_order(threshold: Option<f64>, workers: u32) -> Study {
-    let mut study = wet_bed(None);
+    let mut kind = json!({"kind": "second_order"});
+    if let Some(threshold) = threshold {
+        kind["enrichment"] = json!({"threshold": threshold});
+    }
+    with_scheme(wet_bed(None), kind, workers)
+}
+
+fn with_scheme(mut study: Study, kind: Value, workers: u32) -> Study {
     let Numerics::Hydraulic {
         scheme, threads, ..
     } = &mut study.numerics
     else {
         unreachable!();
     };
-    let mut kind = json!({"kind": "second_order"});
-    if let Some(threshold) = threshold {
-        kind["enrichment"] = json!({"threshold": threshold});
-    }
     *scheme = Some(serde_json::from_value::<Scheme>(kind).unwrap());
     *threads = serde_json::from_value(json!(workers)).unwrap();
     study.validate().unwrap();
@@ -29,6 +32,15 @@ fn second_order_runs_resume_without_changing_a_bit() {
 #[test]
 fn enriched_runs_resume_without_changing_a_bit() {
     check_resume(&second_order(Some(0.01), 1));
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn staggered_runs_resume_without_changing_a_bit() {
+    let mut study = wet_bed(None);
+    // The scheme needs square cells.
+    study.domain.grid.cell_height_m = study.domain.grid.cell_width_m;
+    check_resume(&with_scheme(study, json!({"kind": "staggered"}), 1));
 }
 
 #[test]

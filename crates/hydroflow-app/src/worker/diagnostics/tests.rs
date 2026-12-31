@@ -127,6 +127,7 @@ fn restored_history_checks_state_clock_maps_and_series() {
     let restored: History = serde_json::from_slice(&saved).unwrap();
     let restart = Restart {
         enriched: None,
+        faces: None,
         step: 1,
         time: 1.0,
         h: s.h.clone(),

@@ -18,7 +18,7 @@ shallow-water solver with optional Manning bed friction. See the
 | `h` | Initial cell depths in metres. Every depth must be nonnegative. |
 | `qx`, `qy` | Initial x and y discharges per unit width in square metres per second. |
 | `manning` | Optional bed roughness by zone. Omit for frictionless flow. |
-| `scheme` | Optional [scheme](../science/models/second-order.md). Omit for first order. |
+| `scheme` | Optional, [second order](../science/models/second-order.md) or [staggered](../science/models/staggered.md). Omit for first order. |
 | `boundaries` | Optional conditions on the four grid sides. Omit for four mirror walls. |
 | `stop` | Exactly one of `{"steps": 200}` or `{"time": 0.6564282340950668}`. |
 

@@ -33,7 +33,7 @@ const USAGE: &str = "usage : xtask [--root <chemin> [--no-git]] <commande>
   xtask lock
   xtask matrix [--check] [--allow-empty]
   xtask policy
-  xtask run <profil> [--case <id>] [--cli <path>] [--allow-empty]
+  xtask run <profil> [--case <id>] [--cli <path> [--scheme <kind>]] [--allow-empty]
   xtask control-smoke --cli <path>
   xtask check-worker-identity STUDY REFERENCE_CLI CANDIDATE_CLI
   xtask oracle-inputs OUTPUT_DIR
@@ -75,6 +75,7 @@ struct Opts<'a> {
     profile: Option<&'a str>,
     case: Option<&'a str>,
     cli: Option<&'a str>,
+    scheme: Option<&'a str>,
 }
 
 impl Opts<'_> {
@@ -102,6 +103,7 @@ fn parse<'a>(rest: &[&'a str], flags: &[&str], options: &[&str]) -> Result<Opts<
             "--profile" if options.contains(&word) => &mut o.profile,
             "--case" if options.contains(&word) => &mut o.case,
             "--cli" if options.contains(&word) => &mut o.cli,
+            "--scheme" if options.contains(&word) => &mut o.scheme,
             _ => {
                 return Err(Failure::Usage(format!(
                     "option non reconnue ou répétée : « {word} »"
@@ -163,8 +165,11 @@ fn dispatch(args: &[String]) -> Result<u8, Failure> {
             policy::run(&root.path).map_err(|error| Failure::Fatal(error, 1))
         }
         ["run", profile, rest @ ..] if !profile.starts_with("--") => {
-            let o = parse(rest, &["--allow-empty"], &["--case", "--cli"])?;
-            cmd_run(profile, o.case, o.has("--allow-empty"), o.cli, false)
+            let o = parse(rest, &["--allow-empty"], &["--case", "--cli", "--scheme"])?;
+            if o.scheme.is_some() && o.cli.is_none() {
+                return Err(Failure::Usage("--scheme requires --cli".into()));
+            }
+            cmd_run(profile, &o, false)
         }
         ["check-worker-identity", study, reference, candidate] => {
             execution::check_identity(Path::new(study), Path::new(reference), Path::new(candidate))
@@ -182,10 +187,10 @@ fn dispatch(args: &[String]) -> Result<u8, Failure> {
         }
         ["control-smoke", rest @ ..] => {
             let o = parse(rest, &[], &["--cli"])?;
-            let cli = o
-                .cli
-                .ok_or_else(|| Failure::Usage("control-smoke requires --cli".into()))?;
-            cmd_run("smoke", None, false, Some(cli), true)
+            if o.cli.is_none() {
+                return Err(Failure::Usage("control-smoke requires --cli".into()));
+            }
+            cmd_run("smoke", &o, true)
         }
         [] => Err(Failure::Usage("aucune commande donnée".into())),
         _ => Err(Failure::Usage(format!(
@@ -364,21 +369,21 @@ fn cmd_matrix(check_only: bool, allow_empty: bool) -> Result<u8, Failure> {
     Ok(0)
 }
 
-fn cmd_run(
-    profile: &str,
-    only: Option<&str>,
-    allow_empty: bool,
-    cli: Option<&str>,
-    control: bool,
-) -> Result<u8, Failure> {
+fn cmd_run(profile: &str, options: &Opts, control: bool) -> Result<u8, Failure> {
+    let only = options.case;
     let rank = rank_of(profile)?;
     let (root, found) = load()?;
-    if !run_check(&root, &found, allow_empty) {
+    if !run_check(&root, &found, options.has("--allow-empty")) {
         return Ok(if control { 2 } else { 1 });
     }
     let mut selected = in_profile(&found.cases, rank);
+    // Results of another scheme never replace those of the reference scheme.
+    let label = options
+        .scheme
+        .map_or_else(|| profile.to_owned(), |kind| format!("{profile}--{kind}"));
     let rel = match only {
         None if control => execution::CONTROL_REPORT.into(),
+        None if options.scheme.is_some() => format!("validation/reports/partial/{label}.json"),
         None => format!("validation/reports/{profile}.json"),
         Some(id) => {
             selected.retain(|l| l.case.id == id);
@@ -391,13 +396,14 @@ fn cmd_run(
                     1,
                 ));
             }
-            format!("validation/reports/partial/{profile}--{id}.json")
+            format!("validation/reports/partial/{label}--{id}.json")
         }
     };
     let ctx =
         report::Context::collect(&root.path, root.git).map_err(|error| Failure::Fatal(error, 2))?;
-    let cli = cli
-        .map(|path| execution::Cli::open(Path::new(path)))
+    let cli = options
+        .cli
+        .map(|path| execution::Cli::open(Path::new(path), options.scheme))
         .transpose()
         .map_err(|error| Failure::Fatal(error, 2))?;
     let control_capabilities: Option<BTreeSet<String>> = control.then(|| {

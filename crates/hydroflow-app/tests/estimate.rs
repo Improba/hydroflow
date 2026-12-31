@@ -75,6 +75,24 @@ fn richer_schemes_cost_more_for_the_same_steps() {
 }
 
 #[test]
+fn the_staggered_scheme_counts_steps_from_its_own_limit() {
+    let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
+    value["numerics"]["scheme"] = json!({"kind": "staggered"});
+    value["numerics"]["cfl"] = json!(0.5);
+    value["domain"]["grid"]["cell_width_m"] = json!(1.0);
+    value["domain"]["grid"]["cell_height_m"] = json!(1.0);
+    let cells = 6;
+    value["conditions"]["initial"]["depth_m"] = json!(vec![1.0; cells]);
+    value["conditions"]["initial"]["qx_m2_s"] = json!(vec![2.0; cells]);
+    value["conditions"]["initial"]["qy_m2_s"] = json!(vec![-1.0; cells]);
+    let study = validate_study(&serde_json::to_vec(&value).unwrap()).unwrap();
+    let estimate = estimate(&study).unwrap();
+    let rate = (3.0 + (2.0 * 9.81_f64).sqrt()) / 0.5;
+    let steps = (rate * f64::from(study.period_s())).ceil() as u64;
+    assert_eq!(estimate.reference_steps, steps * (estimate.frames - 1));
+}
+
+#[test]
 fn hazard_maps_add_memory_for_cells_that_may_flood() {
     let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
     let mut calc = |hazard: Option<Value>| {

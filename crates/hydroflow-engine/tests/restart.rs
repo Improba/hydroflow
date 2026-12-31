@@ -74,6 +74,7 @@ fn trajectory(
     integrate(study, saved, period, |step, time, h, qx, qy, balance| {
         states.push(Restart {
             enriched: None,
+            faces: None,
             step,
             time,
             h: h.to_vec(),

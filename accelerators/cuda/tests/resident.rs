@@ -118,6 +118,7 @@ fn restart_carries_clock_and_stops_before_new_observations() {
         if step == 5 {
             saved = Some(Restart {
                 enriched: None,
+                faces: None,
                 step,
                 time,
                 h: h.to_vec(),

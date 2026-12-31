@@ -1084,6 +1084,20 @@
           "required": [
             "kind"
           ]
+        },
+        {
+          "description": "Experimental. Explicit scheme with depths in cells and speeds on faces. Refuses studies outside its scope.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "staggered"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
         }
       ]
     },
