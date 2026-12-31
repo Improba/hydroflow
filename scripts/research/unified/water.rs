@@ -359,8 +359,9 @@ impl Sim {
     fn friction(&self, h: &[f64], m: &mut State, dt: f64) {
         for c in 0..h.len() {
             if h[c] > self.dry {
-                let k = dt * G * self.opt.manning.powi(2) / h[c].powf(7.0 / 3.0);
-                let f = 2.0 / (1.0 + (1.0 + 4.0 * k * m[0][c].hypot(m[1][c])).sqrt());
+                let k = dt * G * self.opt.manning.powi(2) / (h[c] * h[c] * h[c].cbrt());
+                let f = 2.0
+                    / (1.0 + (1.0 + 4.0 * k * (m[0][c].powi(2) + m[1][c].powi(2)).sqrt()).sqrt());
                 m[0][c] *= f;
                 m[1][c] *= f;
                 m[3][c] *= f;

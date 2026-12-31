@@ -61,6 +61,10 @@ impl Sim {
                     p[g][5] = -p[i][5];
                 }
                 for i in west + 1..=east {
+                    if p[i][0] < 10.0 * DRY {
+                        s[i] = [0.0; 8];
+                        continue;
+                    }
                     for k in 0..parts {
                         s[i][k] = mm(p[i][k] - p[i - 1][k], p[i + 1][k] - p[i][k]);
                     }
@@ -82,6 +86,9 @@ impl Sim {
                     (p[east + 1], s[east + 1]) = (p[east], [0.0; 8]);
                 }
                 for i in west..=east {
+                    if p[i][0] <= 0.0 && p[i + 1][0] <= 0.0 {
+                        continue;
+                    }
                     let (mut l, mut q) = (p[i], p[i + 1]);
                     for k in 0..parts {
                         l[k] += 0.5 * s[i][k];

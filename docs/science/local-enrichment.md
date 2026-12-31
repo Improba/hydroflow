@@ -125,7 +125,41 @@ On the smooth 1D bar, against four layers, at the last three probes:
 
 The layered runs use a direct solver that exists in 1D only, so their times do not carry
 over to 2D. Unequal layer thicknesses bring no gain. The factors are off by default
-(`INERTIA`) and were not tried with breaking or dry fronts.
+(`INERTIA`).
+
+## Two layers in 2D
+
+The prototype now takes two equal layers per enriched column in 2D (`LAYERS=2`), with the
+moving region, breaking, friction and dry fronts. The mean flow keeps its equations. A cell
+that leaves the region drops the difference between its layers.
+
+It matches the 1D two-layer solver within 0.1% on the smooth bar and gives the same result
+along either axis. On the 2D shoal, 4 m cells, against two layers everywhere, at the last
+four probes. Times are single runs on one thread, on a loaded machine: read them as orders
+of magnitude.
+
+| Run | Enriched cells | Errors | Time (s) |
+|---|---:|---|---:|
+| Shallow water | 0 | 4, 7, 9, 14% | 67 |
+| One layer, 0.0005 g, factor 1.127 | 7% | 3, 3, 3, 3% | 62 |
+| Two layers, 0.0005 g, factor 1.018 | 7% | 3, 2, 2, 2% | 112 |
+| Two layers, 0.0002 g, factor 1.018 | 17% | 1, 1, 0.5, 0.5% | 165 |
+| One layer everywhere, factor 1.127 | 100% | 0.4, 1, 1, 2% | 192 |
+| Two layers everywhere, factor 1.018 | 100% | reference | 423 |
+
+With a small region the choice of cells limits the accuracy, more than the number of
+layers. The second layer pays only with a lower threshold.
+
+In the 1D solver a solitary wave travels within 0.0004 of the Euler speed, against 0.002
+with one layer. The 2D channel was too short for the wave to settle. In 2D, on
+the breaking beach with friction the profile errors are 0.08, 0.14, 0.05 and 0.05, and the
+run-up is 0.94 of the laboratory fit.
+
+The hard cases give 322 passes and 21 failures, against 325 and 18 with one layer. Four of
+the 21 compare with the exact solitary wave of the one-layer model, which two layers should
+not reproduce. The others are the known groups: degraded variants, frictionless beach,
+coarse grids and thin films. One threshold is still missed in adaptive mode, a run-up 6%
+above the fully enriched run.
 
 ## Solitary wave breaking on a beach
 
@@ -137,7 +171,7 @@ and 0.06 for shallow water.
 
 ## Limits
 
-The layered pressure exists in 1D only, without friction, breaking or a moving region.
+Three and four layers exist in 1D only, without friction, breaking or a moving region.
 Untested: strong shear and flow over steep structures. A free surface that overturns has no single depth, so jets, falling
 sheets and flow under gates stay outside this family. A wave train that stays
 short over the whole domain needs enrichment everywhere and gains nothing.
