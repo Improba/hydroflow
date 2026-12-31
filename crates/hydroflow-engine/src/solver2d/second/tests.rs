@@ -51,9 +51,9 @@ fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Vec<Re
         None,
         threads,
         |step, time, [h, qx, qy], balance, enriched, _| {
-            if let Some((region, _)) = enriched.0 {
-                let marked = region.flags.iter().filter(|&&f| f & super::NEAR != 0);
-                assert_eq!(marked.count(), region.near.len(), "step {step}");
+            if let Some((region, ..)) = enriched.0 {
+                let mut cells = region.cells.flags().zip(region.near.flags());
+                assert!(cells.all(|(cell, near)| near || !cell), "step {step}");
             }
             states.push(Restart {
                 step,

@@ -5,10 +5,11 @@ use hydroflow_model::hydraulic::{Boundary, HydraulicStudy};
 use super::{
     super::state::{Axis, Grid},
     flow::Row,
-    geometry::{corners, kinematic, neighbours},
-    parallel::Team,
-    solve::Work,
-    spans::{Span, join},
+    geometry::{bed_slope, kinematic, neighbours},
+    growth::grow,
+    mask::{Mask, down, runs, set},
+    parallel::{Team, split},
+    pressure::Pressure,
 };
 use crate::Real;
 
@@ -24,14 +25,13 @@ const MARGIN: Real = 3.0;
 /// Enriched water returns to shallow water below this share of the threshold,
 /// so that a wave close to the threshold does not switch at every choice.
 const KEEP: Real = 0.5;
+/// Fewest cells worth a worker of their own.
+const GRAIN: usize = 1000;
 
-pub(super) const NONE: u32 = u32::MAX;
-
+/// Flags of a saved cell.
 pub(super) const ON: u8 = 1;
-pub(super) const NEAR: u8 = 2;
-pub(super) const BROKEN: u8 = 4;
-/// Only while the cells around the region are being updated.
-const PAST: u8 = 8;
+const NEAR: u8 = 2;
+const BROKEN: u8 = 4;
 
 /// Everything the next step needs beyond depth and discharge.
 #[derive(Clone, Debug, PartialEq)]
@@ -76,39 +76,42 @@ impl EnrichedState {
     }
 }
 
+/// Accepted or provisional water, with the cells that hold some and those deep
+/// enough to carry pressure. Dry cells are zero throughout.
+pub(super) struct Water {
+    pub rows: Vec<Row>,
+    pub wet: Mask,
+    pub deep: Mask,
+}
+
 pub(super) struct Region {
     threshold: Real,
     /// Corners fade between these depths and carry no pressure below the first.
-    fade_depth: (Real, Real),
+    pub fade_depth: (Real, Real),
     /// Corners on an open side stay hydrostatic.
-    closed: Vec<bool>,
-    pub flags: Vec<u8>,
-    /// Active index of each corner, or NONE, and the corner and fading of each.
-    pub node: Vec<u32>,
-    pub corner: Vec<u32>,
-    pub fade: Vec<Real>,
-    /// Active index of each enriched cell, or NONE, and the cells in order.
-    pub slot: Vec<u32>,
-    pub list: Vec<u32>,
-    /// Cells that carry vertical momentum, cells at breaking fronts and the
-    /// corners of the last pressure.
-    pub near: Vec<u32>,
-    /// Cells that joined them at the last numbering.
-    fresh: Vec<u32>,
-    pub broken: Vec<u32>,
-    pub pressed: Vec<u32>,
-    /// Corners of the last solve, the only ones with a first guess.
-    pub guessed: Vec<u32>,
-    /// First guess for the next solve and pressure of the last step, by corner.
-    pub guess: Vec<Real>,
-    pub last: Vec<Option<Real>>,
+    closed: Mask,
+    /// Cells chosen by the rule, and cells at breaking fronts.
+    pub on: Mask,
+    pub broken: Mask,
+    /// Corners that carry pressure and the cells around them.
+    pub corners: Mask,
+    pub cells: Mask,
+    /// Number of these cells.
+    pub count: usize,
+    /// Cells that carry vertical momentum, and those that joined them at the
+    /// last numbering.
+    pub near: Mask,
+    fresh: Mask,
+    /// Centred slope of the bed in each cell.
+    pub slopes: Vec<[Real; 2]>,
+    /// Vertical velocity at the last choice.
     reference: Vec<Real>,
     clock: Real,
     phase: u8,
-    pub work: Work,
+    pub pressure: Pressure,
 }
 
-fn smooth(x: Real, (a, b): (Real, Real)) -> Real {
+pub(super) fn smooth(x: Real, (a, b): (Real, Real)) -> Real {
     let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
@@ -120,335 +123,262 @@ impl Region {
         grid: &Grid,
         threshold: Real,
         thin: Real,
-        rows: &mut [Row],
+        water: &mut Water,
         saved: Option<&EnrichedState>,
-        team: Team,
     ) -> Self {
         let (nx, ny) = (grid.nx, grid.ny);
-        let count = (nx + 1) * (ny + 1);
         // Dry cells carry no momentum, so no pressure may act on them.
         let least = thin.max(grid.dry_depth);
-        let mut closed = vec![false; count];
-        for c in 0..nx * ny {
-            let k = corners(nx, c);
-            let edges = [
-                (Axis::X, false, c % nx == 0, [k[0], k[2]]),
-                (Axis::X, true, c % nx == nx - 1, [k[1], k[3]]),
-                (Axis::Y, false, c < nx, [k[0], k[1]]),
-                (Axis::Y, true, c >= nx * (ny - 1), [k[2], k[3]]),
-            ];
-            for (axis, high, edge, touched) in edges {
-                if edge && !matches!(grid.boundary(axis, high, c), Boundary::Wall) {
-                    for k in touched {
-                        closed[k] = true;
-                    }
-                }
-            }
-        }
+        let open = |axis, high, c| !matches!(grid.boundary(axis, high, c), Boundary::Wall);
+        let closed = Mask::from_fn(nx + 1, ny + 1, |k| {
+            let (i, j) = (k % (nx + 1), k / (nx + 1));
+            let (x, y) = ([i.max(1) - 1, i.min(nx - 1)], [j.max(1) - 1, j.min(ny - 1)]);
+            let at_x = |high, i: usize| y.iter().any(|j| open(Axis::X, high, j * nx + i));
+            let at_y = |high, j: usize| x.iter().any(|i| open(Axis::Y, high, j * nx + i));
+            (i == 0 && at_x(false, 0))
+                || (i == nx && at_x(true, nx - 1))
+                || (j == 0 && at_y(false, 0))
+                || (j == ny && at_y(true, ny - 1))
+        });
+        let slopes = (0..nx * ny)
+            .map(|c| bed_slope(grid, c % nx, c / nx))
+            .collect();
+        let empty = || Mask::new(nx, ny);
         let mut region = Self {
             threshold,
             fade_depth: (least, 10.0 * least),
             closed,
-            flags: vec![0; nx * ny],
-            node: vec![NONE; count],
-            corner: vec![],
-            fade: vec![],
-            slot: vec![NONE; nx * ny],
-            list: vec![],
-            near: vec![],
-            fresh: vec![],
-            broken: vec![],
-            pressed: vec![],
-            guessed: vec![],
-            guess: vec![0.0; count],
-            last: vec![None; count],
+            on: empty(),
+            broken: empty(),
+            corners: Mask::new(nx + 1, ny + 1),
+            cells: empty(),
+            count: 0,
+            near: empty(),
+            fresh: empty(),
+            slopes,
             reference: vec![],
             clock: 0.0,
             phase: 0,
-            work: Work::default(),
+            pressure: Pressure::new(grid),
         };
+        region.measure(grid, water);
+        let rows = &mut water.rows;
         if let Some(saved) = saved {
-            region.flags.clone_from(&saved.cells);
+            let having = |bit: u8| Mask::from_fn(nx, ny, |c| saved.cells[c] & bit != 0);
+            (region.on, region.near, region.broken) = (having(ON), having(NEAR), having(BROKEN));
             region.reference.clone_from(&saved.reference);
-            region.guess.clone_from(&saved.pressure);
-            region.last = saved
-                .corners
-                .iter()
-                .zip(&saved.pressure)
-                .map(|(&on, &q)| (on != 0).then_some(q))
-                .collect();
+            region.pressure.load(grid, &saved.pressure, &saved.corners);
             (region.clock, region.phase) = (saved.clock, saved.phase);
-            let having = |bit: u8| {
-                let cells = 0..saved.cells.len() as u32;
-                cells
-                    .filter(|&c| saved.cells[c as usize] & bit != 0)
-                    .collect()
-            };
-            (region.near, region.broken) = (having(NEAR), having(BROKEN));
-            region.pressed = (0..count as u32)
-                .filter(|&k| saved.corners[k as usize] != 0)
-                .collect();
-            region.guessed.clone_from(&region.pressed);
             for (row, &w) in rows.iter_mut().zip(&saved.vertical) {
                 row[3] = w;
             }
         } else {
-            region.reference = team.collect(nx * ny, |c| kinematic(grid, rows, c));
-            region.flags.fill(ON);
-            region.number(grid, rows, &vec![0..nx; ny], team);
+            region.reference = (0..nx * ny)
+                .map(|c| kinematic(grid, &region.slopes, rows, c % nx, c / nx))
+                .collect();
+            region.on.fill(|_| |_| u64::MAX);
+            region.number(grid, water);
         }
         region
     }
 
-    pub fn save(&self, rows: &[Row]) -> EnrichedState {
+    /// Mark the deep cells of a state that no step has made.
+    fn measure(&self, grid: &Grid, water: &mut Water) {
+        let least = self.fade_depth.0;
+        water.deep = Mask::from_fn(grid.nx, grid.ny, |c| water.rows[c][0] > least);
+    }
+
+    pub fn save(&self, grid: &Grid, rows: &[Row]) -> EnrichedState {
+        let flags = self
+            .on
+            .flags()
+            .zip(self.near.flags())
+            .zip(self.broken.flags());
+        let (pressure, corners) = self.pressure.save(grid);
         EnrichedState {
             vertical: rows.iter().map(|r| r[3]).collect(),
             reference: self.reference.clone(),
-            pressure: self.guess.clone(),
-            cells: self.flags.clone(),
-            corners: self.last.iter().map(|q| u8::from(q.is_some())).collect(),
+            pressure,
+            cells: flags
+                .map(|((on, near), broken)| {
+                    ON * u8::from(on) + NEAR * u8::from(near) + BROKEN * u8::from(broken)
+                })
+                .collect(),
+            corners,
             clock: self.clock,
             phase: self.phase,
         }
     }
 
     /// Choose again when due, then follow the shore and the breaking fronts.
-    pub fn begin(&mut self, grid: &Grid, rows: &mut [Row], held: &[Span], team: Team) {
+    pub fn begin(&mut self, grid: &Grid, water: &mut Water, team: Team) {
         if self.phase == INTERVAL {
             self.phase = 0;
             if self.threshold > 0.0 {
-                self.choose(grid, rows, held, team);
+                self.choose(grid, water, team);
             }
             self.clock = 0.0;
         }
-        self.number(grid, rows, held, team);
+        self.number(grid, water);
     }
 
     /// Enrich where the neglected pressure over g h exceeds the threshold.
-    fn choose(&mut self, grid: &Grid, rows: &[Row], held: &[Span], team: Team) {
-        let (nx, clock) = (grid.nx, self.clock);
+    fn choose(&mut self, grid: &Grid, water: &Water, team: Team) {
+        let (nx, clock, rows) = (grid.nx, self.clock, &water.rows);
+        let bands = team.bands(grid.ny, GRAIN, |j| water.wet.load(j));
         let mut speed = vec![0.0; nx * grid.ny];
-        team.chunks(&mut speed, nx, |j, out| {
-            for i in held[j].clone() {
-                out[i] = kinematic(grid, rows, j * nx + i);
+        let tasks = bands.iter().cloned().zip(split(&mut speed, nx, &bands));
+        team.run(tasks.collect(), |(band, out)| {
+            for (j, out) in band.zip(out.chunks_mut(nx)) {
+                for i in water.wet.runs(j).flatten() {
+                    out[i] = kinematic(grid, &self.slopes, rows, i, j);
+                }
             }
         });
         let old = &self.reference;
         // Distance still covered around each detected cell, or negative.
         let mut reach = vec![-1.0 as Real; nx * grid.ny];
+        let mut found = Mask::new(nx, grid.ny);
         let least = MARGIN * grid.dx.max(grid.dy);
-        team.chunks(&mut reach, nx, |j, out| {
-            for i in held[j].clone() {
-                let c = j * nx + i;
-                let [h, qx, qy, _] = rows[c];
-                if h <= self.fade_depth.0 {
-                    continue;
-                }
-                let n = neighbours(grid, c).map(|o| {
-                    if rows[o][0] > grid.dry_depth {
-                        speed[o]
-                    } else {
-                        speed[c]
+        let words = found.width;
+        let tasks = bands
+            .iter()
+            .cloned()
+            .zip(split(&mut reach, nx, &bands))
+            .zip(split(&mut found.words, words, &bands));
+        team.run(tasks.collect(), |((band, out), found)| {
+            let lines = out.chunks_mut(nx).zip(found.chunks_mut(words));
+            for (j, (out, found)) in band.zip(lines) {
+                for i in water.deep.runs(j).flatten() {
+                    let c = j * nx + i;
+                    let [h, qx, qy, _] = rows[c];
+                    let n = neighbours(grid, i, j).map(|o| {
+                        if rows[o][0] > grid.dry_depth {
+                            speed[o]
+                        } else {
+                            speed[c]
+                        }
+                    });
+                    let carried = (qx * (n[1] - n[0]) * 0.5 / grid.dx
+                        + qy * (n[3] - n[2]) * 0.5 / grid.dy)
+                        / h;
+                    let rise = ((speed[c] - old[c]) / clock + carried).abs();
+                    let share = if self.on.has(i, j) { KEEP } else { 1.0 };
+                    if rise > share * self.threshold * grid.gravity {
+                        out[i] = (MARGIN * h).max(least);
+                        set(found, i);
                     }
-                });
-                let carried =
-                    (qx * (n[1] - n[0]) * 0.5 / grid.dx + qy * (n[3] - n[2]) * 0.5 / grid.dy) / h;
-                let rise = ((speed[c] - old[c]) / clock + carried).abs();
-                let share = if self.flags[c] & ON != 0 { KEEP } else { 1.0 };
-                if rise > share * self.threshold * grid.gravity {
-                    out[i] = (MARGIN * h).max(least);
                 }
             }
         });
-        grow(&mut reach, grid, held);
-        for (flag, reach) in self.flags.iter_mut().zip(&reach) {
-            *flag = (*flag & !ON) | if *reach >= 0.0 { ON } else { 0 };
-        }
+        grow(&mut reach, &mut found, grid);
+        self.on = found;
         self.reference = speed;
     }
 
-    /// Number the corners that carry pressure and the cells around them.
-    pub fn number(&mut self, grid: &Grid, rows: &mut [Row], held: &[Span], team: Team) {
-        let (nx, ny) = (grid.nx, grid.ny);
-        let (flags, closed, depths) = (&self.flags, &self.closed, self.fade_depth);
+    /// Find the corners that carry pressure and the cells around them.
+    pub fn number(&mut self, grid: &Grid, water: &mut Water) {
+        let ny = grid.ny;
         // Each corner needs all its cells enriched, unbroken and deep enough.
-        let found = team.collect(ny + 1, |j| {
-            let mut out = Vec::new();
-            let columns = join(&held[j.saturating_sub(1)], &held[j.min(ny - 1)]);
-            for i in columns.start..columns.end + 1 {
-                let k = j * (nx + 1) + i;
-                let mut low = Real::INFINITY;
-                let ok = !closed[k]
-                    && (j.saturating_sub(1)..=j.min(ny - 1)).all(|jj| {
-                        (i.saturating_sub(1)..=i.min(nx - 1)).all(|ii| {
-                            let c = jj * nx + ii;
-                            low = low.min(rows[c][0]);
-                            flags[c] & (ON | BROKEN) == ON && rows[c][0] > depths.0
-                        })
-                    });
-                if ok {
-                    out.push((k as u32, smooth(low, depths).max(1e-6)));
-                }
+        // Those missing beyond a side do not count.
+        let (on, broken, deep) = (&self.on, &self.broken, &water.deep);
+        let mut good = std::mem::take(&mut self.fresh);
+        good.fill(|j| {
+            let (on, broken, deep) = (on.row(j), broken.row(j), deep.row(j));
+            move |w| on[w] & !broken[w] & deep[w]
+        });
+        let last = (grid.nx / 64, 1_u64 << (grid.nx % 64));
+        let closed = &self.closed;
+        self.corners.fill(|j| {
+            let (south, north) = (good.row(j.max(1) - 1), good.row(j.min(ny - 1)));
+            let closed = closed.row(j);
+            let both = |w: usize| match (south.get(w), north.get(w)) {
+                (Some(a), Some(b)) => a & b,
+                _ => 0,
+            };
+            move |w| {
+                let east = both(w) | if w == last.0 { last.1 } else { 0 };
+                let west = both(w) << 1 | if w > 0 { both(w - 1) >> 63 } else { 1 };
+                east & west & !closed[w]
             }
-            out
         });
-        for &k in &self.corner {
-            self.node[k as usize] = NONE;
-        }
-        self.corner.clear();
-        self.fade.clear();
-        for (k, fade) in found.into_iter().flatten() {
-            self.node[k as usize] = self.corner.len() as u32;
-            self.corner.push(k);
-            self.fade.push(fade);
-        }
-        for &c in &self.list {
-            self.slot[c as usize] = NONE;
-        }
-        let node = &self.node;
-        let cells = team.collect(ny, |j| {
-            // Pressure needs water in all cells around, so it adds no column.
-            (j * nx + held[j].start..j * nx + held[j].end)
-                .filter(|&c| corners(nx, c).iter().any(|&k| node[k] != NONE))
-                .map(|c| c as u32)
-                .collect::<Vec<_>>()
+        let corners = &self.corners;
+        self.cells.fill(|j| {
+            let (south, north) = (corners.row(j), corners.row(j + 1));
+            move |w| south[w] | north[w] | down(south, w) | down(north, w)
         });
-        self.list = cells.concat();
-        for (s, &c) in self.list.iter().enumerate() {
-            self.slot[c as usize] = s as u32;
-        }
-        self.follow(grid, rows);
+        self.count = self.cells.count();
+        self.fresh = good;
+        self.follow(grid, water);
     }
 
     /// Vertical momentum is carried in enriched cells and two cells around.
-    fn follow(&mut self, grid: &Grid, rows: &mut [Row]) {
-        let before = std::mem::take(&mut self.near);
-        for &c in &before {
-            let flag = &mut self.flags[c as usize];
-            *flag = (*flag & !NEAR) | PAST;
-        }
-        let mut near = self.list.clone();
-        for &c in &near {
-            self.flags[c as usize] |= NEAR;
-        }
-        let mut start = 0;
-        for _ in 0..2 {
-            let end = near.len();
-            for at in start..end {
-                for o in neighbours(grid, near[at] as usize) {
-                    if self.flags[o] & NEAR == 0 {
-                        self.flags[o] |= NEAR;
-                        near.push(o as u32);
-                    }
-                }
-            }
-            start = end;
-        }
-        let fresh = near.iter().copied();
-        self.fresh = fresh
-            .filter(|&c| self.flags[c as usize] & PAST == 0)
-            .collect();
+    fn follow(&mut self, grid: &Grid, water: &mut Water) {
+        let mut near = std::mem::take(&mut self.fresh);
+        let mut middle = Mask::new(grid.nx, grid.ny);
+        middle.spread(&self.cells);
+        near.spread(&middle);
+        let before = std::mem::replace(&mut self.near, near);
+        let near = &self.near;
+        middle.fill(|j| {
+            let (near, before) = (near.row(j), before.row(j));
+            move |w| near[w] & !before[w]
+        });
+        self.fresh = middle;
         // Not tracked until now: start from the motion of the bed and surface.
-        self.seed(grid, rows);
-        for &c in &before {
-            let c = c as usize;
-            self.flags[c] &= !PAST;
-            if self.flags[c] & NEAR == 0 {
-                rows[c][3] = 0.0;
+        self.seed(grid, &mut water.rows);
+        for j in 0..grid.ny {
+            let (old, new) = (before.row(j), self.near.row(j));
+            for i in runs(old.len(), |w| old[w] & !new[w]).flatten() {
+                water.rows[j * grid.nx + i][3] = 0.0;
             }
         }
-        self.near = near;
     }
 
     /// Give the cells that have just joined their kinematic vertical momentum.
     pub fn seed(&self, grid: &Grid, rows: &mut [Row]) {
-        for &c in &self.fresh {
-            let c = c as usize;
-            rows[c][3] = rows[c][0] * kinematic(grid, rows, c);
+        for j in 0..grid.ny {
+            for i in self.fresh.runs(j).flatten() {
+                let c = j * grid.nx + i;
+                rows[c][3] = rows[c][0] * kinematic(grid, &self.slopes, rows, i, j);
+            }
         }
     }
 
     /// Close an accepted step: flag breaking fronts and advance the clock.
-    pub fn finish(
-        &mut self,
-        grid: &Grid,
-        old: &[Row],
-        rows: &[Row],
-        held: &[Span],
-        dt: Real,
-        team: Team,
-    ) {
+    pub fn finish(&mut self, grid: &Grid, old: &[Row], water: &Water, dt: Real, team: Team) {
         self.clock += dt;
         self.phase += 1;
-        let (nx, flags, least) = (grid.nx, &self.flags, self.fade_depth.0);
-        let broken = team.collect(grid.ny, |j| {
-            let mut out = Vec::new();
-            for c in j * nx + held[j].start..j * nx + held[j].end {
-                let h = rows[c][0];
-                if h <= least {
-                    continue;
-                }
-                let rate = (h - old[c][0]) / dt;
-                let speed = (grid.gravity * h).sqrt();
-                let was = |c: usize| flags[c] & BROKEN != 0;
-                if (was(c) && rate >= 0.0)
-                    || rate > ONSET * speed
-                    || (!was(c)
-                        && rate > SPREAD * speed
-                        && neighbours(grid, c).into_iter().any(was))
-                {
-                    out.push(c as u32);
+        let nx = grid.nx;
+        let mut broken = Mask::new(nx, grid.ny);
+        let words = broken.width;
+        let bands = team.bands(grid.ny, 4 * GRAIN, |j| water.deep.load(j));
+        let tasks = bands
+            .iter()
+            .cloned()
+            .zip(split(&mut broken.words, words, &bands));
+        let was = |i: usize, j: usize| self.broken.has(i, j);
+        team.run(tasks.collect(), |(band, out)| {
+            for (j, out) in band.zip(out.chunks_mut(words)) {
+                for i in water.deep.runs(j).flatten() {
+                    let h = water.rows[j * nx + i][0];
+                    let rate = (h - old[j * nx + i][0]) / dt;
+                    let speed = (grid.gravity * h).sqrt();
+                    let beside = || {
+                        (i > 0 && was(i - 1, j))
+                            || (i + 1 < nx && was(i + 1, j))
+                            || (j > 0 && was(i, j - 1))
+                            || (j + 1 < grid.ny && was(i, j + 1))
+                    };
+                    if (was(i, j) && rate >= 0.0)
+                        || rate > ONSET * speed
+                        || (!was(i, j) && rate > SPREAD * speed && beside())
+                    {
+                        set(out, i);
+                    }
                 }
             }
-            out
         });
-        for &c in &self.broken {
-            self.flags[c as usize] &= !BROKEN;
-        }
-        self.broken = broken.concat();
-        for &c in &self.broken {
-            self.flags[c as usize] |= BROKEN;
-        }
-    }
-}
-
-/// Spread each reach to all cells within that distance along both axes.
-fn grow(reach: &mut [Real], grid: &Grid, held: &[Span]) {
-    let (nx, ny) = (grid.nx, grid.ny);
-    // Nothing is detected outside the water: stay near it.
-    let far = reach.iter().copied().fold(0.0, Real::max);
-    let (dx, dy) = ((far / grid.dx) as usize + 1, (far / grid.dy) as usize + 1);
-    let water = held.iter().fold(0..0, |all, span| join(&all, span));
-    let columns = water.start.saturating_sub(dx)..(water.end + dx).min(nx);
-    let first = held.iter().position(|s| !s.is_empty()).unwrap_or(ny);
-    let last = held.iter().rposition(|s| !s.is_empty()).unwrap_or(0);
-    let lines = first.saturating_sub(dy)..(last + dy + 1).min(ny);
-    let steps = [
-        (1, 0, grid.dx),
-        (0, 1, grid.dy),
-        (1, 1, grid.dx.max(grid.dy)),
-        (-1, 1, grid.dx.max(grid.dy)),
-    ];
-    let mut visit = |i: usize, j: usize, sign: isize| {
-        let mut best = reach[j * nx + i];
-        for (di, dj, cost) in steps {
-            let (x, y) = (i as isize - sign * di, j as isize - sign * dj);
-            if x >= 0 && y >= 0 && (x as usize) < nx && (y as usize) < ny {
-                // A tiny slack keeps whole numbers of cells whole.
-                let left = reach[y as usize * nx + x as usize] - cost * (1.0 - 1e-9);
-                best = best.max(if left >= 0.0 { left } else { -1.0 });
-            }
-        }
-        reach[j * nx + i] = best;
-    };
-    for j in lines.clone() {
-        for i in columns.clone() {
-            visit(i, j, 1);
-        }
-    }
-    for j in lines.rev() {
-        for i in columns.clone().rev() {
-            visit(i, j, -1);
-        }
+        self.broken = broken;
     }
 }

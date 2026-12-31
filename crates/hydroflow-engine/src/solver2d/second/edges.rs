@@ -1,0 +1,86 @@
+//! Slopes and bed differences of cells that may lie beside a side of the domain.
+
+use hydroflow_model::hydraulic::Boundary;
+
+use super::{
+    super::{
+        reconstruction::minmod,
+        state::{Axis, Grid},
+    },
+    flow::Point,
+    profile::inner,
+};
+use crate::Real;
+
+pub(super) fn seam(grid: &Grid, axis: Axis) -> Real {
+    match grid.sides(axis)[1] {
+        Boundary::Periodic { bed_offset_m } => *bed_offset_m,
+        _ => 0.0,
+    }
+}
+
+pub(super) fn slope(
+    grid: &Grid,
+    points: &[Point],
+    c: usize,
+    axis: Axis,
+    thin: Real,
+) -> Option<Point> {
+    let p = points[c];
+    let (pos, len, stride) = grid.line(c, axis);
+    let a = axis as usize;
+    let mut open = false;
+    let mut side = |high: bool| -> Point {
+        if (high && pos + 1 < len) || (!high && pos > 0) {
+            return points[if high { c + stride } else { c - stride }];
+        }
+        match grid.boundary(axis, high, c) {
+            Boundary::Wall => {
+                let mut mirror = p;
+                mirror[2 + a] = -p[2 + a];
+                mirror
+            }
+            Boundary::Periodic { .. } => {
+                let shift = seam(grid, axis);
+                let mut q = points[if high {
+                    c - pos * stride
+                } else {
+                    c + (len - 1) * stride
+                }];
+                q[1] += if high { shift } else { -shift };
+                q
+            }
+            _ => {
+                open = true;
+                p
+            }
+        }
+    };
+    let (low, high) = (side(false), side(true));
+    // Prescribed values hold at the centre of the cell beside an open side.
+    if open {
+        return None;
+    }
+    inner(&p, &low, &high, thin)
+}
+
+pub(super) fn bed_rise(grid: &Grid, c: usize, axis: Axis) -> Real {
+    let (pos, len, stride) = grid.line(c, axis);
+    let (z, shift) = (grid.bed, seam(grid, axis));
+    let around = matches!(grid.sides(axis)[1], Boundary::Periodic { .. });
+    let low = if pos > 0 {
+        Some(z[c] - z[c - stride])
+    } else {
+        around.then(|| z[c] - z[c + (len - 1) * stride] + shift)
+    };
+    let high = if pos + 1 < len {
+        Some(z[c + stride] - z[c])
+    } else {
+        around.then(|| z[c - pos * stride] - z[c] + shift)
+    };
+    // Beside a side, the only difference counts for both.
+    match (low, high) {
+        (Some(a), Some(b)) => 0.5 * minmod(a, b),
+        (a, b) => 0.5 * a.or(b).unwrap_or(0.0),
+    }
+}
