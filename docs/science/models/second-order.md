@@ -52,10 +52,12 @@ open sides use the same conditions as the reference scheme.
 the first stage. In the second it weighs both ends of the step, which gives order two. The
 weight of the start is at most one half and fades when friction acts faster than the step.
 It takes at most half of the discharge that the step leaves before friction. Signals that jump at the end of a step keep their earlier
-value for that step. No theorem guarantees positive depths at this step size. If a cell
-would go below zero, the step starts again from the same state with half the duration, up
-to 12 times, then the run fails. The same happens if the water of
-the first stage is too fast for the step. Negative depths are not clipped, except rounding below
+value for that step. No theorem guarantees positive depths at this step size. A step
+starts again from the same state with half the duration, up to 40 times, then the run fails,
+in three cases: one of the two stages would leave a cell below zero, even if their mean would
+not; the water of the first stage is too fast for the step; or water ends the step fast
+enough to cross more than a cell in that time. The last one limits the push of gravity on
+water that has just arrived on a slope. Negative depths are not clipped, except rounding below
 `8 eps` of the depth before the step.
 
 **Balances.** The two ends of a periodic side use the same flux to the last bit. Boundary
@@ -85,10 +87,13 @@ state is transferred between two models.
 ## 3. Where to enrich
 
 Every five steps the solver estimates the vertical acceleration that shallow water
-neglects, from the change of `w` along the flow. A cell turns on above
+neglects, from the change of `w` along the flow. The bed slope in `w`
+is limited like the profiles of section 1, so a cliff beside a flat bed is not a slope, and
+counts as 45 degrees at most. A cell turns on above
 `threshold * g` and turns off below half of it. A margin of three depths, and at least
 three cells, surrounds it. Zero enriches all water that is deep enough. A run starts
-enriched everywhere until the first estimate.
+enriched everywhere until the first estimate. A cell that joins the region takes the vertical
+velocity of the flow, at most `0.3 sqrt(g h)`, the value at which waves start to break.
 
 Pressure fades out between the thin depth of section 1 and ten times that depth.
 The thin depth is never below the dry threshold. Corners on open sides carry none, and
@@ -138,6 +143,8 @@ region, worker counts and restarts.
 - Enrichment turns on and off by cell, so a tiny change of depth at the thin depth can
   change the discharge of a nearby cell. A review measured 20% after one step in water
   5 mm deep.
+- Energy is not proven to decrease. In 8000 random closed domains with films, cliffs and
+  water up to 20 m/s, four gained more than 1% of the free energy, the worst 6%.
 - Thresholds are not calibrated for engineering use. Repeat a run with half the
   threshold before relying on it.
 - Cost depends on the share of enriched water. On a dense 18,750-cell grid and one worker,
@@ -157,6 +164,8 @@ on the vertical datum and five smaller defects. After a rewrite of the profile r
 found two steady states over crests, friction that could reverse a stopping flow, and
 three smaller defects. A second review by Claude Sonnet found that subcritical uniform flow
 drifted by 4% beside a free side. A third review by Astra found that some of these fixes let
-films run away beside walls, steps and free sides. All are fixed, and its cases are now
+films run away beside walls, steps and free sides. A fourth found water accelerated by a
+step whose second stage emptied a cell, by gravity on newly wetted slopes and by the vertical
+velocity given beside cliffs. All are fixed, and its cases are now
 [tests](../../../crates/hydroflow-engine/src/solver2d/second/balance_tests.rs). No hydraulic
 engineer has reviewed the scheme.

@@ -10,7 +10,7 @@ use super::{
     super::state::Grid,
     assemble::{Push, Scale, Scratch, corner_depth, corners, touched},
     flow::Row,
-    geometry::{kinematic, place, width},
+    geometry::{place, width},
     mask::{Mask, runs},
     parallel::{Team, split},
     region::{Region, Water, smooth},
@@ -181,7 +181,7 @@ impl Region {
     /// velocity take that of the bed and surface.
     pub fn release(&self, grid: &Grid, rows: &[Row], j: usize, free: &mut [Real]) {
         for i in self.free(j).flatten() {
-            free[i] = rows[j * grid.nx + i][0] * kinematic(grid, &self.slopes, rows, i, j);
+            free[i] = self.lift(grid, rows, i, j);
         }
     }
 

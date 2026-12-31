@@ -8,8 +8,7 @@ use super::{
         state::{Axis, Grid},
     },
     flow::Point,
-    mask::Mask,
-    profile::{Profile, inner},
+    profile::{Profile, inner, limited},
 };
 use crate::Real;
 
@@ -59,36 +58,10 @@ pub(super) fn slope(grid: &Grid, points: &[Point], c: usize, axis: Axis, thin: R
     inner(&p, &low, &high, thin)
 }
 
-/// Cells beside a river or a level, or an empty set when there are none.
-pub(super) fn fed(grid: &Grid) -> Mask {
-    let river = |axis| {
-        grid.sides(axis)
-            .iter()
-            .any(|side| side.parts().iter().any(Boundary::is_river))
-    };
-    if !river(Axis::X) && !river(Axis::Y) {
-        return Mask::default();
-    }
-    Mask::from_fn(grid.nx, grid.ny, |c| {
-        [Axis::X, Axis::Y].into_iter().any(|axis| {
-            let (pos, len, _) = grid.line(c, axis);
-            [(false, 0), (true, len - 1)]
-                .into_iter()
-                .any(|(high, end)| {
-                    pos == end
-                        && matches!(
-                            grid.boundary(axis, high, c),
-                            Boundary::RiverInflow { .. } | Boundary::RiverLevel { .. }
-                        )
-                })
-        })
-    })
-}
-
-/// Half the change of a smooth bed across a cell. The bed is mirrored at a wall. It
-/// goes on past an open side as far as the next cells inside agree: a step there
-/// is not a slope, and would push a film with its whole height.
-pub(super) fn bed_rise(grid: &Grid, c: usize, axis: Axis) -> Real {
+/// Changes of the bed towards a cell and away from it. The bed is mirrored at a
+/// wall. It goes on past an open side as far as the next cells inside agree: a
+/// step there is not a slope, and would push a film with its whole height.
+fn changes(grid: &Grid, c: usize, axis: Axis) -> (Real, Real) {
     let (pos, len, stride) = grid.line(c, axis);
     let (z, shift) = (grid.bed, seam(grid, axis));
     let around = matches!(grid.sides(axis)[1], Boundary::Periodic { .. });
@@ -103,11 +76,27 @@ pub(super) fn bed_rise(grid: &Grid, c: usize, axis: Axis) -> Real {
         around.then(|| z[c - pos * stride] - z[c] + shift)
     };
     let open = |high| !matches!(grid.boundary(axis, high, c), Boundary::Wall);
-    let (a, b) = match (low, high) {
+    match (low, high) {
         (Some(a), Some(b)) => (a, b),
         (None, Some(b)) if open(false) && len > 2 => (b, z[c + 2 * stride] - z[c + stride]),
         (Some(a), None) if open(true) && len > 2 => (z[c - stride] - z[c - 2 * stride], a),
-        _ => return 0.0,
-    };
+        _ => (0.0, 0.0),
+    }
+}
+
+/// Half the change of a smooth bed across a cell.
+pub(super) fn bed_rise(grid: &Grid, c: usize, axis: Axis) -> Real {
+    let (a, b) = changes(grid, c, axis);
     0.5 * minmod(a, b)
+}
+
+/// Slope of the bed seen by the pressure. A cliff beside a flat bed is not a slope,
+/// and ground steeper than 45 degrees counts as 45: one pressure per column has no
+/// meaning along a wall.
+pub(super) fn bed_slope(grid: &Grid, c: usize) -> [Real; 2] {
+    let along = |axis: Axis, size: Real| {
+        let (a, b) = changes(grid, c, axis);
+        Real::clamp(2.0 * limited(a, b) / size, -1.0, 1.0)
+    };
+    [along(Axis::X, grid.dx), along(Axis::Y, grid.dy)]
 }

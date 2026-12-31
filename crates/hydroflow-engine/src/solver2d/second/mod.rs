@@ -6,6 +6,7 @@ mod assemble;
 mod balance_tests;
 mod edges;
 mod face;
+mod fed;
 mod flow;
 mod geometry;
 mod growth;
@@ -39,7 +40,7 @@ use step::{Input, Output};
 pub use region::EnrichedState;
 
 /// Halvings of a step that would drain a cell, before the run fails.
-const RETRIES: u32 = 12;
+const RETRIES: u32 = 40;
 /// Profiles go flat and pressure fades out below these depths, or below these
 /// shares of a cell where cells are small.
 const THIN_DEPTH: Real = 0.01;
