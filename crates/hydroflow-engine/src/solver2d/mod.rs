@@ -25,7 +25,7 @@ use boundary::OpenFaces;
 pub use restart::Restart;
 pub use second::{Enriched, EnrichedState};
 use state::{Axis, Grid, State};
-use step::{advance, cfl_limit, cfl_step};
+use step::{advance, cfl_limit, top_speeds};
 use sweep::Sweep;
 pub use workers::{Workers, integrate_threaded, integrate_threaded_with_workers, solve_threaded};
 
@@ -136,12 +136,12 @@ fn evolve<const REUSE: bool>(
             let traces = open
                 .prepare(study, &state, time, &mut x, &mut y)
                 .map_err(context)?;
-            let limit = cfl_step(&mut grid, &state, study.cfl, traces.speeds).map_err(context)?;
+            let speeds = top_speeds(&mut grid, &state, traces.speeds).map_err(context)?;
             let (limit, dt, end) = open
                 .fit(
                     study,
                     time,
-                    limit,
+                    speeds,
                     |limit| restart::window(time, study.stop, period_s, traces.next_knot, limit),
                     |speeds| cfl_limit(&grid, study.cfl, speeds),
                     Some(&mut |axis, face, flow| match axis {

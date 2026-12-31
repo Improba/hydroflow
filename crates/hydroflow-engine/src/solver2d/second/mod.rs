@@ -15,6 +15,7 @@ mod parallel;
 mod pressure;
 mod profile;
 mod region;
+mod shut;
 mod solve;
 mod step;
 #[cfg(test)]
@@ -90,13 +91,16 @@ struct Solver<'a> {
 impl Solver<'_> {
     /// Fluxes through the open sides, for the points of the flow.
     fn open_sides(&mut self, time: Real) -> Result<Limits, String> {
+        self.flow.shut(&self.grid, std::iter::empty());
         let flow = std::cell::RefCell::new(&mut self.flow);
-        self.open.prepare_faces(
+        let limits = self.open.prepare_faces(
             self.study,
             time,
             |cell, axis, high| flow.borrow().open_face(&self.grid, cell, axis, high),
             |axis, face, value| flow.borrow_mut().store_open(&self.grid, axis, face, value),
-        )
+        )?;
+        self.flow.shut(&self.grid, self.open.shut());
+        Ok(limits)
     }
 
     /// Water of the first stage: now + dt * rates, then friction.
@@ -209,11 +213,10 @@ impl Solver<'_> {
         for (limit, speed) in limits.speeds.iter_mut().zip(speeds) {
             *limit = limit.max(speed);
         }
-        let limit = cfl_limit(&self.grid, self.study.cfl, limits.speeds)?;
         let (limit, mut dt, mut end) = self.open.fit(
             self.study,
             time,
-            limit,
+            limits.speeds,
             |limit| restart::window(time, self.study.stop, period_s, limits.next_knot, limit),
             |speeds| cfl_limit(&self.grid, self.study.cfl, speeds),
             None,

@@ -307,8 +307,9 @@ checks each budget separately and rechecks symmetry after the update.
 ### 6.3. Rivers
 
 These conditions accept every state of the cell beside them. `J = un_i + 2 c_i` as in
-section 6.1. A face that closes is exactly a mirror wall. Water that enters has no
-tangential velocity.
+section 6.1. A face that closes, such as an inlet without discharge, is exactly a mirror
+wall at both orders. Only the pressure of enriched cells still stops short of it, as it
+does beside every open side. Water that enters has no tangential velocity.
 
 **Inflow.** A total discharge `Q` in m³/s enters through faces of width `w`.
 
@@ -322,11 +323,20 @@ q_k       = (Q / w) d_k^(5/3) / n_k / sum(d^(5/3) / n)
 Uniform flow on one slope has this distribution. The highest level of the cells would
 serve as well as `still` in deep water, but a film on a bank would then set the share of
 the whole river. If a cell of the segment has no friction, `n` drops out. The face depth
-is the subcritical root of `2 sqrt(g h) - q/h = J` in section 6.1. Without such a root, or
-beside a dry cell, it is the critical depth. The mass flux is `-q` in all cases. The
+is the subcritical root of `2 sqrt(g h) - q/h = J` in section 6.1 while the river draws
+the water of the cell along, `un_i + q/h_i <= 0`. Otherwise a bore runs into the cell, and
+the depth is the root of
+
+```text
+un_i - (h - h_i) sqrt(g (1/h + 1/h_i) / 2) = -q/h        h >= max(h_i, critical depth)
+```
+
+Where 1 mm of water ran at 12 m/s against an inlet of 0.01 m²/s, the smooth relation gave
+a depth of 3.8 m and the run failed. The bore gives 0.17 m.
+Without a root, or beside a dry cell, the face has the critical depth. The mass flux is
+`-q` in all cases. The
 first-order step uses the mean of `Q` at its start and end, and Heun's stages give the
-same mean, so linear and held signals enter exactly. The step also obeys the Courant limit
-with the velocity of the incoming water, which matters on dry ground.
+same mean, so linear and held signals enter exactly.
 
 **Level.** With `d = eta_b - z_i` and `fall = (max(J, 0) / 3)² / g`, the critical depth on
 the outgoing characteristic:
@@ -352,6 +362,20 @@ set `un_b = k h_b^(2/3)`, at most critical. In steady flow this is Manning's dis
 Using the characteristic instead of the depth of the cell lets waves leave and keeps the
 bound of section 5.6. Supercritical water leaves freely. Dry cells close.
 
+The slope goes on past the outlet and gives energy to the water. A film of 1 cm at rest on
+a slope of 0.1 gained six times its energy above the last cell, at 0.85 m/s. Manning's
+uniform velocity is 1.47 m/s there. This is the condition at work, not an error.
+
+**Slope and steps of the bed.** Beside these conditions the first order replaces the last
+bed difference in section 6.2 by the smaller of the last two if they have the same sign,
+otherwise by zero, as second order does. A step would push a film with its whole height.
+Uniform flow therefore needs at least three cells between the sides.
+
+**Time step.** The maxima of section 5.6 also include, on both axes, the water that rivers
+and changing levels bring at the end of the step, even onto dry ground. If this shortens
+the step, its new end is tried in turn. Beside these sides they include the cell itself
+and, at first order, `sqrt(g s)`, the speed that the slope can give to water at rest.
+
 **Depth stays nonnegative.** Inflow gives no outward flux. The outflow of the other two
 lies on the characteristic `J`, or on a shock with a smaller flux, and is at most critical
 or a copy of the interior. The bound of section 5.6 for a prescribed stage therefore holds.
@@ -359,7 +383,8 @@ or a copy of the interior. The bound of section 5.6 for a prescribed stage there
 The [river tests](../../../crates/hydroflow-engine/tests/rivers.rs) compare a valley that
 floods from dry with Manning's equation, and channels with the gradually varied flow
 equation, for both schemes. They also cover lakes at rest, drainage, a jet across a level,
-restarts and worker counts. External solvers, including CUDA, refuse these conditions and
+films, fast flow against an inlet, signals that start on dry ground, restarts and worker
+counts. External solvers, including CUDA, refuse these conditions and
 segments.
 
 ## 7. Diagnostics

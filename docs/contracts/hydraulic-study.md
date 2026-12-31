@@ -93,6 +93,7 @@ valley, with walls on the rest.
 - `river_inflow` shares the discharge by conveyance under one level across the
   segment. Its volume is the integral of the signal to rounding. The segment may
   start dry. Give each separate channel a segment and a discharge of its own.
+  Without discharge it is a wall.
 - `river_level` acts as a wall where the bed and the water stay below the level.
   Where water stands above a level that lies below the bed, it falls freely. Where
   water leaves too fast to see the level, it leaves freely. The summary gives the
@@ -100,7 +101,8 @@ valley, with walls on the rest.
   is higher.
 - `normal_depth` fits a river that leaves on a steady slope, far from the area
   under study. A slope that is wrong by a factor of two still bends the water
-  surface over the backwater length upstream.
+  surface over the backwater length upstream. The slope goes on past the edge and
+  gives energy to the water, even to a film.
 
 Use `level` and `discharge` when the calculation must stop outside their regime.
 A stage-discharge curve is not available.

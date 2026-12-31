@@ -8,7 +8,7 @@ use super::{
         reconstruction::BedStep,
         state::Axis,
     },
-    Forcing, Input, OpenFace, OpenFaces,
+    Forcing, Input, OpenFace,
     trace::{Trace, subcritical_depth, wave},
 };
 use crate::Real;
@@ -77,12 +77,17 @@ fn inflow(g: Real, inside: Inside, q: Real) -> Result<Closure, String> {
     if q <= 0.0 {
         return Ok(Closure::Closed);
     }
-    let critical = critical_depth(g, q);
-    let j = inside.outgoing();
-    let mut h = critical;
     // Without a subcritical root the inlet is a control section.
-    if inside.wet && j > (g * critical).sqrt() {
-        h = subcritical_depth(g, j, q, inside.h).unwrap_or(critical);
+    let critical = critical_depth(g, q);
+    let mut h = critical;
+    if inside.wet {
+        let entering = q / inside.h;
+        let closing = inside.un + entering;
+        if closing > 8.0 * Real::EPSILON * (inside.un.abs() + entering + inside.c) {
+            h = bore_depth(g, inside, q, critical);
+        } else if inside.outgoing() > (g * critical).sqrt() {
+            h = subcritical_depth(g, inside.outgoing(), q, inside.h).unwrap_or(critical);
+        }
     }
     Ok(Closure::Open(Trace {
         h,
@@ -91,6 +96,36 @@ fn inflow(g: Real, inside: Inside, q: Real) -> Result<Closure, String> {
         c: wave(g, h)?,
         f: -q,
     }))
+}
+
+/// Outward velocity behind a bore that runs into the cell and raises it to `h`.
+fn behind_bore(g: Real, inside: Inside, h: Real) -> Real {
+    inside.un - (h - inside.h) * (0.5 * g * (1.0 / h + 1.0 / inside.h)).sqrt()
+}
+
+/// Depth, at least critical, at which a discharge enters against the water of the
+/// cell. The smooth relation would pile up water far above this under a fast flow.
+fn bore_depth(g: Real, inside: Inside, q: Real, critical: Real) -> Real {
+    let excess = |h: Real| behind_bore(g, inside, h) + q / h;
+    let mut low = critical.max(inside.h);
+    let most = excess(low);
+    if most <= 0.0 {
+        return low;
+    }
+    // The excess falls with depth, and at least at this rate.
+    let mut high = inside.h.max(low) + (inside.un + q / low) / (0.5 * g / inside.h).sqrt();
+    for _ in 0..200 {
+        let middle = 0.5 * (low + high);
+        if middle <= low || middle >= high {
+            break;
+        }
+        if excess(middle) > 0.0 {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+    high
 }
 
 pub(super) fn critical_depth(g: Real, q: Real) -> Real {
@@ -125,7 +160,7 @@ fn level(g: Real, inside: Inside, outside: Real) -> Result<Closure, String> {
     let speed = if hb <= h {
         j - 2.0 * cb
     } else if wet {
-        un - (hb - h) * (0.5 * g * (1.0 / hb + 1.0 / h)).sqrt()
+        behind_bore(g, inside, hb)
     } else {
         -cb
     };
@@ -304,12 +339,7 @@ impl OpenFace {
         input: Input,
         data: Forcing,
     ) -> Result<(Flux, [Real; 2], bool), String> {
-        let Input {
-            cell,
-            push,
-            wall_push,
-            level_push,
-        } = input;
+        let Input { cell, push } = input;
         let (g, dry) = (study.gravity, study.dry_depth);
         let (axis, high) = (self.side.axis(), self.side.high());
         let sign = if high { 1.0 } else { -1.0 };
@@ -335,28 +365,31 @@ impl OpenFace {
                     dry_depth: dry,
                     bed: BedStep::default(),
                 };
-                let mut flow = face.wall_flux(cell, axis, high)?;
-                flow.normal_left += g * cell.h * wall_push;
-                flow.normal_right += g * cell.h * wall_push;
+                self.shut = true;
                 self.outward_flux = 0.0;
-                return Ok((flow, axis_speeds(axis, inside.leave())?, false));
+                // The waves of the cell itself count elsewhere.
+                return Ok((face.wall_flux(cell, axis, high)?, [0.0; 2], false));
             }
             Closure::Open(trace) => (trace, false),
             Closure::Loose(trace) => (trace, true),
         };
-        let push = match data {
-            Forcing::RiverLevel { .. } => level_push,
-            _ => push,
-        };
+        self.shut = false;
         let flow = trace.flux(sign, g, cell.h, push)?;
         self.outward_flux = trace.f;
-        Ok((flow, axis_speeds(axis, trace)?, loose))
+        // Water at rest on a slope would fall for as long as its own waves allow.
+        let fall = if inside.wet { g * push.abs() } else { 0.0 };
+        Ok((flow, axis_speeds(axis, inside, trace, fall.sqrt())?, loose))
     }
 }
 
-fn axis_speeds(axis: Axis, trace: Trace) -> Result<[Real; 2], String> {
-    let normal = trace.un.abs() + trace.c;
-    let tangent = trace.ut.abs() + trace.c;
+/// Speeds of a face and of the cell beside it, which may have no other face to
+/// count them. `fall` is what the slope there can give to water at rest.
+fn axis_speeds(axis: Axis, inside: Inside, trace: Trace, fall: Real) -> Result<[Real; 2], String> {
+    let most = |a: Real, b: Real| (a.abs() + trace.c).max(b.abs() + inside.c);
+    let (normal, tangent) = (
+        most(trace.un, inside.un).max(fall),
+        most(trace.ut, inside.ut),
+    );
     if !(normal + tangent).is_finite() {
         return Err(format!("unrepresentable CFL speed for {trace:?}"));
     }
@@ -364,64 +397,6 @@ fn axis_speeds(axis: Axis, trace: Trace) -> Result<[Real; 2], String> {
         Axis::X => [normal, tangent],
         Axis::Y => [tangent, normal],
     })
-}
-
-impl OpenFaces {
-    /// Shorten a step until the water that rivers bring during it obeys the
-    /// Courant limit, even onto dry ground. A step takes the mean of the
-    /// discharges at its start and end, so linear series and holds enter exactly.
-    /// With `store`, the river faces are set to that mean. Heun steps reach it
-    /// from their two stages.
-    pub fn fit(
-        &mut self,
-        study: &HydraulicStudy,
-        time: Real,
-        mut limit: Option<Real>,
-        window: impl Fn(Option<Real>) -> (Real, Real),
-        courant: impl Fn([Real; 2]) -> Result<Option<Real>, String>,
-        mut store: Option<&mut dyn FnMut(Axis, usize, Flux)>,
-    ) -> Result<(Option<Real>, Real, Real), String> {
-        let (mut dt, mut end) = window(limit);
-        for round in 0.. {
-            let mut speeds = [0.0 as Real; 2];
-            for river in &self.rivers {
-                let Boundary::RiverInflow { discharge_m3_s } =
-                    self.parts[river.part].condition(study)
-                else {
-                    unreachable!("only river inlets share a discharge");
-                };
-                // A discharge that jumps at the end still has its value before it.
-                let last = discharge_m3_s.value_at(end.next_down());
-                let total = if store.is_some() {
-                    0.5 * discharge_m3_s.value_at(time) + 0.5 * last
-                } else {
-                    last
-                };
-                river.assign(study.gravity, total, &mut self.faces, &mut self.units);
-                for &slot in &river.slots {
-                    let face = &mut self.faces[slot];
-                    let kept = face.outward_flux;
-                    let data = Forcing::RiverInflow { total };
-                    let (flow, fast, _) = face.close(study, face.seen, data)?;
-                    speeds = [speeds[0].max(fast[0]), speeds[1].max(fast[1])];
-                    match &mut store {
-                        Some(store) => store(face.side.axis(), face.index, flow),
-                        None => face.outward_flux = kept,
-                    }
-                }
-            }
-            let Some(bound) = courant(speeds)? else { break };
-            limit = Some(limit.map_or(bound, |limit| limit.min(bound)));
-            if bound >= dt {
-                break;
-            }
-            if round > 8 {
-                limit = Some(bound.min(0.5 * dt));
-            }
-            (dt, end) = window(limit);
-        }
-        Ok((limit, dt, end))
-    }
 }
 
 /// Unsupported cases of solvers other than the CPU ones.

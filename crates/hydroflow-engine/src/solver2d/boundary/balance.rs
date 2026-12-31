@@ -144,8 +144,10 @@ mod tests {
                 free: true,
                 part: 0,
                 rough: 0.0,
+                rise: super::super::Rise::Step,
                 unit: 0.0,
                 seen: Input::DRY,
+                shut: false,
             };
             assert_eq!(face.volume(flux), -flux);
         }
