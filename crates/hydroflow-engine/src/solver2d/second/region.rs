@@ -170,7 +170,6 @@ impl Region {
             pressure: Pressure::new(grid),
         };
         region.measure(grid, water);
-        let rows = &mut water.rows;
         if let Some(saved) = saved {
             let having = |bit: u8| Mask::from_fn(nx, ny, |c| saved.cells[c] & bit != 0);
             (region.on, region.near, region.broken) = (having(ON), having(NEAR), having(BROKEN));
@@ -179,12 +178,16 @@ impl Region {
             (region.clock, region.phase) = (saved.clock, saved.phase);
             region.corners = Mask::from_fn(nx + 1, ny + 1, |k| saved.corners[k] != 0);
             region.surround();
-            for (row, &w) in rows.iter_mut().zip(&saved.vertical) {
+            if saved.phase == 0 && saved.clock == 0.0 {
+                // No step has solved for a pressure yet.
+                region.find(grid, water);
+            }
+            for (row, &w) in water.rows.iter_mut().zip(&saved.vertical) {
                 row[3] = w;
             }
         } else {
             region.reference = (0..nx * ny)
-                .map(|c| kinematic(grid, &region.slopes, rows, c % nx, c / nx))
+                .map(|c| kinematic(grid, &region.slopes, &water.rows, c % nx, c / nx))
                 .collect();
             region.on.fill(|_| |_| u64::MAX);
             region.number(grid, water);
@@ -301,6 +304,11 @@ impl Region {
 
     /// Find the corners that carry pressure and the cells around them.
     pub fn number(&mut self, grid: &Grid, water: &mut Water) {
+        self.find(grid, water);
+        self.follow(grid, water);
+    }
+
+    fn find(&mut self, grid: &Grid, water: &Water) {
         let ny = grid.ny;
         // Each corner needs all its cells enriched, unbroken and deep enough.
         // Those missing beyond a side do not count.
@@ -327,7 +335,6 @@ impl Region {
         });
         self.surround();
         self.fresh = good;
-        self.follow(grid, water);
     }
 
     /// Find the cells around the corners that carry pressure.

@@ -120,7 +120,7 @@ impl Solver<'_> {
 
     /// Water of the whole step: now + dt * mean rates of both stages. Friction acts
     /// at once unless a pressure comes before it.
-    fn second_stage(&mut self, dt: Real) -> Result<bool, String> {
+    fn second_stage(&mut self, dt: Real) -> Result<Option<[Real; 2]>, String> {
         let input = Input {
             grid: &self.grid,
             near: self.region.as_ref().map(|r| &r.near),
@@ -161,8 +161,13 @@ impl Solver<'_> {
         }
         self.flow.follow(&self.next.wet);
         // Signals that jump at the end of the step still have their value before it.
-        self.open_sides(end.next_down())?;
-        if !self.second_stage(dt)? {
+        let sides = self.open_sides(end.next_down())?.speeds;
+        let Some(speeds) = self.second_stage(dt)? else {
+            return Ok(false);
+        };
+        // The first stage may have accelerated the water past what the step allows.
+        let speeds = std::array::from_fn(|a| speeds[a].max(sides[a]));
+        if cfl_limit(&self.grid, 1.0, speeds)?.is_some_and(|most| dt > most) {
             return Ok(false);
         }
         if let Some(region) = &mut self.region {
@@ -227,7 +232,7 @@ impl Solver<'_> {
                 step::publish(&self.grid, &self.now, fields, shown, flow, team);
                 return Ok(end);
             }
-            // The step drained a cell. Start again from the same state.
+            // The step drained a cell or was too long. Start again from the same state.
             self.open.balance = noted;
             if let (Some(region), Some(near)) = (&mut self.region, &near) {
                 region.near.clone_from(near);

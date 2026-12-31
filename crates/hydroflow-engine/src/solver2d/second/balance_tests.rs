@@ -251,11 +251,86 @@ fn a_restart_counts_the_enriched_cells_at_once() {
     let mut s = study(5, 3, 1.0, Some(0.0), Stop::Steps(4));
     s.h.fill(1.0);
     let states = run(&s, None, 1);
-    let mut seen = vec![];
-    integrate_threaded_with_workers(&s, Some(&states[2]), None, 1, |_, _, _, _, rich, _| {
-        seen.push(rich.cells());
-        Ok(true)
-    })
-    .unwrap();
-    assert_eq!(seen, [Some(15); 3]);
+    for from in 0..4 {
+        let saved = Some(&states[from]);
+        integrate_threaded_with_workers(&s, saved, None, 1, |_, _, _, _, rich, _| {
+            assert_eq!(rich.cells(), Some(15));
+            Ok(true)
+        })
+        .unwrap();
+    }
+}
+
+/// Highest speed over a run, for a strip in each of the four directions.
+fn fastest(bed: &[Real], h: &[Real], u: Real, east: Boundary, stop: Stop) -> Real {
+    let n = bed.len();
+    let mut top = 0.0;
+    for turn in 0..4 {
+        let (nx, ny) = if turn < 2 { (n, 1) } else { (1, n) };
+        let mut s = study(nx, ny, 1.0, None, stop.clone());
+        (s.bed, s.h) = (bed.to_vec(), h.to_vec());
+        let q = h.iter().map(|h| h * if turn % 2 == 0 { u } else { -u });
+        let q = q.collect();
+        if turn < 2 {
+            s.qx = q;
+        } else {
+            s.qy = q;
+        }
+        if turn % 2 == 1 {
+            s.bed.reverse();
+            s.h.reverse();
+            s.qx.reverse();
+            s.qy.reverse();
+        }
+        let wall = Boundary::Wall;
+        let [mut w, mut e, mut south, mut north] = std::array::from_fn(|_| wall.clone());
+        *[&mut e, &mut w, &mut north, &mut south][turn] = east.clone();
+        s.boundaries = Some(Boundaries {
+            west: w,
+            east: e,
+            south,
+            north,
+        });
+        for state in run(&s, None, 1) {
+            for c in 0..n {
+                if state.h[c] > s.dry_depth {
+                    top = Real::max(top, state.qx[c].hypot(state.qy[c]) / state.h[c]);
+                }
+            }
+        }
+    }
+    top
+}
+
+/// Water falls by at most the drop of the bed, which bounds its speed.
+#[test]
+fn steps_do_not_launch_films() {
+    let (wall, free) = (Boundary::Wall, Boundary::Outflow);
+    let (few, many) = (Stop::Steps(100), Stop::Time(20.0));
+    let film = [5.5e-6, 0.0];
+    assert!(fastest(&[0.0, 1.0], &film, 0.5, wall.clone(), few.clone()) <= 0.5);
+    let mut bed = vec![0.2; 24];
+    let mut h = vec![0.001; 24];
+    (bed[23], h[23]) = (0.0, 0.1);
+    assert!(fastest(&bed, &h, 0.1, free.clone(), many) < 3.0);
+    for high in [0.05, 1.0, 5.0] {
+        for ratio in [0.1, 0.49, 0.5, 0.51, 1.0, 3.0] {
+            let h = [0.005, 0.005 * ratio, 0.005 * ratio];
+            for side in [&wall, &free] {
+                for bed in [
+                    [0.0, high, high],
+                    [high, high, 0.0],
+                    [0.0, high, 2.0 * high],
+                ] {
+                    // A free side at the top of a slope stands for an endless slope.
+                    if bed[2] > bed[1] && *side == free {
+                        continue;
+                    }
+                    let top = fastest(&bed, &h, 0.0, side.clone(), few.clone());
+                    let most = 1.5 * (2.0 * G * (2.0 * high + 0.02)).sqrt();
+                    assert!(top < most, "{top} over {most} for {bed:?} {ratio} {side:?}");
+                }
+            }
+        }
+    }
 }
