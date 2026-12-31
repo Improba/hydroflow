@@ -77,21 +77,23 @@ pub(super) fn cfl_limit(
     Ok(Some(dt))
 }
 
-/// Step of the first order: signals cross at most half a cell in each direction, or
-/// waves at banks and rivers grow without end (model §5.6).
-pub(super) fn half_cell_limit(
+/// Step of the first order. No speed is slower than the fastest waves, which must cross
+/// at most half a cell in each direction, or they grow above sloping beds (model §5.6).
+/// Square cells always obey.
+pub(super) fn first_order_limit(
     grid: &Grid,
     cfl: Real,
     [ax, ay]: [Real; 2],
 ) -> Result<Option<Real>, String> {
-    if ax == 0.0 && ay == 0.0 {
-        return Ok(None);
-    }
-    let dt = cfl / (2.0 * (ax / grid.dx).max(ay / grid.dy));
-    if !dt.is_finite() || dt <= 0.0 {
-        return Err(format!("invalid CFL step {dt} (ax={ax}, ay={ay})"));
-    }
-    Ok(Some(dt))
+    let limit = cfl_limit(grid, cfl, [ax, ay])?;
+    let waves = 2.0 * (ax.min(ay) / grid.dx.min(grid.dy));
+    Ok(limit.map(|dt| {
+        if waves > ax / grid.dx + ay / grid.dy {
+            cfl / waves
+        } else {
+            dt
+        }
+    }))
 }
 
 pub(super) fn step_ratios(grid: &Grid, dt: Real) -> Result<[Real; 2], String> {

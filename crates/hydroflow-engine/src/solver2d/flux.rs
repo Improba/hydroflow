@@ -136,8 +136,8 @@ pub(super) fn flux<const HLLC: bool>(
     })
 }
 
-/// Pressures beyond rest of water that runs into a step too high for its head, as at
-/// a wall (§5.4). Without them nothing damps a pool between its banks.
+/// Pressures beyond rest of water that meets or leaves a step too high for its head, as
+/// at a wall (§5.4). Without them nothing damps a pool between its banks.
 #[inline(always)]
 fn impacts(
     face: Face,
@@ -148,15 +148,20 @@ fn impacts(
 ) -> Result<[Real; 2], &'static str> {
     let g = face.gravity;
     let impact = |cell: Cell, toward: Real, rise: Real, over: Real| {
-        if rise <= 0.0 || cell.h >= rise {
+        if rise <= 0.0 || cell.h >= rise || cell.h == 0.0 {
             return Ok(0.0);
         }
         let trace = Trace::new(cell, cell.h, normal, face)?;
         let u = toward * trace.u;
-        if u <= 0.0 || cell.h + 0.5 * u * u / g >= rise {
+        if cell.h + 0.5 * u * u / g >= rise {
             return Ok(0.0);
         }
-        Ok((cell.h - over) * u * (2.0 * u + trace.c))
+        if u >= 0.0 {
+            return Ok((cell.h - over) * u * (2.0 * u + trace.c));
+        }
+        // Exact depth at a wall that water leaves: h (1 + u / 2c)², or none.
+        let left = (1.0 + 0.5 * u / trace.c).max(0.0).powi(4);
+        Ok(0.5 * g * (cell.h - over) * cell.h * (left - 1.0))
     };
     Ok([
         impact(left, 1.0, face.bed.dz, over[0])?,

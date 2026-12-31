@@ -9,7 +9,7 @@ use super::{
     reconstruction::{BedStep, BedSteps},
     restart,
     state::{Axis, Cell, Grid},
-    step::{half_cell_limit, step_ratios},
+    step::{first_order_limit, step_ratios},
 };
 
 type Row = [f64; 4];
@@ -277,7 +277,7 @@ impl<'a> Perimeter<'a> {
         let proposed_balance = self.balance();
         self.open.balance = accepted_balance;
         let limits = limits?;
-        let limit = half_cell_limit(
+        let limit = first_order_limit(
             &self.grid,
             self.study.cfl,
             [ax.max(limits.speeds[0]), ay.max(limits.speeds[1])],

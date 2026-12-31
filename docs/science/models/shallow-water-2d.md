@@ -133,13 +133,15 @@ Here `U = (h, h u)` is the reconstructed conserved state in the normal direction
 Each face contributes one momentum flux to each neighbor, including the slope source.
 
 ```text
-cG = m - hG                                         height of the face above the surface of G
+eG = m - hG                                         height of the face above the surface of G
 bG = max(db, dz - pG)
 wG = min(1, 2 hD / hG)
-DbG = max(0, cG - wG (cG - max(0, min(bG, cG))))    if hD > h_sec and cG > 0,   max(0, cG)   otherwise
-DbD: the same for D, with cD = m - dz - hD, bD = max(-db, pD - dz) and wD = min(1, 2 hG / hD)
+DbG = max(0, eG - wG (eG - max(0, min(bG, eG))))    if hD > h_sec and eG > 0,   max(0, eG)   otherwise
+DbD: the same for D, with eD = m - dz - hD, bD = max(-db, pD - dz) and wD = min(1, 2 hG / hD)
 
-PG = (hG - hG*) uG (2 uG + sqrt(g hG))              if uG > 0 and hG + uG²/(2g) < dz,    0 otherwise
+PG = (hG - hG*) uG (2 uG + cG)                                     if uG >= 0
+PG = (hG - hG*) g/2 hG (max(0, 1 + uG/(2 cG))⁴ - 1)                 if uG < 0
+     with cG = sqrt(g hG), both if hG + uG²/(2g) < dz,    PG = 0 otherwise
 PD: the same for D, with -uD for uG and -dz for dz
 
 Flux seen from G: FG = F* + (0, g/2 (hG + hG*) (m - DbG) + PG, 0)
@@ -149,7 +151,7 @@ U_i(n+1) = U_i(n) - dt/dx [FG(east face) - FD(west face)] - dt/dy [same form in 
 ```
 
 These are the corrections from `xia2017srm`, equations 32–34, with three changes. In the paper `bG = db`,
-`bD = -db`, `w = 1` and `P = 0`. The changes act only where the face stands above the water of the cell, `c > 0`.
+`bD = -db`, `w = 1` and `P = 0`. The changes act only where the face stands above the water of the cell, `e > 0`.
 
 - **A cell feels the smaller of its own slope and the mean of the two.** With the mean alone, water at
   the bottom of a hollow feels half the slope of a bank that holds a film, although its own cell is
@@ -159,12 +161,11 @@ These are the corrections from `xia2017srm`, equations 32–34, with three chang
 - **A film pushes deep water less.** `w` keeps the whole slope for a sheet at least half as deep
   above as below, and fades to the pressure of water at rest. Without it, 0.1 mm of water above a
   pool of 1 cm raised the energy 15 times. One half is a choice, made before the corpus ran.
-- **Water that runs into a step too high for its head meets a wall.** Beside a dry center, `P`
-  completes the pressure that the flux of section 5.3 gives between a cell and its mirror image,
-  for water that comes only. A film can still cross the face both ways. With the pressure at rest
+- **A step too high for the head of the water acts as a wall.** Beside a dry center, `P` completes
+  the pressure on a wall. Water that comes gets the flux of section 5.3 between a cell and its
+  mirror image. Water that leaves gets the exact pressure of the rarefaction at a wall, which
+  never falls below zero. A film can still cross the face both ways. With the pressure at rest
   alone, a bank sends waves back without loss, and the explicit step then amplifies them.
-  Pulling at water that leaves, as a full mirror does, adds nothing once steps obey section 5.6,
-  and doubled the delay of the Malpasset front.
   A pool between two dry banks sloshed at 0.27 m/s for ever, and waves of 3 cm below a bank drew
   4,800 m³ from a river. If the head reaches the other center, `P` is zero.
 
@@ -204,16 +205,15 @@ beds. They do not validate local roughness values for a real site.
 E = all cell centers and boundary traces at the start of the step
 ax = max over E of abs(u) + sqrt(g h)
 ay = max over E of abs(v) + sqrt(g h)
-dt = C / (2 max(ax/dx, ay/dy))          0 < C < 1, reference 0.9
+dt = C / max(ax/dx + ay/dy, 2 min(ax, ay)/min(dx, dy))          0 < C < 1, reference 0.9
 ```
 
-Signals thus cross less than half a cell per step in each direction. The proof below only needs
-`C / (ax/dx + ay/dy)`, which is never shorter and was the rule until 31 December 2026. That rule
-lets signals cross up to `C` cells where one direction dominates. Below banks beside a river, waves
-then grew on cells of 10 m by 40 m, with or without the wall pressure of section 5.4, and drew
-in up to 52 times the water present. Other solvers with wetting and drying have the same bound
-of one half (`shaw2021lisflood`). Both rules agree on square cells if both directions
-have the same speeds.
+The second bound is new since 31 December 2026. No speed `ax` or `ay` is less than the fastest
+celerity `sqrt(g h)`, so waves cross less than half a cell per step in each direction. Square
+cells always obey it. On long cells or single rows, the first bound alone lets waves cross up to
+`C` cells. Above an even slope with a wall or a bank at its top they then grow without end. On
+flat or rough beds they do not. Other solvers with wetting and drying have a bound of one half
+on whole signals (`shaw2021lisflood`).
 
 Express all velocities in grid coordinates. A prescribed tangential velocity at an x-normal face can determine `ay`. Recompute traces and both maxima each step. Evaluate time-dependent data at the start of the Euler step. Limit the step to the next data discontinuity or requested time. If both maxima vanish, fluxes vanish and the next requested time determines the step.
 
@@ -240,7 +240,7 @@ max(f, 0) <= h_i (a + w)/2.
 - Walls and inlets give zero outflow. For a free outflow that copies the interior, `f = h_i w` satisfies the bound since `w <= a`.
 - At prescribed stage, both states must be active and subcritical. Write `p = w/c_i` and `x = c_b/c_i`. Then `f/(h_i c_i) = x²(p+2-2x) <= (p+2)³/27`, with the maximum over `x >= 0` at `x = (p+2)/3`. For `-1 < p <= 0` this bound is at most `8/27 < 1/2`. For `0 <= p < 1` its derivative is at most 1, giving an upper bound `1/2 + p`. In both ranges, `a >= c_i (1 + abs(p))` yields the required estimate. An arbitrary stage imposed on a supercritical cell lies outside this proof.
 
-Divide the total outward flux by the corresponding cell lengths. The bound is `h_i (ax/dx + ay/dy)`, at most `2 h_i max(ax/dx, ay/dy)`, because `w` cancels between opposing faces. This gives `h_i(n+1) >= (1-C) h_i(n)` even at corners. A strictly dry cell cannot send water out. For `0 < h_i <= h_sec`, velocity is zero but differences in depth may drive outward HLL mass flux. At `C = 1` the bound is sharp for a motionless cell with four dry neighbors on a flat bed.
+Divide the total outward flux by the corresponding cell lengths. The bound is `h_i (ax/dx + ay/dy)` because `w` cancels between opposing faces. This gives `h_i(n+1) >= (1-C) h_i(n)` even at corners. A strictly dry cell cannot send water out. For `0 < h_i <= h_sec`, velocity is zero but differences in depth may drive outward HLL mass flux. At `C = 1` the bound is sharp for a motionless cell with four dry neighbors on a flat bed.
 
 **Step checks.** Before accepting a step, verify the outward budget using the applied fluxes. The sum `dt Σ max(f,0)/length`, using `dx` or `dy` according to the normal, must fit in `h_i`. Check the updated state as well. Positive outflow from a strictly dry cell, budget overrun, negative depth or nonfinite state all fail the step and terminate the calculation with cell, flux and time diagnostics. Keep the failed value visible instead of clipping it. At `C = 1`, binary64 updates can lie a few units of roundoff below zero relative to the initial depth (see [numerical trials](../../../validation/reports/gates/r0/schema-2d/relecture-fiches/resultats-2.txt)). The reference `C = 0.9` gives a 10% margin in exact arithmetic.
 

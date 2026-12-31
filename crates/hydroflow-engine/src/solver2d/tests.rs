@@ -251,8 +251,8 @@ fn cutoff_uses_the_study_value_before_initial_observation_and_in_cfl() {
                 }
                 if i == 1 {
                     let c = (study.gravity * h).sqrt();
-                    let speed = if h > s { 4.0 + c } else { c };
-                    assert_eq!(t, study.cfl / (2.0 * speed));
+                    let speeds = if h > s { (2.0 + c) + (4.0 + c) } else { c + c };
+                    assert_eq!(t, study.cfl / speeds);
                 }
                 Ok(())
             })
@@ -290,7 +290,7 @@ fn emergent_steps_stop_water_as_walls_do_in_either_direction() {
     let water = unit_depth(3.0, -4.0);
     let dry = Cell { h: 0.0, ..water };
     // Only the lower step is within reach of the head.
-    for (dz, hit_l, hit_r) in [(1.0, 2.0, 2.0), (1e30, 26.0, 42.0)] {
+    for (dz, hit_l, hit_r, left) in [(1.0, 2.0, 2.0, 2.0), (1e30, 26.0, 42.0, 0.007_812_5)] {
         let up = Face {
             bed: plain(dz, 0.0),
             ..FLAT
@@ -309,9 +309,9 @@ fn emergent_steps_stop_water_as_walls_do_in_either_direction() {
             (r.mass, r.tangent, r.normal_left, r.normal_right),
             (0.0, 0.0, 0.0, hit_r)
         );
-        // Water that leaves the step feels its pressure at rest.
+        // Water that leaves a wall at 3/2 of its celerity keeps 1/4^4 of its pressure.
         let away = flux::<true>(up, unit_depth(-3.0, 4.0), dry, Axis::X).unwrap();
-        assert_eq!((away.mass, away.normal_left), (0.0, 2.0));
+        assert_eq!((away.mass, away.normal_left), (0.0, left));
     }
 }
 

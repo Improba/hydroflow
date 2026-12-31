@@ -121,8 +121,8 @@ fn a_level_too_low_to_obey_is_reported_once_it_is() {
         assert_eq!(after.balance.first_loose_level_s, Some(first));
     });
     // Here the cell drains before the level gets there, but longer steps that the
-    // Courant limit refused would have reached it. At 0.35 m some steps just do.
-    let high = pool(1.0, &[(0.0, 0.5), (0.5, 0.37), (0.8, 1.0)]);
+    // Courant limit refused would have reached it.
+    let high = pool(1.0, &[(0.0, 0.5), (0.5, 0.35), (0.8, 1.0)]);
     everywhere(&high, |_, states| {
         assert_eq!(states.last().unwrap().balance.first_loose_level_s, None);
     });

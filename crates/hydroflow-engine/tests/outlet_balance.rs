@@ -185,7 +185,8 @@ fn close(actual: f64, expected: f64) {
 #[test]
 fn signed_volume_and_each_cell_obey_the_open_lengths() {
     // At h=1 the velocities equal the specific discharges. Wave celerity is 2.
-    let dt = 0.5 / (2.0 * ((QX.abs() + 2.0) / DX).max((QY.abs() + 2.0) / DY));
+    // The slower speed crosses half of the shorter side of a cell.
+    let dt = 0.5 / (2.0 * (QY.abs() + 2.0) / DX);
     let inflow = dt * (QX * DY - QY * 3.0 * DX);
     let outflow = dt * (QX * 2.0 * DY - QY * DX);
     let mut baseline = None;

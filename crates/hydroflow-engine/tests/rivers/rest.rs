@@ -262,7 +262,8 @@ fn a_damp_slope_draws_no_water_from_a_river() {
 }
 
 /// Rivers that rise for a few minutes once set off waves that steep banks and long
-/// steps kept alive. They drew in 4,800 and 30,000 m3.
+/// steps kept alive. They drew in 4,800 and 30,000 m3. A bank of 20 cm that only stopped
+/// the water that comes drew in 12,900 m3.
 #[test]
 fn waves_below_a_steep_bank_die_out() {
     let high = [5.2, 4.2, 3.2, 2.2, 1.2, 0.2, 0.0];
@@ -270,6 +271,14 @@ fn waves_below_a_steep_bank_die_out() {
         (&high[..], 10.0, 0.0, 0.75, 0.8, 300.0),
         (&high[..], 10.0, 1e-4, 0.75, 0.8, 300.0),
         (&[1.0, 0.05, 0.0][..], 40.0, 1e-4, 0.5, 0.525, 150.0),
+        (
+            &[0.7, 0.2, 0.1, 0.02, 0.0][..],
+            10.0,
+            1e-3,
+            0.5,
+            0.505,
+            150.0,
+        ),
     ] {
         let mut s = dry((bed.len(), 1), [10.0, width], |i, _| bed[i], 2e4);
         s.h = bed.iter().map(|z| (level - z).max(film)).collect();
@@ -283,8 +292,8 @@ fn waves_below_a_steep_bank_die_out() {
         sides(&mut s, Boundary::Wall, Boundary::RiverLevel { stage_m });
         s.manning = Some(Manning {
             default: Roughness {
-                n: 0.025,
-                source: "Gravel".into(),
+                n: 0.01,
+                source: "Smooth channel".into(),
             },
             zones: vec![],
             zone_ids: vec![],
