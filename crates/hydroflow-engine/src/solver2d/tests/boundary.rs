@@ -101,7 +101,7 @@ fn incoming_level_controls_both_cfl_directions_and_tangential_transport() {
         },
         ..Default::default()
     });
-    let dt = study.cfl / (4.0 + 7.0);
+    let dt = study.cfl / (2.0 * 7.0);
     let b = solve_with_balance(&study, |step, t, h, _, qy| {
         if step == 1 {
             assert_eq!(t, dt);
@@ -128,7 +128,7 @@ fn outward_stage_ignores_the_exterior_tangent() {
     });
     solve(&study, |step, t, _, qx, _| {
         if step == 1 {
-            assert_eq!(t, study.cfl / 5.0);
+            assert_eq!(t, study.cfl / (2.0 * 3.0));
             assert_eq!(qx, [0.0]);
         }
         Ok(())

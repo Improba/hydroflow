@@ -251,8 +251,8 @@ fn cutoff_uses_the_study_value_before_initial_observation_and_in_cfl() {
                 }
                 if i == 1 {
                     let c = (study.gravity * h).sqrt();
-                    let speeds = if h > s { (2.0 + c) + (4.0 + c) } else { c + c };
-                    assert_eq!(t, study.cfl / speeds);
+                    let speed = if h > s { 4.0 + c } else { c };
+                    assert_eq!(t, study.cfl / (2.0 * speed));
                 }
                 Ok(())
             })
@@ -309,9 +309,10 @@ fn emergent_steps_stop_water_as_walls_do_in_either_direction() {
             (r.mass, r.tangent, r.normal_left, r.normal_right),
             (0.0, 0.0, 0.0, hit_r)
         );
-        // Water that leaves the step feels its pressure at rest.
+        // Water that leaves a wall pulls at it: 2 - h |u| c.
+        let pull = if dz > 1.0 { -4.0 } else { 2.0 };
         let away = flux::<true>(up, unit_depth(-3.0, 4.0), dry, Axis::X).unwrap();
-        assert_eq!((away.mass, away.normal_left), (0.0, 2.0));
+        assert_eq!((away.mass, away.normal_left), (0.0, pull));
     }
 }
 

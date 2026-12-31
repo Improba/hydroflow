@@ -90,6 +90,7 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
             gravity,
             cfl,
             dry_depth,
+            ref scheme,
             ..
         } => {
             assumptions.push(format!("Use initial interior CFL speeds at half, unchanged and double magnitude, \
@@ -127,8 +128,15 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
                 max_y = max_y.max(v + c);
             }
             let grid = &study.domain.grid;
-            let inverse_dt =
-                (max_x / grid.cell_width_m.get() + max_y / grid.cell_height_m.get()) / cfl;
+            let (x, y) = (
+                max_x / grid.cell_width_m.get(),
+                max_y / grid.cell_height_m.get(),
+            );
+            // The first order crosses at most half a cell in each direction.
+            let inverse_dt = match scheme {
+                Some(Scheme::SecondOrder { .. }) => x + y,
+                _ => 2.0 * x.max(y),
+            } / cfl;
             hydraulic_work(study, inverse_dt, frames, chunks, bytes_per_frame)
         }
     };

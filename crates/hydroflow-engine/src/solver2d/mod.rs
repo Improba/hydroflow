@@ -25,7 +25,7 @@ use boundary::OpenFaces;
 pub use restart::Restart;
 pub use second::{Enriched, EnrichedState};
 use state::{Axis, Grid, State};
-use step::{advance, cfl_limit, top_speeds};
+use step::{advance, half_cell_limit, top_speeds};
 use sweep::Sweep;
 pub use workers::{Workers, integrate_threaded, integrate_threaded_with_workers, solve_threaded};
 
@@ -171,7 +171,7 @@ fn evolve<const REUSE: bool>(
                         time,
                         speeds,
                         window,
-                        |speeds| cfl_limit(&grid, study.cfl, speeds),
+                        |speeds| half_cell_limit(&grid, study.cfl, speeds),
                         Some(&mut |axis, face, flow| match axis {
                             Axis::X => x.store(face, flow),
                             Axis::Y => y.store(face, flow),
