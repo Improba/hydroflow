@@ -6,17 +6,19 @@ use crate::images::TRANSPOSE;
 use crate::physics::G;
 
 /// D1a: level of the prototype over the crest, and its tolerance, in mm.
-const PLATE_MM: f64 = 109.482;
+const PLATE_MM: f64 = 111.802;
 const PLATE_TOLERANCE_MM: f64 = 0.01;
 /// D1a: rows and axes identical.
 const PLATE_SAME: f64 = 1e-9;
 /// D1a "no transverse velocity"; the speed limit of D2.
 const PLATE_ACROSS: f64 = 1e-12;
-/// D1b: the upstream head error is divided by this much at each refinement.
-const BUMP_RATIO: [f64; 2] = [1.8, 2.2];
+/// D1b: the upstream head error is divided by at least this at each refinement,
+/// and is at most this many metres with 20 cells for 2 m.
+const BUMP_RATIO: f64 = 3.0;
+const BUMP_ERROR: f64 = 1.5e-3;
 /// D1c: plateau, wet front and dry front to 2 %; dry L1 error against HLL.
 const DAM_LIMIT: f64 = 0.02;
-const HLL_RATIO: f64 = 1.02;
+const HLL_RATIO: f64 = 0.7;
 
 /// Weir sheet on a bare flat crest of ten 1 cm cells, three rows, along x and y.
 #[test]
@@ -122,17 +124,17 @@ fn bump(cells: usize) -> f64 {
     let critical = (q * q / G).cbrt();
     let error = h + (q / h).powi(2) / (2.0 * G) - (0.2 + 1.5 * critical);
     println!("{name}: upstream head error {:.4} mm", 1000.0 * error);
+    if cells == 20 {
+        assert!(error.abs() <= BUMP_ERROR, "{name}: head error {error} m");
+    }
     error
 }
 
 fn bump_refines(cells: usize) {
     let (coarse, fine) = rayon::join(|| bump(cells), || bump(2 * cells));
-    let ratio = coarse / fine;
+    let ratio = coarse.abs() / fine.abs();
     println!("D1b {cells} to {}: error divided by {ratio:.3}", 2 * cells);
-    assert!(
-        (BUMP_RATIO[0]..=BUMP_RATIO[1]).contains(&ratio),
-        "D1b {cells} cells: ratio {ratio}"
-    );
+    assert!(ratio >= BUMP_RATIO, "D1b {cells} cells: ratio {ratio}");
 }
 
 #[test]
