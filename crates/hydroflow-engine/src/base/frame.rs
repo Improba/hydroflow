@@ -7,6 +7,8 @@ use super::{EPS, Setup, Side};
 
 pub(super) const G: f64 = 9.81;
 pub(super) const NONE: u32 = u32::MAX;
+/// Fewest grid rows given to one parallel task.
+pub(super) const ROWS: usize = 4;
 
 /// Neighbour offsets `(di, dj)` that one block row can reach, in increasing index order.
 pub(super) const OFFSETS: [(isize, isize); 10] = [

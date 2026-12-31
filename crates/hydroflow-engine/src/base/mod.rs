@@ -185,9 +185,13 @@ impl Base {
             return Err(failure(f64::NAN));
         }
         let frame = &self.frame;
-        let (outcome, result) = self.newton.solve(frame, &self.state, dt, |step, work, x| {
-            let flux = |d: usize| faces(frame, d).map(|p| work.flux[p][d].f).collect();
-            (balance::balance(step, work, x), (flux(0), flux(1)))
+        let (state, newton) = (&self.state, &mut self.newton);
+        // Entering the pool once spares a hand-over at each of the many short parallel loops.
+        let (outcome, result) = rayon::scope(|_| {
+            newton.solve(frame, state, dt, |step, work, x| {
+                let flux = |d: usize| faces(frame, d).map(|p| work.flux[p][d].f).collect();
+                (balance::balance(step, work, x), (flux(0), flux(1)))
+            })
         });
         let Some((balance, fluxes)) = result else {
             return Err(failure(outcome.measure.local));

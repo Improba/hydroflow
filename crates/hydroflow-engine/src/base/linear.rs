@@ -19,8 +19,11 @@ use super::{
 const RESTART: usize = 40;
 const LIMIT: usize = 400;
 const CHUNK: usize = 512;
-/// Grid rows factorised together.
-const BAND: usize = 32;
+/// Below this number of blocks, vector sums are not worth sharing between threads.
+const SMALL: usize = 16 * CHUNK;
+/// Bands of whole grid rows are factorised separately: at most `BANDS`, of at least `CHUNK`
+/// blocks. They depend on the system alone.
+const BANDS: usize = 32;
 
 /// Slot reached by going through a lower slot, then through any slot of that block.
 const FILL: [[usize; 10]; DIAGONAL] = fill_table();
@@ -50,6 +53,7 @@ const fn fill_table() -> [[usize; 10]; DIAGONAL] {
 pub(super) struct Solver {
     factor: Vec<[Block; 10]>,
     basis: Vec<Vector>,
+    cuts: Vec<usize>,
 }
 
 fn multiply(a: &Block, b: &Block) -> Block {
@@ -94,7 +98,7 @@ fn dot(a: &Vector, b: &Vector) -> f64 {
             .map(|(a, b)| a[0] * b[0] + a[1] * b[1] + a[2] * b[2])
             .sum::<f64>()
     };
-    if a.len() <= 4 * CHUNK {
+    if a.len() <= SMALL {
         return a.chunks(CHUNK).zip(b.chunks(CHUNK)).map(part).sum();
     }
     let parts: Vec<f64> = a
@@ -108,7 +112,7 @@ fn dot(a: &Vector, b: &Vector) -> f64 {
 fn add(y: &mut Vector, scale: f64, x: &Vector) {
     y.par_iter_mut()
         .zip(x)
-        .with_min_len(4 * CHUNK)
+        .with_min_len(SMALL / 2)
         .for_each(|(y, x)| {
             for i in 0..3 {
                 y[i] += scale * x[i];
@@ -131,24 +135,48 @@ fn product(system: &System, active: &Active, x: &Vector, y: &mut Vector) {
         });
 }
 
-/// Split `values` into the fixed groups of grid rows; each comes with its first block index.
-fn bands<'a, T>(active: &Active, mut values: &'a mut [T]) -> Vec<(usize, &'a mut [T])> {
-    let last = active.rows.len() - 1;
-    (0..last)
-        .step_by(BAND)
-        .map(|j| {
-            let (from, to) = (active.rows[j], active.rows[(j + BAND).min(last)]);
-            let (band, rest) = std::mem::take(&mut values).split_at_mut(to - from);
+/// First block of each band, then the number of blocks.
+fn cut(active: &Active) -> Vec<usize> {
+    let total = active.cells.len();
+    let least = CHUNK.max(total.div_ceil(BANDS));
+    let mut cuts = vec![0];
+    for &end in &active.rows {
+        if end - cuts[cuts.len() - 1] >= least {
+            cuts.push(end);
+        }
+    }
+    if cuts[cuts.len() - 1] < total {
+        cuts.push(total);
+    }
+    cuts
+}
+
+/// Split `values` into the bands, each with its first block index.
+fn bands<'a, T>(cuts: &[usize], mut values: &'a mut [T]) -> Vec<(usize, &'a mut [T])> {
+    cuts.windows(2)
+        .map(|range| {
+            let (band, rest) = std::mem::take(&mut values).split_at_mut(range[1] - range[0]);
             values = rest;
-            (from, band)
+            (range[0], band)
         })
         .collect()
+}
+
+/// Correction of the unknowns from the scaled one.
+fn scaled(mut y: Vector, system: &System) -> Vector {
+    for (y, col) in y.iter_mut().zip(&system.col) {
+        for i in 0..3 {
+            y[i] *= col[i];
+        }
+    }
+    y
 }
 
 impl Solver {
     fn factorise(&mut self, system: &System, active: &Active) {
         self.factor.resize(system.blocks.len(), [[0.0; 9]; 10]);
-        bands(active, &mut self.factor)
+        self.cuts = cut(active);
+        bands(&self.cuts, &mut self.factor)
             .into_par_iter()
             .for_each(|(from, factor)| {
                 for k in 0..factor.len() {
@@ -178,7 +206,7 @@ impl Solver {
 
     /// Solve `L U z = r` in place, band by band.
     fn precondition(&self, active: &Active, z: &mut Vector) {
-        bands(active, z).into_par_iter().for_each(|(from, z)| {
+        bands(&self.cuts, z).into_par_iter().for_each(|(from, z)| {
             for k in 0..z.len() {
                 let (near, row) = (&active.near[from + k], &self.factor[from + k]);
                 let mut value = z[k];
@@ -226,12 +254,7 @@ impl Solver {
             });
             let norm = dot(&r, &r).sqrt();
             if norm <= target {
-                for (y, col) in y.iter_mut().zip(&system.col) {
-                    for i in 0..3 {
-                        y[i] *= col[i];
-                    }
-                }
-                return (Some(y), count);
+                return (Some(scaled(y, system)), count);
             }
             if count >= LIMIT || !norm.is_finite() {
                 return (None, count);
@@ -275,7 +298,7 @@ impl Solver {
                 }
                 self.keep(m + 1, &r, 1.0 / next);
             }
-            let m = h.len();
+            let (m, last) = (h.len(), g[h.len()]);
             for i in (0..m).rev() {
                 let known: f64 = (i + 1..m).map(|k| h[k][i] * g[k]).sum();
                 g[i] = (g[i] - known) / h[i][i];
@@ -286,6 +309,10 @@ impl Solver {
             }
             self.precondition(active, &mut z);
             add(&mut y, 1.0, &z);
+            // The recurrence gives the residual norm. Newton checks the true one.
+            if last.abs() <= 0.5 * target {
+                return (Some(scaled(y, system)), count);
+            }
         }
     }
 

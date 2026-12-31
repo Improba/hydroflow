@@ -8,7 +8,7 @@ use rayon::prelude::*;
 
 use super::{
     Side,
-    frame::{Active, Frame, G, Kind},
+    frame::{Active, Frame, G, Kind, ROWS},
 };
 
 /// `sigma` ramps from 0 to 1 between these squared Froude numbers.
@@ -180,7 +180,7 @@ impl Work {
             .active
             .rows
             .par_windows(2)
-            .with_min_len(16)
+            .with_min_len(ROWS)
             .map(|range| {
                 blocks(range).iter().fold((0.0_f64, 0.0_f64), |top, &p| {
                     let row = &rows[p as usize];
@@ -197,7 +197,7 @@ impl Work {
             .active
             .rows
             .par_windows(2)
-            .with_min_len(16)
+            .with_min_len(ROWS)
             .map(|range| {
                 let mut part = Measure::ZERO;
                 for &p in blocks(range) {
@@ -246,7 +246,7 @@ fn fill<T: Send>(step: &Step, out: &mut [T], value: impl Fn(usize) -> T + Sync) 
     out.par_chunks_mut(step.frame.w)
         .zip(step.active.rows.par_windows(2))
         .enumerate()
-        .with_min_len(16)
+        .with_min_len(ROWS)
         .for_each(|(j, (out, range))| {
             for &p in &step.active.cells[range[0]..range[1]] {
                 out[p as usize - j * step.frame.w] = value(p as usize);
@@ -389,8 +389,10 @@ impl Step<'_> {
         };
         let (f, u) = (flux[face][d].f, x.u[face][d]);
         let (carried, by_u) = match self.frame.sides[2 * d + usize::from(high)] {
-            Side::Level { speed, .. } if (u > 0.0) != high => {
-                (if high { -speed } else { speed }, 0.0)
+            // At rest only the slope matters: halfway between leaving and entering.
+            Side::Level { speed, .. } if u == 0.0 || (u > 0.0) != high => {
+                let part = if u == 0.0 { 0.5 } else { 1.0 };
+                (if high { -part * speed } else { part * speed }, 0.0)
             }
             _ => (u, f),
         };
@@ -496,9 +498,20 @@ impl Step<'_> {
             + friction.abs()
             + lam * theta * G * weight
             + 1e-270;
-        let forward = if u != 0.0 { u > 0.0 } else { v > 0.5 * jump };
-        let (a, dl, dr) = passage(kind, forward, hl, hr);
-        out.df = [dl * u, dr * u, a];
+        out.df = if u != 0.0 {
+            let (a, dl, dr) = passage(kind, u > 0.0, hl, hr);
+            [dl * u, dr * u, a]
+        } else {
+            // At rest, the direction the face leans to; both alike when it leans to neither.
+            let thickness = |forward| passage(kind, forward, hl, hr).0;
+            let lean = v - 0.5 * jump;
+            let a = if lean == 0.0 {
+                0.5 * (thickness(true) + thickness(false))
+            } else {
+                thickness(lean > 0.0)
+            };
+            [0.0, 0.0, a]
+        };
         out
     }
 

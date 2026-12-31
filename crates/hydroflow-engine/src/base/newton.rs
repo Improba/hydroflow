@@ -5,7 +5,7 @@ use rayon::prelude::*;
 use super::{
     EPS,
     flow::{Measure, Motion, State, Step, Work},
-    frame::{Active, Frame, G, open_cells},
+    frame::{Active, Frame, G, ROWS, open_cells},
     jacobian::System,
     linear::Solver,
 };
@@ -14,8 +14,11 @@ use super::{
 const AIM: f64 = 2e-14;
 const TOLERANCE: f64 = 2e-12;
 const LOCAL: f64 = 1e-6;
-/// Relative reduction of the residual of each linear system.
-const LINEAR: f64 = 1e-6;
+/// Residual from which one may tell which cells open, with a margin of 100 times the residual.
+const ROUGH: f64 = 1e-3;
+/// Merit below which Newton is close to the solution, and linear reduction asked before that.
+const NEAR: f64 = 1e-2;
+const FAR_LINEAR: f64 = 1e-6;
 /// Iterations allowed without halving the residual.
 const PATIENCE: usize = 10;
 const LIMIT: usize = 200;
@@ -72,13 +75,8 @@ impl Newton {
             newton += outcome.newton;
             linear += outcome.linear;
             (outcome.newton, outcome.linear) = (newton, linear);
-            let filled: Vec<usize> = if outcome.converged {
-                active
-                    .cells
-                    .iter()
-                    .map(|&p| p as usize)
-                    .filter(|&p| !open[p] && outcome.state.h[p] > EPS)
-                    .collect()
+            let filled = if outcome.converged {
+                step.filled(&outcome.state, 0.0).0
             } else {
                 Vec::new()
             };
@@ -106,9 +104,19 @@ impl Newton {
         let (mut newton, mut linear) = (0, 0);
         let (mut best, mut when) = (f64::INFINITY, 0);
         let mut history = Vec::new();
+        let (mut reopen, mut y) = (false, x.clone());
+        let mut stuck = Vec::new();
         for iteration in 0..LIMIT {
             if now.local <= AIM {
                 break;
+            }
+            if now.local <= ROUGH {
+                // Cells will open and the step will be solved again: no need to refine this one.
+                let (filled, clear) = step.filled(&x, 100.0 * now.local);
+                if clear && !filled.is_empty() {
+                    reopen = true;
+                    break;
+                }
             }
             if now.local < 0.5 * best {
                 (best, when) = (now.local, iteration);
@@ -117,27 +125,32 @@ impl Newton {
                 break;
             }
             self.system.build(step, work, &x, deepest);
-            let (change, count) = self.solver.solve(&self.system, step.active, LINEAR);
+            // Far from the solution the path decides whether the step is halved: it must not
+            // depend on the cell numbering. Nearby, solve as well as the next iterate can use.
+            let useful = if now.merit > NEAR {
+                FAR_LINEAR
+            } else {
+                (0.1 * now.local).min(1e-2).max(0.1 * AIM / now.local)
+            };
+            let (change, count) = self.solver.solve(&self.system, step.active, useful);
             newton += 1;
             linear += count;
             let Some(change) = change else { break };
             history.push(now.merit);
             let recent = &history[history.len().saturating_sub(4)..];
             let reference = recent.iter().fold(0.0_f64, |top, m| top.max(*m));
-            let stuck: Vec<[bool; 2]> = (step.active.cells.iter())
-                .map(|&p| {
-                    work.rows[p as usize]
-                        .face
-                        .map(|f| f.motion == Motion::Stuck)
-                })
-                .collect();
+            stuck.clear();
+            stuck.extend((step.active.cells.iter()).map(|&p| {
+                let faces = work.rows[p as usize].face;
+                faces.map(|f| f.motion == Motion::Stuck)
+            }));
             let mut size = 1.0;
             let mut accepted = None;
             for _ in 0..14 {
-                let y = step.moved(&x, &change, &stuck, size);
+                step.move_to(&mut y, &x, &change, &stuck, size);
                 let trial = work.evaluate(step, &y);
                 if trial.merit <= (1.0 - 1e-3 * size) * reference || trial.merit < 1e-12 {
-                    accepted = Some((y, trial));
+                    accepted = Some(trial);
                     break;
                 }
                 size *= 0.5;
@@ -145,7 +158,10 @@ impl Newton {
             // Rounding floor: keep the better of two good states.
             let floor = |trial: &Measure| now.good() && trial.merit > 0.3 * now.merit;
             match accepted {
-                Some((y, trial)) if !floor(&trial) => (x, now) = (y, trial),
+                Some(trial) if !floor(&trial) => {
+                    std::mem::swap(&mut x, &mut y);
+                    now = trial;
+                }
                 _ => {
                     now = work.evaluate(step, &x);
                     break;
@@ -154,7 +170,7 @@ impl Newton {
         }
         Outcome {
             state: x,
-            converged: now.good(),
+            converged: reopen || now.good(),
             measure: now,
             newton,
             linear,
@@ -163,6 +179,19 @@ impl Newton {
 }
 
 impl Step<'_> {
+    /// Closed cells above the start threshold, and whether every closed cell is away from it by
+    /// more than a relative `margin`.
+    fn filled(&self, x: &State, margin: f64) -> (Vec<usize>, bool) {
+        let closed = || {
+            let cells = self.active.cells.iter().map(|&p| p as usize);
+            cells.filter(|&p| self.frame.inside(p) && !self.open[p])
+        };
+        (
+            closed().filter(|&p| x.h[p] > EPS).collect(),
+            closed().all(|p| (x.h[p] - EPS).abs() > margin * EPS),
+        )
+    }
+
     fn deepest(&self) -> f64 {
         let mut top = self.old.h.iter().fold(1e-300_f64, |top, h| top.max(*h));
         for side in &self.frame.sides {
@@ -191,16 +220,22 @@ impl Step<'_> {
         }
     }
 
-    /// `x + size * change`. The depth stays positive by shortening its own move. A velocity
+    /// Write `x + size * change` to the active blocks of `y`. The depth stays positive by shortening its own move. A velocity
     /// moves in the variable `theta u + dt theta k |u| u`: same order as Newton, but a filling
     /// face, or one ruled by friction, is not thrown to an absurd speed.
-    fn moved(&self, x: &State, change: &[[f64; 3]], stuck: &[[bool; 2]], size: f64) -> State {
-        let mut y = x.clone();
+    fn move_to(
+        &self,
+        y: &mut State,
+        x: &State,
+        change: &[[f64; 3]],
+        stuck: &[[bool; 2]],
+        size: f64,
+    ) {
         let (w, cells) = (self.frame.w, &self.active.cells);
         y.h.par_chunks_mut(w)
             .zip(self.active.rows.par_windows(2))
             .enumerate()
-            .with_min_len(16)
+            .with_min_len(ROWS)
             .for_each(|(j, (out, range))| {
                 for k in range[0]..range[1] {
                     let p = cells[k] as usize;
@@ -223,7 +258,7 @@ impl Step<'_> {
         y.u.par_chunks_mut(w)
             .zip(self.active.rows.par_windows(2))
             .enumerate()
-            .with_min_len(16)
+            .with_min_len(ROWS)
             .for_each(|(j, (out, range))| {
                 for k in range[0]..range[1] {
                     let p = cells[k] as usize;
@@ -238,7 +273,6 @@ impl Step<'_> {
                     }
                 }
             });
-        y
     }
 
     fn moved_speed(&self, x: &State, depth: &[f64], p: usize, d: usize, du: f64) -> f64 {

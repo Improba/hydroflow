@@ -114,27 +114,31 @@ impl System {
                     if slot != DIAGONAL && !step.frame.inside(q as usize) {
                         scale[0] = 0.0; // the depth outside a side is given
                     }
-                    for (k, value) in blocks[slot].iter_mut().enumerate() {
-                        *value *= scale[k % 3];
+                    for line in blocks[slot].as_chunks_mut::<3>().0 {
+                        for (value, scale) in line.iter_mut().zip(scale) {
+                            *value *= scale;
+                        }
                     }
                 }
-                let residual = [
-                    (row.mass, row.mass_scale),
-                    (row.face[0].r, row.face[0].scale),
-                    (row.face[1].r, row.face[1].scale),
-                ];
-                for (line, (r, _)) in residual.iter().enumerate() {
-                    let top = blocks
-                        .iter()
-                        .flat_map(|b| &b[3 * line..3 * line + 3])
-                        .fold(0.0_f64, |top, v| top.max(v.abs()));
-                    let scale = 1.0 / top.max(1e-300);
-                    for block in blocks.iter_mut() {
-                        for v in &mut block[3 * line..3 * line + 3] {
+                let residual = [row.mass, row.face[0].r, row.face[1].r];
+                let mut top = [1e-300_f64; 3];
+                for block in blocks.iter() {
+                    for (top, line) in top.iter_mut().zip(block.as_chunks::<3>().0) {
+                        for v in line {
+                            *top = top.max(v.abs());
+                        }
+                    }
+                }
+                let scale = top.map(|top| 1.0 / top);
+                for block in blocks.iter_mut() {
+                    for (scale, line) in scale.iter().zip(block.as_chunks_mut::<3>().0) {
+                        for v in line {
                             *v *= scale;
                         }
                     }
-                    rhs[line] = -r * scale;
+                }
+                for line in 0..3 {
+                    rhs[line] = -residual[line] * scale[line];
                 }
             });
     }
