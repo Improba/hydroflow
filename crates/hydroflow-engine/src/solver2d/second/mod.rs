@@ -184,6 +184,7 @@ impl Solver<'_> {
                 self.team,
             );
             region.project(&self.grid, &mut self.next.rows, dt, true, self.team)?;
+            return Ok(region.within(&self.grid, &self.next.rows, dt));
         }
         Ok(true)
     }

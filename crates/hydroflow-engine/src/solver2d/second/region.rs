@@ -89,7 +89,8 @@ pub(super) struct Region {
     threshold: Real,
     /// Corners fade between these depths and carry no pressure below the first.
     pub fade_depth: (Real, Real),
-    /// Corners on an open side stay hydrostatic.
+    /// Corners on an open side stay hydrostatic, and all those of a cell beside a
+    /// free side: water can come back there, and pressure would feed on it.
     closed: Mask,
     /// Cells chosen by the rule, and cells at breaking fronts.
     pub on: Mask,
@@ -117,11 +118,6 @@ pub(super) struct Region {
     pub pressure: Pressure,
 }
 
-pub(super) fn smooth(x: Real, (a, b): (Real, Real)) -> Real {
-    let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
 impl Region {
     /// Start from the kinematic vertical velocity. All deep water is enriched
     /// until the first rates of change are known.
@@ -136,6 +132,13 @@ impl Region {
         // Dry cells carry no momentum, so no pressure may act on them.
         let least = thin.max(grid.dry_depth);
         let open = |axis, high, c| !matches!(grid.boundary(axis, high, c), Boundary::Wall);
+        let out = |axis, high, c| matches!(grid.boundary(axis, high, c), Boundary::Outflow);
+        let free = |c, i, j| {
+            (i == 0 && out(Axis::X, false, c))
+                || (i == nx - 1 && out(Axis::X, true, c))
+                || (j == 0 && out(Axis::Y, false, c))
+                || (j == ny - 1 && out(Axis::Y, true, c))
+        };
         let closed = Mask::from_fn(nx + 1, ny + 1, |k| {
             let (i, j) = (k % (nx + 1), k / (nx + 1));
             let (x, y) = ([i.max(1) - 1, i.min(nx - 1)], [j.max(1) - 1, j.min(ny - 1)]);
@@ -145,6 +148,7 @@ impl Region {
                 || (i == nx && at_x(true, nx - 1))
                 || (j == 0 && at_y(false, 0))
                 || (j == ny && at_y(true, ny - 1))
+                || y.iter().any(|j| x.iter().any(|i| free(j * nx + i, *i, *j)))
         });
         let slopes = (0..nx * ny).map(|c| bed_slope(grid, c)).collect();
         let empty = || Mask::new(nx, ny);
@@ -299,6 +303,16 @@ impl Region {
         self.spare = std::mem::replace(&mut self.reference, speed);
         self.moving.swap(0, 1);
         self.moving[0].clone_from(&water.wet);
+    }
+
+    /// Whether no water under pressure crosses more than a cell in a step.
+    pub fn within(&self, grid: &Grid, rows: &[Row], dt: Real) -> bool {
+        (0..grid.ny).all(|j| {
+            self.cells.runs(j).flatten().all(|i| {
+                let [h, qx, qy, _] = rows[j * grid.nx + i];
+                dt * (qx.abs() / grid.dx + qy.abs() / grid.dy) <= h
+            })
+        })
     }
 
     /// Find the corners that carry pressure and the cells around them.

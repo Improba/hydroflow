@@ -89,14 +89,16 @@ state is transferred between two models.
 Every five steps the solver estimates the vertical acceleration that shallow water
 neglects, from the change of `w` along the flow. The bed slope in `w`
 is limited like the profiles of section 1, so a cliff beside a flat bed is not a slope, and
-counts as 45 degrees at most. A cell turns on above
+counts as 45 degrees at most along each axis. A cell turns on above
 `threshold * g` and turns off below half of it. A margin of three depths, and at least
 three cells, surrounds it. Zero enriches all water that is deep enough. A run starts
 enriched everywhere until the first estimate. A cell that joins the region takes the vertical
-velocity of the flow, at most `0.3 sqrt(g h)`, the value at which waves start to break.
+velocity of the flow, at most `0.3 sqrt(g h)`, the value at which waves start to break. Neighbours less than half
+as deep count less and less in it, so a fast film does not lift the deep water beside it.
 
 Pressure fades out between the thin depth of section 1 and ten times that depth.
-The thin depth is never below the dry threshold. Corners on open sides carry none, and
+The thin depth is never below the dry threshold. Corners on open sides carry none, nor do those
+of a cell beside a free side, where returning water would feed on the pressure. Also,
 vertical momentum crosses these sides with the velocity of the cell. At a breaking front, pressure is cut by the rule of
 Smit, Zijlema and Stelling (2013) with their constants, 0.6 to start and 0.3 beside a
 breaking cell.
@@ -143,12 +145,12 @@ region, worker counts and restarts.
 - Enrichment turns on and off by cell, so a tiny change of depth at the thin depth can
   change the discharge of a nearby cell. A review measured 20% after one step in water
   5 mm deep.
-- Energy is not proven to decrease. In 8000 random closed domains with films, cliffs and
-  water up to 20 m/s, four gained more than 1% of the free energy, the worst 6%.
-  In three, a mass of fast water crosses one or two cells in the first steps, and the
-  slopes inside the cells sharpen it too much. The gain is zero once the cells are halved,
-  and down to cells 64 times smaller. In the fourth, 1.5% comes from the vertical velocity
-  given to a cell that joins the enriched region.
+- Energy is not proven to decrease. In 30,000 random closed domains with films, cliffs and
+  water up to 20 m/s, six gained more than 1% of the free energy: 9 and 10% without
+  enrichment, up to 29% with it. They hold a shock in one or two cells, which the slopes
+  inside the cells sharpen too much, or deep water between cliffs that joins the enriched
+  region again and again. All six gains are zero once the cells are halved, and down to
+  cells 16 times smaller.
 - Thresholds are not calibrated for engineering use. Repeat a run with half the
   threshold before relying on it.
 - Cost depends on the share of enriched water. On a dense 18,750-cell grid and one worker,
@@ -170,6 +172,7 @@ three smaller defects. A second review by Claude Sonnet found that subcritical u
 drifted by 4% beside a free side. A third review by Astra found that some of these fixes let
 films run away beside walls, steps and free sides. A fourth found water accelerated by a
 step whose second stage emptied a cell, by gravity on newly wetted slopes and by the vertical
-velocity given beside cliffs. All are fixed, and its cases are now
+velocity given beside cliffs. A fifth found two thin films that sped each other up in a
+closed domain, and pressure that grew without bound beside a free side. All are fixed, and its cases are now
 [tests](../../../crates/hydroflow-engine/src/solver2d/second/balance_tests.rs). No hydraulic
 engineer has reviewed the scheme.

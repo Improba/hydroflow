@@ -101,9 +101,9 @@ pub(super) fn flux(grid: &Grid, left: &Side, right: &Side, a: usize, fastest: &m
     if hl.min(hr) < 10.0 * grid.dry_depth {
         let (dl, dr) = (dry(hl), dry(hr));
         let (to_l, to_r) = ((dl - dr).max(0.0), (dr - dl).max(0.0));
-        let kept = 1.0 - to_l - to_r;
-        sl = kept * sl + to_r * (ul - cl).min(0.0) + to_l * (ur - 2.0 * cr).min(0.0);
-        sr = kept * sr + to_r * (ul + 2.0 * cl).max(0.0) + to_l * (ur + cr).max(0.0);
+        // The film on the drier side still moves, so its own waves stay inside.
+        sl = sl.min(sl + to_l * (ur - 2.0 * cr - sl));
+        sr = sr.max(sr + to_r * (ul + 2.0 * cl - sr));
     }
     let spread = sr - sl;
     if spread <= 0.0 {
