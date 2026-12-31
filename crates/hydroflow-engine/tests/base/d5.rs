@@ -5,8 +5,12 @@ use crate::case::{Case, start};
 use crate::radial::{self, Profile};
 
 const SIDE: f64 = 20.0;
-/// D5: the mean error is divided by at least this from 0.2 m to 0.1 m cells.
+/// D5: the mean error is divided by at least this from 0.1 m to 0.05 m cells.
+/// The ratio from 0.2 m to 0.1 m is published only.
 const REFINEMENT: f64 = 1.3;
+/// D5: largest mean error with 0.05 m cells, in m, dry and wet outside.
+const DRY_ERROR: f64 = 5.8e-3;
+const WET_ERROR: f64 = 6.6e-3;
 
 /// Depth gap between axis and diagonal, and mean depth error to the reference.
 fn run(outside: f64, dx: f64, reference: &Profile) -> (f64, f64) {
@@ -60,22 +64,36 @@ fn run(outside: f64, dx: f64, reference: &Profile) -> (f64, f64) {
 
 fn circle(outside: f64) {
     let reference = radial::circle(outside, 0.7, 0.0025);
-    let (coarse, fine) = rayon::join(
-        || run(outside, 0.1, &reference),
-        || run(outside, 0.05, &reference),
+    let cells = [0.2, 0.1, 0.05];
+    let (coarse, (middle, fine)) = rayon::join(
+        || run(outside, cells[0], &reference),
+        || {
+            rayon::join(
+                || run(outside, cells[1], &reference),
+                || run(outside, cells[2], &reference),
+            )
+        },
     );
+    for (dx, (gap, error)) in cells.iter().zip([coarse, middle, fine]) {
+        println!(
+            "D5 outside={outside} dx={dx}: axis-diagonal {gap:.5} m, error to radial {error:.5} m"
+        );
+    }
+    let ratios = [coarse.1 / middle.1, middle.1 / fine.1];
     println!(
-        "D5 outside={outside}: axis-diagonal {:.5} m (0.1 m), {:.5} m (0.05 m)",
-        coarse.0, fine.0
-    );
-    println!(
-        "D5 outside={outside}: error to radial {:.5} m (0.1 m), {:.5} m (0.05 m)",
-        coarse.1, fine.1
+        "D5 outside={outside}: error divided by {:.3} then {:.3}",
+        ratios[0], ratios[1]
     );
     assert!(
-        coarse.1 >= REFINEMENT * fine.1,
+        ratios[1] >= REFINEMENT,
         "D5 outside={outside}: error divided by {} only",
-        coarse.1 / fine.1
+        ratios[1]
+    );
+    let limit = if outside > 0.0 { WET_ERROR } else { DRY_ERROR };
+    assert!(
+        fine.1 <= limit,
+        "D5 outside={outside}: error {} m above {limit} m",
+        fine.1
     );
 }
 
