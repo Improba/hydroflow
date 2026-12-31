@@ -142,6 +142,17 @@ impl Side {
     }
 }
 
+/// Push beside a level, from the plain push and the rise of the bed that bounds it.
+/// The plain push amplifies ripples of a lake at rest. This one vanishes faster
+/// there and agrees in uniform flow.
+pub(super) fn calm(push: Real, rise: Real) -> Real {
+    if push.abs() < rise.abs() {
+        push * (push / rise)
+    } else {
+        push
+    }
+}
+
 /// Water beside an open face, and the rise towards it that pushes on the cell.
 /// A closed face pushes with the rise that a wall of the same scheme sees.
 #[derive(Clone, Copy)]
@@ -317,9 +328,7 @@ impl OpenFaces {
                 cell,
                 push,
                 wall_push: 0.0,
-                // The full rise amplifies ripples of a lake at rest. This one
-                // vanishes faster there and agrees in uniform flow.
-                level_push: if push < d { push * (push / d) } else { push },
+                level_push: calm(push, d),
             }
         };
         self.visit(study, time, input, store)

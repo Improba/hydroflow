@@ -9,6 +9,7 @@ use hydroflow_model::hydraulic::Boundary;
 
 use super::{
     super::{
+        boundary::calm,
         flux::Flux,
         reconstruction::minmod,
         state::{Axis, Cell, Grid},
@@ -215,7 +216,8 @@ impl Flow {
         let side = self.edge(grid, i, axis, high);
         // Ground that falls towards a free side goes on falling past it. A push
         // bounded by the level would let uniform flow drift to another depth.
-        if matches!(grid.boundary(axis, high, i), Boundary::Outflow) && side.rise < 0.0 {
+        let boundary = grid.boundary(axis, high, i);
+        if matches!(boundary, Boundary::Outflow | Boundary::NormalDepth { .. }) && side.rise < 0.0 {
             return side.rise;
         }
         let behind = self.edge(grid, inward, axis, high);
@@ -226,7 +228,12 @@ impl Flow {
             ahead.part(&behind) * (ahead.at[1] - behind.at[1]),
         );
         let dz = grid.bed[inward] - grid.bed[i];
-        reach(self.points[i][0], self.points[inward][0], dz) * minmod(side.rise, whole - pushed)
+        let push = reach(self.points[i][0], self.points[inward][0], dz)
+            * minmod(side.rise, whole - pushed);
+        if matches!(boundary, Boundary::RiverLevel { .. }) {
+            return calm(push, side.rise);
+        }
+        push
     }
 
     /// Vertical momentum crosses an open side with the velocity of its cell.

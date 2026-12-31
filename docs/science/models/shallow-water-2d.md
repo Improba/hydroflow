@@ -343,8 +343,9 @@ Inflow is at most critical, `un_b >= -c_b`. A bed above the level needs no rule 
 own: a dry cell closes and a wet one falls freely. Section 6.1 differs in that it uses the
 smooth relation in both directions and stops outside its regime. The conjugate depth
 `h_i (sqrt(1 + 8 Fr²) - 1) / 2` is where a bore stands still, so the switch follows the
-flow. At first order, the slope push `s` of section 6.2 becomes `s²/d`. Both agree in
-uniform flow and at rest. The square removes a feedback that lets a ripple on a lake grow.
+flow. The slope push `s` of section 6.2 becomes `s²/d`, and likewise at second order. Both
+agree in uniform flow and at rest. The square removes a feedback that lets a ripple on a
+lake grow.
 
 **Normal depth.** With `k = sqrt(S)/n`, solve `k h^(2/3) + 2 sqrt(g h) = J` for `h_b` and
 set `un_b = k h_b^(2/3)`, at most critical. In steady flow this is Manning's discharge.

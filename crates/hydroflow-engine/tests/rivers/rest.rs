@@ -66,7 +66,8 @@ fn stays(s: &HydraulicStudy, seed: u64) {
 
 #[test]
 fn a_rippled_lake_stays_at_rest_beside_every_condition() {
-    for seed in 1..14 {
+    // The later lakes once grew from their ripple, at either order.
+    for seed in (1..12).chain([24, 43, 99, 100, 134, 154]) {
         for scheme in [first(), second(), enriched()] {
             let mut s = lake(seed, 0.6);
             s.stop = Stop::Steps(3000);
@@ -164,7 +165,8 @@ fn a_jet_crosses_a_level_side_and_the_balance_tells_when() {
         let last = states.last().unwrap();
         let gap = volume(&s, last) - volume(&s, &states[0]) - inflow_m3 + outflow_m3;
         assert!(gap.abs() < 1e-12 * inflow_m3, "{gap}");
-        // The pool still sloshes, but its side obeys the level again.
+        // The pool still sloshes over its quarter wave of 108 s, with little
+        // friction to stop it. Its side obeys the level again.
         for j in 0..15 {
             let h = last.h[j * 30 + 29];
             assert!((h - 0.5).abs() < 0.05, "{h}");
@@ -191,6 +193,41 @@ fn a_river_let_in_by_its_level_keeps_uniform_flow() {
                 (h - 1.0).abs() < 1e-9 && (qx / q - 1.0).abs() < 1e-9,
                 "{h} {qx}"
             );
+        }
+    }
+}
+
+#[test]
+fn disturbed_uniform_flow_returns_to_its_depth_beside_each_outlet() {
+    for [h, slope, n, d] in [[0.02, 0.005, 0.03, 40.0], [1.0, 0.002, 0.03, 5.0]] {
+        let q = f64::powf(h, 5.0 / 3.0) * f64::sqrt(slope) / n;
+        for (scheme, east) in [
+            (first(), true),
+            (first(), false),
+            (second(), true),
+            (second(), false),
+        ] {
+            for free in [true, false] {
+                let bed = |i, _| slope * d * if east { 23 - i } else { i } as f64;
+                let mut s = dry((24, 1), [d, 1.0], bed, 8000.0);
+                for i in 0..24 {
+                    s.h[i] = h * (1.0 + 0.1 * (1.7 * i as f64).sin());
+                    s.qx[i] = if east { q } else { -q };
+                }
+                s.manning = rough(n);
+                s.scheme = scheme.clone();
+                let inlet = river(Signal::Constant(q));
+                let outlet = if free { normal(slope) } else { level(h) };
+                if east {
+                    sides(&mut s, inlet, outlet);
+                } else {
+                    sides(&mut s, outlet, inlet);
+                }
+                for depth in end(&s).h {
+                    let error = (depth / h - 1.0).abs();
+                    assert!(error < 1e-6, "{error} for {h} {scheme:?} {east} {free}");
+                }
+            }
         }
     }
 }
