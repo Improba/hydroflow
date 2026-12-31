@@ -52,7 +52,7 @@ pub fn run(folder: &str, level: Level, opt: Opt, out: &str) {
     let mut log = fs::File::create(format!("{out}/volume.csv")).unwrap();
     writeln!(
         log,
-        "t,pas,volume_m3,hmin,vitesse_max,energie,part_enrichie_mouillee"
+        "t,pas,volume_m3,hmin,vitesse_max,energie,part_enrichie_mouillee,cisaillement"
     )
     .unwrap();
     let (mut t, mut count, mut next, mut iters, mut share) = (0.0, 0usize, 0.0, 0usize, 0.0);
@@ -62,10 +62,17 @@ pub fn run(folder: &str, level: Level, opt: Opt, out: &str) {
         let part = s.share() * n as f64 / wet;
         if t >= next || t >= end {
             let g = s.gauge(f64::MAX);
+            // Difference between the layers over the mean flow, cells deeper than 1 m.
+            let (mut top, mut low) = (0.0, 1e-9);
+            for &c in s.list.iter().filter(|&&c| s.h[c] > 1.0) {
+                top += s.m[3][c].powi(2) + s.m[4][c].powi(2);
+                low += s.m[0][c].powi(2) + s.m[1][c].powi(2);
+            }
+            let shear = (top / low).sqrt();
             let low = s.h.iter().copied().fold(f64::MAX, f64::min);
             writeln!(
                 log,
-                "{t:.4},{count},{:.17e},{low:e},{:.4},{:.9e},{part:.4}",
+                "{t:.4},{count},{:.17e},{low:e},{:.4},{:.9e},{part:.4},{shear:.4}",
                 s.volume(),
                 g[6],
                 g[0]

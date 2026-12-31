@@ -27,6 +27,8 @@ pub struct Opt {
     pub inertia: f64,
     /// Two layers per enriched column, see pressure2.rs.
     pub double: bool,
+    /// Turbulent mixing between the two layers, from the Manning friction velocity.
+    pub mixing: bool,
 }
 
 /// h times mean velocity (x, y, z), then h times bottom layer minus mean, with two layers.
@@ -366,6 +368,17 @@ impl Sim {
                 m[1][c] *= f;
                 m[3][c] *= f;
                 m[4][c] *= f;
+                if self.opt.mixing && self.near[c] {
+                    // Eddy viscosity kappa u* h / 6, the mean of the parabolic profile, acting
+                    // between the layer centres, h / 2 apart: the difference decays at
+                    // 8 nu / h^2.
+                    let speed = (m[0][c].powi(2) + m[1][c].powi(2)).sqrt() / h[c];
+                    let shear = (G / h[c].cbrt()).sqrt() * self.opt.manning * speed;
+                    let decay = 1.0 / (1.0 + dt * 8.0 * 0.41 / 6.0 * shear / h[c]);
+                    for v in &mut m[3..6] {
+                        v[c] *= decay;
+                    }
+                }
             }
         }
     }
