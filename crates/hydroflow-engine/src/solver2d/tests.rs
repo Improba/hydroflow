@@ -96,7 +96,7 @@ fn lake_face_recovers_hydrostatic_pressure_on_each_side() {
     assert_eq!(f.normal_right, 0.125);
 }
 
-fn basin(nx: usize, ny: usize) -> HydraulicStudy {
+pub(super) fn basin(nx: usize, ny: usize) -> HydraulicStudy {
     let n = nx * ny;
     HydraulicStudy {
         schema_version: 1,

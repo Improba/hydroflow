@@ -76,7 +76,9 @@ impl OpenFaces {
             let mut backflow = 0.0;
             for face in block {
                 let v = face.volume(dt);
-                if !v.is_finite() || (v == 0.0 && face.outward_flux != 0.0) {
+                // The last trace of water that dries out has no volume to count.
+                let lost = v == 0.0 && face.outward_flux.is_normal();
+                if !v.is_finite() || lost {
                     return Err(format!(
                         "unrepresentable {:?} volume at cell {}, f={}, dt={dt}, width={}",
                         face.side, face.cell, face.outward_flux, face.width
@@ -107,7 +109,26 @@ impl OpenFaces {
 
 #[cfg(test)]
 mod tests {
-    use super::super::{Input, OpenFace, Side};
+    use super::super::{Input, OpenFace, OpenFaces, Side};
+    use crate::{
+        Real,
+        solver2d::{state::Grid, tests::basin},
+    };
+    use hydroflow_model::hydraulic::{Boundaries, Boundary};
+
+    #[test]
+    fn a_vanishing_flux_has_no_volume_and_a_normal_one_may_not_get_lost() {
+        let mut study = basin(1, 1);
+        study.boundaries = Some(Boundaries {
+            west: Boundary::Outflow,
+            ..Default::default()
+        });
+        let mut open = OpenFaces::new(&study, &Grid::new(&study));
+        open.faces[0].outward_flux = -Real::from_bits(1);
+        assert!(open.accumulate(1e-3).is_ok());
+        open.faces[0].outward_flux = -Real::MIN_POSITIVE;
+        assert!(open.accumulate(1e-30).is_err());
+    }
 
     #[test]
     fn volume_preserves_a_representable_product_in_either_scaling_direction() {
