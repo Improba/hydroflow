@@ -19,7 +19,9 @@ Multiplication by cell width and height converts the sum to cubic metres.
 
 `inflow_m3` and `outflow_m3` accumulate the volumes actually passed by
 boundary faces, including face width and accepted step duration. Each has
-positive sign. The cumulative part of inflow admitted at free outlets appears separately in
+positive sign. A `river_level` that turns the flow within a step adds to both.
+Shorter steps change these volumes where the water sloshes, not only the depths.
+The cumulative part of inflow admitted at free outlets appears separately in
 `backflow_m3`.
 The signed `residual_m3` equals final volume minus initial volume minus
 inflow plus outflow. Its `volume_scale_m3` is the largest of the four

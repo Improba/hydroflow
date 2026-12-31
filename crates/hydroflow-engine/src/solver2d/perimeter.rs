@@ -4,7 +4,7 @@ use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Stop};
 
 use super::{
     BoundaryBalance, OpenFaces, Restart,
-    boundary::Side,
+    boundary::{Moment, Side, uses_rivers},
     flux::{Face, Flux},
     reconstruction::{BedStep, BedSteps},
     restart,
@@ -70,6 +70,12 @@ impl<'a> Perimeter<'a> {
         if study.is_second_order() {
             return Err("the external solver supports only the first-order scheme".into());
         }
+        if uses_rivers(study) {
+            return Err(
+                "the external solver does not support river inlets, river levels, normal-depth outlets or their segments"
+                    .into(),
+            );
+        }
         if let Some(saved) = saved {
             saved.check(study, period_s)?;
         }
@@ -88,7 +94,7 @@ impl<'a> Perimeter<'a> {
             BedSteps::new(&grid, Axis::X)?,
             BedSteps::new(&grid, Axis::Y)?,
         ];
-        let mut open = OpenFaces::new(&grid);
+        let mut open = OpenFaces::new(study, &grid);
         let mut indices = Vec::new();
         let mut walls = Vec::new();
         for side in Side::ALL {
@@ -264,7 +270,7 @@ impl<'a> Perimeter<'a> {
         let inputs = &self.open_inputs;
         let limits = self.open.prepare_with(
             self.study,
-            time,
+            Moment::At(time),
             |i, _| (cell(edges[inputs[i].cell]), edges[inputs[i].inward][0]),
             |i, _, _, flow| fluxes[inputs[i].output] = row(flow),
         );

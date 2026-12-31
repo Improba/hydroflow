@@ -8,6 +8,7 @@ mod edges;
 #[cfg(test)]
 mod energy_tests;
 mod face;
+mod fed;
 mod flow;
 mod geometry;
 mod growth;
@@ -15,7 +16,10 @@ mod mask;
 mod parallel;
 mod pressure;
 mod profile;
+mod ramp;
 mod region;
+mod shut;
+mod sides;
 mod solve;
 mod step;
 #[cfg(test)]
@@ -26,7 +30,7 @@ use rayon::ThreadPool;
 
 use super::{
     BoundaryBalance, Restart,
-    boundary::{Limits, OpenFaces},
+    boundary::{Limits, Moment, OpenFaces},
     restart,
     state::{Grid, State},
     step::cfl_limit,
@@ -35,6 +39,7 @@ use crate::Real;
 use flow::{Flow, Row, Scratch};
 use mask::Mask;
 use parallel::Team;
+use ramp::Ramps;
 use region::{Region, Water};
 use step::{Input, Output};
 
@@ -84,20 +89,25 @@ struct Solver<'a> {
     rates: Vec<Row>,
     changing: Mask,
     scratch: Vec<Scratch>,
+    /// Levels that change during the step.
+    ramps: Option<Ramps>,
     /// The flow already holds the accepted water.
     loaded: bool,
 }
 
 impl Solver<'_> {
     /// Fluxes through the open sides, for the points of the flow.
-    fn open_sides(&mut self, time: Real) -> Result<Limits, String> {
+    fn open_sides(&mut self, when: Moment) -> Result<Limits, String> {
+        self.flow.shut(&self.grid, std::iter::empty());
         let flow = std::cell::RefCell::new(&mut self.flow);
-        self.open.prepare_faces(
+        let limits = self.open.prepare_faces(
             self.study,
-            time,
+            when,
             |cell, axis, high| flow.borrow().open_face(&self.grid, cell, axis, high),
             |axis, face, value| flow.borrow_mut().store_open(&self.grid, axis, face, value),
-        )
+        )?;
+        self.flow.shut(&self.grid, self.open.shut());
+        Ok(limits)
     }
 
     /// Water of the first stage: now + dt * rates, then friction.
@@ -148,7 +158,16 @@ impl Solver<'_> {
 
     /// Try one Heun step. The pressure follows a trapezoidal rule: projecting each
     /// stage and averaging would push with the geometry of a later time.
-    fn attempt(&mut self, dt: Real, end: Real) -> Result<bool, String> {
+    fn attempt(&mut self, time: Real, [dt, end]: [Real; 2]) -> Result<bool, String> {
+        if let Some(ramps) = &mut self.ramps {
+            ramps.average(
+                self.study,
+                &self.grid,
+                &mut self.open,
+                &mut self.rates,
+                [time, end],
+            )?;
+        }
         if !self.first_stage(dt) {
             return Ok(false);
         }
@@ -162,8 +181,7 @@ impl Solver<'_> {
             self.flow.load(&self.grid, &self.next, self.team);
         }
         self.flow.follow(&self.next.wet);
-        // Signals that jump at the end of the step still have their value before it.
-        let sides = self.open_sides(end.next_down())?.speeds;
+        let sides = self.open_sides(Moment::Over(time, end))?.speeds;
         let Some(speeds) = self.second_stage(dt)? else {
             return Ok(false);
         };
@@ -202,7 +220,7 @@ impl Solver<'_> {
             self.flow.load(&self.grid, &self.now, team);
         }
         self.flow.follow(&self.now.wet);
-        let mut limits = self.open_sides(time)?;
+        let mut limits = self.open_sides(Moment::At(time))?;
         let (rates, changing) = (&mut self.rates, &mut self.changing);
         let speeds = self
             .flow
@@ -210,10 +228,22 @@ impl Solver<'_> {
         for (limit, speed) in limits.speeds.iter_mut().zip(speeds) {
             *limit = limit.max(speed);
         }
-        let limit = cfl_limit(&self.grid, self.study.cfl, limits.speeds)?;
-        let (mut dt, mut end) =
-            restart::window(time, self.study.stop, period_s, limits.next_knot, limit);
+        let (limit, mut dt, mut end) = self.open.fit(
+            self.study,
+            time,
+            limits.speeds,
+            |limit| restart::window(time, self.study.stop, period_s, limits.next_knot, limit),
+            |speeds| cfl_limit(&self.grid, self.study.cfl, speeds),
+            None,
+        )?;
         let outward = self.open.fluxes();
+        self.ramps = Ramps::new(
+            self.study,
+            &self.open,
+            (&self.grid, &self.flow),
+            &self.rates,
+            [time, end],
+        );
         let near = self.region.as_ref().map(|r| r.near.clone());
         let noted = self.open.balance;
         for _ in 0..=RETRIES {
@@ -223,11 +253,15 @@ impl Solver<'_> {
             if limit.is_none() {
                 return Ok(end);
             }
-            if self.attempt(dt, end)? {
+            if self.attempt(time, [dt, end])? {
                 std::mem::swap(&mut self.now, &mut self.next);
                 if let Some(region) = &mut self.region {
                     region.finish(&self.grid, &self.next.rows, &self.now, dt, team);
                 }
+                let outward = match &mut self.ramps {
+                    Some(ramps) => ramps.outward(outward),
+                    None => outward,
+                };
                 self.open.settle(balance, &outward, time, dt)?;
                 let flow = self.region.is_none().then_some(&mut self.flow);
                 self.loaded = flow.is_some();
@@ -275,7 +309,7 @@ pub(super) fn evolve(
         .map_err(|error| error.to_string())?
         .filter(|coefficients| coefficients.iter().any(|&n| n > 0.0));
     let grid = Grid::new(study);
-    let mut open = OpenFaces::new(&grid);
+    let mut open = OpenFaces::new(study, &grid);
     let (step, mut time, fields) = match saved {
         Some(saved) => {
             open.balance = saved.balance;
@@ -319,6 +353,7 @@ pub(super) fn evolve(
         rates: vec![[0.0; 4]; cells],
         changing: Mask::new(nx, ny),
         scratch: vec![],
+        ramps: None,
         loaded: false,
         grid,
     };

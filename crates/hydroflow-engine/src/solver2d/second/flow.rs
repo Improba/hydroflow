@@ -8,17 +8,15 @@ use std::ops::Range;
 use hydroflow_model::hydraulic::Boundary;
 
 use super::{
-    super::{
-        flux::Flux,
-        reconstruction::minmod,
-        state::{Axis, Cell, Grid},
-    },
+    super::state::{Axis, Grid},
     edges::{bed_rise, seam, slope},
-    face::{Face, Side, flux, reach},
+    face::{Face, Side, flux},
+    fed::fed,
     mask::{Mask, runs},
     parallel::{Team, split},
     profile::{Profile, inner},
     region::Water,
+    shut::{Shut, blend, flatten, place},
 };
 use crate::Real;
 
@@ -37,10 +35,14 @@ pub(super) struct Flow {
     pub written: Mask,
     /// Cells whose water can change: wet ones and their neighbours.
     pub active: Mask,
+    /// Cells that water can enter from a side even when all is dry.
+    fed: Mask,
     /// Half the limited bed difference across each cell, on both axes.
-    rise: Vec<[Real; 2]>,
+    pub rise: Vec<[Real; 2]>,
     /// Fluxes at the west, east, south and north sides where these are open.
-    sides: [Vec<Face>; 4],
+    pub sides: [Vec<Face>; 4],
+    /// River sides that are walls for now.
+    pub shut: Shut,
     /// Profiles are flat below this depth.
     thin: Real,
     seams: bool,
@@ -110,10 +112,12 @@ impl Flow {
             points: grid.bed.iter().map(|&b| [0.0, b, 0.0, 0.0, 0.0]).collect(),
             written: Mask::new(grid.nx, grid.ny),
             active: Mask::new(grid.nx, grid.ny),
+            fed: fed(grid),
             rise: (0..grid.bed.len())
                 .map(|c| AXES.map(|axis| bed_rise(grid, c, axis)))
                 .collect(),
             sides: [grid.ny, grid.ny, grid.nx, grid.nx].map(|n| vec![[0.0; 5]; n]),
+            shut: Shut::new(grid),
             thin,
             seams,
         }
@@ -184,70 +188,14 @@ impl Flow {
             self.active.fill(|_| |_| u64::MAX);
         } else {
             self.active.spread(wet);
-        }
-    }
-
-    /// Water beside an open face, with the rise that pushes on its cell.
-    pub fn open_face(&self, grid: &Grid, i: usize, axis: Axis, high: bool) -> (Cell, Real) {
-        let p = self.points[i];
-        let cell = Cell {
-            h: p[0],
-            qx: p[0] * p[2],
-            qy: p[0] * p[3],
-        };
-        (cell, self.edge_rise(grid, i, axis, high))
-    }
-
-    /// Rise of the water over the last half cell, no more than its bed. The face
-    /// behind the cell already pushes with a part of the level difference.
-    fn edge_rise(&self, grid: &Grid, i: usize, axis: Axis, high: bool) -> Real {
-        let (_, len, stride) = grid.line(i, axis);
-        if len == 1 {
-            return 0.0;
-        }
-        let inward = if high { i - stride } else { i + stride };
-        let side = self.edge(grid, i, axis, high);
-        // Ground that falls towards a free side goes on falling past it. A push
-        // bounded by the level would let uniform flow drift to another depth.
-        if matches!(grid.boundary(axis, high, i), Boundary::Outflow) && side.rise < 0.0 {
-            return side.rise;
-        }
-        let behind = self.edge(grid, inward, axis, high);
-        let ahead = self.edge(grid, i, axis, !high);
-        let whole = self.points[i][1] - self.points[inward][1];
-        let pushed = minmod(
-            side.rise,
-            ahead.part(&behind) * (ahead.at[1] - behind.at[1]),
-        );
-        let dz = grid.bed[inward] - grid.bed[i];
-        reach(self.points[i][0], self.points[inward][0], dz) * minmod(side.rise, whole - pushed)
-    }
-
-    /// Vertical momentum crosses an open side with the velocity of its cell.
-    pub fn store_open(&mut self, grid: &Grid, axis: Axis, face: usize, flow: Flux) {
-        let nx = grid.nx;
-        let (side, along, cell) = match axis {
-            Axis::X => {
-                let (j, i) = (face / (nx + 1), face % (nx + 1));
-                (usize::from(i > 0), j, j * nx + i.min(nx - 1))
+            for (word, fed) in self.active.words.iter_mut().zip(&self.fed.words) {
+                *word |= fed;
             }
-            Axis::Y => {
-                let (j, i) = (face / nx, face % nx);
-                (2 + usize::from(j > 0), i, j.min(grid.ny - 1) * nx + i)
-            }
-        };
-        let vertical = flow.mass * self.points[cell][4];
-        self.sides[side][along] = [
-            flow.mass,
-            flow.normal_left,
-            flow.normal_right,
-            flow.tangent,
-            vertical,
-        ];
+        }
     }
 
     /// Water of any cell at one of its sides.
-    fn edge(&self, grid: &Grid, c: usize, axis: Axis, high: bool) -> Side {
+    pub fn edge(&self, grid: &Grid, c: usize, axis: Axis, high: bool) -> Side {
         let rise = self.rise[c][axis as usize];
         let slope = self.slope(grid, c, axis);
         Side::new(&self.points[c], &slope, rise, high)
@@ -255,9 +203,9 @@ impl Flow {
 
     /// Flux through a side of the domain, beside the given cell.
     fn outer(&self, grid: &Grid, axis: Axis, c: usize, upper: bool, fastest: &mut Real) -> Face {
-        let (a, nx) = (axis as usize, grid.nx);
+        let a = axis as usize;
         let mut push = 0.0;
-        let (low, high) = match grid.boundary(axis, upper, c) {
+        let (low, high) = match self.shut.boundary(grid, (axis, upper, c)) {
             Boundary::Wall => {
                 let mut p = self.edge(grid, c, axis, upper);
                 let h = p.at[0];
@@ -282,13 +230,18 @@ impl Flow {
             }
             // Physical open fluxes are known before the sweep.
             _ => {
-                let along = if axis == Axis::X { c / nx } else { c % nx };
-                return self.sides[2 * a + usize::from(upper)][along];
+                let (side, along) = place(grid, (axis, upper, c));
+                return self.sides[side][along];
             }
         };
         let mut out = flux(grid, &low, &high, a, fastest);
         out[1] += push;
         out[2] += push;
+        let gap = self.shut.gap(grid, (axis, upper, c));
+        if gap < 1.0 {
+            let (side, along) = place(grid, (axis, upper, c));
+            return blend(out, self.sides[side][along], gap);
+        }
         out
     }
 
@@ -323,7 +276,17 @@ impl Flow {
 
     /// Slope of any cell, beside a side or not.
     fn slope(&self, grid: &Grid, c: usize, axis: Axis) -> Profile {
-        slope(grid, &self.points, c, axis, self.thin)
+        let mut gap: Real = 0.0;
+        let beside_wall = slope(grid, &self.points, c, axis, self.thin, |high| {
+            let at = (axis, high, c);
+            let boundary = self.shut.boundary(grid, at);
+            if matches!(boundary, Boundary::Wall) {
+                let here = self.shut.gap(grid, at);
+                gap = if here < 1.0 { gap.max(here) } else { gap };
+            }
+            boundary
+        });
+        flatten(beside_wall, gap)
     }
 
     /// Slopes across a row, for all cells beside an active one.

@@ -4,7 +4,7 @@ use hydroflow_engine::solver2d::{BoundaryBalance, solve_threaded, solve_with_bal
 use hydroflow_model::{
     contract::{Count, Finite, Index, Label, Positive, Timestamp, Version1},
     coordinates::{EpsgCode, PixelRegistration, ProjectedCrs, RowOrder, VerticalDatum},
-    hydraulic::{Boundary, Signal, Stop},
+    hydraulic::{Boundary, Stop},
     study::*,
 };
 
@@ -272,7 +272,7 @@ fn homogeneous_subsegments_match_whole_edges() {
 }
 
 #[test]
-fn malformed_partitions_and_prescribed_mixes_are_rejected() {
+fn malformed_partitions_and_periodic_mixes_are_rejected() {
     let order = RowOrder::NorthToSouth;
     study(order, mixed(order), 1.0, QX, QY)
         .hydraulic_study()
@@ -294,10 +294,7 @@ fn malformed_partitions_and_prescribed_mixes_are_rejected() {
     }
     let mut segments = mixed(order);
     segments[1].condition = BoundaryCondition::Hydraulic {
-        value: Boundary::Level {
-            stage_m: Signal::Constant(1.0),
-            tangent_m_s: Signal::Constant(0.0),
-        },
+        value: Boundary::Periodic { bed_offset_m: 0.0 },
     };
     assert!(
         study(order, segments, 1.0, QX, QY)

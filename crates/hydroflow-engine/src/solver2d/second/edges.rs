@@ -19,7 +19,15 @@ pub(super) fn seam(grid: &Grid, axis: Axis) -> Real {
     }
 }
 
-pub(super) fn slope(grid: &Grid, points: &[Point], c: usize, axis: Axis, thin: Real) -> Profile {
+/// Slopes of a cell. The caller says which condition holds at each side of the domain.
+pub(super) fn slope<'a>(
+    grid: &Grid,
+    points: &[Point],
+    c: usize,
+    axis: Axis,
+    thin: Real,
+    mut boundary: impl FnMut(bool) -> &'a Boundary,
+) -> Profile {
     let p = points[c];
     let (pos, len, stride) = grid.line(c, axis);
     let a = axis as usize;
@@ -28,7 +36,7 @@ pub(super) fn slope(grid: &Grid, points: &[Point], c: usize, axis: Axis, thin: R
         if (high && pos + 1 < len) || (!high && pos > 0) {
             return points[if high { c + stride } else { c - stride }];
         }
-        match grid.boundary(axis, high, c) {
+        match boundary(high) {
             Boundary::Wall => {
                 let mut mirror = p;
                 mirror[2 + a] = -p[2 + a];

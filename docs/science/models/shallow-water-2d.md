@@ -248,19 +248,19 @@ The invariant construction assumes smooth flow and freezes geometry and neglects
 | Prescribed inflow discharge | Given `q_b > 0` per unit width and `ut_b`, solve `2 sqrt(g h_b) - q_b/h_b = J` and set `un_b = -q_b/h_b`. | Two subcritical states. In particular `h_b > (q_b²/g)^(1/3)`. |
 | Supercritical inlet | Given `h_b`, `q_b > 0` and `ut_b`, set `un_b = -q_b/h_b`. | Two active states with `un_i < -c_i` and `un_b < -c_b`. All waves enter. |
 
-For imposed inflow, the scalar function increases strictly from negative to positive infinity. Its unique root is subcritical exactly when `J > sqrt(g h_crit)`, with `h_crit = (q_b²/g)^(1/3)`. Bracket the root between `h_crit` and `J²/g`. At a prescribed face, inactive, critical or incompatible states, missing data or failed root solves stop the calculation before the step. Report the face, time, states and failed condition. Automatic switching, regime transitions on prescribed faces and prescribed inlet startup on dry beds remain outside this prescription.
+For imposed inflow, the scalar function increases strictly from negative to positive infinity. Its unique root is subcritical exactly when `J > sqrt(g h_crit)`, with `h_crit = (q_b²/g)^(1/3)`. Bracket the root between `h_crit` and `J²/g`. At a prescribed face, inactive, critical or incompatible states, missing data or failed root solves stop the calculation before the step. Report the face, time, states and failed condition. Section 6.3 covers changes of regime and inlets that start dry.
 
 Free outflow can copy an interior state even under backflow, including its tangential velocity. Flag backflow from the first return and report its inflow volume. This constant extrapolation can represent uniform Manning decay. An actual external inflow requires its own data. For an imposed inflow, including incoming flow under prescribed stage, exterior tangential velocity defaults to zero and remains visible and configurable.
 
 Use constant values or a time series starting at zero. Linear interpolation
 and right-continuous holds both preserve the last value after the final
 sample. Shorten steps at every knot to evaluate the next interval with
-the correct data. Each prescribed or periodic condition covers a full side.
+the correct data. A periodic condition covers a full side.
 The tangential direction is the positive grid axis along the side.
 
 A [Study](../../contracts/resume.md#organize-the-input) can partition a side
-into mirror walls and free outlets on whole cell faces. Each wall uses the
-mirror solve in section 5.3. Each outlet uses the copied trace and the open
+into segments of different conditions on whole cell faces. Each wall uses the
+mirror solve in section 5.3. Each open face uses its own trace and the open
 flux in section 6.2. At a corner, evaluate each face with its own normal and
 width. Section 5.6 bounds each contribution separately, so a change of
 condition between adjacent faces leaves the depth argument unchanged.
@@ -304,6 +304,131 @@ shares equal updates only after all four flux components agree bitwise
 between both walls and the transverse interior. Otherwise the solver
 checks each budget separately and rechecks symmetry after the update.
 
+### 6.3. Rivers
+
+These conditions accept every state of the cell beside them. `J = un_i + 2 c_i` as in
+section 6.1. A face that closes, such as an inlet without discharge, is exactly a mirror
+wall at both orders. Only the pressure of enriched cells still stops short of it, as it
+does beside every open side. Water that enters has no tangential velocity.
+
+**Inflow.** A total discharge `Q` in m³/s enters through faces of width `w`.
+
+```text
+still     level at which the segment holds the same water as its cells do now
+critical  level at which sum(w sqrt(g) d^(3/2)) = Q
+d_k       = max(0, max(still, critical) - z_k)
+q_k       = (Q / w) d_k^(5/3) / n_k / sum(d^(5/3) / n)
+```
+
+Uniform flow on one slope has this distribution. The highest level of the cells would
+serve as well as `still` in deep water, but a film on a bank would then set the share of
+the whole river. If a cell of the segment has no friction, `n` drops out. The face depth
+is the subcritical root of `2 sqrt(g h) - q/h = J` in section 6.1 while the river draws
+the water of the cell along, `un_i + q/h_i <= 0`. Otherwise a bore runs into the cell, and
+the depth is the root of
+
+```text
+un_i - (h - h_i) sqrt(g (1/h + 1/h_i) / 2) = -q/h        h >= max(h_i, critical depth)
+```
+
+Where 1 mm of water ran at 12 m/s against an inlet of 0.01 m²/s, the smooth relation gave
+a depth of 3.8 m and the run failed. The bore gives 0.17 m.
+Without a root, or beside a dry cell, the face has the critical depth. The mass flux is
+`-q` in all cases. The
+first-order step uses the mean of `Q` at its start and end, and Heun's stages give the
+same mean, so linear and held signals enter exactly. A signal that jumps at the end of a
+step still has its earlier value there.
+
+**Level.** With `d = eta_b - z_i` and `fall = (max(J, 0) / 3)² / g`, the critical depth on
+the outgoing characteristic:
+
+```text
+un_i >= c_i, d at most the conjugate depth    copy the interior, level without effect
+un_i < c_i, d < fall                          h_b = fall, critical outflow, level without effect
+otherwise h_b = d    if d <= h_i              un_b = J - 2 c_b
+                     if d > h_i               un_b = un_i - (d - h_i) sqrt(g (1/d + 1/h_i) / 2)
+dry cell                                      closed if d <= h_sec, else un_b = -c_b
+```
+
+Inflow is at most critical, `un_b >= -c_b`. A bed above the level needs no rule of its
+own: a dry cell closes and a wet one falls freely. Section 6.1 differs in that it uses the
+smooth relation in both directions and stops outside its regime. The conjugate depth
+`h_i (sqrt(1 + 8 Fr²) - 1) / 2` is where a bore stands still, so the switch follows the
+flow. The slope push `s` of section 6.2 becomes `s²/d`, and likewise at second order. Both
+agree in uniform flow and at rest. The square removes a feedback that lets a ripple on a
+lake grow.
+
+While a level changes, a step uses the mean flux over its duration, for the water of the
+cell at its start and, with Heun, once more for the water of the first stage. Three Gauss
+points on each side of the time when `d` passes the depth in the second line above, or
+`h_sec` in a dry cell, give this mean. The inflow onto dry ground grows with the power 3/2
+of the time since then, so the values at the two ends of the step cannot. For a level that
+passes a wide dry cell, the volume is within 0.05% of the integral of `sqrt(g) d^(3/2)`.
+A level that turns the flow within a step lets water both in and out. The balance then
+counts the two parts, integrated apart and cut where `un_b = 0` and at `d = h_i`, and their
+difference stays the mean flux that moves the water. The part that leaves carries the
+momentum along the side. For water at rest the part
+against the main flow is exact to 1e-5. The net flux has fewer cuts: a review measured an inflow
+0.03% too high for a level from 0.5 to 1.5 m in 1 s, and up to 1% off for a rise to 4 m. What remains is the water of the cell, which the step holds still. For a
+cell of 100 m at a depth of 1 m and a level from 0.8 to 1.2 m in 1 s, one step gives 17.22 m³ in
+and 14.05 m³ out at first order, 17.25 and 14.03 with Heun, and small steps 17.26 and
+14.04. Over 100 oscillations of 0.01 m it gives 783 m³ in and small steps 787.
+
+**Normal depth.** With `k = sqrt(S)/n`, solve `k h^(2/3) + 2 sqrt(g h) = J` for `h_b` and
+set `un_b = k h_b^(2/3)`, at most critical. In steady flow this is Manning's discharge.
+Using the characteristic instead of the depth of the cell lets waves leave and keeps the
+bound of section 5.6. Supercritical water leaves freely. Dry cells close.
+
+The slope goes on past the outlet and gives energy to the water. A film of 1 cm at rest on
+a slope of 0.1 gained six times its energy above the last cell, at 0.85 m/s. Manning's
+uniform velocity is 1.47 m/s there. This is the condition at work, not an error.
+
+**Slope and steps of the bed.** Beside these conditions the first order replaces the last
+bed difference in section 6.2 by the smaller of the last two if they have the same sign,
+otherwise by zero, as second order does. A step would push a film with its whole height.
+Uniform flow therefore needs at least three cells between the sides.
+
+**Sides that hardly let water through.** With `f` the flux and `m = h_i un_i`, the push `s`
+counts for `min(1, |f| / max(|m|, 0.01 h_i c_i))`. Uniform flow has `f = m` and keeps all of
+it. Behind a side that lets less through, the water cannot fall by `s`, and the whole push
+would create energy. Beside an inlet or a normal-depth outlet it also drops out where it
+opposes the flux. Below `|f| = 0.01 h_i c_i`, these two turn into a wall in proportion to
+`f`, with the momentum flux, wave speeds, slopes and bed that a mirror wall has. Each of
+these gets this weight once. The mass flux stays exact. In 2,499 random channels that such sides almost close, all schemes then
+gained less than 0.01% more energy than between walls. A film on a slope of 0.04 above an inlet at a
+Froude number from 0.02 still gains up to 1.5%, and 0.8% or less with steps 18 times shorter.
+Uniform flow is exact only above a Froude number of 0.01. At 0.003, in 12 cells of 20 m and
+2 m deep, its depth was off by 0.3% after 100,000 s. The discharge in the cells beside the
+inlet and outlet was 34 to 38% too low, although the right volume crossed the sides. Read a
+discharge from the balance or from other cells there.
+
+**Supercritical inflow.** A discharge says nothing about the depth of a river that enters
+faster than its waves. It enters at the critical depth, and the flow then tends to its own
+depth along the channel. At a Froude number of 2 and a depth of 2 m, with `n = 0.035` and cells of
+20 m, the first cell held 2.455 m and the eighth 2.03 m. Put such an inlet upstream of the area
+under study, or give the depth with `supercritical_inflow`.
+
+**Time step.** The maxima of section 5.6 also include, on both axes, the water that rivers
+and changing levels bring by the end of the step, even onto dry ground. If the step is too
+long, a bisection finds one within 5% of the longest that is allowed. A level that rises
+from far below the ground thus costs a few steps before it arrives. A step also ends
+where a level passes the threshold above if this happens between 25 and 95% of it, so that the second stage
+does not empty a cell that is not yet wet. The lower bound keeps a rough bank from cutting a
+rise into many small steps. A step is cut once, so an output time or a stop can change
+where the cuts fall. A review measured 0.04 mm between two such runs. Beside these sides the maxima include the cell itself
+and, at first order, `sqrt(g s)`, the speed that the slope can give to water at rest.
+
+**Depth stays nonnegative.** Inflow gives no outward flux. The outflow of the other two
+lies on the characteristic `J`, or on a shock with a smaller flux, and is at most critical
+or a copy of the interior. The bound of section 5.6 for a prescribed stage therefore holds.
+
+The [river tests](../../../crates/hydroflow-engine/tests/rivers.rs) compare a valley that
+floods from dry with Manning's equation, and channels with the gradually varied flow
+equation, for both schemes. They also cover lakes at rest, drainage, a jet across a level,
+films, fast flow against an inlet, levels that cross the ground, sides that are almost
+closed, restarts and worker counts. External solvers, including CUDA, refuse these conditions and
+segments.
+
 ## 7. Diagnostics
 
 The [application diagnostics](../../contracts/diagnostics.md) accumulate over all
@@ -320,7 +445,7 @@ absolute output times. Hold the output schedule fixed when comparing runs.
 | Bed-step ratio `r` | For each wet cell, take the largest absolute neighboring bed step divided by depth. Report its time-maximum map and the affected volume fraction. The indicator can locate unresolved relief (S-3 and S-4), but equal ratios can behave differently depending on bed shape. |
 | Maximum Froude number | Report the maximum over time per cell, using the full velocity magnitude. Supercritical flow alone does not determine jump location. |
 
-`V_initial` and `V_final` sum depth times cell area. Compute `V_in` and `V_out` from `max(-f,0)` and `max(f,0)` over all boundary faces and time steps, weighted by face width and step duration. If all four volumes vanish, report `abs(R)` only. To track cumulative roundoff, publish the maximum from the start, the number of steps and the scale used. Validation uses the case's registered metric and threshold, with positive initial volume as the scale for a closed basin. Outside a calibrated case, a multiple of machine roundoff alone cannot decide validity.
+`V_initial` and `V_final` sum depth times cell area. Compute `V_in` and `V_out` from `max(-f,0)` and `max(f,0)` over all boundary faces and time steps, weighted by face width and step duration. Beside a `river_level` that changes, integrate both over the step instead. If all four volumes vanish, report `abs(R)` only. To track cumulative roundoff, publish the maximum from the start, the number of steps and the scale used. Validation uses the case's registered metric and threshold, with positive initial volume as the scale for a closed basin. Outside a calibrated case, a multiple of machine roundoff alone cannot decide validity.
 
 ## 8. Parameters and defaults
 

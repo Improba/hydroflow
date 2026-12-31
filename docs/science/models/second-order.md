@@ -53,7 +53,7 @@ open sides use the same conditions as the reference scheme.
 the first stage. In the second it weighs both ends of the step, which gives order two. The
 weight of the start is at most one half and fades when friction acts faster than the step.
 It takes at most half of the discharge that the step leaves before friction. Signals that jump at the end of a step keep their earlier
-value for that step. No theorem guarantees positive depths at this step size. A step
+value for that step. [River levels](shallow-water-2d.md#63-rivers) count with their mean over it. No theorem guarantees positive depths at this step size. A step
 starts again from the same state with half the duration, up to 40 times, then the run fails,
 in three cases: one of the two stages would leave a cell below zero, even if their mean would
 not; the water of the first stage is too fast for the step; or water ends the step fast
@@ -63,7 +63,7 @@ water that has just arrived on a slope. Negative depths are not clipped, except 
 
 **Balances.** The two ends of a periodic side use the same flux to the last bit. Boundary
 volumes count each stage by itself, so water that enters in one stage and leaves in the
-other appears as both.
+other appears as both. So does water that a changing river level lets in and out within a step.
 
 ## 2. Bed pressure
 
@@ -153,6 +153,9 @@ region, worker counts and restarts.
   inside the cells sharpen too much, or deep water between cliffs that joins the enriched
   region again and again. All these gains are zero once the cells are halved.
   Give every wave and channel several cells.
+- A strong hydraulic jump that moves slowly can stand too high in enriched water. For 0.3 m at
+  1.5 m²/s against a level of 1.12 m, a review measured a peak of 2.18 m where the conjugate
+  depth is 1.10 m, with or without a river side.
 - Results are reproducible to the bit, but near the dry threshold a change of the step by one
   rounding can move a field by 1e-6. A review measured 7e-7.
 - Thresholds are not calibrated for engineering use. Repeat a run with half the

@@ -13,7 +13,7 @@ pub(super) struct Trace {
     pub f: Real,
 }
 
-fn wave(g: Real, h: Real) -> Result<Real, String> {
+pub(super) fn wave(g: Real, h: Real) -> Result<Real, String> {
     let c = (g * h).sqrt();
     if !c.is_finite() || (h > 0.0 && c == 0.0) {
         return Err(format!("invalid wave speed {c} at h={h}"));
@@ -137,7 +137,7 @@ impl Trace {
 
 /// Solve 2 sqrt(g h) - q/h = J. The residual is strictly increasing.
 /// Start at the interior depth to preserve uniform flow without iteration.
-fn subcritical_depth(g: Real, j: Real, q: Real, interior: Real) -> Result<Real, String> {
+pub(super) fn subcritical_depth(g: Real, j: Real, q: Real, interior: Real) -> Result<Real, String> {
     let cq = libm::cbrt(q);
     let critical = cq * (cq / libm::cbrt(g));
     let mut hi = (j / g) * j;

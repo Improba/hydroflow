@@ -9,13 +9,12 @@ use super::{
 use crate::Real;
 use rayon::prelude::*;
 
-/// No finite CFL limit is needed when every depth is exactly zero.
-pub(super) fn cfl_step(
+/// Fastest signals on both axes, in the cells and at the open sides.
+pub(super) fn top_speeds(
     grid: &mut Grid,
     state: &State,
-    cfl: Real,
     trace_max: [Real; 2],
-) -> Result<Option<Real>, String> {
+) -> Result<[Real; 2], String> {
     let (gravity, dry_depth) = (grid.gravity, grid.dry_depth);
     // Mirroring only changes signs, so wall traces add no larger speeds.
     let [mut ax, mut ay] = trace_max;
@@ -58,9 +57,10 @@ pub(super) fn cfl_step(
             ay = ay.max(by);
         }
     }
-    cfl_limit(grid, cfl, [ax, ay])
+    Ok([ax, ay])
 }
 
+/// No finite CFL limit is needed when every depth is exactly zero.
 pub(super) fn cfl_limit(
     grid: &Grid,
     cfl: Real,

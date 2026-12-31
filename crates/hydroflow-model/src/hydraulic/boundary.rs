@@ -1,11 +1,12 @@
 mod input;
+mod segments;
 
 use std::fmt;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::contract::{ContractError, Finite};
+use crate::contract::{ContractError, Finite, Positive};
 
 use super::HydraulicStudy;
 
@@ -33,6 +34,13 @@ pub enum Boundary {
     /// Persist the original Study. The verification JSON accepts full sides only.
     #[serde(skip)]
     Partition { outflow: Vec<bool> },
+    /// Solver-only side with other conditions, in the face order above. Each
+    /// face names its entry in parts, which follow the Study segments.
+    #[serde(skip)]
+    Segments {
+        parts: Vec<Boundary>,
+        faces: Vec<u32>,
+    },
     /// Subcritical prescribed free-surface elevation in metres.
     Level {
         stage_m: Signal,
@@ -51,6 +59,18 @@ pub enum Boundary {
         inflow_m2_s: Signal,
         #[serde(default = "zero_signal")]
         tangent_m_s: Signal,
+    },
+    /// River entering with a total discharge in m³/s, zero allowed. The segment
+    /// shares it by conveyance below a common water level. Dry cells are accepted.
+    RiverInflow { discharge_m3_s: Signal },
+    /// Water level outside the grid in metres. The bed above it lets water fall
+    /// out. Supercritical water leaves freely unless the level can hold it.
+    RiverLevel { stage_m: Signal },
+    /// Outflow at the Manning normal depth of the given positive energy slope.
+    /// No water enters. Dry cells are accepted.
+    NormalDepth {
+        #[schemars(with = "Positive")]
+        slope: f64,
     },
     /// Couple to the opposite side and add the given offset to its bed elevation.
     Periodic {
@@ -208,7 +228,20 @@ fn validate_value(
 impl Boundary {
     fn validate(&self, side: &str, length: usize, dry_depth: f64) -> Result<(), ContractError> {
         match self {
-            Self::Wall | Self::Outflow | Self::Periodic { .. } => Ok(()),
+            // The segment checks need the bed cells beside the side.
+            Self::Wall
+            | Self::Outflow
+            | Self::Periodic { .. }
+            | Self::Segments { .. }
+            | Self::NormalDepth { .. } => Ok(()),
+            Self::RiverInflow { discharge_m3_s } => {
+                let field = format_args!("boundaries.{side}.river_inflow.discharge_m3_s");
+                discharge_m3_s.validate(field, None)?;
+                discharge_m3_s.require_nonnegative(field)
+            }
+            Self::RiverLevel { stage_m } => {
+                stage_m.validate(format_args!("boundaries.{side}.river_level.stage_m"), None)
+            }
             Self::Partition { outflow } => {
                 if outflow.len() != length || !outflow.contains(&true) || !outflow.contains(&false)
                 {
@@ -270,6 +303,7 @@ impl Boundaries {
         ] {
             boundary.validate(side, length, study.dry_depth)?;
         }
+        self.validate_segments(study)?;
         validate_periodic_pair(
             ["west", "east"],
             [&self.west, &self.east],

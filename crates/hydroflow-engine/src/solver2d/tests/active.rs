@@ -1,7 +1,7 @@
 use hydroflow_model::hydraulic::{Boundaries, Boundary, HydraulicStudy, Manning, Roughness, Stop};
 use rayon::{ThreadPool, ThreadPoolBuilder};
 
-use super::{Axis, Grid, Real, State, basin, cfl_step};
+use super::{Axis, Grid, Real, State, basin, top_speeds};
 use crate::solver2d::{active::Active, evolve, step::advance, sweep::Sweep};
 
 fn pool() -> ThreadPool {
@@ -129,7 +129,7 @@ fn retired_flux_and_alternate_state_are_cleared_before_skipping() {
 
     pool().install(|| {
         for step in 0..3 {
-            cfl_step(&mut grid, &state, study.cfl, [0.0; 2]).unwrap();
+            top_speeds(&mut grid, &state, [0.0; 2]).unwrap();
             let active = grid.active.as_ref().unwrap();
             assert_eq!(active.cells(3, &grid).any(|j| j == 64), step < 2);
             for sweep in [&mut x, &mut y] {
@@ -180,7 +180,7 @@ fn the_dry_side_of_a_front_still_checks_unscaled_outflow() {
     pool().install(|| {
         // Refresh twice to leave the full-grid startup mask.
         for _ in 0..2 {
-            cfl_step(&mut grid, &state, study.cfl, [0.0; 2]).unwrap();
+            top_speeds(&mut grid, &state, [0.0; 2]).unwrap();
         }
         x.evaluate(&grid, &state).unwrap();
         y.evaluate(&grid, &state).unwrap();

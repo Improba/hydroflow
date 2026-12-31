@@ -5,7 +5,7 @@ use super::{
     reconstruction::{BedStep, BedSteps},
     solve,
     state::{Axis, Cell, Grid, State},
-    step::cfl_step,
+    step::{cfl_limit, top_speeds},
 };
 use crate::Real;
 
@@ -96,7 +96,7 @@ fn lake_face_recovers_hydrostatic_pressure_on_each_side() {
     assert_eq!(f.normal_right, 0.125);
 }
 
-fn basin(nx: usize, ny: usize) -> HydraulicStudy {
+pub(super) fn basin(nx: usize, ny: usize) -> HydraulicStudy {
     let n = nx * ny;
     HydraulicStudy {
         schema_version: 1,
@@ -145,9 +145,8 @@ fn cfl_takes_separate_directional_maxima_including_the_last_partial_block() {
     let mut grid = Grid::new(&study);
     let state = State::initial(&study);
     assert_eq!(grid.blocks().collect::<Vec<_>>(), [0..256, 256..257]);
-    let dt = cfl_step(&mut grid, &state, study.cfl, [0.0; 2])
-        .unwrap()
-        .unwrap();
+    let speeds = top_speeds(&mut grid, &state, [0.0; 2]).unwrap();
+    let dt = cfl_limit(&grid, study.cfl, speeds).unwrap().unwrap();
     assert_eq!(dt, study.cfl / (4.0 / study.dx + 8.0 / study.dy));
 }
 

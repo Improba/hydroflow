@@ -166,6 +166,18 @@ impl HydraulicStudy {
         }))
     }
 
+    /// Manning coefficient of one cell, zero without friction. Call only once
+    /// the roughness has been validated.
+    pub fn roughness_at(&self, cell: usize) -> f64 {
+        let Some(manning) = &self.manning else {
+            return 0.0;
+        };
+        match manning.zone_ids.get(cell) {
+            Some(&id) if id > 0 => manning.zones[id - 1].n,
+            _ => manning.default.n,
+        }
+    }
+
     fn validated_cells(&self) -> Result<usize, ContractError> {
         if self.schema_version != 1 {
             return Err(ContractError::new(format!(

@@ -91,10 +91,14 @@ export const boundaryTypes = {
   discharge: 'Prescribed inflow',
   supercritical_inflow: 'Supercritical inflow',
   periodic: 'Periodic',
+  river_inflow: 'River inflow',
+  river_level: 'River level',
+  normal_depth: 'Normal-depth outlet',
   open: 'Open',
 } as const
 export type BoundaryType = keyof typeof boundaryTypes
 export const segmentedHydraulicTypes: readonly BoundaryType[] = ['wall', 'outflow']
+export const riverTypes: readonly BoundaryType[] = ['river_inflow', 'river_level', 'normal_depth']
 
 export function hydraulicSegmentSpan(study: Study, segment: Segment) {
   const { west, south, rows, cellWidth, cellHeight } = mapGrid(study)
@@ -131,7 +135,7 @@ export function updateBoundary(study: Study, edge: Edge, segment: Segment | unde
     study.conditions.boundaries.filter(existing => existing.edge === edge).length > 1 &&
     (!segment || !segmentedHydraulicTypes.includes(boundaryType(condition)) ||
       !segmentedHydraulicTypes.includes(boundaryType(segment.condition)))) {
-    throw new Error('Segmented hydraulic edges support only mirror walls and free outflow.')
+    throw new Error('On a segmented hydraulic edge, this editor changes only mirror walls and free outflow.')
   }
   const boundaries = study.conditions.boundaries.map(existing => existing === segment ? { ...existing, condition } : existing)
   if (!segment) boundaries.push(completeSegment(study, edge, condition))
@@ -256,6 +260,7 @@ export function boundarySignals(condition?: BoundaryCondition) {
 export function readBoundary(draft: BoundaryDraft, condition: BoundaryCondition | undefined, dryDepth: number): BoundaryCondition {
   if (draft.type === 'wall' || draft.type === 'open') return { kind: draft.type }
   if (draft.type === 'outflow') return { kind: 'hydraulic', value: 'outflow' }
+  if (riverTypes.includes(draft.type)) throw new Error('Use the full study editor to change a river condition.')
   const current = boundarySignals(condition)
   if (draft.type === 'periodic') {
     const bed_offset_m = draft.offset === undefined ? current.offset ?? 0 : readNumber(draft.offset, 'Bed offset')
