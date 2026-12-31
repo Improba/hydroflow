@@ -20,27 +20,31 @@ the depth, and the profile is flat once the change reaches 7/6 of it. The bed of
 therefore stays close to the beds of the two cells. Without this rule a vertical step
 raises a sill that the terrain does not have. At a face, the higher of the two beds cuts
 the water below it, as in hydrostatic reconstruction. The bed inside the cell adds
-`g h (change of level - change of depth)`.
+`g h (change of level - change of depth)`. The profile is also flat on a crest that rises
+over both neighbours by its own depth, and fades from half of that. A slope there let the
+flow over a levee settle at two different heads, depending on the initial water.
 
 **Thin water.** The profile fades between twice `0.01 min(cell, 1)` m and once that depth,
 in a cell or beside it. Where it is flat the water follows the bed towards the face, as in
 the reference scheme. A partly flat profile does so for the part it leaves out. The two
 sides of a face share the level difference in proportion to these parts. An open side adds
 only what the face behind the cell has not applied. A film on ground above its neighbour
-pushes on it less than a full depth would, so a film on a bank leaves a lake at rest. The
-reduction starts at half the depth of the neighbour. All these rules are continuous in depth
-and bed, apart from the dry threshold.
+pushes on it less than a full depth would, and by no more than about its own depth. A
+film on a bank therefore barely moves the water below. The reduction starts at half the depth
+of the neighbour. All these rules are continuous in depth and bed. Momentum is still dropped
+at once below the dry threshold.
 
 **Uniform flow.** A uniform sheet on a plane slope keeps the Manning velocity to rounding,
 and returns to it after a disturbance of 10%. Tests cover depths of 5 to 50 mm.
 
-**Fluxes.** HLLC, with the speed `u + 2c` for a front on dry ground. Mirror walls and
+**Fluxes.** HLLC, with the speed `u + 2c` for a front on dry ground. The speed changes
+gradually between ten times the dry threshold and once that depth. Mirror walls and
 open sides use the same conditions as the reference scheme.
 
 **Time.** Heun's method with the full Courant number of the study. Friction is implicit in
 the first stage. In the second it weighs both ends of the step, which gives order two. The
 weight of the start is at most one half and fades when friction acts faster than the step.
-It never turns the flow around. Signals that jump at the end of a step keep their earlier
+It takes at most half of the discharge that the step leaves before friction. Signals that jump at the end of a step keep their earlier
 value for that step. No theorem guarantees positive depths at this step size. If a cell
 would go below zero, the step starts again from the same state with half the duration, up
 to 12 times, then the run fails. Negative depths are not clipped, except rounding below
@@ -57,7 +61,8 @@ the surface and linear between, enforces `h div(u)/2 - u.grad(b) + w = 0`. The f
 on the water is the transpose of this constraint. Pressures sit on cell corners. Vertical inertia is multiplied by 1.127,
 which keeps the frequency within 1.3% of Airy waves up to `kh = 2`.
 
-A step shares the pressure between its start and end, with weight 0.55 on the end. One
+A step shares the pressure between its start and end, with weight 0.55 on the end. A
+corner that has just become active, or that fades in thin water, puts it all on the end. One
 half would be second order but rings when the region moves. With 0.55 the pressure is
 strictly first order in time. The linear system is symmetric and has no negative
 eigenvalue. On a grid one cell wide it is singular: the forces are unique, the corner
@@ -132,8 +137,13 @@ region, worker counts and restarts.
 Verification: Claude Opus wrote the engine scheme and this sheet. Claude Sonnet reviewed
 the code against it in a fresh context on 31 December 2026 and found six defects, among
 them still water pushed beside a dry bank and enriched flow disturbed at open sides. They
-are fixed and tested. A simulated engineering critique, also by a model, then found the
+were fixed and tested. A simulated engineering critique, also by a model, then found the
 false sill at vertical steps. The profile rule of section 1 removes it. A second review
 found a lake disturbed by a film on its bank and still water unstable beside an open side
-with a falling bed. Both are fixed, and its random tests pass. No hydraulic engineer has
-reviewed it.
+with a falling bed. Both were fixed. GPT-6.3 Astra then reviewed the scheme twice
+through Codex. It found water created at periodic sides, unstable thin sheets, a dependence
+on the vertical datum and five smaller defects. After a rewrite of the profile rules it
+found two steady states over crests, friction that could reverse a stopping flow, and
+three smaller defects. All are fixed, and its cases are now
+[tests](../../../crates/hydroflow-engine/src/solver2d/second/balance_tests.rs). No hydraulic
+engineer has reviewed the scheme.

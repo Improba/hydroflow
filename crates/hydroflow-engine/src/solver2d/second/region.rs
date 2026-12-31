@@ -177,6 +177,8 @@ impl Region {
             region.reference.clone_from(&saved.reference);
             region.pressure.load(grid, &saved.pressure, &saved.corners);
             (region.clock, region.phase) = (saved.clock, saved.phase);
+            region.corners = Mask::from_fn(nx + 1, ny + 1, |k| saved.corners[k] != 0);
+            region.surround();
             for (row, &w) in rows.iter_mut().zip(&saved.vertical) {
                 row[3] = w;
             }
@@ -323,14 +325,19 @@ impl Region {
                 east & west & !closed[w]
             }
         });
+        self.surround();
+        self.fresh = good;
+        self.follow(grid, water);
+    }
+
+    /// Find the cells around the corners that carry pressure.
+    fn surround(&mut self) {
         let corners = &self.corners;
         self.cells.fill(|j| {
             let (south, north) = (corners.row(j), corners.row(j + 1));
             move |w| south[w] | north[w] | down(south, w) | down(north, w)
         });
         self.count = self.cells.count();
-        self.fresh = good;
-        self.follow(grid, water);
     }
 
     /// Vertical momentum is carried in enriched cells and two cells around.

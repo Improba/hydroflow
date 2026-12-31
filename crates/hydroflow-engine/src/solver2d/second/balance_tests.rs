@@ -164,3 +164,67 @@ fn friction_converges_at_second_order() {
     let order = (coarse / fine).ln() / (a / b).ln();
     assert!(order > 1.8, "order {order}, errors {coarse} {fine}");
 }
+
+/// Flow over a levee of one cell from two initial levels.
+#[test]
+fn a_crest_has_one_steady_state() {
+    for q in [0.3, 1.1, 2.0] {
+        let critical = 1.5 * (q * q / G).cbrt();
+        let level = |k: Real| {
+            let mut s = study(41, 1, 5.0, None, Stop::Time(1800.0));
+            s.bed[20] = 2.0;
+            s.h[..20].fill(2.0 + k * critical);
+            let inflow = Boundary::Discharge {
+                inflow_m2_s: Signal::Constant(q),
+                tangent_m_s: Signal::Constant(0.0),
+            };
+            s.boundaries = sides(inflow, Boundary::Outflow);
+            run(&s, None, 1).pop().unwrap().h[5]
+        };
+        let (low, high) = (level(1.0), level(1.4));
+        assert!((high - low).abs() < 1e-3, "{low} {high} for {q}");
+        assert!((low - 2.0) / critical < 1.06, "{low} for {q}");
+    }
+}
+
+#[test]
+fn friction_stops_a_flow_smoothly() {
+    let q0 = G / 512.0;
+    for change in [-1e-14, 0.0, 1e-14] {
+        let mut s = study(1, 1, 1.0, None, Stop::Time(0.125));
+        (s.h, s.qx) = (vec![0.125], vec![q0 + change]);
+        s.manning = rough(0.1);
+        let seam = |bed_offset_m| Boundary::Periodic { bed_offset_m };
+        s.boundaries = sides(seam(-0.125), seam(0.125));
+        let q = run(&s, None, 1).pop().unwrap().qx[0];
+        let mut free = s.clone();
+        free.manning = None;
+        let without = run(&free, None, 1).pop().unwrap().qx[0];
+        // Friction at the start of the step may add half of what is left.
+        assert!(
+            q.abs() <= 1.5 * without.abs() + 1e-15,
+            "{q} {without} {change}"
+        );
+    }
+}
+
+#[test]
+fn a_film_on_a_high_bank_barely_moves_a_puddle() {
+    let mut s = study(3, 1, 1.0, None, Stop::Time(300.0));
+    (s.bed, s.h) = (vec![0.0, 5.0, 5.0], vec![0.005, 1e-6, 1e-6]);
+    for state in run(&s, None, 1) {
+        assert!(state.qx[0].abs() / state.h[0] < 1e-3);
+    }
+}
+
+#[test]
+fn a_front_at_the_dry_threshold_ignores_the_datum() {
+    let depth = |datum: Real| {
+        let mut s = study(2, 1, 1.0, None, Stop::Time(0.03));
+        (s.bed, s.h) = (vec![datum, datum + 0.999999], vec![1.0, 1.0]);
+        run(&s, None, 1).pop().unwrap().h[0]
+    };
+    for datum in [0.8, 10.0, 1000.0] {
+        assert!((depth(datum) - depth(0.0)).abs() < 1e-6);
+    }
+}
