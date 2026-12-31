@@ -25,10 +25,12 @@ use std::{env, fs, io::Write, time::Instant};
 const G: f64 = 9.81;
 const DRY: f64 = 1e-3;
 
+mod balances;
 mod cases;
 mod flume;
 mod layers;
 mod layers_run;
+mod layers_solve;
 mod pressure;
 mod pressure2;
 mod region;
