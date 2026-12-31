@@ -30,11 +30,11 @@ const GRAIN: usize = 500;
 /// Everything that belongs to corners.
 #[derive(Default)]
 pub(super) struct Pressure {
-    /// First guess for the next solve and pressure of the last step.
+    /// First guess for the next solve and pressure of the last accepted step.
     pub guess: Vec<Real>,
     last: Vec<Real>,
     /// Corners of the last solve, the only ones with a first guess, and those
-    /// where the pressure of the last step acted.
+    /// where the pressure of the last accepted step acted.
     guessed: Mask,
     pressed: Mask,
     /// Share of the pressure kept in thin water.
@@ -74,6 +74,17 @@ impl Pressure {
         }
         self.pressed = Mask::from_fn(n, grid.ny + 1, |at| corners[at] != 0);
         self.guessed = self.pressed.clone();
+    }
+
+    /// Remember the pressure of a step that is accepted.
+    pub fn accept(&mut self, grid: &Grid) {
+        for j in 0..=grid.ny {
+            for run in self.guessed.runs(j) {
+                let (from, to) = (place(grid, run.start, j), place(grid, run.end, j));
+                self.last[from..to].copy_from_slice(&self.guess[from..to]);
+            }
+        }
+        self.pressed.clone_from(&self.guessed);
     }
 
     /// Go back to the first guess of the accepted state.
@@ -151,7 +162,7 @@ impl Region {
     }
 
     /// Enforce the constraint. At the end of a step the last pressure has already
-    /// pushed for its share, and the new one is stored.
+    /// pushed for its share.
     pub fn project(
         &mut self,
         grid: &Grid,
@@ -171,9 +182,6 @@ impl Region {
         }
         self.push(grid, rows, dt, end, &bands, team);
         self.pressure.guessed.clone_from(&self.corners);
-        if end {
-            self.pressure.pressed.clone_from(&self.corners);
-        }
         Ok(())
     }
 
@@ -202,7 +210,6 @@ impl Region {
     ) {
         let (nx, wide, scale) = (grid.nx, width(grid), Scale::new(grid));
         let mut guess = std::mem::take(&mut self.pressure.guess);
-        let mut last = std::mem::take(&mut self.pressure.last);
         let mut scratch = std::mem::take(&mut self.pressure.scratch);
         let (this, p) = (&*self, &self.pressure);
         let tasks = bands
@@ -211,7 +218,6 @@ impl Region {
             .zip(&mut scratch)
             .zip(split(rows, nx, bands))
             .zip(split(&mut guess[wide..], wide, bands))
-            .zip(split(&mut last[wide..], wide, bands))
             .collect();
         // Impulses at the corners of a row.
         let impulses = |j: usize, out: &mut [Impulse]| {
@@ -223,9 +229,8 @@ impl Region {
                 out[i + 1] = Impulse::new(dt * q);
             }
         };
-        team.run(tasks, |((((band, scratch), rows), guess), last)| {
-            let kept = guess.chunks_mut(wide).zip(last.chunks_mut(wide));
-            for (j, (guess, last)) in band.clone().zip(kept) {
+        team.run(tasks, |(((band, scratch), rows), guess)| {
+            for (j, guess) in band.clone().zip(guess.chunks_mut(wide)) {
                 for run in p.guessed.runs(j) {
                     guess[run.start + 1..run.end + 1].fill(0.0);
                 }
@@ -237,9 +242,6 @@ impl Region {
                         1.0
                     };
                     guess[i + 1] = q / share;
-                    if end {
-                        last[i + 1] = guess[i + 1];
-                    }
                 }
             }
             impulses(band.start, &mut scratch.impulses[1]);
@@ -266,7 +268,7 @@ impl Region {
             }
         });
         let p = &mut self.pressure;
-        (p.guess, p.last, p.scratch) = (guess, last, scratch);
+        (p.guess, p.scratch) = (guess, scratch);
     }
 }
 

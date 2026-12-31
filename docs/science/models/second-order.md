@@ -42,7 +42,8 @@ numbers up to 0.74.
 the last two slopes inside, or level if they disagree: a step there is not a slope. Water on
 ground that falls towards a free side therefore runs out, even from a lake. On ground that
 rises towards a free side, water can come back in and run down as from an endless slope.
-The run reports this backflow.
+The run reports this backflow. It can bring in much more water than the domain held, at the
+speed of an endless slope: do not use such a run.
 
 **Fluxes.** HLLC, with the speed `u + 2c` for a front on dry ground. The speed changes
 gradually between ten times the dry threshold and once that depth. Mirror walls and
@@ -147,15 +148,19 @@ region, worker counts and restarts.
   5 mm deep.
 - Energy is not proven to decrease. In 30,000 random closed domains with films, cliffs and
   water up to 20 m/s, six gained more than 1% of the free energy: 9 and 10% without
-  enrichment, up to 29% with it. They hold a shock in one or two cells, which the slopes
+  enrichment, up to 29% with it. In 36,000 others drawn by a review, 13 gained more than 5%,
+  up to 138%. These are observations, not bounds. They hold a shock in one or two cells, which the slopes
   inside the cells sharpen too much, or deep water between cliffs that joins the enriched
-  region again and again. All six gains are zero once the cells are halved, and down to
-  cells 16 times smaller.
+  region again and again. All these gains are zero once the cells are halved.
+  Give every wave and channel several cells.
+- Results are reproducible to the bit, but near the dry threshold a change of the step by one
+  rounding can move a field by 1e-6. A review measured 7e-7.
 - Thresholds are not calibrated for engineering use. Repeat a run with half the
   threshold before relying on it.
-- Cost depends on the share of enriched water. On a dense 18,750-cell grid and one worker,
-  second order takes 1.7 times the first-order time, 9% enriched water 2.8 times and full
-  enrichment 8.7 times. Enriched runs gain little beyond four workers. See the
+- Cost depends on the share of enriched water. In a mostly dry valley of 99,360 cells, over
+  800 s of a dam break, first order took 0.4 s on four workers, second order 1.2 s, 27%
+  enriched water 3.4 s and full enrichment 7.7 s. On one worker they took 5.5, 2.3, 4.3 and
+  10.2 s. Enriched runs gain little from more workers. See the
   [estimate](../../contracts/study-estimate.md).
 
 Verification: Claude Opus wrote the engine scheme and this sheet. Claude Sonnet reviewed
@@ -173,6 +178,8 @@ drifted by 4% beside a free side. A third review by Astra found that some of the
 films run away beside walls, steps and free sides. A fourth found water accelerated by a
 step whose second stage emptied a cell, by gravity on newly wetted slopes and by the vertical
 velocity given beside cliffs. A fifth found two thin films that sped each other up in a
-closed domain, and pressure that grew without bound beside a free side. All are fixed, and its cases are now
-[tests](../../../crates/hydroflow-engine/src/solver2d/second/balance_tests.rs). No hydraulic
-engineer has reviewed the scheme.
+closed domain, and pressure that grew without bound beside a free side. A sixth found that a refused step left its
+pressure to the next try. All are fixed, and its cases are now
+[tests](../../../crates/hydroflow-engine/src/solver2d/second/balance_tests.rs). A last review by
+Astra found nothing that blocks an experimental option, and does not qualify it for engineering.
+No hydraulic engineer has reviewed the scheme.

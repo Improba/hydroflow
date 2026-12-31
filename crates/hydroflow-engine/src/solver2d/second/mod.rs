@@ -5,6 +5,8 @@ mod assemble;
 #[cfg(test)]
 mod balance_tests;
 mod edges;
+#[cfg(test)]
+mod energy_tests;
 mod face;
 mod fed;
 mod flow;
