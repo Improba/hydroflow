@@ -96,6 +96,20 @@ impl OpenFaces {
         Ok(first)
     }
 
+    /// Spread the discharge of each river over its faces, with this weight on the end
+    /// of the step and the rest on its start.
+    fn share(&mut self, study: &HydraulicStudy, [time, end]: [Real; 2], late: Real) {
+        for river in &self.rivers {
+            let Boundary::RiverInflow { discharge_m3_s } = self.parts[river.part].condition(study)
+            else {
+                unreachable!("only river inlets share a discharge");
+            };
+            let last = last_value(discharge_m3_s, time, end);
+            let total = (1.0 - late) * discharge_m3_s.value_at(time) + late * last;
+            river.assign(study.gravity, total, &mut self.faces, &mut self.units);
+        }
+    }
+
     /// Speeds beside rivers and beside the levels that change, by the end of a step,
     /// and whether water leaves without obeying one of these.
     fn incoming(
@@ -106,27 +120,33 @@ impl OpenFaces {
         store: &mut Option<&mut dyn FnMut(Axis, usize, Flux)>,
     ) -> Result<([Real; 2], bool), String> {
         let mut loose = false;
-        for river in &self.rivers {
-            let Boundary::RiverInflow { discharge_m3_s } = self.parts[river.part].condition(study)
-            else {
-                unreachable!("only river inlets share a discharge");
-            };
-            let last = last_value(discharge_m3_s, time, end);
-            let total = if store.is_some() {
-                0.5 * discharge_m3_s.value_at(time) + 0.5 * last
-            } else {
-                last
-            };
-            river.assign(study.gravity, total, &mut self.faces, &mut self.units);
+        self.share(study, [time, end], 1.0);
+        if store.is_some() {
+            // The waves at the end of the step count, not those of the mean.
+            for face in &mut self.faces {
+                if matches!(
+                    self.parts[face.part].condition(study),
+                    Boundary::RiverInflow { .. }
+                ) {
+                    let data = Forcing::RiverInflow { total: face.unit };
+                    let (_, fast, _) = face.over(study, face.begun, data)?;
+                    speeds = [speeds[0].max(fast[0]), speeds[1].max(fast[1])];
+                }
+            }
+            self.share(study, [time, end], 0.5);
         }
         for slot in 0..self.faces.len() {
             let data = match self.parts[self.faces[slot].part].condition(study) {
                 Boundary::RiverInflow { .. } => Forcing::RiverInflow {
                     total: self.faces[slot].unit,
                 },
-                _ => match self.stages(study, slot, time, end) {
-                    Some(stage) => Forcing::RiverLevel { stage },
-                    None => continue,
+                // A shorter step can lose the change of the level to rounding. The
+                // flux of the longer one must not stay.
+                _ => match self.level(study, slot, time, end) {
+                    Some(stage) if store.is_some() || stage[0] != stage[1] => {
+                        Forcing::RiverLevel { stage }
+                    }
+                    _ => continue,
                 },
             };
             let face = &mut self.faces[slot];

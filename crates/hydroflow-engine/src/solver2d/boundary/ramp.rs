@@ -106,7 +106,13 @@ impl OpenFace {
         }
         self.gap = gap;
         self.outward_flux = mean[0];
-        self.turned = turned(study.gravity, self.inside(study, input.cell)?, stage)?;
+        let inside = self.inside(study, input.cell)?;
+        self.turned = turned(study.gravity, inside, stage)?;
+        if self.turned > 0.0 {
+            // Only the water that leaves carries momentum along the side.
+            let leaving = mean[0].max(0.0) + self.turned;
+            mean[3] = if self.side.high() { leaving } else { -leaving } * inside.ut;
+        }
         let flow = Flux {
             mass: if self.side.high() { mean[0] } else { -mean[0] },
             normal_left: mean[1],
@@ -119,7 +125,7 @@ impl OpenFace {
 
 impl OpenFaces {
     /// Stages beside a face at both ends of a step.
-    fn level(
+    pub(super) fn level(
         &self,
         study: &HydraulicStudy,
         slot: usize,

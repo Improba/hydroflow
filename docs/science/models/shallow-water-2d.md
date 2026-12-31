@@ -366,7 +366,8 @@ of the time since then, so the values at the two ends of the step cannot. For a 
 passes a wide dry cell, the volume is within 0.05% of the integral of `sqrt(g) d^(3/2)`.
 A level that turns the flow within a step lets water both in and out. The balance then
 counts the two parts, integrated apart and cut where `un_b = 0` and at `d = h_i`, and their
-difference stays the mean flux that moves the water. For water at rest the integrals are
+difference stays the mean flux that moves the water. The part that leaves carries the
+momentum along the side. For water at rest the integrals are
 exact to 1e-5. What remains is the water of the cell, which the step holds still. For a
 cell of 100 m at a depth of 1 m and a level from 0.8 to 1.2 m in 1 s, one step gives 17.22 m³ in
 and 14.05 m³ out at first order, 17.25 and 14.03 with Heun, and small steps 17.26 and

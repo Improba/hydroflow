@@ -174,3 +174,73 @@ fn a_side_half_way_to_a_wall_pushes_half_as_much() {
         );
     });
 }
+
+#[test]
+fn a_refused_step_does_not_leave_its_water() {
+    // The first try reaches a level that has moved by one rounding and wets the cell.
+    // The shorter step that follows sees no change of the level at all.
+    let mut s = dry((1, 1), [1.0, 1.0], |_, _| 1000.0, 3600.0);
+    s.dry_depth = 0.01;
+    let stage_m = series(&[(0.0, 1000.01), (3600.0, 1_000.010_000_000_000_1)]);
+    sides(
+        &mut s,
+        Boundary::RiverLevel {
+            stage_m: stage_m.clone(),
+        },
+        Boundary::Wall,
+    );
+    everywhere(&s, |s, states| {
+        let still = states
+            .iter()
+            .filter(|x| stage_m.value_at(x.time) == 1000.01);
+        assert!(still.clone().count() > 1);
+        for state in still {
+            assert_eq!(volume(s, state), 0.0, "{:?} at {}", s.scheme, state.time);
+        }
+        assert!(states.last().unwrap().h[0] < 0.02);
+    });
+}
+
+/// Water that leaves for a part of the step takes its velocity along the side with it.
+#[test]
+fn a_turning_level_takes_the_momentum_along_the_side() {
+    for stages in [[0.96, 1.36], [1.36, 0.96]] {
+        let mut s = pool(100.0, &[(0.0, stages[0]), (1.0, stages[1])]);
+        s.qy = vec![1.0];
+        let seam = Boundary::Periodic { bed_offset_m: 0.0 };
+        let sides = s.boundaries.as_mut().unwrap();
+        (sides.south, sides.north) = (seam.clone(), seam);
+        for scheme in [first(), second()] {
+            s.scheme = scheme;
+            for way in 0..4 {
+                let turned = turn(&s, way);
+                let last = end(&turned);
+                let b = last.balance;
+                assert!(b.inflow_m3 > 1.0 && b.outflow_m3 > 0.1);
+                let along = if way < 2 { last.qy[0] } else { last.qx[0] };
+                let lost = (1.0 - along.abs()) * 1e4;
+                assert!(close(lost, b.outflow_m3, 0.01), "{lost} {b:?}");
+            }
+        }
+    }
+}
+
+/// The speed at the end of a step limits it, not that of the mean discharge.
+#[test]
+fn a_rising_discharge_obeys_the_courant_number_at_its_end() {
+    let mut s = dry((1, 1), [1.0, 1.0], |_, _| 0.0, 1.0);
+    sides(
+        &mut s,
+        river(series(&[(0.0, 0.0), (1.0, 1.0)])),
+        Boundary::Wall,
+    );
+    everywhere(&s, |s, states| {
+        let last = states.last().unwrap();
+        assert!(close(last.balance.inflow_m3, 0.5, 1e-12));
+        // Water on dry ground enters as fast as its waves, which also run along the
+        // side: three times their speed over the two axes.
+        let dt = states[1].time;
+        let courant = 3.0 * (G * dt).cbrt() * dt;
+        assert!(courant < 0.9 + 1e-9, "{:?} {courant}", s.scheme);
+    });
+}
