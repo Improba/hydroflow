@@ -61,15 +61,15 @@ fn run(outside: f64, dx: f64, reference: &Profile) -> (f64, f64) {
 fn circle(outside: f64) {
     let reference = radial::circle(outside, 0.7, 0.0025);
     let (coarse, fine) = rayon::join(
-        || run(outside, 0.2, &reference),
         || run(outside, 0.1, &reference),
+        || run(outside, 0.05, &reference),
     );
     println!(
-        "D5 outside={outside}: axis-diagonal {:.5} m (0.2 m), {:.5} m (0.1 m)",
+        "D5 outside={outside}: axis-diagonal {:.5} m (0.1 m), {:.5} m (0.05 m)",
         coarse.0, fine.0
     );
     println!(
-        "D5 outside={outside}: error to radial {:.5} m (0.2 m), {:.5} m (0.1 m)",
+        "D5 outside={outside}: error to radial {:.5} m (0.1 m), {:.5} m (0.05 m)",
         coarse.1, fine.1
     );
     assert!(

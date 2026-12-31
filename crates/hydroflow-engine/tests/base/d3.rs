@@ -9,8 +9,9 @@ use crate::physics::{self, G};
 
 const N: usize = 12;
 const STEPS: usize = 300;
-/// D3: on closed terrains no step gains more than this times the initial
-/// energy. An observation of the prototype, not a theorem.
+/// D3: steps after which a passing rise of energy must be gone, as in the wave trial.
+const WINDOW: usize = 20;
+/// D3: tolerance on that rule, relative to the initial energy.
 const ENERGY_RISE: f64 = 1e-12;
 /// energy() against the sum recomputed here, relative; rounding only.
 const ENERGY_READING: f64 = 1e-10;
@@ -161,7 +162,7 @@ fn run(seed: u64, open: bool) -> Outcome {
     let case = terrain(seed, open);
     let mut watch = Watch::new(&case)?;
     let initial = watch.base.energy();
-    let mut energy = initial;
+    let mut past = vec![initial];
     let mut rise = f64::MIN;
     for step in 1..=STEPS {
         watch.step(FREE)?;
@@ -174,16 +175,18 @@ fn run(seed: u64, open: bool) -> Outcome {
         if error.is_nan() || error > ENERGY_READING * mine {
             return Err(format!("step {step}: energy() {claimed:e}, sum {mine:e}"));
         }
-        let change = claimed - energy;
-        if change.is_nan() || change > ENERGY_RISE * initial {
+        // One step may raise a two-cell wave; it must be gone within the window of the wave trial.
+        let before = past[past.len().saturating_sub(WINDOW)];
+        let excess = (claimed - before).max(claimed - initial);
+        if excess.is_nan() || excess > ENERGY_RISE * initial {
             return Err(format!(
-                "step {step}: energy rises by {change:e}, initial {initial:e}"
+                "step {step}: energy above its value {WINDOW} steps before or at the start by {excess:e}, initial {initial:e}"
             ));
         }
         if initial > 0.0 {
-            rise = rise.max(change / initial);
+            rise = rise.max((claimed - past[past.len() - 1]) / initial);
         }
-        energy = claimed;
+        past.push(claimed);
     }
     Ok((watch.redone, rise))
 }
@@ -212,7 +215,7 @@ fn campaign(open: bool, range: std::ops::Range<u64>) {
     let rise = passed().fold(f64::MIN, |m, r| m.max(r.1));
     let failed: Vec<&(u64, Outcome)> = results.iter().filter(|r| r.1.is_err()).collect();
     println!(
-        "D3 open={open}: {} terrains, {} failed, {redone} redone steps, largest energy change {rise:e}",
+        "D3 open={open}: {} terrains, {} failed, {redone} redone steps, largest one-step energy change {rise:e}",
         results.len(),
         failed.len()
     );
@@ -235,7 +238,7 @@ fn d3_closed_1() {
 
 #[test]
 fn d3_closed_2() {
-    campaign(false, 200..300);
+    campaign(false, 200..1200);
 }
 
 #[test]
