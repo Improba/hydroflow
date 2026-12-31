@@ -245,3 +245,27 @@ fn a_failed_step_leaves_the_state() {
     assert!(base.step(1.0).is_err());
     assert_eq!(base.h(), h);
 }
+
+/// Limited values at the faces of a row, where the ends have no slope.
+#[test]
+fn face_values_are_extended_from_both_neighbours() {
+    let (h, u) = (vec![1.0, 0.9, 0.6, 0.5], vec![0.0, 1.0, 1.5, 1.0, 0.0]);
+    let mut base = Base::new(setup(4, 1, 1.0, vec![0.0; 4], 0.0, WALLS), h, Some(u), None).unwrap();
+    super::pass::duals(&base.frame, &base.states[0], &mut base.duals[0]);
+    let row = |field: usize| {
+        let first = super::slot(base.frame.w, super::DUALS, field, 2 * base.frame.w + 1);
+        &base.duals[0].data[first..first + 5]
+    };
+    for (value, expected) in row(super::FLUX)
+        .iter()
+        .zip([0.0, 1.0, 0.85 * 1.5, 0.55, 0.0])
+    {
+        close(*value, expected);
+    }
+    for (value, expected) in row(super::frame::SLOPE)
+        .iter()
+        .zip([0.0, 0.25, 0.0, -0.25, 0.0])
+    {
+        close(*value, expected);
+    }
+}

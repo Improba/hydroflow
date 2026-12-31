@@ -209,9 +209,9 @@ const RATES: [(u32, f64, f64); 4] = [
 
 // Second order took 3 times the first-order time on four workers in a mostly dry valley.
 const SECOND_ORDER: (f64, f64) = (1.5, 3.0);
-// The staggered scheme took 0.94 times the first-order time per step on one worker and 3.8 times
+// The staggered scheme took 1.4 times the first-order time per step on one worker and 5.2 times
 // on six, in a mostly dry valley.
-const STAGGERED: (f64, f64) = (0.9, 4.0);
+const STAGGERED: (f64, f64) = (1.4, 5.2);
 // Cell steps per second with every cell enriched, on one worker. More workers gain little.
 const ENRICHED_RATE: f64 = 1_200_000.0;
 
@@ -244,7 +244,7 @@ fn hydraulic_work(
     let enriched = scheme.is_some_and(|s| s.enrichment().is_some());
     let ((least, most), buffers) = match scheme {
         Some(Scheme::SecondOrder { .. }) => (SECOND_ORDER, 400),
-        Some(Scheme::Staggered {}) => (STAGGERED, 256),
+        Some(Scheme::Staggered {}) => (STAGGERED, 320),
         None | Some(Scheme::FirstOrder {}) => ((1.0, 1.0), 0),
     };
     let updates = (cells * steps.high) as f64;

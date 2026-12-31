@@ -22,9 +22,9 @@ Depth `h ≥ 0` and bed `b` in cells of width `Δ`, normal speeds `u`, `v` on fa
 `(h, u, v)` to `(h*, u*, v*)`. Along `x`, and likewise along `y`:
 
 ```text
-F  = h_upwind u                                      0 where θ = 0
+F  = ĥ_upwind u                                      0 where θ = 0
 h* = h - λ (ΔFx + ΔFy)
-R  = θ u - λ (change of the momentum carried by the mean discharges, taken upwind)
+R  = θ u - λ (change of the momentum carried by the mean discharges, with û taken upwind)
 M  = θ* + δt g n² |V| θ*^(-1/3)
 P  = λ g (difference of h* + b across the face)
 u* = (R - max(θ*, h* of the lower cell) P) / M       if it has the sign of P
@@ -32,11 +32,16 @@ u* = (R - max(θ*, h* of the lower cell) P) / M       if it has the sign of P
    = 0                                               otherwise
 ```
 
+`ĥ` and `û` are extended to the face or edge that the water crosses: the value plus or minus half
+the smaller of the two differences with its neighbours, or the value itself where these differences
+have opposite signs or a neighbour is missing (minmod). Neighbours of a depth are cells of the domain,
+those of a speed are faces of the domain, sides included. Walls and imposed discharges count as zero speed.
+
 Lower and higher refer to the water levels. A step makes two passes of the same `δt`, then
 averages depth and momentum with the start. One pass alone is unstable where the flow
 follows the grid. `δt` is `cfl` times the largest step that keeps, at the start of both passes:
 
-- the outflow of each cell and of each face volume within the water it holds;
+- the outflow of each cell within the water it holds, and 3/2 of that of each face volume;
 - `λ (max|u| + max|v| + √2 √(gh)) ≤ 1` in wet cells, with 1 for `√2` on a grid one cell wide.
 
 If the second pass asks for less, the step starts again. There is no depth threshold.
@@ -59,12 +64,12 @@ at its own speed, without pressure, and lets none in.
 ## 4. Proven
 
 Depths stay nonnegative and mass is conserved. Each face has one speed. A lake at rest stays at
-rest beside dry banks for any step. Transport alone creates no kinetic energy, and averaging
-adds no energy. Mirrored and transposed problems have mirrored and transposed solutions.
+rest beside dry banks for any step. With the factor 3/2 above, transport gives weighted means of
+neighbouring speeds: it creates no new extreme and no kinetic energy. Averaging adds no energy. Mirrored and transposed problems have mirrored and transposed solutions.
 
 ## 5. Observed
 
-A linear analysis on a flat bed found no growing mode up to 0.9 of the largest step, for
+A linear analysis on a flat bed, without extended values, found no growing mode up to 0.9 of the largest step, for
 ten pairs of speeds and Froude numbers up to 10. That is a calculation, not a proof.
 **Energy may rise.** A wave two cells long can multiply its own by 3.2 in one step before it
 decays. On 1,200 random closed grounds energy never exceeded that of the start, nor that of 20 steps
@@ -72,38 +77,45 @@ before. The [acceptance trials](../../../crates/hydroflow-engine/tests/base.rs) 
 
 | Trial | Result |
 |---|---|
-| Thick plate, 10 cells long with vertical faces | Level over the plate 109.5 mm for 105.0 mm in theory, 4.3% high. The Python prototype gave 111.6 mm with 40 cells, 6.3% high |
-| Oblique crest of a ring, 20 cells wide | Axis and diagonal differ by 0.7%, each within 1% of a fine radial solution |
-| Channel at normal depth | Depth 0.16% high after two hours |
-| Mostly dry valley of 48,000 cells | 0.7 times the time of first order on one worker, 3.0 times on six |
+| Smooth bump 0.2 m high and 2 m long | Head upstream 3.3, 0.96, 0.23 and 0.05 mm low with 10, 20, 40 and 80 cells over the bump |
+| Thick plate, 10 cells long with vertical faces | Level over the plate 111.8 mm for 105.0 mm in theory, 6.5% high. More cells do not reduce it |
+| Oblique crest of a ring, 20 cells wide | Axis and diagonal differ by 0.5%, each within 0.5% of a fine radial solution |
+| Channel at normal depth | Depth 0.15% high after two hours. **Discharge off by 1.5e-5 near the outlet, for a limit of 1e-6.** It oscillates there without growing or decaying, a known effect of limited slopes |
+| Mostly dry valley of 48,000 cells | 1.2 times the time of first order on one worker, 3.5 to 4.3 times on six. Arithmetic on vanishing films, too small for ordinary floating-point numbers, takes a third to half of that time |
 
 ### Registered cases
 
 The cases ran with the first-order thresholds unchanged. Bold values miss them.
+Staggered values of `a11` come from a run with a higher limit on the number of steps.
 
 | Case, metric | First order | Second order | Staggered | Threshold |
 |---|---:|---:|---:|---:|
-| `a05` wet dam break, depth | 1.64e-4 | 3.16e-5 | 1.71e-4 | 2.5e-4 |
-| `a06` dry dam break, depth | 1.86e-4 | 4.51e-5 | 1.85e-4 | 2.8e-4 |
-| `a07` subcritical bump, depth | 0.0364 | 0.0019 | **0.0582** | 0.055 |
-| `a07` bump with a jump, depth | 0.0341 | 0.0073 | **0.0621** | 0.052 |
-| `a07` transcritical bump, depth | 0.0442 | 0.0061 | **0.294** | 0.067 |
-| `a07` transcritical bump, Froude number at the outlet | 0.0089 | 0.0002 | **0.0763** | 0.014 |
-| `a07` transcritical bump, discharge | 0.0179 | 0.0028 | 1.4e-11 | 0.027 |
-| `a08` channel with a jump, depth | 0.303 | 0.037 | 0.4597 | 0.46 |
+| `a05` wet dam break, depth | 1.64e-4 | 3.16e-5 | 1.28e-4 | 2.5e-4 |
+| `a06` dry dam break, depth | 1.86e-4 | 4.51e-5 | 1.10e-4 | 2.8e-4 |
+| `a07` subcritical bump, depth | 0.0364 | 0.0019 | 0.0060 | 0.055 |
+| `a07` bump with a jump, depth | 0.0341 | 0.0073 | 0.0050 | 0.052 |
+| `a07` transcritical bump, depth | 0.0442 | 0.0061 | 0.0052 | 0.067 |
+| `a07` transcritical bump, Froude number at the outlet | 0.0089 | 0.0002 | 0.0015 | 0.014 |
+| `a07` transcritical bump, discharge | 0.0179 | 0.0028 | 1.3e-11 | 0.027 |
+| `a08` channel with a jump, depth | 0.303 | 0.037 | 0.104 | 0.46 |
 | `a09` uniform flow, speed | 6.7e-15 | 3.4e-15 | **4.9e-3** | 1e-12 |
 | `a10` decay between two free sides, discharge | 0.084 | 0.012 | **1.23** | 0.13 |
-| `a10` changes of sign | 0 | 0 | **40** | 0 |
-| `a11` planar basin, depth | 0.0179 | 0.0034 | 0.0154 | 0.027 |
-| `a12` simple wave, order at least | 0.88 | 1.81 | 0.86 | 0.8 |
-| `l01` wet and dry dam breaks, order at least | 0.74, 0.63 | **0.62, 0.24** | 0.72, 0.61 | 0.7, 0.6 |
-| `l02` radial basin, amplitude after ten periods | 0.592 | 0.174 | **0.848** | 0.77 |
-| `l10` vortex, order of depth at least | 0.99 | 2.34 | 1.30 | 0.8 |
+| `a10` changes of sign | 0 | 0 | **48** | 0 |
+| `a11` planar basin, depth | 0.0179 | 0.0034 | 0.0117 | 0.027 |
+| `a11` planar basin, steps at most | | | **477** | 450 |
+| `a12` simple wave, order at least | 0.88 | 1.81 | 0.89 | 0.8 |
+| `l01` wet and dry dam breaks, order at least | 0.74, 0.63 | **0.62, 0.24** | 0.72, 0.79 | 0.7, 0.6 |
+| `l02` radial basin, amplitude after ten periods | 0.592 | 0.174 | **0.800** | 0.77 |
+| `l10` vortex, order of depth at least | 0.99 | 2.34 | 1.87 | 0.8 |
 
-`a01` to `a04`, `l07` and `l08` also pass, as do the invariants of the cases above except `a10`.
+`a01` to `a04` and `l07` also pass, as do the invariants of the cases above except `a10` and,
+for its number of steps, `a11`.
 
-- **Smooth crests pass water with too little head.** On the transcritical bump the water upstream
-  is 16 mm too low, for 2 mm too high at first order. The error halves with the cells (0.294, then 0.145).
+- `a11` stops on the registered limit of 450 steps. The factor 3/2 on face volumes sets the step at the
+  thin shoreline: without it the run takes 316 steps. With a higher limit every other check passes. `l08`
+  replays the same run with the same limit, and then gives the same bits on 1, 2 and 8 workers.
+- `l02` loses the amplitude of the radial basin slightly too fast. Its other checks and its
+  invariants pass.
 - `a09` compares with a slope that goes on past the sides. The outer cell of a `level` is flat.
 - `a10` needs water to enter through a free side. This scheme lets none in, so the strip drains.
 - `l03` and `l04` need supercritical inflow and periodic sides, and are refused. In `l09` the
@@ -115,9 +127,9 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 
 ## 6. Limits
 
-- First order in space and time. Every wave and crest needs several cells.
-- Levels are too low upstream of a smooth crest and too high upstream of an abrupt step.
-  Neither error is on the safe side for every use.
+- Extended values reduce to first order at extremes, jumps and shores. Every wave and crest needs several cells.
+- Levels are too high upstream of an abrupt step, whatever the cells.
+- A steady state can keep a small oscillation, 1e-5 of the discharge in the channel above.
 - No structures. A weir with vertical faces is only a step of the ground.
 - A free side imposes nothing on subcritical outflow. Use it where the outflow is supercritical, and
   `level` elsewhere. The run reports the first subcritical use.

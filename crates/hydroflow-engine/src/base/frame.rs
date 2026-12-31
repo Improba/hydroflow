@@ -28,7 +28,9 @@ pub(super) const SPEEDS: usize = 2;
 pub(super) const MASS: usize = 0;
 pub(super) const MOMENTUM: usize = 2;
 pub(super) const FLUX: usize = 4;
-pub(super) const DUALS: usize = 6;
+/// Half slope of the speed along `axis`: field `SLOPE + 2 * axis + d`.
+pub(super) const SLOPE: usize = 6;
+pub(super) const DUALS: usize = 10;
 
 /// Depths and speeds. Both are zero outside `reach`.
 pub(super) struct State {
@@ -42,7 +44,7 @@ pub(super) struct State {
     pub stale: Vec<Span>,
 }
 
-/// Face depth, momentum and discharge of a state. Zero outside `reach`.
+/// Face depth, momentum, discharge and speed slopes of a state. Zero outside `reach`.
 pub(super) struct Duals {
     pub data: Vec<f64>,
     pub reach: Vec<Span>,
@@ -61,6 +63,15 @@ pub(super) struct Frame {
     pub sides: [Side; 4],
     /// Ghost columns of the sides that can bring water.
     fixed: Vec<Span>,
+    halves: Halves,
+}
+
+/// Slope weights along a row: 1/2 where both neighbours exist, 0 elsewhere.
+struct Halves {
+    none: Vec<f64>,
+    all: Vec<f64>,
+    cells: Vec<f64>,
+    faces: Vec<f64>,
 }
 
 fn check(sides: &[Side; 4]) -> Result<(), String> {
@@ -97,6 +108,16 @@ impl Frame {
         }
         check(&sides)?;
         let (w, rows) = (nx + 4, ny + 4);
+        let half = |first: usize, last: usize| -> Vec<f64> {
+            let weight = |i| {
+                if (first..=last).contains(&i) {
+                    0.5
+                } else {
+                    0.0
+                }
+            };
+            (0..w).map(weight).collect()
+        };
         let mut frame = Self {
             nx,
             ny,
@@ -107,6 +128,12 @@ impl Frame {
             rough: Vec::new(),
             sides,
             fixed: vec![EMPTY; rows],
+            halves: Halves {
+                none: vec![0.0; w],
+                all: vec![0.5; w],
+                cells: half(3, nx),
+                faces: half(2, nx),
+            },
         };
         let mut n = vec![0.0; w * rows];
         for j in 0..ny {
@@ -161,6 +188,24 @@ impl Frame {
         Duals {
             data: vec![0.0; DUALS * self.w * self.rows],
             reach: vec![EMPTY; self.rows],
+        }
+    }
+
+    /// Weights along `axis` of the slopes of cells, or of faces across their own direction.
+    pub fn cell_halves(&self, axis: usize, j: usize) -> &[f64] {
+        match axis {
+            0 => &self.halves.cells,
+            _ if (3..=self.ny).contains(&j) => &self.halves.all,
+            _ => &self.halves.none,
+        }
+    }
+
+    /// Weights of the slopes of faces along their own direction, sides counting as neighbours.
+    pub fn face_halves(&self, axis: usize, j: usize) -> &[f64] {
+        match axis {
+            0 => &self.halves.faces,
+            _ if (2..=self.ny).contains(&j) => &self.halves.all,
+            _ => &self.halves.none,
         }
     }
 

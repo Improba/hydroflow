@@ -5,7 +5,7 @@
 use rayon::prelude::*;
 
 use super::frame::{
-    DUALS, Duals, EMPTY, FLUX, Frame, G, MASS, MOMENTUM, SPEEDS, Span, State, common, union,
+    DUALS, Duals, EMPTY, FLUX, Frame, G, MASS, MOMENTUM, SLOPE, SPEEDS, Span, State, common, union,
 };
 
 /// Most rows given to one parallel task: the wet rows may be few and side by side.
@@ -26,6 +26,17 @@ fn pos(x: f64) -> f64 {
 #[inline(always)]
 fn larger(a: f64, b: f64) -> f64 {
     if a > b { a } else { b }
+}
+
+#[inline(always)]
+fn smaller(a: f64, b: f64) -> f64 {
+    if a < b { a } else { b }
+}
+
+/// Smallest of two differences of the same sign, zero otherwise. No product: it could underflow.
+#[inline(always)]
+fn minmod(a: f64, b: f64) -> f64 {
+    pos(smaller(a, b)) - pos(-larger(a, b))
 }
 
 /// Part of one buffer row, `n` fields per row, shifted by whole rows and columns.
@@ -87,7 +98,7 @@ fn clear(row: &mut [f64], w: usize, stale: Span) {
     }
 }
 
-/// Face depths, momenta and upwind discharges of a state.
+/// Face depths, momenta, upwind discharges and speed slopes of a state.
 pub(super) fn duals(frame: &Frame, x: &State, q: &mut Duals) {
     let w = frame.w;
     q.data
@@ -99,15 +110,22 @@ pub(super) fn duals(frame: &Frame, x: &State, q: &mut Duals) {
             clear(row, w, *reach);
             *reach = x.reach[j];
             let (mass, rest) = row.split_at_mut(2 * w);
-            let (momentum, flux) = rest.split_at_mut(2 * w);
+            let (momentum, rest) = rest.split_at_mut(2 * w);
+            let (flux, slopes) = rest.split_at_mut(2 * w);
             for d in 0..2 {
                 let columns = common(x.reach[j], frame.faces(d, j));
                 if columns.is_empty() {
                     continue;
                 }
                 let h = Window::new(&x.h, 1, w, j, &columns);
-                let (left, right) = (h.at(0, [0, 0]), h.at(0, steps(d).0));
-                let u = Window::new(&x.u, SPEEDS, w, j, &columns).at(d, [0, 0]);
+                let (s, t) = steps(d);
+                let (left, right) = (h.at(0, [0, 0]), h.at(0, s));
+                let (before, after) = (h.at(0, back(s)), h.at(0, [2 * s[0], 2 * s[1]]));
+                let left_half = &frame.cell_halves(d, j)[columns.clone()];
+                let right_half =
+                    &frame.cell_halves(d, j + d)[columns.start + 1 - d..][..columns.len()];
+                let speeds = Window::new(&x.u, SPEEDS, w, j, &columns);
+                let u = speeds.at(d, [0, 0]);
                 let own = d * w + columns.start..d * w + columns.end;
                 let mass = &mut mass[own.clone()];
                 let momentum = &mut momentum[own.clone()];
@@ -115,7 +133,24 @@ pub(super) fn duals(frame: &Frame, x: &State, q: &mut Duals) {
                 for k in 0..columns.len() {
                     mass[k] = 0.5 * (left[k] + right[k]);
                     momentum[k] = mass[k] * u[k];
-                    flux[k] = upwind(u[k], left[k], right[k]) * u[k];
+                    let rise = right[k] - left[k];
+                    let low = left[k] + left_half[k] * minmod(left[k] - before[k], rise);
+                    let high = right[k] - right_half[k] * minmod(rise, after[k] - right[k]);
+                    flux[k] = upwind(u[k], low, high) * u[k];
+                }
+                for (axis, step) in [(d, s), (1 - d, t)] {
+                    let half = if axis == d {
+                        frame.face_halves(axis, j)
+                    } else {
+                        frame.cell_halves(axis, j)
+                    };
+                    let half = &half[columns.clone()];
+                    let (before, after) = (speeds.at(d, back(step)), speeds.at(d, step));
+                    let first = (2 * axis + d) * w + columns.start;
+                    let slope = &mut slopes[first..][..columns.len()];
+                    for k in 0..columns.len() {
+                        slope[k] = half[k] * minmod(u[k] - before[k], after[k] - u[k]);
+                    }
                 }
             }
         });
@@ -132,12 +167,12 @@ pub(super) fn rate(frame: &Frame, x: &State, q: &Duals) -> f64 {
     (0..frame.rows)
         .into_par_iter()
         .with_max_len(ROWS)
-        .map(|j| larger(cell_rate(frame, x, wave, j), face_rate(frame, x, q, j)))
+        .map(|j| larger(cell_rate(frame, x, q, wave, j), face_rate(frame, x, q, j)))
         .reduce(|| 0.0, larger)
         .max(frame.side_rate(x, wave))
 }
 
-fn cell_rate(frame: &Frame, x: &State, wave: f64, j: usize) -> f64 {
+fn cell_rate(frame: &Frame, x: &State, q: &Duals, wave: f64, j: usize) -> f64 {
     let columns = common(x.reach[j], frame.cells(j));
     if columns.is_empty() {
         return 0.0;
@@ -146,12 +181,22 @@ fn cell_rate(frame: &Frame, x: &State, wave: f64, j: usize) -> f64 {
     let u = Window::new(&x.u, SPEEDS, frame.w, j, &columns);
     let (east, west) = (u.at(0, [0, 0]), u.at(0, [-1, 0]));
     let (north, south) = (u.at(1, [0, 0]), u.at(1, [0, -1]));
+    let q = Window::new(&q.data, DUALS, frame.w, j, &columns);
+    let (to_east, from_west) = (q.at(FLUX, [0, 0]), q.at(FLUX, [-1, 0]));
+    let (to_north, from_south) = (q.at(FLUX + 1, [0, 0]), q.at(FLUX + 1, [0, -1]));
     let mut rate = 0.0;
     for k in 0..columns.len() {
-        let out = (pos(east[k]) + pos(-west[k])) + (pos(north[k]) + pos(-south[k]));
+        let out = (pos(to_east[k]) + pos(-from_west[k])) + (pos(to_north[k]) + pos(-from_south[k]));
         let speed = larger(east[k].abs(), west[k].abs()) + larger(north[k].abs(), south[k].abs());
         let speed = speed + wave * (G * h[k]).sqrt();
-        rate = larger(rate, larger(out, if h[k] > 0.0 { speed } else { 0.0 }));
+        rate = larger(
+            rate,
+            if h[k] > 0.0 {
+                larger(out / h[k], speed)
+            } else {
+                0.0
+            },
+        );
     }
     rate
 }
@@ -169,7 +214,8 @@ fn face_rate(frame: &Frame, x: &State, q: &Duals, j: usize) -> f64 {
         for (k, mass) in mass.iter().enumerate() {
             let [before, after, below, above] = flows.around(k);
             let out = (pos(after) + pos(-before)) + (pos(above) + pos(-below));
-            rate = larger(rate, if *mass > 0.0 { out / mass } else { 0.0 });
+            // An extended speed can weigh 3/2 on its own face.
+            rate = larger(rate, if *mass > 0.0 { 1.5 * out / mass } else { 0.0 });
         }
     }
     rate
@@ -319,23 +365,32 @@ fn speeds(
     }
     let (before, after) = (u.at(d, back(s)), u.at(d, s));
     let (below, above) = (u.at(d, back(t)), u.at(d, t));
+    let (along, across) = (SLOPE + 2 * d + d, SLOPE + 2 * (1 - d) + d);
+    let (before_half, after_half) = (q.at(along, back(s)), q.at(along, s));
+    let (below_half, above_half) = (q.at(across, back(t)), q.at(across, t));
+    let (own_along, own_across) = (q.at(along, [0, 0]), q.at(across, [0, 0]));
     let momentum = q.at(MOMENTUM + d, [0, 0]);
     let flows = Flows::new(&q, d);
     for k in 0..columns.len() {
         let [f_before, f_after, f_below, f_above] = flows.around(k);
-        let along = f_after * upwind(f_after, own[k], after[k])
-            - f_before * upwind(f_before, before[k], own[k]);
-        let across = f_above * upwind(f_above, own[k], above[k])
-            - f_below * upwind(f_below, below[k], own[k]);
+        // Speeds extended towards the edge that the water crosses.
+        let (ahead, behind) = (own[k] + own_along[k], own[k] - own_along[k]);
+        let along = f_after * upwind(f_after, ahead, after[k] - after_half[k])
+            - f_before * upwind(f_before, before[k] + before_half[k], behind);
+        let (ahead, behind) = (own[k] + own_across[k], own[k] - own_across[k]);
+        let across = f_above * upwind(f_above, ahead, above[k] - above_half[k])
+            - f_below * upwind(f_below, below[k] + below_half[k], behind);
         let r = momentum[k] - lam * (along + across);
         let (a, b) = (left[k], right[k]);
         let depth = 0.5 * (a + b);
         let p = lam * G * ((b + right_bed[k]) - (a + left_bed[k]));
         let (high, low) = if p > 0.0 { (b, a) } else { (a, b) };
         let braked = r - larger(depth, low) * p;
-        let pushed = r - if depth < high { depth } else { high } * p;
-        let stuck = if pushed * p <= 0.0 { pushed } else { 0.0 };
-        let force = if braked * p >= 0.0 { braked } else { stuck };
+        let pushed = r - smaller(depth, high) * p;
+        // Signs relative to the pressure. Products of thin films would underflow.
+        let signed = |force: f64| if p < 0.0 { -force } else { force };
+        let stuck = if signed(pushed) <= 0.0 { pushed } else { 0.0 };
+        let force = if signed(braked) >= 0.0 { braked } else { stuck };
         out[k] = if depth > 0.0 {
             force / (depth + out[k])
         } else {
