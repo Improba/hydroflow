@@ -67,9 +67,9 @@ summary digest pins the summary bytes, including the referenced manifest digests
 those expected digests independently when accepting an archive from another operator.
 The summary reads every selected archive inventory and rechecks the field chunks it uses.
 Read time depends on the total archived bytes even though only the last saved frame is
-decoded. The manifest and resolved study are each limited to 128 MiB, the event and series
-files to 256 MiB each, Zarr metadata files to 64 KiB each, and encoded field chunks to 4 MiB
-each. These allocation limits apply to the inventory read from the exact manifest bytes
+decoded. The manifest is limited to 128 MiB, the resolved study to 774 MB, the event and
+series files to 256 MiB each, Zarr metadata files to 64 KiB each, and encoded field chunks to
+36 MB each. The study and chunk limits hold the [largest grid](resume.md#size-limits). These allocation limits apply to the inventory read from the exact manifest bytes
 identified in the summary. Encoded summaries are limited to 8 MiB. Select smaller groups
 of runs to reduce response size and read time.
 

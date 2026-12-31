@@ -2,6 +2,7 @@
 
 mod chunks;
 mod layout;
+mod parallel;
 #[cfg(test)]
 mod tests;
 
@@ -18,6 +19,7 @@ use hydroflow_model::{
 
 use crate::{Error, FIELDS, Result, inventory};
 use layout::{ArrayLayout, FieldLayout, METADATA};
+use parallel::for_each;
 
 /// Byte count of the published Zarr metadata for a completed run.
 pub fn planned_field_metadata_bytes(study: &Study, precision: FloatPrecision) -> Result<u64> {
@@ -45,6 +47,7 @@ pub(crate) struct FieldWriter {
     layout: FieldLayout,
     frames: usize,
     incomplete_frame: bool,
+    threads: usize,
 }
 
 impl FieldWriter {
@@ -59,6 +62,7 @@ impl FieldWriter {
             layout,
             frames: 0,
             incomplete_frame: false,
+            threads: study.threads() as usize,
         })
     }
 
@@ -103,10 +107,11 @@ impl FieldWriter {
         }
 
         self.incomplete_frame = true;
-        for (array, values_for_array) in self.layout.arrays.iter().zip(values) {
+        let jobs: Vec<_> = self.layout.arrays.iter().zip(values).collect();
+        for_each(self.threads, &jobs, |(array, values)| {
             let path = self.root.join(array.chunk_path(self.frames));
-            chunks::write(&path, values_for_array, self.layout.precision)?;
-        }
+            chunks::write(&path, values, self.layout.precision)
+        })?;
         self.incomplete_frame = false;
         self.frames += 1;
         Ok(())
@@ -134,12 +139,13 @@ impl FieldWriter {
     pub(crate) fn copy_prefix(&mut self, source: &FieldReader) -> Result<()> {
         self.layout.check_frame_count(source.frames, false)?;
         for index in 0..source.frames {
-            for array in &self.layout.arrays {
+            for_each(self.threads, &self.layout.arrays, |array| {
                 let (compressed, _) = source.read_chunk(array, index)?;
                 let destination = self.root.join(array.chunk_path(index));
                 fs::create_dir_all(destination.parent().expect("chunk has a parent"))?;
                 fs::write(destination, compressed)?;
-            }
+                Ok(())
+            })?;
         }
         self.frames = source.frames;
         Ok(())

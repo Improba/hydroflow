@@ -233,7 +233,8 @@ impl Integration<'_, '_> {
             }
             _ => return Ok(true),
         };
-        let bytes = checkpoint::encode(
+        checkpoint::write(
+            self.output.archive,
             self.output.manifest,
             &self.history,
             self.frames,
@@ -243,7 +244,6 @@ impl Integration<'_, '_> {
             balance,
             enriched.save(),
         )?;
-        self.output.archive.write_checkpoint(&bytes)?;
         self.output.manifest.warnings.push(Label::new(warning)?);
         self.terminal = RunState::Interrupted;
         self.progress(elapsed_s)?;

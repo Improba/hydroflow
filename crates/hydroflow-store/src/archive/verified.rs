@@ -65,10 +65,12 @@ impl RunArchive {
 }
 
 pub(super) fn deserialize_study(root: &Path, manifest: &RunManifest) -> Result<Study> {
-    let mut reader = BufReader::new(Verified::open(root, manifest, STUDY)?);
-    let study = serde_json::from_reader(&mut reader)?;
-    reader.into_inner().finish()?;
-    Ok(study)
+    // Parsing from memory takes half as long as from a reader on a large grid.
+    let mut reader = Verified::open(root, manifest, STUDY)?;
+    let mut bytes = Vec::with_capacity(reader.expected.size_bytes.get() as usize);
+    reader.read_to_end(&mut bytes)?;
+    reader.finish()?;
+    Ok(serde_json::from_slice(&bytes)?)
 }
 
 fn visit_lines(

@@ -80,6 +80,12 @@ server verifies it before allocating a run and returns HTTP 409 if the
 study changed. Use the run ID with the standard monitor, events and
 cancellation routes. Other request bodies retain the 2 MiB local API limit.
 
+Studio handles at most 240,000 grid cells, because the browser holds every
+input array in memory. Save, variant, validation, estimate, launch and run
+metadata return HTTP 400 for a larger grid, with a message that points to the
+[command line](../guides/cli.md#run-a-large-grid). The
+[application limits](resume.md#size-limits) are higher.
+
 ## Terrain domains
 
 The browser sends a GeoTIFF or ZIP through the

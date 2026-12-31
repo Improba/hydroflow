@@ -89,12 +89,13 @@ fn rejects_unknown_or_oversize_payloads_before_opening() {
         assert!(error.contains("unexpected archive entry"), "{error}");
         fs::remove_file(archive.path().join(name)).unwrap();
     }
-    for (name, limit) in [(CHECKPOINT, 128), (MAXIMA, 32)] {
+    // Room for the largest dense grid: 264 and 50 bytes per cell.
+    for (name, limit) in [(CHECKPOINT, 1_081_065_536), (MAXIMA, 200_001_024)] {
         let file = fs::File::options()
             .write(true)
             .open(archive.path().join(name))
             .unwrap();
-        file.set_len(limit * 1024 * 1024 + 1).unwrap();
+        file.set_len(limit + 1).unwrap();
         let error = RunArchive::open(archive.path()).unwrap_err().to_string();
         assert!(error.contains("exceeds"), "{error}");
         file.set_len(if name == CHECKPOINT { 4 } else { 2 })

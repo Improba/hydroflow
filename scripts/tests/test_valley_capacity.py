@@ -12,7 +12,10 @@ from scripts.research import valley_capacity as trial
 
 class ValleyTrial(unittest.TestCase):
     def test_isolated_limits(self):
-        source = (trial.ROOT / trial.VALIDATOR).read_text()
+        # The safeguards at the pinned trial commit. The application has since raised them.
+        source = ("const MAX_DUMMY_CELLS: u64 = 240_000;\n"
+                  "const MAX_HYDRAULIC_CELLS: u64 = 240_000;\n"
+                  "const MAX_CELL_INTERVALS: u64 = 24_000_000;\n")
         changed = trial.candidate(source)
         self.assertIn("MAX_DUMMY_CELLS: u64 = 240_000", changed)
         with self.assertRaises(ValueError):
