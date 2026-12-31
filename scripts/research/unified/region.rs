@@ -90,10 +90,16 @@ impl Sim {
     }
     /// Number the corners that carry q.
     fn number(&mut self) {
-        let (nx, ny) = (self.nx, self.ny);
+        let (nx, ny, per) = (self.nx, self.ny, self.per());
         // Keep warm-start values, then number corners whose cells are all enriched.
         for (k, &n) in self.node.iter().enumerate() {
-            self.q_grid[k] = if n == usize::MAX { 0.0 } else { self.q[n] };
+            for l in 0..per {
+                self.q_grid[per * k + l] = if n == usize::MAX {
+                    0.0
+                } else {
+                    self.q[per * n + l]
+                };
+            }
         }
         self.nodes = 0;
         self.q.clear();
@@ -110,7 +116,8 @@ impl Sim {
                 });
                 let k = j * (nx + 1) + i;
                 self.node[k] = if ok {
-                    self.q.push(self.q_grid[k]);
+                    self.q
+                        .extend_from_slice(&self.q_grid[per * k..per * k + per]);
                     self.fade.push(if self.opt.robust {
                         smooth(low, FADE.0, FADE.1).max(1e-6)
                     } else {
@@ -147,6 +154,7 @@ impl Sim {
             for c in 0..nx * ny {
                 if self.near[c] && !before[c] {
                     self.m[2][c] = self.h[c] * self.kinematic(c, &self.h, &self.m);
+                    self.m[5][c] = 0.25 * self.h[c].powi(2) * self.divergence(c, &self.h, &self.m);
                 }
             }
         }

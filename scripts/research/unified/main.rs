@@ -19,7 +19,7 @@
 //!                             or a hard case listed in cases.rs
 //!                             LEVEL: sw | full | adapt:<tol> | box:<x0>:<x1>
 //!                             | layers:<map>, see layers_run.rs
-//! Environment: DX, END, BREAK=1, MANNING=<n>, INERTIA=<g>, ROBUST=0|1 (shoreline handling; on by
+//! Environment: DX, END, BREAK=1, MANNING=<n>, INERTIA=<g>, LAYERS=1|2, ROBUST=0|1 (shoreline handling; on by
 //! default in the hard cases, off in the first ones so that they repeat byte for byte).
 use std::{env, fs, io::Write, time::Instant};
 const G: f64 = 9.81;
@@ -30,6 +30,7 @@ mod flume;
 mod layers;
 mod layers_run;
 mod pressure;
+mod pressure2;
 mod region;
 mod solve;
 mod water;
@@ -59,6 +60,7 @@ fn main() {
         robust: var("ROBUST").map_or(hard, |v| v > 0.0),
         breaking: var("BREAK").is_some_and(|v| v > 0.0),
         manning: var("MANNING").unwrap_or(0.0),
+        double: var("LAYERS").is_some_and(|v| v > 1.0),
         inertia: var("INERTIA").unwrap_or(1.0) - 1.0,
     };
     if hard {

@@ -1,15 +1,15 @@
 //! Pressure projection on the enriched corners.
 use crate::DRY;
 use crate::solve::{Cell, cg};
-use crate::water::Sim;
+use crate::water::{Sim, State};
 
 /// Share of the step pushed by the new pressure. One half is second order but lets the pressure
 /// ring when the enriched region moves. This value damps the ringing by 0.8 per step.
-const NEW: f64 = 0.55;
+pub(crate) const NEW: f64 = 0.55;
 
 impl Sim {
     /// Mean depth of the cells around a corner.
-    fn corner_depth(&self, h: &[f64], k: usize) -> f64 {
+    pub(crate) fn corner_depth(&self, h: &[f64], k: usize) -> f64 {
         let (nx, ny) = (self.nx, self.ny);
         let (i, j) = (k % (nx + 1), k / (nx + 1));
         let (mut s, mut n) = (0.0, 0.0);
@@ -23,22 +23,19 @@ impl Sim {
     }
     /// Add the share of the previous pressure force, on the geometry it acted on. Returns the
     /// share of the step left to the new force, by corner unknown: NEW, or 1 without a past.
-    pub(crate) fn push_old(
-        &mut self,
-        h0: &[f64],
-        h: &[f64],
-        m: &mut [Vec<f64>; 3],
-        dt: f64,
-    ) -> Vec<f64> {
+    pub(crate) fn push_old(&mut self, h0: &[f64], h: &[f64], m: &mut State, dt: f64) -> Vec<f64> {
         let mut part = vec![1.0; self.nodes];
         for (k, &n) in self.node.iter().enumerate() {
             if n != usize::MAX && self.q_last[k].is_some() && self.fade[n] == 1.0 {
                 part[n] = NEW;
             }
         }
+        if self.opt.double {
+            self.push_old2(h0, h, m, dt, &part);
+        }
         let (r, gain) = (0.25 / self.dx, 1.0 + self.opt.inertia);
         for &c in &self.list {
-            if h[c] <= DRY || h0[c] <= DRY {
+            if self.opt.double || h[c] <= DRY || h0[c] <= DRY {
                 continue;
             }
             let nb = self.nb(c);
@@ -49,7 +46,7 @@ impl Sim {
                 if n == usize::MAX || part[n] == 1.0 {
                     continue;
                 }
-                let v = (1.0 - NEW) * dt * self.q_last[k].unwrap_or(0.0);
+                let v = (1.0 - NEW) * dt * self.q_last[k].map_or(0.0, |q| q[0]);
                 let hc = self.corner_depth(h0, k) * r;
                 m[0][c] -= (if i % 2 == 1 { hc } else { -hc } + bx) * v;
                 if self.ny > 1 {
@@ -59,22 +56,25 @@ impl Sim {
             }
         }
         // First guess for the solver.
-        for (q, p) in self.q.iter_mut().zip(&part) {
-            *q *= p;
+        let per = self.per();
+        for (i, q) in self.q.iter_mut().enumerate().take(per * self.nodes) {
+            *q *= part[i / per];
         }
         part
     }
     /// Remember the new pressure itself rather than its share of the step.
     pub(crate) fn keep_force(&mut self, part: &[f64]) {
-        for (q, p) in self.q.iter_mut().zip(part) {
-            *q /= p;
+        let per = self.per();
+        for (i, q) in self.q.iter_mut().enumerate().take(per * self.nodes) {
+            *q /= part[i / per];
         }
         for (k, &n) in self.node.iter().enumerate() {
-            self.q_last[k] = (n != usize::MAX).then(|| self.q[n]);
+            self.q_last[k] =
+                (n != usize::MAX).then(|| [self.q[per * n], self.q[per * n + per - 1]]);
         }
     }
     /// Enforce the vertical balance on enriched cells. Returns solver iterations.
-    pub(crate) fn project(&mut self, h: &[f64], m: &mut [Vec<f64>; 3], dt: f64) -> usize {
+    pub(crate) fn project(&mut self, h: &[f64], m: &mut State, dt: f64) -> usize {
         let mut free = self.on.clone();
         if self.opt.robust {
             // Cells without any active corner have no equation for w.
@@ -89,9 +89,21 @@ impl Sim {
             } else if self.near[c] && !free[c] {
                 m[2][c] = h[c] * self.kinematic(c, h, m);
             }
+            if self.opt.double && (self.broken[c] || !free[c]) {
+                // One velocity here. The bottom layer rises less than the mean.
+                (m[3][c], m[4][c]) = (0.0, 0.0);
+                m[5][c] = if self.near[c] && !self.broken[c] {
+                    0.25 * h[c] * h[c] * self.divergence(c, h, m)
+                } else {
+                    0.0
+                };
+            }
         }
         if self.nodes == 0 {
             return 0;
+        }
+        if self.opt.double {
+            return self.solve2(h, m, dt);
         }
         let (ny, r, gain) = (self.ny, 0.25 / self.dx, 1.0 + self.opt.inertia);
         let dummy = self.nodes;

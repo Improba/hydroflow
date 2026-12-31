@@ -25,7 +25,12 @@ pub struct Opt {
     /// Added vertical inertia, as a share. One pressure per column makes waves too fast.
     /// 0.127 keeps the frequency within 1.3 % of Airy waves up to k h = 2, instead of 2.8 %.
     pub inertia: f64,
+    /// Two layers per enriched column, see pressure2.rs.
+    pub double: bool,
 }
+
+/// h times mean velocity (x, y, z), then h times bottom layer minus mean, with two layers.
+pub type State = [Vec<f64>; 6];
 
 pub struct Sim {
     pub nx: usize,
@@ -34,7 +39,7 @@ pub struct Sim {
     pub h: Vec<f64>,
     pub b: Vec<f64>,
     pub on: Vec<bool>,
-    pub(crate) m: [Vec<f64>; 3],
+    pub(crate) m: State,
     pub(crate) level: Level,
     pub(crate) near: Vec<bool>,
     pub(crate) node: Vec<usize>,
@@ -43,7 +48,7 @@ pub struct Sim {
     pub(crate) q: Vec<f64>,
     pub(crate) q_grid: Vec<f64>,
     /// Pressure at the end of the last step, by corner. None where no q acted.
-    pub(crate) q_last: Vec<Option<f64>>,
+    pub(crate) q_last: Vec<Option<[f64; 2]>>,
     pub(crate) wold: Vec<f64>,
     count: usize,
     pub(crate) opt: Opt,
@@ -78,14 +83,14 @@ impl Sim {
             h: z(),
             b: z(),
             on: vec![false; n],
-            m: [z(), z(), z()],
+            m: std::array::from_fn(|_| z()),
             level,
             near: vec![false; n],
             node: vec![usize::MAX; nn],
             nodes: 0,
             list: vec![],
             q: vec![],
-            q_grid: vec![0.0; nn],
+            q_grid: vec![0.0; 2 * nn],
             q_last: vec![None; nn],
             wold: z(),
             count: 0,
@@ -125,6 +130,9 @@ impl Sim {
         self.choose();
         for c in 0..self.h.len() {
             self.m[2][c] = self.h[c] * self.wold[c];
+            if self.opt.double && self.near[c] {
+                self.m[5][c] = 0.25 * self.h[c].powi(2) * self.divergence(c, &self.h, &self.m);
+            }
         }
     }
     /// Pull one cell towards a target level, velocity and vertical velocity.
@@ -180,6 +188,15 @@ impl Sim {
             };
             let flow = self.m[0][c].powi(2) + self.m[1][c].powi(2);
             o[0] += 0.5 * (flow + (1.0 + self.opt.inertia) * w * w) / h;
+            let d = if self.near[c] || !matches!(self.level, Level::Adaptive(_)) {
+                self.m[5][c]
+            } else if self.opt.double {
+                0.25 * h * h * self.divergence(c, &self.h, &self.m)
+            } else {
+                0.0
+            };
+            let shear = self.m[3][c].powi(2) + self.m[4][c].powi(2);
+            o[0] += 0.5 * (shear + (1.0 + self.opt.inertia) * d * d) / h;
             let speed = flow.sqrt() / h;
             o[6] = o[6].max(speed);
             if h > 10.0 * DRY {
@@ -244,8 +261,12 @@ impl Sim {
             if j + 1 < self.ny { c + self.nx } else { c },
         ]
     }
-    /// Mean vertical velocity implied by the horizontal motion.
-    pub(crate) fn kinematic(&self, c: usize, h: &[f64], m: &[Vec<f64>; 3]) -> f64 {
+    /// Pressure unknowns per corner.
+    pub(crate) fn per(&self) -> usize {
+        1 + self.opt.double as usize
+    }
+    /// Divergence of the mean horizontal velocity.
+    pub(crate) fn divergence(&self, c: usize, h: &[f64], m: &State) -> f64 {
         if h[c] <= self.dry {
             return 0.0;
         }
@@ -262,21 +283,25 @@ impl Sim {
             }
         };
         let r = 0.5 / self.dx;
-        let div = (v(0, n[1]) - v(0, n[0]) + v(1, n[3]) - v(1, n[2])) * r;
+        (v(0, n[1]) - v(0, n[0]) + v(1, n[3]) - v(1, n[2])) * r
+    }
+    /// Mean vertical velocity implied by the horizontal motion.
+    pub(crate) fn kinematic(&self, c: usize, h: &[f64], m: &State) -> f64 {
+        if h[c] <= self.dry {
+            return 0.0;
+        }
+        let (n, r) = (self.nb(c), 0.5 / self.dx);
         let slope = |p: usize, q: usize| (self.b[p] - self.b[q]) * r;
-        -0.5 * h[c] * div + (m[0][c] * slope(n[1], n[0]) + m[1][c] * slope(n[3], n[2])) / h[c]
+        -0.5 * h[c] * self.divergence(c, h, m)
+            + (m[0][c] * slope(n[1], n[0]) + m[1][c] * slope(n[3], n[2])) / h[c]
     }
     /// Shallow-water fluxes with hydrostatic reconstruction. Adds dt L(state).
-    fn balances(
-        &self,
-        h: &[f64],
-        m: &[Vec<f64>; 3],
-        dt: f64,
-        dh: &mut [f64],
-        dm: &mut [Vec<f64>; 3],
-    ) {
+    fn balances(&self, h: &[f64], m: &State, dt: f64, dh: &mut [f64], dm: &mut State) {
         let (nx, ny) = (self.nx, self.ny);
         let r = dt / self.dx;
+        let double = self.opt.double && !self.list.is_empty();
+        // Water that must cross mid-depth to keep both layers equally thick.
+        let mut rise = vec![0.0; if double { h.len() } else { 0 }];
         for axis in 0..2 {
             let (len, rows, st, rs) = if axis == 0 {
                 (nx, ny, 1, nx)
@@ -287,9 +312,10 @@ impl Sim {
                 continue;
             }
             let (a, t) = (axis, 1 - axis);
+            let parts = if double { 8 } else { 5 };
             // Primitive values: depth, level, normal, transverse, vertical velocity.
-            let mut p = vec![[0.0f64; 5]; len + 2];
-            let mut s = vec![[0.0f64; 5]; len + 2];
+            let mut p = vec![[0.0f64; 8]; len + 2];
+            let mut s = vec![[0.0f64; 8]; len + 2];
             for row in 0..rows {
                 let id = |i: usize| row * rs + i * st;
                 for i in 0..len {
@@ -301,29 +327,33 @@ impl Sim {
                         m[a][c] * ih,
                         m[t][c] * ih,
                         m[2][c] * ih,
+                        m[3 + a][c] * ih,
+                        m[3 + t][c] * ih,
+                        m[5][c] * ih,
                     ];
                 }
                 for (g, i) in [(0, 1), (len + 1, len)] {
                     p[g] = p[i];
                     p[g][2] = -p[i][2];
+                    p[g][5] = -p[i][5];
                 }
                 for i in 1..=len {
-                    for k in 0..5 {
+                    for k in 0..parts {
                         s[i][k] = mm(p[i][k] - p[i - 1][k], p[i + 1][k] - p[i][k]);
                     }
                     if p[i - 1][0].min(p[i + 1][0]).min(p[i][0]) < 10.0 * DRY {
-                        s[i] = [0.0; 5];
+                        s[i] = [0.0; 8];
                     }
                 }
                 for (g, i) in [(0, 1), (len + 1, len)] {
                     s[g] = s[i];
-                    for k in [0, 1, 3, 4] {
+                    for k in [0, 1, 3, 4, 6, 7] {
                         s[g][k] = -s[i][k];
                     }
                 }
                 for i in 0..=len {
                     let (mut l, mut q) = (p[i], p[i + 1]);
-                    for k in 0..5 {
+                    for k in 0..parts {
                         l[k] += 0.5 * s[i][k];
                         q[k] -= 0.5 * s[i + 1][k];
                     }
@@ -350,22 +380,50 @@ impl Sim {
                         + sl * sr * (qr - ql))
                         / (sr - sl);
                     let up = if f0 >= 0.0 { &l } else { &q };
+                    // Momentum carried by the mean flow (normal, transverse, vertical).
+                    let mut mean = [f1, f0 * up[3], f0 * up[4]];
+                    let wet = |i: usize| i < len && self.near[id(i)];
+                    if double && (wet(i) || (i > 0 && wet(i - 1))) {
+                        // Each layer is carried by its own mass flux, upwind.
+                        let fd = (sr * hl * l[5] - sl * hr * q[5]) / (sr - sl);
+                        let (fb, ft) = (f0 + fd, f0 - fd);
+                        let (ub, ut) = (
+                            if fb >= 0.0 { &l } else { &q },
+                            if ft >= 0.0 { &l } else { &q },
+                        );
+                        let mut apart = [0.0; 3];
+                        for k in 0..3 {
+                            let b = fb * (ub[2 + k] + ub[5 + k]);
+                            let o = ft * (ut[2 + k] - ut[5 + k]);
+                            mean[k] = 0.5 * (b + o) + if k == 0 { f1 - f0 * up[2] } else { 0.0 };
+                            apart[k] = 0.5 * (b - o);
+                        }
+                        for (side, sign) in [(i.wrapping_sub(1), -r), (i, r)] {
+                            if side < len && self.near[id(side)] {
+                                let c = id(side);
+                                rise[c] += sign * fd;
+                                dm[3 + a][c] += sign * apart[0];
+                                dm[3 + t][c] += sign * apart[1];
+                                dm[5][c] += sign * apart[2];
+                            }
+                        }
+                    }
                     if i > 0 {
                         let c = id(i - 1);
                         dh[c] -= r * f0;
-                        dm[a][c] -= r * (f1 + 0.5 * G * (l[0] * l[0] - hl * hl));
-                        dm[t][c] -= r * f0 * up[3];
+                        dm[a][c] -= r * (mean[0] + 0.5 * G * (l[0] * l[0] - hl * hl));
+                        dm[t][c] -= r * mean[1];
                         if self.near[c] {
-                            dm[2][c] -= r * f0 * up[4];
+                            dm[2][c] -= r * mean[2];
                         }
                     }
                     if i < len {
                         let c = id(i);
                         dh[c] += r * f0;
-                        dm[a][c] += r * (f1 + 0.5 * G * (q[0] * q[0] - hr * hr));
-                        dm[t][c] += r * f0 * up[3];
+                        dm[a][c] += r * (mean[0] + 0.5 * G * (q[0] * q[0] - hr * hr));
+                        dm[t][c] += r * mean[1];
                         if self.near[c] {
-                            dm[2][c] += r * f0 * up[4];
+                            dm[2][c] += r * mean[2];
                         }
                     }
                 }
@@ -376,8 +434,15 @@ impl Sim {
                 }
             }
         }
+        for (c, rise) in rise.iter().enumerate() {
+            if *rise != 0.0 && h[c] > self.dry {
+                for k in 0..3 {
+                    dm[3 + k][c] -= rise * m[k][c] / h[c];
+                }
+            }
+        }
     }
-    fn settle(&mut self, h: &mut [f64], m: &mut [Vec<f64>; 3]) {
+    fn settle(&mut self, h: &mut [f64], m: &mut State) {
         for c in 0..h.len() {
             if h[c] <= self.dry {
                 self.clipped += (-h[c]).max(0.0);
@@ -424,7 +489,7 @@ impl Sim {
         self.balances(&self.h, &self.m, dt, &mut h, &mut m);
         for c in 0..h.len() {
             h[c] = 0.5 * (h0[c] + h[c]);
-            for k in 0..3 {
+            for k in 0..3 * self.per() {
                 m[k][c] = 0.5 * (m0[k][c] + m[k][c]);
             }
         }
@@ -447,13 +512,15 @@ impl Sim {
         it
     }
     /// Manning friction, implicit: solves m = m* - dt g n^2 |m| m / h^(7/3) exactly.
-    fn friction(&self, h: &[f64], m: &mut [Vec<f64>; 3], dt: f64) {
+    fn friction(&self, h: &[f64], m: &mut State, dt: f64) {
         for c in 0..h.len() {
             if h[c] > self.dry {
                 let k = dt * G * self.opt.manning.powi(2) / h[c].powf(7.0 / 3.0);
                 let f = 2.0 / (1.0 + (1.0 + 4.0 * k * m[0][c].hypot(m[1][c])).sqrt());
                 m[0][c] *= f;
                 m[1][c] *= f;
+                m[3][c] *= f;
+                m[4][c] *= f;
             }
         }
     }
