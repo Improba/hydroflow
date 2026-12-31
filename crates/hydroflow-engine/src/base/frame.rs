@@ -214,7 +214,16 @@ impl Active {
         let (w, len) = (frame.w, frame.len());
         let mut mark = vec![false; len];
         for p in (0..len).filter(|&p| open[p]) {
-            for q in [p.wrapping_sub(w), p.wrapping_sub(1), p, p + 1, p + w] {
+            // The fifth neighbour owns faces at rest beside moving ones: the balance needs them.
+            let corner = p.wrapping_sub(w + 1);
+            for q in [
+                corner,
+                p.wrapping_sub(w),
+                p.wrapping_sub(1),
+                p,
+                p + 1,
+                p + w,
+            ] {
                 if q < len {
                     mark[q] = true;
                 }

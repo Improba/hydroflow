@@ -1,12 +1,12 @@
 //! Linear solver: restarted GMRES, preconditioned by an incomplete block LU without fill.
 //!
 //! The matrix is sparse, nonsymmetric and has no useful sign. A direct factorisation costs
-//! `O(n^1.5)` with 3 x 3 blocks: minutes per Newton iteration at 1e6 cells. During one step
-//! information crosses a number of cells set by the Courant number, not by the size of the
-//! grid, so a local preconditioner is enough. This one is exact on a single row of cells. GMRES
-//! never increases the residual and has no breakdown to handle. If it fails, the step is halved.
+//! `O(n^1.5)` with 3 x 3 blocks: by operation count, minutes per Newton iteration at 1e6 cells.
+//! During one step information crosses a number of cells set by the Courant number, not by the
+//! size of the grid, so a local preconditioner is enough. This one is exact on a single row of
+//! cells. GMRES never increases the residual. If it fails, the step is halved.
 //!
-//! The factorisation works on fixed groups of grid rows and sums add fixed chunks in order, so
+//! The factorisation works on bands of rows cut from the system alone, and sums add fixed chunks in order, so
 //! the result does not depend on the number of threads.
 
 use rayon::prelude::*;

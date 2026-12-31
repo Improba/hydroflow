@@ -5,7 +5,7 @@ use super::{
     flow::{State, Step},
     frame::{Active, Frame, open_cells},
     jacobian::System,
-    rows::Work,
+    rows::{Motion, Work},
 };
 
 const NORMAL: [f64; 2] = [0.64, 1.0];
@@ -141,6 +141,11 @@ fn the_matrix_is_the_derivative_of_the_residual() {
                             continue;
                         }
                         for (line, before) in base[k].iter().enumerate() {
+                            // At rest the row is `rho u`, exact once `u` is zero.
+                            let p = active.cells[k] as usize;
+                            if line > 0 && work.rows[p].face[line - 1].motion == Motion::Stuck {
+                                continue;
+                            }
                             let slope = (up[k].0[line] - down[k].0[line]) / (2.0 * e);
                             // Skip the rare kinks: both one-sided slopes must agree.
                             let right = (up[k].0[line] - before) / e;
@@ -214,7 +219,7 @@ fn water_and_energy_balance() {
             let steps = base.advance(dt).unwrap();
             let sum = |f: fn(&super::StepInfo) -> f64| steps.iter().map(f).sum::<f64>();
             let gap = base.energy() - energy + sum(|s| s.loss) - sum(|s| s.boundary_work);
-            assert!(gap.abs() < 1e-10 * deepest, "case {case}: {gap}");
+            assert!(gap.abs() < 1e-12 * deepest, "case {case}: {gap}");
             let gap = base.h().iter().sum::<f64>() - water - sum(|s| s.inflow);
             assert!(gap.abs() < 1e-11 * (water + 1.0), "case {case}: {gap}");
             assert!(steps.iter().all(|s| s.loss > -1e-12 * deepest));
