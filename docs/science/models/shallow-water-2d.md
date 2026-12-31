@@ -367,8 +367,9 @@ passes a wide dry cell, the volume is within 0.05% of the integral of `sqrt(g) d
 A level that turns the flow within a step lets water both in and out. The balance then
 counts the two parts, integrated apart and cut where `un_b = 0` and at `d = h_i`, and their
 difference stays the mean flux that moves the water. The part that leaves carries the
-momentum along the side. For water at rest the integrals are
-exact to 1e-5. What remains is the water of the cell, which the step holds still. For a
+momentum along the side. For water at rest the part
+against the main flow is exact to 1e-5. The net flux has fewer cuts: a review measured an inflow
+0.03% too high for a level from 0.5 to 1.5 m in 1 s, and up to 1% off for a rise to 4 m. What remains is the water of the cell, which the step holds still. For a
 cell of 100 m at a depth of 1 m and a level from 0.8 to 1.2 m in 1 s, one step gives 17.22 m³ in
 and 14.05 m³ out at first order, 17.25 and 14.03 with Heun, and small steps 17.26 and
 14.04. Over 100 oscillations of 0.01 m it gives 783 m³ in and small steps 787.
@@ -413,7 +414,8 @@ long, a bisection finds one within 5% of the longest that is allowed. A level th
 from far below the ground thus costs a few steps before it arrives. A step also ends
 where a level passes the threshold above if this happens between 25 and 95% of it, so that the second stage
 does not empty a cell that is not yet wet. The lower bound keeps a rough bank from cutting a
-rise into many small steps. Beside these sides the maxima include the cell itself
+rise into many small steps. A step is cut once, so an output time or a stop can change
+where the cuts fall. A review measured 0.04 mm between two such runs. Beside these sides the maxima include the cell itself
 and, at first order, `sqrt(g s)`, the speed that the slope can give to water at rest.
 
 **Depth stays nonnegative.** Inflow gives no outward flux. The outflow of the other two
