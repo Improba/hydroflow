@@ -9,13 +9,9 @@ use crate::physics::{self, G};
 
 const N: usize = 12;
 const STEPS: usize = 300;
-/// D3: steps after which a passing rise of energy must be gone, as in the wave trial.
-const WINDOW: usize = 20;
-/// D3: tolerance on that rule, relative to the initial energy.
+/// D3: no single step on a closed terrain raises the energy by more than this,
+/// relative to the initial energy.
 const ENERGY_RISE: f64 = 1e-12;
-/// D3, asked by relecture-6: a rise over one step above this, relative to the
-/// initial energy, fails until it is explained.
-const ONE_STEP_RISE: f64 = 1e-5;
 /// energy() against the sum recomputed here, relative; rounding only.
 const ENERGY_READING: f64 = 1e-10;
 
@@ -157,16 +153,27 @@ pub fn terrain(seed: u64, open: bool) -> Case {
     case
 }
 
-/// Redone steps and the largest relative energy change of one terrain.
-type Outcome = Result<(u64, f64), String>;
+/// What one terrain did; the energy figures stay empty on open ones.
+#[derive(Default)]
+struct Run {
+    redone: u64,
+    /// Steps with any rise of energy, and those above the limit.
+    rises: u64,
+    above: u64,
+    /// Largest rise over one step, relative to the initial energy.
+    largest: f64,
+}
 
-/// Runs one terrain; on closed ones energy() is checked after every step.
+type Outcome = Result<Run, String>;
+
+/// Runs one terrain; on closed ones energy() is checked after every step. A
+/// rise does not stop the run, so that all of them are counted.
 fn run(seed: u64, open: bool) -> Outcome {
     let case = terrain(seed, open);
     let mut watch = Watch::new(&case)?;
     let initial = watch.base.energy();
-    let mut past = vec![initial];
-    let mut rise = f64::MIN;
+    let mut energy = initial;
+    let mut out = Run::default();
     for step in 1..=STEPS {
         watch.step(FREE)?;
         if open {
@@ -178,26 +185,19 @@ fn run(seed: u64, open: bool) -> Outcome {
         if error.is_nan() || error > ENERGY_READING * mine {
             return Err(format!("step {step}: energy() {claimed:e}, sum {mine:e}"));
         }
-        // One step may raise a two-cell wave; it must be gone within the window of the wave trial.
-        let before = past[past.len().saturating_sub(WINDOW)];
-        let excess = (claimed - before).max(claimed - initial);
-        if excess.is_nan() || excess > ENERGY_RISE * initial {
-            return Err(format!(
-                "step {step}: energy above its value {WINDOW} steps before or at the start by {excess:e}, initial {initial:e}"
-            ));
+        let change = claimed - energy;
+        if change.is_nan() {
+            return Err(format!("step {step}: energy() is not a number"));
         }
-        let jump = claimed - past[past.len() - 1];
-        if jump > ONE_STEP_RISE * initial {
-            return Err(format!(
-                "step {step}: energy rises by {jump:e} in one step, initial {initial:e}"
-            ));
+        if change > 0.0 {
+            out.rises += 1;
+            out.above += u64::from(change > ENERGY_RISE * initial);
+            out.largest = out.largest.max(change / initial);
         }
-        if initial > 0.0 {
-            rise = rise.max(jump / initial);
-        }
-        past.push(claimed);
+        energy = claimed;
     }
-    Ok((watch.redone, rise))
+    out.redone = watch.redone;
+    Ok(out)
 }
 
 /// The seeds of a campaign, or the one named by BASE_SEED.
@@ -220,19 +220,50 @@ fn campaign(open: bool, range: std::ops::Range<u64>) {
         })
         .collect();
     let passed = || results.iter().filter_map(|r| r.1.as_ref().ok());
-    let redone: u64 = passed().map(|r| r.0).sum();
-    let rise = passed().fold(f64::MIN, |m, r| m.max(r.1));
-    let failed: Vec<&(u64, Outcome)> = results.iter().filter(|r| r.1.is_err()).collect();
+    let redone: u64 = passed().map(|r| r.redone).sum();
+    let rises: u64 = passed().map(|r| r.rises).sum();
+    let above: u64 = passed().map(|r| r.above).sum();
+    let largest = passed().fold(0.0_f64, |m, r| m.max(r.largest));
+    let errors: Vec<u64> = results
+        .iter()
+        .filter(|r| r.1.is_err())
+        .map(|r| r.0)
+        .collect();
+    let rising: Vec<u64> = results
+        .iter()
+        .filter(|r| r.1.as_ref().is_ok_and(|run| run.above > 0))
+        .map(|r| r.0)
+        .collect();
     println!(
-        "D3 open={open}: {} terrains, {} failed, {redone} redone steps, largest one-step energy rise {rise:e} E0",
+        "D3 open={open}: {} terrains, {} failed, {redone} redone steps",
         results.len(),
-        failed.len()
+        errors.len() + rising.len()
     );
-    for (seed, result) in failed.iter().take(10) {
-        println!("  seed {seed}: {}", result.as_ref().unwrap_err());
+    if !open {
+        println!(
+            "D3 energy: {rises} steps with a rise, largest {largest:e} E0; {above} above {ENERGY_RISE:e} E0 on {} terrains",
+            rising.len()
+        );
     }
-    let list: Vec<u64> = failed.iter().map(|r| r.0).collect();
-    assert!(list.is_empty(), "D3 failing seeds: {list:?}");
+    for (seed, result) in results.iter().filter(|r| r.1.is_err()).take(10) {
+        if let Err(message) = result {
+            println!("  seed {seed}: {message}");
+        }
+    }
+    for (seed, result) in &results {
+        if let Ok(run) = result
+            && run.above > 0
+        {
+            println!(
+                "  seed {seed}: {} rises above the limit, largest {:e} E0",
+                run.above, run.largest
+            );
+        }
+    }
+    assert!(
+        errors.is_empty() && rising.is_empty(),
+        "D3 failing seeds: errors {errors:?}, energy rises {rising:?}"
+    );
 }
 
 #[test]
@@ -256,7 +287,7 @@ fn d3_open() {
 }
 
 /// D3: the two-cell wave of a closed flat channel, 100 cells of 1 m under 1 m
-/// of water. Its energy may grow on one step, but is below its start at step 20.
+/// of water. Its energy falls at every one of its first 20 steps.
 #[test]
 fn d3_alternating_wave() {
     let cells = 100;
@@ -273,21 +304,22 @@ fn d3_alternating_wave() {
     };
     let mut watch = start("D3 wave", &case);
     let initial = wave(&watch.state);
-    let mut largest = initial;
+    let mut energy = initial;
+    let (mut rises, mut largest) = (0, 0.0_f64);
     for _ in 0..20 {
         watch.step(FREE).unwrap_or_else(|e| panic!("D3 wave: {e}"));
-        largest = largest.max(wave(&watch.state));
+        let next = wave(&watch.state);
+        if next.is_nan() || next >= energy {
+            rises += 1;
+            largest = largest.max((next - energy) / initial);
+        }
+        energy = next;
     }
-    let last = wave(&watch.state);
     println!(
-        "D3 wave: energy {initial:e}, largest {:.3} times, step 20 {:.3} times",
-        largest / initial,
-        last / initial
+        "D3 wave: energy {initial:e}, step 20 {:.3} times, {rises} steps without loss, largest rise {largest:e} of the start",
+        energy / initial
     );
-    assert!(
-        last < initial,
-        "D3 wave: {last:e} at step 20 from {initial:e}"
-    );
+    assert!(rises == 0, "D3 wave: {rises} steps without loss of energy");
 }
 
 /// Interface of SOCLE-3: advance() reaches the duration with the same steps as
