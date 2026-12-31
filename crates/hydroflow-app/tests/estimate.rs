@@ -97,6 +97,6 @@ fn hydraulic_steps_account_for_cfl_and_output_ticks() {
     value["numerics"]["cfl"] = json!(1e-12);
     let capped = calc(&value);
     assert!(capped.reference_exceeds_step_budget);
-    assert_eq!(capped.reference_steps, 100_000);
+    assert_eq!(capped.reference_steps, 1_000_000);
     assert!(serde_json::to_vec(&capped).is_ok());
 }

@@ -291,9 +291,34 @@ fn failed_hydraulic_step_limit_is_labelled_unconverged() {
     let app = sandbox.app();
     let archive = run(&app, &study(), RunState::Failed, &[0]);
     let mut manifest = serde_json::to_value(archive.manifest()).unwrap();
-    manifest["diagnostics"] = json!({
+    let message = "stop time not reached after 100000 steps";
+    for (steps, warnings, quality) in [
+        (
+            hydroflow_model::hydraulic::MAX_STEPS,
+            json!([]),
+            "unconverged",
+        ),
+        // The budget of older archives.
+        (100_000, json!([message]), "unconverged"),
+        (100_000, json!([]), "failed"),
+    ] {
+        manifest["diagnostics"] = budget_diagnostics(steps);
+        manifest["warnings"] = warnings;
+        fs::write(
+            archive.path().join("manifest.json"),
+            serde_json::to_vec(&manifest).unwrap(),
+        )
+        .unwrap();
+        let csv = app.export(&input(&archive, ExportKind::Series)).unwrap();
+        assert_eq!(csv.quality.as_str(), quality);
+        assert!(table(&app, &csv).contains(&format!("hydraulic-test,failed,{quality},swe_2d,")));
+    }
+}
+
+fn budget_diagnostics(steps: u64) -> Value {
+    json!({
         "elapsed_s": 1.0,
-        "step_count": hydroflow_model::hydraulic::MAX_STEPS,
+        "step_count": steps,
         "initial_volume_m3": 1.0,
         "final_volume_m3": 1.0,
         "inflow_m3": 0.0,
@@ -310,15 +335,7 @@ fn failed_hydraulic_step_limit_is_labelled_unconverged() {
         "median_dt_s": 0.00001,
         "affected_volume_fraction": 0.0,
         "max_affected_volume_fraction": 0.0
-    });
-    fs::write(
-        archive.path().join("manifest.json"),
-        serde_json::to_vec(&manifest).unwrap(),
-    )
-    .unwrap();
-    let csv = app.export(&input(&archive, ExportKind::Series)).unwrap();
-    assert_eq!(csv.quality, ResultQuality::Unconverged);
-    assert!(table(&app, &csv).contains("hydraulic-test,failed,unconverged,swe_2d,"));
+    })
 }
 
 #[test]

@@ -270,6 +270,10 @@ pub enum Numerics {
     },
 }
 
+/// Largest hydraulic grid, for example 40 by 40 km at 20 m. Archive size
+/// limits derive from it. See docs/contracts/resume.md.
+pub const MAX_HYDRAULIC_CELLS: u64 = 4_000_000;
+
 /// Resource bound for user-selected local parallelism.
 pub const MAX_THREADS: u32 = 64;
 

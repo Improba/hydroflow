@@ -79,16 +79,24 @@ pub fn result_quality(manifest: &RunManifest) -> ResultQuality {
         RunState::Queued | RunState::Running => ResultQuality::Pending,
         RunState::Completed => ResultQuality::Complete,
         RunState::Interrupted | RunState::Cancelled => ResultQuality::Partial,
-        RunState::Failed
-            if manifest
-                .diagnostics
-                .as_ref()
-                .is_some_and(|summary| u64::from(summary.step_count) == MAX_STEPS) =>
-        {
-            ResultQuality::Unconverged
-        }
+        RunState::Failed if spent_step_budget(manifest) => ResultQuality::Unconverged,
         RunState::Failed => ResultQuality::Failed,
     }
+}
+
+/// Archives from before the budget was raised stopped at 100,000 updates. A newer
+/// run can fail there for another reason, so those also need the solver's message.
+fn spent_step_budget(manifest: &RunManifest) -> bool {
+    const FORMER_MAX_STEPS: u64 = 100_000;
+    manifest.diagnostics.as_ref().is_some_and(|summary| {
+        let steps = u64::from(summary.step_count);
+        steps == MAX_STEPS
+            || (steps == FORMER_MAX_STEPS
+                && manifest
+                    .warnings
+                    .iter()
+                    .any(|warning| warning.as_str().contains("stop time not reached after")))
+    })
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, JsonSchema, PartialEq, Serialize)]

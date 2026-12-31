@@ -243,3 +243,53 @@ fn studio_checks_saves_and_launches_a_large_study_with_the_validated_digest() {
     assert_eq!(manifest["manifest"]["state"], "completed");
     assert_eq!(manifest["manifest"]["resolved_study_sha256"], digest);
 }
+
+#[test]
+fn studio_leaves_grids_beyond_its_limit_to_the_command_line() {
+    let root = TestRoot::new();
+    let dist = build_fixture();
+    let server = root.start_with(Some(&dist.0));
+    const SIDE: usize = 490;
+    const CELLS: usize = SIDE * SIDE;
+    let mut study: Value = serde_json::from_str(HYDRAULIC).unwrap();
+    study["domain"]["grid"]["columns"] = json!(SIDE);
+    study["domain"]["grid"]["rows"] = json!(SIDE);
+    study["domain"]["terrain"]["elevation_m"] = json!(vec![0; CELLS]);
+    study["conditions"]["duration_s"] = json!(1);
+    study["outputs"]["every_steps"] = json!(1);
+    for boundary in study["conditions"]["boundaries"].as_array_mut().unwrap() {
+        boundary["end_index_exclusive"] = json!(SIDE);
+    }
+    for field in ["depth_m", "qx_m2_s", "qy_m2_s"] {
+        study["conditions"]["initial"][field] = json!(vec![0; CELLS]);
+    }
+    study["numerics"]["manning"]["zones"] = json!([]);
+    study["numerics"]["manning"]["zone_ids"] = json!([]);
+    let body = study.to_string();
+    let refused = |response: Response| {
+        let error = response.json(400);
+        let message = error["message"].as_str().unwrap();
+        assert!(message.contains("at most 240000 grid cells"), "{message}");
+        assert!(message.contains("command line"), "{message}");
+    };
+    for route in [STUDIO_VALIDATE, STUDIO_ESTIMATE, SAVED] {
+        refused(server.post(route, &body));
+    }
+    refused(server.request(
+        "POST",
+        STUDIO_LAUNCH,
+        &[
+            ("Content-Type", "application/json"),
+            ("X-HydroFlow-Study-SHA256", &"0".repeat(64)),
+        ],
+        &body,
+    ));
+
+    // The application runs it, and Studio declines to load the result.
+    let launched = server.post(RUNS, &body).json(202);
+    let id = launched["run_id"].as_str().unwrap();
+    server
+        .get(&format!("{RUNS}/{id}/events"))
+        .assert_status(200);
+    refused(server.get(&format!("{STUDIO}/runs/{id}")));
+}

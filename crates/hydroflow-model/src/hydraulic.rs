@@ -13,8 +13,9 @@ use crate::contract::{ContractError, Finite, Positive, Version1, present};
 pub use boundary::{Boundaries, Boundary, Interpolation, Sample, Signal};
 pub use scheme::{Enrichment, Scheme};
 
-/// Maximum number of updates in a hydraulic verification run.
-pub const MAX_STEPS: u64 = 100_000;
+/// Maximum number of updates in a hydraulic trajectory, including restarts.
+/// The output clock needs this times any u32 period to stay below 2^53.
+pub const MAX_STEPS: u64 = 1_000_000;
 
 /// Initial state and boundary conditions on a rectangular Cartesian grid.
 ///

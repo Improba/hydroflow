@@ -118,9 +118,9 @@ positive zero wherever `h <= dry_depth`. It repeats that operation after
 each accepted update. No projection removes water. The trace therefore
 records the effective state. Retain the study to reconstruct the raw inputs.
 
-`steps` counts accepted updates from 1 through 100,000. `time` gives a positive
+`steps` counts accepted updates from 1 through 1,000,000. `time` gives a positive
 elapsed time in seconds. A time-stopped run shortens its final update as needed
-to reach the requested time and fails if it would need more than 100,000 updates.
+to reach the requested time and fails if it would need more than 1,000,000 updates.
 The shared `MAX_STEPS` constant defines the cap for both modes.
 
 The [Rust contract](../../crates/hydroflow-model/src/hydraulic.rs) defines

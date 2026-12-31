@@ -4,6 +4,8 @@ use std::{
     path::Path,
 };
 
+use hydroflow_model::{hydraulic::MAX_STEPS, study::MAX_HYDRAULIC_CELLS};
+
 use crate::{Error, Result, inventory, staging::sync_directory};
 
 pub(crate) struct Payload {
@@ -15,13 +17,15 @@ pub(crate) struct Payload {
 pub(crate) const CHECKPOINT: Payload = Payload {
     directory: "checkpoints",
     name: "latest.bin",
-    limit: 128 * 1024 * 1024,
+    // Each number takes at most 25 bytes of JSON. A cell has nine numbers and
+    // two flags, and a one-cell-wide grid has two corners per cell.
+    limit: 264 * MAX_HYDRAULIC_CELLS + 25 * MAX_STEPS + 64 * 1024,
 };
 
 pub(crate) const MAXIMA: Payload = Payload {
     directory: "diagnostics",
     name: "maxima.json",
-    limit: 32 * 1024 * 1024,
+    limit: 2 * 25 * MAX_HYDRAULIC_CELLS + 1024,
 };
 
 impl Payload {
