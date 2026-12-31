@@ -6,14 +6,16 @@ mod inventory;
 mod payloads;
 mod records;
 mod staging;
+mod study_file;
 
 use std::{fmt, io};
 
 use hydroflow_model::contract::ContractError;
 
-pub use archive::{ArchiveWriter, RunArchive, resolved_study_bytes, resolved_study_sha256};
+pub use archive::{ArchiveWriter, RunArchive};
 pub use fields::{FieldFrame, FieldReader, planned_field_metadata_bytes};
 pub use records::SeriesSample;
+pub use study_file::{resolved_study_bytes, resolved_study_sha256};
 
 const MANIFEST: &str = "manifest.json";
 const STUDY: &str = "study.resolved.json";

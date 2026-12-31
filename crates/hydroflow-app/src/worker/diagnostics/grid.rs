@@ -64,7 +64,7 @@ impl Block {
         // A whole block of positive zeros leaves both compensated sums
         // and both peak maps untouched. Check discharges too, so no
         // invalid input or signed depth is lost in the shortcut.
-        if previous.is_some() && zero_block(h) && zero_block(qx) && zero_block(qy) {
+        if zero_block(h) && zero_block(qx) && zero_block(qy) {
             return Ok(Self {
                 min_depth: 0.0,
                 ..Self::default()

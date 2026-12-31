@@ -4,7 +4,7 @@ use hydroflow_model::{
     hydraulic::HydraulicStudy,
     manifest::{EngineProvenance, RunId, RunManifest, RunState, Sha256},
 };
-use hydroflow_store::RunArchive;
+use hydroflow_store::{ArchiveWriter, RunArchive};
 use serde::{Deserialize, Deserializer, Serialize};
 
 use super::{
@@ -15,7 +15,7 @@ use crate::{Error, Result};
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Payload<H> {
+struct Payload<H, V> {
     schema_version: Version1,
     run_id: RunId,
     resolved_study_sha256: Sha256,
@@ -23,22 +23,22 @@ struct Payload<H> {
     frames: usize,
     step: u64,
     time: Finite,
-    h: Vec<Finite>,
-    qx: Vec<Finite>,
-    qy: Vec<Finite>,
+    h: V,
+    qx: V,
+    qy: V,
     balance: Balance,
     /// Only for studies with local enrichment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    enriched: Option<Extra>,
+    enriched: Option<Extra<V>>,
     history: H,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Extra {
-    vertical: Vec<Finite>,
-    reference: Vec<Finite>,
-    pressure: Vec<Finite>,
+struct Extra<V> {
+    vertical: V,
+    reference: V,
+    pressure: V,
     cells: Vec<u8>,
     corners: Vec<u8>,
     clock: Finite,
@@ -71,12 +71,12 @@ fn present<'de, D: Deserializer<'de>>(
     Finite::deserialize(deserializer).map(Some)
 }
 
-fn finite(values: &[f64]) -> Result<Vec<Finite>> {
-    Ok(values
-        .iter()
-        .copied()
-        .map(Finite::new)
-        .collect::<std::result::Result<_, _>>()?)
+/// JSON has no infinities or NaN, so check before writing plain numbers.
+fn finite(values: &[f64]) -> Result<&[f64]> {
+    for &value in values {
+        Finite::new(value)?;
+    }
+    Ok(values)
 }
 
 fn values(values: Vec<Finite>) -> Vec<f64> {
@@ -84,7 +84,8 @@ fn values(values: Vec<Finite>) -> Vec<f64> {
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn encode(
+pub(super) fn write(
+    archive: &mut ArchiveWriter,
     manifest: &RunManifest,
     history: &History,
     frames: usize,
@@ -93,16 +94,17 @@ pub(super) fn encode(
     state: [&[f64]; 3],
     balance: BoundaryBalance,
     enriched: Option<EnrichedState>,
-) -> Result<Vec<u8>> {
+) -> Result<()> {
     let [h, qx, qy] = state.map(finite);
     let enriched = enriched
-        .map(|state| -> Result<Extra> {
+        .as_ref()
+        .map(|state| -> Result<Extra<_>> {
             Ok(Extra {
                 vertical: finite(&state.vertical)?,
                 reference: finite(&state.reference)?,
                 pressure: finite(&state.pressure)?,
-                cells: state.cells,
-                corners: state.corners,
+                cells: state.cells.clone(),
+                corners: state.corners.clone(),
                 clock: Finite::new(state.clock)?,
                 phase: state.phase,
             })
@@ -132,7 +134,7 @@ pub(super) fn encode(
         enriched,
         history,
     };
-    Ok(serde_json::to_vec(&payload)?)
+    Ok(archive.write_checkpoint_with(|output| Ok(serde_json::to_writer(output, &payload)?))?)
 }
 
 pub(super) struct Resume {
@@ -159,7 +161,7 @@ pub(super) fn load(
     }
     // The archive verifies the payload size and digest against the manifest
     // before decoding. The identity inside the payload binds it to this run.
-    let payload: Payload<History> = serde_json::from_slice(&parent.read_checkpoint()?)
+    let payload: Payload<History, Vec<Finite>> = serde_json::from_slice(&parent.read_checkpoint()?)
         .map_err(|error| Error::invalid(format!("invalid hydraulic checkpoint: {error}")))?;
     if payload.run_id != manifest.run_id
         || payload.resolved_study_sha256 != manifest.resolved_study_sha256
