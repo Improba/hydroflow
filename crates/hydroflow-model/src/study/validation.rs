@@ -336,6 +336,7 @@ impl Study {
     }
 
     fn validate_outputs(&self) -> Result<(), ContractError> {
+        self.validate_hazard()?;
         if self.outputs.fields.is_empty() {
             return Err(ContractError::new(
                 "outputs.fields must contain at least one field",

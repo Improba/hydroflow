@@ -568,6 +568,11 @@ export interface components {
             row_order: components["schemas"]["InputRowOrder"];
             rows: components["schemas"]["InputCount"];
         };
+        /** @description Per-cell hazard values taken over every accepted solver step. */
+        InputHazard: {
+            /** @description Strictly increasing depths in metres, none below numerics.dry_depth. Each gives an arrival time and a time spent above it. */
+            depth_thresholds_m: components["schemas"]["InputPositive"][];
+        };
         /** @enum {string} */
         InputHorizontalReference: "epsg_geo_key" | "ign_lambert93_citation";
         InputIndex: number;
@@ -625,6 +630,8 @@ export interface components {
             /** @description Store initial and final states with a regular interval in dummy steps or hydraulic seconds. */
             every_steps: components["schemas"]["InputCount"];
             fields: components["schemas"]["InputOutputField"][];
+            /** @description Maxima, arrival times and durations for flood hazard maps. Omit to skip them. */
+            hazard?: components["schemas"]["InputHazard"];
         };
         /** @enum {string} */
         InputPixelRegistration: "cell_corner" | "cell_centre";
@@ -1073,6 +1080,11 @@ export interface components {
             row_order: components["schemas"]["OutputRowOrder"];
             rows: components["schemas"]["OutputCount"];
         };
+        /** @description Per-cell hazard values taken over every accepted solver step. */
+        OutputHazard: {
+            /** @description Strictly increasing depths in metres, none below numerics.dry_depth. Each gives an arrival time and a time spent above it. */
+            depth_thresholds_m: components["schemas"]["OutputPositive"][];
+        };
         /** @enum {string} */
         OutputHorizontalReference: "epsg_geo_key" | "ign_lambert93_citation";
         /** @description Diagnostics accumulated through the last observed hydraulic state. */
@@ -1182,6 +1194,8 @@ export interface components {
             /** @description Store initial and final states with a regular interval in dummy steps or hydraulic seconds. */
             every_steps: components["schemas"]["OutputCount"];
             fields: components["schemas"]["OutputOutputField"][];
+            /** @description Maxima, arrival times and durations for flood hazard maps. Omit to skip them. */
+            hazard?: components["schemas"]["OutputHazard"];
         };
         /** @enum {string} */
         OutputPixelRegistration: "cell_corner" | "cell_centre";

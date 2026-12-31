@@ -95,6 +95,7 @@ fn dummy() -> Study {
                 dimensions,
             })
             .collect(),
+            hazard: None,
         },
     }
 }

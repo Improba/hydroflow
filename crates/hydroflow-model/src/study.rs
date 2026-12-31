@@ -11,6 +11,7 @@ use crate::{
 
 mod exclusion_mask;
 mod geometry;
+mod hazard;
 pub(crate) mod spatial;
 mod terrain_metadata;
 mod validation;
@@ -20,6 +21,7 @@ pub use exclusion_mask::{
     ProbeApplicability, ProbeApplicabilityReason,
 };
 pub use geometry::{GridAxis, Probe, Section, StudyPoint};
+pub use hazard::{Hazard, MAX_HAZARD_THRESHOLDS};
 use spatial::{PixelRegistrationWire, ProjectedCrsWire, RowOrderWire, vertical_datum};
 pub use terrain_metadata::{BedDeclaration, TerrainMetadata};
 
@@ -293,6 +295,14 @@ pub struct Outputs {
     /// Store initial and final states with a regular interval in dummy steps or hydraulic seconds.
     pub every_steps: Count,
     pub fields: Vec<OutputField>,
+    /// Maxima, arrival times and durations for flood hazard maps. Omit to skip them.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "Hazard")]
+    pub hazard: Option<Hazard>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]

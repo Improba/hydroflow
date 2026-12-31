@@ -30,6 +30,7 @@ const settings: Record<string, { label: string; unit?: string; cell?: boolean }>
   'numerics.threads': { label: 'Worker threads' },
   'outputs.every_steps': { label: 'Output interval' },
   'outputs.fields': { label: 'Saved fields' },
+  'outputs.hazard.depth_thresholds_m': { label: 'Hazard depth thresholds', unit: 'm' },
 }
 
 const signals: Record<string, { label: string; unit: string }> = {
