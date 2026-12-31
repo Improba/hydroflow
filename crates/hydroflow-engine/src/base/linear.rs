@@ -72,23 +72,36 @@ fn apply(a: &Block, x: &[f64; 3], y: &mut [f64; 3], sign: f64) {
     }
 }
 
-/// Inverse by cofactors; a singular block gives non finite values, seen by the caller.
+/// Inverse by elimination with row pivoting. Far ahead of a wave speeds decay to 1e-200, and so
+/// do the pivots: products of two of them would vanish. A singular block gives non finite
+/// values, seen by the caller.
 fn invert(a: &Block) -> Block {
-    let c = |i: usize, j: usize, k: usize, l: usize| a[i] * a[j] - a[k] * a[l];
-    let first = [c(4, 8, 5, 7), c(5, 6, 3, 8), c(3, 7, 4, 6)];
-    let scale = 1.0 / (a[0] * first[0] + a[1] * first[1] + a[2] * first[2]);
-    [
-        first[0],
-        c(2, 7, 1, 8),
-        c(1, 5, 2, 4),
-        first[1],
-        c(0, 8, 2, 6),
-        c(2, 3, 0, 5),
-        first[2],
-        c(1, 6, 0, 7),
-        c(0, 4, 1, 3),
-    ]
-    .map(|v| v * scale)
+    let mut rows = [0, 1, 2].map(|i| {
+        let mut row = [a[3 * i], a[3 * i + 1], a[3 * i + 2], 0.0, 0.0, 0.0];
+        row[3 + i] = 1.0;
+        row
+    });
+    for k in 0..3 {
+        for i in k + 1..3 {
+            if rows[i][k].abs() > rows[k][k].abs() {
+                rows.swap(i, k);
+            }
+        }
+        let scale = 1.0 / rows[k][k];
+        let pivot = rows[k].map(|v| v * scale);
+        for (i, row) in rows.iter_mut().enumerate() {
+            let factor = row[k];
+            if i == k {
+                *row = pivot;
+            } else if factor != 0.0 {
+                for (v, p) in row.iter_mut().zip(pivot) {
+                    *v -= factor * p;
+                }
+            }
+        }
+    }
+    let [a, b, c] = rows;
+    [a[3], a[4], a[5], b[3], b[4], b[5], c[3], c[4], c[5]]
 }
 
 fn dot(a: &Vector, b: &Vector) -> f64 {
