@@ -73,6 +73,24 @@ fn richer_schemes_cost_more_for_the_same_steps() {
 }
 
 #[test]
+fn hazard_maps_add_memory_for_cells_that_may_flood() {
+    let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
+    let mut calc = |hazard: Option<Value>| {
+        if let Some(hazard) = hazard {
+            value["outputs"]["hazard"] = hazard;
+        }
+        estimate(&validate_study(&serde_json::to_vec(&value).unwrap()).unwrap()).unwrap()
+    };
+    let plain = calc(None);
+    let maps = calc(Some(json!({"depth_thresholds_m": [0.1, 1.0]})));
+    assert_eq!(plain.peak_memory_bytes.low, maps.peak_memory_bytes.low);
+    assert_eq!(
+        plain.peak_memory_bytes.high + 6 * 160,
+        maps.peak_memory_bytes.high
+    );
+}
+
+#[test]
 fn hydraulic_steps_account_for_cfl_and_output_ticks() {
     let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
     value["numerics"]["gravity"] = json!(4.0);

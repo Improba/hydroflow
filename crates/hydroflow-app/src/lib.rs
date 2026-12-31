@@ -1,6 +1,7 @@
 //! Synchronous local operations shared by the command line, HTTP and MCP.
 mod compare;
 mod estimate;
+mod hazard;
 mod launch;
 mod repository;
 mod terrain;

@@ -31,6 +31,8 @@ and state so the labelling survives download. Incomplete runs may have no
 field frames. In that case the fields export is unavailable, the series
 export still includes a metadata row and the study export retains the archive.
 
+The CLI also writes [hazard maps](hazard.md#raster-export) as GeoTIFF rasters.
+
 ## Series CSV
 
 The UTF-8 table uses comma delimiters, a header, CRLF line endings and

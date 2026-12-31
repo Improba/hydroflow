@@ -24,6 +24,13 @@ pub(crate) const MAXIMA: Payload = Payload {
     limit: 32 * 1024 * 1024,
 };
 
+/// Room for eight thresholds in every cell of a four-million-cell grid.
+pub(crate) const HAZARD: Payload = Payload {
+    directory: "hazard",
+    name: "cells.bin",
+    limit: 1024 * 1024 * 1024,
+};
+
 impl Payload {
     pub fn path(&self) -> String {
         format!("{}/{}", self.directory, self.name)

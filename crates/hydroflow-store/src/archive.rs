@@ -4,6 +4,7 @@ use std::{
     path::{self, Path, PathBuf},
 };
 
+mod hazard;
 mod verified;
 
 use hydroflow_model::{

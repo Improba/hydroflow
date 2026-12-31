@@ -18,10 +18,11 @@ are synthetic and have no hydraulic interpretation.
 | `fields/<variable>/c/<time>` | One compressed scalar for a time-only array |
 | `checkpoints/latest.bin` | Optional latest execution checkpoint for an interrupted run, up to 128 MiB |
 | `diagnostics/maxima.json` | Optional [diagnostic maxima](diagnostics.md), up to 32 MiB |
+| `hazard/cells.bin` | Optional [hazard values](hazard.md) when the study asks for them, up to 1 GiB |
 
 Hydraulic outputs use the array names `depth`, `velocity_east` and
 `velocity_north`. Their velocity values are depth averaged in metres per
-second, with positive components pointing east and north. Both optional
+second, with positive components pointing east and north. The optional
 payloads have inventory kind `other`. Their bytes are excluded from
 `resources.field_bytes`. D0 archives omit these entries.
 
