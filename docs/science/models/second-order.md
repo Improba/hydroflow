@@ -88,7 +88,7 @@ The excess below is computed with cells of 0.5 m. The levee is 2 m high, on cell
 
 | Head above the ideal value | First order | Second order |
 |---|---:|---:|
-| Vertical faces, 0.3, 1 and 3 m²/s | 28, 16, 9% | 8, 6, 3% |
+| Vertical faces, 0.3, 1 and 3 m²/s | 28, 16, 9% | 9, 7, 4% |
 | Faces sloping 1 in 10, 1 m²/s | 2% | 0% |
 | Levee one cell wide, 0.3 m²/s | 24% | 4% |
 
