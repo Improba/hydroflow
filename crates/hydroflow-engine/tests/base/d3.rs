@@ -13,6 +13,9 @@ const STEPS: usize = 300;
 const WINDOW: usize = 20;
 /// D3: tolerance on that rule, relative to the initial energy.
 const ENERGY_RISE: f64 = 1e-12;
+/// D3, asked by relecture-6: a rise over one step above this, relative to the
+/// initial energy, fails until it is explained.
+const ONE_STEP_RISE: f64 = 1e-5;
 /// energy() against the sum recomputed here, relative; rounding only.
 const ENERGY_READING: f64 = 1e-10;
 
@@ -183,8 +186,14 @@ fn run(seed: u64, open: bool) -> Outcome {
                 "step {step}: energy above its value {WINDOW} steps before or at the start by {excess:e}, initial {initial:e}"
             ));
         }
+        let jump = claimed - past[past.len() - 1];
+        if jump > ONE_STEP_RISE * initial {
+            return Err(format!(
+                "step {step}: energy rises by {jump:e} in one step, initial {initial:e}"
+            ));
+        }
         if initial > 0.0 {
-            rise = rise.max((claimed - past[past.len() - 1]) / initial);
+            rise = rise.max(jump / initial);
         }
         past.push(claimed);
     }
@@ -215,7 +224,7 @@ fn campaign(open: bool, range: std::ops::Range<u64>) {
     let rise = passed().fold(f64::MIN, |m, r| m.max(r.1));
     let failed: Vec<&(u64, Outcome)> = results.iter().filter(|r| r.1.is_err()).collect();
     println!(
-        "D3 open={open}: {} terrains, {} failed, {redone} redone steps, largest one-step energy change {rise:e}",
+        "D3 open={open}: {} terrains, {} failed, {redone} redone steps, largest one-step energy rise {rise:e} E0",
         results.len(),
         failed.len()
     );

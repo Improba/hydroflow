@@ -1,19 +1,22 @@
 //! D8: a uniform frictionless current of 1 m of water over a flat bed with a
-//! relative noise of 1e-6 on the depth, aligned with the grid and at 45
-//! degrees, over 200 steps of the engine.
+//! perturbation of 1e-6 on the depth, either random noise or a smooth wave 20
+//! cells long along the stream, aligned with the grid and at 45 degrees, over
+//! 200 steps of the engine.
 //!
 //! Cells of 1 m. The sides upstream give the discharge and speed of the
 //! current; downstream a level (Fr below 1) or a free outlet. The measured
 //! window stands MARGIN cells from every side crossed by water. An aligned
 //! current runs in a channel 16 cells wide between walls. At 45 degrees water
 //! enters without its tangential velocity, which disturbs the sides strongly: a
-//! run without noise proves that nothing reaches the window.
+//! run without perturbation proves that nothing reaches the window.
 
 use crate::case::{Case, Edge, FREE, State, Watch, start};
 use crate::d3::Random;
 use crate::physics::G;
 
-const NOISE: f64 = 1e-6;
+const AMPLITUDE: f64 = 1e-6;
+/// Length of the smooth wave, in cells.
+const WAVE: f64 = 20.0;
 const STEPS: usize = 200;
 /// Length of the measured window, in cells, and its distance to crossed sides
 /// (SOCLE-3 asks for 200 at least).
@@ -23,7 +26,7 @@ const CHANNEL: usize = 16;
 /// D8: between the start and step 200 the measure stays under this many times
 /// its start; at step 200 it is at most its start.
 const PEAK: f64 = 20.0;
-/// Largest departure of the run without noise: the sides must stay away.
+/// Largest departure of the unperturbed run: the sides must stay away.
 const UNDISTURBED: f64 = 1e-8;
 
 struct Flow {
@@ -93,12 +96,28 @@ fn departure(flow: &Flow, state: &State) -> (f64, f64) {
     (sum, worst)
 }
 
-fn noisy(flow: &Flow) -> Case {
+#[derive(Clone, Copy, Debug)]
+enum Perturbation {
+    Noise,
+    Wave,
+}
+
+fn perturbed(flow: &Flow, kind: Perturbation) -> Case {
     let mut case = flow.case.clone();
     let r = &mut Random(8);
-    case.h
-        .iter_mut()
-        .for_each(|h| *h *= 1.0 + NOISE * r.between(-1.0, 1.0));
+    let nx = case.nx;
+    let [u, v] = flow.speed;
+    let (along_x, along_y) = (u / u.hypot(v), v / u.hypot(v));
+    for (k, h) in case.h.iter_mut().enumerate() {
+        let shape = match kind {
+            Perturbation::Noise => r.between(-1.0, 1.0),
+            Perturbation::Wave => {
+                let (x, y) = ((k % nx) as f64 + 0.5, (k / nx) as f64 + 0.5);
+                (std::f64::consts::TAU * (x * along_x + y * along_y) / WAVE).sin()
+            }
+        };
+        *h *= 1.0 + AMPLITUDE * shape;
+    }
     case
 }
 
@@ -113,21 +132,21 @@ fn history(name: &str, mut watch: Watch, flow: &Flow) -> Vec<(f64, f64)> {
     out
 }
 
-fn judge(froude: f64, oblique: bool) {
+fn judge(froude: f64, oblique: bool, kind: Perturbation) {
     let flow = current(froude, oblique);
-    let name = format!("D8 Fr={froude} oblique={oblique}");
-    let (quiet, noisy) = rayon::join(
+    let name = format!("D8 Fr={froude} oblique={oblique} {kind:?}");
+    let (quiet, moved) = rayon::join(
         || history(&name, start(&name, &flow.case), &flow),
-        || history(&name, start(&name, &noisy(&flow)), &flow),
+        || history(&name, start(&name, &perturbed(&flow, kind)), &flow),
     );
     let disturbed = quiet.iter().skip(1).fold(0.0_f64, |m, d| m.max(d.1));
     assert!(
         disturbed <= UNDISTURBED,
         "{name}: trial invalid, the sides disturb the window by {disturbed:e}"
     );
-    let first = noisy[0].0;
-    let largest = noisy.iter().fold(0.0_f64, |m, d| m.max(d.0));
-    let last = noisy[STEPS].0;
+    let first = moved[0].0;
+    let largest = moved.iter().fold(0.0_f64, |m, d| m.max(d.0));
+    let last = moved[STEPS].0;
     println!(
         "{name}: start {first:.3e}, peak {:.2} times, step 200 {:.2e} times",
         largest / first,
@@ -135,40 +154,70 @@ fn judge(froude: f64, oblique: bool) {
     );
     assert!(
         largest <= PEAK * first,
-        "{name}: noise reaches {largest:e} from {first:e}"
+        "{name}: perturbation reaches {largest:e} from {first:e}"
     );
     assert!(
         last <= first,
-        "{name}: noise {last:e} at step 200 from {first:e}"
+        "{name}: perturbation {last:e} at step 200 from {first:e}"
     );
 }
 
 #[test]
 fn d8_aligned_fr03() {
-    judge(0.3, false);
+    judge(0.3, false, Perturbation::Noise);
 }
 
 #[test]
 fn d8_aligned_fr1() {
-    judge(1.0, false);
+    judge(1.0, false, Perturbation::Noise);
 }
 
 #[test]
 fn d8_aligned_fr3() {
-    judge(3.0, false);
+    judge(3.0, false, Perturbation::Noise);
 }
 
 #[test]
 fn d8_oblique_fr03() {
-    judge(0.3, true);
+    judge(0.3, true, Perturbation::Noise);
 }
 
 #[test]
 fn d8_oblique_fr1() {
-    judge(1.0, true);
+    judge(1.0, true, Perturbation::Noise);
 }
 
 #[test]
 fn d8_oblique_fr3() {
-    judge(3.0, true);
+    judge(3.0, true, Perturbation::Noise);
+}
+
+#[test]
+fn d8_wave_aligned_fr03() {
+    judge(0.3, false, Perturbation::Wave);
+}
+
+#[test]
+fn d8_wave_aligned_fr1() {
+    judge(1.0, false, Perturbation::Wave);
+}
+
+#[test]
+fn d8_wave_aligned_fr3() {
+    judge(3.0, false, Perturbation::Wave);
+}
+
+#[test]
+fn d8_wave_oblique_fr03() {
+    judge(0.3, true, Perturbation::Wave);
+}
+
+#[test]
+fn d8_wave_oblique_fr1() {
+    judge(1.0, true, Perturbation::Wave);
+}
+
+#[test]
+fn d8_wave_oblique_fr3() {
+    judge(3.0, true, Perturbation::Wave);
 }
