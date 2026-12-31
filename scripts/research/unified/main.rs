@@ -16,7 +16,7 @@
 //!
 //! rustc --edition 2024 -O -C target-cpu=native main.rs -o unified
 //! unified CASE LEVEL OUT      CASE: disp:<kH> | rest | flat | bar | shoal | flume:<H>
-//!                             or a hard case listed in cases.rs
+//!                             or a hard case listed in cases.rs, or valley:<folder>
 //!                             LEVEL: sw | full | adapt:<tol> | box:<x0>:<x1>
 //!                             | layers:<map>, see layers_run.rs
 //! Environment: DX, END, BREAK=1, MANNING=<n>, INERTIA=<g>, LAYERS=1|2, ROBUST=0|1 (shoreline handling; on by
@@ -33,6 +33,7 @@ mod pressure;
 mod pressure2;
 mod region;
 mod solve;
+mod valley;
 mod water;
 use water::{Level, Opt, Sim};
 
@@ -57,12 +58,15 @@ fn main() {
     let var = |k: &str| env::var(k).ok().map(|v| v.parse::<f64>().unwrap());
     let hard = cases::NAMES.contains(&case.split(':').next().unwrap());
     let opt = Opt {
-        robust: var("ROBUST").map_or(hard, |v| v > 0.0),
+        robust: var("ROBUST").map_or(hard || case.starts_with("valley:"), |v| v > 0.0),
         breaking: var("BREAK").is_some_and(|v| v > 0.0),
         manning: var("MANNING").unwrap_or(0.0),
         double: var("LAYERS").is_some_and(|v| v > 1.0),
         inertia: var("INERTIA").unwrap_or(1.0) - 1.0,
     };
+    if let Some(folder) = case.strip_prefix("valley:") {
+        return valley::run(folder, level, opt, out);
+    }
     if hard {
         return cases::run(case, &a[2], level, opt, out);
     }

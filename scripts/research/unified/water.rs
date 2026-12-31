@@ -318,7 +318,13 @@ impl Sim {
             let mut s = vec![[0.0f64; 8]; len + 2];
             for row in 0..rows {
                 let id = |i: usize| row * rs + i * st;
-                for i in 0..len {
+                // Dry stretches at both ends exchange nothing.
+                let Some(first) = (0..len).position(|i| h[id(i)] > 0.0) else {
+                    continue;
+                };
+                let last = (0..len).rposition(|i| h[id(i)] > 0.0).unwrap();
+                let (west, east) = (first.saturating_sub(3), (last + 4).min(len));
+                for i in west..east {
                     let c = id(i);
                     let ih = if h[c] > self.dry { 1.0 / h[c] } else { 0.0 };
                     p[i + 1] = [
@@ -337,7 +343,7 @@ impl Sim {
                     p[g][2] = -p[i][2];
                     p[g][5] = -p[i][5];
                 }
-                for i in 1..=len {
+                for i in west + 1..=east {
                     for k in 0..parts {
                         s[i][k] = mm(p[i][k] - p[i - 1][k], p[i + 1][k] - p[i][k]);
                     }
@@ -351,7 +357,14 @@ impl Sim {
                         s[g][k] = -s[i][k];
                     }
                 }
-                for i in 0..=len {
+                // Beyond the stretch, dry neighbours instead of leftovers of the last row.
+                if west > 0 {
+                    (p[west], s[west]) = (p[west + 1], [0.0; 8]);
+                }
+                if east < len {
+                    (p[east + 1], s[east + 1]) = (p[east], [0.0; 8]);
+                }
+                for i in west..=east {
                     let (mut l, mut q) = (p[i], p[i + 1]);
                     for k in 0..parts {
                         l[k] += 0.5 * s[i][k];
@@ -427,7 +440,7 @@ impl Sim {
                         }
                     }
                 }
-                for i in 1..=len {
+                for i in west + 1..=east {
                     // Bed slope inside the cell, balanced with the face terms.
                     let (hw, he) = (p[i][0] - 0.5 * s[i][0], p[i][0] + 0.5 * s[i][0]);
                     dm[a][id(i - 1)] -= r * 0.5 * G * (hw + he) * (s[i][1] - s[i][0]);
