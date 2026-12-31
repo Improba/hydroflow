@@ -400,10 +400,11 @@ impl Region {
         }
     }
 
-    /// Close an accepted step: flag breaking fronts and advance the clock.
+    /// Close an accepted step: keep its pressure, flag breaking fronts and advance the clock.
     pub fn finish(&mut self, grid: &Grid, old: &[Row], water: &Water, dt: Real, team: Team) {
         self.clock += dt;
         self.phase += 1;
+        self.pressure.accept(grid);
         let nx = grid.nx;
         let mut broken = Mask::new(nx, grid.ny);
         let words = broken.width;

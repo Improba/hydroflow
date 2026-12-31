@@ -147,10 +147,11 @@ region, worker counts and restarts.
   5 mm deep.
 - Energy is not proven to decrease. In 30,000 random closed domains with films, cliffs and
   water up to 20 m/s, six gained more than 1% of the free energy: 9 and 10% without
-  enrichment, up to 29% with it. They hold a shock in one or two cells, which the slopes
+  enrichment, up to 29% with it. In 36,000 others drawn by a review, 13 gained more than 5%,
+  up to 138%. They hold a shock in one or two cells, which the slopes
   inside the cells sharpen too much, or deep water between cliffs that joins the enriched
-  region again and again. All six gains are zero once the cells are halved, and down to
-  cells 16 times smaller.
+  region again and again. All these gains are zero once the cells are halved.
+  Give every wave and channel several cells.
 - Thresholds are not calibrated for engineering use. Repeat a run with half the
   threshold before relying on it.
 - Cost depends on the share of enriched water. On a dense 18,750-cell grid and one worker,
@@ -173,6 +174,7 @@ drifted by 4% beside a free side. A third review by Astra found that some of the
 films run away beside walls, steps and free sides. A fourth found water accelerated by a
 step whose second stage emptied a cell, by gravity on newly wetted slopes and by the vertical
 velocity given beside cliffs. A fifth found two thin films that sped each other up in a
-closed domain, and pressure that grew without bound beside a free side. All are fixed, and its cases are now
+closed domain, and pressure that grew without bound beside a free side. A sixth found that a refused step left its
+pressure to the next try. All are fixed, and its cases are now
 [tests](../../../crates/hydroflow-engine/src/solver2d/second/balance_tests.rs). No hydraulic
 engineer has reviewed the scheme.
