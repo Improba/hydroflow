@@ -91,10 +91,11 @@ pub(super) fn corners(field: &[Real], k: usize, width: usize) -> [Real; 4] {
     ]
 }
 
-/// Corners in a row of the enriched cells on both sides of it.
-fn touched(cells: &Mask, j: usize) -> impl Iterator<Item = Range<usize>> {
-    let south = cells.row(j.max(1) - 1);
-    let north = cells.row(j.min(cells.rows() - 1));
+/// Corners in a row of the enriched cells on both sides of it. Rows outside the
+/// grid count as their neighbour.
+pub(super) fn touched(cells: &Mask, j: usize) -> impl Iterator<Item = Range<usize>> {
+    let last = cells.rows() - 1;
+    let (south, north) = (cells.row((j.max(1) - 1).min(last)), cells.row(j.min(last)));
     runs(cells.width, move |w| south[w] | north[w]).map(|run| run.start..run.end + 1)
 }
 
@@ -136,6 +137,8 @@ impl Cell {
 
 /// Rows kept while a band is assembled: terms of the cells on both sides of a
 /// row of corners, and depths at the corners on both sides of a row of cells.
+/// Only corners of enriched cells are up to date. Places outside the grid keep
+/// their first value.
 #[derive(Default)]
 pub(super) struct Scratch {
     cells: [Vec<Cell>; 2],
@@ -147,16 +150,19 @@ pub(super) struct Scratch {
 }
 
 impl Scratch {
-    fn begin(&mut self, wide: usize) {
+    fn resize(&mut self, wide: usize) {
         for cells in &mut self.cells {
-            cells.clear();
             cells.resize(wide, Cell::default());
         }
         for depth in &mut self.depth {
             depth.resize(wide, 0.0);
         }
-        self.numbers[1].clear();
-        self.numbers[1].resize(wide, NONE);
+        for numbers in &mut self.numbers {
+            numbers.resize(wide, NONE);
+        }
+        for impulses in &mut self.impulses {
+            impulses.resize(wide, Impulse::default());
+        }
     }
 
     /// Set the weights of a corner on its neighbours and count these. Returns its
@@ -218,6 +224,9 @@ impl Region {
         let mut work = std::mem::take(&mut self.pressure.work);
         let (this, p) = (&*self, &self.pressure);
         scratch.resize_with(bands.len(), Scratch::default);
+        for scratch in &mut scratch {
+            scratch.resize(wide);
+        }
         // Where each band ends among the active corners and their chunks.
         let ends = |rows: &[usize]| bands.iter().map(|band| rows[band.end]).collect::<Vec<_>>();
         let (starts, firsts) = (&work.corners, &work.pieces);
@@ -244,13 +253,19 @@ impl Region {
                 out[k] = Cell::new(&rows[c], &force, scale.checker, dt);
             }
         };
-        // Number of each active corner in a row, on the padded grid.
-        let number = |j: usize, out: &mut Vec<u32>| {
-            out.clear();
-            out.resize(wide, NONE);
+        // Rows outside the grid have no cells and no corners.
+        let nothing = |j: usize, cells: &mut [Cell]| {
+            for run in touched(&this.cells, j) {
+                cells[run.start..run.end + 1].fill(Cell::default());
+            }
+        };
+        let number = |j: usize, numbers: &mut [u32]| {
+            for run in touched(&this.cells, j) {
+                numbers[run.start + 1..run.end + 1].fill(NONE);
+            }
             if j <= ny {
                 for (n, i) in (starts[j] as u32..).zip(this.corners.runs(j).flatten()) {
-                    out[i + 1] = n;
+                    numbers[i + 1] = n;
                 }
             }
         };
@@ -258,13 +273,17 @@ impl Region {
             tasks,
             |((((((band, work), depth), free), guess), sides), equations)| {
                 let ((inverse, right), (chunks, links)) = (sides, equations);
-                work.begin(wide);
                 measure(band.start, &mut work.depth[1]);
                 number(band.start, &mut work.numbers[2]);
                 if band.start > 0 {
                     measure(band.start - 1, &mut work.depth[0]);
                     terms(band.start - 1, &work.depth, &mut work.cells[1]);
                     number(band.start - 1, &mut work.numbers[1]);
+                } else {
+                    nothing(0, &mut work.cells[1]);
+                    for run in touched(&this.cells, 0) {
+                        work.numbers[1][run.start + 1..run.end + 1].fill(NONE);
+                    }
                 }
                 let mut chunks = chunks.iter_mut().zip(links);
                 let first = starts[band.start];
@@ -273,13 +292,16 @@ impl Region {
                     work.depth.swap(0, 1);
                     work.numbers.rotate_left(1);
                     number(j + 1, &mut work.numbers[2]);
-                    depth.copy_from_slice(&work.depth[0]);
+                    for run in touched(&this.cells, j) {
+                        let run = run.start + 1..run.end + 1;
+                        depth[run.clone()].copy_from_slice(&work.depth[0][run]);
+                    }
                     if j < ny {
                         measure(j + 1, &mut work.depth[1]);
                         terms(j, &work.depth, &mut work.cells[1]);
                         this.release(grid, rows, j, &mut free[at * nx..(at + 1) * nx]);
                     } else {
-                        work.cells[1].fill(Cell::default());
+                        nothing(j, &mut work.cells[1]);
                     }
                     let base = (j + 1) * wide + 1;
                     let mut columns = this.corners.runs(j).flatten();

@@ -7,7 +7,7 @@ use super::{
     flow::Row,
     geometry::{bed_slope, kinematic, neighbours},
     growth::grow,
-    mask::{Mask, down, runs, set},
+    mask::{Mask, down, has, runs, set},
     parallel::{Team, split},
     pressure::Pressure,
 };
@@ -106,6 +106,11 @@ pub(super) struct Region {
     pub slopes: Vec<[Real; 2]>,
     /// Vertical velocity at the last choice.
     reference: Vec<Real>,
+    /// Buffers of the next choice: another reference, and reaches that are negative
+    /// outside the chosen cells. Then where both references can differ from zero.
+    spare: Vec<Real>,
+    reach: Vec<Real>,
+    moving: [Mask; 2],
     clock: Real,
     phase: u8,
     pub pressure: Pressure,
@@ -157,6 +162,9 @@ impl Region {
             fresh: empty(),
             slopes,
             reference: vec![],
+            spare: vec![0.0; nx * ny],
+            reach: vec![-1.0; nx * ny],
+            moving: [empty(), empty()],
             clock: 0.0,
             phase: 0,
             pressure: Pressure::new(grid),
@@ -179,6 +187,7 @@ impl Region {
             region.on.fill(|_| |_| u64::MAX);
             region.number(grid, water);
         }
+        region.moving[0] = Mask::from_fn(nx, ny, |c| region.reference[c] != 0.0);
         region
     }
 
@@ -226,10 +235,14 @@ impl Region {
     fn choose(&mut self, grid: &Grid, water: &Water, team: Team) {
         let (nx, clock, rows) = (grid.nx, self.clock, &water.rows);
         let bands = team.bands(grid.ny, GRAIN, |j| water.wet.load(j));
-        let mut speed = vec![0.0; nx * grid.ny];
+        let mut speed = std::mem::take(&mut self.spare);
+        let before = &self.moving[1];
         let tasks = bands.iter().cloned().zip(split(&mut speed, nx, &bands));
         team.run(tasks.collect(), |(band, out)| {
             for (j, out) in band.zip(out.chunks_mut(nx)) {
+                for run in before.runs(j) {
+                    out[run].fill(0.0);
+                }
                 for i in water.wet.runs(j).flatten() {
                     out[i] = kinematic(grid, &self.slopes, rows, i, j);
                 }
@@ -237,7 +250,12 @@ impl Region {
         });
         let old = &self.reference;
         // Distance still covered around each detected cell, or negative.
-        let mut reach = vec![-1.0 as Real; nx * grid.ny];
+        let mut reach = std::mem::take(&mut self.reach);
+        for j in 0..grid.ny {
+            for run in self.on.runs(j) {
+                reach[j * nx + run.start..j * nx + run.end].fill(-1.0);
+            }
+        }
         let mut found = Mask::new(nx, grid.ny);
         let least = MARGIN * grid.dx.max(grid.dy);
         let words = found.width;
@@ -273,7 +291,10 @@ impl Region {
         });
         grow(&mut reach, &mut found, grid);
         self.on = found;
-        self.reference = speed;
+        self.reach = reach;
+        self.spare = std::mem::replace(&mut self.reference, speed);
+        self.moving.swap(0, 1);
+        self.moving[0].clone_from(&water.wet);
     }
 
     /// Find the corners that carry pressure and the cells around them.
@@ -352,29 +373,34 @@ impl Region {
         let nx = grid.nx;
         let mut broken = Mask::new(nx, grid.ny);
         let words = broken.width;
-        let bands = team.bands(grid.ny, 4 * GRAIN, |j| water.deep.load(j));
+        let bands = team.bands(grid.ny, 2 * GRAIN, |j| water.deep.load(j));
         let tasks = bands
             .iter()
             .cloned()
             .zip(split(&mut broken.words, words, &bands));
-        let was = |i: usize, j: usize| self.broken.has(i, j);
+        let last = &self.broken;
+        let beside = |i: usize, j: usize| {
+            (i > 0 && last.has(i - 1, j))
+                || (i + 1 < nx && last.has(i + 1, j))
+                || (j > 0 && last.has(i, j - 1))
+                || (j + 1 < grid.ny && last.has(i, j + 1))
+        };
         team.run(tasks.collect(), |(band, out)| {
             for (j, out) in band.zip(out.chunks_mut(words)) {
-                for i in water.deep.runs(j).flatten() {
-                    let h = water.rows[j * nx + i][0];
-                    let rate = (h - old[j * nx + i][0]) / dt;
-                    let speed = (grid.gravity * h).sqrt();
-                    let beside = || {
-                        (i > 0 && was(i - 1, j))
-                            || (i + 1 < nx && was(i + 1, j))
-                            || (j > 0 && was(i, j - 1))
-                            || (j + 1 < grid.ny && was(i, j + 1))
-                    };
-                    if (was(i, j) && rate >= 0.0)
-                        || rate > ONSET * speed
-                        || (!was(i, j) && rate > SPREAD * speed && beside())
-                    {
-                        set(out, i);
+                let row = j * nx..(j + 1) * nx;
+                let (rows, old, broken) = (&water.rows[row.clone()], &old[row], last.row(j));
+                for run in water.deep.runs(j) {
+                    for i in run {
+                        let h = rows[i][0];
+                        let rate = (h - old[i][0]) / dt;
+                        let speed = (grid.gravity * h).sqrt();
+                        let was = has(broken, i);
+                        if (was && rate >= 0.0)
+                            || rate > ONSET * speed
+                            || (!was && rate > SPREAD * speed && beside(i, j))
+                        {
+                            set(out, i);
+                        }
                     }
                 }
             }

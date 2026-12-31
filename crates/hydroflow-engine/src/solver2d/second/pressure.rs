@@ -8,7 +8,7 @@ use std::ops::Range;
 
 use super::{
     super::state::Grid,
-    assemble::{Push, Scale, Scratch, corner_depth, corners},
+    assemble::{Push, Scale, Scratch, corner_depth, corners, touched},
     flow::Row,
     geometry::{kinematic, place, width},
     mask::{Mask, runs},
@@ -201,9 +201,10 @@ impl Region {
             .zip(split(&mut last[wide..], wide, bands))
             .collect();
         // Impulses at the corners of a row.
-        let impulses = |j: usize, out: &mut Vec<Impulse>| {
-            out.clear();
-            out.resize(wide, Impulse::default());
+        let impulses = |j: usize, out: &mut [Impulse]| {
+            for run in touched(&this.cells, j) {
+                out[run.start + 1..run.end + 1].fill(Impulse::default());
+            }
             let q = &p.work.pressure[p.work.corners[j]..];
             for (i, q) in this.corners.runs(j).flatten().zip(q) {
                 out[i + 1] = Impulse::new(dt * q);
