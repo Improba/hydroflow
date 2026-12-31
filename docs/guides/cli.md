@@ -227,6 +227,27 @@ record which results you used. An interrupted or cancelled run has
 `partial` quality. A run that exhausts the hydraulic step budget has
 `unconverged` quality. Other failed runs have `failed` quality.
 
+## Export hazard maps
+
+Add depth thresholds in metres to the study before running it. Only runs
+with this field record the values.
+
+```json
+"hazard": {"depth_thresholds_m": [0.05, 0.5, 1.0]}
+```
+
+Put it inside `outputs`, next to `fields`. Then export the maps of the
+finished run into a new directory.
+
+```sh
+"$cli" --root "$runs" export hazard "$id" .work/cli-example/maps
+```
+
+Open the `.tif` files in QGIS. They carry the study's projected CRS and
+position. `hazard.json` lists each map with its unit and the time covered.
+Read [how thin water, arrivals and durations are counted](../contracts/hazard.md)
+before using them. An interrupted run gives maps up to its last step.
+
 ## Standard output
 
 Each result is a single UTF-8 JSON value followed by a newline. Diagnostics,
@@ -252,6 +273,7 @@ as `result_quality=VALUE run_id=ID`.
 | `events ID` | Array of objects with integer `step`, `total_steps`, and `elapsed_s` and optional string `warning`, in recorded order. `elapsed_s` measures model time |
 | `compare LEFT_ID RIGHT_ID` | Run IDs and quality labels, integer `frame_count`, and array `variables`. Each variable has string `name` and `unit`, integer `sample_count`, and numeric `max_absolute_difference`, `mean_absolute_difference`, and `signed_bias`. Bias is the mean of right minus left |
 | `export KIND ID OUTPUT_FILE` | Export metadata with file size, SHA-256, suggested filename, media type, state and quality |
+| `export hazard ID OUTPUT_DIR` | [Hazard index](../contracts/hazard.md#raster-export) with run state, quality, covered time and the list of rasters |
 | `cancel ID` | Object with string `run_id` and boolean `cancel_requested` set to `true` |
 | `--help` or `-h` | Empty |
 

@@ -103,6 +103,28 @@ impl Workers<'_> {
         self.0.map_or(1, ThreadPool::current_num_threads)
     }
 
+    /// Visit every item once with its index. A single worker visits items on the
+    /// caller in ascending order.
+    pub(crate) fn for_each_mut<T: Send>(
+        &self,
+        items: &mut [T],
+        visit: impl Fn(usize, &mut T) + Sync,
+    ) {
+        if let Some(pool) = self.0 {
+            pool.install(|| {
+                items
+                    .par_iter_mut()
+                    .with_min_len(16)
+                    .enumerate()
+                    .for_each(|(index, item)| visit(index, item));
+            });
+        } else {
+            for (index, item) in items.iter_mut().enumerate() {
+                visit(index, item);
+            }
+        }
+    }
+
     /// Process corresponding chunks of two columns with one scratch entry per
     /// chunk. The columns must have the same length and the size must be positive.
     /// A single worker visits chunks on the caller in ascending order.

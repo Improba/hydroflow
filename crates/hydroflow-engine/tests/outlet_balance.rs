@@ -121,6 +121,7 @@ fn study(order: RowOrder, segments: Vec<BoundarySegment>, h: f64, qx: f64, qy: f
             threads: count(1),
         },
         outputs: Outputs {
+            hazard: None,
             every_steps: count(1),
             fields: [
                 FieldName::Depth,

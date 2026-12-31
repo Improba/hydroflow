@@ -1,6 +1,7 @@
 //! Verified, immutable downloads shared by local and remote adapters.
 
 mod bundle;
+mod hazard;
 pub mod peaks;
 pub mod readings;
 mod series;
@@ -17,6 +18,8 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::{Application, Error, Result};
+
+pub use hazard::{HazardExport, HazardRaster};
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, JsonSchema, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
