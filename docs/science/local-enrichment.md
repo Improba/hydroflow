@@ -169,10 +169,43 @@ run-up is 0.93 of the fit. Against the profiles of Synolakis (1987) at H/d = 0.3
 error relative to the wave height is 0.14, 0.15, 0.06 and 0.05, against 0.21, 0.16, 0.08
 and 0.06 for shallow water.
 
+## Malpasset
+
+The 1959 dam break runs through the prototype with `valley:<folder>`. The terrain stays outside
+the repository because its redistribution rights are not established. Friction is Strickler 30
+and the breach is instantaneous. The simulated time is 2600 s.
+
+**Two layers need turbulent mixing.** Nothing slowed the difference between the layers in the
+gorge. Levels moved by 1.2 m RMS from shallow water and by more than 2 m in 450 of 15,700 wet
+cells. `MIX=1` adds an eddy viscosity of kappa u* h / 6, with u* from Manning. No coefficient
+was fitted. The term was added after reading the first runs, because the models disagreed with
+each other. With it, 6 cells differ by more than 2 m.
+
+Change against shallow water at 40 m, at the 26 observation points:
+
+| Run | Wet cells enriched | Levels, RMS | Arrivals, RMS |
+|---|---:|---:|---:|
+| One layer, 0.002 g | 19% | 0.19 m | 3 s |
+| One layer everywhere | 100% | 0.19 m | 3 s |
+| Two layers with mixing, 0.002 g | 19% | 0.32 m | 4 s |
+| Two layers with mixing, everywhere | 100% | 0.33 m | 4 s |
+
+The adaptive rule matches full enrichment within 0.01 m with one layer and 0.03 m with two.
+
+**The effect is below what the case can resolve.** Refining shallow water from 40 to 20 m moves
+the levels by 1.4 m. In the production engine, Strickler 35 instead of 30 moves them by 0.4 m
+and arrivals by 50 s. Errors against the observations stay near 3 m at the police marks and
+3.7 to 3.9 m at the model gauges, with or without enrichment. Malpasset therefore neither
+supports nor refutes the richer physics. It shows that the method survives a real valley.
+
+**Cost.** On one quiet core at 40 m, over the first 400 s, shallow water takes 10 s, one adaptive
+layer 20 s and two adaptive layers 22 s. Over 130 s, two layers everywhere take 14.6 s, two
+adaptive layers 6.6 s and shallow water 2.9 s.
+
 ## Limits
 
 Three and four layers exist in 1D only, without friction, breaking or a moving region.
-Untested: strong shear and flow over steep structures. A free surface that overturns has no single depth, so jets, falling
+Untested: flow over steep structures. A free surface that overturns has no single depth, so jets, falling
 sheets and flow under gates stay outside this family. A wave train that stays
 short over the whole domain needs enrichment everywhere and gains nothing.
 
