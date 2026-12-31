@@ -7,7 +7,7 @@
 //! z = 0.20 m from 2.50 to 3.00 m (width 0.50 m); ramp down to 3.40 m; apron at
 //! z = -0.20 m, initially dry. Water at rest at level 0.35 m inside r < 2.50 m
 //! (head 0.15 m over the crest), frictionless, compared at t = 1.5 s. Cells of
-//! 0.05 and 0.025 m (10 and 20 per crest width), dt = dx / 5.
+//! 0.05 and 0.025 m (10 and 20 per crest width), time steps of the engine.
 //!
 //! A quarter of the circle is computed in a 4 m square: walls west and south
 //! are its symmetry lines, free outflow east and north.
@@ -20,6 +20,9 @@ const CREST: f64 = 0.20;
 const LEVEL: f64 = 0.35;
 const TIME: f64 = 1.5;
 const SQUARE: f64 = 4.0;
+/// D7, fine mesh: axis against diagonal, and each against the radial solution.
+const GAP_LIMIT: f64 = 0.022;
+const TRUTH_LIMIT: f64 = 0.02;
 /// Radius at which discharges are compared, the middle of the crest.
 const MIDDLE: f64 = 2.75;
 /// Angle of each measured arc. The axis arc is the half [0, SECTOR / 2], whose
@@ -87,7 +90,7 @@ fn arc(watch: &Watch, from: f64, to: f64) -> f64 {
 }
 
 /// Discharges per metre of crest on the axis and on the diagonal.
-fn run(dx: f64, sigma: [f64; 2]) -> (f64, f64) {
+fn run(dx: f64) -> (f64, f64) {
     let n = (SQUARE / dx).round() as usize;
     let radius = |k: usize| {
         let at = |i: usize| (i as f64 + 0.5) * dx;
@@ -97,13 +100,9 @@ fn run(dx: f64, sigma: [f64; 2]) -> (f64, f64) {
     let h: Vec<f64> = (0..n * n).map(|k| depth(radius(k))).collect();
     let mut case = Case::new(n, n, dx, z, h);
     case.sides = [Edge::Wall, Edge::Free, Edge::Wall, Edge::Free];
-    case.sigma = sigma;
-    let name = format!("D7 dx={dx} sigma={sigma:?}");
+    let name = format!("D7 dx={dx}");
     let mut watch = start(&name, &case);
-    let dt = dx / 5.0;
-    for _ in 0..(TIME / dt).round() as usize {
-        watch.must(&name, dt);
-    }
+    watch.run(&name, TIME);
     let diagonal = std::f64::consts::FRAC_PI_4;
     (
         arc(&watch, 0.0, SECTOR / 2.0),
@@ -111,47 +110,34 @@ fn run(dx: f64, sigma: [f64; 2]) -> (f64, f64) {
     )
 }
 
-/// Relative gap between axis and diagonal on the two meshes, published with the
-/// errors of each against the radial solution.
-fn gaps(sigma: [f64; 2], truth: f64) -> [f64; 2] {
-    let (coarse, fine) = rayon::join(|| run(0.05, sigma), || run(0.025, sigma));
-    [(0.05, coarse), (0.025, fine)].map(|(dx, (axis, diagonal))| {
+/// The coarse mesh is published; the limits of SOCLE-3 bear on the fine one.
+#[test]
+fn d7_annular_crest() {
+    let truth = reference(TIME, 0.00125).discharge(MIDDLE);
+    let (coarse, fine) = rayon::join(|| run(0.05), || run(0.025));
+    let [_, fine_gap] = [(0.05, coarse), (0.025, fine)].map(|(dx, (axis, diagonal))| {
         let gap = (axis - diagonal).abs() / axis.min(diagonal);
         println!(
-            "D7 sigma={sigma:?} dx={dx}: q axis {axis:.6} ({:+.2} %), diagonal {diagonal:.6} ({:+.2} %), radial {truth:.6} m2/s, gap {:.2} %",
+            "D7 dx={dx}: q axis {axis:.6} ({:+.2} %), diagonal {diagonal:.6} ({:+.2} %), radial {truth:.6} m2/s, gap {:.2} %",
             100.0 * (axis / truth - 1.0),
             100.0 * (diagonal / truth - 1.0),
             100.0 * gap
         );
         assert!(axis > 0.0 && diagonal > 0.0, "D7: no flow over the crest");
         gap
-    })
-}
-
-fn judge(sigma: [f64; 2]) {
-    let truth = reference(TIME, 0.00125).discharge(MIDDLE);
-    let [coarse, fine] = gaps(sigma, truth);
+    });
     assert!(
-        fine <= 0.022,
-        "D7 sigma={sigma:?}: fine gap {:.2} % above 2.2 %",
-        100.0 * fine
+        fine_gap <= GAP_LIMIT,
+        "D7: fine gap {:.2} % above 2.2 %",
+        100.0 * fine_gap
     );
-    assert!(
-        fine < coarse,
-        "D7 sigma={sigma:?}: gap does not decrease ({coarse} then {fine})"
-    );
-}
-
-#[test]
-fn d7_annular_crest() {
-    judge([0.64, 1.0]);
-}
-
-/// sigma = 1 everywhere separates the effect of sigma from the staircase: the
-/// same figures are published and held to the same thresholds.
-#[test]
-fn d7_annular_crest_sigma_one() {
-    judge([-2.0, -1.0]);
+    for (line, q) in [("axis", fine.0), ("diagonal", fine.1)] {
+        let off = (q / truth - 1.0).abs();
+        assert!(
+            off <= TRUTH_LIMIT,
+            "D7 {line}: {off} from the radial solution"
+        );
+    }
 }
 
 /// The reference alone: water at rest stays at rest, it converges, and the

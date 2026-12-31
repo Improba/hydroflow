@@ -1,10 +1,9 @@
-//! D6: cost of the implicit base engine against the first-order scheme for a
+//! D6: cost of the explicit base engine against the first-order scheme for a
 //! flood on dry ground in a synthetic valley, over the same simulated time.
 //!
-//! base_cost [END_S] [THREADS] [DT_S]
-//! Defaults: 300 s, 5 threads.
-//! DT_S defaults to the mean step of the first-order run, the same number of
-//! steps for both. The process fails on any engine failure or a ratio above 5.
+//! base_cost [END_S] [THREADS]
+//! Defaults: 200 s, and both 1 and 6 threads as SOCLE-3 asks. The process fails
+//! on any engine error, a negative depth or a ratio above 5.
 
 use hydroflow_engine::base::{Base, Grid, Setup, Side};
 use hydroflow_engine::solver2d::integrate_threaded_with_workers;
@@ -17,6 +16,8 @@ const NX: usize = 400;
 const NY: usize = 120;
 const DX: f64 = 5.0;
 const N: f64 = 0.035;
+/// D6: at most this many times the cost of the first-order scheme.
+const RATIO_LIMIT: f64 = 5.0;
 
 /// A meandering V-shaped valley falling 1 % eastwards, with a reservoir of up
 /// to 6 m over its first 300 m and dry ground below.
@@ -97,19 +98,12 @@ fn first_order(end: f64, threads: usize) -> Result<Run, Box<dyn Error>> {
     Ok(run)
 }
 
-struct Implicit {
-    run: Run,
-    halved: u64,
-    newton: usize,
-    linear: usize,
-}
-
-fn implicit(end: f64, dt: f64, threads: usize) -> Result<Implicit, Box<dyn Error>> {
+fn explicit(end: f64, threads: usize) -> Result<(Run, u64), Box<dyn Error>> {
     let (bed, h) = valley();
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(threads)
         .build()?;
-    let result: Result<Implicit, String> = pool.install(|| {
+    let result: Result<(Run, u64), String> = pool.install(|| {
         let setup = Setup {
             grid: Grid {
                 nx: NX,
@@ -119,34 +113,16 @@ fn implicit(end: f64, dt: f64, threads: usize) -> Result<Implicit, Box<dyn Error
             bed,
             manning: vec![N; NX * NY],
             sides: [Side::Wall, Side::Free, Side::Wall, Side::Wall],
-            sigma: [0.64, 1.0],
         };
         let start = Instant::now();
         let mut base = Base::new(setup, h, None, None)?;
-        let steps = (end / dt - 1e-9).ceil().max(1.0) as u64;
-        let step = end / steps as f64;
-        let (mut taken, mut newton, mut linear) = (0, 0, 0);
-        for k in 0..steps {
-            let pieces = base.advance(step).map_err(|e| {
-                format!(
-                    "NotConverged at step {k}: time={} dt={:e} residual={:e}",
-                    e.time, e.dt, e.residual
-                )
-            })?;
-            taken += pieces.len() as u64;
-            newton += pieces.iter().map(|p| p.newton).sum::<usize>();
-            linear += pieces.iter().map(|p| p.linear).sum::<usize>();
-        }
-        Ok(Implicit {
-            run: Run {
-                seconds: start.elapsed().as_secs_f64(),
-                steps: taken,
-                h: base.h().to_vec(),
-            },
-            halved: taken - steps,
-            newton,
-            linear,
-        })
+        let steps = base.advance(end)?;
+        let run = Run {
+            seconds: start.elapsed().as_secs_f64(),
+            steps: steps.len() as u64,
+            h: base.h().to_vec(),
+        };
+        Ok((run, steps.iter().map(|s| u64::from(s.redone)).sum()))
     });
     Ok(result?)
 }
@@ -164,34 +140,44 @@ fn summary(h: &[f64]) -> (f64, f64, f64) {
     (volume, wet, front)
 }
 
-fn main() -> Result<ExitCode, Box<dyn Error>> {
-    let args: Vec<String> = env::args().skip(1).collect();
-    let end: f64 = args.first().map_or(Ok(300.0), |v| v.parse())?;
-    let threads: usize = args.get(1).map_or(Ok(5), |v| v.parse())?;
+/// Both engines on the same number of threads; true when the limits hold.
+fn compare(end: f64, threads: usize) -> Result<bool, Box<dyn Error>> {
     let old = first_order(end, threads)?;
-    let dt: f64 = match args.get(2) {
-        Some(v) => v.parse()?,
-        None => end / old.steps as f64,
-    };
     println!(
         "D6 cells={} end_s={end} threads={threads} first_order: steps={} time_s={:.2}",
         NX * NY,
         old.steps,
         old.seconds
     );
-    let new = implicit(end, dt, threads)?;
-    let ratio = new.run.seconds / old.seconds;
+    let (new, redone) = explicit(end, threads)?;
+    let ratio = new.seconds / old.seconds;
     println!(
-        "D6 base: dt_s={dt:.4} substeps={} halved={} newton={} linear={} time_s={:.2}",
-        new.run.steps, new.halved, new.newton, new.linear, new.run.seconds
+        "D6 base: steps={} redone={redone} time_s={:.2}",
+        new.steps, new.seconds
     );
-    for (name, h) in [("first_order", &old.h), ("base", &new.run.h)] {
+    for (name, h) in [("first_order", &old.h), ("base", &new.h)] {
         let (volume, wet, front) = summary(h);
         println!("D6 {name}: volume_m3={volume:.1} wet_m2={wet:.0} front_m={front:.1}");
     }
-    let lowest = new.run.h.iter().fold(0.0_f64, |m, &d| m.min(d));
-    println!("D6 cost ratio={ratio:.2} (limit 5), lowest depth={lowest:e}");
-    Ok(if ratio <= 5.0 && lowest >= 0.0 {
+    let lowest = new.h.iter().fold(0.0_f64, |m, &d| m.min(d));
+    println!(
+        "D6 threads={threads} cost ratio={ratio:.2} (limit {RATIO_LIMIT}), lowest depth={lowest:e}"
+    );
+    Ok(ratio <= RATIO_LIMIT && lowest >= 0.0)
+}
+
+fn main() -> Result<ExitCode, Box<dyn Error>> {
+    let args: Vec<String> = env::args().skip(1).collect();
+    let end: f64 = args.first().map_or(Ok(200.0), |v| v.parse())?;
+    let threads = match args.get(1) {
+        Some(v) => vec![v.parse()?],
+        None => vec![1, 6],
+    };
+    let mut held = true;
+    for threads in threads {
+        held &= compare(end, threads)?;
+    }
+    Ok(if held {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

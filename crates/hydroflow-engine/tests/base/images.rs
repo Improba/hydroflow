@@ -51,7 +51,7 @@ impl Image {
     pub fn velocities(self, case: &Case, u: &[f64], v: &[f64]) -> (Vec<f64>, Vec<f64>) {
         let (nx, ny) = self.size(case);
         let mut out = [vec![0.0; (nx + 1) * ny], vec![0.0; nx * (ny + 1)]];
-        for (a, axis) in Axis::both(case).iter().enumerate() {
+        for (a, axis) in Axis::of(case.nx, case.ny).iter().enumerate() {
             let (flip_n, flip_t) = if a == 0 {
                 (self.flip_x, self.flip_y)
             } else {
@@ -95,40 +95,18 @@ impl Image {
             bed: self.cells(case, &case.bed),
             manning: self.cells(case, &case.manning),
             sides,
-            sigma: case.sigma,
             h: self.cells(case, &case.h),
             u,
             v,
         }
     }
 
-    /// Largest difference between an image state and the image of the original.
-    /// Wall faces are included; discharge faces carry no balance and are skipped.
+    /// Largest difference between an image state and the image of the original,
+    /// over every cell and every face.
     pub fn gap(self, case: &Case, original: &State, image: &State) -> f64 {
         let (u, v) = self.velocities(case, &original.u, &original.v);
-        let mut expected = State {
-            h: self.cells(case, &original.h),
-            u,
-            v,
-        };
-        let mut actual = image.clone();
-        let turned = self.case(case);
-        for (a, axis) in Axis::both(&turned).iter().enumerate() {
-            for (end, i) in [(0, 0), (1, axis.nn)] {
-                if matches!(axis.ends(&turned)[end], Edge::Discharge { .. }) {
-                    for j in 0..axis.nt {
-                        let n = axis.face(i, j);
-                        if a == 0 {
-                            (expected.u[n], actual.u[n]) = (0.0, 0.0);
-                        } else {
-                            (expected.v[n], actual.v[n]) = (0.0, 0.0);
-                        }
-                    }
-                }
-            }
-        }
-        largest_gap(&expected.h, &actual.h)
-            .max(largest_gap(&expected.u, &actual.u))
-            .max(largest_gap(&expected.v, &actual.v))
+        largest_gap(&self.cells(case, &original.h), &image.h)
+            .max(largest_gap(&u, &image.u))
+            .max(largest_gap(&v, &image.v))
     }
 }

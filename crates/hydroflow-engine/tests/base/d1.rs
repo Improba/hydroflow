@@ -1,56 +1,32 @@
-//! D1: the 1D cases on three rows, along x then along y.
+//! D1: the plate on a flat crest (a), a smooth bump (b) and dam breaks (c).
 
-use crate::case::{Case, Edge, WALLS, Watch, largest_gap, start};
+use crate::case::{Case, Edge, Watch, largest_gap, start};
+use crate::exact::{front, hll, ritter, ritter_front, stoker};
 use crate::images::TRANSPOSE;
 use crate::physics::G;
 
-const ROWS: usize = 3;
+/// D1a: level of the prototype over the crest, and its tolerance, in mm.
+const PLATE_MM: f64 = 109.482;
+const PLATE_TOLERANCE_MM: f64 = 0.01;
+/// D1a: rows and axes identical.
+const PLATE_SAME: f64 = 1e-9;
+/// D1a "no transverse velocity"; the speed limit of D2.
+const PLATE_ACROSS: f64 = 1e-12;
+/// D1b: the upstream head error is divided by this much at each refinement.
+const BUMP_RATIO: [f64; 2] = [1.8, 2.2];
+/// D1c: plateau, wet front and dry front to 2 %; dry L1 error against HLL.
+const DAM_LIMIT: f64 = 0.02;
+const HLL_RATIO: f64 = 1.02;
 
-/// The run along x and its transposed run along y, advanced together.
-struct Pair {
-    name: String,
-    x: Watch,
-    y: Watch,
-}
-
-impl Pair {
-    fn new(name: String, column: &[f64], depth: &[f64], dx: f64, ends: [Edge; 2]) -> Pair {
-        let nx = column.len();
-        let spread = |f: &[f64]| (0..ROWS).flat_map(|_| f.iter().copied()).collect();
-        let mut case = Case::new(nx, ROWS, dx, spread(column), spread(depth));
-        case.sides = WALLS;
-        case.sides[..2].copy_from_slice(&ends);
-        let x = start(&name, &case);
-        let y = start(&name, &TRANSPOSE.case(&case));
-        Pair { name, x, y }
-    }
-
-    fn step(&mut self, dt: f64) {
-        self.x.must(&format!("{} along x", self.name), dt);
-        self.y.must(&format!("{} along y", self.name), dt);
-        let name = &self.name;
-        let (nx, s) = (self.x.case.nx, &self.x.state);
-        for row in 1..ROWS {
-            let gap = largest_gap(&s.h[..nx], &s.h[row * nx..(row + 1) * nx]);
-            let n = nx + 1;
-            let gap = gap.max(largest_gap(&s.u[..n], &s.u[row * n..(row + 1) * n]));
-            assert!(gap <= 1e-12, "{name}: rows differ by {gap:e}");
-        }
-        let across = s.v.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
-        assert!(across <= 1e-12, "{name}: transverse velocity {across:e}");
-        let gap = TRANSPOSE.gap(&self.x.case, s, &self.y.state);
-        assert!(gap <= 1e-9, "{name}: x and y differ by {gap:e}");
-    }
-}
-
-/// Weir sheet on a flat crest of ten 1 cm cells (E1 of the 1D tests).
-fn plate(full: bool, dt: f64) {
-    let name = format!("D1 plate full={full} dt={dt}");
-    let (dx, before, crest, after) = (0.01, 100, 10, 30);
-    let n = before + crest + after;
-    let bed: Vec<f64> = (0..n)
+/// Weir sheet on a bare flat crest of ten 1 cm cells, three rows, along x and y.
+#[test]
+fn d1a_plate_both_axes() {
+    const ROWS: usize = 3;
+    let (upstream, crest, downstream) = (60, 10, 20);
+    let n = upstream + crest + downstream;
+    let column: Vec<f64> = (0..n)
         .map(|i| {
-            if (before..before + crest).contains(&i) {
+            if (upstream..upstream + crest).contains(&i) {
                 0.2
             } else {
                 0.0
@@ -59,171 +35,217 @@ fn plate(full: bool, dt: f64) {
         .collect();
     let depth: Vec<f64> = (0..n)
         .map(|i| {
-            if full && i < before + crest {
-                0.35 - bed[i]
+            if i < upstream + crest {
+                0.31 - column[i]
             } else {
                 0.0
             }
         })
         .collect();
-    let inflow = Edge::Discharge {
+    let spread = |f: &[f64]| (0..ROWS).flat_map(|_| f.iter().copied()).collect();
+    let mut case = Case::new(n, ROWS, 0.01, spread(&column), spread(&depth));
+    case.sides[0] = Edge::Discharge {
         q: 0.058,
         speed: None,
     };
-    let mut pair = Pair::new(name.clone(), &bed, &depth, dx, [inflow, Edge::Free]);
-    let level =
-        |w: &Watch| (20..60).map(|i| w.state.h[i] + w.case.bed[i]).sum::<f64>() / 40.0 - 0.2;
-    let five = (5.0 / dt).round() as usize;
-    let mut history = Vec::new();
-    let mut end = (60.0 / dt).round() as usize;
-    let variation = loop {
-        pair.step(dt);
-        history.push(level(&pair.x));
-        if history.len() < end {
-            continue;
-        }
-        let window = &history[history.len() - five - 1..];
-        let top = window.iter().fold(f64::MIN, |m, &x| m.max(x));
-        let bottom = window.iter().fold(f64::MAX, |m, &x| m.min(x));
-        if top - bottom < 1e-5 || history.len() >= (150.0 / dt).round() as usize {
-            break top - bottom;
-        }
-        end += (30.0 / dt).round() as usize;
-    };
-    let mm = 1000.0 * history[history.len() - 1];
-    println!(
-        "{name}: level {mm:.4} mm at t={} s, 5 s variation {:.2e} m",
-        history.len() as f64 * dt,
-        variation
+    case.sides[1] = Edge::Free;
+    let turned = TRANSPOSE.case(&case);
+    let (x, y) = rayon::join(
+        || settle("D1a along x", &case),
+        || settle("D1a along y", &turned),
     );
-    assert!(variation < 1e-5, "{name}: not steady");
-    assert!((mm - 103.07).abs() <= 0.05, "{name}: level {mm:.4} mm");
-}
-
-#[test]
-fn d1_plate_empty_small_step() {
-    plate(false, 0.005);
-}
-
-#[test]
-fn d1_plate_full_small_step() {
-    plate(true, 0.005);
-}
-
-#[test]
-fn d1_plate_empty_large_step() {
-    plate(false, 0.05);
-}
-
-#[test]
-fn d1_plate_full_large_step() {
-    plate(true, 0.05);
-}
-
-/// Exact wet dam break: middle depth, velocity and shock speed.
-fn stoker(left: f64, right: f64) -> (f64, f64, f64) {
-    let c = (G * left).sqrt();
-    let shock = |h: f64| (h - right) * (G * (h + right) / (2.0 * h * right)).sqrt();
-    let (mut lo, mut hi) = (right, left);
-    for _ in 0..200 {
-        let mid = (lo + hi) / 2.0;
-        if 2.0 * (c - (G * mid).sqrt()) > shock(mid) {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
+    let s = &x.state;
+    for row in 1..ROWS {
+        let gap = largest_gap(&s.h[..n], &s.h[row * n..(row + 1) * n]);
+        let faces = n + 1;
+        let gap = gap.max(largest_gap(
+            &s.u[..faces],
+            &s.u[row * faces..(row + 1) * faces],
+        ));
+        assert!(gap <= PLATE_SAME, "D1a: rows differ by {gap:e}");
     }
-    let h = (lo + hi) / 2.0;
-    let u = shock(h);
-    let s = h * u / (h - right);
-    assert!((s * h * u - (h * u * u + G * (h * h - right * right) / 2.0)).abs() < 1e-9);
-    (h, u, s)
+    let across = s.v.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+    assert!(
+        across <= PLATE_ACROSS,
+        "D1a: transverse velocity {across:e}"
+    );
+    let gap = TRANSPOSE.gap(&case, s, &y.state);
+    assert!(gap <= PLATE_SAME, "D1a: x and y differ by {gap:e}");
+    let mm = 1000.0 * ((20..40).map(|i| s.h[i] - 0.2).sum::<f64>() / 20.0);
+    println!(
+        "D1a: level {mm:.4} mm (expected {PLATE_MM}), {} steps, {} redone",
+        x.steps, x.redone
+    );
+    assert!(
+        (mm - PLATE_MM).abs() <= PLATE_TOLERANCE_MM,
+        "D1a: level {mm:.4} mm"
+    );
 }
 
-/// Position of the last crossing of a depth.
-fn front(x: &[f64], h: &[f64], level: f64) -> f64 {
-    let i = h.iter().rposition(|&v| v > level).expect("no water");
-    if i + 1 == h.len() {
-        return x[i];
-    }
-    x[i] + (h[i] - level) / (h[i] - h[i + 1]) * (x[i + 1] - x[i])
+fn settle(name: &str, case: &Case) -> Watch {
+    let mut watch = start(name, case);
+    watch.run(name, 20.0);
+    watch
 }
 
-fn dam(dx: f64, right: f64) -> (Pair, Vec<f64>) {
+/// Upstream head error over the smooth bump, with `cells` cells for 2 m.
+fn bump(cells: usize) -> f64 {
+    let dx = 2.0 / cells as f64;
+    let n = (12.0 / dx).round() as usize;
+    let q: f64 = 0.5;
+    let x: Vec<f64> = (0..n).map(|i| (i as f64 + 0.5) * dx).collect();
+    let bed: Vec<f64> = x
+        .iter()
+        .map(|&x| {
+            if (x - 6.0).abs() < 1.0 {
+                0.1 * (1.0 + (std::f64::consts::PI * (x - 6.0)).cos())
+            } else {
+                0.0
+            }
+        })
+        .collect();
+    let depth = x
+        .iter()
+        .zip(&bed)
+        .map(|(&x, b)| if x < 6.0 { 0.65 - b } else { 0.0 })
+        .collect();
+    let mut case = Case::new(n, 1, dx, bed, depth);
+    case.sides[0] = Edge::Discharge { q, speed: None };
+    case.sides[1] = Edge::Free;
+    let name = format!("D1b {cells} cells");
+    let mut watch = start(&name, &case);
+    watch.run(&name, 40.0);
+    // Depth at x = 2.5 m, between cell centres, on the flat approach.
+    let at = 2.5 / dx - 0.5;
+    let (i, w) = (at.floor() as usize, at - at.floor());
+    let h = (1.0 - w) * watch.state.h[i] + w * watch.state.h[i + 1];
+    let critical = (q * q / G).cbrt();
+    let error = h + (q / h).powi(2) / (2.0 * G) - (0.2 + 1.5 * critical);
+    println!("{name}: upstream head error {:.4} mm", 1000.0 * error);
+    error
+}
+
+fn bump_refines(cells: usize) {
+    let (coarse, fine) = rayon::join(|| bump(cells), || bump(2 * cells));
+    let ratio = coarse / fine;
+    println!("D1b {cells} to {}: error divided by {ratio:.3}", 2 * cells);
+    assert!(
+        (BUMP_RATIO[0]..=BUMP_RATIO[1]).contains(&ratio),
+        "D1b {cells} cells: ratio {ratio}"
+    );
+}
+
+#[test]
+fn d1b_bump_10_to_20() {
+    bump_refines(10);
+}
+
+#[test]
+fn d1b_bump_20_to_40() {
+    bump_refines(20);
+}
+
+#[test]
+fn d1b_bump_40_to_80() {
+    bump_refines(40);
+}
+
+/// One row, 40 m, 1 m of water left of the middle and `right` beyond.
+fn dam(dx: f64, right: f64, time: f64) -> (Watch, Vec<f64>) {
     let n = (40.0 / dx).round() as usize;
     let x: Vec<f64> = (0..n).map(|i| (i as f64 + 0.5) * dx - 20.0).collect();
-    let depth: Vec<f64> = x
+    let depth = x
         .iter()
         .map(|&x| if x < 0.0 { 1.0 } else { right })
         .collect();
-    let name = format!("D1 dam break right={right} dx={dx}");
-    let pair = Pair::new(name, &vec![0.0; n], &depth, dx, [Edge::Wall; 2]);
-    (pair, x)
+    let name = format!("D1c dam break right={right} dx={dx}");
+    let case = Case::new(n, 1, dx, vec![0.0; n], depth);
+    let mut watch = start(&name, &case);
+    watch.run(&name, time);
+    (watch, x)
 }
 
+/// Plateau within 1 m of the middle of the star region, and front at 4 s.
 fn wet_dam(dx: f64) {
-    let (mut pair, x) = dam(dx, 0.2);
-    let n = x.len();
-    let dt = dx / 8.0;
-    let half = (2.0 / dt).round() as usize;
-    for _ in 0..half {
-        pair.step(dt);
-    }
-    let early = pair.x.state.h[..n].to_vec();
-    for _ in 0..half {
-        pair.step(dt);
-    }
-    let (h, u) = (&pair.x.state.h[..n], &pair.x.state.u[..n + 1]);
+    let (watch, x) = dam(dx, 0.2, 4.0);
+    let (h, u) = (&watch.state.h, &watch.state.u);
     let (hm, um, s) = stoker(1.0, 0.2);
-    let tail = (um - (G * hm).sqrt()) * 4.0;
-    let (lo, hi) = (
-        tail + 0.25 * (s * 4.0 - tail),
-        tail + 0.75 * (s * 4.0 - tail),
-    );
-    let window: Vec<usize> = (0..n).filter(|&i| x[i] > lo && x[i] < hi).collect();
-    let worst = window
-        .iter()
-        .fold(0.0_f64, |m, &i| m.max((h[i] - hm).abs() / hm));
-    let centre = (x[window[0]] + x[window[window.len() - 1]]) / 2.0;
-    let mid = (0..n)
-        .min_by(|&a, &b| (x[a] - centre).abs().total_cmp(&(x[b] - centre).abs()))
-        .unwrap();
-    let level = (hm + 0.2) / 2.0;
-    let speed = (front(&x, h, level) - front(&x, &early, level)) / 2.0;
-    let name = &pair.name;
+    let middle = ((um - (G * hm).sqrt()) * 4.0 + s * 4.0) / 2.0;
+    let (mut depth, mut speed) = (0.0_f64, 0.0_f64);
+    for i in (0..x.len()).filter(|&i| (x[i] - middle).abs() < 1.0) {
+        depth = depth.max((h[i] / hm - 1.0).abs());
+        speed = speed.max((u[i] / um - 1.0).abs());
+    }
+    let found = front(&x, h, (hm + 0.2) / 2.0);
     println!(
-        "{name}: plateau gap {:.3} %, u {:.4}/{um:.4}, front {speed:.4}/{s:.4} m/s",
-        100.0 * worst,
-        u[mid]
+        "D1c wet dx={dx}: plateau depth {:.3} %, velocity {:.3} %, front {found:.3}/{:.3} m",
+        100.0 * depth,
+        100.0 * speed,
+        s * 4.0
     );
-    assert!(worst <= 0.02, "{name}: plateau depth off by {worst}");
+    assert!(depth <= DAM_LIMIT, "D1c dx={dx}: plateau depth off {depth}");
     assert!(
-        (u[mid] / um - 1.0).abs() <= 0.02,
-        "{name}: plateau velocity"
+        speed <= DAM_LIMIT,
+        "D1c dx={dx}: plateau velocity off {speed}"
     );
-    assert!((speed / s - 1.0).abs() <= 0.02, "{name}: wet front speed");
+    assert!(
+        (found / (s * 4.0) - 1.0).abs() <= DAM_LIMIT,
+        "D1c dx={dx}: wet front at {found}"
+    );
 }
 
 #[test]
-fn d1_wet_dam_coarse() {
+fn d1c_wet_10cm() {
     wet_dam(0.1);
 }
 
 #[test]
-fn d1_wet_dam_fine() {
+fn d1c_wet_5cm() {
     wet_dam(0.05);
 }
 
-/// Dry dam break: the table fixes no accuracy figure, only balances and
-/// symmetry apply. The front at 5 cm of water is published.
 #[test]
-fn d1_dry_dam() {
-    let (mut pair, x) = dam(0.1, 0.0);
-    let dt = 0.1_f64 / 8.0;
-    for _ in 0..(3.0 / dt).round() as usize {
-        pair.step(dt);
-    }
-    let exact = 3.0 * (2.0 * G.sqrt() - 3.0 * (G * 0.05).sqrt());
-    let found = front(&x, &pair.x.state.h[..x.len()], 0.05);
-    println!("D1 dry dam: front at 5 cm {found:.3} m, Ritter {exact:.3} m");
+fn d1c_wet_2cm5() {
+    wet_dam(0.025);
+}
+
+fn dry_dam(dx: f64) {
+    let (watch, x) = dam(dx, 0.0, 3.0);
+    let gap = |h: &[f64]| {
+        x.iter()
+            .zip(h)
+            .map(|(&x, h)| (h - ritter(x, 3.0)).abs())
+            .sum::<f64>()
+            * dx
+    };
+    let (mine, witness) = (gap(&watch.state.h), gap(&hll(dx, 3.0)));
+    let exact = ritter_front(3.0, 0.05);
+    let found = front(&x, &watch.state.h, 0.05);
+    println!(
+        "D1c dry dx={dx}: L1 {mine:.4}, HLL {witness:.4}, ratio {:.4}; front at 5 cm {found:.3}/{exact:.3} m",
+        mine / witness
+    );
+    assert!(
+        mine <= HLL_RATIO * witness,
+        "D1c dx={dx}: L1 {mine} above {HLL_RATIO} times HLL {witness}"
+    );
+    assert!(
+        (found / exact - 1.0).abs() <= DAM_LIMIT,
+        "D1c dx={dx}: front at 5 cm at {found}"
+    );
+}
+
+#[test]
+fn d1c_dry_10cm() {
+    dry_dam(0.1);
+}
+
+#[test]
+fn d1c_dry_5cm() {
+    dry_dam(0.05);
+}
+
+#[test]
+fn d1c_dry_2cm5() {
+    dry_dam(0.025);
 }

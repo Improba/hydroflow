@@ -1,11 +1,19 @@
-//! D3: random 12 x 12 terrains, closed or with open sides, dry soil, 10 m steps.
+//! D3: random 12 x 12 terrains, closed or with open sides, dry soil, 10 m
+//! steps, with and without friction, 300 steps chosen by the engine; and the
+//! alternating wave of a closed channel.
 
 use rayon::prelude::*;
 
-use crate::case::{Case, Edge, State, Watch, largest_gap};
+use crate::case::{Case, Edge, FREE, State, Watch, largest_gap, start};
+use crate::physics::{self, G};
 
 const N: usize = 12;
-const STEPS: usize = 10;
+const STEPS: usize = 300;
+/// D3: on closed terrains no step gains more than this times the initial
+/// energy. An observation of the prototype, not a theorem.
+const ENERGY_RISE: f64 = 1e-12;
+/// energy() against the sum recomputed here, relative; rounding only.
+const ENERGY_READING: f64 = 1e-10;
 
 /// SplitMix64.
 pub struct Random(pub u64);
@@ -41,7 +49,9 @@ impl Random {
     }
 }
 
-pub fn terrain(seed: u64, open: bool) -> (Case, f64) {
+/// Random 12 x 12 terrain with initial water and velocities. The lowest bed is
+/// at zero, so that the energy is positive and can scale its own changes.
+pub fn terrain(seed: u64, open: bool) -> Case {
     let r = &mut Random(seed);
     let dx = 10f64.powf(r.between(-1.0, 1.0));
     let rough = r.pick(&[0.02, 0.2, 1.0]);
@@ -78,6 +88,8 @@ pub fn terrain(seed: u64, open: bool) -> (Case, f64) {
             }
         }
     }
+    let lowest = bed.iter().fold(f64::MAX, |m, &b| m.min(b));
+    bed.iter_mut().for_each(|b| *b -= lowest);
     let deepest = r.pick(&[0.01, 0.3, 3.0]);
     let dry = r.between(0.0, 0.8);
     let mut h: Vec<f64> = (0..N * N)
@@ -110,7 +122,6 @@ pub fn terrain(seed: u64, open: bool) -> (Case, f64) {
             case.v[i * N + j] = speed(case.h[(i - 1) * N + j] > 0.0 || case.h[i * N + j] > 0.0);
         }
     }
-    let dt = 10f64.powf(r.between(-2.0, 1.0));
     case.manning.fill(r.pick(&[0.0, 0.0, 0.03, 0.1]));
     if open {
         let forced = r.below(4);
@@ -139,43 +150,69 @@ pub fn terrain(seed: u64, open: bool) -> (Case, f64) {
             };
         }
     }
-    (case, dt)
+    case
 }
 
-fn run(seed: u64, open: bool) -> Result<usize, String> {
-    let (case, dt) = terrain(seed, open);
+/// Redone steps and the largest relative energy change of one terrain.
+type Outcome = Result<(u64, f64), String>;
+
+/// Runs one terrain; on closed ones energy() is checked after every step.
+fn run(seed: u64, open: bool) -> Outcome {
+    let case = terrain(seed, open);
     let mut watch = Watch::new(&case)?;
+    let initial = watch.base.energy();
+    let mut energy = initial;
+    let mut rise = f64::MIN;
     for step in 1..=STEPS {
-        watch
-            .advance(dt)
-            .map_err(|e| format!("step {step} of dt={dt:e}: {e}"))?;
+        watch.step(FREE)?;
+        if open {
+            continue;
+        }
+        let claimed = watch.base.energy();
+        let mine = physics::energy(&case, &watch.state);
+        let error = (claimed - mine).abs();
+        if error.is_nan() || error > ENERGY_READING * mine {
+            return Err(format!("step {step}: energy() {claimed:e}, sum {mine:e}"));
+        }
+        let change = claimed - energy;
+        if change.is_nan() || change > ENERGY_RISE * initial {
+            return Err(format!(
+                "step {step}: energy rises by {change:e}, initial {initial:e}"
+            ));
+        }
+        if initial > 0.0 {
+            rise = rise.max(change / initial);
+        }
+        energy = claimed;
     }
-    Ok(watch.refused)
+    Ok((watch.redone, rise))
 }
 
-fn campaign(open: bool, seeds: std::ops::Range<u64>) {
-    // The pool is shared by the whole test binary; ignore a second set-up.
-    let _ = rayon::ThreadPoolBuilder::new()
-        .num_threads(5)
-        .build_global();
-    let replay = std::env::var("BASE_SEED").ok().and_then(|s| s.parse().ok());
-    let seeds: Vec<u64> = match replay {
-        Some(seed) if seeds.contains(&seed) => vec![seed],
-        Some(_) => return,
-        None => seeds.collect(),
-    };
-    let results: Vec<(u64, Result<usize, String>)> = seeds
+/// The seeds of a campaign, or the one named by BASE_SEED.
+pub fn seeds(range: std::ops::Range<u64>) -> Vec<u64> {
+    match std::env::var("BASE_SEED")
+        .ok()
+        .and_then(|s| s.parse::<u64>().ok())
+    {
+        Some(seed) => range.filter(|&s| s == seed).collect(),
+        None => range.collect(),
+    }
+}
+
+fn campaign(open: bool, range: std::ops::Range<u64>) {
+    let results: Vec<(u64, Outcome)> = seeds(range)
         .into_par_iter()
         .map(|seed| {
             let caught = std::panic::catch_unwind(|| run(seed, open));
             (seed, caught.unwrap_or_else(|_| Err("panic".into())))
         })
         .collect();
-    let refused: usize = results.iter().filter_map(|r| r.1.as_ref().ok()).sum();
-    let failed: Vec<&(u64, Result<usize, String>)> =
-        results.iter().filter(|r| r.1.is_err()).collect();
+    let passed = || results.iter().filter_map(|r| r.1.as_ref().ok());
+    let redone: u64 = passed().map(|r| r.0).sum();
+    let rise = passed().fold(f64::MIN, |m, r| m.max(r.1));
+    let failed: Vec<&(u64, Outcome)> = results.iter().filter(|r| r.1.is_err()).collect();
     println!(
-        "D3 open={open}: {} terrains, {} failed, {refused} halved steps in the others",
+        "D3 open={open}: {} terrains, {} failed, {redone} redone steps, largest energy change {rise:e}",
         results.len(),
         failed.len()
     );
@@ -187,8 +224,18 @@ fn campaign(open: bool, seeds: std::ops::Range<u64>) {
 }
 
 #[test]
-fn d3_closed() {
-    campaign(false, 0..300);
+fn d3_closed_0() {
+    campaign(false, 0..100);
+}
+
+#[test]
+fn d3_closed_1() {
+    campaign(false, 100..200);
+}
+
+#[test]
+fn d3_closed_2() {
+    campaign(false, 200..300);
 }
 
 #[test]
@@ -196,30 +243,79 @@ fn d3_open() {
     campaign(true, 10_000..10_100);
 }
 
-/// advance() must do what halving step() by hand does.
+/// D3: the two-cell wave of a closed flat channel, 100 cells of 1 m under 1 m
+/// of water. Its energy may grow on one step, but is below its start at step 20.
 #[test]
-fn d3_advance_matches_halved_steps() {
+fn d3_alternating_wave() {
+    let cells = 100;
+    let mut case = Case::new(cells, 1, 1.0, vec![0.0; cells], vec![1.0; cells]);
+    for i in 1..cells {
+        case.u[i] = if i % 2 == 0 { 1e-4 } else { -1e-4 };
+    }
+    // Energy above rest: the mass is kept, so the potential part is quadratic.
+    let wave = |s: &State| {
+        let kinetic: f64 = (1..cells)
+            .map(|i| (s.h[i - 1] + s.h[i]) / 2.0 * s.u[i] * s.u[i] / 2.0)
+            .sum();
+        kinetic + s.h.iter().map(|h| G * (h - 1.0).powi(2) / 2.0).sum::<f64>()
+    };
+    let mut watch = start("D3 wave", &case);
+    let initial = wave(&watch.state);
+    let mut largest = initial;
+    for _ in 0..20 {
+        watch.step(FREE).unwrap_or_else(|e| panic!("D3 wave: {e}"));
+        largest = largest.max(wave(&watch.state));
+    }
+    let last = wave(&watch.state);
+    println!(
+        "D3 wave: energy {initial:e}, largest {:.3} times, step 20 {:.3} times",
+        largest / initial,
+        last / initial
+    );
+    assert!(
+        last < initial,
+        "D3 wave: {last:e} at step 20 from {initial:e}"
+    );
+}
+
+/// Interface of SOCLE-3: advance() reaches the duration with the same steps as
+/// step() on the remaining time; an invalid dt leaves the state untouched; a
+/// negative discharge is refused.
+#[test]
+fn d3_interface() {
     for seed in (0..20).chain(10_000..10_010) {
-        let (case, dt) = terrain(seed, seed >= 10_000);
-        let mut by_hand = match Watch::new(&case) {
-            Ok(watch) => watch,
-            Err(e) => panic!("seed {seed}: {e}"),
-        };
-        let mut engine = case.engine().unwrap_or_else(|e| panic!("seed {seed}: {e}"));
+        let case = terrain(seed, seed >= 10_000);
+        let fail = |e: String| -> ! { panic!("seed {seed}: {e}") };
+        let mut by_hand = Watch::new(&case).unwrap_or_else(|e| fail(e));
+        let mut engine = case.engine().unwrap_or_else(|e| fail(e));
         for _ in 0..3 {
-            if let Err(e) = by_hand.advance(dt) {
-                panic!("seed {seed}: {e}");
-            }
-            let Ok(pieces) = engine.advance(dt) else {
-                panic!("seed {seed}: advance() failed where halved steps succeed");
-            };
-            let total: f64 = pieces.iter().map(|p| p.dt).sum();
-            assert!((total - dt).abs() <= 1e-12 * dt, "seed {seed}: dt sum");
+            let duration = 0.3 * case.dx;
+            by_hand.run(&format!("seed {seed}"), duration);
+            let steps = engine.advance(duration).unwrap_or_else(|e| fail(e));
+            let total: f64 = steps.iter().map(|p| p.dt).sum();
+            assert!(
+                (total - duration).abs() <= 1e-12 * duration,
+                "seed {seed}: advance() covers {total} of {duration}"
+            );
             let (a, b) = (&by_hand.state, State::of(&engine));
             let gap = largest_gap(&a.h, &b.h)
                 .max(largest_gap(&a.u, &b.u))
                 .max(largest_gap(&a.v, &b.v));
             assert!(gap <= 1e-9, "seed {seed}: advance() differs by {gap:e}");
         }
+        let before = State::of(&engine).bits();
+        for dt in [f64::NAN, f64::INFINITY, 0.0, -1.0] {
+            assert!(engine.step(dt).is_err(), "seed {seed}: step({dt}) accepted");
+            assert!(
+                State::of(&engine).bits() == before,
+                "seed {seed}: refused step changed the state"
+            );
+        }
     }
+    let mut case = terrain(0, false);
+    case.sides[0] = Edge::Discharge {
+        q: -0.1,
+        speed: None,
+    };
+    assert!(case.engine().is_err(), "negative discharge accepted");
 }
