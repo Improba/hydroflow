@@ -26,7 +26,7 @@ pub(super) fn slope<'a>(
     c: usize,
     axis: Axis,
     thin: Real,
-    boundary: impl Fn(bool) -> &'a Boundary,
+    mut boundary: impl FnMut(bool) -> &'a Boundary,
 ) -> Profile {
     let p = points[c];
     let (pos, len, stride) = grid.line(c, axis);

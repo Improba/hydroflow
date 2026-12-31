@@ -4,7 +4,7 @@ use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Stop};
 
 use super::{
     BoundaryBalance, OpenFaces, Restart,
-    boundary::{Side, uses_rivers},
+    boundary::{Moment, Side, uses_rivers},
     flux::{Face, Flux},
     reconstruction::{BedStep, BedSteps},
     restart,
@@ -270,7 +270,7 @@ impl<'a> Perimeter<'a> {
         let inputs = &self.open_inputs;
         let limits = self.open.prepare_with(
             self.study,
-            time,
+            Moment::At(time),
             |i, _| (cell(edges[inputs[i].cell]), edges[inputs[i].inward][0]),
             |i, _, _, flow| fluxes[inputs[i].output] = row(flow),
         );

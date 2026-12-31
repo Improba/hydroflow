@@ -1,17 +1,24 @@
 //! Length of a step that brings water from rivers and levels (§6.3).
 
-use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, Signal};
+use hydroflow_model::hydraulic::{Boundary, HydraulicStudy};
 
 use super::{
     super::{flux::Flux, state::Axis},
     Forcing, OpenFaces,
+    forcing::last_value,
 };
 use crate::Real;
 
+/// Accepted distance to the longest step.
+const NEAR: Real = 0.05;
+/// A step ends where a level reaches a cell if this happens between these parts of
+/// it. Bounds from below keep a rough bank from cutting a rise into tiny steps.
+const TURN: [Real; 2] = [0.25, 0.95];
+
 impl OpenFaces {
-    /// Longest step whose signals obey the Courant limit, from the `top` speeds
-    /// at its start and those of the water that rivers and levels bring by its end,
-    /// even onto dry ground. Gives the limit, the step and its end.
+    /// Step whose signals obey the Courant limit, close to the longest one, from the
+    /// `top` speeds at its start and those of the water that rivers and levels bring
+    /// by its end, even onto dry ground. Gives the limit, the step and its end.
     ///
     /// A step takes the mean of the discharges at its start and end, so linear
     /// series and holds enter exactly. With `store`, the river faces are set to that
@@ -25,69 +32,105 @@ impl OpenFaces {
         courant: impl Fn([Real; 2]) -> Result<Option<Real>, String>,
         mut store: Option<&mut dyn FnMut(Axis, usize, Flux)>,
     ) -> Result<(Option<Real>, Real, Real), String> {
+        for face in &mut self.faces {
+            face.begun = face.seen;
+        }
         let mut limit = courant(top)?;
         let (mut dt, mut end) = window(limit);
+        // Longest step known to be allowed, and shortest known not to be.
+        let (mut low, mut high) = (0.0, Real::INFINITY);
+        let mut cut = false;
         for round in 0.. {
-            // A signal that jumps at the end still has its value before it.
-            let last = end.next_down();
-            let mut speeds = self.rising(study, last, top)?;
-            for river in &self.rivers {
-                let Boundary::RiverInflow { discharge_m3_s } =
-                    self.parts[river.part].condition(study)
-                else {
-                    unreachable!("only river inlets share a discharge");
-                };
-                let last = discharge_m3_s.value_at(last);
-                let total = if store.is_some() {
-                    0.5 * discharge_m3_s.value_at(time) + 0.5 * last
-                } else {
-                    last
-                };
-                river.assign(study.gravity, total, &mut self.faces, &mut self.units);
-                for &slot in &river.slots {
-                    let face = &mut self.faces[slot];
-                    let (kept, shut) = (face.outward_flux, face.shut);
-                    let data = Forcing::RiverInflow { total };
-                    let (flow, fast, _) = face.close(study, face.seen, data)?;
-                    speeds = [speeds[0].max(fast[0]), speeds[1].max(fast[1])];
-                    match &mut store {
-                        Some(store) => store(face.side.axis(), face.index, flow),
-                        None => (face.outward_flux, face.shut) = (kept, shut),
+            let speeds = self.incoming(study, [time, end], top, &mut store)?;
+            let Some(bound) = courant(speeds)? else { break };
+            if bound >= dt {
+                limit = Some(limit.map_or(bound, |limit| limit.min(bound)));
+                low = dt;
+                if cut || high.is_infinite() || high <= (1.0 + NEAR) * low {
+                    match self.turn(study, time, end)? {
+                        Some(part) if !cut => {
+                            cut = true;
+                            limit = Some(part * dt);
+                            (dt, end) = window(limit);
+                            continue;
+                        }
+                        _ => break,
                     }
                 }
+            } else {
+                high = dt;
+                // Shorter steps meet slower water.
+                low = if low < dt { bound.max(low) } else { bound };
             }
-            let Some(bound) = courant(speeds)? else { break };
-            limit = Some(limit.map_or(bound, |limit| limit.min(bound)));
-            if bound >= dt {
-                break;
-            }
-            if round > 8 {
-                limit = Some(bound.min(0.5 * dt));
-            }
+            let next = if round > 60 {
+                0.5 * low
+            } else if high <= (1.0 + NEAR) * low {
+                low
+            } else {
+                0.5 * (low + high)
+            };
+            limit = Some(next);
             (dt, end) = window(limit);
         }
         Ok((limit, dt, end))
     }
 
-    /// Speeds beside the levels that change, as they will stand at a later time.
-    fn rising(
-        &mut self,
-        study: &HydraulicStudy,
-        time: Real,
-        mut speeds: [Real; 2],
-    ) -> Result<[Real; 2], String> {
-        for face in &mut self.faces {
-            let Boundary::RiverLevel {
-                stage_m: stage_m @ Signal::Series { .. },
-            } = self.parts[face.part].condition(study)
-            else {
+    /// Part of the step before a level first reaches or leaves a cell, if it is
+    /// worth ending the step there.
+    fn turn(&self, study: &HydraulicStudy, time: Real, end: Real) -> Result<Option<Real>, String> {
+        let mut first: Option<Real> = None;
+        for (slot, face) in self.faces.iter().enumerate() {
+            let Some(stage) = self.stages(study, slot, time, end) else {
                 continue;
             };
-            let (kept, shut) = (face.outward_flux, face.shut);
-            let stage = stage_m.value_at(time);
-            let (_, fast, _) = face.close(study, face.seen, Forcing::RiverLevel { stage })?;
-            (face.outward_flux, face.shut) = (kept, shut);
+            if let Some(at) = face.turn(study, face.begun.cell, stage)?
+                && (TURN[0]..TURN[1]).contains(&at)
+            {
+                first = Some(first.map_or(at, |old| old.min(at)));
+            }
+        }
+        Ok(first)
+    }
+
+    /// Speeds beside rivers and beside the levels that change, by the end of a step.
+    fn incoming(
+        &mut self,
+        study: &HydraulicStudy,
+        [time, end]: [Real; 2],
+        mut speeds: [Real; 2],
+        store: &mut Option<&mut dyn FnMut(Axis, usize, Flux)>,
+    ) -> Result<[Real; 2], String> {
+        for river in &self.rivers {
+            let Boundary::RiverInflow { discharge_m3_s } = self.parts[river.part].condition(study)
+            else {
+                unreachable!("only river inlets share a discharge");
+            };
+            let last = last_value(discharge_m3_s, time, end);
+            let total = if store.is_some() {
+                0.5 * discharge_m3_s.value_at(time) + 0.5 * last
+            } else {
+                last
+            };
+            river.assign(study.gravity, total, &mut self.faces, &mut self.units);
+        }
+        for slot in 0..self.faces.len() {
+            let data = match self.parts[self.faces[slot].part].condition(study) {
+                Boundary::RiverInflow { .. } => Forcing::RiverInflow {
+                    total: self.faces[slot].unit,
+                },
+                _ => match self.stages(study, slot, time, end) {
+                    Some(stage) => Forcing::RiverLevel { stage },
+                    None => continue,
+                },
+            };
+            let face = &mut self.faces[slot];
+            let (kept, gap) = (face.outward_flux, face.gap);
+            let (flow, fast, _) = face.over(study, face.begun, data)?;
             speeds = [speeds[0].max(fast[0]), speeds[1].max(fast[1])];
+            match store {
+                Some(store) => store(face.side.axis(), face.index, flow),
+                None => (face.outward_flux, face.gap) = (kept, gap),
+            }
         }
         Ok(speeds)
     }

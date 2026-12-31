@@ -6,12 +6,15 @@ use super::{
     super::{
         flux::{Face, Flux},
         reconstruction::BedStep,
-        state::Axis,
+        state::{Axis, Cell},
     },
     Forcing, Input, OpenFace,
     trace::{Trace, subcritical_depth, wave},
 };
 use crate::Real;
+
+/// Froude number below which a flow counts as nearly stopped by its side.
+const SLOW: Real = 0.01;
 
 /// Water of a cell in the outward normal frame, with its bed and roughness.
 #[derive(Clone, Copy, Debug)]
@@ -42,6 +45,40 @@ impl Inside {
     fn outgoing(self) -> Real {
         self.un + 2.0 * self.c
     }
+
+    /// Part of the slope beside a face that acts on the cell when `f` crosses the
+    /// face. In uniform flow this is all of it. Behind an almost closed face the
+    /// water cannot fall, and the slope would create energy.
+    fn passes(self, f: Real) -> Real {
+        let own = self.h * self.un.abs().max(SLOW * self.c);
+        if f.abs() < own { f.abs() / own } else { 1.0 }
+    }
+
+    /// How far a face that lets `f` through differs from a wall. An inlet or outlet
+    /// that lets almost nothing through behaves almost as one.
+    fn gap(self, f: Real) -> Real {
+        let least = SLOW * self.h * self.c;
+        if f.abs() < least {
+            f.abs() / least
+        } else {
+            1.0
+        }
+    }
+
+    /// Depth outside below which a level has no effect.
+    pub fn least_level(self, g: Real) -> Real {
+        if !self.wet {
+            return self.dry;
+        }
+        if self.un >= self.c {
+            // A level below the conjugate depth cannot push a bore back inside.
+            let fr = self.un / self.c;
+            return 0.5 * self.h * ((1.0 + 8.0 * fr * fr).sqrt() - 1.0);
+        }
+        // The outflow is critical.
+        let fall = self.outgoing().max(0.0) / 3.0;
+        fall * fall / g
+    }
 }
 
 /// What a face does with the water beside it.
@@ -66,7 +103,7 @@ const PARTED: Trace = Trace {
 pub(super) fn close(g: Real, inside: Inside, data: Forcing, unit: Real) -> Result<Closure, String> {
     match data {
         Forcing::RiverInflow { .. } => inflow(g, inside, unit),
-        Forcing::RiverLevel { stage } => level(g, inside, stage - inside.bed),
+        Forcing::RiverLevel { stage } => level(g, inside, stage[1] - inside.bed),
         Forcing::NormalDepth { root } => normal(g, inside, root / inside.rough),
         _ => unreachable!("only river conditions use this closure"),
     }
@@ -141,18 +178,13 @@ fn level(g: Real, inside: Inside, outside: Real) -> Result<Closure, String> {
     if !wet && outside <= inside.dry {
         return Ok(Closure::Closed);
     }
-    if wet && un >= c {
-        // A level below the conjugate depth cannot push a bore back inside.
-        let fr = un / c;
-        if outside <= 0.5 * h * ((1.0 + 8.0 * fr * fr).sqrt() - 1.0) {
-            return Ok(Closure::Loose(inside.leave()));
-        }
-    }
     let j = inside.outgoing();
-    // Below this depth the outflow is critical and no longer sees the level.
-    let fall = j.max(0.0) / 3.0;
-    let loose = wet && un < c && fall * fall / g > outside;
-    let hb = if loose { fall * fall / g } else { outside };
+    let least = inside.least_level(g);
+    if wet && un >= c && outside <= least {
+        return Ok(Closure::Loose(inside.leave()));
+    }
+    let loose = wet && un < c && least > outside;
+    let hb = if loose { least } else { outside };
     if hb <= 0.0 {
         return Ok(Closure::Open(PARTED));
     }
@@ -331,6 +363,27 @@ impl River {
 }
 
 impl OpenFace {
+    /// The cell beside the face as its closure sees it.
+    pub fn inside(&self, study: &HydraulicStudy, cell: Cell) -> Result<Inside, String> {
+        let (g, dry) = (study.gravity, study.dry_depth);
+        let sign = if self.side.high() { 1.0 } else { -1.0 };
+        let (u, v) = cell.velocity(dry);
+        let (un, ut) = match self.side.axis() {
+            Axis::X => (sign * u, v),
+            Axis::Y => (sign * v, u),
+        };
+        Ok(Inside {
+            dry,
+            h: cell.h,
+            un,
+            ut,
+            c: wave(g, cell.h)?,
+            wet: cell.h > dry,
+            bed: study.bed[self.cell],
+            rough: self.rough,
+        })
+    }
+
     /// Flux and signal speeds on both axes for a river condition, and whether
     /// water leaves without obeying a level.
     pub fn close(
@@ -343,49 +396,62 @@ impl OpenFace {
         let (g, dry) = (study.gravity, study.dry_depth);
         let (axis, high) = (self.side.axis(), self.side.high());
         let sign = if high { 1.0 } else { -1.0 };
-        let (u, v) = cell.velocity(dry);
-        let (un, ut) = match axis {
-            Axis::X => (sign * u, v),
-            Axis::Y => (sign * v, u),
-        };
-        let inside = Inside {
-            dry,
-            h: cell.h,
-            un,
-            ut,
-            c: wave(g, cell.h)?,
-            wet: cell.h > dry,
-            bed: study.bed[self.cell],
-            rough: self.rough,
+        let inside = self.inside(study, cell)?;
+        let wall = Face {
+            gravity: g,
+            dry_depth: dry,
+            bed: BedStep::default(),
         };
         let (trace, loose) = match close(g, inside, data, self.unit)? {
             Closure::Closed => {
-                let face = Face {
-                    gravity: g,
-                    dry_depth: dry,
-                    bed: BedStep::default(),
-                };
-                self.shut = true;
+                self.gap = 0.0;
                 self.outward_flux = 0.0;
                 // The waves of the cell itself count elsewhere.
-                return Ok((face.wall_flux(cell, axis, high)?, [0.0; 2], false));
+                return Ok((wall.wall_flux(cell, axis, high)?, [0.0; 2], false));
             }
             Closure::Open(trace) => (trace, false),
             Closure::Loose(trace) => (trace, true),
         };
-        self.shut = false;
-        let flow = trace.flux(sign, g, cell.h, push)?;
+        self.gap = match data {
+            Forcing::RiverLevel { .. } => 1.0,
+            _ => inside.gap(trace.f),
+        };
+        // A slope that opposes an inlet or outlet has no uniform flow to keep.
+        let held = matches!(data, Forcing::RiverLevel { .. }) || push * trace.f < 0.0;
+        let push = if held {
+            push * inside.passes(trace.f)
+        } else {
+            0.0
+        };
+        let mut flow = trace.flux(sign, g, cell.h, push)?;
+        if self.gap < 1.0 {
+            let wall = wall.wall_flux(cell, axis, high)?;
+            flow.normal_left += (1.0 - self.gap) * (wall.normal_left - flow.normal_left);
+            flow.normal_right += (1.0 - self.gap) * (wall.normal_right - flow.normal_right);
+        }
         self.outward_flux = trace.f;
         // Water at rest on a slope would fall for as long as its own waves allow.
         let fall = if inside.wet { g * push.abs() } else { 0.0 };
-        Ok((flow, axis_speeds(axis, inside, trace, fall.sqrt())?, loose))
+        Ok((
+            flow,
+            axis_speeds(axis, inside, (trace, self.gap), fall.sqrt())?,
+            loose,
+        ))
     }
 }
 
 /// Speeds of a face and of the cell beside it, which may have no other face to
-/// count them. `fall` is what the slope there can give to water at rest.
-fn axis_speeds(axis: Axis, inside: Inside, trace: Trace, fall: Real) -> Result<[Real; 2], String> {
-    let most = |a: Real, b: Real| (a.abs() + trace.c).max(b.abs() + inside.c);
+/// count them. An almost closed face adds little to that cell. `fall` is what the slope there can give to water at rest.
+fn axis_speeds(
+    axis: Axis,
+    inside: Inside,
+    (trace, gap): (Trace, Real),
+    fall: Real,
+) -> Result<[Real; 2], String> {
+    let most = |outside: Real, own: Real| {
+        let own = own.abs() + inside.c;
+        own + gap * (outside.abs() + trace.c - own).max(0.0)
+    };
     let (normal, tangent) = (
         most(trace.un, inside.un).max(fall),
         most(trace.ut, inside.ut),

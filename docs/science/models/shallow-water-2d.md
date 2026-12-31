@@ -336,7 +336,8 @@ a depth of 3.8 m and the run failed. The bore gives 0.17 m.
 Without a root, or beside a dry cell, the face has the critical depth. The mass flux is
 `-q` in all cases. The
 first-order step uses the mean of `Q` at its start and end, and Heun's stages give the
-same mean, so linear and held signals enter exactly.
+same mean, so linear and held signals enter exactly. A signal that jumps at the end of a
+step still has its earlier value there.
 
 **Level.** With `d = eta_b - z_i` and `fall = (max(J, 0) / 3)² / g`, the critical depth on
 the outgoing characteristic:
@@ -357,6 +358,13 @@ flow. The slope push `s` of section 6.2 becomes `s²/d`, and likewise at second 
 agree in uniform flow and at rest. The square removes a feedback that lets a ripple on a
 lake grow.
 
+While a level changes, a step uses the mean flux over its duration, for the water of the
+cell at its start and, with Heun, once more for the water of the first stage. Three Gauss
+points on each side of the time when `d` passes the depth in the second line above, or
+`h_sec` in a dry cell, give this mean. The inflow onto dry ground grows with the power 3/2
+of the time since then, so the values at the two ends of the step cannot. For a level that
+passes a wide dry cell, the volume is within 0.05% of the integral of `sqrt(g) d^(3/2)`.
+
 **Normal depth.** With `k = sqrt(S)/n`, solve `k h^(2/3) + 2 sqrt(g h) = J` for `h_b` and
 set `un_b = k h_b^(2/3)`, at most critical. In steady flow this is Manning's discharge.
 Using the characteristic instead of the depth of the cell lets waves leave and keeps the
@@ -371,9 +379,24 @@ bed difference in section 6.2 by the smaller of the last two if they have the sa
 otherwise by zero, as second order does. A step would push a film with its whole height.
 Uniform flow therefore needs at least three cells between the sides.
 
+**Sides that hardly let water through.** With `f` the flux and `m = h_i un_i`, the push `s`
+counts for `min(1, |f| / max(|m|, 0.01 h_i c_i))`. Uniform flow has `f = m` and keeps all of
+it. Behind a side that lets less through, the water cannot fall by `s`, and the whole push
+would create energy. Beside an inlet or a normal-depth outlet it also drops out where it
+opposes the flux. Below `|f| = 0.01 h_i c_i`, these two turn into a wall in proportion to
+`f`, with the momentum flux, wave speeds, slopes and bed that a mirror wall has. The mass
+flux stays exact. In 2,499 random channels that such sides almost close, all schemes then
+gained less than 0.01% more energy than between walls. A film on a slope of 0.04 above an inlet at a
+Froude number from 0.02 still gains up to 1.5%, and 0.8% or less with steps 18 times shorter.
+Uniform flow is exact only above a Froude number of 0.01. At 0.003 its depth was off by 0.3%.
+
 **Time step.** The maxima of section 5.6 also include, on both axes, the water that rivers
-and changing levels bring at the end of the step, even onto dry ground. If this shortens
-the step, its new end is tried in turn. Beside these sides they include the cell itself
+and changing levels bring by the end of the step, even onto dry ground. If the step is too
+long, a bisection finds one within 5% of the longest that is allowed. A level that rises
+from far below the ground thus costs a few steps before it arrives. A step also ends
+where a level passes the threshold above if this happens between 25 and 95% of it, so that the second stage
+does not empty a cell that is not yet wet. The lower bound keeps a rough bank from cutting a
+rise into many small steps. Beside these sides the maxima include the cell itself
 and, at first order, `sqrt(g s)`, the speed that the slope can give to water at rest.
 
 **Depth stays nonnegative.** Inflow gives no outward flux. The outflow of the other two
@@ -383,8 +406,8 @@ or a copy of the interior. The bound of section 5.6 for a prescribed stage there
 The [river tests](../../../crates/hydroflow-engine/tests/rivers.rs) compare a valley that
 floods from dry with Manning's equation, and channels with the gradually varied flow
 equation, for both schemes. They also cover lakes at rest, drainage, a jet across a level,
-films, fast flow against an inlet, signals that start on dry ground, restarts and worker
-counts. External solvers, including CUDA, refuse these conditions and
+films, fast flow against an inlet, levels that cross the ground, sides that are almost
+closed, restarts and worker counts. External solvers, including CUDA, refuse these conditions and
 segments.
 
 ## 7. Diagnostics

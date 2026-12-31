@@ -3,10 +3,12 @@
 
 mod balance;
 mod fit;
+mod forcing;
+mod ramp;
 mod river;
 mod trace;
 
-use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, Signal};
+use hydroflow_model::hydraulic::{Boundary, HydraulicStudy};
 
 use super::{
     flux::Flux,
@@ -16,6 +18,8 @@ use super::{
 };
 use crate::Real;
 pub use balance::BoundaryBalance;
+use forcing::Forcing;
+pub(super) use forcing::Moment;
 use river::River;
 pub(super) use river::uses_rivers;
 use trace::Trace;
@@ -24,85 +28,6 @@ use trace::Trace;
 pub(super) struct Limits {
     pub speeds: [Real; 2],
     pub next_knot: Option<Real>,
-}
-
-#[derive(Clone, Copy, Debug)]
-enum Forcing {
-    Closed,
-    Outflow,
-    Level { stage: Real, tangent: Real },
-    Discharge { q: Real, tangent: Real },
-    SupercriticalInflow { h: Real, q: Real, tangent: Real },
-    RiverInflow { total: Real },
-    RiverLevel { stage: Real },
-    NormalDepth { root: Real },
-}
-
-impl Forcing {
-    fn at(side: &Boundary, time: Real, limits: &mut Limits) -> Self {
-        let mut read = |s: &Signal| {
-            if let Some(t) = s.next_knot(time) {
-                limits.next_knot = Some(limits.next_knot.map_or(t, |old| old.min(t)));
-            }
-            s.value_at(time)
-        };
-        match side {
-            Boundary::Wall | Boundary::Periodic { .. } => Self::Closed,
-            // Only the open faces of a partition enter this loop.
-            Boundary::Outflow | Boundary::Partition { .. } => Self::Outflow,
-            Boundary::Level {
-                stage_m,
-                tangent_m_s,
-            } => Self::Level {
-                stage: read(stage_m),
-                tangent: read(tangent_m_s),
-            },
-            Boundary::Discharge {
-                inflow_m2_s,
-                tangent_m_s,
-            } => Self::Discharge {
-                q: read(inflow_m2_s),
-                tangent: read(tangent_m_s),
-            },
-            Boundary::SupercriticalInflow {
-                depth_m,
-                inflow_m2_s,
-                tangent_m_s,
-            } => Self::SupercriticalInflow {
-                h: read(depth_m),
-                q: read(inflow_m2_s),
-                tangent: read(tangent_m_s),
-            },
-            Boundary::RiverInflow { discharge_m3_s } => Self::RiverInflow {
-                total: read(discharge_m3_s),
-            },
-            Boundary::RiverLevel { stage_m } => Self::RiverLevel {
-                stage: read(stage_m),
-            },
-            Boundary::NormalDepth { slope } => Self::NormalDepth { root: slope.sqrt() },
-            Boundary::Segments { .. } => unreachable!("each segment has its own forcing"),
-        }
-    }
-
-    /// What to do when a strict condition refuses the flow.
-    fn advice(self) -> &'static str {
-        match self {
-            Self::Level { .. } => {
-                ". Use river_level, which accepts dry cells and supercritical outflow, or move the side"
-            }
-            Self::Discharge { .. } => {
-                ". Use river_inflow, which accepts dry cells and every regime, or move the side"
-            }
-            _ => "",
-        }
-    }
-
-    fn is_river(self) -> bool {
-        matches!(
-            self,
-            Self::RiverInflow { .. } | Self::RiverLevel { .. } | Self::NormalDepth { .. }
-        )
-    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -140,8 +65,10 @@ struct OpenFace {
     /// Share of a river and the water beside the face, kept to try later data.
     unit: Real,
     seen: Input,
-    /// The face is a wall for now.
-    shut: bool,
+    /// The same at the start of the step, beside a level.
+    begun: Input,
+    /// How far the face is open: a wall at zero, and in between near it.
+    gap: Real,
 }
 
 impl Side {
@@ -295,7 +222,8 @@ impl OpenFaces {
                     rise,
                     unit: 0.0,
                     seen: Input::DRY,
-                    shut: false,
+                    begun: Input::DRY,
+                    gap: 1.0,
                 });
             }
         }
@@ -321,7 +249,7 @@ impl OpenFaces {
     ) -> Result<Limits, String> {
         self.prepare_with(
             study,
-            time,
+            Moment::At(time),
             |_, [i, j]| (state.cell(i), state.h[j]),
             |_, axis, index, flow| match axis {
                 Axis::X => x.store(index, flow),
@@ -330,10 +258,14 @@ impl OpenFaces {
         )
     }
 
-    /// Faces that are walls since the last preparation, by axis, side and cell.
-    pub fn shut(&self) -> impl Iterator<Item = (Axis, bool, usize)> + '_ {
-        let shut = self.faces.iter().filter(|face| face.shut);
-        shut.map(|face| (face.side.axis(), face.side.high(), face.cell))
+    /// Faces closed at least in part since the last preparation, by axis, side and
+    /// cell, with how far they are open.
+    pub fn shut(&self) -> impl Iterator<Item = ((Axis, bool, usize), Real)> + '_ {
+        let shut = self.faces.iter().filter(|face| face.gap < 1.0);
+        shut.map(|face| {
+            let place = (face.side.axis(), face.side.high(), face.cell);
+            (place, face.gap)
+        })
     }
 
     /// State cells used by each open face, in the reduction order.
@@ -346,7 +278,7 @@ impl OpenFaces {
     pub fn prepare_with(
         &mut self,
         study: &HydraulicStudy,
-        time: Real,
+        time: Moment,
         read: impl Fn(usize, [usize; 2]) -> (Cell, Real),
         store: impl FnMut(usize, Axis, usize, Flux),
     ) -> Result<Limits, String> {
@@ -377,7 +309,7 @@ impl OpenFaces {
     pub fn prepare_faces(
         &mut self,
         study: &HydraulicStudy,
-        time: Real,
+        time: Moment,
         read: impl Fn(usize, Axis, bool) -> (Cell, Real),
         mut store: impl FnMut(Axis, usize, Flux),
     ) -> Result<Limits, String> {
@@ -393,18 +325,19 @@ impl OpenFaces {
     fn visit(
         &mut self,
         study: &HydraulicStudy,
-        time: Real,
+        when: Moment,
         input: impl Fn(usize, &OpenFace) -> Input,
         mut store: impl FnMut(usize, Axis, usize, Flux),
     ) -> Result<Limits, String> {
         let mut limits = Limits::default();
+        let time = when.time();
         if self.faces.is_empty() {
             return Ok(limits);
         }
         let forcing: Vec<_> = self
             .parts
             .iter()
-            .map(|part| Forcing::at(part.condition(study), time, &mut limits))
+            .map(|part| Forcing::at(part.condition(study), when, &mut limits))
             .collect();
         for river in &self.rivers {
             let Forcing::RiverInflow { total } = forcing[river.part] else {
@@ -449,7 +382,7 @@ impl OpenFaces {
             }
             if data.is_river() {
                 face.seen = input;
-                let (flow, speeds, loose) = face.close(study, input, data).map_err(error)?;
+                let (flow, speeds, loose) = face.over(study, input, data).map_err(error)?;
                 store(slot, axis, face.index, flow);
                 for (bound, speed) in limits.speeds.iter_mut().zip(speeds) {
                     *bound = bound.max(speed);

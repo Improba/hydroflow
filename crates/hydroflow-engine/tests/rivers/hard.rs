@@ -28,7 +28,7 @@ fn fastest(states: &[Restart]) -> f64 {
 }
 
 /// The three schemes in the four directions.
-fn everywhere(s: &HydraulicStudy, check: impl Fn(&HydraulicStudy, &[Restart])) {
+pub fn everywhere(s: &HydraulicStudy, check: impl Fn(&HydraulicStudy, &[Restart])) {
     for scheme in schemes() {
         let mut s = s.clone();
         s.scheme = scheme;

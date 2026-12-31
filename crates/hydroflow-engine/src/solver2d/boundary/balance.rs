@@ -147,7 +147,8 @@ mod tests {
                 rise: super::super::Rise::Step,
                 unit: 0.0,
                 seen: Input::DRY,
-                shut: false,
+                begun: Input::DRY,
+                gap: 1.0,
             };
             assert_eq!(face.volume(flux), -flux);
         }

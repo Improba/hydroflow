@@ -10,6 +10,9 @@ mod rest;
 #[path = "rivers/hard.rs"]
 mod hard;
 
+#[path = "rivers/ramps.rs"]
+mod ramps;
+
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, Stop};
 use support::*;
 
