@@ -1,55 +1,51 @@
-//! Padded grid, side conditions and the set of blocks that can move during a step.
+//! Padded grid, buffers and the part of each row that can hold water.
 //!
-//! Arrays carry one ring of ghost cells. Block `p` groups the depth of cell `p`, the velocity
-//! of its east face (direction 0) and the velocity of its north face (direction 1).
+//! Two rings of ghosts surround the domain, so cell `(i, j)` sits at column `i + 2`, row `j + 2`.
+//! A cell owns its east face (direction 0) and its north face (direction 1). Every buffer keeps
+//! the fields of one row side by side: a parallel task writes one contiguous block.
 
-use super::{EPS, Setup, Side};
+use super::{Setup, Side};
 
 pub(super) const G: f64 = 9.81;
-pub(super) const NONE: u32 = u32::MAX;
-/// Fewest grid rows given to one parallel task.
-pub(super) const ROWS: usize = 4;
 
-/// Neighbour offsets `(di, dj)` that one block row can reach, in increasing index order.
-pub(super) const OFFSETS: [(isize, isize); 10] = [
-    (0, -1),
-    (1, -1),
-    (-1, 0),
-    (0, 0),
-    (1, 0),
-    (2, 0),
-    (-1, 1),
-    (0, 1),
-    (1, 1),
-    (0, 2),
-];
-/// Slot of the block itself in [`OFFSETS`].
-pub(super) const DIAGONAL: usize = 3;
+/// Half-open column range. The empty range is `(usize::MAX, 0)`.
+pub(super) type Span = (usize, usize);
+pub(super) const EMPTY: Span = (usize::MAX, 0);
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Kind {
-    /// No velocity unknown: wall or outside of the domain.
-    Closed,
-    /// No velocity unknown: imposed discharge.
-    Inlet(bool),
-    Inner,
-    /// Side face carrying equation (B); `true` when the side lies at the high index.
-    Level(bool),
-    Free(bool),
+pub(super) fn union(a: Span, b: Span) -> Span {
+    (a.0.min(b.0), a.1.max(b.1))
 }
 
-impl Kind {
-    /// The face carries a velocity unknown and equation (B).
-    pub fn moves(self) -> bool {
-        !matches!(self, Self::Closed | Self::Inlet(_))
-    }
+/// Common columns, always a valid slice range.
+pub(super) fn common(a: Span, b: Span) -> std::ops::Range<usize> {
+    let low = a.0.max(b.0).min(b.1);
+    low..a.1.min(b.1).max(low)
+}
 
-    pub fn high(self) -> bool {
-        matches!(
-            self,
-            Self::Inlet(true) | Self::Level(true) | Self::Free(true)
-        )
-    }
+/// Fields of [`State::u`]: the speed of direction `d`.
+pub(super) const SPEEDS: usize = 2;
+/// Fields of [`Duals::data`], each followed by the same field of direction 1.
+pub(super) const MASS: usize = 0;
+pub(super) const MOMENTUM: usize = 2;
+pub(super) const FLUX: usize = 4;
+pub(super) const DUALS: usize = 6;
+
+/// Depths and speeds. Both are zero outside `reach`.
+pub(super) struct State {
+    pub h: Vec<f64>,
+    pub u: Vec<f64>,
+    /// Wet cells of each row.
+    pub span: Vec<Span>,
+    /// Columns that this state can influence within one pass.
+    pub reach: Vec<Span>,
+    /// Columns to clear before the buffer is written again.
+    pub stale: Vec<Span>,
+}
+
+/// Face depth, momentum and discharge of a state. Zero outside `reach`.
+pub(super) struct Duals {
+    pub data: Vec<f64>,
+    pub reach: Vec<Span>,
 }
 
 pub(super) struct Frame {
@@ -57,13 +53,14 @@ pub(super) struct Frame {
     pub ny: usize,
     /// Padded row length.
     pub w: usize,
+    pub rows: usize,
     pub dx: f64,
     pub bed: Vec<f64>,
-    /// `g n^2` on the faces of each block.
-    pub rough: Vec<[f64; 2]>,
-    pub kind: Vec<[Kind; 2]>,
+    /// `g n^2` on both faces of each cell, laid out as [`State::u`]; empty without friction.
+    pub rough: Vec<f64>,
     pub sides: [Side; 4],
-    pub sigma: [f64; 2],
+    /// Ghost columns of the sides that can bring water.
+    fixed: Vec<Span>,
 }
 
 impl Frame {
@@ -73,23 +70,16 @@ impl Frame {
             bed,
             manning,
             sides,
-            sigma,
         } = setup;
-        let (nx, ny, w) = (grid.nx, grid.ny, grid.nx + 2);
+        let (nx, ny) = (grid.nx, grid.ny);
         if nx == 0 || ny == 0 || !(grid.dx > 0.0 && grid.dx.is_finite()) {
             return Err("the grid needs cells and a positive finite spacing".into());
-        }
-        if (nx + 2).saturating_mul(ny + 2) >= NONE as usize {
-            return Err("the grid has too many cells".into());
         }
         if bed.len() != nx * ny || bed.iter().any(|b| !b.is_finite()) {
             return Err("bed needs one finite value per cell".into());
         }
         if manning.len() != nx * ny || manning.iter().any(|n| !(*n >= 0.0 && n.is_finite())) {
             return Err("manning needs one finite value >= 0 per cell".into());
-        }
-        if !(sigma[0] < sigma[1] && sigma.iter().all(|s| s.is_finite())) {
-            return Err("sigma needs two finite increasing bounds".into());
         }
         for side in &sides {
             let valid = match *side {
@@ -103,175 +93,167 @@ impl Frame {
                 return Err("a side needs finite values, and a discharge must enter".into());
             }
         }
+        let (w, rows) = (nx + 4, ny + 4);
         let mut frame = Self {
             nx,
             ny,
             w,
+            rows,
             dx: grid.dx,
-            bed: vec![0.0; w * (ny + 2)],
-            rough: vec![[0.0; 2]; w * (ny + 2)],
-            kind: vec![[Kind::Closed; 2]; w * (ny + 2)],
+            bed: vec![0.0; w * rows],
+            rough: Vec::new(),
             sides,
-            sigma,
+            fixed: vec![EMPTY; rows],
         };
-        let mut n = vec![0.0; w * (ny + 2)];
+        let mut n = vec![0.0; w * rows];
         for j in 0..ny {
-            for i in 0..nx {
-                let p = frame.cell(i, j);
-                (frame.bed[p], n[p]) = (bed[j * nx + i], manning[j * nx + i]);
-            }
+            let p = frame.cell(0, j);
+            frame.bed[p..p + nx].copy_from_slice(&bed[j * nx..][..nx]);
+            n[p..p + nx].copy_from_slice(&manning[j * nx..][..nx]);
         }
-        for side in 0..4 {
-            for (ghost, inside) in frame.side_cells(side) {
-                (frame.bed[ghost], n[ghost]) = (frame.bed[inside], n[inside]);
-            }
-        }
-        for p in 0..n.len() {
-            for (d, s) in [(0, 1), (1, w)] {
-                if p + s < n.len() {
-                    frame.rough[p][d] = G * (0.5 * (n[p] + n[p + s])).powi(2);
+        for (side, kind) in sides.iter().enumerate() {
+            for edge in frame.edges(side) {
+                frame.bed[edge.ghost] = frame.bed[edge.inside];
+                n[edge.ghost] = n[edge.inside];
+                if matches!(kind, Side::Discharge { .. } | Side::Level { .. }) {
+                    let (i, j) = (edge.ghost % w, edge.ghost / w);
+                    frame.fixed[j] = union(frame.fixed[j], (i, i + 1));
                 }
             }
         }
-        for j in 0..ny {
-            for i in 0..nx {
-                let p = frame.cell(i, j);
-                if i + 1 < nx {
-                    frame.kind[p][0] = Kind::Inner;
+        if manning.iter().any(|n| *n > 0.0) {
+            frame.rough = vec![0.0; SPEEDS * w * rows];
+            for p in 0..w * (rows - 1) {
+                for (d, next) in [(0, p + 1), (1, p + w)] {
+                    let mean = 0.5 * (n[p] + n[next]);
+                    frame.rough[slot(w, SPEEDS, d, p)] = G * mean * mean;
                 }
-                if j + 1 < ny {
-                    frame.kind[p][1] = Kind::Inner;
-                }
-            }
-        }
-        for side in 0..4 {
-            let high = side % 2 == 1;
-            let kind = match frame.sides[side] {
-                Side::Wall => Kind::Closed,
-                Side::Discharge { .. } => Kind::Inlet(high),
-                Side::Level { .. } => Kind::Level(high),
-                Side::Free => Kind::Free(high),
-            };
-            for (ghost, inside) in frame.side_cells(side) {
-                frame.kind[ghost.min(inside)][side / 2] = kind;
             }
         }
         Ok(frame)
     }
 
-    pub fn cell(&self, i: usize, j: usize) -> usize {
-        (j + 1) * self.w + i + 1
+    pub fn state(&self) -> State {
+        State {
+            h: vec![0.0; self.w * self.rows],
+            u: vec![0.0; SPEEDS * self.w * self.rows],
+            span: vec![EMPTY; self.rows],
+            reach: vec![EMPTY; self.rows],
+            stale: vec![EMPTY; self.rows],
+        }
     }
 
-    pub fn len(&self) -> usize {
-        self.bed.len()
+    pub fn duals(&self) -> Duals {
+        Duals {
+            data: vec![0.0; DUALS * self.w * self.rows],
+            reach: vec![EMPTY; self.rows],
+        }
+    }
+
+    pub fn cell(&self, i: usize, j: usize) -> usize {
+        (j + 2) * self.w + i + 2
     }
 
     pub fn stride(&self, d: usize) -> usize {
         if d == 0 { 1 } else { self.w }
     }
 
-    pub fn inside(&self, p: usize) -> bool {
-        let (i, j) = (p % self.w, p / self.w);
-        (1..=self.nx).contains(&i) && (1..=self.ny).contains(&j)
+    /// Columns of the cells in a padded row.
+    pub fn cells(&self, j: usize) -> Span {
+        if (2..self.ny + 2).contains(&j) {
+            (2, self.nx + 2)
+        } else {
+            EMPTY
+        }
     }
 
-    /// `(ghost, inside)` cells along a side: west, east, south, north.
-    pub fn side_cells(&self, side: usize) -> impl Iterator<Item = (usize, usize)> + use<> {
-        let (w, nx, ny) = (self.w, self.nx, self.ny);
-        let count = if side < 2 { ny } else { nx };
-        (1..=count).map(move |k| match side {
-            0 => (k * w, k * w + 1),
-            1 => (k * w + nx + 1, k * w + nx),
-            2 => (k, w + k),
-            _ => ((ny + 1) * w + k, ny * w + k),
+    /// Columns of the faces of direction `d` in a padded row, sides included.
+    pub fn faces(&self, d: usize, j: usize) -> Span {
+        if (2 - d..self.ny + 2).contains(&j) {
+            (1 + d, self.nx + 2)
+        } else {
+            EMPTY
+        }
+    }
+
+    /// As [`Self::faces`], without the walls and the imposed discharges, whose speed is zero.
+    pub fn moving(&self, d: usize, j: usize) -> Span {
+        let shut = |side: usize| {
+            usize::from(matches!(
+                self.sides[side],
+                Side::Wall | Side::Discharge { .. }
+            ))
+        };
+        let (low, high) = (shut(2 * d), shut(2 * d + 1));
+        let (first, last) = self.faces(d, j);
+        match d {
+            _ if first >= last => EMPTY,
+            0 => (first + low, last - high),
+            _ if (1 + low..self.ny + 2 - high).contains(&j) => (first, last),
+            _ => EMPTY,
+        }
+    }
+
+    /// Set `reach` from `span`: one cell further in every direction.
+    pub fn spread(&self, x: &mut State) {
+        for j in 0..self.rows {
+            let mut near = EMPTY;
+            for k in j.saturating_sub(1)..(j + 2).min(self.rows) {
+                near = union(near, union(x.span[k], self.fixed[k]));
+            }
+            x.reach[j] = match near {
+                EMPTY => EMPTY,
+                (first, last) => (first - 1, last + 1),
+            };
+        }
+    }
+
+    /// Cells and faces met along a side: west, east, south, north.
+    pub fn edges(&self, side: usize) -> impl Iterator<Item = Edge> + use<> {
+        let (w, d, high) = (self.w, side / 2, side % 2 == 1);
+        let (across, along) = if d == 0 { (1, w) } else { (w, 1) };
+        let (across_count, along_count) = if d == 0 {
+            (self.nx, self.ny)
+        } else {
+            (self.ny, self.nx)
+        };
+        (2..along_count + 2).map(move |k| {
+            let line = k * along;
+            if high {
+                let inside = line + (across_count + 1) * across;
+                Edge {
+                    ghost: inside + across,
+                    inside,
+                    outer: inside + across,
+                    face: inside,
+                    inner: inside - across,
+                }
+            } else {
+                let ghost = line + across;
+                Edge {
+                    ghost,
+                    inside: ghost + across,
+                    outer: ghost - across,
+                    face: ghost,
+                    inner: ghost + across,
+                }
+            }
         })
     }
-
-    /// Depth of the ghost cell facing an inside cell: only an imposed level has one.
-    pub fn outside_depth(&self, side: usize, inside: usize) -> f64 {
-        match self.sides[side] {
-            Side::Level { eta, .. } => (eta - self.bed[inside]).max(0.0),
-            _ => 0.0,
-        }
-    }
 }
 
-/// Blocks holding every unknown that can change while `open` cells alone may give water.
-/// All other cells keep their depth and all other faces stay at rest.
-#[derive(Default)]
-pub(super) struct Active {
-    /// Padded index of each block, increasing.
-    pub cells: Vec<u32>,
-    /// Range of `cells` in each padded grid row.
-    pub rows: Vec<usize>,
-    /// Compact index of the blocks at [`OFFSETS`], or [`NONE`].
-    pub near: Vec<[u32; 10]>,
+/// Padded indices around one side face. Faces carry the index of the cell that owns them.
+pub(super) struct Edge {
+    pub ghost: usize,
+    pub inside: usize,
+    /// Outer face of the ghost cell.
+    pub outer: usize,
+    pub face: usize,
+    /// Face of the inside cell opposite to the side.
+    pub inner: usize,
 }
 
-impl Active {
-    pub fn new(frame: &Frame, open: &[bool], u: &[[f64; 2]]) -> Self {
-        let (w, len) = (frame.w, frame.len());
-        let mut mark = vec![false; len];
-        for p in (0..len).filter(|&p| open[p]) {
-            // The fifth neighbour owns faces at rest beside moving ones: the balance needs them.
-            let corner = p.wrapping_sub(w + 1);
-            for q in [
-                corner,
-                p.wrapping_sub(w),
-                p.wrapping_sub(1),
-                p,
-                p + 1,
-                p + w,
-            ] {
-                if q < len {
-                    mark[q] = true;
-                }
-            }
-        }
-        // Water that moved before this step comes to rest where both cells are now closed.
-        for (p, u) in u.iter().enumerate() {
-            for d in (0..2).filter(|&d| u[d] != 0.0) {
-                (mark[p], mark[p + frame.stride(d)]) = (true, true);
-            }
-        }
-        for side in 0..4 {
-            if matches!(frame.sides[side], Side::Discharge { .. }) {
-                for (ghost, inside) in frame.side_cells(side) {
-                    (mark[ghost], mark[inside]) = (true, true);
-                }
-            }
-        }
-        let mut position = vec![NONE; len];
-        let (mut cells, mut rows) = (Vec::new(), vec![0]);
-        for j in 0..frame.ny + 2 {
-            for p in j * w..(j + 1) * w {
-                if mark[p] {
-                    position[p] = cells.len() as u32;
-                    cells.push(p as u32);
-                }
-            }
-            rows.push(cells.len());
-        }
-        let near = cells
-            .iter()
-            .map(|&p| {
-                let (i, j) = ((p as usize % w) as isize, (p as usize / w) as isize);
-                OFFSETS.map(|(di, dj)| {
-                    let (i, j) = (i + di, j + dj);
-                    if i < 0 || j < 0 || i >= w as isize || j >= (frame.ny + 2) as isize {
-                        NONE
-                    } else {
-                        position[j as usize * w + i as usize]
-                    }
-                })
-            })
-            .collect();
-        Self { cells, rows, near }
-    }
-}
-
-/// A cell gives water during a step only if it held at least the start threshold.
-pub(super) fn open_cells(h: &[f64]) -> Vec<bool> {
-    h.iter().map(|&h| h >= EPS).collect()
+/// Index of field `f` of cell `p` in a buffer holding `n` fields per row.
+pub(super) fn slot(w: usize, n: usize, f: usize, p: usize) -> usize {
+    (p / w * n + f) * w + p % w
 }
