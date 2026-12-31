@@ -5,6 +5,9 @@ use crate::Real;
 
 /// Shares of the depth that a face may leave the range of its neighbours by.
 const SLACK: Real = 0.05;
+/// How fast the profile then becomes flat. A slower fall keeps slopes on crests
+/// of one cell, which raises the water above levees. A faster one changes nothing.
+const FALL: Real = 6.0;
 
 /// Change of the water from the centre of a cell to its high side, and the share
 /// of the bed that this change leaves to the faces.
@@ -56,7 +59,7 @@ pub(super) fn inner(p: &Point, low: &Point, high: &Point, thin: Real) -> Profile
     }
     let mut share = (least / thin - 1.0).min(1.0);
     if half[0].abs() > most {
-        share *= most / half[0].abs();
+        share *= (1.0 - FALL * (half[0].abs() / most - 1.0)).max(0.0);
     }
     Profile {
         half: half.map(|v| share * v),
