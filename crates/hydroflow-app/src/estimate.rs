@@ -189,7 +189,7 @@ const RATES: [(u32, f64, f64); 4] = [
     (22, 62_428_000.0, 67_628_000.0),
 ];
 
-// Second order took 1.7 times the first-order time on one worker and 2.2 on eight.
+// Second order took 3 times the first-order time on four workers in a mostly dry valley.
 const SECOND_ORDER: (f64, f64) = (1.5, 3.0);
 // Cell steps per second with every cell enriched, on one worker. More workers gain little.
 const ENRICHED_RATE: f64 = 1_200_000.0;
