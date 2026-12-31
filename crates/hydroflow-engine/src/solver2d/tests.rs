@@ -11,14 +11,17 @@ use crate::Real;
 
 mod active;
 mod boundary;
+mod films;
 mod friction;
 mod perimeter;
 mod repeat;
 
+use films::plain;
+
 const FLAT: Face = Face {
     gravity: 4.0,
     dry_depth: 1e-6,
-    bed: BedStep { dz: 0.0, db: 0.0 },
+    bed: plain(0.0, 0.0),
 };
 
 fn unit_depth(qx: Real, qy: Real) -> Cell {
@@ -73,7 +76,7 @@ fn a_plane_exerts_the_full_slope_force_in_both_directions() {
     let state = unit_depth(1.0, 0.0);
     for dz in [-2.0, 2.0] {
         let face = Face {
-            bed: BedStep { dz, db: 0.0 },
+            bed: plain(dz, 0.0),
             ..FLAT
         };
         let f = flux::<true>(face, state, state, Axis::X).unwrap();
@@ -87,7 +90,7 @@ fn lake_face_recovers_hydrostatic_pressure_on_each_side() {
     let left = unit_depth(0.0, 0.0);
     let right = Cell { h: 0.25, ..left };
     let face = Face {
-        bed: BedStep { dz: 0.75, db: 0.75 },
+        bed: plain(0.75, 0.75),
         ..FLAT
     };
     let f = flux::<true>(face, left, right, Axis::X).unwrap();
@@ -288,11 +291,11 @@ fn emergent_steps_assign_only_hydrostatic_pressure_in_either_direction() {
     let dry = Cell { h: 0.0, ..water };
     for dz in [1.0, 1e30] {
         let up = Face {
-            bed: BedStep { dz, db: 0.0 },
+            bed: plain(dz, 0.0),
             ..FLAT
         };
         let down = Face {
-            bed: BedStep { dz: -dz, db: 0.0 },
+            bed: plain(-dz, 0.0),
             ..FLAT
         };
         let l = flux::<true>(up, water, dry, Axis::X).unwrap();
@@ -317,11 +320,11 @@ fn bed_force_uses_the_opposite_center_and_retains_positive_inactive_layers() {
     for cutoff in [thin.h.next_down(), thin.h, thin.h.next_up()] {
         let up = Face {
             dry_depth: cutoff,
-            bed: BedStep { dz: 2.0, db: 0.0 },
+            bed: plain(2.0, 0.0),
             ..FLAT
         };
         let down = Face {
-            bed: BedStep { dz: -2.0, db: 0.0 },
+            bed: plain(-2.0, 0.0),
             ..up
         };
         let a = flux::<true>(up, deep, thin, Axis::X).unwrap();
@@ -340,7 +343,7 @@ fn only_zero_reconstructed_depth_discards_an_active_center_velocity() {
     let thin = Cell { h: 0.25, ..deep };
     let face = Face {
         dry_depth: 0.5,
-        bed: BedStep { dz: 0.75, db: 0.75 },
+        bed: plain(0.75, 0.75),
         ..FLAT
     };
     // Both traces have depth 1/4. Only the deep center supplies velocity.
@@ -348,7 +351,7 @@ fn only_zero_reconstructed_depth_discards_an_active_center_velocity() {
     assert_eq!(f.mass, 5.0 / 6.0);
     assert_eq!(f.tangent, 3.0 * f.mass);
     let step = Face {
-        bed: BedStep { dz: 1.0, db: 1.0 },
+        bed: plain(1.0, 1.0),
         ..face
     };
     let dry_trace = flux::<true>(step, deep, thin, Axis::X).unwrap();

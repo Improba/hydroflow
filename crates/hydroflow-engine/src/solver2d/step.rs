@@ -8,6 +8,7 @@ use super::{
 };
 use crate::Real;
 use rayon::prelude::*;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 /// Fastest signals on both axes, in the cells and at the open sides.
 pub(super) fn top_speeds(
@@ -109,6 +110,7 @@ fn speeds(
     Ok([bx, by])
 }
 
+/// Fill `next`. False if damped water would go too far, see [`within`].
 pub(super) fn advance(
     grid: &Grid,
     old: &State,
@@ -117,9 +119,11 @@ pub(super) fn advance(
     y: &Sweep,
     dt: Real,
     damping: Option<&[Real]>,
-) -> Result<(), String> {
+) -> Result<bool, String> {
     let dry_depth = grid.dry_depth;
-    let [cx, cy] = step_ratios(grid, dt)?;
+    let ratios = step_ratios(grid, dt)?;
+    let [cx, cy] = ratios;
+    let far = AtomicBool::new(false);
     // A repeated stencil has bit-identical old state and both pairs
     // of face inputs. Its outflow, dry check and update are identical too.
     let predict = |i, east_west, north_south| -> Result<Cell, String> {
@@ -170,6 +174,9 @@ pub(super) fn advance(
                     if let Some(n) = damping {
                         (cell.qx, cell.qy) = friction::update(cell, dt, grid.gravity, n[i]);
                     }
+                    if too_far(cell, ratios) {
+                        far.store(true, Relaxed);
+                    }
                     (h[j], x[j], y[j]) = (cell.h, cell.qx, cell.qy);
                 }
                 None
@@ -183,5 +190,19 @@ pub(super) fn advance(
             next.set(i, cell, dry_depth);
         }
     }
-    Ok(())
+    Ok(!far.into_inner())
+}
+
+/// Water at the end of the step would cross more than a cell in that time. Its
+/// waves at the start do not show how fast a slope will make it.
+fn too_far(cell: Cell, [cx, cy]: [Real; 2]) -> bool {
+    cx * cell.qx.abs() + cy * cell.qy.abs() > cell.h
+}
+
+pub(super) fn within(grid: &Grid, next: &State, dt: Real) -> Result<bool, String> {
+    let ratios = step_ratios(grid, dt)?;
+    Ok(!grid
+        .representative_blocks()
+        .flatten()
+        .any(|i| too_far(next.cell(i), ratios)))
 }

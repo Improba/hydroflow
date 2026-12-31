@@ -14,15 +14,17 @@ pub(super) fn bed_force(
 ) -> [Real; 2] {
     let dl = surface.m;
     let dr = surface.m - bed.dz;
-    // The *other* cell center controls each cap, independently of its trace.
+    // The *other* cell center controls each cap, independently of its trace. A step
+    // beyond the slope of a cell only confines its water. Pushing with it would
+    // accelerate water at the bottom of a hollow without end.
     let cap_l = if right > dry_depth {
-        bed.db.min(dl - left)
+        bed.beyond[0].min(dl - left)
     } else {
         dl - left
     }
     .max(0.0);
     let cap_r = if left > dry_depth {
-        (-bed.db).min(dr - right)
+        bed.beyond[1].min(dr - right)
     } else {
         dr - right
     }

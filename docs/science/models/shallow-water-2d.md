@@ -133,8 +133,8 @@ Here `U = (h, h u)` is the reconstructed conserved state in the normal direction
 Each face contributes one momentum flux to each neighbor, including the slope source.
 
 ```text
-DbG = max(0, min(db, m - hG))         if hD > h_sec,   max(0, m - hG)        otherwise
-DbD = max(0, min(-db, m - dz - hD))   if hG > h_sec,   max(0, m - dz - hD)   otherwise
+DbG = max(0, min(dz - pG, m - hG))        if hD > h_sec,   max(0, m - hG)        otherwise
+DbD = max(0, min(pD - dz, m - dz - hD))   if hG > h_sec,   max(0, m - dz - hD)   otherwise
 
 Flux seen from G: FG = F* + (0, g/2 (hG + hG*) (m - DbG), 0)
 Flux seen from D: FD = F* + (0, g/2 (hD + hD*) (m - dz - DbD), 0)
@@ -142,7 +142,13 @@ Flux seen from D: FD = F* + (0, g/2 (hD + hD*) (m - dz - DbD), 0)
 U_i(n+1) = U_i(n) - dt/dx [FG(east face) - FD(west face)] - dt/dy [same form in y]
 ```
 
-These are the corrections from `xia2017srm`, equations 32–34. The dry test uses the neighboring cell-center depth. The paper uses its own threshold of 1e-10 m. In a lake at rest, including around an island, opposite flux contributions cancel in exact arithmetic if the boundaries preserve rest. In active flow of uniform depth over a plane, the interior reconstructed depths both equal `h`. For constant signed `dz` in `x`, the bed produces `-g h dz/dx` in the `qx` balance. Section 6 gives the corresponding open-boundary term. Exactness for a uniform state on a plane does not establish exactness for other states or bed profiles (limit S-4).
+These are the corrections from `xia2017srm`, equations 32–34, with one change. The paper
+caps `DbG` with `db` and `DbD` with `-db`, which use the mean slope of the two cells. Water
+at the bottom of a hollow then feels half the slope of a bank that holds a film, although its
+own cell is level. Higher ground on the other side keeps this water in place, so the push never ends.
+The speed of 9 µm of water between ground 1 and 2.8 m higher grew past 40 m/s. The caps now
+use the slope `p` of the cell that is pushed. On a plane `p = dz` and nothing changes. The two
+formulas agree to first order in the cell size on a smooth bed. The dry test uses the neighboring cell-center depth. The paper uses its own threshold of 1e-10 m. In a lake at rest, including around an island, opposite flux contributions cancel in exact arithmetic if the boundaries preserve rest. In active flow of uniform depth over a plane, the interior reconstructed depths both equal `h`. For constant signed `dz` in `x`, the bed produces `-g h dz/dx` in the `qx` balance. Section 6 gives the corresponding open-boundary term. Exactness for a uniform state on a plane does not establish exactness for other states or bed profiles (limit S-4).
 
 ### 5.5. Friction
 
@@ -182,6 +188,19 @@ dt = C / (ax/dx + ay/dy)          0 < C < 1, reference 0.9
 
 Express all velocities in grid coordinates. A prescribed tangential velocity at an x-normal face can determine `ay`. Recompute traces and both maxima each step. Evaluate time-dependent data at the start of the Euler step. Limit the step to the next data discontinuity or requested time. If both maxima vanish, fluxes vanish and the next requested time determines the step.
 
+**Water that a slope sets in motion.** These speeds say nothing of what gravity adds
+during the step. A film of 0.1 mm at rest allows steps of minutes, in which a slope of 0.1
+gives it over 200 m/s. After friction, every cell must satisfy
+
+```text
+dt (abs(qx)/dx + abs(qy)/dy) <= h
+```
+
+so water crosses at most one cell in a step at its final speed. Otherwise the step starts
+again from the same state with half the duration, up to 40 times, then the run fails. From rest,
+the speed after one step is then at most `sqrt(a dx)` for an acceleration `a`, less than
+falling by the bed step of a face gives. [Second order](second-order.md) has the same rule.
+
 **Proof in exact arithmetic.** Let `f` be the mass flux directed out of cell `i`. In the normal direction let `a` denote `ax` or `ay`, and let `w` be the outward component of the interior cell velocity. For every admitted boundary flux in section 6 and every interior face,
 
 ```text
@@ -211,7 +230,8 @@ records why the sensitivity study includes this source term.
 ### 5.7. Properties and evidence
 
 The optional [CUDA implementation](../../../validation/reports/gates/d5/driver.md)
-uses this same one-layer scheme. D1 remains the CPU reference. Device
+used this same one-layer scheme until the changes of 31 December 2026 to sections 5.4
+and 5.6. It now refuses beds that are not flat. D1 remains the CPU reference. Device
 agreement uses [separate numerical limits](../device-agreement.md).
 It does not establish physical accuracy or validate adaptive layers.
 Periodic seams remain CPU-only.
