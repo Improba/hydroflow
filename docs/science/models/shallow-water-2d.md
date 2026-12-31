@@ -248,19 +248,19 @@ The invariant construction assumes smooth flow and freezes geometry and neglects
 | Prescribed inflow discharge | Given `q_b > 0` per unit width and `ut_b`, solve `2 sqrt(g h_b) - q_b/h_b = J` and set `un_b = -q_b/h_b`. | Two subcritical states. In particular `h_b > (q_b²/g)^(1/3)`. |
 | Supercritical inlet | Given `h_b`, `q_b > 0` and `ut_b`, set `un_b = -q_b/h_b`. | Two active states with `un_i < -c_i` and `un_b < -c_b`. All waves enter. |
 
-For imposed inflow, the scalar function increases strictly from negative to positive infinity. Its unique root is subcritical exactly when `J > sqrt(g h_crit)`, with `h_crit = (q_b²/g)^(1/3)`. Bracket the root between `h_crit` and `J²/g`. At a prescribed face, inactive, critical or incompatible states, missing data or failed root solves stop the calculation before the step. Report the face, time, states and failed condition. Automatic switching, regime transitions on prescribed faces and prescribed inlet startup on dry beds remain outside this prescription.
+For imposed inflow, the scalar function increases strictly from negative to positive infinity. Its unique root is subcritical exactly when `J > sqrt(g h_crit)`, with `h_crit = (q_b²/g)^(1/3)`. Bracket the root between `h_crit` and `J²/g`. At a prescribed face, inactive, critical or incompatible states, missing data or failed root solves stop the calculation before the step. Report the face, time, states and failed condition. Section 6.3 covers changes of regime and inlets that start dry.
 
 Free outflow can copy an interior state even under backflow, including its tangential velocity. Flag backflow from the first return and report its inflow volume. This constant extrapolation can represent uniform Manning decay. An actual external inflow requires its own data. For an imposed inflow, including incoming flow under prescribed stage, exterior tangential velocity defaults to zero and remains visible and configurable.
 
 Use constant values or a time series starting at zero. Linear interpolation
 and right-continuous holds both preserve the last value after the final
 sample. Shorten steps at every knot to evaluate the next interval with
-the correct data. Each prescribed or periodic condition covers a full side.
+the correct data. A periodic condition covers a full side.
 The tangential direction is the positive grid axis along the side.
 
 A [Study](../../contracts/resume.md#organize-the-input) can partition a side
-into mirror walls and free outlets on whole cell faces. Each wall uses the
-mirror solve in section 5.3. Each outlet uses the copied trace and the open
+into segments of different conditions on whole cell faces. Each wall uses the
+mirror solve in section 5.3. Each open face uses its own trace and the open
 flux in section 6.2. At a corner, evaluate each face with its own normal and
 width. Section 5.6 bounds each contribution separately, so a change of
 condition between adjacent faces leaves the depth argument unchanged.
@@ -303,6 +303,63 @@ evaluated individually. The [budget guard](../../../validation/reports/gates/d1/
 shares equal updates only after all four flux components agree bitwise
 between both walls and the transverse interior. Otherwise the solver
 checks each budget separately and rechecks symmetry after the update.
+
+### 6.3. Rivers
+
+These conditions accept every state of the cell beside them. `J = un_i + 2 c_i` as in
+section 6.1. A face that closes is exactly a mirror wall. Water that enters has no
+tangential velocity.
+
+**Inflow.** A total discharge `Q` in m³/s enters through faces of width `w`.
+
+```text
+still     level at which the segment holds the same water as its cells do now
+critical  level at which sum(w sqrt(g) d^(3/2)) = Q
+d_k       = max(0, max(still, critical) - z_k)
+q_k       = (Q / w) d_k^(5/3) / n_k / sum(d^(5/3) / n)
+```
+
+Uniform flow on one slope has this distribution. The highest level of the cells would
+serve as well as `still` in deep water, but a film on a bank would then set the share of
+the whole river. If a cell of the segment has no friction, `n` drops out. The face depth
+is the subcritical root of `2 sqrt(g h) - q/h = J` in section 6.1. Without such a root, or
+beside a dry cell, it is the critical depth. The mass flux is `-q` in all cases. The
+first-order step uses the mean of `Q` at its start and end, and Heun's stages give the
+same mean, so linear and held signals enter exactly. The step also obeys the Courant limit
+with the velocity of the incoming water, which matters on dry ground.
+
+**Level.** With `d = eta_b - z_i` and `fall = (max(J, 0) / 3)² / g`, the critical depth on
+the outgoing characteristic:
+
+```text
+un_i >= c_i, d at most the conjugate depth    copy the interior, level without effect
+un_i < c_i, d < fall                          h_b = fall, critical outflow, level without effect
+otherwise h_b = d    if d <= h_i              un_b = J - 2 c_b
+                     if d > h_i               un_b = un_i - (d - h_i) sqrt(g (1/d + 1/h_i) / 2)
+dry cell                                      closed if d <= h_sec, else un_b = -c_b
+```
+
+Inflow is at most critical, `un_b >= -c_b`. A bed above the level needs no rule of its
+own: a dry cell closes and a wet one falls freely. Section 6.1 differs in that it uses the
+smooth relation in both directions and stops outside its regime. The conjugate depth
+`h_i (sqrt(1 + 8 Fr²) - 1) / 2` is where a bore stands still, so the switch follows the
+flow. At first order, the slope push `s` of section 6.2 becomes `s²/d`. Both agree in
+uniform flow and at rest. The square removes a feedback that lets a ripple on a lake grow.
+
+**Normal depth.** With `k = sqrt(S)/n`, solve `k h^(2/3) + 2 sqrt(g h) = J` for `h_b` and
+set `un_b = k h_b^(2/3)`, at most critical. In steady flow this is Manning's discharge.
+Using the characteristic instead of the depth of the cell lets waves leave and keeps the
+bound of section 5.6. Supercritical water leaves freely. Dry cells close.
+
+**Depth stays nonnegative.** Inflow gives no outward flux. The outflow of the other two
+lies on the characteristic `J`, or on a shock with a smaller flux, and is at most critical
+or a copy of the interior. The bound of section 5.6 for a prescribed stage therefore holds.
+
+The [river tests](../../../crates/hydroflow-engine/tests/rivers.rs) compare a valley that
+floods from dry with Manning's equation, and channels with the gradually varied flow
+equation, for both schemes. They also cover lakes at rest, drainage, a jet across a level,
+restarts and worker counts. External solvers, including CUDA, refuse these conditions and
+segments.
 
 ## 7. Diagnostics
 

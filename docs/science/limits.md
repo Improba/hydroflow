@@ -12,8 +12,9 @@ The [kernel](models/shallow-water-2d.md) represents each water column by
 its depth and two depth-averaged horizontal velocity components. The solver
 supports optional zonal Manning friction, walls, free outlets, prescribed
 flows and levels, and paired periodic boundaries. A [study edge](../contracts/resume.md#organize-the-input)
-can combine walls and free outlets at cell face boundaries. Prescribed
-and periodic conditions require whole sides. The opening width changes
+can combine any conditions at cell face boundaries except periodic ones,
+which require whole sides. [Rivers](models/shallow-water-2d.md#63-rivers) can
+enter and leave over dry ground. The opening width changes
 in increments of one cell. Test sensitivity to its location and extent
 before interpreting results near a truncated channel, as in the
 [gorge exercise](gorge-boundaries.md). Free outflow uses the interior
@@ -69,6 +70,8 @@ These limitations follow from the assumptions in sections 3 and 4 of the [2D mod
 | S-14 | **Sampling times change the numerical step sequence.** The application clips steps to the next absolute output time. A finer recording period can change the fields even when all other inputs agree. | Keep the [output period](../contracts/resume.md) fixed for restart and reproducibility comparisons. Full verification traces record every accepted step. M01 retains window endpoints only, imposing a stop every ten seconds. | Expected |
 | S-15 | **Worker count is an allocation.** A synchronized pool can spend longer coordinating short tasks than a single worker spends advancing the grid. | The [CPU worker checks](../../validation/reports/gates/d1/threads/README.md) isolate integration on one dense grid. Compare end-to-end times on the target machine. Same-build bitwise checks give no cross-platform or GPU guarantee. | Expected |
 | S-16 | **Accelerator precision depends on the arithmetic path.** Single-precision transport failed five comparisons. Vulkan double precision and the CUDA build allowing multiply-add contraction missed the planar basin. | [Device trial](../../validation/reports/gates/d5/transport.md). The [resident binary64 build](../../validation/reports/gates/d5/driver.md) with contraction disabled passed the frozen matrix on one GPU. The [archive checks](../../validation/reports/gates/d5/execution.md) cover a dry-bed release and a gorge. Other devices, compilers and larger domains remain unverified. | Open |
+| S-17 | **River sides are one-dimensional closures.** An inlet has one level across its segment, no tangential velocity and no momentum data. A normal-depth outlet holds only where the flow is close to uniform. A level outside its reach has no effect. | In a prismatic channel, computed backwater and drawdown stayed within 1 cm of the gradually varied flow equation for depths of 1 to 2.5 m ([tests](../../crates/hydroflow-engine/tests/rivers.rs)). Bends, separate channels in one segment, tides and measured rivers remain untested. | Measured on synthetic channels |
+| S-18 | **First-order lakes can stir.** From a ripple of 1e-9 m, a lake at first order can start to move beside `level` over an uneven bed, or beside dry ground even between walls. | On 299 random lakes of 4 to 11 cells by 1 to 6 between prescribed levels, 13 moved by more than 1 mm, 14 by less and 11 stopped outside their regime. The one-sided slope correction of section 6.2 causes this, and `river_level` avoids it. Between walls with dry banks, 8 of 299 moved by more than 1 mm, by up to 0.24 m, and 7 by less. This case comes from the interior scheme. Second order stayed at rest in both. A lake is no equilibrium beside `outflow`, which has no level to return to. Most of these drained or stirred at both orders. | Open |
 
 ## 3. Open questions
 

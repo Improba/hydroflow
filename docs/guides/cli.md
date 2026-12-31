@@ -84,7 +84,9 @@ is the part of inflow entering through free outlets. Do not count it twice.
 The optional events `first_backflow_s` and `first_approximate_outflow_s`
 give the start time of the first affected step, or `null` if none.
 Free outflow under subcritical or critical conditions uses an approximate
-extrapolation. A specified boundary outside its admitted flow regime
+extrapolation. `first_loose_level_s` appears when water left a `river_level`
+without obeying it, with the start time of the first such step. A `level`,
+`discharge` or `supercritical_inflow` outside its admitted flow regime
 stops the calculation and leaves no published trace.
 
 The trace has no header. Each record contains a little-endian `u64` step

@@ -40,8 +40,8 @@ from north to south. Both start at zero. List order has no effect on the
 calculation. Two faces meeting at a corner belong to separate edges.
 
 A full edge accepts `{"kind":"wall"}` or a `hydraulic` condition with a
-[boundary prescription](hydraulic-study.md) in `value`. On an edge with
-multiple segments, use only mirror walls or free outflow. For example, on
+[boundary prescription](hydraulic-study.md) in `value`. Segments of one edge can
+hold any conditions except a periodic one. For example, on
 a grid with 600 rows, the following two entries in `conditions.boundaries`
 close the northern 130 faces on the west and open the southern 470.
 
@@ -54,8 +54,14 @@ close the northern 130 faces on the west and open the southern 470.
 
 The other three edges still need complete coverage. A hydraulic value
 of `"wall"` is also a mirror wall. The dummy model's `open` condition
-has no hydraulic meaning. Prescribed and periodic conditions require a
-single full segment per affected edge.
+has no hydraulic meaning. A periodic condition requires a single full segment
+on both opposite edges.
+
+A [river](hydraulic-study.md#rivers) enters through part of an edge like this.
+
+```json
+{"edge":"west","start_index":40,"end_index_exclusive":60,"condition":{"kind":"hydraulic","value":{"river_inflow":{"discharge_m3_s":{"constant":30.0}}}}}
+```
 
 Archives retain the original Study and its segment order. Each launch or
 restart converts mixed edges to an internal mask in solver order, reversing
