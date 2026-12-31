@@ -63,7 +63,7 @@ water that has just arrived on a slope. Negative depths are not clipped, except 
 
 **Balances.** The two ends of a periodic side use the same flux to the last bit. Boundary
 volumes count each stage by itself, so water that enters in one stage and leaves in the
-other appears as both.
+other appears as both. So does water that a changing river level lets in and out within a step.
 
 ## 2. Bed pressure
 

@@ -364,6 +364,13 @@ points on each side of the time when `d` passes the depth in the second line abo
 `h_sec` in a dry cell, give this mean. The inflow onto dry ground grows with the power 3/2
 of the time since then, so the values at the two ends of the step cannot. For a level that
 passes a wide dry cell, the volume is within 0.05% of the integral of `sqrt(g) d^(3/2)`.
+A level that turns the flow within a step lets water both in and out. The balance then
+counts the two parts, integrated apart and cut where `un_b = 0` and at `d = h_i`, and their
+difference stays the mean flux that moves the water. For water at rest the integrals are
+exact to 1e-5. What remains is the water of the cell, which the step holds still. For a
+cell of 100 m at a depth of 1 m and a level from 0.8 to 1.2 m in 1 s, one step gives 17.22 m³ in
+and 14.05 m³ out at first order, 17.25 and 14.03 with Heun, and small steps 17.26 and
+14.04. Over 100 oscillations of 0.01 m it gives 783 m³ in and small steps 787.
 
 **Normal depth.** With `k = sqrt(S)/n`, solve `k h^(2/3) + 2 sqrt(g h) = J` for `h_b` and
 set `un_b = k h_b^(2/3)`, at most critical. In steady flow this is Manning's discharge.
@@ -384,11 +391,20 @@ counts for `min(1, |f| / max(|m|, 0.01 h_i c_i))`. Uniform flow has `f = m` and 
 it. Behind a side that lets less through, the water cannot fall by `s`, and the whole push
 would create energy. Beside an inlet or a normal-depth outlet it also drops out where it
 opposes the flux. Below `|f| = 0.01 h_i c_i`, these two turn into a wall in proportion to
-`f`, with the momentum flux, wave speeds, slopes and bed that a mirror wall has. The mass
-flux stays exact. In 2,499 random channels that such sides almost close, all schemes then
+`f`, with the momentum flux, wave speeds, slopes and bed that a mirror wall has. Each of
+these gets this weight once. The mass flux stays exact. In 2,499 random channels that such sides almost close, all schemes then
 gained less than 0.01% more energy than between walls. A film on a slope of 0.04 above an inlet at a
 Froude number from 0.02 still gains up to 1.5%, and 0.8% or less with steps 18 times shorter.
-Uniform flow is exact only above a Froude number of 0.01. At 0.003 its depth was off by 0.3%.
+Uniform flow is exact only above a Froude number of 0.01. At 0.003, in 12 cells of 20 m and
+2 m deep, its depth was off by 0.3% after 100,000 s. The discharge in the cells beside the
+inlet and outlet was 34 to 38% too low, although the right volume crossed the sides. Read a
+discharge from the balance or from other cells there.
+
+**Supercritical inflow.** A discharge says nothing about the depth of a river that enters
+faster than its waves. It enters at the critical depth, and the flow then tends to its own
+depth along the channel. At a Froude number of 2 and a depth of 2 m, with `n = 0.035` and cells of
+20 m, the first cell held 2.455 m and the eighth 2.03 m. Put such an inlet upstream of the area
+under study, or give the depth with `supercritical_inflow`.
 
 **Time step.** The maxima of section 5.6 also include, on both axes, the water that rivers
 and changing levels bring by the end of the step, even onto dry ground. If the step is too
@@ -426,7 +442,7 @@ absolute output times. Hold the output schedule fixed when comparing runs.
 | Bed-step ratio `r` | For each wet cell, take the largest absolute neighboring bed step divided by depth. Report its time-maximum map and the affected volume fraction. The indicator can locate unresolved relief (S-3 and S-4), but equal ratios can behave differently depending on bed shape. |
 | Maximum Froude number | Report the maximum over time per cell, using the full velocity magnitude. Supercritical flow alone does not determine jump location. |
 
-`V_initial` and `V_final` sum depth times cell area. Compute `V_in` and `V_out` from `max(-f,0)` and `max(f,0)` over all boundary faces and time steps, weighted by face width and step duration. If all four volumes vanish, report `abs(R)` only. To track cumulative roundoff, publish the maximum from the start, the number of steps and the scale used. Validation uses the case's registered metric and threshold, with positive initial volume as the scale for a closed basin. Outside a calibrated case, a multiple of machine roundoff alone cannot decide validity.
+`V_initial` and `V_final` sum depth times cell area. Compute `V_in` and `V_out` from `max(-f,0)` and `max(f,0)` over all boundary faces and time steps, weighted by face width and step duration. Beside a `river_level` that changes, integrate both over the step instead. If all four volumes vanish, report `abs(R)` only. To track cumulative roundoff, publish the maximum from the start, the number of steps and the scale used. Validation uses the case's registered metric and threshold, with positive initial volume as the scale for a closed basin. Outside a calibrated case, a multiple of machine roundoff alone cannot decide validity.
 
 ## 8. Parameters and defaults
 

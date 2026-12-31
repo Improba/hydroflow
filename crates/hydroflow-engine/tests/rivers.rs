@@ -13,6 +13,9 @@ mod hard;
 #[path = "rivers/ramps.rs"]
 mod ramps;
 
+#[path = "rivers/exchange.rs"]
+mod exchange;
+
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, Stop};
 use support::*;
 

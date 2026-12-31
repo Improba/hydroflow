@@ -65,6 +65,18 @@ impl Inside {
         }
     }
 
+    /// Depth outside that stops the water at the face, if any does.
+    pub fn still_level(self, g: Real) -> Option<Real> {
+        if !self.wet {
+            return None;
+        }
+        if self.un > 0.0 {
+            return Some(bore_depth(g, self, 0.0, 0.0));
+        }
+        let c = 0.5 * self.outgoing();
+        (c > 0.0).then(|| c * c / g)
+    }
+
     /// Depth outside below which a level has no effect.
     pub fn least_level(self, g: Real) -> Real {
         if !self.wet {
@@ -257,111 +269,6 @@ fn normal(g: Real, inside: Inside, k: Real) -> Result<Closure, String> {
     }))
 }
 
-/// Faces of one inlet, with what never changes about their cells.
-pub(super) struct River {
-    pub part: usize,
-    pub slots: Vec<usize>,
-    width: Real,
-    /// Bed above the lowest cell, then the same in ascending order.
-    bed: Vec<Real>,
-    sorted: Vec<Real>,
-    /// Inverse of the roughness.
-    ease: Vec<Real>,
-}
-
-impl River {
-    pub fn new(study: &HydraulicStudy, part: usize, slots: Vec<usize>, faces: &[OpenFace]) -> Self {
-        let cells = || slots.iter().map(|&slot| faces[slot].cell);
-        let low = cells()
-            .map(|i| study.bed[i])
-            .fold(Real::INFINITY, Real::min);
-        let bed: Vec<_> = cells().map(|i| study.bed[i] - low).collect();
-        let mut sorted = bed.clone();
-        sorted.sort_unstable_by(Real::total_cmp);
-        let mut ease: Vec<_> = cells().map(|i| 1.0 / study.roughness_at(i)).collect();
-        if ease.iter().any(|e| !e.is_finite()) {
-            // Conveyance needs friction everywhere. Depth alone shares the rest.
-            ease.fill(1.0);
-        }
-        Self {
-            part,
-            width: slots.first().map_or(1.0, |&slot| faces[slot].width),
-            slots,
-            bed,
-            sorted,
-            ease,
-        }
-    }
-
-    /// Level that holds as much water above the bed as the cells do now. Unlike
-    /// the highest cell level, a film on a bank hardly moves it.
-    fn still(&self, depths: Real) -> Real {
-        let mut below = 0.0;
-        for (count, (i, &bed)) in (1..).zip(self.sorted.iter().enumerate()) {
-            below += bed;
-            let level = (depths + below) / Real::from(count);
-            if self.sorted.get(i + 1).is_none_or(|&next| level <= next) {
-                return level;
-            }
-        }
-        0.0
-    }
-
-    /// Level at which critical flow over the whole segment carries `q`, in m²/s
-    /// summed over the faces. The sum of powers 3/2 is convex, so Newton comes
-    /// down from the level of a single cell that carries everything.
-    fn critical(&self, g: Real, q: Real) -> Real {
-        let mut level = critical_depth(g, q);
-        for _ in 0..60 {
-            let (mut flow, mut slope) = (0.0, 0.0);
-            for &bed in self.sorted.iter().take_while(|&&bed| bed < level) {
-                let c = (g * (level - bed)).sqrt();
-                flow += (level - bed) * c;
-                slope += 1.5 * c;
-            }
-            let step = (flow - q) / slope;
-            if step <= 1e-12 * level {
-                break;
-            }
-            level -= step;
-        }
-        level
-    }
-
-    /// Unit discharge of each face, summing to the total of the river.
-    pub fn share(&self, g: Real, total: Real, depths: Real, units: &mut Vec<Real>) {
-        units.clear();
-        let q = total / self.width;
-        if q <= 0.0 {
-            units.resize(self.bed.len(), 0.0);
-            return;
-        }
-        let level = self.still(depths).max(self.critical(g, q));
-        units.extend(self.bed.iter().zip(&self.ease).map(|(&bed, &ease)| {
-            let depth = (level - bed).max(0.0);
-            let r = libm::cbrt(depth);
-            depth * r * r * ease
-        }));
-        let sum: Real = units.iter().sum();
-        for unit in units {
-            let part = *unit / sum;
-            // Such a share is lost to rounding anyway.
-            *unit = if part < 1e-30 { 0.0 } else { q * part };
-        }
-    }
-}
-
-impl River {
-    /// Share a discharge among the faces from the water they saw.
-    pub fn assign(&self, g: Real, total: Real, faces: &mut [OpenFace], units: &mut Vec<Real>) {
-        let depths = self.slots.iter().map(|&slot| faces[slot].seen.cell.h).sum();
-        self.share(g, total, depths, units);
-        for (&slot, &unit) in self.slots.iter().zip(units.iter()) {
-            faces[slot].unit = unit;
-        }
-    }
-}
-
 impl OpenFace {
     /// The cell beside the face as its closure sees it.
     pub fn inside(&self, study: &HydraulicStudy, cell: Cell) -> Result<Inside, String> {
@@ -384,6 +291,26 @@ impl OpenFace {
         })
     }
 
+    fn wall(&self, study: &HydraulicStudy, cell: Cell) -> Result<Flux, String> {
+        let wall = Face {
+            gravity: study.gravity,
+            dry_depth: study.dry_depth,
+            bed: BedStep::default(),
+        };
+        Ok(wall.wall_flux(cell, self.side.axis(), self.side.high())?)
+    }
+
+    /// Between the flux at a wall and that of a face which is almost closed. The
+    /// second order does this itself, with its own wall.
+    pub fn lean(&self, study: &HydraulicStudy, cell: Cell, mut flow: Flux) -> Result<Flux, String> {
+        if self.gap < 1.0 {
+            let wall = self.wall(study, cell)?;
+            flow.normal_left += (1.0 - self.gap) * (wall.normal_left - flow.normal_left);
+            flow.normal_right += (1.0 - self.gap) * (wall.normal_right - flow.normal_right);
+        }
+        Ok(flow)
+    }
+
     /// Flux and signal speeds on both axes for a river condition, and whether
     /// water leaves without obeying a level.
     pub fn close(
@@ -393,25 +320,23 @@ impl OpenFace {
         data: Forcing,
     ) -> Result<(Flux, [Real; 2], bool), String> {
         let Input { cell, push } = input;
-        let (g, dry) = (study.gravity, study.dry_depth);
-        let (axis, high) = (self.side.axis(), self.side.high());
-        let sign = if high { 1.0 } else { -1.0 };
+        let g = study.gravity;
+        let axis = self.side.axis();
+        let sign = if self.side.high() { 1.0 } else { -1.0 };
         let inside = self.inside(study, cell)?;
-        let wall = Face {
-            gravity: g,
-            dry_depth: dry,
-            bed: BedStep::default(),
-        };
         let (trace, loose) = match close(g, inside, data, self.unit)? {
             Closure::Closed => {
                 self.gap = 0.0;
                 self.outward_flux = 0.0;
                 // The waves of the cell itself count elsewhere.
-                return Ok((wall.wall_flux(cell, axis, high)?, [0.0; 2], false));
+                return Ok((self.wall(study, cell)?, [0.0; 2], false));
             }
             Closure::Open(trace) => (trace, false),
             Closure::Loose(trace) => (trace, true),
         };
+        // A depth whose flux is too small to represent carries nothing.
+        let lost = trace.f == 0.0 && trace.un != 0.0;
+        let trace = if lost { PARTED } else { trace };
         self.gap = match data {
             Forcing::RiverLevel { .. } => 1.0,
             _ => inside.gap(trace.f),
@@ -423,19 +348,14 @@ impl OpenFace {
         } else {
             0.0
         };
-        let mut flow = trace.flux(sign, g, cell.h, push)?;
-        if self.gap < 1.0 {
-            let wall = wall.wall_flux(cell, axis, high)?;
-            flow.normal_left += (1.0 - self.gap) * (wall.normal_left - flow.normal_left);
-            flow.normal_right += (1.0 - self.gap) * (wall.normal_right - flow.normal_right);
-        }
+        let flow = trace.flux(sign, g, cell.h, push)?;
         self.outward_flux = trace.f;
         // Water at rest on a slope would fall for as long as its own waves allow.
         let fall = if inside.wet { g * push.abs() } else { 0.0 };
         Ok((
             flow,
             axis_speeds(axis, inside, (trace, self.gap), fall.sqrt())?,
-            loose,
+            loose && self.outward_flux > 0.0,
         ))
     }
 }

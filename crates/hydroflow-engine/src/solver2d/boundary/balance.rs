@@ -17,13 +17,14 @@ pub struct BoundaryBalance {
 }
 
 impl OpenFace {
-    fn volume(&self, dt: Real) -> Real {
-        let amount = self.outward_flux * dt;
-        if amount.is_normal() || self.outward_flux == 0.0 {
+    /// Volume of a flux through this face, with its sign.
+    fn volume(&self, flux: Real, dt: Real) -> Real {
+        let amount = flux * dt;
+        if amount.is_normal() || flux == 0.0 {
             return amount * self.width;
         }
         // An extreme face width can bring a product back into range.
-        let (f, ef) = libm::frexp(self.outward_flux);
+        let (f, ef) = libm::frexp(flux);
         let (t, et) = libm::frexp(dt);
         let (w, ew) = libm::frexp(self.width);
         libm::scalbn(f * t * w, ef + et + ew)
@@ -31,9 +32,13 @@ impl OpenFace {
 }
 
 impl OpenFaces {
-    /// Outward unit fluxes of the last preparation.
-    pub fn fluxes(&self) -> Vec<Real> {
-        self.faces.iter().map(|face| face.outward_flux).collect()
+    /// Outward unit fluxes of the last preparation, each with the part that went
+    /// the other way, which is not negative.
+    pub fn fluxes(&self) -> Vec<[Real; 2]> {
+        let fluxes = self.faces.iter();
+        fluxes
+            .map(|face| [face.outward_flux, face.turned])
+            .collect()
     }
 
     /// Account for a step whose two stages weigh the same. Each counts by itself,
@@ -41,13 +46,13 @@ impl OpenFaces {
     pub fn settle(
         &mut self,
         mut before: BoundaryBalance,
-        first: &[Real],
+        first: &[[Real; 2]],
         time: Real,
         dt: Real,
     ) -> Result<(), String> {
         let returns = |face: &OpenFace, flux: Real| face.free && flux < 0.0;
         if (self.faces.iter().zip(first))
-            .any(|(face, &first)| returns(face, first) || returns(face, face.outward_flux))
+            .any(|(face, &[first, _])| returns(face, first) || returns(face, face.outward_flux))
         {
             before.first_backflow_s.get_or_insert(time);
         }
@@ -60,7 +65,7 @@ impl OpenFaces {
         self.balance = before;
         self.accumulate(0.5 * dt)?;
         for (face, &first) in self.faces.iter_mut().zip(first) {
-            face.outward_flux = first;
+            [face.outward_flux, face.turned] = first;
         }
         self.accumulate(0.5 * dt)
     }
@@ -75,10 +80,11 @@ impl OpenFaces {
             let mut outflow = 0.0;
             let mut backflow = 0.0;
             for face in block {
-                let v = face.volume(dt);
+                let v = face.volume(face.outward_flux, dt);
+                let turned = face.volume(face.turned, dt);
                 // The last trace of water that dries out has no volume to count.
                 let lost = v == 0.0 && face.outward_flux.is_normal();
-                if !v.is_finite() || lost {
+                if !(v.is_finite() && turned.is_finite()) || lost {
                     return Err(format!(
                         "unrepresentable {:?} volume at cell {}, f={}, dt={dt}, width={}",
                         face.side, face.cell, face.outward_flux, face.width
@@ -92,6 +98,9 @@ impl OpenFaces {
                 } else {
                     outflow += v;
                 }
+                // The level first lets it in and then out, or the reverse.
+                inflow += turned;
+                outflow += turned;
             }
             self.balance.inflow_m3 += inflow;
             self.balance.outflow_m3 += outflow;
@@ -141,6 +150,7 @@ mod tests {
                 index: 0,
                 width: libm::scalbn(1.0, -p),
                 outward_flux: -flux,
+                turned: 0.0,
                 free: true,
                 part: 0,
                 rough: 0.0,
@@ -150,7 +160,7 @@ mod tests {
                 begun: Input::DRY,
                 gap: 1.0,
             };
-            assert_eq!(face.volume(flux), -flux);
+            assert_eq!(face.volume(-flux, flux), -flux);
         }
     }
 }

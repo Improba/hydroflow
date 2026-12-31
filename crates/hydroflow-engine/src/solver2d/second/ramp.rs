@@ -30,7 +30,8 @@ struct Ramp {
     lift: Real,
     /// Rates of the cell before any difference.
     rates: Row,
-    outward: Real,
+    /// As in [`OpenFaces::fluxes`].
+    outward: [Real; 2],
 }
 
 impl Ramps {
@@ -56,7 +57,7 @@ impl Ramps {
                 start,
                 lift,
                 rates: rates[cell],
-                outward: 0.0,
+                outward: [0.0; 2],
             }
         };
         Some(Self {
@@ -102,7 +103,7 @@ impl Ramps {
     }
 
     /// Outward fluxes of the first stage.
-    pub fn outward(&self, mut fluxes: Vec<Real>) -> Vec<Real> {
+    pub fn outward(&self, mut fluxes: Vec<[Real; 2]>) -> Vec<[Real; 2]> {
         for ramp in &self.faces {
             fluxes[ramp.slot] = ramp.outward;
         }

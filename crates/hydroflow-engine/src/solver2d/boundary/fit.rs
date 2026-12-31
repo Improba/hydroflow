@@ -39,9 +39,10 @@ impl OpenFaces {
         let (mut dt, mut end) = window(limit);
         // Longest step known to be allowed, and shortest known not to be.
         let (mut low, mut high) = (0.0, Real::INFINITY);
-        let mut cut = false;
+        let (mut cut, mut loose) = (false, false);
         for round in 0.. {
-            let speeds = self.incoming(study, [time, end], top, &mut store)?;
+            let speeds;
+            (speeds, loose) = self.incoming(study, [time, end], top, &mut store)?;
             let Some(bound) = courant(speeds)? else { break };
             if bound >= dt {
                 limit = Some(limit.map_or(bound, |limit| limit.min(bound)));
@@ -72,6 +73,9 @@ impl OpenFaces {
             limit = Some(next);
             (dt, end) = window(limit);
         }
+        if loose && store.is_some() {
+            self.balance.first_loose_level_s.get_or_insert(time);
+        }
         Ok((limit, dt, end))
     }
 
@@ -92,14 +96,16 @@ impl OpenFaces {
         Ok(first)
     }
 
-    /// Speeds beside rivers and beside the levels that change, by the end of a step.
+    /// Speeds beside rivers and beside the levels that change, by the end of a step,
+    /// and whether water leaves without obeying one of these.
     fn incoming(
         &mut self,
         study: &HydraulicStudy,
         [time, end]: [Real; 2],
         mut speeds: [Real; 2],
         store: &mut Option<&mut dyn FnMut(Axis, usize, Flux)>,
-    ) -> Result<[Real; 2], String> {
+    ) -> Result<([Real; 2], bool), String> {
+        let mut loose = false;
         for river in &self.rivers {
             let Boundary::RiverInflow { discharge_m3_s } = self.parts[river.part].condition(study)
             else {
@@ -124,14 +130,18 @@ impl OpenFaces {
                 },
             };
             let face = &mut self.faces[slot];
-            let (kept, gap) = (face.outward_flux, face.gap);
-            let (flow, fast, _) = face.over(study, face.begun, data)?;
+            let kept = (face.outward_flux, face.turned, face.gap);
+            let (flow, fast, free) = face.over(study, face.begun, data)?;
+            loose |= free;
             speeds = [speeds[0].max(fast[0]), speeds[1].max(fast[1])];
             match store {
-                Some(store) => store(face.side.axis(), face.index, flow),
-                None => (face.outward_flux, face.gap) = (kept, gap),
+                Some(store) => {
+                    let flow = face.lean(study, face.begun.cell, flow)?;
+                    store(face.side.axis(), face.index, flow);
+                }
+                None => (face.outward_flux, face.turned, face.gap) = kept,
             }
         }
-        Ok(speeds)
+        Ok((speeds, loose))
     }
 }

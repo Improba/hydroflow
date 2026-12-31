@@ -6,6 +6,7 @@ mod fit;
 mod forcing;
 mod ramp;
 mod river;
+mod share;
 mod trace;
 
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy};
@@ -20,8 +21,8 @@ use crate::Real;
 pub use balance::BoundaryBalance;
 use forcing::Forcing;
 pub(super) use forcing::Moment;
-use river::River;
 pub(super) use river::uses_rivers;
+use share::River;
 use trace::Trace;
 
 #[derive(Default)]
@@ -57,6 +58,8 @@ struct OpenFace {
     index: usize,
     width: Real,
     outward_flux: Real,
+    /// Mean flux that crossed against it during the step, not negative.
+    turned: Real,
     free: bool,
     /// Condition in [`OpenFaces::parts`].
     part: usize,
@@ -217,6 +220,7 @@ impl OpenFaces {
                     width,
                     free,
                     outward_flux: 0.0,
+                    turned: 0.0,
                     part: starts[side as usize] + whole.part_at(along),
                     rough: study.roughness_at(cell),
                     rise,
@@ -301,11 +305,12 @@ impl OpenFaces {
             };
             Input { cell, push }
         };
-        self.visit(study, time, input, store)
+        self.visit(study, time, true, input, store)
     }
 
     /// As [`Self::prepare_with`], from the cell beside each face and the rise of
-    /// its water over the last half cell.
+    /// its water over the last half cell. Faces that are almost closed get the flux
+    /// of open ones, for the caller to mix with that at a wall.
     pub fn prepare_faces(
         &mut self,
         study: &HydraulicStudy,
@@ -317,7 +322,7 @@ impl OpenFaces {
             let (cell, push) = read(face.cell, face.side.axis(), face.side.high());
             Input { cell, push }
         };
-        self.visit(study, time, input, |_, axis, index, flow| {
+        self.visit(study, time, false, input, |_, axis, index, flow| {
             store(axis, index, flow);
         })
     }
@@ -326,6 +331,7 @@ impl OpenFaces {
         &mut self,
         study: &HydraulicStudy,
         when: Moment,
+        lean: bool,
         input: impl Fn(usize, &OpenFace) -> Input,
         mut store: impl FnMut(usize, Axis, usize, Flux),
     ) -> Result<Limits, String> {
@@ -383,11 +389,16 @@ impl OpenFaces {
             if data.is_river() {
                 face.seen = input;
                 let (flow, speeds, loose) = face.over(study, input, data).map_err(error)?;
+                let flow = if lean {
+                    face.lean(study, cell, flow).map_err(error)?
+                } else {
+                    flow
+                };
                 store(slot, axis, face.index, flow);
                 for (bound, speed) in limits.speeds.iter_mut().zip(speeds) {
                     *bound = bound.max(speed);
                 }
-                if loose && face.outward_flux > 0.0 {
+                if loose {
                     self.balance.first_loose_level_s.get_or_insert(time);
                 }
                 continue;
