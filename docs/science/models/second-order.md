@@ -93,8 +93,9 @@ They are not requalified for this scheme.
 
 | Cases | Result |
 |---|---|
-| Rest, conservation, symmetry, dam breaks, bumps, jump, basins, uniform slope, thin sheet, vortex, random beds, workers | 25 pass, most with errors several times under the threshold |
-| `l01`, order of dam breaks | Fails. Errors are smaller on every grid, but stop falling at 3200 cells. The dry threshold of 1e-6 m is then 1/5000 of the depth. At 1e-9 m the error keeps falling |
+| Rest, conservation, symmetry, dam breaks, bumps, jump, basins, uniform slope, thin sheet, vortex, random beds, workers | 24 pass, most with errors several times under the threshold |
+| `l01`, order of dam breaks | Fails. Errors are smaller on every grid, but fall more slowly on the finest. On a dry bed the order drops to 0.24 at 3200 cells. The dry threshold of 1e-6 m is then 1/5000 of the depth, and at 1e-9 m the error keeps falling. On a wet bed it drops to 0.62, under the minimum of 0.7, and the cause is not established |
+| `l04`, uniform slope at eight ratios | The final velocity passes, with an error of 3e-13. The second metric replays the implicit friction of the first-order scheme step by step, which does not apply |
 | `l09`, isolated building | Invariants pass. The first step is compared with a single Euler update, which does not apply to two stages |
 | `r01`, `r02` | Archived first-order results, so a difference is expected |
 
