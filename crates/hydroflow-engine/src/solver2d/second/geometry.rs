@@ -1,4 +1,8 @@
 //! Corners, neighbours and centred slopes of a cell.
+//!
+//! Pressure fields live on a padded grid of `nx + 3` by `ny + 3` points, where
+//! every cell and corner has all its neighbours. A cell has the place of its
+//! south-west corner.
 
 use hydroflow_model::hydraulic::Boundary;
 
@@ -8,14 +12,19 @@ use super::{
 };
 use crate::Real;
 
-pub(super) fn corners(nx: usize, c: usize) -> [usize; 4] {
-    let k = c + c / nx;
-    [k, k + 1, k + nx + 1, k + nx + 2]
+/// Points in a padded row.
+pub(super) fn width(grid: &Grid) -> usize {
+    grid.nx + 3
+}
+
+/// Place of a cell or corner on the padded grid.
+pub(super) fn place(grid: &Grid, i: usize, j: usize) -> usize {
+    (j + 1) * width(grid) + i + 1
 }
 
 /// Neighbours west, east, south and north. A side returns the cell itself.
-pub(super) fn neighbours(grid: &Grid, c: usize) -> [usize; 4] {
-    let (i, j) = (c % grid.nx, c / grid.nx);
+pub(super) fn neighbours(grid: &Grid, i: usize, j: usize) -> [usize; 4] {
+    let c = j * grid.nx + i;
     [
         if i > 0 { c - 1 } else { c },
         if i + 1 < grid.nx { c + 1 } else { c },
@@ -24,13 +33,20 @@ pub(super) fn neighbours(grid: &Grid, c: usize) -> [usize; 4] {
     ]
 }
 
-/// Mean vertical velocity implied by the horizontal motion.
-pub(super) fn kinematic(grid: &Grid, rows: &[Row], c: usize) -> Real {
+/// Mean vertical velocity implied by the horizontal motion over a sloping bed.
+pub(super) fn kinematic(
+    grid: &Grid,
+    slopes: &[[Real; 2]],
+    rows: &[Row],
+    i: usize,
+    j: usize,
+) -> Real {
+    let c = j * grid.nx + i;
     let [h, qx, qy, _] = rows[c];
     if h <= grid.dry_depth {
         return 0.0;
     }
-    let n = neighbours(grid, c);
+    let n = neighbours(grid, i, j);
     let speed = |k: usize, high: bool| {
         let (o, axis) = (n[2 * k + usize::from(high)], [Axis::X, Axis::Y][k]);
         if o == c {
@@ -49,12 +65,13 @@ pub(super) fn kinematic(grid: &Grid, rows: &[Row], c: usize) -> Real {
     };
     let (rx, ry) = (0.5 / grid.dx, 0.5 / grid.dy);
     let spread = (speed(0, true) - speed(0, false)) * rx + (speed(1, true) - speed(1, false)) * ry;
-    let [bx, by] = bed_slope(grid, c, &n);
+    let [bx, by] = slopes[c];
     -0.5 * h * spread + (qx * bx + qy * by) / h
 }
 
 /// Centred bed slope. The bed is level across a wall and goes on past an open side.
-pub(super) fn bed_slope(grid: &Grid, c: usize, n: &[usize; 4]) -> [Real; 2] {
+pub(super) fn bed_slope(grid: &Grid, i: usize, j: usize) -> [Real; 2] {
+    let (c, n) = (j * grid.nx + i, neighbours(grid, i, j));
     let along = |axis: Axis, size: Real| {
         let [low, high] = [n[2 * axis as usize], n[2 * axis as usize + 1]];
         let open =

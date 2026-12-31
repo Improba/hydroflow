@@ -11,7 +11,7 @@ use super::{
     diagnostics::History,
     hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, physics_warnings},
 };
-use crate::{Error, Result};
+use crate::{Error, Result, hazard::HazardMaps};
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -148,6 +148,7 @@ pub(super) struct Resume {
     pub(super) restart: Restart,
     pub(super) history: History,
     pub(super) frames: usize,
+    pub(super) hazard: Option<HazardMaps>,
 }
 
 pub(super) fn load(
@@ -261,9 +262,17 @@ pub(super) fn load(
         }
     }
     history.validate_series_prefix(period_s, frames, &parent.read_series()?)?;
+    let hazard = if study.outputs.hazard.is_some() {
+        let maps = HazardMaps::read(&parent.read_hazard()?, study, hydraulic)?;
+        maps.validate_restore(&restart)?;
+        Some(maps)
+    } else {
+        None
+    };
     Ok(Resume {
         restart,
         history,
         frames,
+        hazard,
     })
 }

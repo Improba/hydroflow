@@ -36,8 +36,8 @@ impl OpenFaces {
         self.faces.iter().map(|face| face.outward_flux).collect()
     }
 
-    /// Account for a step whose two stages weigh the same. Backflow counts on
-    /// their mean, so that its volume and its first time always agree.
+    /// Account for a step whose two stages weigh the same. Each counts by itself,
+    /// so that water which enters in one and leaves in the other shows as both.
     pub fn settle(
         &mut self,
         mut before: BoundaryBalance,
@@ -45,13 +45,11 @@ impl OpenFaces {
         time: Real,
         dt: Real,
     ) -> Result<(), String> {
-        for (face, first) in self.faces.iter_mut().zip(first) {
-            let mean = 0.5 * (first + face.outward_flux);
-            // A subnormal rest of two opposite stages has no volume.
-            face.outward_flux = if mean.is_subnormal() { 0.0 } else { mean };
-            if face.free && face.outward_flux < 0.0 {
-                before.first_backflow_s.get_or_insert(time);
-            }
+        let returns = |face: &OpenFace, flux: Real| face.free && flux < 0.0;
+        if (self.faces.iter().zip(first))
+            .any(|(face, &first)| returns(face, first) || returns(face, face.outward_flux))
+        {
+            before.first_backflow_s.get_or_insert(time);
         }
         if self.balance.first_approximate_outflow_s.is_some() {
             before.first_approximate_outflow_s.get_or_insert(time);
@@ -60,7 +58,11 @@ impl OpenFaces {
             before.first_loose_level_s.get_or_insert(time);
         }
         self.balance = before;
-        self.accumulate(dt)
+        self.accumulate(0.5 * dt)?;
+        for (face, &first) in self.faces.iter_mut().zip(first) {
+            face.outward_flux = first;
+        }
+        self.accumulate(0.5 * dt)
     }
 
     /// Reduce in ascending cell blocks and west, east, south, north order at corners.

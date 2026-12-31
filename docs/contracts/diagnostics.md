@@ -60,7 +60,8 @@ depth. Its effect on accuracy depends on the bed shape and the flow.
 dimensionless arrays of length `nx * ny`. `max_bed_step_ratio` and
 `max_froude` contain per-cell maxima over all observations. Rows run from
 north to south and columns from west to east, matching the study and field
-archives. A cell that stays dry has zero in both maps.
+archives. A cell that stays dry has zero in both maps. For the greatest depth,
+level and speed, arrival times and durations, ask for [hazard maps](hazard.md).
 
 `series.csv` includes the summary at initialization and each scheduled
 output time. At each time, rows use the manifest field names in ascending

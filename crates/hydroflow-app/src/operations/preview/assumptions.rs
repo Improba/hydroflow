@@ -108,6 +108,9 @@ pub(super) fn summarize(study: &Study) -> Result<Components> {
         summary.insert("conditions.initial.qx_m2_s", field(&initial.qx_m2_s)?);
         summary.insert("conditions.initial.qy_m2_s", field(&initial.qy_m2_s)?);
     }
+    if let Some(hazard) = &study.outputs.hazard {
+        summary.insert("outputs.hazard", json!(hazard));
+    }
     match &study.numerics {
         Numerics::Dummy {
             time_step_s,

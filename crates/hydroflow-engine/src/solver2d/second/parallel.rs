@@ -1,95 +1,111 @@
-//! Block operations with the same arithmetic on one worker or several.
+//! Work shared between the workers of one integration. Each result depends on
+//! its own inputs only, never on how the rows were divided.
 
-use crate::Real;
+use std::ops::Range;
+
 use rayon::prelude::*;
 
-/// Fixed block for sums, so that they never depend on the number of workers.
-const BLOCK: usize = 2048;
-
-/// Whether this integration owns a pool. One worker stays on the caller's thread.
+/// Number of workers. One worker stays on the caller's thread.
 #[derive(Clone, Copy)]
-pub(super) struct Team(pub bool);
+pub(super) struct Team(pub usize);
 
 impl Team {
-    /// Visit consecutive chunks, each owned by one worker.
-    pub fn chunks<T: Send>(
+    /// Divide all rows into consecutive bands of similar load, none much lighter
+    /// than the grain. Several per worker even out cores of different speeds.
+    pub fn bands(
         self,
-        data: &mut [T],
-        size: usize,
-        visit: impl Fn(usize, &mut [T]) + Send + Sync,
-    ) {
-        if self.0 {
-            data.par_chunks_mut(size)
-                .with_min_len(3)
-                .enumerate()
-                .for_each(|(i, chunk)| visit(i, chunk));
+        rows: usize,
+        grain: usize,
+        load: impl Fn(usize) -> usize,
+    ) -> Vec<Range<usize>> {
+        if self.0 == 1 {
+            return std::iter::once(0..rows).collect();
+        }
+        let loads: Vec<usize> = (0..rows).map(load).collect();
+        let total: usize = loads.iter().sum();
+        let count = (total / grain).clamp(1, SHARES * self.0);
+        let mut bands = Vec::with_capacity(count);
+        let (mut start, mut sum) = (0, 0);
+        for (j, load) in loads.into_iter().enumerate() {
+            // Close a band where its end comes nearest to an equal share.
+            let goal = (bands.len() + 1) * total;
+            if j > start && bands.len() + 1 < count && (2 * sum + load) * count > 2 * goal {
+                bands.push(start..j);
+                start = j;
+            }
+            sum += load;
+        }
+        bands.push(start..rows);
+        bands
+    }
+
+    /// Run each task once and return the results in order.
+    pub fn run<T: Send, R: Send>(
+        self,
+        tasks: Vec<T>,
+        visit: impl Fn(T) -> R + Send + Sync,
+    ) -> Vec<R> {
+        if self.0 == 1 || tasks.len() < 2 {
+            tasks.into_iter().map(visit).collect()
         } else {
-            for (i, chunk) in data.chunks_mut(size).enumerate() {
-                visit(i, chunk);
+            tasks.into_par_iter().with_max_len(1).map(visit).collect()
+        }
+    }
+}
+
+/// Bands per worker.
+const SHARES: usize = 3;
+
+/// The rows of each band, from an array with that many values per row. It may
+/// lack the last row.
+pub(super) fn split<'a, T>(
+    data: &'a mut [T],
+    width: usize,
+    bands: &[Range<usize>],
+) -> impl Iterator<Item = &'a mut [T]> {
+    let len = data.len();
+    slices(
+        data,
+        bands.iter().map(move |band| (band.end * width).min(len)),
+    )
+}
+
+/// Consecutive slices of an array with the given ends.
+pub(super) fn cut<'a, T>(data: &'a mut [T], ends: &[usize]) -> impl Iterator<Item = &'a mut [T]> {
+    slices(data, ends.iter().copied())
+}
+
+fn slices<T>(
+    mut data: &mut [T],
+    ends: impl Iterator<Item = usize>,
+) -> impl Iterator<Item = &mut [T]> {
+    let mut start = 0;
+    ends.map(move |end| {
+        let size = end - std::mem::replace(&mut start, end);
+        let (head, tail) = std::mem::take(&mut data).split_at_mut(size);
+        data = tail;
+        head
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Team;
+
+    #[test]
+    fn bands_cover_all_rows_once_with_similar_loads() {
+        for (workers, rows, grain) in [(1, 9, 1), (4, 1, 10), (4, 100, 10), (8, 5, 1), (3, 40, 1)] {
+            let load = |j: usize| (j * 7919) % 13;
+            let bands = Team(workers).bands(rows, grain, load);
+            assert_eq!((bands[0].start, bands.last().unwrap().end), (0, rows));
+            assert!(bands.windows(2).all(|b| b[0].end == b[1].start));
+            assert!(bands.iter().all(|b| !b.is_empty()));
+            let total: usize = (0..rows).map(load).sum();
+            for band in &bands {
+                let sum: usize = band.clone().map(load).sum();
+                assert!(sum <= total / bands.len() + 26);
             }
         }
-    }
-
-    /// Visit fixed blocks and give the start of each.
-    pub fn blocks<T: Send>(self, data: &mut [T], visit: impl Fn(usize, &mut [T]) + Send + Sync) {
-        self.chunks(data, BLOCK, |i, chunk| visit(i * BLOCK, chunk));
-    }
-
-    /// Results of each index, in order.
-    pub fn collect<R: Send>(
-        self,
-        count: usize,
-        visit: impl Fn(usize) -> R + Send + Sync,
-    ) -> Vec<R> {
-        if self.0 {
-            (0..count)
-                .into_par_iter()
-                .with_min_len(3)
-                .map(visit)
-                .collect()
-        } else {
-            (0..count).map(visit).collect()
-        }
-    }
-
-    /// Visit the same fixed block of several fields and sum the results in order.
-    pub fn sweep<const N: usize>(
-        self,
-        fields: [&mut [Real]; N],
-        visit: impl Fn(usize, [&mut [Real]; N]) -> Real + Send + Sync,
-    ) -> Real {
-        let count = fields[0].len().div_ceil(BLOCK);
-        let mut parts = fields.map(|field| field.chunks_mut(BLOCK));
-        let blocks: Vec<_> = (0..count)
-            .map(|i| {
-                let part = parts.each_mut().map(|p| p.next().expect("equal lengths"));
-                (i * BLOCK, part)
-            })
-            .collect();
-        let sums: Vec<Real> = if self.0 {
-            blocks
-                .into_par_iter()
-                .map(|(start, part)| visit(start, part))
-                .collect()
-        } else {
-            blocks
-                .into_iter()
-                .map(|(start, part)| visit(start, part))
-                .collect()
-        };
-        sums.into_iter().sum()
-    }
-
-    pub fn dot(self, a: &[Real], b: &[Real]) -> Real {
-        self.collect(a.len().div_ceil(BLOCK), |i| {
-            let span = i * BLOCK..((i + 1) * BLOCK).min(a.len());
-            a[span.clone()]
-                .iter()
-                .zip(&b[span])
-                .map(|(x, y)| x * y)
-                .sum::<Real>()
-        })
-        .into_iter()
-        .sum()
+        assert_eq!(Team(4).bands(20, 100, |_| 0).len(), 1);
     }
 }

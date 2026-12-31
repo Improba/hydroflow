@@ -1,14 +1,20 @@
 //! The pressure step (sheet §2). A bed pressure q, linear in height,
 //! enforces h div(u)/2 - u.grad(b) + w = 0 and pushes back with the
 //! transpose of that constraint.
+//!
+//! Fields by corner, and forces by cell, lie on the padded grid of `geometry`.
+
+use std::ops::Range;
 
 use super::{
     super::state::Grid,
+    assemble::{Push, Scale, Scratch, corner_depth, corners, touched},
     flow::Row,
-    geometry::{bed_slope, corners, kinematic, neighbours},
-    parallel::Team,
-    region::{BROKEN, NONE, Region},
-    solve::Stencil,
+    geometry::{kinematic, place, width},
+    mask::{Mask, runs},
+    parallel::{Team, split},
+    region::{Region, Water, smooth},
+    solve::Work,
 };
 use crate::Real;
 
@@ -17,238 +23,276 @@ use crate::Real;
 const NEW: Real = 0.55;
 /// One pressure per column makes waves too fast. This inertia keeps their
 /// frequency within 1.3% of Airy waves up to k h = 2, instead of 2.8%.
-const INERTIA: Real = 1.127;
+pub(super) const INERTIA: Real = 1.127;
+/// Fewest enriched cells worth a worker of their own.
+const GRAIN: usize = 500;
 
-/// Force of the four corner pressures on one cell. Corners are south-west,
-/// south-east, north-west, north-east.
-#[derive(Clone, Copy, Default)]
-struct Push {
-    x: [Real; 4],
-    y: [Real; 4],
-    lightness: Real,
-    /// The mean gradient cannot see a checkerboard. This penalty of order dx² can.
-    checker: Real,
+/// Everything that belongs to corners.
+#[derive(Default)]
+pub(super) struct Pressure {
+    /// First guess for the next solve and pressure of the last step.
+    pub guess: Vec<Real>,
+    last: Vec<Real>,
+    /// Corners of the last solve, the only ones with a first guess, and those
+    /// where the pressure of the last step acted.
+    guessed: Mask,
+    pressed: Mask,
+    /// Share of the pressure kept in thin water.
+    pub fade: Vec<Real>,
+    /// Mean depth of the cells around.
+    pub depth: Vec<Real>,
+    /// By cell of the grid, vertical momentum where no pressure acts.
+    pub free: Vec<Real>,
+    pub work: Work,
+    pub scratch: Vec<Scratch>,
 }
 
-/// Mean depth of the cells around a corner.
-fn corner_depth(grid: &Grid, rows: &[Row], k: usize) -> Real {
-    let (i, j) = (k % (grid.nx + 1), k / (grid.nx + 1));
-    let (mut sum, mut count) = (0.0, 0.0);
-    for jj in j.saturating_sub(1)..=j.min(grid.ny - 1) {
-        for ii in i.saturating_sub(1)..=i.min(grid.nx - 1) {
-            sum += rows[jj * grid.nx + ii][0];
-            count += 1.0;
+impl Pressure {
+    pub fn new(grid: &Grid) -> Self {
+        let rows = grid.ny + 3;
+        let field = || vec![0.0; width(grid) * rows];
+        let corners = || Mask::new(grid.nx + 1, grid.ny + 1);
+        Self {
+            guess: field(),
+            last: field(),
+            guessed: corners(),
+            pressed: corners(),
+            fade: field(),
+            depth: field(),
+            free: vec![0.0; grid.nx * grid.ny],
+            work: Work::default(),
+            scratch: vec![],
         }
     }
-    sum / count
-}
 
-fn push(grid: &Grid, rows: &[Row], c: usize) -> Push {
-    let n = neighbours(grid, c);
-    let slopes = bed_slope(grid, c, &n);
-    let depth = corners(grid.nx, c).map(|k| corner_depth(grid, rows, k));
-    let h = rows[c][0];
-    let mut out = Push {
-        lightness: 1.0 / h,
-        ..Push::default()
-    };
-    let mut scale = 0.0;
-    if grid.nx > 1 {
-        let bed = 0.25 * slopes[0];
-        let r = 0.25 / grid.dx;
-        out.x = [-r, r, -r, r];
-        for (x, depth) in out.x.iter_mut().zip(depth) {
-            *x = *x * depth + bed;
+    /// Continue from the saved pressure of each corner and where it acted.
+    pub fn load(&mut self, grid: &Grid, pressure: &[Real], corners: &[u8]) {
+        let n = grid.nx + 1;
+        for (at, &q) in pressure.iter().enumerate() {
+            let k = place(grid, at % n, at / n);
+            (self.guess[k], self.last[k]) = (q, q);
         }
-        scale += 0.5 * r * r;
+        self.pressed = Mask::from_fn(n, grid.ny + 1, |at| corners[at] != 0);
+        self.guessed = self.pressed.clone();
     }
-    if grid.ny > 1 {
-        let bed = 0.25 * slopes[1];
-        let r = 0.25 / grid.dy;
-        out.y = [-r, -r, r, r];
-        for (y, depth) in out.y.iter_mut().zip(depth) {
-            *y = *y * depth + bed;
+
+    /// Go back to the first guess of the accepted state.
+    pub fn forget(&mut self, grid: &Grid) {
+        for (mask, source) in [(&self.guessed, None), (&self.pressed, Some(&self.last))] {
+            for j in 0..=grid.ny {
+                for i in mask.runs(j).flatten() {
+                    let k = place(grid, i, j);
+                    self.guess[k] = source.map_or(0.0, |last| last[k]);
+                }
+            }
         }
-        scale += 0.5 * r * r;
+        self.guessed.clone_from(&self.pressed);
     }
-    if grid.nx > 1 && grid.ny > 1 {
-        out.checker = 0.25 * scale * h;
+
+    pub fn save(&self, grid: &Grid) -> (Vec<Real>, Vec<u8>) {
+        let corners = (0..=grid.ny).flat_map(|j| (0..=grid.nx).map(move |i| place(grid, i, j)));
+        let pressure = corners.map(|k| self.guess[k]).collect();
+        (pressure, self.pressed.flags().map(u8::from).collect())
     }
-    out
+
+    /// Share of the step left to the new pressure. It is one for a corner that has
+    /// just become active or is fading.
+    #[inline(always)]
+    pub fn share(&self, i: usize, j: usize, k: usize) -> Real {
+        if self.fade[k] == 1.0 && self.pressed.has(i, j) {
+            NEW
+        } else {
+            1.0
+        }
+    }
 }
 
 impl Region {
-    /// Push with the rest of the last pressure, on the geometry it acted on.
-    /// Returns the share of the step left to the new one, by active corner.
-    /// It is one for a corner that has just become active or is fading.
-    pub fn push_last(&self, grid: &Grid, old: &[Row], rows: &mut [Row], dt: Real) -> Vec<Real> {
-        let part: Vec<Real> = self
-            .corner
-            .iter()
-            .zip(&self.fade)
-            .map(|(&k, &fade)| {
-                if self.last[k as usize].is_some() && fade == 1.0 {
-                    NEW
-                } else {
-                    1.0
+    /// Find how much of the pressure each corner keeps with this water.
+    pub fn weaken(&mut self, grid: &Grid, water: &Water, team: Team) {
+        let (nx, ny, wide) = (grid.nx, grid.ny, width(grid));
+        let (corners, depths) = (&self.corners, self.fade_depth);
+        let bands = team.bands(ny + 1, 4 * GRAIN, |j| corners.load(j));
+        let fade = split(&mut self.pressure.fade[wide..], wide, &bands);
+        let tasks = bands.iter().cloned().zip(fade).collect();
+        team.run(tasks, |(band, fade)| {
+            for (j, fade) in band.zip(fade.chunks_mut(wide)) {
+                let row = |j: usize| &water.rows[j * nx..(j + 1) * nx];
+                let (south, north) = (row(j.max(1) - 1), row(j.min(ny - 1)));
+                for i in corners.runs(j).flatten() {
+                    let (west, east) = (i.max(1) - 1, i.min(nx - 1));
+                    let low = (south[west][0].min(south[east][0]))
+                        .min(north[west][0].min(north[east][0]));
+                    fade[i + 1] = smooth(low, depths).max(1e-6);
                 }
-            })
-            .collect();
-        for &c in &self.list {
-            let c = c as usize;
-            if old[c][0] <= grid.dry_depth || rows[c][0] <= grid.dry_depth {
-                continue;
             }
-            let force = push(grid, old, c);
-            for (i, k) in corners(grid.nx, c).into_iter().enumerate() {
-                let n = self.node[k];
-                if n == NONE || part[n as usize] == 1.0 {
-                    continue;
-                }
-                let v = (1.0 - NEW) * dt * self.last[k].unwrap_or(0.0);
-                rows[c][1] -= force.x[i] * v;
-                rows[c][2] -= force.y[i] * v;
-                rows[c][3] += 0.25 * v / INERTIA;
-            }
-        }
-        part
+        });
     }
 
-    /// Enforce the constraint. The optional shares scale the first guess,
-    /// and the stored pressure is that of the end of the step.
+    /// Push a row of cells with the rest of the last pressure, on the geometry it
+    /// acted on.
+    pub fn push_last(&self, grid: &Grid, old: &[Row], j: usize, rows: &mut [Row], dt: Real) {
+        let (scale, wide, p) = (Scale::new(grid), width(grid), &self.pressure);
+        for i in self.cells.runs(j).flatten() {
+            let c = j * grid.nx + i;
+            if old[c][0] <= grid.dry_depth || rows[i][0] <= grid.dry_depth {
+                continue;
+            }
+            let around = [(i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)];
+            let depth = around.map(|(i, j)| corner_depth(grid, old, i, j));
+            let force = scale.push(self.slopes[c], depth);
+            for (at, (x, y)) in around.into_iter().enumerate() {
+                let k = place(grid, i, j) + at % 2 + at / 2 * wide;
+                if self.corners.has(x, y) && p.share(x, y, k) != 1.0 {
+                    Impulse::new((1.0 - NEW) * dt * p.last[k]).act(&mut rows[i], &force, at);
+                }
+            }
+        }
+    }
+
+    /// Enforce the constraint. At the end of a step the last pressure has already
+    /// pushed for its share, and the new one is stored.
     pub fn project(
         &mut self,
         grid: &Grid,
         rows: &mut [Row],
         dt: Real,
-        part: Option<&[Real]>,
+        end: bool,
         team: Team,
     ) -> Result<(), String> {
-        for &c in &self.broken {
-            rows[c as usize][3] = 0.0;
+        let count = self.pressure.work.number(&self.corners, team);
+        // The cells around count too: they need a vertical velocity.
+        let bands = team.bands(grid.ny + 1, GRAIN, |j| {
+            if j < grid.ny { self.near.load(j) } else { 0 }
+        });
+        self.assemble(grid, rows, dt, end, &bands, team);
+        if count > 0 {
+            self.pressure.work.solve(team)?;
         }
-        for c in self.near.iter().map(|&c| c as usize) {
-            if self.flags[c] & BROKEN == 0 && self.slot[c] == NONE {
-                // No equation here for the vertical velocity.
-                rows[c][3] = rows[c][0] * kinematic(grid, rows, c);
-            }
-        }
-        let share = |n: usize| part.map_or(1.0, |part| part[n]);
-        let mut q: Vec<Real> = self
-            .corner
-            .iter()
-            .enumerate()
-            .map(|(n, &k)| self.guess[k as usize] * share(n))
-            .collect();
-        if !q.is_empty() {
-            let pushes = self.assemble(grid, rows, dt, team);
-            self.work.solve(&mut q, team)?;
-            for (&c, force) in self.list.iter().zip(&pushes) {
-                let c = c as usize;
-                for (i, k) in corners(grid.nx, c).into_iter().enumerate() {
-                    if self.node[k] == NONE {
-                        continue;
-                    }
-                    let v = dt * q[self.node[k] as usize];
-                    rows[c][1] -= force.x[i] * v;
-                    rows[c][2] -= force.y[i] * v;
-                    rows[c][3] += 0.25 * v / INERTIA;
-                }
-            }
-        }
-        for &k in &self.guessed {
-            self.guess[k as usize] = 0.0;
-        }
-        self.guessed.clone_from(&self.corner);
-        for (n, &k) in self.corner.iter().enumerate() {
-            self.guess[k as usize] = q[n] / share(n);
-        }
-        if part.is_some() {
-            for &k in &self.pressed {
-                self.last[k as usize] = None;
-            }
-            self.pressed.clone_from(&self.corner);
-            for &k in &self.pressed {
-                self.last[k as usize] = Some(self.guess[k as usize]);
-            }
+        self.push(grid, rows, dt, end, &bands, team);
+        self.pressure.guessed.clone_from(&self.corners);
+        if end {
+            self.pressure.pressed.clone_from(&self.corners);
         }
         Ok(())
     }
 
-    fn assemble(&mut self, grid: &Grid, rows: &[Row], dt: Real, team: Team) -> Vec<Push> {
-        let width = grid.nx + 1;
-        let mut pushes = vec![Push::default(); self.list.len()];
-        let list = &self.list;
-        team.blocks(&mut pushes, |start, out| {
-            for (out, &c) in out.iter_mut().zip(&list[start..]) {
-                *out = push(grid, rows, c as usize);
+    /// Cells that follow the pressure but have no equation for their vertical
+    /// velocity take that of the bed and surface.
+    pub fn release(&self, grid: &Grid, rows: &[Row], j: usize, free: &mut [Real]) {
+        for i in self.free(j).flatten() {
+            free[i] = rows[j * grid.nx + i][0] * kinematic(grid, &self.slopes, rows, i, j);
+        }
+    }
+
+    fn free(&self, j: usize) -> impl Iterator<Item = Range<usize>> {
+        let (near, cells, broken) = (self.near.row(j), self.cells.row(j), self.broken.row(j));
+        runs(near.len(), move |w| near[w] & !cells[w] & !broken[w])
+    }
+
+    /// Push the water with the pressure and keep it for the next steps.
+    fn push(
+        &mut self,
+        grid: &Grid,
+        rows: &mut [Row],
+        dt: Real,
+        end: bool,
+        bands: &[Range<usize>],
+        team: Team,
+    ) {
+        let (nx, wide, scale) = (grid.nx, width(grid), Scale::new(grid));
+        let mut guess = std::mem::take(&mut self.pressure.guess);
+        let mut last = std::mem::take(&mut self.pressure.last);
+        let mut scratch = std::mem::take(&mut self.pressure.scratch);
+        let (this, p) = (&*self, &self.pressure);
+        let tasks = bands
+            .iter()
+            .cloned()
+            .zip(&mut scratch)
+            .zip(split(rows, nx, bands))
+            .zip(split(&mut guess[wide..], wide, bands))
+            .zip(split(&mut last[wide..], wide, bands))
+            .collect();
+        // Impulses at the corners of a row.
+        let impulses = |j: usize, out: &mut [Impulse]| {
+            for run in touched(&this.cells, j) {
+                out[run.start + 1..run.end + 1].fill(Impulse::default());
             }
-        });
-        let count = self.corner.len();
-        let (slot, node, corner, fade) = (&self.slot, &self.node, &self.corner, &self.fade);
-        let work = &mut self.work;
-        work.rows.resize(count, Stencil::default());
-        work.right.resize(count, 0.0);
-        work.inverse.resize(count, 0.0);
-        // The cells around a corner, with its place in each of them.
-        let around = |k: usize| {
-            let (i, j) = (k % width, k / width);
-            (0..4).filter_map(move |p| {
-                let (x, y) = (i + 1 - p % 2, j + 1 - p / 2);
-                (x >= 1 && y >= 1 && x < width && y <= grid.ny)
-                    .then(|| ((y - 1) * grid.nx + x - 1, p))
-            })
+            let q = &p.work.pressure[p.work.corners[j]..];
+            for (i, q) in this.corners.runs(j).flatten().zip(q) {
+                out[i + 1] = Impulse::new(dt * q);
+            }
         };
-        team.blocks(&mut work.rows, |start, out| {
-            for (out, &k) in out.iter_mut().zip(&corner[start..]) {
-                *out = Stencil::default();
-                for (c, p) in around(k as usize) {
-                    let force = &pushes[slot[c] as usize];
-                    let light = force.lightness;
-                    for (o, other) in corners(grid.nx, c).into_iter().enumerate() {
-                        if node[other] == NONE {
-                            continue;
+        team.run(tasks, |((((band, scratch), rows), guess), last)| {
+            let kept = guess.chunks_mut(wide).zip(last.chunks_mut(wide));
+            for (j, (guess, last)) in band.clone().zip(kept) {
+                for run in p.guessed.runs(j) {
+                    guess[run.start + 1..run.end + 1].fill(0.0);
+                }
+                let q = &p.work.pressure[p.work.corners[j]..];
+                for (i, q) in this.corners.runs(j).flatten().zip(q) {
+                    let share = if end {
+                        p.share(i, j, place(grid, i, j))
+                    } else {
+                        1.0
+                    };
+                    guess[i + 1] = q / share;
+                    if end {
+                        last[i + 1] = guess[i + 1];
+                    }
+                }
+            }
+            impulses(band.start, &mut scratch.impulses[1]);
+            for (j, rows) in band.zip(rows.chunks_mut(nx)) {
+                scratch.impulses.swap(0, 1);
+                impulses(j + 1, &mut scratch.impulses[1]);
+                for i in this.broken.runs(j).flatten() {
+                    rows[i][3] = 0.0;
+                }
+                for i in this.free(j).flatten() {
+                    rows[i][3] = p.free[j * nx + i];
+                }
+                let [south, north] = &scratch.impulses;
+                for run in this.cells.runs(j) {
+                    for i in run {
+                        let depth = corners(&p.depth, place(grid, i, j), wide);
+                        let force = scale.push(this.slopes[j * nx + i], depth);
+                        let around = [&south[i + 1], &south[i + 2], &north[i + 1], &north[i + 2]];
+                        for (at, impulse) in around.into_iter().enumerate() {
+                            impulse.act(&mut rows[i], &force, at);
                         }
-                        // Offset of the other corner from this one, by axis.
-                        let place = 4 + (o % 2) + 3 * (o / 2) - (p % 2) - 3 * (p / 2);
-                        let sign = if (o % 3 == 0) == (p % 3 == 0) {
-                            1.0
-                        } else {
-                            -1.0
-                        };
-                        out.at[place] = node[other];
-                        out.weight[place] += light
-                            * (force.x[p] * force.x[o]
-                                + force.y[p] * force.y[o]
-                                + 0.0625 / INERTIA)
-                            + sign * force.checker;
                     }
                 }
             }
         });
-        let stencils = &mut work.rows;
-        // Fading adds a positive diagonal: the pressure shrinks and energy only falls.
-        team.blocks(stencils, |start, out| {
-            for (out, fade) in out.iter_mut().zip(&fade[start..]) {
-                out.weight[4] /= fade;
-            }
-        });
-        let stencils = &work.rows;
-        team.blocks(&mut work.inverse, |start, out| {
-            for (out, row) in out.iter_mut().zip(&stencils[start..]) {
-                *out = 1.0 / row.weight[4];
-            }
-        });
-        team.blocks(&mut work.right, |start, out| {
-            for (out, &k) in out.iter_mut().zip(&corner[start..]) {
-                *out = around(k as usize)
-                    .map(|(c, p)| {
-                        let (force, m) = (&pushes[slot[c] as usize], &rows[c]);
-                        (force.x[p] * m[1] + force.y[p] * m[2] - 0.25 * m[3]) * force.lightness / dt
-                    })
-                    .sum();
-            }
-        });
-        pushes
+        let p = &mut self.pressure;
+        (p.guess, p.last, p.scratch) = (guess, last, scratch);
+    }
+}
+
+/// Pressure of a corner over a time, with the vertical momentum it gives.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Impulse {
+    value: Real,
+    lift: Real,
+    on: bool,
+}
+
+impl Impulse {
+    fn new(value: Real) -> Self {
+        Self {
+            value,
+            lift: 0.25 * value / INERTIA,
+            on: true,
+        }
+    }
+
+    #[inline(always)]
+    fn act(&self, row: &mut Row, force: &Push, corner: usize) {
+        if self.on {
+            row[1] -= force.x[corner] * self.value;
+            row[2] -= force.y[corner] * self.value;
+            row[3] += self.lift;
+        }
     }
 }

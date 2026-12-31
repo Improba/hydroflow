@@ -699,6 +699,25 @@
         "missing_data"
       ]
     },
+    "Hazard": {
+      "description": "Per-cell hazard values taken over every accepted solver step.",
+      "type": "object",
+      "properties": {
+        "depth_thresholds_m": {
+          "description": "Strictly increasing depths in metres, none below numerics.dry_depth. Each gives an arrival time and a time spent above it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Positive"
+          },
+          "maxItems": 8,
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "depth_thresholds_m"
+      ]
+    },
     "HorizontalReference": {
       "type": "string",
       "enum": [
@@ -924,6 +943,10 @@
           "items": {
             "$ref": "#/$defs/OutputField"
           }
+        },
+        "hazard": {
+          "description": "Maxima, arrival times and durations for flood hazard maps. Omit to skip them.",
+          "$ref": "#/$defs/Hazard"
         }
       },
       "additionalProperties": false,

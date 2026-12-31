@@ -1,0 +1,166 @@
+//! Balances under small disturbances. Most cases come from an independent review.
+
+use hydroflow_model::hydraulic::{Boundaries, Boundary, HydraulicStudy, Signal, Stop};
+
+use super::tests::{G, rough, run, study, volume};
+use crate::Real;
+
+fn sides(west: Boundary, east: Boundary) -> Option<Boundaries> {
+    let (south, north) = (Boundary::Wall, Boundary::Wall);
+    Some(Boundaries {
+        west,
+        east,
+        south,
+        north,
+    })
+}
+
+fn far(a: &[Real], b: &[Real]) -> Real {
+    let gap = a.iter().zip(b).map(|(a, b)| (a - b).abs());
+    gap.fold(0.0, Real::max)
+}
+
+#[test]
+fn a_seam_keeps_all_water() {
+    for (shift, bed) in [
+        (0.2, [0.1, 0.2]),
+        (0.2, [100.1, 100.2]),
+        (-0.3, [0.7, 0.45]),
+    ] {
+        for h in [[0.005, 0.1], [0.1, 0.005], [0.02, 0.3]] {
+            let mut s = study(2, 1, 1.0, None, Stop::Time(1.0));
+            (s.bed, s.h) = (bed.to_vec(), h.to_vec());
+            let seam = |bed_offset_m| Boundary::Periodic { bed_offset_m };
+            s.boundaries = sides(seam(-shift), seam(shift));
+            let states = run(&s, None, 1);
+            let change = volume(states.last().unwrap()) - (h[0] + h[1]);
+            assert!(change.abs() < 1e-15, "{change} for {bed:?} {h:?}");
+        }
+    }
+}
+
+/// Uniform flow down a slope, disturbed by the given share of its depth.
+fn sheet(h: Real, slope: Real, d: Real, share: Real) -> (HydraulicStudy, Real) {
+    let (n, nx) = (0.03, 24);
+    let q = h.powf(5.0 / 3.0) * slope.sqrt() / n;
+    let mut s = study(nx, 1, d, None, Stop::Steps(400));
+    s.manning = rough(n);
+    for i in 0..nx {
+        s.bed[i] = -slope * d * i as Real;
+        s.h[i] = h * (1.0 + share * [1.0, -1.0, 0.3][i % 3]);
+        s.qx[i] = q;
+    }
+    let inflow = Boundary::Discharge {
+        inflow_m2_s: Signal::Constant(q),
+        tangent_m_s: Signal::Constant(0.0),
+    };
+    s.boundaries = sides(inflow, Boundary::Outflow);
+    (s, h)
+}
+
+#[test]
+fn a_disturbed_sheet_returns_to_uniform_flow() {
+    for (depth, slope, d) in [(0.005, 0.001, 40.0), (0.02, 0.005, 40.0), (0.05, 0.02, 5.0)] {
+        for share in [0.0, 1e-9, 1e-3, 0.1] {
+            let (s, h) = sheet(depth, slope, d, share);
+            let states = run(&s, None, 1);
+            let error = far(&states.last().unwrap().h, &vec![h; s.nx]) / h;
+            let limit = 1e-12 + 0.02 * share;
+            assert!(error < limit, "{error} for {depth} {slope} {share}");
+        }
+    }
+}
+
+/// The largest change of the water after a short run, for a disturbance of its input.
+fn jump(change: impl Fn(&mut HydraulicStudy)) -> Real {
+    let mut s = study(3, 1, 1.0, None, Stop::Time(0.02));
+    s.h = vec![1.25, 1.25, 1.125];
+    s.qx = vec![0.0, 1.25, 2.25];
+    s.bed = vec![0.0, 0.125, 0.25];
+    let before = run(&s, None, 1);
+    change(&mut s);
+    let after = run(&s, None, 1);
+    let (a, b) = (before.last().unwrap(), after.last().unwrap());
+    far(&a.h, &b.h).max(far(&a.qx, &b.qx))
+}
+
+#[test]
+fn results_depend_continuously_on_bed_and_depth() {
+    assert!(jump(|s| s.bed.iter_mut().for_each(|z| *z += 0.8)) < 1e-13);
+    for i in 0..3 {
+        assert!(jump(|s| s.h[i] += 1e-12) < 1e-10);
+        assert!(jump(|s| s.bed[i] += 1e-12) < 1e-10);
+    }
+    // A film above the water, a step as high as the water and a drying bank.
+    for (bed, h) in [
+        ([0.0, 0.1, 0.1], [0.1, 0.005, 0.005]),
+        ([0.0, 0.1, 0.0], [0.1, 1e-6, 0.1]),
+        ([0.1, 0.0, 0.0], [0.1, 1e-6, 1e-6]),
+        ([0.0, 0.05, 0.2], [0.02, 0.01, 0.01]),
+    ] {
+        let state = |dz: Real, dh: Real| {
+            let mut s = study(3, 1, 1.0, None, Stop::Time(0.1));
+            (s.bed, s.h) = (bed.to_vec(), h.to_vec());
+            s.bed[1] += dz;
+            s.h[1] += dh;
+            s.boundaries = sides(Boundary::Outflow, Boundary::Wall);
+            run(&s, None, 1).pop().unwrap()
+        };
+        for (dz, dh) in [(1e-12, 0.0), (-1e-12, 0.0), (0.0, 1e-12)] {
+            let (a, b) = (state(0.0, 0.0), state(dz, dh));
+            let gap = far(&a.h, &b.h).max(far(&a.qx, &b.qx));
+            // Water at the dry threshold loses its small momentum at once.
+            let limit = if h.contains(&1e-6) { 1e-6 } else { 1e-8 };
+            assert!(gap < limit, "{gap} for {bed:?} {h:?} {dz} {dh}");
+        }
+    }
+}
+
+#[test]
+fn a_refused_step_leaves_no_trace() {
+    let mut s = study(2, 2, 40.0, Some(0.0), Stop::Steps(1));
+    s.bed = vec![0.0, -4.0, 0.0, -4.0];
+    s.h = vec![0.11, 0.1, 0.1, 0.1];
+    s.boundaries = sides(Boundary::Wall, Boundary::Outflow);
+    let halved = run(&s, None, 1).pop().unwrap();
+    s.stop = Stop::Time(halved.time);
+    let direct = run(&s, None, 1).pop().unwrap();
+    assert_eq!(direct.step, 1);
+    assert_eq!(halved, direct);
+}
+
+#[test]
+fn water_that_enters_and_leaves_in_one_step_counts_twice() {
+    let mut s = study(2, 1, 1.0, None, Stop::Time(0.05));
+    (s.h, s.qx) = (vec![1.5, 1.0], vec![0.0, -0.02]);
+    s.boundaries = sides(Boundary::Wall, Boundary::Outflow);
+    let end = run(&s, None, 1).pop().unwrap();
+    let balance = end.balance;
+    assert!((balance.backflow_m3 - 0.0005).abs() < 1e-15, "{balance:?}");
+    assert_eq!(balance.first_backflow_s, Some(0.0));
+    let kept = volume(&end) - 2.5 + balance.outflow_m3 - balance.inflow_m3;
+    assert!(kept.abs() < 1e-15);
+}
+
+/// Friction alone has the exact solution q = 1 / (1 + g n^2 t) at unit depth.
+#[test]
+fn friction_converges_at_second_order() {
+    let error = |steps: u32| {
+        let mut s = study(1, 1, 1.0, None, Stop::Time(1.0));
+        (s.h, s.qx) = (vec![1.0], vec![1.0]);
+        s.manning = rough(0.1);
+        s.boundaries = sides(
+            Boundary::Periodic { bed_offset_m: 0.0 },
+            Boundary::Periodic { bed_offset_m: 0.0 },
+        );
+        s.cfl = 0.9 * 4.0 / Real::from(steps);
+        let end = run(&s, None, 1).pop().unwrap();
+        (
+            1.0 / end.step as Real,
+            (end.qx[0] - 1.0 / (1.0 + G * 0.01)).abs(),
+        )
+    };
+    let ((a, coarse), (b, fine)) = (error(20), error(80));
+    let order = (coarse / fine).ln() / (a / b).ln();
+    assert!(order > 1.8, "order {order}, errors {coarse} {fine}");
+}

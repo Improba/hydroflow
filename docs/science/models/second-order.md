@@ -14,30 +14,41 @@ experimental and run on the CPU only. Results are in the
 ## 1. Shallow water at second order
 
 **Space.** Each cell carries linear profiles of level, bed and velocity, limited by the
-monotonised central rule. The depth is the level minus the bed. The profile is flat
-where a face depth would leave the range set by a neighbour by more than 5% of the depth,
-or would be negative. The bed of a face therefore stays between the beds of the two
-cells. Without this rule a vertical step raises a sill that the terrain does not have.
-At a face, the higher of the two beds
-cuts the water below it, as in hydrostatic reconstruction. The bed inside the cell
-adds `g h (change of level - change of depth)`.
+monotonised central rule. The depth is the level minus the bed. The profile becomes flat
+where a face depth would leave the range set by a neighbour. The range is widened to 5% of
+the depth, and the profile is flat once the change reaches 7/6 of it. The bed of a face
+therefore stays close to the beds of the two cells. Without this rule a vertical step
+raises a sill that the terrain does not have. At a face, the higher of the two beds cuts
+the water below it, as in hydrostatic reconstruction. The bed inside the cell adds
+`g h (change of level - change of depth)`.
 
-**Thin water.** Below `0.01 min(cell, 1)` m, in a cell or beside it, the profile is
-flat. The water then follows the bed towards the face, as in the reference scheme.
-The two sides of a face share the level difference. An open side adds only the part that
-the face behind the cell has not applied. Water on ground above the level of its neighbour
-pushes on it in proportion to its own depth, so a film on a bank leaves a lake at rest. A uniform sheet on a plane slope
-keeps the exact Manning velocity. The same rule applies beside open sides.
+**Thin water.** The profile fades between twice `0.01 min(cell, 1)` m and once that depth,
+in a cell or beside it. Where it is flat the water follows the bed towards the face, as in
+the reference scheme. A partly flat profile does so for the part it leaves out. The two
+sides of a face share the level difference in proportion to these parts. An open side adds
+only what the face behind the cell has not applied. A film on ground above its neighbour
+pushes on it less than a full depth would, so a film on a bank leaves a lake at rest. The
+reduction starts at half the depth of the neighbour. All these rules are continuous in depth
+and bed, apart from the dry threshold.
+
+**Uniform flow.** A uniform sheet on a plane slope keeps the Manning velocity to rounding,
+and returns to it after a disturbance of 10%. Tests cover depths of 5 to 50 mm.
 
 **Fluxes.** HLLC, with the speed `u + 2c` for a front on dry ground. Mirror walls and
 open sides use the same conditions as the reference scheme.
 
-**Time.** Heun's method, with friction applied implicitly after each stage and the
-full Courant number of the study. Signals that jump at the end of a step keep their
-earlier value for that step. Boundary volumes use the mean of both stages. No theorem
-guarantees positive depths at this step size. If a cell would go below zero, the step
-starts again with half the duration, up to 12 times, then the run fails. Water is
-never clipped.
+**Time.** Heun's method with the full Courant number of the study. Friction is implicit in
+the first stage. In the second it weighs both ends of the step, which gives order two. The
+weight of the start is at most one half and fades when friction acts faster than the step.
+It never turns the flow around. Signals that jump at the end of a step keep their earlier
+value for that step. No theorem guarantees positive depths at this step size. If a cell
+would go below zero, the step starts again from the same state with half the duration, up
+to 12 times, then the run fails. Negative depths are not clipped, except rounding below
+`8 eps` of the depth before the step.
+
+**Balances.** The two ends of a periodic side use the same flux to the last bit. Boundary
+volumes count each stage by itself, so water that enters in one stage and leaves in the
+other appears as both.
 
 ## 2. Bed pressure
 
@@ -47,8 +58,12 @@ on the water is the transpose of this constraint. Pressures sit on cell corners.
 which keeps the frequency within 1.3% of Airy waves up to `kh = 2`.
 
 A step shares the pressure between its start and end, with weight 0.55 on the end. One
-half would be second order but rings when the region moves. The linear system is
-symmetric and positive. A conjugate gradient solves it to a relative residual of 1e-6.
+half would be second order but rings when the region moves. With 0.55 the pressure is
+strictly first order in time. The linear system is symmetric and has no negative
+eigenvalue. On a grid one cell wide it is singular: the forces are unique, the corner
+pressures are not. A conjugate gradient stops at a relative residual of 1e-6, or at an
+absolute one worth about 1e-9 m²/s² of pressure. A pressure step can raise the kinetic
+energy slightly, by 1.6% in the worst case found by a review.
 Sums use fixed blocks, so the result does not depend on the number of workers.
 
 Without enrichment around it, a cell is plain shallow water in the same balances. No
@@ -78,8 +93,9 @@ They are not requalified for this scheme.
 
 | Cases | Result |
 |---|---|
-| Rest, conservation, symmetry, dam breaks, bumps, jump, basins, uniform slope, thin sheet, vortex, random beds, workers | 25 pass, most with errors several times under the threshold |
-| `l01`, order of dam breaks | Fails. Errors are smaller on every grid, but stop falling at 3200 cells. The dry threshold of 1e-6 m is then 1/5000 of the depth. At 1e-9 m the error keeps falling |
+| Rest, conservation, symmetry, dam breaks, bumps, jump, basins, uniform slope, thin sheet, vortex, random beds, workers | 24 pass, most with errors several times under the threshold |
+| `l01`, order of dam breaks | Fails. Errors are smaller on every grid, but fall more slowly on the finest. On a dry bed the order drops to 0.24 at 3200 cells. The dry threshold of 1e-6 m is then 1/5000 of the depth, and at 1e-9 m the error keeps falling. On a wet bed it drops to 0.62, under the minimum of 0.7, and the cause is not established |
+| `l04`, uniform slope at eight ratios | The final velocity passes, with an error of 3e-13. The second metric replays the implicit friction of the first-order scheme step by step, which does not apply |
 | `l09`, isolated building | Invariants pass. The first step is compared with a single Euler update, which does not apply to two stages |
 | `r01`, `r02` | Archived first-order results, so a difference is expected |
 
@@ -88,9 +104,10 @@ The excess below is computed with cells of 0.5 m. The levee is 2 m high, on cell
 
 | Head above the ideal value | First order | Second order |
 |---|---:|---:|
-| Vertical faces, 0.3, 1 and 3 m²/s | 28, 16, 9% | 9, 7, 4% |
+| Vertical faces, 0.3, 1 and 3 m²/s | 28, 16, 9% | 10, 7, 4% |
 | Faces sloping 1 in 10, 1 m²/s | 2% | 0% |
 | Levee one cell wide, 0.3 m²/s | 24% | 4% |
+| 24 levees 5 to 20 m wide, 0.1 to 2 m²/s, cells of 2.5 and 5 m: mean, worst | 29, 45% | 10, 16% |
 
 The [solver tests](../../../crates/hydroflow-engine/src/solver2d/second/tests.rs) cover
 an island at rest, retried steps, conservation, order, dispersion on both axes, the

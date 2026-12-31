@@ -5,6 +5,7 @@ use std::{
     sync::Arc,
 };
 
+mod hazard;
 mod verified;
 
 use hydroflow_model::{

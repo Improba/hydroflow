@@ -148,6 +148,9 @@ count. Continue on the same installation. Both the launcher and the
 worker check the archive and checkpoint before resuming. Digests detect
 damage under a trusted manifest. They do not authenticate the publisher.
 
+A study with [hazard maps](hazard.md) also continues from `hazard/cells.bin`, which
+must match the restored step, time and depths.
+
 The successor copies verified field and series bytes up to the saved
 cursor. Its event stream describes its own execution. The restored
 state is counted once. Compare field hashes, series, maps and diagnostic

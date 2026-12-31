@@ -779,6 +779,25 @@
         ],
         "type": "object"
       },
+      "InputHazard": {
+        "additionalProperties": false,
+        "description": "Per-cell hazard values taken over every accepted solver step.",
+        "properties": {
+          "depth_thresholds_m": {
+            "description": "Strictly increasing depths in metres, none below numerics.dry_depth. Each gives an arrival time and a time spent above it.",
+            "items": {
+              "$ref": "#/components/schemas/InputPositive"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "depth_thresholds_m"
+        ],
+        "type": "object"
+      },
       "InputHorizontalReference": {
         "enum": [
           "epsg_geo_key",
@@ -1019,6 +1038,10 @@
               "$ref": "#/components/schemas/InputOutputField"
             },
             "type": "array"
+          },
+          "hazard": {
+            "$ref": "#/components/schemas/InputHazard",
+            "description": "Maxima, arrival times and durations for flood hazard maps. Omit to skip them."
           }
         },
         "required": [
@@ -2772,6 +2795,25 @@
         ],
         "type": "object"
       },
+      "OutputHazard": {
+        "additionalProperties": false,
+        "description": "Per-cell hazard values taken over every accepted solver step.",
+        "properties": {
+          "depth_thresholds_m": {
+            "description": "Strictly increasing depths in metres, none below numerics.dry_depth. Each gives an arrival time and a time spent above it.",
+            "items": {
+              "$ref": "#/components/schemas/OutputPositive"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "depth_thresholds_m"
+        ],
+        "type": "object"
+      },
       "OutputHorizontalReference": {
         "enum": [
           "epsg_geo_key",
@@ -3209,6 +3251,10 @@
               "$ref": "#/components/schemas/OutputOutputField"
             },
             "type": "array"
+          },
+          "hazard": {
+            "$ref": "#/components/schemas/OutputHazard",
+            "description": "Maxima, arrival times and durations for flood hazard maps. Omit to skip them."
           }
         },
         "required": [
