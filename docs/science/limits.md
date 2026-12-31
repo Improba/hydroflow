@@ -41,7 +41,7 @@ These limitations follow from the assumptions in sections 3 and 4 of the [2D mod
 
 | ID | Assumption or limitation | Consequence for the user | Status |
 |---|---|---|---|
-| P-1 | Hydrostatic pressure | Nonhydrostatic pressure over the crest of a weir, levee or spillway can bias the stage-discharge relationship. The model cannot represent an undular hydraulic jump. | Expected |
+| P-1 | Hydrostatic pressure, except in water covered by the optional [enrichment](models/second-order.md) | Nonhydrostatic pressure over the crest of a weir, levee or spillway can bias the stage-discharge relationship. The model cannot represent an undular hydraulic jump. | Expected |
 | P-2 | Depth-uniform velocity and no horizontal turbulence | Recirculation behind obstacles and currents in bends are qualitative. | Expected |
 | P-3 | Moderate slopes | Neglected terms scale with the square of the slope. As a geometric guide, vertical depth and thickness normal to the bed differ by 0.5% at a 10% slope and 4.2% at a 30% slope. Hydraulic error has yet to be measured. | Expected (assumption) |
 | P-4 | Fixed bed and time-independent Manning roughness | Roughness may vary by zone. A cited source does not establish local suitability. The model omits breach widening, bed erosion and the flattening of vegetation. | Expected |
@@ -76,6 +76,7 @@ These limitations follow from the assumptions in sections 3 and 4 of the [2D mod
 |---|---|---|
 | Positivity, stability and symmetry of the 2D engine | [Wet-bed](../../validation/reports/gates/d1/wet-bed/README.md) and [shoreline](../../validation/reports/gates/d1/shoreline/README.md) checks cover specific beds, releases and basins. Stability and symmetry for arbitrary states remain unproven. | D1 reference checks |
 | Difference between single and double precision | Preprint `rehman2026lisflood83` (section 4.3, table 7) compares LISFLOOD-FP 8.3 FV1 on single-precision CUDA and CPU for the Alzette. Across 24 hourly outputs and cells exceeding 1 cm of water in at least one run, it reports 99.3% identical depths and a maximum difference of 5 mm. This protocol does not qualify HydroFlow. | Bounded trial before D5 (O9) |
+| Second order and local enrichment | Optional and [experimental](models/second-order.md). Not requalified against the registered thresholds, and [Malpasset](local-enrichment.md#malpasset) cannot separate the models. No positivity proof at the full Courant number: a step that would drain a cell is halved. | Requalification before any change of default |
 | Benefit of a second-order scheme | The [wet-bed trial](../../validation/reports/gates/d1/order/README.md) reduced smooth errors but missed both strip timing criteria. Fronts, shocks and improvement against laboratory water levels remain unverified. | [O8 decision](../architecture/adr/0014-second-order.md) |
 | Real terrain at the native data resolution | S-3 and S-4 depend on terrain roughness at cell scale. | D2 first real-terrain run with a map of `r` |
 | Sensitivity to the dry-depth threshold | The default is a convention. | [D1 results](../../validation/reports/gates/d1/cutoff/summary.json), external confirmation open |

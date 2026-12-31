@@ -10,7 +10,7 @@ pub(super) struct BedStep {
     pub db: Real,
 }
 
-fn minmod(a: Real, b: Real) -> Real {
+pub(super) fn minmod(a: Real, b: Real) -> Real {
     if a.is_sign_positive() != b.is_sign_positive() {
         0.0
     } else if a.abs() < b.abs() {

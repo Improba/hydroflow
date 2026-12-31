@@ -18,6 +18,7 @@ fn study() -> HydraulicStudy {
         qx: vec![12.0, 0.0, 0.0, 0.0],
         qy: vec![16.0, 0.0, 0.0, 0.0],
         manning: None,
+        scheme: None,
         boundaries: None,
         stop: Stop::Time(16.0),
     }
@@ -125,6 +126,7 @@ fn restored_history_checks_state_clock_maps_and_series() {
     let saved = serde_json::to_vec(&history).unwrap();
     let restored: History = serde_json::from_slice(&saved).unwrap();
     let restart = Restart {
+        enriched: None,
         step: 1,
         time: 1.0,
         h: s.h.clone(),
@@ -269,8 +271,12 @@ fn workers_preserve_sparse_history_maps_and_signed_minimum() {
         let mut scratch = MapScratch::default();
         let mut maps = Maps::empty(cells);
         let mut maps_scratch = MapScratch::default();
-        let count =
-            integrate_threaded_with_workers(&s, None, None, threads, |step, _, _, _, workers| {
+        let count = integrate_threaded_with_workers(
+            &s,
+            None,
+            None,
+            threads,
+            |step, _, _, _, _, workers| {
                 assert_eq!(step, 0);
                 assert_eq!(std::thread::current().id(), caller);
                 assert_eq!(std::rc::Rc::strong_count(&caller_only), 1);
@@ -300,8 +306,9 @@ fn workers_preserve_sparse_history_maps_and_signed_minimum() {
                 }
                 assert_eq!(history.maxima(&s).unwrap(), serial.maxima(&s).unwrap());
                 Ok(false)
-            })
-            .unwrap();
+            },
+        )
+        .unwrap();
         assert_eq!(count, threads);
     }
 }
@@ -321,7 +328,7 @@ fn workers_preserve_first_error_and_partial_maps_and_can_reuse_scratch() {
     let mut serial = Maps::empty(cells);
     let mut parallel = serial.clone();
     let mut scratch = MapScratch::default();
-    integrate_threaded_with_workers(&s, None, None, 4, |_, _, _, _, workers| {
+    integrate_threaded_with_workers(&s, None, None, 4, |_, _, _, _, _, workers| {
         for (bed, x, y, error_cell) in [
             (&divergent, &qx, &qy, 255),
             (&terrain, &qx, &qy, 256),

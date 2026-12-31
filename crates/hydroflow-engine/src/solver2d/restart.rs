@@ -2,7 +2,7 @@
 
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Stop};
 
-use super::{BoundaryBalance, state::State};
+use super::{BoundaryBalance, EnrichedState, state::State};
 use crate::Real;
 
 /// A snapshot at an observation boundary. Discharges include the dry projection.
@@ -15,6 +15,8 @@ pub struct Restart {
     pub qx: Vec<Real>,
     pub qy: Vec<Real>,
     pub balance: BoundaryBalance,
+    /// Present exactly when the study asks for enrichment.
+    pub enriched: Option<EnrichedState>,
 }
 
 impl Restart {
@@ -54,7 +56,13 @@ impl Restart {
             ));
         }
         self.check_balance(study)?;
-        self.check_fields(study)
+        self.check_fields(study)?;
+        let wanted = study.scheme.as_ref().and_then(|s| s.enrichment()).is_some();
+        match &self.enriched {
+            Some(state) if wanted => state.check(study),
+            None if !wanted => Ok(()),
+            _ => Err("restart enrichment differs from the study".into()),
+        }
     }
 
     fn check_balance(&self, study: &HydraulicStudy) -> Result<(), String> {

@@ -24,7 +24,8 @@ KEY = "t volume energy crest x_crest front shore_bed speed_wet speed_all share b
 
 
 def tag(case, level, env):
-    return "_".join([case, level] + [f"{k}{v}" for k, v in sorted(env.items())]).replace(":", "-").replace(".", "p")
+    parts = [case, level] + [f"{k}{v}" for k, v in sorted(env.items())]
+    return "_".join(parts).replace(":", "-").replace(".", "p")
 
 
 def launch(job):

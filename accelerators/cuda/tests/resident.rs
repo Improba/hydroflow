@@ -24,6 +24,7 @@ fn grid() -> HydraulicStudy {
         qx: vec![0.0; n],
         qy: vec![0.0; n],
         manning: None,
+        scheme: None,
         boundaries: None,
         stop: Stop::Steps(12),
     }
@@ -116,6 +117,7 @@ fn restart_carries_clock_and_stops_before_new_observations() {
     solver2d::integrate(&study, None, None, |step, time, h, x, y, balance| {
         if step == 5 {
             saved = Some(Restart {
+                enriched: None,
                 step,
                 time,
                 h: h.to_vec(),

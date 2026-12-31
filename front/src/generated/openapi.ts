@@ -497,6 +497,11 @@ export interface components {
         };
         /** @enum {string} */
         InputEdge: "north" | "east" | "south" | "west";
+        /** @description Experimental bed pressure added where vertical motion matters. */
+        InputEnrichment: {
+            /** @description Enrich where the neglected vertical acceleration exceeds this fraction of gravity. Zero enriches all water that is deep enough. */
+            threshold: number;
+        };
         InputEpsgCode: number;
         /** @description A frozen raster describing where the study's point readings are excluded. */
         InputExclusionMask: {
@@ -605,6 +610,8 @@ export interface components {
             manning?: components["schemas"]["InputManning"];
             /** @description Maximum integration time in milliseconds per invocation. */
             max_runtime_ms?: components["schemas"]["InputCount"];
+            /** @description Numerical scheme. Omit for the first-order scheme. */
+            scheme?: components["schemas"]["InputScheme"];
             threads: number;
         };
         /** @enum {string} */
@@ -651,6 +658,16 @@ export interface components {
         InputSample: {
             time_s: number;
             value: components["schemas"]["InputFinite"];
+        };
+        /** @description Order of the shallow-water balances in space and time. */
+        InputScheme: {
+            /** @constant */
+            kind: "first_order";
+        } | {
+            /** @description Omit for shallow water everywhere. */
+            enrichment?: components["schemas"]["InputEnrichment"];
+            /** @constant */
+            kind: "second_order";
         };
         /** @description A named, directed straight segment on or inside the computational rectangle. */
         InputSection: {
@@ -965,6 +982,11 @@ export interface components {
             toolchain: components["schemas"]["OutputLabel"];
             version: components["schemas"]["OutputLabel"];
         };
+        /** @description Experimental bed pressure added where vertical motion matters. */
+        OutputEnrichment: {
+            /** @description Enrich where the neglected vertical acceleration exceeds this fraction of gravity. Zero enriches all water that is deep enough. */
+            threshold: number;
+        };
         OutputEpsgCode: number;
         /** @description A frozen raster describing where the study's point readings are excluded. */
         OutputExclusionMask: {
@@ -1145,6 +1167,8 @@ export interface components {
             manning?: components["schemas"]["OutputManning"];
             /** @description Maximum integration time in milliseconds per invocation. */
             max_runtime_ms?: components["schemas"]["OutputCount"];
+            /** @description Numerical scheme. Omit for the first-order scheme. */
+            scheme?: components["schemas"]["OutputScheme"];
             threads: number;
         };
         /** @enum {string} */
@@ -1278,6 +1302,16 @@ export interface components {
         OutputSample: {
             time_s: number;
             value: components["schemas"]["OutputFinite"];
+        };
+        /** @description Order of the shallow-water balances in space and time. */
+        OutputScheme: {
+            /** @constant */
+            kind: "first_order";
+        } | {
+            /** @description Omit for shallow water everywhere. */
+            enrichment?: components["schemas"]["OutputEnrichment"];
+            /** @constant */
+            kind: "second_order";
         };
         /** @description A named, directed straight segment on or inside the computational rectangle. */
         OutputSection: {

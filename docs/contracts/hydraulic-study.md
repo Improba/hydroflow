@@ -2,7 +2,7 @@
 
 The `verify-2d` command reads a UTF-8 JSON object conforming to the
 [generated schema](hydraulic-study.schema.json). It supplies the complete
-initial state and boundary conditions for the first-order
+initial state and boundary conditions for the
 shallow-water solver with optional Manning bed friction. See the
 [2D model specification](../science/models/shallow-water-2d.md).
 
@@ -18,10 +18,11 @@ shallow-water solver with optional Manning bed friction. See the
 | `h` | Initial cell depths in metres. Every depth must be nonnegative. |
 | `qx`, `qy` | Initial x and y discharges per unit width in square metres per second. |
 | `manning` | Optional bed roughness by zone. Omit for frictionless flow. |
+| `scheme` | Optional [scheme](../science/models/second-order.md). Omit for first order. |
 | `boundaries` | Optional conditions on the four grid sides. Omit for four mirror walls. |
 | `stop` | Exactly one of `{"steps": 200}` or `{"time": 0.6564282340950668}`. |
 
-All fields except `manning` and `boundaries` are required. The reader rejects unknown or duplicate keys and
+All fields except `manning`, `scheme` and `boundaries` are required. The reader rejects unknown or duplicate keys and
 requires integer tokens in integer fields. Floating-point inputs must be finite
 and use binary64 round-trip parsing. Each of `bed`, `h`, `qx` and `qy` has
 exactly `nx * ny` entries. The first entry is the southwest cell. Index

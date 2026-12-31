@@ -25,6 +25,7 @@ fn dense_study(steps: u64) -> HydraulicStudy {
         h: Vec::with_capacity(CELLS),
         qx: Vec::with_capacity(CELLS),
         qy: Vec::with_capacity(CELLS),
+        scheme: None,
         boundaries: None,
         manning: None,
         stop: Stop::Steps(steps),

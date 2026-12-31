@@ -23,7 +23,7 @@ const MANIFEST: &str = "manifest.json";
 const MAXIMA: &str = "diagnostics/maxima.json";
 #[cfg(target_os = "linux")]
 const SERIES: &str = "series.csv";
-const TIMEOUT: Duration = Duration::from_secs(10);
+const TIMEOUT: Duration = Duration::from_secs(60);
 const DURATION_S: u32 = 32;
 const PERIOD_S: u32 = 2;
 const COLUMNS: u32 = 60;
@@ -254,10 +254,14 @@ fn field_artefacts(archive: &RunArchive) -> impl Iterator<Item = &RunArtefact> {
 #[cfg(target_os = "linux")]
 #[test]
 fn sigterm_resume_matches_an_uninterrupted_run() {
+    check_resume(&wet_bed(None));
+}
+
+#[cfg(target_os = "linux")]
+fn check_resume(study: &Study) {
     let dir = TestDirectory::new();
     let app = dir.app();
-    let study = wet_bed(None);
-    let partial = TestRun::launch(&app, &study);
+    let partial = TestRun::launch(&app, study);
     signal_after_first_output(&partial);
     let parent = partial.wait(RunState::Interrupted);
     let parent_checkpoint = checkpoint_bytes(&parent);
@@ -270,7 +274,7 @@ fn sigterm_resume_matches_an_uninterrupted_run() {
     let continuation = partial.resume();
     let resumed = continuation.wait(RunState::Completed);
     assert_eq!(resumed.manifest().resumed_from.as_ref(), Some(&partial.id));
-    let baseline = TestRun::launch(&app, &study).wait(RunState::Completed);
+    let baseline = TestRun::launch(&app, study).wait(RunState::Completed);
     assert!(baseline.manifest().resumed_from.is_none());
     assert_eq!(
         baseline.manifest().resolved_study_sha256,
@@ -484,6 +488,8 @@ fn cancelling_a_hydraulic_run_leaves_no_resumable_checkpoint() {
 mod boundaries;
 #[path = "restart/preview.rs"]
 mod preview;
+#[path = "restart/scheme.rs"]
+mod scheme;
 #[path = "restart/visibility.rs"]
 mod visibility;
 #[path = "restart/workers.rs"]

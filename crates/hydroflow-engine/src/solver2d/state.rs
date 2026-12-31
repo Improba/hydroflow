@@ -77,6 +77,10 @@ impl State {
         self.qy[i] = cell.qy;
     }
 
+    pub fn fields(&self) -> [&[Real]; 3] {
+        [&self.h, &self.qx, &self.qy]
+    }
+
     pub fn cell(&self, i: usize) -> Cell {
         Cell {
             h: self.h[i],

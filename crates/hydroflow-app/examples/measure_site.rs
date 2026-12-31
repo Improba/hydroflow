@@ -68,6 +68,7 @@ fn study(input: &Path, duration_s: f64) -> Result<HydraulicStudy, String> {
         h: read_field(input, "h0.f32")?,
         qx: read_field(input, "hu0.f32")?,
         qy: read_field(input, "hv0.f32")?,
+        scheme: None,
         boundaries: Some(Boundaries {
             west: Boundary::Wall,
             north: Boundary::Wall,

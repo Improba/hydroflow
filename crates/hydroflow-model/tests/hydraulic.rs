@@ -3,6 +3,8 @@ use serde_json::{Value, json};
 
 #[path = "hydraulic/boundary.rs"]
 mod boundary;
+#[path = "hydraulic/scheme.rs"]
+mod scheme;
 
 const STUDY_JSON: &str = r#"{
     "schema_version": 1,

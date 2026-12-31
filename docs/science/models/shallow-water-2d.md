@@ -12,7 +12,7 @@ The [bibliography](../bibliography.md) records the source and status of claims f
 
 The [verification input](../../contracts/hydraulic-study.md) currently covers
 nonnegative depth, optional zonal Manning friction, walls, open and periodic boundaries,
-first-order HLLC and a configurable CPU worker count. HLL is a test-only face flux control. See the
+first-order HLLC, an [optional second-order scheme](second-order.md) and a configurable CPU worker count. HLL is a test-only face flux control. See the
 [determinism rules](../../architecture/adr/determinism.md). Changing the view
 has no effect on the hydrostatic reference for [adaptive physics](../precision-adaptable.md).
 
@@ -226,6 +226,11 @@ Periodic seams remain CPU-only.
 | Accuracy | First formal order on smooth solutions. For discontinuous solutions, observed L1 order is below one. For a moving contact (tangential velocity) with numerical diffusion, the expected asymptotic order is 1/2 (`banks2008convergence`). | Independent 1D dam-break oracle on 200–800 cells found depth orders from 0.65 to 0.84 and discharge orders down to 0.60. | Simple wave, analytical convergence series |
 
 A fully discrete entropy inequality, general steady flows with nonzero discharge, bitwise symmetry and bounded velocities in very thin layers lack guarantees. For the entropy issue, `audusse2004hydrostatic` gives a counterexample for its own reconstruction. The positivity result concerns depth alone. See the [limits](../limits.md).
+
+### 5.8. Optional schemes
+
+A study can ask for [second order and local enrichment](second-order.md). This section
+describes the default.
 
 ## 6. Boundary conditions
 

@@ -260,6 +260,7 @@ impl Strip {
                     zones: Vec::new(),
                     zone_ids: Vec::new(),
                 }),
+                scheme: None,
                 boundaries: Some(boundaries),
             },
         }

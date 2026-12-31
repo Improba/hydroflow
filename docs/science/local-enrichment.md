@@ -214,6 +214,41 @@ supports nor refutes the richer physics. It shows that the method runs through a
 layer 20 s and two adaptive layers 22 s. Over 130 s, two layers everywhere take 14.6 s, two
 adaptive layers 6.6 s and shallow water 2.9 s.
 
+## In the engine
+
+The one-layer method runs in the production engine since 31 December 2026, off by default.
+The [scheme sheet](models/second-order.md) describes it. Error against the run enriched
+everywhere, at the five probes:
+
+| Case and scheme | Enriched | Error, % |
+|---|---:|---|
+| Bar, first order | 0% | 2.0, 3.7, 11.7, 15.0, 23.6 |
+| Bar, second order | 0% | 1.1, 2.5, 14.2, 18.4, 27.8 |
+| Bar, enriched above 0.002 g | 10% | 1.1, 2.5, 5.1, 4.7, 3.7 |
+| Shoal, second order | 0% | 1.1, 4.2, 6.7, 8.1, 13.2 |
+| Shoal, enriched above 0.0005 g | 12% | 0.9, 2.1, 1.9, 1.8, 1.7 |
+
+A wave close to the threshold used to switch the region on and off at every choice. Cells now
+stay enriched down to half the threshold. On the bar at 0.005 g the last error falls from 8.9
+to 6.5% for the same cost.
+
+Malpasset with the engine, same data and rules as above. RMS errors against observations:
+
+| Scheme | Cells | Police marks | Gauges | Arrivals |
+|---|---:|---:|---:|---:|
+| First order | 40 m | 3.46 m | 3.60 m | 156 s |
+| Second order | 40 m | 3.22 m | 3.89 m | 83 s |
+| Enriched above 0.002 g | 40 m | 3.22 m | 3.71 m | 79 s |
+| First order | 20 m | 3.11 m | 3.69 m | 118 s |
+| Second order | 20 m | 3.67 m | 3.63 m | 78 s |
+| Enriched above 0.002 g | 20 m | 3.54 m | 3.69 m | 67 s |
+
+Second order brings arrivals closer. Levels do not improve. Enrichment moves levels by 0.24 m at
+40 m and 0.29 m at 20 m, less than the 1.2 m due to the grid. Again the observations cannot
+separate the models. The adaptive run stays within 0.01 m of full enrichment at 40 m. Its levels
+differ from the prototype's by 0.34 m at 40 m and 0.42 m at 20 m, and plain second order by
+0.21 and 0.45 m. The engine treats thin water differently, which may explain it.
+
 ## Limits
 
 Three and four layers exist in 1D only, without friction, breaking or a moving region.
@@ -221,11 +256,19 @@ Untested: flow over steep structures. A free surface that overturns has no singl
 sheets and flow under gates stay outside this family. A wave train that stays
 short over the whole domain needs enrichment everywhere and gains nothing.
 
-The production engine is first order. In the 1D case, first-order fluxes erase the
-wave train behind the bar and lower its last peak from 1.07 to 0.77 m. Second
-order is a prerequisite.
+First-order fluxes erase the wave train behind the bar in the 1D case and lower its
+last peak from 1.07 to 0.77 m. Enrichment therefore requires second order.
 
 ## Reproduce
+
+In the engine, with the valley folder kept outside the repository:
+
+```sh
+cargo run --release -p hydroflow-engine --example enrichment -- bar 0.002 .work/bar
+cargo run --release -p hydroflow-engine --example valley -- FOLDER 0.002 OUT 0.03333 2600 4
+```
+
+With the prototype:
 
 ```sh
 rustc --edition 2024 -O -C target-cpu=native scripts/research/unified/main.rs -o .work/unified

@@ -13,7 +13,7 @@ fn pool() -> ThreadPool {
 fn compare(study: &HydraulicStudy, pool: &ThreadPool) -> Result<(), String> {
     let history = |workers| {
         let mut bits = Vec::new();
-        let result = evolve::<false>(study, None, Some(1), workers, |step, t, h, x, y, b| {
+        let result = evolve::<false>(study, None, Some(1), workers, |step, t, [h, x, y], b, _| {
             assert!(h.iter().all(|&depth| depth >= 0.0));
             bits.extend([step, t.to_bits()]);
             bits.extend(h.iter().chain(x).chain(y).map(|v| v.to_bits()));

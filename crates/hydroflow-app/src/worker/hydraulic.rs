@@ -3,7 +3,9 @@ use std::{
     time::{Duration, Instant},
 };
 
-use hydroflow_engine::solver2d::{BoundaryBalance, Workers, integrate_threaded_with_workers};
+use hydroflow_engine::solver2d::{
+    BoundaryBalance, Enriched, Workers, integrate_threaded_with_workers,
+};
 use hydroflow_model::{
     contract::Label,
     coordinates::RowOrder,
@@ -79,10 +81,15 @@ impl Output<'_> {
         let output_before = *run.output.output_time;
         let period = Some(run.period_s);
         let threads = study.threads() as usize;
-        let mut observe = |step, time, state: [&[f64]; 3], balance, workers: &Workers<'_>| {
+        let mut observe = |step,
+                           time,
+                           state: [&[f64]; 3],
+                           balance,
+                           extra: Enriched<'_>,
+                           workers: &Workers<'_>| {
             #[cfg(feature = "measure-output")]
             let entered = timing.enter(step, workers);
-            let result = run.observe(step, time, state, balance, workers);
+            let result = run.observe(step, time, state, balance, extra, workers);
             #[cfg(feature = "measure-output")]
             timing.leave(entered);
             result.map_err(|error| {
@@ -97,7 +104,9 @@ impl Output<'_> {
                     restart.as_ref(),
                     period,
                     &expected,
-                    &mut |step, time, state, balance| observe(step, time, state, balance, workers),
+                    &mut |step, time, state, balance| {
+                        observe(step, time, state, balance, Enriched::NONE, workers)
+                    },
                 )?;
                 Ok(workers.count())
             }),
@@ -175,6 +184,7 @@ impl Integration<'_, '_> {
         time: f64,
         state: [&[f64]; 3],
         balance: BoundaryBalance,
+        enriched: Enriched<'_>,
         workers: &Workers<'_>,
     ) -> Result<bool> {
         let elapsed_s = time as u32;
@@ -231,6 +241,7 @@ impl Integration<'_, '_> {
             time,
             state,
             balance,
+            enriched.save(),
         )?;
         self.output.archive.write_checkpoint(&bytes)?;
         self.output.manifest.warnings.push(Label::new(warning)?);

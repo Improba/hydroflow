@@ -242,6 +242,7 @@ impl Plane {
                 h: vec![self.depth; cells],
                 qx: vec![qx; cells],
                 qy: vec![qy; cells],
+                scheme: None,
                 boundaries: Some(boundaries),
                 manning,
             },

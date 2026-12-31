@@ -128,6 +128,7 @@ impl Study {
             cfl,
             dry_depth,
             manning,
+            scheme,
             threads,
             ..
         } = &self.numerics
@@ -212,6 +213,7 @@ impl Study {
             qx: flip(&initial.qx_m2_s),
             qy: flip(&initial.qy_m2_s),
             manning,
+            scheme: scheme.clone(),
             boundaries: Some(boundaries),
             stop: Stop::Time(f64::from(self.conditions.duration_s.get())),
         };

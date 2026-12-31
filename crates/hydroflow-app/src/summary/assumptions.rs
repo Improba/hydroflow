@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use hydroflow_model::{
     contract::{Count, Finite, Timestamp},
     coordinates::VerticalDatum,
-    hydraulic::Boundary,
+    hydraulic::{Boundary, Scheme},
     study::{
         BedDeclaration, BoundaryCondition, DummyWarning, Grid, Numerics, Outputs, Study, Terrain,
     },
@@ -81,6 +81,9 @@ pub enum NumericalAssumptions {
         dry_depth: f64,
         threads: Count,
         max_runtime_ms: Option<Count>,
+        /// Omitted for the first-order scheme.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        scheme: Option<Scheme>,
         manning: Option<ManningAssumption>,
     },
 }
@@ -121,12 +124,14 @@ impl StudyAssumptions {
                 threads,
                 max_runtime_ms,
                 manning,
+                scheme,
             } => NumericalAssumptions::Hydraulic {
                 gravity: *gravity,
                 cfl: *cfl,
                 dry_depth: *dry_depth,
                 threads: *threads,
                 max_runtime_ms: *max_runtime_ms,
+                scheme: scheme.clone(),
                 manning: manning.as_ref().map(|manning| ManningAssumption {
                     default_n: manning.default.n,
                     zone_override_count: manning.zones.len(),

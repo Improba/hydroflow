@@ -22,9 +22,9 @@ a measured transient flood has been made. GPU runs work but whole studies
 |---|---|---|---|
 | 1 | [Prototype](../science/local-enrichment.md) of one state with local enrichment | Done on 30 December 2026. Smooth waves, 1D and 2D | |
 | 2 | Break it. Dry fronts, breaking and friction, then a published flume experiment with a submerged bar | The error against measurements is known, or the failure is explained | Two days |
-| 3 | Second-order fluxes in the engine | Existing cases pass and the bar case keeps its wave train | Two days |
-| 4 | Local enrichment in the engine, off by default | The prototype results are reproduced from a study file | Three days |
-| 5 | Compare with the 1959 [Malpasset observations](../data/malpasset.md), with and without enrichment | One table shows the error at every observed point | Two days |
+| 3 | Second-order fluxes in the engine | Done on 31 December 2026 as an [option](../architecture/adr/0015-optional-second-order.md). Exceptions are in the [sheet](../science/models/second-order.md#4-evidence) | |
+| 4 | Local enrichment in the engine, off by default | Done on 31 December 2026. Runs, resumes and threads from a study file | |
+| 5 | Compare with the 1959 [Malpasset observations](../data/malpasset.md), with and without enrichment | Done on 31 December 2026. The observations [cannot separate the models](../science/local-enrichment.md#malpasset) | |
 
 Step 2 decides whether 3 and 4 go ahead. Step 5 needs only the existing engine and
 can start as soon as the terrain is available. Keep the historical terrain outside

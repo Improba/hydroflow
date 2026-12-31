@@ -32,7 +32,8 @@ def main():
     t, m = window(sys.argv[1], 70.0)
     amp, phase = harmonics(t, m[:, 0])
     print(f"measured first harmonic height at gauge 1: {2 * amp[0]:.5f} m")
-    print("measured harmonics 1-3 (mm):", [(1e3 * harmonics(t, m[:, i])[0][:3]).round(1).tolist() for i in range(6)])
+    heights = [(1e3 * harmonics(t, m[:, i])[0][:3]).round(1).tolist() for i in range(6)]
+    print("measured harmonics 1-3 (mm):", heights)
     for arg in sys.argv[2:]:
         name, path = arg.split("=")
         s, y = window(path, 100.0)
@@ -40,9 +41,11 @@ def main():
         # Fold the periodic model signal onto the measured clock.
         lag = (p - phase) * T / (2 * np.pi)
         base = s[0] + ((t + lag - s[0]) % T) + 4 * T
-        e = [np.sqrt(np.mean((np.interp(base, s, y[:, i]) - m[:, i]) ** 2) / np.mean(m[:, i] ** 2)) for i in range(6)]
+        gap = [np.interp(base, s, y[:, i]) - m[:, i] for i in range(6)]
+        e = [np.sqrt(np.mean(gap[i] ** 2) / np.mean(m[:, i] ** 2)) for i in range(6)]
         print(f"{name:10s} height at gauge 1 {2 * a[0]:.5f}  error", " ".join(f"{v:.3f}" for v in e))
-        print(" " * 10, "harmonics (mm):", [(1e3 * harmonics(s, y[:, i])[0][:3]).round(1).tolist() for i in range(6)])
+        heights = [(1e3 * harmonics(s, y[:, i])[0][:3]).round(1).tolist() for i in range(6)]
+        print(" " * 10, "harmonics (mm):", heights)
 
 
 if __name__ == "__main__":

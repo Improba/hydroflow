@@ -1,0 +1,101 @@
+# Second order and local enrichment
+
+Optional schemes of the [2D model](shallow-water-2d.md), chosen by `scheme` in a
+study. Without it the first-order scheme runs and nothing changes. Both are
+experimental and run on the CPU only. Results are in the
+[enrichment note](../local-enrichment.md).
+
+| Study value | What runs |
+|---|---|
+| omitted, or `{"kind": "first_order"}` | [Reference scheme](shallow-water-2d.md#5-numerical-scheme) |
+| `{"kind": "second_order"}` | Section 1 |
+| `{"kind": "second_order", "enrichment": {"threshold": 0.002}}` | Sections 1 to 3 |
+
+## 1. Shallow water at second order
+
+**Space.** Each cell carries linear profiles of depth, level and velocity, limited by
+the monotonised central rule. Slopes never exceed twice the smaller neighbouring
+difference, so face depths stay nonnegative. At a face, the higher of the two beds
+cuts the water below it, as in hydrostatic reconstruction. The bed inside the cell
+adds `g h (change of level - change of depth)`.
+
+**Thin water.** Below `0.01 min(cell, 1)` m, in a cell or beside it, the profile is
+flat. The water then follows the bed towards the face, as in the reference scheme.
+The two sides of a face share the level difference. A uniform sheet on a plane slope
+keeps the exact Manning velocity. The same rule applies beside open sides.
+
+**Fluxes.** HLLC, with the speed `u + 2c` for a front on dry ground. Mirror walls and
+open sides use the same conditions as the reference scheme.
+
+**Time.** Heun's method, with friction applied implicitly after each stage and the
+full Courant number of the study. Signals that jump at the end of a step keep their
+earlier value for that step. Boundary volumes use the mean of both stages. No theorem
+guarantees positive depths at this step size. If a cell would go below zero, the step
+starts again with half the duration, up to 12 times, then the run fails. Water is
+never clipped.
+
+## 2. Bed pressure
+
+Enriched cells also carry vertical momentum `h w`. A pressure `q` at the bed, zero at
+the surface and linear between, enforces `h div(u)/2 - u.grad(b) + w = 0`. The force
+on the water is the transpose of this constraint. Pressures sit on cell corners. Vertical inertia is multiplied by 1.127,
+which keeps the frequency within 1.3% of Airy waves up to `kh = 2`.
+
+A step shares the pressure between its start and end, with weight 0.55 on the end. One
+half would be second order but rings when the region moves. The linear system is
+symmetric and positive. A conjugate gradient solves it to a relative residual of 1e-6.
+Sums use fixed blocks, so the result does not depend on the number of workers.
+
+Without enrichment around it, a cell is plain shallow water in the same balances. No
+state is transferred between two models.
+
+## 3. Where to enrich
+
+Every five steps the solver estimates the vertical acceleration that shallow water
+neglects, from the change of `w` along the flow. A cell turns on above
+`threshold * g` and turns off below half of it. A margin of three depths, and at least
+three cells, surrounds it. Zero enriches all water that is deep enough. A run starts
+enriched everywhere until the first estimate.
+
+Pressure fades out between the thin depth of section 1 and ten times that depth.
+The thin depth is never below the dry threshold. Corners on open sides carry none, and
+vertical momentum crosses these sides with the velocity of the cell. At a breaking front, pressure is cut by the rule of
+Smit, Zijlema and Stelling (2013) with their constants, 0.6 to start and 0.3 beside a
+breaking cell.
+
+A checkpoint also stores vertical momentum, pressure, the region and its clock.
+Resuming gives the same bits as an uninterrupted run.
+
+## 4. Evidence
+
+The registered cases ran with second order and the first-order thresholds unchanged.
+They are not requalified for this scheme.
+
+| Cases | Result |
+|---|---|
+| Rest, conservation, symmetry, dam breaks, bumps, jump, basins, uniform slope, thin sheet, vortex, random beds, workers | 25 pass, most with errors several times under the threshold |
+| `l01`, order of dam breaks | Fails. Errors are smaller on every grid, but stop falling at 3200 cells. The dry threshold of 1e-6 m is then 1/5000 of the depth. At 1e-9 m the error keeps falling |
+| `l09`, isolated building | Invariants pass. The first step is compared with a single Euler update, which does not apply to two stages |
+| `r01`, `r02` | Archived first-order results, so a difference is expected |
+
+The [solver tests](../../../crates/hydroflow-engine/src/solver2d/second/tests.rs) cover
+an island at rest, retried steps, conservation, order, dispersion on both axes, the
+region, worker counts and restarts.
+
+## 5. Limits
+
+- Enrichment refuses periodic sides, and both schemes refuse the CUDA target.
+- One pressure per column. Accuracy falls beyond `kh = 2`. Overturning water, jets and
+  falling sheets stay outside this family.
+- Thresholds are not calibrated for engineering use. Repeat a run with half the
+  threshold before relying on it.
+- Cost depends on the share of enriched water. On a dense 18,750-cell grid and one worker,
+  second order takes 1.7 times the first-order time, 9% enriched water 2.8 times and full
+  enrichment 8.7 times. Enriched runs gain little beyond four workers. See the
+  [estimate](../../contracts/study-estimate.md).
+
+Verification: Claude Opus wrote the engine scheme and this sheet. Claude Sonnet reviewed
+the code against it in a fresh context on 31 December 2026 and found six defects, among
+them still water pushed beside a dry bank and enriched flow disturbed at open sides. They
+are fixed and tested. The fixes had no second review. No hydraulic engineer has
+reviewed it.

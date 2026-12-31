@@ -53,6 +53,26 @@ fn dummy_estimate_counts_mixed_scalar_and_grid_storage() {
 }
 
 #[test]
+fn richer_schemes_cost_more_for_the_same_steps() {
+    let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
+    let mut calc = |scheme: Value| {
+        value["numerics"]["scheme"] = scheme;
+        estimate(&validate_study(&serde_json::to_vec(&value).unwrap()).unwrap()).unwrap()
+    };
+    let costs = [
+        json!({"kind": "first_order"}),
+        json!({"kind": "second_order"}),
+        json!({"kind": "second_order", "enrichment": {"threshold": 0.01}}),
+    ]
+    .map(&mut calc);
+    for pair in costs.windows(2) {
+        assert_eq!(pair[0].reference_steps, pair[1].reference_steps);
+        assert!(pair[0].runtime_s.high < pair[1].runtime_s.high);
+        assert!(pair[0].peak_memory_bytes.high < pair[1].peak_memory_bytes.high);
+    }
+}
+
+#[test]
 fn hydraulic_steps_account_for_cfl_and_output_ticks() {
     let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
     value["numerics"]["gravity"] = json!(4.0);

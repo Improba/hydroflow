@@ -112,6 +112,7 @@ fn study(depth: f64) -> HydraulicStudy {
         qx: vec![0.0; n],
         qy: vec![0.0; n],
         manning: None,
+        scheme: None,
         boundaries: None,
         stop: Stop::Time(0.01),
     }

@@ -24,6 +24,7 @@ const settings: Record<string, { label: string; unit?: string; cell?: boolean }>
   'numerics.manning.zones': { label: 'Manning roughness zones' },
   'numerics.dry_depth': { label: 'Dry depth threshold', unit: 'm' },
   'numerics.cfl': { label: 'Courant number' },
+  'numerics.scheme': { label: 'Numerical scheme' },
   'numerics.gravity': { label: 'Gravity', unit: 'm/s²' },
   'numerics.max_runtime_ms': { label: 'Maximum run time', unit: 'ms' },
   'numerics.threads': { label: 'Worker threads' },

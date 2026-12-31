@@ -1,6 +1,6 @@
 //! Pre-launch workload scenarios. Calibration and scope are documented in study-estimate.md.
 use hydroflow_model::{
-    hydraulic::MAX_STEPS,
+    hydraulic::{MAX_STEPS, Scheme},
     manifest::{FloatPrecision, Sha256},
     study::{FieldDimensions, Model, Numerics, Study},
 };
@@ -189,6 +189,11 @@ const RATES: [(u32, f64, f64); 4] = [
     (22, 62_428_000.0, 67_628_000.0),
 ];
 
+// Second order took 1.7 times the first-order time on one worker and 2.2 on eight.
+const SECOND_ORDER: (f64, f64) = (1.5, 3.0);
+// Cell steps per second with every cell enriched, on one worker. More workers gain little.
+const ENRICHED_RATE: f64 = 1_200_000.0;
+
 fn hydraulic_work(
     study: &Study,
     inverse_dt: f64,
@@ -211,15 +216,34 @@ fn hydraulic_work(
     let slow = RATES.iter().rev().find(|r| r.0 <= threads).unwrap().1;
     let fast = RATES.iter().find(|r| r.0 >= threads).unwrap_or(&RATES[3]).2;
     let cells = study.domain.grid.cell_count();
+    let scheme = match &study.numerics {
+        Numerics::Hydraulic { scheme, .. } => scheme.as_ref(),
+        Numerics::Dummy { .. } => None,
+    };
+    let enriched = scheme.is_some_and(|s| s.enrichment().is_some());
+    let ((least, most), buffers) = match scheme {
+        Some(Scheme::SecondOrder { .. }) => (SECOND_ORDER, 400),
+        _ => ((1.0, 1.0), 0),
+    };
+    let updates = (cells * steps.high) as f64;
+    let pressure_s = if enriched {
+        updates / ENRICHED_RATE
+    } else {
+        0.0
+    };
     let runtime_s = Range {
-        low: 0.058 + (cells * steps.low) as f64 / fast,
+        low: 0.058 + (cells * steps.low) as f64 * least / fast,
         high: 0.062 * (chunks as f64 / 9.0).max(1.0)
-            + (cells * steps.high) as f64 / slow
+            + updates * most / slow
+            + pressure_s
             + archive_seconds(frames * frame_bytes),
     };
     let peak_memory_bytes = Range {
-        low: 6_500_000 + 32 * cells,
-        high: 6_600_000 + (216 + 32 + 24) * cells + 2 * frame_bytes + 16 * steps.high,
+        low: 6_500_000 + (32 + buffers) * cells,
+        high: 6_600_000
+            + (216 + 32 + 24 + buffers + if enriched { 400 } else { 0 }) * cells
+            + 2 * frame_bytes
+            + 16 * steps.high,
     };
     Work {
         reference_steps: reference_steps.min(MAX_STEPS),

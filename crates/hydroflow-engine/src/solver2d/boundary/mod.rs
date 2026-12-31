@@ -125,6 +125,12 @@ impl Side {
     }
 }
 
+/// Water beside an open face, and the rise towards it that pushes on the cell.
+struct Input {
+    cell: Cell,
+    push: Real,
+}
+
 #[derive(Default)]
 pub(super) struct OpenFaces {
     faces: Vec<OpenFace>,
@@ -214,6 +220,73 @@ impl OpenFaces {
         study: &HydraulicStudy,
         time: Real,
         read: impl Fn(usize, [usize; 2]) -> (Cell, Real),
+        store: impl FnMut(usize, Axis, usize, Flux),
+    ) -> Result<Limits, String> {
+        let input = |slot, face: &OpenFace| {
+            let (i, j) = (face.cell, face.inward);
+            let (cell, inward_depth) = read(slot, [i, j]);
+            let d = study.bed[i] - study.bed[j];
+            let rise = (cell.h - inward_depth) + d;
+            let push = if d.is_finite() && rise.is_finite() {
+                d.min(rise).max(0.0)
+            } else {
+                Real::NAN
+            };
+            Input { cell, push }
+        };
+        self.visit(study, time, input, store)
+    }
+
+    /// As [`Self::prepare_with`], from the cell beside each face and the rise of
+    /// its water over the last half cell.
+    pub fn prepare_faces(
+        &mut self,
+        study: &HydraulicStudy,
+        time: Real,
+        read: impl Fn(usize, Axis, bool) -> (Cell, Real),
+        mut store: impl FnMut(Axis, usize, Flux),
+    ) -> Result<Limits, String> {
+        let input = |_, face: &OpenFace| {
+            let (cell, push) = read(face.cell, face.side.axis(), face.side.high());
+            Input { cell, push }
+        };
+        self.visit(study, time, input, |_, axis, index, flow| {
+            store(axis, index, flow);
+        })
+    }
+
+    /// Outward unit fluxes of the last preparation.
+    pub fn fluxes(&self) -> Vec<Real> {
+        self.faces.iter().map(|face| face.outward_flux).collect()
+    }
+
+    /// Account for a step whose two stages weigh the same. Backflow counts on
+    /// their mean, so that its volume and its first time always agree.
+    pub fn settle(
+        &mut self,
+        mut before: BoundaryBalance,
+        first: &[Real],
+        time: Real,
+        dt: Real,
+    ) -> Result<(), String> {
+        for (face, first) in self.faces.iter_mut().zip(first) {
+            face.outward_flux = 0.5 * (first + face.outward_flux);
+            if face.free && face.outward_flux < 0.0 {
+                before.first_backflow_s.get_or_insert(time);
+            }
+        }
+        if self.balance.first_approximate_outflow_s.is_some() {
+            before.first_approximate_outflow_s.get_or_insert(time);
+        }
+        self.balance = before;
+        self.accumulate(dt)
+    }
+
+    fn visit(
+        &mut self,
+        study: &HydraulicStudy,
+        time: Real,
+        input: impl Fn(usize, &OpenFace) -> Input,
         mut store: impl FnMut(usize, Axis, usize, Flux),
     ) -> Result<Limits, String> {
         let mut limits = Limits::default();
@@ -231,10 +304,7 @@ impl OpenFaces {
             let axis = side.axis();
             let sign = if side.high() { 1.0 } else { -1.0 };
             let i = face.cell;
-            let j = face.inward;
-            let (cell, inward_depth) = read(slot, [i, j]);
-            let d = study.bed[i] - study.bed[j];
-            let rise = (cell.h - inward_depth) + d;
+            let Input { cell, push } = input(slot, face);
             let data = forcing[side as usize];
             let error = |why: String| {
                 format!(
@@ -242,7 +312,7 @@ impl OpenFaces {
                     study.bed[i]
                 )
             };
-            if !d.is_finite() || !rise.is_finite() {
+            if !push.is_finite() {
                 return Err(error("nonfinite open face slope".into()));
             }
             // On a dry free outlet the interior velocity is (+0,+0).
@@ -260,8 +330,9 @@ impl OpenFaces {
                 continue;
             }
             let trace = Trace::new(study, i, cell, axis, sign, data).map_err(error)?;
-            let s = d.min(rise).max(0.0);
-            let flow = trace.flux(sign, study.gravity, cell.h, s).map_err(error)?;
+            let flow = trace
+                .flux(sign, study.gravity, cell.h, push)
+                .map_err(error)?;
             store(slot, axis, face.index, flow);
             let normal = trace.un.abs() + trace.c;
             let tangent = trace.ut.abs() + trace.c;

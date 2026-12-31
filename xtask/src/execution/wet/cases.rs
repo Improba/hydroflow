@@ -98,6 +98,7 @@ fn grid(
         qy: Vec::with_capacity(count),
         stop,
         manning: None,
+        scheme: None,
         boundaries: None,
     };
     for j in 0..ny {

@@ -1,4 +1,4 @@
-use hydroflow_engine::solver2d::{BoundaryBalance, Restart};
+use hydroflow_engine::solver2d::{BoundaryBalance, EnrichedState, Restart};
 use hydroflow_model::{
     contract::{Finite, Version1},
     hydraulic::HydraulicStudy,
@@ -27,7 +27,22 @@ struct Payload<H> {
     qx: Vec<Finite>,
     qy: Vec<Finite>,
     balance: Balance,
+    /// Only for studies with local enrichment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    enriched: Option<Extra>,
     history: H,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Extra {
+    vertical: Vec<Finite>,
+    reference: Vec<Finite>,
+    pressure: Vec<Finite>,
+    cells: Vec<u8>,
+    corners: Vec<u8>,
+    clock: Finite,
+    phase: u8,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -56,6 +71,19 @@ fn present<'de, D: Deserializer<'de>>(
     Finite::deserialize(deserializer).map(Some)
 }
 
+fn finite(values: &[f64]) -> Result<Vec<Finite>> {
+    Ok(values
+        .iter()
+        .copied()
+        .map(Finite::new)
+        .collect::<std::result::Result<_, _>>()?)
+}
+
+fn values(values: Vec<Finite>) -> Vec<f64> {
+    values.into_iter().map(Finite::get).collect()
+}
+
+#[allow(clippy::too_many_arguments)]
 pub(super) fn encode(
     manifest: &RunManifest,
     history: &History,
@@ -64,15 +92,22 @@ pub(super) fn encode(
     time: f64,
     state: [&[f64]; 3],
     balance: BoundaryBalance,
+    enriched: Option<EnrichedState>,
 ) -> Result<Vec<u8>> {
-    let finite = |values: &[f64]| {
-        values
-            .iter()
-            .copied()
-            .map(Finite::new)
-            .collect::<std::result::Result<_, _>>()
-    };
     let [h, qx, qy] = state.map(finite);
+    let enriched = enriched
+        .map(|state| -> Result<Extra> {
+            Ok(Extra {
+                vertical: finite(&state.vertical)?,
+                reference: finite(&state.reference)?,
+                pressure: finite(&state.pressure)?,
+                cells: state.cells,
+                corners: state.corners,
+                clock: Finite::new(state.clock)?,
+                phase: state.phase,
+            })
+        })
+        .transpose()?;
     let payload = Payload {
         schema_version: Version1,
         run_id: manifest.run_id.clone(),
@@ -94,6 +129,7 @@ pub(super) fn encode(
                 .map(Finite::new)
                 .transpose()?,
         },
+        enriched,
         history,
     };
     Ok(serde_json::to_vec(&payload)?)
@@ -133,7 +169,6 @@ pub(super) fn load(
             "checkpoint identity differs from the parent manifest",
         ));
     }
-    let values = |values: Vec<Finite>| values.into_iter().map(Finite::get).collect();
     let balance = payload.balance;
     let restart = Restart {
         step: payload.step,
@@ -148,6 +183,15 @@ pub(super) fn load(
             first_backflow_s: balance.first_backflow_s.map(Finite::get),
             first_approximate_outflow_s: balance.first_approximate_outflow_s.map(Finite::get),
         },
+        enriched: payload.enriched.map(|extra| EnrichedState {
+            vertical: values(extra.vertical),
+            reference: values(extra.reference),
+            pressure: values(extra.pressure),
+            cells: extra.cells,
+            corners: extra.corners,
+            clock: extra.clock.get(),
+            phase: extra.phase,
+        }),
     };
     let study = parent.study();
     let period_s = study.period_s();

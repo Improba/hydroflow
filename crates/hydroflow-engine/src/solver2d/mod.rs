@@ -1,5 +1,6 @@
-//! Deterministic integration of the first-order Saint-Venant scheme.
-//! See docs/science/models/shallow-water-2d.md, sections 5 and 6.
+//! Deterministic integration of the Saint-Venant equations. This module runs
+//! the first-order scheme and hands second-order studies to [`second`].
+//! See docs/science/models/shallow-water-2d.md, sections 5 to 7.
 
 mod active;
 mod boundary;
@@ -9,6 +10,7 @@ pub mod perimeter;
 mod reconstruction;
 mod repeat;
 mod restart;
+mod second;
 mod source;
 mod state;
 mod step;
@@ -21,6 +23,7 @@ use crate::Real;
 pub use boundary::BoundaryBalance;
 use boundary::OpenFaces;
 pub use restart::Restart;
+pub use second::{Enriched, EnrichedState};
 use state::{Axis, Grid, State};
 use step::{advance, cfl_step};
 use sweep::Sweep;
@@ -52,7 +55,7 @@ fn run<const REUSE: bool>(
     study: &HydraulicStudy,
     mut observer: impl FnMut(u64, Real, &[Real], &[Real], &[Real]) -> Result<(), String>,
 ) -> Result<BoundaryBalance, String> {
-    evolve::<REUSE>(study, None, None, None, |step, time, h, qx, qy, _| {
+    evolve::<REUSE>(study, None, None, None, |step, time, [h, qx, qy], _, _| {
         observer(step, time, h, qx, qy)?;
         Ok(true)
     })
@@ -67,9 +70,19 @@ pub fn integrate(
     study: &HydraulicStudy,
     restart: Option<&Restart>,
     period_s: Option<u32>,
-    observer: impl FnMut(u64, Real, &[Real], &[Real], &[Real], BoundaryBalance) -> Result<bool, String>,
+    mut observer: impl FnMut(
+        u64,
+        Real,
+        &[Real],
+        &[Real],
+        &[Real],
+        BoundaryBalance,
+    ) -> Result<bool, String>,
 ) -> Result<(), String> {
-    evolve::<true>(study, restart, period_s, None, observer).map(|_| ())
+    let observe = |step, time, [h, qx, qy]: [&[Real]; 3], balance, _: Enriched<'_>| {
+        observer(step, time, h, qx, qy, balance)
+    };
+    evolve::<true>(study, restart, period_s, None, observe).map(|_| ())
 }
 
 fn evolve<const REUSE: bool>(
@@ -80,22 +93,24 @@ fn evolve<const REUSE: bool>(
     mut observer: impl FnMut(
         u64,
         Real,
-        &[Real],
-        &[Real],
-        &[Real],
+        [&[Real]; 3],
         BoundaryBalance,
+        Enriched<'_>,
     ) -> Result<bool, String>,
 ) -> Result<BoundaryBalance, String> {
     if period_s == Some(0) {
         return Err("output period must be positive".into());
     }
+    if let Some(saved) = restart {
+        saved.check(study, period_s)?;
+    }
+    if study.is_second_order() {
+        return second::evolve(study, restart, period_s, pool, observer);
+    }
     let manning = study
         .resolved_manning()
         .map_err(|error| error.to_string())?
         .filter(|coefficients| coefficients.iter().any(|&n| n > 0.0));
-    if let Some(saved) = restart {
-        saved.check(study, period_s)?;
-    }
     let mut grid = Grid::new(study);
     grid.active = pool.map(|_| active::Active::new(grid.bed.len()));
     let mut x = Sweep::new(&grid, Axis::X)?;
@@ -111,7 +126,7 @@ fn evolve<const REUSE: bool>(
         grid.repeated = grid.find_repetition(&state, manning.as_deref());
     }
     let mut next = state.clone();
-    if !observer(step, time, &state.h, &state.qx, &state.qy, open.balance)? {
+    if !observer(step, time, state.fields(), open.balance, Enriched::NONE)? {
         return Ok(open.balance);
     }
 
@@ -162,7 +177,7 @@ fn evolve<const REUSE: bool>(
             Some(pool) => pool.install(update)?,
             None => update()?,
         };
-        if !observer(index, time, &state.h, &state.qx, &state.qy, open.balance)? {
+        if !observer(index, time, state.fields(), open.balance, Enriched::NONE)? {
             return Ok(open.balance);
         }
         let done = match study.stop {

@@ -116,6 +116,7 @@ fn study(order: RowOrder, segments: Vec<BoundarySegment>, h: f64, qx: f64, qy: f
             cfl: 0.5,
             dry_depth: 1e-6,
             manning: None,
+            scheme: None,
             max_runtime_ms: None,
             threads: count(1),
         },

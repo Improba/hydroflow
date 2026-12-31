@@ -123,12 +123,16 @@ pub(super) fn summarize(study: &Study) -> Result<Components> {
             threads,
             max_runtime_ms,
             manning,
+            scheme,
         } => {
             summary.insert("numerics.gravity", json!(gravity));
             summary.insert("numerics.cfl", json!(cfl));
             summary.insert("numerics.dry_depth", json!(dry_depth));
             summary.insert("numerics.threads", json!(threads));
             summary.insert("numerics.max_runtime_ms", json!(max_runtime_ms));
+            if let Some(scheme) = scheme {
+                summary.insert("numerics.scheme", json!(scheme));
+            }
             if let Some(manning) = manning {
                 let source = &manning.default.source;
                 let citation = if source.len() <= 256 {

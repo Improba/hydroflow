@@ -108,6 +108,7 @@ fn basin(nx: usize, ny: usize) -> HydraulicStudy {
         cfl: 0.75,
         dry_depth: 1e-6,
         manning: None,
+        scheme: None,
         boundaries: None,
         bed: vec![0.0; n],
         h: vec![1.0; n],

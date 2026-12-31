@@ -444,6 +444,22 @@
         ],
         "type": "string"
       },
+      "InputEnrichment": {
+        "additionalProperties": false,
+        "description": "Experimental bed pressure added where vertical motion matters.",
+        "properties": {
+          "threshold": {
+            "description": "Enrich where the neglected vertical acceleration exceeds this fraction of gravity. Zero enriches all water that is deep enough.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "threshold"
+        ],
+        "type": "object"
+      },
       "InputEpsgCode": {
         "maximum": 4294967295,
         "minimum": 1,
@@ -878,6 +894,10 @@
                 "$ref": "#/components/schemas/InputCount",
                 "description": "Maximum integration time in milliseconds per invocation."
               },
+              "scheme": {
+                "$ref": "#/components/schemas/InputScheme",
+                "description": "Numerical scheme. Omit for the first-order scheme."
+              },
               "threads": {
                 "maximum": 64,
                 "minimum": 1,
@@ -1065,6 +1085,43 @@
           "value"
         ],
         "type": "object"
+      },
+      "InputScheme": {
+        "description": "Order of the shallow-water balances in space and time.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "Forward Euler with piecewise constant depths. Used when no scheme is given.",
+            "properties": {
+              "kind": {
+                "const": "first_order",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Heun steps with limited linear profiles in each cell.",
+            "properties": {
+              "enrichment": {
+                "$ref": "#/components/schemas/InputEnrichment",
+                "description": "Omit for shallow water everywhere."
+              },
+              "kind": {
+                "const": "second_order",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "InputSection": {
         "additionalProperties": false,
@@ -2227,6 +2284,22 @@
         ],
         "type": "object"
       },
+      "OutputEnrichment": {
+        "additionalProperties": false,
+        "description": "Experimental bed pressure added where vertical motion matters.",
+        "properties": {
+          "threshold": {
+            "description": "Enrich where the neglected vertical acceleration exceeds this fraction of gravity. Zero enriches all water that is deep enough.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "threshold"
+        ],
+        "type": "object"
+      },
       "OutputEpsgCode": {
         "maximum": 4294967295,
         "minimum": 1,
@@ -2945,6 +3018,10 @@
                 "$ref": "#/components/schemas/OutputCount",
                 "description": "Maximum integration time in milliseconds per invocation."
               },
+              "scheme": {
+                "$ref": "#/components/schemas/OutputScheme",
+                "description": "Numerical scheme. Omit for the first-order scheme."
+              },
               "threads": {
                 "maximum": 64,
                 "minimum": 1,
@@ -3447,6 +3524,43 @@
           "value"
         ],
         "type": "object"
+      },
+      "OutputScheme": {
+        "description": "Order of the shallow-water balances in space and time.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "Forward Euler with piecewise constant depths. Used when no scheme is given.",
+            "properties": {
+              "kind": {
+                "const": "first_order",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Heun steps with limited linear profiles in each cell.",
+            "properties": {
+              "enrichment": {
+                "$ref": "#/components/schemas/OutputEnrichment",
+                "description": "Omit for shallow water everywhere."
+              },
+              "kind": {
+                "const": "second_order",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "OutputSection": {
         "additionalProperties": false,
