@@ -169,8 +169,9 @@ These are the corrections from `xia2017srm`, equations 32–34, with three chang
   A pool between two dry banks sloshed at 0.27 m/s for ever, and waves of 3 cm below a bank drew
   4,800 m³ from a river. If the head reaches the other center, `P` is zero.
 
-On a plane under a uniform sheet nothing changes. On a smooth bed under a sheet that varies slowly, the formulas
-agree with those of the paper to first order in the cell size. The dry test uses the neighboring cell-center depth. The paper uses its own threshold of 1e-10 m. In a lake at rest, including around an island, opposite flux contributions cancel in exact arithmetic if the boundaries preserve rest. In active flow of uniform depth over a plane, the interior reconstructed depths both equal `h`. For constant signed `dz` in `x`, the bed produces `-g h dz/dx` in the `qx` balance. Section 6 gives the corresponding open-boundary term. Exactness for a uniform state on a plane does not establish exactness for other states or bed profiles (limit S-4).
+On a plane under a uniform sheet nothing changes. On a smooth bed under a sheet that varies slowly, the difference from the paper falls with the
+cell size, but it can be large on coarse cells. Where a steep bed drops by more than the head of the
+sheet from one cell to the next, its faces count as walls and slow the flow (limit S-19). The dry test uses the neighboring cell-center depth. The paper uses its own threshold of 1e-10 m. In a lake at rest, including around an island, opposite flux contributions cancel in exact arithmetic if the boundaries preserve rest. In active flow of uniform depth over a plane, the interior reconstructed depths both equal `h`. For constant signed `dz` in `x`, the bed produces `-g h dz/dx` in the `qx` balance. Section 6 gives the corresponding open-boundary term. Exactness for a uniform state on a plane does not establish exactness for other states or bed profiles (limit S-4).
 
 ### 5.5. Friction
 
@@ -209,7 +210,9 @@ dt = C / max(ax/dx + ay/dy, 2 min(ax, ay)/min(dx, dy))          0 < C < 1, refer
 ```
 
 The second bound is new since 31 December 2026. No speed `ax` or `ay` is less than the fastest
-celerity `sqrt(g h)`, so waves cross less than half a cell per step in each direction. Square
+celerity `sqrt(g h)`, so a wave in water at rest crosses less
+than half a cell per step in each direction. In fast flow, `u + sqrt(g h)` can cross more. A review of
+200 rows near the critical speed found no growth there. Square
 cells always obey it. On long cells or single rows, the first bound alone lets waves cross up to
 `C` cells. Above an even slope with a wall or a bank at its top they then grow without end. On
 flat or rough beds they do not. Other solvers with wetting and drying have a bound of one half
