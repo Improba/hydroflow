@@ -1,7 +1,8 @@
 """Run the smoke corpus with an optional scheme at the first-order thresholds.
 
 The misses listed here are measured results, explained in the sheet of the scheme. Any other
-miss fails the check. So does a listed one that now passes: update the list and the sheet.
+miss fails the check. So does a listed one that now passes, or exceeds the largest value given
+here: update the list and the sheet.
 """
 import json
 import os
@@ -12,9 +13,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 MISSES = {
     "staggered": {
-        "a09-ecoulement-uniforme": {"velocity-relative-error"},
-        "a10-mise-au-repos": {"discharge-relative-error"},
-        "a10-mise-au-repos-invariants": {"sign-changes"},
+        "a09-ecoulement-uniforme": {"velocity-relative-error": 6e-3},
+        "a10-mise-au-repos": {"discharge-relative-error": 1.3},
+        "a10-mise-au-repos-invariants": {"sign-changes": 48},
     },
 }
 # Cases that stop before any measurement, with the end of their recorded reason.
@@ -39,12 +40,15 @@ def main(scheme):
         sys.exit("The report is incomplete.")
     wrong = 0
     for case in cases:
-        if case["id"] in stops and case["verdict"] == "execution-error" and case["reason"].endswith(stops[case["id"]]):
+        name, verdict, reason = case["id"], case["verdict"], case["reason"] or ""
+        if name in stops and verdict == "execution-error" and reason.endswith(stops[name]):
             continue
-        missed = {m["name"] for m in case["metrics"] if not all(c["passed"] for c in m["comparisons"])}
-        if case["id"] in stops or case["verdict"] not in ("pass", "fail") or missed != expected.get(case["id"], set()):
+        missed = {m["name"]: m["value"] for m in case["metrics"] if not all(c["passed"] for c in m["comparisons"])}
+        bounds = expected.get(name, {})
+        same = missed.keys() == bounds.keys() and all(missed[m] <= bounds[m] for m in bounds)
+        if name in stops or verdict not in ("pass", "fail") or not same:
             wrong += 1
-            print(f"{case['id']}: {case['verdict']}, misses {sorted(missed)}. {case['reason'] or ''}")
+            print(f"{name}: {verdict}, misses {missed}. {reason}")
     if wrong:
         sys.exit(f"{wrong} cases differ from the recorded results of {scheme}.")
     print(f"{len(cases) - len(recorded)} of {len(cases)} cases pass with {scheme}. "

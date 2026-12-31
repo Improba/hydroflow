@@ -161,7 +161,6 @@ pub fn verdict(status: &str) -> &'static str {
     }
 }
 
-/// Report a profile, optionally limited to a case or running negative controls.
 /// What sets a run apart from the whole profile with the reference scheme.
 fn filter(only: Option<&str>, scheme: Option<&Scheme>) -> String {
     let case = only.map(|id| format!("\"case\": {}", js(id)));
@@ -172,6 +171,7 @@ fn filter(only: Option<&str>, scheme: Option<&Scheme>) -> String {
     }
 }
 
+/// Report a profile, optionally limited to a case or running negative controls.
 pub fn run_report(
     profile: &str,
     only: Option<&str>,

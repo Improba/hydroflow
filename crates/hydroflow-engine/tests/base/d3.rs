@@ -14,7 +14,7 @@ const STEPS: usize = 300;
 const ENERGY_RISE: f64 = 1e-12;
 /// Known misses of that limit: terrain, and a bound on its single rise relative to the initial
 /// energy. No theorem forbids a rise. Any other terrain, a second rise or a larger one fails.
-const KNOWN_RISES: [(u64, f64); 2] = [(52, 2e-6), (1110, 4e-3)];
+const KNOWN_RISES: [(u64, f64); 2] = [(52, 1.4e-6), (1110, 3.3e-3)];
 /// energy() against the sum recomputed here, relative; rounding only.
 const ENERGY_READING: f64 = 1e-10;
 
@@ -295,7 +295,7 @@ fn d3_open() {
 }
 
 /// D3: the two-cell wave of a closed flat channel, 100 cells of 1 m under 1 m
-/// of water. Its energy falls at every one of its first 20 steps.
+/// of water. Its energy falls at every one of the 300 steps.
 #[test]
 fn d3_alternating_wave() {
     let cells = 100;
@@ -314,7 +314,7 @@ fn d3_alternating_wave() {
     let initial = wave(&watch.state);
     let mut energy = initial;
     let (mut rises, mut largest) = (0, 0.0_f64);
-    for _ in 0..20 {
+    for _ in 0..STEPS {
         watch.step(FREE).unwrap_or_else(|e| panic!("D3 wave: {e}"));
         let next = wave(&watch.state);
         if next.is_nan() || next >= energy {
@@ -324,7 +324,7 @@ fn d3_alternating_wave() {
         energy = next;
     }
     println!(
-        "D3 wave: energy {initial:e}, step 20 {:.3} times, {rises} steps without loss, largest rise {largest:e} of the start",
+        "D3 wave: energy {initial:e}, last step {:.3e} times, {rises} steps without loss, largest rise {largest:e} of the start",
         energy / initial
     );
     assert!(rises == 0, "D3 wave: {rises} steps without loss of energy");

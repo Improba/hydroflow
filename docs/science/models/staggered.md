@@ -72,22 +72,39 @@ Averaging adds no energy. Mirrored and transposed problems have mirrored and tra
 
 ## 5. Observed
 
-A linear analysis on a flat bed, with extended values, found no growing mode up to 0.75 of the largest step,
-for nine pairs of speeds and Froude numbers up to 10. At 0.9 one combination of slopes grows by 4% per step in
-oblique supercritical flow. Noise and smooth waves on such a flow decayed in the trials. That is a calculation, not a proof.
-**Energy may rise.** On 1,200 random closed grounds it rose on 2 single steps out of 360,000. One rise is 1.3e-6
-of the initial energy. **The other is 0.32%, on the first step from random speeds of up to 5 m/s, and misses its limit.**
-At 0.6 of the largest step it disappears.
-The [acceptance trials](../../../crates/hydroflow-engine/tests/base.rs) hold these and the following.
+A linear analysis on a flat bed, with extended values, found no growing mode up to 0.8 of the largest step,
+for nine pairs of speeds and Froude numbers up to 10. **At 0.9, the usual share, one
+choice of slopes (upstream for both depth and speed) grows by up to 18% per step at Froude 3**, with the flow
+aligned or oblique to the grid. At 0.85 the largest growth found is 0.02%. These waves are two to three cells
+long, where the limiter should remove most slopes: noise and smooth waves on such flows decayed in the trials.
+That is an observation, not a proof.
+**Energy may rise.** On 1,200 random closed grounds it rose on 2 single steps out of 360,000. **Both miss
+the trial's limit of 1e-12**, and the trial passes only because it records them. One is 1.3e-6 of the initial
+energy; at 0.6 of the largest step it remains, at 4.6e-7. The other is 0.32%, on the first step from random
+speeds of up to 5 m/s, and is gone at 0.6.
+Except where noted, the [acceptance trials](../../../crates/hydroflow-engine/tests/base.rs) hold these and the following.
 
 | Trial | Result |
 |---|---|
 | Smooth bump 0.2 m high and 2 m long | Head upstream 3.3, 0.96, 0.23 and 0.05 mm low with 10, 20, 40 and 80 cells over the bump |
-| Thick plate, 10 cells long with vertical faces | Level over the plate 111.8 mm for 105.0 mm in theory, 6.5% high. More cells do not reduce it |
+| Thick plate, 10 cells long with vertical faces | Level over the plate 111.8 mm for 105.0 mm in theory, 6.5% high. The Python prototype gives the same with 40 cells |
 | Oblique crest of a ring, 20 cells wide | Axis and diagonal differ by 0.5%, each within 0.4% of a fine radial solution |
 | Channel at normal depth | Depth 0.15% high after two hours, discharge even to 1e-12 |
 | Circular dam break, 0.05 m cells | Mean depth error 2.3 mm on dry ground and 2.4 mm on wet ground |
 | Mostly dry valley of 48,000 cells | 0.7 times the time of first order on one worker, 2.3 to 2.6 times on six |
+
+### Laboratory flume
+
+Córdoba flume (ROLLER v.2, doi 10.5281/zenodo.10581318, CC BY 4.0), without calibration, against first order on
+equal cells. The criterion was fixed beforehand: no test worse by more than 10% and 2 mm.
+
+- **Dam breaks: met** in all 8 tests at 5, 2.5 and 1.25 cm. Root mean square errors are 11 to 27 mm, as with first order.
+- **Steady flows, at 5 and 2.5 cm only: not met.** Test 5, level upstream of the bump at 2.5 cm: 3.2 mm off against
+  0.3 mm. Test 7, whole profile: 30.5 against 22.2 mm at 5 cm, and 32.3 against 28.2 mm at 2.5 cm.
+- In test 8 at 2.5 cm first order stops with an error, so there is no comparison.
+
+Second order gives 34.1 and 32.5 mm on the profile of test 7. A hypothesis, not checked: the hydrostatic model
+misplaces the jump, and first order hides part of it by smearing.
 
 ### Registered cases
 
@@ -133,12 +150,14 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 
 - Extended values reduce to first order at extremes, jumps and shores. Every wave and crest needs several cells.
 - Levels are too high upstream of an abrupt step, whatever the cells.
-- At 0.9 of the largest step energy can rise for a step in violent flow. A lower `cfl` reduces this.
+- At 0.9 of the largest step the linear analysis finds growing short waves above Froude 1, and energy can rise for
+  a step in violent flow. A `cfl` of 0.8 or less removes the first and reduces the second.
 - No structures. A weir with vertical faces is only a step of the ground.
 - A free side imposes nothing on subcritical outflow. Use it where the outflow is supercritical, and
   `level` elsewhere. The run reports the first subcritical use.
 - Friction is implicit but weighs only the end of each pass.
 
-Verification: Claude Opus connected the engine to the product and wrote this sheet from the
-specification and the measurements above. A different model has yet to review that connection.
+Verification: Claude Opus wrote the engine, its connection to the product and this sheet. A different model
+(Claude Sonnet, fresh context, 2026-12-31) compared the code with the specification, repeated the stability
+analysis and asked for the corrections made here. It did not rerun the registered cases.
 No hydraulic engineer has reviewed the scheme.
