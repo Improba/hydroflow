@@ -19,7 +19,7 @@ use super::{
     HydraulicBackend, Output, StopRequests, checkpoint,
     diagnostics::{History, MapScratch},
 };
-use crate::{Error, Result, RunEvent, write_json};
+use crate::{Error, Result, RunEvent, hazard::HazardMaps, write_json};
 
 pub(super) const DEADLINE_WARNING: &str =
     "Runtime limit reached. Resume the run to continue from its latest checkpoint.";
@@ -37,7 +37,9 @@ impl Output<'_> {
         #[cfg(feature = "measure-output")]
         let preparation_started = Instant::now();
         let hydraulic = study.hydraulic_study()?;
-        let (restart, history, frames) = if let Some(parent_id) = &self.manifest.resumed_from {
+        let (restart, history, hazard, frames) = if let Some(parent_id) =
+            &self.manifest.resumed_from
+        {
             let parent = RunArchive::open(&root.join(parent_id.as_str()))?;
             if &parent.manifest().run_id != parent_id
                 || parent.manifest().resolved_study_sha256 != self.manifest.resolved_study_sha256
@@ -50,9 +52,15 @@ impl Output<'_> {
                 .map(|(_, warning)| Label::new(&warning))
                 .collect::<std::result::Result<_, _>>()?;
             write_json(self.manifest_path, self.manifest)?;
-            (Some(saved.restart), saved.history, saved.frames)
+            (
+                Some(saved.restart),
+                saved.history,
+                saved.hazard,
+                saved.frames,
+            )
         } else {
-            (None, History::new(&hydraulic), 0)
+            let hazard = HazardMaps::new(study, &hydraulic);
+            (None, History::new(&hydraulic), hazard, 0)
         };
         let expected = self.manifest.engine.clone();
         let mut run = Integration {
@@ -61,6 +69,7 @@ impl Output<'_> {
             hydraulic: &hydraulic,
             stop,
             history,
+            hazard,
             map_scratch: MapScratch::default(),
             started: Instant::now(),
             limit: study
@@ -133,6 +142,11 @@ impl Output<'_> {
             #[cfg(feature = "measure-output")]
             let write_started = Instant::now();
             run.output.archive.write_maxima(&maxima)?;
+            if let Some(hazard) = &run.hazard {
+                run.output
+                    .archive
+                    .write_hazard_with(|output| hazard.write(output))?;
+            }
             #[cfg(feature = "measure-output")]
             {
                 final_diagnostics = write_started - integration_ended;
@@ -165,6 +179,7 @@ struct Integration<'a, 'output> {
     hydraulic: &'a HydraulicStudy,
     stop: &'a StopRequests,
     history: History,
+    hazard: Option<HazardMaps>,
     map_scratch: MapScratch,
     started: Instant,
     limit: Option<Duration>,
@@ -197,6 +212,9 @@ impl Integration<'_, '_> {
                 balance,
                 Some((workers, &mut self.map_scratch)),
             )?;
+            if let Some(hazard) = &mut self.hazard {
+                hazard.observe(step, time, state, workers);
+            }
             self.accepted_time = Some(time);
             self.warn(balance)?;
             let next_tick = self.frames as u64 * u64::from(self.period_s);

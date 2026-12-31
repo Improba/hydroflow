@@ -238,10 +238,14 @@ fn hydraulic_work(
             + pressure_s
             + archive_seconds(frames * frame_bytes),
     };
+    // Every cell ever wet, held once in memory and once more while writing.
+    let hazard = study.outputs.hazard.as_ref().map_or(0, |hazard| {
+        2 * (32 + 24 * hazard.depth_thresholds_m.len() as u64)
+    });
     let peak_memory_bytes = Range {
         low: 6_500_000 + (32 + buffers) * cells,
         high: 6_600_000
-            + (216 + 80 + 24 + buffers + if enriched { 400 } else { 0 }) * cells
+            + (216 + 80 + 24 + buffers + hazard + if enriched { 400 } else { 0 }) * cells
             + 3 * frame_bytes
             + 16 * steps.high,
     };
