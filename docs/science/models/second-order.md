@@ -35,7 +35,9 @@ of the neighbour. All these rules are continuous in depth and bed. Momentum is s
 at once below the dry threshold.
 
 **Uniform flow.** A uniform sheet on a plane slope keeps the Manning velocity to rounding,
-and returns to it after a disturbance of 10%. Tests cover depths of 5 to 50 mm.
+and returns to it after a disturbance of 10%. Tests cover depths of 5 mm to 3 m and Froude
+numbers up to 0.74. Ground that falls towards a free side goes on falling past it, so water
+there runs out. Where the ground rises to that side, the push is bounded by the level.
 
 **Fluxes.** HLLC, with the speed `u + 2c` for a front on dry ground. The speed changes
 gradually between ten times the dry threshold and once that depth. Mirror walls and
@@ -127,6 +129,9 @@ region, worker counts and restarts.
   at first order too. Keep several cells between open sides. On 699 random lakes of 4 to 11
   cells beside prescribed levels, started with a ripple of 1e-9 m, second order stayed at
   rest in all and first order in 661.
+- Enrichment turns on and off by cell, so a tiny change of depth at the thin depth can
+  change the discharge of a nearby cell. A review measured 20% after one step in water
+  5 mm deep.
 - Thresholds are not calibrated for engineering use. Repeat a run with half the
   threshold before relying on it.
 - Cost depends on the share of enriched water. On a dense 18,750-cell grid and one worker,
@@ -144,6 +149,7 @@ with a falling bed. Both were fixed. GPT-6.3 Astra then reviewed the scheme twic
 through Codex. It found water created at periodic sides, unstable thin sheets, a dependence
 on the vertical datum and five smaller defects. After a rewrite of the profile rules it
 found two steady states over crests, friction that could reverse a stopping flow, and
-three smaller defects. All are fixed, and its cases are now
+three smaller defects. A second review by Claude Sonnet found that subcritical uniform flow
+drifted by 4% beside a free side. All are fixed, and its cases are now
 [tests](../../../crates/hydroflow-engine/src/solver2d/second/balance_tests.rs). No hydraulic
 engineer has reviewed the scheme.
