@@ -154,7 +154,10 @@ impl Sim {
             for c in 0..nx * ny {
                 if self.near[c] && !before[c] {
                     self.m[2][c] = self.h[c] * self.kinematic(c, &self.h, &self.m);
-                    self.m[5][c] = 0.25 * self.h[c].powi(2) * self.divergence(c, &self.h, &self.m);
+                    if self.opt.double {
+                        self.m[5][c] =
+                            0.25 * self.h[c].powi(2) * self.divergence(c, &self.h, &self.m);
+                    }
                 }
             }
         }
