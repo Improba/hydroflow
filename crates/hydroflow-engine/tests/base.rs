@@ -1,5 +1,5 @@
 //! Acceptance tests D1 to D9 (D6 is the base_cost example) of the explicit 2D
-//! base engine, written from SOCLE-3 (version 3.2) alone. Every limit is the one
+//! base engine, written from SOCLE-3 (version 3.3) alone. Every limit is the one
 //! of its table of trials; none may be moved after a run.
 //!
 //! Run with: RAYON_NUM_THREADS=4 cargo test --release -p hydroflow-engine

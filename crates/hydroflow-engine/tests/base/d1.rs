@@ -16,9 +16,12 @@ const PLATE_ACROSS: f64 = 1e-12;
 /// and is at most this many metres with 20 cells for 2 m.
 const BUMP_RATIO: f64 = 3.0;
 const BUMP_ERROR: f64 = 1.5e-3;
-/// D1c: plateau, wet front and dry front to 2 %; dry L1 error against HLL.
-const DAM_LIMIT: f64 = 0.02;
-const HLL_RATIO: f64 = 0.7;
+/// D1b: the steady discharge of every face against the inflow, relative.
+const BUMP_DISCHARGE: f64 = 1e-5;
+/// D1c: wet plateau and front to 0.5 %, dry front to 2 %; dry L1 error against HLL.
+const WET_LIMIT: f64 = 0.005;
+const DRY_FRONT_LIMIT: f64 = 0.02;
+const HLL_RATIO: f64 = 0.3;
 
 /// Weir sheet on a bare flat crest of ten 1 cm cells, three rows, along x and y.
 #[test]
@@ -117,6 +120,15 @@ fn bump(cells: usize) -> f64 {
     let name = format!("D1b {cells} cells");
     let mut watch = start(&name, &case);
     watch.run(&name, 40.0);
+    let unsteady = watch
+        .fx
+        .iter()
+        .fold(0.0_f64, |m, f| m.max((f / q - 1.0).abs()));
+    println!("{name}: discharge off by {unsteady:e}");
+    assert!(
+        unsteady <= BUMP_DISCHARGE,
+        "{name}: discharge off by {unsteady:e}"
+    );
     // Depth at x = 2.5 m, between cell centres, on the flat approach.
     let at = 2.5 / dx - 0.5;
     let (i, w) = (at.floor() as usize, at - at.floor());
@@ -185,13 +197,13 @@ fn wet_dam(dx: f64) {
         100.0 * speed,
         s * 4.0
     );
-    assert!(depth <= DAM_LIMIT, "D1c dx={dx}: plateau depth off {depth}");
+    assert!(depth <= WET_LIMIT, "D1c dx={dx}: plateau depth off {depth}");
     assert!(
-        speed <= DAM_LIMIT,
+        speed <= WET_LIMIT,
         "D1c dx={dx}: plateau velocity off {speed}"
     );
     assert!(
-        (found / (s * 4.0) - 1.0).abs() <= DAM_LIMIT,
+        (found / (s * 4.0) - 1.0).abs() <= WET_LIMIT,
         "D1c dx={dx}: wet front at {found}"
     );
 }
@@ -232,7 +244,7 @@ fn dry_dam(dx: f64) {
         "D1c dx={dx}: L1 {mine} above {HLL_RATIO} times HLL {witness}"
     );
     assert!(
-        (found / exact - 1.0).abs() <= DAM_LIMIT,
+        (found / exact - 1.0).abs() <= DRY_FRONT_LIMIT,
         "D1c dx={dx}: front at 5 cm at {found}"
     );
 }
