@@ -2,7 +2,7 @@
 
 use super::{
     reconstruction::{BedStep, reconstruct},
-    source::{bed_force, sheet},
+    source::bed_force,
     state::{Axis, Cell},
 };
 use crate::Real;
@@ -136,8 +136,8 @@ pub(super) fn flux<const HLLC: bool>(
     })
 }
 
-/// Pressures beyond rest of water that moves towards or away from a step too high for
-/// its head, as at a wall (§5.4). Without them nothing damps a pool between its banks.
+/// Pressures beyond rest of water that runs into a step too high for its head, as at
+/// a wall (§5.4). Without them nothing damps a pool between its banks.
 #[inline(always)]
 fn impacts(
     face: Face,
@@ -147,20 +147,19 @@ fn impacts(
     over: [Real; 2],
 ) -> Result<[Real; 2], &'static str> {
     let g = face.gravity;
-    let impact = |cell: Cell, toward: Real, rise: Real, over: Real, there: Real| {
-        if rise <= 0.0 || cell.h >= rise || cell.h == 0.0 {
+    let impact = |cell: Cell, toward: Real, rise: Real, over: Real| {
+        if rise <= 0.0 || cell.h >= rise {
             return Ok(0.0);
         }
-        let share = 1.0 - sheet(cell.h, there);
         let trace = Trace::new(cell, cell.h, normal, face)?;
         let u = toward * trace.u;
-        if cell.h + 0.5 * u * u / g >= rise {
+        if u <= 0.0 || cell.h + 0.5 * u * u / g >= rise {
             return Ok(0.0);
         }
-        Ok((cell.h - over) * share * u * (2.0 * u.max(0.0) + trace.c))
+        Ok((cell.h - over) * u * (2.0 * u + trace.c))
     };
     Ok([
-        impact(left, 1.0, face.bed.dz, over[0], right.h)?,
-        impact(right, -1.0, -face.bed.dz, over[1], left.h)?,
+        impact(left, 1.0, face.bed.dz, over[0])?,
+        impact(right, -1.0, -face.bed.dz, over[1])?,
     ])
 }

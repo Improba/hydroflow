@@ -309,10 +309,9 @@ fn emergent_steps_stop_water_as_walls_do_in_either_direction() {
             (r.mass, r.tangent, r.normal_left, r.normal_right),
             (0.0, 0.0, 0.0, hit_r)
         );
-        // Water that leaves a wall pulls at it: 2 - h |u| c.
-        let pull = if dz > 1.0 { -4.0 } else { 2.0 };
+        // Water that leaves the step feels its pressure at rest.
         let away = flux::<true>(up, unit_depth(-3.0, 4.0), dry, Axis::X).unwrap();
-        assert_eq!((away.mass, away.normal_left), (0.0, pull));
+        assert_eq!((away.mass, away.normal_left), (0.0, 2.0));
     }
 }
 

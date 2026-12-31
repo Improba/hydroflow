@@ -36,21 +36,9 @@ fn cap(beyond: Real, hidden: Real, here: Real, there: Real, dry_depth: Real) -> 
         return hidden.max(0.0);
     }
     let cap = beyond.min(hidden).max(0.0);
-    let part = sheet(here, there);
-    if part == 1.0 {
+    if SHEET * there >= here {
         cap
     } else {
-        hidden - (hidden - cap) * part
-    }
-}
-
-/// Part of the slope between two cells that carries a sheet, from the depth `here` below
-/// the face and the depth `there` above it.
-#[inline(always)]
-pub(super) fn sheet(here: Real, there: Real) -> Real {
-    if SHEET * there >= here {
-        1.0
-    } else {
-        SHEET * there / here
+        hidden - (hidden - cap) * (SHEET * there / here)
     }
 }

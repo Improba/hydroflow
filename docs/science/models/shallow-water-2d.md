@@ -139,7 +139,7 @@ wG = min(1, 2 hD / hG)
 DbG = max(0, cG - wG (cG - max(0, min(bG, cG))))    if hD > h_sec and cG > 0,   max(0, cG)   otherwise
 DbD: the same for D, with cD = m - dz - hD, bD = max(-db, pD - dz) and wD = min(1, 2 hG / hD)
 
-PG = (1 - wG) (hG - hG*) uG (2 max(uG, 0) + sqrt(g hG))    if hG + uG²/(2g) < dz,    0 otherwise
+PG = (hG - hG*) uG (2 uG + sqrt(g hG))              if uG > 0 and hG + uG²/(2g) < dz,    0 otherwise
 PD: the same for D, with -uD for uG and -dz for dz
 
 Flux seen from G: FG = F* + (0, g/2 (hG + hG*) (m - DbG) + PG, 0)
@@ -159,11 +159,12 @@ These are the corrections from `xia2017srm`, equations 32–34, with three chang
 - **A film pushes deep water less.** `w` keeps the whole slope for a sheet at least half as deep
   above as below, and fades to the pressure of water at rest. Without it, 0.1 mm of water above a
   pool of 1 cm raised the energy 15 times. One half is a choice, made before the corpus ran.
-- **A step too high for the head of the water acts as a wall.** Beside a dry center, `P` completes
-  the pressure that the flux of section 5.3 gives between a cell and its mirror image, for water
-  that comes and water that leaves. A sheet above the step fades it out, since water then crosses
-  the face. A film can still cross it both ways. With the pressure at rest alone, a bank sends
-  waves back without loss, and the explicit step then amplifies them.
+- **Water that runs into a step too high for its head meets a wall.** Beside a dry center, `P`
+  completes the pressure that the flux of section 5.3 gives between a cell and its mirror image,
+  for water that comes only. A film can still cross the face both ways. With the pressure at rest
+  alone, a bank sends waves back without loss, and the explicit step then amplifies them.
+  Pulling at water that leaves, as a full mirror does, adds nothing once steps obey section 5.6,
+  and doubled the delay of the Malpasset front.
   A pool between two dry banks sloshed at 0.27 m/s for ever, and waves of 3 cm below a bank drew
   4,800 m³ from a river. If the head reaches the other center, `P` is zero.
 
