@@ -181,7 +181,7 @@ cells. `MIX=1` adds an eddy viscosity of kappa u* h / 6, with u* from Manning. N
 was fitted. The term was added after reading the first runs, because the models disagreed with
 each other. With it, 6 cells differ by more than 2 m.
 
-Change against shallow water at 40 m, at the 26 observation points:
+Change against shallow water on 40 m cells, at the 26 observation points:
 
 | Run | Wet cells enriched | Levels, RMS | Arrivals, RMS |
 |---|---:|---:|---:|
@@ -192,11 +192,23 @@ Change against shallow water at 40 m, at the 26 observation points:
 
 The adaptive rule matches full enrichment within 0.01 m with one layer and 0.03 m with two.
 
-**The effect is below what the case can resolve.** Refining shallow water from 40 to 20 m moves
-the levels by 1.4 m. In the production engine, Strickler 35 instead of 30 moves them by 0.4 m
-and arrivals by 50 s. Errors against the observations stay near 3 m at the police marks and
-3.7 to 3.9 m at the model gauges, with or without enrichment. Malpasset therefore neither
-supports nor refutes the richer physics. It shows that the method survives a real valley.
+**The effect grows on a finer grid.** The same comparison at 20 m, with 23% of wet cells enriched:
+
+| Run | Levels, RMS | Arrivals, RMS | Cells changed by more than 2 m |
+|---|---:|---:|---:|
+| One layer, 0.002 g | 0.37 m | 13 s | 0.3% |
+| Two layers with mixing, 0.002 g | 1.25 m | 6 s | 2.4% |
+
+With two layers the levels rise by 2 m on average between 1 and 2 km below the dam, against
+0.1 m at 40 m. The largest difference between the layers doubles. This result is not
+converged, and whether it is physical is unknown. **Two layers are not reliable in a violent
+current yet.** One layer stays moderate at both resolutions.
+
+**The observations cannot decide.** Refining shallow water from 40 to 20 m moves the levels by
+1.4 m. In the production engine, Strickler 35 instead of 30 moves them by 0.4 m and arrivals by
+50 s. At 20 m the RMS errors at the police marks are 3.5 m for shallow water, 3.3 m with one
+layer and 2.7 m with two. At the model gauges they are 3.7, 3.8 and 4.0 m. Malpasset neither
+supports nor refutes the richer physics. It shows that the method runs through a real valley.
 
 **Cost.** On one quiet core at 40 m, over the first 400 s, shallow water takes 10 s, one adaptive
 layer 20 s and two adaptive layers 22 s. Over 130 s, two layers everywhere take 14.6 s, two
