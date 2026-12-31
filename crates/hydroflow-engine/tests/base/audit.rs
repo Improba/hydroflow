@@ -71,13 +71,12 @@ pub fn audit(step: &Step) -> Vec<String> {
         0.0,
     );
     mass(step, &mut faults);
-    let w = boundary(step, &mut faults);
+    let work = boundary(step, &mut faults);
     momentum(step, &mut faults);
     let (low, high) = losses(step);
 
     let (e0, m0) = physics::energy(case, before);
     let (e1, m1) = physics::energy(case, after);
-    let work = w.unwrap_or(info.boundary_work);
     let scale = m0.max(m1).max(info.loss.abs()).max(work.abs()).max(1e-12);
     for (claimed, mine) in step.claimed_energy.iter().zip([e0, e1]) {
         faults.bound("energy() error", (claimed - mine).abs() / scale, 1e-10);
@@ -87,17 +86,15 @@ pub fn audit(step: &Step) -> Vec<String> {
         (e1 - e0 + info.loss - work).abs() / scale,
         1e-9,
     );
-    if let Some(w) = w {
-        faults.bound(
-            "boundary_work error",
-            (w - info.boundary_work).abs() / scale,
-            1e-9,
-        );
-    }
+    faults.bound(
+        "boundary_work error",
+        (work - info.boundary_work).abs() / scale,
+        1e-9,
+    );
     faults.bound("negative loss", -info.loss / scale, 1e-9);
     faults.bound("loss below recomputed", (low - info.loss) / scale, 1e-9);
+    faults.bound("loss above recomputed", (info.loss - high) / scale, 1e-9);
     if case.closed() {
-        faults.bound("loss above recomputed", (info.loss - high) / scale, 1e-9);
         faults.bound("energy rise", (e1 - e0) / scale, 1e-12);
     }
     faults.text()
@@ -159,30 +156,56 @@ fn mass(step: &Step, faults: &mut Faults) {
     faults.bound("inflow error", gap, 1e-9);
 }
 
-/// Boundary flux laws and boundary work; None when a discharge has no speed.
-fn boundary(step: &Step, faults: &mut Faults) -> Option<f64> {
+/// Velocity carried by a boundary flux, along the axis.
+fn carried(step: &Step, a: usize, axis: &Axis, i: usize, j: usize) -> f64 {
+    let end = usize::from(i != 0);
+    let (sign, k) = if end == 0 {
+        (-1.0, axis.cell(0, j))
+    } else {
+        (1.0, axis.cell(axis.nn - 1, j))
+    };
+    let n = axis.face(i, j);
+    let u = axis.normal(step.after)[n];
+    match axis.ends(step.case)[end] {
+        Edge::Wall => 0.0,
+        Edge::Discharge { q, speed } => -sign * physics::inflow_speed(q, speed, step.after.h[k]),
+        Edge::Level { speed, .. } => {
+            if sign * step.flux[a][n] > 0.0 {
+                u
+            } else {
+                -sign * speed
+            }
+        }
+        Edge::Free => u,
+    }
+}
+
+/// Boundary flux laws, and the boundary work with the parallel velocity that
+/// leaving water takes along.
+fn boundary(step: &Step, faults: &mut Faults) -> f64 {
     let Step { case, after, .. } = *step;
     let lam = step.dt / case.dx;
-    let (mut work, mut known) = (0.0, true);
-    for (a, axis) in Axis::both(case).iter().enumerate() {
+    let axes = Axis::both(case);
+    let mut work = 0.0;
+    for (a, axis) in axes.iter().enumerate() {
+        let velocity = axis.normal(after);
         for j in 0..axis.nt {
             for (end, i, sign) in [(0, 0, -1.0), (1, axis.nn, 1.0)] {
                 let n = axis.face(i, j);
                 let k = axis.cell(if end == 0 { 0 } else { axis.nn - 1 }, j);
                 let out = sign * step.flux[a][n];
-                let u = axis.normal(after)[n];
+                let u = velocity[n];
                 let mut phi = G * (after.h[k] + case.bed[k]);
-                let carried = match axis.ends(case)[end] {
+                match axis.ends(case)[end] {
                     Edge::Wall => {
                         faults.bound("wall flux", out.abs(), 0.0);
                         faults.bound("wall velocity", u.abs(), 1e-12);
                         continue;
                     }
-                    Edge::Discharge { q, speed } => {
+                    Edge::Discharge { q, .. } => {
                         faults.bound("discharge flux", (out + q).abs() / q.max(1.0), 1e-11);
-                        speed
                     }
-                    Edge::Level { speed, .. } => {
+                    Edge::Level { .. } => {
                         let f = physics::face(case, &after.h, axis, i, j);
                         let law = f.passage(u >= 0.0) * u;
                         faults.bound(
@@ -192,25 +215,33 @@ fn boundary(step: &Step, faults: &mut Faults) -> Option<f64> {
                         );
                         let ghost = if end == 0 { f.h_lo } else { f.h_hi };
                         phi = G * (ghost + case.bed[k]);
-                        Some(if out > 0.0 { u } else { speed })
                     }
                     Edge::Free => {
                         let law = after.h[k] * (sign * u).max(0.0);
                         faults.bound("free outflow law", (out - law).abs() / law.max(1.0), 1e-11);
-                        Some(u)
                     }
-                };
-                match carried {
-                    Some(v) => work -= lam * out * (phi + v * v / 2.0),
-                    None => known = false,
+                }
+                let v = carried(step, a, axis, i, j);
+                work -= lam * out * (phi + v * v / 2.0);
+            }
+        }
+        // Boundary edges parallel to the faces of this axis.
+        for i in 0..=axis.nn {
+            for (row, inner, sign) in [(0, 0, -1.0), (axis.nt, axis.nt - 1, 1.0)] {
+                if !physics::face(case, &after.h, axis, i, inner).mom {
+                    continue;
+                }
+                let out = sign * physics::cross(step.flux[1 - a], &axes, a, i, row);
+                if out > 0.0 {
+                    work -= lam * out * velocity[axis.face(i, inner)].powi(2) / 2.0;
                 }
             }
         }
     }
-    known.then_some(work)
+    work
 }
 
-fn transports(step: &Step, axis: &Axis, a: usize) -> Vec<Option<Transport>> {
+fn transports(step: &Step, axis: &Axis, a: usize) -> Vec<Transport> {
     let mut all = Vec::with_capacity(axis.nn * axis.nt);
     for j in 0..axis.nt {
         for i in 0..axis.nn {
@@ -227,7 +258,7 @@ fn transports(step: &Step, axis: &Axis, a: usize) -> Vec<Option<Transport>> {
     all
 }
 
-/// F = a u and (B) on faces whose stencil touches walls only, as in the 1D norm.
+/// F = a u on interior faces, and (B) on every face with a momentum balance.
 fn momentum(step: &Step, faults: &mut Faults) {
     let Step {
         case,
@@ -240,55 +271,58 @@ fn momentum(step: &Step, faults: &mut Faults) {
     for (a, axis) in axes.iter().enumerate() {
         let cell_t = transports(step, axis, a);
         let [lo, hi] = axis.ends(case);
-        let [side_lo, side_hi] = axes[1 - a].ends(case);
-        let first = if lo.is_wall() { 1 } else { 2 };
-        let last = if hi.is_wall() {
-            axis.nn
-        } else {
-            axis.nn.saturating_sub(1)
-        };
         let u = axis.normal(after);
         for j in 0..axis.nt {
-            for i in 1..axis.nn {
+            for i in 0..=axis.nn {
                 let n = axis.face(i, j);
                 let f = physics::face(case, &after.h, axis, i, j);
                 let flux = step.flux[a][n];
-                let law = f.passage(u[n] >= 0.0) * u[n];
-                faults.bound("F - a u", (flux - law).abs() / flux.abs().max(1.0), 1e-11);
-                if i < first || i >= last {
-                    continue;
+                if i > 0 && i < axis.nn {
+                    let law = f.passage(u[n] >= 0.0) * u[n];
+                    faults.bound("F - a u", (flux - law).abs() / flux.abs().max(1.0), 1e-11);
                 }
-                if (j == 0 && !side_lo.is_wall()) || (j + 1 == axis.nt && !side_hi.is_wall()) {
+                if !f.mom {
                     continue;
                 }
                 let old = physics::face(case, &before.h, axis, i, j);
                 let k = physics::friction(case, axis, i, j, f.theta);
-                let norm = physics::speed(after, &axes, a, i, j);
+                let norm = physics::speed(case, after, &axes, a, i, j);
                 let mut rest = f.theta * u[n] - old.theta * axis.normal(before)[n]
                     + step.dt * f.theta * k * norm * u[n];
                 let mut largest = 0.0_f64;
                 for (row, sign) in [(j, -1.0), (j + 1, 1.0)] {
-                    if row == 0 || row == axis.nt {
-                        continue;
-                    }
                     let gt = physics::cross(step.flux[1 - a], &axes, a, i, row);
-                    let t = gt.max(0.0) * u[axis.face(i, row - 1)]
-                        - (-gt).max(0.0) * u[axis.face(i, row)];
+                    let (below, above) = physics::across(u, axis, i, row);
+                    let t = gt.max(0.0) * below - (-gt).max(0.0) * above;
                     rest += sign * lam * t;
                     largest = largest.max(t.abs());
                 }
-                let (Some(tl), Some(tr)) = (cell_t[j * axis.nn + i - 1], cell_t[j * axis.nn + i])
-                else {
-                    continue;
+                let ghost = || {
+                    let t = flux * carried(step, a, axis, i, j);
+                    Transport {
+                        low: t,
+                        high: t,
+                        loss_low: 0.0,
+                        loss_high: 0.0,
+                    }
+                };
+                let tl = if i > 0 {
+                    cell_t[j * axis.nn + i - 1]
+                } else {
+                    ghost()
+                };
+                let tr = if i < axis.nn {
+                    cell_t[j * axis.nn + i]
+                } else {
+                    ghost()
                 };
                 let (mut low, mut high) = (
                     rest + lam * (tr.low - tl.high),
                     rest + lam * (tr.high - tl.low),
                 );
                 let stuck = u[n].abs() <= 1e-12;
-                let pushed = f.passage(f.dphi < 0.0);
                 let (c1, c2) = if stuck {
-                    (pushed, f.theta)
+                    (f.passage(f.dphi < 0.0), f.theta)
                 } else {
                     let c = if u[n] * f.dphi > 0.0 {
                         f.theta
@@ -299,8 +333,22 @@ fn momentum(step: &Step, faults: &mut Faults) {
                 };
                 low += lam * (c1 * f.dphi).min(c2 * f.dphi);
                 high += lam * (c1 * f.dphi).max(c2 * f.dphi);
+                // Only a cell which stayed below EPS holds back its water.
                 let shut = |c: usize| before.h[c] < EPS && after.h[c] <= EPS;
-                let (shut_lo, shut_hi) = (shut(axis.cell(i - 1, j)), shut(axis.cell(i, j)));
+                let ghost_shut = |end: Edge, depth: f64, inner: usize| match end {
+                    Edge::Level { .. } => depth < EPS,
+                    _ => shut(inner),
+                };
+                let shut_lo = if i > 0 {
+                    shut(axis.cell(i - 1, j))
+                } else {
+                    ghost_shut(lo, f.h_lo, axis.cell(0, j))
+                };
+                let shut_hi = if i < axis.nn {
+                    shut(axis.cell(i, j))
+                } else {
+                    ghost_shut(hi, f.h_hi, axis.cell(axis.nn - 1, j))
+                };
                 let above = if stuck && shut_hi { 0.0 } else { low };
                 let below = if stuck && shut_lo { 0.0 } else { -high };
                 let gap = above.max(below).max(0.0);
@@ -314,8 +362,8 @@ fn momentum(step: &Step, faults: &mut Faults) {
     }
 }
 
-/// Bounds on the numerical and physical losses D of SOCLE.md and SOCLE-2D.md.
-/// Terms that the texts leave open on open sides only enter the upper bound.
+/// The numerical and physical losses D of SOCLE.md and SOCLE-2D.md, as an
+/// interval because of the Froude number of cells along walls.
 fn losses(step: &Step) -> (f64, f64) {
     let Step {
         case,
@@ -334,14 +382,9 @@ fn losses(step: &Step) -> (f64, f64) {
     let (mut extra_low, mut extra_high) = (0.0, 0.0);
     for (a, axis) in axes.iter().enumerate() {
         let u = axis.normal(after);
-        let [lo, hi] = axis.ends(case);
-        for (index, t) in transports(step, axis, a).iter().enumerate() {
-            let i = index % axis.nn;
-            let open = (i == 0 && !lo.is_wall()) || (i + 1 == axis.nn && !hi.is_wall());
-            if let (false, Some(t)) = (open, t) {
-                extra_low += lam * t.loss_low;
-                extra_high += lam * t.loss_high;
-            }
+        for t in transports(step, axis, a) {
+            extra_low += lam * t.loss_low;
+            extra_high += lam * t.loss_high;
         }
         for j in 0..axis.nt {
             for i in 0..=axis.nn {
@@ -353,13 +396,31 @@ fn losses(step: &Step) -> (f64, f64) {
                 let old = physics::face(case, &before.h, axis, i, j);
                 base += old.theta * (u[n] - axis.normal(before)[n]).powi(2) / 2.0;
                 let k = physics::friction(case, axis, i, j, f.theta);
-                base += step.dt * f.theta * k * physics::speed(after, &axes, a, i, j) * u[n] * u[n];
+                let norm = physics::speed(case, after, &axes, a, i, j);
+                base += step.dt * f.theta * k * norm * u[n] * u[n];
                 if u[n] * f.dphi > 0.0 {
                     base += lam * (f.theta - f.passage(u[n] >= 0.0)) * u[n] * f.dphi;
                 }
-                if j + 1 < axis.nt {
-                    let gt = physics::cross(step.flux[1 - a], &axes, a, i, j + 1);
-                    base += lam * gt.abs() * (u[axis.face(i, j + 1)] - u[n]).powi(2) / 2.0;
+                // Water entering through a level side jumps to the face velocity.
+                if i == 0 || i == axis.nn {
+                    let into = step.flux[a][n] * if i == 0 { 1.0 } else { -1.0 };
+                    if into > 0.0 {
+                        base += lam * into * (u[n] - carried(step, a, axis, i, j)).powi(2) / 2.0;
+                    }
+                }
+                // Each transverse edge once: below the face, and the last one.
+                let top = (j + 1 == axis.nt).then_some(j + 1);
+                for row in std::iter::once(j).chain(top) {
+                    let gt = physics::cross(step.flux[1 - a], &axes, a, i, row);
+                    let (below, above) = physics::across(u, axis, i, row);
+                    let jump = if row > 0 && row < axis.nt {
+                        above - below
+                    } else if (row == 0 && gt > 0.0) || (row == axis.nt && gt < 0.0) {
+                        u[n]
+                    } else {
+                        0.0
+                    };
+                    base += lam * gt.abs() * jump * jump / 2.0;
                 }
             }
         }

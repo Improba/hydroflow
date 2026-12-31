@@ -59,7 +59,7 @@ fn run(outside: f64, dx: f64, reference: &Profile) -> (f64, f64) {
 }
 
 fn circle(outside: f64) {
-    let reference = radial::solve(2.5, outside, 2.5, 0.7, 0.0025);
+    let reference = radial::circle(outside, 0.7, 0.0025);
     let (coarse, fine) = rayon::join(
         || run(outside, 0.2, &reference),
         || run(outside, 0.1, &reference),

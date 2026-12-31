@@ -119,6 +119,7 @@ fn implicit(end: f64, dt: f64, threads: usize) -> Result<Implicit, Box<dyn Error
             bed,
             manning: vec![N; NX * NY],
             sides: [Side::Wall, Side::Free, Side::Wall, Side::Wall],
+            sigma: [0.64, 1.0],
         };
         let start = Instant::now();
         let mut base = Base::new(setup, h, None, None)?;

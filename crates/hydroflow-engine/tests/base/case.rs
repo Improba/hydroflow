@@ -30,6 +30,8 @@ pub struct Case {
     pub bed: Vec<f64>,
     pub manning: Vec<f64>,
     pub sides: [Edge; 4],
+    /// Bounds of Fr^2 for sigma; only D7 departs from the convention.
+    pub sigma: [f64; 2],
     pub h: Vec<f64>,
     pub u: Vec<f64>,
     pub v: Vec<f64>,
@@ -45,6 +47,7 @@ impl Case {
             bed,
             manning: vec![0.0; nx * ny],
             sides: WALLS,
+            sigma: [0.64, 1.0],
             h,
             u: vec![0.0; (nx + 1) * ny],
             v: vec![0.0; nx * (ny + 1)],
@@ -72,6 +75,7 @@ impl Case {
             bed: self.bed.clone(),
             manning: self.manning.clone(),
             sides: [side(w), side(e), side(s), side(n)],
+            sigma: self.sigma,
         };
         Base::new(
             setup,

@@ -140,20 +140,47 @@ pub fn friction(case: &Case, axis: &Axis, i: usize, j: usize, theta: f64) -> f64
     G * n * n / theta.powf(4.0 / 3.0)
 }
 
-/// Speed |V| on an interior face, from the four neighbouring transverse faces.
-/// Boundary faces use |u| alone, a lower bound under any convention.
-pub fn speed(state: &State, axes: &[Axis; 2], a: usize, i: usize, j: usize) -> f64 {
+/// Velocity a discharge side gives to its water, positive into the domain.
+pub fn inflow_speed(q: f64, speed: Option<f64>, h: f64) -> f64 {
+    speed.unwrap_or_else(|| {
+        if q > 0.0 {
+            (q / h).min((G * q).cbrt())
+        } else {
+            0.0
+        }
+    })
+}
+
+/// Speed |V| on a momentum face. The transverse component is the mean of the
+/// neighbouring faces weighted by their mass theta (SOCLE-2D.md, precisions).
+pub fn speed(case: &Case, state: &State, axes: &[Axis; 2], a: usize, i: usize, j: usize) -> f64 {
     let (axis, other) = (&axes[a], &axes[1 - a]);
     let u = axis.normal(state)[axis.face(i, j)];
-    if i == 0 || i == axis.nn {
-        return u.abs();
-    }
     let w = other.normal(state);
-    let mean = (w[other.face(j, i - 1)]
-        + w[other.face(j, i)]
-        + w[other.face(j + 1, i - 1)]
-        + w[other.face(j + 1, i)])
-        / 4.0;
+    let (mut sum, mut weight) = (0.0, 0.0);
+    for c in [i.wrapping_sub(1), i] {
+        if c >= axis.nn {
+            continue;
+        }
+        let h = state.h[axis.cell(c, j)];
+        for row in [j, j + 1] {
+            let mut v = w[other.face(row, c)];
+            let mut theta = face(case, &state.h, other, row, c).theta;
+            if row == 0 || row == axis.nt {
+                let inward = if row == 0 { 1.0 } else { -1.0 };
+                match other.ends(case)[usize::from(row > 0)] {
+                    Edge::Wall => (v, theta) = (0.0, h / 2.0),
+                    Edge::Discharge { q, speed } => {
+                        (v, theta) = (inward * inflow_speed(q, speed, h), h / 2.0);
+                    }
+                    Edge::Level { .. } | Edge::Free => {}
+                }
+            }
+            sum += theta * v;
+            weight += theta;
+        }
+    }
+    let mean = if weight > 0.0 { sum / weight } else { 0.0 };
     u.hypot(mean)
 }
 
@@ -179,14 +206,40 @@ pub fn energy(case: &Case, state: &State) -> (f64, f64) {
     (kinetic + potential, magnitude)
 }
 
-/// Along-flow momentum flux of one cell: an interval when SOCLE.md leaves a
-/// boundary face mass open, None when a discharge velocity is not prescribed.
+/// Along-flow momentum flux of one cell and its dissipation, without lambda.
+/// An interval only where SOCLE.md leaves a wall face mass open.
 #[derive(Clone, Copy)]
 pub struct Transport {
     pub low: f64,
     pub high: f64,
     pub loss_low: f64,
     pub loss_high: f64,
+}
+
+/// Cell next to a discharge side; big and the velocities are along the axis,
+/// sign is +1 at the low end. The loss closes the kinetic energy brought in.
+fn discharge(big: f64, inner: f64, sign: f64, q: f64, u_in: f64) -> Transport {
+    let entering = big * sign;
+    let (t, loss) = if entering > 0.0 {
+        let carried = sign * u_in * (q / entering).min(1.0).sqrt();
+        let kinetic = q * u_in * u_in - entering * carried * carried;
+        (
+            big * carried,
+            (entering * (inner - carried).powi(2) + kinetic) / 2.0,
+        )
+    } else {
+        // What G takes back to the boundary leaves the balance too.
+        (
+            big * inner,
+            (q * u_in * u_in - entering * inner * inner) / 2.0,
+        )
+    };
+    Transport {
+        low: t,
+        high: t,
+        loss_low: loss,
+        loss_high: loss,
+    }
 }
 
 pub fn transport(
@@ -196,54 +249,47 @@ pub fn transport(
     axis: &Axis,
     i: usize,
     j: usize,
-) -> Option<Transport> {
+) -> Transport {
     let (fl, fr) = (axis.face(i, j), axis.face(i + 1, j));
     let (um, up) = (axis.normal(state)[fl], axis.normal(state)[fr]);
     let big = (flux[fl] + flux[fr]) / 2.0;
-    let [lo_end, hi_end] = axis.ends(case);
-    for (at, end, sign) in [(i == 0, lo_end, 1.0), (i + 1 == axis.nn, hi_end, -1.0)] {
-        if let (true, Edge::Discharge { q, speed }) = (at, end) {
-            let t = if big * sign > 0.0 {
-                big * sign * speed? * (q / big.abs()).min(1.0).sqrt()
-            } else {
-                big * if sign > 0.0 { up } else { um }
-            };
-            return Some(Transport {
-                low: t,
-                high: t,
-                loss_low: 0.0,
-                loss_high: 0.0,
-            });
-        }
-    }
     let k = axis.cell(i, j);
+    let [lo_end, hi_end] = axis.ends(case);
+    if let (0, Edge::Discharge { q, speed }) = (i, lo_end) {
+        return discharge(big, up, 1.0, q, inflow_speed(q, speed, state.h[k]));
+    }
+    if let (true, Edge::Discharge { q, speed }) = (i + 1 == axis.nn, hi_end) {
+        return discharge(big, um, -1.0, q, inflow_speed(q, speed, state.h[k]));
+    }
     let thetas = |wall: f64| {
         [i, i + 1].map(|n| {
             let f = face(case, &state.h, axis, n, j);
             if f.mom { f.theta } else { wall * state.h[k] }
         })
     };
+    let [s0, s1] = case.sigma;
     let d = up - um;
     let u2 = (um * um).max(up * up);
     let one = |wall: f64| {
         let [a, b] = thetas(wall);
         let froude = if u2 > 0.0 { u2 / (G * a.min(b)) } else { 0.0 };
-        let sigma = ((froude - 0.64) / 0.36).clamp(0.0, 1.0);
+        let sigma = ((froude - s0) / (s1 - s0)).clamp(0.0, 1.0);
         let t = big * (um + up) / 2.0 - big.abs() / 2.0 * (d.min(0.0) + sigma * d.max(0.0));
         let loss = big.abs() / 2.0 * (d.min(0.0).powi(2) + sigma * d.max(0.0).powi(2));
         (t, loss)
     };
     let ((ta, da), (tb, db)) = (one(0.5), one(1.0));
-    Some(Transport {
+    Transport {
         low: ta.min(tb),
         high: ta.max(tb),
         loss_low: da.min(db),
         loss_high: da.max(db),
-    })
+    }
 }
 
 /// Transverse mass flux carrying the velocity of face column i across the row
-/// interface k. Ghost cells contribute nothing, which keeps dual mass exact.
+/// interface k, domain sides included. Ghost cells contribute nothing, which
+/// keeps dual mass exact.
 pub fn cross(flux: &[f64], axes: &[Axis; 2], a: usize, i: usize, k: usize) -> f64 {
     let (axis, other) = (&axes[a], &axes[1 - a]);
     let mut sum = 0.0;
@@ -254,4 +300,12 @@ pub fn cross(flux: &[f64], axes: &[Axis; 2], a: usize, i: usize, k: usize) -> f6
         sum += flux[other.face(k, i)];
     }
     sum / 2.0
+}
+
+/// Velocities below and above the row interface k. Outside the domain the
+/// parallel velocity is zero: water enters without any.
+pub fn across(u: &[f64], axis: &Axis, i: usize, k: usize) -> (f64, f64) {
+    let below = if k > 0 { u[axis.face(i, k - 1)] } else { 0.0 };
+    let above = if k < axis.nt { u[axis.face(i, k)] } else { 0.0 };
+    (below, above)
 }

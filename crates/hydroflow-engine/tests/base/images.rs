@@ -95,6 +95,7 @@ impl Image {
             bed: self.cells(case, &case.bed),
             manning: self.cells(case, &case.manning),
             sides,
+            sigma: case.sigma,
             h: self.cells(case, &case.h),
             u,
             v,

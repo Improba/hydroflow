@@ -20,6 +20,8 @@ mod d3;
 mod d4;
 #[path = "base/d5.rs"]
 mod d5;
+#[path = "base/d7.rs"]
+mod d7;
 #[path = "base/images.rs"]
 mod images;
 #[path = "base/physics.rs"]
