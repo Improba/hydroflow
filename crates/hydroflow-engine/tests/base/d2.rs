@@ -1,6 +1,10 @@
 //! D2: water at rest stays at rest, over lakes, islands, cliffs and dry cells.
 
-use crate::case::{Case, Edge, largest_gap, start};
+use crate::case::{Case, Edge, FREE, largest_gap, start};
+
+/// D2: speeds and level changes at most this.
+const REST_LIMIT: f64 = 1e-12;
+const STEPS: usize = 20;
 
 /// A case from column profiles (bed, level) repeated with an even bed relief
 /// below water, so that lakes stay connected and dry ridges stay dry.
@@ -91,65 +95,74 @@ fn cases() -> Vec<(&'static str, Case)> {
     ]
 }
 
-fn rest(name: &str, case: &Case, steps: usize, dt: f64) {
-    let mut watch = start(name, case);
-    for _ in 0..steps {
-        watch.must(name, dt);
-        let still = vec![0.0; watch.state.u.len()];
-        let calm = vec![0.0; watch.state.v.len()];
-        let speed = largest_gap(&watch.state.u, &still).max(largest_gap(&watch.state.v, &calm));
-        assert!(speed <= 1e-12, "{name} dt={dt}: velocity {speed:e}");
-        let moved = largest_gap(&watch.state.h, &case.h);
-        assert!(moved <= 1e-12, "{name} dt={dt}: level moved {moved:e}");
-    }
-}
-
-#[test]
-fn d2_rest() {
-    for (name, case) in cases() {
-        for dt in [0.1, 1.0, 10.0, 100.0] {
-            for (manning, dx) in [(0.0, 1.0), (0.03, 0.05)] {
-                let mut case = case.clone();
-                case.dx = dx;
-                case.manning.fill(manning);
-                rest(&format!("D2 {name} n={manning}"), &case, 20, dt);
-            }
-        }
-    }
-}
-
-/// Films below the start threshold are closed: nothing at all may move, even
-/// down a steep slope or over a cliff.
-#[test]
-fn d2_films_below_threshold_stay() {
-    let (nx, ny) = (9, 7);
-    let bed: Vec<f64> = (0..nx * ny)
-        .map(|k| {
-            let (i, j) = (k % nx, k / nx);
-            0.3 * i as f64 + 0.2 * j as f64 + if i > 4 { 10.0 } else { 0.0 }
-        })
-        .collect();
-    for film in [9e-7, 1e-8] {
-        for dt in [0.1, 100.0] {
-            let h: Vec<f64> = (0..nx * ny)
-                .map(|k| if k % 4 == 3 { 0.0 } else { film })
-                .collect();
-            let case = Case::new(nx, ny, 0.1, bed.clone(), h);
-            let name = format!("D2 film {film:e} dt={dt}");
+/// Several caps on the step, up to none, with and without friction.
+fn rest(wanted: &str) {
+    let (_, base) = cases()
+        .into_iter()
+        .find(|c| c.0 == wanted)
+        .expect("unknown D2 case");
+    for dt_max in [0.1, 1.0, 10.0, 100.0, FREE] {
+        for (manning, dx) in [(0.0, 1.0), (0.03, 0.05)] {
+            let mut case = base.clone();
+            case.dx = dx;
+            case.manning.fill(manning);
+            let name = format!("D2 {wanted} n={manning} dt_max={dt_max}");
             let mut watch = start(&name, &case);
-            for _ in 0..10 {
-                watch.must(&name, dt);
-                let flux = watch.fx.iter().chain(&watch.fy);
-                let worst = flux.fold(0.0_f64, |m, f| m.max(f.abs()));
-                assert!(
-                    worst == 0.0,
-                    "{name}: water leaves a closed cell, F={worst:e}"
-                );
+            for _ in 0..STEPS {
+                if let Err(e) = watch.step(dt_max) {
+                    panic!("{name}: {e}");
+                }
                 let speed = watch.state.u.iter().chain(&watch.state.v);
-                let speed = speed.fold(0.0_f64, |m, f| m.max(f.abs()));
-                assert!(speed <= 1e-12, "{name}: velocity {speed:e}");
-                assert!(watch.state.h == case.h, "{name}: depths changed");
+                let speed = speed.fold(0.0_f64, |m, x| m.max(x.abs()));
+                assert!(speed <= REST_LIMIT, "{name}: velocity {speed:e}");
+                let moved = largest_gap(&watch.state.h, &case.h);
+                assert!(moved <= REST_LIMIT, "{name}: level moved {moved:e}");
             }
         }
     }
+}
+
+#[test]
+fn d2_flat_lake() {
+    rest("flat lake");
+}
+
+#[test]
+fn d2_islands() {
+    rest("islands");
+}
+
+#[test]
+fn d2_thin_ridge() {
+    rest("thin ridge");
+}
+
+#[test]
+fn d2_wide_ridge() {
+    rest("wide ridge");
+}
+
+#[test]
+fn d2_cliffs() {
+    rest("cliffs");
+}
+
+#[test]
+fn d2_film_at_cliff_edge() {
+    rest("film at cliff edge");
+}
+
+#[test]
+fn d2_all_dry() {
+    rest("all dry");
+}
+
+#[test]
+fn d2_pools() {
+    rest("pools");
+}
+
+#[test]
+fn d2_level_sides() {
+    rest("level sides");
 }

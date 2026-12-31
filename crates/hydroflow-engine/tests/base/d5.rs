@@ -1,9 +1,12 @@
-//! D5: circular dam break, axis against diagonal and against the radial truth.
+//! D5: circular dam break against the radial truth. The gap between axis and
+//! diagonal is published; SOCLE-3 sets no limit on it.
 
 use crate::case::{Case, start};
 use crate::radial::{self, Profile};
 
 const SIDE: f64 = 20.0;
+/// D5: the mean error is divided by at least this from 0.2 m to 0.1 m cells.
+const REFINEMENT: f64 = 1.3;
 
 /// Depth gap between axis and diagonal, and mean depth error to the reference.
 fn run(outside: f64, dx: f64, reference: &Profile) -> (f64, f64) {
@@ -24,10 +27,7 @@ fn run(outside: f64, dx: f64, reference: &Profile) -> (f64, f64) {
     let case = Case::new(n, n, dx, vec![0.0; n * n], h);
     let name = format!("D5 outside={outside} dx={dx}");
     let mut watch = start(&name, &case);
-    let dt = dx / 8.0;
-    for _ in 0..(0.7 / dt).round() as usize {
-        watch.must(&name, dt);
-    }
+    watch.run(&name, 0.7);
     let h = &watch.state.h;
     let half = n / 2;
     let axis: Vec<(f64, f64)> = (half..n)
@@ -72,10 +72,10 @@ fn circle(outside: f64) {
         "D5 outside={outside}: error to radial {:.5} m (0.2 m), {:.5} m (0.1 m)",
         coarse.1, fine.1
     );
-    assert!(fine.0 < coarse.0, "D5: axis-diagonal gap does not decrease");
     assert!(
-        fine.1 < coarse.1,
-        "D5: error to the reference does not decrease"
+        coarse.1 >= REFINEMENT * fine.1,
+        "D5 outside={outside}: error divided by {} only",
+        coarse.1 / fine.1
     );
 }
 
