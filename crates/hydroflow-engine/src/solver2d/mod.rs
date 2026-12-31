@@ -25,9 +25,12 @@ use boundary::OpenFaces;
 pub use restart::Restart;
 pub use second::{Enriched, EnrichedState};
 use state::{Axis, Grid, State};
-use step::{advance, cfl_limit, top_speeds};
+use step::{advance, first_order_limit, top_speeds};
 use sweep::Sweep;
 pub use workers::{Workers, integrate_threaded, integrate_threaded_with_workers, solve_threaded};
+
+/// Times a step may start again with half its length.
+const RETRIES: usize = 40;
 
 /// Observe the initial state, then every accepted update, as borrowed arrays
 /// (h, qx, qy) in the input's order. Boundaries default to walls.
@@ -137,53 +140,87 @@ fn evolve<const REUSE: bool>(
                 .prepare(study, &state, time, &mut x, &mut y)
                 .map_err(context)?;
             let speeds = top_speeds(&mut grid, &state, traces.speeds).map_err(context)?;
-            let (limit, dt, end) = open
-                .fit(
-                    study,
-                    time,
-                    speeds,
-                    |limit| restart::window(time, study.stop, period_s, traces.next_knot, limit),
-                    |speeds| cfl_limit(&grid, study.cfl, speeds),
-                    Some(&mut |axis, face, flow| match axis {
-                        Axis::X => x.store(face, flow),
-                        Axis::Y => y.store(face, flow),
-                    }),
-                )
-                .map_err(context)?;
-            if !end.is_finite() || end <= time {
-                return Err(context(format!("time failed to advance with dt={dt}")));
-            }
-            if limit.is_some() {
-                if grid.active.is_some() {
-                    let (east, north) =
-                        rayon::join(|| x.evaluate(&grid, &state), || y.evaluate(&grid, &state));
-                    // Prefer the same error as the serial x-then-y sweep.
-                    east.and(north).map_err(context)?;
-                } else {
-                    x.evaluate(&grid, &state).map_err(context)?;
-                    y.evaluate(&grid, &state).map_err(context)?;
+            let evaluate = |grid: &Grid, x: &mut Sweep, y: &mut Sweep| -> Result<(), String> {
+                if grid.active.is_none() {
+                    x.evaluate(grid, &state)?;
+                    return y.evaluate(grid, &state);
                 }
-                // On a repetition mismatch the symmetry test must still
-                // see the projected transport result before friction.
-                let fused = grid.active.is_some() && grid.repeated.is_none();
-                let fallback = sweep::prepare_update(&mut grid, &mut x, &mut y);
+                let (east, north) =
+                    rayon::join(|| x.evaluate(grid, &state), || y.evaluate(grid, &state));
+                // Prefer the same error as the serial x-then-y sweep.
+                east.and(north)
+            };
+            let noted = open.balance;
+            let mut most: Option<Real> = None;
+            // On a repetition mismatch the symmetry test must still
+            // see the projected transport result before friction.
+            let fused = grid.active.is_some() && grid.repeated.is_none();
+            let mut fallback = None;
+            for _ in 0..=RETRIES {
+                let capped = |limit: Option<Real>| match (limit, most) {
+                    (Some(limit), Some(most)) => Some(limit.min(most)),
+                    _ => limit.or(most),
+                };
+                let window = |limit| {
+                    let limit = capped(limit);
+                    restart::window(time, study.stop, period_s, traces.next_knot, limit)
+                };
+                let (limit, dt, end) = open
+                    .fit(
+                        study,
+                        time,
+                        speeds,
+                        window,
+                        |speeds| first_order_limit(&grid, study.cfl, speeds),
+                        Some(&mut |axis, face, flow| match axis {
+                            Axis::X => x.store(face, flow),
+                            Axis::Y => y.store(face, flow),
+                        }),
+                    )
+                    .map_err(context)?;
+                if !end.is_finite() || end <= time {
+                    return Err(context(format!("time failed to advance with dt={dt}")));
+                }
+                if limit.is_none() {
+                    return Ok(end);
+                }
+                if most.is_none() {
+                    evaluate(&grid, &mut x, &mut y).map_err(context)?;
+                    fallback = sweep::prepare_update(&mut grid, &mut x, &mut y);
+                }
                 let damping = if fused { manning.as_deref() } else { None };
-                advance(&grid, &state, &mut next, &x, &y, dt, damping).map_err(context)?;
-                if let Some(axis) = fallback
-                    && axis.repeated_state(&grid, &next)
-                {
-                    grid.repeated = Some(axis);
+                let near =
+                    advance(&grid, &state, &mut next, &x, &y, dt, damping).map_err(context)?;
+                let repeated = fallback.filter(|axis| axis.repeated_state(&grid, &next));
+                if repeated.is_some() {
+                    grid.repeated = repeated;
                 }
                 if !fused && let Some(coefficients) = &manning {
                     friction::apply(&grid, &mut next, coefficients, dt, study.gravity);
                 }
-                if let Some(axis) = grid.repeated {
-                    axis.replicate(&grid, &mut next);
+                let near = if fused {
+                    near
+                } else {
+                    step::within(&grid, &next, dt).map_err(context)?
+                };
+                if near {
+                    if let Some(axis) = grid.repeated {
+                        axis.replicate(&grid, &mut next);
+                    }
+                    open.accumulate(dt).map_err(context)?;
+                    std::mem::swap(&mut state, &mut next);
+                    return Ok(end);
                 }
-                open.accumulate(dt).map_err(context)?;
-                std::mem::swap(&mut state, &mut next);
+                // Gravity took the water too far. Start again from the same state.
+                if fallback.is_some() {
+                    grid.repeated = None;
+                }
+                open.balance = noted;
+                most = Some(0.5 * dt);
             }
-            Ok(end)
+            Err(context(
+                "water still crosses a cell in the shortest step".into(),
+            ))
         };
         time = match pool {
             Some(pool) => pool.install(update)?,

@@ -1,7 +1,9 @@
 //! Still water, jets and changing conditions at the sides of rivers.
 
 use hydroflow_engine::solver2d::BoundaryBalance;
-use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, Scheme, Signal, Stop};
+use hydroflow_model::hydraulic::{
+    Boundary, HydraulicStudy, Interpolation, Manning, Roughness, Sample, Scheme, Signal, Stop,
+};
 
 use super::support::*;
 
@@ -229,5 +231,75 @@ fn disturbed_uniform_flow_returns_to_its_depth_beside_each_outlet() {
                 }
             }
         }
+    }
+}
+
+/// A damp slope above a shallow river. The first order once drew a lasting current of
+/// 1.8 m/s and 6,780 m3 from it.
+#[test]
+fn a_damp_slope_draws_no_water_from_a_river() {
+    let mut s = dry((6, 1), [10.0, 10.0], |i, _| 0.5 * (5 - i) as f64, 2e4);
+    s.h = vec![1e-4; 6];
+    s.h[5] = 0.1;
+    let stage_m = Signal::Constant(0.1);
+    sides(&mut s, Boundary::Wall, Boundary::RiverLevel { stage_m });
+    s.manning = Some(Manning {
+        default: Roughness {
+            n: 0.01,
+            source: "Smooth channel".into(),
+        },
+        zones: vec![],
+        zone_ids: vec![],
+    });
+    for scheme in [first(), second()] {
+        s.scheme = scheme;
+        let states = run(&s, None, 1);
+        assert!(states.last().unwrap().balance.inflow_m3 < 0.1);
+        for state in &states {
+            assert!((0..6).all(|i| state.qx[i].abs() <= 0.1 * state.h[i]));
+        }
+    }
+}
+
+/// Rivers that rise for a few minutes once set off waves that steep banks and long
+/// steps kept alive. They drew in 4,800 and 30,000 m3. A bank of 20 cm that only stopped
+/// the water that comes drew in 12,900 m3.
+#[test]
+fn waves_below_a_steep_bank_die_out() {
+    let high = [5.2, 4.2, 3.2, 2.2, 1.2, 0.2, 0.0];
+    for (bed, width, film, level, up, time) in [
+        (&high[..], 10.0, 0.0, 0.75, 0.8, 300.0),
+        (&high[..], 10.0, 1e-4, 0.75, 0.8, 300.0),
+        (&[1.0, 0.05, 0.0][..], 40.0, 1e-4, 0.5, 0.525, 150.0),
+        (
+            &[0.7, 0.2, 0.1, 0.02, 0.0][..],
+            10.0,
+            1e-3,
+            0.5,
+            0.505,
+            150.0,
+        ),
+    ] {
+        let mut s = dry((bed.len(), 1), [10.0, width], |i, _| bed[i], 2e4);
+        s.h = bed.iter().map(|z| (level - z).max(film)).collect();
+        let samples = [(0.0, level), (time, up), (2.0 * time, level)]
+            .map(|(time_s, value)| Sample { time_s, value })
+            .to_vec();
+        let stage_m = Signal::Series {
+            interpolation: Interpolation::Linear,
+            samples,
+        };
+        sides(&mut s, Boundary::Wall, Boundary::RiverLevel { stage_m });
+        s.manning = Some(Manning {
+            default: Roughness {
+                n: 0.01,
+                source: "Smooth channel".into(),
+            },
+            zones: vec![],
+            zone_ids: vec![],
+        });
+        s.scheme = first();
+        let balance = run(&s, None, 1).last().unwrap().balance;
+        assert!(balance.inflow_m3 < 30.0, "{}", balance.inflow_m3);
     }
 }

@@ -8,6 +8,9 @@ use hydroflow_model::hydraulic::Boundary;
 pub(super) struct BedStep {
     pub dz: Real,
     pub db: Real,
+    /// Rise towards the other cell beyond the slope that pushes the left and right
+    /// cell: its own slope or the mean of both, whichever pushes less.
+    pub beyond: [Real; 2],
 }
 
 pub(super) fn minmod(a: Real, b: Real) -> Real {
@@ -22,8 +25,7 @@ pub(super) fn minmod(a: Real, b: Real) -> Real {
 
 /// Indexed by the cell on the low side of each face. Walls have no jump.
 pub(super) struct BedSteps {
-    dz: Vec<Real>,
-    db: Vec<Real>,
+    steps: Vec<BedStep>,
 }
 
 impl BedSteps {
@@ -34,7 +36,7 @@ impl BedSteps {
             _ => None,
         };
         let mut dz = vec![0.0; z.len()];
-        let mut db = vec![0.0; z.len()];
+        let mut steps = vec![BedStep::default(); z.len()];
         for i in grid.blocks().flatten() {
             let (pos, len, stride) = grid.line(i, axis);
             dz[i] = if pos + 1 < len {
@@ -67,20 +69,24 @@ impl BedSteps {
                 } else {
                     dz[i + stride]
                 };
-                db[i] = dz[i] - (minmod(prev, dz[i]) + minmod(dz[i], next)) / 2.0;
-                if !db[i].is_finite() {
+                let (left, right) = (minmod(prev, dz[i]), minmod(dz[i], next));
+                let jump = dz[i] - (left + right) / 2.0;
+                let step = BedStep {
+                    dz: dz[i],
+                    db: jump,
+                    beyond: [jump.max(dz[i] - left), (-jump).max(right - dz[i])],
+                };
+                if !step.db.is_finite() || !step.beyond.iter().all(|x| x.is_finite()) {
                     return Err(format!("nonfinite bed jump at cell {i}, axis {axis:?}"));
                 }
+                steps[i] = step;
             }
         }
-        Ok(Self { dz, db })
+        Ok(Self { steps })
     }
 
     pub fn get(&self, i: usize) -> BedStep {
-        BedStep {
-            dz: self.dz[i],
-            db: self.db[i],
-        }
+        self.steps[i]
     }
 }
 
@@ -92,7 +98,7 @@ pub(super) struct Surface {
 
 #[inline(always)]
 pub(super) fn reconstruct(bed: BedStep, left: Real, right: Real) -> Result<Surface, &'static str> {
-    let BedStep { dz, db } = bed;
+    let BedStep { dz, db, .. } = bed;
     let delta = right - left + dz;
     let slope = dz - db;
     if !delta.is_finite() || !slope.is_finite() {

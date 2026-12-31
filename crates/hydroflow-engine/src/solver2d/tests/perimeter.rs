@@ -39,7 +39,7 @@ fn partition_corner_gathers_inward_cells_and_keeps_each_face_separate() {
     let edges = gather(&perimeter, &perimeter.initial());
     let (dt, end, waves) = perimeter.prepare(0.0, [2.5, 2.25], &edges).unwrap();
     assert!(waves);
-    assert_eq!(end, 0.75 / (2.5 + 2.25 / 2.0));
+    assert_eq!(end, 0.75 / (2.0 * 2.25));
 
     let fluxes = perimeter.fluxes();
     // Both open faces see a bed rise of 1/2. Their normal pressures are

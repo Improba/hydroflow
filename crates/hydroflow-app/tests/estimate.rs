@@ -57,6 +57,8 @@ fn richer_schemes_cost_more_for_the_same_steps() {
     let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
     let mut calc = |scheme: Value| {
         value["numerics"]["scheme"] = scheme;
+        value["domain"]["grid"]["cell_width_m"] = json!(1.0);
+        value["domain"]["grid"]["cell_height_m"] = json!(1.0);
         estimate(&validate_study(&serde_json::to_vec(&value).unwrap()).unwrap()).unwrap()
     };
     let costs = [

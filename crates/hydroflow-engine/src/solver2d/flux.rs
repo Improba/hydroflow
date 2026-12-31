@@ -78,8 +78,9 @@ pub(super) fn flux<const HLLC: bool>(
     // An emergent step (§5.2) already includes the bed force. Use exact
     // dryness here to avoid erasing a positive layer below the cutoff.
     if (right.h == 0.0 && face.bed.dz >= left.h) || (left.h == 0.0 && -face.bed.dz >= right.h) {
-        let normal_left = 0.5 * g * left.h * left.h;
-        let normal_right = 0.5 * g * right.h * right.h;
+        let [hit_l, hit_r] = impacts(face, left, right, normal, [0.0; 2])?;
+        let normal_left = 0.5 * g * left.h * left.h + hit_l;
+        let normal_right = 0.5 * g * right.h * right.h + hit_r;
         if !normal_left.is_finite() || !normal_right.is_finite() {
             return Err("nonfinite emergent step pressure");
         }
@@ -117,8 +118,9 @@ pub(super) fn flux<const HLLC: bool>(
         hll(ql * l.v, qr * r.v, r.h * r.v - l.h * l.v)
     };
     let [fl, fr] = bed_force(g, face.dry_depth, face.bed, &surface, left.h, right.h);
-    let normal_left = momentum + fl;
-    let normal_right = momentum + fr;
+    let [hit_l, hit_r] = impacts(face, left, right, normal, [l.h, r.h])?;
+    let normal_left = momentum + fl + hit_l;
+    let normal_right = momentum + fr + hit_r;
     if !mass.is_finite()
         || !normal_left.is_finite()
         || !normal_right.is_finite()
@@ -132,4 +134,37 @@ pub(super) fn flux<const HLLC: bool>(
         normal_right,
         tangent,
     })
+}
+
+/// Pressures beyond rest of water that meets or leaves a step too high for its head, as
+/// at a wall (§5.4). Without them nothing damps a pool between its banks.
+#[inline(always)]
+fn impacts(
+    face: Face,
+    left: Cell,
+    right: Cell,
+    normal: Axis,
+    over: [Real; 2],
+) -> Result<[Real; 2], &'static str> {
+    let g = face.gravity;
+    let impact = |cell: Cell, toward: Real, rise: Real, over: Real| {
+        if rise <= 0.0 || cell.h >= rise || cell.h == 0.0 {
+            return Ok(0.0);
+        }
+        let trace = Trace::new(cell, cell.h, normal, face)?;
+        let u = toward * trace.u;
+        if cell.h + 0.5 * u * u / g >= rise {
+            return Ok(0.0);
+        }
+        if u >= 0.0 {
+            return Ok((cell.h - over) * u * (2.0 * u + trace.c));
+        }
+        // Exact depth at a wall that water leaves: h (1 + u / 2c)², or none.
+        let left = (1.0 + 0.5 * u / trace.c).max(0.0).powi(4);
+        Ok(0.5 * g * (cell.h - over) * cell.h * (left - 1.0))
+    };
+    Ok([
+        impact(left, 1.0, face.bed.dz, over[0])?,
+        impact(right, -1.0, -face.bed.dz, over[1])?,
+    ])
 }

@@ -95,7 +95,7 @@ At the first and last interior faces, repeat the last available bed difference f
 
 ### 5.2. Surface reconstruction
 
-**Emergent step.** If `hD = 0` and `dz >= hG`, set both reconstructed depths to zero and directly assign `FG = (0, g hG²/2, 0)` and `FD = (0, 0, 0)`. If `hG = 0` and `-dz >= hD`, exchange the roles of the cells. Use strict zero depth in these branches. The branch already accounts for the slope source and must finish without adding another correction.
+**Emergent step.** If `hD = 0` and `dz >= hG`, set both reconstructed depths to zero and directly assign `FG = (0, g hG²/2 + PG, 0)` and `FD = (0, 0, 0)`, with `PG` from section 5.4. If `hG = 0` and `-dz >= hD`, exchange the roles of the cells. Use strict zero depth in these branches. The branch already accounts for the slope source and must finish without adding another correction.
 
 This avoids binary64 cancellation (see [shoreline counterexamples](../../../validation/reports/gates/r0/schema-2d/bords-et-positivite/shore.json)). In exact arithmetic the branch matches the general formulas for any velocity. With dry D, `delta = dz - hG >= 0` implies `sD = 0`, `sG <= delta` and `m = dz`. Both reconstructed depths and the homogeneous flux vanish. With `DbG = dz - hG`, the remaining term equals the hydrostatic pressure in G. The opposite case follows by symmetry.
 
@@ -133,16 +133,45 @@ Here `U = (h, h u)` is the reconstructed conserved state in the normal direction
 Each face contributes one momentum flux to each neighbor, including the slope source.
 
 ```text
-DbG = max(0, min(db, m - hG))         if hD > h_sec,   max(0, m - hG)        otherwise
-DbD = max(0, min(-db, m - dz - hD))   if hG > h_sec,   max(0, m - dz - hD)   otherwise
+eG = m - hG                                         height of the face above the surface of G
+bG = max(db, dz - pG)
+wG = min(1, 2 hD / hG)
+DbG = max(0, eG - wG (eG - max(0, min(bG, eG))))    if hD > h_sec and eG > 0,   max(0, eG)   otherwise
+DbD: the same for D, with eD = m - dz - hD, bD = max(-db, pD - dz) and wD = min(1, 2 hG / hD)
 
-Flux seen from G: FG = F* + (0, g/2 (hG + hG*) (m - DbG), 0)
-Flux seen from D: FD = F* + (0, g/2 (hD + hD*) (m - dz - DbD), 0)
+PG = (hG - hG*) uG (2 uG + cG)                                     if uG >= 0
+PG = (hG - hG*) g/2 hG (max(0, 1 + uG/(2 cG))⁴ - 1)                 if uG < 0
+     with cG = sqrt(g hG), both if hG + uG²/(2g) < dz,    PG = 0 otherwise
+PD: the same for D, with -uD for uG and -dz for dz
+
+Flux seen from G: FG = F* + (0, g/2 (hG + hG*) (m - DbG) + PG, 0)
+Flux seen from D: FD = F* + (0, g/2 (hD + hD*) (m - dz - DbD) + PD, 0)
 
 U_i(n+1) = U_i(n) - dt/dx [FG(east face) - FD(west face)] - dt/dy [same form in y]
 ```
 
-These are the corrections from `xia2017srm`, equations 32–34. The dry test uses the neighboring cell-center depth. The paper uses its own threshold of 1e-10 m. In a lake at rest, including around an island, opposite flux contributions cancel in exact arithmetic if the boundaries preserve rest. In active flow of uniform depth over a plane, the interior reconstructed depths both equal `h`. For constant signed `dz` in `x`, the bed produces `-g h dz/dx` in the `qx` balance. Section 6 gives the corresponding open-boundary term. Exactness for a uniform state on a plane does not establish exactness for other states or bed profiles (limit S-4).
+These are the corrections from `xia2017srm`, equations 32–34, with three changes. In the paper `bG = db`,
+`bD = -db`, `w = 1` and `P = 0`. The changes act only where the face stands above the water of the cell, `e > 0`.
+
+- **A cell feels the smaller of its own slope and the mean of the two.** With the mean alone, water at
+  the bottom of a hollow feels half the slope of a bank that holds a film, although its own cell is
+  level. Higher ground on the other side keeps the water in place, so the push never ends. 9 µm of
+  water between ground 1 and 2.8 m higher passed 40 m/s. With its own slope alone, a damp
+  bank would push a pool that its step confines: a review measured 0.19 m/s after one step.
+- **A film pushes deep water less.** `w` keeps the whole slope for a sheet at least half as deep
+  above as below, and fades to the pressure of water at rest. Without it, 0.1 mm of water above a
+  pool of 1 cm raised the energy 15 times. One half is a choice, made before the corpus ran.
+- **A step too high for the head of the water acts as a wall.** Beside a dry center, `P` completes
+  the pressure on a wall. Water that comes gets the flux of section 5.3 between a cell and its
+  mirror image. Water that leaves gets the exact pressure of the rarefaction at a wall, which
+  never falls below zero. A film can still cross the face both ways. With the pressure at rest
+  alone, a bank sends waves back without loss, and the explicit step then amplifies them.
+  A pool between two dry banks sloshed at 0.27 m/s for ever, and waves of 3 cm below a bank drew
+  4,800 m³ from a river. If the head reaches the other center, `P` is zero.
+
+On a plane under a uniform sheet nothing changes. On a smooth bed under a sheet that varies slowly, the difference from the paper falls with the
+cell size, but it can be large on coarse cells. Where a steep bed drops by more than the head of the
+sheet from one cell to the next, its faces count as walls and slow the flow (limit S-19). The dry test uses the neighboring cell-center depth. The paper uses its own threshold of 1e-10 m. In a lake at rest, including around an island, opposite flux contributions cancel in exact arithmetic if the boundaries preserve rest. In active flow of uniform depth over a plane, the interior reconstructed depths both equal `h`. For constant signed `dz` in `x`, the bed produces `-g h dz/dx` in the `qx` balance. Section 6 gives the corresponding open-boundary term. Exactness for a uniform state on a plane does not establish exactness for other states or bed profiles (limit S-4).
 
 ### 5.5. Friction
 
@@ -177,10 +206,32 @@ beds. They do not validate local roughness values for a real site.
 E = all cell centers and boundary traces at the start of the step
 ax = max over E of abs(u) + sqrt(g h)
 ay = max over E of abs(v) + sqrt(g h)
-dt = C / (ax/dx + ay/dy)          0 < C < 1, reference 0.9
+dt = C / max(ax/dx + ay/dy, 2 min(ax, ay)/min(dx, dy))          0 < C < 1, reference 0.9
 ```
 
+The second bound is new since 31 December 2026. No speed `ax` or `ay` is less than the fastest
+celerity `sqrt(g h)`, so a wave in water at rest crosses less
+than half a cell per step in each direction. In fast flow, `u + sqrt(g h)` can cross more. A review of
+200 rows near the critical speed found no growth there. Square
+cells always obey it. On long cells or single rows, the first bound alone lets waves cross up to
+`C` cells. Above an even slope with a wall or a bank at its top they then grow without end. On
+flat or rough beds they do not. Other solvers with wetting and drying have a bound of one half
+on whole signals (`shaw2021lisflood`).
+
 Express all velocities in grid coordinates. A prescribed tangential velocity at an x-normal face can determine `ay`. Recompute traces and both maxima each step. Evaluate time-dependent data at the start of the Euler step. Limit the step to the next data discontinuity or requested time. If both maxima vanish, fluxes vanish and the next requested time determines the step.
+
+**Water that a slope sets in motion.** These speeds say nothing of what gravity adds
+during the step. A film of 0.1 mm at rest allows steps of minutes, in which a slope of 0.1
+gives it over 200 m/s. After friction, every cell must satisfy
+
+```text
+dt (abs(qx)/dx + abs(qy)/dy) <= h
+```
+
+so water crosses at most one cell in a step at its final speed. Otherwise the step starts
+again from the same state with half the duration, up to 40 times, then the run fails. From rest,
+the speed after one step is then at most `sqrt(a dx)` for an acceleration `a`, less than
+falling by the bed step of a face gives. [Second order](second-order.md) has the same rule.
 
 **Proof in exact arithmetic.** Let `f` be the mass flux directed out of cell `i`. In the normal direction let `a` denote `ax` or `ay`, and let `w` be the outward component of the interior cell velocity. For every admitted boundary flux in section 6 and every interior face,
 
@@ -211,7 +262,8 @@ records why the sensitivity study includes this source term.
 ### 5.7. Properties and evidence
 
 The optional [CUDA implementation](../../../validation/reports/gates/d5/driver.md)
-uses this same one-layer scheme. D1 remains the CPU reference. Device
+used this same one-layer scheme until the changes of 31 December 2026 to sections 5.4
+and 5.6. It now refuses beds that are not flat. D1 remains the CPU reference. Device
 agreement uses [separate numerical limits](../device-agreement.md).
 It does not establish physical accuracy or validate adaptive layers.
 Periodic seams remain CPU-only.

@@ -90,6 +90,7 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
             gravity,
             cfl,
             dry_depth,
+            ref scheme,
             ..
         } => {
             assumptions.push(format!("Use initial interior CFL speeds at half, unchanged and double magnitude, \
@@ -127,8 +128,13 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
                 max_y = max_y.max(v + c);
             }
             let grid = &study.domain.grid;
-            let inverse_dt =
-                (max_x / grid.cell_width_m.get() + max_y / grid.cell_height_m.get()) / cfl;
+            let (width, height) = (grid.cell_width_m.get(), grid.cell_height_m.get());
+            let mut rate = max_x / width + max_y / height;
+            if !matches!(scheme, Some(Scheme::SecondOrder { .. })) {
+                // The first order keeps waves within half a long cell.
+                rate = rate.max(2.0 * (max_x.min(max_y) / width.min(height)));
+            }
+            let inverse_dt = rate / cfl;
             hydraulic_work(study, inverse_dt, frames, chunks, bytes_per_frame)
         }
     };
