@@ -8,7 +8,8 @@ use hydroflow_model::hydraulic::Boundary;
 pub(super) struct BedStep {
     pub dz: Real,
     pub db: Real,
-    /// Rise towards the other cell beyond the slope of the left and right cell.
+    /// Rise towards the other cell beyond the slope that pushes the left and right
+    /// cell: its own slope or the mean of both, whichever pushes less.
     pub beyond: [Real; 2],
 }
 
@@ -69,10 +70,11 @@ impl BedSteps {
                     dz[i + stride]
                 };
                 let (left, right) = (minmod(prev, dz[i]), minmod(dz[i], next));
+                let jump = dz[i] - (left + right) / 2.0;
                 let step = BedStep {
                     dz: dz[i],
-                    db: dz[i] - (left + right) / 2.0,
-                    beyond: [dz[i] - left, right - dz[i]],
+                    db: jump,
+                    beyond: [jump.max(dz[i] - left), (-jump).max(right - dz[i])],
                 };
                 if !step.db.is_finite() || !step.beyond.iter().all(|x| x.is_finite()) {
                     return Err(format!("nonfinite bed jump at cell {i}, axis {axis:?}"));

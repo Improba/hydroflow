@@ -133,8 +133,11 @@ Here `U = (h, h u)` is the reconstructed conserved state in the normal direction
 Each face contributes one momentum flux to each neighbor, including the slope source.
 
 ```text
-DbG = max(0, min(dz - pG, m - hG))        if hD > h_sec,   max(0, m - hG)        otherwise
-DbD = max(0, min(pD - dz, m - dz - hD))   if hG > h_sec,   max(0, m - dz - hD)   otherwise
+cG = m - hG                                         height of the face above the surface of G
+bG = max(db, dz - pG)
+wG = min(1, 2 hD / hG)
+DbG = max(0, cG - wG (cG - max(0, min(bG, cG))))    if hD > h_sec and cG > 0,   max(0, cG)   otherwise
+DbD: the same for D, with cD = m - dz - hD, bD = max(-db, pD - dz) and wD = min(1, 2 hG / hD)
 
 Flux seen from G: FG = F* + (0, g/2 (hG + hG*) (m - DbG), 0)
 Flux seen from D: FD = F* + (0, g/2 (hD + hD*) (m - dz - DbD), 0)
@@ -142,13 +145,20 @@ Flux seen from D: FD = F* + (0, g/2 (hD + hD*) (m - dz - DbD), 0)
 U_i(n+1) = U_i(n) - dt/dx [FG(east face) - FD(west face)] - dt/dy [same form in y]
 ```
 
-These are the corrections from `xia2017srm`, equations 32–34, with one change. The paper
-caps `DbG` with `db` and `DbD` with `-db`, which use the mean slope of the two cells. Water
-at the bottom of a hollow then feels half the slope of a bank that holds a film, although its
-own cell is level. Higher ground on the other side keeps this water in place, so the push never ends.
-The speed of 9 µm of water between ground 1 and 2.8 m higher grew past 40 m/s. The caps now
-use the slope `p` of the cell that is pushed. On a plane `p = dz` and nothing changes. The two
-formulas agree to first order in the cell size on a smooth bed. The dry test uses the neighboring cell-center depth. The paper uses its own threshold of 1e-10 m. In a lake at rest, including around an island, opposite flux contributions cancel in exact arithmetic if the boundaries preserve rest. In active flow of uniform depth over a plane, the interior reconstructed depths both equal `h`. For constant signed `dz` in `x`, the bed produces `-g h dz/dx` in the `qx` balance. Section 6 gives the corresponding open-boundary term. Exactness for a uniform state on a plane does not establish exactness for other states or bed profiles (limit S-4).
+These are the corrections from `xia2017srm`, equations 32–34, with two changes. In the paper `bG = db`,
+`bD = -db` and `w = 1`. Both changes act only where the face stands above the water of the cell, `c > 0`.
+
+- **A cell feels the smaller of its own slope and the mean of the two.** With the mean alone, water at
+  the bottom of a hollow feels half the slope of a bank that holds a film, although its own cell is
+  level. Higher ground on the other side keeps the water in place, so the push never ends. 9 µm of
+  water between ground 1 and 2.8 m higher passed 40 m/s. With its own slope alone, a damp
+  bank would push a pool that its step confines: a review measured 0.19 m/s after one step.
+- **A film pushes deep water less.** `w` keeps the whole slope for a sheet at least half as deep
+  above as below, and fades to the pressure of water at rest. Without it, 0.1 mm of water above a
+  pool of 1 cm raised the energy 15 times. One half is a choice, made before the corpus ran.
+
+On a plane under a uniform sheet nothing changes. On a smooth bed under a sheet that varies slowly, the formulas
+agree with those of the paper to first order in the cell size. The dry test uses the neighboring cell-center depth. The paper uses its own threshold of 1e-10 m. In a lake at rest, including around an island, opposite flux contributions cancel in exact arithmetic if the boundaries preserve rest. In active flow of uniform depth over a plane, the interior reconstructed depths both equal `h`. For constant signed `dz` in `x`, the bed produces `-g h dz/dx` in the `qx` balance. Section 6 gives the corresponding open-boundary term. Exactness for a uniform state on a plane does not establish exactness for other states or bed profiles (limit S-4).
 
 ### 5.5. Friction
 

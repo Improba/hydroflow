@@ -329,7 +329,8 @@ fn bed_force_uses_the_opposite_center_and_retains_positive_inactive_layers() {
         };
         let a = flux::<true>(up, deep, thin, Axis::X).unwrap();
         let b = flux::<true>(down, thin, deep, Axis::X).unwrap();
-        let correction = if thin.h <= cutoff { 2.5 } else { 5.0 };
+        // Half of the 1 m that hides the thin cell pushes, since it is a quarter as deep.
+        let correction = if thin.h <= cutoff { 2.5 } else { 3.75 };
         assert_eq!(a.normal_right, 0.125);
         assert_eq!(b.normal_left, 0.125);
         assert_eq!(a.normal_left, 0.125 + correction);

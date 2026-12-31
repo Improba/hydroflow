@@ -73,6 +73,50 @@ fn water_in_a_hollow_stays_at_rest() {
     }
 }
 
+/// Speed of the water deeper than a film.
+fn pool(study: &HydraulicStudy) -> Real {
+    let mut all = states(study);
+    for (_, [h, x, y]) in &mut all {
+        for i in 0..h.len() {
+            if h[i] < 0.01 {
+                (x[i], y[i]) = (0.0, 0.0);
+            }
+        }
+    }
+    fastest(study, &all)
+}
+
+/// A bank with a film beside water at rest that its bed step confines.
+#[test]
+fn a_damp_bank_leaves_the_water_below_at_rest() {
+    for way in 0..4 {
+        let s = along(&[0.2, 0.2, 0.0, -0.2], &[0.0, 1e-4, 0.1, 0.3], 10.0, way);
+        assert!(pool(&s) < 1e-3);
+        let s = along(&[0.2, 0.2, 0.0], &[0.0, 1e-4, 0.1], 10.0, way);
+        assert!(pool(&s) < 1e-3);
+    }
+}
+
+#[test]
+fn a_film_above_a_pool_hardly_adds_energy() {
+    let mut s = along(&[1.0, 0.0], &[1e-4, 1e-2], 10.0, 0);
+    s.stop = Stop::Steps(20_000);
+    let energy = |[h, x, _]: &[Vec<Real>; 3]| -> Real {
+        let of = |i: usize| s.gravity * h[i] * (s.bed[i] + 0.5 * h[i]) + 0.5 * x[i] * x[i] / h[i];
+        (0..2).map(of).sum()
+    };
+    let all = states(&s);
+    let most = all
+        .iter()
+        .map(|(_, state)| energy(state))
+        .fold(0.0, Real::max);
+    assert!(
+        most < 1.5 * energy(&all[0].1),
+        "{}",
+        most / energy(&all[0].1)
+    );
+}
+
 #[test]
 fn no_step_takes_water_further_than_a_cell() {
     let s = along(&[2.0, 1.0, 0.0, 0.5], &[1e-3, 0.0, 1e-5, 0.2], 1.0, 0);
