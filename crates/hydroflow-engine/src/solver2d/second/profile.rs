@@ -26,7 +26,7 @@ impl Profile {
 
 /// Half the monotonised central difference.
 #[inline(always)]
-fn limited(a: Real, b: Real) -> Real {
+pub(super) fn limited(a: Real, b: Real) -> Real {
     let least = if a.abs() < b.abs() { a.abs() } else { b.abs() };
     let mean = 0.25 * (a + b).abs();
     let size = if least < mean { least } else { mean };

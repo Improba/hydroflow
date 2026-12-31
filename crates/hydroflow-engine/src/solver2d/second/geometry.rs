@@ -1,4 +1,4 @@
-//! Corners, neighbours and centred slopes of a cell.
+//! Corners, neighbours and vertical velocity of a cell.
 //!
 //! Pressure fields live on a padded grid of `nx + 3` by `ny + 3` points, where
 //! every cell and corner has all its neighbours. A cell has the place of its
@@ -67,21 +67,4 @@ pub(super) fn kinematic(
     let spread = (speed(0, true) - speed(0, false)) * rx + (speed(1, true) - speed(1, false)) * ry;
     let [bx, by] = slopes[c];
     -0.5 * h * spread + (qx * bx + qy * by) / h
-}
-
-/// Centred bed slope. The bed is level across a wall and goes on past an open side.
-pub(super) fn bed_slope(grid: &Grid, i: usize, j: usize) -> [Real; 2] {
-    let (c, n) = (j * grid.nx + i, neighbours(grid, i, j));
-    let along = |axis: Axis, size: Real| {
-        let [low, high] = [n[2 * axis as usize], n[2 * axis as usize + 1]];
-        let open =
-            |o: usize, high| o == c && !matches!(grid.boundary(axis, high, c), Boundary::Wall);
-        let width = if open(low, false) || open(high, true) {
-            size
-        } else {
-            2.0 * size
-        };
-        (grid.bed[high] - grid.bed[low]) / width
-    };
-    [along(Axis::X, grid.dx), along(Axis::Y, grid.dy)]
 }

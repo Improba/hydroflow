@@ -60,6 +60,11 @@ impl Line<'_> {
     /// Accept the water of a cell and drop what moves in it when dry.
     #[inline(always)]
     fn put(&mut self, input: &Input, i: usize, old: &Row, mut new: Row) {
+        // A step is the mean of two plain ones. Both must keep water in the cell, or
+        // the mean can hold little water with much momentum.
+        if self.last && 2.0 * new[0] - old[0] < -8.0 * Real::EPSILON * old[0] {
+            self.failed = true;
+        }
         // Rounding alone can leave a drained cell a hair below zero.
         if new[0] < 0.0 && new[0] >= -8.0 * Real::EPSILON * old[0] {
             new[0] = 0.0;
@@ -73,6 +78,12 @@ impl Line<'_> {
         }
         if new[0] <= input.grid.dry_depth {
             new = [new[0], 0.0, 0.0, 0.0];
+        }
+        // Water that crosses more than a cell in a step was pushed for too long.
+        let grid = input.grid;
+        let crossed = input.dt * (new[1].abs() / grid.dx + new[2].abs() / grid.dy);
+        if crossed > new[0] {
+            self.failed = true;
         }
         if new[0] != 0.0 {
             set(self.wet, i);

@@ -4,8 +4,9 @@ use hydroflow_model::hydraulic::{Boundary, HydraulicStudy};
 
 use super::{
     super::state::{Axis, Grid},
+    edges::bed_slope,
     flow::Row,
-    geometry::{bed_slope, kinematic, neighbours},
+    geometry::{kinematic, neighbours},
     growth::grow,
     mask::{Mask, down, has, runs, set},
     parallel::{Team, split},
@@ -102,7 +103,7 @@ pub(super) struct Region {
     /// last numbering.
     pub near: Mask,
     fresh: Mask,
-    /// Centred slope of the bed in each cell.
+    /// Slope of the bed in each cell.
     pub slopes: Vec<[Real; 2]>,
     /// Vertical velocity at the last choice.
     reference: Vec<Real>,
@@ -145,9 +146,7 @@ impl Region {
                 || (j == 0 && at_y(false, 0))
                 || (j == ny && at_y(true, ny - 1))
         });
-        let slopes = (0..nx * ny)
-            .map(|c| bed_slope(grid, c % nx, c / nx))
-            .collect();
+        let slopes = (0..nx * ny).map(|c| bed_slope(grid, c)).collect();
         let empty = || Mask::new(nx, ny);
         let mut region = Self {
             threshold,
@@ -370,12 +369,19 @@ impl Region {
         }
     }
 
+    /// Kinematic vertical momentum. The surface moves twice as fast as the mean, and
+    /// no faster than at the onset of breaking, or joining cells would add energy.
+    pub fn lift(&self, grid: &Grid, rows: &[Row], i: usize, j: usize) -> Real {
+        let h = rows[j * grid.nx + i][0];
+        let most = 0.5 * ONSET * (grid.gravity * h).sqrt();
+        h * kinematic(grid, &self.slopes, rows, i, j).clamp(-most, most)
+    }
+
     /// Give the cells that have just joined their kinematic vertical momentum.
     pub fn seed(&self, grid: &Grid, rows: &mut [Row]) {
         for j in 0..grid.ny {
             for i in self.fresh.runs(j).flatten() {
-                let c = j * grid.nx + i;
-                rows[c][3] = rows[c][0] * kinematic(grid, &self.slopes, rows, i, j);
+                rows[j * grid.nx + i][3] = self.lift(grid, rows, i, j);
             }
         }
     }
