@@ -5,6 +5,7 @@ mod flow;
 mod geometry;
 mod parallel;
 mod pressure;
+mod profile;
 mod region;
 mod solve;
 mod spans;

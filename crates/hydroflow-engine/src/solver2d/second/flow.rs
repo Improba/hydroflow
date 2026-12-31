@@ -3,6 +3,7 @@
 //! water the profile is flat and only the level follows a smooth bed.
 //! The fourth value of a row is the vertical momentum, carried as a tracer.
 
+use super::profile::inner;
 use hydroflow_model::hydraulic::Boundary;
 
 use super::{
@@ -19,7 +20,7 @@ use crate::Real;
 /// Depth, two horizontal momenta and vertical momentum, per unit area.
 pub(super) type Row = [Real; 4];
 /// Depth, water level, velocities east and north, mean vertical velocity.
-type Point = [Real; 5];
+pub(super) type Point = [Real; 5];
 /// Water beside a face. With a flat profile it stands at the centre of its cell,
 /// and `rise` is that of a smooth bed from there to the face.
 #[derive(Clone, Copy)]
@@ -48,28 +49,6 @@ pub(super) struct Flow {
     /// Profiles are flat below this depth.
     thin: Real,
     seams: bool,
-}
-
-/// Monotonised central difference. It keeps face depths nonnegative.
-#[inline(always)]
-fn limited(a: Real, b: Real) -> Real {
-    let least = if a.abs() < b.abs() { a.abs() } else { b.abs() };
-    let mean = 0.25 * (a + b).abs();
-    let size = 2.0 * if least < mean { least } else { mean };
-    if a * b > 0.0 { size.copysign(a) } else { 0.0 }
-}
-
-/// Slopes of a cell away from every side.
-#[inline(always)]
-fn inner(p: &Point, low: &Point, high: &Point, thin: Real) -> Option<Point> {
-    if low[0] < thin || high[0] < thin {
-        return None;
-    }
-    let mut s = [0.0; 5];
-    for k in 0..5 {
-        s[k] = limited(p[k] - low[k], high[k] - p[k]);
-    }
-    Some(s)
 }
 
 impl Flow {

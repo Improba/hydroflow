@@ -400,3 +400,33 @@ fn an_isolated_puddle_keeps_its_time_step_and_friction() {
     let first = run(&s, None, 1).pop().unwrap().qx[4];
     assert!((end / first - 1.0).abs() < 0.01, "{end} {first}");
 }
+
+/// Critical flow over a crest needs a head of 1.5 (q^2/g)^(1/3). The margin
+/// allows for the loss at vertical faces.
+#[test]
+fn vertical_steps_do_not_raise_a_sill() {
+    let (q, bed) = (1.0, |x: Real| if x > 25.0 && x < 35.0 { 1.0 } else { 0.0 });
+    let mut study = study(120, 1, 0.5, None, Stop::Time(120.0));
+    for i in 0..120 {
+        let x = 0.5 * (i as Real + 0.5);
+        study.bed[i] = bed(x);
+        study.h[i] = if x < 25.0 { 1.7 } else { 0.0 };
+    }
+    study.boundaries = Some(Boundaries {
+        west: Boundary::Discharge {
+            inflow_m2_s: Signal::Constant(q),
+            tangent_m_s: Signal::Constant(0.0),
+        },
+        east: Boundary::Outflow,
+        south: Boundary::Wall,
+        north: Boundary::Wall,
+    });
+    let states = run(&study, None, 1);
+    let h = states.last().unwrap().h[20];
+    let head = h + q * q / (2.0 * G * h * h) - 1.0;
+    let ideal = 1.5 * (q * q / G).cbrt();
+    assert!(
+        (head / ideal - 1.0).abs() < 0.1,
+        "head {head}, ideal {ideal}"
+    );
+}

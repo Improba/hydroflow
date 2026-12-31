@@ -13,9 +13,12 @@ experimental and run on the CPU only. Results are in the
 
 ## 1. Shallow water at second order
 
-**Space.** Each cell carries linear profiles of depth, level and velocity, limited by
-the monotonised central rule. Slopes never exceed twice the smaller neighbouring
-difference, so face depths stay nonnegative. At a face, the higher of the two beds
+**Space.** Each cell carries linear profiles of level, bed and velocity, limited by the
+monotonised central rule. The depth is the level minus the bed. The profile is flat
+where a face depth would leave the range set by a neighbour by more than 5% of the depth,
+or would be negative. The bed of a face therefore stays between the beds of the two
+cells. Without this rule a vertical step raises a sill that the terrain does not have.
+At a face, the higher of the two beds
 cuts the water below it, as in hydrostatic reconstruction. The bed inside the cell
 adds `g h (change of level - change of depth)`.
 
@@ -78,6 +81,15 @@ They are not requalified for this scheme.
 | `l09`, isolated building | Invariants pass. The first step is compared with a single Euler update, which does not apply to two stages |
 | `r01`, `r02` | Archived first-order results, so a difference is expected |
 
+Critical flow over a weir 1 m high and 10 m long needs a known head without friction.
+The excess below is computed with cells of 0.5 m. The levee is 2 m high, on cells of 5 m.
+
+| Head above the ideal value | First order | Second order |
+|---|---:|---:|
+| Vertical faces, 0.3, 1 and 3 m²/s | 28, 16, 9% | 8, 6, 3% |
+| Faces sloping 1 in 10, 1 m²/s | 2% | 0% |
+| Levee one cell wide, 0.3 m²/s | 24% | 4% |
+
 The [solver tests](../../../crates/hydroflow-engine/src/solver2d/second/tests.rs) cover
 an island at rest, retried steps, conservation, order, dispersion on both axes, the
 region, worker counts and restarts.
@@ -97,5 +109,6 @@ region, worker counts and restarts.
 Verification: Claude Opus wrote the engine scheme and this sheet. Claude Sonnet reviewed
 the code against it in a fresh context on 31 December 2026 and found six defects, among
 them still water pushed beside a dry bank and enriched flow disturbed at open sides. They
-are fixed and tested. The fixes had no second review. No hydraulic engineer has
+are fixed and tested. A simulated engineering critique, also by a model, then found the
+false sill at vertical steps. The profile rule of section 1 removes it. No hydraulic engineer has
 reviewed it.
