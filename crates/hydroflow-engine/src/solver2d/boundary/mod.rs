@@ -270,7 +270,9 @@ impl OpenFaces {
         dt: Real,
     ) -> Result<(), String> {
         for (face, first) in self.faces.iter_mut().zip(first) {
-            face.outward_flux = 0.5 * (first + face.outward_flux);
+            let mean = 0.5 * (first + face.outward_flux);
+            // A subnormal rest of two opposite stages has no volume.
+            face.outward_flux = if mean.is_subnormal() { 0.0 } else { mean };
             if face.free && face.outward_flux < 0.0 {
                 before.first_backflow_s.get_or_insert(time);
             }

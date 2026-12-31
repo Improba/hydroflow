@@ -24,7 +24,9 @@ adds `g h (change of level - change of depth)`.
 
 **Thin water.** Below `0.01 min(cell, 1)` m, in a cell or beside it, the profile is
 flat. The water then follows the bed towards the face, as in the reference scheme.
-The two sides of a face share the level difference. A uniform sheet on a plane slope
+The two sides of a face share the level difference. An open side adds only the part that
+the face behind the cell has not applied. Water on ground above the level of its neighbour
+pushes on it in proportion to its own depth, so a film on a bank leaves a lake at rest. A uniform sheet on a plane slope
 keeps the exact Manning velocity. The same rule applies beside open sides.
 
 **Fluxes.** HLLC, with the speed `u + 2c` for a front on dry ground. Mirror walls and
@@ -99,6 +101,10 @@ region, worker counts and restarts.
 - Enrichment refuses periodic sides, and both schemes refuse the CUDA target.
 - One pressure per column. Accuracy falls beyond `kh = 2`. Overturning water, jets and
   falling sheets stay outside this family.
+- A grid of two cells between two prescribed levels can be unstable over a steep bed drop,
+  at first order too. Keep several cells between open sides. On 699 random lakes of 4 to 11
+  cells beside prescribed levels, started with a ripple of 1e-9 m, second order stayed at
+  rest in all and first order in 661.
 - Thresholds are not calibrated for engineering use. Repeat a run with half the
   threshold before relying on it.
 - Cost depends on the share of enriched water. On a dense 18,750-cell grid and one worker,
@@ -110,5 +116,7 @@ Verification: Claude Opus wrote the engine scheme and this sheet. Claude Sonnet 
 the code against it in a fresh context on 31 December 2026 and found six defects, among
 them still water pushed beside a dry bank and enriched flow disturbed at open sides. They
 are fixed and tested. A simulated engineering critique, also by a model, then found the
-false sill at vertical steps. The profile rule of section 1 removes it. No hydraulic engineer has
+false sill at vertical steps. The profile rule of section 1 removes it. A second review
+found a lake disturbed by a film on its bank and still water unstable beside an open side
+with a falling bed. Both are fixed, and its random tests pass. No hydraulic engineer has
 reviewed it.

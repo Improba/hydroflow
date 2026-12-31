@@ -430,3 +430,33 @@ fn vertical_steps_do_not_raise_a_sill() {
         "head {head}, ideal {ideal}"
     );
 }
+
+#[test]
+fn still_water_ignores_films_on_banks_and_falling_beds_at_open_sides() {
+    let still = |s: &HydraulicStudy, limit: Real| {
+        for state in run(s, None, 1) {
+            let most = state.qx.iter().fold(0.0, |a: Real, q| a.max(q.abs()));
+            assert!(most < limit, "{most} at step {}", state.step);
+        }
+    };
+    for film in [1e-12, 1e-9, 1e-6] {
+        let mut s = study(3, 1, 1.0, None, Stop::Steps(50));
+        s.bed = vec![0.0, 1.0, 1.0];
+        s.h = vec![0.5, film, film];
+        still(&s, 10.0 * film);
+    }
+    let mut s = study(3, 1, 1.0, None, Stop::Steps(3000));
+    s.bed = vec![1.8, 1.8, 0.46];
+    s.h = s.bed.iter().map(|z| 3.0 - z).collect();
+    let level = || Boundary::Level {
+        stage_m: Signal::Constant(3.0),
+        tangent_m_s: Signal::Constant(0.0),
+    };
+    s.boundaries = Some(Boundaries {
+        west: level(),
+        east: level(),
+        south: Boundary::Wall,
+        north: Boundary::Wall,
+    });
+    still(&s, 1e-12);
+}

@@ -146,7 +146,8 @@ impl Flow {
         (cell, self.edge_rise(grid, i, axis, high))
     }
 
-    /// Rise of the water over the last half cell, no more than its bed.
+    /// Rise of the water over the last half cell, no more than its bed. The
+    /// face behind the cell already pushes with a part of the level difference.
     fn edge_rise(&self, grid: &Grid, i: usize, axis: Axis, high: bool) -> Real {
         let (_, len, stride) = grid.line(i, axis);
         if len == 1 {
@@ -158,7 +159,12 @@ impl Flow {
         if self.points[inward][0] <= grid.dry_depth {
             return 0.0;
         }
-        minmod(side.rise, 0.5 * (side.at[1] - self.points[inward][1]))
+        let behind = self.side(inward, axis, high);
+        let whole = side.at[1] - self.points[inward][1];
+        let share = if behind.flat { 0.5 } else { 1.0 };
+        let pushed = minmod(side.rise, share * (side.at[1] - behind.at[1]));
+        let dz = grid.bed[inward] - grid.bed[i];
+        reach(side.at[0], self.points[inward][0], dz) * minmod(side.rise, whole - pushed)
     }
 
     /// Vertical momentum crosses an open side with the velocity of its cell.
@@ -397,6 +403,13 @@ fn bed_rise(grid: &Grid, c: usize, axis: Axis) -> Real {
     }
 }
 
+/// Share of a level difference that water on ground higher by `dz` can pass on.
+/// Above the water, a film must not push like a full depth.
+#[inline(always)]
+fn reach(h: Real, other: Real, dz: Real) -> Real {
+    if dz >= h && other < h { other / h } else { 1.0 }
+}
+
 /// The two acoustic waves carry mass and normal momentum. The contact carries the rest.
 #[inline(always)]
 fn flux(grid: &Grid, left: &Side, right: &Side, a: usize, fastest: &mut Real) -> Face {
@@ -420,8 +433,8 @@ fn flux(grid: &Grid, left: &Side, right: &Side, a: usize, fastest: &mut Real) ->
     // levels ask for it. Two flat sides share the difference.
     let delta = (r[0] - l[0]) + dz;
     let share = if left.flat && right.flat { 0.5 } else { 1.0 };
-    let ahead = minmod(left.rise, share * delta);
-    let back = minmod(right.rise, -share * delta);
+    let ahead = reach(l[0], r[0], dz) * minmod(left.rise, share * delta);
+    let back = reach(r[0], l[0], -dz) * minmod(right.rise, -share * delta);
     // What remains is a step, which cuts the water below it.
     let step = (dz - ahead) + back;
     let (hl, hr) = (

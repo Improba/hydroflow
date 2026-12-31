@@ -29,7 +29,8 @@ pub(super) fn inner(p: &Point, low: &Point, high: &Point, thin: Real) -> Option<
     let bed = |q: &Point| q[1] - q[0];
     s[0] = s[1] - limited(bed(p) - bed(low), bed(high) - bed(p));
     let half = 0.5 * s[0];
-    let within = |d: Real| half * d >= 0.0 && half.abs() <= d.abs();
+    // The limiter often lands on the bound itself. Rounding must not decide.
+    let within = |d: Real| half * d >= 0.0 && half.abs() <= 1.001 * d.abs();
     let small = half.abs() < 0.05 * p[0];
     let kept = small || within(high[0] - p[0]) && within(p[0] - low[0]);
     (kept && half.abs() < p[0]).then_some(s)
