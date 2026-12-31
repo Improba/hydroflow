@@ -95,7 +95,7 @@ At the first and last interior faces, repeat the last available bed difference f
 
 ### 5.2. Surface reconstruction
 
-**Emergent step.** If `hD = 0` and `dz >= hG`, set both reconstructed depths to zero and directly assign `FG = (0, g hG²/2, 0)` and `FD = (0, 0, 0)`. If `hG = 0` and `-dz >= hD`, exchange the roles of the cells. Use strict zero depth in these branches. The branch already accounts for the slope source and must finish without adding another correction.
+**Emergent step.** If `hD = 0` and `dz >= hG`, set both reconstructed depths to zero and directly assign `FG = (0, g hG²/2 + PG, 0)` and `FD = (0, 0, 0)`, with `PG` from section 5.4. If `hG = 0` and `-dz >= hD`, exchange the roles of the cells. Use strict zero depth in these branches. The branch already accounts for the slope source and must finish without adding another correction.
 
 This avoids binary64 cancellation (see [shoreline counterexamples](../../../validation/reports/gates/r0/schema-2d/bords-et-positivite/shore.json)). In exact arithmetic the branch matches the general formulas for any velocity. With dry D, `delta = dz - hG >= 0` implies `sD = 0`, `sG <= delta` and `m = dz`. Both reconstructed depths and the homogeneous flux vanish. With `DbG = dz - hG`, the remaining term equals the hydrostatic pressure in G. The opposite case follows by symmetry.
 
@@ -139,14 +139,17 @@ wG = min(1, 2 hD / hG)
 DbG = max(0, cG - wG (cG - max(0, min(bG, cG))))    if hD > h_sec and cG > 0,   max(0, cG)   otherwise
 DbD: the same for D, with cD = m - dz - hD, bD = max(-db, pD - dz) and wD = min(1, 2 hG / hD)
 
-Flux seen from G: FG = F* + (0, g/2 (hG + hG*) (m - DbG), 0)
-Flux seen from D: FD = F* + (0, g/2 (hD + hD*) (m - dz - DbD), 0)
+PG = (hG - hG*) uG (2 uG + sqrt(g hG))              if uG > 0 and hG + uG²/(2g) < dz,    0 otherwise
+PD: the same for D, with -uD for uG and -dz for dz
+
+Flux seen from G: FG = F* + (0, g/2 (hG + hG*) (m - DbG) + PG, 0)
+Flux seen from D: FD = F* + (0, g/2 (hD + hD*) (m - dz - DbD) + PD, 0)
 
 U_i(n+1) = U_i(n) - dt/dx [FG(east face) - FD(west face)] - dt/dy [same form in y]
 ```
 
-These are the corrections from `xia2017srm`, equations 32–34, with two changes. In the paper `bG = db`,
-`bD = -db` and `w = 1`. Both changes act only where the face stands above the water of the cell, `c > 0`.
+These are the corrections from `xia2017srm`, equations 32–34, with three changes. In the paper `bG = db`,
+`bD = -db`, `w = 1` and `P = 0`. The changes act only where the face stands above the water of the cell, `c > 0`.
 
 - **A cell feels the smaller of its own slope and the mean of the two.** With the mean alone, water at
   the bottom of a hollow feels half the slope of a bank that holds a film, although its own cell is
@@ -156,6 +159,11 @@ These are the corrections from `xia2017srm`, equations 32–34, with two changes
 - **A film pushes deep water less.** `w` keeps the whole slope for a sheet at least half as deep
   above as below, and fades to the pressure of water at rest. Without it, 0.1 mm of water above a
   pool of 1 cm raised the energy 15 times. One half is a choice, made before the corpus ran.
+- **Water that runs into a step too high for its head meets a wall.** `P` completes the pressure
+  that the flux of section 5.3 gives between a cell and its mirror image. With the pressure at
+  rest alone, a bank sends waves back without loss, and the explicit step then amplifies them.
+  A pool between two dry banks sloshed at 0.27 m/s for ever, and waves of 3 cm below a bank drew
+  4,800 m³ from a river. If the head reaches the other center, `P` is zero.
 
 On a plane under a uniform sheet nothing changes. On a smooth bed under a sheet that varies slowly, the formulas
 agree with those of the paper to first order in the cell size. The dry test uses the neighboring cell-center depth. The paper uses its own threshold of 1e-10 m. In a lake at rest, including around an island, opposite flux contributions cancel in exact arithmetic if the boundaries preserve rest. In active flow of uniform depth over a plane, the interior reconstructed depths both equal `h`. For constant signed `dz` in `x`, the bed produces `-g h dz/dx` in the `qx` balance. Section 6 gives the corresponding open-boundary term. Exactness for a uniform state on a plane does not establish exactness for other states or bed profiles (limit S-4).

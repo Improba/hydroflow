@@ -286,10 +286,11 @@ fn zero_speed_grid_is_stationary_for_both_stop_modes() {
 }
 
 #[test]
-fn emergent_steps_assign_only_hydrostatic_pressure_in_either_direction() {
+fn emergent_steps_stop_water_as_walls_do_in_either_direction() {
     let water = unit_depth(3.0, -4.0);
     let dry = Cell { h: 0.0, ..water };
-    for dz in [1.0, 1e30] {
+    // Only the lower step is within reach of the head.
+    for (dz, hit_l, hit_r) in [(1.0, 2.0, 2.0), (1e30, 26.0, 42.0)] {
         let up = Face {
             bed: plain(dz, 0.0),
             ..FLAT
@@ -302,12 +303,15 @@ fn emergent_steps_assign_only_hydrostatic_pressure_in_either_direction() {
         let r = flux::<true>(down, dry, water, Axis::Y).unwrap();
         assert_eq!(
             (l.mass, l.tangent, l.normal_left, l.normal_right),
-            (0.0, 0.0, 2.0, 0.0)
+            (0.0, 0.0, hit_l, 0.0)
         );
         assert_eq!(
             (r.mass, r.tangent, r.normal_left, r.normal_right),
-            (0.0, 0.0, 0.0, 2.0)
+            (0.0, 0.0, 0.0, hit_r)
         );
+        // Water that leaves the step feels its pressure at rest.
+        let away = flux::<true>(up, unit_depth(-3.0, 4.0), dry, Axis::X).unwrap();
+        assert_eq!((away.mass, away.normal_left), (0.0, 2.0));
     }
 }
 

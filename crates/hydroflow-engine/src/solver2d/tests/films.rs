@@ -97,6 +97,27 @@ fn a_damp_bank_leaves_the_water_below_at_rest() {
     }
 }
 
+/// Banks once sent waves back without loss, and a pool sloshed at 0.27 m/s for ever.
+#[test]
+fn a_pool_between_dry_banks_settles() {
+    for way in 0..4 {
+        let mut s = along(
+            &[2.0, 0.2, 0.0, 0.1, 2.0],
+            &[0.0, 0.6, 0.8, 0.7, 0.0],
+            10.0,
+            way,
+        );
+        let speed = if way % 2 == 0 { 0.01 } else { -0.01 };
+        let q = if way < 2 { &mut s.qx } else { &mut s.qy };
+        for (q, h) in q.iter_mut().zip(&s.h) {
+            *q = if *h > 0.0 { speed } else { 0.0 };
+        }
+        s.stop = Stop::Time(3000.0);
+        let all = states(&s);
+        assert!(fastest(&s, &all[all.len() - 20..]) < 1e-3);
+    }
+}
+
 #[test]
 fn a_film_above_a_pool_hardly_adds_energy() {
     let mut s = along(&[1.0, 0.0], &[1e-4, 1e-2], 10.0, 0);

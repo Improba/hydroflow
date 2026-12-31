@@ -403,8 +403,9 @@ fn an_isolated_puddle_keeps_its_time_step_and_friction() {
     let end = states.last().unwrap().qx[4];
     assert!((end / exact - 1.0).abs() < 0.01, "{end} {exact}");
     s.scheme = None;
+    // At first order the banks stop it as walls do.
     let first = run(&s, None, 1).pop().unwrap().qx[4];
-    assert!((end / first - 1.0).abs() < 0.01, "{end} {first}");
+    assert!(first.abs() < 1e-9, "{first}");
 }
 
 /// Critical flow over a crest needs a head of 1.5 (q^2/g)^(1/3). The margin

@@ -2,7 +2,7 @@
 
 use hydroflow_engine::solver2d::BoundaryBalance;
 use hydroflow_model::hydraulic::{
-    Boundary, HydraulicStudy, Manning, Roughness, Scheme, Signal, Stop,
+    Boundary, HydraulicStudy, Interpolation, Manning, Roughness, Sample, Scheme, Signal, Stop,
 };
 
 use super::support::*;
@@ -258,5 +258,35 @@ fn a_damp_slope_draws_no_water_from_a_river() {
         for state in &states {
             assert!((0..6).all(|i| state.qx[i].abs() <= 0.1 * state.h[i]));
         }
+    }
+}
+
+/// A river that rises for ten minutes once set off waves that the bank kept alive, and
+/// they drew in 4,800 m3.
+#[test]
+fn waves_below_a_steep_bank_die_out() {
+    let bed = [5.2, 4.2, 3.2, 2.2, 1.2, 0.2, 0.0];
+    for film in [0.0, 1e-4] {
+        let mut s = dry((7, 1), [10.0, 10.0], |i, _| bed[i], 2e4);
+        s.h = vec![film, film, film, film, film, 0.55, 0.75];
+        let samples = [(0.0, 0.75), (300.0, 0.8), (600.0, 0.75)]
+            .map(|(time_s, value)| Sample { time_s, value })
+            .to_vec();
+        let stage_m = Signal::Series {
+            interpolation: Interpolation::Linear,
+            samples,
+        };
+        sides(&mut s, Boundary::Wall, Boundary::RiverLevel { stage_m });
+        s.manning = Some(Manning {
+            default: Roughness {
+                n: 0.025,
+                source: "Gravel".into(),
+            },
+            zones: vec![],
+            zone_ids: vec![],
+        });
+        s.scheme = first();
+        let balance = run(&s, None, 1).last().unwrap().balance;
+        assert!(balance.inflow_m3 < 30.0, "{}", balance.inflow_m3);
     }
 }
