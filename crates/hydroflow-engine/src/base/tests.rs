@@ -88,25 +88,35 @@ fn a_lake_with_dry_islands_stays_at_rest() {
     }
 }
 
-/// Dam break between two cells: the first pass starts from rest, the second one moves water.
+/// The three averaged passes of a step, on two numbers `(water, momentum)`.
+fn three_passes(start: [f64; 2], pass: impl Fn([f64; 2]) -> (f64, [f64; 2])) -> (f64, [f64; 2]) {
+    let mean = |a: f64, x: [f64; 2]| [0, 1].map(|k| a * start[k] + (1.0 - a) * x[k]);
+    let (f1, x) = pass(start);
+    let (f2, x) = pass(x);
+    let (f3, x) = pass(mean(0.75, x));
+    ((f1 + f2 + 4.0 * f3) / 6.0, mean(1.0 / 3.0, x))
+}
+
+/// Dam break between two cells, the right one 0.2 m higher.
 #[test]
 fn two_cells_follow_the_hand_computation() {
     let (dt, n) = (0.05, 0.03);
     let (base, info) = row(&[0.0, 0.2], &[1.0, 0.4], &[0.0; 3], n, WALLS, dt);
-    // First pass: no discharge yet; the higher level on the left pushes with the mean depth.
-    let p = dt * G * (0.6 - 1.0);
-    let u1 = -0.7 * p / 0.7;
-    // Second pass: the left cell gives, both dual edges carry half of its discharge.
-    let f = u1;
-    let (a, b) = (1.0 - dt * f, 0.4 + dt * f);
-    let r = 0.7 * u1 - dt * (0.5 * f * u1 - 0.0);
-    let p = dt * G * (b + 0.2 - a);
-    let friction = dt * G * n * n * u1 / 0.7_f64.powf(1.0 / 3.0);
-    let u2 = (r - 0.7 * p) / (0.7 + friction);
-    close(base.h()[0], 0.5 * (1.0 + a));
-    close(base.h()[1], 0.5 * (0.4 + b));
-    close(base.u()[1], 0.5 * u2);
-    close(base.fluxes().0[1], 0.5 * f);
+    // The mean depth stays 0.7 m. The left cell gives, and the higher level pushes with 0.7 m.
+    let (f, [a, m]) = three_passes([1.0, 0.0], |[a, m]| {
+        let u = m / 0.7;
+        let f = a * u;
+        // Both dual edges carry half of the discharge, the left one without speed.
+        let r = m - dt * 0.5 * f * u;
+        let p = dt * G * ((1.4 - a + 0.2) - a);
+        let friction = dt * G * n * n * u / 0.7_f64.powf(1.0 / 3.0);
+        let u = (r - 0.7 * p) / (0.7 + friction);
+        (f, [a - dt * f, 0.7 * u])
+    });
+    close(base.h()[0], a);
+    close(base.h()[1], 1.4 - a);
+    close(base.u()[1], m / 0.7);
+    close(base.fluxes().0[1], f);
     assert_eq!((base.u()[0], base.u()[2], info.inflow), (0.0, 0.0, 0.0));
 }
 
@@ -118,29 +128,34 @@ fn a_level_side_follows_the_hand_computation() {
         speed: 0.5,
     };
     let dt = 0.02;
-    let (base, info) = row(
-        &[0.5],
-        &[0.6],
-        &[0.2, 0.0],
-        0.0,
-        [level, Side::Wall, Side::Wall, Side::Wall],
-        dt,
-    );
+    let sides = [level, Side::Wall, Side::Wall, Side::Wall];
+    let (base, info) = row(&[0.5], &[0.6], &[0.2, 0.0], 0.0, sides, dt);
     // The outside depth is 1. Entering water comes from it, and brings its own speed.
-    let pass = |h: f64, u: f64| {
-        let f = u;
-        let new = h + dt * f;
-        let r = 0.5 * (1.0 + h) * u - dt * (0.5 * f * u - f * 0.5);
-        let p = dt * G * (new - 1.0);
-        (f, new, (r - 0.5 * (1.0 + new) * p) / (0.5 * (1.0 + new)))
-    };
-    let (f1, h1, u1) = pass(0.6, 0.2);
-    let (f2, h2, u2) = pass(h1, u1);
-    let h = 0.5 * (0.6 + h2);
+    let depth = |h: f64| 0.5 * (1.0 + h);
+    let (f, [h, m]) = three_passes([0.6, depth(0.6) * 0.2], |[h, m]| {
+        let f = m / depth(h);
+        let r = m - dt * (0.5 * f * f - f * 0.5);
+        (f, [h + dt * f, r - depth(h) * dt * G * (h - 1.0)])
+    });
     close(base.h()[0], h);
-    close(info.inflow, 0.5 * dt * (f1 + f2));
-    let momentum = 0.5 * (0.8 * 0.2 + 0.5 * (1.0 + h2) * u2);
-    close(base.u()[0], momentum / (0.5 * (1.0 + h)));
+    close(info.inflow, dt * f);
+    close(base.u()[0], m / depth(h));
+}
+
+/// Water too thin to be computed is written as zero.
+#[test]
+fn vanishing_depths_are_written_as_zero() {
+    let (base, _) = row(
+        &[0.0; 3],
+        &[1e-90, 1e-110, 0.0],
+        &[0.0; 4],
+        0.0,
+        WALLS,
+        1e-3,
+    );
+    assert!(base.h()[0] > 0.0);
+    assert_eq!(base.h()[2], 0.0);
+    assert!(base.h().iter().all(|h| *h == 0.0 || *h >= 1e-100));
 }
 
 /// Images of a problem open on its four sides: the corners join every kind of side.

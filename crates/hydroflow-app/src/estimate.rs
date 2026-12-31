@@ -106,11 +106,8 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
                 .expect("validated hydraulic state");
             let grid = &study.domain.grid;
             let single = grid.columns.get() == 1 || grid.rows.get() == 1;
-            let diagonal = if single {
-                1.0
-            } else {
-                std::f64::consts::SQRT_2
-            };
+            let directions: f64 = if single { 1.0 } else { 2.0 };
+            let fastest = 2.0 * (directions / 3.0).sqrt();
             let mut max_x: f64 = 0.0;
             let mut max_y: f64 = 0.0;
             let mut max_sum: f64 = 0.0;
@@ -134,7 +131,7 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
                 };
                 max_x = max_x.max(u + c);
                 max_y = max_y.max(v + c);
-                max_sum = max_sum.max(u + v + diagonal * c);
+                max_sum = max_sum.max(u + v + fastest * c);
             }
             let (width, height) = (grid.cell_width_m.get(), grid.cell_height_m.get());
             let sum = max_x / width + max_y / height;
@@ -209,9 +206,9 @@ const RATES: [(u32, f64, f64); 4] = [
 
 // Second order took 3 times the first-order time on four workers in a mostly dry valley.
 const SECOND_ORDER: (f64, f64) = (1.5, 3.0);
-// The staggered scheme took 1.4 times the first-order time per step on one worker and 5.2 times
+// The staggered scheme took 0.84 times the first-order time per step on one worker and 2.8 times
 // on six, in a mostly dry valley.
-const STAGGERED: (f64, f64) = (1.4, 5.2);
+const STAGGERED: (f64, f64) = (0.8, 3.0);
 // Cell steps per second with every cell enriched, on one worker. More workers gain little.
 const ENRICHED_RATE: f64 = 1_200_000.0;
 
@@ -244,7 +241,7 @@ fn hydraulic_work(
     let enriched = scheme.is_some_and(|s| s.enrichment().is_some());
     let ((least, most), buffers) = match scheme {
         Some(Scheme::SecondOrder { .. }) => (SECOND_ORDER, 400),
-        Some(Scheme::Staggered {}) => (STAGGERED, 320),
+        Some(Scheme::Staggered {}) => (STAGGERED, 424),
         None | Some(Scheme::FirstOrder {}) => ((1.0, 1.0), 0),
     };
     let updates = (cells * steps.high) as f64;

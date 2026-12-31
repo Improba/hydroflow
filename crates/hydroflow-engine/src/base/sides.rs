@@ -25,6 +25,7 @@ impl Frame {
                 let (d, sign) = axis(side);
                 for Edge { ghost, outer, .. } in self.edges(side) {
                     x.h[ghost] = (eta - self.bed[ghost]).max(0.0);
+                    x.ended[ghost] = x.h[ghost];
                     x.u[slot(self.w, SPEEDS, d, outer)] = sign * speed;
                 }
             }

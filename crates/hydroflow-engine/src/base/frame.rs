@@ -32,11 +32,13 @@ pub(super) const FLUX: usize = 4;
 pub(super) const SLOPE: usize = 6;
 pub(super) const DUALS: usize = 10;
 
-/// Depths and speeds. Both are zero outside `reach`.
+/// Depths and speeds, all zero outside `reach`.
 pub(super) struct State {
     pub h: Vec<f64>,
+    /// Depths at the end of the pass, before the average that gives `h`.
+    pub ended: Vec<f64>,
     pub u: Vec<f64>,
-    /// Wet cells of each row.
+    /// Wet cells of each row, in `h` or in `ended`.
     pub span: Vec<Span>,
     /// Columns that this state can influence within one pass.
     pub reach: Vec<Span>,
@@ -177,6 +179,7 @@ impl Frame {
     pub fn state(&self) -> State {
         State {
             h: vec![0.0; self.w * self.rows],
+            ended: vec![0.0; self.w * self.rows],
             u: vec![0.0; SPEEDS * self.w * self.rows],
             span: vec![EMPTY; self.rows],
             reach: vec![EMPTY; self.rows],

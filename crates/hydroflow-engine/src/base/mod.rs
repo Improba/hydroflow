@@ -1,8 +1,7 @@
 //! Explicit base scheme for the two-dimensional shallow water equations.
 //!
-//! Depths in cells, normal speeds on the faces of a square grid. A step makes two passes of the
-//! same length, then averages the result with its start. Each pass moves the water, then the
-//! speeds under the pressure of the water just moved. Depths stay positive without clipping,
+//! Depths in cells, normal speeds on the faces of a square grid. A step makes three passes of the
+//! same length, averaged with its start as Shu and Osher do. Depths stay positive without clipping,
 //! water is conserved and a lake stays at rest beside dry ground, whatever the relief.
 
 mod frame;
@@ -14,9 +13,16 @@ mod tests;
 use rayon::prelude::*;
 
 use frame::{DUALS, Duals, FLUX, Frame, G, SPEEDS, State, slot};
+use pass::{Mean, pass};
 
 /// Share of the largest admissible step, unless the caller asks for less.
 pub const SHARE: f64 = 0.9;
+
+fn finite(condition: bool) -> Result<(), String> {
+    condition
+        .then_some(())
+        .ok_or_else(|| "the state is no longer finite".into())
+}
 
 /// Regular square grid. Cell `(i, j)` has index `j * nx + i`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -60,7 +66,7 @@ pub struct Setup {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StepInfo {
     pub dt: f64,
-    /// Times the step started again because its second pass asked for a shorter one.
+    /// Times the step started again because a later pass asked for a shorter one.
     pub redone: u32,
     /// `sum(h) - sum(h^n)` expected from the sides, m.
     pub inflow: f64,
@@ -69,10 +75,10 @@ pub struct StepInfo {
 /// Simulation state and solver.
 pub struct Base {
     frame: Frame,
-    /// Start of the step, then two work states.
+    /// Start of the step, then the starts of the two other passes.
     states: [State; 3],
     /// Duals at the start of each pass.
-    duals: [Duals; 2],
+    duals: [Duals; 3],
     h: Vec<f64>,
     u: Vec<f64>,
     v: Vec<f64>,
@@ -104,7 +110,7 @@ impl Base {
         }
         let mut base = Self {
             states: [frame.state(), frame.state(), frame.state()],
-            duals: [frame.duals(), frame.duals()],
+            duals: [frame.duals(), frame.duals(), frame.duals()],
             fluxes: (vec![0.0; u.len()], vec![0.0; v.len()]),
             frame,
             h,
@@ -185,39 +191,43 @@ impl Base {
         }
         let Self {
             frame,
-            states: [start, middle, end],
-            duals: [first, second],
+            states: [start, one, two],
+            duals: [first, second, third],
             share,
             ..
         } = self;
-        let share = *share;
-        let limit = |frame: &Frame, x: &State, q: &Duals| {
+        // Prepare a state for its pass and give the largest step that it admits.
+        let limit = |frame: &Frame, x: &mut State, q: &mut Duals| {
+            pass::duals(frame, x, q);
             let limit = frame.dx / pass::rate(frame, x, q);
-            if limit > 0.0 {
-                Ok(limit)
-            } else {
-                Err("the state is no longer finite".to_string())
-            }
+            frame.set_entries(x, q);
+            finite(limit > 0.0).map(|()| limit)
         };
-        pass::duals(frame, start, first);
-        let mut dt = dt_max.min(share * limit(frame, start, first)?);
+        let fits = |dt: f64, limit: f64| dt <= (1.0 - 1e-12) * limit;
+        let mut dt = dt_max.min(*share * limit(frame, start, first)?);
+        let with_start = |share| Mean {
+            share,
+            state: start,
+            duals: first,
+        };
         let mut redone = 0;
         loop {
-            pass::pass(frame, start, first, dt, middle);
-            pass::duals(frame, middle, second);
-            let limit = limit(frame, middle, second)?;
-            if dt <= (1.0 - 1e-12) * limit {
-                break;
+            finite(pass(frame, start, first, dt, with_start(0.0), one))?;
+            let mut largest = limit(frame, one, second)?;
+            if fits(dt, largest) {
+                finite(pass(frame, one, second, dt, with_start(0.75), two))?;
+                largest = limit(frame, two, third)?;
+                if fits(dt, largest) {
+                    break;
+                }
             }
-            dt = share * limit;
+            dt = *share * largest;
             redone += 1;
         }
-        pass::pass(frame, middle, second, dt, end);
-        if !pass::average(frame, start, first, end, middle) {
-            return Err("the state is no longer finite".into());
-        }
-        std::mem::swap(start, middle);
-        let entering = 0.5 * (frame.entering(first) + frame.entering(second));
+        finite(pass(frame, two, third, dt, with_start(1.0 / 3.0), one))?;
+        std::mem::swap(start, one);
+        let entering =
+            (frame.entering(first) + frame.entering(second) + 4.0 * frame.entering(third)) / 6.0;
         Ok(StepInfo {
             dt,
             redone,
@@ -309,17 +319,17 @@ impl Base {
         }
     }
 
-    /// Mean discharges of the two passes of the last step.
+    /// Mean discharges of the three passes of the last step.
     fn publish_fluxes(&mut self) {
-        let (w, [a, b]) = (self.frame.w, &self.duals);
+        let (w, [a, b, c]) = (self.frame.w, &self.duals);
         for (d, out) in [(0, &mut self.fluxes.0), (1, &mut self.fluxes.1)] {
             out.par_chunks_exact_mut(self.frame.nx + 1 - d)
                 .enumerate()
                 .for_each(|(j, row)| {
                     let from = slot(w, DUALS, FLUX + d, (j + 2 - d) * w + 1 + d);
-                    let (a, b) = (&a.data[from..], &b.data[from..]);
+                    let (a, b, c) = (&a.data[from..], &b.data[from..], &c.data[from..]);
                     for (k, value) in row.iter_mut().enumerate() {
-                        *value = 0.5 * (a[k] + b[k]);
+                        *value = (a[k] + b[k] + 4.0 * c[k]) / 6.0;
                     }
                 });
         }

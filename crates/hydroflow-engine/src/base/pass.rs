@@ -1,4 +1,5 @@
-//! One explicit pass, row by row: water first, then speeds under the pressure of the new water.
+//! One explicit pass, row by row: water first, then speeds. All comes from the start of the pass,
+//! except the mass that each face moves at its end.
 //!
 //! Sums group mirrored terms, so a mirrored or transposed problem gives the same bits.
 
@@ -10,6 +11,29 @@ use super::frame::{
 
 /// Most rows given to one parallel task: the wet rows may be few and side by side.
 const ROWS: usize = 4;
+/// Depths below this are written as zero once the speeds are known, m. This water is far below the
+/// rounding of any result, but numbers under 1e-300 slow the processor.
+const NOTHING: f64 = 1e-100;
+
+#[inline(always)]
+fn kept(h: f64) -> f64 {
+    if h.abs() < NOTHING { 0.0 } else { h }
+}
+
+/// Share of an earlier state, whose duals are `duals`, in the average that ends a pass.
+#[derive(Clone, Copy)]
+pub(super) struct Mean<'a> {
+    pub share: f64,
+    pub state: &'a State,
+    pub duals: &'a Duals,
+}
+
+impl Mean<'_> {
+    #[inline(always)]
+    fn of(&self, earlier: f64, new: f64) -> f64 {
+        self.share * earlier + (1.0 - self.share) * new
+    }
+}
 
 /// Value of the side the flow comes from.
 #[inline(always)]
@@ -159,11 +183,14 @@ pub(super) fn duals(frame: &Frame, x: &State, q: &mut Duals) {
 
 /// Largest `1 / lambda` asked by conditions (C1), (C2) and (C3).
 pub(super) fn rate(frame: &Frame, x: &State, q: &Duals) -> f64 {
-    let wave = if frame.nx == 1 || frame.ny == 1 {
+    // The fastest wave of the grid turns at 2 sqrt(d g h) / dx, and three passes follow it
+    // up to sqrt(3) / dt.
+    let directions = if frame.nx == 1 || frame.ny == 1 {
         1.0
     } else {
-        std::f64::consts::SQRT_2
+        2.0
     };
+    let wave = 2.0 * (directions / 3.0_f64).sqrt();
     (0..frame.rows)
         .into_par_iter()
         .with_max_len(ROWS)
@@ -254,101 +281,117 @@ impl<'a> Flows<'a> {
     }
 }
 
-/// One pass of length `dt` from `x`, whose duals are `q`, to `y`.
-pub(super) fn pass(frame: &mut Frame, x: &mut State, q: &Duals, dt: f64, y: &mut State) {
-    let lam = dt / frame.dx;
-    water(frame, x, q, lam, y);
+/// One pass of length `dt` from `x`, whose duals are `q`, averaged with an earlier state into `y`.
+/// Returns whether every value is finite.
+pub(super) fn pass(
+    frame: &mut Frame,
+    x: &State,
+    q: &Duals,
+    dt: f64,
+    mean: Mean<'_>,
+    y: &mut State,
+) -> bool {
+    let finite = water(frame, x, q, dt / frame.dx, mean, y);
     frame.spread(y);
     frame.set_outside(y);
-    frame.set_outlets(y);
-    frame.set_entries(x, q);
-    let (frame, x, w, h, reach) = (&*frame, &*x, frame.w, &y.h, &y.reach);
+    frame.set_outlets(x);
+    let (frame, w) = (&*frame, frame.w);
+    let (ended, reach) = (&y.ended, &y.reach);
     y.u.par_chunks_exact_mut(SPEEDS * w)
         .with_max_len(ROWS)
         .enumerate()
-        .for_each(|(j, row)| {
+        .map(|(j, row)| {
+            let mut finite = true;
             for (d, row) in row.chunks_exact_mut(w).enumerate() {
                 let columns = common(reach[j], frame.moving(d, j));
                 if !columns.is_empty() {
-                    speeds(
+                    let faces = Faces {
                         frame,
-                        x,
-                        q,
-                        h,
-                        dt,
-                        (d, j),
-                        &mut row[columns.clone()],
-                        columns,
-                    );
+                        d,
+                        j,
+                        columns: columns.clone(),
+                    };
+                    let row = &mut row[columns];
+                    faces.drag(x, q, ended, dt, row);
+                    faces.speeds(x, q, ended, dt / frame.dx, mean, row);
+                    finite &= row.iter().all(|u| u.is_finite());
                 }
             }
-        });
+            finite
+        })
+        .reduce(|| finite, |a, b| a & b)
 }
 
 /// New depths, and clean speeds for the second half of the pass.
-fn water(frame: &Frame, x: &State, q: &Duals, lam: f64, y: &mut State) {
+fn water(frame: &Frame, x: &State, q: &Duals, lam: f64, mean: Mean<'_>, y: &mut State) -> bool {
     let w = frame.w;
     std::mem::swap(&mut y.stale, &mut y.reach);
     y.h.par_chunks_exact_mut(w)
+        .zip(y.ended.par_chunks_exact_mut(w))
         .zip(y.u.par_chunks_exact_mut(SPEEDS * w))
         .zip(&mut y.span)
         .zip(&y.stale)
         .with_max_len(ROWS)
         .enumerate()
-        .for_each(|(j, (((h, u), span), stale))| {
+        .map(|(j, ((((h, ended), u), span), stale))| {
             clear(h, w, *stale);
+            clear(ended, w, *stale);
             clear(u, w, *stale);
             *span = EMPTY;
-            let columns = common(x.reach[j], frame.cells(j));
+            let columns = common(union(x.reach[j], mean.state.reach[j]), frame.cells(j));
             if columns.is_empty() {
-                return;
+                return true;
             }
             let q = Window::new(&q.data, DUALS, w, j, &columns);
             let (east, west) = (q.at(FLUX, [0, 0]), q.at(FLUX, [-1, 0]));
             let (north, south) = (q.at(FLUX + 1, [0, 0]), q.at(FLUX + 1, [0, -1]));
             let old = Window::new(&x.h, 1, w, j, &columns).at(0, [0, 0]);
+            let earlier = Window::new(&mean.state.h, 1, w, j, &columns).at(0, [0, 0]);
             let first = columns.start;
-            let h = &mut h[columns];
-            for k in 0..h.len() {
-                h[k] = old[k] - lam * ((east[k] - west[k]) + (north[k] - south[k]));
+            let (h, ended) = (&mut h[columns.clone()], &mut ended[columns.clone()]);
+            for k in 0..columns.len() {
+                ended[k] = old[k] - lam * ((east[k] - west[k]) + (north[k] - south[k]));
+                h[k] = kept(mean.of(earlier[k], kept(ended[k])));
             }
-            if let Some(low) = h.iter().position(|h| *h != 0.0) {
-                let high = h.iter().rposition(|h| *h != 0.0).unwrap_or(low);
+            let wet = |k: &usize| h[*k] != 0.0 || ended[*k] != 0.0;
+            if let Some(low) = (0..h.len()).find(wet) {
+                let high = (0..h.len()).rfind(wet).unwrap_or(low);
                 *span = (first + low, first + high + 1);
             }
-        });
+            h.iter().all(|h| h.is_finite())
+        })
+        .reduce(|| true, |a, b| a & b)
 }
 
-/// Speeds of one row of faces of direction `d`, once the depths `h` are known.
-#[allow(clippy::too_many_arguments)]
-fn speeds(
-    frame: &Frame,
-    x: &State,
-    q: &Duals,
-    h: &[f64],
-    dt: f64,
-    (d, j): (usize, usize),
-    out: &mut [f64],
+/// Part of a row of faces of direction `d`.
+struct Faces<'a> {
+    frame: &'a Frame,
+    d: usize,
+    j: usize,
     columns: std::ops::Range<usize>,
-) {
-    let (w, lam) = (frame.w, dt / frame.dx);
-    // The same length for every slice lets the compiler drop the bounds checks.
-    let out = &mut out[..columns.len()];
-    let (s, t) = steps(d);
-    let q = Window::new(&q.data, DUALS, w, j, &columns);
-    let u = Window::new(&x.u, SPEEDS, w, j, &columns);
-    let h = Window::new(h, 1, w, j, &columns);
-    let bed = Window::new(&frame.bed, 1, w, j, &columns);
-    let (left, right) = (h.at(0, [0, 0]), h.at(0, s));
-    let (left_bed, right_bed) = (bed.at(0, [0, 0]), bed.at(0, s));
-    let own = u.at(d, [0, 0]);
-    // `out` holds the friction term until the speeds replace it.
-    if !frame.rough.is_empty() {
-        let rough = Window::new(&frame.rough, SPEEDS, w, j, &columns).at(d, [0, 0]);
+}
+
+impl Faces<'_> {
+    #[inline(always)]
+    fn window<'b>(&self, data: &'b [f64], n: usize) -> Window<'b> {
+        Window::new(data, n, self.frame.w, self.j, &self.columns)
+    }
+
+    /// Friction term added to the mass of each face at the end of the pass.
+    fn drag(&self, x: &State, q: &Duals, ended: &[f64], dt: f64, out: &mut [f64]) {
+        let (frame, d) = (self.frame, self.d);
+        if frame.rough.is_empty() {
+            return;
+        }
+        let (s, t) = steps(d);
+        let (q, h) = (self.window(&q.data, DUALS), self.window(ended, 1));
+        let (left, right) = (h.at(0, [0, 0]), h.at(0, s));
+        let own = self.window(&x.u, SPEEDS).at(d, [0, 0]);
+        let rough = self.window(&frame.rough, SPEEDS).at(d, [0, 0]);
         let corners = [[0, 0], back(t), s, [s[0] - t[0], s[1] - t[1]]];
         let mass = corners.map(|c| q.at(MASS + 1 - d, c));
         let momentum = corners.map(|c| q.at(MOMENTUM + 1 - d, c));
-        for k in 0..columns.len() {
+        for (k, out) in out.iter_mut().enumerate() {
             let depth = 0.5 * (left[k] + right[k]);
             if depth > 0.0 && rough[k] > 0.0 {
                 let sum = |f: &[&[f64]; 4]| (f[0][k] + f[1][k]) + (f[2][k] + f[3][k]);
@@ -359,94 +402,81 @@ fn speeds(
                     0.0
                 };
                 let speed = (own[k] * own[k] + across * across).sqrt();
-                out[k] = dt * rough[k] * speed / libm::cbrt(depth);
+                *out = dt * rough[k] * speed / libm::cbrt(depth);
             }
         }
     }
-    let (before, after) = (u.at(d, back(s)), u.at(d, s));
-    let (below, above) = (u.at(d, back(t)), u.at(d, t));
-    let (along, across) = (SLOPE + 2 * d + d, SLOPE + 2 * (1 - d) + d);
-    let (before_half, after_half) = (q.at(along, back(s)), q.at(along, s));
-    let (below_half, above_half) = (q.at(across, back(t)), q.at(across, t));
-    let (own_along, own_across) = (q.at(along, [0, 0]), q.at(across, [0, 0]));
-    let momentum = q.at(MOMENTUM + d, [0, 0]);
-    let flows = Flows::new(&q, d);
-    for k in 0..columns.len() {
-        let [f_before, f_after, f_below, f_above] = flows.around(k);
-        // Speeds extended towards the edge that the water crosses.
-        let (ahead, behind) = (own[k] + own_along[k], own[k] - own_along[k]);
-        let along = f_after * upwind(f_after, ahead, after[k] - after_half[k])
-            - f_before * upwind(f_before, before[k] + before_half[k], behind);
-        let (ahead, behind) = (own[k] + own_across[k], own[k] - own_across[k]);
-        let across = f_above * upwind(f_above, ahead, above[k] - above_half[k])
-            - f_below * upwind(f_below, below[k] + below_half[k], behind);
-        let r = momentum[k] - lam * (along + across);
-        let (a, b) = (left[k], right[k]);
-        let depth = 0.5 * (a + b);
-        let p = lam * G * ((b + right_bed[k]) - (a + left_bed[k]));
-        let (high, low) = if p > 0.0 { (b, a) } else { (a, b) };
-        let braked = r - larger(depth, low) * p;
-        let pushed = r - smaller(depth, high) * p;
-        // Signs relative to the pressure. Products of thin films would underflow.
-        let signed = |force: f64| if p < 0.0 { -force } else { force };
-        let stuck = if signed(pushed) <= 0.0 { pushed } else { 0.0 };
-        let force = if signed(braked) >= 0.0 { braked } else { stuck };
-        out[k] = if depth > 0.0 {
-            force / (depth + out[k])
-        } else {
-            0.0
-        };
-    }
-}
 
-/// Average of the start `x`, whose duals are `q`, and of the end `z` of the second pass, written
-/// to `y`. Returns whether every value is finite.
-pub(super) fn average(frame: &Frame, x: &State, q: &Duals, z: &State, y: &mut State) -> bool {
-    let w = frame.w;
-    std::mem::swap(&mut y.stale, &mut y.reach);
-    for (span, (a, b)) in y.span.iter_mut().zip(x.span.iter().zip(&z.span)) {
-        *span = union(*a, *b);
+    /// Speeds after the pass and its average. `out` holds the friction term until they replace it.
+    fn speeds(
+        &self,
+        x: &State,
+        q: &Duals,
+        ended: &[f64],
+        lam: f64,
+        mean: Mean<'_>,
+        out: &mut [f64],
+    ) {
+        // The same length for every slice lets the compiler drop the bounds checks.
+        let out = &mut out[..self.columns.len()];
+        let d = self.d;
+        let (s, t) = steps(d);
+        let sides = |data| {
+            let window = self.window(data, 1);
+            (window.at(0, [0, 0]), window.at(0, s))
+        };
+        let (left, right) = sides(&x.h);
+        let (left_bed, right_bed) = sides(&self.frame.bed);
+        let (left_end, right_end) = sides(ended);
+        let (left_earlier, right_earlier) = sides(&mean.state.h);
+        let earlier = self
+            .window(&mean.duals.data, DUALS)
+            .at(MOMENTUM + d, [0, 0]);
+        let (q, u) = (self.window(&q.data, DUALS), self.window(&x.u, SPEEDS));
+        let own = u.at(d, [0, 0]);
+        let (before, after) = (u.at(d, back(s)), u.at(d, s));
+        let (below, above) = (u.at(d, back(t)), u.at(d, t));
+        let (along, across) = (SLOPE + 2 * d + d, SLOPE + 2 * (1 - d) + d);
+        let (before_half, after_half) = (q.at(along, back(s)), q.at(along, s));
+        let (below_half, above_half) = (q.at(across, back(t)), q.at(across, t));
+        let (own_along, own_across) = (q.at(along, [0, 0]), q.at(across, [0, 0]));
+        let mass = q.at(MASS + d, [0, 0]);
+        let momentum = q.at(MOMENTUM + d, [0, 0]);
+        let flows = Flows::new(&q, d);
+        for k in 0..self.columns.len() {
+            let [f_before, f_after, f_below, f_above] = flows.around(k);
+            // Speeds extended towards the edge that the water crosses.
+            let (ahead, behind) = (own[k] + own_along[k], own[k] - own_along[k]);
+            let along = f_after * upwind(f_after, ahead, after[k] - after_half[k])
+                - f_before * upwind(f_before, before[k] + before_half[k], behind);
+            let (ahead, behind) = (own[k] + own_across[k], own[k] - own_across[k]);
+            let across = f_above * upwind(f_above, ahead, above[k] - above_half[k])
+                - f_below * upwind(f_below, below[k] + below_half[k], behind);
+            let r = momentum[k] - lam * (along + across);
+            let (a, b) = (left[k], right[k]);
+            let p = lam * G * ((b + right_bed[k]) - (a + left_bed[k]));
+            let (high, low) = if p > 0.0 { (b, a) } else { (a, b) };
+            let braked = r - larger(mass[k], low) * p;
+            let pushed = r - smaller(mass[k], high) * p;
+            // Signs relative to the pressure. Products of thin films would underflow.
+            let signed = |force: f64| if p < 0.0 { -force } else { force };
+            let stuck = if signed(pushed) <= 0.0 { pushed } else { 0.0 };
+            let force = if signed(braked) >= 0.0 { braked } else { stuck };
+            let end = 0.5 * (left_end[k] + right_end[k]);
+            let speed = if end > 0.0 {
+                force / (end + out[k])
+            } else {
+                0.0
+            };
+            // The average starts from the depths kept by the pass, and drops its own afterwards.
+            let (a, b) = (kept(left_end[k]), kept(right_end[k]));
+            let momentum = mean.of(earlier[k], 0.5 * (a + b) * speed);
+            let (a, b) = (mean.of(left_earlier[k], a), mean.of(right_earlier[k], b));
+            out[k] = if 0.5 * (kept(a) + kept(b)) > 0.0 {
+                momentum / (0.5 * (a + b))
+            } else {
+                0.0
+            };
+        }
     }
-    frame.spread(y);
-    let finite = y
-        .h
-        .par_chunks_exact_mut(w)
-        .zip(y.u.par_chunks_exact_mut(SPEEDS * w))
-        .zip(&y.stale)
-        .with_max_len(ROWS)
-        .enumerate()
-        .map(|(j, ((h, u), stale))| {
-            clear(h, w, *stale);
-            clear(u, w, *stale);
-            let mut finite = true;
-            let columns = common(y.reach[j], frame.cells(j));
-            for i in columns {
-                h[i] = 0.5 * (x.h[j * w + i] + z.h[j * w + i]);
-                finite &= h[i].is_finite();
-            }
-            for (d, u) in u.chunks_exact_mut(w).enumerate() {
-                let columns = common(y.reach[j], frame.moving(d, j));
-                if columns.is_empty() {
-                    continue;
-                }
-                let u = &mut u[columns.clone()];
-                let start = Window::new(&x.h, 1, w, j, &columns);
-                let (a, b) = (start.at(0, [0, 0]), start.at(0, steps(d).0));
-                let end = Window::new(&z.h, 1, w, j, &columns);
-                let (c, e) = (end.at(0, [0, 0]), end.at(0, steps(d).0));
-                let first = Window::new(&q.data, DUALS, w, j, &columns).at(MOMENTUM + d, [0, 0]);
-                let last = Window::new(&z.u, SPEEDS, w, j, &columns).at(d, [0, 0]);
-                for k in 0..u.len() {
-                    // Depths averaged as in the cells: the face is dry exactly when they say so.
-                    let depth = 0.5 * (0.5 * (a[k] + c[k]) + 0.5 * (b[k] + e[k]));
-                    let momentum = 0.5 * (first[k] + 0.5 * (c[k] + e[k]) * last[k]);
-                    u[k] = if depth > 0.0 { momentum / depth } else { 0.0 };
-                    finite &= u[k].is_finite();
-                }
-            }
-            finite
-        })
-        .reduce(|| true, |a, b| a & b);
-    frame.set_outside(y);
-    finite
 }

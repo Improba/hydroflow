@@ -87,7 +87,7 @@ fn the_staggered_scheme_counts_steps_from_its_own_limit() {
     value["conditions"]["initial"]["qy_m2_s"] = json!(vec![-1.0; cells]);
     let study = validate_study(&serde_json::to_vec(&value).unwrap()).unwrap();
     let estimate = estimate(&study).unwrap();
-    let rate = (3.0 + (2.0 * 9.81_f64).sqrt()) / 0.5;
+    let rate = (3.0 + 2.0 * (2.0 / 3.0 * 9.81_f64).sqrt()) / 0.5;
     let steps = (rate * f64::from(study.period_s())).ceil() as u64;
     assert_eq!(estimate.reference_steps, steps * (estimate.frames - 1));
 }

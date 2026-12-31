@@ -223,7 +223,7 @@ fn the_courant_number_of_the_study_sets_the_step() {
         s.cfl = cfl;
         run(&s, None, None, 1)[1].time
     };
-    let wave = (2.0 * 9.81 * 1.5 as Real).sqrt();
+    let wave = 2.0 * (2.0 / 3.0 * 9.81 * 1.5 as Real).sqrt();
     assert!((first(0.9) / (0.9 * 2.0 / wave) - 1.0).abs() < 1e-14);
     assert!((first(0.3) / (0.3 * 2.0 / wave) - 1.0).abs() < 1e-14);
 }
