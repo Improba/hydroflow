@@ -53,11 +53,17 @@ pub(super) fn inner(p: &Point, low: &Point, high: &Point, thin: Real) -> Profile
     let bed = |q: &Point| q[1] - q[0];
     half[0] = half[1] - limited(bed(p) - bed(low), bed(high) - bed(p));
     let (a, b) = (p[0] - low[0], high[0] - p[0]);
+    let crest = (bed(p) - bed(low)).min(bed(p) - bed(high));
     let mut most = SLACK * p[0];
     if a * b > 0.0 && half[0] * a > 0.0 {
         most = most.max(a.abs().min(b.abs()));
     }
     let mut share = (least / thin - 1.0).min(1.0);
+    // A crest that rises over both neighbours by its depth controls the flow. A
+    // slope there would allow a second steady state with more water behind it.
+    if 2.0 * crest > p[0] {
+        share *= (2.0 - 2.0 * crest / p[0]).max(0.0);
+    }
     if half[0].abs() > most {
         share *= (1.0 - FALL * (half[0].abs() / most - 1.0)).max(0.0);
     }

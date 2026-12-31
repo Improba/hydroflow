@@ -113,11 +113,12 @@ fn settle(grid: &Grid, old: &Row, row: &mut Row, n: Real, dt: Real) {
         }
     };
     let (first, last) = (pull(*old), pull(*row));
-    let along = first * (old[1] * row[1] + old[2] * row[2]);
-    let most = 0.5 * (row[1] * row[1] + row[2] * row[2]);
+    // At most half of what moves, so that the flow stops smoothly.
+    let size = |r: &Row| (r[1] * r[1] + r[2] * r[2]).sqrt();
+    let (pulled, most) = (first * size(old), 0.5 * size(row));
     let mut share = 0.5 / (1.0 + first + last);
-    if share * along > most {
-        share = most / along;
+    if share * pulled > most {
+        share = most / pulled;
     }
     if old[0] <= grid.dry_depth || !(share * first).is_finite() {
         share = 0.0;

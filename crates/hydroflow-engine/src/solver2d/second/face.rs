@@ -38,16 +38,21 @@ impl Side {
 
 /// Share of a level difference that passes to water of depth `h` from water of
 /// depth `other` on ground higher by `dz`. A film above a lake must not push it
-/// like a full depth. Nothing changes between depths within a factor of two:
-/// a share that follows the depths there makes uniform sheets unstable.
+/// like a full depth, nor by more than about its own depth. Nothing changes
+/// between depths within a factor of two: a share that follows the depths there
+/// makes uniform sheets unstable.
 #[inline(always)]
 pub(super) fn reach(h: Real, other: Real, dz: Real) -> Real {
     let delta = other + dz - h;
     if 2.0 * other >= h || delta <= 0.0 {
         return 1.0;
     }
-    let above = if delta < other { delta / other } else { 1.0 };
-    1.0 - above * (1.0 - 2.0 * other / h)
+    let lost = 1.0 - 2.0 * other / h;
+    if delta < other {
+        1.0 - delta / other * lost
+    } else {
+        (1.0 - lost).min(other / (lost * delta))
+    }
 }
 
 /// Mass, normal momentum seen from the low and high cells, tangential
@@ -89,14 +94,15 @@ pub(super) fn flux(grid: &Grid, left: &Side, right: &Side, a: usize, fastest: &m
     let (cl, cr) = ((g * hl).sqrt(), (g * hr).sqrt());
     let mut sl = (ul - cl).min(ur - cr).min(0.0);
     let mut sr = (ul + cl).max(ur + cr).max(0.0);
-    let (dry_l, dry_r) = (hl <= grid.dry_depth, hr <= grid.dry_depth);
-    if dry_l != dry_r {
-        // A front on dry ground runs at u + 2c, not u + c (Toro 2001).
-        if dry_r {
-            (sl, sr) = ((ul - cl).min(0.0), (ul + 2.0 * cl).max(0.0));
-        } else {
-            (sl, sr) = ((ur - 2.0 * cr).min(0.0), (ur + cr).max(0.0));
-        }
+    // A front on dry ground runs at u + 2c, not u + c (Toro 2001). The change is
+    // gradual, or rounding would choose between two speeds.
+    let dry = |h: Real| ((10.0 * grid.dry_depth - h) / (9.0 * grid.dry_depth)).clamp(0.0, 1.0);
+    if hl.min(hr) < 10.0 * grid.dry_depth {
+        let (dl, dr) = (dry(hl), dry(hr));
+        let (to_l, to_r) = (dl * (1.0 - dr), dr * (1.0 - dl));
+        let kept = 1.0 - to_l - to_r;
+        sl = kept * sl + to_r * (ul - cl).min(0.0) + to_l * (ur - 2.0 * cr).min(0.0);
+        sr = kept * sr + to_r * (ul + 2.0 * cl).max(0.0) + to_l * (ur + cr).max(0.0);
     }
     let spread = sr - sl;
     if spread <= 0.0 {
