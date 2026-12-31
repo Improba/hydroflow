@@ -353,8 +353,9 @@ fn energy(s: &HydraulicStudy, state: &Restart) -> Real {
     sum
 }
 
-/// Closed random domains with films, cliffs, deep and fast water. Over 8000 of them,
-/// four gained more than 1% of the free energy and the worst 6%.
+/// Closed random domains with films, cliffs, deep and fast water. Over 30,000 of them,
+/// six gained more than 1% of the free energy and the worst 29%. None did on cells
+/// half as large.
 #[test]
 fn closed_water_does_not_gain_energy() {
     let cases = std::env::var("CASES").map_or(400, |v| v.parse().unwrap());
@@ -374,7 +375,7 @@ fn closed_water_does_not_gain_energy() {
         let (tall, fast) = ([0.0, 0.1, 1.0, 10.0][pick(4)], [0.0, 0.5, 20.0][pick(3)]);
         for c in 0..nx * ny {
             s.bed[c] = tall * pick(11) as Real / 10.0;
-            s.h[c] = [0.0, 1e-5, 1e-3, 0.01, 0.1, 0.5, 2.0][pick(7)];
+            s.h[c] = [0.0, 2e-6, 2e-5, 1e-3, 0.01, 0.1, 0.5, 2.0][pick(8)];
             let mut speed = || fast * (pick(21) as Real - 10.0) / 10.0;
             (s.qx[c], s.qy[c]) = (s.h[c] * speed(), s.h[c] * speed());
         }
@@ -424,5 +425,42 @@ fn wetting_a_slope_is_limited_by_gravity() {
                 state.time
             );
         }
+    }
+}
+
+/// Water that a free side lets back in runs down as from an endless slope, and
+/// nothing else may drive it.
+#[test]
+fn free_sides_do_not_feed_the_water() {
+    let mut s = study(4, 1, 0.1, Some(0.0), Stop::Time(1.0));
+    s.bed = vec![0.0, 0.05, 0.1, 0.15];
+    s.h = vec![0.0, 0.0, 0.05, 0.1];
+    let speed = |s: &HydraulicStudy| {
+        let mut top = 0.0;
+        for state in run(s, None, 1) {
+            for c in 0..4 {
+                if state.h[c] > s.dry_depth {
+                    top = Real::max(top, state.qx[c].abs() / state.h[c]);
+                }
+            }
+        }
+        top
+    };
+    let (wall, free) = (Boundary::Wall, Boundary::Outflow);
+    for turned in [false, true] {
+        let (mut west, mut east) = (wall.clone(), free.clone());
+        if turned {
+            std::mem::swap(&mut west, &mut east);
+            s.bed.reverse();
+            s.h.reverse();
+        }
+        s.boundaries = Some(Boundaries {
+            west,
+            east,
+            south: wall.clone(),
+            north: wall.clone(),
+        });
+        let top = speed(&s);
+        assert!(top < G * 0.5 * 1.0, "{top}");
     }
 }

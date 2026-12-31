@@ -10,10 +10,10 @@ use super::{
     super::state::Grid,
     assemble::{Push, Scale, Scratch, corner_depth, corners, touched},
     flow::Row,
-    geometry::{place, width},
+    geometry::{place, smooth, width},
     mask::{Mask, runs},
     parallel::{Team, split},
-    region::{Region, Water, smooth},
+    region::{Region, Water},
     solve::Work,
 };
 use crate::Real;
