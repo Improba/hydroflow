@@ -13,6 +13,7 @@ use hydroflow_model::{
 };
 
 pub use hydroflow_model::units::Real;
+pub mod base;
 pub mod hazard;
 pub mod solver2d;
 
