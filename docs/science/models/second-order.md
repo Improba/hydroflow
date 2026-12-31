@@ -145,6 +145,10 @@ region, worker counts and restarts.
   5 mm deep.
 - Energy is not proven to decrease. In 8000 random closed domains with films, cliffs and
   water up to 20 m/s, four gained more than 1% of the free energy, the worst 6%.
+  In three, a mass of fast water crosses one or two cells in the first steps, and the
+  slopes inside the cells sharpen it too much. The gain is zero once the cells are halved,
+  and down to cells 64 times smaller. In the fourth, 1.5% comes from the vertical velocity
+  given to a cell that joins the enriched region.
 - Thresholds are not calibrated for engineering use. Repeat a run with half the
   threshold before relying on it.
 - Cost depends on the share of enriched water. On a dense 18,750-cell grid and one worker,
