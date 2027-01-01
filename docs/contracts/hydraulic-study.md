@@ -108,7 +108,9 @@ valley, with walls on the rest.
   surface over the backwater length upstream. The slope goes on past the edge and
   gives energy to the water, even to a film.
 
-Use `level` and `discharge` when the calculation must stop outside their regime.
+With the first and second order schemes, use `level` and `discharge` when the
+calculation must stop outside their regime. The staggered scheme does not stop
+for the regime.
 A stage-discharge curve is not available.
 See the [equations](../science/models/shallow-water-2d.md#63-rivers) and their
 [limits](../science/limits.md).
