@@ -139,7 +139,7 @@ fn the_water_of_each_face_obeys_its_exchanges() {
             .collect();
         let speeds = mesh.faces().iter().map(|_| next() - 0.5).collect();
         let mut flow = run(mesh, h, Some(speeds), sides).unwrap();
-        let limit = (flow.kernel.prepare(&flow.states[0], &mut flow.duals[0])).unwrap();
+        let limit = (flow.kernel.prepare(&mut flow.states[0], &mut flow.duals[0])).unwrap();
         let (q, mesh, dt) = (&flow.duals[0], &flow.kernel.mesh, 0.9 * limit);
         let mut gains = vec![0.0; mesh.cells().len() + mesh.sides().len()];
         let mut kept: Vec<f64> = q.mass.iter().zip(&mesh.duals).map(|(h, a)| h * a).collect();

@@ -113,21 +113,39 @@ fn inlets(study: &HydraulicStudy, mesh: Option<&Mesh>, side: usize, part: usize)
         .collect()
 }
 
-/// Side and place of each face of a whole grid where a river enters.
-pub(super) fn faces(study: &HydraulicStudy) -> Vec<[usize; 2]> {
+/// Side and place of each face of a whole grid with these conditions.
+pub(super) fn faces(study: &HydraulicStudy, like: impl Fn(&Boundary) -> bool) -> Vec<[usize; 2]> {
     let mut faces = Vec::new();
     for (side, condition) in conditions(study).into_iter().enumerate() {
         let along = if side < 2 { study.ny } else { study.nx };
-        let enters = |k: &usize| matches!(condition.at(*k), Boundary::RiverInflow { .. });
-        faces.extend((0..along).filter(enters).map(|k| [side, k]));
+        let chosen = |k: &usize| like(condition.at(*k));
+        faces.extend((0..along).filter(chosen).map(|k| [side, k]));
     }
     faces
+}
+
+/// Whether water enters faster than its waves by a face with the level of a river, over this bed.
+/// The level then leaves the discharge to the scheme.
+pub(super) fn is_fast(
+    study: &HydraulicStudy,
+    time: Real,
+    [side, along]: [usize; 2],
+    bed: Real,
+    inward: Real,
+) -> bool {
+    let Boundary::RiverLevel { stage_m } = conditions(study)[side].at(along) else {
+        return false;
+    };
+    let outside = stage_m.value_at(time) - bed;
+    outside > 0.0 && inward > (GRAVITY * outside).sqrt()
 }
 
 /// What the sides see before a step.
 pub(super) struct Start {
     /// Water stands at a free side without leaving faster than its waves.
     pub slow: bool,
+    /// Water enters faster than its waves under the level of a river.
+    pub fast: bool,
     /// Depths beside the faces where a river enters.
     pub rivers: Vec<Real>,
 }

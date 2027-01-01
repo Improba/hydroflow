@@ -162,7 +162,7 @@ pub(super) fn staggered_rates(study: &HydraulicStudy) -> Rates {
     let count = [study.nx, study.ny];
     let level = |side: &Boundary| {
         let mut parts = side.parts().iter();
-        parts.any(|part| matches!(part, Boundary::Level { .. }))
+        parts.any(|part| matches!(part, Boundary::Level { .. } | Boundary::RiverLevel { .. }))
     };
     let along = (study.boundaries.as_ref()).map_or([false; 2], |b| {
         [

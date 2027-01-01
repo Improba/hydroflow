@@ -87,7 +87,9 @@ Free outflow under subcritical or critical conditions uses an approximate
 extrapolation. `first_loose_level_s` appears when water left a `river_level`
 without obeying it, with the start time of the first such step. `torrential_inflow_s` appears with
 the staggered scheme when a river entered a cell shallower than the critical
-depth, with the start times of the first and last such steps. A `level`,
+depth, with the start times of the first and last such steps.
+`first_torrential_level_s` appears when water entered faster than its waves
+under a `river_level` with that scheme. A `level`,
 `discharge` or `supercritical_inflow` outside its admitted flow regime
 stops the calculation and leaves no published trace.
 

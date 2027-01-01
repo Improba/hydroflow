@@ -159,6 +159,20 @@ impl Signal {
         }
     }
 
+    /// Value just before the given time, which a held sample still has there.
+    pub(super) fn value_before(&self, t: f64) -> f64 {
+        match self {
+            Self::Series {
+                interpolation: Interpolation::Hold,
+                samples,
+            } => {
+                let next = samples.partition_point(|sample| sample.time_s < t);
+                samples[next.saturating_sub(1)].value
+            }
+            _ => self.value_at(t),
+        }
+    }
+
     /// Change per second from the given time to the next knot, in a validated signal.
     pub fn rate_at(&self, t: f64) -> f64 {
         let Self::Series {

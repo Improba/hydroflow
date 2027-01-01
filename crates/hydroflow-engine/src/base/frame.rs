@@ -154,7 +154,7 @@ impl Frame {
             for (edge, condition) in frame.edges(side).zip(conditions) {
                 frame.bed[edge.ghost] = frame.bed[edge.inside];
                 n[edge.ghost] = n[edge.inside];
-                if condition.entering().is_some() || matches!(condition, Side::Level { .. }) {
+                if condition.entering().is_some() || condition.level().is_some() {
                     let (i, j) = (edge.ghost % w, edge.ghost / w);
                     frame.fixed[j] = union(frame.fixed[j], (i, i + 1));
                 }

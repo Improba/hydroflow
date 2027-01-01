@@ -121,26 +121,55 @@ fn validate_staggered(
                 Boundary::Wall
                 | Boundary::Outflow
                 | Boundary::RiverInflow { .. }
+                | Boundary::RiverLevel { .. }
                 | Boundary::NormalDepth { .. } => continue,
-                Boundary::Level { tangent_m_s, .. } | Boundary::Discharge { tangent_m_s, .. } => {
+                Boundary::Level { tangent_m_s, .. }
+                | Boundary::Discharge { tangent_m_s, .. }
+                | Boundary::SupercriticalInflow { tangent_m_s, .. } => {
                     if is_zero(tangent_m_s) {
+                        if let Some(time) = slow_inflow(part) {
+                            return refuse(format!(
+                                "needs boundaries.{place}.supercritical_inflow above the critical discharge sqrt(g) depth_m^1.5, which it is not at t={time} s"
+                            ));
+                        }
                         continue;
                     }
                     return refuse(format!(
                         "does not support boundaries.{place} with a nonzero tangent_m_s"
                     ));
                 }
-                Boundary::SupercriticalInflow { .. } => "supercritical_inflow",
-                Boundary::RiverLevel { .. } => "river_level",
                 Boundary::Periodic { .. } => "periodic",
                 Boundary::Partition { .. } | Boundary::Segments { .. } => "a side divided again",
             };
-            return refuse(format!(
-                "supports only wall, outflow, level, discharge, river_inflow or normal_depth, on a side or a segment of it. boundaries.{place} has {found}"
-            ));
+            return refuse(format!("does not support boundaries.{place} with {found}"));
         }
     }
     Ok(())
+}
+
+/// First knot where a torrent given at a side is not one. Between two knots the discharge moves in a
+/// straight line and the critical one is convex: the ends of the piece are enough.
+fn slow_inflow(side: &Boundary) -> Option<f64> {
+    let Boundary::SupercriticalInflow {
+        depth_m,
+        inflow_m2_s,
+        ..
+    } = side
+    else {
+        return None;
+    };
+    let mut times = vec![0.0];
+    for signal in [depth_m, inflow_m2_s] {
+        if let Signal::Series { samples, .. } = signal {
+            times.extend(samples.iter().map(|sample| sample.time_s));
+        }
+    }
+    times.sort_by(f64::total_cmp);
+    let slow = |depth: f64, q: f64| q <= (STAGGERED_GRAVITY * depth).sqrt() * depth;
+    times.into_iter().find(|&t| {
+        slow(depth_m.value_at(t), inflow_m2_s.value_at(t))
+            || slow(depth_m.value_before(t), inflow_m2_s.value_before(t))
+    })
 }
 
 fn is_zero(signal: &Signal) -> bool {

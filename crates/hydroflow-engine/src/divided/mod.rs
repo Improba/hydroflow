@@ -126,6 +126,7 @@ impl Divided {
         } = self;
         let most = *most;
         let fits = |dt: f64, limit: f64| dt <= (1.0 - 1e-12) * limit;
+        kernel.drowned(start)?;
         let varies = kernel.varies();
         if varies {
             kernel.set_rivers(0.0)?;

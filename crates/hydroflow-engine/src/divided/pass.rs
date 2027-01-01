@@ -42,7 +42,8 @@ impl Mean<'_> {
 struct Level {
     face: usize,
     ghost: usize,
-    speed: f64,
+    /// That of the face without it, for the level of a river.
+    speed: Option<f64>,
     /// Inverse of the smallest side of the cell inside, m-1.
     size: f64,
 }
@@ -134,10 +135,10 @@ impl Kernel {
             let sign = inward(at.side);
             bed.push(bed[at.cell]);
             match *condition {
-                Side::Level { speed, .. } => levels.push(Level {
+                Side::Level { .. } | Side::RiverLevel { .. } => levels.push(Level {
                     face: at.face,
                     ghost: cells + k,
-                    speed,
+                    speed: condition.level().and_then(|(_, speed)| speed),
                     size: sizes[at.cell][2],
                 }),
                 Side::Free => pull[at.face] = 0.0,
@@ -145,7 +146,10 @@ impl Kernel {
                     pull[at.face] = 0.0;
                     weights.push(Weight::new(at, slope, thin[at.face]));
                 }
-                Side::Wall | Side::Discharge { .. } | Side::River { .. } => {
+                Side::Wall
+                | Side::Discharge { .. }
+                | Side::Supercritical { .. }
+                | Side::River { .. } => {
                     (thin[at.face], pull[at.face]) = (0.0, 0.0);
                     fixed.push(at.face);
                 }
@@ -206,7 +210,7 @@ impl Kernel {
             mesh,
         };
         for (k, condition) in kernel.conditions.iter().enumerate() {
-            if let Side::Level { eta, .. } = *condition {
+            if let Some((eta, _)) = condition.level() {
                 kernel.ended[cells + k] = (eta - kernel.bed[cells + k]).max(0.0);
             }
             if condition.drains() && friction {
@@ -236,7 +240,7 @@ impl Kernel {
         for level in &self.levels {
             let k = level.ghost - cells;
             let sign = inward(self.mesh.sides()[k].side);
-            state.u[faces + k] = sign * level.speed;
+            state.u[faces + k] = sign * level.speed.unwrap_or(0.0);
         }
         state
     }
@@ -252,7 +256,8 @@ impl Kernel {
     }
 
     /// Fill the duals of a state and give the largest step that it admits.
-    pub fn prepare(&mut self, x: &State, q: &mut Duals) -> Result<f64, String> {
+    pub fn prepare(&mut self, x: &mut State, q: &mut Duals) -> Result<f64, String> {
+        self.carry_levels(x);
         for (k, link) in self.mesh.links.iter().enumerate() {
             let mass = depth(link, &x.h);
             let u = x.u[k];
@@ -323,7 +328,7 @@ impl Kernel {
         for level in &self.levels {
             let h = x.h[level.ghost];
             if h > 0.0 {
-                let speed = x.u[level.face].abs().max(level.speed.abs());
+                let speed = x.u[level.face].abs().max(level.speed.unwrap_or(0.0).abs());
                 rate = larger(
                     rate,
                     (speed + self.wave * (GRAVITY * h).sqrt()) * level.size,

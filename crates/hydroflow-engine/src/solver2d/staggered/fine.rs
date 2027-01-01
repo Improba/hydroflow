@@ -3,7 +3,9 @@
 
 use hydroflow_model::hydraulic::{Boundary, Division, HydraulicStudy, mean, parts};
 
-use super::{Exchange, Observer, Start, Stepper, conditions, end_of, is_slow, sides_at, window};
+use super::{
+    Exchange, Observer, Start, Stepper, conditions, end_of, is_fast, is_slow, sides_at, window,
+};
 use crate::{
     Real,
     base::Grid,
@@ -153,7 +155,7 @@ impl<'a> Run<'a> {
             (volumes[0] - volumes[1] - info.inflow).abs() <= 1e-9 * (volumes[0] + volumes[1]),
             "face discharges and step report disagree"
         );
-        let seen = [start.slow, torrent];
+        let seen = [start.slow, torrent, start.fast];
         exchange.record(self.study, &mut self.balance, time, info.dt, seen)
     }
 
@@ -168,6 +170,19 @@ impl<'a> Run<'a> {
                     self.engine.h()[at.cell],
                     inward(at, self.engine.speeds()),
                 )
+        })
+    }
+
+    /// Whether water enters faster than its waves under the level of a river.
+    fn fast_level(&self, time: Real) -> bool {
+        let (mesh, division) = (self.engine.mesh(), self.study.division.as_ref());
+        mesh.sides().iter().any(|at| {
+            let along = mesh.start(at.cell)[1 - at.side / 2];
+            let speed = inward(at, self.engine.speeds());
+            division.is_some_and(|division| {
+                let bed = division.bed[self.order[at.cell]];
+                is_fast(self.study, time, [at.side, along], bed, speed)
+            })
         })
     }
 
@@ -218,6 +233,7 @@ impl Stepper for Run<'_> {
         let (most, end) = window(self.study, time, period_s, self.engine.h());
         let start = Start {
             slow: self.slow_outlet(),
+            fast: self.fast_level(time),
             rivers: (self.rivers.iter())
                 .map(|at| self.engine.h()[at.cell])
                 .collect(),

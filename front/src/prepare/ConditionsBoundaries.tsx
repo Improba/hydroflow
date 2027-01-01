@@ -6,13 +6,14 @@ import { ConditionsSignal } from './ConditionsSignals.tsx'
 import { boundaryReason, boundarySignals, boundaryType, boundaryTypes, edgeNames, edges, hydraulicSegmentSpan, oppositeEdge, readBoundary, segmentedHydraulicTypes, showsInletSlope, signalDraft, slopeHelp, tangentHelp, updateBoundary } from './conditions-model.ts'
 import type { BoundaryDraft, BoundaryType, Edge, Segment, Signal } from './conditions-model.ts'
 
-const hydraulicTypes: BoundaryType[] = ['wall', 'outflow', 'level', 'discharge', 'supercritical_inflow', 'periodic', 'river_inflow', 'normal_depth']
+const hydraulicTypes: BoundaryType[] = ['wall', 'outflow', 'level', 'discharge', 'supercritical_inflow', 'periodic', 'river_inflow', 'river_level', 'normal_depth']
 const dummyTypes: BoundaryType[] = ['wall', 'open']
 const signalFields = {
   stage: { label: 'Water level', unit: 'm', help: 'The elevation uses the same vertical datum as the bed.' },
   depth: { label: 'Inlet depth', unit: 'm', help: 'Inlet depth must exceed the solver’s dry-depth threshold.' },
   inflow: { label: 'Inflow', unit: 'm²/s', help: 'Positive values represent discharge into the study per metre of boundary.' },
   tangent: { label: 'Tangential velocity', unit: 'm/s', help: '' },
+  riverStage: { label: 'River level', unit: 'm', help: 'The elevation uses the same vertical datum as the bed.' },
   river: { label: 'River discharge', unit: 'm³/s', help: 'Total discharge of the river, shared along this boundary. Zero lets no water in.' },
 } as const
 
@@ -36,9 +37,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
   const segment = segments[position]
   const segmented = hydraulic && segments.length > 1
   const span = segmented && segment ? hydraulicSegmentSpan(study, segment) : undefined
-  const editable = segmented
-    ? segments.every(item => segmentedHydraulicTypes.includes(boundaryType(item.condition)))
-    : !segment || boundaryType(segment.condition) !== 'river_level'
+  const editable = !segmented || segments.every(item => segmentedHydraulicTypes.includes(boundaryType(item.condition)))
   const types = segmented ? segmentedHydraulicTypes : hydraulic ? hydraulicTypes : dummyTypes
   const originalType = segment ? boundaryType(segment.condition) : undefined
   const currentType = draft?.type ?? originalType ?? ''
@@ -82,7 +81,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
     </div>
     {edge && <div className="conditions-edge-panel" id="conditions-edge-panel" aria-label={`${label} boundary controls`}>
       {!editable ? <p className="editor-error">
-        This editor changes only mirror walls, free outflow, levels, inflows and normal-depth outlets on segmented edges, and no river levels. Use the full study editor for this edge.
+        This editor does not change periodic conditions on segmented edges. Use the full study editor for this edge.
       </p> : <>
         {segments.length > 1 && <ConditionField id={`${id}-segment`} label={`${label} segment`}>
           <select id={`${id}-segment`} value={position} disabled={draft !== undefined}
@@ -125,6 +124,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
             <p className="editor-note">{slopeHelp.inlet}</p>
           </>}
         </>}
+        {currentType === 'river_level' && showSignal('riverStage', current.riverStage)}
         {currentType === 'normal_depth' && <>
           <ConditionNumber id={`${id}-outlet-slope`} label={`${label} outlet slope (m/m)`}
             value={draft?.outletSlope ?? String(current.outletSlope ?? '')}

@@ -97,9 +97,9 @@ test('a segmented outlet edit preserves storage order, the other conditions, and
   assert.deepEqual(study, before)
   assert.throws(() => updateBoundary(study, 'west', south, {
     kind: 'hydraulic', value: { periodic: { bed_offset_m: 0 } },
-  }), /only mirror walls, free outflow, levels, inflows and normal-depth outlets/)
+  }), /every condition except periodic/)
   assert.throws(() => updateBoundary(study, 'west', undefined, { kind: 'wall' }),
-    /only mirror walls, free outflow, levels, inflows and normal-depth outlets/)
+    /every condition except periodic/)
   const level = { kind: 'hydraulic', value: { level: { stage_m: { constant: 1.5 } } } } satisfies Segment['condition']
   const held = updateBoundary(study, 'west', north, level)
   expected.conditions.boundaries.at(-1)!.condition = level
@@ -193,4 +193,12 @@ test('river slopes are asked for, never guessed, and never pass from an inlet to
   assert.equal(showsInletSlope(study), false)
   Object.assign(study.numerics, { scheme: { kind: 'staggered' } })
   assert.equal(showsInletSlope(study), true)
+})
+
+test('a river level is asked for and never taken from a prescribed level', () => {
+  const level = { kind: 'hydraulic', value: { level: { stage_m: { constant: 2 } } } } satisfies BoundaryCondition
+  assert.throws(() => readBoundary({ type: 'river_level' }, level, 0), /River level must be a finite number/)
+  const river = readBoundary({ type: 'river_level', riverStage: { ...signalDraft(), constant: '-1.5' } }, level, 0)
+  assert.deepEqual(river, { kind: 'hydraulic', value: { river_level: { stage_m: { constant: -1.5 } } } })
+  assert.deepEqual(readBoundary({ type: 'river_level' }, river, 0), river)
 })

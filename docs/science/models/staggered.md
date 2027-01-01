@@ -10,7 +10,7 @@ Without it the first-order scheme runs and nothing changes.
 |---|---|
 | Square cells, gravity 9.81 m/s², `cfl` up to 0.9 | Other cells, gravity or Courant numbers |
 | Manning, uniform or by zone | Enrichment |
-| `wall`, `outflow`, `level`, `discharge`, `river_inflow` and `normal_depth`, on a side or on [segments](../../contracts/resume.md#organize-the-input) of it | `river_level`, supercritical inflow, periodic sides, a nonzero `tangent_m_s` |
+| `wall`, `outflow`, `level`, `discharge`, `river_inflow`, `river_level`, `supercritical_inflow` and `normal_depth`, on a side or on [segments](../../contracts/resume.md#organize-the-input) of it | Periodic sides, a nonzero `tangent_m_s` |
 | Constant or sampled signals, output times, restart, hazard maps, worker count | CUDA |
 | [Structures](#7-structures): steps, weirs, dykes, gates, bridges | Pumps, long culverts, breaches |
 
@@ -68,7 +68,12 @@ present**. All faces share one level `L`, the one that carries `Q`, and a face w
 √g d^(3/2)          otherwise: L is the critical level, and the run warns
 ```
 
-Shares stay constant while `Q` does. `Q` is the mean of the signal over the step. A step that this mean makes too long starts again, shorter.
+`river_level` is a `level` whose entering water has the speed of the face instead of none, so that a river does not lose `u²/g` of head as it enters.
+`supercritical_inflow` is a `discharge` whose water enters at `q / h`, `h` being the depth given: `q` must exceed the critical discharge `√g h^(3/2)`
+at all times. It stops the run at the start of a step where the cell inside is deeper than the conjugate depth `h (√(1 + 8 Fr²) - 1) / 2`,
+beyond which a jump would climb to the side.
+
+Shares of `river_inflow` stay constant while `Q` does. `Q` is the mean of the signal over the step. A step that this mean makes too long starts again, shorter.
 
 The condition belongs to each face of the side, so a side may hold several. Its kind is fixed for the whole run, its values for one
 step. A `discharge` on a segment brings `q` times the length of the segment. It also enters over a dry bank, so limit the segment to
@@ -164,7 +169,8 @@ for its number of steps, `a11`.
   replays the same run with the same limit, and then gives the same bits on 1, 2 and 8 workers.
 - `a09` compares with a slope that goes on past the sides. The outer cell of a `level` is flat.
 - `a10` needs water to enter through a free side. This scheme lets none in, so the strip drains.
-- `l03` and `l04` need supercritical inflow and periodic sides, and are refused. In `l09` the
+- `l03` needs a supercritical inflow, accepted since 2027-01-01. It gives no result: on 800 cells its trace exceeds the
+  1 GiB that the verification command accepts. `l04` needs periodic sides and is refused. In `l09` the
   building stays dry and the only miss is the comparison with a single Euler step, as at second order.
 - `r01` and `r02` compare with archived first-order results, so they differ. `m01` was not run.
 
@@ -200,7 +206,12 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
   back from downstream has the same fault, slope or not. The run warns when no slope is given. It never takes the slope of an outlet instead.
 - **A steep river enters by `river_inflow` at its critical depth**, since this condition does not give a depth. The estimate and the run say so beforehand when the slope given makes a torrent.
   The summary gives the first and last steps that start with a cell below the critical depth of what enters it, as `torrential_inflow_s`.
-- **`normal_depth` is exact in uniform flow only.** Too gentle a slope can keep a standing jump on a steep bed. The trials of these two conditions are not done yet.
+- **`normal_depth` is exact in uniform flow only.** Too gentle a slope can keep a standing jump on a steep bed.
+- **`river_level` lets the speed of the entering water grow without a bound of its own.** If it enters faster than its waves the scheme alone sets the discharge: the
+  run warns from the first step that starts so. The level holds half a cell beyond the side. A torrent that leaves under it is disturbed near the side, or meets a jump. Nothing is said of it: `first_loose_level_s` belongs to the other schemes.
+- **The conjugate depth is that of a fixed jump** with one discharge on both sides, on a flat bed without friction. In unsteady flow or on a steep slope `supercritical_inflow` can stop
+  a little early or late. Unlike the other schemes, it accepts dry ground, and slow water below that depth.
+- The trials of the four conditions for rivers and torrents are not done yet.
 - Friction is implicit but weighs only the end of each pass.
 
 **Trials of sides with several conditions** (2027-01-01), limits fixed beforehand. Where two figures are given, the first was measured
