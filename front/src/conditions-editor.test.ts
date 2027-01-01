@@ -167,7 +167,8 @@ test('free outflow and tangent speed are described for the scheme of the study',
   assert.match(boundaryReason('supercritical_inflow', first), /both inlet depth and inward discharge/)
   assert.match(boundaryReason('outflow', staggered), /none comes in.*depend on the initial water/)
   assert.match(tangentHelp(staggered), /only zero/)
-  assert.equal(boundaryReason('level', staggered), boundaryReason('level', first))
+  assert.doesNotMatch(boundaryReason('level', first), /stands still/)
+  assert.match(boundaryReason('level', staggered), /water outside stands still.*river inflow/)
 })
 
 test('a stopped inflow is refused and points to a wall', () => {

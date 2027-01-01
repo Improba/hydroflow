@@ -211,9 +211,11 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
   It is now 1.4 mm, and 0.1 mm on cells of 2.5 m. Give the true level, and restore one that was lowered to make up for this. What remains:
   - in uniform flow that leaves, the last cell is too high by about `S²Δ²/(6h)`. This balance exists only while `SΔ ≤ 0.81 h`: use smaller cells on a steeper bed;
   - in flow that is not uniform, an error of first order in the cell can remain at the exit. In a slow backwater the worst error is 0.42, 0.20 and 0.10 mm on cells of 10, 5 and 2.5 m, for 1.43, 0.71 and 0.36 mm before;
-  - **where a river enters through a `level`, the first cell is too high by about `Fr² SΔ/2`**, besides the loss below: 20, 10 and 5 mm on the same cells at a Froude number of 0.64. It was about 1 mm too low before: two errors hid each other.
-    Prefer `river_inflow` or `discharge` for a river that enters;
-  - in a channel 60 m long between two levels, beside a drowned structure, the discharge on cells of 10 m is 2.8% above that on 2.5 m, for 1.5% allowed and 3.1% before. The error left the exit and the one of the entry shows;
+  - **a river that enters through a `level` starts too low in a study**, where the water outside always stands still. In uniform flow at a Froude number of 0.64, on cells of 10 m, the first cell is 158 mm low (170 before)
+    and the discharge is 1.35 m²/s instead of 2. Finer cells do not help: 173 mm on cells of 2.5 m. Use `river_inflow` for a river that enters.
+    With the exact speed outside, which a study cannot give, the first cell would be 20, 10 and 5 mm too high on cells of 10, 5 and 2.5 m, about `Fr² SΔ/2`. It was about 1 mm too low before: two errors hid each other;
+  - **one trial failed**: in a channel 60 m long between two levels, beside a drowned structure, the discharge on cells of 10 m is 2.82% above that on 2.5 m, for 1.5% allowed (3.13% before).
+    The error at the entry may explain it: the gap moved from the outlet end of the structure to the inlet end. This is a hypothesis, not checked;
   - the water outside still has inertia. While the flow changes, the level at the side is held to about `(Δ/2g) du/dt`.
 - **A river that enters through a `level` loses about `u²/g` of level**, 10 cm at 1 m/s and 40 cm at 2 m/s: the water outside stands still. **A `level` is not validated for water that leaves as a torrent.**
 - **Trials of `river_inflow` and `normal_depth`**, run once on 2027-01-01 with limits fixed beforehand. On a steep bed they forget the initial water within 1.2e-10 m.

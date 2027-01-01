@@ -280,6 +280,9 @@ const reasons: Record<BoundaryType, string> = {
 
 /** What a condition does, where the staggered scheme differs from the others. */
 export function boundaryReason(type: BoundaryType, study: Study) {
+  if (isStaggered(study) && type === 'level') {
+    return 'The study prescribes the water-surface elevation at this edge. The water outside stands still: use a river inflow for a river that enters.'
+  }
   if (isStaggered(study) && type === 'outflow') {
     return 'Water leaves at its own speed and none comes in. Where it leaves slower than its waves, the result may depend on the initial water.'
   }
