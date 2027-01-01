@@ -53,8 +53,9 @@ largest step that keeps, at the start of each pass:
 If a later pass asks for less, the step starts again. There is no physical depth threshold. Once the
 speeds are known, depths below 1e-100 m are written as zero: far below any rounding, they only slow the processor.
 
-**Sides.** `discharge` gives `F`. Water enters at `min(q/h, (gq)^(1/3))`. `level` acts through
-an outer cell with the bed of the inner one, and accepts dry cells. `outflow` lets water leave
+**Sides.** At a side, the bed brakes only over the real half cell. `discharge` gives `F`. Water enters at `min(q/h, (gq)^(1/3))`. `level` acts through
+an outer cell with the bed of the inner one, and accepts dry cells. The water of that outer cell is calm and has a flat surface, so the friction term
+of the face is `δt g n² |V| / (2 θ*^(1/3))`, whether water enters or leaves. Until 2027-01-01 it was twice that: the outer half was braked as a river bed. `outflow` lets water leave
 at its own speed, without pressure, and lets none in. Its face moves half the water of the cell, `θ = h/2`, but that water is `h` deep,
 so its friction term is `δt g n² |V| / (2 h*^(1/3))`. Until 2027-01-01 it used `h/2` as a depth, a brake `2^(4/3)` = 2.52 times too
 strong. Figures marked "before correction" come from runs with friction beside a free side that were made with that brake.
@@ -114,7 +115,7 @@ Except where noted, the [acceptance trials](../../../crates/hydroflow-engine/tes
 | Smooth bump 0.2 m high and 2 m long | Head upstream 3.3, 0.96, 0.23 and 0.05 mm low with 10, 20, 40 and 80 cells over the bump |
 | Thick plate, 10 cells long with vertical faces | Level over the plate 111.8 mm for 105.0 mm in theory, 6.5% high. The Python prototype gives the same with 40 cells |
 | Oblique crest of a ring, 20 cells wide | Axis and diagonal differ by 0.5%, each within 0.4% of a fine radial solution |
-| Channel at normal depth | Depth 0.15% high after two hours, discharge even to 1e-12 |
+| Channel at normal depth | Depth 0.08% high after two hours, 0.15% before the correction of `level`, discharge even to 1e-12 |
 | Circular dam break, 0.05 m cells | Mean depth error 2.3 mm on dry ground and 2.4 mm on wet ground |
 | Mostly dry valley of 48,000 cells | 0.7 times the time of first order on one worker, 2.3 to 2.6 times on six |
 
@@ -147,7 +148,7 @@ Staggered values of `a11` come from a run with a higher limit on the number of s
 | `a07` transcritical bump, Froude number at the outlet | 0.0089 | 0.0002 | 0.0015 | 0.014 |
 | `a07` transcritical bump, discharge | 0.0179 | 0.0028 | 1.3e-11 | 0.027 |
 | `a08` channel with a jump, depth | 0.303 | 0.037 | 0.104 | 0.46 |
-| `a09` uniform flow, speed | 6.7e-15 | 3.4e-15 | **5.0e-3** | 1e-12 |
+| `a09` uniform flow, speed | 6.7e-15 | 3.4e-15 | **2.5e-3**, 5.0e-3 before the correction of `level` | 1e-12 |
 | `a10` decay between two free sides, discharge | 0.084 | 0.012 | **1.27**, 1.26 before correction | 0.13 |
 | `a10` changes of sign | 0 | 0 | **40**, 48 before correction | 0 |
 | `a11` planar basin, depth | 0.0179 | 0.0034 | 0.0071 | 0.027 |
@@ -206,9 +207,16 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 - **`river_level` and supercritical inflow with a given depth are refused.** Both were programmed and tried on 2027-01-01. In a dry steep channel with a `river_level` 2 m above the bed
   at the low end, the water rose up to 2.9 m above that level and drowned the torrent at its inlet after 23.9 s. Use `level` for a known downstream level, `river_inflow` for a known
   discharge, `normal_depth` for a river that leaves.
-- **A `level` acts half a cell outside the side**, as a flat surface, over the bed of the last cell. This is exact for a lake. Where a river leaves on a slope, the level
-  at the side is held too high by about the slope times half a cell: 5 cm for a slope of 1% and cells of 10 m. The backwater carries this upstream and it shrinks with the cell. Prefer
-  `normal_depth` for a river that leaves, or use small cells there.
+- **A `level` is meant at the side itself.** Until 2027-01-01 it acted half a cell outside: on a slope `S` the water before it stood too high by about `SΔ/2`, 4.1 cm for 1%, 1 m of water and cells of 10 m.
+  It is now 1.4 mm, and 0.1 mm on cells of 2.5 m. Give the true level, and restore one that was lowered to make up for this. What remains:
+  - in uniform flow that leaves, the last cell is too high by about `S²Δ²/(6h)`. This balance exists only while `SΔ ≤ 0.81 h`: use smaller cells on a steeper bed;
+  - in flow that is not uniform, an error of first order in the cell can remain at the exit. In a slow backwater the worst error is 0.42, 0.20 and 0.10 mm on cells of 10, 5 and 2.5 m, for 1.43, 0.71 and 0.36 mm before;
+  - **a river that enters through a `level` starts too low in a study**, where the water outside always stands still. In uniform flow at a Froude number of 0.64, on cells of 10 m, the first cell is 158 mm low (170 before)
+    and the discharge is 1.35 m²/s instead of 2. Finer cells do not help: 173 mm on cells of 2.5 m. Use `river_inflow` for a river that enters.
+    With the exact speed outside, which a study cannot give, the first cell would be 20, 10 and 5 mm too high on cells of 10, 5 and 2.5 m, about `Fr² SΔ/2`. It was about 1 mm too low before: two errors hid each other;
+  - **one trial failed**: in a channel 60 m long between two levels, beside a drowned structure, the discharge on cells of 10 m is 2.82% above that on 2.5 m, for 1.5% allowed (3.13% before).
+    The error at the entry may explain it: the gap moved from the outlet end of the structure to the inlet end. This is a hypothesis, not checked;
+  - the water outside still has inertia. While the flow changes, the level at the side is held to about `(Δ/2g) du/dt`.
 - **A river that enters through a `level` loses about `u²/g` of level**, 10 cm at 1 m/s and 40 cm at 2 m/s: the water outside stands still. **A `level` is not validated for water that leaves as a torrent.**
 - **Trials of `river_inflow` and `normal_depth`**, run once on 2027-01-01 with limits fixed beforehand. On a steep bed they forget the initial water within 1.2e-10 m.
   A gentle channel cut by `normal_depth` has the depths of one five times longer within 3e-13 m, and within 1.1 cm of it during a flood for 3 cm allowed. In a valley the uniform flow is kept within 2.2e-11 m,

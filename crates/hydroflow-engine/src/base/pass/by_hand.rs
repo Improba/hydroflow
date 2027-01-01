@@ -7,6 +7,11 @@ const LIMIT: f64 = 1e-12;
 
 /// A flat and smooth grid whose western faces have these conditions, the others being walls.
 fn open(nx: usize, west: Vec<Side>, h: Vec<f64>, u: Vec<f64>, v: Vec<f64>) -> Base {
+    rough(0.0, nx, west, h, u, v)
+}
+
+/// The same with this Manning coefficient.
+fn rough(n: f64, nx: usize, west: Vec<Side>, h: Vec<f64>, u: Vec<f64>, v: Vec<f64>) -> Base {
     let ny = west.len();
     let grid = Grid { nx, ny, dx: 1.0 };
     let mut sides = grid.whole([Side::Wall; 4]);
@@ -14,7 +19,7 @@ fn open(nx: usize, west: Vec<Side>, h: Vec<f64>, u: Vec<f64>, v: Vec<f64>) -> Ba
     let setup = Setup {
         grid,
         bed: vec![0.0; nx * ny],
-        manning: vec![0.0; nx * ny],
+        manning: vec![n; nx * ny],
         sides,
     };
     Base::new(setup, h, Some(u), Some(v)).unwrap()
@@ -142,5 +147,43 @@ fn a_slope_reaches_across_one_dry_cell() {
         let speed = y.u[slot(frame.w, SPEEDS, 0, frame.cell(0, 0))];
         let brought = 4.5 - (speed + 3.0) / lam;
         assert!((brought - expected).abs() <= LIMIT, "{brought}");
+    }
+}
+
+/// One cell 1 m deep beside a level of 0.8 m, whose face moves 0.9 m of water at 0.5 m/s. Half of
+/// its discharge goes on to the wall opposite, where nothing moves, and the calm water outside gives
+/// no speed. The bed brakes over the real half of the face only, for water that leaves or enters.
+#[test]
+fn a_level_brakes_its_face_over_half_a_cell() {
+    let (n, lam) = (0.05, 1.0 / 64.0);
+    for (u, flux, lost) in [(-0.5, -0.5, -0.25), (0.5, 0.4, 0.1)] {
+        let level = Side::Level {
+            eta: 0.8,
+            speed: 0.0,
+            rate: 0.0,
+        };
+        let mut base = rough(n, 1, vec![level], vec![1.0], vec![u, 0.0], vec![0.0; 2]);
+        let Base {
+            frame,
+            states: [x, y, _],
+            duals: [q, ..],
+            ..
+        } = &mut base;
+        duals(frame, x, q);
+        let start = Mean {
+            share: 0.0,
+            state: x,
+            duals: q,
+        };
+        assert!(pass(frame, x, q, lam, start, y));
+        let force = 0.9 * u - lam * lost - lam * 9.81 * 0.9 * (1.0 - 0.8);
+        let depth = 0.5 * (0.8 + (1.0 + lam * flux));
+        let brake = lam * 9.81 * n * n * 0.5 / depth.cbrt();
+        let found = y.u[slot(frame.w, SPEEDS, 0, frame.cell(0, 0) - 1)];
+        let gap = |share: f64| (found - force / (depth + share * brake)).abs();
+        let gaps = [0.0, 0.5, 1.0].map(gap);
+        println!("speed {found}, gap to no brake, half a brake and a whole one: {gaps:?}");
+        assert!(gap(0.5) <= LIMIT);
+        assert!(gap(0.0) > 1e-6 && gap(1.0) > 1e-6);
     }
 }

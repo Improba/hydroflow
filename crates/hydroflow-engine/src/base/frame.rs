@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use super::jets::Jets;
 use super::openings::Openings;
 use super::rivers::{Entering, Inlet, River};
-use super::sides::{Beyond, braked, check, half_mass, inward, wave};
+use super::sides::{Beyond, braked, check, inward, wave};
 use super::{Setup, Side};
 
 pub(crate) const G: f64 = 9.81;
@@ -200,9 +200,8 @@ impl Frame {
                 }
             }
             for bound in &frame.bounds {
-                if bound.condition.drains() {
-                    frame.rough[slot(w, SPEEDS, bound.axis(), bound.edge.face)] *= half_mass();
-                }
+                let face = slot(w, SPEEDS, bound.axis(), bound.edge.face);
+                frame.rough[face] *= bound.condition.brake();
             }
         }
         Ok(frame)

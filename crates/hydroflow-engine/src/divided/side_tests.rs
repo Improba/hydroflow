@@ -22,6 +22,18 @@ fn open(
     h: &[f64],
     speed: impl Fn(usize, [f64; 2]) -> f64,
 ) -> Divided {
+    rough(0.0, nx, levels, west, h, speed)
+}
+
+/// The same with this Manning coefficient.
+fn rough(
+    n: f64,
+    nx: usize,
+    levels: &[u32],
+    west: Vec<Side>,
+    h: &[f64],
+    speed: impl Fn(usize, [f64; 2]) -> f64,
+) -> Divided {
     let ny = west.len();
     let grid = Grid { nx, ny, dx: 1.0 };
     let mesh = Mesh::new(grid, levels, [false; 2]).unwrap();
@@ -33,7 +45,7 @@ fn open(
     let setup = Setup {
         mesh,
         bed: vec![0.0; cells],
-        manning: vec![0.0; cells],
+        manning: vec![n; cells],
         sides,
     };
     Divided::new(setup, h.to_vec(), Some(speeds)).unwrap()
@@ -161,6 +173,31 @@ fn a_slope_reaches_across_one_dry_cell() {
         let after = pass(&mut run);
         let brought = 4.5 - (after[at(&run, 0, [1.0, 0.5])] + 3.0) / LAM;
         assert!((brought - expected).abs() <= LIMIT, "{brought}");
+    }
+}
+
+/// The numbers of the same trial on the regular grid.
+#[test]
+fn a_level_brakes_its_face_over_half_a_cell() {
+    let n = 0.05;
+    for (u, flux, lost) in [(-0.5, -0.5, -0.25), (0.5, 0.4, 0.1)] {
+        let level = Side::Level {
+            eta: 0.8,
+            speed: 0.0,
+            rate: 0.0,
+        };
+        let speed = |axis, [x, _]: [f64; 2]| if axis == 0 && x == 0.0 { u } else { 0.0 };
+        let mut run = rough(n, 1, &[0], vec![level], &[1.0], speed);
+        let after = pass(&mut run);
+        let force = 0.9 * u - LAM * lost - LAM * 9.81 * 0.9 * (1.0 - 0.8);
+        let depth = 0.5 * (0.8 + (1.0 + LAM * flux));
+        let brake = LAM * 9.81 * n * n * 0.5 / depth.cbrt();
+        let found = after[at(&run, 0, [0.0, 0.5])];
+        let gap = |share: f64| (found - force / (depth + share * brake)).abs();
+        let gaps = [0.0, 0.5, 1.0].map(gap);
+        println!("speed {found}, gap to no brake, half a brake and a whole one: {gaps:?}");
+        assert!(gap(0.5) <= LIMIT);
+        assert!(gap(0.0) > 1e-6 && gap(1.0) > 1e-6);
     }
 }
 
