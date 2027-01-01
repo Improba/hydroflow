@@ -109,7 +109,8 @@ Except where noted, the [acceptance trials](../../../crates/hydroflow-engine/tes
 ### Laboratory flume
 
 Córdoba flume (ROLLER v.2, doi 10.5281/zenodo.10581318, CC BY 4.0), without calibration, against first order on
-equal cells. The criterion was fixed beforehand: no test worse by more than 10% and 2 mm.
+equal cells. The criterion was fixed beforehand: no test worse by more than 10% and 2 mm. Dam breaks 1 to 3 end at a free side. Run again after the
+correction of its friction, their errors change by about 0.001 mm at most.
 
 - **Dam breaks: met** in all 8 tests at 5, 2.5 and 1.25 cm. Root mean square errors are 11 to 27 mm, as with first order.
 - **Steady flows, at 5 and 2.5 cm only: not met.** Test 5, level upstream of the bump at 2.5 cm: 3.2 mm off against
@@ -135,8 +136,8 @@ Staggered values of `a11` come from a run with a higher limit on the number of s
 | `a07` transcritical bump, discharge | 0.0179 | 0.0028 | 1.3e-11 | 0.027 |
 | `a08` channel with a jump, depth | 0.303 | 0.037 | 0.104 | 0.46 |
 | `a09` uniform flow, speed | 6.7e-15 | 3.4e-15 | **5.0e-3** | 1e-12 |
-| `a10` decay between two free sides, discharge | 0.084 | 0.012 | **1.26** | 0.13 |
-| `a10` changes of sign | 0 | 0 | **48** | 0 |
+| `a10` decay between two free sides, discharge | 0.084 | 0.012 | **1.27**, 1.26 before correction | 0.13 |
+| `a10` changes of sign | 0 | 0 | **40**, 48 before correction | 0 |
 | `a11` planar basin, depth | 0.0179 | 0.0034 | 0.0071 | 0.027 |
 | `a11` planar basin, steps at most | | | **611** | 450 |
 | `a12` simple wave, order at least | 0.88 | 1.81 | 1.91 | 0.8 |
@@ -169,9 +170,9 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
   `level` elsewhere. The run reports the first step that starts with subcritical use. The depth and the speed are those of that instant. The thin front that first
   reaches a dry free side is often that slow, so a dry start can raise it too, even if the flow leaves faster later. In such flow one wave comes back from
   downstream, and nothing says what it brings. Several steady states are then possible and **the initial water can decide which one the run keeps.**
-  A steep bed that leaves at Froude 1.7 and 0.55 m, if started dry or moving, kept a standing jump at the exit when its water started at rest.
-  Its last cell was 2.8 m deep. A jump is possible there, but this depth is not validated: on a flat bed the depth after a jump from
-  0.55 m at Froude 1.7 is 1.08 m, and no profile was compared. Try two initial states where the run gives this warning.
+  Before correction, a steep bed that leaves at Froude 1.7 and 0.55 m, if started dry or moving, kept a standing jump at the exit when its
+  water started at rest, 2.8 m deep in its last cell. One row of this bed, from 0.5 m at rest, ends with 2.588 m there before correction and
+  0.532 m after, with no cell above the critical depth. The jump came from the brake. Try two initial states where the run gives this warning.
 - **An inflow beside an outflow on one side.** The face between them sees their net discharge only. A brake is missing there, of half the smaller
   discharge times the speed along the side, per metre: all of it where the inflow is at least as large. How far this reaches has no bound.
   In a trial with equal discharges, the speed along the side was off by at most 14%, 13% and 6.8% of the mean speed on cells of 1, 0.5 and
@@ -184,16 +185,17 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
   count, so rounding can raise the warning on a lake at rest over uneven ground beside a `level`. Nothing is said before the run.
 - Friction is implicit but weighs only the end of each pass.
 
-**Trials of sides with several conditions** (2027-01-01), limits fixed beforehand:
+**Trials of sides with several conditions** (2027-01-01), limits fixed beforehand. Where two figures are given, the first was measured
+before correction of the free side and the second after:
 
 | Trial | Measured | Limit |
 |---|---|---|
-| A side against the same side cut in equal segments, and whole sides against the engine before segments, 200 steps, divided or not | Same bits in 2,096 comparisons | Same bits |
-| 270 lakes with islands, four kinds of faces mixed, 500 steps | 9.97e-13 m/s, 3.3e-14 m. **No margin**: outside the trial, rounding reaches 2.5e-12 m/s and 1.26e-12 m after 20,000 steps | 1e-12 |
-| 400 random grounds, segments and values, 100 steps: water; eight images; divided program against the other | 9e-15; 1.3e-12; 2.7e-15 | 1e-12; 1e-10; 1e-12 |
+| A side against the same side cut in equal segments, and whole sides against the engine before segments, 200 steps, divided or not | Same bits in 2,096 comparisons. After correction the free sides no longer match the older engine where there is friction: there the cut side is compared with the whole one only, and the engines are compared directly without friction. Same bits in 2,096 | Same bits |
+| 270 lakes with islands, four kinds of faces mixed, 500 steps | 9.97e-13 m/s, 3.3e-14 m, then the same: the worst face is an inner one, and friction vanishes with the speed. **No margin**: outside the trial, before correction, rounding reaches 2.5e-12 m/s and 1.26e-12 m after 20,000 steps | 1e-12 |
+| 400 random grounds, segments and values, 100 steps: water; eight images; divided program against the other | 9e-15; 1.3e-12; 2.7e-15, then 8e-15; 6.8e-13; 2.7e-15 | 1e-12; 1e-10; 1e-12 |
 | Two valleys apart, one emptied, 240 pairs of 200 steps | The other keeps its bits | Same bits |
-| A steep bed beside a reservoir behind a wall, against a grid 40 cells longer: depth beyond 5 cells of the exit; discharge of each face, whole then divided | 0.003%; 0.02% then 1.0% | 1%; 2% |
-| The same, depth in the last 5 cells | 5.8% | Published |
+| A steep bed beside a reservoir behind a wall, against a grid 40 cells longer: depth beyond 5 cells of the exit; discharge of each face, whole then divided | Before correction 0.003%; 0.02%, divided 1.0%. After 0.002%; 0.006%, divided 0.28% | 1%; 2% |
+| The same, depth in the last 5 cells | 5.8%, then 2.3% | Published |
 | A current along a side with an inlet and an outlet next to each other, against channels 40 m longer: largest gap in the speed along the side beyond 10 m, cells of 1, 0.5 and 0.25 m. Equal discharges | **Missed**: 14.1%, 12.9%, 6.8% | 5%, smaller each time |
 | The same, outflow twice the inflow | 5.0%, 3.7%, 4.1%. **Missed**: it grows at the last refinement | 5%, smaller each time |
 
