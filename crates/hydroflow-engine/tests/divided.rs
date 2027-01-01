@@ -1,0 +1,19 @@
+//! Acceptance tests of the grid divided in places. Names and limits are those of its table of
+//! trials, fixed before the engine was written; none may be moved after a run.
+//!
+//! The long trial: cargo test --release -p hydroflow-engine --test divided -- --ignored --nocapture
+
+#[path = "divided/against_base.rs"]
+mod against_base;
+#[path = "divided/current.rs"]
+mod current;
+#[path = "divided/flood.rs"]
+mod flood;
+#[path = "divided/prototype.rs"]
+mod prototype;
+#[path = "divided/random.rs"]
+mod random;
+#[path = "divided/sides.rs"]
+mod sides;
+#[path = "divided/tools.rs"]
+mod tools;
