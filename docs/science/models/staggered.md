@@ -303,9 +303,14 @@ Limits were fixed before this code. A [Python prototype](../../../crates/hydrofl
 | G10b, energy of a small noise on a current, 4 of 12 cases, 2 draws | Falls at each of five readings | Same |
 | Two cases of the prototype, 40 steps | 4e-15 | 1e-11 |
 | G11, flood past an oblique dyke, the dyke alone divided, against fine cells everywhere | Mean gap of the highest depth outside the divided zone 15.6 mm for 154 mm undivided, of the arrival 0.95 s for 4.15 s | Divided by 1.5, and no later |
+| [G9](../../../crates/hydroflow-engine/examples/divided_cost.rs), time against steps times cells, one thread kept on one core, five series | 10% below to 2% above | 30% |
+
+G9 compares the divided grid with itself undivided, which takes about 1.5 times as long as the code of the regular grid. Against that code the same
+case costs 6.5 to 7.3 times as much, for 4.66 predicted. On a shared machine with unlike cores, runs free to move between them
+ranged from 15% below to 58% above: two of seven were over the limit.
 
 In G11 the reference is the same scheme on an invented ground: it shows the use of dividing, not agreement with a real flood.
-The worst cell outside the zone is 281 mm off.
+The worst cell outside the zone is 280 mm off.
 
 **Limits**
 

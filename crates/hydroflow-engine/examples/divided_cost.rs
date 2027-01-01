@@ -1,8 +1,9 @@
 //! G9: cost of a grid divided in places against the number of cells times the number of steps.
 //!
 //! divided_cost [REPEATS]
-//! One thread. A bump of water spreads for 4 s over 96 x 96 cells of 1 m, with friction. Ten by ten
-//! of them are divided twice, with one band in between. Medians of alternating runs are compared.
+//! One thread: keep it on one core (`taskset -c 12`) where cores differ. A bump of water spreads for
+//! 4 s over 96 x 96 cells of 1 m, with friction. Ten by ten of them are divided twice, with one band
+//! in between. Medians of alternating runs are compared.
 //! The process fails beyond 30% of the prediction. The regular scheme is timed for information.
 
 use std::{env, process::ExitCode, time::Instant};
