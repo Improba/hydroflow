@@ -275,7 +275,7 @@ discharge within 3%. Volumes through structures match the change of the pools. A
 
 ## 8. Grid divided in places
 
-**In the engine only.** No study, command or screen reaches it yet, and nothing chooses where to divide.
+A study reaches it with [fine zones](../../contracts/fine-zones.md). Nothing chooses where to divide for the user, and no screen draws zones yet.
 `hydroflow_engine::divided` runs the same scheme on a grid whose starting cells may be divided in four, several times.
 Two neighbours differ by one level at most, otherwise the grid is refused. A large cell beside two small ones has two
 faces there, each with its speed. All cells take the same step, set by the smallest.

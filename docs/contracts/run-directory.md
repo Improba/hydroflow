@@ -16,8 +16,8 @@ are synthetic and have no hydraulic interpretation.
 | `fields/<variable>/zarr.json` | Array dimensions, units, sampling, shape and codecs |
 | `fields/<variable>/c/<time>/0/0` | One compressed horizontal frame for this variable at a zero-based output index |
 | `fields/<variable>/c/<time>` | One compressed scalar for a time-only array |
-| `checkpoints/latest.bin` | Optional latest execution checkpoint for an interrupted run, up to 1.08 GB |
-| `diagnostics/maxima.json` | Optional [diagnostic maxima](diagnostics.md), up to 200 MB |
+| `checkpoints/latest.bin` | Optional latest execution checkpoint for an interrupted run, up to 1.88 GB |
+| `diagnostics/maxima.json` | Optional [diagnostic maxima](diagnostics.md), up to 400 MB |
 | `hazard/cells.bin` | Optional [hazard values](hazard.md) when the study asks for them, up to 1 GiB |
 
 Hydraulic outputs use the array names `depth`, `velocity_east` and
@@ -26,7 +26,7 @@ second, with positive components pointing east and north. The optional
 payloads have inventory kind `other`. Their bytes are excluded from
 `resources.field_bytes`. D0 archives omit these entries. Their size limits
 leave room for the longest JSON number in every cell of the
-[largest grid](resume.md#size-limits), 264 and 50 bytes per cell.
+[largest grid](resume.md#size-limits), 464 and 100 bytes per cell.
 
 ## Verification
 
