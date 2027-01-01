@@ -213,7 +213,21 @@ Levels vary linearly along each segment. The jet is perpendicular to the segment
 - The energy of a fall is lost in the cell below. Transient energy has no proven bound.
 - No long culvert, pump or growing breach. Friction inside the opening belongs to its coefficient.
 
-TODO: trial results of the openings (O1 to O17 of the specification), to be added by the author of the engine.
+**Observed.** The [trials of the openings](../../../crates/hydroflow-engine/tests/openings.rs) hold these. Limits were fixed
+before the engine was written, by an author who did not see it. Except for the basins and grounds, theory is the law above, not a measurement.
+
+| Trial | Result |
+|---|---|
+| Plate declared as a structure, crest of 1 to 40 cells | Upstream head 104.991 to 104.992 mm for 104.991. As bare ground: 111.8 mm |
+| Drowned step of 0.5 m, up then down | Loses 0.0003 mm up for 0, and 6.35 mm down for 6.55 (Borda) |
+| Gate, free and drowned | Upstream head within 0.001% |
+| Supercritical flow, Froude 3, over a step of 0.1 m | 1.01277 m, as in theory |
+| Uniform flow through oblique lines at 20° and 45°, along the jet | Unchanged within 1e-6 |
+| Dyke at 0°, 27° and 45° | 0.8 to 2.1% above the law, read in the upstream cell |
+| 400 random closed grounds | Mass exact. Energy after the first step never above its start. One step may gain up to 6e-4 |
+| Two basins levelling for 5,000 s | **Misses its limit:** levels still differ by 6.4 mm for 5. Without any opening they differ by 7.2 mm |
+
+No structure has been compared with a laboratory or field measurement.
 
 Checked by the tests of the study connection: a dyke along an axis and another at 27°, above a deep reservoir, each pass the free weir
 discharge within 3%. Volumes through structures match the change of the pools. Restarts and worker counts do not change a bit.
