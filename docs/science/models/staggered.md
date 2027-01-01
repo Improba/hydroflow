@@ -303,7 +303,8 @@ Limits were fixed before this code. A [Python prototype](../../../crates/hydrofl
 |---|---|---|
 | G1, 60 lakes on random divisions, 100 steps | 4e-14 m/s, 8e-15 m | 1e-12 |
 | G2, 200 random closed grounds, 100 steps | Mass 8e-15. No negative depth, read before any is written as zero | 1e-12, none |
-| G3, no division, against the scheme above, every kind of side, rows and columns included | 6e-13 over 60 steps; 3e-15 step by step on rows and columns | 1e-12 |
+| G3, no division, against the scheme above, every kind of side, 60 steps in a row | 6e-13 on wider grids. **Missed on rows and columns: 6e-12** | 1e-12 |
+| G3 on rows and columns, each step restarted from the scheme above | 3e-15 | 1e-12 |
 | G4, uniform current at 0°, 30° and 45°, Froude 0.5 and 2 | 9e-16 | 1e-12 |
 | Lake on a row of 16 cells between two levels, its first cell whole or divided, 500 steps | 5e-15 m/s. Before the [change of step](#2-equations): 0.14 and 0.13 m/s | 1e-12 |
 | G12, perturbations of 1e-6 on a current across a change of size, 45 cases, Froude 0.3, 1 and 3, at every step | Energy never above its start. At the end 0.4% to 6% of it for noise, 37% to 82% for a smooth wave | 20 times at any step, its start at the end |
@@ -331,8 +332,9 @@ The worst cell outside the zone is 280 mm off.
 - **G6 and G7 are missed.** A front on wet ground that crosses the divided zone leaves a ripple, with 1.25 times the error of the undivided grid for 1.1 allowed.
   A uniform flow on an oblique slope is 1.13% off in speed for 1% allowed.
 - The first engine version lost the lake between two levels, added two outsides of a row together, and stopped on absurd sizes. An independent review found these.
-- On a column open at both ends, 60 steps in a row miss G3: 5.7e-12 m/s in a film of 4e-16 m. There the base scheme parts from itself by 7e-11 m/s when its first depths move by one unit of rounding.
-  Rows and columns are therefore compared one step at a time.
+- **G3 is missed over 60 steps** on a column one cell wide, open to the west and to the east with walls at its two ends: 5.7e-12 m/s in a film of 4e-16 m.
+  It is rounding that grows: the base scheme alone, continued from both states at step 10, ends with the same gap. Rows and columns are therefore also
+  compared one step at a time. That finds a local difference, not every slow drift.
 
 G4 with a noise, G5, G6 and G7 were run in the prototype only.
 

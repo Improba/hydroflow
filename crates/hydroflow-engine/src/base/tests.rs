@@ -246,6 +246,10 @@ fn invalid_input_is_refused() {
     };
     let flat = |sides| setup(2, 1, 1.0, vec![0.0; 2], 0.0, sides);
     assert!(Base::new(flat(sides), vec![1.0; 2], None, None).is_err());
+    // The product of these two sizes wraps round to the two cells given.
+    let mut absurd = flat(WALLS);
+    (absurd.grid.nx, absurd.grid.ny) = ((1 << 63) + 1, 2);
+    assert!(Base::new(absurd, vec![1.0; 2], None, None).is_err());
     let mut base = Base::new(flat(WALLS), vec![1.0, 0.5], None, None).unwrap();
     for dt in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         assert!(base.step(dt).is_err() && base.advance(dt).is_err());

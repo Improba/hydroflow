@@ -119,10 +119,10 @@ impl Frame {
         if nx == 0 || ny == 0 || !(grid.dx > 0.0 && grid.dx.is_finite()) {
             return Err("the grid needs cells and a positive finite spacing".into());
         }
-        if bed.len() != nx * ny || bed.iter().any(|b| !b.is_finite()) {
+        if nx.checked_mul(ny) != Some(bed.len()) || bed.iter().any(|b| !b.is_finite()) {
             return Err("bed needs one finite value per cell".into());
         }
-        if manning.len() != nx * ny || manning.iter().any(|n| !(*n >= 0.0 && n.is_finite())) {
+        if manning.len() != bed.len() || manning.iter().any(|n| !(*n >= 0.0 && n.is_finite())) {
             return Err("manning needs one finite value >= 0 per cell".into());
         }
         check(&sides)?;
