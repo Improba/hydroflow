@@ -97,9 +97,9 @@ test('a segmented outlet edit preserves storage order, the other conditions, and
   assert.deepEqual(study, before)
   assert.throws(() => updateBoundary(study, 'west', south, {
     kind: 'hydraulic', value: { periodic: { bed_offset_m: 0 } },
-  }), /every condition except periodic/)
+  }), /every condition except supercritical inflows and periodic ones/)
   assert.throws(() => updateBoundary(study, 'west', undefined, { kind: 'wall' }),
-    /every condition except periodic/)
+    /every condition except supercritical inflows and periodic ones/)
   const level = { kind: 'hydraulic', value: { level: { stage_m: { constant: 1.5 } } } } satisfies Segment['condition']
   const held = updateBoundary(study, 'west', north, level)
   expected.conditions.boundaries.at(-1)!.condition = level
@@ -161,6 +161,8 @@ test('free outflow and tangent speed are described for the scheme of the study',
   assert('solver' in staggered.numerics || 'cfl' in staggered.numerics)
   Object.assign(staggered.numerics, { scheme: { kind: 'staggered' } })
   assert.match(boundaryReason('outflow', first), /copies the interior state/)
+  assert.match(boundaryReason('supercritical_inflow', staggered), /refuses this condition/)
+  assert.match(boundaryReason('supercritical_inflow', first), /both inlet depth and inward discharge/)
   assert.match(boundaryReason('outflow', staggered), /none comes in.*depend on the initial water/)
   assert.match(tangentHelp(staggered), /only zero/)
   assert.equal(boundaryReason('level', staggered), boundaryReason('level', first))

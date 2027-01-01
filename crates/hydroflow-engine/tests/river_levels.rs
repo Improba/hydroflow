@@ -1,4 +1,4 @@
-//! Levels of a river at a side and torrents that enter, on the whole grid and on a divided one.
+//! Levels of a river at a side, on the whole grid and on a divided one.
 
 use hydroflow_engine::base::{Base, Grid, Setup, Side};
 use hydroflow_engine::divided::{self, Divided, Mesh};
@@ -163,90 +163,5 @@ fn a_river_level_drives_the_water_of_its_face() {
     for [h, u] in [[base.h()[0], base.u()[0]], [run.h()[0], run.speeds()[face]]] {
         all_near(&[h], depth, 1e-14);
         all_near(&[u], m / mass(depth), 1e-13);
-    }
-}
-
-fn torrent(upright: bool) -> (Channel, f64, f64) {
-    let (slope, n, q) = (0.05_f64, 0.03, 1.2_f64);
-    let depth = (q * n / slope.sqrt()).powf(0.6);
-    let channel = Channel {
-        cells: 7,
-        upright,
-        slope,
-        n,
-        ends: [Side::Supercritical { q, depth }, Side::Normal { slope }],
-    };
-    (channel, depth, q / depth)
-}
-
-#[test]
-fn a_uniform_torrent_keeps_its_depth() {
-    for upright in [false, true] {
-        let (channel, depth, speed) = torrent(upright);
-        for [h, speeds] in channel.run(|_| depth, speed, 60).map(Result::unwrap) {
-            all_near(&h, depth, 1e-12);
-            // A face with an imposed discharge has no speed of its own.
-            let moving: Vec<f64> = speeds.into_iter().filter(|u| *u != 0.0).collect();
-            assert!(moving.len() >= 7);
-            all_near(&moving, speed, 1e-11);
-        }
-        // From dry ground too.
-        for [h, _] in channel.run(|_| 0.0, 0.0, 2_000).map(Result::unwrap) {
-            all_near(&h, depth, 1e-9);
-        }
-    }
-}
-
-#[test]
-fn a_drowned_torrent_stops_before_its_step() {
-    for (upright, place) in [
-        (false, "west side, cell 1 from the south"),
-        (true, "south side, cell 1 from the west"),
-    ] {
-        let (channel, depth, speed) = torrent(upright);
-        // A fixed jump: q^2 / h + g h^2 / 2 is the same on both sides.
-        let q = speed * depth;
-        let force = |h: f64| q * q / h + 0.5 * G * h * h;
-        let (mut low, mut high) = ((q * q / G).cbrt(), 10.0);
-        for _ in 0..100 {
-            let middle = 0.5 * (low + high);
-            if force(middle) < force(depth) {
-                low = middle;
-            } else {
-                high = middle;
-            }
-        }
-        let below = |h: f64| channel.run(move |_| h, 0.0, 1);
-        assert!(below(low * (1.0 - 1e-9)).iter().all(Result::is_ok));
-        for stopped in below(low * (1.0 + 1e-9)) {
-            let why = stopped.unwrap_err();
-            assert!(why.starts_with(&format!("Drowned inlet, {place}. {low:.4} m deep")));
-            assert!(why.contains(&format!("conjugate depth {low:.4} m")));
-            assert!(why.contains("Use river_inflow"), "{why}");
-        }
-    }
-}
-
-#[test]
-fn a_torrent_below_its_critical_discharge_is_refused() {
-    let grid = Grid {
-        nx: 1,
-        ny: 2,
-        dx: DX,
-    };
-    let critical = G.sqrt() * 0.4_f64.powf(1.5);
-    for (q, valid) in [(1.001 * critical, true), (0.999 * critical, false)] {
-        let setup = Setup {
-            grid,
-            bed: vec![0.0; 2],
-            manning: vec![0.0; 2],
-            sides: grid.whole([
-                Side::Supercritical { q, depth: 0.4 },
-                Side::Free,
-                Side::Wall,
-                Side::Wall,
-            ]),
-        };
-        assert_eq!(Base::new(setup, vec![0.0; 2], None, None).is_ok(), valid);
     }
 }

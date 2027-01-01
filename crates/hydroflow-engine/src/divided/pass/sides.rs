@@ -131,14 +131,6 @@ impl Kernel {
         }
     }
 
-    /// Refuse a step that starts with a drowned torrent.
-    pub fn drowned(&self, x: &State) -> Result<(), String> {
-        (self.mesh.sides().iter().zip(&self.conditions)).try_for_each(|(at, condition)| {
-            let along = self.mesh.start(at.cell)[1 - at.side / 2];
-            condition.drowned(x.h[at.cell], at.side, along)
-        })
-    }
-
     /// Whether a river changes during the next step.
     pub fn varies(&self) -> bool {
         self.rivers.iter().any(River::varies)

@@ -268,7 +268,6 @@ impl Base {
             frame.set_entries(x, q);
             finite(limit > 0.0).map(|()| limit)
         };
-        frame.drowned(start)?;
         let fits = |dt: f64, limit: f64| dt <= (1.0 - 1e-12) * limit;
         let varies = frame.varies();
         if varies {

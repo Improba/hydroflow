@@ -97,7 +97,7 @@ export const boundaryTypes = {
   open: 'Open',
 } as const
 export type BoundaryType = keyof typeof boundaryTypes
-export const segmentedHydraulicTypes: readonly BoundaryType[] = ['wall', 'outflow', 'level', 'discharge', 'supercritical_inflow', 'river_inflow', 'river_level', 'normal_depth']
+export const segmentedHydraulicTypes: readonly BoundaryType[] = ['wall', 'outflow', 'level', 'discharge', 'river_inflow', 'river_level', 'normal_depth']
 
 export function hydraulicSegmentSpan(study: Study, segment: Segment) {
   const { west, south, rows, cellWidth, cellHeight } = mapGrid(study)
@@ -134,7 +134,7 @@ export function updateBoundary(study: Study, edge: Edge, segment: Segment | unde
     study.conditions.boundaries.filter(existing => existing.edge === edge).length > 1 &&
     (!segment || !segmentedHydraulicTypes.includes(boundaryType(condition)) ||
       !segmentedHydraulicTypes.includes(boundaryType(segment.condition)))) {
-    throw new Error('On a segmented hydraulic edge, this editor changes every condition except periodic ones.')
+    throw new Error('On a segmented hydraulic edge, this editor changes every condition except supercritical inflows and periodic ones.')
   }
   const boundaries = study.conditions.boundaries.map(existing => existing === segment ? { ...existing, condition } : existing)
   if (!segment) boundaries.push(completeSegment(study, edge, condition))
@@ -282,6 +282,9 @@ const reasons: Record<BoundaryType, string> = {
 export function boundaryReason(type: BoundaryType, study: Study) {
   if (isStaggered(study) && type === 'outflow') {
     return 'Water leaves at its own speed and none comes in. Where it leaves slower than its waves, the result may depend on the initial water.'
+  }
+  if (isStaggered(study) && type === 'supercritical_inflow') {
+    return 'The staggered scheme refuses this condition. Use a river inflow, or another scheme.'
   }
   return reasons[type]
 }

@@ -42,7 +42,7 @@ fn note(river: &RiverEntry) -> Option<String> {
     river.torrent.then(|| {
         format!(
             "Torrent by the river slope given, {place}. Its water enters at the critical depth. \
-             Use supercritical_inflow if it is one."
+             Only other schemes take its depth."
         )
     })
 }
@@ -55,7 +55,7 @@ mod tests {
     fn notes_fit_a_label() {
         for (sloped, torrent, expected) in [
             (false, false, "the critical level is used"),
-            (true, true, "supercritical_inflow"),
+            (true, true, "at the critical depth"),
         ] {
             let river = RiverEntry {
                 side: 3,

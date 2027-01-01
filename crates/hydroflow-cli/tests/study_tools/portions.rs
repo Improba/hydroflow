@@ -108,12 +108,12 @@ fn a_side_with_several_conditions_runs_from_its_file_to_its_balance() {
     );
     let mut river = study(false);
     river["conditions"]["boundaries"][4]["condition"]["value"] =
-        json!({"level": {"stage_m": signal(2.0), "tangent_m_s": signal(0.1)}});
+        json!({"supercritical_inflow": {"depth_m": signal(0.25), "inflow_m2_s": signal(2.0)}});
     fs::write(workspace.0.join("river.json"), river.to_string()).unwrap();
     diagnostic(
         &workspace.execute(&["validate", "river.json"]),
         3,
-        "boundaries.west.segments[1] with a nonzero tangent_m_s",
+        "boundaries.west.segments[1] has supercritical_inflow",
     );
 }
 
@@ -172,62 +172,6 @@ fn a_river_runs_from_its_file_to_its_warnings() {
             &workspace.execute(&["validate", "other.json"]),
             3,
             "river_inflow.slope serves with scheme staggered only",
-        );
-    }
-}
-
-/// A torrent by three faces of the west and the level of a river on the whole east. A level that
-/// rises drowns the torrent.
-#[test]
-fn a_torrent_runs_until_it_drowns() {
-    let workspace = Workspace::new();
-    for zone in [false, true] {
-        let with = |stage: f64| {
-            let mut study = study(zone);
-            let sides = &mut study["conditions"]["boundaries"];
-            sides[1]["condition"] =
-                json!({"kind": "hydraulic", "value": {"river_level": {"stage_m": signal(stage)}}});
-            sides[4]["condition"]["value"] = json!({"supercritical_inflow": {
-                "depth_m": signal(0.25), "inflow_m2_s": signal(2.0),
-            }});
-            sides[6]["condition"] = json!({"kind": "wall"});
-            sides[7]["condition"] = json!({"kind": "wall"});
-            let cells = ROWS * COLUMNS;
-            study["conditions"]["initial"]["depth_m"] = json!(vec![0.2; cells]);
-            study
-        };
-        fs::write(workspace.0.join("torrent.json"), with(0.1).to_string()).unwrap();
-        let manifest = output_json(&workspace.in_root(&["run", "torrent.json"]), 0);
-        let read = |name: &str| manifest["diagnostics"][name].as_f64().unwrap();
-        assert!((read("inflow_m3") / 240.0 - 1.0).abs() <= 1e-12);
-        assert!(read("relative_residual").abs() <= 1e-12);
-
-        fs::write(workspace.0.join("drowned.json"), with(3.0).to_string()).unwrap();
-        let done = workspace.in_root(&["run", "drowned.json"]);
-        assert!(!done.status.success());
-        let manifest: Value = serde_json::from_slice(&done.stdout).unwrap();
-        let warnings: Vec<_> = (manifest["warnings"].as_array().unwrap().iter())
-            .map(|warning| warning.as_str().unwrap())
-            .collect();
-        let [.., failed, cause] = warnings[..] else {
-            panic!("{warnings:?}");
-        };
-        assert!(failed.starts_with("Hydraulic calculation failed at t="));
-        assert!(
-            cause.starts_with("Drowned inlet, west side, cell "),
-            "{cause}"
-        );
-        assert!(cause.contains("conjugate depth 1.6854 m."), "{cause}");
-        assert!(cause.ends_with("Use river_inflow or move the inlet."));
-
-        let mut slow = with(0.1);
-        slow["conditions"]["boundaries"][4]["condition"]["value"]["supercritical_inflow"]["depth_m"] =
-            signal(0.9);
-        fs::write(workspace.0.join("slow.json"), slow.to_string()).unwrap();
-        diagnostic(
-            &workspace.execute(&["validate", "slow.json"]),
-            3,
-            "boundaries.west.segments[1].supercritical_inflow above the critical discharge",
         );
     }
 }

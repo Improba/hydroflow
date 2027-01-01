@@ -35,13 +35,6 @@ pub enum Side {
     RiverLevel {
         eta: f64,
     },
-    /// Torrent of unit discharge `q`, m2/s, and of this depth, m, below its critical one. A step
-    /// fails where the cell inside starts it deeper than the conjugate depth: the jump would climb
-    /// to the face.
-    Supercritical {
-        q: f64,
-        depth: f64,
-    },
     /// River of this number, one on a side: its faces share its discharge at each step as
     /// [`share`] does.
     River {
@@ -76,32 +69,10 @@ impl Side {
         }
     }
 
-    /// Refuse a cell of depth `h` where an imposed torrent drowns. `along` counts the starting
-    /// cells of the side. A fixed jump with one discharge on both sides, on a flat bed without
-    /// friction, gives the conjugate depth.
-    pub(crate) fn drowned(&self, h: f64, side: usize, along: usize) -> Result<(), String> {
-        let Self::Supercritical { q, depth } = *self else {
-            return Ok(());
-        };
-        let froude = q / depth / (G * depth).sqrt();
-        let conjugate = 0.5 * depth * ((1.0 + 8.0 * froude * froude).sqrt() - 1.0);
-        if h <= conjugate {
-            return Ok(());
-        }
-        let name = ["west", "east", "south", "north"][side];
-        let from = if side < 2 { "south" } else { "west" };
-        Err(format!(
-            "Drowned inlet, {name} side, cell {} from the {from}. {h:.4} m deep, conjugate depth \
-             {conjugate:.4} m. The given depth cannot hold. Use river_inflow or move the inlet.",
-            along + 1
-        ))
-    }
-
     /// Discharge imposed on the face. That of a river is not known yet.
     pub(crate) fn entering(&self) -> Option<Entering> {
         match *self {
             Self::Discharge { q, speed } => Some(Entering::new(q, speed)),
-            Self::Supercritical { q, depth } => Some(Entering::new(q, Some(q / depth))),
             Self::River { .. } => Some(Entering::default()),
             _ => None,
         }
@@ -140,9 +111,6 @@ pub(crate) fn check([nx, ny]: [usize; 2], sides: &Sides) -> Result<(), String> {
         }
         Side::Level { eta, speed } => eta.is_finite() && speed.is_finite(),
         Side::RiverLevel { eta } => eta.is_finite(),
-        Side::Supercritical { q, depth } => {
-            depth > 0.0 && q.is_finite() && q > (G * depth).sqrt() * depth
-        }
         Side::Normal { slope } => slope > 0.0 && slope.is_finite(),
         Side::River {
             slope,
@@ -157,9 +125,7 @@ pub(crate) fn check([nx, ny]: [usize; 2], sides: &Sides) -> Result<(), String> {
         }
     };
     if !sides.iter().flatten().all(valid) {
-        return Err(
-            "a side needs finite values, a discharge must enter and a torrent be one".into(),
-        );
+        return Err("a side needs finite values, and a discharge must enter".into());
     }
     let mut rivers = BTreeMap::new();
     for (k, side) in sides.iter().enumerate() {
@@ -262,15 +228,6 @@ impl Frame {
                 x.u[at(bound.edge.outer)] = x.u[at(bound.edge.face)];
             }
         }
-    }
-
-    /// Refuse a step that starts with a drowned torrent.
-    pub fn drowned(&self, x: &State) -> Result<(), String> {
-        self.bounds.iter().try_for_each(|bound| {
-            let p = bound.edge.inside;
-            let along = [p / self.w, p % self.w][bound.axis()] - 2;
-            bound.condition.drowned(x.h[p], bound.side, along)
-        })
     }
 
     /// Clear the speeds of the level faces that a new level leaves dry.

@@ -81,7 +81,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
     </div>
     {edge && <div className="conditions-edge-panel" id="conditions-edge-panel" aria-label={`${label} boundary controls`}>
       {!editable ? <p className="editor-error">
-        This editor does not change periodic conditions on segmented edges. Use the full study editor for this edge.
+        This editor does not change segmented edges with a supercritical inflow or a periodic condition. Use the full study editor for this edge.
       </p> : <>
         {segments.length > 1 && <ConditionField id={`${id}-segment`} label={`${label} segment`}>
           <select id={`${id}-segment`} value={position} disabled={draft !== undefined}

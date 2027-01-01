@@ -11,8 +11,6 @@ use crate::{
     rivers::{self, place},
 };
 
-/// Most characters in a label.
-const LABEL: usize = 160;
 const TRIAL: &str = "Speed along the side can be wrong there. In a trial, 14% at one place ten cells \
                      away, 1.5% on average beyond, 62 to 100% closer, more on finer cells.";
 
@@ -25,32 +23,6 @@ pub(in crate::worker) fn notes(
     let mut notes = rivers::notes(hydraulic)?;
     notes.extend(fine_cells::notes(study, refinement)?);
     Ok(notes)
-}
-
-/// Labels that tell why a run failed, and the same in full. The staggered scheme may need a label
-/// more for a cause too long for the first.
-pub(super) fn failure_labels(time: f64, message: &str, staggered: bool) -> (Vec<String>, String) {
-    let context = format!("Hydraulic calculation failed at t={time:e} s. ");
-    let advice = " Review study inputs. See events for details.";
-    let available = LABEL - context.len() - advice.len();
-    let cause = if message.chars().count() > available {
-        message.rsplit(": ").next().unwrap_or(message)
-    } else {
-        message
-    };
-    let printed = |most: usize| -> String {
-        let clean = cause.chars().filter(|ch| !ch.is_ascii_control());
-        clean.take(most).collect()
-    };
-    let labels = if staggered && cause.chars().count() > available {
-        vec![
-            format!("{context}The cause follows.{advice}"),
-            printed(LABEL),
-        ]
-    } else {
-        vec![format!("{context}{}{advice}", printed(available))]
-    };
-    (labels, format!("{context}{message}{advice}"))
 }
 
 /// Number of warnings in [`physics_warnings`].
@@ -100,7 +72,7 @@ pub(in crate::worker) fn physics_warnings(
     warnings.extend(balance.torrential_inflow_s.map(|[first, last]| {
         let message = format!(
             "River inflow met water below the critical depth from t={first:e} s to t={last:e} s. \
-             If the river is a torrent, use supercritical_inflow."
+             Only other schemes take the depth of a torrent."
         );
         (first, message)
     }));

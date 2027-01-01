@@ -33,14 +33,6 @@ pub(super) fn sides_at(study: &HydraulicStudy, time: Real) -> Result<Sides, Stri
             Boundary::RiverLevel { stage_m } => Side::RiverLevel {
                 eta: stage_m.value_at(time),
             },
-            Boundary::SupercriticalInflow {
-                depth_m,
-                inflow_m2_s,
-                ..
-            } => Side::Supercritical {
-                q: inflow_m2_s.value_at(time),
-                depth: depth_m.value_at(time),
-            },
             Boundary::NormalDepth { slope } => Side::Normal { slope: *slope },
             Boundary::RiverInflow {
                 discharge_m3_s,
@@ -69,19 +61,13 @@ pub(super) fn sides_at(study: &HydraulicStudy, time: Real) -> Result<Sides, Stri
 /// First sample of any side signal strictly after `time`.
 pub(super) fn next_knot(study: &HydraulicStudy, time: Real) -> Option<Real> {
     let parts = conditions(study).into_iter().flat_map(Boundary::parts);
-    let signals = parts.flat_map(|part| match part {
-        Boundary::Level { stage_m, .. } | Boundary::RiverLevel { stage_m } => [Some(stage_m), None],
-        Boundary::Discharge { inflow_m2_s, .. } => [Some(inflow_m2_s), None],
-        Boundary::RiverInflow { discharge_m3_s, .. } => [Some(discharge_m3_s), None],
-        Boundary::SupercriticalInflow {
-            depth_m,
-            inflow_m2_s,
-            ..
-        } => [Some(depth_m), Some(inflow_m2_s)],
-        _ => [None; 2],
+    let signals = parts.filter_map(|part| match part {
+        Boundary::Level { stage_m, .. } | Boundary::RiverLevel { stage_m } => Some(stage_m),
+        Boundary::Discharge { inflow_m2_s, .. } => Some(inflow_m2_s),
+        Boundary::RiverInflow { discharge_m3_s, .. } => Some(discharge_m3_s),
+        _ => None,
     });
     signals
-        .flatten()
         .filter_map(|signal: &Signal| signal.next_knot(time))
         .reduce(Real::min)
 }

@@ -87,14 +87,8 @@ fn the_staggered_scheme_refuses_what_it_does_not_compute() {
     let signal = |value: f64| json!({"constant": value});
     for (value, part) in [
         (
-            json!({"supercritical_inflow": {"depth_m": signal(0.5), "inflow_m2_s": signal(1.0)}}),
-            "supercritical_inflow above the critical discharge",
-        ),
-        (
-            json!({"supercritical_inflow": {
-                "depth_m": signal(0.2), "inflow_m2_s": signal(1.0), "tangent_m_s": signal(0.1),
-            }}),
-            "tangent_m_s",
+            json!({"supercritical_inflow": {"depth_m": signal(0.2), "inflow_m2_s": signal(1.0)}}),
+            "supercritical_inflow",
         ),
         (
             json!({"river_inflow": {"discharge_m3_s": signal(1.0), "slope": 0.0}}),
@@ -118,7 +112,6 @@ fn the_staggered_scheme_refuses_what_it_does_not_compute() {
         json!({"discharge": {"inflow_m2_s": signal(2.0)}}),
         json!({"river_inflow": {"discharge_m3_s": signal(0.0)}}),
         json!({"river_level": {"stage_m": signal(1.0)}}),
-        json!({"supercritical_inflow": {"depth_m": signal(0.2), "inflow_m2_s": signal(1.0)}}),
     ] {
         side(value).validate().unwrap();
     }
@@ -158,12 +151,11 @@ fn the_staggered_scheme_accepts_its_conditions_on_segments_only() {
         json!({"discharge": {"inflow_m2_s": signal(2.0)}}),
         json!({"river_inflow": {"discharge_m3_s": signal(0.0)}}),
         json!({"river_level": {"stage_m": signal(1.0)}}),
-        json!({"supercritical_inflow": {"depth_m": signal(0.2), "inflow_m2_s": signal(1.0)}}),
     ] {
         split(value).validate().unwrap();
     }
     for value in [
-        json!({"supercritical_inflow": {"depth_m": signal(0.5), "inflow_m2_s": signal(1.0)}}),
+        json!({"supercritical_inflow": {"depth_m": signal(0.2), "inflow_m2_s": signal(1.0)}}),
         json!({"level": {"stage_m": signal(2.0), "tangent_m_s": signal(0.1)}}),
     ] {
         let study = split(value);
@@ -226,37 +218,4 @@ fn a_linear_signal_gives_its_rate_until_the_next_knot() {
     assert_eq!(rates("linear"), [2.0, 2.0, -0.5, -0.5, 0.0, 0.0]);
     assert_eq!(rates("hold"), [0.0; 6]);
     assert_eq!(of("hold").largest(), 5.0);
-}
-
-/// The depth and the discharge of a torrent may change at different times, at once or slowly.
-#[test]
-fn a_torrent_stays_one_at_every_time() {
-    let of = |depth: Value, inflow: Value| {
-        let mut study = with_scheme(json!({"kind": "staggered"})).unwrap();
-        study.dy = study.dx;
-        let side = json!({"supercritical_inflow": {"depth_m": depth, "inflow_m2_s": inflow}});
-        study.boundaries = Some(Boundaries {
-            west: serde_json::from_value(side).unwrap(),
-            ..Boundaries::default()
-        });
-        study
-    };
-    let series = |interpolation: &str, samples: [[f64; 2]; 2]| {
-        let samples = samples.map(|[t, value]| json!({"time_s": t, "value": value}));
-        json!({"series": {"interpolation": interpolation, "samples": samples}})
-    };
-    // Critical discharges: 0.28 m2/s at 0.2 m, 1.11 at 0.5 m.
-    let deeper = series("hold", [[0.0, 0.2], [5.0, 0.5]]);
-    let stronger = |t: f64, kind: &str| series(kind, [[0.0, 0.5], [t, 1.5]]);
-    of(deeper.clone(), stronger(5.0, "hold"))
-        .validate()
-        .unwrap();
-    of(deeper.clone(), stronger(4.0, "linear"))
-        .validate()
-        .unwrap();
-    reject(&of(deeper, stronger(9.0, "linear")), "not at t=5 s");
-    // Just before the depth drops, the discharge is already too small.
-    let shallower = series("hold", [[0.0, 0.5], [5.0, 0.2]]);
-    let weaker = series("linear", [[0.0, 1.5], [5.0, 0.5]]);
-    reject(&of(shallower, weaker), "not at t=5 s");
 }

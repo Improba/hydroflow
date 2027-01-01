@@ -86,15 +86,12 @@ fn staggered_runs_with_a_river_resume_without_changing_a_bit() {
 
 #[cfg(target_os = "linux")]
 #[test]
-fn staggered_runs_with_a_torrent_and_a_river_level_resume_without_changing_a_bit() {
+fn staggered_runs_with_river_levels_resume_without_changing_a_bit() {
     let signal = |interpolation: &str, samples: [[f64; 2]; 2]| {
         let samples = samples.map(|[t, value]| json!({"time_s": t, "value": value}));
         json!({"series": {"interpolation": interpolation, "samples": samples}})
     };
-    let west = json!({"supercritical_inflow": {
-        "depth_m": signal("hold", [[0.0, 1.0], [17.5, 1.25]]),
-        "inflow_m2_s": signal("linear", [[0.0, 20.0], [32.0, 24.0]]),
-    }});
+    let west = json!({"river_level": {"stage_m": signal("hold", [[0.0, 2.0], [17.5, 2.25]])}});
     let east = json!({"river_level": {"stage_m": signal("linear", [[0.0, 1.0], [32.0, 1.5]])}});
     check_resume(&with_ends(west, east));
     // A high level pushes its water in faster than its waves.

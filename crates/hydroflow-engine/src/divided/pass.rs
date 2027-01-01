@@ -146,10 +146,7 @@ impl Kernel {
                     pull[at.face] = 0.0;
                     weights.push(Weight::new(at, slope, thin[at.face]));
                 }
-                Side::Wall
-                | Side::Discharge { .. }
-                | Side::Supercritical { .. }
-                | Side::River { .. } => {
+                Side::Wall | Side::Discharge { .. } | Side::River { .. } => {
                     (thin[at.face], pull[at.face]) = (0.0, 0.0);
                     fixed.push(at.face);
                 }

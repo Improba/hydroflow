@@ -11,7 +11,7 @@ use hydroflow_engine::solver2d::{
 use hydroflow_model::{
     contract::Label,
     coordinates::RowOrder,
-    hydraulic::{HydraulicStudy, MAX_STEPS, Scheme},
+    hydraulic::{HydraulicStudy, MAX_STEPS},
     manifest::RunState,
     study::{FieldName, Study},
 };
@@ -22,7 +22,7 @@ use super::{
     diagnostics::{History, MapScratch},
 };
 use crate::{Error, Result, RunEvent, hazard::HazardMaps, write_json};
-use warnings::{count, failure_labels};
+use warnings::count;
 pub(super) use warnings::{notes, physics_warnings};
 
 pub(super) const DEADLINE_WARNING: &str =
@@ -365,13 +365,25 @@ impl Integration<'_, '_> {
 
     fn failure(&mut self, message: &str) -> Result<RunState> {
         let time = self.accepted_time.unwrap_or(0.0);
-        let staggered = matches!(self.hydraulic.scheme, Some(Scheme::Staggered {}));
-        let (labels, full) = failure_labels(time, message, staggered);
-        for label in labels {
-            self.output.manifest.warnings.push(Label::new(&label)?);
-        }
+        let context = format!("Hydraulic calculation failed at t={time:e} s. ");
+        let advice = " Review study inputs. See events for details.";
+        let available = 160 - context.len() - advice.len();
+        let cause = if message.chars().count() > available {
+            message.rsplit(": ").next().unwrap_or(message)
+        } else {
+            message
+        };
+        let label: String = cause
+            .chars()
+            .filter(|ch| !ch.is_ascii_control())
+            .take(available)
+            .collect();
+        self.output
+            .manifest
+            .warnings
+            .push(Label::new(&format!("{context}{label}{advice}"))?);
         write_json(self.output.manifest_path, self.output.manifest)?;
-        self.event(time as u32, Some(full))?;
+        self.event(time as u32, Some(format!("{context}{message}{advice}")))?;
         Ok(RunState::Failed)
     }
 }

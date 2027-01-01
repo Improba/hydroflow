@@ -67,7 +67,7 @@ default, omit `boundaries`. Explicit `null` is invalid.
 | Free outflow | `"outflow"` copies the interior state. The summary flags backflow and approximate use under critical or subcritical conditions. The result may then depend on the initial water. With the [staggered scheme](../science/models/staggered.md#6-limits) water leaves at its own speed and none comes in. |
 | Prescribed level | `{"level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres with the same datum as `bed`. Requires active subcritical flow on both sides of the face. |
 | Prescribed inflow discharge | `{"discharge":{"inflow_m2_s":{"constant":0.125}}}` specifies strictly positive inward discharge per unit width in m²/s. Zero is refused, even for a while in a series: use `"wall"` where no water enters. Requires active subcritical flow on both sides, except with the [staggered scheme](../science/models/staggered.md). |
-| Supercritical inflow | `{"supercritical_inflow":{"depth_m":{"constant":0.2},"inflow_m2_s":{"constant":1.0}}}` specifies depth in metres and strictly positive inward discharge per unit width. The prescribed depth must exceed `dry_depth`. Requires active supercritical inflow on both sides. With the [staggered scheme](../science/models/staggered.md) the discharge must exceed the critical one at all times, and the run stops when the water inside gets deeper than the conjugate depth. |
+| Supercritical inflow | `{"supercritical_inflow":{"depth_m":{"constant":0.2},"inflow_m2_s":{"constant":1.0}}}` specifies depth in metres and strictly positive inward discharge per unit width. The prescribed depth must exceed `dry_depth`. Requires active supercritical inflow on both sides. The [staggered scheme](../science/models/staggered.md) refuses it. |
 | River inflow | `{"river_inflow":{"discharge_m3_s":{"constant":30.0}}}` specifies a total discharge in m³/s, zero or more, shared among the faces of its segment. Accepts dry cells and every regime. With the [staggered scheme](../science/models/staggered.md), also accepts `slope`, strictly positive. |
 | River level | `{"river_level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres. Accepts dry cells and supercritical outflow. |
 | Normal depth | `{"normal_depth":{"slope":0.001}}` lets water leave as uniform flow on this strictly positive slope. Lets no water in. Requires positive Manning roughness in every cell beside it. |
@@ -104,7 +104,8 @@ valley, with walls on the rest.
   first such time as `first_loose_level_s`. Water can enter when the level outside
   is higher. With the staggered scheme entering water keeps the speed of the face,
   and the summary gives instead, as `first_torrential_level_s`, the first time when
-  it entered faster than its waves.
+  it entered faster than its waves. Use `normal_depth` with that scheme where
+  water leaves faster than them.
 - `normal_depth` fits a river that leaves on a steady slope, far from the area
   under study. A slope that is wrong by a factor of two still bends the water
   surface over the backwater length upstream. The slope goes on past the edge and
