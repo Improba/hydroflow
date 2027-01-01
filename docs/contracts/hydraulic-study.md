@@ -174,13 +174,14 @@ The reader refuses, and names the structure and the segments, point or opening:
 
 - a point more than 1e-6 m outside the grid, which only allows for the rounding of projected coordinates;
 - a line that separates no two neighbouring centres, for instance one that is too short or follows a side of the domain;
-- a line that passes twice between the same two centres, if it turns by more than a right angle in between, or touches a side of the domain there.
-  This covers a line that comes back over itself and two parts less than a cell apart;
+- a line that passes twice between the same two centres, if it turns by more than a right angle in between, or if a side of the domain, another
+  part of the line or another structure touches it there. This covers a line that comes back over itself and two parts less than a cell apart;
 - a line that passes three times or more between the same two centres. Simplify such a survey to the scale of the grid;
 - two structures on the same cell side, or two coefficients above 1 on successive cell sides;
 - two openings that overlap in height anywhere along the line, its ends included, even below the ground;
-- an opening whose useful height lies below the ground along the whole line, or whose jet runs along every open cell side;
-- a `direction` parallel to a segment.
+- an opening whose useful height lies below the ground along the whole line, or whose jet runs along every open cell side. On a cell side,
+  an opening less than 1e-9 m high counts as closed, for its width and its discharge alike;
+- a `direction` parallel to a segment that carries a cell side.
 
 Keep the structure out of `bed`, or the ground will stand in its openings.
 

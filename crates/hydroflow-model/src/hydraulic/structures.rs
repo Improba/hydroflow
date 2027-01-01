@@ -11,6 +11,8 @@ use crate::contract::{ContractError, Finite, Label, present};
 /// Largest discharge coefficient of an opening.
 const MAX_COEFFICIENT: f64 = 1.5;
 
+/// Height in metres under which an opening is closed. Interpolated levels carry a rounding.
+const SLIT_M: f64 = 1e-9;
 /// Sine under which a direction counts as parallel to a line or to a cell side.
 const PARALLEL: f64 = 1e-9;
 
@@ -233,20 +235,20 @@ impl Structure {
         Ok(())
     }
 
-    /// Jet directions by segment. `None` for a segment without length.
-    fn directions(&self) -> Result<Vec<Option<[f64; 2]>>, String> {
-        let given = self.direction.and_then(unit);
-        let mut directions = Vec::new();
-        for (k, ends) in self.line.windows(2).enumerate() {
-            let normal = unit([ends[1][1] - ends[0][1], ends[0][0] - ends[1][0]]);
-            if let (Some([x, y]), Some([a, b])) = (given, normal)
-                && (x * a + y * b).abs() < PARALLEL
-            {
-                return Err(format!("direction is parallel to segment {k} of the line"));
-            }
-            directions.push(normal.map(|normal| given.unwrap_or(normal)));
+    /// Direction of the jet through a segment that carries a face.
+    fn jet(&self, segment: usize, given: Option<[f64; 2]>) -> Result<[f64; 2], String> {
+        let [a, b] = [self.line[segment], self.line[segment + 1]];
+        let normal =
+            unit([b[1] - a[1], a[0] - b[0]]).expect("only real segments cross a cell side");
+        let Some([x, y]) = given else {
+            return Ok(normal);
+        };
+        if (x * normal[0] + y * normal[1]).abs() < PARALLEL {
+            return Err(format!(
+                "direction is parallel to segment {segment} of the line"
+            ));
         }
-        Ok(directions)
+        Ok([x, y])
     }
 
     /// Faces of the structure, appended to `out`.
@@ -255,9 +257,9 @@ impl Structure {
         index: usize,
         study: &HydraulicStudy,
         out: &mut Vec<FaceOpening>,
-    ) -> Result<(), String> {
+    ) -> Result<line::Trace, String> {
         self.check()?;
-        let directions = self.directions()?;
+        let given = self.direction.and_then(unit);
         // From the lowest opening up. None overlaps, so their order holds along the line.
         let mut upward: Vec<_> = (0..self.openings.len()).collect();
         upward.sort_by(|&a, &b| {
@@ -266,7 +268,8 @@ impl Structure {
         });
         let mut open = vec![false; self.openings.len()];
         let mut crossed = open.clone();
-        for link in line::trace(&self.line, [study.nx, study.ny], study.dx)? {
+        let trace = line::trace(&self.line, [study.nx, study.ny], study.dx)?;
+        for link in &trace.faces {
             let [i, j] = link.cell;
             let after = j * study.nx + i;
             let before = after - [1, study.nx][link.axis];
@@ -279,7 +282,7 @@ impl Structure {
                 bottom: bed,
                 top: bed,
                 coefficient: 1.0,
-                direction: directions[link.segment].expect("only real segments cross a cell side"),
+                direction: self.jet(link.segment, given)?,
                 sign: link.sign,
             };
             if self.openings.is_empty() {
@@ -288,10 +291,11 @@ impl Structure {
             let mut levels = vec![[bed; 2]; self.openings.len()];
             let mut below = bed;
             for &k in &upward {
-                let [bottom, top] = self.openings[k].levels(&link, bed);
-                // Openings in contact can only overlap by rounding.
+                let [bottom, top] = self.openings[k].levels(link, bed);
+                // Openings in contact can only overlap by rounding, and levels in contact only
+                // leave a slit by rounding.
                 let bottom = bottom.max(below);
-                below = top.max(bottom);
+                below = if top - bottom < SLIT_M { bottom } else { top };
                 levels[k] = [bottom, below];
             }
             for (k, opening) in self.openings.iter().enumerate() {
@@ -319,7 +323,7 @@ impl Structure {
                 "openings[{k}] lets nothing through: on the grid its jet runs along every open cell side. Check direction or use smaller cells"
             ));
         }
-        Ok(())
+        Ok(trace)
     }
 }
 
@@ -355,13 +359,14 @@ impl HydraulicStudy {
         let name = |k: usize| format!("structures[{k}] {:?}", self.structures[k].id.as_str());
         let mut ids = BTreeSet::new();
         let mut owners = BTreeMap::new();
+        let mut traces = Vec::new();
         for (k, structure) in self.structures.iter().enumerate() {
             let fail = |why: String| ContractError::new(format!("{}: {why}", name(k)));
             if !ids.insert(&structure.id) {
                 return Err(fail("id must be unique".into()));
             }
             let first = all.len();
-            structure.resolve(k, self, &mut all).map_err(fail)?;
+            traces.push(structure.resolve(k, self, &mut all).map_err(fail)?);
             for face in &all[first..] {
                 let owner = *owners.entry((face.axis, face.cell)).or_insert(k);
                 if owner != k {
@@ -371,6 +376,19 @@ impl HydraulicStudy {
                     )));
                 }
             }
+        }
+        if let Some(touch) = line::contact(&traces, [self.nx, self.ny]) {
+            let [first, last] = touch.segments;
+            let other = if touch.other == touch.line {
+                String::new()
+            } else {
+                format!(" of {}", name(touch.other))
+            };
+            return Err(ContractError::new(format!(
+                "{}: between its two passes by the same two cell centres, in segments {first} and {last}, the line meets segment {}{other}. The grid would lose what they enclose. Move them apart, simplify the line or use smaller cells",
+                name(touch.line),
+                touch.segment
+            )));
         }
         // Each stage of such a pair would create energy, so the engine refuses them.
         let strong: BTreeMap<_, _> = all

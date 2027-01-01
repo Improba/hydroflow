@@ -5,7 +5,7 @@ use super::*;
 pub(super) const SIZE: f64 = 0.5;
 
 pub(super) fn chain(line: &[[f64; 2]], count: [usize; 2]) -> Vec<Link> {
-    trace(line, count, SIZE).unwrap()
+    trace(line, count, SIZE).unwrap().faces
 }
 
 pub(super) fn places(chain: &[Link]) -> Vec<(usize, [usize; 2], f64)> {
@@ -72,7 +72,7 @@ fn a_line_on_cell_sides_takes_those_sides() {
     // A corner, then sizes that binary numbers cannot hold.
     for size in [0.1, 0.7, 3.3] {
         let corner = [[1.0, 0.0], [1.0, 2.0], [5.0, 2.0]].map(|p| p.map(|x| x * size));
-        let found = trace(&corner, [5, 4], size).unwrap();
+        let found = trace(&corner, [5, 4], size).unwrap().faces;
         let mut expected = vec![(0, [1, 0], 1.0), (0, [1, 1], 1.0)];
         expected.extend((1..5).map(|i| (1, [i, 2], -1.0)));
         assert_eq!(places(&found), expected);
@@ -115,7 +115,7 @@ fn a_ring_does_not_depend_on_its_first_point() {
             ring.rotate_left(first);
             let mut ring = ring.to_vec();
             ring.push(ring[0]);
-            let now = trace(&ring, [8, 8], SIZE).ok().map(|links| places(&links));
+            let now = trace(&ring, [8, 8], SIZE).ok().map(|t| places(&t.faces));
             assert_eq!(now.as_ref().map(Vec::len), found);
             let now = now.unwrap_or_default();
             assert_eq!(*seen.get_or_insert(now.clone()), now, "{first}");
@@ -127,7 +127,7 @@ fn a_ring_does_not_depend_on_its_first_point() {
 fn unusable_lines_are_refused_with_their_segments() {
     let refuse = |line: &[[f64; 2]], parts: &[&str]| {
         let line: Vec<_> = line.iter().map(|p| p.map(|x| x * SIZE)).collect();
-        let error = trace(&line, [8, 8], SIZE).unwrap_err();
+        let error = trace(&line, [8, 8], SIZE).err().unwrap();
         for part in parts {
             assert!(error.contains(part), "{error}");
         }
@@ -163,9 +163,9 @@ fn unusable_lines_are_refused_with_their_segments() {
     let x = [1.4375, 1.4375, 1.5625, 1.4375, 1.5625, 1.5625];
     let y = [0.0, 1.625, 1.875, 2.125, 2.375, 4.0];
     let mut survey: Vec<_> = x.into_iter().zip(y).map(|(x, y)| [x, y]).collect();
-    refuse(&survey, &["3 times", "segments 1, 2, 3", "Simplify"]);
+    refuse(&survey, &["three times", "segments 1, 2 and 3", "Simplify"]);
     survey.reverse();
-    refuse(&survey, &["3 times", "segments 1, 2, 3", "Simplify"]);
+    refuse(&survey, &["three times", "segments 1, 2 and 3", "Simplify"]);
     // A right angle, but for rounding, whose tip on a side holds no centre.
     let tip = [[1.000_004, 1.0], [2.0, 0.0], [2.999_996, 1.0]];
     refuse(&tip, &["touches a side", "segments 0 and 1"]);

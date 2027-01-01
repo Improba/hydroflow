@@ -177,13 +177,22 @@ fn ground_never_lifts_the_useful_ceiling() {
     }
 }
 
-/// Four by six cells of 1 m, whose openings start at given levels on both ends of a line.
+/// Four by six cells of 1 m, with openings along a line from south to north.
 fn contact(bed: f64, openings: Value) -> HydraulicStudy {
     let line = json!([[2.0, 0.0], [2.0, 6.0]]);
+    tall(
+        bed,
+        json!([{"id": "gate", "line": line, "source": "Test", "openings": openings}]),
+    )
+}
+
+/// Four by six cells of 1 m.
+fn tall(bed: f64, structures: Value) -> HydraulicStudy {
     let mut study = square(
         bed,
-        json!({"id": "gate", "line": line, "source": "Test", "openings": openings}),
+        json!({"id": "x", "line": [], "openings": [], "source": ""}),
     );
+    study.structures = serde_json::from_value(structures).unwrap();
     study.ny = 6;
     study.bed = vec![bed; 24];
     study.h = vec![1.0; 24];
@@ -234,6 +243,79 @@ fn levels_in_contact_stay_in_contact() {
             }
         }
     }
+}
+
+/// The ground follows the ceiling of a gate and touches it in the middle of each cell side.
+#[test]
+fn a_sloping_ceiling_on_the_ground_is_closed() {
+    let gate = |points: &[f64], turn: bool, lift: f64| {
+        let mut points = points.to_vec();
+        if turn {
+            points.reverse();
+        }
+        let line: Vec<_> = points.iter().map(|y| [2.0, *y]).collect();
+        let top: Vec<_> = points.iter().map(|y| 0.125 + 0.125 * y + lift).collect();
+        let mut study = tall(
+            0.0,
+            json!([{"id": "gate", "line": line, "source": "Test", "openings": [
+            {"bottom_m": 0.0, "top_m": top, "contraction": 1.0, "coefficient": 1.0}]}]),
+        );
+        study.bed = (0..24).map(|c| (f64::from(c / 4) + 1.5) / 8.0).collect();
+        study
+    };
+    let middles = [
+        0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0,
+    ];
+    let thirds = [0.0, 1.1, 2.3, 2.9, 4.7, 6.0];
+    for points in [&[0.0, 6.0][..], &[0.0, 3.0, 6.0], &middles, &thirds] {
+        for turn in [false, true] {
+            reject(&gate(points, turn, 0.0), "below the ground");
+            reject(&gate(points, turn, 9e-10), "below the ground");
+            let open = gate(points, turn, 2e-9).face_openings().unwrap();
+            assert!(open.iter().all(|face| face.top > face.bottom));
+        }
+    }
+}
+
+#[test]
+fn structures_that_touch_between_two_centres_are_refused() {
+    let wall =
+        |id: &str, line: Value| json!({"id": id, "line": line, "openings": [], "source": "Test"});
+    let low = wall("low", json!([[0.0, 0.75], [2.0, 2.75], [4.0, 0.75]]));
+    let high = |tip: f64| wall("high", json!([[0.0, 4.75], [2.0, tip], [4.0, 4.75]]));
+    reject(
+        &tall(0.0, json!([low, high(2.75)])),
+        "segments 0 and 1, the line meets segment 0 of structures[1] \"high\"",
+    );
+    tall(0.0, json!([low, high(2.8)])).validate().unwrap();
+    let eight = json!([
+        [0.0, 0.75],
+        [2.0, 2.75],
+        [4.0, 0.75],
+        [4.0, 4.75],
+        [2.0, 2.75],
+        [0.0, 4.75],
+        [0.0, 0.75]
+    ]);
+    reject(&tall(0.0, json!([wall("eight", eight)])), "meets segment");
+}
+
+#[test]
+fn a_direction_only_has_to_cross_the_segments_with_a_face() {
+    let bent = |line: Value| {
+        square(
+            0.0,
+            json!({"id": "bent", "line": line, "direction": [1.0, 0.0],
+            "openings": [{"coefficient": 1.0}], "source": "Test"}),
+        )
+    };
+    // The first segment follows a side of the domain.
+    let study = bent(json!([[0.0, 0.0], [2.0, 0.0], [2.0, 4.0]]));
+    assert_eq!(study.face_openings().unwrap().len(), 4);
+    reject(
+        &bent(json!([[0.0, 1.0], [2.0, 1.0], [2.0, 4.0]])),
+        "parallel to segment 0",
+    );
 }
 
 #[test]

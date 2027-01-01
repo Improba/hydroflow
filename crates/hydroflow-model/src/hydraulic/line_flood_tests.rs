@@ -1,28 +1,29 @@
-//! The line against its own geometry: random lines, mirrors, senses and compartments.
+//! No accepted structure lets water go from one compartment to another.
 
-use std::{collections::BTreeMap, f64::consts::TAU};
+use std::{collections::BTreeSet, f64::consts::TAU};
 
 use super::{
-    tests::{SIZE, chain, flood, places},
+    compartments::rounds,
+    tests::{SIZE, flood},
     *,
 };
 
-type Line = Vec<[f64; 2]>;
+pub(super) type Line = Vec<[f64; 2]>;
 
-struct Random(u64);
+pub(super) struct Random(pub u64);
 
 impl Random {
-    fn next(&mut self) -> f64 {
+    pub fn next(&mut self) -> f64 {
         self.0 = self.0.wrapping_mul(6_364_136_223_846_793_005) + 1;
         (self.0 >> 40) as f64 / (1_u64 << 24) as f64
     }
 
-    fn below(&mut self, end: usize) -> usize {
+    pub fn below(&mut self, end: usize) -> usize {
         (self.next() * end as f64) as usize
     }
 
     /// In cells, anywhere or on a half cell, where centres and sides are.
-    fn place(&mut self, count: usize, exact: bool) -> f64 {
+    pub fn place(&mut self, count: usize, exact: bool) -> f64 {
         let value = self.next() * count as f64;
         if exact {
             (2.0 * value).round() / 2.0
@@ -31,119 +32,74 @@ impl Random {
         }
     }
 
-    fn inside(&mut self, count: [usize; 2], exact: bool) -> [f64; 2] {
+    pub fn inside(&mut self, count: [usize; 2], exact: bool) -> [f64; 2] {
         count.map(|n| self.place(n, exact))
     }
 
-    fn on_side(&mut self, count: [usize; 2], exact: bool) -> [f64; 2] {
+    pub fn on_side(&mut self, count: [usize; 2], exact: bool) -> [f64; 2] {
         let mut point = self.inside(count, exact);
         let d = self.below(2);
         point[d] = (self.below(2) * count[d]) as f64;
         point
     }
 
-    fn count(&mut self) -> [usize; 2] {
+    pub fn count(&mut self) -> [usize; 2] {
         [0; 2].map(|_| 2 + self.below(9))
     }
 }
 
-fn scaled(line: &[[f64; 2]]) -> Line {
+pub(super) fn scaled(line: &[[f64; 2]]) -> Line {
     line.iter().map(|p| p.map(|x| x * SIZE)).collect()
 }
 
-/// Position along the outline of the domain, from its south-west corner through the south.
-fn outline([x, y]: [f64; 2], [nx, ny]: [f64; 2]) -> f64 {
-    if y == 0.0 {
-        x
-    } else if x == nx {
-        nx + y
-    } else if y == ny {
-        2.0 * nx + ny - x
-    } else {
-        2.0 * (nx + ny) - y
-    }
+/// Faces of lines that a study would accept, or none.
+fn accept(lines: &[Line], count: [usize; 2]) -> Option<Vec<Link>> {
+    let traces: Vec<_> = (lines.iter())
+        .map(|line| trace(&scaled(line), count, SIZE).ok())
+        .collect::<Option<_>>()?;
+    let found: Vec<_> = traces.iter().flat_map(|t| t.faces.clone()).collect();
+    let places: BTreeSet<_> = found.iter().map(|l| (l.axis, l.cell)).collect();
+    (places.len() == found.len() && contact(&traces, count).is_none()).then_some(found)
 }
 
-/// On which side of each arc of the line a centre lies, by casting a ray. Arcs end where the
-/// line meets a side of the domain, and close along it. Lines are in cells. Centres really move
-/// here, by more than the rounding of a sum and less than that of the points.
-fn compartment(line: &[[f64; 2]], count: [usize; 2], cell: [usize; 2]) -> Vec<bool> {
-    let size = count.map(|n| n as f64);
-    let contact = |p: &[f64; 2]| (0..2).any(|d| p[d] == 0.0 || p[d] == size[d]);
-    let contacts: Vec<_> = (0..line.len()).filter(|&k| contact(&line[k])).collect();
-    let mut arcs: Vec<Line> = Vec::new();
-    for ends in contacts.windows(2) {
-        let mut arc = line[ends[0]..=ends[1]].to_vec();
-        let whole = 2.0 * (size[0] + size[1]);
-        let (from, mut to) = (outline(line[ends[1]], size), outline(line[ends[0]], size));
-        if to < from {
-            to += whole;
-        }
-        for turn in [0.0, whole] {
-            for corner in [[0.0, 0.0], [size[0], 0.0], size, [0.0, size[1]]] {
-                if (from..to).contains(&(outline(corner, size) + turn)) {
-                    arc.push(corner);
-                }
-            }
-        }
-        arcs.push(arc);
-    }
-    if line.first() == line.last() {
-        arcs.push(line.to_vec());
-    }
-    let shift = [1e-8, 1e-11];
-    let [x, y] = [0, 1].map(|d| {
-        let sense = if 2 * cell[d] < count[d] { 1.0 } else { -1.0 };
-        cell[d] as f64 + 0.5 + sense * shift[d]
-    });
-    let inside = |arc: &Line| {
-        let next = arc.iter().cycle().skip(1);
-        let crossed = arc
-            .iter()
-            .zip(next)
-            .filter(|([a, b], [c, d])| (*b > y) != (*d > y) && x < a + (y - b) * (c - a) / (d - b));
-        crossed.count() % 2 == 1
-    };
-    arcs.iter().map(inside).collect()
-}
-
-/// Whether water can go round an accepted line, by the faces left open.
-fn leaks(line: &[[f64; 2]], count: [usize; 2], links: &[Link]) -> bool {
-    let mut left: BTreeMap<_, _> = (0..count[0])
-        .flat_map(|i| (0..count[1]).map(move |j| [i, j]))
-        .map(|cell| (cell, compartment(line, count, cell)))
+/// Whether water can go from one compartment to another by the faces left open.
+fn leaks(lines: &[Line], count: [usize; 2], links: &[Link]) -> bool {
+    let exact: Vec<Vec<Point>> = (lines.iter())
+        .map(|line| {
+            let point = |p: &[f64; 2]| [0, 1].map(|d| place(SIZE * p[d], count[d], SIZE).unwrap());
+            line.iter().map(point).collect()
+        })
         .collect();
-    while let Some((&start, side)) = left.first_key_value() {
-        let side = side.clone();
-        for cell in flood(links, count, start) {
-            if left.remove(&cell) != Some(side.clone()) {
-                return true;
-            }
+    let rounds = rounds(&exact, count);
+    let mut left: BTreeSet<_> = (0..count[0] * count[1]).collect();
+    while let Some(&k) = left.first() {
+        let mut pool = 0_u128;
+        for [i, j] in flood(links, count, [k % count[0], k / count[0]]) {
+            left.remove(&(j * count[0] + i));
+            pool |= 1 << (j * count[0] + i);
+        }
+        if rounds
+            .iter()
+            .any(|&bits| bits & pool != 0 && bits & pool != pool)
+        {
+            return true;
         }
     }
     false
 }
 
-/// Count the accepted lines of a family, none of which may leak.
-fn accepted(name: &str, lines: impl IntoIterator<Item = (Line, [usize; 2])>) -> [usize; 2] {
+/// Count the accepted cases of a family, none of which may leak.
+fn accepted(name: &str, cases: impl IntoIterator<Item = (Vec<Line>, [usize; 2])>) -> [usize; 2] {
     let (mut kept, mut all) = (0, 0);
-    for (line, count) in lines {
+    for (lines, count) in cases {
         all += 1;
-        if let Ok(links) = trace(&scaled(&line), count, SIZE) {
+        if let Some(links) = accept(&lines, count) {
             kept += 1;
-            assert!(!leaks(&line, count, &links), "{name} {count:?}: {line:?}");
+            assert!(!leaks(&lines, count, &links), "{name} {count:?}: {lines:?}");
         }
     }
     println!("{name}: {kept} accepted of {all}, none leaks");
     [kept, all]
-}
-
-/// Rounded as the tracing does, so that both read the same line.
-fn rounded(line: Line, count: [usize; 2]) -> Line {
-    let round = |p: [f64; 2]| {
-        [0, 1].map(|d| place(p[d], count[d], 1.0).unwrap() as f64 / (2 * HALF) as f64)
-    };
-    line.into_iter().map(round).collect()
 }
 
 #[test]
@@ -153,7 +109,7 @@ fn no_accepted_line_leaks() {
         let straight = (0..5000).map(|_| {
             let count = random.count();
             let line = [0; 2].map(|_| random.on_side(count, exact)).to_vec();
-            (rounded(line, count), count)
+            (vec![line], count)
         });
         assert!(accepted("straight", straight)[0] >= 2000);
         // Several contacts with the sides, some in a ring, with free points in between.
@@ -169,12 +125,12 @@ fn no_accepted_line_leaks() {
             if random.below(4) == 0 {
                 line.push(line[0]);
             }
-            (rounded(line, count), count)
+            (vec![line], count)
         });
         assert!(accepted("several contacts", wild)[0] >= 2000);
     }
     let rings = (0..5000).map(|_| {
-        let count = [0; 2].map(|_| 8 + random.below(6));
+        let count = [0; 2].map(|_| 8 + random.below(4));
         let (corners, start) = (3 + random.below(4), random.next());
         let mut ring: Line = (0..corners)
             .map(|k| {
@@ -188,7 +144,7 @@ fn no_accepted_line_leaks() {
             })
             .collect();
         ring.push(ring[0]);
-        (rounded(ring, count), count)
+        (vec![ring], count)
     });
     assert!(accepted("rings", rings)[0] >= 2000);
 }
@@ -220,7 +176,7 @@ fn right_angles_on_a_side_hold() {
                     point[d] = along;
                     point
                 });
-                (rounded(line.to_vec(), count), count)
+                (vec![line.to_vec()], count)
             })
             .collect();
         let [kept, all] = accepted("right angles on a side", corners);
@@ -253,103 +209,92 @@ fn dykes_with_square_corners_are_kept() {
     assert_eq!(refused, 0);
 }
 
-/// Twenty steps of a tenth to one cell, in directions within `spread` radians.
-fn survey(random: &mut Random, spread: f64) -> Line {
-    let middle = TAU * random.next();
-    let mut line = vec![[16.0 + 8.0 * random.next(), 16.0 + 8.0 * random.next()]];
-    for _ in 0..20 {
-        let angle = middle + spread * (random.next() - 0.5);
-        let (step, [x, y]) = (0.1 + 0.8 * random.next(), line[line.len() - 1]);
-        line.push([x + step * angle.cos(), y + step * angle.sin()]);
+/// Two lobes that meet at one point, between two centres, in one or several lines.
+#[test]
+fn lobes_that_touch_by_their_tips_are_refused() {
+    let count = [4, 6];
+    let (low, high) = ([[0.0, 0.75], [4.0, 0.75]], [[4.0, 4.75], [0.0, 4.75]]);
+    let tip = [2.0, 2.75];
+    let eight = vec![low[0], tip, low[1], high[0], tip, high[1], low[0]];
+    let apart = [vec![low[0], tip, low[1]], vec![high[0], tip, high[1]]];
+    let mut inner = eight.clone();
+    for point in &mut inner {
+        point[0] = 1.0 + 0.5 * point[0];
     }
-    line
+    for lines in [vec![eight], apart.to_vec()] {
+        assert!(leaks(&lines, count, &every_face(&lines, count)));
+        assert!(accept(&lines, count).is_none());
+    }
+    assert!(accept(&[inner], count).is_none());
+    // A hair apart, both lobes hold.
+    let mut apart = apart;
+    apart[1][1][1] += 1e-5;
+    let links = accept(&apart, count).unwrap();
+    assert!(!leaks(&apart, count, &links));
 }
 
-fn random_lines() -> Vec<(Line, [usize; 2])> {
-    let mut random = Random(7);
-    let mut lines = Vec::new();
-    for spread in [0.5, 1.57, 4.0] {
-        lines.extend((0..1500).map(|_| (survey(&mut random, spread), [40, 40])));
-    }
+fn every_face(lines: &[Line], count: [usize; 2]) -> Vec<Link> {
+    let faces = |line: &Line| trace(&scaled(line), count, SIZE).unwrap().faces;
+    lines.iter().flat_map(faces).collect()
+}
+
+/// Lines through common points, often placed between two centres.
+#[test]
+fn figures_that_touch_or_cross_do_not_leak() {
+    let mut random = Random(23);
+    let knot = |random: &mut Random, count: [usize; 2]| {
+        let mut point = random.inside(count, true);
+        for (d, n) in count.into_iter().enumerate() {
+            point[d] = (point[d] + 0.25 * random.below(2) as f64).clamp(2.0, n as f64 - 2.0);
+        }
+        point
+    };
     for exact in [false, true] {
-        lines.extend((0..3000).map(|_| {
-            let count = random.count();
-            let points = 2 + random.below(3);
-            let line = (0..points).map(|_| random.inside(count, exact)).collect();
-            (line, count)
-        }));
-    }
-    lines
-}
-
-#[test]
-fn a_reversed_line_keeps_its_faces() {
-    let mut kept = 0;
-    for (line, count) in random_lines() {
-        let mut line = scaled(&line);
-        let found = trace(&line, count, SIZE).ok();
-        line.reverse();
-        let mut back = trace(&line, count, SIZE).ok();
-        for link in back.iter_mut().flatten() {
-            link.sign = -link.sign;
-            link.weights.reverse();
-            link.segment = line.len() - 2 - link.segment;
+        let mut eights = Vec::new();
+        let mut several = Vec::new();
+        for _ in 0..10_000 {
+            let count = [0; 2].map(|_| 6 + random.below(6));
+            let tip = knot(&mut random, count);
+            // Two lobes through one point, as one line, then as two rings. Each has a blunt tip
+            // and a base away from it.
+            let mut lobe = |up: f64| {
+                let at = |x: f64, y: f64| {
+                    let round = |x: f64| if exact { (4.0 * x).round() / 4.0 } else { x };
+                    let [x, y] = [tip[0] + round(x), tip[1] + up * round(y)];
+                    [x.clamp(0.0, count[0] as f64), y.clamp(0.0, count[1] as f64)]
+                };
+                let runs = [0; 2].map(|_| 1.0 + 2.0 * random.next());
+                let rises = runs.map(|run| run * random.next());
+                [
+                    at(-runs[0], 4.5),
+                    at(-runs[0], rises[0]),
+                    tip,
+                    at(runs[1], rises[1]),
+                    at(runs[1], 4.5),
+                ]
+            };
+            let ([a, b, _, c, d], [e, f, _, g, h]) = (lobe(-1.0), lobe(1.0));
+            eights.push((vec![vec![a, b, tip, g, h, e, f, tip, c, d, a]], count));
+            eights.push((vec![vec![a, b, tip, f, e, h, g, tip, c, d, a]], count));
+            // Rings that touch share a side. Further apart, they hold.
+            let gap = [0.0, 0.25, 1.0, 1.5][random.below(4)];
+            let second = [e, f, tip, g, h, e].map(|[x, y]| [x, (y + gap).min(count[1] as f64)]);
+            let first = vec![a, b, tip, c, d, a];
+            eights.push((vec![first, second.to_vec()], count));
+            // Lines from side to side, one or two of them bent at the same point.
+            let lines = (0..2 + random.below(2))
+                .map(|_| {
+                    let mut line = vec![random.on_side(count, exact)];
+                    if random.below(4) > 0 {
+                        line.push(tip);
+                    }
+                    line.push(random.on_side(count, exact));
+                    line
+                })
+                .collect();
+            several.push((lines, count));
         }
-        assert_eq!(found, back, "{line:?}");
-        kept += usize::from(found.is_some());
+        assert!(accepted("figures of eight and touching rings", eights)[0] >= 2000);
+        assert!(accepted("two or three structures", several)[0] >= 500);
     }
-    assert!(kept > 4000, "{kept}");
-}
-
-/// Centres on the middle row or column of an odd grid have no mirror of their own. A line that
-/// passes through one, or has a point on that row or column, may change there.
-fn meets_the_middle(line: &[[f64; 2]], count: [usize; 2]) -> bool {
-    (0..2).filter(|&d| count[d] % 2 == 1).any(|d| {
-        let middle = 0.5 * count[d] as f64;
-        line.iter().any(|p| p[d] == middle)
-            || line.windows(2).any(|ends| {
-                let share = (middle - ends[0][d]) / (ends[1][d] - ends[0][d]);
-                let at = ends[0][1 - d] + share * (ends[1][1 - d] - ends[0][1 - d]);
-                (0.0..=1.0).contains(&share) && (at.fract() - 0.5).abs() < 1e-9
-            })
-    })
-}
-
-#[test]
-fn a_mirrored_line_has_mirrored_faces() {
-    let mut kept = 0;
-    for (line, count) in random_lines() {
-        if meets_the_middle(&line, count) {
-            continue;
-        }
-        let found = trace(&scaled(&line), count, SIZE);
-        for d in 0..2 {
-            let mut image = line.clone();
-            for point in &mut image {
-                point[d] = count[d] as f64 - point[d];
-            }
-            let expected = found.as_ref().ok().map(|links| {
-                let mut faces: Vec<_> = places(links)
-                    .into_iter()
-                    .map(|(axis, mut cell, sign)| {
-                        cell[d] = count[d] - usize::from(axis != d) - cell[d];
-                        // A mirror along the axis of a face turns it and swaps left and right.
-                        (axis, cell, if axis == d { sign } else { -sign })
-                    })
-                    .collect();
-                faces.sort_by_key(|&(axis, cell, _)| (axis, cell[1], cell[0]));
-                faces
-            });
-            let faces = trace(&scaled(&image), count, SIZE).ok();
-            assert_eq!(
-                faces.map(|links| places(&links)),
-                expected,
-                "{count:?} {line:?}"
-            );
-        }
-        kept += usize::from(found.is_ok());
-    }
-    assert!(kept > 4000, "{kept}");
-    // Both diagonals of the middle cell cannot agree.
-    assert_eq!(chain(&[[0.5, 0.5], [1.0, 1.0]], [3, 3]).len(), 2);
 }

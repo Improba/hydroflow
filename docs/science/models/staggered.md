@@ -209,11 +209,12 @@ A centre that lies on the line counts as an infinitesimal step nearer to the mid
 except on an odd grid if the line passes through a centre of its middle row or column, or has a point on that row or column.
 
 A link crossed twice has no face: the line goes round no centre there. That is accepted only where the line goes forward, that is where no two of its
-segments in between turn by more than a right angle from each other, and touches no side of the domain. A ring may satisfy this along either of its two parts.
+segments in between turn by more than a right angle from each other, a ring along either of its two parts, and where nothing touches it in between:
+no side of the domain, no other part of the line, no other structure. Such a contact could close a compartment that the grid would lose.
 Otherwise, and for three crossings or more, the line is finer than the grid or overlaps itself, and is refused. A survey with a point every half cell is
 refused in 1 to 2% of cases for a noise of 0.05 cell and about 65% for 0.2: simplify it to the scale of the grid.
 
-Levels are interpolated where the line crosses the link. The jet is perpendicular to the segment that crosses, or follows `direction`.
+Levels are interpolated where the line crosses the link. They carry a rounding, so an opening less than 1e-9 m high is closed. The jet is perpendicular to the segment that crosses, or follows `direction`.
 The width of an opening is the sum actually used, `Σ |n_a| Δ` over its faces above the ground. The run publishes it as
 [`width_m`](../../contracts/diagnostics.md#water-through-structures). It may differ from the surveyed length: a straight line gains or loses up to one cell
 in each direction, and its part within half a cell of a side of the domain, where there is no link, has no face. With `direction`, it is the
