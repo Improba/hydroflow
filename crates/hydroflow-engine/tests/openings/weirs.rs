@@ -115,7 +115,8 @@ fn residual(c: f64, slope: f64, speed: f64) -> f64 {
 /// Equilibrium root with `0 < c U <= sqrt(g)`.
 fn equilibrium(c: f64, slope: f64) -> f64 {
     let (mut low, mut high) = (1e-3, G.sqrt() / c);
-    assert!(residual(c, slope, low) > 0.0 && residual(c, slope, high) < 0.0);
+    // At c = 1 the root can be the critical speed itself, the end of the interval.
+    assert!(residual(c, slope, low) > 0.0 && residual(c, slope, high) < 1e-12);
     for _ in 0..200 {
         let mid = (low + high) / 2.0;
         if residual(c, slope, mid) > 0.0 {

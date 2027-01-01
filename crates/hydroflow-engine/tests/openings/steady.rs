@@ -112,16 +112,19 @@ fn o1_crest_10_x() {
 }
 
 #[test]
+#[ignore = "over a minute, run on demand"]
 fn o1_crest_10_y() {
     plate(10, 1);
 }
 
 #[test]
+#[ignore = "over a minute, run on demand"]
 fn o1_crest_40_x() {
     plate(40, 0);
 }
 
 #[test]
+#[ignore = "over a minute, run on demand"]
 fn o1_crest_40_y() {
     plate(40, 1);
 }

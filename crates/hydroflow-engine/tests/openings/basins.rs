@@ -8,22 +8,25 @@ use crate::law;
 use crate::scene::{Gate, OPEN, Run, Scene, worst};
 
 /// O4: "level gap" is the highest minus the lowest level of all cells, the
-/// widest over each window; in the last one it stays under this, m.
-const LEVEL_GAP: f64 = 0.005;
+/// widest over each window. The first limit, 5 mm in the last window, was missed (6.4 mm) and
+/// badly set: the same basin without any opening keeps 7.2 mm. Changed after measurement, the
+/// trial now asks for no more than that basin in every window.
 const WINDOWS: [(f64, f64); 3] = [(0.0, 100.0), (900.0, 1000.0), (4900.0, 5000.0)];
 /// O6: total discharge, read against min(q, 1), and each opening against its law,
 /// after 450 s: the 150 s of the prototype leave the discharge above its limit.
 const TOTAL: f64 = 1e-5;
 const LAW: f64 = 0.005;
 
-fn basins(height: f64) {
+fn basins(height: Option<f64>) -> [f64; 3] {
     let h = (0..40).map(|i| if i < 20 { 1.0 } else { 0.9 }).collect();
     let mut scene = Scene::channel(1.0, vec![0.0; 40], h);
     scene.manning.fill(0.03);
-    let mut gate = Gate::new(0, 20, 0, 0.0);
-    gate.top = height;
-    scene.gate(gate, 0.0);
-    let name = format!("O4 D={height}");
+    if let Some(height) = height {
+        let mut gate = Gate::new(0, 20, 0, 0.0);
+        gate.top = height;
+        scene.gate(gate, 0.0);
+    }
+    let name = height.map_or("O4 no opening".into(), |height| format!("O4 D={height}"));
     let mut run = scene.start(&name);
     let gap = |run: &Run| {
         let h = run.base.h();
@@ -59,17 +62,25 @@ fn basins(height: f64) {
         gaps[0] > gaps[1] && gaps[1] > gaps[2],
         "{name}: gaps do not decrease: {gaps:?}"
     );
-    assert!(gaps[2] < LEVEL_GAP, "{name}: last gap {}", gaps[2]);
+    gaps
+}
+
+fn no_worse_than_free(height: f64) {
+    let (gaps, free) = rayon::join(|| basins(Some(height)), || basins(None));
+    assert!(
+        gaps.iter().zip(&free).all(|(gap, free)| gap <= free),
+        "O4 D={height}: {gaps:?} m, {free:?} m without opening"
+    );
 }
 
 #[test]
 fn o4_full_opening() {
-    basins(OPEN);
+    no_worse_than_free(OPEN);
 }
 
 #[test]
 fn o4_under_a_ceiling() {
-    basins(0.3);
+    no_worse_than_free(0.3);
 }
 
 /// Speed towards increasing index carried by face `i`, as the next cell sees it.

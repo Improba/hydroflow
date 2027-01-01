@@ -96,7 +96,8 @@ fn o5_thin_film() {
     };
     let dh = gap(run.base.h(), DEPTH);
     let u = run.base.u();
-    let du = gap(&u[..50], speed).max(gap(&u[51..], speed));
+    // The face of an imposed discharge holds no speed, by convention.
+    let du = gap(&u[1..50], speed).max(gap(&u[51..100], speed));
     let gate_du = gap(run.base.opening_speeds(), speed);
     println!("O5 film: speed {speed:.6} m/s, h {dh:.2e}, u {du:.2e}, U {gate_du:.2e}");
     assert!(
