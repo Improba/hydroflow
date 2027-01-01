@@ -1,17 +1,8 @@
 //! G4, a uniform current across a change of size, and G10b, the decay of a noise on it.
 
-use hydroflow_engine::divided::{Divided, Mesh};
+use hydroflow_engine::divided::Divided;
 
-use crate::tools::{FREE, G, Noise, closed, mesh, middle};
-
-/// Speeds of the faces in a current at `angle` degrees.
-fn current(mesh: &Mesh, froude: f64, angle: f64) -> Vec<f64> {
-    let (sin, cos) = angle.to_radians().sin_cos();
-    let speed = froude * G.sqrt();
-    (mesh.faces().iter())
-        .map(|face| speed * [cos, sin][face.axis])
-        .collect()
-}
+use crate::tools::{FREE, G, Noise, closed, current, mesh, middle};
 
 #[test]
 fn g4_a_uniform_current_is_exact() {

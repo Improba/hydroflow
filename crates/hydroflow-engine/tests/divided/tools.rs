@@ -99,3 +99,12 @@ pub fn gap(a: &[f64], b: &[f64]) -> f64 {
     let gaps = a.iter().zip(b).map(|(a, b)| (a - b).abs());
     gaps.fold(0.0, |worst, gap| if gap <= worst { worst } else { gap })
 }
+
+/// Speeds of the faces in a current at `angle` degrees.
+pub fn current(mesh: &Mesh, froude: f64, angle: f64) -> Vec<f64> {
+    let (sin, cos) = angle.to_radians().sin_cos();
+    let speed = froude * G.sqrt();
+    (mesh.faces().iter())
+        .map(|face| speed * [cos, sin][face.axis])
+        .collect()
+}

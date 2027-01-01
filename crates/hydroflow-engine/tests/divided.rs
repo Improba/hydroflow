@@ -15,5 +15,7 @@ mod prototype;
 mod random;
 #[path = "divided/sides.rs"]
 mod sides;
+#[path = "divided/stability.rs"]
+mod stability;
 #[path = "divided/tools.rs"]
 mod tools;
