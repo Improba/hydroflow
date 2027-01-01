@@ -206,6 +206,9 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 - **`river_level` and supercritical inflow with a given depth are refused.** Both were programmed and tried on 2027-01-01. In a dry steep channel with a `river_level` 2 m above the bed
   at the low end, the water rose up to 2.9 m above that level and drowned the torrent at its inlet after 23.9 s. Use `level` for a known downstream level, `river_inflow` for a known
   discharge, `normal_depth` for a river that leaves.
+- **A `level` acts half a cell outside the side**, as a flat surface, over the bed of the last cell. This is exact for a lake. Where a river leaves on a slope, the level
+  at the side is held too high by about the slope times half a cell: 5 cm for a slope of 1% and cells of 10 m. The backwater carries this upstream and it shrinks with the cell. Prefer
+  `normal_depth` for a river that leaves, or use small cells there.
 - **A river that enters through a `level` loses about `u²/g` of level**, 10 cm at 1 m/s and 40 cm at 2 m/s: the water outside stands still. **A `level` is not validated for water that leaves as a torrent.**
 - **Trials of `river_inflow` and `normal_depth`**, run once on 2027-01-01 with limits fixed beforehand. On a steep bed they forget the initial water within 1.2e-10 m.
   A gentle channel cut by `normal_depth` has the depths of one five times longer within 3e-13 m, and within 1.1 cm of it during a flood for 3 cm allowed. In a valley the uniform flow is kept within 2.2e-11 m,
