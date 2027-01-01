@@ -21,8 +21,8 @@ mod workers;
 use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Scheme, Stop};
 
 use crate::Real;
-pub use boundary::BoundaryBalance;
 use boundary::OpenFaces;
+pub use boundary::{BoundaryBalance, Meeting};
 pub use restart::Restart;
 pub use second::{Enriched, EnrichedState};
 pub use staggered::{FineState, OpeningFlow, OpeningState};

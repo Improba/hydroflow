@@ -55,9 +55,17 @@ fn equal_portions_give_the_bits_of_the_whole_side() {
     ] {
         *side = cut(side, faces);
     }
-    assert_eq!(run(&whole, None, Some(2), 2), run(&parts, None, Some(2), 2));
+    // Only the places where water meets differ: a whole side has no portions to name.
+    let bare = |s: &HydraulicStudy, threads: usize| {
+        let mut states = run(s, None, Some(2), threads);
+        for state in &mut states {
+            state.balance.first_meetings = [None; 4];
+        }
+        states
+    };
+    assert_eq!(bare(&whole, 2), bare(&parts, 2));
     let [whole, parts] = [whole, parts].map(divided);
-    assert_eq!(run(&whole, None, Some(2), 1), run(&parts, None, Some(2), 1));
+    assert_eq!(bare(&whole, 1), bare(&parts, 1));
 }
 
 #[test]
@@ -148,5 +156,83 @@ fn a_lake_stays_at_rest_beside_mixed_portions() {
                 .fold(0.0, |m: Real, u| m.max(u.abs()));
             assert!(fastest <= 1e-12, "{fastest}");
         }
+    }
+}
+
+/// Still water 1 m deep, except that the cells of the western column move at these speeds.
+fn moving(speeds: &[Real], west: Boundary) -> HydraulicStudy {
+    let (nx, ny) = (6, speeds.len());
+    let mut s = study(nx, ny, 2.0, Stop::Steps(2));
+    s.h.fill(1.0);
+    for (j, u) in speeds.iter().enumerate() {
+        s.qx[j * nx] = *u;
+    }
+    s.boundaries = Some(Boundaries {
+        west,
+        ..Boundaries::default()
+    });
+    s
+}
+
+fn segments(parts: Vec<Boundary>, faces: &[u32]) -> Boundary {
+    let faces = faces.to_vec();
+    Boundary::Segments { parts, faces }
+}
+
+/// First meeting on the western side, the same on the whole grid and with fine cells beside it.
+fn meeting(s: &HydraulicStudy) -> Option<Option<[u32; 2]>> {
+    let levels = (0..s.nx * s.ny).map(|c| u32::from(c % s.nx < 2));
+    let fine = divide(s.clone(), levels.collect(), |_, _| 0.0);
+    let [whole, fine] = [s, &fine].map(|s| {
+        let states = run(s, None, None, 1);
+        states[1].validate(s, None).unwrap();
+        states[1].balance.first_meetings[0]
+    });
+    assert_eq!(whole, fine);
+    whole.map(|meeting| {
+        assert_eq!(meeting.time_s, 0.0);
+        meeting.parts
+    })
+}
+
+/// What the run sees decides, not what the study declares nor its values.
+#[test]
+fn inflow_beside_outflow_is_observed_whatever_the_conditions() {
+    let at = |stage: Real| level(Signal::Constant(stage));
+    let inlet = || discharge(Signal::Constant(0.5));
+    let speeds = [1.0, 1.0, -1.0, -1.0];
+    assert_eq!(meeting(&moving(&speeds, at(1.0))), Some(None));
+    let equal = segments(vec![at(1.0), at(1.0)], &[0, 0, 1, 1]);
+    assert_eq!(meeting(&moving(&speeds, equal)), Some(Some([0, 1])));
+    let inside = segments(vec![at(1.0), Boundary::Wall], &[0, 0, 0, 1]);
+    assert_eq!(meeting(&moving(&speeds, inside)), Some(Some([0, 0])));
+    let out = [-1.0; 4];
+    let beside = segments(vec![Boundary::Outflow, inlet()], &[0, 0, 1, 1]);
+    assert_eq!(meeting(&moving(&out, beside)), Some(Some([1, 0])));
+    let apart = vec![Boundary::Outflow, Boundary::Wall, inlet()];
+    assert_eq!(meeting(&moving(&out, segments(apart, &[0, 0, 1, 2]))), None);
+    // A level below the ground lets nothing in.
+    let dry = segments(vec![at(-1.0), Boundary::Outflow], &[0, 0, 1, 1]);
+    assert_eq!(meeting(&moving(&out, dry)), None);
+}
+
+/// Water starts slower than its waves and passes them within the first step.
+#[test]
+fn a_first_slow_outflow_is_seen_at_the_start_of_its_step() {
+    let mut s = study(6, 2, 12.0, Stop::Time(1.0));
+    s.h.fill(1.0);
+    (s.qx[4], s.qx[5]) = (-3.0, 3.0);
+    s.boundaries = Some(Boundaries {
+        east: segments(vec![Boundary::Outflow, Boundary::Wall], &[0, 1]),
+        ..Boundaries::default()
+    });
+    let fine = divide(
+        s.clone(),
+        (0..12).map(|c| u32::from(c == 5)).collect(),
+        |_, _| 0.0,
+    );
+    for s in [s, fine] {
+        let last = run(&s, None, None, 1).pop().unwrap();
+        assert_eq!(last.balance.first_approximate_outflow_s, Some(0.0));
     }
 }

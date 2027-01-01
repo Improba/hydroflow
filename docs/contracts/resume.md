@@ -150,7 +150,7 @@ record two Linux signal interruptions and a deadline replay.
 
 The checkpoint contains versioned JSON in `checkpoints/latest.bin`.
 Round-trip binary64 parsing preserves the accepted clock, depth and both
-discharges, cumulative boundary volumes, the speeds, volumes and peaks of structures,
+discharges, cumulative boundary volumes, the first place on each side where water entered beside water that left, the speeds, volumes and peaks of structures,
 warning history and diagnostic state. It is bound to the study digest, parent ID and recorded engine
 provenance, including compiler, machine description, precision and thread
 count. Continue on the same installation. Both the launcher and the

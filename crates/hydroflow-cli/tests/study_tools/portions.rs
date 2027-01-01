@@ -81,18 +81,19 @@ fn a_side_with_several_conditions_runs_from_its_file_to_its_balance() {
         let brought = read("inflow_m3");
         assert!((brought / 30.0 - 1.0).abs() <= 1e-12, "{brought}");
         assert!(read("outflow_m3") > 10.0);
-        // The level touches the free outflow. A wall parts the inflow from both.
+        // Water leaves over the level and the free side. A wall parts the inflow from them.
+        assert!(!manifest["warnings"].to_string().contains("beside water"));
+        let mut beside = study(zone);
+        beside["conditions"]["boundaries"][5]["condition"] =
+            beside["conditions"]["boundaries"][4]["condition"].clone();
+        fs::write(workspace.0.join("beside.json"), beside.to_string()).unwrap();
+        let manifest = output_json(&workspace.in_root(&["run", "beside.json"]), 0);
         let warnings = manifest["warnings"].to_string();
         assert!(
-            warnings.contains("can touch beside a level, on side west"),
+            warnings.contains("on the west side, segments 3 and 4 from the north, from t="),
             "{warnings}"
         );
     }
-    let mut apart = study(false);
-    apart["conditions"]["boundaries"][7]["condition"] = json!({"kind": "wall"});
-    fs::write(workspace.0.join("apart.json"), apart.to_string()).unwrap();
-    let manifest = output_json(&workspace.in_root(&["run", "apart.json"]), 0);
-    assert!(!manifest["warnings"].to_string().contains("Side conditions"));
     let mut river = study(false);
     river["conditions"]["boundaries"][4]["condition"]["value"] =
         json!({"river_inflow": {"discharge_m3_s": signal(2.0)}});

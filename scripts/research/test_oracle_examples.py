@@ -83,6 +83,10 @@ class ExampleBalance(unittest.TestCase):
             "inflow_m3": 14.0, "outflow_m3": 7.5, "backflow_m3": 5.0,
             "first_backflow_s": 36.25, "first_approximate_outflow_s": 0.2375,
         })
+        advice = "The result may depend on the initial water. Review it."
+        recent = warnings[0].replace(examples.FORMER_ADVICE, advice)
+        balance = examples._balance(diagnostics, [recent, warnings[1]])
+        self.assertEqual(balance["first_approximate_outflow_s"], 0.2375)
         with self.assertRaisesRegex(ValueError, "Backflow budget and first warning disagree"):
             examples._balance(diagnostics, warnings[:1])
 

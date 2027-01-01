@@ -62,6 +62,7 @@ fn partition_corner_gathers_inward_cells_and_keeps_each_face_separate() {
             first_backflow_s: Some(0.0),
             first_approximate_outflow_s: Some(0.0),
             first_loose_level_s: None,
+            ..Default::default()
         }
     );
     integrate(&study, None, None, |step, time, _, _, _, balance| {

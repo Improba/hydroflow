@@ -90,12 +90,12 @@ A run made before `divided_level` existed opens as before. Its profiles give no 
 ## What the user is told
 
 **Before a run**, `estimate` has a `refinement` object and one plain sentence per zone: area drawn, area refined, the cells really used where a finer zone overlaps it, cells added by rule 2, cells in total,
-the ratio of cell updates as a [range](study-estimate.md#calibration-and-extrapolation), and as an indication the runtime with and without the zones. The low end holds if the smallest cells
-never limit the step, the high end if they limit it throughout. The program cannot tell before the run where it will fall. Time uses the measured cost of the divided grid, on one thread.
+the ratio of cell updates as a [range](study-estimate.md#calibration-and-extrapolation), and as an indication the runtime with and without the zones. Its ends are two
+scenarios, not guarantees: the step of the study without zones, and a step shorter by the ratio of sides. A run can fall between them. The program cannot tell where before the run. Time uses the measured cost of the divided grid, on one thread.
 
 **In the run**, warnings state the means, any missing detail of the ground, the dry fine cells of rule 4, and [S-21](../science/limits.md) in
 three sentences: a front on wet ground that crosses a zone edge, a flow on a slope oblique to the grid, and a stability observed but not proven.
-As without zones, one more names the sides where an [inflow touches an outflow](../science/models/staggered.md#6-limits).
+As without zones, others appear during the run where water [enters beside water that leaves](../science/models/staggered.md#6-limits).
 
 ## Refused
 

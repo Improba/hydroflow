@@ -18,7 +18,7 @@ use super::{
     sweep::Sweep,
 };
 use crate::Real;
-pub use balance::BoundaryBalance;
+pub use balance::{BoundaryBalance, Meeting};
 use forcing::Forcing;
 pub(super) use forcing::Moment;
 pub(super) use river::uses_rivers;

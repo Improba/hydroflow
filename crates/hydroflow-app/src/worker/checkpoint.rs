@@ -1,5 +1,6 @@
 use hydroflow_engine::solver2d::{
-    BoundaryBalance, Enriched, EnrichedState, FineState, OpeningFlow, OpeningState, Restart,
+    BoundaryBalance, Enriched, EnrichedState, FineState, Meeting, OpeningFlow, OpeningState,
+    Restart,
 };
 use hydroflow_model::{
     contract::{Finite, Version1},
@@ -11,9 +12,9 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use super::{
     diagnostics::History,
-    hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, physics_warnings, study_warnings},
+    hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, physics_warnings},
 };
-use crate::{Error, Result, hazard::HazardMaps};
+use crate::{Error, Result, fine_cells, hazard::HazardMaps};
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -124,6 +125,20 @@ struct Balance {
         skip_serializing_if = "Option::is_none"
     )]
     first_loose_level_s: Option<Finite>,
+    /// West, east, south and north. Omitted without any.
+    #[serde(default, skip_serializing_if = "no_meeting")]
+    first_meetings: [Option<SavedMeeting>; 4],
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SavedMeeting {
+    time_s: Finite,
+    parts: Option<[u32; 2]>,
+}
+
+fn no_meeting(meetings: &[Option<SavedMeeting>; 4]) -> bool {
+    meetings.iter().all(Option::is_none)
 }
 
 fn present<'de, D: Deserializer<'de>>(
@@ -213,6 +228,7 @@ pub(super) fn write(
                 .map(Finite::new)
                 .transpose()?,
             first_loose_level_s: balance.first_loose_level_s.map(Finite::new).transpose()?,
+            first_meetings: save_meetings(balance.first_meetings)?,
         },
         enriched,
         faces,
@@ -221,6 +237,17 @@ pub(super) fn write(
         history,
     };
     Ok(archive.write_checkpoint_with(|output| Ok(serde_json::to_writer(output, &payload)?))?)
+}
+
+fn save_meetings(meetings: [Option<Meeting>; 4]) -> Result<[Option<SavedMeeting>; 4]> {
+    let mut saved = [const { None }; 4];
+    for (saved, meeting) in saved.iter_mut().zip(meetings) {
+        if let Some(Meeting { time_s, parts }) = meeting {
+            let time_s = Finite::new(time_s)?;
+            *saved = Some(SavedMeeting { time_s, parts });
+        }
+    }
+    Ok(saved)
 }
 
 pub(super) struct Resume {
@@ -272,6 +299,12 @@ pub(super) fn load(
             first_backflow_s: balance.first_backflow_s.map(Finite::get),
             first_approximate_outflow_s: balance.first_approximate_outflow_s.map(Finite::get),
             first_loose_level_s: balance.first_loose_level_s.map(Finite::get),
+            first_meetings: balance.first_meetings.map(|meeting| {
+                meeting.map(|SavedMeeting { time_s, parts }| Meeting {
+                    time_s: time_s.get(),
+                    parts,
+                })
+            }),
         },
         enriched: payload.enriched.map(|extra| EnrichedState {
             vertical: values(extra.vertical),
@@ -309,7 +342,7 @@ pub(super) fn load(
         ));
     }
     let (_, refinement) = study.refined_study()?;
-    let notes = study_warnings(study, hydraulic, refinement.as_ref())?;
+    let notes = fine_cells::notes(study, refinement.as_ref())?;
     let physics = physics_warnings(restart.balance).map(|(_, warning)| warning);
     let known: Vec<_> = notes.into_iter().chain(physics).collect();
     let mut warnings = manifest.warnings.iter().map(|warning| warning.as_str());

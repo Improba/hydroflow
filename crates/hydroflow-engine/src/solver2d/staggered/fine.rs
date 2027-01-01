@@ -3,11 +3,11 @@
 
 use hydroflow_model::hydraulic::{Boundary, Division, HydraulicStudy, mean, parts};
 
-use super::{Observer, Stepper, conditions, end_of, record, sides_at, window};
+use super::{Exchange, Observer, Stepper, conditions, end_of, is_slow, sides_at, window};
 use crate::{
     Real,
     base::Grid,
-    divided::{Divided, Mesh, Setup, StepInfo},
+    divided::{Divided, Mesh, Setup, SideFace, StepInfo},
     solver2d::{BoundaryBalance, Enriched, Restart, state::State},
 };
 
@@ -52,6 +52,16 @@ pub(super) struct Run<'a> {
     /// Their means, as the observer sees them.
     fields: State,
     balance: BoundaryBalance,
+}
+
+/// Value of a side face, positive when it enters.
+fn inward(at: &SideFace, values: &[Real]) -> Real {
+    let value = values[at.face];
+    if at.side.is_multiple_of(2) {
+        value
+    } else {
+        -value
+    }
 }
 
 /// Put values given in the order of the division in that of the engine.
@@ -121,33 +131,33 @@ impl<'a> Run<'a> {
     }
 
     /// Add the volumes of a step, side by side, from its face discharges.
-    fn settle(&mut self, time: Real, info: StepInfo) -> Result<(), String> {
+    fn settle(&mut self, time: Real, info: StepInfo, slow: bool) -> Result<(), String> {
         let (mesh, fluxes) = (self.engine.mesh(), self.engine.fluxes());
-        let conditions = conditions(self.study);
-        let (mut entered, mut left) = (0.0, 0.0);
-        let mut free = false;
+        let mut exchange = Exchange::default();
         for at in mesh.sides() {
-            let inward = if at.side % 2 == 0 { 1.0 } else { -1.0 };
-            let q = inward * fluxes[at.face];
-            let flow = q * mesh.length(&mesh.faces()[at.face]);
-            if flow > 0.0 {
-                entered += flow;
-            } else {
-                left -= flow;
-            }
-            let h = self.engine.h()[at.cell];
-            // Slower than the waves, the water should have felt what lies outside.
-            let along = mesh.start(at.cell)[1 - at.side / 2];
-            free |= matches!(conditions[at.side].at(along), Boundary::Outflow)
-                && h > 0.0
-                && -q <= h * (self.study.gravity * h).sqrt();
+            let flow = inward(at, fluxes) * mesh.length(&mesh.faces()[at.face]);
+            exchange.add(at.side, mesh.start(at.cell)[1 - at.side / 2], flow);
         }
-        let volumes = [info.dt * entered, info.dt * left];
+        let volumes = [info.dt * exchange.entered, info.dt * exchange.left];
         debug_assert!(
             (volumes[0] - volumes[1] - info.inflow).abs() <= 1e-9 * (volumes[0] + volumes[1]),
             "face discharges and step report disagree"
         );
-        record(&mut self.balance, time, volumes, free)
+        exchange.record(self.study, &mut self.balance, time, info.dt, slow)
+    }
+
+    /// Whether water stands at a free face without leaving faster than its waves.
+    fn slow_outlet(&self) -> bool {
+        let (mesh, conditions) = (self.engine.mesh(), conditions(self.study));
+        mesh.sides().iter().any(|at| {
+            let along = mesh.start(at.cell)[1 - at.side / 2];
+            matches!(conditions[at.side].at(along), Boundary::Outflow)
+                && is_slow(
+                    self.study,
+                    self.engine.h()[at.cell],
+                    inward(at, self.engine.speeds()),
+                )
+        })
     }
 
     /// Depths, and discharges as the mean of the two sides of each fine cell, then their means.
@@ -195,9 +205,10 @@ impl Stepper for Run<'_> {
     fn advance(&mut self, time: Real, period_s: Option<u32>) -> Result<Real, String> {
         self.engine.set_sides(&sides_at(self.study, time)?)?;
         let (most, end) = window(self.study, time, period_s, self.engine.h());
+        let slow = self.slow_outlet();
         let info = self.engine.step(most)?;
         let end = end_of(time, info.dt, most, end)?;
-        self.settle(time, info)?;
+        self.settle(time, info, slow)?;
         self.publish();
         Ok(end)
     }

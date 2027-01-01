@@ -1,91 +1,30 @@
-//! Warnings that a study calls for from the start, then those of its side volumes.
+//! Warnings that the sides of a run call for.
 
-use hydroflow_engine::solver2d::BoundaryBalance;
-use hydroflow_model::{
-    hydraulic::{Boundary, HydraulicStudy, Scheme, Signal},
-    study::{RefinementReport, Study},
-};
+use hydroflow_engine::solver2d::{BoundaryBalance, Meeting};
 
-use crate::{Result, fine_cells};
+const TRIAL: &str = "Beside such a contact a trial was up to 14% off at one place ten cells away, \
+                     1.5% on average beyond, and 62 to 100% closer, more on finer cells.";
 
-/// What the study alone tells. A resumed run states it again.
-pub(in crate::worker) fn study_warnings(
-    study: &Study,
-    hydraulic: &HydraulicStudy,
-    refinement: Option<&RefinementReport>,
-) -> Result<Vec<String>> {
-    let mut warnings = fine_cells::notes(study, refinement)?;
-    warnings.extend(inflow_beside_outflow(hydraulic));
-    Ok(warnings)
-}
-
-/// The staggered scheme exchanges the net discharge of two such faces with the outside: S-20 in
-/// docs/science/limits.md. Only the run tells which way water crosses a level.
-fn inflow_beside_outflow(study: &HydraulicStudy) -> Vec<String> {
-    let Some(sides) = &study.boundaries else {
-        return Vec::new();
-    };
-    if !matches!(study.scheme, Some(Scheme::Staggered {})) {
-        return Vec::new();
-    }
-    let level = |side: &Boundary| matches!(side, Boundary::Level { .. });
-    let enters = |side: &Boundary| match side {
-        Boundary::Discharge { inflow_m2_s, .. } => flows(inflow_m2_s),
-        side => level(side),
-    };
-    let leaves = |side: &Boundary| level(side) || matches!(side, Boundary::Outflow);
-    let named = [
-        ("west", &sides.west, study.ny),
-        ("east", &sides.east, study.ny),
-        ("south", &sides.south, study.nx),
-        ("north", &sides.north, study.nx),
+/// Number of warnings in [`physics_warnings`].
+pub(super) fn count(balance: BoundaryBalance) -> usize {
+    let meetings = balance.first_meetings.iter().flatten().count();
+    let outlets = [
+        balance.first_approximate_outflow_s,
+        balance.first_backflow_s,
+        balance.first_loose_level_s,
     ];
-    let touching = |with_level: bool| {
-        let here = named.iter().filter(|(_, side, faces)| {
-            (1..*faces).any(|k| {
-                let (a, b) = (side.at(k - 1), side.at(k));
-                a != b
-                    && (level(a) || level(b)) == with_level
-                    && (enters(a) && leaves(b) || leaves(a) && enters(b))
-            })
-        });
-        here.map(|(name, ..)| *name).collect::<Vec<_>>()
-    };
-    let mut warnings: Vec<String> = [(false, "touch"), (true, "can touch beside a level,")]
-        .into_iter()
-        .map(|(with_level, verb)| (touching(with_level), verb))
-        .filter(|(names, _)| !names.is_empty())
-        .map(|(names, verb)| {
-            format!(
-                "Side conditions: an inflow and an outflow {verb} on side {}. The speed along it \
-                 can be wrong there.",
-                names.join(", ")
-            )
-        })
-        .collect();
-    if !warnings.is_empty() {
-        let trial = "Side conditions: in a trial the speed beside them was up to 14% off ten cells \
-                     away, at one place, and 1.5% off on average beyond.";
-        warnings.push(trial.into());
-    }
-    warnings
+    outlets.iter().flatten().count() + meetings + usize::from(meetings > 0)
 }
 
-fn flows(discharge: &Signal) -> bool {
-    match discharge {
-        Signal::Constant(value) => *value != 0.0,
-        Signal::Series { samples, .. } => samples.iter().any(|sample| sample.value != 0.0),
-    }
-}
-
+/// Warnings by the start of the step that called for them. A later step only adds to the end.
 pub(in crate::worker) fn physics_warnings(
     balance: BoundaryBalance,
 ) -> impl Iterator<Item = (f64, String)> {
-    let mut warnings = [
+    let outlets = [
         (
             balance.first_approximate_outflow_s,
             "Free outflow used approximate critical or subcritical extrapolation",
-            "Review the outlet prescription.",
+            "The result may depend on the initial water. Review it.",
         ),
         (
             balance.first_backflow_s,
@@ -98,72 +37,78 @@ pub(in crate::worker) fn physics_warnings(
             "The level had no effect there. Review it against the bed.",
         ),
     ];
-    warnings.sort_by(|(a, _, _), (b, _, _)| {
-        a.unwrap_or(f64::INFINITY)
-            .total_cmp(&b.unwrap_or(f64::INFINITY))
-    });
-    warnings.into_iter().filter_map(|(time, message, advice)| {
-        time.map(|time| (time, format!("{message} from t={time:e} s. {advice}")))
-    })
+    let mut warnings: Vec<_> = (outlets.into_iter())
+        .filter_map(|(time, message, advice)| {
+            time.map(|time| (time, format!("{message} from t={time:e} s. {advice}")))
+        })
+        .collect();
+    let sides = ["west", "east", "south", "north"];
+    let meetings = sides.iter().zip(balance.first_meetings);
+    let meetings: Vec<_> = meetings
+        .filter_map(|(side, meeting)| meeting.map(|meeting| (meeting.time_s, met(side, meeting))))
+        .collect();
+    let first = meetings.iter().map(|(time, _)| *time).reduce(f64::min);
+    warnings.extend(meetings);
+    warnings.extend(first.map(|time| (time, TRIAL.to_owned())));
+    warnings.sort_by(|(a, _), (b, _)| a.total_cmp(b));
+    warnings.into_iter()
+}
+
+/// The staggered scheme exchanges the net discharge of two such faces with the outside: S-20 in
+/// docs/science/limits.md. Segments count from 1, as the study orders them along its edge.
+fn met(side: &str, Meeting { time_s, parts }: Meeting) -> String {
+    let from = if matches!(side, "west" | "east") {
+        "north"
+    } else {
+        "west"
+    };
+    let place = match parts {
+        None => String::new(),
+        Some([a, b]) if a == b => format!(", segment {} from the {from}", a + 1),
+        Some([a, b]) => format!(", segments {} and {} from the {from}", a + 1, b + 1),
+    };
+    format!(
+        "Water entered beside water leaving on the {side} side{place}, from t={time_s:e} s. \
+         Speed along it can be wrong there."
+    )
 }
 
 #[cfg(test)]
 mod tests {
-    use serde_json::{Value, json};
-
     use super::*;
 
-    fn warned(parts: [Value; 2]) -> Vec<String> {
-        let study: Study = serde_json::from_slice(include_bytes!(
-            "../../../../hydroflow-model/examples/hydraulic.json"
-        ))
-        .unwrap();
-        let mut study = study.hydraulic_study().unwrap();
-        study.scheme = Some(Scheme::Staggered {});
-        let mut faces = vec![0; study.ny];
-        faces[0] = 1;
-        study.boundaries = Some(hydroflow_model::hydraulic::Boundaries {
-            west: Boundary::Segments {
-                parts: parts
-                    .map(|part| serde_json::from_value(part).unwrap())
-                    .into(),
-                faces,
-            },
-            ..Default::default()
-        });
-        inflow_beside_outflow(&study)
+    const LATE: f64 = 1.234_567_890_123_456_7e-3;
+
+    fn meeting(time_s: f64, parts: Option<[u32; 2]>) -> Option<Meeting> {
+        Some(Meeting { time_s, parts })
     }
 
     #[test]
-    fn only_segments_that_may_exchange_both_ways_are_named() {
-        let discharge = |q: f64| json!({"discharge": {"inflow_m2_s": {"constant": q}}});
-        let level = |eta: f64| json!({"level": {"stage_m": {"constant": eta}}});
-        let free = json!("outflow");
-        let sure = warned([discharge(1.0), free.clone()]);
-        assert!(sure.len() == 2 && sure[0].contains("outflow touch on side west"));
-        for parts in [
-            [discharge(1.0), level(1.0)],
-            [level(1.0), level(2.0)],
-            [level(1.0), free.clone()],
-            [discharge(0.0), level(1.0)],
-        ] {
-            let found = warned(parts.clone());
-            let quiet = parts[0] == discharge(0.0);
-            assert_eq!(found.is_empty(), quiet, "{parts:?}");
-            assert!(quiet || found[0].contains("can touch"));
-            assert!(
-                found
-                    .iter()
-                    .all(|text| text.len() + ", east, south, north".len() <= 160)
-            );
+    fn warnings_fit_a_label_and_a_later_one_comes_last() {
+        let mut balance = BoundaryBalance {
+            first_approximate_outflow_s: Some(LATE),
+            first_meetings: [None, None, None, meeting(LATE, Some([99_998, 99_997]))],
+            ..Default::default()
+        };
+        let before: Vec<_> = physics_warnings(balance).collect();
+        assert_eq!(before.len(), 3);
+        balance.first_meetings[0] = meeting(2.0 * LATE, None);
+        balance.first_backflow_s = Some(3.0 * LATE);
+        balance.first_loose_level_s = Some(3.0 * LATE);
+        let after: Vec<_> = physics_warnings(balance).collect();
+        assert_eq!(after.len(), count(balance));
+        assert_eq!(after[..3], before);
+        assert!(after[3].1.contains("on the west side, from"));
+        for (_, text) in after {
+            hydroflow_model::contract::Label::new(&text).unwrap();
         }
-        for parts in [
-            [level(1.0), level(1.0)],
-            [discharge(1.0), discharge(2.0)],
-            [discharge(0.0), free.clone()],
-            [json!("wall"), level(1.0)],
-        ] {
-            assert!(warned(parts).is_empty());
-        }
+    }
+
+    #[test]
+    fn a_meeting_names_its_segments_as_the_study_orders_them() {
+        let inside = met("south", meeting(0.0, Some([1, 1])).unwrap());
+        assert!(inside.contains("south side, segment 2 from the west, from t=0e0 s"));
+        let across = met("east", meeting(0.0, Some([4, 3])).unwrap());
+        assert!(across.contains("east side, segments 5 and 4 from the north"));
     }
 }

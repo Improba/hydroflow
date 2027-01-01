@@ -8,7 +8,7 @@ use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Signal, St
 use rayon::prelude::*;
 use rayon::{ThreadPool, ThreadPoolBuilder};
 
-use super::{BoundaryBalance, Enriched, Restart, restart, state::State};
+use super::{BoundaryBalance, Enriched, Meeting, Restart, restart, state::State};
 use crate::{
     Real,
     base::{Base, Grid, Setup, Side, Sides, StepInfo},
@@ -144,47 +144,40 @@ impl<'a> Run<'a> {
     }
 
     /// Add the volumes of a step, side by side, from its face discharges.
-    fn settle(&mut self, time: Real, info: StepInfo) -> Result<(), String> {
+    fn settle(&mut self, time: Real, info: StepInfo, slow: bool) -> Result<(), String> {
         let (nx, ny) = (self.study.nx, self.study.ny);
         let (x, y) = self.base.fluxes();
         let area = self.study.dx * self.study.dx;
         let scale = info.dt * self.study.dx;
-        let (mut entered, mut left) = (0.0, 0.0);
-        let mut free = false;
-        for (side, condition) in conditions(self.study).into_iter().enumerate() {
-            let inward = if side % 2 == 0 { 1.0 } else { -1.0 };
-            let count = if side < 2 { ny } else { nx };
-            for k in 0..count {
-                let (q, cell) = match side {
-                    0 => (x[k * (nx + 1)], k * nx),
-                    1 => (x[k * (nx + 1) + nx], k * nx + nx - 1),
-                    2 => (y[k], k),
-                    _ => (y[ny * nx + k], (ny - 1) * nx + k),
-                };
-                let q = inward * q;
-                if q > 0.0 {
-                    entered += q;
-                } else {
-                    left -= q;
-                }
-                let h = self.base.h()[cell];
-                // Slower than the waves, the water should have felt what lies outside.
-                let outlet = matches!(condition.at(k), Boundary::Outflow);
-                free |= outlet && h > 0.0 && -q <= h * (self.study.gravity * h).sqrt();
+        let mut exchange = Exchange::default();
+        for side in 0..4 {
+            for k in 0..if side < 2 { ny } else { nx } {
+                let (q, _) = beside([x, y], [nx, ny], side, k);
+                exchange.add(side, k, q);
             }
         }
-        record(
-            &mut self.balance,
-            time,
-            [scale * entered, scale * left],
-            free,
-        )?;
+        let Exchange { entered, left, .. } = exchange;
+        exchange.record(self.study, &mut self.balance, time, scale, slow)?;
         debug_assert!(
             (scale * (entered - left) - area * info.inflow).abs()
                 <= 1e-9 * (scale * (entered + left)),
             "face discharges and step report disagree"
         );
         Ok(())
+    }
+
+    /// Whether water stands at a free face without leaving faster than its waves.
+    fn slow_outlet(&self) -> bool {
+        let count = [self.study.nx, self.study.ny];
+        let speeds = [self.base.u(), self.base.v()];
+        let sides = conditions(self.study).into_iter().enumerate();
+        sides.into_iter().any(|(side, condition)| {
+            (0..count[1 - side / 2]).any(|k| {
+                let (inward, cell) = beside(speeds, count, side, k);
+                matches!(condition.at(k), Boundary::Outflow)
+                    && is_slow(self.study, self.base.h()[cell], inward)
+            })
+        })
     }
 
     /// Depths, and discharges as the mean of the two faces of each cell.
@@ -218,9 +211,10 @@ impl Stepper for Run<'_> {
         let study = self.study;
         self.base.set_sides(&sides_at(study, time)?)?;
         let (most, end) = window(study, time, period_s, self.base.h());
+        let slow = self.slow_outlet();
         let info = self.base.step(most)?;
         let end = end_of(time, info.dt, most, end)?;
-        self.settle(time, info)?;
+        self.settle(time, info, slow)?;
         if let Some(structures) = &mut self.structures {
             structures.add(self.base.opening_flows(), study.dx, info.dt, end)?;
         }
@@ -266,25 +260,85 @@ fn end_of(time: Real, dt: Real, most: Real, end: Real) -> Result<Real, String> {
     Ok(end)
 }
 
-/// Add the volumes that entered and left during a step. `free` tells that water left a free
-/// side slower than its waves.
-fn record(
-    balance: &mut BoundaryBalance,
-    time: Real,
-    [entered, left]: [Real; 2],
-    free: bool,
-) -> Result<(), String> {
-    balance.inflow_m3 += entered;
-    balance.outflow_m3 += left;
-    if free {
-        balance.first_approximate_outflow_s.get_or_insert(time);
+/// Inward value of face `k` of a side, among values along `x` and `y`, and the cell beside it.
+fn beside([x, y]: [&[Real]; 2], [nx, ny]: [usize; 2], side: usize, k: usize) -> (Real, usize) {
+    match side {
+        0 => (x[k * (nx + 1)], k * nx),
+        1 => (-x[k * (nx + 1) + nx], k * nx + nx - 1),
+        2 => (y[k], k),
+        _ => (-y[ny * nx + k], (ny - 1) * nx + k),
     }
-    if !balance.inflow_m3.is_finite() || !balance.outflow_m3.is_finite() {
-        return Err(format!(
-            "nonfinite cumulative boundary volumes: {balance:?}"
-        ));
+}
+
+/// Slower than its waves, water that leaves should have felt what lies outside. The depth and the
+/// speed are those of one instant, the start of a step.
+fn is_slow(study: &HydraulicStudy, h: Real, inward: Real) -> bool {
+    h > 0.0 && -inward <= (study.gravity * h).sqrt()
+}
+
+/// What crossed the sides during a step.
+#[derive(Default)]
+struct Exchange {
+    entered: Real,
+    left: Real,
+    /// Last face seen on each side: its place and what entered there.
+    last: [(usize, Real); 4],
+    /// First place on each side where water entered beside water that left, in this order.
+    meetings: [Option<[usize; 2]>; 4],
+}
+
+impl Exchange {
+    /// Count what enters by a face, negative when it leaves. The faces of a side come in order.
+    /// `along` is their place among the starting cells.
+    fn add(&mut self, side: usize, along: usize, inward: Real) {
+        if inward > 0.0 {
+            self.entered += inward;
+        } else {
+            self.left -= inward;
+        }
+        let (before, last) = std::mem::replace(&mut self.last[side], (along, inward));
+        if self.meetings[side].is_none() {
+            if inward > 0.0 && last < 0.0 {
+                self.meetings[side] = Some([along, before]);
+            } else if inward < 0.0 && last > 0.0 {
+                self.meetings[side] = Some([before, along]);
+            }
+        }
     }
-    Ok(())
+
+    /// Add the step to the balance. `scale` turns what was counted into volumes, and `slow` tells
+    /// that water stood at a free side without leaving faster than its waves.
+    fn record(
+        self,
+        study: &HydraulicStudy,
+        balance: &mut BoundaryBalance,
+        time: Real,
+        scale: Real,
+        slow: bool,
+    ) -> Result<(), String> {
+        balance.inflow_m3 += scale * self.entered;
+        balance.outflow_m3 += scale * self.left;
+        if slow {
+            balance.first_approximate_outflow_s.get_or_insert(time);
+        }
+        for (side, condition) in conditions(study).into_iter().enumerate() {
+            if let (Some(faces), known @ None) =
+                (self.meetings[side], &mut balance.first_meetings[side])
+            {
+                let several = condition.parts().len() > 1;
+                *known = Some(Meeting {
+                    time_s: time,
+                    parts: several.then(|| faces.map(|k| condition.part_at(k) as u32)),
+                });
+            }
+        }
+        if !balance.inflow_m3.is_finite() || !balance.outflow_m3.is_finite() {
+            return Err(format!(
+                "nonfinite cumulative boundary volumes: {balance:?}"
+            ));
+        }
+        Ok(())
+    }
 }
 
 /// West, east, south and north conditions.

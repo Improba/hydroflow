@@ -21,8 +21,9 @@ use super::{
     HydraulicBackend, Output, StopRequests, checkpoint,
     diagnostics::{History, MapScratch},
 };
-use crate::{Error, Result, RunEvent, hazard::HazardMaps, write_json};
-pub(super) use warnings::{physics_warnings, study_warnings};
+use crate::{Error, Result, RunEvent, fine_cells, hazard::HazardMaps, write_json};
+use warnings::count;
+pub(super) use warnings::physics_warnings;
 
 pub(super) const DEADLINE_WARNING: &str =
     "Runtime limit reached. Resume the run to continue from its latest checkpoint.";
@@ -40,7 +41,7 @@ impl Output<'_> {
         #[cfg(feature = "measure-output")]
         let preparation_started = Instant::now();
         let (hydraulic, refinement) = study.refined_study()?;
-        let notes = study_warnings(study, &hydraulic, refinement.as_ref())?;
+        let notes = fine_cells::notes(study, refinement.as_ref())?;
         let (restart, history, hazard, frames) = if let Some(parent_id) =
             &self.manifest.resumed_from
         {
@@ -304,11 +305,8 @@ impl Integration<'_, '_> {
     }
 
     fn warn(&mut self, balance: BoundaryBalance) -> Result<()> {
-        let count = usize::from(balance.first_backflow_s.is_some())
-            + usize::from(balance.first_approximate_outflow_s.is_some())
-            + usize::from(balance.first_loose_level_s.is_some());
         let known = self.output.manifest.warnings.len() - self.notes;
-        if count == known {
+        if count(balance) == known {
             return Ok(());
         }
         #[cfg(feature = "measure-output")]

@@ -335,11 +335,29 @@ fn a_study_without_zones_keeps_the_bytes_of_the_program_before_them() {
         let id = run(&root.app(), &study);
         let archive = RunArchive::open(&root.0.join(id.as_str())).unwrap();
         let files: String = (archive.manifest().artefacts.iter())
-            .map(|entry| format!("{} {}\n", entry.path.as_str(), entry.sha256.as_str()))
+            .map(|entry| match entry.path.as_str() {
+                path @ "events.jsonl" => {
+                    format!("{path} {}\n", former_events(&root, id.as_str(), scheme))
+                }
+                path => format!("{path} {}\n", entry.sha256.as_str()),
+            })
             .collect();
         let digest = format!("{:x}", Sha256::digest(&files));
         assert_eq!(digest, before, "{scheme}\n{files}");
     }
+}
+
+/// SHA-256 of the events without the warning that inflow touches outflow, which came later. The
+/// level at the exit of this river calls for it with the staggered scheme only.
+fn former_events(root: &TestRoot, id: &str, scheme: &str) -> String {
+    let events = std::fs::read_to_string(root.0.join(id).join("events.jsonl")).unwrap();
+    let recent = |line: &&str| {
+        line.contains("Water entered beside water leaving")
+            || line.contains("Beside such a contact")
+    };
+    let (added, former): (Vec<_>, Vec<_>) = events.split_inclusive('\n').partition(recent);
+    assert_eq!(added.len(), if scheme == "staggered" { 2 } else { 0 });
+    format!("{:x}", Sha256::digest(former.concat()))
 }
 
 fn estimated(study: &Value) -> Value {
@@ -398,7 +416,12 @@ fn a_dry_zone_counts_the_shorter_steps_that_water_may_bring() {
     let rate = 2.0 * 2.0 * (2.0 / 3.0 * 9.81 * 4.0_f64).sqrt() / 2.0 / 0.5;
     assert_eq!(told["steps"]["high"], 3 * (rate * 20.0).ceil() as u64);
     let said = told["assumptions"].to_string();
-    for part in ["1.12 to 2.25 times", "two scenarios", "not guarantees", "between the two"] {
+    for part in [
+        "1.12 to 2.25 times",
+        "two scenarios",
+        "not guarantees",
+        "between the two",
+    ] {
         assert!(said.contains(part), "{said}");
     }
 
