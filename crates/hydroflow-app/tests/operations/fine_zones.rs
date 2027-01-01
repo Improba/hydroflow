@@ -398,7 +398,7 @@ fn a_dry_zone_counts_the_shorter_steps_that_water_may_bring() {
     let rate = 2.0 * 2.0 * (2.0 / 3.0 * 9.81 * 4.0_f64).sqrt() / 2.0 / 0.5;
     assert_eq!(told["steps"]["high"], 3 * (rate * 20.0).ceil() as u64);
     let said = told["assumptions"].to_string();
-    for part in ["1.12 to 2.25 times", "never limit", "limit it throughout"] {
+    for part in ["1.12 to 2.25 times", "two scenarios", "not guarantees", "between the two"] {
         assert!(said.contains(part), "{said}");
     }
 
@@ -443,7 +443,9 @@ fn a_zone_that_could_exhaust_the_step_budget_is_announced() {
     let steps = told["refinement"]["steps_over_budget"].as_u64().unwrap();
     assert!((1_200_000..=1_200_003).contains(&steps), "{steps}");
     let said = told["assumptions"].to_string();
-    assert!(said.contains("The run would stop at 1000000"), "{said}");
+    for part in ["extreme scenario", "It would then stop at 1000000"] {
+        assert!(said.contains(part), "{said}");
+    }
 }
 
 #[test]

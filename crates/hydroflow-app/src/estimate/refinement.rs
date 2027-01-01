@@ -19,11 +19,12 @@ pub struct RefinementEstimate {
     /// The same study without its zones.
     pub whole_grid_reference_steps: u64,
     pub whole_grid_runtime_s: Range<f64>,
-    /// Cell updates over those of the same study without zones, at equal depths and speeds: low if
-    /// the smallest cells never limit the step, high if they limit it throughout.
+    /// Cell updates over those of the same study without zones, in two scenarios at equal depths and
+    /// speeds: the step of that study, and a step shorter by the ratio of cell sides. A run can fall
+    /// between them, and other depths or speeds can lead outside.
     pub work_ratio: Range<f64>,
-    /// Steps at the initial speeds if the smallest cells limit them throughout, when the solver
-    /// stops before that many. Omitted otherwise.
+    /// Steps of an extreme scenario, when the solver stops before that many: the fastest initial water
+    /// stands in the smallest cells throughout. Omitted otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub steps_over_budget: Option<u64>,
 }
@@ -93,24 +94,26 @@ impl RefinementEstimate {
         ));
         let range = |range: &Range<f64>| format!("{:.2} to {:.2} s", range.low, range.high);
         sentences.push(format!(
-            "Fine zones: {low:.2} to {high:.2} times the cell updates of the study without them, at \
-             equal depths and speeds. It is {low:.2} if the smallest cells never limit the time step, \
-             and {high:.2} if they limit it throughout, because all cells share one step and it is then \
-             {} times shorter. Nobody knows before the run whether, when or how deep water will reach \
-             them. Deeper or faster water on a finer ground, or thin films, can lead outside this range.",
+            "Fine zones: {low:.2} to {high:.2} times the cell updates of the study without them. These \
+             are two scenarios at equal depths and speeds, not guarantees. {low:.2} keeps the time step \
+             of that study. {high:.2} makes it {} times shorter, as if the fastest water stood in the \
+             smallest cells throughout. Shallow or dry smallest cells can give a cost between the two. \
+             Nobody knows before the run where water will go. Deeper or faster water on a finer ground, \
+             or thin films, can lead outside this range.",
             short(shortening(study, fit)),
             low = self.work_ratio.low,
             high = self.work_ratio.high,
         ));
         if let Some(steps) = self.steps_over_budget {
             sentences.push(format!(
-                "Fine zones: if the smallest cells limit the step throughout, the initial speeds ask \
-                 for {steps} steps. The run would stop at {MAX_STEPS}, before its end."
+                "Fine zones: in an extreme scenario, where the fastest initial water stands in the \
+                 smallest cells throughout, the run needs {steps} steps. It would then stop at \
+                 {MAX_STEPS}, before its end."
             ));
         }
         sentences.push(format!(
             "Fine zones: as an indication only, {} to run against {} without them. The two times come \
-             from different measurements. The first covers both cases above.",
+             from different measurements. The first covers both scenarios above.",
             range(runtime_s),
             range(&self.whole_grid_runtime_s)
         ));

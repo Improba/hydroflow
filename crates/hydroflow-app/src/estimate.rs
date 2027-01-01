@@ -47,7 +47,7 @@ struct Work {
     steps: Range<u64>,
     reference_steps: u64,
     exceeds_budget: bool,
-    /// Central steps if the smallest cells limit them throughout, before any clipping.
+    /// Central steps if the fastest water stood in the smallest cells throughout, before any clipping.
     most_reference_steps: u64,
     runtime_s: Range<f64>,
     peak_memory_bytes: Range<u64>,

@@ -1348,8 +1348,8 @@ export interface components {
             fit: components["schemas"]["OutputRefinementReport"];
             /**
              * Format: uint64
-             * @description Steps at the initial speeds if the smallest cells limit them throughout, when the solver
-             *     stops before that many. Omitted otherwise.
+             * @description Steps of an extreme scenario, when the solver stops before that many: the fastest initial water
+             *     stands in the smallest cells throughout. Omitted otherwise.
              */
             steps_over_budget?: number | null;
             /**
@@ -1359,8 +1359,9 @@ export interface components {
             whole_grid_reference_steps: number;
             whole_grid_runtime_s: components["schemas"]["OutputRange2"];
             /**
-             * @description Cell updates over those of the same study without zones, at equal depths and speeds: low if
-             *     the smallest cells never limit the step, high if they limit it throughout.
+             * @description Cell updates over those of the same study without zones, in two scenarios at equal depths and
+             *     speeds: the step of that study, and a step shorter by the ratio of cell sides. A run can fall
+             *     between them, and other depths or speeds can lead outside.
              */
             work_ratio: components["schemas"]["OutputRange2"];
         };
