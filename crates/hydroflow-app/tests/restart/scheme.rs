@@ -47,7 +47,12 @@ fn staggered_runs_resume_without_changing_a_bit() {
 #[cfg(target_os = "linux")]
 #[test]
 fn staggered_runs_with_several_conditions_on_a_side_resume_without_changing_a_bit() {
-    let mut study = wet_bed(None);
+    let mut study = serde_json::to_value(wet_bed(None)).unwrap();
+    // The water starts towards the outflow.
+    for qx in (study["conditions"]["initial"]["qx_m2_s"].as_array_mut()).unwrap() {
+        *qx = json!(-8.0 * qx.as_f64().unwrap());
+    }
+    let mut study: Study = serde_json::from_value(study).unwrap();
     study.domain.grid.cell_height_m = study.domain.grid.cell_width_m;
     let sides = &mut study.conditions.boundaries;
     let west = (sides.iter())
@@ -60,7 +65,8 @@ fn staggered_runs_with_several_conditions_on_a_side_resume_without_changing_a_bi
         value: hydroflow_model::hydraulic::Boundary::Outflow,
     };
     sides.push(outlet);
-    check_resume(&with_scheme(study, json!({"kind": "staggered"}), 1));
+    let saved = check_resume(&with_scheme(study, json!({"kind": "staggered"}), 1));
+    assert!(String::from_utf8_lossy(&saved).contains(r#""first_meetings":[{"#));
 }
 
 #[cfg(target_os = "linux")]
