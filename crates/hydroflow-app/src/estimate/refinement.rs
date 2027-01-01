@@ -1,7 +1,7 @@
 //! Steps of the staggered scheme on a whole or divided grid, and the cost of fine zones.
 
 use hydroflow_model::{
-    hydraulic::{Boundary, HydraulicStudy, parts},
+    hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, parts},
     study::{RefinementReport, Study, ZoneReport},
 };
 use schemars::JsonSchema;
@@ -19,8 +19,13 @@ pub struct RefinementEstimate {
     /// The same study without its zones.
     pub whole_grid_reference_steps: u64,
     pub whole_grid_runtime_s: Range<f64>,
-    /// Computed cells times central steps, over the same product without zones.
-    pub work_ratio: f64,
+    /// Cell updates over those of the same study without zones, at equal depths and speeds: low if
+    /// the smallest cells never limit the step, high if they limit it throughout.
+    pub work_ratio: Range<f64>,
+    /// Steps at the initial speeds if the smallest cells limit them throughout, when the solver
+    /// stops before that many. Omitted otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steps_over_budget: Option<u64>,
 }
 
 /// What the level of a zone asks for and what is computed there.
@@ -37,15 +42,25 @@ fn cells_used(zone: &ZoneReport) -> String {
     )
 }
 
+/// Times the step shortens at most, at equal depths and speeds. Every limit of the scheme is a
+/// speed over a cell side, and all cells share the smallest step.
+fn shortening(study: &Study, fit: &RefinementReport) -> f64 {
+    study.domain.grid.cell_width_m.get() / fit.smallest_cell_m
+}
+
 impl RefinementEstimate {
     pub(super) fn new(study: &Study, fit: RefinementReport, work: &Work) -> Result<Self> {
         let mut whole = study.clone();
         whole.domain.refinement = None;
         let whole = estimate(&whole)?;
-        let updates = |cells: u64, steps: u64| cells as f64 * steps as f64;
+        let cells = fit.computed_cells as f64 / fit.starting_cells as f64;
         Ok(Self {
-            work_ratio: updates(fit.computed_cells, work.reference_steps)
-                / updates(fit.starting_cells, whole.reference_steps),
+            work_ratio: Range {
+                low: cells,
+                high: cells * shortening(study, &fit),
+            },
+            steps_over_budget: (work.most_reference_steps > MAX_STEPS)
+                .then_some(work.most_reference_steps),
             whole_grid_reference_steps: whole.reference_steps,
             whole_grid_runtime_s: whole.runtime_s,
             fit,
@@ -53,7 +68,7 @@ impl RefinementEstimate {
     }
 
     /// The same facts in words, for a run that takes `runtime_s`.
-    pub(super) fn sentences(&self, runtime_s: &Range<f64>) -> Vec<String> {
+    pub(super) fn sentences(&self, study: &Study, runtime_s: &Range<f64>) -> Vec<String> {
         let fit = &self.fit;
         let mut sentences: Vec<_> = (fit.zones.iter())
             .map(|zone| {
@@ -78,10 +93,24 @@ impl RefinementEstimate {
         ));
         let range = |range: &Range<f64>| format!("{:.2} to {:.2} s", range.low, range.high);
         sentences.push(format!(
-            "Fine zones: {:.1} times the cell updates of the study without them. This is the firmer \
-             figure. As an indication only, {} to run against {} without them: the two times come \
-             from different measurements.",
-            self.work_ratio,
+            "Fine zones: {low:.2} to {high:.2} times the cell updates of the study without them, at \
+             equal depths and speeds. It is {low:.2} if the smallest cells never limit the time step, \
+             and {high:.2} if they limit it throughout, because all cells share one step and it is then \
+             {} times shorter. Nobody knows before the run whether, when or how deep water will reach \
+             them. Deeper or faster water on a finer ground, or thin films, can lead outside this range.",
+            short(shortening(study, fit)),
+            low = self.work_ratio.low,
+            high = self.work_ratio.high,
+        ));
+        if let Some(steps) = self.steps_over_budget {
+            sentences.push(format!(
+                "Fine zones: if the smallest cells limit the step throughout, the initial speeds ask \
+                 for {steps} steps. The run would stop at {MAX_STEPS}, before its end."
+            ));
+        }
+        sentences.push(format!(
+            "Fine zones: as an indication only, {} to run against {} without them. The two times come \
+             from different measurements. The first covers both cases above.",
             range(runtime_s),
             range(&self.whole_grid_runtime_s)
         ));
@@ -103,9 +132,30 @@ impl RefinementEstimate {
     }
 }
 
-/// Inverse of the largest step that the initial water allows, by the rule of the scheme. Waves
-/// run along an axis with several cells or with a level at one of its ends.
-pub(super) fn staggered_rate(study: &HydraulicStudy) -> f64 {
+/// Inverses of the largest step that some water allows. They are equal without fine zones.
+#[derive(Clone, Copy)]
+pub(super) struct Rates {
+    /// The water where it is.
+    pub initial: f64,
+    /// The same water if only cells of the starting size limited the step.
+    pub least: f64,
+    /// The same water if the smallest cells limited it.
+    pub most: f64,
+}
+
+impl Rates {
+    pub fn same(rate: f64) -> Self {
+        Self {
+            initial: rate,
+            least: rate,
+            most: rate,
+        }
+    }
+}
+
+/// Rates of the initial water, by the rule of the scheme. Waves run along an axis with several
+/// cells or with a level at one of its ends.
+pub(super) fn staggered_rates(study: &HydraulicStudy) -> Rates {
     let count = [study.nx, study.ny];
     let level = |side: &Boundary| {
         let mut parts = side.parts().iter();
@@ -132,18 +182,24 @@ pub(super) fn staggered_rate(study: &HydraulicStudy) -> f64 {
     };
     let size = [study.dx, study.dy];
     let Some(fine) = &study.division else {
-        return (0..study.h.len())
-            .map(|k| rate(study.h[k], study.qx[k], study.qy[k], size))
-            .fold(0.0, f64::max);
+        let rates = (0..study.h.len()).map(|k| rate(study.h[k], study.qx[k], study.qy[k], size));
+        return Rates::same(rates.fold(0.0, f64::max));
     };
     let starts = fine.starts(count);
-    let mut most: f64 = 0.0;
-    for (k, &level) in fine.levels.iter().enumerate() {
+    let side = |level: u32| {
         let parts = parts(count, level);
-        let size = [0, 1].map(|d| size[d] / parts[d] as f64);
+        [0, 1].map(|d| size[d] / parts[d] as f64)
+    };
+    let smallest = side(fine.levels.iter().max().map_or(0, |level| *level));
+    let mut rates = Rates::same(0.0);
+    for (k, &level) in fine.levels.iter().enumerate() {
+        let own = side(level);
         for f in starts[k]..starts[k + 1] {
-            most = most.max(rate(fine.h[f], fine.qx[f], fine.qy[f], size));
+            let at = |size| rate(fine.h[f], fine.qx[f], fine.qy[f], size);
+            rates.initial = rates.initial.max(at(own));
+            rates.least = rates.least.max(at(size));
+            rates.most = rates.most.max(at(smallest));
         }
     }
-    most
+    rates
 }

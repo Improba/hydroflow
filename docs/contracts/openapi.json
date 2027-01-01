@@ -3676,6 +3676,15 @@
           "fit": {
             "$ref": "#/components/schemas/OutputRefinementReport"
           },
+          "steps_over_budget": {
+            "description": "Steps at the initial speeds if the smallest cells limit them throughout, when the solver\nstops before that many. Omitted otherwise.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "whole_grid_reference_steps": {
             "description": "The same study without its zones.",
             "format": "uint64",
@@ -3686,9 +3695,8 @@
             "$ref": "#/components/schemas/OutputRange2"
           },
           "work_ratio": {
-            "description": "Computed cells times central steps, over the same product without zones.",
-            "format": "double",
-            "type": "number"
+            "$ref": "#/components/schemas/OutputRange2",
+            "description": "Cell updates over those of the same study without zones, at equal depths and speeds: low if\nthe smallest cells never limit the step, high if they limit it throughout."
           }
         },
         "required": [
