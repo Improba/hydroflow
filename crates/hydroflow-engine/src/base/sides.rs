@@ -21,6 +21,13 @@ pub(crate) fn entry_speed(q: f64, speed: Option<f64>, depth: f64) -> f64 {
     speed.unwrap_or_else(|| (q / depth).min(libm::cbrt(G * q)))
 }
 
+/// Share of `g n^2` that brakes a free outflow. Nothing stands outside, so the face moves half the
+/// depth `h` of its cell, yet that water is `h` deep: its friction term is `g n^2 |V| / (2 h^(1/3))`.
+/// The passes divide by the cube root of `h / 2`, whence `2^(-4/3)`.
+pub(crate) fn half_mass() -> f64 {
+    0.5 * libm::cbrt(0.5)
+}
+
 /// Sign of the inward normal of a side.
 pub(crate) fn inward(side: usize) -> f64 {
     if side.is_multiple_of(2) { 1.0 } else { -1.0 }

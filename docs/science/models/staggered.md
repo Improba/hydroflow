@@ -55,7 +55,9 @@ speeds are known, depths below 1e-100 m are written as zero: far below any round
 
 **Sides.** `discharge` gives `F`. Water enters at `min(q/h, (gq)^(1/3))`. `level` acts through
 an outer cell with the bed of the inner one, and accepts dry cells. `outflow` lets water leave
-at its own speed, without pressure, and lets none in.
+at its own speed, without pressure, and lets none in. Its face moves half the water of the cell, `θ = h/2`, but that water is `h` deep,
+so its friction term is `δt g n² |V| / (2 h*^(1/3))`. Until 2027-01-01 it used `h/2` as a depth, a brake `2^(4/3)` = 2.52 times too
+strong. Figures marked "before correction" come from runs with friction beside a free side that were made with that brake.
 
 The condition belongs to each face of the side, so a side may hold several. Its kind is fixed for the whole run, its values for one
 step. A `discharge` on a segment brings `q` times the length of the segment. It also enters over a dry bank, so limit the segment to

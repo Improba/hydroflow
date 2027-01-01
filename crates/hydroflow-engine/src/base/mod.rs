@@ -23,7 +23,7 @@ use pass::{Mean, pass};
 // The divided grid applies the same laws.
 pub(crate) use frame::G as GRAVITY;
 pub(crate) use pass::{kept, larger, minmod, pos, pushed, smaller};
-pub(crate) use sides::{check, check_change, entry_speed, inward, wave};
+pub(crate) use sides::{check, check_change, entry_speed, half_mass, inward, wave};
 
 /// Share of the largest admissible step, unless the caller asks for less.
 pub const SHARE: f64 = 0.9;

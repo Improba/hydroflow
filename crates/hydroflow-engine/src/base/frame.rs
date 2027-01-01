@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 
 use super::jets::Jets;
 use super::openings::Openings;
-use super::sides::{check, inward, wave};
+use super::sides::{check, half_mass, inward, wave};
 use super::{Setup, Side};
 
 pub(crate) const G: f64 = 9.81;
@@ -181,6 +181,11 @@ impl Frame {
                 for (d, next) in [(0, p + 1), (1, p + w)] {
                     let mean = 0.5 * (n[p] + n[next]);
                     frame.rough[slot(w, SPEEDS, d, p)] = G * mean * mean;
+                }
+            }
+            for bound in &frame.bounds {
+                if bound.condition == Side::Free {
+                    frame.rough[slot(w, SPEEDS, bound.axis(), bound.edge.face)] *= half_mass();
                 }
             }
         }

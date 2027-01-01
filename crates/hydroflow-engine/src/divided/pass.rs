@@ -5,7 +5,9 @@ mod sides;
 
 use super::exchanges::{Exchanges, Link, Pair};
 use super::{GRAVITY, Mesh, Side, Sides, finite};
-use crate::base::{entry_speed, inward, kept, larger, minmod, pos, pushed, smaller, wave};
+use crate::base::{
+    entry_speed, half_mass, inward, kept, larger, minmod, pos, pushed, smaller, wave,
+};
 
 /// Depths of the cells then of their ghosts, and speeds of the faces then of those beyond.
 #[derive(Clone)]
@@ -165,7 +167,7 @@ impl Kernel {
                 }
             }
             if let Side::Discharge { q, speed } = *condition {
-                opposites.extend(opposite(&mesh, at, entries.len(), q));
+                opposites.extend(sides::opposite(&mesh, at, entries.len(), q));
                 entries.push(Entry {
                     face: at.face,
                     cell: at.cell,
@@ -220,6 +222,9 @@ impl Kernel {
         for (k, condition) in kernel.conditions.iter().enumerate() {
             if let Side::Level { eta, .. } = *condition {
                 kernel.ended[cells + k] = (eta - kernel.bed[cells + k]).max(0.0);
+            }
+            if *condition == Side::Free && friction {
+                kernel.rough[kernel.mesh.sides()[k].face] *= half_mass();
             }
         }
         Ok(kernel)
@@ -479,21 +484,4 @@ impl Kernel {
             })
             .sum()
     }
-}
-
-/// Faces opposite to an imposed discharge `q`, the one numbered `entry`.
-fn opposite(mesh: &Mesh, at: &super::SideFace, entry: usize, q: f64) -> Vec<Opposite> {
-    (mesh.around(at.cell, at.side / 2).iter())
-        .filter(|seen| seen.face != at.face)
-        .filter_map(|seen| {
-            let pair = [at.face.min(seen.face), at.face.max(seen.face)].map(|k| k as u32);
-            let pairs = &mesh.exchanges.pairs;
-            Some(Opposite {
-                face: seen.face,
-                entry,
-                pair: pairs.binary_search_by_key(&pair, |p| p.faces).ok()?,
-                brought: q * mesh.links[seen.face].length,
-            })
-        })
-        .collect()
 }

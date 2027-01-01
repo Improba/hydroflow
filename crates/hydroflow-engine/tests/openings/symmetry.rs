@@ -1,7 +1,7 @@
 //! O9: images and threads. O11: no opening, the engine of before. O17: mirrors,
 //! and a step started again.
 
-use hydroflow_engine::base::Base;
+use hydroflow_engine::base::{Base, Side};
 use rayon::prelude::*;
 
 use crate::law;
@@ -272,7 +272,8 @@ fn plain(mut base: Base, name: &str) -> Vec<u64> {
     bits
 }
 
-/// Terrains of O11, their openings removed.
+/// Terrains of O11, their openings removed. Free outflow has no friction here: its law was
+/// corrected on 2027-01-01 (docs/science/models/staggered.md).
 fn bare(seed: u64) -> Scene {
     let mut scene = if seed == 40 {
         rugged(96, 64, 11)
@@ -281,6 +282,9 @@ fn bare(seed: u64) -> Scene {
     };
     scene.gates.clear();
     scene.speeds.clear();
+    if scene.sides.contains(&Side::Free) {
+        scene.manning.fill(0.0);
+    }
     scene
 }
 
@@ -294,9 +298,10 @@ fn digest(words: &[u64]) -> u64 {
         })
 }
 
-/// Digest of these runs of `Base::new` by the engine before the openings
-/// (commit ce5e30c), computed by this test on that engine.
-const BEFORE: u64 = 0x9424_1f0d_50aa_eaf3;
+/// Digest of these runs of `Base::new` by the engine of commit cc60232, computed by this test on
+/// that engine. Before the free outflow was corrected, the same runs with friction there gave the
+/// bits of the engine without openings (commit ce5e30c).
+const BEFORE: u64 = 0x67c3_d9d5_cdaf_03d7;
 
 #[test]
 fn o11_without_openings() {
@@ -329,7 +334,7 @@ fn o11_without_openings() {
     println!("O11: 41 terrains identical; digest of Base::new {found:#018x}");
     assert!(
         found == BEFORE,
-        "O11: Base::new no longer gives the bits of the engine before the openings"
+        "O11: Base::new no longer gives the bits of the reference engine"
     );
 }
 
