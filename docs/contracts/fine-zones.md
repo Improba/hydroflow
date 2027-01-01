@@ -94,7 +94,8 @@ the ratio of cell updates as a [range](study-estimate.md#calibration-and-extrapo
 scenarios, not guarantees: the step of the study without zones, and a step shorter by the ratio of sides. A run can fall between them. The program cannot tell where before the run. Time uses the measured cost of the divided grid, on one thread.
 
 **In the run**, warnings state the means, any missing detail of the ground, the dry fine cells of rule 4, and [S-21](../science/limits.md) in
-three sentences: a front on wet ground that crosses a zone edge, a flow on a slope oblique to the grid, and a stability observed but not proven.
+four sentences: a front on wet ground that crosses a zone edge, a flow on a slope oblique to the grid, a bias at the edge, and a stability observed but not proven.
+Beside a change of cell size, the speed of each small face is biased by a third of the slope of the water across the flow: this does not shrink with the cells, though it cancels over the pair, so read results away from that edge.
 As without zones, others appear during the run where water [enters beside water that leaves](../science/models/staggered.md#6-limits).
 
 ## Refused
