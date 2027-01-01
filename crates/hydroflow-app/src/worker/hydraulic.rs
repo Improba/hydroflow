@@ -289,10 +289,13 @@ impl Integration<'_, '_> {
             .map(|(field, values)| (*field, values.as_slice()))
             .collect();
         let samples = self.history.samples(elapsed_s)?;
-        self.output.archive.append_frame(FieldFrame {
+        let level =
+            (self.study.stores_divided_level()).then(|| self.history.divided_level(self.hydraulic));
+        let frame = FieldFrame {
             elapsed_s,
             values: &values,
-        })?;
+        };
+        (self.output.archive).append_divided_frame(frame, level.as_deref())?;
         for sample in samples {
             self.output.archive.append_series(&sample)?;
         }

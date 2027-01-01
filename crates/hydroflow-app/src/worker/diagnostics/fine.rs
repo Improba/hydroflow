@@ -6,7 +6,10 @@ use hydroflow_store::SeriesSample;
 use serde::{Deserialize, Serialize};
 
 use super::History;
-use crate::{Error, Result, fine_cells::FineDepths};
+use crate::{
+    Error, Result,
+    fine_cells::{FineDepths, divided_levels},
+};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -65,6 +68,17 @@ impl History {
             (None, None) => Ok(()),
             _ => Err(Error::invalid("fine depths differ from the study")),
         }
+    }
+
+    /// Water level of each divided study cell at the last observation, NaN elsewhere.
+    pub(in crate::worker) fn divided_level(&self, hydraulic: &HydraulicStudy) -> Vec<f64> {
+        let mut values = vec![f64::NAN; hydraulic.nx * hydraulic.ny];
+        if let Some(fine) = &self.fine {
+            for (cell, level) in divided_levels(hydraulic, &fine.depths.last_depth_m) {
+                values[cell] = level.unwrap_or(f64::NAN);
+            }
+        }
+        values
     }
 
     pub(in crate::worker) fn validate_fine(

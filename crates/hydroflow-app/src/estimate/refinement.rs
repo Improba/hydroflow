@@ -2,7 +2,7 @@
 
 use hydroflow_model::{
     hydraulic::{Boundary, HydraulicStudy, parts},
-    study::{RefinementReport, Study},
+    study::{RefinementReport, Study, ZoneReport},
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -21,6 +21,20 @@ pub struct RefinementEstimate {
     pub whole_grid_runtime_s: Range<f64>,
     /// Computed cells times central steps, over the same product without zones.
     pub work_ratio: f64,
+}
+
+/// What the level of a zone asks for and what is computed there.
+fn cells_used(zone: &ZoneReport) -> String {
+    let (level, side) = (zone.level, short(zone.cell_side_m));
+    if zone.finer_cells == 0 {
+        return format!("Level {level} gives cells of {side} m.");
+    }
+    format!(
+        "Level {level} asks for cells of {side} m. A finer zone or a transition divides {} of these \
+         study cells further, down to {} m.",
+        zone.finer_cells,
+        short(zone.smallest_cell_m)
+    )
 }
 
 impl RefinementEstimate {
@@ -45,13 +59,12 @@ impl RefinementEstimate {
             .map(|zone| {
                 format!(
                     "Zone {:?}: {} m2 drawn, {} m2 refined, because each of the {} study cells that \
-                     it touches is divided whole. Level {} gives cells of {} m.",
+                     it touches is divided whole. {}",
                     zone.id.as_str(),
                     short(zone.drawn_area_m2),
                     short(zone.refined_area_m2),
                     zone.refined_cells,
-                    zone.level,
-                    short(zone.cell_side_m)
+                    cells_used(zone)
                 )
             })
             .collect();

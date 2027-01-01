@@ -90,7 +90,14 @@ pub(super) fn summarize(study: &Study) -> Result<Components> {
             described(&refinement.zones, 2048)?,
         );
         if let Some(ground) = &refinement.ground {
-            summary.insert("domain.refinement.ground", field(&ground.elevation_m)?);
+            let mut placed = field(&ground.elevation_m)?;
+            placed["first_row"] = json!(ground.first_row);
+            placed["first_column"] = json!(ground.first_column);
+            placed["rows"] = json!(ground.rows);
+            placed["columns"] = json!(ground.columns);
+            placed["divisions"] = json!(ground.divisions);
+            placed["provenance_sha256"] = json!(fingerprint(&ground.provenance)?);
+            summary.insert("domain.refinement.ground", placed);
         }
     }
     if let Some(metadata) = &domain.terrain_metadata {

@@ -13,6 +13,8 @@ use hydroflow_model::{
 };
 use serde::{Deserialize, Serialize};
 
+use hydroflow_store::RunArchive;
+
 use crate::{
     Application, Error, Result,
     export::{ResultQuality, result_quality},
@@ -61,8 +63,8 @@ pub(crate) fn notes(report: &RefinementReport) -> Vec<String> {
              {} cells computed.",
             report.refined_cells, report.transition_cells, report.computed_cells
         ),
-        "Fine zones: maps, sections and hazard values show the mean of each study cell. \
-         Export refined for the depth of each fine cell."
+        "Fine zones: in a divided cell, maps, probes, speeds, times, hazard and diagnostics rest on \
+         means. Water levels are read on its wet fine cells."
             .into(),
     ];
     let smallest = report.smallest_cell_m;
@@ -102,6 +104,68 @@ pub(crate) fn notes(report: &RefinementReport) -> Vec<String> {
     notes
 }
 
+/// Position of each divided study cell in the order of the study, in the order of the solver.
+pub(crate) fn divided_cells(hydraulic: &HydraulicStudy) -> impl Iterator<Item = usize> {
+    let (nx, ny) = (hydraulic.nx, hydraulic.ny);
+    let levels = hydraulic
+        .division
+        .iter()
+        .flat_map(|division| &division.levels);
+    (levels.enumerate())
+        .filter(|(_, level)| **level > 0)
+        .map(move |(k, _)| (ny - 1 - k / nx) * nx + k % nx)
+}
+
+/// Position of each divided study cell in the order of the study, with its water level for these
+/// depths of the fine cells. The level is the mean by area of ground plus depth over the wet fine
+/// cells. There is none when no fine cell is wet.
+///
+/// Every level that a divided cell publishes comes from here. It is never the mean ground plus
+/// the mean depth.
+pub(crate) fn divided_levels(
+    hydraulic: &HydraulicStudy,
+    depths: &[f64],
+) -> Vec<(usize, Option<f64>)> {
+    let Some(division) = &hydraulic.division else {
+        return Vec::new();
+    };
+    let starts = division.starts([hydraulic.nx, hydraulic.ny]);
+    let divided = (0..division.levels.len()).filter(|&k| division.levels[k] > 0);
+    (divided.zip(divided_cells(hydraulic)))
+        .map(|(k, cell)| {
+            let fine = starts[k]..starts[k + 1];
+            let (mut sum, mut wet) = (0.0, 0);
+            for (bed, depth) in division.bed[fine.clone()].iter().zip(&depths[fine]) {
+                if *depth > hydraulic.dry_depth {
+                    sum += bed + depth;
+                    wet += 1;
+                }
+            }
+            (cell, (wet > 0).then(|| sum / f64::from(wet)))
+        })
+        .collect()
+}
+
+/// Depths of the fine cells of a verified run.
+pub(crate) fn stored_depths(
+    archive: &RunArchive,
+    hydraulic: &HydraulicStudy,
+) -> Result<FineDepths> {
+    /// The rest of the file describes the study grid.
+    #[derive(Deserialize)]
+    struct Maxima {
+        refined: FineDepths,
+    }
+
+    let Maxima { refined } = serde_json::from_slice(&archive.read_maxima()?)?;
+    let cells = hydraulic.division.as_ref().map(|division| division.h.len());
+    if [&refined.max_depth_m, &refined.last_depth_m].map(|depths| Some(depths.len())) != [cells; 2]
+    {
+        return Err(Error::invalid("fine depths differ from the study"));
+    }
+    Ok(refined)
+}
+
 /// Result of an export of the fine cells.
 #[derive(Clone, Debug, Serialize)]
 pub struct FineExport {
@@ -115,12 +179,6 @@ pub struct FineExport {
 impl Application {
     /// Write one line per fine cell of a published run to a new CSV file.
     pub fn export_fine_cells(&self, id: &RunId, destination: &Path) -> Result<FineExport> {
-        /// The rest of the file describes the study grid.
-        #[derive(Deserialize)]
-        struct Maxima {
-            refined: FineDepths,
-        }
-
         self.recover(id)?;
         let archive = self.archive(id)?;
         let run = archive.manifest();
@@ -136,7 +194,7 @@ impl Application {
             )));
         }
         let hydraulic = archive.study().hydraulic_study()?;
-        let Maxima { refined } = serde_json::from_slice(&archive.read_maxima()?)?;
+        let refined = stored_depths(&archive, &hydraulic)?;
         let file = File::create_new(destination).map_err(|error| {
             if error.kind() == std::io::ErrorKind::AlreadyExists {
                 Error::Conflict(format!("output already exists: {}", destination.display()))
@@ -165,9 +223,6 @@ fn write(
     output: &mut impl Write,
 ) -> Result<usize> {
     let division = (hydraulic.division.as_ref())
-        .filter(|division| {
-            [&depths.max_depth_m, &depths.last_depth_m].map(Vec::len) == [division.h.len(); 2]
-        })
         .ok_or_else(|| Error::invalid("fine depths differ from the study"))?;
     let (easting, northing) = study.domain.grid.storage_axes()?;
     let (west, south) = (easting.edge(0), northing.edge(northing.cell_count()));
@@ -196,4 +251,41 @@ fn write(
         }
     }
     Ok(lines)
+}
+
+#[cfg(test)]
+mod tests {
+    use hydroflow_model::study::Study;
+    use serde_json::{Value, json};
+
+    use super::*;
+
+    #[test]
+    fn a_level_is_the_mean_of_ground_and_depth_over_wet_fine_cells() {
+        let mut study: Value = serde_json::from_slice(include_bytes!(
+            "../../hydroflow-model/examples/hydraulic.json"
+        ))
+        .unwrap();
+        study["domain"]["grid"]["cell_height_m"] = json!(5.0);
+        // Inside the cell of the second row and the third column.
+        let corners = [[11.0, 2.0], [14.0, 2.0], [14.0, 4.0]];
+        let outline = corners.map(|[x, y]| [700_000.0 + x, 6_599_990.0 + y]);
+        study["domain"]["refinement"] =
+            json!({"zones": [{"id": "Mill", "outline": outline, "level": 1}]});
+        study["numerics"]["scheme"] = json!({"kind": "staggered"});
+        let study: Study = serde_json::from_value(study).unwrap();
+        let mut hydraulic = study.hydraulic_study().unwrap();
+        let division = hydraulic.division.as_mut().unwrap();
+        // The solver counts from the south, so this is its third cell.
+        assert_eq!(division.levels, [0, 0, 1, 0, 0, 0]);
+        division.bed[2..6].copy_from_slice(&[0.25, 0.5, 3.0, 1.0]);
+        let mut depths = vec![1.0; division.bed.len()];
+        depths[2..6].copy_from_slice(&[1.0, 1.25, hydraulic.dry_depth, 0.0]);
+        // Levels of 1.25 and 1.75 m. A film no deeper than the threshold does not count.
+        assert_eq!(divided_levels(&hydraulic, &depths), [(5, Some(1.5))]);
+        depths[2..6].fill(hydraulic.dry_depth);
+        assert_eq!(divided_levels(&hydraulic, &depths), [(5, None)]);
+        hydraulic.division = None;
+        assert_eq!(divided_levels(&hydraulic, &[]), []);
+    }
 }

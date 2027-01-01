@@ -198,3 +198,33 @@ fn a_lake_stays_at_rest_over_a_fine_ground() {
     println!("largest speed: {worst:e} m/s");
     assert!(worst <= 1e-12, "{worst:e}");
 }
+
+#[test]
+fn a_discharge_through_a_divided_side_brings_its_exact_volume() {
+    let (nx, ny, inflow) = (12, 9, 0.5);
+    let mut s = study(nx, ny, 1.0, Stop::Time(5.0));
+    s.h.fill(1.0);
+    s.boundaries = Some(Boundaries {
+        west: discharge(Signal::Constant(inflow)),
+        ..Boundaries::default()
+    });
+    // The west side has whole cells at its ends and both finer sizes between them.
+    let levels: Vec<u32> = (0..nx * ny)
+        .map(|c| (c % nx).max((c / nx).abs_diff(ny / 2)))
+        .map(|far| 2_usize.saturating_sub(far / 2) as u32)
+        .collect();
+    let side: Vec<_> = levels.iter().step_by(nx).copied().collect();
+    assert_eq!(side, [0, 1, 1, 2, 2, 2, 1, 1, 0]);
+    let s = divide(s, levels, bumps);
+    let states = run(&s, None, None, 1);
+    let volume = |state: &Restart| state.h.iter().sum::<Real>() * s.dx * s.dy;
+    let end = states.last().unwrap();
+    assert_eq!(end.time, 5.0);
+    let exact = inflow * ny as Real * end.time;
+    for brought in [end.balance.inflow_m3, volume(end) - volume(&states[0])] {
+        let gap = (brought / exact - 1.0).abs();
+        println!("relative gap to {exact} m3: {gap:e}");
+        assert!(gap <= 1e-12, "{gap:e}");
+    }
+    assert_eq!(end.balance.outflow_m3, 0.0);
+}

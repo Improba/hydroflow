@@ -29,6 +29,9 @@ explicit `null` are rejected.
 | `arrival_time_<depth>m` | s | First recorded time with depth above the threshold |
 | `duration_<depth>m` | s | Total time with depth above the threshold |
 
+- With [fine zones](fine-zones.md), `max_level` of a divided cell is the mean over its wet fine cells of their own ground plus their own highest
+  depth. It can exist where the mean depth never exceeds the dry depth. Every other map rests on the means of the cell. Each raster says which in its
+  description and in `divided_cells` of `hazard.json`.
 - The initial state counts. A cell already above a threshold arrives at 0 s.
   Times are simulated seconds since `conditions.start_time_utc`.
 - "Above" means strictly greater, for the thresholds and for the dry depth.

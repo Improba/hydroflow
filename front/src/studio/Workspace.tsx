@@ -14,7 +14,7 @@ import { openExample } from './example-studies.ts'
 import { Icon } from './Icon.tsx'
 import { ApiError, archive, example, frame, manifest, savedStudy } from './api.ts'
 import type { Archive, FieldName, Manifest, Study } from './api.ts'
-import { fieldLabels, mapGrid, northFirst, number, range, terrainValues } from './grid.ts'
+import { dividedNote, fieldLabels, mapGrid, northFirst, number, range, terrainValues } from './grid.ts'
 import { RunStatus } from './RunHistory.tsx'
 import { RunExports } from './RunExports.tsx'
 import { comparisonHref, screenFeatures } from './screens.ts'
@@ -149,6 +149,8 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
     : quantity === 'speed' || quantity === 'peak_speed' ? 'speed'
     : quantity === 'initial' || quantity === 'depth' || quantity === 'peak_depth' ? 'depth' : 'velocity'
 
+  const divided = dividedNote(study)
+
   return <div className="map-workspace">
     <div className="map-toolbar">
       <h2><Icon name="map" /> <span>Map</span></h2>
@@ -195,6 +197,7 @@ function MapWorkspace({ study, record, selection }: { study: Study; record?: Arc
         <button type="button" className="button" onClick={refresh}>Retry</button>
       </div>}
     </div>
+    {divided && spatial && <div className="run-notice" role="status" data-testid="divided-note">{divided}</div>}
     <div className="map-status">
       <span>{effectiveMode === 'plan' ? 'Top-down view' : 'Terrain view'} · {study.model === 'swe_2d' ? '2D shallow water' : 'Software test'}</span>
       <span>{quantity === 'initial' ? 'Prescribed input at 0 s' : unknownWetness ? 'Raw velocity readings only' : spatial ? 'Calculated field' : 'Terrain input'}</span>

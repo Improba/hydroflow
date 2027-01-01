@@ -18,7 +18,7 @@ use hydroflow_model::{
 };
 
 use crate::{Error, FIELDS, Result, inventory};
-use layout::{ArrayLayout, FieldLayout, METADATA};
+use layout::{ArrayLayout, DIVIDED_LEVEL, FieldLayout, METADATA};
 use parallel::for_each;
 
 /// Byte count of the published Zarr metadata for a completed run.
@@ -66,7 +66,9 @@ impl FieldWriter {
         })
     }
 
-    pub(crate) fn append(&mut self, frame: FieldFrame<'_>) -> Result<()> {
+    /// `level` holds the water level of each divided cell and NaN elsewhere, for a study that
+    /// stores it.
+    pub(crate) fn append(&mut self, frame: FieldFrame<'_>, level: Option<&[f64]>) -> Result<()> {
         let expected_time = self
             .layout
             .elapsed_s(self.frames)
@@ -77,18 +79,19 @@ impl FieldWriter {
                 self.frames, frame.elapsed_s
             )));
         }
-        if frame.values.len() != self.layout.arrays.len() {
+        if frame.values.len() + usize::from(level.is_some()) != self.layout.arrays.len() {
             return Err(Error::invalid(
                 "a frame must supply every declared field once",
             ));
         }
         let mut values = Vec::with_capacity(frame.values.len());
         for array in &self.layout.arrays {
-            let Some((_, values_for_array)) = frame
-                .values
-                .iter()
-                .find(|(name, _)| *name == array.field.name)
-            else {
+            let given = match array.name {
+                Some(wanted) => (frame.values.iter())
+                    .find_map(|&(name, values)| (name == wanted).then_some(values)),
+                None => level,
+            };
+            let Some(values_for_array) = given else {
                 return Err(Error::invalid(format!(
                     "frame is missing field {}",
                     array.directory
@@ -102,8 +105,13 @@ impl FieldWriter {
                     values_for_array.len(),
                 )));
             }
-            chunks::validate(values_for_array, self.layout.precision, array.directory)?;
-            values.push(*values_for_array);
+            chunks::validate(
+                values_for_array,
+                self.layout.precision,
+                array.directory,
+                array.name.is_none(),
+            )?;
+            values.push(values_for_array);
         }
 
         self.incomplete_frame = true;
@@ -170,7 +178,11 @@ impl FieldReader {
         artefacts: &[RunArtefact],
         metadata_limit: Option<u64>,
     ) -> Result<Self> {
-        let layout = FieldLayout::new(study, precision)?;
+        let mut layout = FieldLayout::new(study, precision)?;
+        if !root.join(DIVIDED_LEVEL).exists() {
+            // Archives written before this array existed are still read.
+            layout.arrays.retain(|array| array.name.is_some());
+        }
         let frames = layout.verify(root, complete, metadata_limit)?;
         let mut chunks = BTreeMap::new();
         for artefact in artefacts {
@@ -217,19 +229,26 @@ impl FieldReader {
     /// Read one field at a stored output instant, checking its compressed bytes against
     /// the manifest. Float32 values are widened to float64 exactly.
     pub fn read_frame(&self, field: FieldName, index: usize) -> Result<Vec<f64>> {
+        self.read_array(Some(field), index)?
+            .ok_or_else(|| Error::invalid(format!("field {field:?} is not in this run")))
+    }
+
+    /// Water level of each divided study cell, NaN where a cell is whole or has no wet fine cell.
+    /// None without fine zones, or in an archive written before this level was stored.
+    pub fn read_divided_level(&self, index: usize) -> Result<Option<Vec<f64>>> {
+        self.read_array(None, index)
+    }
+
+    fn read_array(&self, name: Option<FieldName>, index: usize) -> Result<Option<Vec<f64>>> {
         if index >= self.frames {
             return Err(Error::invalid(format!(
                 "field frame {index} is out of range"
             )));
         }
-        let array = self
-            .layout
-            .arrays
-            .iter()
-            .find(|array| array.field.name == field)
-            .ok_or_else(|| Error::invalid(format!("field {field:?} is not in this run")))?;
-        let (_, values) = self.read_chunk(array, index)?;
-        Ok(values)
+        let array = self.layout.arrays.iter().find(|array| array.name == name);
+        array
+            .map(|array| Ok(self.read_chunk(array, index)?.1))
+            .transpose()
     }
 
     fn read_chunk(&self, array: &ArrayLayout, index: usize) -> Result<(Vec<u8>, Vec<f64>)> {
@@ -248,6 +267,7 @@ impl FieldReader {
             &compressed,
             array.cell_count(),
             self.layout.precision,
+            array.name.is_none(),
         )?;
         Ok((compressed, values))
     }

@@ -2409,6 +2409,13 @@
           "left_run_id": {
             "$ref": "#/components/schemas/OutputRunId"
           },
+          "note": {
+            "description": "What the differences cannot show. Omitted when neither study has fine zones.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "right_quality": {
             "$ref": "#/components/schemas/OutputResultQuality"
           },
@@ -5081,6 +5088,7 @@
       "OutputZoneReport": {
         "properties": {
           "cell_side_m": {
+            "description": "Cell side that the level asks for.",
             "format": "double",
             "type": "number"
           },
@@ -5088,6 +5096,12 @@
             "description": "Area inside the outline.",
             "format": "double",
             "type": "number"
+          },
+          "finer_cells": {
+            "description": "Study cells of the zone divided further than its level asks, by a finer zone or a transition.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
           },
           "id": {
             "$ref": "#/components/schemas/OutputLabel"
@@ -5106,12 +5120,19 @@
             "format": "uint64",
             "minimum": 0,
             "type": "integer"
+          },
+          "smallest_cell_m": {
+            "description": "Side of the smallest cell computed in the zone.",
+            "format": "double",
+            "type": "number"
           }
         },
         "required": [
           "id",
           "level",
           "cell_side_m",
+          "finer_cells",
+          "smallest_cell_m",
           "drawn_area_m2",
           "refined_area_m2",
           "refined_cells"

@@ -186,7 +186,8 @@ endpoint is a projected `{easting_m, northing_m}` object in metres.
   Ordered spans report the native row and column, bed, depth, water surface,
   velocity components, speed and wetness. A section crosses the flow. A
   longitudinal profile follows it. Neither operation interpolates between
-  cells. A missing field stays unavailable. With zero frames only the bed
+  cells. With [fine zones](fine-zones.md), the surface of a divided cell comes from its
+  wet fine cells, and is null in a run that did not store it. A missing field stays unavailable. With zero frames only the bed
   is available and the elapsed time is null.
 - Field `depth` reduces the saved depths. Field `speed` reduces the length
   of each simultaneous pair of velocity components. Extrema between saved

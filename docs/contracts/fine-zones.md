@@ -17,10 +17,13 @@ The program never chooses a zone or a level.
 |---|---|
 | `outline` | Simple polygon, easting then northing, 3 to 1,000 points inside the grid. It closes by itself |
 | `level` | Each level halves the cell side. Required, 1 to 12 |
-| `ground` | Optional finer elevations on a rectangle of starting cells, `divisions` samples along each cell side. Rows run from north to south |
+| `ground` | Optional finer elevations on a rectangle of starting cells, `divisions` samples along each cell side. Rows run from north to south, in the vertical datum of the study |
 
 `hydroflow zone-ground STUDY ELEVATION.tif OPTIONS.json OUTPUT_FILE` writes the study again with its `ground` read from a GeoTIFF.
 The raster must fall on the grid and cover the divided cells. `OPTIONS.json` is that of a [terrain import](terrain.md).
+Its vertical reference follows the rule of that import. Both here and in `validate`, a ground with a `provenance` is refused when `domain.vertical_datum` is unknown or differs.
+
+A crop in the Studio keeps the zones at their coordinates, and cuts and moves the ground with the grid. It is refused when it cuts a zone. Replacing the terrain clears both, and says so before.
 
 ## Rules
 
@@ -35,6 +38,7 @@ The raster must fall on the grid and cover the divided cells. `OPTIONS.json` is 
    cells lie below the level of a neighbouring starting cell and the largest depth, and the estimate states the change of volume.
    This count looks only at the four neighbouring starting cells, and only at the initial water: a dry hollow further away is not counted.
 5. **Roughness** comes from the starting cell.
+6. **Shared edges.** A point on the edge between two fine cells belongs to the one stored last, as between two study cells: the eastern one, or the southern one.
 
 ## Path of a run
 
@@ -48,15 +52,37 @@ Fields, maps, sections and exports all read one value per cell of the study grid
 mean discharge over that depth as its speed. This keeps the volume of water, so the balance still adds up. The alternatives were worse:
 fields on the finest size everywhere multiply every file by `4^level` and break each reader of `domain.grid`, and a second grid of fields needs new screens.
 
+A mean is right only for quantities that add up: volume, depth times area, discharge. A water level is never derived from means.
+
+**Level of a divided cell.** It is the mean by area of ground plus depth over its wet fine cells, those deeper than `numerics.dry_depth`.
+There is none when no fine cell is wet. For a highest level each fine cell takes its own ground and its own highest depth.
+One function, `divided_levels`, gives it to every reader.
+
 A mean hides detail, so the detail is kept apart:
 
 - `hydroflow export refined ID OUTPUT.csv` gives one line per fine cell: centre, size, ground, highest and last depth;
 - a [probe](README.md) in a divided cell adds its own fine depth to `series.csv`, as `probe_K_refined_depth_m`, `K` being its position in the study;
-- [hazard maps](hazard.md) and [diagnostics](diagnostics.md) by cell use the means. The run says so.
+- `fields/divided_level` holds the level of each divided cell at each saved instant, NaN elsewhere. It exists only with zones and a saved depth.
+
+What each output of a divided cell rests on. The run's warnings and the description of each map say so for the third kind:
+
+| Basis | Outputs |
+|---|---|
+| Exact as a mean | Saved depth, volume and its balance, unit discharge, discharge through a section |
+| Read on the fine cells | `max_level`, water surface of a profile, `export refined`, `probe_K_refined_depth_m` |
+| A mean, announced as such | Speed (mean discharge over mean depth), wet or dry, depth and speed at a point or probe and their peaks, peak maps, inundation extent, colours of the Studio maps, every other hazard map (highest depth and speed, depth times speed, times, durations, thresholds), diagnostics by cell, ranges in a run summary, differences between two runs |
+
+No hazard classes are published. The Studio reads the same saved values: `results/chart-data.ts` draws the surface of the server, `results/fields.ts`
+derives speed and extent from means, `studio/grid.ts` and `map/` only order and colour values, and no screen adds a bed to a depth.
+The bed of a profile and the terrain of a map stay the elevation of the study cell.
+
+A run made before `divided_level` existed opens as before. Its profiles give no surface in a divided cell. Its `max_level` is right, because `maxima.json` already held the highest depth of each fine cell.
+
+`compare` reads means, so a difference between the fine cells of a divided cell is not seen. Its `note` says so.
 
 ## What the user is told
 
-**Before a run**, `estimate` has a `refinement` object and one plain sentence per zone: area drawn, area refined, cells added by rule 2, cells in total,
+**Before a run**, `estimate` has a `refinement` object and one plain sentence per zone: area drawn, area refined, the cells really used where a finer zone overlaps it, cells added by rule 2, cells in total,
 the ratio of cell updates, and as an indication the runtime with and without the zones. Steps follow the smallest cell. Time uses the measured cost of the divided grid, on one thread.
 
 **In the run**, warnings state the means, any missing detail of the ground, the dry fine cells of rule 4, and [S-21](../science/limits.md) in
@@ -79,5 +105,7 @@ Limits set before any run.
 | Water balance with a discharge entering and a level | 1e-12 relative |
 | Run stopped and resumed, against the run in one go | Same bits |
 | Lake at rest over a fine ground, no dry fine cell below its level | 1e-12 m/s |
+| Lake at rest over uneven fine grounds: level published for a divided cell | That of the lake, to the bit |
+| Discharge through a divided side, against discharge × width × time | 1e-12 relative |
 | Each refusal | Its own message |
 | File to results through the command line | Completes, balance within 1e-12 |

@@ -87,7 +87,9 @@ fn write_ground(workspace: &Workspace, name: &str, rise: f64) {
     let mut bytes = Cursor::new(Vec::new());
     write_map(&raster, &mut bytes).unwrap();
     let mut bytes = bytes.into_inner();
-    // The import refuses the GDAL metadata of an exported map. Give its tag, 42112, an unused number.
+    // The import refuses the GDAL metadata of an exported map: docs/science/limits.md. So this file
+    // is not one that the product wrote. Its tag, 42112, takes an unused number to stand for a
+    // raster from another source, and nothing here shows that an exported map can be read back.
     let tag = [0x80, 0xA4, 2, 0];
     let at = bytes.windows(4).position(|window| window == tag).unwrap();
     bytes[at] -= 1;
@@ -116,6 +118,17 @@ fn a_study_with_a_zone_runs_from_its_file_to_its_fine_depths() {
         ])
     };
     diagnostic(&read("shifted.tif"), 3, "do not line up");
+    let mut adrift = study();
+    adrift["domain"]["vertical_datum"] = json!({"kind": "unknown"});
+    fs::write(workspace.0.join("adrift.json"), adrift.to_string()).unwrap();
+    let command = [
+        "zone-ground",
+        "adrift.json",
+        "ground.tif",
+        "options.json",
+        "never.json",
+    ];
+    diagnostic(&workspace.execute(&command), 3, "known vertical datum");
     let fit = output_json(&read("ground.tif"), 0);
     assert_eq!(fit["ground_sample_m"], 1.0);
     diagnostic(&read("ground.tif"), 5, "output already exists");
@@ -146,7 +159,7 @@ fn a_study_with_a_zone_runs_from_its_file_to_its_fine_depths() {
         "front on wet ground",
         "slope oblique",
         "not proven",
-        "mean of each study cell",
+        "rest on means",
     ] {
         assert!(warnings.contains(part), "{warnings}");
     }

@@ -7,7 +7,7 @@ use std::{
 
 use hydroflow_model::{
     manifest::FloatPrecision,
-    study::{FieldDimensions, FieldName, OutputField, Study},
+    study::{FieldDimensions, FieldName, FieldUnit, Study, VerticalSampling},
 };
 use serde_json::{Value, json};
 
@@ -16,6 +16,8 @@ use crate::{Error, Result};
 use super::chunks::GZIP_LEVEL;
 
 pub(super) const METADATA: &str = "zarr.json";
+/// Water level of each divided study cell, NaN elsewhere: docs/contracts/fine-zones.md.
+pub(super) const DIVIDED_LEVEL: &str = "divided_level";
 
 #[derive(Debug)]
 pub(super) struct FieldLayout {
@@ -32,7 +34,7 @@ impl FieldLayout {
         study.validate()?;
         let grid = &study.domain.grid;
         let every_steps = study.outputs.every_steps.get();
-        let arrays = study
+        let mut arrays: Vec<_> = study
             .outputs
             .fields
             .iter()
@@ -44,9 +46,22 @@ impl FieldLayout {
                         Some([grid.rows.get() as usize, grid.columns.get() as usize])
                     }
                 },
-                field: field.clone(),
+                name: Some(field.name),
+                unit: field.unit,
+                dimensions: field.dimensions.clone(),
             })
             .collect();
+        if study.stores_divided_level() {
+            arrays.push(ArrayLayout {
+                directory: DIVIDED_LEVEL,
+                spatial_shape: Some([grid.rows.get() as usize, grid.columns.get() as usize]),
+                name: None,
+                unit: FieldUnit::Metres,
+                dimensions: FieldDimensions::HorizontalGrid {
+                    vertical: VerticalSampling::Surface {},
+                },
+            });
+        }
         Ok(Self {
             arrays,
             precision,
@@ -125,7 +140,10 @@ impl FieldLayout {
 #[derive(Debug)]
 pub(super) struct ArrayLayout {
     pub directory: &'static str,
-    pub field: OutputField,
+    /// None for the level of divided cells, which a study does not declare.
+    pub name: Option<FieldName>,
+    unit: FieldUnit,
+    dimensions: FieldDimensions,
     spatial_shape: Option<[usize; 2]>,
 }
 
@@ -170,8 +188,8 @@ impl ArrayLayout {
                 {"name": "gzip", "configuration": {"level": GZIP_LEVEL}},
             ],
             "attributes": {
-                "units": self.field.unit,
-                "field_dimensions": self.field.dimensions,
+                "units": self.unit,
+                "field_dimensions": self.dimensions,
             },
         })
     }

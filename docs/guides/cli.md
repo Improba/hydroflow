@@ -294,7 +294,7 @@ as `result_quality=VALUE run_id=ID`.
 | `inspect ID` | Current version 1 [run manifest](../contracts/manifest.schema.json) |
 | `list` | Array of run manifests, newest queued timestamp first and descending ID for ties |
 | `events ID` | Array of objects with integer `step`, `total_steps`, and `elapsed_s` and optional string `warning`, in recorded order. `elapsed_s` measures model time |
-| `compare LEFT_ID RIGHT_ID` | Run IDs and quality labels, integer `frame_count`, and array `variables`. Each variable has string `name` and `unit`, integer `sample_count`, and numeric `max_absolute_difference`, `mean_absolute_difference`, and `signed_bias`. Bias is the mean of right minus left |
+| `compare LEFT_ID RIGHT_ID` | Run IDs and quality labels, integer `frame_count`, and array `variables`. Each variable has string `name` and `unit`, integer `sample_count`, and numeric `max_absolute_difference`, `mean_absolute_difference`, and `signed_bias`. Bias is the mean of right minus left. With fine zones, `note` says that the values are means over each study cell |
 | `export KIND ID OUTPUT_FILE` | Export metadata with file size, SHA-256, suggested filename, media type, state and quality |
 | `export hazard ID OUTPUT_DIR` | [Hazard index](../contracts/hazard.md#raster-export) with run state, quality, covered time and the list of rasters |
 | `export refined ID OUTPUT_FILE` | Run state, quality and number of fine cells written to the CSV table |

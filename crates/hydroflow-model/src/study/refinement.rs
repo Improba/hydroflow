@@ -3,7 +3,7 @@
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 
-use super::{Grid, MAX_HYDRAULIC_CELLS, Study, StudyPoint, outline};
+use super::{FieldName, Grid, MAX_HYDRAULIC_CELLS, Study, StudyPoint, outline};
 use crate::{
     contract::{ContractError, Count, Finite, Index, Label, present},
     hydraulic::{Division, HydraulicStudy, mean, parts},
@@ -422,6 +422,13 @@ impl FineGround {
 }
 
 impl Study {
+    /// Whether a run stores the water level of its divided cells beside the declared fields.
+    pub fn stores_divided_level(&self) -> bool {
+        let fields = &self.outputs.fields;
+        self.domain.refinement.is_some()
+            && fields.iter().any(|field| field.name == FieldName::Depth)
+    }
+
     /// Fine cell of each probe in a divided cell, by position in the study. The index is that of
     /// [`Division`]. Empty without zones. Shared edges follow [`GridAxis::cell_at`](super::GridAxis::cell_at).
     pub fn refined_probes(&self, hydraulic: &HydraulicStudy) -> Vec<(usize, usize)> {

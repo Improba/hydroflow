@@ -1014,6 +1014,8 @@ export interface components {
             frame_count: number;
             left_quality: components["schemas"]["OutputResultQuality"];
             left_run_id: components["schemas"]["OutputRunId"];
+            /** @description What the differences cannot show. Omitted when neither study has fine zones. */
+            note?: string | null;
             right_quality: components["schemas"]["OutputResultQuality"];
             right_run_id: components["schemas"]["OutputRunId"];
             /** @description Common quantities in the order declared by the left study. */
@@ -1772,13 +1774,21 @@ export interface components {
             outline: components["schemas"]["OutputFinite"][][];
         };
         OutputZoneReport: {
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Cell side that the level asks for.
+             */
             cell_side_m: number;
             /**
              * Format: double
              * @description Area inside the outline.
              */
             drawn_area_m2: number;
+            /**
+             * Format: uint64
+             * @description Study cells of the zone divided further than its level asks, by a finer zone or a transition.
+             */
+            finer_cells: number;
             id: components["schemas"]["OutputLabel"];
             /** Format: uint32 */
             level: number;
@@ -1789,6 +1799,11 @@ export interface components {
             refined_area_m2: number;
             /** Format: uint64 */
             refined_cells: number;
+            /**
+             * Format: double
+             * @description Side of the smallest cell computed in the zone.
+             */
+            smallest_cell_m: number;
         };
     };
     responses: never;

@@ -58,14 +58,15 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
         .map_err(|why| Error::invalid(why.to_string()))?;
     let cells = study.domain.grid.cell_count();
     let frames = 1 + u64::from(study.conditions.duration_s.get() / study.period_s());
-    let chunks = frames * study.outputs.fields.len() as u64;
+    let divided_level = study.stores_divided_level().then_some(cells);
+    let chunks = frames * (study.outputs.fields.len() as u64 + u64::from(divided_level.is_some()));
     let mut bytes_per_frame = 0;
     let mut stored_block_overhead = 0;
-    for field in &study.outputs.fields {
-        let samples = match field.dimensions {
-            FieldDimensions::HorizontalGrid { .. } => cells,
-            FieldDimensions::Scalar {} => 1,
-        };
+    let declared = (study.outputs.fields.iter()).map(|field| match field.dimensions {
+        FieldDimensions::HorizontalGrid { .. } => cells,
+        FieldDimensions::Scalar {} => 1,
+    });
+    for samples in declared.chain(divided_level) {
         let bytes = 8 * samples;
         bytes_per_frame += bytes;
         stored_block_overhead += 18 + 5 * bytes.div_ceil(16_384);
@@ -105,10 +106,14 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
             assumptions.push(format!("Use initial interior CFL speeds at half, unchanged and double magnitude, \
                 clipping to output times and the {MAX_STEPS}-step solver cap. Boundary forcing, signal knots \
                 and later wetting can change the step count."));
-            assumptions.push("Use the neighboring measured D1 thread counts for dense wet integration. \
-                The slower scenario adds archive work at the synthetic reference rate. Different hardware, \
-                flow or a deadline can change the outcome.".into());
             let (hydraulic, fit) = study.refined_study()?;
+            let rates = match &fit {
+                Some(_) => "rates measured on divided grids, on one thread",
+                None => "neighboring measured D1 thread counts for dense wet integration",
+            };
+            assumptions.push(format!("Use the {rates}. \
+                The slower scenario adds archive work at the synthetic reference rate. Different hardware, \
+                flow or a deadline can change the outcome."));
             report = fit;
             let mut max_x: f64 = 0.0;
             let mut max_y: f64 = 0.0;

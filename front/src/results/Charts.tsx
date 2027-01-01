@@ -299,7 +299,9 @@ export function SeriesChart({ series, index, choose }: { series: SampledSeries; 
   </figure>
 }
 
-export function ProfileChart({ profile, terrain }: { profile: SampledProfile; terrain: Study['domain']['terrain_metadata'] }) {
+export function ProfileChart({ profile, terrain, divided }: {
+  profile: SampledProfile; terrain: Study['domain']['terrain_metadata']; divided: boolean
+}) {
   const data = useMemo(() => profilePlot(profile), [profile])
   const [selected, setSelected] = useState(0)
   const index = Math.min(selected, profile.spans.length - 1)
@@ -315,7 +317,8 @@ export function ProfileChart({ profile, terrain }: { profile: SampledProfile; te
     <div className="chart-provenance">
       {terrain ? <p><strong>{bedName(terrain.bed)}</strong> <span>{bedText(terrain.bed)}</span></p>
         : <p><strong>Bed provenance unknown</strong> <span>This run records no bed source or assumption.</span></p>}
-      <p><strong>Calculated water surface</strong> <span>Bed elevation plus saved water depth.</span></p>
+      <p><strong>Calculated water surface</strong> <span>Bed elevation plus saved water depth.
+        {divided && ' In a divided cell, the mean level of its wet fine cells. The bed drawn there is the elevation of the study cell.'}</span></p>
       {!!terrain?.provenance?.length && <details className="terrain-evidence">
         <summary>Terrain source details</summary>
         <Provenance entries={terrain.provenance} artefact={terrain.artefact_sha256} />

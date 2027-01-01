@@ -8,7 +8,7 @@ The estimate operation validates the input, fingerprints the resolved study, and
 |---|---|---|
 | `resolved_study_sha256` | Identity of the estimated configuration, including its name | Same digest in the manifest |
 | `cells`, `requested_threads` | Rectangular grid size and requested worker count | Resolved study dimensions and manifest resource allocation |
-| `frames`, `chunks` | Initial state plus all scheduled outputs, one chunk per field per frame | Completed Zarr group frame count and chunk inventory |
+| `frames`, `chunks` | Initial state plus all scheduled outputs, one chunk per field per frame. Fine zones add one, the level of divided cells | Completed Zarr group frame count and chunk inventory |
 | `steps`, `reference_steps` | Low and high workload scenarios and central step count | `diagnostics.step_count` for hydraulics, final event step for the dummy |
 | `runtime_s`, `runtime_limit_ms` | Wall-clock scenarios and optional configured integration deadline | Measure from CLI invocation to completed output. The deadline covers integration only |
 | `peak_memory_bytes` | Scenarios for maximum resident bytes in the worker process | Measure the worker with GNU time on Linux. Convert KiB to bytes |

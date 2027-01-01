@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use hydroflow_model::{
     contract::{Finite, Label},
     study::{FieldUnit, StudyPoint, Terrain},
@@ -10,7 +12,7 @@ use super::{
     Frame, PointValues, SampleCell, Sampling, SamplingSource, Wetness, elapsed_at, hydraulic_field,
     named_section,
 };
-use crate::Result;
+use crate::{Result, fine_cells::divided_cells};
 
 #[derive(Clone, Debug, Deserialize, JsonSchema, Serialize)]
 #[serde(tag = "target", rename_all = "snake_case", deny_unknown_fields)]
@@ -54,6 +56,8 @@ pub struct ProfileSpan {
     pub start_distance_m: f64,
     pub end_distance_m: f64,
     pub bed_m: Finite,
+    /// Water level. In a divided cell it comes from the wet fine cells, not from `bed_m` and the
+    /// mean depth, and is null in a run that did not store it.
     pub surface_m: Option<Finite>,
     #[serde(flatten)]
     pub values: PointValues,
@@ -79,9 +83,18 @@ pub fn sample_profile(archive: &RunArchive, input: &ProfileInput) -> Result<Samp
     let source = SamplingSource::new(archive);
     let mut elapsed_s = None;
     let mut frame = None;
+    // Divided cells of the study, with their level once a frame is read.
+    let mut divided = BTreeMap::new();
     if let Some(reader) = archive.fields().filter(|fields| fields.frame_count() > 0) {
         elapsed_s = Some(elapsed_at(archive, frame_index)?);
         frame = Some(Frame::read(study, reader, frame_index, hydraulic_field)?);
+        if study.domain.refinement.is_some() {
+            let stored = reader.read_divided_level(frame_index)?;
+            let level = |cell: usize| Finite::new(stored.as_ref()?[cell]).ok();
+            divided = divided_cells(&study.hydraulic_study()?)
+                .map(|cell| (cell, level(cell)))
+                .collect();
+        }
     }
 
     let mut spans = Vec::new();
@@ -91,7 +104,9 @@ pub fn sample_profile(archive: &RunArchive, input: &ProfileInput) -> Result<Samp
             Terrain::Grid { elevation_m } => elevation_m[span.index],
         };
         let values = PointValues::at(study, frame.as_ref().map(|frame| (frame, span.index)));
-        let surface_m = if matches!(values.wetness, Wetness::Wet | Wetness::ThinFilm) {
+        let surface_m = if let Some(level) = divided.get(&span.index) {
+            *level
+        } else if matches!(values.wetness, Wetness::Wet | Wetness::ThinFilm) {
             values
                 .depth_m
                 .and_then(|depth| Finite::new(bed_m.get() + depth.get()).ok())

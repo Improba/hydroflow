@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import type { Archive, Study } from '../studio/api.ts'
-import { number } from '../studio/grid.ts'
+import { dividedNote, number } from '../studio/grid.ts'
 import { ExactDepth } from './ExactDepth.tsx'
 import { useProfile } from './observations.ts'
 import type { Observations } from './observations.ts'
@@ -14,13 +14,13 @@ const ProfileChart = lazy(() => import('./Charts.tsx').then(module => ({ default
 type Time = { index: number; choose: (index: number) => void }
 type Props = Time & { obs: Observations; archive: Archive }
 
-function Profile({ id, line, index, terrain }: {
-  id: string; line: LineTarget; index: number; terrain: Study['domain']['terrain_metadata']
+function Profile({ id, line, index, domain }: {
+  id: string; line: LineTarget; index: number; domain: Study['domain']
 }) {
   const { resource, refresh } = useProfile(id, line, index)
   if (resource.kind === 'error') return <p role="alert">{resource.message} <button onClick={refresh}>Retry</button></p>
   if (resource.kind === 'loading') return <p role="status">Reading the saved profile…</p>
-  return <ProfileChart profile={resource.value} terrain={terrain} />
+  return <ProfileChart profile={resource.value} terrain={domain.terrain_metadata} divided={!!domain.refinement} />
 }
 
 export function ApplicabilityNote({ decision }: { decision: Applicability }) {
@@ -73,6 +73,7 @@ function Samples({ series, index, choose }: Time & { series: SampledSeries }) {
 
 export function Readings({ obs, archive, index, choose }: Props) {
   const { domain } = archive.study
+  const note = dividedNote(archive.study)
   const { target, select, startLine, resource, series, drawing, profile, showProfile, line } = obs
   const value = !target ? '' : 'id' in target ? `${target.target}:${target.id}` : target.target
   function selectNamed(value: string) {
@@ -98,6 +99,7 @@ export function Readings({ obs, archive, index, choose }: Props) {
     </div>
     {drawing && <p role="status">{obs.problem || (drawing.start ? 'Choose the end cell.' :
       'Choose the start cell. Draw across the flow for a section or along the channel for a longitudinal profile.')}</p>}
+    {target && note && <p className="reading-hint">{note}</p>}
     {target && resource.kind === 'loading' && <p role="status">Reading saved values…</p>}
     {target && resource.kind === 'error' && <p role="alert">{resource.message} <button onClick={obs.refresh}>Retry</button></p>}
     {line && <div className="reading-choices">
@@ -105,7 +107,7 @@ export function Readings({ obs, archive, index, choose }: Props) {
       <button className="button" aria-pressed={profile} onClick={() => showProfile(true)}>Profile</button>
     </div>}
     <Suspense fallback={<p role="status">Opening plot…</p>}>
-      {line && profile ? <Profile id={archive.manifest.run_id} line={line} index={index} terrain={domain.terrain_metadata} />
+      {line && profile ? <Profile id={archive.manifest.run_id} line={line} index={index} domain={domain} />
         : series && <Samples series={series} index={index} choose={choose} />}
     </Suspense>
   </section>
