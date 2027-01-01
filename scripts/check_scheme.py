@@ -13,7 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 MISSES = {
     "staggered": {
-        "a09-ecoulement-uniforme": {"velocity-relative-error": 6e-3},
+        "a09-ecoulement-uniforme": {"velocity-relative-error": 3e-3},
         "a10-mise-au-repos": {"discharge-relative-error": 1.3},
         "a10-mise-au-repos-invariants": {"sign-changes": 40},
     },

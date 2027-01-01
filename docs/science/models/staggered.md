@@ -115,7 +115,7 @@ Except where noted, the [acceptance trials](../../../crates/hydroflow-engine/tes
 | Smooth bump 0.2 m high and 2 m long | Head upstream 3.3, 0.96, 0.23 and 0.05 mm low with 10, 20, 40 and 80 cells over the bump |
 | Thick plate, 10 cells long with vertical faces | Level over the plate 111.8 mm for 105.0 mm in theory, 6.5% high. The Python prototype gives the same with 40 cells |
 | Oblique crest of a ring, 20 cells wide | Axis and diagonal differ by 0.5%, each within 0.4% of a fine radial solution |
-| Channel at normal depth | Depth 0.15% high after two hours, discharge even to 1e-12 |
+| Channel at normal depth | Depth 0.08% high after two hours, 0.15% before the correction of `level`, discharge even to 1e-12 |
 | Circular dam break, 0.05 m cells | Mean depth error 2.3 mm on dry ground and 2.4 mm on wet ground |
 | Mostly dry valley of 48,000 cells | 0.7 times the time of first order on one worker, 2.3 to 2.6 times on six |
 
@@ -148,7 +148,7 @@ Staggered values of `a11` come from a run with a higher limit on the number of s
 | `a07` transcritical bump, Froude number at the outlet | 0.0089 | 0.0002 | 0.0015 | 0.014 |
 | `a07` transcritical bump, discharge | 0.0179 | 0.0028 | 1.3e-11 | 0.027 |
 | `a08` channel with a jump, depth | 0.303 | 0.037 | 0.104 | 0.46 |
-| `a09` uniform flow, speed | 6.7e-15 | 3.4e-15 | **5.0e-3** | 1e-12 |
+| `a09` uniform flow, speed | 6.7e-15 | 3.4e-15 | **2.5e-3**, 5.0e-3 before the correction of `level` | 1e-12 |
 | `a10` decay between two free sides, discharge | 0.084 | 0.012 | **1.27**, 1.26 before correction | 0.13 |
 | `a10` changes of sign | 0 | 0 | **40**, 48 before correction | 0 |
 | `a11` planar basin, depth | 0.0179 | 0.0034 | 0.0071 | 0.027 |
@@ -207,11 +207,13 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 - **`river_level` and supercritical inflow with a given depth are refused.** Both were programmed and tried on 2027-01-01. In a dry steep channel with a `river_level` 2 m above the bed
   at the low end, the water rose up to 2.9 m above that level and drowned the torrent at its inlet after 23.9 s. Use `level` for a known downstream level, `river_inflow` for a known
   discharge, `normal_depth` for a river that leaves.
-- **A `level` is meant at the side itself.** Until 2027-01-01 it acted half a cell outside: on a slope `S` the water before it stood too high by about `SΔ/2`, 5 cm for 1% and cells of 10 m.
-  Give the true level, and restore one that was lowered to make up for this. What remains:
-  - in uniform flow that leaves, the last cell is too high by about `S²Δ²/(6h)`, 1.7 mm in the same case with `h` = 1 m. This balance exists only while `SΔ ≤ 0.81 h`: use smaller cells on a steeper bed;
-  - in flow that is not uniform, an error of first order in the cell can remain at the exit;
-  - where a river enters through a `level`, besides the loss below, the first cell is too high by about `Fr² SΔ/2`, 2 cm at a Froude number of 0.64 in the same case. This error grew: the former brake hid it;
+- **A `level` is meant at the side itself.** Until 2027-01-01 it acted half a cell outside: on a slope `S` the water before it stood too high by about `SΔ/2`, 4.1 cm for 1%, 1 m of water and cells of 10 m.
+  It is now 1.4 mm, and 0.1 mm on cells of 2.5 m. Give the true level, and restore one that was lowered to make up for this. What remains:
+  - in uniform flow that leaves, the last cell is too high by about `S²Δ²/(6h)`. This balance exists only while `SΔ ≤ 0.81 h`: use smaller cells on a steeper bed;
+  - in flow that is not uniform, an error of first order in the cell can remain at the exit. In a slow backwater the worst error is 0.42, 0.20 and 0.10 mm on cells of 10, 5 and 2.5 m, for 1.43, 0.71 and 0.36 mm before;
+  - **where a river enters through a `level`, the first cell is too high by about `Fr² SΔ/2`**, besides the loss below: 20, 10 and 5 mm on the same cells at a Froude number of 0.64. It was about 1 mm too low before: two errors hid each other.
+    Prefer `river_inflow` or `discharge` for a river that enters;
+  - in a channel 60 m long between two levels, beside a drowned structure, the discharge on cells of 10 m is 2.8% above that on 2.5 m, for 1.5% allowed and 3.1% before. The error left the exit and the one of the entry shows;
   - the water outside still has inertia. While the flow changes, the level at the side is held to about `(Δ/2g) du/dt`.
 - **A river that enters through a `level` loses about `u²/g` of level**, 10 cm at 1 m/s and 40 cm at 2 m/s: the water outside stands still. **A `level` is not validated for water that leaves as a torrent.**
 - **Trials of `river_inflow` and `normal_depth`**, run once on 2027-01-01 with limits fixed beforehand. On a steep bed they forget the initial water within 1.2e-10 m.
