@@ -56,8 +56,8 @@ fn a_sloping_ceiling_on_the_ground_is_closed() {
     reject(&study, "below the ground");
 }
 
-/// The line meets a row of centres at a very small angle. A coarse rounding moved the crossing
-/// past the middle point, which opened 5 cm above the ground.
+/// The line meets a row of centres at a very small angle. Its level is that of its point nearest
+/// to the centre of the face, wherever it crosses the row.
 #[test]
 fn a_line_that_grazes_a_row_of_centres_keeps_its_levels() {
     let gate = json!({"id": "gate", "line": [[0.0, 14.999983], [20.0, 15.000003], [40.0, 15.000023]],
@@ -67,7 +67,8 @@ fn a_line_that_grazes_a_row_of_centres_keeps_its_levels() {
     (study.dx, study.dy) = (10.0, 10.0);
     let faces = study.face_openings().unwrap();
     let crossing = faces.iter().find(|face| face.axis == 0).unwrap();
-    assert!((crossing.top - 0.55).abs() < 1e-9 && crossing.cell == [2, 1]);
+    assert!((crossing.top - 0.6).abs() < 1e-6 && crossing.cell == [2, 1]);
+    study.bed[..8].fill(0.6);
     study.bed[8..].fill(1.1);
     reject(&study, "below the ground");
     // Along the row within rounding: the true crossing is beside another link.

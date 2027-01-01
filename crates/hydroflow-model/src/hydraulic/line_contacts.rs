@@ -67,7 +67,7 @@ impl Tip {
     fn places(self, points: &[Place]) -> Vec<Place> {
         let on_link = |link: Link| {
             let [a, b] = [points[link.segment], points[link.segment + 1]];
-            [0, 1].map(|d| link.weights[0] * a[d] + link.weights[1] * b[d])
+            [0, 1].map(|d| link.crossing[0] * a[d] + link.crossing[1] * b[d])
         };
         [on_link(self.first)]
             .into_iter()

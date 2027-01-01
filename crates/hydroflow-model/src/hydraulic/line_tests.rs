@@ -168,10 +168,10 @@ fn unusable_lines_are_refused_with_their_segments() {
     refuse(&survey, &["three times", "segments 1, 2 and 3", "Simplify"]);
 }
 
-/// The level of a face is read beside its link and on its row, down to lines that run along a
-/// row of centres within the rounding of their coordinates.
+/// The level of a face is read on its segment, where it comes nearest to the centre of the face,
+/// within half a cell, down to lines that run along a row of centres within rounding.
 #[test]
-fn levels_are_read_on_the_link() {
+fn levels_are_read_nearest_to_the_face() {
     let mut met = 0;
     // Far from the middle of a long grid, coordinates carry a larger rounding.
     for (size, count) in [(10.0, 4), (0.7, 12_000), (0.1, 90_000)] {
@@ -198,10 +198,23 @@ fn levels_are_read_on_the_link() {
             };
             for link in &trace.faces {
                 let [a, b] = [line[link.segment], line[link.segment + 1]];
-                let place = [0, 1].map(|d| link.weights[0] * a[d] + link.weights[1] * b[d]);
-                let gap = |d: usize| place[d] / size - link.cell[d] as f64;
-                assert!(gap(link.axis).abs() < 0.500_001, "{line:?} {link:?}");
-                assert!((gap(1 - link.axis) - 0.5).abs() < 1e-9, "{line:?} {link:?}");
+                let centre = [0, 1].map(|d| {
+                    let half = if d == link.axis { 0.0 } else { 0.5 };
+                    (link.cell[d] as f64 + half) * size
+                });
+                let apart = |share: f64| {
+                    let gap = [0, 1].map(|d| a[d] + share * (b[d] - a[d]) - centre[d]);
+                    gap[0].hypot(gap[1]) / size
+                };
+                let share = link.weights[1];
+                let found = apart(share);
+                assert!(found < 0.500_001, "{line:?} {link:?}");
+                for other in [0.0, 1.0, share - 1e-3, share + 1e-3] {
+                    assert!(
+                        found <= apart(other.clamp(0.0, 1.0)) + 1e-9,
+                        "{line:?} {link:?}"
+                    );
+                }
                 met += 1;
             }
         }

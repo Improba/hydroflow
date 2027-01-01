@@ -48,6 +48,7 @@ fn a_reversed_line_keeps_its_faces() {
         for link in back.iter_mut().flatten() {
             link.sign = -link.sign;
             link.weights.reverse();
+            link.crossing.reverse();
             link.segment = line.len() - 2 - link.segment;
         }
         assert_eq!(found, back, "{line:?}");
@@ -204,8 +205,8 @@ fn lines_that_graze_a_row_of_centres_keep_their_crossings() {
         let wanted: Vec<_> = expected.keys().map(|&i| [i, row]).collect();
         assert_eq!(places, wanted, "{size} {line:?}");
         for link in along {
-            let level =
-                link.weights[0] * levels[link.segment] + link.weights[1] * levels[link.segment + 1];
+            let level = link.crossing[0] * levels[link.segment]
+                + link.crossing[1] * levels[link.segment + 1];
             worst = worst.max((level - expected[&link.cell[0]][0]).abs());
             checked += 1;
         }

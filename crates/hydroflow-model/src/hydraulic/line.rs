@@ -46,8 +46,10 @@ pub(super) struct Link {
     pub cell: [usize; 2],
     /// Segment of the line that crosses the link.
     pub segment: usize,
-    /// Weights of both ends of that segment at the crossing.
+    /// Weights of both ends of that segment at its point nearest to the centre of the face.
     pub weights: [f64; 2],
+    /// The same where it crosses the link.
+    crossing: [f64; 2],
     /// 1 where the left of the line lies before the face, -1 where it lies after.
     pub sign: f64,
 }
@@ -83,7 +85,9 @@ pub(super) fn trace(line: &[[f64; 2]], count: [usize; 2], size: f64) -> Result<T
         for axis in 0..2 {
             cross(axis, [ends[0], ends[1]], count, |mut link| {
                 link.segment = segment;
-                link.weights = weights(&link, [line[segment], line[segment + 1]], size);
+                let ends = [line[segment], line[segment + 1]];
+                link.weights = nearest(&link, ends, size);
+                link.crossing = crossing(&link, ends, size);
                 match passes.entry((axis, link.cell[1], link.cell[0])) {
                     Entry::Vacant(entry) => {
                         entry.insert((link, None));
@@ -160,10 +164,25 @@ fn above(gap: i128, row: usize, count: usize) -> i128 {
     }
 }
 
-/// Weights of the ends of a segment at the point nearest to the row of centres of a link, among
-/// those of the segment that lie beside that link. So the level always belongs to the face,
-/// even where the segment runs along the row within rounding.
-fn weights(link: &Link, [from, to]: [[f64; 2]; 2], size: f64) -> [f64; 2] {
+/// Weights of the ends of a segment at its point nearest to the centre of a face. They divide by
+/// the length of the segment, so no angle makes them ill conditioned.
+fn nearest(link: &Link, [from, to]: [[f64; 2]; 2], size: f64) -> [f64; 2] {
+    let centre = [0, 1].map(|d| {
+        let half = if d == link.axis { 0.0 } else { 0.5 };
+        (link.cell[d] as f64 + half) * size
+    });
+    let step = [0, 1].map(|d| to[d] - from[d]);
+    let along = |start: [f64; 2]| {
+        let gap = [0, 1].map(|d| centre[d] - start[d]);
+        gap[0] * step[0] + gap[1] * step[1]
+    };
+    let square = step[0] * step[0] + step[1] * step[1];
+    [-along(to), along(from)].map(|part| (part / square).clamp(0.0, 1.0))
+}
+
+/// Weights of the ends of a segment where it crosses a link, for the ends of a tip: at the point
+/// nearest to the row of centres, among those beside the link.
+fn crossing(link: &Link, [from, to]: [[f64; 2]; 2], size: f64) -> [f64; 2] {
     let (along, across) = (link.axis, 1 - link.axis);
     let part = |d: usize, half: f64, end: [f64; 2]| {
         // Rounded only once, since a segment may meet the row at a very small angle.
@@ -241,6 +260,7 @@ fn cross(
             cell,
             segment: 0,
             weights: [0.0; 2],
+            crossing: [0.0; 2],
             sign: if forward { 1.0 } else { -1.0 },
         })?;
     }

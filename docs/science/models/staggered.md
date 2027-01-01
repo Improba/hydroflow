@@ -216,8 +216,8 @@ and a thinner gap is not surveyed. The line itself goes on from the link, which 
 Otherwise, and for three crossings or more, the line is finer than the grid or overlaps itself, and is refused. A survey with a point every half cell is
 refused in 1 to 2% of cases for a noise of 0.05 cell and about 65% for 0.2: simplify it to the scale of the grid.
 
-Levels are interpolated where the line crosses the link. They carry a rounding and no survey is finer,
-so an opening less than 1e-4 m high is closed. The jet is perpendicular to the segment that crosses, or follows `direction`.
+The level of a face is that of the line at its point nearest to the centre of the face, which lies within half a cell.
+An opening less than 1e-4 m high is closed: no survey is that fine. The jet is perpendicular to the segment that crosses, or follows `direction`.
 The width of an opening is the sum actually used, `Σ |n_a| Δ` over its faces above the ground. The run publishes it as
 [`width_m`](../../contracts/diagnostics.md#water-through-structures). It may differ from the surveyed length: a straight line gains or loses up to one cell
 in each direction, and its part within half a cell of a side of the domain, where there is no link, has no face. With `direction`, it is the
