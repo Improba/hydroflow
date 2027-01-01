@@ -7,8 +7,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 
+use super::Grid;
 use super::frame::{DUALS, FLUX, Frame, MASS, SLOPE, SPEEDS, slot};
-use super::{Grid, Side};
 
 /// Opening on one face. Several may share it, one above the other.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -300,8 +300,7 @@ fn gap(frame: &Frame, opening: &Opening, indices: &BTreeMap<(usize, usize), usiz
         speed: slot(frame.w, SPEEDS, d, p),
         entry: side(frame, d, p).and_then(|side| {
             (frame.bounds.iter()).position(|bound| {
-                let imposed = matches!(bound.condition, Side::Discharge { .. });
-                imposed && bound.side == side && bound.edge.face == p
+                bound.entering.is_some() && bound.side == side && bound.edge.face == p
             })
         }),
     };

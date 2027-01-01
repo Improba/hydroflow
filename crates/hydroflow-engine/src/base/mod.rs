@@ -10,6 +10,7 @@ mod openings;
 #[cfg(test)]
 mod openings_tests;
 mod pass;
+mod rivers;
 mod sides;
 #[cfg(test)]
 mod tests;
@@ -20,10 +21,12 @@ use frame::{DUALS, Duals, FLUX, Frame, G, SPEEDS, State, slot};
 pub use openings::Opening;
 use openings::Openings;
 use pass::{Mean, pass};
+pub use rivers::{Inlet, share};
 // The divided grid applies the same laws.
 pub(crate) use frame::G as GRAVITY;
 pub(crate) use pass::{kept, larger, minmod, pos, pushed, smaller};
-pub(crate) use sides::{check, check_change, entry_speed, half_mass, inward, wave};
+pub(crate) use rivers::{Entering, River};
+pub(crate) use sides::{braked, check, check_change, half_mass, inward, wave};
 
 /// Share of the largest admissible step, unless the caller asks for less.
 pub const SHARE: f64 = 0.9;
@@ -67,8 +70,24 @@ pub enum Side {
         eta: f64,
         speed: f64,
     },
-    /// Free supercritical outflow.
+    /// Outflow without pressure. Water leaves by its own speed and none enters.
     Free,
+    /// As [`Self::Free`], with the weight of the water on the slope of the river after the side.
+    /// Needs friction in the cell.
+    Normal {
+        slope: f64,
+    },
+    /// River of this number, one on a side: its faces share its discharge at each step as
+    /// [`share`] does.
+    River {
+        river: u32,
+        /// Slope of the river before the side. Without it, the level is the critical one.
+        slope: Option<f64>,
+        /// At the start of the step, m3/s.
+        discharge: f64,
+        /// How fast it changes during the step, in a straight line, m3/s2.
+        rate: f64,
+    },
 }
 
 impl Grid {
@@ -98,7 +117,8 @@ pub struct Setup {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StepInfo {
     pub dt: f64,
-    /// Times the step started again because a later pass asked for a shorter one.
+    /// Times the step started again because a later pass, or the water that a rising river
+    /// brings during the step, asked for a shorter one.
     pub redone: u32,
     /// `sum(h) - sum(h^n)` expected from the sides, m.
     pub inflow: f64,
@@ -220,7 +240,11 @@ impl Base {
     }
 
     /// Steps until `duration` is reached exactly. On error the state is that of the call.
+    /// The sides keep their values, so no river may vary.
     pub fn advance(&mut self, duration: f64) -> Result<Vec<StepInfo>, String> {
+        if self.frame.varies() {
+            return Err("a river that varies needs its discharge at each step".into());
+        }
         self.run(|base| {
             let (mut left, mut steps) = (duration, Vec::new());
             loop {
@@ -277,14 +301,27 @@ impl Base {
             finite(limit > 0.0).map(|()| limit)
         };
         let fits = |dt: f64, limit: f64| dt <= (1.0 - 1e-12) * limit;
+        let varies = frame.varies();
+        if varies {
+            frame.set_rivers(0.0)?;
+        }
         let mut dt = dt_max.min(*share * limit(frame, start, first)?);
-        let with_start = |share| Mean {
-            share,
-            state: start,
-            duals: first,
-        };
         let mut redone = 0;
         loop {
+            if varies {
+                frame.set_rivers(dt)?;
+                let most = *share * limit(frame, start, first)?;
+                if dt > (1.0 + 1e-12) * most {
+                    dt = most;
+                    redone += 1;
+                    continue;
+                }
+            }
+            let with_start = |share| Mean {
+                share,
+                state: start,
+                duals: first,
+            };
             finite(pass(frame, start, first, dt, with_start(0.0), one))?;
             let mut largest = limit(frame, one, second)?;
             if fits(dt, largest) {
@@ -297,7 +334,12 @@ impl Base {
             dt = *share * largest;
             redone += 1;
         }
-        finite(pass(frame, two, third, dt, with_start(1.0 / 3.0), one))?;
+        let with_start = Mean {
+            share: 1.0 / 3.0,
+            state: start,
+            duals: first,
+        };
+        finite(pass(frame, two, third, dt, with_start, one))?;
         std::mem::swap(start, one);
         let entering =
             (frame.entering(first) + frame.entering(second) + 4.0 * frame.entering(third)) / 6.0;

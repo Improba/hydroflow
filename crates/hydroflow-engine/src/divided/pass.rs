@@ -5,9 +5,8 @@ mod sides;
 
 use super::exchanges::{Exchanges, Link, Pair};
 use super::{GRAVITY, Mesh, Side, Sides, finite};
-use crate::base::{
-    entry_speed, half_mass, inward, kept, larger, minmod, pos, pushed, smaller, wave,
-};
+use crate::base::{River, half_mass, inward, kept, larger, minmod, pos, pushed, smaller, wave};
+use sides::{Entry, Opposite, Weight};
 
 /// Depths of the cells then of their ghosts, and speeds of the faces then of those beyond.
 #[derive(Clone)]
@@ -39,27 +38,6 @@ impl Mean<'_> {
     }
 }
 
-/// An imposed discharge.
-struct Entry {
-    face: usize,
-    cell: usize,
-    /// 1 when it enters towards the increasing coordinate, -1 otherwise.
-    sign: f64,
-    q: f64,
-    speed: Option<f64>,
-}
-
-/// A face opposite to an imposed discharge, in the same cell.
-struct Opposite {
-    face: usize,
-    /// Index of the discharge.
-    entry: usize,
-    /// Their exchange.
-    pair: usize,
-    /// Part of the discharge meant for this face, by its length, m3/s.
-    brought: f64,
-}
-
 /// An imposed level: its ghost and what condition (C3) reads there.
 struct Level {
     face: usize,
@@ -86,6 +64,8 @@ pub(super) struct Kernel {
     fixed: Vec<usize>,
     entries: Vec<Entry>,
     opposites: Vec<Opposite>,
+    weights: Vec<Weight>,
+    rivers: Vec<River>,
     levels: Vec<Level>,
     /// Inverse sizes of each cell, and the smallest.
     sizes: Vec<[f64; 3]>,
@@ -142,7 +122,7 @@ impl Kernel {
             .map(|(link, thin)| GRAVITY * link.length * thin)
             .collect();
         let (mut fixed, mut entries, mut levels) = (Vec::new(), Vec::new(), Vec::new());
-        let mut opposites = Vec::new();
+        let (mut opposites, mut weights) = (Vec::new(), Vec::new());
         let sizes: Vec<[f64; 3]> = (mesh.cells().iter())
             .map(|c| {
                 let [x, y] = mesh.size(c);
@@ -161,19 +141,22 @@ impl Kernel {
                     size: sizes[at.cell][2],
                 }),
                 Side::Free => pull[at.face] = 0.0,
-                Side::Wall | Side::Discharge { .. } => {
+                Side::Normal { slope } => {
+                    pull[at.face] = 0.0;
+                    weights.push(Weight::new(at, slope, thin[at.face]));
+                }
+                Side::Wall | Side::Discharge { .. } | Side::River { .. } => {
                     (thin[at.face], pull[at.face]) = (0.0, 0.0);
                     fixed.push(at.face);
                 }
             }
-            if let Side::Discharge { q, speed } = *condition {
-                opposites.extend(sides::opposite(&mesh, at, entries.len(), q));
+            if let Some(water) = condition.entering() {
+                opposites.extend(sides::opposite(&mesh, at, entries.len(), water.q));
                 entries.push(Entry {
                     face: at.face,
                     cell: at.cell,
                     sign,
-                    q,
-                    speed,
+                    water,
                 });
             }
         }
@@ -186,6 +169,7 @@ impl Kernel {
                 }
             }
         }
+        let rivers = sides::rivers(&mesh, &conditions, &bed, manning)?;
         let friction = manning.iter().any(|n| *n > 0.0);
         let rough = |link: &Link| {
             // A ghost has the friction of the cell inside.
@@ -208,6 +192,8 @@ impl Kernel {
             fixed,
             entries,
             opposites,
+            weights,
+            rivers,
             levels,
             sizes,
             wave: wave([grid.nx, grid.ny], sides),
@@ -223,10 +209,11 @@ impl Kernel {
             if let Side::Level { eta, .. } = *condition {
                 kernel.ended[cells + k] = (eta - kernel.bed[cells + k]).max(0.0);
             }
-            if *condition == Side::Free && friction {
+            if condition.drains() && friction {
                 kernel.rough[kernel.mesh.sides()[k].face] *= half_mass();
             }
         }
+        kernel.set_rivers(0.0)?;
         Ok(kernel)
     }
 
@@ -274,8 +261,8 @@ impl Kernel {
             q.flux[k] = carried(&x.h, u, link.cells, link.behind) * u;
         }
         for entry in &self.entries {
-            let speed = entry_speed(entry.q, entry.speed, x.h[entry.cell]);
-            q.flux[entry.face] = entry.sign * entry.q;
+            let speed = entry.water.speed_into(x.h[entry.cell]);
+            q.flux[entry.face] = entry.sign * entry.water.q;
             q.momentum[entry.face] = entry.sign * speed * q.mass[entry.face];
         }
         let exchanges = &self.mesh.exchanges;
@@ -331,8 +318,7 @@ impl Kernel {
             );
         }
         for entry in &self.entries {
-            let speed = (2.0 * libm::cbrt(GRAVITY * entry.q)).max(entry.speed.unwrap_or(0.0).abs());
-            rate = larger(rate, speed * self.sizes[entry.cell][2]);
+            rate = larger(rate, entry.water.rate() * self.sizes[entry.cell][2]);
         }
         for level in &self.levels {
             let h = x.h[level.ghost];
@@ -450,9 +436,12 @@ impl Kernel {
                 } else {
                     1.0
                 };
-                let speed = entry_speed(entry.q, entry.speed, x.h[entry.cell]) * share.sqrt();
+                let speed = entry.water.speed_into(x.h[entry.cell]) * share.sqrt();
                 self.change[to.face] += inner * entry.sign * speed;
             }
+        }
+        for weight in &self.weights {
+            self.change[weight.face] += weight.factor * x.h[weight.cell];
         }
     }
 

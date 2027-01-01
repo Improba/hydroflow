@@ -144,6 +144,10 @@ impl Restart {
             || (!free && !level && !stage && !normal && b.outflow_m3 != 0.0)
             || warnings.into_iter().flatten().any(|t| !free || late(t))
             || b.first_loose_level_s.is_some_and(|t| !stage || late(t))
+            || b.torrential_inflow_s.is_some_and(|[first, last]| {
+                let staggered = matches!(study.scheme, Some(Scheme::Staggered {}));
+                !(staggered && river && first <= last) || late(first) || late(last)
+            })
             || !self.meetings_fit(study, late)
         {
             return Err(format!(

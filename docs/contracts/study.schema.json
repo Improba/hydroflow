@@ -194,6 +194,10 @@
               "properties": {
                 "discharge_m3_s": {
                   "$ref": "#/$defs/Signal"
+                },
+                "slope": {
+                  "description": "Slope of the river before the grid, with the staggered scheme only. It sets the\ncommon level. Without it that level is critical, and the run warns.",
+                  "$ref": "#/$defs/Positive"
                 }
               },
               "additionalProperties": false,

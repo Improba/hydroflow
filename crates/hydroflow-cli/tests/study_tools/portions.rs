@@ -108,11 +108,70 @@ fn a_side_with_several_conditions_runs_from_its_file_to_its_balance() {
     );
     let mut river = study(false);
     river["conditions"]["boundaries"][4]["condition"]["value"] =
-        json!({"river_inflow": {"discharge_m3_s": signal(2.0)}});
+        json!({"river_level": {"stage_m": signal(2.0)}});
     fs::write(workspace.0.join("river.json"), river.to_string()).unwrap();
     diagnostic(
         &workspace.execute(&["validate", "river.json"]),
         3,
-        "boundaries.west.segments[1] has river_inflow",
+        "boundaries.west.segments[1] has river_level",
     );
+}
+
+/// A river by three faces of the west, and its normal depth on the whole east.
+#[test]
+fn a_river_runs_from_its_file_to_its_warnings() {
+    let workspace = Workspace::new();
+    for zone in [false, true] {
+        let with = |river: Value| {
+            let mut study = study(zone);
+            let sides = &mut study["conditions"]["boundaries"];
+            sides[1]["condition"] =
+                json!({"kind": "hydraulic", "value": {"normal_depth": {"slope": 0.001}}});
+            sides[4]["condition"]["value"] = json!({"river_inflow": river});
+            sides[7]["condition"] = json!({"kind": "wall"});
+
+            study
+        };
+        let rising = json!({"series": {"interpolation": "linear", "samples": [
+            {"time_s": 0.0, "value": 0.0}, {"time_s": 10.0, "value": 3.0},
+        ]}});
+        let bare = with(json!({"discharge_m3_s": rising}));
+        fs::write(workspace.0.join("river.json"), bare.to_string()).unwrap();
+        let missing = "No river slope given, west side, segment 2 from the north: the critical";
+        for command in ["validate", "estimate"] {
+            let done = workspace.execute(&[command, "river.json"]);
+            assert!(done.status.success(), "{command}: {done:?}");
+            let told = String::from_utf8_lossy(&done.stdout).contains(missing);
+            assert!(command != "estimate" || told, "{done:?}");
+        }
+        let manifest = output_json(&workspace.in_root(&["run", "river.json"]), 0);
+        assert_eq!(manifest["state"], "completed");
+        assert!(
+            manifest["warnings"][0]
+                .as_str()
+                .unwrap()
+                .starts_with(missing)
+        );
+        let read = |name: &str| manifest["diagnostics"][name].as_f64().unwrap();
+        assert!((read("inflow_m3") / 45.0 - 1.0).abs() <= 1e-12);
+        assert!(read("outflow_m3") > 0.0 && read("relative_residual").abs() <= 1e-12);
+
+        let steep = with(json!({"discharge_m3_s": signal(3.0), "slope": 0.5}));
+        fs::write(workspace.0.join("steep.json"), steep.to_string()).unwrap();
+        let manifest = output_json(&workspace.in_root(&["run", "steep.json"]), 0);
+        let first = manifest["warnings"][0].as_str().unwrap();
+        assert!(first.starts_with("Torrent by the river slope given, west side"));
+        let mut other = steep.clone();
+        other["numerics"]["scheme"] = json!({"kind": "first_order"});
+        other["domain"]
+            .as_object_mut()
+            .unwrap()
+            .remove("refinement");
+        fs::write(workspace.0.join("other.json"), other.to_string()).unwrap();
+        diagnostic(
+            &workspace.execute(&["validate", "other.json"]),
+            3,
+            "river_inflow.slope serves with scheme staggered only",
+        );
+    }
 }

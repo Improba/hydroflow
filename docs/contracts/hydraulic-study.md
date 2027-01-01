@@ -68,7 +68,7 @@ default, omit `boundaries`. Explicit `null` is invalid.
 | Prescribed level | `{"level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres with the same datum as `bed`. Requires active subcritical flow on both sides of the face. |
 | Prescribed inflow discharge | `{"discharge":{"inflow_m2_s":{"constant":0.125}}}` specifies strictly positive inward discharge per unit width in m²/s. Zero is refused, even for a while in a series: use `"wall"` where no water enters. Requires active subcritical flow on both sides, except with the [staggered scheme](../science/models/staggered.md). |
 | Supercritical inflow | `{"supercritical_inflow":{"depth_m":{"constant":0.2},"inflow_m2_s":{"constant":1.0}}}` specifies depth in metres and strictly positive inward discharge per unit width. The prescribed depth must exceed `dry_depth`. Requires active supercritical inflow on both sides. |
-| River inflow | `{"river_inflow":{"discharge_m3_s":{"constant":30.0}}}` specifies a total discharge in m³/s, zero or more, shared among the faces of its segment. Accepts dry cells and every regime. |
+| River inflow | `{"river_inflow":{"discharge_m3_s":{"constant":30.0}}}` specifies a total discharge in m³/s, zero or more, shared among the faces of its segment. Accepts dry cells and every regime. With the [staggered scheme](../science/models/staggered.md), also accepts `slope`, strictly positive. |
 | River level | `{"river_level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres. Accepts dry cells and supercritical outflow. |
 | Normal depth | `{"normal_depth":{"slope":0.001}}` lets water leave as uniform flow on this strictly positive slope. Lets no water in. Requires positive Manning roughness in every cell beside it. |
 | Periodic | `{"periodic":{"bed_offset_m":0.0}}` couples the side to its opposite. Both opposite sides must be periodic with equal and opposite finite offsets. |
@@ -95,6 +95,9 @@ valley, with walls on the rest.
   segment. Its volume is the integral of the signal to rounding. The segment may
   start dry. Give each separate channel a segment and a discharge of its own.
   Without discharge it is a wall.
+  With the staggered scheme, give `slope`, that of the river before the edge, if you know it:
+  `{"river_inflow":{"discharge_m3_s":{"constant":30.0},"slope":0.001}}`. It sets the level that shares the discharge, and requires positive
+  Manning roughness in every cell beside it. Without it the critical level is used and a warning says so. No slope is ever guessed.
 - `river_level` acts as a wall where the bed and the water stay below the level.
   Where water stands above a level that lies below the bed, it falls freely. Where
   water leaves too fast to see the level, it leaves freely. The summary gives the

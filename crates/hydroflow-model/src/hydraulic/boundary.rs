@@ -62,7 +62,14 @@ pub enum Boundary {
     },
     /// River entering with a total discharge in m³/s, zero allowed. The segment
     /// shares it by conveyance below a common water level. Dry cells are accepted.
-    RiverInflow { discharge_m3_s: Signal },
+    RiverInflow {
+        discharge_m3_s: Signal,
+        /// Slope of the river before the grid, with the staggered scheme only. It sets the
+        /// common level. Without it that level is critical, and the run warns.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[schemars(with = "Positive")]
+        slope: Option<f64>,
+    },
     /// Water level outside the grid in metres. The bed above it lets water fall
     /// out. Supercritical water leaves freely unless the level can hold it.
     RiverLevel { stage_m: Signal },
@@ -149,6 +156,32 @@ impl Signal {
                 };
                 value.clamp(near.min(far), near.max(far))
             }
+        }
+    }
+
+    /// Change per second from the given time to the next knot, in a validated signal.
+    pub fn rate_at(&self, t: f64) -> f64 {
+        let Self::Series {
+            interpolation: Interpolation::Linear,
+            samples,
+        } = self
+        else {
+            return 0.0;
+        };
+        let next = samples.partition_point(|sample| sample.time_s <= t);
+        match (samples.get(next.wrapping_sub(1)), samples.get(next)) {
+            (Some(start), Some(end)) => (end.value - start.value) / (end.time_s - start.time_s),
+            _ => 0.0,
+        }
+    }
+
+    /// Largest value of a validated signal.
+    pub fn largest(&self) -> f64 {
+        match self {
+            Self::Constant(value) => *value,
+            Self::Series { samples, .. } => (samples.iter())
+                .map(|sample| sample.value)
+                .fold(f64::NEG_INFINITY, f64::max),
         }
     }
 
@@ -257,7 +290,7 @@ impl Boundary {
             | Self::Periodic { .. }
             | Self::Segments { .. }
             | Self::NormalDepth { .. } => Ok(()),
-            Self::RiverInflow { discharge_m3_s } => {
+            Self::RiverInflow { discharge_m3_s, .. } => {
                 let field = format_args!("boundaries.{side}.river_inflow.discharge_m3_s");
                 discharge_m3_s.validate(field, None)?;
                 discharge_m3_s.require_nonnegative(field)

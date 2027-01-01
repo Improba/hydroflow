@@ -92,3 +92,25 @@ fn a_free_outflow_is_braked_over_the_depth_of_its_cell() {
         close(step(h, u, n, Side::Free, dt), expected);
     }
 }
+
+/// Nothing but the weight of the water on the slope given pushes it out, whatever its regime.
+#[test]
+fn a_normal_outflow_weighs_its_water_on_the_slope_given() {
+    let (dt, n, slope) = (0.02, 0.08, 0.05);
+    for (h, u) in [(0.5, 3.0), (0.5, 0.2), (0.02, 0.0)] {
+        let expected = by_hand(h, u, |h, u| {
+            let end = h - dt * h * u;
+            let friction = dt * G * n * n * u / (2.0 * end.cbrt());
+            let weight = dt * G * slope * 0.5 * h;
+            [
+                end,
+                (0.5 * h * u - dt * h * u * u + weight) / (0.5 * end + friction),
+            ]
+        });
+        close(step(h, u, n, Side::Normal { slope }, dt), expected);
+    }
+    // Water that comes back is pushed out and none enters.
+    for [h, u, flux] in step(0.5, -1.0, n, Side::Normal { slope }, dt) {
+        assert!(h == 0.5 && u > -1.0 && flux == 0.0, "{h} {u} {flux}");
+    }
+}

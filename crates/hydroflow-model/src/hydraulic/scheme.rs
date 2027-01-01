@@ -118,7 +118,10 @@ fn validate_staggered(
                 _ => name.into(),
             };
             let found = match part {
-                Boundary::Wall | Boundary::Outflow => continue,
+                Boundary::Wall
+                | Boundary::Outflow
+                | Boundary::RiverInflow { .. }
+                | Boundary::NormalDepth { .. } => continue,
                 Boundary::Level { tangent_m_s, .. } | Boundary::Discharge { tangent_m_s, .. } => {
                     if is_zero(tangent_m_s) {
                         continue;
@@ -128,14 +131,12 @@ fn validate_staggered(
                     ));
                 }
                 Boundary::SupercriticalInflow { .. } => "supercritical_inflow",
-                Boundary::RiverInflow { .. } => "river_inflow",
                 Boundary::RiverLevel { .. } => "river_level",
-                Boundary::NormalDepth { .. } => "normal_depth",
                 Boundary::Periodic { .. } => "periodic",
                 Boundary::Partition { .. } | Boundary::Segments { .. } => "a side divided again",
             };
             return refuse(format!(
-                "supports only wall, outflow, level or discharge, on a side or a segment of it. boundaries.{place} has {found}"
+                "supports only wall, outflow, level, discharge, river_inflow or normal_depth, on a side or a segment of it. boundaries.{place} has {found}"
             ));
         }
     }

@@ -97,8 +97,7 @@ export const boundaryTypes = {
   open: 'Open',
 } as const
 export type BoundaryType = keyof typeof boundaryTypes
-export const segmentedHydraulicTypes: readonly BoundaryType[] = ['wall', 'outflow', 'level', 'discharge']
-export const riverTypes: readonly BoundaryType[] = ['river_inflow', 'river_level', 'normal_depth']
+export const segmentedHydraulicTypes: readonly BoundaryType[] = ['wall', 'outflow', 'level', 'discharge', 'river_inflow', 'normal_depth']
 
 export function hydraulicSegmentSpan(study: Study, segment: Segment) {
   const { west, south, rows, cellWidth, cellHeight } = mapGrid(study)
@@ -135,7 +134,7 @@ export function updateBoundary(study: Study, edge: Edge, segment: Segment | unde
     study.conditions.boundaries.filter(existing => existing.edge === edge).length > 1 &&
     (!segment || !segmentedHydraulicTypes.includes(boundaryType(condition)) ||
       !segmentedHydraulicTypes.includes(boundaryType(segment.condition)))) {
-    throw new Error('On a segmented hydraulic edge, this editor changes only mirror walls, free outflow, levels and inflows.')
+    throw new Error('On a segmented hydraulic edge, this editor changes only mirror walls, free outflow, levels, inflows and normal-depth outlets.')
   }
   const boundaries = study.conditions.boundaries.map(existing => existing === segment ? { ...existing, condition } : existing)
   if (!segment) boundaries.push(completeSegment(study, edge, condition))
@@ -241,6 +240,10 @@ export type BoundaryDraft = {
   inflow?: SignalDraft
   tangent?: SignalDraft
   offset?: string
+  river?: SignalDraft
+  /** Slopes before an inlet and after an outlet. One never stands for the other. */
+  inletSlope?: string
+  outletSlope?: string
 }
 
 export function boundarySignals(condition?: BoundaryCondition) {
@@ -254,6 +257,9 @@ export function boundarySignals(condition?: BoundaryCondition) {
     inflow: discharge?.inflow_m2_s ?? supercritical?.inflow_m2_s,
     tangent: level?.tangent_m_s ?? discharge?.tangent_m_s ?? supercritical?.tangent_m_s,
     offset: value && 'periodic' in value ? value.periodic.bed_offset_m : undefined,
+    river: value && 'river_inflow' in value ? value.river_inflow.discharge_m3_s : undefined,
+    inletSlope: value && 'river_inflow' in value ? value.river_inflow.slope : undefined,
+    outletSlope: value && 'normal_depth' in value ? value.normal_depth.slope : undefined,
   }
 }
 
@@ -278,6 +284,22 @@ export function boundaryReason(type: BoundaryType, study: Study) {
   return reasons[type]
 }
 
+export const slopeHelp = {
+  inlet: 'Optional. Slope of the river before this edge. Without it the critical level shares the discharge, too much water may enter by the bed, and the run warns.',
+  outlet: 'Slope of the river after this edge. The cells beside it need Manning friction.',
+}
+
+/** Only the staggered scheme reads the slope before an inlet. A study that has one can still drop it. */
+export function showsInletSlope(study: Study, current?: number) {
+  return isStaggered(study) || current !== undefined
+}
+
+function readSlope(text: string, label: string) {
+  const slope = readNumber(text, label)
+  if (slope <= 0) throw new Error(`${label} must be greater than 0.`)
+  return slope
+}
+
 export function tangentHelp(study: Study) {
   return isStaggered(study) ? 'The staggered scheme accepts only zero: water enters without motion along the edge.'
     : 'Zero prescribes no motion along the edge.'
@@ -290,8 +312,20 @@ function isStaggered({ numerics }: Study) {
 export function readBoundary(draft: BoundaryDraft, condition: BoundaryCondition | undefined, dryDepth: number): BoundaryCondition {
   if (draft.type === 'wall' || draft.type === 'open') return { kind: draft.type }
   if (draft.type === 'outflow') return { kind: 'hydraulic', value: 'outflow' }
-  if (riverTypes.includes(draft.type)) throw new Error('Use the full study editor to change a river condition.')
+  if (draft.type === 'river_level') throw new Error('Use the full study editor to change a river level.')
   const current = boundarySignals(condition)
+  if (draft.type === 'normal_depth') {
+    const slope = readSlope(draft.outletSlope ?? String(current.outletSlope ?? ''), 'Outlet slope')
+    return { kind: 'hydraulic', value: { normal_depth: { slope } } }
+  }
+  if (draft.type === 'river_inflow') {
+    const discharge_m3_s = !draft.river && current.river ? current.river : readSignal(draft.river ?? signalDraft(), 'River discharge')
+    const values = 'constant' in discharge_m3_s ? [discharge_m3_s.constant] : discharge_m3_s.series.samples.map(({ value }) => value)
+    if (values.some(value => value < 0)) throw new Error('River discharge must be zero or greater.')
+    const text = draft.inletSlope ?? String(current.inletSlope ?? '')
+    const slope = text.trim() ? { slope: readSlope(text, 'River slope') } : {}
+    return { kind: 'hydraulic', value: { river_inflow: { discharge_m3_s, ...slope } } }
+  }
   if (draft.type === 'periodic') {
     const bed_offset_m = draft.offset === undefined ? current.offset ?? 0 : readNumber(draft.offset, 'Bed offset')
     return { kind: 'hydraulic', value: { periodic: { bed_offset_m } } }

@@ -5,6 +5,7 @@ mod fine_cells;
 mod hazard;
 mod launch;
 mod repository;
+mod rivers;
 mod terrain;
 mod validation;
 mod variant;

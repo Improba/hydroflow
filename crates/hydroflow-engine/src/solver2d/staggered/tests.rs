@@ -9,6 +9,7 @@ use crate::Real;
 
 mod fine;
 mod portions;
+mod rivers;
 mod structures;
 
 fn study(nx: usize, ny: usize, d: Real, stop: Stop) -> HydraulicStudy {

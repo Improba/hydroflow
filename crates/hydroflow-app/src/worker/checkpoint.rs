@@ -12,9 +12,9 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use super::{
     diagnostics::History,
-    hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, physics_warnings},
+    hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, notes, physics_warnings},
 };
-use crate::{Error, Result, fine_cells, hazard::HazardMaps};
+use crate::{Error, Result, hazard::HazardMaps};
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -125,6 +125,8 @@ struct Balance {
         skip_serializing_if = "Option::is_none"
     )]
     first_loose_level_s: Option<Finite>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    torrential_inflow_s: Option<[Finite; 2]>,
     /// West, east, south and north. Omitted without any.
     #[serde(default, skip_serializing_if = "no_meeting")]
     first_meetings: [Option<SavedMeeting>; 4],
@@ -229,6 +231,10 @@ pub(super) fn write(
                 .map(Finite::new)
                 .transpose()?,
             first_loose_level_s: balance.first_loose_level_s.map(Finite::new).transpose()?,
+            torrential_inflow_s: match balance.torrential_inflow_s {
+                Some([first, last]) => Some([Finite::new(first)?, Finite::new(last)?]),
+                None => None,
+            },
             first_meetings: save_meetings(balance.first_meetings)?,
         },
         enriched,
@@ -304,6 +310,9 @@ pub(super) fn load(
             first_backflow_s: balance.first_backflow_s.map(Finite::get),
             first_approximate_outflow_s: balance.first_approximate_outflow_s.map(Finite::get),
             first_loose_level_s: balance.first_loose_level_s.map(Finite::get),
+            torrential_inflow_s: balance
+                .torrential_inflow_s
+                .map(|span| span.map(Finite::get)),
             first_meetings: balance.first_meetings.map(|meeting| {
                 meeting.map(|saved| Meeting {
                     time_s: saved.time_s.get(),
@@ -348,7 +357,7 @@ pub(super) fn load(
         ));
     }
     let (_, refinement) = study.refined_study()?;
-    let notes = fine_cells::notes(study, refinement.as_ref())?;
+    let notes = notes(study, hydraulic, refinement.as_ref())?;
     let physics = physics_warnings(restart.balance).map(|(_, warning)| warning);
     let known: Vec<_> = notes.into_iter().chain(physics).collect();
     let mut warnings = manifest.warnings.iter().map(|warning| warning.as_str());

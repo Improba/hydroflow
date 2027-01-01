@@ -1,8 +1,66 @@
 //! Conditions of the faces of the sides, and new values for signals that change with time.
 
-use super::{Kernel, Mesh, Opposite, Side, Sides};
-use crate::base::check_change;
+use super::{Kernel, Mesh, Side, Sides};
+use crate::base::{Entering, GRAVITY, Inlet, River, braked, check_change, inward};
 use crate::divided::SideFace;
+
+/// An imposed discharge.
+pub(super) struct Entry {
+    pub face: usize,
+    pub cell: usize,
+    /// 1 when it enters towards the increasing coordinate, -1 otherwise.
+    pub sign: f64,
+    pub water: Entering,
+}
+
+/// A face opposite to an imposed discharge, in the same cell.
+pub(super) struct Opposite {
+    pub face: usize,
+    /// Index of the discharge.
+    pub entry: usize,
+    /// Their exchange.
+    pub pair: usize,
+    /// Part of the discharge meant for this face, by its length, m3/s.
+    pub brought: f64,
+}
+
+/// Weight of the water on the slope of the river after a side.
+pub(super) struct Weight {
+    pub face: usize,
+    pub cell: usize,
+    /// Momentum gained per unit time and depth of the cell, towards the outside.
+    pub factor: f64,
+}
+
+impl Weight {
+    /// `thin` is the inverse of the area whose water the face moves, half that of the cell.
+    pub fn new(at: &SideFace, slope: f64, thin: f64) -> Self {
+        Self {
+            face: at.face,
+            cell: at.cell,
+            factor: -inward(at.side) * GRAVITY * slope * 0.5 / thin,
+        }
+    }
+}
+
+/// Rivers that enter by the faces of the sides, which they count among the imposed discharges.
+pub(super) fn rivers(
+    mesh: &Mesh,
+    conditions: &[Side],
+    bed: &[f64],
+    manning: &[f64],
+) -> Result<Vec<River>, String> {
+    let beside = (conditions.iter().zip(mesh.sides())).map(|(side, at)| {
+        let inlet = Inlet {
+            bed: bed[at.cell],
+            manning: manning[at.cell],
+            length: mesh.links[at.face].length,
+        };
+        (side, inlet)
+    });
+    braked(beside.clone())?;
+    River::all(beside.filter(|(side, _)| side.entering().is_some()))
+}
 
 /// Condition of each face of the sides: that of the starting cell beside it.
 pub(super) fn of_faces(mesh: &Mesh, sides: &Sides) -> Vec<Side> {
@@ -51,16 +109,33 @@ impl Kernel {
             }
         }
         // Entries follow the faces of the sides with a discharge, in order.
-        let values = conditions.iter().filter_map(|condition| match *condition {
-            Side::Discharge { q, speed } => Some((q, speed)),
-            _ => None,
-        });
-        for (entry, (q, speed)) in self.entries.iter_mut().zip(values) {
-            (entry.q, entry.speed) = (q, speed);
+        let values = conditions.iter().filter_map(Side::entering);
+        for (entry, water) in self.entries.iter_mut().zip(values) {
+            entry.water = water;
+        }
+        let imposed: Vec<&Side> = (conditions.iter())
+            .filter(|side| side.entering().is_some())
+            .collect();
+        for river in &mut self.rivers {
+            river.replace(|k| imposed[k]);
+        }
+        self.set_rivers(0.0)?;
+        Ok(true)
+    }
+
+    /// Whether a river changes during the next step.
+    pub fn varies(&self) -> bool {
+        self.rivers.iter().any(River::varies)
+    }
+
+    /// Share the rivers between their faces for a step of `dt`, and tell the opposite faces.
+    pub fn set_rivers(&mut self, dt: f64) -> Result<(), String> {
+        for river in &self.rivers {
+            river.enter(dt, |k, water| self.entries[k].water = water)?;
         }
         for to in &mut self.opposites {
-            to.brought = self.entries[to.entry].q * self.mesh.links[to.face].length;
+            to.brought = self.entries[to.entry].water.q * self.mesh.links[to.face].length;
         }
-        Ok(true)
+        Ok(())
     }
 }

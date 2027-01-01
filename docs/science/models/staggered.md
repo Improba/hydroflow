@@ -10,7 +10,7 @@ Without it the first-order scheme runs and nothing changes.
 |---|---|
 | Square cells, gravity 9.81 m/s², `cfl` up to 0.9 | Other cells, gravity or Courant numbers |
 | Manning, uniform or by zone | Enrichment |
-| `wall`, `outflow`, `level` and `discharge`, on a side or on [segments](../../contracts/resume.md#organize-the-input) of it | Rivers, normal depth, supercritical inflow, periodic sides, a nonzero `tangent_m_s` |
+| `wall`, `outflow`, `level`, `discharge`, `river_inflow` and `normal_depth`, on a side or on [segments](../../contracts/resume.md#organize-the-input) of it | `river_level`, supercritical inflow, periodic sides, a nonzero `tangent_m_s` |
 | Constant or sampled signals, output times, restart, hazard maps, worker count | CUDA |
 | [Structures](#7-structures): steps, weirs, dykes, gates, bridges | Pumps, long culverts, breaches |
 
@@ -59,6 +59,17 @@ at its own speed, without pressure, and lets none in. Its face moves half the wa
 so its friction term is `δt g n² |V| / (2 h*^(1/3))`. Until 2027-01-01 it used `h/2` as a depth, a brake `2^(4/3)` = 2.52 times too
 strong. Figures marked "before correction" come from runs with friction beside a free side that were made with that brake.
 
+`normal_depth` is the free side with the weight of its water on the slope `S` given, the one after the side: the face gains
+`δt g S h / 2`. Water never enters by it. `river_inflow` gives each of its faces a discharge from the total `Q`, the beds and the friction, **never from the water
+present**. All faces share one level `L`, the one that carries `Q`, and a face whose bed stands `d` below it carries per metre
+
+```text
+√S d^(5/3) / n      if the study gives S, the slope of the river before the side
+√g d^(3/2)          otherwise: L is the critical level, and the run warns
+```
+
+Shares stay constant while `Q` does. `Q` is the mean of the signal over the step. A step that this mean makes too long starts again, shorter.
+
 The condition belongs to each face of the side, so a side may hold several. Its kind is fixed for the whole run, its values for one
 step. A `discharge` on a segment brings `q` times the length of the segment. It also enters over a dry bank, so limit the segment to
 the bed of the river. A face that runs along a side exchanges with the outside the sum of what its two cells lose through that side,
@@ -71,7 +82,7 @@ Segments do not matter: at the speed of the face if water leaves, at zero if it 
   zero on dry faces and walls, and where dry ground stands above the water beside it.
 - The discharge of a cell is the mean of its two faces over the last step. It is zero at or
   below `dry_depth`, which has no other effect here.
-- Signals keep their value at the start of a step. Steps end at samples and output times.
+- Signals keep their value at the start of a step, except `river_inflow`, which takes its mean over the step. Steps end at samples and output times.
 - Boundary volumes add the face discharges, and agree with the change of water to rounding.
 - A checkpoint also stores the face speeds. Resuming gives the same bits.
 - A run that asks for a number of steps moves dry ground by at most one second at a time.
@@ -184,6 +195,12 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
   the three passes. A face whose water turns within a step counts once, by its mean. Only the first place on each side is named. No amount is too small to
   count, so rounding can raise the warning on a lake at rest over uneven ground beside a `level`.
   The warning gives the volumes that entered and left by those two faces in that step: a reader sees there whether it is rounding. Nothing is said before the run.
+- **The level of an entering river is not computed from the water.** Without a slope the critical level stands too low for a slow river: too much water
+  enters by the bed, too little over flooded banks. In a valley with sloping banks the axis then gets 54% of the discharge instead of 36%. A river held
+  back from downstream has the same fault, slope or not. The run warns when no slope is given. It never takes the slope of an outlet instead.
+- **A steep river enters by `river_inflow` at its critical depth**, since this condition does not give a depth. The estimate and the run say so beforehand when the slope given makes a torrent.
+  The summary gives the first and last steps that start with a cell below the critical depth of what enters it, as `torrential_inflow_s`.
+- **`normal_depth` is exact in uniform flow only.** Too gentle a slope can keep a standing jump on a steep bed. The trials of these two conditions are not done yet.
 - Friction is implicit but weighs only the end of each pass.
 
 **Trials of sides with several conditions** (2027-01-01), limits fixed beforehand. Where two figures are given, the first was measured

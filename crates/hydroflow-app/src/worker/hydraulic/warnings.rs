@@ -1,9 +1,29 @@
 //! Warnings that the sides of a run call for.
 
 use hydroflow_engine::solver2d::{BoundaryBalance, Meeting};
+use hydroflow_model::{
+    hydraulic::HydraulicStudy,
+    study::{RefinementReport, Study},
+};
+
+use crate::{
+    Result, fine_cells,
+    rivers::{self, place},
+};
 
 const TRIAL: &str = "Speed along the side can be wrong there. In a trial, 14% at one place ten cells \
                      away, 1.5% on average beyond, 62 to 100% closer, more on finer cells.";
+
+/// Warnings that the study calls for before its first step, in a fixed order.
+pub(in crate::worker) fn notes(
+    study: &Study,
+    hydraulic: &HydraulicStudy,
+    refinement: Option<&RefinementReport>,
+) -> Result<Vec<String>> {
+    let mut notes = rivers::notes(hydraulic)?;
+    notes.extend(fine_cells::notes(study, refinement)?);
+    Ok(notes)
+}
 
 /// Number of warnings in [`physics_warnings`].
 pub(super) fn count(balance: BoundaryBalance) -> usize {
@@ -12,6 +32,7 @@ pub(super) fn count(balance: BoundaryBalance) -> usize {
         balance.first_approximate_outflow_s,
         balance.first_backflow_s,
         balance.first_loose_level_s,
+        balance.torrential_inflow_s.map(|[first, _]| first),
     ];
     outlets.iter().flatten().count() + meetings + usize::from(meetings > 0)
 }
@@ -42,8 +63,14 @@ pub(in crate::worker) fn physics_warnings(
             time.map(|time| (time, format!("{message} from t={time:e} s. {advice}")))
         })
         .collect();
-    let sides = ["west", "east", "south", "north"];
-    let meetings = sides.iter().zip(balance.first_meetings);
+    warnings.extend(balance.torrential_inflow_s.map(|[first, last]| {
+        let message = format!(
+            "River inflow met water below the critical depth from t={first:e} s to t={last:e} s. \
+             If the river is a torrent, use supercritical_inflow."
+        );
+        (first, message)
+    }));
+    let meetings = (0..4).zip(balance.first_meetings);
     let meetings: Vec<_> = meetings
         .filter_map(|(side, meeting)| meeting.map(|meeting| (meeting.time_s, met(side, meeting))))
         .collect();
@@ -55,25 +82,21 @@ pub(in crate::worker) fn physics_warnings(
 }
 
 /// The staggered scheme exchanges the net discharge of two such faces with the outside: S-20 in
-/// docs/science/limits.md. Segments count from 1, as the study orders them along its edge.
-fn met(side: &str, meeting: Meeting) -> String {
+/// docs/science/limits.md.
+fn met(side: usize, meeting: Meeting) -> String {
     let Meeting {
         time_s,
         parts,
         volumes_m3: [entered, left],
     } = meeting;
-    let from = if matches!(side, "west" | "east") {
-        "north"
-    } else {
-        "west"
+    let parts: Vec<_> = match parts {
+        None => Vec::new(),
+        Some([a, b]) if a == b => vec![a as usize],
+        Some(parts) => parts.map(|part| part as usize).into(),
     };
-    let place = match parts {
-        None => String::new(),
-        Some([a, b]) if a == b => format!(", segment {} from the {from}", a + 1),
-        Some([a, b]) => format!(", segments {} and {} from the {from}", a + 1, b + 1),
-    };
+    let place = place(side, &parts);
     format!(
-        "Water entered beside water leaving on the {side} side{place}, t={time_s:e} s: \
+        "Water entered beside water leaving on the {place}, t={time_s:e} s: \
          {entered:.2e} m3 in, {left:.2e} m3 out."
     )
 }
@@ -104,6 +127,7 @@ mod tests {
         balance.first_meetings[0] = meeting(2.0 * LATE, None);
         balance.first_backflow_s = Some(3.0 * LATE);
         balance.first_loose_level_s = Some(3.0 * LATE);
+        balance.torrential_inflow_s = Some([3.0 * LATE, 1e5 + LATE]);
         let after: Vec<_> = physics_warnings(balance).collect();
         assert_eq!(after.len(), count(balance));
         assert_eq!(after[..3], before);
@@ -115,11 +139,11 @@ mod tests {
 
     #[test]
     fn a_meeting_names_its_segments_as_the_study_orders_them() {
-        let inside = met("south", meeting(0.0, Some([1, 1])).unwrap());
+        let inside = met(2, meeting(0.0, Some([1, 1])).unwrap());
         assert!(inside.contains(
             "south side, segment 2 from the west, t=0e0 s: 1.23e-118 m3 in, 5.00e-1 m3 out."
         ));
-        let across = met("east", meeting(0.0, Some([4, 3])).unwrap());
+        let across = met(1, meeting(0.0, Some([4, 3])).unwrap());
         assert!(across.contains("east side, segments 5 and 4 from the north"));
     }
 }
