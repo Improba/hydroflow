@@ -251,7 +251,18 @@ before the engine was written, by an author who did not see it. Except for the b
 | Two basins levelling for 5,000 s | **Misses its limit:** levels still differ by 6.4 mm for 5. Without any opening they differ by 7.2 mm |
 | Cost of openings on six threads of a shared machine, 27 runs in three series | **Not conclusive:** 1.008 to 1.241 times the time without them, for a limit of 1.1. Four runs exceed it. Medians 1.084, 1.083 and 1.054 |
 
-No structure has been compared with a laboratory or field measurement.
+**Measured weirs.** Nine laboratory weirs 0.2 m high in a flume 0.5 m wide, straight, oblique and V-shaped, each free and drowned
+([VAMONOS](https://doi.org/10.5281/zenodo.5062775), CC BY 4.0), on cells of 2 cm. The coefficient comes from the formula of Rehbock for a thin plate,
+without calibration. Limits were fixed before any run. The error is that of the upstream level, as a share of the measured head over the crest.
+
+| Case | Median | Worst | Limit |
+|---|---|---|---|
+| Free | 3.9% | 13.5% | Median 5%, held. Worst 10%, **missed** by the three weirs with a ramp downstream: 13.5, 11.8 and 10.7% |
+| Drowned | 4.4% | 11.4% | Median 10%, held |
+| Same weirs as bare ground, free and drowned | 21.2% and 17.8% | 52.9% and 39.0% | None |
+
+The formula does not cover a ramp, which may explain the miss; this is not proven. It also takes the head without the approach speed, which the law adds:
+the computed level is lower by an estimated 1 to 2% for it. Discharge and downstream level are given. Speeds were not compared, nor anything at field scale.
 
 Checked by the tests of the study connection: a dyke along an axis and another at 27°, above a deep reservoir, each pass the free weir
 discharge within 3%. Volumes through structures match the change of the pools. A reversed line gives the opposite discharge. Restarts and worker counts do not change a bit.
