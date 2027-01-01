@@ -53,8 +53,9 @@ largest step that keeps, at the start of each pass:
 If a later pass asks for less, the step starts again. There is no physical depth threshold. Once the
 speeds are known, depths below 1e-100 m are written as zero: far below any rounding, they only slow the processor.
 
-**Sides.** `discharge` gives `F`. Water enters at `min(q/h, (gq)^(1/3))`. `level` acts through
-an outer cell with the bed of the inner one, and accepts dry cells. `outflow` lets water leave
+**Sides.** At a side, the bed brakes only over the real half cell. `discharge` gives `F`. Water enters at `min(q/h, (gq)^(1/3))`. `level` acts through
+an outer cell with the bed of the inner one, and accepts dry cells. The water of that outer cell is calm and has a flat surface, so the friction term
+of the face is `δt g n² |V| / (2 θ*^(1/3))`, whether water enters or leaves. Until 2027-01-01 it was twice that: the outer half was braked as a river bed. `outflow` lets water leave
 at its own speed, without pressure, and lets none in. Its face moves half the water of the cell, `θ = h/2`, but that water is `h` deep,
 so its friction term is `δt g n² |V| / (2 h*^(1/3))`. Until 2027-01-01 it used `h/2` as a depth, a brake `2^(4/3)` = 2.52 times too
 strong. Figures marked "before correction" come from runs with friction beside a free side that were made with that brake.
@@ -206,9 +207,12 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 - **`river_level` and supercritical inflow with a given depth are refused.** Both were programmed and tried on 2027-01-01. In a dry steep channel with a `river_level` 2 m above the bed
   at the low end, the water rose up to 2.9 m above that level and drowned the torrent at its inlet after 23.9 s. Use `level` for a known downstream level, `river_inflow` for a known
   discharge, `normal_depth` for a river that leaves.
-- **A `level` acts half a cell outside the side**, as a flat surface, over the bed of the last cell. This is exact for a lake. Where a river leaves on a slope, the level
-  at the side is held too high by about the slope times half a cell: 5 cm for a slope of 1% and cells of 10 m. The backwater carries this upstream and it shrinks with the cell. Prefer
-  `normal_depth` for a river that leaves, or use small cells there.
+- **A `level` is meant at the side itself.** Until 2027-01-01 it acted half a cell outside: on a slope `S` the water before it stood too high by about `SΔ/2`, 5 cm for 1% and cells of 10 m.
+  Give the true level, and restore one that was lowered to make up for this. What remains:
+  - in uniform flow that leaves, the last cell is too high by about `S²Δ²/(6h)`, 1.7 mm in the same case with `h` = 1 m. This balance exists only while `SΔ ≤ 0.81 h`: use smaller cells on a steeper bed;
+  - in flow that is not uniform, an error of first order in the cell can remain at the exit;
+  - where a river enters through a `level`, besides the loss below, the first cell is too high by about `Fr² SΔ/2`, 2 cm at a Froude number of 0.64 in the same case. This error grew: the former brake hid it;
+  - the water outside still has inertia. While the flow changes, the level at the side is held to about `(Δ/2g) du/dt`.
 - **A river that enters through a `level` loses about `u²/g` of level**, 10 cm at 1 m/s and 40 cm at 2 m/s: the water outside stands still. **A `level` is not validated for water that leaves as a torrent.**
 - **Trials of `river_inflow` and `normal_depth`**, run once on 2027-01-01 with limits fixed beforehand. On a steep bed they forget the initial water within 1.2e-10 m.
   A gentle channel cut by `normal_depth` has the depths of one five times longer within 3e-13 m, and within 1.1 cm of it during a flood for 3 cm allowed. In a valley the uniform flow is kept within 2.2e-11 m,

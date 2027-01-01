@@ -52,12 +52,21 @@ pub enum Side {
 impl Side {
     /// Whether the face has a speed and an equation of its own.
     pub(crate) fn moves(&self) -> bool {
-        matches!(self, Self::Level { .. }) || self.drains()
+        matches!(self, Self::Level { .. } | Self::Free | Self::Normal { .. })
     }
 
-    /// Whether water leaves without any pressure from outside, and none enters.
-    pub(crate) fn drains(&self) -> bool {
-        matches!(self, Self::Free | Self::Normal { .. })
+    /// Share of `g n^2` that brakes the face. At a side, the bed brakes only over the real half cell.
+    ///
+    /// Calm water stands beyond a level: its friction term is `g n^2 |V| / (2 theta^(1/3))`, `theta`
+    /// being the mean depth of the face. Nothing stands beyond an outflow: the face moves `h / 2`, yet
+    /// that water is `h` deep. The passes divide by the cube root of `h / 2`, whence `2^(-4/3)`.
+    pub(crate) fn brake(&self) -> f64 {
+        match self {
+            Self::Level { .. } => 0.5,
+            Self::Free | Self::Normal { .. } => 0.5 * libm::cbrt(0.5),
+            // Their faces have no equation.
+            Self::Wall | Self::Discharge { .. } | Self::River { .. } => 1.0,
+        }
     }
 
     /// Discharge imposed on the face by a step of `dt`. That of a river is not known yet.
@@ -113,13 +122,6 @@ pub(crate) fn braked<'a>(mut faces: impl Iterator<Item = (&'a Side, Inlet)>) -> 
         return Err("a normal depth needs a Manning coefficient in the cells beside it".into());
     }
     Ok(())
-}
-
-/// Share of `g n^2` that brakes a free outflow. Nothing stands outside, so the face moves half the
-/// depth `h` of its cell, yet that water is `h` deep: its friction term is `g n^2 |V| / (2 h^(1/3))`.
-/// The passes divide by the cube root of `h / 2`, whence `2^(-4/3)`.
-pub(crate) fn half_mass() -> f64 {
-    0.5 * libm::cbrt(0.5)
 }
 
 /// Sign of the inward normal of a side.

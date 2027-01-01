@@ -27,7 +27,7 @@ pub use sides::Side;
 pub(crate) use frame::G as GRAVITY;
 pub(crate) use pass::{kept, larger, minmod, pos, pushed, smaller};
 pub(crate) use rivers::{Entering, River};
-pub(crate) use sides::{Beyond, braked, check, check_change, half_mass, inward, wave};
+pub(crate) use sides::{Beyond, braked, check, check_change, inward, wave};
 
 /// Share of the largest admissible step, unless the caller asks for less.
 pub const SHARE: f64 = 0.9;

@@ -7,9 +7,7 @@ mod sides;
 use super::exchanges::{Exchanges, Link};
 use super::runs::{self, Faces, Flows};
 use super::{GRAVITY, Mesh, Side, Sides, finite};
-use crate::base::{
-    Beyond, River, half_mass, inward, kept, larger, minmod, pos, pushed, smaller, wave,
-};
+use crate::base::{Beyond, River, inward, kept, larger, minmod, pos, pushed, smaller, wave};
 use sides::{Entry, Opposite, Weight};
 
 /// Depths of the cells then of their ghosts, and speeds of the faces then of those beyond.
@@ -221,9 +219,9 @@ impl Kernel {
             runs: (of_faces, of_flows),
             mesh,
         };
-        for (k, condition) in kernel.conditions.iter().enumerate() {
-            if condition.drains() && friction {
-                kernel.rough[kernel.mesh.sides()[k].face] *= half_mass();
+        if friction {
+            for (at, condition) in kernel.mesh.sides().iter().zip(&kernel.conditions) {
+                kernel.rough[at.face] *= condition.brake();
             }
         }
         kernel.set_values(0.0)?;
