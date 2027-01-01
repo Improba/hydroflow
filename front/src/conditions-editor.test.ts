@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { boundaryType, boundaryTypes, hydraulicSegmentSpan, readBoundary, readSignal, signalDraft, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
+import { boundaryReason, boundaryType, boundaryTypes, hydraulicSegmentSpan, readBoundary, readSignal, signalDraft, tangentHelp, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
 import type { BoundaryCondition, Segment } from './prepare/conditions-model.ts'
 import type { Study } from './studio/api.ts'
 
@@ -97,9 +97,13 @@ test('a segmented outlet edit preserves storage order, the other conditions, and
   assert.deepEqual(study, before)
   assert.throws(() => updateBoundary(study, 'west', south, {
     kind: 'hydraulic', value: { periodic: { bed_offset_m: 0 } },
-  }), /only mirror walls and free outflow/)
+  }), /only mirror walls, free outflow, levels and inflows/)
   assert.throws(() => updateBoundary(study, 'west', undefined, { kind: 'wall' }),
-    /only mirror walls and free outflow/)
+    /only mirror walls, free outflow, levels and inflows/)
+  const level = { kind: 'hydraulic', value: { level: { stage_m: { constant: 1.5 } } } } satisfies Segment['condition']
+  const held = updateBoundary(study, 'west', north, level)
+  expected.conditions.boundaries.at(-1)!.condition = level
+  assert.deepEqual(held, expected)
 })
 
 test('segment spans follow the row and column directions and use outer cell edges', () => {
@@ -149,4 +153,20 @@ test('zonal Manning changes preserve storage order and require valid zone assign
     ...study.numerics, manning: { default: original.default, zones: [], zone_ids: [] },
   })
   assert.equal('manning' in updateManning(study, { mode: 'off' }).numerics, false)
+})
+
+test('free outflow and tangent speed are described for the scheme of the study', () => {
+  const first = lake()
+  const staggered = structuredClone(first)
+  assert('solver' in staggered.numerics || 'cfl' in staggered.numerics)
+  Object.assign(staggered.numerics, { scheme: { kind: 'staggered' } })
+  assert.match(boundaryReason('outflow', first), /copies the interior state/)
+  assert.match(boundaryReason('outflow', staggered), /none comes in.*depend on the initial water/)
+  assert.match(tangentHelp(staggered), /only zero/)
+  assert.equal(boundaryReason('level', staggered), boundaryReason('level', first))
+})
+
+test('a stopped inflow is refused and points to a wall', () => {
+  const inflow = { ...signalDraft(), mode: 'series' as const, samples: '0,0.1\n2,0' }
+  assert.throws(() => readBoundary({ type: 'discharge', inflow }, undefined, 0), /greater than 0.*mirror wall/)
 })

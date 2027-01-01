@@ -3,11 +3,13 @@
 //!
 //! Sums group mirrored terms, so a mirrored or transposed problem gives the same bits.
 
+#[cfg(test)]
+mod by_hand;
+
 use rayon::prelude::*;
 
 use super::frame::{
     DUALS, Duals, EMPTY, FLUX, Frame, G, MASS, MOMENTUM, SLOPE, SPEEDS, Span, State, common, union,
-    wave,
 };
 
 /// Most rows given to one parallel task: the wet rows may be few and side by side.
@@ -195,13 +197,13 @@ pub(super) fn duals(frame: &Frame, x: &State, q: &mut Duals) {
 
 /// Largest `1 / lambda` asked by conditions (C1), (C2) and (C3).
 pub(super) fn rate(frame: &Frame, x: &State, q: &Duals) -> f64 {
-    let wave = wave([frame.nx, frame.ny], &frame.sides);
+    let wave = frame.wave;
     (0..frame.rows)
         .into_par_iter()
         .with_max_len(ROWS)
         .map(|j| larger(cell_rate(frame, x, q, wave, j), face_rate(frame, x, q, j)))
         .reduce(|| 0.0, larger)
-        .max(frame.side_rate(x, wave))
+        .max(frame.side_rate(x))
         .max(frame.openings.rate(frame, x, wave))
 }
 
@@ -236,8 +238,8 @@ fn cell_rate(frame: &Frame, x: &State, q: &Duals, wave: f64, j: usize) -> f64 {
 
 fn face_rate(frame: &Frame, x: &State, q: &Duals, j: usize) -> f64 {
     let mut rate = 0.0;
-    for d in 0..2 {
-        let columns = common(x.reach[j], frame.moving(d, j));
+    for (d, run) in frame.runs(j) {
+        let columns = common(x.reach[j], run);
         if columns.is_empty() {
             continue;
         }
@@ -309,8 +311,8 @@ pub(super) fn pass(
         .enumerate()
         .map(|(j, row)| {
             let mut finite = true;
-            for (d, row) in row.chunks_exact_mut(w).enumerate() {
-                let columns = common(reach[j], frame.moving(d, j));
+            for (d, run) in frame.runs(j) {
+                let columns = common(reach[j], run);
                 if !columns.is_empty() {
                     let faces = Faces {
                         frame,
@@ -319,7 +321,7 @@ pub(super) fn pass(
                         columns: columns.clone(),
                         jets: [1.0; 2],
                     };
-                    let row = &mut row[columns];
+                    let row = &mut row[d * w..][columns];
                     faces.drag(x, q, ended, dt, row);
                     faces.speeds::<false>(x, q, ended, lam, mean, row);
                     faces.mend(x, q, ended, dt, mean, row);

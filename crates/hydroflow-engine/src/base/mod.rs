@@ -16,14 +16,14 @@ mod tests;
 
 use rayon::prelude::*;
 
-use frame::{DUALS, Duals, Edge, FLUX, Frame, G, SPEEDS, State, slot};
+use frame::{DUALS, Duals, FLUX, Frame, G, SPEEDS, State, slot};
 pub use openings::Opening;
 use openings::Openings;
 use pass::{Mean, pass};
 // The divided grid applies the same laws.
-pub(crate) use frame::{G as GRAVITY, check, wave};
+pub(crate) use frame::G as GRAVITY;
 pub(crate) use pass::{kept, larger, minmod, pos, pushed, smaller};
-pub(crate) use sides::entry_speed;
+pub(crate) use sides::{check, check_change, entry_speed, inward, wave};
 
 /// Share of the largest admissible step, unless the caller asks for less.
 pub const SHARE: f64 = 0.9;
@@ -40,6 +40,10 @@ pub(crate) fn mean_flux(first: f64, second: f64, third: f64) -> f64 {
     (first + second + 4.0 * third) / 6.0
 }
 
+/// Conditions along the west, east, south and north sides: one per cell of the grid beside the
+/// side, from south to north or from west to east.
+pub type Sides = [Vec<Side>; 4];
+
 /// Regular square grid. Cell `(i, j)` has index `j * nx + i`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Grid {
@@ -49,12 +53,11 @@ pub struct Grid {
     pub dx: f64,
 }
 
-/// Condition along one side of the domain.
+/// Condition of one face of a side of the domain.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Side {
     Wall,
-    /// Unit discharge `q >= 0` entering, m2/s, uniform along the side. Without a speed, the
-    /// water enters at `min(q / h, (g q)^(1/3))`, at most critical.
+    /// Unit discharge `q >= 0` entering, m2/s. Without a speed, the water enters at `min(q / h, (g q)^(1/3))`, at most critical.
     Discharge {
         q: f64,
         speed: Option<f64>,
@@ -68,6 +71,20 @@ pub enum Side {
     Free,
 }
 
+impl Grid {
+    /// The same condition all along each side.
+    pub fn whole(&self, sides: [Side; 4]) -> Sides {
+        let [west, east, south, north] = sides;
+        let along = |side: Side, count: usize| vec![side; count];
+        [
+            along(west, self.ny),
+            along(east, self.ny),
+            along(south, self.nx),
+            along(north, self.nx),
+        ]
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Setup {
     pub grid: Grid,
@@ -75,8 +92,7 @@ pub struct Setup {
     pub bed: Vec<f64>,
     /// Manning coefficient per cell, s m^(-1/3).
     pub manning: Vec<f64>,
-    /// West, east, south and north sides.
-    pub sides: [Side; 4],
+    pub sides: Sides,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -177,20 +193,19 @@ impl Base {
         Ok(())
     }
 
-    /// Change the values imposed on the sides for the next steps, not their kinds.
-    pub fn set_sides(&mut self, sides: [Side; 4]) -> Result<(), String> {
-        if sides == self.frame.sides {
+    /// Change the values imposed on the sides for the next steps, not the kind of any face.
+    pub fn set_sides(&mut self, sides: &Sides) -> Result<(), String> {
+        if !self.frame.replace_sides(sides)? {
             return Ok(());
         }
-        self.frame.replace_sides(sides)?;
         self.frame.set_outside(&mut self.states[0]);
         self.frame.stop_dry_levels(&mut self.states[0]);
         // The public speeds are the saved state: they follow the faces just stopped.
         let w = self.frame.w;
-        for side in (0..4).filter(|side| matches!(sides[*side], Side::Level { .. })) {
-            let d = side / 2;
-            let out = if d == 0 { &mut self.u } else { &mut self.v };
-            for Edge { face, .. } in self.frame.edges(side) {
+        for bound in &self.frame.bounds {
+            if matches!(bound.condition, Side::Level { .. }) {
+                let (d, face) = (bound.axis(), bound.edge.face);
+                let out = if d == 0 { &mut self.u } else { &mut self.v };
                 let (i, j) = (face % w - 1 - d, face / w + d - 2);
                 let speed = self.states[0].u[slot(w, SPEEDS, d, face)];
                 out[j * (self.frame.nx + 1 - d) + i] = speed;
@@ -334,7 +349,7 @@ impl Base {
                 total += G * x.h[p] * (0.5 * x.h[p] + frame.bed[p]);
             }
             for d in 0..2 {
-                for i in frame::common(frame.moving(d, j), (0, frame.w)) {
+                for i in frame.moving(d, j).iter().flat_map(|run| run.0..run.1) {
                     let p = j * frame.w + i;
                     let u = x.u[slot(frame.w, SPEEDS, d, p)];
                     total += 0.25 * (x.h[p] + x.h[p + frame.stride(d)]) * u * u;
@@ -360,9 +375,9 @@ impl Base {
             for (k, value) in values.iter().enumerate() {
                 let (i, j) = (k % width + 1 + d, k / width + 2 - d);
                 let p = j * w + i;
-                let (first, last) = frame.moving(d, j);
+                let moves = (frame.moving(d, j).iter()).any(|run| (run.0..run.1).contains(&i));
                 let wet = 0.5 * (x.h[p] + x.h[p + frame.stride(d)]) > 0.0;
-                if wet && (first..last).contains(&i) {
+                if wet && moves {
                     x.u[slot(w, SPEEDS, d, p)] = *value;
                 }
             }

@@ -8,9 +8,11 @@ mod exchanges;
 mod mesh;
 mod pass;
 #[cfg(test)]
+mod side_tests;
+#[cfg(test)]
 mod tests;
 
-use crate::base::{GRAVITY, SHARE, Side, check, finite, mean_flux};
+use crate::base::{GRAVITY, SHARE, Side, Sides, check, finite, mean_flux};
 pub use mesh::{Cell, Face, Mesh, SideFace};
 use pass::{Duals, Kernel, Mean, State};
 
@@ -20,8 +22,9 @@ pub struct Setup {
     pub bed: Vec<f64>,
     /// Manning coefficient per cell, s m^(-1/3).
     pub manning: Vec<f64>,
-    /// West, east, south and north sides. Those of a periodic axis serve nothing.
-    pub sides: [Side; 4],
+    /// Small faces take the condition of their starting cell. Those of a periodic axis serve
+    /// nothing.
+    pub sides: Sides,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -42,7 +45,6 @@ pub struct Divided {
     states: [State; 3],
     duals: [Duals; 3],
     fluxes: Vec<f64>,
-    sides: [Side; 4],
     share: f64,
 }
 
@@ -63,7 +65,8 @@ impl Divided {
         if manning.len() != cells || manning.iter().any(|n| !(*n >= 0.0 && n.is_finite())) {
             return Err("manning needs one finite value >= 0 per cell".into());
         }
-        check(&sides)?;
+        let grid = mesh.grid();
+        check([grid.nx, grid.ny], &sides)?;
         if h.len() != cells || h.iter().any(|h| !(*h >= 0.0 && h.is_finite())) {
             return Err("h needs one finite value >= 0 per cell".into());
         }
@@ -72,14 +75,13 @@ impl Divided {
         if speeds.len() != faces || speeds.iter().any(|u| !u.is_finite()) {
             return Err("speeds needs one finite value per face".into());
         }
-        let kernel = Kernel::new(mesh, bed, &manning, sides)?;
+        let kernel = Kernel::new(mesh, bed, &manning, &sides)?;
         let start = kernel.state(&h, &speeds);
         Ok(Self {
             states: [start.clone(), start.clone(), start],
             duals: [kernel.duals(), kernel.duals(), kernel.duals()],
             fluxes: vec![0.0; faces],
             kernel,
-            sides,
             share: SHARE,
         })
     }
@@ -95,21 +97,14 @@ impl Divided {
         Ok(())
     }
 
-    /// Change the values imposed on the sides for the next steps, not their kinds.
-    pub fn set_sides(&mut self, sides: [Side; 4]) -> Result<(), String> {
-        if sides == self.sides {
+    /// Change the values imposed on the sides for the next steps, not the kind of any face.
+    pub fn set_sides(&mut self, sides: &Sides) -> Result<(), String> {
+        if !self.kernel.replace_sides(sides)? {
             return Ok(());
         }
-        check(&sides)?;
-        let kind = std::mem::discriminant::<Side>;
-        if (0..4).any(|k| kind(&sides[k]) != kind(&self.sides[k])) {
-            return Err("the kinds of the sides cannot change".into());
-        }
-        self.kernel.replace_sides(&sides);
         // Every state keeps what the sides impose beyond the cells.
         let start = self.kernel.state(self.h(), self.speeds());
         self.states = [start.clone(), start.clone(), start];
-        self.sides = sides;
         Ok(())
     }
 

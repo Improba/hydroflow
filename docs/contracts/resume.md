@@ -43,7 +43,8 @@ calculation. Two faces meeting at a corner belong to separate edges.
 
 A full edge accepts `{"kind":"wall"}` or a `hydraulic` condition with a
 [boundary prescription](hydraulic-study.md) in `value`. Segments of one edge can
-hold any conditions except a periodic one. For example, on
+hold any conditions except a periodic one. The [staggered scheme](../science/models/staggered.md#1-scope)
+accepts only walls, free outflow, levels and inflow discharges. For example, on
 a grid with 600 rows, the following two entries in `conditions.boundaries`
 close the northern 130 faces on the west and open the southern 470.
 
@@ -149,7 +150,7 @@ record two Linux signal interruptions and a deadline replay.
 
 The checkpoint contains versioned JSON in `checkpoints/latest.bin`.
 Round-trip binary64 parsing preserves the accepted clock, depth and both
-discharges, cumulative boundary volumes, the speeds, volumes and peaks of structures,
+discharges, cumulative boundary volumes, the first place on each side where water entered beside water that left, the speeds, volumes and peaks of structures,
 warning history and diagnostic state. It is bound to the study digest, parent ID and recorded engine
 provenance, including compiler, machine description, precision and thread
 count. Continue on the same installation. Both the launcher and the

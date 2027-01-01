@@ -3676,6 +3676,15 @@
           "fit": {
             "$ref": "#/components/schemas/OutputRefinementReport"
           },
+          "steps_over_budget": {
+            "description": "Steps of an extreme scenario, when the solver stops before that many: the fastest initial water\nstands in the smallest cells throughout. Omitted otherwise.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "whole_grid_reference_steps": {
             "description": "The same study without its zones.",
             "format": "uint64",
@@ -3686,9 +3695,8 @@
             "$ref": "#/components/schemas/OutputRange2"
           },
           "work_ratio": {
-            "description": "Computed cells times central steps, over the same product without zones.",
-            "format": "double",
-            "type": "number"
+            "$ref": "#/components/schemas/OutputRange2",
+            "description": "Cell updates over those of the same study without zones, in two scenarios at equal depths and\nspeeds: the step of that study, and a step shorter by the ratio of cell sides. A run can fall\nbetween them, and other depths or speeds can lead outside."
           }
         },
         "required": [

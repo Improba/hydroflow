@@ -117,7 +117,7 @@ impl Restart {
         if let Some(sides) = &study.boundaries {
             let sides = [&sides.west, &sides.east, &sides.south, &sides.north];
             for side in sides.into_iter().flat_map(|side| side.parts()) {
-                free |= matches!(side, Boundary::Outflow | Boundary::Partition { .. });
+                free |= matches!(side, Boundary::Outflow);
                 inlet |= matches!(
                     side,
                     Boundary::Discharge { .. } | Boundary::SupercriticalInflow { .. }
@@ -144,6 +144,7 @@ impl Restart {
             || (!free && !level && !stage && !normal && b.outflow_m3 != 0.0)
             || warnings.into_iter().flatten().any(|t| !free || late(t))
             || b.first_loose_level_s.is_some_and(|t| !stage || late(t))
+            || !self.meetings_fit(study, late)
         {
             return Err(format!(
                 "invalid restart boundary balance at t={}: {b:?}",
@@ -151,6 +152,25 @@ impl Restart {
             ));
         }
         Ok(())
+    }
+
+    /// Whether each meeting of inflow and outflow could have been recorded before this state.
+    fn meetings_fit(&self, study: &HydraulicStudy, late: impl Fn(Real) -> bool) -> bool {
+        let b = self.balance;
+        let staggered = matches!(study.scheme, Some(Scheme::Staggered {}));
+        let crossed = b.inflow_m3 > 0.0 && b.outflow_m3 > 0.0;
+        let sides = study.boundaries.as_ref();
+        let sides = sides.map(|b| [&b.west, &b.east, &b.south, &b.north]);
+        (b.first_meetings.iter().enumerate()).all(|(side, meeting)| {
+            meeting.is_none_or(|meeting| {
+                let count = sides.map_or(0, |sides| sides[side].parts().len());
+                let parts = match meeting.parts {
+                    Some(parts) => count > 1 && parts.iter().all(|&part| (part as usize) < count),
+                    None => count == 1,
+                };
+                staggered && crossed && parts && !late(meeting.time_s)
+            })
+        })
     }
 
     fn check_fields(&self, study: &HydraulicStudy) -> Result<(), String> {

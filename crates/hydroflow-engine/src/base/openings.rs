@@ -77,7 +77,7 @@ pub(super) struct Gap {
 pub(super) struct Near {
     pub flux: usize,
     pub speed: usize,
-    /// Side of the domain, when that side imposes its discharge.
+    /// Index in [`Frame::bounds`], when the face imposes its discharge.
     pub entry: Option<usize>,
 }
 
@@ -298,8 +298,12 @@ fn gap(frame: &Frame, opening: &Opening, indices: &BTreeMap<(usize, usize), usiz
     let near = |d: usize, p: usize| Near {
         flux: slot(frame.w, DUALS, FLUX + d, p),
         speed: slot(frame.w, SPEEDS, d, p),
-        entry: side(frame, d, p)
-            .filter(|side| matches!(frame.sides[*side], Side::Discharge { .. })),
+        entry: side(frame, d, p).and_then(|side| {
+            (frame.bounds.iter()).position(|bound| {
+                let imposed = matches!(bound.condition, Side::Discharge { .. });
+                imposed && bound.side == side && bound.edge.face == p
+            })
+        }),
     };
     let around = |cell, opposite| [near(d, opposite), near(1 - d, cell - t), near(1 - d, cell)];
     Gap {

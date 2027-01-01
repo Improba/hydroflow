@@ -68,15 +68,16 @@ struct Run {
 fn run(end: f64, threads: usize, open: bool) -> Result<Run, Box<dyn Error>> {
     let (bed, h) = valley();
     let list = if open { openings(&bed) } else { Vec::new() };
+    let grid = Grid {
+        nx: NX,
+        ny: NY,
+        dx: DX,
+    };
     let setup = Setup {
-        grid: Grid {
-            nx: NX,
-            ny: NY,
-            dx: DX,
-        },
+        grid,
         bed,
         manning: vec![N; NX * NY],
-        sides: [Side::Wall, Side::Free, Side::Wall, Side::Wall],
+        sides: grid.whole([Side::Wall, Side::Free, Side::Wall, Side::Wall]),
     };
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(threads)

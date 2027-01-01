@@ -335,9 +335,165 @@ fn a_study_without_zones_keeps_the_bytes_of_the_program_before_them() {
         let id = run(&root.app(), &study);
         let archive = RunArchive::open(&root.0.join(id.as_str())).unwrap();
         let files: String = (archive.manifest().artefacts.iter())
-            .map(|entry| format!("{} {}\n", entry.path.as_str(), entry.sha256.as_str()))
+            .map(|entry| match entry.path.as_str() {
+                path @ "events.jsonl" => {
+                    format!("{path} {}\n", former_events(&root, id.as_str(), scheme))
+                }
+                path => format!("{path} {}\n", entry.sha256.as_str()),
+            })
             .collect();
         let digest = format!("{:x}", Sha256::digest(&files));
         assert_eq!(digest, before, "{scheme}\n{files}");
+    }
+}
+
+/// SHA-256 of the events without the warning that inflow touches outflow, which came later. The
+/// level at the exit of this river calls for it with the staggered scheme only.
+fn former_events(root: &TestRoot, id: &str, scheme: &str) -> String {
+    let events = std::fs::read_to_string(root.0.join(id).join("events.jsonl")).unwrap();
+    let recent = |line: &&str| {
+        line.contains("Water entered beside water leaving")
+            || line.contains("Beside such a contact")
+    };
+    let (added, former): (Vec<_>, Vec<_>) = events.split_inclusive('\n').partition(recent);
+    assert_eq!(added.len(), if scheme == "staggered" { 2 } else { 0 });
+    format!("{:x}", Sha256::digest(former.concat()))
+}
+
+fn estimated(study: &Value) -> Value {
+    let study = validate_study(&serde_json::to_vec(study).unwrap()).unwrap();
+    serde_json::to_value(estimate(&study).unwrap()).unwrap()
+}
+
+/// Water held in the west of a flat channel of 24 by 3 cells of 4 m, and a zone of level 1 on
+/// three dry cells further east.
+fn dam_above_a_zone() -> Value {
+    let (columns, rows) = (24, 3);
+    let mut study = lake([0.0; 4]);
+    study["domain"]["grid"]["columns"] = json!(columns);
+    study["domain"]["terrain"]["elevation_m"] = json!(vec![0.0; columns * rows]);
+    let outline = [[49.0, 1.0], [51.0, 1.0], [51.0, 11.0], [49.0, 11.0]];
+    study["domain"]["refinement"] = json!({"zones": [{
+        "id": "Mill", "level": 1, "outline": outline.map(|[x, y]| [WEST + x, SOUTH + y]),
+    }]});
+    let depth: Vec<_> = (0..columns * rows)
+        .map(|k| if k % columns < 8 { 4.0 } else { 0.0 })
+        .collect();
+    let still = vec![0.0; columns * rows];
+    study["conditions"]["initial"] = json!({"depth_m": depth, "qx_m2_s": still, "qy_m2_s": still});
+    study["conditions"]["duration_s"] = json!(60);
+    for edge in [0, 2] {
+        study["conditions"]["boundaries"][edge]["end_index_exclusive"] = json!(columns);
+    }
+    for edge in 0..4 {
+        study["conditions"]["boundaries"][edge]["condition"] = json!({"kind": "wall"});
+    }
+    study["numerics"]["manning"]["zone_ids"] = json!(vec![0; columns * rows]);
+    study["numerics"]["cfl"] = json!(0.5);
+    study["outputs"]["every_steps"] = json!(20);
+    study
+}
+
+fn without_zones(study: &Value) -> Value {
+    let mut whole = study.clone();
+    let domain = whole["domain"].as_object_mut().unwrap();
+    domain.remove("refinement");
+    whole
+}
+
+#[test]
+fn a_dry_zone_counts_the_shorter_steps_that_water_may_bring() {
+    let study = dam_above_a_zone();
+    let whole = without_zones(&study);
+    let (told, plain) = (estimated(&study), estimated(&whole));
+    // Three cells of 72 become twelve, and half the side halves the step.
+    let cells = 81.0 / 72.0;
+    let ratio = &told["refinement"]["work_ratio"];
+    assert_eq!(ratio, &json!({"low": cells, "high": 2.0 * cells}));
+    // The initial water does not see the zone, the scenarios do.
+    assert_eq!(told["reference_steps"], plain["reference_steps"]);
+    assert_eq!(told["steps"]["low"], plain["steps"]["low"]);
+    let rate = 2.0 * 2.0 * (2.0 / 3.0 * 9.81 * 4.0_f64).sqrt() / 2.0 / 0.5;
+    assert_eq!(told["steps"]["high"], 3 * (rate * 20.0).ceil() as u64);
+    let said = told["assumptions"].to_string();
+    for part in [
+        "1.12 to 2.25 times",
+        "two scenarios",
+        "not guarantees",
+        "between the two",
+    ] {
+        assert!(said.contains(part), "{said}");
+    }
+
+    // The water reaches the zone, and the work done falls within the range.
+    let root = TestRoot::new();
+    let app = root.app();
+    let steps = [&study, &whole].map(|study| {
+        let id = run(&app, study);
+        let archive = RunArchive::open(&root.0.join(id.as_str())).unwrap();
+        let manifest = serde_json::to_value(archive.manifest()).unwrap();
+        manifest["diagnostics"]["step_count"].as_f64().unwrap()
+    });
+    let done = cells * steps[0] / steps[1];
+    println!("steps {steps:?}, work ratio {done}");
+    assert!(steps[0] > steps[1], "{steps:?}");
+    assert!((cells..=2.0 * cells).contains(&done), "{done}");
+}
+
+#[test]
+fn the_range_of_work_depends_on_the_grid_and_not_on_the_initial_water() {
+    let dry = dam_above_a_zone();
+    let mut wet = dry.clone();
+    wet["conditions"]["initial"]["depth_m"] = json!(vec![4.0; 72]);
+    let (dry, wet) = (estimated(&dry), estimated(&wet));
+    assert_eq!(
+        dry["refinement"]["work_ratio"],
+        wet["refinement"]["work_ratio"]
+    );
+    assert_eq!(dry["steps"], wet["steps"]);
+    assert!(wet["reference_steps"].as_u64() > dry["reference_steps"].as_u64());
+}
+
+#[test]
+fn a_zone_that_could_exhaust_the_step_budget_is_announced() {
+    let mut study = dam_above_a_zone();
+    assert!(estimated(&study)["refinement"]["steps_over_budget"].is_null());
+    // A step that asks for 0.6 million steps on cells of 4 m, so 1.2 million on cells of 2 m.
+    let speed = 2.0 * (2.0 / 3.0 * 9.81 * 4.0_f64).sqrt();
+    study["numerics"]["cfl"] = json!(60.0 * speed / 4.0 / 600_000.0);
+    let told = estimated(&study);
+    assert_eq!(told["reference_exceeds_step_budget"], false);
+    let steps = told["refinement"]["steps_over_budget"].as_u64().unwrap();
+    assert!((1_200_000..=1_200_003).contains(&steps), "{steps}");
+    let said = told["assumptions"].to_string();
+    for part in ["extreme scenario", "It would then stop at 1000000"] {
+        assert!(said.contains(part), "{said}");
+    }
+}
+
+#[test]
+fn a_study_without_zones_keeps_its_estimate() {
+    // Digests of the estimates given by the program built from commit aeea197, before the cost of
+    // fine zones became a range.
+    for (scheme, before) in [
+        (
+            "first_order",
+            "a1d46cc5e7a7d921ddf5240b2835922e82f16c29121cdca2e6484fe79b864494",
+        ),
+        (
+            "second_order",
+            "3f5e93604e1e0d173f34e7791fcb073f25455193b0f3cf9834e6b4cfc5e0a54e",
+        ),
+        (
+            "staggered",
+            "5f1e892b5fd93728077f33e2e2c22ddce9007c4850c6d0e170eeb9ebb2c1800f",
+        ),
+    ] {
+        let study = whole_river(scheme);
+        let study = validate_study(&serde_json::to_vec(&study).unwrap()).unwrap();
+        let told = serde_json::to_string(&estimate(&study).unwrap()).unwrap();
+        let digest = format!("{:x}", Sha256::digest(&told));
+        println!("{scheme} {digest}");
+        assert_eq!(digest, before, "{scheme}\n{told}");
     }
 }

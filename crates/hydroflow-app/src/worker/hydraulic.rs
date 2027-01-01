@@ -22,6 +22,7 @@ use super::{
     diagnostics::{History, MapScratch},
 };
 use crate::{Error, Result, RunEvent, fine_cells, hazard::HazardMaps, write_json};
+use warnings::count;
 pub(super) use warnings::physics_warnings;
 
 pub(super) const DEADLINE_WARNING: &str =
@@ -304,11 +305,8 @@ impl Integration<'_, '_> {
     }
 
     fn warn(&mut self, balance: BoundaryBalance) -> Result<()> {
-        let count = usize::from(balance.first_backflow_s.is_some())
-            + usize::from(balance.first_approximate_outflow_s.is_some())
-            + usize::from(balance.first_loose_level_s.is_some());
         let known = self.output.manifest.warnings.len() - self.notes;
-        if count == known {
+        if count(balance) == known {
             return Ok(());
         }
         #[cfg(feature = "measure-output")]

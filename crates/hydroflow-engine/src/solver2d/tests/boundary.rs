@@ -163,7 +163,8 @@ fn free_outlets_count_returns_and_losses_separately_at_corners() {
             backflow_m3: 1.0,
             first_approximate_outflow_s: Some(0.0),
             first_loose_level_s: None,
-            first_backflow_s: Some(0.0)
+            first_backflow_s: Some(0.0),
+            ..Default::default()
         }
     );
 }

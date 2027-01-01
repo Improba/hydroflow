@@ -258,7 +258,7 @@ fn sigterm_resume_matches_an_uninterrupted_run() {
 }
 
 #[cfg(target_os = "linux")]
-fn check_resume(study: &Study) {
+fn check_resume(study: &Study) -> Vec<u8> {
     let dir = TestDirectory::new();
     let app = dir.app();
     let partial = TestRun::launch(&app, study);
@@ -382,6 +382,7 @@ fn check_resume(study: &Study) {
         "Identical diagnostics {}",
         serde_json::to_string(diagnostics).unwrap()
     );
+    parent_checkpoint
 }
 
 #[test]

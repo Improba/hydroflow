@@ -18,8 +18,8 @@ fn run(
     let setup = Setup {
         bed: vec![0.0; h.len()],
         manning: vec![0.0; h.len()],
+        sides: mesh.grid().whole(sides),
         mesh,
-        sides,
     };
     Divided::new(setup, h, speeds)
 }

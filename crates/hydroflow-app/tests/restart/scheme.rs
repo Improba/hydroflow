@@ -43,6 +43,32 @@ fn staggered_runs_resume_without_changing_a_bit() {
     check_resume(&with_scheme(study, json!({"kind": "staggered"}), 1));
 }
 
+/// The run warns about the inflow beside the outflow, and its checkpoint must accept that.
+#[cfg(target_os = "linux")]
+#[test]
+fn staggered_runs_with_several_conditions_on_a_side_resume_without_changing_a_bit() {
+    let mut study = serde_json::to_value(wet_bed(None)).unwrap();
+    // The water starts towards the outflow.
+    for qx in (study["conditions"]["initial"]["qx_m2_s"].as_array_mut()).unwrap() {
+        *qx = json!(-8.0 * qx.as_f64().unwrap());
+    }
+    let mut study: Study = serde_json::from_value(study).unwrap();
+    study.domain.grid.cell_height_m = study.domain.grid.cell_width_m;
+    let sides = &mut study.conditions.boundaries;
+    let west = (sides.iter())
+        .position(|side| side.edge == hydroflow_model::study::Edge::West)
+        .unwrap();
+    let mut outlet = sides[west].clone();
+    sides[west].end_index_exclusive = Count::new(1).unwrap();
+    outlet.start_index = serde_json::from_value(json!(1)).unwrap();
+    outlet.condition = hydroflow_model::study::BoundaryCondition::Hydraulic {
+        value: hydroflow_model::hydraulic::Boundary::Outflow,
+    };
+    sides.push(outlet);
+    let saved = check_resume(&with_scheme(study, json!({"kind": "staggered"}), 1));
+    assert!(String::from_utf8_lossy(&saved).contains(r#""first_meetings":[{"#));
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn runs_with_fine_zones_resume_without_changing_a_bit() {

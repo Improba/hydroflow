@@ -4,8 +4,11 @@
 //! A cell owns its east face (direction 0) and its north face (direction 1). Every buffer keeps
 //! the fields of one row side by side: a parallel task writes one contiguous block.
 
+use std::collections::BTreeSet;
+
 use super::jets::Jets;
 use super::openings::Openings;
+use super::sides::{check, inward, wave};
 use super::{Setup, Side};
 
 pub(crate) const G: f64 = 9.81;
@@ -67,10 +70,15 @@ pub(super) struct Frame {
     pub bed: Vec<f64>,
     /// `g n^2` on both faces of each cell, laid out as [`State::u`]; empty without friction.
     pub rough: Vec<f64>,
-    pub sides: [Side; 4],
+    /// Faces of the sides: west, east, south, then north.
+    pub bounds: Vec<Bound>,
+    /// Wave speed counted by condition (C3), over `sqrt(g h)`.
+    pub wave: f64,
     pub openings: Openings,
-    /// Ghost columns of the sides that can bring water.
+    /// Ghost columns of the side faces that can bring water.
     fixed: Vec<Span>,
+    /// Faces with an equation, by direction then row.
+    moving: [Vec<Vec<Span>>; 2],
     halves: Halves,
 }
 
@@ -80,31 +88,6 @@ struct Halves {
     all: Vec<f64>,
     cells: Vec<f64>,
     faces: Vec<f64>,
-}
-
-/// Refuse sides without a meaning.
-pub(crate) fn check(sides: &[Side; 4]) -> Result<(), String> {
-    let valid = |side: &Side| match *side {
-        Side::Wall | Side::Free => true,
-        Side::Discharge { q, speed } => {
-            q >= 0.0 && q.is_finite() && speed.is_none_or(f64::is_finite)
-        }
-        Side::Level { eta, speed } => eta.is_finite() && speed.is_finite(),
-    };
-    if !sides.iter().all(valid) {
-        return Err("a side needs finite values, and a discharge must enter".into());
-    }
-    Ok(())
-}
-
-/// Wave speed counted by condition (C3), over `sqrt(g h)`. The fastest wave of the grid turns at
-/// `2 sqrt(d g h) / dx`, and three passes follow it up to `sqrt(3) / dt`. Waves run along the `d`
-/// directions in which a pressure acts: between two cells, or between a cell and a level.
-pub(crate) fn wave([nx, ny]: [usize; 2], sides: &[Side; 4]) -> f64 {
-    let level = |side: usize| matches!(sides[side], Side::Level { .. });
-    let along = |cells: usize, d: usize| cells > 1 || level(2 * d) || level(2 * d + 1);
-    let directions = u8::from(along(nx, 0)) + u8::from(along(ny, 1));
-    2.0 * (f64::from(directions) / 3.0).sqrt()
 }
 
 impl Frame {
@@ -125,7 +108,7 @@ impl Frame {
         if manning.len() != bed.len() || manning.iter().any(|n| !(*n >= 0.0 && n.is_finite())) {
             return Err("manning needs one finite value >= 0 per cell".into());
         }
-        check(&sides)?;
+        check([nx, ny], &sides)?;
         let (w, rows) = (nx + 4, ny + 4);
         let half = |first: usize, last: usize| -> Vec<f64> {
             let weight = |i| {
@@ -145,9 +128,11 @@ impl Frame {
             dx: grid.dx,
             bed: vec![0.0; w * rows],
             rough: Vec::new(),
-            sides,
+            bounds: Vec::new(),
+            wave: wave([nx, ny], &sides),
             openings: Openings::default(),
             fixed: vec![EMPTY; rows],
+            moving: [Vec::new(), Vec::new()],
             halves: Halves {
                 none: vec![0.0; w],
                 all: vec![0.5; w],
@@ -161,16 +146,35 @@ impl Frame {
             frame.bed[p..p + nx].copy_from_slice(&bed[j * nx..][..nx]);
             n[p..p + nx].copy_from_slice(&manning[j * nx..][..nx]);
         }
-        for (side, kind) in sides.iter().enumerate() {
-            for edge in frame.edges(side) {
+        let mut still = BTreeSet::new();
+        for (side, conditions) in sides.iter().enumerate() {
+            for (edge, condition) in frame.edges(side).zip(conditions) {
                 frame.bed[edge.ghost] = frame.bed[edge.inside];
                 n[edge.ghost] = n[edge.inside];
-                if matches!(kind, Side::Discharge { .. } | Side::Level { .. }) {
+                if matches!(condition, Side::Discharge { .. } | Side::Level { .. }) {
                     let (i, j) = (edge.ghost % w, edge.ghost / w);
                     frame.fixed[j] = union(frame.fixed[j], (i, i + 1));
                 }
+                if !condition.moves() {
+                    still.insert((side / 2, edge.face));
+                }
+                frame.bounds.push(Bound {
+                    side,
+                    condition: *condition,
+                    edge,
+                });
             }
         }
+        frame.moving = [0, 1].map(|d| {
+            let row = |j| {
+                split(
+                    frame.faces(d, j),
+                    still.range((d, j * w)..(d, (j + 1) * w)),
+                    w,
+                )
+            };
+            (0..rows).map(row).collect()
+        });
         if manning.iter().any(|n| *n > 0.0) {
             frame.rough = vec![0.0; SPEEDS * w * rows];
             for p in 0..w * (rows - 1) {
@@ -181,17 +185,6 @@ impl Frame {
             }
         }
         Ok(frame)
-    }
-
-    /// New values on sides of the same kinds.
-    pub fn replace_sides(&mut self, sides: [Side; 4]) -> Result<(), String> {
-        check(&sides)?;
-        let kind = std::mem::discriminant::<Side>;
-        if (sides.iter().zip(&self.sides)).any(|(new, old)| kind(new) != kind(old)) {
-            return Err("a side cannot change its kind during a run".into());
-        }
-        self.sides = sides;
-        Ok(())
     }
 
     pub fn state(&self) -> State {
@@ -258,22 +251,15 @@ impl Frame {
         }
     }
 
-    /// As [`Self::faces`], without the walls and the imposed discharges, whose speed is zero.
-    pub fn moving(&self, d: usize, j: usize) -> Span {
-        let shut = |side: usize| {
-            usize::from(matches!(
-                self.sides[side],
-                Side::Wall | Side::Discharge { .. }
-            ))
-        };
-        let (low, high) = (shut(2 * d), shut(2 * d + 1));
-        let (first, last) = self.faces(d, j);
-        match d {
-            _ if first >= last => EMPTY,
-            0 => (first + low, last - high),
-            _ if (1 + low..self.ny + 2 - high).contains(&j) => (first, last),
-            _ => EMPTY,
-        }
+    /// As [`Self::faces`], without the walls and the imposed discharges, whose speed is zero:
+    /// the runs of columns between these.
+    pub fn moving(&self, d: usize, j: usize) -> &[Span] {
+        &self.moving[d][j]
+    }
+
+    /// The same in both directions, each run with its own.
+    pub fn runs(&self, j: usize) -> impl Iterator<Item = (usize, Span)> {
+        (0..2).flat_map(move |d| self.moving[d][j].iter().map(move |run| (d, *run)))
     }
 
     /// Set `reach` from `span`: one cell further in every direction.
@@ -322,6 +308,46 @@ impl Frame {
             }
         })
     }
+}
+
+/// A face of a side of the domain, with its condition.
+pub(super) struct Bound {
+    /// West, east, south or north.
+    pub side: usize,
+    pub condition: Side,
+    pub edge: Edge,
+}
+
+impl Bound {
+    /// Direction of the side.
+    pub fn axis(&self) -> usize {
+        self.side / 2
+    }
+
+    /// Sign of the inward normal.
+    pub fn inward(&self) -> f64 {
+        inward(self.side)
+    }
+}
+
+/// Runs of the columns of `faces` between those of the faces `still`, in order.
+fn split<'a>(
+    (first, last): Span,
+    still: impl Iterator<Item = &'a (usize, usize)>,
+    w: usize,
+) -> Vec<Span> {
+    if first >= last {
+        return Vec::new();
+    }
+    let mut runs = Vec::new();
+    let mut from = first;
+    for stop in still.map(|(_, face)| face % w).chain([last]) {
+        if from < stop {
+            runs.push((from, stop));
+        }
+        from = stop + 1;
+    }
+    runs
 }
 
 /// Padded indices around one side face. Faces carry the index of the cell that owns them.

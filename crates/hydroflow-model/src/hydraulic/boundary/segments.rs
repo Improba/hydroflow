@@ -10,6 +10,7 @@ impl Boundary {
     pub fn parts(&self) -> &[Boundary] {
         match self {
             Self::Segments { parts, .. } => parts,
+            Self::Partition { .. } => &[Self::Wall, Self::Outflow],
             whole => std::slice::from_ref(whole),
         }
     }
@@ -18,8 +19,14 @@ impl Boundary {
     pub fn part_at(&self, along: usize) -> usize {
         match self {
             Self::Segments { faces, .. } => faces[along] as usize,
+            Self::Partition { outflow } => usize::from(outflow[along]),
             _ => 0,
         }
+    }
+
+    /// Condition at a face.
+    pub fn at(&self, along: usize) -> &Boundary {
+        &self.parts()[self.part_at(along)]
     }
 
     /// Whether the condition belongs to the family for rivers, which only the

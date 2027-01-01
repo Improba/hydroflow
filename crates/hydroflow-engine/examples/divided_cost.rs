@@ -43,7 +43,7 @@ fn divided(levels: &[u32]) -> (f64, usize, usize) {
         mesh,
         bed: vec![0.0; cells],
         manning: vec![0.03; cells],
-        sides: [Side::Wall; 4],
+        sides: GRID.whole([Side::Wall; 4]),
     };
     let mut run = Divided::new(setup, h, None).unwrap();
     let start = Instant::now();
@@ -60,7 +60,7 @@ fn regular() -> (f64, usize, usize) {
         grid: GRID,
         bed: vec![0.0; N * N],
         manning: vec![0.03; N * N],
-        sides: [Side::Wall; 4],
+        sides: GRID.whole([Side::Wall; 4]),
     };
     let mut run = Base::new(setup, h, None, None).unwrap();
     let start = Instant::now();

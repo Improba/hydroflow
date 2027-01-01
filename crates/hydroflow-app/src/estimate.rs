@@ -8,7 +8,7 @@ use hydroflow_model::{
     study::{FieldDimensions, Model, Numerics, Study},
 };
 pub use refinement::RefinementEstimate;
-use refinement::staggered_rate;
+use refinement::{Rates, staggered_rates};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -47,6 +47,8 @@ struct Work {
     steps: Range<u64>,
     reference_steps: u64,
     exceeds_budget: bool,
+    /// Central steps if the fastest water stood in the smallest cells throughout, before any clipping.
+    most_reference_steps: u64,
     runtime_s: Range<f64>,
     peak_memory_bytes: Range<u64>,
 }
@@ -127,17 +129,23 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
             let grid = &study.domain.grid;
             let (width, height) = (grid.cell_width_m.get(), grid.cell_height_m.get());
             let sum = max_x / width + max_y / height;
-            let rate = match scheme {
+            let rates = match scheme {
                 // The first order keeps waves within half a long cell.
                 None | Some(Scheme::FirstOrder {}) => {
-                    sum.max(2.0 * (max_x.min(max_y) / width.min(height)))
+                    Rates::same(sum.max(2.0 * (max_x.min(max_y) / width.min(height))))
                 }
-                Some(Scheme::SecondOrder { .. }) => sum,
-                Some(Scheme::Staggered {}) => staggered_rate(&hydraulic),
+                Some(Scheme::SecondOrder { .. }) => Rates::same(sum),
+                Some(Scheme::Staggered {}) => staggered_rates(&hydraulic),
             };
-            let inverse_dt = rate / cfl;
             let computed = report.as_ref().map(|fit| fit.computed_cells);
-            hydraulic_work(study, computed, inverse_dt, frames, chunks, bytes_per_frame)
+            hydraulic_work(
+                study,
+                computed,
+                rates,
+                cfl,
+                [frames, chunks],
+                bytes_per_frame,
+            )
         }
     };
     let refinement = match report {
@@ -145,7 +153,7 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
         None => None,
     };
     if let Some(refinement) = &refinement {
-        assumptions.extend(refinement.sentences(&work.runtime_s));
+        assumptions.extend(refinement.sentences(study, &work.runtime_s));
     }
     Ok(StudyEstimate {
         model: study.model,
@@ -179,6 +187,7 @@ fn synthetic_work(study: &Study, cells: u64, chunks: u64, raw_bytes: u64) -> Wor
     let updates = (count * cells) as f64;
     Work {
         reference_steps: count,
+        most_reference_steps: count,
         steps: Range {
             low: count,
             high: count,
@@ -222,21 +231,21 @@ const ENRICHED_RATE: f64 = 1_200_000.0;
 fn hydraulic_work(
     study: &Study,
     divided: Option<u64>,
-    inverse_dt: f64,
-    frames: u64,
-    chunks: u64,
+    rates: Rates,
+    cfl: f64,
+    [frames, chunks]: [u64; 2],
     frame_bytes: u64,
 ) -> Work {
     let intervals = frames - 1;
-    let reference = inverse_dt * f64::from(study.period_s());
-    let project = |multiplier: f64| {
+    let project = |rate: f64, multiplier: f64| {
+        let reference = rate / cfl * f64::from(study.period_s());
         let per_interval = (reference * multiplier).ceil().max(1.0) as u64;
         per_interval.saturating_mul(intervals)
     };
-    let reference_steps = project(1.0);
+    let reference_steps = project(rates.initial, 1.0);
     let steps = Range {
-        low: project(0.5).min(MAX_STEPS),
-        high: project(2.0).min(MAX_STEPS),
+        low: project(rates.least, 0.5).min(MAX_STEPS),
+        high: project(rates.most, 2.0).min(MAX_STEPS),
     };
     let threads = study.threads();
     let slow = RATES.iter().rev().find(|r| r.0 <= threads).unwrap().1;
@@ -285,6 +294,7 @@ fn hydraulic_work(
     Work {
         reference_steps: reference_steps.min(MAX_STEPS),
         exceeds_budget: reference_steps > MAX_STEPS,
+        most_reference_steps: project(rates.most, 1.0),
         steps,
         runtime_s,
         peak_memory_bytes,
