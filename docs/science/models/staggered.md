@@ -44,7 +44,10 @@ with the start, which weighs 3/4 after the second pass and 1/3 after the third. 
 largest step that keeps, at the start of each pass:
 
 - the outflow of each cell within the water it holds, and 3/2 of that of each face volume;
-- `λ (max|u| + max|v| + 2√(2/3) √(gh)) ≤ 1` in wet cells, with `2/√3` for `2√(2/3)` on a grid one cell wide.
+- `λ (max|u| + max|v| + 2√(d/3) √(gh)) ≤ 1` in wet cells, `d` being the number of directions in which a pressure acts
+  somewhere in the grid: between two cells, or between a cell and a `level` side. So `d` is 2, except on a grid one cell wide
+  without `level` along it. Until 2027-01-01 such a grid always counted one direction, and lost a lake at rest between two levels:
+  0.14 m/s after 500 steps on a row of 16 cells.
 
 If a later pass asks for less, the step starts again. There is no physical depth threshold. Once the
 speeds are known, depths below 1e-100 m are written as zero: far below any rounding, they only slow the processor.

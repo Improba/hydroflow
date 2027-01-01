@@ -7,6 +7,7 @@ use rayon::prelude::*;
 
 use super::frame::{
     DUALS, Duals, EMPTY, FLUX, Frame, G, MASS, MOMENTUM, SLOPE, SPEEDS, Span, State, common, union,
+    wave,
 };
 
 /// Most rows given to one parallel task: the wet rows may be few and side by side.
@@ -194,14 +195,7 @@ pub(super) fn duals(frame: &Frame, x: &State, q: &mut Duals) {
 
 /// Largest `1 / lambda` asked by conditions (C1), (C2) and (C3).
 pub(super) fn rate(frame: &Frame, x: &State, q: &Duals) -> f64 {
-    // The fastest wave of the grid turns at 2 sqrt(d g h) / dx, and three passes follow it
-    // up to sqrt(3) / dt.
-    let directions = if frame.nx == 1 || frame.ny == 1 {
-        1.0
-    } else {
-        2.0
-    };
-    let wave = 2.0 * (directions / 3.0_f64).sqrt();
+    let wave = wave([frame.nx, frame.ny], &frame.sides);
     (0..frame.rows)
         .into_par_iter()
         .with_max_len(ROWS)

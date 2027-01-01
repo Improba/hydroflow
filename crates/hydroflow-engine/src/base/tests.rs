@@ -313,3 +313,31 @@ fn a_dried_level_side_publishes_no_speed() {
     again.step(0.01).unwrap();
     assert_eq!((base.h(), base.u()), (again.h(), again.u()));
 }
+
+/// A row between two levels: waves also cross it, and the step must follow them.
+#[test]
+fn a_lake_between_two_levels_stays_at_rest_in_a_row() {
+    let bed: Vec<f64> = (0..16)
+        .map(|i| if i == 0 { 1.2 } else { 0.01 * f64::from(i % 2) })
+        .collect();
+    let h: Vec<f64> = bed.iter().map(|b| 1.4 - b).collect();
+    let level = Side::Level {
+        eta: 1.4,
+        speed: 0.0,
+    };
+    let (row, column) = (
+        [WALLS[0], WALLS[1], level, level],
+        [level, level, WALLS[2], WALLS[3]],
+    );
+    for (nx, ny, sides) in [(16, 1, row), (1, 16, column)] {
+        let setup = setup(nx, ny, 1.0, bed.clone(), 0.0, sides);
+        let mut base = Base::new(setup, h.clone(), None, None).unwrap();
+        for _ in 0..500 {
+            base.step(1e6).unwrap();
+        }
+        let speed = (base.u().iter().chain(base.v())).fold(0.0_f64, |m, u| m.max(u.abs()));
+        let moved = (base.h().iter().zip(&h)).fold(0.0_f64, |m, (a, b)| m.max((a - b).abs()));
+        println!("{nx} x {ny}: {speed:.1e} m/s, {moved:.1e} m, limit 1e-12");
+        assert!(speed <= 1e-12 && moved <= 1e-12, "{speed:e} {moved:e}");
+    }
+}

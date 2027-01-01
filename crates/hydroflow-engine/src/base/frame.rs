@@ -97,6 +97,16 @@ pub(crate) fn check(sides: &[Side; 4]) -> Result<(), String> {
     Ok(())
 }
 
+/// Wave speed counted by condition (C3), over `sqrt(g h)`. The fastest wave of the grid turns at
+/// `2 sqrt(d g h) / dx`, and three passes follow it up to `sqrt(3) / dt`. Waves run along the `d`
+/// directions in which a pressure acts: between two cells, or between a cell and a level.
+pub(crate) fn wave([nx, ny]: [usize; 2], sides: &[Side; 4]) -> f64 {
+    let level = |side: usize| matches!(sides[side], Side::Level { .. });
+    let along = |cells: usize, d: usize| cells > 1 || level(2 * d) || level(2 * d + 1);
+    let directions = u8::from(along(nx, 0)) + u8::from(along(ny, 1));
+    2.0 * (f64::from(directions) / 3.0).sqrt()
+}
+
 impl Frame {
     pub fn new(setup: Setup) -> Result<Self, String> {
         let Setup {
