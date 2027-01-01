@@ -15,7 +15,6 @@ const ROWS: usize = 4;
 /// rounding of any result, but numbers under 1e-300 slow the processor.
 const NOTHING: f64 = 1e-100;
 
-/// Depth as it is stored.
 #[inline(always)]
 pub(crate) fn kept(h: f64) -> f64 {
     if h.abs() < NOTHING { 0.0 } else { h }

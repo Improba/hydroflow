@@ -269,3 +269,49 @@ the computed level is lower by an estimated 1 to 2% for it. Discharge and downst
 
 Checked by the tests of the study connection: a dyke along an axis and another at 27°, above a deep reservoir, each pass the free weir
 discharge within 3%. Volumes through structures match the change of the pools. A reversed line gives the opposite discharge. Restarts and worker counts do not change a bit.
+
+## 8. Grid divided in places
+
+**In the engine only.** No study, command or screen reaches it yet, and nothing chooses where to divide.
+`hydroflow_engine::divided` runs the same scheme on a grid whose starting cells may be divided in four, several times.
+Two neighbours differ by one level at most, otherwise the grid is refused. A large cell beside two small ones has two
+faces there, each with its speed. All cells take the same step, set by the smallest.
+
+**What changes.** The discharge of a face counts for its length. A cell shares its water between its faces of one direction,
+in proportion to their lengths: `α = length / (2 × side)`. `θ` is the mean weighed by these shares. With `B` the discharge that leaves the cell
+through a face, the water exchanged between two faces `i` and `j` of the same cell and direction is
+
+```text
+G_ij = α_i B_j - α_j B_i                             from i to j
+```
+
+A discharge between two cells is split where their shares, laid end to end, overlap. Terms are added for each pair before
+taking the upwind value. The pressure weights use the plain mean of the two depths instead of `θ`. Values are extended only where three
+points are aligned, equally spaced and of equal size. On an undivided grid this is exactly the scheme above.
+
+**Kept.** Mass, nonnegative depths, lakes at rest and uniform currents. **Lost.** At a change of size the centres of the cells do not face
+each other, so each of the two faces has a local error that does not shrink with the cells. Only their mean is first order.
+
+Limits were fixed before this code. A [Python prototype](../../../crates/hydroflow-engine/tests/divided/fixture.py) had already run the same trials.
+
+| [Trial](../../../crates/hydroflow-engine/tests/divided.rs) | Result | Limit |
+|---|---|---|
+| G1, 60 lakes on random divisions, 100 steps | 4e-14 m/s, 8e-15 m | 1e-12 |
+| G2, 200 random closed grounds, 100 steps | Mass 8e-15. No negative depth, read before any is written as zero | 1e-12, none |
+| G3, no division, against the scheme above, every kind of side | 6e-13 | 1e-12 |
+| G4, uniform current at 0°, 30° and 45°, Froude 0.5 and 2 | 9e-16 | 1e-12 |
+| G10b, energy of a small noise on a current, 4 of 12 cases, 2 draws | Falls at each of five readings | Same |
+| Two cases of the prototype, 40 steps | 4e-15 | 1e-11 |
+| G11, flood past an oblique dyke, the dyke alone divided, against fine cells everywhere | Mean gap of the highest depth outside the divided zone 15.6 mm for 154 mm undivided, of the arrival 0.95 s for 4.15 s | Divided by 1.5, and no later |
+
+In G11 the reference is the same scheme on an invented ground: it shows the use of dividing, not agreement with a real flood.
+The worst cell outside the zone is 281 mm off.
+
+**Limits**
+
+- The prototype **missed** two limits, which were not tried again here. A front on wet ground that crosses the divided zone leaves
+  a ripple, with 1.25 times the error of the undivided grid for 1.1 allowed. A uniform flow on an oblique slope is 1.13% off in speed for 1% allowed.
+- Stability with a current across a change of size is observed, not proven.
+- The size of the cells cannot change beside an imposed discharge: the theory does not say how two faces share its speed.
+- In the friction, each face across counts for its depth, whatever its length. The theory does not settle this either.
+- No structures, one thread, one step for all sizes.
