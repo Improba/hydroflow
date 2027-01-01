@@ -60,7 +60,8 @@ at its own speed, without pressure, and lets none in.
 The condition belongs to each face of the side, so a side may hold several. Its kind is fixed for the whole run, its values for one
 step. A `discharge` on a segment brings `q` times the length of the segment. It also enters over a dry bank, so limit the segment to
 the bed of the river. A face that runs along a side exchanges with the outside the sum of what its two cells lose through that side,
-whatever the segments: at the speed of the face if water leaves, at zero if it enters. Two different sides are never added together.
+each multiplied by the share of its water that the cell gives to the face: one half on a whole grid, `α` of [section 8](#8-grid-divided-in-places) on a divided one.
+Segments do not matter: at the speed of the face if water leaves, at zero if it enters. Two different sides are never added together.
 
 ## 3. Exchange with a study
 
@@ -163,17 +164,22 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 - At 0.9 of the largest step the linear analysis finds growing short waves above Froude 1, and energy can rise for
   a step in violent flow. A `cfl` of 0.8 or less removes the first and reduces the second.
 - A free side imposes nothing on subcritical outflow. Use it where the outflow is supercritical, and
-  `level` elsewhere. The run reports the first subcritical use. The start can then decide the result: a steep bed that
-  should leave at Froude 1.7 keeps a standing jump at the exit if its water starts at rest, 2.8 m deep instead of 0.55 m.
-  Started dry, or already moving, it leaves as it should.
+  `level` elsewhere. The run reports the first step that starts with subcritical use. The depth and the speed are those of that instant. The thin front that first
+  reaches a dry free side is often that slow, so a dry start can raise it too, even if the flow leaves faster later. In such flow one wave comes back from
+  downstream, and nothing says what it brings. Several steady states are then possible and **the initial water can decide which one the run keeps.**
+  A steep bed that leaves at Froude 1.7 and 0.55 m, if started dry or moving, kept a standing jump at the exit when its water started at rest.
+  Its last cell was 2.8 m deep. A jump is possible there, but this depth is not validated: on a flat bed the depth after a jump from
+  0.55 m at Froude 1.7 is 1.08 m, and no profile was compared. Try two initial states where the run gives this warning.
 - **An inflow beside an outflow on one side.** The face between them sees their net discharge only. A brake is missing there, of half the smaller
   discharge times the speed along the side, per metre: all of it where the inflow is at least as large. How far this reaches has no bound.
   In a trial with equal discharges, the speed along the side was off by at most 14%, 13% and 6.8% of the mean speed on cells of 1, 0.5 and
   0.25 m, for 5% allowed. That is at one place, against the side 10 m downstream. The mean gap beyond 10 m is 1.5%, 1.2% and 1.1%.
-  Nearer, the worst gap grows with finer cells: 62%, 84%, 100%. The trial mixes two causes: the missing brake, and an inflow given as
+  Closer than 10 m, the worst gap grows with finer cells: 62%, 84%, 100%. The trial mixes two causes: the missing brake, and an inflow given as
   0.50 m²/s everywhere where the longer channel brings 0.08 to 1.19. The water of the cut grid is even the slower one, the opposite of a missing brake.
-  The run warns where two different segments may do this. **One `level` in a single piece, where water enters and leaves, has the same
-  defect without a warning**: the way the water goes is not known before the run.
+  The run warns from the first step where water enters through a face and leaves through the next one on the same side, whatever their
+  conditions, one `level` in a single piece included. It reads the discharges that the boundary volumes add up: the mean of each face over
+  the three passes. A face whose water turns within a step counts once, by its mean. Only the first place on each side is named. No amount is too small to
+  count, so rounding can raise the warning on a lake at rest over uneven ground beside a `level`. Nothing is said before the run.
 - Friction is implicit but weighs only the end of each pass.
 
 **Trials of sides with several conditions** (2027-01-01), limits fixed beforehand:
@@ -307,7 +313,8 @@ discharge within 3%. Volumes through structures match the change of the pools. A
 A study reaches it with [fine zones](../../contracts/fine-zones.md). Nothing chooses where to divide for the user, and no screen draws zones yet.
 `hydroflow_engine::divided` runs the same scheme on a grid whose starting cells may be divided in four, several times.
 Two neighbours differ by one level at most, otherwise the grid is refused. A large cell beside two small ones has two
-faces there, each with its speed. All cells take the same step, set by the smallest.
+faces there, each with its speed. All cells take the same step, the shortest that any of them asks for. That is often one of the smallest, but
+not if they are dry or shallow.
 
 **What changes.** The discharge of a face counts for its length. A cell shares its water between its faces of one direction,
 in proportion to their lengths: `α = length / (2 × side)`. `θ` is the mean weighed by these shares. With `B` the discharge that leaves the cell
