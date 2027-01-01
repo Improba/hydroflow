@@ -24,6 +24,7 @@ for each of the following arrays.
 | `conditions.initial.depth_m` | Nonnegative water depth in metres |
 | `conditions.initial.qx_m2_s` | Discharge per unit width, positive east |
 | `conditions.initial.qy_m2_s` | Discharge per unit width, positive north |
+| `domain.structures` | Optional [hydraulic structures](hydraulic-study.md#structures). Not an array of cells. Their lines use projected easting and northing |
 | `numerics.manning.zone_ids` | Optional roughness zoning when Manning friction uses a zone grid |
 
 `numerics.scheme` selects [second order and local enrichment](../science/models/second-order.md)
@@ -148,8 +149,8 @@ record two Linux signal interruptions and a deadline replay.
 
 The checkpoint contains versioned JSON in `checkpoints/latest.bin`.
 Round-trip binary64 parsing preserves the accepted clock, depth and both
-discharges, cumulative boundary volumes, warning history and diagnostic
-state. It is bound to the study digest, parent ID and recorded engine
+discharges, cumulative boundary volumes, the speeds, volumes and peaks of structures,
+warning history and diagnostic state. It is bound to the study digest, parent ID and recorded engine
 provenance, including compiler, machine description, precision and thread
 count. Continue on the same installation. Both the launcher and the
 worker check the archive and checkpoint before resuming. Digests detect

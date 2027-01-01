@@ -1,7 +1,9 @@
 //! Input contract for single-threaded hydraulic verification.
 
 mod boundary;
+mod line;
 mod scheme;
+mod structures;
 
 use std::fmt;
 
@@ -12,6 +14,7 @@ use crate::contract::{ContractError, Finite, Positive, Version1, present};
 
 pub use boundary::{Boundaries, Boundary, Interpolation, Sample, Signal};
 pub use scheme::{Enrichment, Scheme};
+pub use structures::{FaceOpening, Levels, Structure, StructureOpening};
 
 /// Maximum number of updates in a hydraulic trajectory, including restarts.
 /// The output clock needs this times any u32 period to stay below 2^53.
@@ -82,6 +85,9 @@ pub struct HydraulicStudy {
     )]
     #[schemars(with = "Scheme")]
     pub scheme: Option<Scheme>,
+    /// Steps, weirs, dykes, gates and bridges, for the staggered scheme only. The origin of their lines is the southwest corner of the grid.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub structures: Vec<Structure>,
     pub stop: Stop,
 }
 
@@ -246,6 +252,7 @@ impl HydraulicStudy {
         if let Some(scheme) = &self.scheme {
             scheme.validate(self)?;
         }
+        self.face_openings()?;
         Ok(cells)
     }
 }

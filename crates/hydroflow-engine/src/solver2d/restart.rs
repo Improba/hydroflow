@@ -2,7 +2,7 @@
 
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Scheme, Stop};
 
-use super::{BoundaryBalance, EnrichedState, state::State};
+use super::{BoundaryBalance, EnrichedState, OpeningState, state::State};
 use crate::Real;
 
 /// A snapshot at an observation boundary. Discharges include the dry projection.
@@ -19,6 +19,8 @@ pub struct Restart {
     pub enriched: Option<EnrichedState>,
     /// Speeds on the faces crossed by x, then by y. Present exactly with the staggered scheme.
     pub faces: Option<[Vec<Real>; 2]>,
+    /// Present exactly when the study declares structures.
+    pub openings: Option<OpeningState>,
 }
 
 impl Restart {
@@ -60,6 +62,13 @@ impl Restart {
         self.check_balance(study)?;
         self.check_fields(study)?;
         self.check_faces(study)?;
+        match &self.openings {
+            Some(state) if !study.structures.is_empty() => {
+                state.check(study, self.step, self.time)?
+            }
+            None if study.structures.is_empty() => {}
+            _ => return Err("restart structures differ from the study".into()),
+        }
         let wanted = study.scheme.as_ref().and_then(|s| s.enrichment()).is_some();
         match &self.enriched {
             Some(state) if wanted => state.check(study),

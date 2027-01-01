@@ -83,6 +83,7 @@ fn study(input: &Path, duration_s: f64) -> Result<HydraulicStudy, String> {
             zones: Vec::new(),
             zone_ids: Vec::new(),
         }),
+        structures: vec![],
         stop: Stop::Time(duration_s),
     })
 }

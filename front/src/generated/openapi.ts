@@ -495,6 +495,8 @@ export interface components {
             projected_crs: components["schemas"]["InputProjectedCrs"];
             /** @description Named straight sections in the study's projected coordinate system. */
             sections?: components["schemas"]["InputSection"][];
+            /** @description Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system. */
+            structures?: components["schemas"]["InputStructure"][];
             terrain: components["schemas"]["InputTerrain"];
             terrain_metadata?: components["schemas"]["InputTerrainMetadata"];
             vertical_datum: components["schemas"]["InputVerticalDatum"];
@@ -599,6 +601,8 @@ export interface components {
         /** @description Interpolation between time series knots. Both modes hold the final value. */
         InputInterpolation: "linear" | "hold";
         InputLabel: string;
+        /** @description An elevation in metres, the same along the line or one per point and linear between them. */
+        InputLevels: components["schemas"]["InputFinite"] | components["schemas"]["InputFinite"][];
         /** ListInput */
         InputListInput: {
             state?: components["schemas"]["InputRunState"];
@@ -711,6 +715,36 @@ export interface components {
         /** Format: date */
         InputSourceDate: string;
         InputSourceUrl: string;
+        /** @description A structure along a line of cell sides. Water passes only through its openings. */
+        InputStructure: {
+            /** @description Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment. */
+            direction?: components["schemas"]["InputFinite"][];
+            /** @description Name, unique among the structures of the study. */
+            id: components["schemas"]["InputLabel"];
+            /** @description Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates. */
+            line: components["schemas"]["InputFinite"][][];
+            /** @description Openings one above the other, without overlap. An empty list makes a wall. */
+            openings: components["schemas"]["InputStructureOpening"][];
+            /** @description Citation or documented assumption supporting the geometry and the coefficients. */
+            source: string;
+        };
+        /** @description One opening along the whole line of its structure. */
+        InputStructureOpening: {
+            /** @description Crest or sill elevation in metres. Omit for the ground. Ground above it takes its place. */
+            bottom_m?: components["schemas"]["InputLevels"];
+            /**
+             * Format: double
+             * @description Share of free width times discharge coefficient, in (0, 1.5]. One for an ideal opening.
+             */
+            coefficient: number;
+            /**
+             * Format: double
+             * @description Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.
+             */
+            contraction?: number;
+            /** @description Elevation in metres of the edge of a gate or deck above the water. Omit without one. */
+            top_m?: components["schemas"]["InputLevels"];
+        };
         /**
          * Study
          * @description A resolved v1 study. All settings needed for replay are explicit.
@@ -993,6 +1027,8 @@ export interface components {
             projected_crs: components["schemas"]["OutputProjectedCrs"];
             /** @description Named straight sections in the study's projected coordinate system. */
             sections?: components["schemas"]["OutputSection"][];
+            /** @description Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system. */
+            structures?: components["schemas"]["OutputStructure"][];
             terrain: components["schemas"]["OutputTerrain"];
             terrain_metadata?: components["schemas"]["OutputTerrainMetadata"];
             vertical_datum: components["schemas"]["OutputVerticalDatum"];
@@ -1135,6 +1171,8 @@ export interface components {
             residual_m3: components["schemas"]["OutputFinite"];
             /** Format: uint32 */
             step_count: number;
+            /** @description Water through each opening of each declared structure, in the order of the study. */
+            structures?: components["schemas"]["OutputStructureFlow"][];
             volume_scale_m3: components["schemas"]["OutputFinite"];
         };
         OutputIndex: number;
@@ -1165,6 +1203,8 @@ export interface components {
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             run_id: components["schemas"]["OutputRunId"];
         };
+        /** @description An elevation in metres, the same along the line or one per point and linear between them. */
+        OutputLevels: components["schemas"]["OutputFinite"] | components["schemas"]["OutputFinite"][];
         /** @description Time-independent Manning roughness by cell. */
         OutputManning: {
             /** @description Roughness used by cells with zone ID zero. */
@@ -1379,6 +1419,53 @@ export interface components {
         OutputSourceUrl: string;
         OutputStreamError: {
             message: string;
+        };
+        /** @description A structure along a line of cell sides. Water passes only through its openings. */
+        OutputStructure: {
+            /** @description Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment. */
+            direction?: components["schemas"]["OutputFinite"][];
+            /** @description Name, unique among the structures of the study. */
+            id: components["schemas"]["OutputLabel"];
+            /** @description Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates. */
+            line: components["schemas"]["OutputFinite"][][];
+            /** @description Openings one above the other, without overlap. An empty list makes a wall. */
+            openings: components["schemas"]["OutputStructureOpening"][];
+            /** @description Citation or documented assumption supporting the geometry and the coefficients. */
+            source: string;
+        };
+        /** @description Water through one opening, positive from the left to the right of the line of its structure, walked from its first point to its last. */
+        OutputStructureFlow: {
+            /** @description Mean discharge over the last step in cubic metres per second. */
+            discharge_m3_s: components["schemas"]["OutputFinite"];
+            /** @description Zero-based position of the opening in its structure. */
+            opening: components["schemas"]["OutputIndex"];
+            /** @description Discharge of the step where it was largest in either direction, with its sign. */
+            peak_m3_s: components["schemas"]["OutputFinite"];
+            /** @description End of that step in seconds. Omitted while no water has passed. */
+            peak_time_s?: components["schemas"]["OutputFinite"];
+            /** @description Name of the structure. */
+            structure: components["schemas"]["OutputLabel"];
+            /** @description Net volume since the start in cubic metres. */
+            volume_m3: components["schemas"]["OutputFinite"];
+            /** @description Width in metres that the grid gives to the opening: its cell sides above the ground, seen along the jet. */
+            width_m: components["schemas"]["OutputPositive"];
+        };
+        /** @description One opening along the whole line of its structure. */
+        OutputStructureOpening: {
+            /** @description Crest or sill elevation in metres. Omit for the ground. Ground above it takes its place. */
+            bottom_m?: components["schemas"]["OutputLevels"];
+            /**
+             * Format: double
+             * @description Share of free width times discharge coefficient, in (0, 1.5]. One for an ideal opening.
+             */
+            coefficient: number;
+            /**
+             * Format: double
+             * @description Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.
+             */
+            contraction?: number;
+            /** @description Elevation in metres of the edge of a gate or deck above the water. Omit without one. */
+            top_m?: components["schemas"]["OutputLevels"];
         };
         /**
          * Study

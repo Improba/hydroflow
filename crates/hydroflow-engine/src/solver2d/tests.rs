@@ -100,7 +100,6 @@ fn lake_face_recovers_hydrostatic_pressure_on_each_side() {
 }
 
 pub(super) fn basin(nx: usize, ny: usize) -> HydraulicStudy {
-    let n = nx * ny;
     HydraulicStudy {
         schema_version: 1,
         nx,
@@ -113,10 +112,11 @@ pub(super) fn basin(nx: usize, ny: usize) -> HydraulicStudy {
         manning: None,
         scheme: None,
         boundaries: None,
-        bed: vec![0.0; n],
-        h: vec![1.0; n],
-        qx: vec![0.0; n],
-        qy: vec![0.0; n],
+        bed: vec![0.0; nx * ny],
+        h: vec![1.0; nx * ny],
+        qx: vec![0.0; nx * ny],
+        qy: vec![0.0; nx * ny],
+        structures: vec![],
         stop: Stop::Steps(1),
     }
 }

@@ -414,3 +414,40 @@ fn schema_exposes_the_hydraulic_wire_types() {
         "#/$defs/InitialWater"
     );
 }
+
+#[test]
+fn structure_lines_use_the_projected_coordinates_of_the_grid() {
+    let mut source = document();
+    source["domain"]["grid"]["cell_height_m"] = json!(5.0);
+    source["numerics"]["gravity"] = json!(9.81);
+    source["numerics"]["scheme"] = json!({"kind": "staggered"});
+    let grid = &source["domain"]["grid"];
+    let corner = |key: &str| grid[key].as_f64().unwrap();
+    let (west, north) = (corner("origin_easting_m"), corner("origin_northing_m"));
+    source["domain"]["structures"] = json!([{
+        "id": "weir",
+        "line": [[west + 5.0, north], [west + 5.0, north - 10.0]],
+        "openings": [{"bottom_m": [1.0, 2.0], "coefficient": 1.0}],
+        "source": "Test",
+    }]);
+    let study: Study = serde_json::from_value(source.clone()).unwrap();
+    assert_eq!(serde_json::to_value(&study).unwrap(), source);
+    let input = study.hydraulic_study().unwrap();
+    assert_eq!(input.structures[0].line, [[5.0, 10.0], [5.0, 0.0]]);
+    // The first point is in the north, on the second row of the solver. Rows go northward.
+    let faces = input.face_openings().unwrap();
+    let found: Vec<_> = faces.iter().map(|f| (f.cell, f.bottom, f.sign)).collect();
+    assert_eq!(found, [([1, 0], 1.75, -1.0), ([1, 1], 1.25, -1.0)]);
+
+    // Rounding of projected coordinates passes, a point outside by less than half a cell does not.
+    let mut outside = source.clone();
+    outside["domain"]["structures"][0]["line"][0][1] = json!(north + 1e-8);
+    let study: Study = serde_json::from_value(outside.clone()).unwrap();
+    study.hydraulic_study().unwrap();
+    outside["domain"]["structures"][0]["line"][0][1] = json!(north + 0.8);
+    reject(outside, "line[0] lies outside the grid");
+
+    let mut dummy: Value = serde_json::from_str(super::DUMMY).unwrap();
+    dummy["domain"]["structures"] = source["domain"]["structures"].clone();
+    reject(dummy, "domain.structures");
+}

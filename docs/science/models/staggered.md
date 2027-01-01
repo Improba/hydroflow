@@ -12,8 +12,9 @@ Without it the first-order scheme runs and nothing changes.
 | Manning, uniform or by zone | Enrichment |
 | `wall`, `outflow`, `level` and `discharge` on whole sides | Several conditions on one side, rivers, normal depth, supercritical inflow, periodic sides, a nonzero `tangent_m_s` |
 | Constant or sampled signals, output times, restart, hazard maps, worker count | CUDA |
+| [Structures](#7-structures): steps, weirs, dykes, gates, bridges | Pumps, long culverts, breaches |
 
-Rain, infiltration, structures and a moving bed do not exist in a study.
+Rain, infiltration and a moving bed do not exist in a study.
 
 ## 2. Equations
 
@@ -149,10 +150,9 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 ## 6. Limits
 
 - Extended values reduce to first order at extremes, jumps and shores. Every wave and crest needs several cells.
-- Levels are too high upstream of an abrupt step, whatever the cells.
+- Levels are too high upstream of an abrupt step of the ground, whatever the cells. Declare it as a structure.
 - At 0.9 of the largest step the linear analysis finds growing short waves above Froude 1, and energy can rise for
   a step in violent flow. A `cfl` of 0.8 or less removes the first and reduces the second.
-- No structures. A weir with vertical faces is only a step of the ground.
 - A free side imposes nothing on subcritical outflow. Use it where the outflow is supercritical, and
   `level` elsewhere. The run reports the first subcritical use.
 - Friction is implicit but weighs only the end of each pass.
@@ -161,3 +161,108 @@ Verification: Claude Opus wrote the engine, its connection to the product and th
 (Claude Sonnet, fresh context, 2026-12-31) compared the code with the specification, repeated the stability
 analysis and asked for the corrections made here. It did not rerun the registered cases.
 No hydraulic engineer has reviewed the scheme.
+
+## 7. Structures
+
+An ordinary face conserves momentum. An opening conserves energy, in steady flow, from the upstream cell to
+its narrowest section. Behind it the jet enters the next cell as an ordinary current, and the loss comes from the
+balance of that cell. A step, a dyke, a weir, a gate and a bridge differ only by their data. The engine detects
+none of them: a study [declares](../../contracts/hydraulic-study.md#structures) each one.
+
+**Data.** An opening has a bottom `z`, not below the higher bed of its two cells, a useful height `D`, a coefficient
+`c` and the direction `n` of its jet. Without a top `D` is infinite. With one, the useful ceiling `z + D` is the given bottom plus the
+contraction times the height from there to the top. It is fixed before the ground counts: ground above the given bottom raises `z`, never
+the ceiling, and closes the opening where it reaches it. Without a given bottom, the ground is the bottom.
+A face of a structure without opening is a wall. In a study every opening starts at `U = 0`, even inside a moving initial flow,
+so it passes almost nothing at first and holds that flow back until the speed has grown. The trial of a uniform flow through oblique lines,
+below, starts its openings at the speed of the current instead.
+
+**Law.** The unknown is the speed `U` in the upstream cell, of depth `h`. The unit discharge is `q = c h U`. A face across axis `a`
+passes `|n_a| q`, so an oblique line passes `q` times its true length. With `H` the height of the upstream level above `z`,
+`A` that of the downstream level, `K` half the difference of the squared approach speeds and `H_t = H + K/g`:
+
+```text
+y = max(A, min(2/3 H_t, D))        level at the section
+t = min(y, D)                      thickness of the jet
+a = g (H - y) + K                  what drives the jet
+dU/dt = (a - (h/t)² U²/2) / Δ      taken implicitly in U
+```
+
+| Steady regime | Discharge per unit width |
+|---|---|
+| Free, without top | `c (2/3)^(3/2) √g H_t^(3/2)` |
+| Free, under a gate | `c D √(2g (H_t - D))` |
+| Drowned, without top | `c A √(2g (H_t - A))` |
+| Drowned, under a gate | `c D √(2g (H_t - A))` |
+
+Supercritical flow that the opening can pass goes through with the discharge that arrives. A cell wave speed
+grows where the coefficients of a face add up to more than one, and the step shortens accordingly.
+
+**Proven.** A lake at rest stays at rest. Water below the bottom does not pass. Mass is conserved and depths stay
+nonnegative. At fixed levels the speed tends to its steady value without passing it, for any step.
+The jet never carries more than the available head.
+
+**From the line to the grid.** A link joins the centres of two neighbouring cells. Their common face belongs to the structure if the line
+crosses the link an odd number of times. So no water can go round a line that is closed or ends on the sides of the domain, and a line
+walked backwards gives the same faces with opposite signs. Coordinates are rounded once to 2^-40 cell, finer than any survey, then the comparisons are exact.
+A point within 1e-6 m of a side of the domain lies on it.
+A centre that lies on the line counts as an infinitesimal step nearer to the middle of the grid. Mirrored lines therefore have mirrored faces,
+unless a coordinate falls on the edge of that rounding, and except on an odd grid if the line passes through a centre of its middle row or column, or has a point on that row or column.
+
+A link crossed twice has no face: the line goes round no centre there. That is accepted only where the line goes forward, that is where no two of its
+segments in between turn by more than a right angle from each other, a ring along either of its two parts, and where nothing comes within 1 mm of it
+in between: no side of the domain, no other part of the line, no other structure. Such a contact could close a compartment that the grid would lose,
+and a thinner gap is not surveyed. The line itself goes on from the link, which is no contact until it has first gone 2 mm away from there.
+Otherwise, and for three crossings or more, the line is finer than the grid or overlaps itself, and is refused. A survey with a point every half cell is
+refused in 1 to 2% of cases for a noise of 0.05 cell and about 65% for 0.2: simplify it to the scale of the grid.
+
+The level of a face is that of the line at its point nearest to the centre of the face, which lies within half a cell.
+A point added on a sloping line can move that place along it, within the same half cell.
+An opening less than 1e-4 m high is closed: no survey is that fine. The jet is perpendicular to the segment that crosses, or follows `direction`.
+The width of an opening is the sum actually used, `Σ |n_a| Δ` over its faces above the ground. The run publishes it as
+[`width_m`](../../contracts/diagnostics.md#water-through-structures). It may differ from the surveyed length: a straight line gains or loses up to one cell
+in each direction, and its part within half a cell of a side of the domain, where there is no link, has no face. With `direction`, it is the
+width seen along that direction. Compare it with the survey.
+
+**Limits**
+
+- The coefficient and the contraction are data, never guessed. One is the ideal structure. A sharp gate edge contracts the jet to about 0.61.
+  The contraction acts once the water reaches the useful height, slightly before it touches the edge.
+- Only the speed along the jet passes an oblique line. A current at 30° from `n` shows a local speed error of 30%. Give the direction of the piers.
+- Between two structures a single cell apart, the widening loss counts in full. Both coefficients cannot exceed one there.
+- A detail narrower than the distance between two centres is lost or refused.
+- Jets above and below a deck mix in the next cell: only their mean is carried.
+- The energy of a fall is lost in the cell below. Transient energy has no proven bound. The first step from rest on thin films may
+  raise it by up to about 1%, with or without structures: a known defect of the scheme.
+- No long culvert, pump or growing breach. Friction inside the opening belongs to its coefficient.
+
+**Observed.** The [trials of the openings](../../../crates/hydroflow-engine/tests/openings.rs) hold these. Limits were fixed
+before the engine was written, by an author who did not see it. Except for the basins and grounds, theory is the law above, not a measurement.
+
+| Trial | Result |
+|---|---|
+| Plate declared as a structure, crest of 1 to 40 cells | Upstream head 104.991 to 104.992 mm for 104.991. As bare ground: 111.8 mm |
+| Drowned step of 0.5 m, up then down | Loses 0.0003 mm up for 0, and 6.35 mm down for 6.55 (Borda) |
+| Gate, free and drowned | Upstream head within 0.001% |
+| Supercritical flow, Froude 3, over a step of 0.1 m | 1.01277 m, as in theory |
+| Uniform flow through oblique lines at 20° and 45°, along the jet, openings started at the speed of the current | Unchanged within 1e-6 |
+| Dyke at 0°, 27° and 45° | 0.8 to 2.1% above the law, read in the upstream cell |
+| 400 random closed grounds | Mass exact to rounding. Energy never above the larger of the first two states. The first step may raise it by up to about 1%, a later one by up to 6e-4 |
+| Two basins levelling for 5,000 s | **Misses its limit:** levels still differ by 6.4 mm for 5. Without any opening they differ by 7.2 mm |
+| Cost of openings on six threads of a shared machine, 27 runs in three series | **Not conclusive:** 1.008 to 1.241 times the time without them, for a limit of 1.1. Four runs exceed it. Medians 1.084, 1.083 and 1.054 |
+
+**Measured weirs.** Nine laboratory weirs 0.2 m high in a flume 0.5 m wide, straight, oblique and V-shaped, each free and drowned
+([VAMONOS](https://doi.org/10.5281/zenodo.5062775), CC BY 4.0), on cells of 2 cm. The coefficient comes from the formula of Rehbock for a thin plate,
+without calibration. Limits were fixed before any run. The error is that of the upstream level, as a share of the measured head over the crest.
+
+| Case | Median | Worst | Limit |
+|---|---|---|---|
+| Free | 3.9% | 13.5% | Median 5%, held. Worst 10%, **missed** by the three weirs with a ramp downstream: 13.5, 11.8 and 10.7% |
+| Drowned | 4.4% | 11.4% | Median 10%, held |
+| Same weirs as bare ground, free and drowned | 21.2% and 17.8% | 52.9% and 39.0% | None |
+
+The formula does not cover a ramp, which may explain the miss; this is not proven. It also takes the head without the approach speed, which the law adds:
+the computed level is lower by an estimated 1 to 2% for it. Discharge and downstream level are given. Speeds were not compared, nor anything at field scale.
+
+Checked by the tests of the study connection: a dyke along an axis and another at 27°, above a deep reservoir, each pass the free weir
+discharge within 3%. Volumes through structures match the change of the pools. A reversed line gives the opposite discharge. Restarts and worker counts do not change a bit.

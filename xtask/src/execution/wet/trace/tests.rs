@@ -37,6 +37,7 @@ fn study(stop: Stop) -> HydraulicStudy {
         h: vec![2.0; CELLS],
         qx: vec![0.0; CELLS],
         qy: vec![0.0; CELLS],
+        structures: vec![],
         stop,
         manning: None,
         scheme: None,

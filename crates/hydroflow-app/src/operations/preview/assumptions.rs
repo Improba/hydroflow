@@ -81,6 +81,9 @@ pub(super) fn summarize(study: &Study) -> Result<Components> {
         ("outputs.every_steps", json!(study.outputs.every_steps)),
         ("outputs.fields", described(&study.outputs.fields, 1024)?),
     ]);
+    if !domain.structures.is_empty() {
+        summary.insert("domain.structures", described(&domain.structures, 2048)?);
+    }
     if let Some(metadata) = &domain.terrain_metadata {
         summary.insert("domain.terrain_metadata.bed", json!(metadata.bed));
         summary.insert(

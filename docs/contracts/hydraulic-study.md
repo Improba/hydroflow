@@ -20,9 +20,10 @@ shallow-water solver with optional Manning bed friction. See the
 | `manning` | Optional bed roughness by zone. Omit for frictionless flow. |
 | `scheme` | Optional, [second order](../science/models/second-order.md) or [staggered](../science/models/staggered.md). Omit for first order. |
 | `boundaries` | Optional conditions on the four grid sides. Omit for four mirror walls. |
+| `structures` | Optional [steps, weirs, dykes, gates and bridges](#structures), for the staggered scheme only. |
 | `stop` | Exactly one of `{"steps": 200}` or `{"time": 0.6564282340950668}`. |
 
-All fields except `manning`, `scheme` and `boundaries` are required. The reader rejects unknown or duplicate keys and
+All fields except `manning`, `scheme`, `boundaries` and `structures` are required. The reader rejects unknown or duplicate keys and
 requires integer tokens in integer fields. Floating-point inputs must be finite
 and use binary64 round-trip parsing. Each of `bed`, `h`, `qx` and `qy` has
 exactly `nx * ny` entries. The first entry is the southwest cell. Index
@@ -138,6 +139,54 @@ The model checks the static input constraints. For `level`, `discharge` and
 `supercritical_inflow`, the solver checks the local flow regime at every face before the first update and before each
 subsequent update. If a prescribed trace or interior state lies outside the
 required regime, the simulation stops with a diagnostic.
+
+## Structures
+
+Each entry of `structures` is a line of cell sides where water passes only through the given openings.
+Only the [staggered scheme](../science/models/staggered.md#7-structures) supports them. Every other scheme refuses the study.
+
+```json
+{
+  "id": "sluice",
+  "line": [[30.0, 10.0], [30.0, 14.0]],
+  "openings": [
+    {"top_m": 0.5, "contraction": 0.61, "coefficient": 0.95},
+    {"bottom_m": [2.2, 2.3], "coefficient": 0.95}
+  ],
+  "source": "Survey of 2024"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Nonblank name, unique among structures |
+| `line` | At least two points `[x, y]` in metres from the southwest corner of the grid. In a [Study](resume.md#organize-the-input), projected easting and northing |
+| `direction` | Optional `[x, y]` along the jet, of any length, for instance along bridge piers. Omit for the perpendicular to each segment |
+| `openings` | One above the other, along the whole line. An empty list makes a wall. For a gate in a dyke, use a separate structure on its part of the line |
+| `bottom_m` | Crest or sill elevation, one number or one per point of the line, linear in between. Omit for the ground. Higher ground takes its place |
+| `top_m` | Optional edge of a gate or deck, in the same two forms, above `bottom_m` |
+| `contraction` | Required with `top_m` and refused without it, above 0 and at most 1. Share of the height between bottom and top that the jet fills. Higher ground hides the lower part of that height without raising its ceiling |
+| `coefficient` | Required, above 0 and at most 1.5. Share of free width times discharge coefficient |
+| `source` | Nonblank citation or documented assumption |
+
+The structure takes the sides between two cells whose centres the line separates, by the [rule of the sheet](../science/models/staggered.md#7-structures).
+The reader refuses, and names the structure and the segments, point or opening:
+
+- a point more than 1e-6 m outside the grid. Within that distance of a side, inside or outside, it lies on the side: this only allows for the
+  rounding of projected coordinates;
+- a line that separates no two neighbouring centres, for instance one that is too short or follows a side of the domain;
+- a line that passes twice between the same two centres, if it turns by more than a right angle in between, or if a side of the domain, another
+  part of the line or another structure comes within 1 mm of it there. This covers a line that comes back over itself and two parts less than a cell apart;
+- a line that passes three times or more between the same two centres. Simplify such a survey to the scale of the grid;
+- two structures on the same cell side, or two coefficients above 1 on successive cell sides;
+- two openings that overlap in height anywhere along the line, its ends included, even below the ground;
+- an opening whose useful height lies below the ground along the whole line, or whose jet runs along every open cell side. On a cell side,
+  an opening less than 1e-4 m high counts as closed, for its width and its discharge alike;
+- a `direction` parallel to a segment that carries a cell side.
+
+Keep the structure out of `bed`, or the ground will stand in its openings.
+
+The summary lists `structures` like the run [diagnostics](diagnostics.md#water-through-structures).
 
 ## Initial state and termination
 

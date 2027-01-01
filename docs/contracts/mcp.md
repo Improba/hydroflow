@@ -25,7 +25,8 @@ carries protocol messages only. Reconnect with the same root to inspect run reco
 Use `tools/list` to discover the current input and output schemas. MCP shares
 operation names and validation rules with the [local API](http.md).
 The `estimate` and `launch` schemas omit study field descriptions already
-available in `validate` to keep discovery within the response budget.
+available in `validate` to keep discovery within the response budget. For the same
+reason `plan` refers to other tools for the schemas of its `arguments` and `baseline`.
 Arguments are JSON objects. For `validate` and `estimate`, pass the fields of
 a study directly. Duplicate keys, floating-point tokens for integer fields and
 a null `state` are invalid.

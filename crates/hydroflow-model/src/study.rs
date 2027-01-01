@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     contract::{Count, Finite, Index, Label, Positive, Timestamp, Version1, present},
     coordinates::{PixelRegistration, ProjectedCrs, RowOrder, VerticalDatum},
-    hydraulic::{Boundary, Manning, Scheme, cfl_schema, depths_schema},
+    hydraulic::{Boundary, Manning, Scheme, Structure, cfl_schema, depths_schema},
 };
 
 mod exclusion_mask;
@@ -82,6 +82,9 @@ pub struct Domain {
     /// Named straight sections in the study's projected coordinate system.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sections: Vec<Section>,
+    /// Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub structures: Vec<Structure>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]

@@ -1,4 +1,6 @@
-use hydroflow_engine::solver2d::{BoundaryBalance, Enriched, EnrichedState, Restart};
+use hydroflow_engine::solver2d::{
+    BoundaryBalance, Enriched, EnrichedState, OpeningFlow, OpeningState, Restart,
+};
 use hydroflow_model::{
     contract::{Finite, Version1},
     hydraulic::HydraulicStudy,
@@ -33,6 +35,9 @@ struct Payload<H, V> {
     /// Only for studies with the staggered scheme.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     faces: Option<[V; 2]>,
+    /// Only for studies with structures.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    openings: Option<Openings<V>>,
     history: H,
 }
 
@@ -46,6 +51,50 @@ struct Extra<V> {
     corners: Vec<u8>,
     clock: Finite,
     phase: u8,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Openings<V> {
+    speeds: V,
+    flows: Vec<Flow>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Flow {
+    width_m: Finite,
+    discharge_m3_s: Finite,
+    volume_m3: Finite,
+    peak_m3_s: Finite,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    peak_time_s: Option<Finite>,
+}
+
+impl Flow {
+    fn new(flow: &OpeningFlow) -> Result<Self> {
+        Ok(Self {
+            width_m: Finite::new(flow.width_m)?,
+            discharge_m3_s: Finite::new(flow.discharge_m3_s)?,
+            volume_m3: Finite::new(flow.volume_m3)?,
+            peak_m3_s: Finite::new(flow.peak_m3_s)?,
+            peak_time_s: flow.peak_time_s.map(Finite::new).transpose()?,
+        })
+    }
+
+    fn restore(self) -> OpeningFlow {
+        OpeningFlow {
+            width_m: self.width_m.get(),
+            discharge_m3_s: self.discharge_m3_s.get(),
+            volume_m3: self.volume_m3.get(),
+            peak_m3_s: self.peak_m3_s.get(),
+            peak_time_s: self.peak_time_s.map(Finite::get),
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -110,6 +159,16 @@ pub(super) fn write(
         Some([u, v]) => Some([finite(u)?, finite(v)?]),
         None => None,
     };
+    let openings = extra.save_openings();
+    let openings = openings
+        .as_ref()
+        .map(|state| -> Result<Openings<_>> {
+            Ok(Openings {
+                speeds: finite(&state.speeds)?,
+                flows: state.flows.iter().map(Flow::new).collect::<Result<_>>()?,
+            })
+        })
+        .transpose()?;
     let enriched = extra.save();
     let enriched = enriched
         .as_ref()
@@ -149,6 +208,7 @@ pub(super) fn write(
         },
         enriched,
         faces,
+        openings,
         history,
     };
     Ok(archive.write_checkpoint_with(|output| Ok(serde_json::to_writer(output, &payload)?))?)
@@ -214,6 +274,10 @@ pub(super) fn load(
             phase: extra.phase,
         }),
         faces: payload.faces.map(|faces| faces.map(values)),
+        openings: payload.openings.map(|state| OpeningState {
+            speeds: values(state.speeds),
+            flows: state.flows.into_iter().map(Flow::restore).collect(),
+        }),
     };
     let study = parent.study();
     let period_s = study.period_s();

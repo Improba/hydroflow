@@ -32,6 +32,7 @@ fn channel() -> HydraulicStudy {
             zone_ids: vec![],
         }),
         scheme: None,
+        structures: vec![],
         boundaries: Some(Boundaries {
             west: Boundary::Outflow,
             east: Boundary::Level {
@@ -75,6 +76,7 @@ fn trajectory(
         states.push(Restart {
             enriched: None,
             faces: None,
+            openings: None,
             step,
             time,
             h: h.to_vec(),

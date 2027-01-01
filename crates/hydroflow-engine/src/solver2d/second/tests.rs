@@ -33,6 +33,7 @@ pub(super) fn study(
             enrichment: threshold.map(|threshold| Enrichment { threshold }),
         }),
         boundaries: None,
+        structures: vec![],
         stop,
     }
 }
@@ -70,6 +71,7 @@ pub(super) fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize
                 balance,
                 enriched: enriched.save(),
                 faces: None,
+                openings: None,
             });
             Ok(true)
         },

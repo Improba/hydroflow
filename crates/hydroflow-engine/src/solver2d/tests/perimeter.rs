@@ -133,6 +133,7 @@ fn restored_dry_state_clips_absolute_outputs_and_resets_only_closed_intervals() 
     let saved = Restart {
         enriched: None,
         faces: None,
+        openings: None,
         step: 1,
         time: 1.0,
         h: vec![0.0],

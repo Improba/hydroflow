@@ -410,6 +410,13 @@
             "$ref": "#/$defs/Section"
           }
         },
+        "structures": {
+          "description": "Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Structure"
+          }
+        },
         "terrain": {
           "$ref": "#/$defs/Terrain"
         },
@@ -788,6 +795,21 @@
       "maxLength": 160,
       "minLength": 1,
       "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f])(?=[\\s\\S]*\\S)"
+    },
+    "Levels": {
+      "description": "An elevation in metres, the same along the line or one per point and linear between them.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Finite"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finite"
+          },
+          "minItems": 2
+        }
+      ]
     },
     "Manning": {
       "description": "Time-independent Manning roughness by cell.",
@@ -1187,6 +1209,89 @@
       "maxLength": 2048,
       "minLength": 8,
       "pattern": "^https?://(?=[^/?#])[!-~]+(?![\\s\\S])"
+    },
+    "Structure": {
+      "description": "A structure along a line of cell sides. Water passes only through its openings.",
+      "type": "object",
+      "properties": {
+        "direction": {
+          "description": "Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finite"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "id": {
+          "description": "Name, unique among the structures of the study.",
+          "$ref": "#/$defs/Label"
+        },
+        "line": {
+          "description": "Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Finite"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          },
+          "minItems": 2
+        },
+        "openings": {
+          "description": "Openings one above the other, without overlap. An empty list makes a wall.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StructureOpening"
+          }
+        },
+        "source": {
+          "description": "Citation or documented assumption supporting the geometry and the coefficients.",
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "line",
+        "openings",
+        "source"
+      ]
+    },
+    "StructureOpening": {
+      "description": "One opening along the whole line of its structure.",
+      "type": "object",
+      "properties": {
+        "bottom_m": {
+          "description": "Crest or sill elevation in metres. Omit for the ground. Ground above it takes its place.",
+          "$ref": "#/$defs/Levels"
+        },
+        "coefficient": {
+          "description": "Share of free width times discharge coefficient, in (0, 1.5]. One for an ideal opening.",
+          "type": "number",
+          "format": "double",
+          "exclusiveMinimum": 0,
+          "maximum": 1.5
+        },
+        "contraction": {
+          "description": "Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.",
+          "type": "number",
+          "format": "double",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "top_m": {
+          "description": "Elevation in metres of the edge of a gate or deck above the water. Omit without one.",
+          "$ref": "#/$defs/Levels"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "coefficient"
+      ]
     },
     "StudyPoint": {
       "description": "Coordinates in the study's metric projected horizontal CRS.",
