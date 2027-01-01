@@ -23,16 +23,6 @@ impl Problem {
         let mut levels = noise.levels(COUNT, COUNT);
         levels[COUNT * COUNT / 2] = 1;
         crate::tools::graded(&mut levels, COUNT);
-        // The size cannot change beside an imposed discharge.
-        for (k, level) in levels.iter_mut().enumerate() {
-            let (i, j) = (k % COUNT, k / COUNT);
-            let from = [i, COUNT - 1 - i, j, COUNT - 1 - j];
-            for (side, from) in sides.iter().zip(from) {
-                if matches!(side, Side::Discharge { .. }) {
-                    *level = (*level).min(from.saturating_sub(1) as u32);
-                }
-            }
-        }
         let places = (COUNT * SPAN).pow(2);
         Self {
             levels,
@@ -158,6 +148,62 @@ fn open_sides_count_their_water_and_have_images() {
     assert!(water <= 1e-11 && images <= 1e-10 && lowest >= 0.0);
 }
 
+/// A fast uniform current entering through a whole column of cells, then two sizes.
+#[test]
+fn an_imposed_discharge_carries_a_current_into_two_faces() {
+    let speed = 2.0 * crate::tools::G.sqrt();
+    let entry = Side::Discharge {
+        q: speed,
+        speed: Some(speed),
+    };
+    let mut worst = 0.0_f64;
+    for (side, sides) in [
+        (0, [entry, Side::Free, Side::Wall, Side::Wall]),
+        (1, [Side::Free, entry, Side::Wall, Side::Wall]),
+        (2, [Side::Wall, Side::Wall, entry, Side::Free]),
+        (3, [Side::Wall, Side::Wall, Side::Free, entry]),
+    ] {
+        let mut levels = vec![0; 36];
+        // Cells next to those of the side, on either of them.
+        for k in [7, 10, 13, 16, 25, 28, 27, 26] {
+            levels[k] = 1;
+        }
+        let mesh = mesh(6, 6, 1.0, &levels, false);
+        let sign = if side % 2 == 0 { 1.0 } else { -1.0 };
+        let speeds: Vec<f64> = (mesh.faces().iter())
+            .map(|f| {
+                if f.axis == side / 2 {
+                    sign * speed
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        let cells = mesh.cells().len();
+        let setup = Setup {
+            mesh,
+            bed: vec![0.0; cells],
+            manning: vec![0.0; cells],
+            sides,
+        };
+        let mut run = Divided::new(setup, vec![1.0; cells], Some(speeds.clone())).unwrap();
+        for _ in 0..200 {
+            run.step(FREE).unwrap();
+        }
+        let moving: Vec<f64> = (run.mesh().sides().iter())
+            .filter(|at| matches!(sides[at.side], Side::Discharge { .. }))
+            .fold(run.speeds().to_vec(), |mut speeds, at| {
+                // An imposed discharge has no speed of its own.
+                speeds[at.face] = sign * speed;
+                speeds
+            });
+        worst = worst.max(gap(&moving, &speeds));
+        worst = worst.max(run.h().iter().fold(0.0, |m, h| m.max((h - 1.0).abs())));
+    }
+    println!("current through a discharge: {worst:.1e}, limit 1e-12");
+    assert!(worst <= 1e-12);
+}
+
 /// A lake held by a level, along cells of two sizes.
 #[test]
 fn a_lake_beside_a_level_stays_at_rest() {
@@ -178,4 +224,44 @@ fn a_lake_beside_a_level_stays_at_rest() {
     }
     println!("lake beside a level: {speed:.1e} m/s, {level:.1e} m, limit 1e-12");
     assert!(speed <= 1e-12 && level <= 1e-12);
+}
+
+/// A row between two levels, its first cell whole then divided (review of the first version).
+#[test]
+fn a_lake_between_two_levels_stays_at_rest_in_a_row() {
+    let level = Side::Level {
+        eta: 1.4,
+        speed: 0.0,
+    };
+    let mut failed = false;
+    for first in [0, 1] {
+        for (nx, ny) in [(16, 1), (1, 16)] {
+            let mut levels = vec![0; 16];
+            levels[0] = first;
+            let mesh = mesh(nx, ny, 1.0, &levels, false);
+            let bed: Vec<f64> = (mesh.cells().iter())
+                .map(|c| mesh.centre(c)[usize::from(nx == 1)] as usize)
+                .map(|i| if i == 0 { 1.2 } else { 0.01 * (i % 2) as f64 })
+                .collect();
+            let h: Vec<f64> = bed.iter().map(|b| 1.4 - b).collect();
+            let mut sides = WALLS;
+            let across = 2 * usize::from(ny == 1);
+            sides[across..across + 2].fill(level);
+            let setup = Setup {
+                manning: vec![0.0; h.len()],
+                mesh,
+                bed,
+                sides,
+            };
+            let mut run = Divided::new(setup, h.clone(), None).unwrap();
+            for _ in 0..500 {
+                run.step(FREE).unwrap();
+            }
+            let speed = run.speeds().iter().fold(0.0_f64, |m, u| m.max(u.abs()));
+            let moved = gap(run.h(), &h);
+            println!("lake in {nx} x {ny}, first level {first}: {speed:.1e} m/s, {moved:.1e} m");
+            failed |= speed > 1e-12 || moved > 1e-12;
+        }
+    }
+    assert!(!failed, "limit 1e-12");
 }

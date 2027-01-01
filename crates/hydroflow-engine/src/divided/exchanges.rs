@@ -5,7 +5,7 @@
 //! split where their shares, laid end to end on `[0, 1]`, overlap. The terms of a pair are added
 //! before anything reads them, so the water of each face obeys its own continuity equation.
 
-use super::mesh::Mesh;
+use super::mesh::{Mesh, Seen};
 
 /// What a face reads from its two cells.
 #[derive(Clone, Copy, Debug)]
@@ -35,8 +35,9 @@ pub(super) struct Exchanges {
     pub pairs: Vec<Pair>,
     /// Discharging face and its weight, m.
     pub terms: Vec<(u32, f64)>,
-    /// Faces of the other axis around the two cells of each face, and the ends of these lists.
-    pub across: Vec<u32>,
+    /// Faces of the other axis around the two cells of each face, with their lengths, m, and the
+    /// ends of these lists.
+    pub across: Vec<(u32, f64)>,
     pub across_ends: Vec<u32>,
 }
 
@@ -64,8 +65,13 @@ impl Terms {
 }
 
 impl Exchanges {
-    /// Beyond the faces come the far face of each ghost, in the order of the sides, then a single
-    /// face without speed for the water that crosses a side along which it moves.
+    /// Faces beyond those of the mesh.
+    pub fn beyond(mesh: &Mesh) -> usize {
+        mesh.sides().len() + 4
+    }
+
+    /// Beyond the faces come the far face of each ghost, in the order of the sides, then one face
+    /// without speed per side of the domain, for the water that crosses it while moving along it.
     pub fn new(mesh: &Mesh) -> Self {
         let faces = mesh.faces();
         let outside = faces.len() + mesh.sides().len();
@@ -75,7 +81,7 @@ impl Exchanges {
                 let list = mesh.around(k, d);
                 for (n, i) in list.iter().enumerate() {
                     for j in &list[n + 1..] {
-                        let out = |s: &super::mesh::Seen| s.sign * faces[s.face].length as f64;
+                        let out = |s: &Seen| s.sign * faces[s.face].length as f64;
                         terms.add(i.face, j.face, j.face, i.share * out(j));
                         terms.add(i.face, j.face, i.face, -j.share * out(i));
                     }
@@ -94,7 +100,7 @@ impl Exchanges {
             let out = sign * face.length as f64;
             terms.add(side.face, faces.len() + k, side.face, out);
             for seen in mesh.around(side.cell, 1 - face.axis) {
-                terms.add(seen.face, outside, side.face, seen.share * out);
+                terms.add(seen.face, outside + side.side, side.face, seen.share * out);
             }
         }
         let mut exchanges = Self::default();
@@ -103,7 +109,9 @@ impl Exchanges {
             for cell in face.cells {
                 if cell < mesh.cells().len() {
                     let list = mesh.around(cell, 1 - face.axis);
-                    exchanges.across.extend(list.iter().map(|s| s.face as u32));
+                    let length = |s: &Seen| mesh.length(&faces[s.face]);
+                    let weighed = list.iter().map(|s| (s.face as u32, length(s)));
+                    exchanges.across.extend(weighed);
                 }
             }
             exchanges.across_ends.push(exchanges.across.len() as u32);

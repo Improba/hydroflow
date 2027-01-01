@@ -21,7 +21,7 @@ pub use openings::Opening;
 use openings::Openings;
 use pass::{Mean, pass};
 // The divided grid applies the same laws.
-pub(crate) use frame::{G as GRAVITY, check};
+pub(crate) use frame::{G as GRAVITY, check, wave};
 pub(crate) use pass::{kept, larger, minmod, pos, pushed, smaller};
 pub(crate) use sides::entry_speed;
 

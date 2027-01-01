@@ -109,13 +109,19 @@ impl Mesh {
         if nx == 0 || ny == 0 || !(dx > 0.0 && dx.is_finite()) {
             return Err("the grid needs cells and a positive finite spacing".into());
         }
-        if levels.len() != nx * ny || levels.iter().any(|l| *l > DEEPEST) {
+        if nx.checked_mul(ny) != Some(levels.len()) || levels.iter().any(|l| *l > DEEPEST) {
             return Err(format!("levels needs one value up to {DEEPEST} per cell"));
         }
         if (0..2).any(|d| periodic[d] && count[d] < 3) {
             return Err("a periodic axis needs at least three cells".into());
         }
         check_neighbours(levels, count, periodic)?;
+        let axes = u32::from(nx > 1) + u32::from(ny > 1);
+        let cells = levels.iter().map(|l| 1_u64 << (axes * l)).sum::<u64>();
+        // Faces and exchanges are numbered on 32 bits, and a cell has up to a few dozen terms.
+        if cells > u64::from(u32::MAX) / 64 {
+            return Err(format!("{cells} cells are too many"));
+        }
         let deepest = levels.iter().max().map_or(0, |l| *l);
         if deepest > 0 && nx * ny == 1 {
             return Err("a single cell cannot be divided".into());

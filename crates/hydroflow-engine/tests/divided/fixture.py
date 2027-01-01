@@ -26,6 +26,9 @@ def write(name, periodic, friction):
     random = np.random.default_rng(7)
     ids, size = divise(np.array(LEVELS))
     grid = Grille(ids, size, per=(periodic, periodic))
+    # The theory weighs the faces across by their length in the friction. The prototype does not.
+    for along, across in (grid.d, grid.d[::-1]):
+        along.V = along.V.multiply(across.l).tocsr()
     bed = random.uniform(0, 1, grid.N) * (random.random(grid.N) < 0.5)
     depth = np.where(random.random(grid.N) < 0.8, random.uniform(0, 1.5, grid.N), 0)
     speeds = [random.uniform(-1, 1, len(d.L)) * d.ok for d in grid.d]

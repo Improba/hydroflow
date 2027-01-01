@@ -1,9 +1,9 @@
 //! One explicit pass over the cells, faces and exchanges of a divided grid. All comes from the
 //! start of the pass, except the water that each face moves at its end.
 
-use super::exchanges::{Link, Pair};
+use super::exchanges::{Exchanges, Link, Pair};
 use super::{GRAVITY, Mesh, Side, finite};
-use crate::base::{entry_speed, kept, larger, minmod, pos, pushed, smaller};
+use crate::base::{entry_speed, kept, larger, minmod, pos, pushed, smaller, wave};
 
 /// Depths of the cells then of their ghosts, and speeds of the faces then of those beyond.
 #[derive(Clone)]
@@ -35,15 +35,25 @@ impl Mean<'_> {
     }
 }
 
-/// An imposed discharge: the exchange that brings its water to the next face.
+/// An imposed discharge.
 struct Entry {
     face: usize,
     cell: usize,
-    pair: usize,
     /// 1 when it enters towards the increasing coordinate, -1 otherwise.
     sign: f64,
     q: f64,
     speed: Option<f64>,
+}
+
+/// A face opposite to an imposed discharge, in the same cell.
+struct Opposite {
+    face: usize,
+    /// Index of the discharge.
+    entry: usize,
+    /// Their exchange.
+    pair: usize,
+    /// Part of the discharge meant for this face, by its length, m3/s.
+    brought: f64,
 }
 
 /// An imposed level: its ghost and what condition (C3) reads there.
@@ -68,6 +78,7 @@ pub(super) struct Kernel {
     /// Faces whose speed is imposed.
     fixed: Vec<usize>,
     entries: Vec<Entry>,
+    opposites: Vec<Opposite>,
     levels: Vec<Level>,
     /// Inverse sizes of each cell, and the smallest.
     sizes: Vec<[f64; 3]>,
@@ -129,6 +140,7 @@ impl Kernel {
             .map(|(link, thin)| GRAVITY * link.length * thin)
             .collect();
         let (mut fixed, mut entries, mut levels) = (Vec::new(), Vec::new(), Vec::new());
+        let mut opposites = Vec::new();
         let sizes: Vec<[f64; 3]> = (mesh.cells().iter())
             .map(|c| {
                 let [x, y] = mesh.size(c);
@@ -152,10 +164,10 @@ impl Kernel {
                 }
             }
             if let Side::Discharge { q, speed } = sides[at.side] {
+                opposites.extend(opposite(&mesh, at, entries.len(), q));
                 entries.push(Entry {
                     face: at.face,
                     cell: at.cell,
-                    pair: next_exchange(&mesh, at)?,
                     sign,
                     q,
                     speed,
@@ -171,13 +183,6 @@ impl Kernel {
             GRAVITY * mean * mean
         };
         let grid = mesh.grid();
-        // The fastest wave of the grid turns at 2 sqrt(d g h) / dx, and three passes follow it
-        // up to sqrt(3) / dt.
-        let directions = if grid.nx == 1 || grid.ny == 1 {
-            1.0
-        } else {
-            2.0
-        };
         let ghosts = cells + mesh.sides().len();
         let mut kernel = Self {
             rough: if friction {
@@ -190,13 +195,14 @@ impl Kernel {
             pull,
             fixed,
             entries,
+            opposites,
             levels,
             sizes,
-            wave: 2.0 * (directions / 3.0_f64).sqrt(),
+            wave: wave([grid.nx, grid.ny], &sides),
             gain: vec![0.0; ghosts],
             ended: vec![0.0; ghosts],
             fastest: vec![[0.0; 2]; ghosts],
-            change: vec![0.0; faces + mesh.sides().len() + 1],
+            change: vec![0.0; faces + Exchanges::beyond(&mesh)],
             mesh,
         };
         for (k, at) in kernel.mesh.sides().iter().enumerate() {
@@ -413,20 +419,22 @@ impl Kernel {
             self.change[pair.faces[1] as usize] += moved;
         }
         // Water entering at an imposed discharge has its own speed. The loop above counted it as zero.
-        for entry in &self.entries {
-            let (pair, flow) = (&pairs[entry.pair], q.flows[entry.pair]);
-            let first = pair.faces[0] as usize == entry.face;
-            let inner = if first { flow } else { -flow };
+        for to in &self.opposites {
+            let (entry, pair) = (&self.entries[to.entry], &pairs[to.pair]);
+            let flow = q.flows[to.pair];
+            let inner = if pair.faces[1] as usize == to.face {
+                flow
+            } else {
+                -flow
+            };
             if inner > 0.0 {
-                let to = pair.faces[usize::from(first)] as usize;
-                let brought = entry.q * self.mesh.links[entry.face].length;
-                let share = if inner > brought {
-                    brought / inner
+                let share = if inner > to.brought {
+                    to.brought / inner
                 } else {
                     1.0
                 };
                 let speed = entry_speed(entry.q, entry.speed, x.h[entry.cell]) * share.sqrt();
-                self.change[to] += inner * entry.sign * speed;
+                self.change[to.face] += inner * entry.sign * speed;
             }
         }
     }
@@ -441,9 +449,9 @@ impl Kernel {
             exchanges.across_ends[k - 1] as usize
         };
         let (mut momentum, mut weight) = (0.0, 0.0);
-        for face in &exchanges.across[first..exchanges.across_ends[k] as usize] {
-            momentum += q.momentum[*face as usize];
-            weight += q.mass[*face as usize];
+        for (face, length) in &exchanges.across[first..exchanges.across_ends[k] as usize] {
+            momentum += length * q.momentum[*face as usize];
+            weight += length * q.mass[*face as usize];
         }
         let across = if weight > 0.0 { momentum / weight } else { 0.0 };
         let own = x.u[k];
@@ -461,17 +469,19 @@ impl Kernel {
     }
 }
 
-/// Exchange between an imposed discharge and the opposite face of its cell.
-fn next_exchange(mesh: &Mesh, at: &super::SideFace) -> Result<usize, String> {
-    let opposite: Vec<_> = (mesh.around(at.cell, at.side / 2).iter())
+/// Faces opposite to an imposed discharge `q`, the one numbered `entry`.
+fn opposite(mesh: &Mesh, at: &super::SideFace, entry: usize, q: f64) -> Vec<Opposite> {
+    (mesh.around(at.cell, at.side / 2).iter())
         .filter(|seen| seen.face != at.face)
-        .collect();
-    // The theory does not say how two faces share the speed brought by one discharge.
-    let [seen] = opposite[..] else {
-        return Err("the size of the cells cannot change beside an imposed discharge".into());
-    };
-    let pair = [at.face.min(seen.face), at.face.max(seen.face)].map(|k| k as u32);
-    (mesh.exchanges.pairs)
-        .binary_search_by_key(&pair, |p| p.faces)
-        .map_err(|_| "an imposed discharge has no next face".into())
+        .filter_map(|seen| {
+            let pair = [at.face.min(seen.face), at.face.max(seen.face)].map(|k| k as u32);
+            let pairs = &mesh.exchanges.pairs;
+            Some(Opposite {
+                face: seen.face,
+                entry,
+                pair: pairs.binary_search_by_key(&pair, |p| p.faces).ok()?,
+                brought: q * mesh.links[seen.face].length,
+            })
+        })
+        .collect()
 }

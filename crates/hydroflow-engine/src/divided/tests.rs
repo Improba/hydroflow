@@ -1,6 +1,6 @@
 //! Short checks of the mesh and of its exchanges. The trials live in `tests/divided.rs`.
 
-use super::{Divided, Mesh, Setup};
+use super::{Divided, Mesh, Setup, exchanges::Exchanges};
 use crate::base::{Grid, Side};
 
 const WALLS: [Side; 4] = [Side::Wall; 4];
@@ -35,6 +35,15 @@ fn neighbours_two_levels_apart_are_refused() {
     assert!(mesh(3, 3, &levels, true).is_err());
     assert!(mesh(2, 2, &[0; 4], true).is_err());
     assert!(mesh(1, 1, &[1], false).is_err());
+}
+
+/// The product of these sizes wraps to 2, the number of levels given.
+#[test]
+fn absurd_sizes_are_refused() {
+    let half = 1 << (usize::BITS - 1);
+    assert!(mesh(half + 1, 2, &[0; 2], false).is_err());
+    assert!(mesh(2, half + 1, &[0; 2], false).is_err());
+    assert!(mesh(3, 3, &[12; 9], false).is_err());
 }
 
 #[test]
@@ -134,7 +143,7 @@ fn the_water_of_each_face_obeys_its_exchanges() {
         let (q, mesh, dt) = (&flow.duals[0], &flow.kernel.mesh, 0.9 * limit);
         let mut gains = vec![0.0; mesh.cells().len() + mesh.sides().len()];
         let mut kept: Vec<f64> = q.mass.iter().zip(&mesh.duals).map(|(h, a)| h * a).collect();
-        kept.resize(mesh.faces().len() + mesh.sides().len() + 1, 0.0);
+        kept.resize(mesh.faces().len() + Exchanges::beyond(mesh), 0.0);
         for (link, flux) in mesh.links.iter().zip(&q.flux) {
             gains[link.cells[0] as usize] -= dt * link.length * flux;
             gains[link.cells[1] as usize] += dt * link.length * flux;
@@ -167,23 +176,6 @@ fn the_water_of_each_face_obeys_its_exchanges() {
             );
         }
     }
-}
-
-#[test]
-fn an_imposed_discharge_refuses_a_change_of_size_beside_it() {
-    let mut sides = WALLS;
-    sides[0] = Side::Discharge {
-        q: 1.0,
-        speed: None,
-    };
-    let start = |levels: &[u32]| {
-        let mesh = mesh(3, 3, levels, false).unwrap();
-        let h = vec![1.0; mesh.cells().len()];
-        run(mesh, h, None, sides)
-    };
-    assert!(start(&[0, 0, 0, 0, 1, 0, 0, 0, 0]).is_err());
-    assert!(start(&[0, 0, 0, 0, 0, 1, 0, 0, 0]).is_ok());
-    assert!(start(&[1, 0, 0, 1, 0, 0, 1, 0, 0]).is_ok());
 }
 
 /// A state that overflows is reported and left as it was.

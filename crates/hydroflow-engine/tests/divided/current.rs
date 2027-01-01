@@ -45,11 +45,10 @@ fn noise_energy(run: &Divided, speeds: &[f64]) -> f64 {
     water.sum::<f64>() + moving.sum::<f64>()
 }
 
-/// Four of the twelve cases, with two new draws each.
-#[test]
-fn g10b_a_noise_decays() {
+/// Three angles and two draws for one Froude number.
+fn noise_decays(froude: f64) {
     let mut failed = false;
-    for (froude, angle) in [(0.5, 0.0), (1.0, 45.0), (2.0, 30.0), (3.0, 30.0)] {
+    for angle in [0.0, 30.0, 45.0] {
         let regular = mesh(24, 24, 1.0, &[0; 576], true);
         let speeds = current(&regular, froude, angle);
         let mut still = closed(regular, vec![0.0; 576], 0.0, vec![1.0; 576], Some(speeds));
@@ -82,4 +81,24 @@ fn g10b_a_noise_decays() {
         }
     }
     assert!(!failed);
+}
+
+#[test]
+fn g10b_a_noise_decays_at_froude_05() {
+    noise_decays(0.5);
+}
+
+#[test]
+fn g10b_a_noise_decays_at_froude_1() {
+    noise_decays(1.0);
+}
+
+#[test]
+fn g10b_a_noise_decays_at_froude_2() {
+    noise_decays(2.0);
+}
+
+#[test]
+fn g10b_a_noise_decays_at_froude_3() {
+    noise_decays(3.0);
 }
