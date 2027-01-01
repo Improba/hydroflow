@@ -107,7 +107,12 @@ pub struct RefinementReport {
 pub struct ZoneReport {
     pub id: Label,
     pub level: u32,
+    /// Cell side that the level asks for.
     pub cell_side_m: f64,
+    /// Study cells of the zone divided further than its level asks, by a finer zone or a transition.
+    pub finer_cells: u64,
+    /// Side of the smallest cell computed in the zone.
+    pub smallest_cell_m: f64,
     /// Area inside the outline.
     pub drawn_area_m2: f64,
     /// Area of the study cells that share area with the outline.
@@ -211,6 +216,7 @@ impl Refinement {
         let origin = southwest(grid)?;
         let mut asked = vec![0; cells];
         let mut zones: Vec<ZoneReport> = Vec::new();
+        let mut touched_by = Vec::new();
         for zone in &self.zones {
             if zones.iter().any(|other| other.id == zone.id) {
                 return refuse(format!("has two zones named {:?}", zone.id.as_str()));
@@ -223,13 +229,22 @@ impl Refinement {
                 id: zone.id.clone(),
                 level: zone.level,
                 cell_side_m: study.dx / f64::from(1_u32 << zone.level),
+                finer_cells: 0,
+                smallest_cell_m: study.dx / f64::from(1_u32 << zone.level),
                 drawn_area_m2,
                 refined_area_m2: touched.len() as f64 * cell_area,
                 refined_cells: touched.len() as u64,
             });
+            touched_by.push(touched);
         }
         let mut levels = asked.clone();
         grade(&mut levels, count);
+        for (zone, touched) in zones.iter_mut().zip(&touched_by) {
+            let finer = touched.iter().filter(|&&k| levels[k] > zone.level);
+            zone.finer_cells = finer.count() as u64;
+            let deepest = touched.iter().map(|&k| levels[k]).max().unwrap_or(0);
+            zone.smallest_cell_m = study.dx / f64::from(1_u32 << deepest);
+        }
         let total = |level: &u32| {
             parts(count, *level)
                 .map(|n| n as u64)
@@ -408,9 +423,9 @@ impl FineGround {
 
 impl Study {
     /// Fine cell of each probe in a divided cell, by position in the study. The index is that of
-    /// [`Division`]. Empty without zones.
+    /// [`Division`]. Empty without zones. Shared edges follow [`GridAxis::cell_at`](super::GridAxis::cell_at).
     pub fn refined_probes(&self, hydraulic: &HydraulicStudy) -> Vec<(usize, usize)> {
-        let (Some(division), Ok(origin)) = (&hydraulic.division, southwest(&self.domain.grid))
+        let (Some(division), Ok(axes)) = (&hydraulic.division, self.domain.grid.storage_axes())
         else {
             return Vec::new();
         };
@@ -418,16 +433,13 @@ impl Study {
         let starts = division.starts(count);
         let locate = |point: StudyPoint| {
             let (row, column) = self.domain.grid.cell_at(point)?;
-            let cell = [column as usize, hydraulic.ny - 1 - row as usize];
-            let k = cell[1] * hydraulic.nx + cell[0];
-            let parts = parts(count, division.levels[k]);
-            let size = [hydraulic.dx, hydraulic.dy];
-            let at = [point.easting_m, point.northing_m].map(Finite::get);
-            let [x, y] = [0, 1].map(|d| {
-                let share = (at[d] - origin[d]) / size[d] - cell[d] as f64;
-                ((share * parts[d] as f64) as usize).min(parts[d] - 1)
-            });
-            (division.levels[k] > 0).then_some(starts[k] + y * parts[0] + x)
+            // A hydraulic study counts its rows from the north, the solver from the south.
+            let k = (hydraulic.ny - 1 - row as usize) * hydraulic.nx + column as usize;
+            let [nx, ny] = parts(count, division.levels[k]);
+            let x = axes.0.part_at(column, nx as u32, point.easting_m.get());
+            let y = axes.1.part_at(row, ny as u32, point.northing_m.get());
+            let fine = (ny - 1 - y as usize) * nx + x as usize;
+            (division.levels[k] > 0).then_some(starts[k] + fine)
         };
         (self.domain.probes.iter().enumerate())
             .filter_map(|(k, probe)| Some((k, locate(probe.point)?)))

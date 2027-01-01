@@ -1,5 +1,8 @@
 //! Fine zones, by the rules of docs/contracts/fine-zones.md.
 
+#[path = "refinement/readers.rs"]
+mod readers;
+
 use hydroflow_model::study::Study;
 use serde_json::{Value, json};
 

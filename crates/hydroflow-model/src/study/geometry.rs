@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::{Domain, Grid, OriginCorner};
 use crate::{
     contract::{ContractError, Finite, Label},
-    coordinates::{PixelRegistration, RowOrder},
+    coordinates::{EpsgCode, PixelRegistration, RowOrder, VerticalDatum},
 };
 
 /// Coordinates in the study's metric projected horizontal CRS.
@@ -94,23 +94,36 @@ impl GridAxis {
         if !self.contains(coordinate_m) {
             return None;
         }
-        let ascending = self.increment_m > 0.0;
-        let (mut lower, mut upper) = (0, self.count);
+        Some(self.last_edge(self.count, |index| self.edge(index), coordinate_m))
+    }
+
+    /// Which of the `count` equal parts of a cell holds a coordinate of that cell. Parts follow
+    /// storage order, and an edge between two parts goes to one of them as between two cells.
+    pub(super) fn part_at(self, cell: u32, count: u32, coordinate_m: f64) -> u32 {
+        let edge = |part: u32| {
+            let at = f64::from(cell) + f64::from(part) / f64::from(count);
+            self.start_m + self.increment_m * at
+        };
+        self.last_edge(count, edge, coordinate_m)
+    }
+
+    /// Highest index below `count` whose edge the coordinate has reached. Zero when it has none.
+    fn last_edge(self, count: u32, edge: impl Fn(u32) -> f64, coordinate_m: f64) -> u32 {
+        let (mut lower, mut upper) = (0, count);
         while upper - lower > 1 {
             let middle = lower + (upper - lower) / 2;
-            let edge = self.edge(middle);
-            let at_or_past_edge = if ascending {
-                coordinate_m >= edge
+            let reached = if self.increment_m > 0.0 {
+                coordinate_m >= edge(middle)
             } else {
-                coordinate_m <= edge
+                coordinate_m <= edge(middle)
             };
-            if at_or_past_edge {
+            if reached {
                 lower = middle;
             } else {
                 upper = middle;
             }
         }
-        Some(lower)
+        lower
     }
 }
 
@@ -160,6 +173,21 @@ impl Grid {
 }
 
 impl Domain {
+    /// Whether finer elevations in this vertical reference can stand beside those of the study.
+    pub fn accepts_elevations(&self, vertical_epsg: u32) -> Result<(), ContractError> {
+        EpsgCode::new(vertical_epsg)
+            .and_then(|code| {
+                let given = VerticalDatum::Epsg(code);
+                self.vertical_datum.require_compatible(given)
+            })
+            .map_err(|error| {
+                ContractError::new(format!(
+                    "domain.refinement ground in EPSG:{vertical_epsg} does not fit \
+                     domain.vertical_datum: {error}"
+                ))
+            })
+    }
+
     pub(crate) fn validate_geometry(&self) -> Result<(), ContractError> {
         let (easting, northing) = self.grid.storage_axes()?;
         if let Some(mask) = &self.exclusion_mask {

@@ -266,6 +266,12 @@ impl Study {
         if let Some(metadata) = &self.domain.terrain_metadata {
             metadata.validate(matches!(&self.domain.terrain, Terrain::Grid { .. }))?;
         }
+        let refinement = self.domain.refinement.as_ref();
+        if let Some(ground) = refinement.and_then(|refinement| refinement.ground.as_ref())
+            && let Some(provenance) = &ground.provenance
+        {
+            self.domain.accepts_elevations(provenance.vertical_epsg())?;
+        }
         Ok(())
     }
 

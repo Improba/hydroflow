@@ -5,7 +5,6 @@ use std::path::Path;
 use hydroflow_geo::{MAX_INPUT_BYTES, import_terrain};
 use hydroflow_model::{
     contract::{Count, Finite, Index},
-    coordinates::VerticalDatum,
     study::{FineGround, MAX_GROUND_SAMPLES, Study},
 };
 
@@ -42,15 +41,9 @@ pub fn with_ground(study: &Study, source: &Path, options: &Path) -> Result<Study
             report.horizontal_epsg.get()
         ));
     }
-    if let VerticalDatum::Epsg(datum) = study.domain.vertical_datum
-        && datum.get() != report.vertical_epsg.get()
-    {
-        return refuse(format!(
-            "the raster elevations use EPSG:{}, those of the study EPSG:{}",
-            report.vertical_epsg.get(),
-            datum.get()
-        ));
-    }
+    study
+        .domain
+        .accepts_elevations(report.vertical_epsg.get())?;
 
     let (x, y) = study.domain.grid.storage_axes()?;
     let raster = report.grid.study_grid()?;

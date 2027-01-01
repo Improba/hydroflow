@@ -146,6 +146,18 @@ impl TerrainGrid {
     }
 }
 
+/// NGF-IGN69, the only vertical reference that the import accepts.
+pub const NGF_IGN69: u16 = 5720;
+
+impl TerrainProvenance {
+    /// Reference of the elevations. A record without one comes from a raster that names its own,
+    /// which the import accepts in [`NGF_IGN69`] only.
+    pub fn vertical_epsg(&self) -> u32 {
+        (self.vertical_reference.as_ref())
+            .map_or(u32::from(NGF_IGN69), |reference| reference.epsg.get())
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TerrainProvenance {
