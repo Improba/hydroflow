@@ -434,10 +434,10 @@ fn structure_lines_use_the_projected_coordinates_of_the_grid() {
     assert_eq!(serde_json::to_value(&study).unwrap(), source);
     let input = study.hydraulic_study().unwrap();
     assert_eq!(input.structures[0].line, [[5.0, 10.0], [5.0, 0.0]]);
-    // The first point is in the north, on the second row of the solver.
+    // The first point is in the north, on the second row of the solver. Rows go northward.
     let faces = input.face_openings().unwrap();
     let found: Vec<_> = faces.iter().map(|f| (f.cell, f.bottom, f.sign)).collect();
-    assert_eq!(found, [([1, 1], 1.25, -1.0), ([1, 0], 1.75, -1.0)]);
+    assert_eq!(found, [([1, 0], 1.75, -1.0), ([1, 1], 1.25, -1.0)]);
 
     // Rounding of projected coordinates passes, a point outside by less than half a cell does not.
     let mut outside = source.clone();

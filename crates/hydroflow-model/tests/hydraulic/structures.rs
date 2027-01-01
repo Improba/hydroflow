@@ -99,11 +99,11 @@ fn incomplete_or_impossible_structures_are_refused() {
         ("/source", json!("  "), "source"),
         ("/line", json!([[10.0, 0.0]]), "at least two points"),
         ("/line/1", json!([10.0, 18.0]), "line[1] lies outside"),
-        ("/line/1", json!([10.1, 0.3]), "shorter than one cell side"),
+        ("/line/1", json!([10.1, 0.3]), "separates no two"),
         (
             "/line",
             json!([[0.0, 0.0], [0.0, 16.0]]),
-            "side of the domain",
+            "separates no two",
         ),
         (
             "/openings/0",
@@ -177,6 +177,65 @@ fn ground_never_lifts_the_useful_ceiling() {
     }
 }
 
+/// Four by six cells of 1 m, whose openings start at given levels on both ends of a line.
+fn contact(bed: f64, openings: Value) -> HydraulicStudy {
+    let line = json!([[2.0, 0.0], [2.0, 6.0]]);
+    let mut study = square(
+        bed,
+        json!({"id": "gate", "line": line, "source": "Test", "openings": openings}),
+    );
+    study.ny = 6;
+    study.bed = vec![bed; 24];
+    study.h = vec![1.0; 24];
+    (study.qx, study.qy) = (vec![0.0; 24], vec![0.0; 24]);
+    study
+}
+
+#[test]
+fn levels_in_contact_stay_in_contact() {
+    let gate =
+        |top: Value| json!({"bottom_m": 0.0, "top_m": top, "contraction": 1.0, "coefficient": 1.0});
+    // The ground reaches the ceiling everywhere. Rounding must not leave a slit.
+    let closed = contact(0.3, json!([gate(json!([0.3, 0.3]))]));
+    reject(&closed, "below the ground");
+    for top in [json!(0.3), json!([0.3, 0.3])] {
+        for face in contact(0.0, json!([gate(top)])).face_openings().unwrap() {
+            assert_eq!(face.top, 0.3);
+        }
+    }
+    // In contact along the line, in each of the forms, either one listed first.
+    let levels = [
+        json!(0.3),
+        json!([0.3, 0.3]),
+        json!([0.3, 0.7]),
+        json!([0.7, 0.1]),
+    ];
+    for top in &levels {
+        for bottom in &levels {
+            let value = |v: &Value, k: usize| v.get(k).unwrap_or(v).as_f64().unwrap();
+            if (0..2).any(|k| value(bottom, k) < value(top, k)) {
+                continue;
+            }
+            let upper = json!({"bottom_m": bottom, "coefficient": 1.0});
+            for turn in [false, true] {
+                let mut openings = [gate(top.clone()), upper.clone()];
+                if turn {
+                    openings.reverse();
+                }
+                let faces = contact(0.0, json!(openings)).face_openings().unwrap();
+                for pair in faces.chunks(2) {
+                    let [low, high] = if turn {
+                        [pair[1], pair[0]]
+                    } else {
+                        [pair[0], pair[1]]
+                    };
+                    assert!(low.top <= high.bottom && low.top > low.bottom);
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn every_opening_must_cross_a_cell_side() {
     let wind = |direction: [f64; 2]| {
@@ -234,7 +293,6 @@ fn a_reversed_structure_is_the_same() {
     };
     let faces = with(json!([structure(false)])).face_openings().unwrap();
     let mut back = with(json!([structure(true)])).face_openings().unwrap();
-    back.reverse();
     for face in &mut back {
         face.direction = face.direction.map(|x| -x);
         face.sign = -face.sign;

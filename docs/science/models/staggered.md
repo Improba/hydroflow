@@ -174,7 +174,8 @@ none of them: a study [declares](../../contracts/hydraulic-study.md#structures) 
 contraction times the height from there to the top. It is fixed before the ground counts: ground above the given bottom raises `z`, never
 the ceiling, and closes the opening where it reaches it. Without a given bottom, the ground is the bottom.
 A face of a structure without opening is a wall. In a study every opening starts at `U = 0`, even inside a moving initial flow,
-so it passes almost nothing at first and holds that flow back until the speed has grown.
+so it passes almost nothing at first and holds that flow back until the speed has grown. The trial of a uniform flow through oblique lines,
+below, starts its openings at the speed of the current instead.
 
 **Law.** The unknown is the speed `U` in the upstream cell, of depth `h`. The unit discharge is `q = c h U`. A face across axis `a`
 passes `|n_a| q`, so an oblique line passes `q` times its true length. With `H` the height of the upstream level above `z`,
@@ -201,15 +202,22 @@ grows where the coefficients of a face add up to more than one, and the step sho
 nonnegative. At fixed levels the speed tends to its steady value without passing it, for any step.
 The jet never carries more than the available head.
 
-**From the line to the grid.** Each point moves to the nearest corner of a cell. The chain then follows cell sides from corner to corner,
-each time to the corner nearer to the segment, and leaves or meets the sides of the domain straight. Water cannot pass diagonally.
-A line walked backwards, or seen in a mirror, gives the same faces, except that no rule can hold in a mirror around the middle cell of an odd grid.
-Levels vary linearly along each segment. The jet is perpendicular to the segment as given, before its ends move, or follows `direction`.
+**From the line to the grid.** A link joins the centres of two neighbouring cells. Their common face belongs to the structure if the line
+crosses the link an odd number of times. So no water can go round a line that is closed or ends on the sides of the domain, and a line
+walked backwards gives the same faces with opposite signs. Coordinates are rounded once to 2^-20 cell, then the comparisons are exact.
+A centre that lies on the line counts as an infinitesimal step nearer to the middle of the grid. Mirrored lines therefore have mirrored faces,
+except on an odd grid if the line passes through a centre of its middle row or column, or has a point on that row or column.
 
-The width that the grid gives to an opening is `Σ |n_a| Δ` over its faces above the ground. The run publishes it as
-[`width_m`](../../contracts/diagnostics.md#water-through-structures). Moving the points changes each extent of the line, along x and along y,
-by up to one cell, so along the perpendicular of a straight line the width differs from its length by up to `(|n_x| + |n_y|) Δ`, at most 1.41 cells.
-It equals the length only if the ends already lie on corners. With `direction`, it is the width seen along that direction. Compare it with the survey.
+A link crossed twice has no face: the line goes round no centre there. That is accepted only where the line goes forward, that is where no two of its
+segments in between turn by more than a right angle from each other, and touches no side of the domain. A ring may satisfy this along either of its two parts.
+Otherwise, and for three crossings or more, the line is finer than the grid or overlaps itself, and is refused. A survey with a point every half cell is
+refused in 1 to 2% of cases for a noise of 0.05 cell and about 65% for 0.2: simplify it to the scale of the grid.
+
+Levels are interpolated where the line crosses the link. The jet is perpendicular to the segment that crosses, or follows `direction`.
+The width of an opening is the sum actually used, `Σ |n_a| Δ` over its faces above the ground. The run publishes it as
+[`width_m`](../../contracts/diagnostics.md#water-through-structures). It may differ from the surveyed length: a straight line gains or loses up to one cell
+in each direction, and its part within half a cell of a side of the domain, where there is no link, has no face. With `direction`, it is the
+width seen along that direction. Compare it with the survey.
 
 **Limits**
 
@@ -217,7 +225,7 @@ It equals the length only if the ends already lie on corners. With `direction`, 
   The contraction acts once the water reaches the useful height, slightly before it touches the edge.
 - Only the speed along the jet passes an oblique line. A current at 30° from `n` shows a local speed error of 30%. Give the direction of the piers.
 - Between two structures a single cell apart, the widening loss counts in full. Both coefficients cannot exceed one there.
-- A corner sharper than the cells can show is refused, and a corner may move by one cell side.
+- A detail narrower than the distance between two centres is lost or refused.
 - Jets above and below a deck mix in the next cell: only their mean is carried.
 - The energy of a fall is lost in the cell below. Transient energy has no proven bound. The first step from rest on thin films may
   raise it by up to about 1%, with or without structures: a known defect of the scheme.
@@ -232,7 +240,7 @@ before the engine was written, by an author who did not see it. Except for the b
 | Drowned step of 0.5 m, up then down | Loses 0.0003 mm up for 0, and 6.35 mm down for 6.55 (Borda) |
 | Gate, free and drowned | Upstream head within 0.001% |
 | Supercritical flow, Froude 3, over a step of 0.1 m | 1.01277 m, as in theory |
-| Uniform flow through oblique lines at 20° and 45°, along the jet | Unchanged within 1e-6 |
+| Uniform flow through oblique lines at 20° and 45°, along the jet, openings started at the speed of the current | Unchanged within 1e-6 |
 | Dyke at 0°, 27° and 45° | 0.8 to 2.1% above the law, read in the upstream cell |
 | 400 random closed grounds | Mass exact to rounding. Energy never above the larger of the first two states. The first step may raise it by up to about 1%, a later one by up to 6e-4 |
 | Two basins levelling for 5,000 s | **Misses its limit:** levels still differ by 6.4 mm for 5. Without any opening they differ by 7.2 mm |

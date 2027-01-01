@@ -20,7 +20,7 @@ const PARALLEL: f64 = 1e-9;
 pub struct Structure {
     /// Name, unique among the structures of the study.
     pub id: Label,
-    /// Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. The line may not turn back over itself.
+    /// Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates.
     #[schemars(with = "Vec<[Finite; 2]>", length(min = 2))]
     pub line: Vec<[f64; 2]>,
     /// Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment.
@@ -117,7 +117,10 @@ impl Levels {
         match self {
             Self::Uniform(value) => *value,
             Self::Along(values) => {
-                link.weights[0] * values[link.segment] + link.weights[1] * values[link.segment + 1]
+                let (from, to) = (values[link.segment], values[link.segment + 1]);
+                // Rounding never leaves the ends, so a constant stays exact.
+                let level = link.weights[0] * from + link.weights[1] * to;
+                level.clamp(from.min(to), from.max(to))
             }
         }
     }
@@ -185,7 +188,11 @@ impl StructureOpening {
         let top = match (&self.top_m, self.contraction) {
             (Some(top), Some(contraction)) => {
                 let top = top.at(link);
-                (bottom + contraction * (top - bottom)).min(top)
+                if contraction == 1.0 {
+                    top
+                } else {
+                    (bottom + contraction * (top - bottom)).min(top)
+                }
             }
             _ => f64::INFINITY,
         };
@@ -251,6 +258,12 @@ impl Structure {
     ) -> Result<(), String> {
         self.check()?;
         let directions = self.directions()?;
+        // From the lowest opening up. None overlaps, so their order holds along the line.
+        let mut upward: Vec<_> = (0..self.openings.len()).collect();
+        upward.sort_by(|&a, &b| {
+            let low = |k: usize| self.openings[k].span(0)[0];
+            low(a).total_cmp(&low(b))
+        });
         let mut open = vec![false; self.openings.len()];
         let mut crossed = open.clone();
         for link in line::trace(&self.line, [study.nx, study.ny], study.dx)? {
@@ -272,8 +285,17 @@ impl Structure {
             if self.openings.is_empty() {
                 out.push(face);
             }
+            let mut levels = vec![[bed; 2]; self.openings.len()];
+            let mut below = bed;
+            for &k in &upward {
+                let [bottom, top] = self.openings[k].levels(&link, bed);
+                // Openings in contact can only overlap by rounding.
+                let bottom = bottom.max(below);
+                below = top.max(bottom);
+                levels[k] = [bottom, below];
+            }
             for (k, opening) in self.openings.iter().enumerate() {
-                let [bottom, top] = opening.levels(&link, bed);
+                let [bottom, top] = levels[k];
                 if top > bottom {
                     open[k] = true;
                     crossed[k] |= face.direction[face.axis].abs() > PARALLEL;
@@ -294,7 +316,7 @@ impl Structure {
         }
         if let Some(k) = crossed.iter().position(|crossed| !crossed) {
             return Err(format!(
-                "openings[{k}] lets nothing through: once the line is moved to the grid nodes, its jet runs along every open cell side. Check direction or use smaller cells"
+                "openings[{k}] lets nothing through: on the grid its jet runs along every open cell side. Check direction or use smaller cells"
             ));
         }
         Ok(())
@@ -319,7 +341,7 @@ fn unit([x, y]: [f64; 2]) -> Option<[f64; 2]> {
 
 impl HydraulicStudy {
     /// Openings and walls of the structures on the cell sides that carry them, by structure,
-    /// then along its line, then by opening. Call only once the other fields have been validated.
+    /// then in the order of the grid, then by opening. Call only once the other fields have been validated.
     pub fn face_openings(&self) -> Result<Vec<FaceOpening>, ContractError> {
         let mut all: Vec<FaceOpening> = Vec::new();
         if self.structures.is_empty() {
@@ -344,7 +366,7 @@ impl HydraulicStudy {
                 let owner = *owners.entry((face.axis, face.cell)).or_insert(k);
                 if owner != k {
                     return Err(fail(format!(
-                        "line shares a cell side with {} once moved to the grid nodes",
+                        "line shares a cell side with {} on the grid",
                         name(owner)
                     )));
                 }

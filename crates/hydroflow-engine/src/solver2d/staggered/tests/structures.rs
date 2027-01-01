@@ -166,7 +166,7 @@ fn only_the_reported_volume_changes_sides() {
             s.h[c] = if west(c) { 2.0 } else { 1.0 };
         }
         // Walked north-westward, so its left is the south-west pool.
-        let dyke = structure("dyke", &[[9.0, 0.0], [0.0, 9.0]], openings);
+        let dyke = structure("dyke", &[[9.5, 0.0], [0.0, 9.5]], openings);
         let s = with_structures(s, vec![dyke]);
         let pool = |h: &[Real], side: bool| -> Real {
             (0..120).filter(|&c| west(c) == side).map(|c| h[c]).sum()
@@ -217,4 +217,29 @@ fn the_reported_width_leaves_out_what_the_ground_closes() {
         .pop()
         .unwrap();
     assert_eq!(end.openings.unwrap().flows[0].width_m, 4.0);
+}
+
+/// Uniform levels and the same ones along a line, in contact: no slit, no false overlap.
+#[test]
+fn the_engine_accepts_openings_in_contact() {
+    let mut s = study(4, 6, 1.0, Stop::Steps(1));
+    s.h = vec![1.0; 24];
+    let gate = StructureOpening {
+        top_m: Some(Levels::Along(vec![0.3, 0.3])),
+        contraction: Some(1.0),
+        ..opening(Some(Levels::Uniform(0.0)), 1.0)
+    };
+    let openings = vec![gate, opening(Some(Levels::Uniform(0.3)), 1.0)];
+    let s = with_structures(
+        s,
+        vec![structure("deck", &[[2.0, 0.0], [2.0, 6.0]], openings)],
+    );
+    let end = run(&s, None, None, 1).pop().unwrap();
+    assert!(
+        end.openings
+            .unwrap()
+            .flows
+            .iter()
+            .all(|flow| flow.width_m == 6.0)
+    );
 }

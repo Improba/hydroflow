@@ -721,7 +721,7 @@ export interface components {
             direction?: components["schemas"]["InputFinite"][];
             /** @description Name, unique among the structures of the study. */
             id: components["schemas"]["InputLabel"];
-            /** @description Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. The line may not turn back over itself. */
+            /** @description Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates. */
             line: components["schemas"]["InputFinite"][][];
             /** @description Openings one above the other, without overlap. An empty list makes a wall. */
             openings: components["schemas"]["InputStructureOpening"][];
@@ -1426,7 +1426,7 @@ export interface components {
             direction?: components["schemas"]["OutputFinite"][];
             /** @description Name, unique among the structures of the study. */
             id: components["schemas"]["OutputLabel"];
-            /** @description Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. The line may not turn back over itself. */
+            /** @description Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates. */
             line: components["schemas"]["OutputFinite"][][];
             /** @description Openings one above the other, without overlap. An empty list makes a wall. */
             openings: components["schemas"]["OutputStructureOpening"][];

@@ -169,14 +169,14 @@ Only the [staggered scheme](../science/models/staggered.md#7-structures) support
 | `coefficient` | Required, above 0 and at most 1.5. Share of free width times discharge coefficient |
 | `source` | Nonblank citation or documented assumption |
 
-Each point moves to the nearest cell corner. The reader refuses, and names the structure and the segment, point or opening:
+The structure takes the sides between two cells whose centres the line separates, by the [rule of the sheet](../science/models/staggered.md#7-structures).
+The reader refuses, and names the structure and the segments, point or opening:
 
 - a point more than 1e-6 m outside the grid, which only allows for the rounding of projected coordinates;
-- a line shorter than one cell side once moved, or along a side of the domain;
-- a line that turns back over itself: two successive segments in opposite directions, within 1e-6 radian, or a line that comes back over two or
-  more successive cell sides. Corners too sharp for the cells fall under this rule. A survey finer than the cells passes as long as its
-  segments stay within a right angle of one another where it hesitates between two corners;
-- a line that meets itself at a cell corner once moved. A ring may close, if its first and last points are the same;
+- a line that separates no two neighbouring centres, for instance one that is too short or follows a side of the domain;
+- a line that passes twice between the same two centres, if it turns by more than a right angle in between, or touches a side of the domain there.
+  This covers a line that comes back over itself and two parts less than a cell apart;
+- a line that passes three times or more between the same two centres. Simplify such a survey to the scale of the grid;
 - two structures on the same cell side, or two coefficients above 1 on successive cell sides;
 - two openings that overlap in height anywhere along the line, its ends included, even below the ground;
 - an opening whose useful height lies below the ground along the whole line, or whose jet runs along every open cell side;

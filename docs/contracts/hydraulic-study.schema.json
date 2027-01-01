@@ -618,7 +618,7 @@
           "$ref": "#/$defs/Label"
         },
         "line": {
-          "description": "Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. The line may not turn back over itself.",
+          "description": "Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates.",
           "type": "array",
           "items": {
             "type": "array",
