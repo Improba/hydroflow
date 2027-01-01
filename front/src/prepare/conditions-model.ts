@@ -205,11 +205,11 @@ export function signalDraft(signal?: Signal): SignalDraft {
   return { mode: 'constant', constant: String(signal?.constant ?? ''), interpolation: 'linear', samples: '' }
 }
 
-export function readSignal(draft: SignalDraft, label: string, greaterThan?: number): Signal {
+export function readSignal(draft: SignalDraft, label: string, greaterThan?: number, advice = ''): Signal {
   const readValue = (source: string, location: string) => {
     const value = readNumber(source, location)
     if (greaterThan !== undefined && value <= greaterThan) {
-      throw new Error(`${location} must be greater than ${greaterThan}.`)
+      throw new Error(`${location} must be greater than ${greaterThan}.${advice}`)
     }
     return value
   }
@@ -257,6 +257,36 @@ export function boundarySignals(condition?: BoundaryCondition) {
   }
 }
 
+const reasons: Record<BoundaryType, string> = {
+  wall: 'A mirror wall blocks flow across the boundary.',
+  open: 'The diagnostic study marks this segment as open.',
+  outflow: 'The solver copies the interior state at the boundary.',
+  level: 'The study prescribes the water-surface elevation at this edge.',
+  discharge: 'The study prescribes inward discharge per unit width.',
+  supercritical_inflow: 'The study prescribes both inlet depth and inward discharge.',
+  periodic: 'This edge connects to its opposite.',
+  river_inflow: 'The study prescribes the total discharge of a river.',
+  river_level: 'The study prescribes the water level outside, which may lie below part of the bed.',
+  normal_depth: 'Water leaves at the Manning normal depth for the given slope.',
+}
+
+/** What a condition does, where the staggered scheme differs from the others. */
+export function boundaryReason(type: BoundaryType, study: Study) {
+  if (isStaggered(study) && type === 'outflow') {
+    return 'Water leaves at its own speed and none comes in. Where it leaves slower than its waves, the result may depend on the initial water.'
+  }
+  return reasons[type]
+}
+
+export function tangentHelp(study: Study) {
+  return isStaggered(study) ? 'The staggered scheme accepts only zero: water enters without motion along the edge.'
+    : 'Zero prescribes no motion along the edge.'
+}
+
+function isStaggered({ numerics }: Study) {
+  return 'scheme' in numerics && numerics.scheme?.kind === 'staggered'
+}
+
 export function readBoundary(draft: BoundaryDraft, condition: BoundaryCondition | undefined, dryDepth: number): BoundaryCondition {
   if (draft.type === 'wall' || draft.type === 'open') return { kind: draft.type }
   if (draft.type === 'outflow') return { kind: 'hydraulic', value: 'outflow' }
@@ -272,7 +302,8 @@ export function readBoundary(draft: BoundaryDraft, condition: BoundaryCondition 
     const stage_m = !draft.stage && current.stage ? current.stage : readSignal(draft.stage ?? signalDraft(), 'Water level')
     return { kind: 'hydraulic', value: { level: { stage_m, ...tangentField } } }
   }
-  const inflow_m2_s = !draft.inflow && current.inflow ? current.inflow : readSignal(draft.inflow ?? signalDraft(), 'Inflow', 0)
+  const inflow_m2_s = !draft.inflow && current.inflow ? current.inflow : readSignal(draft.inflow ?? signalDraft(), 'Inflow', 0,
+    ' It cannot stop, even for a while. Use a mirror wall where no water enters.')
   if (draft.type === 'discharge') return { kind: 'hydraulic', value: { discharge: { inflow_m2_s, ...tangentField } } }
   const depth_m = !draft.depth && current.depth ? current.depth : readSignal(draft.depth ?? signalDraft(), 'Inlet depth', dryDepth)
   return { kind: 'hydraulic', value: { supercritical_inflow: { depth_m, inflow_m2_s, ...tangentField } } }

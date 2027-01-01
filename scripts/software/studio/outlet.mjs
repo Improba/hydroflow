@@ -63,7 +63,9 @@ export async function replayOutlet({ browser, base, checkCatalogue, evidence, lo
     assert.deepEqual(await selector.locator('option').allTextContents(), [
       'Rows 1 to 4 · Mirror wall', 'Rows 5 to 12 · Free outflow',
     ])
-    assert.deepEqual(await condition.locator('option').allTextContents(), ['Mirror wall', 'Free outflow'])
+    assert.deepEqual(await condition.locator('option').allTextContents(), [
+      'Mirror wall', 'Free outflow', 'Prescribed level', 'Prescribed inflow',
+    ])
     assert.equal(await condition.inputValue(), 'wall')
     await page.getByText('Rows increase from north to south. Northing 6,600,000.75 to 6,599,960.75 m · 40 m along the edge.', { exact: true }).waitFor()
     await capture('north-wall')
