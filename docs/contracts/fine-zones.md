@@ -57,7 +57,7 @@ A mean hides detail, so the detail is kept apart:
 ## What the user is told
 
 **Before a run**, `estimate` has a `refinement` object and one plain sentence per zone: area drawn, area refined, cells added by rule 2, cells in total,
-and runtime with and without the zones. Steps follow the smallest cell. Time uses the measured cost of the divided grid, on one thread.
+the ratio of cell updates, and as an indication the runtime with and without the zones. Steps follow the smallest cell. Time uses the measured cost of the divided grid, on one thread.
 
 **In the run**, warnings state the means, any missing detail of the ground, the dry fine cells of rule 4, and [S-21](../science/limits.md) in
 three sentences: a front on wet ground that crosses a zone edge, a flow on a slope oblique to the grid, and a stability observed but not proven.

@@ -205,9 +205,10 @@ const SECOND_ORDER: (f64, f64) = (1.5, 3.0);
 // The staggered scheme took 0.84 times the first-order time per step on one worker and 2.8 times
 // on six, in a mostly dry valley.
 const STAGGERED: (f64, f64) = (0.8, 3.0);
-// Cell steps per second on a divided grid, slowest and fastest of eight runs rounded outward. One
-// thread pinned to a quiet processor at 2.2 to 2.7 GHz, other processors busy: study-estimate.md.
-const DIVIDED: (f64, f64) = (1_370_000.0, 1_790_000.0);
+// Cell steps per second on a divided grid, on its one thread: study-estimate.md. The fast end comes
+// from runs pinned to a quiet processor, 1.37 to 1.79 million. The slow end comes from runs free to
+// move on the same busy machine, 1.02 to 1.45 million, because users do not pin theirs.
+const DIVIDED: (f64, f64) = (1_000_000.0, 1_790_000.0);
 // More memory per computed cell, least then most, from the peaks of the same runs.
 const DIVIDED_BYTES: (u64, u64) = (1_400, 1_900);
 // Cell steps per second with every cell enriched, on one worker. More workers gain little.

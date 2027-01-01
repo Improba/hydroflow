@@ -65,10 +65,12 @@ impl RefinementEstimate {
         ));
         let range = |range: &Range<f64>| format!("{:.2} to {:.2} s", range.low, range.high);
         sentences.push(format!(
-            "Fine zones: {} to run, against {} without them, for {:.1} times the cell updates.",
+            "Fine zones: {:.1} times the cell updates of the study without them. This is the firmer \
+             figure. As an indication only, {} to run against {} without them: the two times come \
+             from different measurements.",
+            self.work_ratio,
             range(runtime_s),
-            range(&self.whole_grid_runtime_s),
-            self.work_ratio
+            range(&self.whole_grid_runtime_s)
         ));
         sentences.push(format!(
             "Fine zones: {}. The initial volume of water changes by {} m3.",
