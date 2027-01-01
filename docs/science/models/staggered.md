@@ -10,7 +10,7 @@ Without it the first-order scheme runs and nothing changes.
 |---|---|
 | Square cells, gravity 9.81 m/s², `cfl` up to 0.9 | Other cells, gravity or Courant numbers |
 | Manning, uniform or by zone | Enrichment |
-| `wall`, `outflow`, `level` and `discharge` on whole sides | Several conditions on one side, rivers, normal depth, supercritical inflow, periodic sides, a nonzero `tangent_m_s` |
+| `wall`, `outflow`, `level` and `discharge`, on a side or on [segments](../../contracts/resume.md#organize-the-input) of it | Rivers, normal depth, supercritical inflow, periodic sides, a nonzero `tangent_m_s` |
 | Constant or sampled signals, output times, restart, hazard maps, worker count | CUDA |
 | [Structures](#7-structures): steps, weirs, dykes, gates, bridges | Pumps, long culverts, breaches |
 
@@ -36,7 +36,8 @@ u* = (R - max(θ, h of the lower cell) P) / M         if it has the sign of P
 `ĥ` and `û` are extended to the face or edge that the water crosses: the value plus or minus half
 the smaller of the two differences with its neighbours, or the value itself where these differences
 have opposite signs or a neighbour is missing (minmod). Neighbours of a depth are cells of the domain,
-those of a speed are faces of the domain, sides included. Walls and imposed discharges count as zero speed.
+those of a speed are faces of the domain, sides included. Walls and imposed discharges count as zero speed
+there, and have no slope of their own: a wall between two levels stays at zero.
 
 Lower and higher refer to the water levels. Only `θ*` comes from the end
 of the pass. A step makes three passes of the same `δt` (Shu and Osher). Depth and momentum are averaged
@@ -55,6 +56,11 @@ speeds are known, depths below 1e-100 m are written as zero: far below any round
 **Sides.** `discharge` gives `F`. Water enters at `min(q/h, (gq)^(1/3))`. `level` acts through
 an outer cell with the bed of the inner one, and accepts dry cells. `outflow` lets water leave
 at its own speed, without pressure, and lets none in.
+
+The condition belongs to each face of the side, so a side may hold several. Its kind is fixed for the whole run, its values for one
+step. A `discharge` on a segment brings `q` times the length of the segment. It also enters over a dry bank, so limit the segment to
+the bed of the river. A face that runs along a side exchanges with the outside the sum of what its two cells lose through that side,
+whatever the segments: at the speed of the face if water leaves, at zero if it enters. Two different sides are never added together.
 
 ## 3. Exchange with a study
 
@@ -157,8 +163,31 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 - At 0.9 of the largest step the linear analysis finds growing short waves above Froude 1, and energy can rise for
   a step in violent flow. A `cfl` of 0.8 or less removes the first and reduces the second.
 - A free side imposes nothing on subcritical outflow. Use it where the outflow is supercritical, and
-  `level` elsewhere. The run reports the first subcritical use.
+  `level` elsewhere. The run reports the first subcritical use. The start can then decide the result: a steep bed that
+  should leave at Froude 1.7 keeps a standing jump at the exit if its water starts at rest, 2.8 m deep instead of 0.55 m.
+  Started dry, or already moving, it leaves as it should.
+- **An inflow beside an outflow on one side.** The face between them sees their net discharge only. A brake is missing there, of half the smaller
+  discharge times the speed along the side, per metre: all of it where the inflow is at least as large. How far this reaches has no bound.
+  In a trial with equal discharges, the speed along the side was off by at most 14%, 13% and 6.8% of the mean speed on cells of 1, 0.5 and
+  0.25 m, for 5% allowed. That is at one place, against the side 10 m downstream. The mean gap beyond 10 m is 1.5%, 1.2% and 1.1%.
+  Nearer, the worst gap grows with finer cells: 62%, 84%, 100%. The trial mixes two causes: the missing brake, and an inflow given as
+  0.50 m²/s everywhere where the longer channel brings 0.08 to 1.19. The water of the cut grid is even the slower one, the opposite of a missing brake.
+  The run warns where two different segments may do this. **One `level` in a single piece, where water enters and leaves, has the same
+  defect without a warning**: the way the water goes is not known before the run.
 - Friction is implicit but weighs only the end of each pass.
+
+**Trials of sides with several conditions** (2027-01-01), limits fixed beforehand:
+
+| Trial | Measured | Limit |
+|---|---|---|
+| A side against the same side cut in equal segments, and whole sides against the engine before segments, 200 steps, divided or not | Same bits in 2,096 comparisons | Same bits |
+| 270 lakes with islands, four kinds of faces mixed, 500 steps | 9.97e-13 m/s, 3.3e-14 m. **No margin**: outside the trial, rounding reaches 2.5e-12 m/s and 1.26e-12 m after 20,000 steps | 1e-12 |
+| 400 random grounds, segments and values, 100 steps: water; eight images; divided program against the other | 9e-15; 1.3e-12; 2.7e-15 | 1e-12; 1e-10; 1e-12 |
+| Two valleys apart, one emptied, 240 pairs of 200 steps | The other keeps its bits | Same bits |
+| A steep bed beside a reservoir behind a wall, against a grid 40 cells longer: depth beyond 5 cells of the exit; discharge of each face, whole then divided | 0.003%; 0.02% then 1.0% | 1%; 2% |
+| The same, depth in the last 5 cells | 5.8% | Published |
+| A current along a side with an inlet and an outlet next to each other, against channels 40 m longer: largest gap in the speed along the side beyond 10 m, cells of 1, 0.5 and 0.25 m. Equal discharges | **Missed**: 14.1%, 12.9%, 6.8% | 5%, smaller each time |
+| The same, outflow twice the inflow | 5.0%, 3.7%, 4.1%. **Missed**: it grows at the last refinement | 5%, smaller each time |
 
 Verification: Claude Opus wrote the engine, its connection to the product and this sheet. A different model
 (Claude Sonnet, fresh context, 2026-12-31) compared the code with the specification, repeated the stability
@@ -293,6 +322,7 @@ taking the upwind value. The pressure weights use the plain mean of the two dept
 points are aligned, equally spaced and of equal size. On an undivided grid this is the scheme above, to rounding.
 An imposed `discharge` gives each face opposite to it a part in proportion to its length, and each part enters as above. In the friction, each
 face across counts for its length times its depth. The outsides beyond two different sides are never added together.
+Segments of a side are given on the starting cells, and small faces take the condition of theirs.
 
 **Kept.** Mass, nonnegative depths, lakes at rest and uniform currents. **Lost.** At a change of size the centres of the cells do not face
 each other, so each of the two faces has a local error that does not shrink with the cells. Only their mean is first order.
@@ -342,5 +372,6 @@ G4 with a noise, G5, G6 and G7 were run in the prototype only.
 
 - **Stability is observed, not proven.** G12 covers flat ground without friction, one division in two, a square zone, periodic sides, small perturbations and 200 steps of the large cells. Nothing was tried on
   several levels, longer times, or a change of size beside an open side, beyond counting water and comparing mirrored runs.
-- Sides impose the same value along their whole length. Beside an imposed `discharge`, a fast uniform current enters two small faces unchanged (9e-16 for 1e-12). No other flow was compared there with a reference.
+- Beside an imposed `discharge`, a fast uniform current enters two small faces unchanged (9e-16 for 1e-12). A bed leaving at Froude 1.7
+  through a divided zone was also compared with a longer grid, in the [trials of sides](#6-limits).
 - No structures, one thread, one step for all sizes.

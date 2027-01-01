@@ -37,7 +37,7 @@ A crop in the Studio keeps the zones at their coordinates, and cuts and moves th
    lies along its shore. Speed is kept. The volume can therefore change with the ground. The estimate and the run state how many dry fine
    cells lie below the level of a neighbouring starting cell and the largest depth, and the estimate states the change of volume.
    This count looks only at the four neighbouring starting cells, and only at the initial water: a dry hollow further away is not counted.
-5. **Roughness** comes from the starting cell.
+5. **Roughness** comes from the starting cell. So does the condition of a side: give its segments on the study cells.
 6. **Shared edges.** A point on the edge between two fine cells belongs to the one stored last, as between two study cells: the eastern one, or the southern one.
 
 ## Path of a run
@@ -94,6 +94,7 @@ the ratio of cell updates, and as an indication the runtime with and without the
 
 **In the run**, warnings state the means, any missing detail of the ground, the dry fine cells of rule 4, and [S-21](../science/limits.md) in
 three sentences: a front on wet ground that crosses a zone edge, a flow on a slope oblique to the grid, and a stability observed but not proven.
+As without zones, one more names the sides where an [inflow touches an outflow](../science/models/staggered.md#6-limits).
 
 ## Refused
 
@@ -113,6 +114,7 @@ Limits set before any run.
 | Run stopped and resumed, against the run in one go | Same bits |
 | Lake at rest over a fine ground, no dry fine cell below its level | 1e-12 m/s |
 | Lake at rest over uneven fine grounds: level published for a divided cell | That of the lake, within 1e-12 relative. Equal levels can differ by rounding once averaged |
+| Side cut in equal segments, against the whole side | Same bits |
 | Discharge through a divided side, against discharge × width × time | 1e-12 relative |
 | Each refusal | Its own message |
 | File to results through the command line | Completes, balance within 1e-12 |
