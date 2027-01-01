@@ -148,9 +148,6 @@ impl Restart {
                 let staggered = matches!(study.scheme, Some(Scheme::Staggered {}));
                 !(staggered && river && first <= last) || late(first) || late(last)
             })
-            || b.first_torrential_level_s.is_some_and(|t| {
-                !(stage && matches!(study.scheme, Some(Scheme::Staggered {}))) || late(t)
-            })
             || !self.meetings_fit(study, late)
         {
             return Err(format!(

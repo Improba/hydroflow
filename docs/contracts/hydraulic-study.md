@@ -69,7 +69,7 @@ default, omit `boundaries`. Explicit `null` is invalid.
 | Prescribed inflow discharge | `{"discharge":{"inflow_m2_s":{"constant":0.125}}}` specifies strictly positive inward discharge per unit width in m²/s. Zero is refused, even for a while in a series: use `"wall"` where no water enters. Requires active subcritical flow on both sides, except with the [staggered scheme](../science/models/staggered.md). |
 | Supercritical inflow | `{"supercritical_inflow":{"depth_m":{"constant":0.2},"inflow_m2_s":{"constant":1.0}}}` specifies depth in metres and strictly positive inward discharge per unit width. The prescribed depth must exceed `dry_depth`. Requires active supercritical inflow on both sides. The [staggered scheme](../science/models/staggered.md) refuses it. |
 | River inflow | `{"river_inflow":{"discharge_m3_s":{"constant":30.0}}}` specifies a total discharge in m³/s, zero or more, shared among the faces of its segment. Accepts dry cells and every regime. With the [staggered scheme](../science/models/staggered.md), also accepts `slope`, strictly positive. |
-| River level | `{"river_level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres. Accepts dry cells and supercritical outflow. |
+| River level | `{"river_level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres. Accepts dry cells and supercritical outflow. The [staggered scheme](../science/models/staggered.md) refuses it: use `level` for a known downstream level, `river_inflow` for a known discharge, `normal_depth` for a river that leaves. |
 | Normal depth | `{"normal_depth":{"slope":0.001}}` lets water leave as uniform flow on this strictly positive slope. Lets no water in. Requires positive Manning roughness in every cell beside it. |
 | Periodic | `{"periodic":{"bed_offset_m":0.0}}` couples the side to its opposite. Both opposite sides must be periodic with equal and opposite finite offsets. |
 
@@ -102,10 +102,7 @@ valley, with walls on the rest.
   Where water stands above a level that lies below the bed, it falls freely. Where
   water leaves too fast to see the level, it leaves freely. The summary gives the
   first such time as `first_loose_level_s`. Water can enter when the level outside
-  is higher. With the staggered scheme entering water keeps the speed of the face,
-  and the summary gives instead, as `first_torrential_level_s`, the first time when
-  it entered faster than its waves. Use `normal_depth` with that scheme where
-  water leaves faster than them.
+  is higher.
 - `normal_depth` fits a river that leaves on a steady slope, far from the area
   under study. A slope that is wrong by a factor of two still bends the water
   surface over the backwater length upstream. The slope goes on past the edge and

@@ -33,7 +33,6 @@ pub(super) fn count(balance: BoundaryBalance) -> usize {
         balance.first_backflow_s,
         balance.first_loose_level_s,
         balance.torrential_inflow_s.map(|[first, _]| first),
-        balance.first_torrential_level_s,
     ];
     outlets.iter().flatten().count() + meetings + usize::from(meetings > 0)
 }
@@ -57,11 +56,6 @@ pub(in crate::worker) fn physics_warnings(
             balance.first_loose_level_s,
             "Water left freely over a prescribed river level",
             "The level had no effect there. Review it against the bed.",
-        ),
-        (
-            balance.first_torrential_level_s,
-            "Water entered faster than its waves under a river level",
-            "The level alone did not set the discharge. Review it.",
         ),
     ];
     let mut warnings: Vec<_> = (outlets.into_iter())
@@ -133,7 +127,6 @@ mod tests {
         balance.first_meetings[0] = meeting(2.0 * LATE, None);
         balance.first_backflow_s = Some(3.0 * LATE);
         balance.first_loose_level_s = Some(3.0 * LATE);
-        balance.first_torrential_level_s = Some(3.0 * LATE);
         balance.torrential_inflow_s = Some([3.0 * LATE, 1e5 + LATE]);
         let after: Vec<_> = physics_warnings(balance).collect();
         assert_eq!(after.len(), count(balance));

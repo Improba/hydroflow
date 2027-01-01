@@ -22,7 +22,6 @@ pub use openings::Opening;
 use openings::Openings;
 use pass::{Mean, pass};
 pub use rivers::{Inlet, share};
-pub use sides::Side;
 // The divided grid applies the same laws.
 pub(crate) use frame::G as GRAVITY;
 pub(crate) use pass::{kept, larger, minmod, pos, pushed, smaller};
@@ -55,6 +54,40 @@ pub struct Grid {
     pub ny: usize,
     /// Cell size, m.
     pub dx: f64,
+}
+
+/// Condition of one face of a side of the domain.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Side {
+    Wall,
+    /// Unit discharge `q >= 0` entering, m2/s. Without a speed, the water enters at `min(q / h, (g q)^(1/3))`, at most critical.
+    Discharge {
+        q: f64,
+        speed: Option<f64>,
+    },
+    /// Imposed water level, m; `speed > 0` enters and serves only entering water.
+    Level {
+        eta: f64,
+        speed: f64,
+    },
+    /// Outflow without pressure. Water leaves by its own speed and none enters.
+    Free,
+    /// As [`Self::Free`], with the weight of the water on the slope of the river after the side.
+    /// Needs friction in the cell.
+    Normal {
+        slope: f64,
+    },
+    /// River of this number, one on a side: its faces share its discharge at each step as
+    /// [`share`] does.
+    River {
+        river: u32,
+        /// Slope of the river before the side. Without it, the level is the critical one.
+        slope: Option<f64>,
+        /// At the start of the step, m3/s.
+        discharge: f64,
+        /// How fast it changes during the step, in a straight line, m3/s2.
+        rate: f64,
+    },
 }
 
 impl Grid {
@@ -190,7 +223,7 @@ impl Base {
         // The public speeds are the saved state: they follow the faces just stopped.
         let w = self.frame.w;
         for bound in &self.frame.bounds {
-            if bound.condition.level().is_some() {
+            if matches!(bound.condition, Side::Level { .. }) {
                 let (d, face) = (bound.axis(), bound.edge.face);
                 let out = if d == 0 { &mut self.u } else { &mut self.v };
                 let (i, j) = (face % w - 1 - d, face / w + d - 2);
@@ -260,7 +293,6 @@ impl Base {
         } = self;
         // Prepare a state for its pass and give the largest step that it admits.
         let limit = |frame: &Frame, x: &mut State, q: &mut Duals| {
-            frame.carry_levels(x);
             pass::duals(frame, x, q);
             frame.openings.open(frame, x, q);
             let limit = frame.dx / pass::rate(frame, x, q);

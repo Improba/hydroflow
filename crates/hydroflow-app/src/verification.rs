@@ -51,9 +51,6 @@ pub struct VerificationBalance {
     /// First and last times when a river entered water shallower than its critical depth.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub torrential_inflow_s: Option<[f64; 2]>,
-    /// First time water entered faster than its waves under a river level, with the staggered scheme.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub first_torrential_level_s: Option<f64>,
 }
 
 /// Solve an isolated hydraulic study and publish its complete binary64 trace.
@@ -226,7 +223,6 @@ fn write_trace(
             first_approximate_outflow_s: balance.first_approximate_outflow_s,
             first_loose_level_s: balance.first_loose_level_s,
             torrential_inflow_s: balance.torrential_inflow_s,
-            first_torrential_level_s: balance.first_torrential_level_s,
         });
     }
     last.structures = structure_flows(study, &flows)?;

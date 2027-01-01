@@ -17,9 +17,6 @@ pub struct BoundaryBalance {
     /// First and last steps that started with water shallower than the critical depth of what
     /// enters by a [`Boundary::RiverInflow`], with the staggered scheme.
     pub torrential_inflow_s: Option<[Real; 2]>,
-    /// First step that started with water entering faster than its waves under a
-    /// [`Boundary::RiverLevel`], with the staggered scheme, which then sets the discharge alone.
-    pub first_torrential_level_s: Option<Real>,
     /// First meeting on the west, east, south and north sides, with the staggered scheme.
     pub first_meetings: [Option<Meeting>; 4],
 }

@@ -4,24 +4,22 @@
 mod fine;
 mod openings;
 mod rivers;
-mod sides;
 
-use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Stop};
+use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Signal, Stop};
 use rayon::prelude::*;
 use rayon::{ThreadPool, ThreadPoolBuilder};
 
 use super::{BoundaryBalance, Enriched, Meeting, Restart, restart, state::State};
 use crate::{
     Real,
-    base::{Base, Grid, Setup, StepInfo},
+    base::{Base, Grid, Setup, Side, Sides, StepInfo},
 };
 
 pub use fine::FineState;
 use openings::Structures;
 pub use openings::{OpeningFlow, OpeningState};
+use rivers::Start;
 pub use rivers::{RiverEntry, river_entries};
-use rivers::{Start, is_fast};
-use sides::{conditions, next_knot, sides_at};
 
 struct Run<'a> {
     study: &'a HydraulicStudy,
@@ -32,8 +30,6 @@ struct Run<'a> {
     structures: Option<Structures>,
     /// Side and place of the faces where a river enters.
     rivers: Vec<[usize; 2]>,
-    /// The same where a river has its level.
-    levels: Vec<[usize; 2]>,
 }
 
 pub(super) fn evolve(
@@ -149,8 +145,7 @@ impl<'a> Run<'a> {
             fields,
             balance: saved.map_or_else(BoundaryBalance::default, |saved| saved.balance),
             structures,
-            rivers: rivers::faces(study, |side| matches!(side, Boundary::RiverInflow { .. })),
-            levels: rivers::faces(study, |side| matches!(side, Boundary::RiverLevel { .. })),
+            rivers: rivers::faces(study),
         })
     }
 
@@ -169,7 +164,7 @@ impl<'a> Run<'a> {
             }
         }
         let Exchange { entered, left, .. } = exchange;
-        let seen = [start.slow, torrent, start.fast];
+        let seen = [start.slow, torrent];
         exchange.record(self.study, &mut self.balance, time, scale, seen)?;
         debug_assert!(
             (scale * (entered - left) - area * info.inflow).abs()
@@ -198,18 +193,11 @@ impl<'a> Run<'a> {
     }
 
     /// What the sides see before a step.
-    fn start(&self, time: Real) -> Start {
+    fn start(&self) -> Start {
         let count = [self.study.nx, self.study.ny];
-        let speeds = [self.base.u(), self.base.v()];
-        let mut levels = self.levels.iter();
         let depth = |[side, k]: &[usize; 2]| self.base.h()[cell_beside(count, *side, *k)];
         Start {
             slow: self.slow_outlet(),
-            fast: levels.any(|[side, k]| {
-                let bed = self.study.bed[cell_beside(count, *side, *k)];
-                let inward = beside(speeds, count, *side, *k);
-                is_fast(self.study, time, [*side, *k], bed, inward)
-            }),
             rivers: self.rivers.iter().map(depth).collect(),
         }
     }
@@ -245,7 +233,7 @@ impl Stepper for Run<'_> {
         let study = self.study;
         self.base.set_sides(&sides_at(study, time)?)?;
         let (most, end) = window(study, time, period_s, self.base.h());
-        let start = self.start(time);
+        let start = self.start();
         let info = self.base.step(most)?;
         let end = end_of(time, info.dt, most, end)?;
         self.settle(time, info, start)?;
@@ -352,15 +340,14 @@ impl Exchange {
 
     /// Add the step to the balance. `scale` turns what was counted into volumes, and `slow` tells
     /// that water stood at a free side without leaving faster than its waves. `torrent` tells that
-    /// it stood below the critical depth beside a river that enters, `fast` that it entered faster
-    /// than its waves under the level of a river.
+    /// it stood below the critical depth beside a river that enters.
     fn record(
         self,
         study: &HydraulicStudy,
         balance: &mut BoundaryBalance,
         time: Real,
         scale: Real,
-        [slow, torrent, fast]: [bool; 3],
+        [slow, torrent]: [bool; 2],
     ) -> Result<(), String> {
         balance.inflow_m3 += scale * self.entered;
         balance.outflow_m3 += scale * self.left;
@@ -369,9 +356,6 @@ impl Exchange {
         }
         if torrent {
             balance.torrential_inflow_s.get_or_insert([time; 2])[1] = time;
-        }
-        if fast {
-            balance.first_torrential_level_s.get_or_insert(time);
         }
         for (side, condition) in conditions(study).into_iter().enumerate() {
             if let (Some(faces), known @ None) =
@@ -392,6 +376,76 @@ impl Exchange {
         }
         Ok(())
     }
+}
+
+/// West, east, south and north conditions.
+fn conditions(study: &HydraulicStudy) -> [&Boundary; 4] {
+    match &study.boundaries {
+        Some(b) => [&b.west, &b.east, &b.south, &b.north],
+        None => [&Boundary::Wall; 4],
+    }
+}
+
+/// Condition of each face of the sides at this time.
+fn sides_at(study: &HydraulicStudy, time: Real) -> Result<Sides, String> {
+    // A river is a segment of a side, or a whole side.
+    let imposed = |side: usize, part: usize, condition: &Boundary| {
+        Ok(match condition {
+            Boundary::Wall => Side::Wall,
+            Boundary::Outflow => Side::Free,
+            Boundary::Level { stage_m, .. } => Side::Level {
+                eta: stage_m.value_at(time),
+                speed: 0.0,
+            },
+            Boundary::Discharge { inflow_m2_s, .. } => Side::Discharge {
+                q: inflow_m2_s.value_at(time),
+                speed: None,
+            },
+            Boundary::NormalDepth { slope } => Side::Normal { slope: *slope },
+            Boundary::RiverInflow {
+                discharge_m3_s,
+                slope,
+            } => Side::River {
+                river: u32::try_from(4 * part + side).map_err(|_| "too many segments")?,
+                slope: *slope,
+                discharge: discharge_m3_s.value_at(time),
+                rate: discharge_m3_s.rate_at(time),
+            },
+            // Validation refuses the others.
+            other => return Err(format!("the staggered scheme does not support {other:?}")),
+        })
+    };
+    let mut sides = Sides::default();
+    for (d, (side, condition)) in sides.iter_mut().zip(conditions(study)).enumerate() {
+        let count = if d < 2 { study.ny } else { study.nx };
+        let parts = (condition.parts().iter().enumerate())
+            .map(|(part, condition)| imposed(d, part, condition))
+            .collect::<Result<Vec<_>, String>>()?;
+        side.extend((0..count).map(|along| parts[condition.part_at(along)]));
+    }
+    Ok(sides)
+}
+
+/// First sample of any side signal strictly after `time`.
+fn next_knot(study: &HydraulicStudy, time: Real) -> Option<Real> {
+    let parts = conditions(study).into_iter().flat_map(Boundary::parts);
+    let signals = parts.filter_map(|part| match part {
+        Boundary::Level {
+            stage_m: signal, ..
+        }
+        | Boundary::Discharge {
+            inflow_m2_s: signal,
+            ..
+        }
+        | Boundary::RiverInflow {
+            discharge_m3_s: signal,
+            ..
+        } => Some(signal),
+        _ => None,
+    });
+    signals
+        .filter_map(|signal: &Signal| signal.next_knot(time))
+        .reduce(Real::min)
 }
 
 /// Mean discharge over mean depth on each face. A side face takes its only cell. No water

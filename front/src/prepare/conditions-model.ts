@@ -286,6 +286,9 @@ export function boundaryReason(type: BoundaryType, study: Study) {
   if (isStaggered(study) && type === 'supercritical_inflow') {
     return 'The staggered scheme refuses this condition. Use a river inflow, or another scheme.'
   }
+  if (isStaggered(study) && type === 'river_level') {
+    return 'The staggered scheme refuses this condition. Use a water level if you know it downstream, a river inflow if you know the discharge, or a normal depth where the river leaves.'
+  }
   return reasons[type]
 }
 

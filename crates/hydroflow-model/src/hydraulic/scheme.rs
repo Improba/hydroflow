@@ -121,7 +121,6 @@ fn validate_staggered(
                 Boundary::Wall
                 | Boundary::Outflow
                 | Boundary::RiverInflow { .. }
-                | Boundary::RiverLevel { .. }
                 | Boundary::NormalDepth { .. } => continue,
                 Boundary::Level { tangent_m_s, .. } | Boundary::Discharge { tangent_m_s, .. } => {
                     if is_zero(tangent_m_s) {
@@ -132,11 +131,14 @@ fn validate_staggered(
                     ));
                 }
                 Boundary::SupercriticalInflow { .. } => "supercritical_inflow",
+                Boundary::RiverLevel { .. } => {
+                    "river_level. Use level for a known downstream level, river_inflow for a known discharge, or normal_depth for a river that leaves"
+                }
                 Boundary::Periodic { .. } => "periodic",
                 Boundary::Partition { .. } | Boundary::Segments { .. } => "a side divided again",
             };
             return refuse(format!(
-                "supports only wall, outflow, level, discharge, river_inflow, river_level or normal_depth, on a side or a segment of it. boundaries.{place} has {found}"
+                "supports only wall, outflow, level, discharge, river_inflow or normal_depth, on a side or a segment of it. boundaries.{place} has {found}"
             ));
         }
     }

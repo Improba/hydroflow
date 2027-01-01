@@ -44,7 +44,7 @@ calculation. Two faces meeting at a corner belong to separate edges.
 A full edge accepts `{"kind":"wall"}` or a `hydraulic` condition with a
 [boundary prescription](hydraulic-study.md) in `value`. Segments of one edge can
 hold any conditions except a periodic one. The [staggered scheme](../science/models/staggered.md#1-scope)
-accepts them all but supercritical inflow. For example, on
+accepts only walls, free outflow, levels, inflow discharges, river inflows and normal depths. For example, on
 a grid with 600 rows, the following two entries in `conditions.boundaries`
 close the northern 130 faces on the west and open the southern 470.
 

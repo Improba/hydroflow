@@ -162,6 +162,8 @@ test('free outflow and tangent speed are described for the scheme of the study',
   Object.assign(staggered.numerics, { scheme: { kind: 'staggered' } })
   assert.match(boundaryReason('outflow', first), /copies the interior state/)
   assert.match(boundaryReason('supercritical_inflow', staggered), /refuses this condition/)
+  assert.match(boundaryReason('river_level', staggered), /refuses this condition.*water level.*river inflow.*normal depth/)
+  assert.match(boundaryReason('river_level', first), /may lie below part of the bed/)
   assert.match(boundaryReason('supercritical_inflow', first), /both inlet depth and inward discharge/)
   assert.match(boundaryReason('outflow', staggered), /none comes in.*depend on the initial water/)
   assert.match(tangentHelp(staggered), /only zero/)

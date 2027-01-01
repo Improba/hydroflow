@@ -127,8 +127,6 @@ struct Balance {
     first_loose_level_s: Option<Finite>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     torrential_inflow_s: Option<[Finite; 2]>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    first_torrential_level_s: Option<Finite>,
     /// West, east, south and north. Omitted without any.
     #[serde(default, skip_serializing_if = "no_meeting")]
     first_meetings: [Option<SavedMeeting>; 4],
@@ -237,9 +235,6 @@ pub(super) fn write(
                 Some([first, last]) => Some([Finite::new(first)?, Finite::new(last)?]),
                 None => None,
             },
-            first_torrential_level_s: (balance.first_torrential_level_s)
-                .map(Finite::new)
-                .transpose()?,
             first_meetings: save_meetings(balance.first_meetings)?,
         },
         enriched,
@@ -318,7 +313,6 @@ pub(super) fn load(
             torrential_inflow_s: balance
                 .torrential_inflow_s
                 .map(|span| span.map(Finite::get)),
-            first_torrential_level_s: balance.first_torrential_level_s.map(Finite::get),
             first_meetings: balance.first_meetings.map(|meeting| {
                 meeting.map(|saved| Meeting {
                     time_s: saved.time_s.get(),

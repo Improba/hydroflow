@@ -73,42 +73,6 @@ fn staggered_runs_with_several_conditions_on_a_side_resume_without_changing_a_bi
 #[cfg(target_os = "linux")]
 #[test]
 fn staggered_runs_with_a_river_resume_without_changing_a_bit() {
-    let west = json!({"river_inflow": {
-        "discharge_m3_s": {"series": {"interpolation": "linear", "samples": [
-            {"time_s": 0.0, "value": 200.0}, {"time_s": 32.0, "value": 400.0},
-        ]}},
-        "slope": 0.5,
-    }});
-    let east = json!({"normal_depth": {"slope": 0.01}});
-    let saved = check_resume(&with_ends(west, east));
-    assert!(String::from_utf8_lossy(&saved).contains(r#""torrential_inflow_s":["#));
-}
-
-#[cfg(target_os = "linux")]
-#[test]
-fn staggered_runs_with_river_levels_resume_without_changing_a_bit() {
-    let signal = |interpolation: &str, samples: [[f64; 2]; 2]| {
-        let samples = samples.map(|[t, value]| json!({"time_s": t, "value": value}));
-        json!({"series": {"interpolation": interpolation, "samples": samples}})
-    };
-    let west = json!({"river_level": {"stage_m": signal("hold", [[0.0, 2.0], [17.5, 2.25]])}});
-    let east = json!({"river_level": {"stage_m": signal("linear", [[0.0, 1.0], [32.0, 1.5]])}});
-    check_resume(&with_ends(west, east));
-    // A high level pushes its water in faster than its waves.
-    let west = json!({"river_level": {"stage_m": signal("linear", [[0.0, 0.5], [32.0, 1.0]])}});
-    let east = json!({"normal_depth": {"slope": 0.5}});
-    let mut study = with_ends(west, east);
-    let initial = study.conditions.initial.as_mut().unwrap();
-    for q in &mut initial.qx_m2_s {
-        *q = hydroflow_model::contract::Finite::new(8.0).unwrap();
-    }
-    let saved = check_resume(&study);
-    assert!(String::from_utf8_lossy(&saved).contains(r#""first_torrential_level_s":0"#));
-}
-
-/// The wet bed between these conditions on its west and east sides.
-#[cfg(target_os = "linux")]
-fn with_ends(west: serde_json::Value, east: serde_json::Value) -> Study {
     let mut study = wet_bed(None);
     study.domain.grid.cell_height_m = study.domain.grid.cell_width_m;
     let cells = study.domain.grid.cell_count();
@@ -120,15 +84,21 @@ fn with_ends(west: serde_json::Value, east: serde_json::Value) -> Study {
     }
     for side in &mut study.conditions.boundaries {
         let value = match side.edge {
-            hydroflow_model::study::Edge::West => &west,
-            hydroflow_model::study::Edge::East => &east,
+            hydroflow_model::study::Edge::West => json!({"river_inflow": {
+                "discharge_m3_s": {"series": {"interpolation": "linear", "samples": [
+                    {"time_s": 0.0, "value": 200.0}, {"time_s": 32.0, "value": 400.0},
+                ]}},
+                "slope": 0.5,
+            }}),
+            hydroflow_model::study::Edge::East => json!({"normal_depth": {"slope": 0.01}}),
             _ => continue,
         };
         side.condition = hydroflow_model::study::BoundaryCondition::Hydraulic {
-            value: serde_json::from_value(value.clone()).unwrap(),
+            value: serde_json::from_value(value).unwrap(),
         };
     }
-    with_scheme(study, json!({"kind": "staggered"}), 1)
+    let saved = check_resume(&with_scheme(study, json!({"kind": "staggered"}), 1));
+    assert!(String::from_utf8_lossy(&saved).contains(r#""torrential_inflow_s":["#));
 }
 
 #[cfg(target_os = "linux")]

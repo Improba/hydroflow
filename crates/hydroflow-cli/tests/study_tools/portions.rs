@@ -108,12 +108,12 @@ fn a_side_with_several_conditions_runs_from_its_file_to_its_balance() {
     );
     let mut river = study(false);
     river["conditions"]["boundaries"][4]["condition"]["value"] =
-        json!({"supercritical_inflow": {"depth_m": signal(0.25), "inflow_m2_s": signal(2.0)}});
+        json!({"river_level": {"stage_m": signal(2.0)}});
     fs::write(workspace.0.join("river.json"), river.to_string()).unwrap();
     diagnostic(
         &workspace.execute(&["validate", "river.json"]),
         3,
-        "boundaries.west.segments[1] has supercritical_inflow",
+        "boundaries.west.segments[1] has river_level",
     );
 }
 

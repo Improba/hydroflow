@@ -103,7 +103,7 @@ fn an_entry_beside_an_exit_exchanges_their_sum() {
         let speed = LAM * (0.5 * q) * 0.2 / (0.5 * (south + 1.0));
         assert!((after[at(&run, 0, [1.0, 0.5])] - speed).abs() <= LIMIT);
         // What condition (C2) counts out of that face, whose area and depth are 1.
-        let (x, q) = (&mut run.states[0], &mut run.duals[0]);
+        let (x, q) = (&run.states[0], &mut run.duals[0]);
         run.kernel.prepare(x, q).unwrap();
         let out = run.kernel.change[between];
         assert!((out - (0.15 + leaving)).abs() <= LIMIT, "{out}");

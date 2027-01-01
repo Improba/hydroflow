@@ -94,7 +94,10 @@ fn the_staggered_scheme_refuses_what_it_does_not_compute() {
             json!({"river_inflow": {"discharge_m3_s": signal(1.0), "slope": 0.0}}),
             "river_inflow.slope",
         ),
-        (json!({"periodic": {"bed_offset_m": 0.0}}), "periodic"),
+        (
+            json!({"river_level": {"stage_m": signal(1.0)}}),
+            "river_level. Use level for a known downstream level, river_inflow for a known discharge, or normal_depth",
+        ),
         (
             json!({"level": {"stage_m": signal(2.0), "tangent_m_s": signal(0.1)}}),
             "tangent_m_s",
@@ -111,7 +114,6 @@ fn the_staggered_scheme_refuses_what_it_does_not_compute() {
         json!({"level": {"stage_m": signal(2.0)}}),
         json!({"discharge": {"inflow_m2_s": signal(2.0)}}),
         json!({"river_inflow": {"discharge_m3_s": signal(0.0)}}),
-        json!({"river_level": {"stage_m": signal(1.0)}}),
     ] {
         side(value).validate().unwrap();
     }
@@ -150,12 +152,12 @@ fn the_staggered_scheme_accepts_its_conditions_on_segments_only() {
         json!({"level": {"stage_m": signal(2.0)}}),
         json!({"discharge": {"inflow_m2_s": signal(2.0)}}),
         json!({"river_inflow": {"discharge_m3_s": signal(0.0)}}),
-        json!({"river_level": {"stage_m": signal(1.0)}}),
     ] {
         split(value).validate().unwrap();
     }
     for value in [
         json!({"supercritical_inflow": {"depth_m": signal(0.2), "inflow_m2_s": signal(1.0)}}),
+        json!({"river_level": {"stage_m": signal(1.0)}}),
         json!({"level": {"stage_m": signal(2.0), "tangent_m_s": signal(0.1)}}),
     ] {
         let study = split(value);

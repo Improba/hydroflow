@@ -10,7 +10,7 @@ Without it the first-order scheme runs and nothing changes.
 |---|---|
 | Square cells, gravity 9.81 m/s², `cfl` up to 0.9 | Other cells, gravity or Courant numbers |
 | Manning, uniform or by zone | Enrichment |
-| `wall`, `outflow`, `level`, `discharge`, `river_inflow`, `river_level` and `normal_depth`, on a side or on [segments](../../contracts/resume.md#organize-the-input) of it | Supercritical inflow, periodic sides, a nonzero `tangent_m_s` |
+| `wall`, `outflow`, `level`, `discharge`, `river_inflow` and `normal_depth`, on a side or on [segments](../../contracts/resume.md#organize-the-input) of it | `river_level`, supercritical inflow, periodic sides, a nonzero `tangent_m_s` |
 | Constant or sampled signals, output times, restart, hazard maps, worker count | CUDA |
 | [Structures](#7-structures): steps, weirs, dykes, gates, bridges | Pumps, long culverts, breaches |
 
@@ -67,8 +67,6 @@ present**. All faces share one level `L`, the one that carries `Q`, and a face w
 √S d^(5/3) / n      if the study gives S, the slope of the river before the side
 √g d^(3/2)          otherwise: L is the critical level, and the run warns
 ```
-
-`river_level` is a `level` whose entering water has the speed of the face instead of none, so that a river does not lose `u²/g` of head as it enters.
 
 Shares of `river_inflow` stay constant while `Q` does. `Q` is the mean of the signal over the step. A step that this mean makes too long starts again, shorter.
 
@@ -203,15 +201,13 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 - **A steep river enters by `river_inflow` at its critical depth**, since this condition does not give a depth. The estimate and the run say so beforehand when the slope given makes a torrent.
   The summary gives the first and last steps that start with a cell below the critical depth of what enters it, as `torrential_inflow_s`.
 - **`normal_depth` is exact in uniform flow only.** Too gentle a slope can keep a standing jump on a steep bed.
-- **`river_level` lets the speed of the entering water grow without a bound of its own.** In a dry steep channel with its level 2 m above the bed at the low end, the water rose up to 2.9 m above that level. If it enters faster than its waves the scheme alone sets the discharge: the
-  run warns from the first step that starts so. The level holds half a cell beyond the side. A torrent that leaves under it is disturbed near the side, or meets a jump. `first_loose_level_s` belongs to the other schemes.
-- **Supercritical inflow with a given depth is refused.** It was programmed and tried on 2027-01-01. In that dry channel,
-  water from the low end drowned the inlet after 23.9 s, before the torrent settled. The rule fixed before the trial then keeps the condition out.
-- **The torrential outflow of `river_level` is not validated**, for the same reason, and the run does not say when it happens. Only a slow channel that ends over an edge, just faster than its waves there, was compared. Where the river leaves faster than its waves, use `normal_depth`.
-- **Trials of the conditions for rivers**, run once on 2027-01-01 with limits fixed beforehand. On a steep bed, `river_inflow` and `normal_depth` forget the initial water within 1.2e-10 m.
+- **`river_level` and supercritical inflow with a given depth are refused.** Both were programmed and tried on 2027-01-01. In a dry steep channel with a `river_level` 2 m above the bed
+  at the low end, the water rose up to 2.9 m above that level and drowned the torrent at its inlet after 23.9 s. Use `level` for a known downstream level, `river_inflow` for a known
+  discharge, `normal_depth` for a river that leaves.
+- **A river that enters through a `level` loses about `u²/g` of level**, 10 cm at 1 m/s and 40 cm at 2 m/s: the water outside stands still. **A `level` is not validated for water that leaves as a torrent.**
+- **Trials of `river_inflow` and `normal_depth`**, run once on 2027-01-01 with limits fixed beforehand. On a steep bed they forget the initial water within 1.2e-10 m.
   A gentle channel cut by `normal_depth` has the depths of one five times longer within 3e-13 m, and within 1.1 cm of it during a flood for 3 cm allowed. In a valley the uniform flow is kept within 2.2e-11 m,
-  with or without fine cells; without a slope for the inlet, the discharge of the axis is within 5% again after 150 m. On 200 random grounds volumes close within 1.6e-14.
-  A `river_level` held a lake at rest, let a river fall over an edge within 0.9% of the expected depth and fed a channel within 0.01% of the expected discharge.
+  with or without fine cells; without a slope for the inlet, the discharge of the axis is within 5% again after 150 m.
 - Friction is implicit but weighs only the end of each pass.
 
 **Trials of sides with several conditions** (2027-01-01), limits fixed beforehand. Where two figures are given, the first was measured

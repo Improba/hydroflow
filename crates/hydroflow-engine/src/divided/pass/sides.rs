@@ -1,6 +1,6 @@
 //! Conditions of the faces of the sides, and new values for signals that change with time.
 
-use super::{Kernel, Mesh, Side, Sides, State};
+use super::{Kernel, Mesh, Side, Sides};
 use crate::base::{Entering, GRAVITY, Inlet, River, braked, check_change, inward};
 use crate::divided::SideFace;
 
@@ -99,12 +99,12 @@ impl Kernel {
         self.conditions = of_faces(&self.mesh, sides);
         let (cells, conditions) = (self.mesh.cells().len(), &self.conditions);
         for (k, condition) in conditions.iter().enumerate() {
-            if let Some((eta, _)) = condition.level() {
+            if let Side::Level { eta, .. } = *condition {
                 self.ended[cells + k] = (eta - self.bed[cells + k]).max(0.0);
             }
         }
         for level in &mut self.levels {
-            if let Some((_, speed)) = conditions[level.ghost - cells].level() {
+            if let Side::Level { speed, .. } = conditions[level.ghost - cells] {
                 level.speed = speed;
             }
         }
@@ -121,14 +121,6 @@ impl Kernel {
         }
         self.set_rivers(0.0)?;
         Ok(true)
-    }
-
-    /// Water of a river stands beyond its level with the speed of the face.
-    pub fn carry_levels(&self, x: &mut State) {
-        let beyond = self.mesh.faces().len();
-        for level in self.levels.iter().filter(|level| level.speed.is_none()) {
-            x.u[beyond + level.ghost - self.mesh.cells().len()] = x.u[level.face];
-        }
     }
 
     /// Whether a river changes during the next step.
