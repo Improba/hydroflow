@@ -13,7 +13,7 @@
 use super::{Link, Trace};
 
 /// Distance under which two parts of structures count as touching.
-const NEAR_M: f64 = 1e-3;
+pub(super) const NEAR_M: f64 = 1e-3;
 /// Distance at which a line has left the end of its own tip, above `NEAR_M` so that a straight
 /// line never counts as near.
 const LEFT_M: f64 = 2e-3;
@@ -227,7 +227,10 @@ fn to_segment(place: Place, [a, b]: [Place; 2]) -> f64 {
     squared(place, between(a, b, share))
 }
 
-fn near(one: [Place; 2], two: [Place; 2]) -> bool {
+/// Whether two segments come within a millimetre. Their ends are put in order first, so the answer
+/// does not depend on the sense of either, to the last bit.
+pub(super) fn near(one: [Place; 2], two: [Place; 2]) -> bool {
+    let [one, two] = [one, two].map(super::ordered);
     let side = |[a, b]: [Place; 2], p: Place| {
         let ([u, v], [x, y]) = (minus(b, a), minus(p, a));
         u * y - v * x > 0.0

@@ -217,6 +217,7 @@ Otherwise, and for three crossings or more, the line is finer than the grid or o
 refused in 1 to 2% of cases for a noise of 0.05 cell and about 65% for 0.2: simplify it to the scale of the grid.
 
 The level of a face is that of the line at its point nearest to the centre of the face, which lies within half a cell.
+A point added on a sloping line can move that place along it, within the same half cell.
 An opening less than 1e-4 m high is closed: no survey is that fine. The jet is perpendicular to the segment that crosses, or follows `direction`.
 The width of an opening is the sum actually used, `Σ |n_a| Δ` over its faces above the ground. The run publishes it as
 [`width_m`](../../contracts/diagnostics.md#water-through-structures). It may differ from the surveyed length: a straight line gains or loses up to one cell

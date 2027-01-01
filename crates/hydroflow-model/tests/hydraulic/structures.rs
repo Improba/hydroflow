@@ -256,6 +256,21 @@ fn structures_that_touch_between_two_centres_are_refused() {
         "segments 0 and 1, the line comes within 1 mm of segment 0 of structures[1] \"high\"",
     );
     reject(&tall(0.0, json!([low, high(2.7505)])), "within 1 mm");
+    // At the limit, the sense of either line does not matter.
+    let mut tip = [[1.0, 0.8], [2.0, 1.8], [3.0, 0.8]];
+    let mut beside = [[1.0, 2.551_25], [2.15, 1.688_75]];
+    let answers = [0, 1, 2, 3].map(|turn| {
+        tip.reverse();
+        if turn % 2 == 0 {
+            beside.reverse();
+        }
+        let both = json!([wall("tip", json!(tip)), wall("beside", json!(beside))]);
+        tall(0.0, both).validate().is_ok()
+    });
+    assert!(
+        answers.iter().all(|answer| *answer == answers[0]),
+        "{answers:?}"
+    );
     tall(0.0, json!([low, high(2.8)])).validate().unwrap();
     // A right angle, but for rounding, whose tip on a side holds no centre.
     let tip = wall(

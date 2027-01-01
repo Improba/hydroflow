@@ -239,3 +239,30 @@ fn a_line_does_not_touch_the_tip_it_goes_on_from() {
         }
     }
 }
+
+/// Two lines at a millimetre from each other, within rounding, in every sense.
+#[test]
+fn a_contact_at_the_limit_is_judged_alike_in_all_senses() {
+    let mut random = Random(77);
+    let mut touched = 0;
+    for _ in 0..40_000 {
+        let angle = std::f64::consts::TAU * random.next();
+        let (sine, cosine) = angle.sin_cos();
+        let apart = contacts::NEAR_M + 1e-15 * (random.next() - 0.5);
+        let foot = [2.0 + random.next(), 2.0 + random.next()];
+        let mut one = [foot, [foot[0] + cosine, foot[1] + sine]];
+        let start = [foot[0] - apart * cosine, foot[1] - apart * sine];
+        let mut two = [-1.3, 0.7].map(|t| [start[0] - t * sine, start[1] + t * cosine]);
+        let first = contacts::near(one, two);
+        touched += usize::from(first);
+        for turn in 0..4 {
+            one.reverse();
+            if turn % 2 == 0 {
+                two.reverse();
+            }
+            assert_eq!(contacts::near(one, two), first);
+            assert_eq!(contacts::near(two, one), first);
+        }
+    }
+    assert!((4_000..36_000).contains(&touched), "{touched}");
+}

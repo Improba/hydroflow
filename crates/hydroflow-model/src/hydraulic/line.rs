@@ -87,7 +87,10 @@ pub(super) fn trace(line: &[[f64; 2]], count: [usize; 2], size: f64) -> Result<T
                 link.segment = segment;
                 let ends = [line[segment], line[segment + 1]];
                 link.weights = nearest(&link, ends, size);
-                link.crossing = crossing(&link, ends, size);
+                link.crossing = crossing(&link, ordered(ends), size);
+                if ordered(ends) != ends {
+                    link.crossing.reverse();
+                }
                 match passes.entry((axis, link.cell[1], link.cell[0])) {
                     Entry::Vacant(entry) => {
                         entry.insert((link, None));
@@ -162,6 +165,11 @@ fn above(gap: i128, row: usize, count: usize) -> i128 {
     } else {
         gap.signum()
     }
+}
+
+/// Both ends of a segment in an order that does not depend on its sense.
+fn ordered([from, to]: [[f64; 2]; 2]) -> [[f64; 2]; 2] {
+    if from <= to { [from, to] } else { [to, from] }
 }
 
 /// Weights of the ends of a segment at its point nearest to the centre of a face. They divide by
