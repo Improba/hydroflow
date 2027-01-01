@@ -88,8 +88,7 @@ impl Forcing {
         };
         match side {
             Boundary::Wall | Boundary::Periodic { .. } => Self::Closed,
-            // Only the open faces of a partition enter this loop.
-            Boundary::Outflow | Boundary::Partition { .. } => Self::Outflow,
+            Boundary::Outflow => Self::Outflow,
             Boundary::Level {
                 stage_m,
                 tangent_m_s,
@@ -126,7 +125,9 @@ impl Forcing {
                 },
             },
             Boundary::NormalDepth { slope } => Self::NormalDepth { root: slope.sqrt() },
-            Boundary::Segments { .. } => unreachable!("each segment has its own forcing"),
+            Boundary::Partition { .. } | Boundary::Segments { .. } => {
+                unreachable!("each part has its own forcing")
+            }
         }
     }
 

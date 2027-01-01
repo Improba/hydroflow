@@ -137,7 +137,8 @@ impl<'a> Run<'a> {
             }
             let h = self.engine.h()[at.cell];
             // Slower than the waves, the water should have felt what lies outside.
-            free |= matches!(conditions[at.side], Boundary::Outflow)
+            let along = mesh.start(at.cell)[1 - at.side / 2];
+            free |= matches!(conditions[at.side].at(along), Boundary::Outflow)
                 && h > 0.0
                 && -q <= h * (self.study.gravity * h).sqrt();
         }
@@ -192,7 +193,7 @@ impl<'a> Run<'a> {
 
 impl Stepper for Run<'_> {
     fn advance(&mut self, time: Real, period_s: Option<u32>) -> Result<Real, String> {
-        self.engine.set_sides(sides_at(self.study, time)?)?;
+        self.engine.set_sides(&sides_at(self.study, time)?)?;
         let (most, end) = window(self.study, time, period_s, self.engine.h());
         let info = self.engine.step(most)?;
         let end = end_of(time, info.dt, most, end)?;

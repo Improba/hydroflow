@@ -58,15 +58,16 @@ impl Case {
             Edge::Free => Side::Free,
         };
         let [w, e, s, n] = self.sides;
+        let grid = Grid {
+            nx: self.nx,
+            ny: self.ny,
+            dx: self.dx,
+        };
         let setup = Setup {
-            grid: Grid {
-                nx: self.nx,
-                ny: self.ny,
-                dx: self.dx,
-            },
+            grid,
             bed: self.bed.clone(),
             manning: self.manning.clone(),
-            sides: [side(w), side(e), side(s), side(n)],
+            sides: grid.whole([side(w), side(e), side(s), side(n)]),
         };
         Base::new(
             setup,

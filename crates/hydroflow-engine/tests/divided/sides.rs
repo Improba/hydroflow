@@ -63,9 +63,9 @@ impl Problem {
         };
         let setup = Setup {
             manning: vec![0.03; bed.len()],
+            sides: mesh.grid().whole(self.sides),
             mesh,
             bed,
-            sides: self.sides,
         };
         Divided::new(setup, h, None).unwrap()
     }
@@ -181,10 +181,10 @@ fn an_imposed_discharge_carries_a_current_into_two_faces() {
             .collect();
         let cells = mesh.cells().len();
         let setup = Setup {
+            sides: mesh.grid().whole(sides),
             mesh,
             bed: vec![0.0; cells],
             manning: vec![0.0; cells],
-            sides,
         };
         let mut run = Divided::new(setup, vec![1.0; cells], Some(speeds.clone())).unwrap();
         for _ in 0..200 {
@@ -249,9 +249,9 @@ fn a_lake_between_two_levels_stays_at_rest_in_a_row() {
             sides[across..across + 2].fill(level);
             let setup = Setup {
                 manning: vec![0.0; h.len()],
+                sides: mesh.grid().whole(sides),
                 mesh,
                 bed,
-                sides,
             };
             let mut run = Divided::new(setup, h.clone(), None).unwrap();
             for _ in 0..500 {

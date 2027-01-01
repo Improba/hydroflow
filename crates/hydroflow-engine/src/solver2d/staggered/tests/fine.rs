@@ -10,7 +10,7 @@ use crate::{
 
 /// Divide a study, adding `ground` of the centre of each fine cell to its bed. Wet cells keep
 /// their level.
-fn divide(
+pub(super) fn divide(
     mut s: HydraulicStudy,
     levels: Vec<u32>,
     ground: impl Fn(Real, Real) -> Real,
@@ -51,7 +51,7 @@ fn divide(
 }
 
 /// Two levels around the middle of the grid.
-fn patch(nx: usize, ny: usize) -> Vec<u32> {
+pub(super) fn patch(nx: usize, ny: usize) -> Vec<u32> {
     let far = |c: usize| (c % nx).abs_diff(nx / 2).max((c / nx).abs_diff(ny / 2));
     (0..nx * ny)
         .map(|c| match far(c) {
@@ -62,7 +62,7 @@ fn patch(nx: usize, ny: usize) -> Vec<u32> {
         .collect()
 }
 
-fn bumps(x: Real, y: Real) -> Real {
+pub(super) fn bumps(x: Real, y: Real) -> Real {
     0.05 * (3.0 * x).sin() * (2.0 * y).cos()
 }
 
@@ -116,7 +116,7 @@ fn a_run_gives_the_bits_of_the_engine_called_directly() {
         bed: pick(&division.bed),
         manning: vec![0.03; places.len()],
         mesh,
-        sides: [
+        sides: grid.whole([
             Side::Discharge {
                 q: 0.8,
                 speed: None,
@@ -127,7 +127,7 @@ fn a_run_gives_the_bits_of_the_engine_called_directly() {
             },
             Side::Wall,
             Side::Wall,
-        ],
+        ]),
     };
     let mut direct = Divided::new(setup, pick(&division.h), None).unwrap();
     for _ in 0..steps {

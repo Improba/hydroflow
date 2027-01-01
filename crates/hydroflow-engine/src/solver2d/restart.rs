@@ -117,7 +117,7 @@ impl Restart {
         if let Some(sides) = &study.boundaries {
             let sides = [&sides.west, &sides.east, &sides.south, &sides.north];
             for side in sides.into_iter().flat_map(|side| side.parts()) {
-                free |= matches!(side, Boundary::Outflow | Boundary::Partition { .. });
+                free |= matches!(side, Boundary::Outflow);
                 inlet |= matches!(
                     side,
                     Boundary::Discharge { .. } | Boundary::SupercriticalInflow { .. }

@@ -4,8 +4,8 @@
 mod sides;
 
 use super::exchanges::{Exchanges, Link, Pair};
-use super::{GRAVITY, Mesh, Side, finite};
-use crate::base::{entry_speed, kept, larger, minmod, pos, pushed, smaller, wave};
+use super::{GRAVITY, Mesh, Side, Sides, finite};
+use crate::base::{entry_speed, inward, kept, larger, minmod, pos, pushed, smaller, wave};
 
 /// Depths of the cells then of their ghosts, and speeds of the faces then of those beyond.
 #[derive(Clone)]
@@ -69,6 +69,9 @@ struct Level {
 
 pub(super) struct Kernel {
     pub mesh: Mesh,
+    /// Conditions of the faces of the sides, in the order of the mesh, and of the starting cells.
+    conditions: Vec<Side>,
+    sides: Sides,
     /// Beds of the cells, then of their ghosts.
     bed: Vec<f64>,
     /// `g n^2` on each face, empty without friction.
@@ -89,7 +92,7 @@ pub(super) struct Kernel {
     gain: Vec<f64>,
     ended: Vec<f64>,
     fastest: Vec<[f64; 2]>,
-    change: Vec<f64>,
+    pub(super) change: Vec<f64>,
 }
 
 /// Value of `q` in `a` extended towards `b`, by half the smaller of two differences.
@@ -124,17 +127,12 @@ fn depth(link: &Link, h: &[f64]) -> f64 {
     link.shares[0] * h[a as usize] + link.shares[1] * h[b as usize]
 }
 
-/// Sign of the inward normal of a side.
-fn inward(side: usize) -> f64 {
-    if side.is_multiple_of(2) { 1.0 } else { -1.0 }
-}
-
 impl Kernel {
     pub fn new(
-        mesh: Mesh,
+        mut mesh: Mesh,
         mut bed: Vec<f64>,
         manning: &[f64],
-        sides: [Side; 4],
+        sides: &Sides,
     ) -> Result<Self, String> {
         let (cells, faces) = (mesh.cells().len(), mesh.faces().len());
         let mut thin: Vec<f64> = mesh.duals.iter().map(|area| 1.0 / area).collect();
@@ -149,10 +147,11 @@ impl Kernel {
                 [1.0 / x, 1.0 / y, 1.0 / x.min(y)]
             })
             .collect();
-        for (k, at) in mesh.sides().iter().enumerate() {
+        let conditions = sides::of_faces(&mesh, sides);
+        for (k, (at, condition)) in mesh.sides().iter().zip(&conditions).enumerate() {
             let sign = inward(at.side);
             bed.push(bed[at.cell]);
-            match sides[at.side] {
+            match *condition {
                 Side::Level { speed, .. } => levels.push(Level {
                     face: at.face,
                     ghost: cells + k,
@@ -165,7 +164,7 @@ impl Kernel {
                     fixed.push(at.face);
                 }
             }
-            if let Side::Discharge { q, speed } = sides[at.side] {
+            if let Side::Discharge { q, speed } = *condition {
                 opposites.extend(opposite(&mesh, at, entries.len(), q));
                 entries.push(Entry {
                     face: at.face,
@@ -174,6 +173,15 @@ impl Kernel {
                     q,
                     speed,
                 });
+            }
+        }
+        // A face without equation has no slope of its own, though its zero speed counts in those of
+        // its neighbours.
+        for pair in &mut mesh.exchanges.pairs {
+            for n in 0..2 {
+                if fixed.binary_search(&(pair.faces[n] as usize)).is_ok() {
+                    pair.behind[n] = pair.faces[n];
+                }
             }
         }
         let friction = manning.iter().any(|n| *n > 0.0);
@@ -200,15 +208,17 @@ impl Kernel {
             opposites,
             levels,
             sizes,
-            wave: wave([grid.nx, grid.ny], &sides),
+            wave: wave([grid.nx, grid.ny], sides),
+            conditions,
+            sides: sides.clone(),
             gain: vec![0.0; ghosts],
             ended: vec![0.0; ghosts],
             fastest: vec![[0.0; 2]; ghosts],
             change: vec![0.0; faces + Exchanges::beyond(&mesh)],
             mesh,
         };
-        for (k, at) in kernel.mesh.sides().iter().enumerate() {
-            if let Side::Level { eta, .. } = sides[at.side] {
+        for (k, condition) in kernel.conditions.iter().enumerate() {
+            if let Side::Level { eta, .. } = *condition {
                 kernel.ended[cells + k] = (eta - kernel.bed[cells + k]).max(0.0);
             }
         }

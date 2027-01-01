@@ -29,11 +29,12 @@ pub(super) fn setup(
     n: f64,
     sides: [Side; 4],
 ) -> Setup {
+    let grid = Grid { nx, ny, dx };
     Setup {
-        grid: Grid { nx, ny, dx },
+        grid,
         manning: vec![n; bed.len()],
         bed,
-        sides,
+        sides: grid.whole(sides),
     }
 }
 
@@ -304,13 +305,14 @@ fn a_dried_level_side_publishes_no_speed() {
         [level, Side::Wall, Side::Wall, Side::Wall]
     };
     let flat = || setup(2, 1, 1.0, vec![0.0; 2], 0.0, sides(1.0));
+    let (low, high) = [0.0, 1.0].map(|eta| flat().grid.whole(sides(eta))).into();
     let u = Some(vec![-2.0, 0.0, 0.0]);
     let mut base = Base::new(flat(), vec![0.0; 2], u, None).unwrap();
     base.step(0.01).unwrap();
     assert!(base.u()[0] < -1.0);
-    base.set_sides(sides(0.0)).unwrap();
+    base.set_sides(&low).unwrap();
     assert_eq!(base.u(), [0.0; 3]);
-    base.set_sides(sides(1.0)).unwrap();
+    base.set_sides(&high).unwrap();
     let (h, u) = (base.h().to_vec(), base.u().to_vec());
     let mut again = Base::new(flat(), h, Some(u), None).unwrap();
     base.step(0.01).unwrap();

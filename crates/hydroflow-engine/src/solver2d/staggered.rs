@@ -11,7 +11,7 @@ use rayon::{ThreadPool, ThreadPoolBuilder};
 use super::{BoundaryBalance, Enriched, Restart, restart, state::State};
 use crate::{
     Real,
-    base::{Base, Grid, Setup, Side, StepInfo},
+    base::{Base, Grid, Setup, Side, Sides, StepInfo},
 };
 
 pub use fine::FineState;
@@ -152,7 +152,6 @@ impl<'a> Run<'a> {
         let (mut entered, mut left) = (0.0, 0.0);
         let mut free = false;
         for (side, condition) in conditions(self.study).into_iter().enumerate() {
-            let outlet = matches!(condition, Boundary::Outflow);
             let inward = if side % 2 == 0 { 1.0 } else { -1.0 };
             let count = if side < 2 { ny } else { nx };
             for k in 0..count {
@@ -170,6 +169,7 @@ impl<'a> Run<'a> {
                 }
                 let h = self.base.h()[cell];
                 // Slower than the waves, the water should have felt what lies outside.
+                let outlet = matches!(condition.at(k), Boundary::Outflow);
                 free |= outlet && h > 0.0 && -q <= h * (self.study.gravity * h).sqrt();
             }
         }
@@ -216,7 +216,7 @@ impl<'a> Run<'a> {
 impl Stepper for Run<'_> {
     fn advance(&mut self, time: Real, period_s: Option<u32>) -> Result<Real, String> {
         let study = self.study;
-        self.base.set_sides(sides_at(study, time)?)?;
+        self.base.set_sides(&sides_at(study, time)?)?;
         let (most, end) = window(study, time, period_s, self.base.h());
         let info = self.base.step(most)?;
         let end = end_of(time, info.dt, most, end)?;
@@ -295,10 +295,10 @@ fn conditions(study: &HydraulicStudy) -> [&Boundary; 4] {
     }
 }
 
-fn sides_at(study: &HydraulicStudy, time: Real) -> Result<[Side; 4], String> {
-    let mut sides = [Side::Wall; 4];
-    for (side, condition) in sides.iter_mut().zip(conditions(study)) {
-        *side = match condition {
+/// Condition of each face of the sides at this time.
+fn sides_at(study: &HydraulicStudy, time: Real) -> Result<Sides, String> {
+    let imposed = |condition: &Boundary| {
+        Ok(match condition {
             Boundary::Wall => Side::Wall,
             Boundary::Outflow => Side::Free,
             Boundary::Level { stage_m, .. } => Side::Level {
@@ -311,14 +311,21 @@ fn sides_at(study: &HydraulicStudy, time: Real) -> Result<[Side; 4], String> {
             },
             // Validation refuses the others.
             other => return Err(format!("the staggered scheme does not support {other:?}")),
-        };
+        })
+    };
+    let mut sides = Sides::default();
+    for (d, (side, condition)) in sides.iter_mut().zip(conditions(study)).enumerate() {
+        let count = if d < 2 { study.ny } else { study.nx };
+        let parts = (condition.parts().iter().map(imposed)).collect::<Result<Vec<_>, String>>()?;
+        side.extend((0..count).map(|along| parts[condition.part_at(along)]));
     }
     Ok(sides)
 }
 
 /// First sample of any side signal strictly after `time`.
 fn next_knot(study: &HydraulicStudy, time: Real) -> Option<Real> {
-    let signals = conditions(study).into_iter().filter_map(|side| match side {
+    let parts = conditions(study).into_iter().flat_map(Boundary::parts);
+    let signals = parts.filter_map(|part| match part {
         Boundary::Level {
             stage_m: signal, ..
         }

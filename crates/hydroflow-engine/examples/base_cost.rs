@@ -106,15 +106,16 @@ fn explicit(end: f64, threads: usize) -> Result<(Run, u64), Box<dyn Error>> {
         .num_threads(threads)
         .build()?;
     let result: Result<(Run, u64), String> = pool.install(|| {
+        let grid = Grid {
+            nx: NX,
+            ny: NY,
+            dx: DX,
+        };
         let setup = Setup {
-            grid: Grid {
-                nx: NX,
-                ny: NY,
-                dx: DX,
-            },
+            grid,
             bed,
             manning: vec![N; NX * NY],
-            sides: [Side::Wall, Side::Free, Side::Wall, Side::Wall],
+            sides: grid.whole([Side::Wall, Side::Free, Side::Wall, Side::Wall]),
         };
         let start = Instant::now();
         let mut base = Base::new(setup, h, None, None)?;

@@ -28,11 +28,12 @@ fn gaps(nx: usize, ny: usize, seed: u64, n: f64, sides: [Side; 4], restart: bool
     let u = noise.some((nx + 1) * ny, 1.0, -2.0, 2.0);
     let v = noise.some(nx * (ny + 1), 1.0, -2.0, 2.0);
     let manning: Vec<f64> = noise.some(cells, 1.0, 0.5 * n, n);
+    let grid = Grid { nx, ny, dx: DX };
     let setup = BaseSetup {
-        grid: Grid { nx, ny, dx: DX },
+        grid,
         bed: bed.clone(),
         manning: manning.clone(),
-        sides,
+        sides: grid.whole(sides),
     };
     let speeds = [&u[..], &v].concat();
     let mut base = Base::new(setup, h.clone(), Some(u), Some(v)).unwrap();
@@ -41,7 +42,7 @@ fn gaps(nx: usize, ny: usize, seed: u64, n: f64, sides: [Side; 4], restart: bool
             mesh: mesh(nx, ny, DX, &vec![0; cells], false),
             bed: bed.clone(),
             manning: manning.clone(),
-            sides,
+            sides: grid.whole(sides),
         };
         Divided::new(setup, h.to_vec(), Some(speeds)).unwrap()
     };
@@ -179,14 +180,14 @@ fn g3_a_row_crossed_by_water_is_the_base_scheme() {
         grid,
         bed: flat.clone(),
         manning: flat.clone(),
-        sides,
+        sides: grid.whole(sides),
     };
     let mut base = Base::new(setup, ones.clone(), Some(u), Some(v)).unwrap();
     let setup = Setup {
         mesh: mesh(3, 1, 1.0, &[0; 3], false),
         bed: flat.clone(),
         manning: flat,
-        sides,
+        sides: grid.whole(sides),
     };
     let mut divided = Divided::new(setup, ones, Some(speeds)).unwrap();
     base.step(0.01).unwrap();

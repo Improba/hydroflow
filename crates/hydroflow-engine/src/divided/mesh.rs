@@ -263,6 +263,12 @@ impl Mesh {
         &self.seen[self.starts[2 * k + d]..self.starts[2 * k + d + 1]]
     }
 
+    /// Column and row of the starting cell that holds cell `k`.
+    pub fn start(&self, k: usize) -> [usize; 2] {
+        let count = [self.grid.nx, self.grid.ny];
+        [0, 1].map(|d| self.cells[k].corner[d] / (self.extent[d] / count[d]))
+    }
+
     /// Grid of the starting cells.
     pub fn grid(&self) -> Grid {
         self.grid

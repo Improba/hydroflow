@@ -7,7 +7,7 @@
 use super::frame::{Duals, Frame, G, State};
 use super::openings::{Gap, Openings};
 use super::pass::{Faces, Mean, larger, minmod, pos, smaller};
-use super::{SPEEDS, Side, slot};
+use super::{SPEEDS, slot};
 
 /// One direction of an opening at the start of a pass. Closed by default.
 #[derive(Clone, Copy, Default)]
@@ -54,12 +54,12 @@ impl Gap {
     }
 
     /// Speed at which the water of cell `n` comes towards the opening.
-    fn approach(&self, n: usize, h: f64, x: &State, q: &[f64], entries: &[f64; 4]) -> f64 {
+    fn approach(&self, n: usize, h: f64, x: &State, q: &[f64], frame: &Frame) -> f64 {
         let carried = |k: usize| {
             let near = &self.near[n][k];
             let limit = near
                 .entry
-                .map_or(x.u[near.speed].abs(), |side| entries[side]);
+                .map_or(x.u[near.speed].abs(), |bound| frame.entry_limit(bound));
             let speed = q[near.flux] / h;
             smaller(speed.abs(), limit).copysign(speed)
         };
@@ -154,10 +154,6 @@ impl Openings {
                 x.u[face.speed] = larger(x.u[face.speed], gap.along * speed);
             }
         }
-        let entries = frame.sides.map(|side| match side {
-            Side::Discharge { q, speed } => speed.map_or_else(|| libm::cbrt(G * q), f64::abs),
-            _ => 0.0,
-        });
         q.jets.sums.fill([0.0; 2]);
         for (k, gap) in self.gaps.iter().enumerate() {
             q.jets.branches[k] = Default::default();
@@ -167,7 +163,7 @@ impl Openings {
             }
             let arriving = |n: usize, water: Water| {
                 if water.level > 0.0 {
-                    gap.approach(n, water.h, x, &q.data, &entries)
+                    gap.approach(n, water.h, x, &q.data, frame)
                 } else {
                     0.0
                 }

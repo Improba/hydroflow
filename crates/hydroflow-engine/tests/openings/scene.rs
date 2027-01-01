@@ -107,15 +107,16 @@ impl Scene {
     }
 
     pub fn setup(&self) -> Setup {
+        let grid = Grid {
+            nx: self.nx,
+            ny: self.ny,
+            dx: self.dx,
+        };
         Setup {
-            grid: Grid {
-                nx: self.nx,
-                ny: self.ny,
-                dx: self.dx,
-            },
+            grid,
             bed: self.bed.clone(),
             manning: self.manning.clone(),
-            sides: self.sides,
+            sides: grid.whole(self.sides),
         }
     }
 

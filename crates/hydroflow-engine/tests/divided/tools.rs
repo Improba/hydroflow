@@ -85,10 +85,10 @@ pub fn middle(count: usize) -> Vec<u32> {
 pub fn closed(mesh: Mesh, bed: Vec<f64>, n: f64, h: Vec<f64>, speeds: Option<Vec<f64>>) -> Divided {
     let manning = vec![n; bed.len()];
     let setup = Setup {
+        sides: mesh.grid().whole(WALLS),
         mesh,
         bed,
         manning,
-        sides: WALLS,
     };
     Divided::new(setup, h, speeds).unwrap()
 }
