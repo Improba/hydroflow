@@ -131,8 +131,9 @@ pub(crate) fn notes(study: &Study, report: Option<&RefinementReport>) -> Result<
             "Fine zones: a flow on a slope oblique to the grid is less accurate where cells \
              change size. In a trial its speed was 1.1% off.",
             "Fine zones: beside a change of cell size, the speed of each small face is biased by a \
-             third of the slope of the water across the flow. This does not shrink with the cells, \
-             though it cancels over the pair. Read results away from that edge.",
+             third of the slope of the water across the flow.",
+            "Fine zones: this bias does not shrink with the cells, though it cancels over the pair of \
+             faces. Read results away from that edge.",
             "Fine zones: stability where cells change size was observed in trials. It is not proven.",
         ]
         .map(String::from),
