@@ -2,8 +2,8 @@
 
 use hydroflow_engine::solver2d::{BoundaryBalance, Meeting};
 
-const TRIAL: &str = "Beside such a contact a trial was up to 14% off at one place ten cells away, \
-                     1.5% on average beyond, and 62 to 100% closer, more on finer cells.";
+const TRIAL: &str = "Speed along the side can be wrong there. In a trial, 14% at one place ten cells \
+                     away, 1.5% on average beyond, 62 to 100% closer, more on finer cells.";
 
 /// Number of warnings in [`physics_warnings`].
 pub(super) fn count(balance: BoundaryBalance) -> usize {
@@ -56,7 +56,12 @@ pub(in crate::worker) fn physics_warnings(
 
 /// The staggered scheme exchanges the net discharge of two such faces with the outside: S-20 in
 /// docs/science/limits.md. Segments count from 1, as the study orders them along its edge.
-fn met(side: &str, Meeting { time_s, parts }: Meeting) -> String {
+fn met(side: &str, meeting: Meeting) -> String {
+    let Meeting {
+        time_s,
+        parts,
+        volumes_m3: [entered, left],
+    } = meeting;
     let from = if matches!(side, "west" | "east") {
         "north"
     } else {
@@ -68,8 +73,8 @@ fn met(side: &str, Meeting { time_s, parts }: Meeting) -> String {
         Some([a, b]) => format!(", segments {} and {} from the {from}", a + 1, b + 1),
     };
     format!(
-        "Water entered beside water leaving on the {side} side{place}, from t={time_s:e} s. \
-         Speed along it can be wrong there."
+        "Water entered beside water leaving on the {side} side{place}, t={time_s:e} s: \
+         {entered:.2e} m3 in, {left:.2e} m3 out."
     )
 }
 
@@ -80,7 +85,11 @@ mod tests {
     const LATE: f64 = 1.234_567_890_123_456_7e-3;
 
     fn meeting(time_s: f64, parts: Option<[u32; 2]>) -> Option<Meeting> {
-        Some(Meeting { time_s, parts })
+        Some(Meeting {
+            time_s,
+            parts,
+            volumes_m3: [1.234e-118, 0.5],
+        })
     }
 
     #[test]
@@ -98,7 +107,7 @@ mod tests {
         let after: Vec<_> = physics_warnings(balance).collect();
         assert_eq!(after.len(), count(balance));
         assert_eq!(after[..3], before);
-        assert!(after[3].1.contains("on the west side, from"));
+        assert!(after[3].1.contains("on the west side, t="));
         for (_, text) in after {
             hydroflow_model::contract::Label::new(&text).unwrap();
         }
@@ -107,7 +116,9 @@ mod tests {
     #[test]
     fn a_meeting_names_its_segments_as_the_study_orders_them() {
         let inside = met("south", meeting(0.0, Some([1, 1])).unwrap());
-        assert!(inside.contains("south side, segment 2 from the west, from t=0e0 s"));
+        assert!(inside.contains(
+            "south side, segment 2 from the west, t=0e0 s: 1.23e-118 m3 in, 5.00e-1 m3 out."
+        ));
         let across = met("east", meeting(0.0, Some([4, 3])).unwrap());
         assert!(across.contains("east side, segments 5 and 4 from the north"));
     }

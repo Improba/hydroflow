@@ -135,6 +135,7 @@ struct Balance {
 struct SavedMeeting {
     time_s: Finite,
     parts: Option<[u32; 2]>,
+    volumes_m3: [Finite; 2],
 }
 
 fn no_meeting(meetings: &[Option<SavedMeeting>; 4]) -> bool {
@@ -242,9 +243,13 @@ pub(super) fn write(
 fn save_meetings(meetings: [Option<Meeting>; 4]) -> Result<[Option<SavedMeeting>; 4]> {
     let mut saved = [const { None }; 4];
     for (saved, meeting) in saved.iter_mut().zip(meetings) {
-        if let Some(Meeting { time_s, parts }) = meeting {
-            let time_s = Finite::new(time_s)?;
-            *saved = Some(SavedMeeting { time_s, parts });
+        if let Some(meeting) = meeting {
+            let [entered, left] = meeting.volumes_m3;
+            *saved = Some(SavedMeeting {
+                time_s: Finite::new(meeting.time_s)?,
+                parts: meeting.parts,
+                volumes_m3: [Finite::new(entered)?, Finite::new(left)?],
+            });
         }
     }
     Ok(saved)
@@ -300,9 +305,10 @@ pub(super) fn load(
             first_approximate_outflow_s: balance.first_approximate_outflow_s.map(Finite::get),
             first_loose_level_s: balance.first_loose_level_s.map(Finite::get),
             first_meetings: balance.first_meetings.map(|meeting| {
-                meeting.map(|SavedMeeting { time_s, parts }| Meeting {
-                    time_s: time_s.get(),
-                    parts,
+                meeting.map(|saved| Meeting {
+                    time_s: saved.time_s.get(),
+                    parts: saved.parts,
+                    volumes_m3: saved.volumes_m3.map(Finite::get),
                 })
             }),
         },

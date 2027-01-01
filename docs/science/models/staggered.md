@@ -182,7 +182,8 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
   The run warns from the first step where water enters through a face and leaves through the next one on the same side, whatever their
   conditions, one `level` in a single piece included. It reads the discharges that the boundary volumes add up: the mean of each face over
   the three passes. A face whose water turns within a step counts once, by its mean. Only the first place on each side is named. No amount is too small to
-  count, so rounding can raise the warning on a lake at rest over uneven ground beside a `level`. Nothing is said before the run.
+  count, so rounding can raise the warning on a lake at rest over uneven ground beside a `level`.
+  The warning gives the volumes that entered and left by those two faces in that step: a reader sees there whether it is rounding. Nothing is said before the run.
 - Friction is implicit but weighs only the end of each pass.
 
 **Trials of sides with several conditions** (2027-01-01), limits fixed beforehand. Where two figures are given, the first was measured

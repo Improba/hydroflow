@@ -90,7 +90,7 @@ fn a_side_with_several_conditions_runs_from_its_file_to_its_balance() {
         let manifest = output_json(&workspace.in_root(&["run", "beside.json"]), 0);
         let warnings = manifest["warnings"].to_string();
         assert!(
-            warnings.contains("on the west side, segments 3 and 4 from the north, from t="),
+            warnings.contains("on the west side, segments 3 and 4 from the north, t="),
             "{warnings}"
         );
     }

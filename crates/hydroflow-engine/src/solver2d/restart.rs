@@ -168,7 +168,10 @@ impl Restart {
                     Some(parts) => count > 1 && parts.iter().all(|&part| (part as usize) < count),
                     None => count == 1,
                 };
-                staggered && crossed && parts && !late(meeting.time_s)
+                let within = |volume: Real, total| (0.0..=total).contains(&volume);
+                let [entered, left] = meeting.volumes_m3;
+                let volumes = within(entered, b.inflow_m3) && within(left, b.outflow_m3);
+                staggered && crossed && parts && volumes && !late(meeting.time_s)
             })
         })
     }

@@ -283,8 +283,8 @@ struct Exchange {
     left: Real,
     /// Last face seen on each side: its place and what entered there.
     last: [(usize, Real); 4],
-    /// First place on each side where water entered beside water that left, in this order.
-    meetings: [Option<[usize; 2]>; 4],
+    /// First places on each side where water entered beside water that left, with what crossed.
+    meetings: [Option<[(usize, Real); 2]>; 4],
 }
 
 impl Exchange {
@@ -299,9 +299,9 @@ impl Exchange {
         let (before, last) = std::mem::replace(&mut self.last[side], (along, inward));
         if self.meetings[side].is_none() {
             if inward > 0.0 && last < 0.0 {
-                self.meetings[side] = Some([along, before]);
+                self.meetings[side] = Some([(along, inward), (before, -last)]);
             } else if inward < 0.0 && last > 0.0 {
-                self.meetings[side] = Some([before, along]);
+                self.meetings[side] = Some([(before, last), (along, -inward)]);
             }
         }
     }
@@ -328,7 +328,8 @@ impl Exchange {
                 let several = condition.parts().len() > 1;
                 *known = Some(Meeting {
                     time_s: time,
-                    parts: several.then(|| faces.map(|k| condition.part_at(k) as u32)),
+                    parts: several.then(|| faces.map(|(k, _)| condition.part_at(k) as u32)),
+                    volumes_m3: faces.map(|(_, flow)| scale * flow),
                 });
             }
         }

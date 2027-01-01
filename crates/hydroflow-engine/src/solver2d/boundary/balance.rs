@@ -26,6 +26,8 @@ pub struct Meeting {
     pub time_s: Real,
     /// Entering then leaving position in [`Boundary::parts`], on a side with several conditions.
     pub parts: Option<[u32; 2]>,
+    /// Volumes that entered by one face and left by the other in this step.
+    pub volumes_m3: [Real; 2],
 }
 
 impl OpenFace {
