@@ -56,6 +56,7 @@ A mean is right only for quantities that add up: volume, depth times area, disch
 
 **Level of a divided cell.** It is the mean by area of ground plus depth over its wet fine cells, those deeper than `numerics.dry_depth`.
 There is none when no fine cell is wet. For a highest level each fine cell takes its own ground and its own highest depth.
+So in a divided cell `max_level` is the mean of the highest levels of its fine cells, which may occur at different times. It is not the highest value over time of the cell's level.
 One function, `divided_levels`, gives it to every reader.
 
 A mean hides detail, so the detail is kept apart:
