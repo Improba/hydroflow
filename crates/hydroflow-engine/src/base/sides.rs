@@ -7,7 +7,7 @@ use super::{
 };
 
 /// Speed of the entering water, towards the inside.
-fn entry_speed(q: f64, speed: Option<f64>, depth: f64) -> f64 {
+pub(crate) fn entry_speed(q: f64, speed: Option<f64>, depth: f64) -> f64 {
     // `min` drops the undefined 0 / 0 of a zero discharge into a dry cell.
     speed.unwrap_or_else(|| (q / depth).min(libm::cbrt(G * q)))
 }

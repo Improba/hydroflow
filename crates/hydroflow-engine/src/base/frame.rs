@@ -8,7 +8,7 @@ use super::jets::Jets;
 use super::openings::Openings;
 use super::{Setup, Side};
 
-pub(super) const G: f64 = 9.81;
+pub(crate) const G: f64 = 9.81;
 
 /// Half-open column range. The empty range is `(usize::MAX, 0)`.
 pub(super) type Span = (usize, usize);
@@ -82,7 +82,8 @@ struct Halves {
     faces: Vec<f64>,
 }
 
-fn check(sides: &[Side; 4]) -> Result<(), String> {
+/// Refuse sides without a meaning.
+pub(crate) fn check(sides: &[Side; 4]) -> Result<(), String> {
     let valid = |side: &Side| match *side {
         Side::Wall | Side::Free => true,
         Side::Discharge { q, speed } => {
@@ -94,6 +95,16 @@ fn check(sides: &[Side; 4]) -> Result<(), String> {
         return Err("a side needs finite values, and a discharge must enter".into());
     }
     Ok(())
+}
+
+/// Wave speed counted by condition (C3), over `sqrt(g h)`. The fastest wave of the grid turns at
+/// `2 sqrt(d g h) / dx`, and three passes follow it up to `sqrt(3) / dt`. Waves run along the `d`
+/// directions in which a pressure acts: between two cells, or between a cell and a level.
+pub(crate) fn wave([nx, ny]: [usize; 2], sides: &[Side; 4]) -> f64 {
+    let level = |side: usize| matches!(sides[side], Side::Level { .. });
+    let along = |cells: usize, d: usize| cells > 1 || level(2 * d) || level(2 * d + 1);
+    let directions = u8::from(along(nx, 0)) + u8::from(along(ny, 1));
+    2.0 * (f64::from(directions) / 3.0).sqrt()
 }
 
 impl Frame {
@@ -108,10 +119,10 @@ impl Frame {
         if nx == 0 || ny == 0 || !(grid.dx > 0.0 && grid.dx.is_finite()) {
             return Err("the grid needs cells and a positive finite spacing".into());
         }
-        if bed.len() != nx * ny || bed.iter().any(|b| !b.is_finite()) {
+        if nx.checked_mul(ny) != Some(bed.len()) || bed.iter().any(|b| !b.is_finite()) {
             return Err("bed needs one finite value per cell".into());
         }
-        if manning.len() != nx * ny || manning.iter().any(|n| !(*n >= 0.0 && n.is_finite())) {
+        if manning.len() != bed.len() || manning.iter().any(|n| !(*n >= 0.0 && n.is_finite())) {
             return Err("manning needs one finite value >= 0 per cell".into());
         }
         check(&sides)?;
