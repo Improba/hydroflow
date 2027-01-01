@@ -207,6 +207,29 @@ impl Signal {
     }
 }
 
+impl Signal {
+    /// A prescribed inflow never stops: its side would become a wall during the run.
+    fn validate_inflow(&self, field: impl fmt::Display) -> Result<(), ContractError> {
+        self.validate(&field, None)?;
+        let refused = |place: fmt::Arguments<'_>| {
+            Err(ContractError::new(format!(
+                "{field}.{place} must be greater than 0. \
+                 A discharge cannot stop, even for a while: use wall where no water enters"
+            )))
+        };
+        match self {
+            Self::Constant(value) if *value <= 0.0 => refused(format_args!("constant")),
+            Self::Constant(_) => Ok(()),
+            Self::Series { samples, .. } => {
+                match samples.iter().position(|sample| sample.value <= 0.0) {
+                    Some(index) => refused(format_args!("series.samples[{index}].value")),
+                    None => Ok(()),
+                }
+            }
+        }
+    }
+}
+
 fn validate_value(
     field: impl fmt::Display,
     value: f64,
@@ -262,10 +285,8 @@ impl Boundary {
                 inflow_m2_s,
                 tangent_m_s,
             } => {
-                inflow_m2_s.validate(
-                    format_args!("boundaries.{side}.discharge.inflow_m2_s"),
-                    Some(0.0),
-                )?;
+                inflow_m2_s
+                    .validate_inflow(format_args!("boundaries.{side}.discharge.inflow_m2_s"))?;
                 tangent_m_s.validate(
                     format_args!("boundaries.{side}.discharge.tangent_m_s"),
                     None,

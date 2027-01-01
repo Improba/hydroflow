@@ -94,6 +94,18 @@ fn a_side_with_several_conditions_runs_from_its_file_to_its_balance() {
             "{warnings}"
         );
     }
+    let mut stopped = study(false);
+    stopped["conditions"]["boundaries"][4]["condition"]["value"] = json!({"discharge": {
+        "inflow_m2_s": {"series": {"interpolation": "hold", "samples": [
+            {"time_s": 0.0, "value": 0.25}, {"time_s": 5.0, "value": 0.0},
+        ]}},
+    }});
+    fs::write(workspace.0.join("stopped.json"), stopped.to_string()).unwrap();
+    diagnostic(
+        &workspace.execute(&["validate", "stopped.json"]),
+        3,
+        "must be greater than 0. A discharge cannot stop, even for a while: use wall",
+    );
     let mut river = study(false);
     river["conditions"]["boundaries"][4]["condition"]["value"] =
         json!({"river_inflow": {"discharge_m3_s": signal(2.0)}});
