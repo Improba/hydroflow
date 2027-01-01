@@ -1,9 +1,11 @@
 //! One explicit pass over the cells, faces and exchanges of a divided grid. All comes from the
 //! start of the pass, except the water that each face moves at its end.
 
+mod momentum;
 mod sides;
 
-use super::exchanges::{Exchanges, Link, Pair};
+use super::exchanges::{Exchanges, Link};
+use super::runs::{self, Faces, Flows};
 use super::{GRAVITY, Mesh, Side, Sides, finite};
 use crate::base::{
     Beyond, River, half_mass, inward, kept, larger, minmod, pos, pushed, smaller, wave,
@@ -17,12 +19,15 @@ pub(super) struct State {
     pub u: Vec<f64>,
 }
 
-/// Depth, momentum and unit discharge of each face, and discharge of each exchange.
+/// Depth, momentum and unit discharge of each face of a state, and what they bring per unit time.
 pub(super) struct Duals {
     pub mass: Vec<f64>,
     pub momentum: Vec<f64>,
     pub flux: Vec<f64>,
-    pub flows: Vec<f64>,
+    /// Water gained by each cell.
+    pub gain: Vec<f64>,
+    /// Momentum gained by each face from its exchanges.
+    pub change: Vec<f64>,
 }
 
 /// Share of an earlier state, whose duals are `duals`, in the average that ends a pass.
@@ -72,37 +77,33 @@ pub(super) struct Kernel {
     /// Inverse sizes of each cell, and the smallest.
     sizes: Vec<[f64; 3]>,
     wave: f64,
-    /// Work on cells, on faces and on exchanges.
-    gain: Vec<f64>,
+    /// Work on cells: water going out per unit time, depths after a pass and largest speeds.
+    emptied: Vec<f64>,
     ended: Vec<f64>,
-    fastest: Vec<[f64; 2]>,
-    pub(super) change: Vec<f64>,
+    fastest: [Vec<f64>; 2],
+    /// Work on faces: water going out per unit time.
+    pub(super) left: Vec<f64>,
+    /// Discharge of each exchange, in the order of their runs.
+    pub(super) flows: Vec<f64>,
+    /// Work on one run.
+    work: [Vec<f64>; 2],
+    pub(super) runs: (Vec<Faces>, Vec<Flows>),
 }
 
-/// Value of `q` in `a` extended towards `b`, by half the smaller of two differences.
+/// Value carried by a flow between two places: that of the place where the water comes from,
+/// extended towards the other by half the smaller of two differences.
 #[inline(always)]
-fn extended(q: &[f64], a: u32, b: u32, behind: u32) -> f64 {
-    let (own, next, last) = (q[a as usize], q[b as usize], q[behind as usize]);
-    own + 0.5 * minmod(own - last, next - own)
+fn carried(flow: f64, [a, b]: [f64; 2], behind: [f64; 2]) -> f64 {
+    // Both are computed: the processor then treats several places at once.
+    let from_a = a + 0.5 * minmod(a - behind[0], b - a);
+    let from_b = b + 0.5 * minmod(b - behind[1], a - b);
+    if flow > 0.0 { from_a } else { from_b }
 }
 
-/// Value carried by a flow between two places, taken where the water comes from.
+/// Values of a run in each of two places.
 #[inline(always)]
-fn carried(q: &[f64], flow: f64, [a, b]: [u32; 2], behind: [u32; 2]) -> f64 {
-    if flow > 0.0 {
-        extended(q, a, b, behind[0])
-    } else {
-        extended(q, b, a, behind[1])
-    }
-}
-
-/// Each pair with the range of its terms.
-fn ranges(pairs: &[Pair]) -> impl Iterator<Item = (&Pair, std::ops::Range<usize>)> {
-    let mut first = 0;
-    pairs.iter().map(move |pair| {
-        let last = pair.end as usize;
-        (pair, std::mem::replace(&mut first, last)..last)
-    })
+fn both(q: &[f64], places: [usize; 2], count: usize) -> [&[f64]; 2] {
+    places.map(|k| &q[k..k + count])
 }
 
 #[inline(always)]
@@ -171,6 +172,16 @@ impl Kernel {
                 }
             }
         }
+        let beyond = faces + Exchanges::beyond(&mesh);
+        let of_faces = runs::faces(&mesh);
+        let (of_flows, places) = runs::exchanges(&mesh, beyond);
+        for to in &mut opposites {
+            to.pair = places[to.pair];
+        }
+        let longest = (of_faces.iter().map(|run| run.count))
+            .chain(of_flows.iter().map(|run| run.count))
+            .max()
+            .unwrap_or(0);
         let rivers = sides::rivers(&mesh, &conditions, &bed, manning)?;
         let friction = manning.iter().any(|n| *n > 0.0);
         let rough = |link: &Link| {
@@ -201,10 +212,13 @@ impl Kernel {
             wave: wave([grid.nx, grid.ny], sides),
             conditions,
             sides: sides.clone(),
-            gain: vec![0.0; ghosts],
+            emptied: vec![0.0; ghosts],
             ended: vec![0.0; ghosts],
-            fastest: vec![[0.0; 2]; ghosts],
-            change: vec![0.0; faces + Exchanges::beyond(&mesh)],
+            fastest: [vec![0.0; ghosts], vec![0.0; ghosts]],
+            left: vec![0.0; beyond],
+            flows: vec![0.0; places.len()],
+            work: [vec![0.0; longest], vec![0.0; longest]],
+            runs: (of_faces, of_flows),
             mesh,
         };
         for (k, condition) in kernel.conditions.iter().enumerate() {
@@ -221,7 +235,7 @@ impl Kernel {
         let (cells, faces) = (self.mesh.cells().len(), self.mesh.faces().len());
         let mut state = State {
             h: self.ended.clone(),
-            u: vec![0.0; self.change.len()],
+            u: vec![0.0; self.left.len()],
         };
         state.h[..cells].copy_from_slice(h);
         for (k, link) in self.mesh.links.iter().enumerate() {
@@ -246,66 +260,77 @@ impl Kernel {
             mass: faces.clone(),
             momentum: faces.clone(),
             flux: faces,
-            flows: vec![0.0; self.mesh.exchanges.pairs.len()],
+            gain: vec![0.0; self.ended.len()],
+            change: vec![0.0; self.left.len()],
         }
     }
 
     /// Fill the duals of a state and give the largest step that it admits.
     pub fn prepare(&mut self, x: &State, q: &mut Duals) -> Result<f64, String> {
-        for (k, link) in self.mesh.links.iter().enumerate() {
-            let mass = depth(link, &x.h);
-            let u = x.u[k];
-            q.mass[k] = mass;
-            q.momentum[k] = mass * u;
-            q.flux[k] = carried(&x.h, u, link.cells, link.behind) * u;
+        for run in &self.runs.0 {
+            let own = run.first..run.first + run.count;
+            let [left, right] = both(&x.h, run.cells, run.count);
+            let [before, after] = both(&x.h, run.behind, run.count);
+            let u = &x.u[own.clone()];
+            let mass = &mut q.mass[own.clone()];
+            let momentum = &mut q.momentum[own.clone()];
+            let flux = &mut q.flux[own];
+            for n in 0..run.count {
+                mass[n] = run.shares[0] * left[n] + run.shares[1] * right[n];
+                momentum[n] = mass[n] * u[n];
+                flux[n] = carried(u[n], [left[n], right[n]], [before[n], after[n]]) * u[n];
+            }
         }
         for entry in &self.entries {
             let speed = entry.water.speed_into(x.h[entry.cell]);
             q.flux[entry.face] = entry.sign * entry.water.q;
             q.momentum[entry.face] = entry.sign * speed * q.mass[entry.face];
         }
-        let exchanges = &self.mesh.exchanges;
-        for ((_, range), flow) in ranges(&exchanges.pairs).zip(&mut q.flows) {
-            *flow = (exchanges.terms[range].iter())
-                .map(|(face, weight)| weight * q.flux[*face as usize])
-                .sum();
-        }
+        self.exchange(x, q);
         let limit = 1.0 / self.rate(x, q);
         finite(limit > 0.0).map(|()| limit)
     }
 
     /// Inverse of the largest step allowed by conditions (C1), (C2) and (C3).
-    fn rate(&mut self, x: &State, q: &Duals) -> f64 {
-        let out = &mut self.gain;
+    fn rate(&mut self, x: &State, q: &mut Duals) -> f64 {
+        let out = &mut self.emptied;
         out.fill(0.0);
-        self.fastest.fill([0.0; 2]);
-        for (k, (link, face)) in self.mesh.links.iter().zip(self.mesh.faces()).enumerate() {
-            let [a, b] = link.cells.map(|k| k as usize);
-            let (flow, speed) = (link.length * q.flux[k], x.u[k].abs());
-            out[a] += pos(flow);
-            out[b] += pos(-flow);
-            for cell in [a, b] {
-                let fastest = &mut self.fastest[cell][face.axis];
-                *fastest = larger(*fastest, speed);
+        q.gain.fill(0.0);
+        for fastest in &mut self.fastest {
+            fastest.fill(0.0);
+        }
+        let flows = &mut self.work[0];
+        for run in &self.runs.0 {
+            let own = run.first..run.first + run.count;
+            let flows = &mut flows[..run.count];
+            for (flow, flux) in flows.iter_mut().zip(&q.flux[own.clone()]) {
+                *flow = run.length * flux;
+            }
+            // A cell between two faces of the run is after the first of them: add in this order.
+            for (cell, sign) in [(run.cells[1], 1.0), (run.cells[0], -1.0)] {
+                let cells = cell..cell + run.count;
+                let gain = &mut q.gain[cells.clone()];
+                let out = &mut out[cells.clone()];
+                let fastest = &mut self.fastest[run.axis][cells];
+                let speeds = &x.u[own.clone()];
+                for n in 0..run.count {
+                    gain[n] += sign * flows[n];
+                    out[n] += pos(-sign * flows[n]);
+                    fastest[n] = larger(fastest[n], speeds[n].abs());
+                }
             }
         }
         let mut rate = 0.0;
         for (k, size) in self.sizes.iter().enumerate() {
             let h = x.h[k];
             if h > 0.0 {
-                let [u, v] = self.fastest[k];
+                let [u, v] = [self.fastest[0][k], self.fastest[1][k]];
                 let speed =
                     (u * size[0] + v * size[1]) + self.wave * (GRAVITY * h).sqrt() * size[2];
                 rate = larger(rate, larger(out[k] / (self.mesh.areas[k] * h), speed));
             }
         }
-        let out = &mut self.change;
-        out.fill(0.0);
-        for (pair, flow) in self.mesh.exchanges.pairs.iter().zip(&q.flows) {
-            out[pair.faces[0] as usize] += pos(*flow);
-            out[pair.faces[1] as usize] += pos(-flow);
-        }
-        for ((out, mass), thin) in out.iter().zip(&q.mass).zip(&self.thin) {
+        for ((out, mass), thin) in self.left.iter().zip(&q.mass).zip(&self.thin) {
             // An extended speed can weigh 3/2 on its own face.
             rate = larger(
                 rate,
@@ -344,46 +369,52 @@ impl Kernel {
     ) -> Result<f64, String> {
         let lowest = self.water(x, q, dt, mean, y);
         finite(lowest.is_finite())?;
-        self.transport(x, q);
-        let rough = !self.rough.is_empty();
+        let out = &mut y.u[..q.mass.len()];
+        out.fill(0.0);
+        if !self.rough.is_empty() {
+            self.drag(x, q, dt, out);
+        }
         let mut all_finite = true;
-        for (k, link) in self.mesh.links.iter().enumerate() {
-            let end = depth(link, &self.ended);
-            let mut speed = 0.0;
-            if end > 0.0 {
-                let [a, b] = link.cells.map(|k| k as usize);
-                let (left, right) = (x.h[a], x.h[b]);
-                let p = dt * self.pull[k] * ((right + self.bed[b]) - (left + self.bed[a]));
+        for run in &self.runs.0 {
+            let own = run.first..run.first + run.count;
+            let [left, right] = both(&x.h, run.cells, run.count);
+            let [left_bed, right_bed] = both(&self.bed, run.cells, run.count);
+            let [left_end, right_end] = both(&self.ended, run.cells, run.count);
+            let [left_earlier, right_earlier] = both(&mean.state.h, run.cells, run.count);
+            let earlier = &mean.duals.momentum[own.clone()];
+            let (pull, thin) = (&self.pull[own.clone()], &self.thin[own.clone()]);
+            let (momentum, change) = (&q.momentum[own.clone()], &q.change[own.clone()]);
+            let out = &mut out[own];
+            let depth = |left: f64, right: f64| run.shares[0] * left + run.shares[1] * right;
+            for n in 0..run.count {
+                let p = dt * pull[n] * ((right[n] + right_bed[n]) - (left[n] + left_bed[n]));
                 let (high, low) = if p > 0.0 {
-                    (right, left)
+                    (right[n], left[n])
                 } else {
-                    (left, right)
+                    (left[n], right[n])
                 };
                 // The plain mean, whatever the sizes, keeps the balance of a shock on a flat bed.
-                let middle = 0.5 * (left + right);
-                let r = q.momentum[k] + dt * self.thin[k] * self.change[k];
+                let middle = 0.5 * (left[n] + right[n]);
+                let r = momentum[n] + dt * thin[n] * change[n];
                 let force = pushed(r, p, larger(middle, low), smaller(middle, high));
-                let drag = if rough {
-                    dt * self.drag(x, q, k, end)
+                let end = depth(left_end[n], right_end[n]);
+                let speed = if end > 0.0 {
+                    force / (end + out[n])
                 } else {
                     0.0
                 };
-                speed = force / (end + drag);
+                // The average starts from the depths kept by the pass, and drops its own afterwards.
+                let (a, b) = (kept(left_end[n]), kept(right_end[n]));
+                let momentum = mean.of(earlier[n], depth(a, b) * speed);
+                let (a, b) = (mean.of(left_earlier[n], a), mean.of(right_earlier[n], b));
+                // Depths are positive: one of them is enough.
+                out[n] = if larger(kept(a), kept(b)) > 0.0 {
+                    momentum / depth(a, b)
+                } else {
+                    0.0
+                };
             }
-            // The average starts from the depths kept by the pass, and drops its own afterwards.
-            let [a, b] = link.cells.map(|k| k as usize);
-            let (left, right) = (kept(self.ended[a]), kept(self.ended[b]));
-            let ended = link.shares[0] * left + link.shares[1] * right;
-            let momentum = mean.of(mean.duals.momentum[k], ended * speed);
-            let left = mean.of(mean.state.h[a], left);
-            let right = mean.of(mean.state.h[b], right);
-            let wet = kept(left) > 0.0 || kept(right) > 0.0;
-            y.u[k] = if wet {
-                momentum / (link.shares[0] * left + link.shares[1] * right)
-            } else {
-                0.0
-            };
-            all_finite &= y.u[k].is_finite();
+            all_finite &= out.iter().all(|u| u.is_finite());
         }
         for face in &self.fixed {
             y.u[*face] = 0.0;
@@ -393,15 +424,9 @@ impl Kernel {
 
     /// New depths. Returns the lowest one, before any is written as zero, or NaN.
     fn water(&mut self, x: &State, q: &Duals, dt: f64, mean: Mean<'_>, y: &mut State) -> f64 {
-        self.gain.fill(0.0);
-        for (link, flux) in self.mesh.links.iter().zip(&q.flux) {
-            let flow = link.length * flux;
-            self.gain[link.cells[0] as usize] -= flow;
-            self.gain[link.cells[1] as usize] += flow;
-        }
         let (mut lowest, mut sound) = (f64::INFINITY, true);
         for (k, area) in self.mesh.areas.iter().enumerate() {
-            let ended = x.h[k] + dt * self.gain[k] / area;
+            let ended = x.h[k] + dt * q.gain[k] / area;
             let h = mean.of(mean.state.h[k], kept(ended));
             lowest = smaller(lowest, smaller(ended, h));
             sound &= ended.is_finite() && h.is_finite();
@@ -409,58 +434,6 @@ impl Kernel {
             y.h[k] = kept(h);
         }
         if sound { lowest } else { f64::NAN }
-    }
-
-    /// Momentum gained by each face from its exchanges, per unit time.
-    fn transport(&mut self, x: &State, q: &Duals) {
-        let pairs = &self.mesh.exchanges.pairs;
-        self.change.fill(0.0);
-        for (pair, flow) in pairs.iter().zip(&q.flows) {
-            let moved = flow * carried(&x.u, *flow, pair.faces, pair.behind);
-            self.change[pair.faces[0] as usize] -= moved;
-            self.change[pair.faces[1] as usize] += moved;
-        }
-        // Water entering at an imposed discharge has its own speed. The loop above counted it as zero.
-        for to in &self.opposites {
-            let (entry, pair) = (&self.entries[to.entry], &pairs[to.pair]);
-            let flow = q.flows[to.pair];
-            let inner = if pair.faces[1] as usize == to.face {
-                flow
-            } else {
-                -flow
-            };
-            if inner > 0.0 {
-                let share = if inner > to.brought {
-                    to.brought / inner
-                } else {
-                    1.0
-                };
-                let speed = entry.water.speed_into(x.h[entry.cell]) * share.sqrt();
-                self.change[to.face] += inner * entry.sign * speed;
-            }
-        }
-        for weight in &self.weights {
-            self.change[weight.face] += weight.factor * x.h[weight.cell];
-        }
-    }
-
-    /// Friction on a face of depth `end`, per unit time.
-    #[inline(always)]
-    fn drag(&self, x: &State, q: &Duals, k: usize, end: f64) -> f64 {
-        let exchanges = &self.mesh.exchanges;
-        let first = if k == 0 {
-            0
-        } else {
-            exchanges.across_ends[k - 1] as usize
-        };
-        let (mut momentum, mut weight) = (0.0, 0.0);
-        for (face, length) in &exchanges.across[first..exchanges.across_ends[k] as usize] {
-            momentum += length * q.momentum[*face as usize];
-            weight += length * q.mass[*face as usize];
-        }
-        let across = if weight > 0.0 { momentum / weight } else { 0.0 };
-        let own = x.u[k];
-        self.rough[k] * (own * own + across * across).sqrt() / libm::cbrt(end)
     }
 
     /// Discharge entering through the sides, m3/s.

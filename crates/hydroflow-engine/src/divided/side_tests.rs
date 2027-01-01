@@ -1,6 +1,7 @@
 //! One pass beside a side with several conditions, computed by hand, on whole and divided cells.
 
 use super::pass::Mean;
+use super::tests::exchanged;
 use super::{Divided, Mesh, Setup};
 use crate::base::{Grid, Side};
 
@@ -73,10 +74,8 @@ fn pass(run: &mut Divided) -> Vec<f64> {
 fn across(run: &Divided, face: usize, side: usize) -> f64 {
     let mesh = run.mesh();
     let outside = mesh.faces().len() + mesh.sides().len() + side;
-    let wanted = [face as u32, outside as u32];
-    let pairs = mesh.exchanges.pairs.iter().zip(&run.duals[0].flows);
-    let found = pairs.filter(|(pair, _)| pair.faces == wanted);
-    found.map(|(_, flow)| *flow).sum()
+    let found = exchanged(&run.kernel).filter(|(faces, _)| *faces == [face, outside]);
+    found.map(|(_, flow)| flow).sum()
 }
 
 fn entry(q: f64) -> Side {
@@ -110,7 +109,7 @@ fn an_entry_beside_an_exit_exchanges_their_sum() {
         // What condition (C2) counts out of that face, whose area and depth are 1.
         let (x, q) = (&run.states[0], &mut run.duals[0]);
         run.kernel.prepare(x, q).unwrap();
-        let out = run.kernel.change[between];
+        let out = run.kernel.left[between];
         assert!((out - (0.15 + leaving)).abs() <= LIMIT, "{out}");
     }
 }

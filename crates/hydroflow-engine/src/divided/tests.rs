@@ -1,6 +1,6 @@
 //! Short checks of the mesh and of its exchanges. The trials live in `tests/divided.rs`.
 
-use super::{Divided, Mesh, Setup, exchanges::Exchanges};
+use super::{Divided, Kernel, Mesh, Setup, exchanges::Exchanges, runs};
 use crate::base::{Grid, Side};
 
 const WALLS: [Side; 4] = [Side::Wall; 4];
@@ -22,6 +22,13 @@ fn run(
         mesh,
     };
     Divided::new(setup, h, speeds)
+}
+
+/// Faces and discharge of each exchange of the state prepared last.
+pub(super) fn exchanged(kernel: &Kernel) -> impl Iterator<Item = ([usize; 2], f64)> {
+    (kernel.runs.1.iter()).flat_map(|run| {
+        (0..run.count).map(|n| (run.faces.map(|face| face + n), kernel.flows[run.first + n]))
+    })
 }
 
 #[test]
@@ -148,11 +155,10 @@ fn the_water_of_each_face_obeys_its_exchanges() {
             gains[link.cells[0] as usize] -= dt * link.length * flux;
             gains[link.cells[1] as usize] += dt * link.length * flux;
         }
-        for (pair, flow) in mesh.exchanges.pairs.iter().zip(&q.flows) {
-            let [from, to] = pair.faces.map(|k| k as usize);
+        for ([from, to], flow) in exchanged(&flow.kernel) {
             kept[from] -= dt * flow;
             kept[to] += dt * flow;
-            let giver = if *flow > 0.0 { from } else { to };
+            let giver = if flow > 0.0 { from } else { to };
             assert!(
                 flow.abs() < 1e-15 || q.mass[giver] > 0.0,
                 "a dry face gives"
@@ -186,4 +192,32 @@ fn a_failed_step_leaves_the_state() {
     assert!(flow.step(1.0).is_err() && flow.advance(1.0).is_err());
     assert!(flow.step(f64::NAN).is_err() && flow.step(0.0).is_err());
     assert_eq!(flow.h(), h);
+}
+
+/// Runs hold every exchange once, and those of any one face in the order of the mesh: another order
+/// would round its sum differently.
+#[test]
+fn runs_keep_the_order_of_the_exchanges_of_each_face() {
+    let mesh = mesh(3, 4, &[0, 1, 1, 1, 2, 1, 0, 1, 0, 0, 0, 1], false).unwrap();
+    let count = mesh.faces().len() + Exchanges::beyond(&mesh);
+    let (list, places) = runs::exchanges(&mesh, count);
+    let pairs = &mesh.exchanges.pairs;
+    let mut found = vec![[0; 2]; pairs.len()];
+    for run in &list {
+        for n in 0..run.count {
+            found[run.first + n] = run.faces.map(|face| (face + n) as u32);
+        }
+    }
+    assert!(pairs.iter().zip(&places).all(|(p, k)| p.faces == found[*k]));
+    let mut sorted = places.clone();
+    sorted.sort_unstable();
+    assert!(sorted.into_iter().eq(0..pairs.len()));
+    for face in 0..count as u32 {
+        let of_face = pairs
+            .iter()
+            .zip(&places)
+            .filter(|(p, _)| p.faces.contains(&face));
+        assert!(of_face.map(|(_, k)| *k).is_sorted(), "face {face}");
+    }
+    assert!(list.iter().any(|run| run.count > 1));
 }
