@@ -106,14 +106,17 @@ fn open_sides_count_their_water_and_have_images() {
         Side::Discharge {
             q: 0.6,
             speed: None,
+            rate: 0.0,
         },
         Side::Level {
             eta: 1.4,
             speed: 0.3,
+            rate: 0.0,
         },
         Side::Level {
             eta: 0.8,
             speed: 0.0,
+            rate: 0.0,
         },
         Side::Free,
     ];
@@ -155,6 +158,7 @@ fn an_imposed_discharge_carries_a_current_into_two_faces() {
     let entry = Side::Discharge {
         q: speed,
         speed: Some(speed),
+        rate: 0.0,
     };
     let mut worst = 0.0_f64;
     for (side, sides) in [
@@ -211,6 +215,7 @@ fn a_lake_beside_a_level_stays_at_rest() {
     sides[1] = Side::Level {
         eta: 1.2,
         speed: 0.0,
+        rate: 0.0,
     };
     let (mut speed, mut level) = (0.0_f64, 0.0_f64);
     for seed in 0..5 {
@@ -232,6 +237,7 @@ fn a_lake_between_two_levels_stays_at_rest_in_a_row() {
     let level = Side::Level {
         eta: 1.4,
         speed: 0.0,
+        rate: 0.0,
     };
     let mut failed = false;
     for first in [0, 1] {

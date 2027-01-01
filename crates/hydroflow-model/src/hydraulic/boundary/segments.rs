@@ -3,7 +3,10 @@
 use std::fmt;
 
 use super::{Boundaries, Boundary, Signal, validate_value};
-use crate::{contract::ContractError, hydraulic::HydraulicStudy};
+use crate::{
+    contract::ContractError,
+    hydraulic::{HydraulicStudy, Scheme},
+};
 
 impl Boundary {
     /// Conditions on this side, one entry for a condition that covers it all.
@@ -92,14 +95,23 @@ impl Boundaries {
                 }
             }
             for (index, part) in boundary.parts().iter().enumerate() {
-                let Boundary::NormalDepth { slope } = part else {
-                    continue;
+                let (slope, name) = match part {
+                    Boundary::NormalDepth { slope } => (slope, "normal_depth"),
+                    Boundary::RiverInflow {
+                        slope: Some(slope), ..
+                    } => (slope, "river_inflow"),
+                    _ => continue,
                 };
                 let field = match boundary {
-                    Boundary::Segments { .. } => format!("{side}.segments[{index}].normal_depth"),
-                    _ => format!("{side}.normal_depth"),
+                    Boundary::Segments { .. } => format!("{side}.segments[{index}].{name}"),
+                    _ => format!("{side}.{name}"),
                 };
                 validate_value(format_args!("boundaries.{field}.slope"), *slope, Some(0.0))?;
+                if name == "river_inflow" && !matches!(study.scheme, Some(Scheme::Staggered {})) {
+                    return Err(ContractError::new(format!(
+                        "boundaries.{field}.slope serves with scheme staggered only. Remove it or choose that scheme"
+                    )));
+                }
                 let cells = (0..length)
                     .filter(|&along| boundary.part_at(along) == index)
                     .map(|along| start + along * stride);

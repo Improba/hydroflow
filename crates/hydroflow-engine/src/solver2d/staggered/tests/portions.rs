@@ -2,6 +2,7 @@
 
 use super::fine::{bumps, divide, patch};
 use super::*;
+use crate::solver2d::Meeting;
 
 /// The side with its faces shared between equal copies of its condition.
 fn cut(side: &Boundary, faces: usize) -> Boundary {
@@ -188,7 +189,8 @@ fn meeting(s: &HydraulicStudy) -> Option<Option<[u32; 2]>> {
         states[1].validate(s, None).unwrap();
         states[1].balance.first_meetings[0]
     });
-    assert_eq!(whole, fine);
+    let place = |meeting: Meeting| (meeting.time_s, meeting.parts);
+    assert_eq!(whole.map(place), fine.map(place));
     whole.map(|meeting| {
         assert_eq!(meeting.time_s, 0.0);
         meeting.parts
@@ -214,6 +216,27 @@ fn inflow_beside_outflow_is_observed_whatever_the_conditions() {
     // A level below the ground lets nothing in.
     let dry = segments(vec![at(-1.0), Boundary::Outflow], &[0, 0, 1, 1]);
     assert_eq!(meeting(&moving(&out, dry)), None);
+}
+
+/// On a side of two faces the meeting holds all that crossed in the first step.
+#[test]
+fn a_meeting_gives_the_volumes_that_met() {
+    let inlet = discharge(Signal::Constant(0.5));
+    let s = moving(
+        &[-1.0; 2],
+        segments(vec![Boundary::Outflow, inlet], &[0, 1]),
+    );
+    for s in [divide(s.clone(), vec![0; 12], |_, _| 0.0), s] {
+        let mut state = run(&s, None, None, 1).swap_remove(1);
+        let [entered, left] = state.balance.first_meetings[0].unwrap().volumes_m3;
+        assert!(entered > 0.0 && left > entered);
+        let all = [state.balance.inflow_m3, state.balance.outflow_m3];
+        assert_eq!([entered, left], all);
+        state.validate(&s, None).unwrap();
+        let meeting = state.balance.first_meetings[0].as_mut().unwrap();
+        meeting.volumes_m3[0] = 2.0 * entered;
+        assert!(state.validate(&s, None).is_err());
+    }
 }
 
 /// Water starts slower than its waves and passes them within the first step.

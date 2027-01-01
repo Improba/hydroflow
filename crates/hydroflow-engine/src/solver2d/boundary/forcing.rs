@@ -112,7 +112,7 @@ impl Forcing {
                 q: read(inflow_m2_s),
                 tangent: read(tangent_m_s),
             },
-            Boundary::RiverInflow { discharge_m3_s } => Self::RiverInflow {
+            Boundary::RiverInflow { discharge_m3_s, .. } => Self::RiverInflow {
                 total: {
                     read(discharge_m3_s);
                     when.last(discharge_m3_s)

@@ -85,10 +85,12 @@ pub fn moving(seed: u64, n: usize, open: bool) -> Scene {
                 1 => Side::Discharge {
                     q: r.between(0.0, 1.0),
                     speed: None,
+                    rate: 0.0,
                 },
                 2 => Side::Level {
                     eta: level,
                     speed: r.between(-1.0, 1.0),
+                    rate: 0.0,
                 },
                 _ => Side::Free,
             };

@@ -16,7 +16,7 @@ use hydroflow_model::{
 use rustix::fs::{Mode, OFlags};
 use serde::Serialize;
 
-use crate::{Error, Result, decode_json};
+use crate::{Error, Result, decode_json, rivers};
 
 const MAX_STUDY_BYTES: u64 = 32 * 1024 * 1024;
 const MAX_CELLS: usize = 240_000;
@@ -35,6 +35,9 @@ pub struct VerificationSummary {
     /// Water through each opening of each structure.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub structures: Vec<StructureFlow>,
+    /// What a reader must know of the rivers that enter, as the estimate tells it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub warnings: Vec<String>,
 }
 
 /// Volumes integrated from the applied face fluxes and first warning times.
@@ -48,6 +51,9 @@ pub struct VerificationBalance {
     /// First time water left over a river level without obeying it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub first_loose_level_s: Option<f64>,
+    /// First and last times when a river entered water shallower than its critical depth.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub torrential_inflow_s: Option<[f64; 2]>,
 }
 
 /// Solve an isolated hydraulic study and publish its complete binary64 trace.
@@ -190,6 +196,7 @@ fn write_trace(
                 steps: index,
                 boundary_balance: None,
                 structures: Vec::new(),
+                warnings: Vec::new(),
                 elapsed_s,
             });
             balance = volumes;
@@ -219,9 +226,11 @@ fn write_trace(
             first_backflow_s: balance.first_backflow_s,
             first_approximate_outflow_s: balance.first_approximate_outflow_s,
             first_loose_level_s: balance.first_loose_level_s,
+            torrential_inflow_s: balance.torrential_inflow_s,
         });
     }
     last.structures = structure_flows(study, &flows)?;
+    last.warnings = rivers::notes(study)?;
     output.flush()?;
     output.get_ref().sync_all()?;
     Ok(last)

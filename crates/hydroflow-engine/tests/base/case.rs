@@ -53,8 +53,16 @@ impl Case {
     pub fn engine(&self) -> Result<Base, String> {
         let side = |e: Edge| match e {
             Edge::Wall => Side::Wall,
-            Edge::Discharge { q, speed } => Side::Discharge { q, speed },
-            Edge::Level { eta, speed } => Side::Level { eta, speed },
+            Edge::Discharge { q, speed } => Side::Discharge {
+                q,
+                speed,
+                rate: 0.0,
+            },
+            Edge::Level { eta, speed } => Side::Level {
+                eta,
+                speed,
+                rate: 0.0,
+            },
             Edge::Free => Side::Free,
         };
         let [w, e, s, n] = self.sides;

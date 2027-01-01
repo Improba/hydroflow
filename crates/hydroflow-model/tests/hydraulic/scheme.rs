@@ -91,12 +91,12 @@ fn the_staggered_scheme_refuses_what_it_does_not_compute() {
             "supercritical_inflow",
         ),
         (
-            json!({"river_inflow": {"discharge_m3_s": signal(1.0)}}),
-            "river_inflow",
+            json!({"river_inflow": {"discharge_m3_s": signal(1.0), "slope": 0.0}}),
+            "river_inflow.slope",
         ),
         (
             json!({"river_level": {"stage_m": signal(1.0)}}),
-            "river_level",
+            "river_level. Use level for a known downstream level, river_inflow for a known discharge, or normal_depth",
         ),
         (
             json!({"level": {"stage_m": signal(2.0), "tangent_m_s": signal(0.1)}}),
@@ -113,6 +113,7 @@ fn the_staggered_scheme_refuses_what_it_does_not_compute() {
         json!("outflow"),
         json!({"level": {"stage_m": signal(2.0)}}),
         json!({"discharge": {"inflow_m2_s": signal(2.0)}}),
+        json!({"river_inflow": {"discharge_m3_s": signal(0.0)}}),
     ] {
         side(value).validate().unwrap();
     }
@@ -150,12 +151,12 @@ fn the_staggered_scheme_accepts_its_conditions_on_segments_only() {
         json!("outflow"),
         json!({"level": {"stage_m": signal(2.0)}}),
         json!({"discharge": {"inflow_m2_s": signal(2.0)}}),
+        json!({"river_inflow": {"discharge_m3_s": signal(0.0)}}),
     ] {
         split(value).validate().unwrap();
     }
     for value in [
         json!({"supercritical_inflow": {"depth_m": signal(0.2), "inflow_m2_s": signal(1.0)}}),
-        json!({"river_inflow": {"discharge_m3_s": signal(1.0)}}),
         json!({"river_level": {"stage_m": signal(1.0)}}),
         json!({"level": {"stage_m": signal(2.0), "tangent_m_s": signal(0.1)}}),
     ] {
@@ -163,4 +164,60 @@ fn the_staggered_scheme_accepts_its_conditions_on_segments_only() {
         reject(&study, "scheme staggered");
         reject(&study, "boundaries.south.segments[1]");
     }
+}
+
+/// A slope needs friction beside it, and only the staggered scheme reads that of an inflow.
+#[test]
+fn slopes_of_rivers_need_friction_and_their_scheme() {
+    let source = |scheme: &str| {
+        let mut study = with_scheme(json!({"kind": scheme})).unwrap();
+        study.dy = study.dx;
+        study.boundaries = Some(
+            serde_json::from_value(json!({
+                "west": {"river_inflow": {"discharge_m3_s": {"constant": 1.0}, "slope": 0.01}},
+                "east": {"normal_depth": {"slope": 0.01}},
+                "south": "wall",
+                "north": "wall",
+            }))
+            .unwrap(),
+        );
+        study
+    };
+    let mut study = source("staggered");
+    study.manning = None;
+    reject(&study, "river_inflow needs a positive Manning coefficient");
+    study.boundaries.as_mut().unwrap().west = Boundary::Wall;
+    reject(&study, "normal_depth needs a positive Manning coefficient");
+    let mut study = source("staggered");
+    let rough = json!({
+        "default": {"n": 0.03, "source": "Test"}, "zones": [], "zone_ids": vec![0; study.nx * study.ny]
+    });
+    study.manning = Some(serde_json::from_value(rough).unwrap());
+    study.validate().unwrap();
+    for scheme in ["first_order", "second_order"] {
+        let mut other = source(scheme);
+        other.manning.clone_from(&study.manning);
+        reject(
+            &other,
+            "river_inflow.slope serves with scheme staggered only",
+        );
+    }
+}
+
+#[test]
+fn a_linear_signal_gives_its_rate_until_the_next_knot() {
+    let of = |interpolation: &str| -> hydroflow_model::hydraulic::Signal {
+        serde_json::from_value(
+            json!({"series": {"interpolation": interpolation, "samples": [
+                {"time_s": 0.0, "value": 1.0}, {"time_s": 2.0, "value": 5.0},
+                {"time_s": 6.0, "value": 3.0},
+            ]}}),
+        )
+        .unwrap()
+    };
+    let rates =
+        |interpolation| [0.0, 1.9, 2.0, 5.0, 6.0, 9.0].map(|t| of(interpolation).rate_at(t));
+    assert_eq!(rates("linear"), [2.0, 2.0, -0.5, -0.5, 0.0, 0.0]);
+    assert_eq!(rates("hold"), [0.0; 6]);
+    assert_eq!(of("hold").largest(), 5.0);
 }

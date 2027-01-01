@@ -12,7 +12,7 @@ use refinement::{Rates, staggered_rates};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::{Error, Result, resolved_study_sha256};
+use crate::{Error, Result, resolved_study_sha256, rivers};
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Range<T> {
@@ -109,6 +109,7 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
                 clipping to output times and the {MAX_STEPS}-step solver cap. Boundary forcing, signal knots \
                 and later wetting can change the step count."));
             let (hydraulic, fit) = study.refined_study()?;
+            assumptions.extend(rivers::notes(&hydraulic)?);
             let rates = match &fit {
                 Some(_) => "rates measured on divided grids, on one thread",
                 None => "neighboring measured D1 thread counts for dense wet integration",

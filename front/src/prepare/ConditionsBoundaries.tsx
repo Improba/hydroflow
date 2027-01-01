@@ -3,16 +3,18 @@ import type { Study } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
 import { ConditionActions, ConditionField, ConditionNumber, prefilled, useConditionsDraft } from './ConditionsFields.tsx'
 import { ConditionsSignal } from './ConditionsSignals.tsx'
-import { boundaryReason, boundarySignals, boundaryType, boundaryTypes, edgeNames, edges, hydraulicSegmentSpan, oppositeEdge, readBoundary, riverTypes, segmentedHydraulicTypes, signalDraft, tangentHelp, updateBoundary } from './conditions-model.ts'
+import { boundaryReason, boundarySignals, boundaryType, boundaryTypes, edgeNames, edges, hydraulicSegmentSpan, oppositeEdge, readBoundary, segmentedHydraulicTypes, showsInletSlope, signalDraft, slopeHelp, tangentHelp, updateBoundary } from './conditions-model.ts'
 import type { BoundaryDraft, BoundaryType, Edge, Segment, Signal } from './conditions-model.ts'
 
-const hydraulicTypes: BoundaryType[] = ['wall', 'outflow', 'level', 'discharge', 'supercritical_inflow', 'periodic']
+const hydraulicTypes: BoundaryType[] = ['wall', 'outflow', 'level', 'discharge', 'supercritical_inflow', 'periodic', 'river_inflow', 'river_level', 'normal_depth']
 const dummyTypes: BoundaryType[] = ['wall', 'open']
 const signalFields = {
   stage: { label: 'Water level', unit: 'm', help: 'The elevation uses the same vertical datum as the bed.' },
   depth: { label: 'Inlet depth', unit: 'm', help: 'Inlet depth must exceed the solver’s dry-depth threshold.' },
   inflow: { label: 'Inflow', unit: 'm²/s', help: 'Positive values represent discharge into the study per metre of boundary.' },
   tangent: { label: 'Tangential velocity', unit: 'm/s', help: '' },
+  riverStage: { label: 'River level', unit: 'm', help: 'The elevation uses the same vertical datum as the bed.' },
+  river: { label: 'River discharge', unit: 'm³/s', help: 'Total discharge of the river, shared along this boundary. Zero lets no water in.' },
 } as const
 
 function boundarySummary(segments: Segment[]) {
@@ -35,9 +37,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
   const segment = segments[position]
   const segmented = hydraulic && segments.length > 1
   const span = segmented && segment ? hydraulicSegmentSpan(study, segment) : undefined
-  const editable = segmented
-    ? segments.every(item => segmentedHydraulicTypes.includes(boundaryType(item.condition)))
-    : !segment || !riverTypes.includes(boundaryType(segment.condition))
+  const editable = !segmented || segments.every(item => segmentedHydraulicTypes.includes(boundaryType(item.condition)))
   const types = segmented ? segmentedHydraulicTypes : hydraulic ? hydraulicTypes : dummyTypes
   const originalType = segment ? boundaryType(segment.condition) : undefined
   const currentType = draft?.type ?? originalType ?? ''
@@ -81,7 +81,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
     </div>
     {edge && <div className="conditions-edge-panel" id="conditions-edge-panel" aria-label={`${label} boundary controls`}>
       {!editable ? <p className="editor-error">
-        This editor changes only mirror walls, free outflow, levels and inflows on segmented edges, and no river conditions. Use the full study editor for this edge.
+        This editor does not change segmented edges with a supercritical inflow or a periodic condition. Use the full study editor for this edge.
       </p> : <>
         {segments.length > 1 && <ConditionField id={`${id}-segment`} label={`${label} segment`}>
           <select id={`${id}-segment`} value={position} disabled={draft !== undefined}
@@ -114,6 +114,22 @@ export function ConditionsBoundaries({ study, change, onPending }: {
         {(currentType === 'discharge' || currentType === 'supercritical_inflow') && <>
           {currentType === 'supercritical_inflow' && showSignal('depth', current.depth)}
           {showSignal('inflow', current.inflow)}
+        </>}
+        {currentType === 'river_inflow' && <>
+          {showSignal('river', current.river)}
+          {showsInletSlope(study, current.inletSlope) && <>
+            <ConditionNumber id={`${id}-inlet-slope`} label={`${label} river slope (m/m, optional)`}
+              value={draft?.inletSlope ?? String(current.inletSlope ?? '')}
+              edit={value => edit({ ...draft, type: 'river_inflow', inletSlope: value })} />
+            <p className="editor-note">{slopeHelp.inlet}</p>
+          </>}
+        </>}
+        {currentType === 'river_level' && showSignal('riverStage', current.riverStage)}
+        {currentType === 'normal_depth' && <>
+          <ConditionNumber id={`${id}-outlet-slope`} label={`${label} outlet slope (m/m)`}
+            value={draft?.outletSlope ?? String(current.outletSlope ?? '')}
+            edit={value => edit({ ...draft, type: 'normal_depth', outletSlope: value })} />
+          <p className="editor-note">{slopeHelp.outlet}</p>
         </>}
         {(currentType === 'level' || currentType === 'discharge' || currentType === 'supercritical_inflow') &&
           <details className="conditions-advanced">

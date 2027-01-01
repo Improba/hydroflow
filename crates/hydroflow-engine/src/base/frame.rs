@@ -8,7 +8,8 @@ use std::collections::BTreeSet;
 
 use super::jets::Jets;
 use super::openings::Openings;
-use super::sides::{check, inward, wave};
+use super::rivers::{Entering, Inlet, River};
+use super::sides::{Beyond, braked, check, half_mass, inward, wave};
 use super::{Setup, Side};
 
 pub(crate) const G: f64 = 9.81;
@@ -72,6 +73,7 @@ pub(super) struct Frame {
     pub rough: Vec<f64>,
     /// Faces of the sides: west, east, south, then north.
     pub bounds: Vec<Bound>,
+    pub rivers: Vec<River>,
     /// Wave speed counted by condition (C3), over `sqrt(g h)`.
     pub wave: f64,
     pub openings: Openings,
@@ -129,6 +131,7 @@ impl Frame {
             bed: vec![0.0; w * rows],
             rough: Vec::new(),
             bounds: Vec::new(),
+            rivers: Vec::new(),
             wave: wave([nx, ny], &sides),
             openings: Openings::default(),
             fixed: vec![EMPTY; rows],
@@ -151,7 +154,7 @@ impl Frame {
             for (edge, condition) in frame.edges(side).zip(conditions) {
                 frame.bed[edge.ghost] = frame.bed[edge.inside];
                 n[edge.ghost] = n[edge.inside];
-                if matches!(condition, Side::Discharge { .. } | Side::Level { .. }) {
+                if condition.entering(0.0).is_some() || matches!(condition, Side::Level { .. }) {
                     let (i, j) = (edge.ghost % w, edge.ghost / w);
                     frame.fixed[j] = union(frame.fixed[j], (i, i + 1));
                 }
@@ -161,10 +164,23 @@ impl Frame {
                 frame.bounds.push(Bound {
                     side,
                     condition: *condition,
+                    entering: None,
+                    beyond: None,
                     edge,
                 });
             }
         }
+        let beside = (frame.bounds.iter()).map(|bound| {
+            let inlet = Inlet {
+                bed: frame.bed[bound.edge.inside],
+                manning: n[bound.edge.inside],
+                length: grid.dx,
+            };
+            (&bound.condition, inlet)
+        });
+        braked(beside.clone())?;
+        frame.rivers = River::all(beside)?;
+        frame.set_values(0.0)?;
         frame.moving = [0, 1].map(|d| {
             let row = |j| {
                 split(
@@ -181,6 +197,11 @@ impl Frame {
                 for (d, next) in [(0, p + 1), (1, p + w)] {
                     let mean = 0.5 * (n[p] + n[next]);
                     frame.rough[slot(w, SPEEDS, d, p)] = G * mean * mean;
+                }
+            }
+            for bound in &frame.bounds {
+                if bound.condition.drains() {
+                    frame.rough[slot(w, SPEEDS, bound.axis(), bound.edge.face)] *= half_mass();
                 }
             }
         }
@@ -315,6 +336,10 @@ pub(super) struct Bound {
     /// West, east, south or north.
     pub side: usize,
     pub condition: Side,
+    /// Discharge imposed on the face, if any.
+    pub entering: Option<Entering>,
+    /// Water beyond an imposed level, if any.
+    pub beyond: Option<Beyond>,
     pub edge: Edge,
 }
 

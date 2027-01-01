@@ -1,24 +1,125 @@
 //! Conditions of the side faces, and the ghost values that make these faces obey the interior
 //! formulas. Each face has its own condition: neither a whole side nor a portion is special.
 
+use std::collections::BTreeMap;
+
 use super::{
-    Side, Sides,
+    Entering, Inlet, River, Sides,
     frame::{
         Bound, DUALS, Duals, Edge, FLUX, Frame, G, MASS, MOMENTUM, SLOPE, SPEEDS, State, slot,
     },
 };
 
+/// Condition of one face of a side of the domain. Values are those of the start of a
+/// step. Only a river applies their mean over the step; the others bound its length by the largest.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Side {
+    Wall,
+    /// Unit discharge `q >= 0` entering, m2/s. Without a speed, the water enters at `min(q / h, (g q)^(1/3))`, at most critical.
+    Discharge {
+        q: f64,
+        speed: Option<f64>,
+        /// How fast `q` changes during the step, in a straight line, m2/s2.
+        rate: f64,
+    },
+    /// Imposed water level, m; `speed > 0` enters and serves only entering water.
+    Level {
+        eta: f64,
+        speed: f64,
+        /// How fast `eta` changes during the step, in a straight line, m/s.
+        rate: f64,
+    },
+    /// Outflow without pressure. Water leaves by its own speed and none enters.
+    Free,
+    /// As [`Self::Free`], with the weight of the water on the slope of the river after the side.
+    /// Needs friction in the cell.
+    Normal {
+        slope: f64,
+    },
+    /// River of this number, one on a side: its faces share its discharge at each step as
+    /// [`share`] does.
+    River {
+        river: u32,
+        /// Slope of the river before the side. Without it, the level is the critical one.
+        slope: Option<f64>,
+        /// At the start of the step, m3/s.
+        discharge: f64,
+        /// How fast it changes during the step, in a straight line, m3/s2.
+        rate: f64,
+    },
+}
+
 impl Side {
     /// Whether the face has a speed and an equation of its own.
     pub(crate) fn moves(&self) -> bool {
-        matches!(self, Self::Level { .. } | Self::Free)
+        matches!(self, Self::Level { .. }) || self.drains()
+    }
+
+    /// Whether water leaves without any pressure from outside, and none enters.
+    pub(crate) fn drains(&self) -> bool {
+        matches!(self, Self::Free | Self::Normal { .. })
+    }
+
+    /// Discharge imposed on the face by a step of `dt`. That of a river is not known yet.
+    pub(crate) fn entering(&self, dt: f64) -> Option<Entering> {
+        match *self {
+            Self::Discharge { q, speed, rate } => {
+                let mut entering = Entering::new(q, speed);
+                entering.most = largest(q, rate, dt);
+                Some(entering)
+            }
+            Self::River { .. } => Some(Entering::default()),
+            _ => None,
+        }
+    }
+
+    /// Water beyond an imposed level over this bed during a step of `dt`.
+    pub(crate) fn beyond(&self, bed: f64, dt: f64) -> Option<Beyond> {
+        let Self::Level { eta, speed, rate } = *self else {
+            return None;
+        };
+        Some(Beyond {
+            depth: (eta - bed).max(0.0),
+            most: (largest(eta, rate, dt) - bed).max(0.0),
+            speed,
+        })
+    }
+
+    /// Whether the value imposed changes during the next step. Rivers tell it themselves.
+    pub(crate) fn varies(&self) -> bool {
+        matches!(self, Self::Discharge { rate, .. } | Self::Level { rate, .. } if *rate != 0.0)
     }
 }
 
-/// Speed of the entering water, towards the inside.
-pub(crate) fn entry_speed(q: f64, speed: Option<f64>, depth: f64) -> f64 {
-    // `min` drops the undefined 0 / 0 of a zero discharge into a dry cell.
-    speed.unwrap_or_else(|| (q / depth).min(libm::cbrt(G * q)))
+/// Water that stands beyond a level.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Beyond {
+    /// Depth at the start of the step, which the step keeps, m.
+    pub depth: f64,
+    /// Largest during the step. Condition (C3) reads it.
+    pub most: f64,
+    pub speed: f64,
+}
+
+/// Largest value, during a step of `dt`, of a quantity that changes in a straight line. It never
+/// grows when the step gets shorter.
+fn largest(start: f64, rate: f64, dt: f64) -> f64 {
+    start + (rate * dt).max(0.0)
+}
+
+/// Refuse a normal depth without friction to set it.
+pub(crate) fn braked<'a>(mut faces: impl Iterator<Item = (&'a Side, Inlet)>) -> Result<(), String> {
+    if faces.any(|(side, inlet)| matches!(side, Side::Normal { .. }) && inlet.manning <= 0.0) {
+        return Err("a normal depth needs a Manning coefficient in the cells beside it".into());
+    }
+    Ok(())
+}
+
+/// Share of `g n^2` that brakes a free outflow. Nothing stands outside, so the face moves half the
+/// depth `h` of its cell, yet that water is `h` deep: its friction term is `g n^2 |V| / (2 h^(1/3))`.
+/// The passes divide by the cube root of `h / 2`, whence `2^(-4/3)`.
+pub(crate) fn half_mass() -> f64 {
+    0.5 * libm::cbrt(0.5)
 }
 
 /// Sign of the inward normal of a side.
@@ -33,13 +134,38 @@ pub(crate) fn check([nx, ny]: [usize; 2], sides: &Sides) -> Result<(), String> {
     }
     let valid = |side: &Side| match *side {
         Side::Wall | Side::Free => true,
-        Side::Discharge { q, speed } => {
-            q >= 0.0 && q.is_finite() && speed.is_none_or(f64::is_finite)
+        Side::Discharge { q, speed, rate } => {
+            q >= 0.0
+                && [q, rate, speed.unwrap_or(0.0)]
+                    .iter()
+                    .all(|x| x.is_finite())
         }
-        Side::Level { eta, speed } => eta.is_finite() && speed.is_finite(),
+        Side::Level { eta, speed, rate } => [eta, speed, rate].iter().all(|x| x.is_finite()),
+        Side::Normal { slope } => slope > 0.0 && slope.is_finite(),
+        Side::River {
+            slope,
+            discharge,
+            rate,
+            ..
+        } => {
+            discharge >= 0.0
+                && discharge.is_finite()
+                && rate.is_finite()
+                && slope.is_none_or(|slope| slope > 0.0 && slope.is_finite())
+        }
     };
     if !sides.iter().flatten().all(valid) {
         return Err("a side needs finite values, and a discharge must enter".into());
+    }
+    let mut rivers = BTreeMap::new();
+    for (k, side) in sides.iter().enumerate() {
+        for face in side {
+            if let Side::River { river, .. } = face
+                && *rivers.entry(river).or_insert((k, face)) != (k, face)
+            {
+                return Err("the faces of a river need one side and the same values".into());
+            }
+        }
     }
     Ok(())
 }
@@ -51,8 +177,19 @@ pub(crate) fn check_change<'a>(
     old: impl Iterator<Item = &'a Side>,
 ) -> Result<(), String> {
     check(count, new)?;
-    let kind = std::mem::discriminant::<Side>;
-    if (new.iter().flatten().zip(old)).any(|(new, old)| kind(new) != kind(old)) {
+    let same = |new: &Side, old: &Side| match (new, old) {
+        (Side::Normal { slope: a }, Side::Normal { slope: b }) => a == b,
+        (
+            Side::River {
+                river: a, slope: s, ..
+            },
+            Side::River {
+                river: b, slope: t, ..
+            },
+        ) => a == b && s == t,
+        _ => std::mem::discriminant(new) == std::mem::discriminant(old),
+    };
+    if !(new.iter().flatten().zip(old)).all(|(new, old)| same(new, old)) {
         return Err("a side face cannot change its kind during a run".into());
     }
     Ok(())
@@ -60,10 +197,12 @@ pub(crate) fn check_change<'a>(
 
 /// Wave speed counted by condition (C3), over `sqrt(g h)`. The fastest wave of the grid turns at
 /// `2 sqrt(d g h) / dx`, and three passes follow it up to `sqrt(3) / dt`. Waves run along the `d`
-/// directions in which a pressure acts somewhere: between two cells, or between a cell and a level.
+/// directions in which a force can start water somewhere: the pressure between two cells or between a
+/// cell and a level, or the weight of the water that leaves at its normal depth.
 pub(crate) fn wave([nx, ny]: [usize; 2], sides: &Sides) -> f64 {
-    let level = |side: usize| (sides[side].iter()).any(|face| matches!(face, Side::Level { .. }));
-    let along = |cells: usize, d: usize| cells > 1 || level(2 * d) || level(2 * d + 1);
+    let pushes = |face: &Side| matches!(face, Side::Level { .. } | Side::Normal { .. });
+    let pushed = |side: usize| sides[side].iter().any(pushes);
+    let along = |cells: usize, d: usize| cells > 1 || pushed(2 * d) || pushed(2 * d + 1);
     let directions = u8::from(along(nx, 0)) + u8::from(along(ny, 1));
     2.0 * (f64::from(directions) / 3.0).sqrt()
 }
@@ -78,17 +217,39 @@ impl Frame {
             changed |= bound.condition != *new;
             bound.condition = *new;
         }
+        for river in &mut self.rivers {
+            river.replace(|k| &self.bounds[k].condition);
+        }
+        self.set_values(0.0)?;
         Ok(changed)
+    }
+
+    /// Whether a value imposed on the sides changes during the next step.
+    pub fn varies(&self) -> bool {
+        self.rivers.iter().any(River::varies)
+            || self.bounds.iter().any(|bound| bound.condition.varies())
+    }
+
+    /// What the sides impose during a step of `dt`. Rivers share theirs between their faces.
+    pub fn set_values(&mut self, dt: f64) -> Result<(), String> {
+        for bound in &mut self.bounds {
+            bound.entering = bound.condition.entering(dt);
+            bound.beyond = (bound.condition).beyond(self.bed[bound.edge.ghost], dt);
+        }
+        for river in &self.rivers {
+            river.enter(dt, |k, entering| self.bounds[k].entering = Some(entering))?;
+        }
+        Ok(())
     }
 
     /// Outside depths and speeds of the imposed levels.
     pub fn set_outside(&self, x: &mut State) {
         for bound in &self.bounds {
-            if let Side::Level { eta, speed } = bound.condition {
+            if let Some(beyond) = bound.beyond {
                 let Edge { ghost, outer, .. } = bound.edge;
-                x.h[ghost] = (eta - self.bed[ghost]).max(0.0);
-                x.ended[ghost] = x.h[ghost];
-                x.u[slot(self.w, SPEEDS, bound.axis(), outer)] = bound.inward() * speed;
+                x.h[ghost] = beyond.depth;
+                x.ended[ghost] = beyond.depth;
+                x.u[slot(self.w, SPEEDS, bound.axis(), outer)] = bound.inward() * beyond.speed;
             }
         }
     }
@@ -103,13 +264,17 @@ impl Frame {
         }
     }
 
-    /// Level the ghost of a free outflow with the water inside: no pressure on that face.
+    /// Level the ghost of a free outflow with the water inside: no pressure on that face. Lower it
+    /// by the slope of the river for a normal depth: the pressure is then the weight of the water.
     pub fn set_outlets(&mut self, x: &State) {
         for bound in &self.bounds {
-            if bound.condition == Side::Free {
-                let Edge { ghost, inside, .. } = bound.edge;
-                self.bed[ghost] = x.h[inside] + self.bed[inside];
-            }
+            let fall = match bound.condition {
+                Side::Free => 0.0,
+                Side::Normal { slope } => slope * self.dx,
+                _ => continue,
+            };
+            let Edge { ghost, inside, .. } = bound.edge;
+            self.bed[ghost] = x.h[inside] + self.bed[inside] - fall;
         }
     }
 
@@ -130,10 +295,10 @@ impl Frame {
             } else {
                 q.data[at(SLOPE + 2 * (1 - d) + d, face)] = 0.0;
             }
-            if let Side::Discharge { q: entry, speed } = bound.condition {
+            if let Some(entering) = bound.entering {
                 let sign = bound.inward();
-                let speed = entry_speed(entry, speed, x.h[inside]);
-                q.data[at(FLUX + d, face)] = sign * entry;
+                let speed = entering.speed_into(x.h[inside]);
+                q.data[at(FLUX + d, face)] = sign * entering.q;
                 q.data[at(MOMENTUM + d, face)] = sign * speed * q.data[at(MASS + d, face)];
             }
         }
@@ -145,13 +310,14 @@ impl Frame {
     /// a high one, so the value needs no sign.
     pub fn set_entries(&self, x: &State, q: &mut Duals) {
         for bound in &self.bounds {
-            if let Side::Discharge { q: entry, speed } = bound.condition {
+            if let Some(entering) = bound.entering {
+                let entry = entering.q;
                 let (d, edge) = (bound.axis(), &bound.edge);
                 let inner = bound.inward() * q.data[slot(self.w, DUALS, FLUX + d, edge.inner)];
                 let mean = 0.5 * (entry + inner);
                 let share = if mean > entry { entry / mean } else { 1.0 };
                 q.data[slot(self.w, DUALS, SLOPE + 2 * d + d, edge.face)] =
-                    entry_speed(entry, speed, x.h[edge.inside]) * share.sqrt();
+                    entering.speed_into(x.h[edge.inside]) * share.sqrt();
             }
         }
     }
@@ -160,21 +326,15 @@ impl Frame {
     pub fn side_rate(&self, x: &State) -> f64 {
         let mut rate = 0.0_f64;
         for bound in &self.bounds {
-            match bound.condition {
-                Side::Wall | Side::Free => {}
-                Side::Discharge { q, speed } => {
-                    rate = rate
-                        .max(2.0 * libm::cbrt(G * q))
-                        .max(speed.unwrap_or(0.0).abs());
-                }
-                Side::Level { speed, .. } => {
-                    let Edge { ghost, face, .. } = bound.edge;
-                    if x.h[ghost] > 0.0 {
-                        let u = x.u[slot(self.w, SPEEDS, bound.axis(), face)];
-                        let c = (G * x.h[ghost]).sqrt();
-                        rate = rate.max(u.abs().max(speed.abs()) + self.wave * c);
-                    }
-                }
+            if let Some(entering) = bound.entering {
+                rate = rate.max(entering.rate());
+            }
+            if let Some(beyond) = bound.beyond
+                && beyond.most > 0.0
+            {
+                let u = x.u[slot(self.w, SPEEDS, bound.axis(), bound.edge.face)];
+                let c = (G * beyond.most).sqrt();
+                rate = rate.max(u.abs().max(beyond.speed.abs()) + self.wave * c);
             }
         }
         rate
@@ -182,10 +342,9 @@ impl Frame {
 
     /// Largest speed of the water entering through a face with an imposed discharge.
     pub fn entry_limit(&self, bound: usize) -> f64 {
-        match self.bounds[bound].condition {
-            Side::Discharge { q, speed } => speed.map_or_else(|| libm::cbrt(G * q), f64::abs),
-            _ => 0.0,
-        }
+        self.bounds[bound]
+            .entering
+            .map_or(0.0, |entering| entering.limit())
     }
 
     /// Unit discharges entering through the sides, summed over their faces.

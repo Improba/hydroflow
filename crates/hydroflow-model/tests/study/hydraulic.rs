@@ -282,6 +282,7 @@ fn segments_carry_any_mix_of_conditions_but_periodic_in_solver_order() {
     assert_eq!(serde_json::to_value(&study).unwrap(), source);
     let river = Boundary::RiverInflow {
         discharge_m3_s: Signal::Constant(0.0),
+        slope: None,
     };
     assert_eq!(
         sides.west,

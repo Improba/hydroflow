@@ -85,9 +85,13 @@ The optional events `first_backflow_s` and `first_approximate_outflow_s`
 give the start time of the first affected step, or `null` if none.
 Free outflow under subcritical or critical conditions uses an approximate
 extrapolation. `first_loose_level_s` appears when water left a `river_level`
-without obeying it, with the start time of the first such step. A `level`,
+without obeying it, with the start time of the first such step. `torrential_inflow_s` appears with
+the staggered scheme when a river entered a cell shallower than the critical
+depth, with the start times of the first and last such steps. With that scheme the summary also lists in `warnings` each river that enters
+without a `slope` or as a torrent, and `validate` prints the same on standard error. A `level`,
 `discharge` or `supercritical_inflow` outside its admitted flow regime
-stops the calculation and leaves no published trace.
+stops the calculation and leaves no published trace, except with the staggered
+scheme, which does not stop for the regime.
 
 The trace has no header. Each record contains a little-endian `u64` step
 index, a little-endian binary64 elapsed time in seconds, then the `h`, `qx`

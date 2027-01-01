@@ -157,17 +157,17 @@ impl Rates {
 }
 
 /// Rates of the initial water, by the rule of the scheme. Waves run along an axis with several
-/// cells or with a level at one of its ends.
+/// cells, or with a level or a normal depth at one of its ends.
 pub(super) fn staggered_rates(study: &HydraulicStudy) -> Rates {
     let count = [study.nx, study.ny];
-    let level = |side: &Boundary| {
+    let pushed = |side: &Boundary| {
         let mut parts = side.parts().iter();
-        parts.any(|part| matches!(part, Boundary::Level { .. }))
+        parts.any(|part| matches!(part, Boundary::Level { .. } | Boundary::NormalDepth { .. }))
     };
     let along = (study.boundaries.as_ref()).map_or([false; 2], |b| {
         [
-            level(&b.west) || level(&b.east),
-            level(&b.south) || level(&b.north),
+            pushed(&b.west) || pushed(&b.east),
+            pushed(&b.south) || pushed(&b.north),
         ]
     });
     let directions = (0..2).filter(|&d| count[d] > 1 || along[d]).count();

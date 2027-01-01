@@ -15,7 +15,7 @@ MISSES = {
     "staggered": {
         "a09-ecoulement-uniforme": {"velocity-relative-error": 6e-3},
         "a10-mise-au-repos": {"discharge-relative-error": 1.3},
-        "a10-mise-au-repos-invariants": {"sign-changes": 48},
+        "a10-mise-au-repos-invariants": {"sign-changes": 40},
     },
 }
 # Cases that stop before any measurement, with the end of their recorded reason.

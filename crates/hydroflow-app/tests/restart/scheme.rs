@@ -69,6 +69,38 @@ fn staggered_runs_with_several_conditions_on_a_side_resume_without_changing_a_bi
     assert!(String::from_utf8_lossy(&saved).contains(r#""first_meetings":[{"#));
 }
 
+/// The last time of a warning moves during the run, and the checkpoint must follow it.
+#[cfg(target_os = "linux")]
+#[test]
+fn staggered_runs_with_a_river_resume_without_changing_a_bit() {
+    let mut study = wet_bed(None);
+    study.domain.grid.cell_height_m = study.domain.grid.cell_width_m;
+    let cells = study.domain.grid.cell_count();
+    if let Numerics::Hydraulic { manning, .. } = &mut study.numerics {
+        let rough = json!({
+            "default": {"n": 0.03, "source": "Test"}, "zones": [], "zone_ids": vec![0; cells as usize]
+        });
+        *manning = Some(serde_json::from_value(rough).unwrap());
+    }
+    for side in &mut study.conditions.boundaries {
+        let value = match side.edge {
+            hydroflow_model::study::Edge::West => json!({"river_inflow": {
+                "discharge_m3_s": {"series": {"interpolation": "linear", "samples": [
+                    {"time_s": 0.0, "value": 200.0}, {"time_s": 32.0, "value": 400.0},
+                ]}},
+                "slope": 0.5,
+            }}),
+            hydroflow_model::study::Edge::East => json!({"normal_depth": {"slope": 0.01}}),
+            _ => continue,
+        };
+        side.condition = hydroflow_model::study::BoundaryCondition::Hydraulic {
+            value: serde_json::from_value(value).unwrap(),
+        };
+    }
+    let saved = check_resume(&with_scheme(study, json!({"kind": "staggered"}), 1));
+    assert!(String::from_utf8_lossy(&saved).contains(r#""torrential_inflow_s":["#));
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn runs_with_fine_zones_resume_without_changing_a_bit() {

@@ -61,7 +61,10 @@ pub fn dry(
 }
 
 pub fn river(discharge_m3_s: Signal) -> Boundary {
-    Boundary::RiverInflow { discharge_m3_s }
+    Boundary::RiverInflow {
+        discharge_m3_s,
+        slope: None,
+    }
 }
 
 pub fn level(stage: f64) -> Boundary {

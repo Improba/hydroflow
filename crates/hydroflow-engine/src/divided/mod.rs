@@ -30,7 +30,8 @@ pub struct Setup {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StepInfo {
     pub dt: f64,
-    /// Times the step started again because a later pass asked for a shorter one.
+    /// Times the step started again because a later pass, or the water that a rising river
+    /// brings during the step, asked for a shorter one.
     pub redone: u32,
     /// Change of the volume of water expected from the sides, m3.
     pub inflow: f64,
@@ -125,10 +126,23 @@ impl Divided {
         } = self;
         let most = *most;
         let fits = |dt: f64, limit: f64| dt <= (1.0 - 1e-12) * limit;
+        let varies = kernel.varies();
+        if varies {
+            kernel.set_values(0.0)?;
+        }
         let mut dt = dt_max.min(most * kernel.prepare(start, first)?);
         let mut redone = 0;
         let mut lowest = f64::INFINITY;
         loop {
+            if varies {
+                kernel.set_values(dt)?;
+                let most = most * kernel.prepare(start, first)?;
+                if dt > (1.0 + 1e-12) * most {
+                    dt = most;
+                    redone += 1;
+                    continue;
+                }
+            }
             let with_start = |share| Mean {
                 share,
                 state: start,
@@ -162,7 +176,11 @@ impl Divided {
     }
 
     /// Steps until `duration` is reached exactly. On error the state is that of the call.
+    /// The sides keep their values, so none may vary.
     pub fn advance(&mut self, duration: f64) -> Result<Vec<StepInfo>, String> {
+        if self.kernel.varies() {
+            return Err("a side that varies needs its value at each step".into());
+        }
         let saved = (self.states[0].clone(), self.fluxes.clone());
         let (mut left, mut steps) = (duration, Vec::new());
         loop {

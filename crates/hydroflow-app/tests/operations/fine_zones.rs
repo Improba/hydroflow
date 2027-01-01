@@ -353,7 +353,7 @@ fn former_events(root: &TestRoot, id: &str, scheme: &str) -> String {
     let events = std::fs::read_to_string(root.0.join(id).join("events.jsonl")).unwrap();
     let recent = |line: &&str| {
         line.contains("Water entered beside water leaving")
-            || line.contains("Beside such a contact")
+            || line.contains("Speed along the side can be wrong there")
     };
     let (added, former): (Vec<_>, Vec<_>) = events.split_inclusive('\n').partition(recent);
     assert_eq!(added.len(), if scheme == "staggered" { 2 } else { 0 });

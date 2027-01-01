@@ -412,6 +412,11 @@ export interface components {
         } | {
             river_inflow: {
                 discharge_m3_s: components["schemas"]["InputSignal"];
+                /**
+                 * @description Slope of the river before the grid, with the staggered scheme only. It sets the
+                 *     common level. Without it that level is critical, and the run warns.
+                 */
+                slope?: components["schemas"]["InputPositive"];
             };
         } | {
             river_level: {
@@ -941,6 +946,11 @@ export interface components {
         } | {
             river_inflow: {
                 discharge_m3_s: components["schemas"]["OutputSignal"];
+                /**
+                 * @description Slope of the river before the grid, with the staggered scheme only. It sets the
+                 *     common level. Without it that level is critical, and the run warns.
+                 */
+                slope?: components["schemas"]["OutputPositive"];
             };
         } | {
             river_level: {

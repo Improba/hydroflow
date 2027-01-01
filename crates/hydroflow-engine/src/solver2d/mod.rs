@@ -25,7 +25,7 @@ use boundary::OpenFaces;
 pub use boundary::{BoundaryBalance, Meeting};
 pub use restart::Restart;
 pub use second::{Enriched, EnrichedState};
-pub use staggered::{FineState, OpeningFlow, OpeningState};
+pub use staggered::{FineState, OpeningFlow, OpeningState, RiverEntry, river_entries};
 use state::{Axis, Grid, State};
 use step::{advance, first_order_limit, top_speeds};
 use sweep::Sweep;

@@ -120,10 +120,12 @@ fn a_run_gives_the_bits_of_the_engine_called_directly() {
             Side::Discharge {
                 q: 0.8,
                 speed: None,
+                rate: 0.0,
             },
             Side::Level {
                 eta: 0.9,
                 speed: 0.0,
+                rate: 0.0,
             },
             Side::Wall,
             Side::Wall,

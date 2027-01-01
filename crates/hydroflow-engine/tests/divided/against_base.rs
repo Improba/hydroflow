@@ -69,11 +69,19 @@ fn gaps(nx: usize, ny: usize, seed: u64, n: f64, sides: [Side; 4], restart: bool
 }
 
 fn discharge(speed: Option<f64>) -> Side {
-    Side::Discharge { q: 0.6, speed }
+    Side::Discharge {
+        q: 0.6,
+        speed,
+        rate: 0.0,
+    }
 }
 
 fn level(eta: f64, speed: f64) -> Side {
-    Side::Level { eta, speed }
+    Side::Level {
+        eta,
+        speed,
+        rate: 0.0,
+    }
 }
 
 fn kinds() -> [(&'static str, Side); 7] {
@@ -166,6 +174,7 @@ fn g3_a_row_crossed_by_water_is_the_base_scheme() {
     let level = Side::Level {
         eta: 1.0,
         speed: 0.0,
+        rate: 0.0,
     };
     let sides = [Side::Wall, Side::Wall, level, level];
     let grid = Grid {

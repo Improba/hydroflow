@@ -157,6 +157,10 @@
                 "properties": {
                   "discharge_m3_s": {
                     "$ref": "#/components/schemas/InputSignal"
+                  },
+                  "slope": {
+                    "$ref": "#/components/schemas/InputPositive",
+                    "description": "Slope of the river before the grid, with the staggered scheme only. It sets the\ncommon level. Without it that level is critical, and the run warns."
                   }
                 },
                 "required": [
@@ -2108,6 +2112,10 @@
                 "properties": {
                   "discharge_m3_s": {
                     "$ref": "#/components/schemas/OutputSignal"
+                  },
+                  "slope": {
+                    "$ref": "#/components/schemas/OutputPositive",
+                    "description": "Slope of the river before the grid, with the staggered scheme only. It sets the\ncommon level. Without it that level is critical, and the run warns."
                   }
                 },
                 "required": [

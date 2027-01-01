@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { boundaryReason, boundaryType, boundaryTypes, hydraulicSegmentSpan, readBoundary, readSignal, signalDraft, tangentHelp, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
+import { boundaryReason, boundaryType, boundaryTypes, hydraulicSegmentSpan, readBoundary, readSignal, showsInletSlope, signalDraft, tangentHelp, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
 import type { BoundaryCondition, Segment } from './prepare/conditions-model.ts'
 import type { Study } from './studio/api.ts'
 
@@ -97,9 +97,9 @@ test('a segmented outlet edit preserves storage order, the other conditions, and
   assert.deepEqual(study, before)
   assert.throws(() => updateBoundary(study, 'west', south, {
     kind: 'hydraulic', value: { periodic: { bed_offset_m: 0 } },
-  }), /only mirror walls, free outflow, levels and inflows/)
+  }), /every condition except supercritical inflows and periodic ones/)
   assert.throws(() => updateBoundary(study, 'west', undefined, { kind: 'wall' }),
-    /only mirror walls, free outflow, levels and inflows/)
+    /every condition except supercritical inflows and periodic ones/)
   const level = { kind: 'hydraulic', value: { level: { stage_m: { constant: 1.5 } } } } satisfies Segment['condition']
   const held = updateBoundary(study, 'west', north, level)
   expected.conditions.boundaries.at(-1)!.condition = level
@@ -161,6 +161,10 @@ test('free outflow and tangent speed are described for the scheme of the study',
   assert('solver' in staggered.numerics || 'cfl' in staggered.numerics)
   Object.assign(staggered.numerics, { scheme: { kind: 'staggered' } })
   assert.match(boundaryReason('outflow', first), /copies the interior state/)
+  assert.match(boundaryReason('supercritical_inflow', staggered), /refuses this condition/)
+  assert.match(boundaryReason('river_level', staggered), /refuses this condition.*water level.*river inflow.*normal depth/)
+  assert.match(boundaryReason('river_level', first), /may lie below part of the bed/)
+  assert.match(boundaryReason('supercritical_inflow', first), /both inlet depth and inward discharge/)
   assert.match(boundaryReason('outflow', staggered), /none comes in.*depend on the initial water/)
   assert.match(tangentHelp(staggered), /only zero/)
   assert.equal(boundaryReason('level', staggered), boundaryReason('level', first))
@@ -169,4 +173,36 @@ test('free outflow and tangent speed are described for the scheme of the study',
 test('a stopped inflow is refused and points to a wall', () => {
   const inflow = { ...signalDraft(), mode: 'series' as const, samples: '0,0.1\n2,0' }
   assert.throws(() => readBoundary({ type: 'discharge', inflow }, undefined, 0), /greater than 0.*mirror wall/)
+})
+
+test('river slopes are asked for, never guessed, and never pass from an inlet to an outlet', () => {
+  const study = lake()
+  const river = { ...signalDraft(), constant: '12' }
+  assert.deepEqual(readBoundary({ type: 'river_inflow', river }, undefined, 0),
+    { kind: 'hydraulic', value: { river_inflow: { discharge_m3_s: { constant: 12 } } } })
+  const sloped = readBoundary({ type: 'river_inflow', river, inletSlope: '0.01' }, undefined, 0)
+  assert.deepEqual(sloped, { kind: 'hydraulic', value: { river_inflow: { discharge_m3_s: { constant: 12 }, slope: 0.01 } } })
+  assert.throws(() => readBoundary({ type: 'normal_depth' }, sloped, 0), /Outlet slope must be a finite number/)
+  assert.throws(() => readBoundary({ type: 'normal_depth', outletSlope: '0' }, undefined, 0), /Outlet slope must be greater than 0/)
+  const outlet = readBoundary({ type: 'normal_depth', outletSlope: '0.02' }, undefined, 0)
+  assert.deepEqual(outlet, { kind: 'hydraulic', value: { normal_depth: { slope: 0.02 } } })
+  assert.equal('slope' in (readBoundary({ type: 'river_inflow', river }, outlet, 0) as { value: { river_inflow: object } }).value.river_inflow, false)
+  // Clearing the field drops the slope, other edits keep it.
+  const other = { ...river, constant: '0' }
+  assert.deepEqual(readBoundary({ type: 'river_inflow', river: other }, sloped, 0),
+    { kind: 'hydraulic', value: { river_inflow: { discharge_m3_s: { constant: 0 }, slope: 0.01 } } })
+  assert.deepEqual(readBoundary({ type: 'river_inflow', inletSlope: ' ' }, sloped, 0),
+    { kind: 'hydraulic', value: { river_inflow: { discharge_m3_s: { constant: 12 } } } })
+  assert.throws(() => readBoundary({ type: 'river_inflow', river: { ...river, constant: '-1' } }, undefined, 0), /zero or greater/)
+  assert.equal(showsInletSlope(study), false)
+  Object.assign(study.numerics, { scheme: { kind: 'staggered' } })
+  assert.equal(showsInletSlope(study), true)
+})
+
+test('a river level is asked for and never taken from a prescribed level', () => {
+  const level = { kind: 'hydraulic', value: { level: { stage_m: { constant: 2 } } } } satisfies BoundaryCondition
+  assert.throws(() => readBoundary({ type: 'river_level' }, level, 0), /River level must be a finite number/)
+  const river = readBoundary({ type: 'river_level', riverStage: { ...signalDraft(), constant: '-1.5' } }, level, 0)
+  assert.deepEqual(river, { kind: 'hydraulic', value: { river_level: { stage_m: { constant: -1.5 } } } })
+  assert.deepEqual(readBoundary({ type: 'river_level' }, river, 0), river)
 })

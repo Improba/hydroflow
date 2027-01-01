@@ -1,7 +1,7 @@
 //! O9: images and threads. O11: no opening, the engine of before. O17: mirrors,
 //! and a step started again.
 
-use hydroflow_engine::base::Base;
+use hydroflow_engine::base::{Base, Side};
 use rayon::prelude::*;
 
 use crate::law;
@@ -294,13 +294,19 @@ fn digest(words: &[u64]) -> u64 {
         })
 }
 
-/// Digest of these runs of `Base::new` by the engine before the openings
-/// (commit ce5e30c), computed by this test on that engine.
-const BEFORE: u64 = 0x9424_1f0d_50aa_eaf3;
+/// Digest of 30 of these runs of `Base::new` by the engine before the openings (commit ce5e30c),
+/// computed by this test on cc60232, which then still gave the bits of that engine on all 41.
+const BEFORE: u64 = 0x15be_e315_0c15_04d4;
+
+/// Whether that engine gives the same flow: the friction of free outflow was corrected on
+/// 2027-01-01 (docs/science/models/staggered.md).
+fn is_as_before(scene: &Scene) -> bool {
+    !scene.sides.contains(&Side::Free) || scene.manning.iter().all(|n| *n == 0.0)
+}
 
 #[test]
 fn o11_without_openings() {
-    let runs: Vec<Vec<u64>> = (0..41u64)
+    let runs: Vec<Option<Vec<u64>>> = (0..41u64)
         .into_par_iter()
         .map(|seed| {
             let scene = bare(seed);
@@ -322,11 +328,13 @@ fn o11_without_openings() {
                 let same = old == plain(new, "O11 empty");
                 assert!(same, "O11 seed {seed}: bits differ");
             }
-            old
+            is_as_before(&scene).then_some(old)
         })
         .collect();
-    let found = digest(&runs.concat());
+    let kept: Vec<_> = runs.into_iter().flatten().collect();
+    let found = digest(&kept.concat());
     println!("O11: 41 terrains identical; digest of Base::new {found:#018x}");
+    assert_eq!(kept.len(), 30);
     assert!(
         found == BEFORE,
         "O11: Base::new no longer gives the bits of the engine before the openings"

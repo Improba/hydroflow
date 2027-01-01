@@ -19,6 +19,7 @@ fn current(cells: usize, depth: f64, speed: f64) -> Scene {
     scene.sides[0] = Side::Discharge {
         q: depth * speed,
         speed: Some(speed),
+        rate: 0.0,
     };
     scene.sides[1] = Side::Free;
     scene

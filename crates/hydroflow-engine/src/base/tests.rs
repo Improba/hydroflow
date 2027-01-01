@@ -51,14 +51,17 @@ fn open_sides() -> [Side; 4] {
         Side::Discharge {
             q: 0.8,
             speed: None,
+            rate: 0.0,
         },
         Side::Level {
             eta: 1.6,
             speed: 0.4,
+            rate: 0.0,
         },
         Side::Discharge {
             q: 0.3,
             speed: Some(1.1),
+            rate: 0.0,
         },
         Side::Free,
     ]
@@ -81,6 +84,7 @@ fn a_lake_with_dry_islands_stays_at_rest() {
     sides[1] = Side::Level {
         eta: 3.0,
         speed: 0.0,
+        rate: 0.0,
     };
     for n in [0.0, 0.03] {
         let mut base = Base::new(
@@ -134,6 +138,7 @@ fn a_level_side_follows_the_hand_computation() {
     let level = Side::Level {
         eta: 1.5,
         speed: 0.5,
+        rate: 0.0,
     };
     let dt = 0.02;
     let sides = [level, Side::Wall, Side::Wall, Side::Wall];
@@ -244,6 +249,7 @@ fn invalid_input_is_refused() {
     sides[0] = Side::Discharge {
         q: -0.1,
         speed: None,
+        rate: 0.0,
     };
     let flat = |sides| setup(2, 1, 1.0, vec![0.0; 2], 0.0, sides);
     assert!(Base::new(flat(sides), vec![1.0; 2], None, None).is_err());
@@ -301,7 +307,11 @@ fn face_values_are_extended_from_both_neighbours() {
 #[test]
 fn a_dried_level_side_publishes_no_speed() {
     let sides = |eta| {
-        let level = Side::Level { eta, speed: 0.0 };
+        let level = Side::Level {
+            eta,
+            speed: 0.0,
+            rate: 0.0,
+        };
         [level, Side::Wall, Side::Wall, Side::Wall]
     };
     let flat = || setup(2, 1, 1.0, vec![0.0; 2], 0.0, sides(1.0));
@@ -330,6 +340,7 @@ fn a_lake_between_two_levels_stays_at_rest_in_a_row() {
     let level = Side::Level {
         eta: 1.4,
         speed: 0.0,
+        rate: 0.0,
     };
     let (row, column) = (
         [WALLS[0], WALLS[1], level, level],

@@ -21,9 +21,9 @@ use super::{
     HydraulicBackend, Output, StopRequests, checkpoint,
     diagnostics::{History, MapScratch},
 };
-use crate::{Error, Result, RunEvent, fine_cells, hazard::HazardMaps, write_json};
+use crate::{Error, Result, RunEvent, hazard::HazardMaps, write_json};
 use warnings::count;
-pub(super) use warnings::physics_warnings;
+pub(super) use warnings::{notes, physics_warnings};
 
 pub(super) const DEADLINE_WARNING: &str =
     "Runtime limit reached. Resume the run to continue from its latest checkpoint.";
@@ -41,7 +41,7 @@ impl Output<'_> {
         #[cfg(feature = "measure-output")]
         let preparation_started = Instant::now();
         let (hydraulic, refinement) = study.refined_study()?;
-        let notes = fine_cells::notes(study, refinement.as_ref())?;
+        let notes = notes(study, &hydraulic, refinement.as_ref())?;
         let (restart, history, hazard, frames) = if let Some(parent_id) =
             &self.manifest.resumed_from
         {
@@ -90,6 +90,7 @@ impl Output<'_> {
             last_progress: None,
             terminal: RunState::Completed,
             notes: notes.len(),
+            balance: BoundaryBalance::default(),
         };
         if !run.restoring && !notes.is_empty() {
             run.note(notes)?;
@@ -140,6 +141,7 @@ impl Output<'_> {
         };
         #[cfg(feature = "measure-output")]
         let integration_ended = Instant::now();
+        run.refresh()?;
         #[cfg(feature = "measure-output")]
         let stream_time = *run.output.output_time - output_before;
         if let Some(error) = observer_error {
@@ -203,6 +205,8 @@ struct Integration<'a, 'output> {
     terminal: RunState,
     /// Warnings known before the run. They come first.
     notes: usize,
+    /// Of the last accepted step.
+    balance: BoundaryBalance,
 }
 
 impl Integration<'_, '_> {
@@ -305,6 +309,7 @@ impl Integration<'_, '_> {
     }
 
     fn warn(&mut self, balance: BoundaryBalance) -> Result<()> {
+        self.balance = balance;
         let known = self.output.manifest.warnings.len() - self.notes;
         if count(balance) == known {
             return Ok(());
@@ -321,6 +326,15 @@ impl Integration<'_, '_> {
             *self.output.output_time += write_started.elapsed();
         }
         result
+    }
+
+    /// Write again the warnings that name the last time of what they tell.
+    fn refresh(&mut self) -> Result<()> {
+        let warnings = &mut self.output.manifest.warnings[self.notes..];
+        for (warning, (_, message)) in warnings.iter_mut().zip(physics_warnings(self.balance)) {
+            *warning = Label::new(&message)?;
+        }
+        Ok(())
     }
 
     /// Tell what the study implies before its first step.

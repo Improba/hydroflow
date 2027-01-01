@@ -10,6 +10,7 @@ mod openings;
 #[cfg(test)]
 mod openings_tests;
 mod pass;
+mod rivers;
 mod sides;
 #[cfg(test)]
 mod tests;
@@ -20,10 +21,13 @@ use frame::{DUALS, Duals, FLUX, Frame, G, SPEEDS, State, slot};
 pub use openings::Opening;
 use openings::Openings;
 use pass::{Mean, pass};
+pub use rivers::{Inlet, share};
+pub use sides::Side;
 // The divided grid applies the same laws.
 pub(crate) use frame::G as GRAVITY;
 pub(crate) use pass::{kept, larger, minmod, pos, pushed, smaller};
-pub(crate) use sides::{check, check_change, entry_speed, inward, wave};
+pub(crate) use rivers::{Entering, River};
+pub(crate) use sides::{Beyond, braked, check, check_change, half_mass, inward, wave};
 
 /// Share of the largest admissible step, unless the caller asks for less.
 pub const SHARE: f64 = 0.9;
@@ -53,24 +57,6 @@ pub struct Grid {
     pub dx: f64,
 }
 
-/// Condition of one face of a side of the domain.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Side {
-    Wall,
-    /// Unit discharge `q >= 0` entering, m2/s. Without a speed, the water enters at `min(q / h, (g q)^(1/3))`, at most critical.
-    Discharge {
-        q: f64,
-        speed: Option<f64>,
-    },
-    /// Imposed water level, m; `speed > 0` enters and serves only entering water.
-    Level {
-        eta: f64,
-        speed: f64,
-    },
-    /// Free supercritical outflow.
-    Free,
-}
-
 impl Grid {
     /// The same condition all along each side.
     pub fn whole(&self, sides: [Side; 4]) -> Sides {
@@ -98,7 +84,8 @@ pub struct Setup {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StepInfo {
     pub dt: f64,
-    /// Times the step started again because a later pass asked for a shorter one.
+    /// Times the step started again because a later pass, or what a rising river, level or
+    /// discharge brings during the step, asked for a shorter one.
     pub redone: u32,
     /// `sum(h) - sum(h^n)` expected from the sides, m.
     pub inflow: f64,
@@ -220,7 +207,11 @@ impl Base {
     }
 
     /// Steps until `duration` is reached exactly. On error the state is that of the call.
+    /// The sides keep their values, so none may vary.
     pub fn advance(&mut self, duration: f64) -> Result<Vec<StepInfo>, String> {
+        if self.frame.varies() {
+            return Err("a side that varies needs its value at each step".into());
+        }
         self.run(|base| {
             let (mut left, mut steps) = (duration, Vec::new());
             loop {
@@ -277,14 +268,27 @@ impl Base {
             finite(limit > 0.0).map(|()| limit)
         };
         let fits = |dt: f64, limit: f64| dt <= (1.0 - 1e-12) * limit;
+        let varies = frame.varies();
+        if varies {
+            frame.set_values(0.0)?;
+        }
         let mut dt = dt_max.min(*share * limit(frame, start, first)?);
-        let with_start = |share| Mean {
-            share,
-            state: start,
-            duals: first,
-        };
         let mut redone = 0;
         loop {
+            if varies {
+                frame.set_values(dt)?;
+                let most = *share * limit(frame, start, first)?;
+                if dt > (1.0 + 1e-12) * most {
+                    dt = most;
+                    redone += 1;
+                    continue;
+                }
+            }
+            let with_start = |share| Mean {
+                share,
+                state: start,
+                duals: first,
+            };
             finite(pass(frame, start, first, dt, with_start(0.0), one))?;
             let mut largest = limit(frame, one, second)?;
             if fits(dt, largest) {
@@ -297,7 +301,12 @@ impl Base {
             dt = *share * largest;
             redone += 1;
         }
-        finite(pass(frame, two, third, dt, with_start(1.0 / 3.0), one))?;
+        let with_start = Mean {
+            share: 1.0 / 3.0,
+            state: start,
+            duals: first,
+        };
+        finite(pass(frame, two, third, dt, with_start, one))?;
         std::mem::swap(start, one);
         let entering =
             (frame.entering(first) + frame.entering(second) + 4.0 * frame.entering(third)) / 6.0;
