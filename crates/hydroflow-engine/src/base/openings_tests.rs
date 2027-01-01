@@ -304,3 +304,61 @@ fn closed_openings_are_walls() {
         );
     }
 }
+
+/// A sill that spills by less than the rounding of its altitude still spills.
+#[test]
+fn altitude_changes_nothing() {
+    let film = 1e-14;
+    // Water just above a sill of 1 m, then a uniform sheet over the bed itself.
+    for (offset, h) in [(1.0, [1.0 + film, 0.0, 0.0]), (0.0, [film; 3])] {
+        let run = |altitude: f64| {
+            let list = [1, 2].map(|i| Opening {
+                bottom: altitude + offset,
+                ..full(0, [i, 0])
+            });
+            let setup = setup(3, 1, 1.0, vec![altitude; 3], 0.0, WALLS);
+            let speeds = Some(vec![1.0; 2]);
+            let list = list.to_vec();
+            let mut base =
+                Base::with_openings(setup, h.to_vec(), None, None, list, speeds).unwrap();
+            for _ in 0..5 {
+                base.step(0.1).unwrap();
+            }
+            base
+        };
+        let (low, high) = (run(0.0), run(1000.0));
+        assert!(low.h()[1] != h[1]);
+        assert_eq!(low.h(), high.h());
+        assert_eq!(low.opening_speeds(), high.opening_speeds());
+        assert_eq!(low.opening_flows(), high.opening_flows());
+    }
+}
+
+/// The discharge along the jet may overflow where its share through the face does not.
+#[test]
+fn published_flows_are_finite_or_the_step_is_refused() {
+    let start = |direction, u| {
+        let list = vec![Opening {
+            direction,
+            ..full(0, [1, 0])
+        }];
+        let setup = setup(2, 1, 1.0, vec![0.0; 2], 0.0, WALLS);
+        Base::with_openings(setup, vec![1.0; 2], None, None, list, Some(vec![u])).unwrap()
+    };
+    let mut base = start([1e-310, 1.0], 4e307);
+    base.step(1e-310).unwrap();
+    let (flow, flux) = (base.opening_flows()[0], base.fluxes().0[1]);
+    assert!(flow > 0.0 && (flow / flux - 1.0).abs() < 1e-12, "{flow}");
+
+    // Here the mean discharge of the face itself overflows.
+    let mut base = start([1.0, 0.0], 4e307);
+    assert!(base.step(1e-310).is_err());
+    assert_eq!(
+        (base.h(), base.opening_speeds()),
+        (&[1.0; 2][..], &[4e307][..])
+    );
+    assert_eq!(
+        (base.opening_flows(), base.fluxes().0),
+        (&[0.0][..], &[0.0; 3][..])
+    );
+}

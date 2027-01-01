@@ -291,3 +291,25 @@ fn face_values_are_extended_from_both_neighbours() {
         close(*value, expected);
     }
 }
+
+/// A level that leaves its side dry also stops the speed that the caller reads and may save.
+#[test]
+fn a_dried_level_side_publishes_no_speed() {
+    let sides = |eta| {
+        let level = Side::Level { eta, speed: 0.0 };
+        [level, Side::Wall, Side::Wall, Side::Wall]
+    };
+    let flat = || setup(2, 1, 1.0, vec![0.0; 2], 0.0, sides(1.0));
+    let u = Some(vec![-2.0, 0.0, 0.0]);
+    let mut base = Base::new(flat(), vec![0.0; 2], u, None).unwrap();
+    base.step(0.01).unwrap();
+    assert!(base.u()[0] < -1.0);
+    base.set_sides(sides(0.0)).unwrap();
+    assert_eq!(base.u(), [0.0; 3]);
+    base.set_sides(sides(1.0)).unwrap();
+    let (h, u) = (base.h().to_vec(), base.u().to_vec());
+    let mut again = Base::new(flat(), h, Some(u), None).unwrap();
+    base.step(0.01).unwrap();
+    again.step(0.01).unwrap();
+    assert_eq!((base.h(), base.u()), (again.h(), again.u()));
+}

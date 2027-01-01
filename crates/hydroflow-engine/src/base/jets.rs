@@ -49,7 +49,7 @@ impl Gap {
     fn water(&self, x: &State) -> [Water; 2] {
         [0, 1].map(|n| Water {
             h: x.h[self.cells[n]],
-            level: (x.h[self.cells[n]] + self.beds[n]) - self.bottom,
+            level: x.h[self.cells[n]] - self.sills[n],
         })
     }
 
