@@ -30,7 +30,7 @@ pub(super) struct Mean<'a> {
 
 impl Mean<'_> {
     #[inline(always)]
-    fn of(&self, earlier: f64, new: f64) -> f64 {
+    pub fn of(&self, earlier: f64, new: f64) -> f64 {
         self.share * earlier + (1.0 - self.share) * new
     }
 }
@@ -43,23 +43,23 @@ fn upwind(flow: f64, before: f64, after: f64) -> f64 {
 
 /// Positive part. Unlike `f64::max`, these comparisons compile to one instruction each.
 #[inline(always)]
-fn pos(x: f64) -> f64 {
+pub(super) fn pos(x: f64) -> f64 {
     if x > 0.0 { x } else { 0.0 }
 }
 
 #[inline(always)]
-fn larger(a: f64, b: f64) -> f64 {
+pub(super) fn larger(a: f64, b: f64) -> f64 {
     if a > b { a } else { b }
 }
 
 #[inline(always)]
-fn smaller(a: f64, b: f64) -> f64 {
+pub(super) fn smaller(a: f64, b: f64) -> f64 {
     if a < b { a } else { b }
 }
 
 /// Smallest of two differences of the same sign, zero otherwise. No product: it could underflow.
 #[inline(always)]
-fn minmod(a: f64, b: f64) -> f64 {
+pub(super) fn minmod(a: f64, b: f64) -> f64 {
     pos(smaller(a, b)) - pos(-larger(a, b))
 }
 
@@ -197,6 +197,7 @@ pub(super) fn rate(frame: &Frame, x: &State, q: &Duals) -> f64 {
         .map(|j| larger(cell_rate(frame, x, q, wave, j), face_rate(frame, x, q, j)))
         .reduce(|| 0.0, larger)
         .max(frame.side_rate(x, wave))
+        .max(frame.openings.rate(frame, x, wave))
 }
 
 fn cell_rate(frame: &Frame, x: &State, q: &Duals, wave: f64, j: usize) -> f64 {
@@ -291,7 +292,8 @@ pub(super) fn pass(
     mean: Mean<'_>,
     y: &mut State,
 ) -> bool {
-    let finite = water(frame, x, q, dt / frame.dx, mean, y);
+    let lam = dt / frame.dx;
+    let finite = water(frame, x, q, lam, mean, y) & frame.openings.close(x, q, lam, mean, y);
     frame.spread(y);
     frame.set_outside(y);
     frame.set_outlets(x);
@@ -310,10 +312,12 @@ pub(super) fn pass(
                         d,
                         j,
                         columns: columns.clone(),
+                        jets: [1.0; 2],
                     };
                     let row = &mut row[columns];
                     faces.drag(x, q, ended, dt, row);
-                    faces.speeds(x, q, ended, dt / frame.dx, mean, row);
+                    faces.speeds::<false>(x, q, ended, lam, mean, row);
+                    faces.mend(x, q, ended, dt, mean, row);
                     finite &= row.iter().all(|u| u.is_finite());
                 }
             }
@@ -364,11 +368,13 @@ fn water(frame: &Frame, x: &State, q: &Duals, lam: f64, mean: Mean<'_>, y: &mut 
 }
 
 /// Part of a row of faces of direction `d`.
-struct Faces<'a> {
-    frame: &'a Frame,
-    d: usize,
-    j: usize,
-    columns: std::ops::Range<usize>,
+pub(super) struct Faces<'a> {
+    pub frame: &'a Frame,
+    pub d: usize,
+    pub j: usize,
+    pub columns: std::ops::Range<usize>,
+    /// Shares of the speeds carried along from the faces before and after, when `JETS`.
+    pub jets: [f64; 2],
 }
 
 impl Faces<'_> {
@@ -378,7 +384,7 @@ impl Faces<'_> {
     }
 
     /// Friction term added to the mass of each face at the end of the pass.
-    fn drag(&self, x: &State, q: &Duals, ended: &[f64], dt: f64, out: &mut [f64]) {
+    pub fn drag(&self, x: &State, q: &Duals, ended: &[f64], dt: f64, out: &mut [f64]) {
         let (frame, d) = (self.frame, self.d);
         if frame.rough.is_empty() {
             return;
@@ -408,7 +414,7 @@ impl Faces<'_> {
     }
 
     /// Speeds after the pass and its average. `out` holds the friction term until they replace it.
-    fn speeds(
+    pub fn speeds<const JETS: bool>(
         &self,
         x: &State,
         q: &Duals,
@@ -447,8 +453,13 @@ impl Faces<'_> {
             let [f_before, f_after, f_below, f_above] = flows.around(k);
             // Speeds extended towards the edge that the water crosses.
             let (ahead, behind) = (own[k] + own_along[k], own[k] - own_along[k]);
-            let along = f_after * upwind(f_after, ahead, after[k] - after_half[k])
-                - f_before * upwind(f_before, before[k] + before_half[k], behind);
+            let mut to_after = f_after * upwind(f_after, ahead, after[k] - after_half[k]);
+            let mut from_before = f_before * upwind(f_before, before[k] + before_half[k], behind);
+            if JETS {
+                from_before *= self.jets[0];
+                to_after *= self.jets[1];
+            }
+            let along = to_after - from_before;
             let (ahead, behind) = (own[k] + own_across[k], own[k] - own_across[k]);
             let across = f_above * upwind(f_above, ahead, above[k] - above_half[k])
                 - f_below * upwind(f_below, below[k] + below_half[k], behind);

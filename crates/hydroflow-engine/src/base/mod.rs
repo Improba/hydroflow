@@ -5,6 +5,10 @@
 //! water is conserved and a lake stays at rest beside dry ground, whatever the relief.
 
 mod frame;
+mod jets;
+mod openings;
+#[cfg(test)]
+mod openings_tests;
 mod pass;
 mod sides;
 #[cfg(test)]
@@ -13,6 +17,8 @@ mod tests;
 use rayon::prelude::*;
 
 use frame::{DUALS, Duals, FLUX, Frame, G, SPEEDS, State, slot};
+pub use openings::Opening;
+use openings::Openings;
 use pass::{Mean, pass};
 
 /// Share of the largest admissible step, unless the caller asks for less.
@@ -83,6 +89,8 @@ pub struct Base {
     u: Vec<f64>,
     v: Vec<f64>,
     fluxes: (Vec<f64>, Vec<f64>),
+    speeds: Vec<f64>,
+    flows: Vec<f64>,
     share: f64,
 }
 
@@ -95,7 +103,30 @@ impl Base {
         u: Option<Vec<f64>>,
         v: Option<Vec<f64>>,
     ) -> Result<Self, String> {
-        let frame = Frame::new(setup)?;
+        Self::with_openings(setup, h, u, v, Vec::new(), None)
+    }
+
+    /// As [`Self::new`], with structures on some faces between cells. `speeds` gives the starting
+    /// speed of each opening, laid out as in [`Self::opening_speeds`], zero by default.
+    pub fn with_openings(
+        setup: Setup,
+        h: Vec<f64>,
+        u: Option<Vec<f64>>,
+        v: Option<Vec<f64>>,
+        openings: Vec<Opening>,
+        speeds: Option<Vec<f64>>,
+    ) -> Result<Self, String> {
+        let mut frame = Frame::new(setup)?;
+        frame.openings = Openings::new(&frame, &openings)?;
+        let mut speeds = speeds.unwrap_or_else(|| vec![0.0; openings.len()]);
+        if speeds.len() != openings.len() || speeds.iter().any(|u| !u.is_finite()) {
+            return Err("each opening needs one finite speed".into());
+        }
+        for (gap, speed) in frame.openings.gaps.iter().zip(&mut speeds) {
+            if gap.height <= 0.0 {
+                *speed = 0.0;
+            }
+        }
         let (nx, ny) = (frame.nx, frame.ny);
         if h.len() != nx * ny || h.iter().any(|h| !(*h >= 0.0 && h.is_finite())) {
             return Err("h needs one finite value >= 0 per cell".into());
@@ -112,6 +143,8 @@ impl Base {
             states: [frame.state(), frame.state(), frame.state()],
             duals: [frame.duals(), frame.duals(), frame.duals()],
             fluxes: (vec![0.0; u.len()], vec![0.0; v.len()]),
+            flows: vec![0.0; speeds.len()],
+            speeds,
             frame,
             h,
             u,
@@ -199,7 +232,9 @@ impl Base {
         // Prepare a state for its pass and give the largest step that it admits.
         let limit = |frame: &Frame, x: &mut State, q: &mut Duals| {
             pass::duals(frame, x, q);
+            frame.openings.open(frame, x, q);
             let limit = frame.dx / pass::rate(frame, x, q);
+            frame.openings.carry(x, q);
             frame.set_entries(x, q);
             finite(limit > 0.0).map(|()| limit)
         };
@@ -240,12 +275,12 @@ impl Base {
         &self.h
     }
 
-    /// Speeds on the `(nx + 1) * ny` vertical faces, index `j * (nx + 1) + i`.
+    /// Speeds on the `(nx + 1) * ny` vertical faces, index `j * (nx + 1) + i`. Zero on openings.
     pub fn u(&self) -> &[f64] {
         &self.u
     }
 
-    /// Speeds on the `nx * (ny + 1)` horizontal faces, index `j * nx + i`.
+    /// Speeds on the `nx * (ny + 1)` horizontal faces, index `j * nx + i`. Zero on openings.
     pub fn v(&self) -> &[f64] {
         &self.v
     }
@@ -255,7 +290,18 @@ impl Base {
         (&self.fluxes.0, &self.fluxes.1)
     }
 
-    /// Kinetic energy on faces plus potential energy in cells, without the `dx` factor.
+    /// Speeds of the openings in the cell that their water leaves, in the order given, positive
+    /// towards the increasing index, m/s.
+    pub fn opening_speeds(&self) -> &[f64] {
+        &self.speeds
+    }
+
+    /// Mean discharges of the last step through the openings, per unit width of face, m2/s.
+    pub fn opening_flows(&self) -> &[f64] {
+        &self.flows
+    }
+
+    /// Kinetic energy on faces and in openings plus potential energy in cells, without the `dx` factor.
     pub fn energy(&self) -> f64 {
         let (frame, x) = (&self.frame, &self.states[0]);
         let mut total = 0.0;
@@ -272,7 +318,7 @@ impl Base {
                 }
             }
         }
-        total
+        total + frame.openings.energy(x)
     }
 
     /// Set the start state from the public fields.
@@ -298,6 +344,10 @@ impl Base {
                 }
             }
         }
+        for face in &frame.openings.faces {
+            x.u[face.speed] = 0.0;
+        }
+        x.openings.copy_from_slice(&self.speeds);
         frame.spread(x);
     }
 
@@ -305,6 +355,7 @@ impl Base {
     fn publish(&mut self) {
         let (frame, x) = (&self.frame, &self.states[0]);
         let (nx, w) = (frame.nx, frame.w);
+        self.speeds.copy_from_slice(&x.openings);
         self.h
             .par_chunks_exact_mut(nx)
             .enumerate()
@@ -322,6 +373,10 @@ impl Base {
     /// Mean discharges of the three passes of the last step.
     fn publish_fluxes(&mut self) {
         let (w, [a, b, c]) = (self.frame.w, &self.duals);
+        for (k, flow) in self.flows.iter_mut().enumerate() {
+            let sum = a.jets.flows[k] + b.jets.flows[k] + 4.0 * c.jets.flows[k];
+            *flow = self.frame.openings.gaps[k].along * sum / 6.0;
+        }
         for (d, out) in [(0, &mut self.fluxes.0), (1, &mut self.fluxes.1)] {
             out.par_chunks_exact_mut(self.frame.nx + 1 - d)
                 .enumerate()

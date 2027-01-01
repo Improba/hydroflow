@@ -3,13 +3,13 @@
 use super::{Base, Grid, Setup, Side, StepInfo};
 
 const G: f64 = 9.81;
-const WALLS: [Side; 4] = [Side::Wall; 4];
+pub(super) const WALLS: [Side; 4] = [Side::Wall; 4];
 
 /// Deterministic numbers in `[0, 1)`.
-struct Noise(u64);
+pub(super) struct Noise(pub u64);
 
 impl Noise {
-    fn list(&mut self, count: usize, low: f64, high: f64) -> Vec<f64> {
+    pub fn list(&mut self, count: usize, low: f64, high: f64) -> Vec<f64> {
         (0..count)
             .map(|_| {
                 self.0 ^= self.0 << 13;
@@ -21,7 +21,14 @@ impl Noise {
     }
 }
 
-fn setup(nx: usize, ny: usize, dx: f64, bed: Vec<f64>, n: f64, sides: [Side; 4]) -> Setup {
+pub(super) fn setup(
+    nx: usize,
+    ny: usize,
+    dx: f64,
+    bed: Vec<f64>,
+    n: f64,
+    sides: [Side; 4],
+) -> Setup {
     Setup {
         grid: Grid { nx, ny, dx },
         manning: vec![n; bed.len()],

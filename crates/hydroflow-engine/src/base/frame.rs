@@ -4,6 +4,8 @@
 //! A cell owns its east face (direction 0) and its north face (direction 1). Every buffer keeps
 //! the fields of one row side by side: a parallel task writes one contiguous block.
 
+use super::jets::Jets;
+use super::openings::Openings;
 use super::{Setup, Side};
 
 pub(super) const G: f64 = 9.81;
@@ -38,6 +40,8 @@ pub(super) struct State {
     /// Depths at the end of the pass, before the average that gives `h`.
     pub ended: Vec<f64>,
     pub u: Vec<f64>,
+    /// Speeds of the openings, each in the cell that its water leaves.
+    pub openings: Vec<f64>,
     /// Wet cells of each row, in `h` or in `ended`.
     pub span: Vec<Span>,
     /// Columns that this state can influence within one pass.
@@ -49,6 +53,7 @@ pub(super) struct State {
 /// Face depth, momentum, discharge and speed slopes of a state. Zero outside `reach`.
 pub(super) struct Duals {
     pub data: Vec<f64>,
+    pub jets: Jets,
     pub reach: Vec<Span>,
 }
 
@@ -63,6 +68,7 @@ pub(super) struct Frame {
     /// `g n^2` on both faces of each cell, laid out as [`State::u`]; empty without friction.
     pub rough: Vec<f64>,
     pub sides: [Side; 4],
+    pub openings: Openings,
     /// Ghost columns of the sides that can bring water.
     fixed: Vec<Span>,
     halves: Halves,
@@ -129,6 +135,7 @@ impl Frame {
             bed: vec![0.0; w * rows],
             rough: Vec::new(),
             sides,
+            openings: Openings::default(),
             fixed: vec![EMPTY; rows],
             halves: Halves {
                 none: vec![0.0; w],
@@ -181,6 +188,7 @@ impl Frame {
             h: vec![0.0; self.w * self.rows],
             ended: vec![0.0; self.w * self.rows],
             u: vec![0.0; SPEEDS * self.w * self.rows],
+            openings: vec![0.0; self.openings.gaps.len()],
             span: vec![EMPTY; self.rows],
             reach: vec![EMPTY; self.rows],
             stale: vec![EMPTY; self.rows],
@@ -190,6 +198,7 @@ impl Frame {
     pub fn duals(&self) -> Duals {
         Duals {
             data: vec![0.0; DUALS * self.w * self.rows],
+            jets: Jets::new(&self.openings),
             reach: vec![EMPTY; self.rows],
         }
     }
