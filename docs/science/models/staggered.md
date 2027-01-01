@@ -261,6 +261,9 @@ without calibration. Limits were fixed before any run. The error is that of the 
 | Drowned | 4.4% | 11.4% | Median 10%, held |
 | Same weirs as bare ground, free and drowned | 21.2% and 17.8% | 52.9% and 39.0% | None |
 
+On cells of 1 cm the free median is 5.04%, just **over** its 5% limit, with the same worst case. The drowned median is 5.6% and its worst 12.8%.
+Each weir moves by 2 points at most, so what remains comes mostly from the law, the coefficient or the measurements.
+
 The formula does not cover a ramp, which may explain the miss; this is not proven. It also takes the head without the approach speed, which the law adds:
 the computed level is lower by an estimated 1 to 2% for it. Discharge and downstream level are given. Speeds were not compared, nor anything at field scale.
 
