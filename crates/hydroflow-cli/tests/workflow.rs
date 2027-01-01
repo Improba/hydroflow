@@ -12,6 +12,8 @@ mod fine_zones;
 #[path = "study_tools/hazard.rs"]
 mod hazard;
 mod hydraulics;
+#[path = "study_tools/portions.rs"]
+mod portions;
 #[path = "study_tools/workflow.rs"]
 mod study_tools;
 #[path = "study_tools/summary.rs"]

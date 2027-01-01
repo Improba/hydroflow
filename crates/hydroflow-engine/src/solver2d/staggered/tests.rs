@@ -8,6 +8,7 @@ use super::{State, face_speeds};
 use crate::Real;
 
 mod fine;
+mod portions;
 mod structures;
 
 fn study(nx: usize, ny: usize, d: Real, stop: Stop) -> HydraulicStudy {

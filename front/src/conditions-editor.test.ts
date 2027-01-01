@@ -97,9 +97,13 @@ test('a segmented outlet edit preserves storage order, the other conditions, and
   assert.deepEqual(study, before)
   assert.throws(() => updateBoundary(study, 'west', south, {
     kind: 'hydraulic', value: { periodic: { bed_offset_m: 0 } },
-  }), /only mirror walls and free outflow/)
+  }), /only mirror walls, free outflow, levels and inflows/)
   assert.throws(() => updateBoundary(study, 'west', undefined, { kind: 'wall' }),
-    /only mirror walls and free outflow/)
+    /only mirror walls, free outflow, levels and inflows/)
+  const level = { kind: 'hydraulic', value: { level: { stage_m: { constant: 1.5 } } } } satisfies Segment['condition']
+  const held = updateBoundary(study, 'west', north, level)
+  expected.conditions.boundaries.at(-1)!.condition = level
+  assert.deepEqual(held, expected)
 })
 
 test('segment spans follow the row and column directions and use outer cell edges', () => {

@@ -116,9 +116,51 @@ fn the_staggered_scheme_refuses_what_it_does_not_compute() {
     ] {
         side(value).validate().unwrap();
     }
-    let mut split = plain.clone();
-    let mut outflow = vec![false; split.nx];
+}
+
+/// Each segment of a side may have its own condition, among those that the scheme computes.
+#[test]
+fn the_staggered_scheme_accepts_its_conditions_on_segments_only() {
+    let mut plain = with_scheme(json!({"kind": "staggered"})).unwrap();
+    plain.dy = plain.dx;
+    let signal = |value: f64| json!({"constant": value});
+    let split = |value: Value| {
+        let mut study = plain.clone();
+        let mut faces = vec![0; study.nx];
+        faces[0] = 1;
+        let other: Boundary = serde_json::from_value(value).unwrap();
+        study.boundaries = Some(Boundaries {
+            south: Boundary::Segments {
+                parts: vec![Boundary::Wall, other],
+                faces,
+            },
+            ..Boundaries::default()
+        });
+        study
+    };
+    let mut outflow = vec![false; plain.nx];
     outflow[0] = true;
-    split.boundaries.as_mut().unwrap().south = Boundary::Partition { outflow };
-    reject(&split, "several conditions on one side");
+    let mut mask = plain.clone();
+    mask.boundaries = Some(Boundaries {
+        south: Boundary::Partition { outflow },
+        ..Boundaries::default()
+    });
+    mask.validate().unwrap();
+    for value in [
+        json!("outflow"),
+        json!({"level": {"stage_m": signal(2.0)}}),
+        json!({"discharge": {"inflow_m2_s": signal(2.0)}}),
+    ] {
+        split(value).validate().unwrap();
+    }
+    for value in [
+        json!({"supercritical_inflow": {"depth_m": signal(0.2), "inflow_m2_s": signal(1.0)}}),
+        json!({"river_inflow": {"discharge_m3_s": signal(1.0)}}),
+        json!({"river_level": {"stage_m": signal(1.0)}}),
+        json!({"level": {"stage_m": signal(2.0), "tangent_m_s": signal(0.1)}}),
+    ] {
+        let study = split(value);
+        reject(&study, "scheme staggered");
+        reject(&study, "boundaries.south.segments[1]");
+    }
 }

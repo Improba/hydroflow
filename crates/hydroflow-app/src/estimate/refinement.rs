@@ -107,7 +107,10 @@ impl RefinementEstimate {
 /// run along an axis with several cells or with a level at one of its ends.
 pub(super) fn staggered_rate(study: &HydraulicStudy) -> f64 {
     let count = [study.nx, study.ny];
-    let level = |side: &Boundary| matches!(side, Boundary::Level { .. });
+    let level = |side: &Boundary| {
+        let mut parts = side.parts().iter();
+        parts.any(|part| matches!(part, Boundary::Level { .. }))
+    };
     let along = (study.boundaries.as_ref()).map_or([false; 2], |b| {
         [
             level(&b.west) || level(&b.east),

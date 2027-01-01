@@ -97,7 +97,7 @@ export const boundaryTypes = {
   open: 'Open',
 } as const
 export type BoundaryType = keyof typeof boundaryTypes
-export const segmentedHydraulicTypes: readonly BoundaryType[] = ['wall', 'outflow']
+export const segmentedHydraulicTypes: readonly BoundaryType[] = ['wall', 'outflow', 'level', 'discharge']
 export const riverTypes: readonly BoundaryType[] = ['river_inflow', 'river_level', 'normal_depth']
 
 export function hydraulicSegmentSpan(study: Study, segment: Segment) {
@@ -135,7 +135,7 @@ export function updateBoundary(study: Study, edge: Edge, segment: Segment | unde
     study.conditions.boundaries.filter(existing => existing.edge === edge).length > 1 &&
     (!segment || !segmentedHydraulicTypes.includes(boundaryType(condition)) ||
       !segmentedHydraulicTypes.includes(boundaryType(segment.condition)))) {
-    throw new Error('On a segmented hydraulic edge, this editor changes only mirror walls and free outflow.')
+    throw new Error('On a segmented hydraulic edge, this editor changes only mirror walls, free outflow, levels and inflows.')
   }
   const boundaries = study.conditions.boundaries.map(existing => existing === segment ? { ...existing, condition } : existing)
   if (!segment) boundaries.push(completeSegment(study, edge, condition))

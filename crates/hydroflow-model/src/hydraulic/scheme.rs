@@ -112,28 +112,32 @@ fn validate_staggered(
         ("south", &sides.south),
         ("north", &sides.north),
     ] {
-        let found = match side {
-            Boundary::Wall | Boundary::Outflow => continue,
-            Boundary::Level { tangent_m_s, .. } | Boundary::Discharge { tangent_m_s, .. } => {
-                if is_zero(tangent_m_s) {
-                    continue;
+        for (index, part) in side.parts().iter().enumerate() {
+            let place = match side {
+                Boundary::Segments { .. } => format!("{name}.segments[{index}]"),
+                _ => name.into(),
+            };
+            let found = match part {
+                Boundary::Wall | Boundary::Outflow => continue,
+                Boundary::Level { tangent_m_s, .. } | Boundary::Discharge { tangent_m_s, .. } => {
+                    if is_zero(tangent_m_s) {
+                        continue;
+                    }
+                    return refuse(format!(
+                        "does not support boundaries.{place} with a nonzero tangent_m_s"
+                    ));
                 }
-                return refuse(format!(
-                    "does not support boundaries.{name} with a nonzero tangent_m_s"
-                ));
-            }
-            Boundary::Partition { .. } | Boundary::Segments { .. } => {
-                "several conditions on one side"
-            }
-            Boundary::SupercriticalInflow { .. } => "supercritical_inflow",
-            Boundary::RiverInflow { .. } => "river_inflow",
-            Boundary::RiverLevel { .. } => "river_level",
-            Boundary::NormalDepth { .. } => "normal_depth",
-            Boundary::Periodic { .. } => "periodic",
-        };
-        return refuse(format!(
-            "supports wall, outflow, level or discharge on a whole side. boundaries.{name} has {found}"
-        ));
+                Boundary::SupercriticalInflow { .. } => "supercritical_inflow",
+                Boundary::RiverInflow { .. } => "river_inflow",
+                Boundary::RiverLevel { .. } => "river_level",
+                Boundary::NormalDepth { .. } => "normal_depth",
+                Boundary::Periodic { .. } => "periodic",
+                Boundary::Partition { .. } | Boundary::Segments { .. } => "a side divided again",
+            };
+            return refuse(format!(
+                "supports only wall, outflow, level or discharge, on a side or a segment of it. boundaries.{place} has {found}"
+            ));
+        }
     }
     Ok(())
 }

@@ -175,4 +175,15 @@ fn a_level_beside_a_single_row_counts_its_direction() {
     });
     let (beside, ..) = steps(&value);
     assert_eq!(beside, expected(2.0, period) * intervals);
+    // A level on one face of that side is enough.
+    let mut level = value["conditions"]["boundaries"][0].clone();
+    let mut wall = level.clone();
+    level["end_index_exclusive"] = json!(1);
+    wall["start_index"] = json!(1);
+    wall["condition"] = json!({"kind": "wall"});
+    let sides = value["conditions"]["boundaries"].as_array_mut().unwrap();
+    sides[0] = level;
+    sides.push(wall);
+    let (portion, ..) = steps(&value);
+    assert_eq!(portion, beside);
 }
