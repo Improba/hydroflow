@@ -312,6 +312,14 @@ fn a_line_that_grazes_a_row_of_centres_keeps_its_levels() {
     assert!((crossing.top - 0.55).abs() < 1e-9 && crossing.cell == [2, 1]);
     study.bed[8..].fill(1.1);
     reject(&study, "below the ground");
+    // Along the row within rounding: the true crossing is beside another link.
+    let gate = json!({"id": "gate", "line": [[10.0, 14.999_999_999_996_362], [40.0, 15.000_000_000_007_276]],
+        "direction": [1.0, 1.0], "source": "Test", "openings": [
+            {"bottom_m": 0.0, "top_m": [0.1, 1.6], "contraction": 1.0, "coefficient": 1.0}]});
+    let mut study = square(2.0, gate);
+    (study.dx, study.dy) = (10.0, 10.0);
+    study.bed[4..6].fill(0.45);
+    reject(&study, "below the ground");
 }
 
 #[test]

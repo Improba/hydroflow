@@ -28,6 +28,10 @@ const OPPOSED: f64 = -1e-5;
 /// `nx ny · 2^82 < 2^104` and their difference below `2^105`, well within 127 bits.
 const HALF: i128 = 1 << 40;
 
+/// Half length of a link in cells, widened by the rounding of the coordinates. The line as given
+/// then has a point beside each link that the rounded line crosses, and as near to its row.
+const BESIDE: f64 = 0.5 + 1.0 / HALF as f64;
+
 /// A point in units of `HALF`, from the origin of the grid.
 type Point = [i128; 2];
 
@@ -74,12 +78,7 @@ pub(super) fn trace(line: &[[f64; 2]], count: [usize; 2], size: f64) -> Result<T
         for axis in 0..2 {
             cross(axis, [ends[0], ends[1]], count, |mut link| {
                 link.segment = segment;
-                // From the coordinates as given. Each distance to the row is rounded only once,
-                // since a segment may meet it at a very small angle.
-                let [from, to] = [0, 1].map(|end| line[segment + end][1 - axis]);
-                let past = |place: f64| (link.cell[1 - axis] as f64 + 0.5).mul_add(size, -place);
-                link.weights =
-                    [-past(to), past(from)].map(|part| (part / (to - from)).clamp(0.0, 1.0));
+                link.weights = weights(&link, [line[segment], line[segment + 1]], size);
                 match passes.entry((axis, link.cell[1], link.cell[0])) {
                     Entry::Vacant(entry) => {
                         entry.insert((link, None));
@@ -151,6 +150,32 @@ fn above(gap: i128, row: usize, count: usize) -> i128 {
         -shift(row, count)
     } else {
         gap.signum()
+    }
+}
+
+/// Weights of the ends of a segment at the point nearest to the row of centres of a link, among
+/// those of the segment that lie beside that link. So the level always belongs to the face,
+/// even where the segment runs along the row within rounding.
+fn weights(link: &Link, [from, to]: [[f64; 2]; 2], size: f64) -> [f64; 2] {
+    let (along, across) = (link.axis, 1 - link.axis);
+    let part = |d: usize, half: f64, end: [f64; 2]| {
+        // Rounded only once, since a segment may meet the row at a very small angle.
+        (link.cell[d] as f64 + half).mul_add(size, -end[d])
+    };
+    let rise = to[across] - from[across];
+    let met =
+        [-part(across, 0.5, to), part(across, 0.5, from)].map(|gap| (gap / rise).clamp(0.0, 1.0));
+    let run = to[along] - from[along];
+    if run == 0.0 {
+        return met;
+    }
+    let ends = [-BESIDE, BESIDE].map(|half| (part(along, half, from) / run).clamp(0.0, 1.0));
+    let (low, high) = (ends[0].min(ends[1]), ends[0].max(ends[1]));
+    if (low..=high).contains(&met[1]) {
+        met
+    } else {
+        let share = met[1].clamp(low, high);
+        [1.0 - share, share]
     }
 }
 
