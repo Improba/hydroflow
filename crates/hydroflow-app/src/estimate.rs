@@ -3,9 +3,9 @@
 mod refinement;
 
 use hydroflow_model::{
-    hydraulic::{MAX_STEPS, Scheme},
+    hydraulic::{Boundary, MAX_STEPS, Scheme},
     manifest::{FloatPrecision, Sha256},
-    study::{FieldDimensions, Model, Numerics, Study},
+    study::{BoundaryCondition, FieldDimensions, Model, Numerics, Study},
 };
 pub use refinement::RefinementEstimate;
 use refinement::{Rates, staggered_rates};
@@ -51,6 +51,30 @@ struct Work {
     most_reference_steps: u64,
     runtime_s: Range<f64>,
     peak_memory_bytes: Range<u64>,
+}
+
+/// Say when estimated steps and times mean nothing: they rest on the initial water alone.
+pub fn baseless_estimate(study: &Study) -> Option<&'static str> {
+    let Numerics::Hydraulic { dry_depth, .. } = study.numerics else {
+        return None;
+    };
+    let fed = study.conditions.boundaries.iter().any(|segment| {
+        matches!(
+            segment.condition,
+            BoundaryCondition::Hydraulic {
+                value: Boundary::Level { .. }
+                    | Boundary::Discharge { .. }
+                    | Boundary::SupercriticalInflow { .. }
+                    | Boundary::RiverInflow { .. }
+                    | Boundary::RiverLevel { .. }
+            }
+        )
+    });
+    let mut depths = (study.conditions.initial.iter()).flat_map(|initial| &initial.depth_m);
+    (fed && depths.all(|depth| depth.get() <= dry_depth)).then_some(
+        "Estimated steps and time mean nothing here: they rest on the initial water, and this \
+         domain starts dry and is fed by its sides.",
+    )
 }
 
 /// Estimate the work for a complete fresh run without advancing the solver.

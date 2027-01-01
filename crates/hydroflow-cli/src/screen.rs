@@ -1,0 +1,36 @@
+//! What a person reads on standard error around a run. Scripts read standard output.
+
+use std::io::{Write, stderr};
+
+use hydroflow_app::{
+    Omissions, baseless_estimate,
+    model::study::{Numerics, Study},
+};
+
+use super::Result;
+
+pub fn warn<'a>(sentences: impl IntoIterator<Item = &'a str>) -> Result<()> {
+    let mut stderr = stderr().lock();
+    for sentence in sentences {
+        writeln!(stderr, "warning: {sentence}")?;
+    }
+    Ok(())
+}
+
+/// State what a hydraulic study chose, or what follows when it did not.
+pub fn before_run(study: &Study) -> Result<()> {
+    let Numerics::Hydraulic { scheme, .. } = &study.numerics else {
+        return Ok(());
+    };
+    let omitted = Omissions::of(study);
+    let scheme = serde_json::json!(scheme);
+    writeln!(
+        stderr().lock(),
+        "scheme: {}\nfriction: {}\nmaximum maps: {}\nestimate: {}",
+        (omitted.scheme).unwrap_or(scheme["kind"].as_str().unwrap_or_default()),
+        omitted.friction.unwrap_or("Manning"),
+        omitted.maximum_maps.unwrap_or("asked for"),
+        baseless_estimate(study).unwrap_or("rests on the initial water alone"),
+    )?;
+    Ok(())
+}

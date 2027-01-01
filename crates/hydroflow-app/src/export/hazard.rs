@@ -14,6 +14,7 @@ use hydroflow_model::{
     manifest::{RunId, RunState, Sha256},
     study::{Study, Terrain},
 };
+use hydroflow_store::RunArchive;
 use rustix::{
     fs::{CWD, RenameFlags, renameat_with},
     io::Errno,
@@ -123,16 +124,26 @@ fn maps(thresholds: &[f64]) -> Vec<Map> {
     maps
 }
 
+/// The hazard values of a published run, checked against its study.
+pub(super) struct Recorded {
+    pub archive: RunArchive,
+    pub hazard: HazardMaps,
+    pub dry_depth_m: f64,
+    /// Highest level of each divided cell, by its index in the study. Empty without fine zones.
+    pub levels: Vec<(usize, Option<f64>)>,
+}
+
 impl Application {
-    /// Write the hazard maps of a published run into a new directory.
-    pub fn export_hazard(&self, id: &RunId, destination: &Path) -> Result<HazardExport> {
+    pub(super) fn recorded_hazard(&self, id: &RunId) -> Result<Recorded> {
         self.recover(id)?;
         let archive = self.archive(id)?;
         let run = archive.manifest();
         let study = archive.study();
         if study.outputs.hazard.is_none() {
             return Err(Error::Conflict(
-                "the study of this run has no outputs.hazard".into(),
+                "the study of this run has no outputs.hazard. Maximum maps were not asked for, so \
+                 the run kept no maximum, arrival or duration. Add it and run again"
+                    .into(),
             ));
         }
         if run.diagnostics.is_none() {
@@ -152,7 +163,24 @@ impl Application {
             }
             None => Vec::new(),
         };
+        Ok(Recorded {
+            hazard,
+            dry_depth_m: hydraulic.dry_depth,
+            levels,
+            archive,
+        })
+    }
 
+    /// Write the hazard maps of a published run into a new directory.
+    pub fn export_hazard(&self, id: &RunId, destination: &Path) -> Result<HazardExport> {
+        let Recorded {
+            archive,
+            hazard,
+            dry_depth_m,
+            levels,
+        } = self.recorded_hazard(id)?;
+        let run = archive.manifest();
+        let study = archive.study();
         let stage = Stage::new(destination)?;
         let rasters = write_rasters(study, &hazard, &levels, &stage.path)?;
         let export = HazardExport {
@@ -163,12 +191,9 @@ impl Application {
             resolved_study_sha256: run.resolved_study_sha256.clone(),
             step_count: hazard.step(),
             elapsed_s: hazard.time(),
-            dry_depth_m: hydraulic.dry_depth,
+            dry_depth_m,
             projected_crs_epsg: study.domain.projected_crs.epsg.get(),
-            vertical_datum_epsg: match study.domain.vertical_datum {
-                VerticalDatum::Unknown => None,
-                VerticalDatum::Epsg(code) => Some(code.get()),
-            },
+            vertical_datum_epsg: vertical_epsg(study),
             sample_type: "float64",
             no_data: NO_DATA,
             rasters,
@@ -179,6 +204,13 @@ impl Application {
         index.sync_all()?;
         stage.publish(destination)?;
         Ok(export)
+    }
+}
+
+pub(super) fn vertical_epsg(study: &Study) -> Option<u32> {
+    match study.domain.vertical_datum {
+        VerticalDatum::Unknown => None,
+        VerticalDatum::Epsg(code) => Some(code.get()),
     }
 }
 

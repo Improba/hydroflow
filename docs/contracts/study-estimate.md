@@ -23,6 +23,8 @@ A dummy step has a fixed duration. For hydraulics, the estimator examines the in
 
 The solver can change its step as water moves and as boundary data change. A dry interior can later receive water. Prescribed boundary traces and signal knot times are omitted from this proxy. Each count is clipped to the documented solver step budget. If the central scenario exceeds it, `reference_exceeds_step_budget` is true. The run can reach a deadline, encounter invalid boundary states or exhaust its step budget before completing. See the [hydraulic contract](hydraulic-study.md).
 
+In particular the steps and times mean nothing when the domain starts dry and its sides feed it. The `estimate` and `run` commands then say so on standard error.
+
 Zarr has one gzip stream per chunk. The low storage scenario allows 20 bytes per stream, representing framing with nearly zero payload. The high scenario counts all raw values plus an 18-byte gzip header/trailer and five bytes of deflate overhead per 16 KiB block. The encoder chooses its own blocks. Actual compression depends on the field. Both scenarios include the pretty-printed metadata from the archive writer's layout.
 
 ## Calibration and extrapolation

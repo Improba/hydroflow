@@ -12,8 +12,12 @@ mod fine_zones;
 #[path = "study_tools/hazard.rs"]
 mod hazard;
 mod hydraulics;
+#[path = "study_tools/place.rs"]
+mod place;
 #[path = "study_tools/portions.rs"]
 mod portions;
+#[path = "study_tools/screen.rs"]
+mod screen;
 #[path = "study_tools/workflow.rs"]
 mod study_tools;
 #[path = "study_tools/summary.rs"]
@@ -122,7 +126,7 @@ fn validates_runs_inspects_and_compares_archived_dummy_studies() {
         output_json(&valid, 0),
         serde_json::from_str::<Value>(DUMMY).unwrap()
     );
-    assert!(valid.stderr.is_empty());
+    assert_eq!(stderr(&valid), "dummy.json: the study is valid.\n");
     assert!(!workspace.0.join("run records").exists());
     assert_eq!(output_json(&workspace.in_root(&["list"]), 0), json!([]));
 
@@ -133,7 +137,10 @@ fn validates_runs_inspects_and_compares_archived_dummy_studies() {
     assert_eq!(left["exit_code"], 0);
     assert_eq!(
         stderr(&first),
-        format!("run_id={id}\nSynthetic dummy model\nresult_quality=complete run_id={id}\n")
+        format!(
+            "run_id={id}\nSynthetic dummy model\nwarning: {}\nresult_quality=complete run_id={id}\n",
+            left["warnings"][0].as_str().unwrap()
+        )
     );
     assert_eq!(output_json(&workspace.in_root(&["inspect", id]), 0), left);
     let archive = workspace.0.join("run records").join(id);

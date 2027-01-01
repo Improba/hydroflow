@@ -38,6 +38,9 @@ nonblank `source` citing the basis for the value or documenting an assumption.
 A zero coefficient is valid and also requires a source. The user supplies the
 default. The solver uses it in every cell whose zone ID is `0`.
 
+When a [Study](resume.md#organize-the-input) omits `manning`, `validate`, `estimate` and `run` say that it has no
+friction, and the run keeps this in its warnings. The same holds for an omitted `scheme`.
+
 Supply one integer ID per cell in `zone_ids`, in the same row-major order as
 `bed`. IDs `1` through the length of `zones` select the corresponding overrides
 in order. For uniform roughness, supply empty `zones` and `zone_ids` arrays.

@@ -7,17 +7,24 @@ use std::{
 };
 
 use hydroflow_app::{
-    Application, Error, duplicate_variant, estimate,
+    Application, Error, baseless_estimate, duplicate_variant, estimate,
     export::{ExportInput, ExportKind, result_quality},
     model::{contract::Label, manifest::RunManifest, study::Study},
+    study_notes,
     summary::SummaryInput,
     with_ground,
 };
 
-use super::{CONFLICT, FAILURE, Failure, INVALID_STUDY, Result, USAGE_ERROR, json, run_id, study};
+use super::{
+    CONFLICT, FAILURE, Failure, INVALID_STUDY, Result, USAGE_ERROR, json, run_id, screen, study,
+};
 
 pub fn estimate_file(file: &Path) -> Result<u8> {
-    json(&estimate(&study(file)?).map_err(invalid_study)?)
+    let study = study(file)?;
+    let result = estimate(&study).map_err(invalid_study)?;
+    screen::warn(study_notes(&study)?.iter().map(String::as_str))?;
+    screen::warn(baseless_estimate(&study))?;
+    json(&result)
 }
 
 pub fn summary(root: &Path, ids: &[OsString]) -> Result<u8> {

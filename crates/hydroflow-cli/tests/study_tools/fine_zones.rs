@@ -24,7 +24,7 @@ fn cells(side: u32) -> Vec<f64> {
         .collect()
 }
 
-fn study() -> Value {
+pub(super) fn study() -> Value {
     let mut study: Value = serde_json::from_str(include_str!(
         "../../../hydroflow-model/examples/hydraulic.json"
     ))

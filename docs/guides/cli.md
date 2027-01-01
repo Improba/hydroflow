@@ -254,6 +254,14 @@ position. `hazard.json` lists each map with its unit and the time covered.
 Read [how thin water, arrivals and durations are counted](../contracts/hazard.md)
 before using them. An interrupted run gives maps up to its last step.
 
+To read one place without a map, give its easting and northing, or the name of a declared probe.
+
+```sh
+"$cli" --root "$runs" at "$id" 700222 6599942
+```
+
+See [what it returns](../contracts/hazard.md#read-at-a-place). A maximum can still change with the size of the cells.
+
 ## Refine the grid in places
 
 Add [fine zones](../contracts/fine-zones.md) to a study with the staggered scheme. Put this inside `domain`, with your own outline and level:
@@ -283,6 +291,10 @@ publishes a failed, cancelled or interrupted manifest still prints it.
 Manifest and event commands record the run's quality on standard error
 as `result_quality=VALUE run_id=ID`.
 
+`validate` also says there that the study is valid. `validate` and `estimate` warn of what a hydraulic study leaves
+out: friction, scheme, maximum maps. Before it starts, `run` states these three and whether the estimate means
+anything. `run` and `resume` end with each warning of the manifest, as `warning: TEXT`.
+
 | Command | JSON result |
 |---|---|
 | `models` | Object with a `models` array, each with `model`, `label` and `documents` |
@@ -299,6 +311,7 @@ as `result_quality=VALUE run_id=ID`.
 | `list` | Array of run manifests, newest queued timestamp first and descending ID for ties |
 | `events ID` | Array of objects with integer `step`, `total_steps`, and `elapsed_s` and optional string `warning`, in recorded order. `elapsed_s` measures model time |
 | `compare LEFT_ID RIGHT_ID` | Run IDs and quality labels, integer `frame_count`, and array `variables`. Each variable has string `name` and `unit`, integer `sample_count`, and numeric `max_absolute_difference`, `mean_absolute_difference`, and `signed_bias`. Bias is the mean of right minus left. With fine zones, `note` says that the values are means over each study cell |
+| `at ID EASTING NORTHING` or `at ID PROBE` | [Maxima, arrivals and durations](../contracts/hazard.md#read-at-a-place) in the study cell that holds the place |
 | `export KIND ID OUTPUT_FILE` | Export metadata with file size, SHA-256, suggested filename, media type, state and quality |
 | `export hazard ID OUTPUT_DIR` | [Hazard index](../contracts/hazard.md#raster-export) with run state, quality, covered time and the list of rasters |
 | `export refined ID OUTPUT_FILE` | Run state, quality and number of fine cells written to the CSV table |

@@ -7,7 +7,7 @@ use hydroflow_model::{
 };
 
 use crate::{
-    Result, fine_cells,
+    Omissions, Result, fine_cells,
     rivers::{self, place},
 };
 
@@ -20,7 +20,8 @@ pub(in crate::worker) fn notes(
     hydraulic: &HydraulicStudy,
     refinement: Option<&RefinementReport>,
 ) -> Result<Vec<String>> {
-    let mut notes = rivers::notes(hydraulic)?;
+    let mut notes: Vec<_> = Omissions::of(study).of_calculation().collect();
+    notes.extend(rivers::notes(hydraulic)?);
     notes.extend(fine_cells::notes(study, refinement)?);
     Ok(notes)
 }

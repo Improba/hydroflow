@@ -28,6 +28,8 @@ use signal_hook::{
 };
 
 mod campaign;
+mod place;
+mod screen;
 mod study_tools;
 mod terrain;
 
@@ -54,6 +56,7 @@ const USAGE: &str = "Usage:
   hydroflow --root PATH inspect ID
   hydroflow --root PATH compare LEFT_ID RIGHT_ID
   hydroflow --root PATH study-summary RUN_ID [RUN_ID ...]
+  hydroflow --root PATH at ID EASTING NORTHING|PROBE
   hydroflow --root PATH export series|fields|study ID OUTPUT_FILE
   hydroflow --root PATH export hazard ID OUTPUT_DIR
   hydroflow --root PATH export refined ID OUTPUT_FILE
@@ -143,9 +146,16 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
         }
         [command, file] if command == "validate" => {
             let study = study(Path::new(file))?;
-            for note in hydroflow_app::river_notes(&study)? {
-                writeln!(io::stderr(), "{note}")?;
-            }
+            writeln!(
+                io::stderr(),
+                "{}: the study is valid.",
+                Path::new(file).display()
+            )?;
+            screen::warn(
+                hydroflow_app::study_notes(&study)?
+                    .iter()
+                    .map(String::as_str),
+            )?;
             json(&study)
         }
         [command, file] if command == "estimate" => study_tools::estimate_file(Path::new(file)),
@@ -211,6 +221,7 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
                 _ => return Err(Failure::usage()),
             };
             let study = study(Path::new(file))?;
+            screen::before_run(&study)?;
             run(root, study.model, |app| {
                 app.launch_on(&study, LaunchPolicy::Fresh, target)
             })
@@ -237,6 +248,7 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
             json(&report)
         }
         (Some("study-summary"), ids) => study_tools::summary(root, ids),
+        (Some("at"), [id, place @ ..]) => place::read(root, &run_id(id)?, place),
         (Some("export"), [kind, id, output]) if kind == "hazard" => {
             json(&Application::local(root)?.export_hazard(&run_id(id)?, Path::new(output))?)
         }
@@ -326,6 +338,7 @@ fn run_with(
             Err(error) => return Err(Failure::new(FAILURE, error)),
         }
     };
+    screen::warn(manifest.warnings.iter().map(|warning| warning.as_str()))?;
     study_tools::report_quality(&manifest);
     json(&manifest)?;
     Ok(match manifest.state {
