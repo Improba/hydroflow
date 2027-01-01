@@ -320,3 +320,36 @@ fn endpoint_only_mode_matches_unabridged_trace_for_steps_and_time() {
         );
     }
 }
+
+#[test]
+fn structures_report_their_water_and_need_their_scheme() {
+    let workspace = Workspace::new();
+    let mut study = wet_study(json!({"time": 1.0}));
+    for (field, value) in [
+        ("bed", [0.0; 4]),
+        ("h", [1.0, 0.5, 1.0, 0.5]),
+        ("qx", [0.0; 4]),
+        ("qy", [0.0; 4]),
+    ] {
+        study[field] = json!(value);
+    }
+    study["structures"] = json!([{
+        "id": "weir", "line": [[1.0, 2.0], [1.0, 0.0]], "source": "Test",
+        "openings": [{"bottom_m": 0.6, "coefficient": 0.9}],
+    }]);
+    write_study(&workspace, &study);
+    let refused = verify(&workspace);
+    assert!(!refused.status.success());
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("staggered scheme"));
+
+    study["scheme"] = json!({"kind": "staggered"});
+    write_study(&workspace, &study);
+    let summary = output_json(&verify(&workspace), 0);
+    let flow = &summary["structures"][0];
+    assert_eq!(
+        (&flow["structure"], &flow["opening"]),
+        (&json!("weir"), &json!(0))
+    );
+    // Walked southward, the line has the pool on its right. The water goes to its left.
+    assert!(flow["volume_m3"].as_f64().unwrap() < -0.01, "{flow}");
+}

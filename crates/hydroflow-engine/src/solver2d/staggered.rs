@@ -1,6 +1,8 @@
 //! Runs the explicit base engine for a study. The engine knows neither time signals nor
 //! cell discharges, so they are handled here. See docs/science/models/staggered.md.
 
+mod openings;
+
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Signal, Stop};
 use rayon::prelude::*;
 use rayon::{ThreadPool, ThreadPoolBuilder};
@@ -11,12 +13,16 @@ use crate::{
     base::{Base, Grid, Setup, Side, StepInfo},
 };
 
+use openings::Structures;
+pub use openings::{OpeningFlow, OpeningState};
+
 struct Run<'a> {
     study: &'a HydraulicStudy,
     base: Base,
     /// Depths and discharges as the observer sees them.
     fields: State,
     balance: BoundaryBalance,
+    structures: Option<Structures>,
 }
 
 pub(super) fn evolve(
@@ -92,13 +98,18 @@ impl<'a> Run<'a> {
                 (fields, speeds)
             }
         };
-        let mut base = Base::new(setup, fields.h.clone(), Some(u), Some(v))?;
+        let state = saved.and_then(|saved| saved.openings.as_ref());
+        let (structures, openings) = Structures::new(study, state)?;
+        let speeds = state.map(|state| state.speeds.clone());
+        let h = fields.h.clone();
+        let mut base = Base::with_openings(setup, h, Some(u), Some(v), openings, speeds)?;
         base.set_share(study.cfl)?;
         Ok(Self {
             study,
             base,
             fields,
             balance: saved.map_or_else(BoundaryBalance::default, |saved| saved.balance),
+            structures,
         })
     }
 
@@ -121,6 +132,9 @@ impl<'a> Run<'a> {
             return Err(format!("time failed to advance with dt={}", info.dt));
         }
         self.settle(time, info)?;
+        if let Some(structures) = &mut self.structures {
+            structures.add(self.base.opening_flows(), study.dx, info.dt, end)?;
+        }
         self.publish();
         Ok(end)
     }
@@ -211,8 +225,10 @@ impl<'a> Run<'a> {
             Enriched<'_>,
         ) -> Result<bool, String>,
     ) -> Result<bool, String> {
-        let faces = Enriched::with_faces(self.base.u(), self.base.v());
-        observer(step, time, self.fields.fields(), self.balance, faces)
+        let openings = (self.structures.as_ref())
+            .map(|structures| (self.base.opening_speeds(), structures.flows.as_slice()));
+        let extra = Enriched::with_faces(self.base.u(), self.base.v(), openings);
+        observer(step, time, self.fields.fields(), self.balance, extra)
     }
 }
 

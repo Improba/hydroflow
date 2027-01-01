@@ -21,6 +21,7 @@ fn main() -> Result<(), String> {
         manning: None,
         scheme: None,
         boundaries: None,
+        structures: vec![],
         stop: Stop::Steps(1),
     };
     for j in 0..ny {

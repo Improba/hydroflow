@@ -210,6 +210,7 @@ impl Integration<'_, '_> {
                 time,
                 state,
                 balance,
+                enriched.opening_flows(),
                 Some((workers, &mut self.map_scratch)),
             )?;
             if let Some(hazard) = &mut self.hazard {

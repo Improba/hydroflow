@@ -1,4 +1,4 @@
-use crate::contract::{ContractError, Finite, Positive, present};
+use crate::contract::{ContractError, Finite, Index, Label, Positive, present};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -42,6 +42,45 @@ pub struct HydraulicDiagnostics {
     pub median_dt_s: Option<Positive>,
     pub affected_volume_fraction: Finite,
     pub max_affected_volume_fraction: Finite,
+    /// Water through each opening of each declared structure, in the order of the study.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub structures: Vec<StructureFlow>,
+}
+
+/// Water through one opening, positive from the left to the right of the line of its structure, walked from its first point to its last.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StructureFlow {
+    /// Name of the structure.
+    pub structure: Label,
+    /// Zero-based position of the opening in its structure.
+    pub opening: Index,
+    /// Mean discharge over the last step in cubic metres per second.
+    pub discharge_m3_s: Finite,
+    /// Net volume since the start in cubic metres.
+    pub volume_m3: Finite,
+    /// Discharge of the step where it was largest in either direction, with its sign.
+    pub peak_m3_s: Finite,
+    /// End of that step in seconds. Omitted while no water has passed.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "Finite")]
+    pub peak_time_s: Option<Finite>,
+}
+
+impl StructureFlow {
+    fn is_consistent(&self, elapsed_s: f64) -> bool {
+        let peak = self.peak_m3_s.get().abs();
+        let quiet = self.discharge_m3_s.get() == 0.0 && self.volume_m3.get() == 0.0;
+        self.discharge_m3_s.get().abs() <= peak
+            && match self.peak_time_s {
+                Some(time) => peak > 0.0 && time.get() > 0.0 && time.get() <= elapsed_s,
+                None => peak == 0.0 && quiet,
+            }
+    }
 }
 
 impl HydraulicDiagnostics {
@@ -97,6 +136,7 @@ impl HydraulicDiagnostics {
             || !(0.0..=self.max_affected_volume_fraction.get())
                 .contains(&self.affected_volume_fraction.get())
             || self.max_affected_volume_fraction.get() > 1.0
+            || (self.structures.iter()).any(|flow| !flow.is_consistent(self.elapsed_s.get()))
         {
             return Err(ContractError::new("inconsistent hydraulic diagnostics"));
         }

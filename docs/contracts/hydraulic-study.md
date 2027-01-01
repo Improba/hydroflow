@@ -20,9 +20,10 @@ shallow-water solver with optional Manning bed friction. See the
 | `manning` | Optional bed roughness by zone. Omit for frictionless flow. |
 | `scheme` | Optional, [second order](../science/models/second-order.md) or [staggered](../science/models/staggered.md). Omit for first order. |
 | `boundaries` | Optional conditions on the four grid sides. Omit for four mirror walls. |
+| `structures` | Optional [steps, weirs, dykes, gates and bridges](#structures), for the staggered scheme only. |
 | `stop` | Exactly one of `{"steps": 200}` or `{"time": 0.6564282340950668}`. |
 
-All fields except `manning`, `scheme` and `boundaries` are required. The reader rejects unknown or duplicate keys and
+All fields except `manning`, `scheme`, `boundaries` and `structures` are required. The reader rejects unknown or duplicate keys and
 requires integer tokens in integer fields. Floating-point inputs must be finite
 and use binary64 round-trip parsing. Each of `bed`, `h`, `qx` and `qy` has
 exactly `nx * ny` entries. The first entry is the southwest cell. Index
@@ -138,6 +139,42 @@ The model checks the static input constraints. For `level`, `discharge` and
 `supercritical_inflow`, the solver checks the local flow regime at every face before the first update and before each
 subsequent update. If a prescribed trace or interior state lies outside the
 required regime, the simulation stops with a diagnostic.
+
+## Structures
+
+Each entry of `structures` is a line of cell sides where water passes only through the given openings.
+Only the [staggered scheme](../science/models/staggered.md#7-structures) supports them. Every other scheme refuses the study.
+
+```json
+{
+  "id": "sluice",
+  "line": [[30.0, 10.0], [30.0, 14.0]],
+  "openings": [
+    {"top_m": 0.5, "contraction": 0.61, "coefficient": 0.95},
+    {"bottom_m": [2.2, 2.3], "coefficient": 0.95}
+  ],
+  "source": "Survey of 2024"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Nonblank name, unique among structures |
+| `line` | At least two points `[x, y]` in metres from the southwest corner of the grid. In a [Study](resume.md#organize-the-input), projected easting and northing |
+| `direction` | Optional `[x, y]` along the jet, of any length, for instance along bridge piers. Omit for the perpendicular to each segment |
+| `openings` | One above the other, along the whole line. An empty list makes a wall. For a gate in a dyke, use a separate structure on its part of the line |
+| `bottom_m` | Crest or sill elevation, one number or one per point of the line, linear in between. Omit for the ground. Higher ground takes its place |
+| `top_m` | Optional edge of a gate or deck, in the same two forms, above `bottom_m` |
+| `contraction` | Required with `top_m` and refused without it, above 0 and at most 1. Share of the height between bottom and top that the jet fills |
+| `coefficient` | Required, above 0 and at most 1.5. Share of free width times discharge coefficient |
+| `source` | Nonblank citation or documented assumption |
+
+Each point moves to the nearest cell corner. The reader refuses a line outside the grid, shorter than one cell side once moved,
+along a side of the domain or twice over the same cell side, and two structures on the same cell side. It also refuses
+openings that overlap in height, an opening that the ground closes along the whole line, a `direction` parallel to a segment, and two
+coefficients above 1 on successive cell sides. Keep the structure out of `bed`, or the ground will stand in its openings.
+
+The summary lists `structures` like the run [diagnostics](diagnostics.md#water-through-structures).
 
 ## Initial state and termination
 

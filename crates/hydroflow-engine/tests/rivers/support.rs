@@ -54,6 +54,7 @@ pub fn dry(
         manning: None,
         scheme: None,
         boundaries: Some(Boundaries::default()),
+        structures: vec![],
         stop: Stop::Time(seconds),
     }
 }
@@ -120,6 +121,7 @@ pub fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Ve
                 balance,
                 enriched: enriched.save(),
                 faces: None,
+                openings: None,
             });
             Ok(true)
         },
@@ -154,6 +156,7 @@ pub fn end(study: &HydraulicStudy) -> Restart {
                     balance,
                     enriched: None,
                     faces: None,
+                    openings: None,
                 });
             }
             Ok(true)

@@ -448,6 +448,13 @@
             },
             "type": "array"
           },
+          "structures": {
+            "description": "Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system.",
+            "items": {
+              "$ref": "#/components/schemas/InputStructure"
+            },
+            "type": "array"
+          },
           "terrain": {
             "$ref": "#/components/schemas/InputTerrain"
           },
@@ -868,6 +875,21 @@
         "minLength": 1,
         "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f])(?=[\\s\\S]*\\S)",
         "type": "string"
+      },
+      "InputLevels": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/InputFinite"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/InputFinite"
+            },
+            "minItems": 2,
+            "type": "array"
+          }
+        ],
+        "description": "An elevation in metres, the same along the line or one per point and linear between them."
       },
       "InputListInput": {
         "additionalProperties": false,
@@ -1312,6 +1334,89 @@
         "minLength": 8,
         "pattern": "^https?://(?=[^/?#])[!-~]+(?![\\s\\S])",
         "type": "string"
+      },
+      "InputStructure": {
+        "additionalProperties": false,
+        "description": "A structure along a line of cell sides. Water passes only through its openings.",
+        "properties": {
+          "direction": {
+            "description": "Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment.",
+            "items": {
+              "$ref": "#/components/schemas/InputFinite"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "id": {
+            "$ref": "#/components/schemas/InputLabel",
+            "description": "Name, unique among the structures of the study."
+          },
+          "line": {
+            "description": "Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/InputFinite"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "minItems": 2,
+            "type": "array"
+          },
+          "openings": {
+            "description": "Openings one above the other, without overlap. An empty list makes a wall.",
+            "items": {
+              "$ref": "#/components/schemas/InputStructureOpening"
+            },
+            "type": "array"
+          },
+          "source": {
+            "description": "Citation or documented assumption supporting the geometry and the coefficients.",
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "openings",
+          "source"
+        ],
+        "type": "object"
+      },
+      "InputStructureOpening": {
+        "additionalProperties": false,
+        "description": "One opening along the whole line of its structure.",
+        "properties": {
+          "bottom_m": {
+            "$ref": "#/components/schemas/InputLevels",
+            "description": "Crest or sill elevation in metres. Omit for the ground. Ground above it takes its place."
+          },
+          "coefficient": {
+            "description": "Share of free width times discharge coefficient, in (0, 1.5]. One for an ideal opening.",
+            "exclusiveMinimum": 0,
+            "format": "double",
+            "maximum": 1.5,
+            "type": "number"
+          },
+          "contraction": {
+            "description": "Share of the height between bottom and top that the jet fills, in (0, 1]. Required with `top_m` and refused without it.",
+            "exclusiveMinimum": 0,
+            "format": "double",
+            "maximum": 1,
+            "type": "number"
+          },
+          "top_m": {
+            "$ref": "#/components/schemas/InputLevels",
+            "description": "Elevation in metres of the edge of a gate or deck above the water. Omit without one."
+          }
+        },
+        "required": [
+          "coefficient"
+        ],
+        "type": "object"
       },
       "InputStudy": {
         "additionalProperties": false,
@@ -2356,6 +2461,13 @@
             },
             "type": "array"
           },
+          "structures": {
+            "description": "Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system.",
+            "items": {
+              "$ref": "#/components/schemas/OutputStructure"
+            },
+            "type": "array"
+          },
           "terrain": {
             "$ref": "#/components/schemas/OutputTerrain"
           },
@@ -2894,6 +3006,13 @@
             "minimum": 0,
             "type": "integer"
           },
+          "structures": {
+            "description": "Water through each opening of each declared structure, in the order of the study.",
+            "items": {
+              "$ref": "#/components/schemas/OutputStructureFlow"
+            },
+            "type": "array"
+          },
           "volume_scale_m3": {
             "$ref": "#/components/schemas/OutputFinite"
           }
@@ -3035,6 +3154,21 @@
         ],
         "title": "LaunchedRun",
         "type": "object"
+      },
+      "OutputLevels": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/OutputFinite"
+            },
+            "minItems": 2,
+            "type": "array"
+          }
+        ],
+        "description": "An elevation in metres, the same along the line or one per point and linear between them."
       },
       "OutputManning": {
         "additionalProperties": false,
@@ -3864,6 +3998,127 @@
         },
         "required": [
           "message"
+        ],
+        "type": "object"
+      },
+      "OutputStructure": {
+        "additionalProperties": false,
+        "description": "A structure along a line of cell sides. Water passes only through its openings.",
+        "properties": {
+          "direction": {
+            "description": "Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment.",
+            "items": {
+              "$ref": "#/components/schemas/OutputFinite"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "id": {
+            "$ref": "#/components/schemas/OutputLabel",
+            "description": "Name, unique among the structures of the study."
+          },
+          "line": {
+            "description": "Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/OutputFinite"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "minItems": 2,
+            "type": "array"
+          },
+          "openings": {
+            "description": "Openings one above the other, without overlap. An empty list makes a wall.",
+            "items": {
+              "$ref": "#/components/schemas/OutputStructureOpening"
+            },
+            "type": "array"
+          },
+          "source": {
+            "description": "Citation or documented assumption supporting the geometry and the coefficients.",
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "openings",
+          "source"
+        ],
+        "type": "object"
+      },
+      "OutputStructureFlow": {
+        "additionalProperties": false,
+        "description": "Water through one opening, positive from the left to the right of the line of its structure, walked from its first point to its last.",
+        "properties": {
+          "discharge_m3_s": {
+            "$ref": "#/components/schemas/OutputFinite",
+            "description": "Mean discharge over the last step in cubic metres per second."
+          },
+          "opening": {
+            "$ref": "#/components/schemas/OutputIndex",
+            "description": "Zero-based position of the opening in its structure."
+          },
+          "peak_m3_s": {
+            "$ref": "#/components/schemas/OutputFinite",
+            "description": "Discharge of the step where it was largest in either direction, with its sign."
+          },
+          "peak_time_s": {
+            "$ref": "#/components/schemas/OutputFinite",
+            "description": "End of that step in seconds. Omitted while no water has passed."
+          },
+          "structure": {
+            "$ref": "#/components/schemas/OutputLabel",
+            "description": "Name of the structure."
+          },
+          "volume_m3": {
+            "$ref": "#/components/schemas/OutputFinite",
+            "description": "Net volume since the start in cubic metres."
+          }
+        },
+        "required": [
+          "structure",
+          "opening",
+          "discharge_m3_s",
+          "volume_m3",
+          "peak_m3_s"
+        ],
+        "type": "object"
+      },
+      "OutputStructureOpening": {
+        "additionalProperties": false,
+        "description": "One opening along the whole line of its structure.",
+        "properties": {
+          "bottom_m": {
+            "$ref": "#/components/schemas/OutputLevels",
+            "description": "Crest or sill elevation in metres. Omit for the ground. Ground above it takes its place."
+          },
+          "coefficient": {
+            "description": "Share of free width times discharge coefficient, in (0, 1.5]. One for an ideal opening.",
+            "exclusiveMinimum": 0,
+            "format": "double",
+            "maximum": 1.5,
+            "type": "number"
+          },
+          "contraction": {
+            "description": "Share of the height between bottom and top that the jet fills, in (0, 1]. Required with `top_m` and refused without it.",
+            "exclusiveMinimum": 0,
+            "format": "double",
+            "maximum": 1,
+            "type": "number"
+          },
+          "top_m": {
+            "$ref": "#/components/schemas/OutputLevels",
+            "description": "Elevation in metres of the edge of a gate or deck above the water. Omit without one."
+          }
+        },
+        "required": [
+          "coefficient"
         ],
         "type": "object"
       },

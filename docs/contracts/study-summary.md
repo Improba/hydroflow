@@ -55,7 +55,8 @@ elevations remain available independently of those copies.
 All assumption values and the study name come from `provenance.resolved_study`.
 The full grid, time window, initial arrays, boundary conditions and output definitions are
 under `/domain`, `/conditions` and `/outputs`. The boundary count and distinct kinds describe
-`/conditions/boundaries`. Inspect that array for edges, segments and forcing values. The
+`/conditions/boundaries`. Inspect that array for edges, segments and forcing values. `structure_count`
+counts the entries of `/domain/structures` and is omitted without any. The
 summary reports the default Manning coefficient and the count of zone overrides when used.
 See `/numerics/manning` for zone assignments and the original source declarations.
 The complete study retains arrays and other detailed inputs for replay.

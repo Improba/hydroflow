@@ -78,7 +78,7 @@ function Confirmation({ candidate, study, locked, empty, apply, back }: {
           : 'All four edges start as walls because the new site’s boundary conditions must be defined again.'}</li>
         {!empty && manning && manning.zones.length > 0 && <li>Grid-specific Manning zones are cleared. The study’s default roughness applies uniformly.</li>}
         {empty ? <li>Add observations in Domain &amp; probes once the grid is ready.</li>
-          : <li>Previous probes and sections are cleared. Place observations on the replacement grid.</li>}
+          : <li>Previous probes, sections and hydraulic structures are cleared. Place observations on the replacement grid.</li>}
       </ul>
     </div>
     <div className="terrain-actions">

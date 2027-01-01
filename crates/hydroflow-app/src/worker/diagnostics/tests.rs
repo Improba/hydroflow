@@ -20,6 +20,7 @@ fn study() -> HydraulicStudy {
         manning: None,
         scheme: None,
         boundaries: None,
+        structures: vec![],
         stop: Stop::Time(16.0),
     }
 }
@@ -33,6 +34,7 @@ fn initial(s: &HydraulicStudy) -> History {
             0.0,
             [&s.h, &s.qx, &s.qy],
             BoundaryBalance::default(),
+            &[],
             None,
         )
         .unwrap();
@@ -62,11 +64,12 @@ fn scalars_and_northern_map_rows_include_initial_and_unsampled_states() {
             0.125,
             [&[1.0; 4], &[0.0; 4], &[0.0; 4]],
             balance,
+            &[],
             None,
         )
         .unwrap();
     history
-        .observe(&s, 2, 1.0, [&s.h, &s.qx, &s.qy], balance, None)
+        .observe(&s, 2, 1.0, [&s.h, &s.qx, &s.qy], balance, &[], None)
         .unwrap();
     let summary = history.summary().unwrap();
     assert_eq!(summary.backflow_m3.get(), 2.0);
@@ -120,6 +123,7 @@ fn restored_history_checks_state_clock_maps_and_series() {
             1.0,
             [&s.h, &s.qx, &s.qy],
             BoundaryBalance::default(),
+            &[],
             None,
         )
         .unwrap();
@@ -128,6 +132,7 @@ fn restored_history_checks_state_clock_maps_and_series() {
     let restart = Restart {
         enriched: None,
         faces: None,
+        openings: None,
         step: 1,
         time: 1.0,
         h: s.h.clone(),
@@ -175,7 +180,7 @@ fn a03_diagnostics_match_independent_smoke_trace() {
     let mut history = History::new(&study);
     integrate(&study, None, None, |step, time, h, qx, qy, balance| {
         history
-            .observe(&study, step, time, [h, qx, qy], balance, None)
+            .observe(&study, step, time, [h, qx, qy], balance, &[], None)
             .map_err(|e| e.to_string())?;
         Ok(true)
     })
@@ -260,6 +265,7 @@ fn workers_preserve_sparse_history_maps_and_signed_minimum() {
                 i as f64,
                 [h, &qx, &qy],
                 BoundaryBalance::default(),
+                &[],
                 None,
             )
             .unwrap();
@@ -300,6 +306,7 @@ fn workers_preserve_sparse_history_maps_and_signed_minimum() {
                             i as f64,
                             [h, &qx, &qy],
                             BoundaryBalance::default(),
+                            &[],
                             Some((workers, &mut scratch)),
                         )
                         .unwrap();

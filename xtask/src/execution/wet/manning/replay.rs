@@ -110,6 +110,7 @@ impl Config {
             gravity: GRAVITY,
             cfl: CFL,
             dry_depth: DRY_DEPTH,
+            structures: vec![],
             stop: Stop::Steps(STEPS),
             bed: Vec::with_capacity(cells.len()),
             h: Vec::with_capacity(cells.len()),

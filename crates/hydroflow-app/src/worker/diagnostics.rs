@@ -4,10 +4,10 @@ mod steps;
 #[cfg(test)]
 mod tests;
 
-use crate::{Error, Result};
+use crate::{Error, Result, verification::structure_flows};
 pub(super) use grid::MapScratch;
 use grid::{Maps, bed_steps};
-use hydroflow_engine::solver2d::{BoundaryBalance, Restart, Workers};
+use hydroflow_engine::solver2d::{BoundaryBalance, OpeningFlow, Restart, Workers};
 use hydroflow_model::{
     contract::{Finite, Positive},
     hydraulic::HydraulicStudy,
@@ -35,6 +35,7 @@ impl History {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn observe(
         &mut self,
         study: &HydraulicStudy,
@@ -42,6 +43,7 @@ impl History {
         time: f64,
         state: [&[f64]; 3],
         balance: BoundaryBalance,
+        flows: &[OpeningFlow],
         work: Option<(&Workers<'_>, &mut MapScratch)>,
     ) -> Result<()> {
         let old = self.latest.as_ref();
@@ -95,6 +97,7 @@ impl History {
             max_affected_volume_fraction: Finite::new(old.map_or(state.affected, |s| {
                 s.max_affected_volume_fraction.get().max(state.affected)
             }))?,
+            structures: structure_flows(study, flows)?,
         };
         latest.validate()?;
         self.latest = Some(latest);
@@ -135,6 +138,7 @@ impl History {
         s.validate()?;
         let (min_dt, median_dt) = self.steps.stats();
         let terrain = bed_steps(study);
+        let flows = restart.openings.as_ref().map_or(&[][..], |o| &o.flows);
         let mut endpoints = Maps::empty(study.h.len());
         let initial = endpoints.observe(study, &terrain, [&study.h, &study.qx, &study.qy], None)?;
         let current = endpoints.observe(
@@ -153,6 +157,7 @@ impl History {
             || s.inflow_m3.get() != restart.balance.inflow_m3
             || s.outflow_m3.get() != restart.balance.outflow_m3
             || s.backflow_m3.get() != restart.balance.backflow_m3
+            || s.structures != structure_flows(study, flows)?
             || s.initial_volume_m3.get() != initial.volume
             || s.final_volume_m3.get() != current.volume
             || s.min_depth_m.get() > initial.min_depth.min(current.min_depth)

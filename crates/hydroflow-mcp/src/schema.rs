@@ -111,25 +111,24 @@ fn summary_tool() -> RegisteredTool {
 
 fn plan_tool() -> RegisteredTool {
     let operations: Vec<_> = OPERATIONS.into_iter().map(Operation::name).collect();
-    let mut baseline = Operation::Launch.input_schema();
-    strip_descriptions(&mut baseline);
-    let input = embed(
-        baseline,
-        "baseline",
-        json!({
-            "type":"object", "additionalProperties":false,
-            "properties":{
-                "tool":{"type":"string", "enum":operations},
-                "arguments":{
-                    "type":"object",
-                    "description":"Use the named tool's schema for its nested arguments object."
-                }
+    // Discovery would exceed its budget with one more copy of the study schema.
+    let input = json!({
+        "type":"object", "additionalProperties":false,
+        "properties":{
+            "tool":{"type":"string", "enum":operations},
+            "arguments":{
+                "type":"object",
+                "description":"Use the named tool's schema for its nested arguments object."
             },
-            "required":["tool", "arguments"],
-            "if":{"properties":{"tool":{"const":"launch"}}},
-            "else":{"not":{"required":["baseline"]}},
-        }),
-    );
+            "baseline":{
+                "type":"object",
+                "description":"Study to compare with, for launch only. Use the schema of validate."
+            }
+        },
+        "required":["tool", "arguments"],
+        "if":{"properties":{"tool":{"const":"launch"}}},
+        "else":{"not":{"required":["baseline"]}},
+    });
     let output = json!({
         "type":"object", "additionalProperties":false,
         "properties":{

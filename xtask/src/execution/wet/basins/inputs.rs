@@ -139,6 +139,7 @@ pub(super) fn decode_initial(bytes: &[u8], basin: Basin) -> Result<HydraulicStud
         h: field(1),
         qx: field(2),
         qy: field(3),
+        structures: vec![],
         stop: Stop::Time(basin.time(1)),
     };
     study

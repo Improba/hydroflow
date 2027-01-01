@@ -65,3 +65,54 @@ fn schemes_change_the_result_and_workers_do_not() {
     assert_eq!(plain, depth(second_order(None, 3)));
     assert_eq!(rich, depth(second_order(Some(0.0), 3)));
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn runs_with_structures_resume_without_changing_a_bit() {
+    let mut study = wet_bed(None);
+    let grid = &mut study.domain.grid;
+    grid.cell_height_m = grid.cell_width_m;
+    let (west, north) = (grid.origin_easting_m.get(), grid.origin_northing_m.get());
+    study.domain.structures = serde_json::from_value(json!([{
+        "id": "dyke",
+        "line": [[west + 12.0, north], [west + 17.0, north - 20.0]],
+        "openings": [
+            {"top_m": 0.5, "contraction": 0.61, "coefficient": 0.9},
+            {"bottom_m": [1.1, 1.3], "coefficient": 1.0},
+        ],
+        "source": "Test",
+    }]))
+    .unwrap();
+    check_resume(&with_scheme(study, json!({"kind": "staggered"}), 1));
+}
+
+/// In the steady state the openings of the example pass the 14.4 m³/s that enter.
+#[test]
+fn the_dyke_example_reports_the_water_through_each_opening() {
+    let study = validate_study(include_bytes!("../../../../data/examples/dyke/study.json"));
+    let dir = TestDirectory::new();
+    let app = dir.app();
+    let archive = TestRun::launch(&app, &study.unwrap()).wait(RunState::Completed);
+    let flows = &archive.manifest().diagnostics.as_ref().unwrap().structures;
+    let names: Vec<_> = flows
+        .iter()
+        .map(|flow| (flow.structure.as_str(), flow.opening.get()))
+        .collect();
+    let expected = [
+        ("dyke south", 0),
+        ("sluice", 0),
+        ("sluice", 1),
+        ("dyke north", 0),
+    ];
+    assert_eq!(names, expected);
+    let total: f64 = flows.iter().map(|flow| flow.discharge_m3_s.get()).sum();
+    assert!((total / 14.4 - 1.0).abs() < 1e-3, "{total}");
+    let series = archive.read_series().unwrap();
+    let rows: Vec<_> = series
+        .iter()
+        .filter(|row| row.name == "structure_1_volume_m3")
+        .collect();
+    assert_eq!(rows.len(), 16);
+    assert_eq!(rows[0].value.get(), 0.0);
+    assert_eq!(rows[15].value, flows[1].volume_m3);
+}

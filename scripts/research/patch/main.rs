@@ -67,6 +67,7 @@ fn disabled_case() -> HydraulicStudy {
         manning: None,
         scheme: None,
         boundaries: None,
+        structures: vec![],
         stop: Stop::Steps(1),
     }
 }

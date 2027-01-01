@@ -5,7 +5,7 @@ use super::{
 use crate::{
     contract::{ContractError, Finite},
     coordinates::{RowOrder, VerticalDatum},
-    hydraulic::{Boundaries, Boundary, HydraulicStudy, Manning, Stop},
+    hydraulic::{Boundaries, Boundary, HydraulicStudy, Manning, Stop, Structure},
 };
 
 const MAX_DUMMY_CELLS: u64 = 240_000;
@@ -35,6 +35,11 @@ impl Study {
         if self.conditions.initial.is_some() {
             return Err(ContractError::new(
                 "conditions.initial is supported only with model swe_2d",
+            ));
+        }
+        if !self.domain.structures.is_empty() {
+            return Err(ContractError::new(
+                "domain.structures is supported only with model swe_2d",
             ));
         }
         let Numerics::Dummy {
@@ -213,11 +218,24 @@ impl Study {
             qy: flip(&initial.qy_m2_s),
             manning,
             scheme: scheme.clone(),
+            structures: self.local_structures()?,
             boundaries: Some(boundaries),
             stop: Stop::Time(f64::from(self.conditions.duration_s.get())),
         };
         hydraulic.validate()?;
         Ok(hydraulic)
+    }
+
+    /// Structures with their lines measured from the southwest corner of the grid.
+    fn local_structures(&self) -> Result<Vec<Structure>, ContractError> {
+        let (easting, northing) = self.domain.grid.storage_axes()?;
+        let origin = [easting, northing].map(|axis| axis.edge(0).min(axis.edge(axis.cell_count())));
+        let mut structures = self.domain.structures.clone();
+        for [x, y] in structures.iter_mut().flat_map(|s| &mut s.line) {
+            *x -= origin[0];
+            *y -= origin[1];
+        }
+        Ok(structures)
     }
 
     fn validate_terrain_metadata(&self) -> Result<(), ContractError> {

@@ -12,8 +12,9 @@ Without it the first-order scheme runs and nothing changes.
 | Manning, uniform or by zone | Enrichment |
 | `wall`, `outflow`, `level` and `discharge` on whole sides | Several conditions on one side, rivers, normal depth, supercritical inflow, periodic sides, a nonzero `tangent_m_s` |
 | Constant or sampled signals, output times, restart, hazard maps, worker count | CUDA |
+| [Structures](#7-structures): steps, weirs, dykes, gates, bridges | Pumps, long culverts, breaches |
 
-Rain, infiltration, structures and a moving bed do not exist in a study.
+Rain, infiltration and a moving bed do not exist in a study.
 
 ## 2. Equations
 
@@ -149,10 +150,9 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 ## 6. Limits
 
 - Extended values reduce to first order at extremes, jumps and shores. Every wave and crest needs several cells.
-- Levels are too high upstream of an abrupt step, whatever the cells.
+- Levels are too high upstream of an abrupt step of the ground, whatever the cells. Declare it as a structure.
 - At 0.9 of the largest step the linear analysis finds growing short waves above Froude 1, and energy can rise for
   a step in violent flow. A `cfl` of 0.8 or less removes the first and reduces the second.
-- No structures. A weir with vertical faces is only a step of the ground.
 - A free side imposes nothing on subcritical outflow. Use it where the outflow is supercritical, and
   `level` elsewhere. The run reports the first subcritical use.
 - Friction is implicit but weighs only the end of each pass.
@@ -161,3 +161,59 @@ Verification: Claude Opus wrote the engine, its connection to the product and th
 (Claude Sonnet, fresh context, 2026-12-31) compared the code with the specification, repeated the stability
 analysis and asked for the corrections made here. It did not rerun the registered cases.
 No hydraulic engineer has reviewed the scheme.
+
+## 7. Structures
+
+An ordinary face conserves momentum. An opening conserves energy, in steady flow, from the upstream cell to
+its narrowest section. Behind it the jet enters the next cell as an ordinary current, and the loss comes from the
+balance of that cell. A step, a dyke, a weir, a gate and a bridge differ only by their data. The engine detects
+none of them: a study [declares](../../contracts/hydraulic-study.md#structures) each one.
+
+**Data.** An opening has a bottom `z`, not below the higher bed of its two cells, a useful height `D`, a coefficient
+`c` and the direction `n` of its jet. `D` is the contraction times the height from `z` to the given top, or infinite without a top.
+Where the ground reaches the top the opening is closed. A face of a structure without opening is a wall.
+
+**Law.** The unknown is the speed `U` in the upstream cell, of depth `h`. The unit discharge is `q = c h U`. A face across axis `a`
+passes `|n_a| q`, so an oblique line passes `q` times its true length. With `H` the height of the upstream level above `z`,
+`A` that of the downstream level, `K` half the difference of the squared approach speeds and `H_t = H + K/g`:
+
+```text
+y = max(A, min(2/3 H_t, D))        level at the section
+t = min(y, D)                      thickness of the jet
+a = g (H - y) + K                  what drives the jet
+dU/dt = (a - (h/t)² U²/2) / Δ      taken implicitly in U
+```
+
+| Steady regime | Discharge per unit width |
+|---|---|
+| Free, without top | `c (2/3)^(3/2) √g H_t^(3/2)` |
+| Free, under a gate | `c D √(2g (H_t - D))` |
+| Drowned, without top | `c A √(2g (H_t - A))` |
+| Drowned, under a gate | `c D √(2g (H_t - A))` |
+
+Supercritical flow that the opening can pass goes through with the discharge that arrives. A cell wave speed
+grows where the coefficients of a face add up to more than one, and the step shortens accordingly.
+
+**Proven.** A lake at rest stays at rest. Water below the bottom does not pass. Mass is conserved and depths stay
+nonnegative. At fixed levels the speed tends to its steady value without passing it, for any step.
+The jet never carries more than the available head.
+
+**From the line to the grid.** Each point moves to the nearest corner of a cell. The chain then follows cell sides from corner to corner,
+each time to the corner nearer to the segment, and leaves or meets the sides of the domain straight. Water cannot pass diagonally.
+The width of the faces seen along the normal adds up to the length between the moved ends.
+Levels vary linearly along each segment. The jet is perpendicular to the segment as given, before its ends move, or follows `direction`.
+
+**Limits**
+
+- The coefficient and the contraction are data, never guessed. One is the ideal structure. A sharp gate edge contracts the jet to about 0.61.
+  The contraction acts once the water reaches the useful height, slightly before it touches the edge.
+- Only the speed along the jet passes an oblique line. A current at 30° from `n` shows a local speed error of 30%. Give the direction of the piers.
+- Between two structures a single cell apart, the widening loss counts in full. Both coefficients cannot exceed one there.
+- Jets above and below a deck mix in the next cell: only their mean is carried.
+- The energy of a fall is lost in the cell below. Transient energy has no proven bound.
+- No long culvert, pump or growing breach. Friction inside the opening belongs to its coefficient.
+
+TODO: trial results of the openings (O1 to O17 of the specification), to be added by the author of the engine.
+
+Checked by the tests of the study connection: a dyke along an axis and another at 27°, above a deep reservoir, each pass the free weir
+discharge within 3%. Volumes through structures match the change of the pools. Restarts and worker counts do not change a bit.

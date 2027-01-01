@@ -54,6 +54,7 @@ fn restart(step: u64, time: f64, [h, qx, qy]: State) -> Restart {
         balance: BoundaryBalance::default(),
         enriched: None,
         faces: None,
+        openings: None,
     }
 }
 

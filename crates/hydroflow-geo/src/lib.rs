@@ -158,6 +158,7 @@ fn study_domain(
         exclusion_mask: None,
         probes: Vec::new(),
         sections: Vec::new(),
+        structures: Vec::new(),
     })
 }
 

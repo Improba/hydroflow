@@ -333,6 +333,13 @@
           "format": "uint32",
           "minimum": 0
         },
+        "structures": {
+          "description": "Water through each opening of each declared structure, in the order of the study.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StructureFlow"
+          }
+        },
         "volume_scale_m3": {
           "$ref": "#/$defs/Finite"
         }
@@ -508,6 +515,44 @@
       "maxLength": 2048,
       "minLength": 8,
       "pattern": "^https?://(?=[^/?#])[!-~]+(?![\\s\\S])"
+    },
+    "StructureFlow": {
+      "description": "Water through one opening, positive from the left to the right of the line of its structure, walked from its first point to its last.",
+      "type": "object",
+      "properties": {
+        "discharge_m3_s": {
+          "description": "Mean discharge over the last step in cubic metres per second.",
+          "$ref": "#/$defs/Finite"
+        },
+        "opening": {
+          "description": "Zero-based position of the opening in its structure.",
+          "$ref": "#/$defs/Index"
+        },
+        "peak_m3_s": {
+          "description": "Discharge of the step where it was largest in either direction, with its sign.",
+          "$ref": "#/$defs/Finite"
+        },
+        "peak_time_s": {
+          "description": "End of that step in seconds. Omitted while no water has passed.",
+          "$ref": "#/$defs/Finite"
+        },
+        "structure": {
+          "description": "Name of the structure.",
+          "$ref": "#/$defs/Label"
+        },
+        "volume_m3": {
+          "description": "Net volume since the start in cubic metres.",
+          "$ref": "#/$defs/Finite"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "structure",
+        "opening",
+        "discharge_m3_s",
+        "volume_m3",
+        "peak_m3_s"
+      ]
     },
     "TerrainMetadata": {
       "description": "Declaration and source metadata retained with the resolved study.",

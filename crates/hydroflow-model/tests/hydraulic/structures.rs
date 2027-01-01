@@ -1,0 +1,199 @@
+use super::*;
+use hydroflow_model::hydraulic::{Scheme, Structure};
+
+/// Ten by eight cells of 2 m on a floor that rises by 0.1 m per column.
+fn plain() -> HydraulicStudy {
+    let mut study = study();
+    (study.nx, study.ny) = (10, 8);
+    (study.dx, study.dy) = (2.0, 2.0);
+    study.bed = (0..80).map(|c| 0.1 * f64::from(c % 10)).collect();
+    study.h = vec![1.0; 80];
+    study.qx = vec![0.0; 80];
+    study.qy = vec![0.0; 80];
+    study.scheme = Some(Scheme::Staggered {});
+    study
+}
+
+fn dyke() -> Value {
+    json!({
+        "id": "dyke",
+        "line": [[10.0, 0.0], [10.0, 16.0]],
+        "openings": [
+            {"top_m": 0.9, "contraction": 0.5, "coefficient": 0.8},
+            {"bottom_m": [1.0, 2.0], "coefficient": 0.95},
+        ],
+        "source": "Test",
+    })
+}
+
+fn with(structures: Value) -> HydraulicStudy {
+    HydraulicStudy {
+        structures: serde_json::from_value(structures).unwrap(),
+        ..plain()
+    }
+}
+
+fn changed(path: &str, value: Value) -> Value {
+    let mut dyke = dyke();
+    *dyke.pointer_mut(path).unwrap() = value;
+    dyke
+}
+
+#[test]
+fn structures_round_trip_and_stay_absent_when_omitted() {
+    assert!(
+        !serde_json::to_string(&plain())
+            .unwrap()
+            .contains("structures")
+    );
+    let study = with(json!([dyke()]));
+    study.validate().unwrap();
+    let document = serde_json::to_value(&study).unwrap();
+    assert_eq!(document["structures"], json!([dyke()]));
+    assert_eq!(
+        serde_json::from_value::<HydraulicStudy>(document).unwrap(),
+        study
+    );
+}
+
+#[test]
+fn openings_follow_the_ground_the_line_and_the_contraction() {
+    let faces = with(json!([dyke()])).face_openings().unwrap();
+    assert_eq!(faces.len(), 16);
+    for (k, face) in faces.iter().enumerate() {
+        let j = k / 2;
+        assert_eq!((face.axis, face.cell, face.sign), (0, [5, j], 1.0));
+        assert_eq!((face.structure, face.opening), (0, Some(k % 2)));
+        assert_eq!(face.direction, [1.0, 0.0]);
+        if k % 2 == 0 {
+            // From the higher bed, 0.5 m, half of the 0.4 m below the gate.
+            assert_eq!((face.bottom, face.coefficient), (0.5, 0.8));
+            assert!((face.top - 0.7).abs() < 1e-15);
+        } else {
+            let crest = 1.0 + (j as f64 + 0.5) / 8.0;
+            assert!((face.bottom - crest).abs() < 1e-15 && face.top.is_infinite());
+        }
+    }
+    // The ground closes a part of a low opening and raises the rest of it.
+    let low = json!({"id": "low", "line": [[0.0, 8.0], [20.0, 8.0]], "direction": [3.0, 4.0],
+        "openings": [{"bottom_m": 0.25, "top_m": 0.55, "contraction": 1.0, "coefficient": 1.0}],
+        "source": "Test"});
+    let faces = with(json!([low])).face_openings().unwrap();
+    for (i, face) in faces.iter().enumerate() {
+        let bed = 0.1 * i as f64;
+        assert_eq!((face.axis, face.cell, face.sign), (1, [i, 4], -1.0));
+        assert_eq!(face.direction, [0.6, 0.8]);
+        assert_eq!(face.bottom, bed.max(0.25));
+        assert!((face.top - bed.max(0.55)).abs() < 1e-15);
+    }
+    let wall = json!({"id": "wall", "line": [[4.0, 4.0], [8.0, 4.0]], "openings": [],
+        "source": "Test"});
+    for face in with(json!([wall])).face_openings().unwrap() {
+        assert_eq!((face.opening, face.top), (None, face.bottom));
+    }
+}
+
+#[test]
+fn incomplete_or_impossible_structures_are_refused() {
+    for (path, value, part) in [
+        ("/source", json!("  "), "source"),
+        ("/line", json!([[10.0, 0.0]]), "at least two points"),
+        ("/line/1", json!([10.0, 18.0]), "line[1] lies outside"),
+        ("/line/1", json!([10.1, 0.3]), "shorter than one cell side"),
+        (
+            "/line",
+            json!([[0.0, 0.0], [0.0, 16.0]]),
+            "side of the domain",
+        ),
+        (
+            "/openings/0",
+            json!({"top_m": 0.9, "coefficient": 0.8}),
+            "contraction is required",
+        ),
+        (
+            "/openings/1",
+            json!({"contraction": 0.6, "coefficient": 0.8}),
+            "only with top_m",
+        ),
+        ("/openings/0/contraction", json!(0.0), "contraction"),
+        ("/openings/0/contraction", json!(1.1), "contraction"),
+        ("/openings/0/coefficient", json!(0.0), "coefficient"),
+        ("/openings/1/coefficient", json!(1.6), "coefficient"),
+        (
+            "/openings/1/bottom_m",
+            json!([1.0, 2.0, 3.0]),
+            "one per point",
+        ),
+        ("/openings/1/bottom_m", json!(0.8), "overlap in height"),
+        ("/openings/0/top_m", json!(0.4), "below the ground"),
+        (
+            "/openings/0",
+            json!({"bottom_m": 1.0, "top_m": [1.5, 1.0], "contraction": 1.0, "coefficient": 1.0}),
+            "above bottom_m",
+        ),
+    ] {
+        reject(&with(json!([changed(path, value)])), part);
+    }
+    let mut sloped = dyke();
+    sloped["direction"] = json!([0.0, 0.0]);
+    reject(&with(json!([sloped])), "direction");
+    sloped["direction"] = json!([0.0, -2.0]);
+    reject(&with(json!([sloped])), "parallel");
+    let mut study = with(json!([dyke()]));
+    study.structures[0].line[0][0] = f64::NAN;
+    reject(&study, "line must be finite");
+}
+
+#[test]
+fn missing_or_unknown_fields_are_not_read() {
+    for name in ["id", "line", "openings", "source"] {
+        let mut dyke = dyke();
+        dyke.as_object_mut().unwrap().remove(name);
+        let error = serde_json::from_value::<Structure>(dyke).unwrap_err();
+        assert!(error.to_string().contains(name), "{error}");
+    }
+    for (path, value, part) in [
+        ("/id", json!(""), ""),
+        ("/openings/1", json!({"bottom_m": 1.0}), "coefficient"),
+        ("/openings/1/bottom_m", Value::Null, "elevation in metres"),
+        ("/openings/1/bottom_m", json!("1"), "elevation in metres"),
+        (
+            "/openings/1",
+            json!({"coefficient": 1.0, "width": 2.0}),
+            "width",
+        ),
+    ] {
+        let error = serde_json::from_value::<Structure>(changed(path, value)).unwrap_err();
+        assert!(error.to_string().contains(part), "{error}");
+    }
+}
+
+#[test]
+fn structures_do_not_share_names_sides_or_gains() {
+    let moved = |id: &str, x: f64, coefficient: f64| {
+        json!({"id": id, "line": [[x, 0.0], [x, 16.0]], "source": "Test",
+            "openings": [{"coefficient": coefficient}]})
+    };
+    reject(&with(json!([dyke(), moved("dyke", 4.0, 1.0)])), "unique");
+    reject(
+        &with(json!([dyke(), moved("weir", 10.4, 1.0)])),
+        "shares a cell side with structures[0] \"dyke\"",
+    );
+    let pair = |x, c| with(json!([moved("a", 8.0, 1.2), moved("b", x, c)]));
+    reject(&pair(10.0, 1.2), "coefficient above 1");
+    pair(10.0, 1.0).validate().unwrap();
+    pair(12.0, 1.2).validate().unwrap();
+}
+
+#[test]
+fn only_the_staggered_scheme_takes_structures() {
+    for scheme in [
+        None,
+        Some(json!({"kind": "first_order"})),
+        Some(json!({"kind": "second_order"})),
+    ] {
+        let mut study = with(json!([dyke()]));
+        study.scheme = scheme.map(|scheme| serde_json::from_value(scheme).unwrap());
+        reject(&study, "structures need the staggered scheme");
+    }
+}
