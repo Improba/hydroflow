@@ -155,7 +155,7 @@ impl Openings {
             }
         }
         let entries = frame.sides.map(|side| match side {
-            Side::Discharge { q, .. } => libm::cbrt(G * q),
+            Side::Discharge { q, speed } => speed.map_or_else(|| libm::cbrt(G * q), f64::abs),
             _ => 0.0,
         });
         q.jets.sums.fill([0.0; 2]);
