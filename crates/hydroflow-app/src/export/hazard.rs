@@ -219,7 +219,7 @@ fn write_rasters(
             None => (format!("{}.tif", map.name), map.label.to_owned()),
         };
         let basis = study.domain.refinement.as_ref().map(|_| match map.name {
-            "max_level" => "divided cells: wet fine cells",
+            "max_level" => "divided cells: mean of the highest levels of the fine cells",
             _ => "divided cells: from means",
         });
         if let Some(basis) = basis {

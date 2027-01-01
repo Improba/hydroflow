@@ -69,9 +69,15 @@ What each output of a divided cell rests on. The run's warnings and the descript
 
 | Basis | Outputs |
 |---|---|
-| Exact as a mean | Saved depth, volume and its balance, unit discharge, discharge through a section |
-| Read on the fine cells | `max_level`, water surface of a profile, `export refined`, `probe_K_refined_depth_m` |
-| A mean, announced as such | Speed (mean discharge over mean depth), wet or dry, depth and speed at a point or probe and their peaks, peak maps, inundation extent, colours of the Studio maps, every other hazard map (highest depth and speed, depth times speed, times, durations, thresholds), diagnostics by cell, ranges in a run summary, differences between two runs |
+| Exact as a mean | Volume of water and its balance; saved depth, as the volume of the whole cell over its area |
+| Read on the fine cells | At their own place: `export refined`, `probe_K_refined_depth_m`. One value for the whole cell: water surface of a profile, and `max_level`, the mean of the highest levels of the fine cells |
+| A mean, announced as such | Saved depth read at a place in the cell, on a map, at a point or at a probe, and its peaks; speed (mean discharge over mean depth) and its peaks; discharge through a section, its peaks and any volume summed from it; wet or dry; peak maps; inundation extent; every other hazard map (highest depth and speed, depth times speed, times, durations, thresholds); diagnostics by cell, and the extreme depths and speeds of the run; ranges in a run summary; differences between two runs |
+
+A section takes, in each cell that it crosses, the mean discharge of the cell times the length crossed. In a divided cell this is exact only if the flow is even across
+the cell. A section from side to side gives the mean over the width of the cell, which is the discharge through the line only if that does not change from one
+fine cell to the next along the flow. A section that stops inside the cell, or cuts a corner, can be far off: two halves that carry 0 and 2 m³/s both read 1.
+Extend the section to the limits of the study cells, or place it outside the zone. The run warns when a declared section meets a divided cell, and a reading
+of any such line carries a `note`. The columns and labels of the CSV export do not change.
 
 No hazard classes are published. The Studio reads the same saved values: `results/chart-data.ts` draws the surface of the server, `results/fields.ts`
 derives speed and extent from means, `studio/grid.ts` and `map/` only order and colour values, and no screen adds a bed to a depth.
@@ -106,7 +112,7 @@ Limits set before any run.
 | Water balance with a discharge entering and a level | 1e-12 relative |
 | Run stopped and resumed, against the run in one go | Same bits |
 | Lake at rest over a fine ground, no dry fine cell below its level | 1e-12 m/s |
-| Lake at rest over uneven fine grounds: level published for a divided cell | That of the lake, to the bit |
+| Lake at rest over uneven fine grounds: level published for a divided cell | That of the lake, within 1e-12 relative. Equal levels can differ by rounding once averaged |
 | Discharge through a divided side, against discharge × width × time | 1e-12 relative |
 | Each refusal | Its own message |
 | File to results through the command line | Completes, balance within 1e-12 |

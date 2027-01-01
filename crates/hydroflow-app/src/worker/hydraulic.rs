@@ -40,7 +40,7 @@ impl Output<'_> {
         #[cfg(feature = "measure-output")]
         let preparation_started = Instant::now();
         let (hydraulic, refinement) = study.refined_study()?;
-        let notes = refinement.as_ref().map_or_else(Vec::new, fine_cells::notes);
+        let notes = fine_cells::notes(study, refinement.as_ref())?;
         let (restart, history, hazard, frames) = if let Some(parent_id) =
             &self.manifest.resumed_from
         {

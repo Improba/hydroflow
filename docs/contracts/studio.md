@@ -175,7 +175,10 @@ endpoint is a projected `{easting_m, northing_m}` object in metres.
   period and actual interval. The interval is null without saved frames.
 - Each point sample provides the frame index, elapsed seconds, depth in metres,
   east and north velocities and speed in m/s, and wetness. Unavailable numbers
-  are null. A section uses the same directed walk and signed discharge in m³/s
+  are null. A section that meets a cell divided by [fine zones](fine-zones.md)
+  carries a `note`: its discharge and peak use the mean of each study cell, so they can be
+  wrong where the section cuts only part of a divided cell. Without such a cell there is no `note`.
+  A section uses the same directed walk and signed discharge in m³/s
   as the [CSV export](exports.md). The first saved occurrence wins peak ties.
   Point peaks are calculated from the sampled series, with the same cadence
   as the saved fields. No separate higher-frequency probe record is implied.

@@ -11,7 +11,7 @@ use super::{ExportKind, ExportLabel, result_quality};
 use crate::{Error, Result};
 
 pub(super) mod frame;
-pub(super) mod section;
+pub(crate) mod section;
 
 use frame::{Frame, cell_index, speed};
 

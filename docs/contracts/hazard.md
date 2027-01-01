@@ -22,7 +22,7 @@ explicit `null` are rejected.
 | Map | Unit | Value in a cell |
 |---|---|---|
 | `max_depth` | m | Greatest depth |
-| `max_level` | m | Bed elevation plus greatest depth, in the study's vertical datum |
+| `max_level` | m | Bed elevation plus greatest depth, in the study's vertical datum. In a cell divided by fine zones, mean of the highest levels of the fine cells |
 | `max_speed` | m/s | Greatest `hypot(qx/h, qy/h)` |
 | `max_depth_speed` | m²/s | Greatest depth times speed at the same instant |
 | `max_depth_time` | s | First time the greatest depth occurs |

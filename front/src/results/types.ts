@@ -51,6 +51,7 @@ export type SectionSeries = Segment & {
   unit: string
   samples: SectionSample[]
   peak: Peak
+  note?: string | null
 }
 export type SampledSeries = { source: SamplingSource; data: PointSeries | SectionSeries }
 export type ProfileSpan = Quantities & {

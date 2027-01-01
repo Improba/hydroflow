@@ -1,8 +1,13 @@
 //! Readers of a run whose grid is divided in places.
 
+use std::io::Read;
+
 use hydroflow_app::{
     Application, estimate,
-    export::readings::{ProfileInput, sample_profile},
+    export::{
+        ExportInput, ExportKind,
+        readings::{ProfileInput, sample_profile, sample_series},
+    },
     validate_study,
 };
 
@@ -83,7 +88,7 @@ fn the_level_of_a_divided_cell_is_that_of_its_wet_fine_cells() {
         let maps = app.export_hazard(&id, &root.0.join("maps")).unwrap();
         for map in maps.rasters {
             let basis = match map.quantity {
-                "max_level" => "divided cells: wet fine cells",
+                "max_level" => "divided cells: mean of the highest levels of the fine cells",
                 _ => "divided cells: from means",
             };
             assert_eq!(map.divided_cells, Some(basis));
@@ -99,6 +104,61 @@ fn the_level_of_a_divided_cell_is_that_of_its_wet_fine_cells() {
             "{middle:?}"
         );
     }
+}
+
+#[test]
+fn a_section_that_meets_a_divided_cell_says_that_it_rests_on_means() {
+    // The south half of the middle cell is dry and its north half carries all the water.
+    let mut study = lake([2.0, 2.0, 0.0, 0.0]);
+    study["conditions"]["initial"]["qx_m2_s"] = json!(vec![1.0; 9]);
+    let point = |x: f64, y: f64| json!({"easting_m": WEST + x, "northing_m": SOUTH + y});
+    let line = |id: &str, x: f64, y: f64| json!({"id": id, "start": point(x, y), "end": point(x, y + 2.0)});
+    let away = line("Away", 2.0, 4.0);
+    study["domain"]["sections"] = json!([line("Dry", 6.0, 4.0), line("Wet", 6.0, 6.0), away]);
+    let root = TestRoot::new();
+    let app = root.app();
+    let id = run(&app, &study);
+    let archive = RunArchive::open(&root.0.join(id.as_str())).unwrap();
+
+    let export = ExportInput {
+        run_id: id.clone(),
+        kind: ExportKind::Series,
+    };
+    let export = app.export(&export).unwrap();
+    let mut csv = String::new();
+    let (_, mut file) = app.open_export(&id, &export.sha256).unwrap();
+    file.read_to_string(&mut csv).unwrap();
+    for (name, divided) in [("Dry", true), ("Wet", true), ("Away", false)] {
+        let input = serde_json::from_value(json!({"target": "section", "id": name})).unwrap();
+        let series = serde_json::to_value(sample_series(&archive, &input).unwrap()).unwrap();
+        // The mean of the study cell, where the fine cells carry 0 and 2 m3/s.
+        let first = series["data"]["samples"][0]["discharge_m3_s"]
+            .as_f64()
+            .unwrap();
+        assert_eq!(first.abs(), 2.0 * if divided { 0.5 } else { 1.0 }, "{name}");
+        let note = series["data"]["note"].as_str();
+        assert_eq!(note.is_some(), divided, "{name}");
+        assert!(note.is_none_or(|note| note.contains("Extend the section")));
+        let rows: Vec<_> = (csv.lines())
+            .filter(|row| row.contains(&format!(",section,\"{name}\",")))
+            .collect();
+        assert!(
+            rows.len() == 3
+                && rows
+                    .iter()
+                    .all(|row| row.contains("left_normal_cell_integral")),
+            "{rows:?}"
+        );
+    }
+    let warned = |id: &RunId| {
+        let archive = RunArchive::open(&root.0.join(id.as_str())).unwrap();
+        (archive.manifest().warnings.iter())
+            .any(|warning| warning.as_str().contains("of 3 sections"))
+    };
+    assert!(warned(&id));
+    let moved = [("Dry", 2.0), ("Wet", 10.0), ("Away", 2.0)];
+    study["domain"]["sections"] = moved.iter().map(|(id, x)| line(id, *x, 4.0)).collect();
+    assert!(!warned(&run(&app, &study)));
 }
 
 #[test]

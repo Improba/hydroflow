@@ -62,6 +62,7 @@ function Samples({ series, index, choose }: Time & { series: SampledSeries }) {
         {data.peaks.depth && <ExactDepth peak={data.peaks.depth} unit={data.units.depth} testId="recorded-peak-depth-exact" />}
         <PeakButton name="speed" label="Peak speed" unit="m/s" peak={data.peaks.speed} choose={choose} />
       </> : <>
+        {data.note && <p className="reading-hint" data-testid="section-means">{data.note}</p>}
         <span>Positive flow crosses to the left from start to end.</span>
         <PeakButton name="flow" label="Maximum signed discharge" unit="m³/s" peak={data.peak} choose={choose} />
       </>}
@@ -99,7 +100,7 @@ export function Readings({ obs, archive, index, choose }: Props) {
     </div>
     {drawing && <p role="status">{obs.problem || (drawing.start ? 'Choose the end cell.' :
       'Choose the start cell. Draw across the flow for a section or along the channel for a longitudinal profile.')}</p>}
-    {target && note && <p className="reading-hint">{note}</p>}
+    {target && note && (!line || profile) && <p className="reading-hint">{note}</p>}
     {target && resource.kind === 'loading' && <p role="status">Reading saved values…</p>}
     {target && resource.kind === 'error' && <p role="alert">{resource.message} <button onClick={obs.refresh}>Retry</button></p>}
     {line && <div className="reading-choices">

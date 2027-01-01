@@ -309,7 +309,7 @@ pub(super) fn load(
         ));
     }
     let (_, refinement) = study.refined_study()?;
-    let notes = refinement.as_ref().map_or_else(Vec::new, fine_cells::notes);
+    let notes = fine_cells::notes(study, refinement.as_ref())?;
     let physics = physics_warnings(restart.balance).map(|(_, warning)| warning);
     let known: Vec<_> = notes.into_iter().chain(physics).collect();
     let mut warnings = manifest.warnings.iter().map(|warning| warning.as_str());

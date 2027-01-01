@@ -17,7 +17,7 @@ use hydroflow_store::RunArchive;
 
 use crate::{
     Application, Error, Result,
-    export::{ResultQuality, result_quality},
+    export::{ResultQuality, result_quality, series::section::Sampling},
 };
 
 const HEADER: &str =
@@ -55,8 +55,27 @@ pub(crate) fn flooded_at_once(report: &RefinementReport) -> Option<String> {
     })
 }
 
-/// Warnings of a run with fine zones. Each fits in a label.
-pub(crate) fn notes(report: &RefinementReport) -> Vec<String> {
+/// Stands beside the discharge of a section that meets a divided cell.
+pub(crate) const SECTION_NOTE: &str = "This discharge uses the mean of each study cell, so it can be \
+    wrong where the section cuts only part of a divided cell. Extend the section to the limits of \
+    the study cells, or place it outside the zone.";
+
+/// Which cells of the study are divided, in its own order. Empty without fine zones.
+pub(crate) fn divided_mask(study: &Study) -> Result<Vec<bool>> {
+    if study.domain.refinement.is_none() {
+        return Ok(Vec::new());
+    }
+    let hydraulic = study.hydraulic_study()?;
+    let mut mask = vec![false; hydraulic.nx * hydraulic.ny];
+    divided_cells(&hydraulic).for_each(|cell| mask[cell] = true);
+    Ok(mask)
+}
+
+/// Warnings of a run, none without fine zones. Each fits in a label.
+pub(crate) fn notes(study: &Study, report: Option<&RefinementReport>) -> Result<Vec<String>> {
+    let Some(report) = report else {
+        return Ok(Vec::new());
+    };
     let mut notes = vec![
         format!(
             "Fine zones: {} study cells touched by the outlines, {} divided further to grade them, \
@@ -67,6 +86,20 @@ pub(crate) fn notes(report: &RefinementReport) -> Vec<String> {
          means. Water levels are read on its wet fine cells."
             .into(),
     ];
+    let divided = divided_mask(study)?;
+    let sections = &study.domain.sections;
+    let mut met = 0;
+    for section in sections {
+        let line = Sampling::new(&study.domain.grid, section.start, section.end)?;
+        met += usize::from(line.meets(&divided));
+    }
+    if met > 0 {
+        notes.push(format!(
+            "Fine zones: {met} of {} sections meet a divided cell. Their discharge can be wrong \
+             if they cut part of it. Extend them to study cell limits or leave the zone.",
+            sections.len()
+        ));
+    }
     let smallest = report.smallest_cell_m;
     notes.extend(match report.ground_sample_m {
         None => Some(
@@ -101,7 +134,7 @@ pub(crate) fn notes(report: &RefinementReport) -> Vec<String> {
         ]
         .map(String::from),
     );
-    notes
+    Ok(notes)
 }
 
 /// Position of each divided study cell in the order of the study, in the order of the solver.
