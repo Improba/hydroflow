@@ -60,8 +60,9 @@ pub(super) struct Gap {
     pub face: usize,
     /// Cells before and after the face.
     pub cells: [usize; 2],
-    pub beds: [f64; 2],
-    pub bottom: f64,
+    /// Height of the bottom above each bed. Adding the bed to the depth first would round a thin
+    /// overflow away at high altitude.
+    pub sills: [f64; 2],
     /// Useful height, zero when nothing can pass.
     pub height: f64,
     pub coefficient: f64,
@@ -161,7 +162,7 @@ impl Openings {
         for (key, on) in &faces {
             for (n, a) in on.iter().enumerate() {
                 for b in &on[..n] {
-                    let low = all.gaps[*a].bottom.max(all.gaps[*b].bottom);
+                    let low = raised(frame, &list[*a]).max(raised(frame, &list[*b]));
                     if low < list[*a].top.min(list[*b].top) {
                         return Err(format!("openings {b} and {a} overlap on their face"));
                     }
@@ -278,14 +279,21 @@ fn side(frame: &Frame, d: usize, p: usize) -> Option<usize> {
     }
 }
 
+/// Bottom of an opening, not below the higher bed.
+fn raised(frame: &Frame, opening: &Opening) -> f64 {
+    let after = frame.cell(opening.cell[0], opening.cell[1]);
+    let before = after - frame.stride(opening.axis);
+    (opening.bottom)
+        .max(frame.bed[before])
+        .max(frame.bed[after])
+}
+
 fn gap(frame: &Frame, opening: &Opening, indices: &BTreeMap<(usize, usize), usize>) -> Gap {
     let d = opening.axis;
     let (s, t) = (frame.stride(d), frame.stride(1 - d));
     let after = frame.cell(opening.cell[0], opening.cell[1]);
     let before = after - s;
-    let bottom = (opening.bottom)
-        .max(frame.bed[before])
-        .max(frame.bed[after]);
+    let bottom = raised(frame, opening);
     let along = opening.direction[d];
     let near = |d: usize, p: usize| Near {
         flux: slot(frame.w, DUALS, FLUX + d, p),
@@ -297,8 +305,7 @@ fn gap(frame: &Frame, opening: &Opening, indices: &BTreeMap<(usize, usize), usiz
     Gap {
         face: indices[&(d, before)],
         cells: [before, after],
-        beds: [frame.bed[before], frame.bed[after]],
-        bottom,
+        sills: [before, after].map(|cell| bottom - frame.bed[cell]),
         height: if along == 0.0 {
             0.0
         } else {

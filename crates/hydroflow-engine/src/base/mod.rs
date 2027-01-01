@@ -16,7 +16,7 @@ mod tests;
 
 use rayon::prelude::*;
 
-use frame::{DUALS, Duals, FLUX, Frame, G, SPEEDS, State, slot};
+use frame::{DUALS, Duals, Edge, FLUX, Frame, G, SPEEDS, State, slot};
 pub use openings::Opening;
 use openings::Openings;
 use pass::{Mean, pass};
@@ -28,6 +28,12 @@ fn finite(condition: bool) -> Result<(), String> {
     condition
         .then_some(())
         .ok_or_else(|| "the state is no longer finite".into())
+}
+
+/// Mean discharge of a step, from those of its three passes.
+#[inline(always)]
+fn mean_flux(first: f64, second: f64, third: f64) -> f64 {
+    (first + second + 4.0 * third) / 6.0
 }
 
 /// Regular square grid. Cell `(i, j)` has index `j * nx + i`.
@@ -175,19 +181,28 @@ impl Base {
         self.frame.replace_sides(sides)?;
         self.frame.set_outside(&mut self.states[0]);
         self.frame.stop_dry_levels(&mut self.states[0]);
+        // The public speeds are the saved state: they follow the faces just stopped.
+        let w = self.frame.w;
+        for side in (0..4).filter(|side| matches!(sides[*side], Side::Level { .. })) {
+            let d = side / 2;
+            let out = if d == 0 { &mut self.u } else { &mut self.v };
+            for Edge { face, .. } in self.frame.edges(side) {
+                let (i, j) = (face % w - 1 - d, face / w + d - 2);
+                let speed = self.states[0].u[slot(w, SPEEDS, d, face)];
+                out[j * (self.frame.nx + 1 - d) + i] = speed;
+            }
+        }
         Ok(())
     }
 
     /// One step of at most `dt_max`. On error the state is untouched.
     pub fn step(&mut self, dt_max: f64) -> Result<StepInfo, String> {
-        let info = self.run(|base| base.next(dt_max))?;
-        self.publish_fluxes();
-        Ok(info)
+        self.run(|base| base.next(dt_max))
     }
 
     /// Steps until `duration` is reached exactly. On error the state is that of the call.
     pub fn advance(&mut self, duration: f64) -> Result<Vec<StepInfo>, String> {
-        let steps = self.run(|base| {
+        self.run(|base| {
             let (mut left, mut steps) = (duration, Vec::new());
             loop {
                 let info = base.next(left)?;
@@ -197,9 +212,7 @@ impl Base {
                 }
                 left -= info.dt;
             }
-        })?;
-        self.publish_fluxes();
-        Ok(steps)
+        })
     }
 
     /// Run inside the thread pool, then publish the new state or go back to the published one.
@@ -208,9 +221,15 @@ impl Base {
         work: impl FnOnce(&mut Self) -> Result<T, String> + Send,
     ) -> Result<T, String> {
         // Entering the pool once spares a hand-over at each of the many short parallel loops.
-        let result = rayon::scope(|_| work(self));
+        let result = rayon::scope(|_| {
+            let done = work(self)?;
+            finite(self.fluxes_are_finite()).map(|()| done)
+        });
         match result {
-            Ok(_) => self.publish(),
+            Ok(_) => {
+                self.publish();
+                self.publish_fluxes();
+            }
             Err(_) => self.load(),
         }
         result
@@ -370,13 +389,31 @@ impl Base {
         }
     }
 
+    /// Mean discharge of an opening. Projecting and weighting first: the discharge along a jet
+    /// almost parallel to its face can overflow alone.
+    fn opening_flow(&self, k: usize) -> f64 {
+        let along = self.frame.openings.gaps[k].along;
+        let [a, b, c] = (self.duals.each_ref()).map(|q| along * q.jets.flows[k] / 6.0);
+        a + b + 4.0 * c
+    }
+
+    /// Whether every discharge that the last step would publish is finite.
+    fn fluxes_are_finite(&self) -> bool {
+        let w = self.frame.w;
+        let [a, b, c] = (self.duals.each_ref()).map(|q| q.data.par_chunks_exact(DUALS * w));
+        let faces = a.zip(b).zip(c).all(|((a, b), c)| {
+            let mean = |k: usize| mean_flux(a[k], b[k], c[k]);
+            (FLUX * w..(FLUX + 2) * w).fold(true, |all, k| all & mean(k).is_finite())
+        });
+        faces && (0..self.flows.len()).all(|k| self.opening_flow(k).is_finite())
+    }
+
     /// Mean discharges of the three passes of the last step.
     fn publish_fluxes(&mut self) {
-        let (w, [a, b, c]) = (self.frame.w, &self.duals);
-        for (k, flow) in self.flows.iter_mut().enumerate() {
-            let sum = a.jets.flows[k] + b.jets.flows[k] + 4.0 * c.jets.flows[k];
-            *flow = self.frame.openings.gaps[k].along * sum / 6.0;
+        for k in 0..self.flows.len() {
+            self.flows[k] = self.opening_flow(k);
         }
+        let (w, [a, b, c]) = (self.frame.w, &self.duals);
         for (d, out) in [(0, &mut self.fluxes.0), (1, &mut self.fluxes.1)] {
             out.par_chunks_exact_mut(self.frame.nx + 1 - d)
                 .enumerate()
@@ -384,7 +421,7 @@ impl Base {
                     let from = slot(w, DUALS, FLUX + d, (j + 2 - d) * w + 1 + d);
                     let (a, b, c) = (&a.data[from..], &b.data[from..], &c.data[from..]);
                     for (k, value) in row.iter_mut().enumerate() {
-                        *value = (a[k] + b[k] + 4.0 * c[k]) / 6.0;
+                        *value = mean_flux(a[k], b[k], c[k]);
                     }
                 });
         }
