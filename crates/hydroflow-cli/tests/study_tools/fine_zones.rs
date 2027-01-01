@@ -141,7 +141,10 @@ fn a_study_with_a_zone_runs_from_its_file_to_its_fine_depths() {
     let refined = told["refined_cells"].as_u64().unwrap();
     let added = told["transition_cells"].as_u64().unwrap();
     assert_eq!(told["computed_cells"], 160 + 15 * refined + 3 * added);
-    assert!(estimate["refinement"]["work_ratio"].as_f64().unwrap() > 1.0);
+    // Level 2 divides the side by four.
+    let ratio = &estimate["refinement"]["work_ratio"];
+    let cells = told["computed_cells"].as_f64().unwrap() / 160.0;
+    assert_eq!(ratio, &json!({"low": cells, "high": 4.0 * cells}));
     let said = estimate["assumptions"].to_string();
     for part in ["98 m2 drawn", "without them", "one level at most"] {
         assert!(said.contains(part), "{said}");
