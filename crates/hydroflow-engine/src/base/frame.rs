@@ -8,7 +8,7 @@ use super::jets::Jets;
 use super::openings::Openings;
 use super::{Setup, Side};
 
-pub(super) const G: f64 = 9.81;
+pub(crate) const G: f64 = 9.81;
 
 /// Half-open column range. The empty range is `(usize::MAX, 0)`.
 pub(super) type Span = (usize, usize);
@@ -82,7 +82,8 @@ struct Halves {
     faces: Vec<f64>,
 }
 
-fn check(sides: &[Side; 4]) -> Result<(), String> {
+/// Refuse sides without a meaning.
+pub(crate) fn check(sides: &[Side; 4]) -> Result<(), String> {
     let valid = |side: &Side| match *side {
         Side::Wall | Side::Free => true,
         Side::Discharge { q, speed } => {

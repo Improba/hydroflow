@@ -15,8 +15,9 @@ const ROWS: usize = 4;
 /// rounding of any result, but numbers under 1e-300 slow the processor.
 const NOTHING: f64 = 1e-100;
 
+/// Depth as it is stored.
 #[inline(always)]
-fn kept(h: f64) -> f64 {
+pub(crate) fn kept(h: f64) -> f64 {
     if h.abs() < NOTHING { 0.0 } else { h }
 }
 
@@ -43,24 +44,35 @@ fn upwind(flow: f64, before: f64, after: f64) -> f64 {
 
 /// Positive part. Unlike `f64::max`, these comparisons compile to one instruction each.
 #[inline(always)]
-pub(super) fn pos(x: f64) -> f64 {
+pub(crate) fn pos(x: f64) -> f64 {
     if x > 0.0 { x } else { 0.0 }
 }
 
 #[inline(always)]
-pub(super) fn larger(a: f64, b: f64) -> f64 {
+pub(crate) fn larger(a: f64, b: f64) -> f64 {
     if a > b { a } else { b }
 }
 
 #[inline(always)]
-pub(super) fn smaller(a: f64, b: f64) -> f64 {
+pub(crate) fn smaller(a: f64, b: f64) -> f64 {
     if a < b { a } else { b }
 }
 
 /// Smallest of two differences of the same sign, zero otherwise. No product: it could underflow.
 #[inline(always)]
-pub(super) fn minmod(a: f64, b: f64) -> f64 {
+pub(crate) fn minmod(a: f64, b: f64) -> f64 {
     pos(smaller(a, b)) - pos(-larger(a, b))
+}
+
+/// Momentum `r` after the pressure `p`, weighed by `brake` against the flow or `push` along it.
+#[inline(always)]
+pub(crate) fn pushed(r: f64, p: f64, brake: f64, push: f64) -> f64 {
+    let braked = r - brake * p;
+    let pushed = r - push * p;
+    // Signs relative to the pressure. Products of thin films would underflow.
+    let signed = |force: f64| if p < 0.0 { -force } else { force };
+    let stuck = if signed(pushed) <= 0.0 { pushed } else { 0.0 };
+    if signed(braked) >= 0.0 { braked } else { stuck }
 }
 
 /// Part of one buffer row, `n` fields per row, shifted by whole rows and columns.
@@ -467,12 +479,7 @@ impl Faces<'_> {
             let (a, b) = (left[k], right[k]);
             let p = lam * G * ((b + right_bed[k]) - (a + left_bed[k]));
             let (high, low) = if p > 0.0 { (b, a) } else { (a, b) };
-            let braked = r - larger(mass[k], low) * p;
-            let pushed = r - smaller(mass[k], high) * p;
-            // Signs relative to the pressure. Products of thin films would underflow.
-            let signed = |force: f64| if p < 0.0 { -force } else { force };
-            let stuck = if signed(pushed) <= 0.0 { pushed } else { 0.0 };
-            let force = if signed(braked) >= 0.0 { braked } else { stuck };
+            let force = pushed(r, p, larger(mass[k], low), smaller(mass[k], high));
             let end = 0.5 * (left_end[k] + right_end[k]);
             let speed = if end > 0.0 {
                 force / (end + out[k])

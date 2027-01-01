@@ -20,11 +20,15 @@ use frame::{DUALS, Duals, Edge, FLUX, Frame, G, SPEEDS, State, slot};
 pub use openings::Opening;
 use openings::Openings;
 use pass::{Mean, pass};
+// The divided grid applies the same laws.
+pub(crate) use frame::{G as GRAVITY, check};
+pub(crate) use pass::{kept, larger, minmod, pos, pushed, smaller};
+pub(crate) use sides::entry_speed;
 
 /// Share of the largest admissible step, unless the caller asks for less.
 pub const SHARE: f64 = 0.9;
 
-fn finite(condition: bool) -> Result<(), String> {
+pub(crate) fn finite(condition: bool) -> Result<(), String> {
     condition
         .then_some(())
         .ok_or_else(|| "the state is no longer finite".into())
@@ -32,7 +36,7 @@ fn finite(condition: bool) -> Result<(), String> {
 
 /// Mean discharge of a step, from those of its three passes.
 #[inline(always)]
-fn mean_flux(first: f64, second: f64, third: f64) -> f64 {
+pub(crate) fn mean_flux(first: f64, second: f64, third: f64) -> f64 {
     (first + second + 4.0 * third) / 6.0
 }
 
