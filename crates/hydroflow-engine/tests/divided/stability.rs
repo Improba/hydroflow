@@ -10,7 +10,6 @@ use crate::tools::{FREE, G, Noise, closed, current, mesh, middle};
 const COUNT: usize = 48;
 const AMPLITUDE: f64 = 1e-6;
 const PEAK: f64 = 20.0;
-const ANGLES: [f64; 3] = [0.0, 30.0, 45.0];
 
 #[derive(Clone, Copy, Debug)]
 enum Shape {
@@ -166,32 +165,40 @@ fn held(levels: &[u32], froude: f64, angle: f64, shape: Shape) -> bool {
     held
 }
 
-fn all_held(levels: &[u32], froude: f64) -> bool {
-    let cases = ANGLES.iter().flat_map(|angle| SHAPES.map(|s| (*angle, s)));
-    cases.fold(true, |all, (angle, shape)| {
-        held(levels, froude, angle, shape) && all
+fn all_held(levels: &[u32], froude: f64, angle: f64) -> bool {
+    (SHAPES.iter()).fold(true, |all, shape| {
+        held(levels, froude, angle, *shape) && all
     })
 }
 
-#[test]
-fn g12_a_perturbation_stays_bounded_at_froude_03() {
-    assert!(all_held(&middle(COUNT), 0.3));
+/// One test per current, so that they can run side by side.
+macro_rules! bounded {
+    ($($name:ident: $froude:literal, $angle:literal;)*) => {$(
+        #[test]
+        fn $name() {
+            assert!(all_held(&middle(COUNT), $froude, $angle));
+        }
+    )*};
 }
 
-#[test]
-fn g12_a_perturbation_stays_bounded_at_froude_1() {
-    assert!(all_held(&middle(COUNT), 1.0));
-}
-
-#[test]
-fn g12_a_perturbation_stays_bounded_at_froude_3() {
-    assert!(all_held(&middle(COUNT), 3.0));
+bounded! {
+    g12_froude_03_at_0_degrees: 0.3, 0.0;
+    g12_froude_03_at_30_degrees: 0.3, 30.0;
+    g12_froude_03_at_45_degrees: 0.3, 45.0;
+    g12_froude_1_at_0_degrees: 1.0, 0.0;
+    g12_froude_1_at_30_degrees: 1.0, 30.0;
+    g12_froude_1_at_45_degrees: 1.0, 45.0;
+    g12_froude_3_at_0_degrees: 3.0, 0.0;
+    g12_froude_3_at_30_degrees: 3.0, 30.0;
+    g12_froude_3_at_45_degrees: 3.0, 45.0;
 }
 
 #[test]
 #[ignore = "for information: the same cases without division"]
 fn g12_undivided() {
     for froude in [0.3, 1.0, 3.0] {
-        all_held(&[0; COUNT * COUNT], froude);
+        for angle in [0.0, 30.0, 45.0] {
+            all_held(&[0; COUNT * COUNT], froude, angle);
+        }
     }
 }

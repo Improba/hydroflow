@@ -75,16 +75,19 @@ fn noise_decays(froude: f64) {
 }
 
 #[test]
+#[ignore = "long: G12 asks more and always runs"]
 fn g10b_a_noise_decays_at_froude_05() {
     noise_decays(0.5);
 }
 
 #[test]
+#[ignore = "long: G12 asks more and always runs"]
 fn g10b_a_noise_decays_at_froude_1() {
     noise_decays(1.0);
 }
 
 #[test]
+#[ignore = "long: G12 asks more and always runs"]
 fn g10b_a_noise_decays_at_froude_2() {
     noise_decays(2.0);
 }

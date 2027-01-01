@@ -1,7 +1,8 @@
 //! Acceptance tests of the grid divided in places. Names and limits are those of its table of
 //! trials, fixed before the engine was written; none may be moved after a run.
 //!
-//! The long trial: cargo test --release -p hydroflow-engine --test divided -- --ignored --nocapture
+//! The long trials, G11, G10b below Froude 3 and G12 without division:
+//! cargo test --release -p hydroflow-engine --test divided -- --ignored --nocapture
 
 #[path = "divided/against_base.rs"]
 mod against_base;

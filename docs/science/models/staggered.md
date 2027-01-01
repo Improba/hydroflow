@@ -290,7 +290,9 @@ G_ij = α_i B_j - α_j B_i                             from i to j
 
 A discharge between two cells is split where their shares, laid end to end, overlap. Terms are added for each pair before
 taking the upwind value. The pressure weights use the plain mean of the two depths instead of `θ`. Values are extended only where three
-points are aligned, equally spaced and of equal size. On an undivided grid this is exactly the scheme above.
+points are aligned, equally spaced and of equal size. On an undivided grid this is the scheme above, to rounding.
+An imposed `discharge` gives each face opposite to it a part in proportion to its length, and each part enters as above. In the friction, each
+face across counts for its length times its depth. The outsides beyond two different sides are never added together.
 
 **Kept.** Mass, nonnegative depths, lakes at rest and uniform currents. **Lost.** At a change of size the centres of the cells do not face
 each other, so each of the two faces has a local error that does not shrink with the cells. Only their mean is first order.
@@ -301,25 +303,42 @@ Limits were fixed before this code. A [Python prototype](../../../crates/hydrofl
 |---|---|---|
 | G1, 60 lakes on random divisions, 100 steps | 4e-14 m/s, 8e-15 m | 1e-12 |
 | G2, 200 random closed grounds, 100 steps | Mass 8e-15. No negative depth, read before any is written as zero | 1e-12, none |
-| G3, no division, against the scheme above, every kind of side | 6e-13 | 1e-12 |
+| G3, no division, against the scheme above, every kind of side, rows and columns included | 6e-13 over 60 steps; 3e-15 step by step on rows and columns | 1e-12 |
 | G4, uniform current at 0°, 30° and 45°, Froude 0.5 and 2 | 9e-16 | 1e-12 |
-| G10b, energy of a small noise on a current, 4 of 12 cases, 2 draws | Falls at each of five readings | Same |
+| Lake on a row of 16 cells between two levels, its first cell whole or divided, 500 steps | 5e-15 m/s. Before the [change of step](#2-equations): 0.14 and 0.13 m/s | 1e-12 |
+| G12, perturbations of 1e-6 on a current across a change of size, 45 cases, Froude 0.3, 1 and 3, at every step | Energy never above its start. At the end 0.4% to 6% of it for noise, 37% to 82% for a smooth wave | 20 times at any step, its start at the end |
+| G10b, energy of a small noise on a current, 12 cases, 2 draws | Falls at each of five readings | Same |
 | Two cases of the prototype, 40 steps | 4e-15 | 1e-11 |
-| G11, flood past an oblique dyke, the dyke alone divided, against fine cells everywhere | Mean gap of the highest depth outside the divided zone 15.6 mm for 154 mm undivided, of the arrival 0.95 s for 4.15 s | Divided by 1.5, and no later |
-| [G9](../../../crates/hydroflow-engine/examples/divided_cost.rs), time against steps times cells, one thread kept on one core, five series | 10% below to 2% above | 30% |
+| G11, flood past an oblique dyke, the dyke alone divided, against fine cells everywhere | Mean gap of the highest depth outside the divided zone 15.6 mm for 154 mm undivided, of the arrival 0.96 s for 4.15 s | Divided by 1.5, and no later |
+| [G9](../../../crates/hydroflow-engine/examples/divided_cost.rs), time against steps times cells, one thread kept on one core, five series | 1% below to 6% above | 30% |
 
 G9 compares the divided grid with itself undivided, which takes about 1.5 times as long as the code of the regular grid. Against that code the same
-case costs 6.5 to 7.3 times as much, for 4.66 predicted. On a shared machine with unlike cores, runs free to move between them
-ranged from 15% below to 58% above: two of seven were over the limit.
+case costs 7.1 to 7.5 times as much, for 4.66 predicted. On a shared machine with unlike cores, runs free to move between them
+ranged from 15% below to 58% above in an earlier version: two of seven were over the limit.
 
 In G11 the reference is the same scheme on an invented ground: it shows the use of dividing, not agreement with a real flood.
 The worst cell outside the zone is 280 mm off.
 
+**Trials that failed first**
+
+- **G10 failed, and was to stop the work.** It asked the largest gap in depth, for a noise on a current, to be lower at the end than halfway. The prototype missed
+  1 case of 12 (Froude 3 at 30°: 3.5e-8 m halfway, 5.7e-8 m at the end, from 3.4e-6 m). The rule was lifted afterwards, and the measure
+  changed to the energy (G10b) once a diagnosis had shown that it fell. So G10b confirms, but is no blind trial. G12 was fixed before any run of it, with the criteria of the
+  base scheme, and judged on one run.
+- **G4 with a noise is not held.** At equal time the prototype leaves 2.0025 times the largest gap of the undivided grid, for 2 allowed.
+- **G5 is missed for an oblique wave.** At 60° and 40 cells a wave, a change of size reflects 0.92% of it, for 2.09% predicted within a quarter.
+  A direct calculation made afterwards gives 0.87%: the prediction was wrong. At normal incidence it holds, 0.13% for 0.12%.
+- **G6 and G7 are missed.** A front on wet ground that crosses the divided zone leaves a ripple, with 1.25 times the error of the undivided grid for 1.1 allowed.
+  A uniform flow on an oblique slope is 1.13% off in speed for 1% allowed.
+- The first engine version lost the lake between two levels, added two outsides of a row together, and stopped on absurd sizes. An independent review found these.
+- On a column open at both ends, 60 steps in a row miss G3: 5.7e-12 m/s in a film of 4e-16 m. There the base scheme parts from itself by 7e-11 m/s when its first depths move by one unit of rounding.
+  Rows and columns are therefore compared one step at a time.
+
+G4 with a noise, G5, G6 and G7 were run in the prototype only.
+
 **Limits**
 
-- The prototype **missed** two limits, which were not tried again here. A front on wet ground that crosses the divided zone leaves
-  a ripple, with 1.25 times the error of the undivided grid for 1.1 allowed. A uniform flow on an oblique slope is 1.13% off in speed for 1% allowed.
-- Stability with a current across a change of size is observed, not proven.
-- The size of the cells cannot change beside an imposed discharge: the theory does not say how two faces share its speed.
-- In the friction, each face across counts for its depth, whatever its length. The theory does not settle this either.
+- **Stability is observed, not proven.** G12 covers flat ground without friction, one division in two, a square zone, periodic sides, small perturbations and 200 steps of the large cells. Nothing was tried on
+  several levels, longer times, or a change of size beside an open side, beyond counting water and comparing mirrored runs.
+- Sides impose the same value along their whole length. Beside an imposed `discharge`, a fast uniform current enters two small faces unchanged (9e-16 for 1e-12). No other flow was compared there with a reference.
 - No structures, one thread, one step for all sizes.
