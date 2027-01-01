@@ -172,37 +172,39 @@ fn unusable_lines_are_refused_with_their_segments() {
 /// row of centres within the rounding of their coordinates.
 #[test]
 fn levels_are_read_on_the_link() {
-    let size = 10.0;
     let mut met = 0;
-    for k in 0..40_000_u32 {
-        let tilt = |n: u32| {
-            let wave = f64::from((k * n) % 997) / 498.5 - 1.0;
-            15.0 + wave * 10_f64.powi(-i32::try_from(k % 15).unwrap())
-        };
-        let (west, east) = (f64::from(k % 19), 21.0 + f64::from(k % 18));
-        let mut line = [
-            [west, tilt(31)],
-            [20.0 + f64::from(k % 7) / 10.0, tilt(57)],
-            [east, tilt(83)],
-        ];
-        let turned = k % 2 == 1;
-        if turned {
-            line = line.map(|[x, y]| [y, x]);
-        }
-        let Ok(trace) = trace(&line, [4, 4], size) else {
-            continue;
-        };
-        for link in &trace.faces {
-            let [a, b] = [line[link.segment], line[link.segment + 1]];
-            let place = [0, 1].map(|d| link.weights[0] * a[d] + link.weights[1] * b[d]);
-            let gap = |d: usize| place[d] / size - link.cell[d] as f64;
-            assert!(gap(link.axis).abs() < 0.5 + 1e-12, "{line:?} {link:?}");
-            assert!(
-                (gap(1 - link.axis) - 0.5).abs() < 1e-11,
-                "{line:?} {link:?}"
-            );
-            met += 1;
+    // Far from the middle of a long grid, coordinates carry a larger rounding.
+    for (size, count) in [(10.0, 4), (0.7, 12_000), (0.1, 90_000)] {
+        let centre = 1.5 * size;
+        for k in 0..40_000_u32 {
+            let tilt = |n: u32| {
+                let wave = f64::from((k * n) % 997) / 498.5 - 1.0;
+                centre + size * wave * 10_f64.powi(-i32::try_from(k % 15).unwrap())
+            };
+            let [west, middle, east] = [
+                f64::from(k % 19),
+                20.0 + f64::from(k % 7) / 10.0,
+                21.0 + f64::from(k % 18),
+            ]
+            .map(|x| x / 10.0 * size);
+            let mut line = [[west, tilt(31)], [middle, tilt(57)], [east, tilt(83)]];
+            let turned = k % 2 == 1;
+            if turned {
+                line = line.map(|[x, y]| [y, x]);
+            }
+            let Ok(trace) = trace(&line, if turned { [count, 40] } else { [40, count] }, size)
+            else {
+                continue;
+            };
+            for link in &trace.faces {
+                let [a, b] = [line[link.segment], line[link.segment + 1]];
+                let place = [0, 1].map(|d| link.weights[0] * a[d] + link.weights[1] * b[d]);
+                let gap = |d: usize| place[d] / size - link.cell[d] as f64;
+                assert!(gap(link.axis).abs() < 0.500_001, "{line:?} {link:?}");
+                assert!((gap(1 - link.axis) - 0.5).abs() < 1e-9, "{line:?} {link:?}");
+                met += 1;
+            }
         }
     }
-    assert!(met > 20_000, "{met} faces");
+    assert!(met > 60_000, "{met} faces");
 }

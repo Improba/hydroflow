@@ -6,6 +6,8 @@ use serde_json::{Value, json};
 mod boundary;
 #[path = "hydraulic/scheme.rs"]
 mod scheme;
+#[path = "hydraulic/structure_levels.rs"]
+mod structure_levels;
 #[path = "hydraulic/structures.rs"]
 mod structures;
 

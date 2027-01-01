@@ -28,9 +28,11 @@ const OPPOSED: f64 = -1e-5;
 /// `nx ny · 2^82 < 2^104` and their difference below `2^105`, well within 127 bits.
 const HALF: i128 = 1 << 40;
 
-/// Half length of a link in cells, widened by the rounding of the coordinates. The line as given
-/// then has a point beside each link that the rounded line crosses, and as near to its row.
-const BESIDE: f64 = 0.5 + 1.0 / HALF as f64;
+/// Half length of a link in cells, widened by 2^-20 cell. Rounding moves a coordinate by less than
+/// 2^-29 cell on the largest grid: 2^-40 for the exact unit, and a few times 2^-31 for its
+/// calculation from up to 2^22 cells. So the line as given has a point beside each link that the
+/// rounded line crosses, and as near to its row. Levels move by 2^-20 of their change over a cell.
+const BESIDE: f64 = 0.5 + 1.0 / (1 << 20) as f64;
 
 /// A point in units of `HALF`, from the origin of the grid.
 type Point = [i128; 2];
