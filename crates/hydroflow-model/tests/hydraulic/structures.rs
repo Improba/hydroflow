@@ -144,6 +144,104 @@ fn incomplete_or_impossible_structures_are_refused() {
     reject(&study, "line must be finite");
 }
 
+/// Four by four cells of 1 m.
+fn square(bed: f64, structure: Value) -> HydraulicStudy {
+    HydraulicStudy {
+        nx: 4,
+        ny: 4,
+        dx: 1.0,
+        dy: 1.0,
+        bed: vec![bed; 16],
+        h: vec![1.0; 16],
+        qx: vec![0.0; 16],
+        qy: vec![0.0; 16],
+        ..with(json!([structure]))
+    }
+}
+
+#[test]
+fn ground_never_lifts_the_useful_ceiling() {
+    let gate = |bottom: f64| {
+        json!({"id": "gate", "line": [[2.0, 0.0], [2.0, 4.0]], "source": "Test", "openings": [
+            {"bottom_m": bottom, "top_m": 1.0, "contraction": 0.5, "coefficient": 1.0}]})
+    };
+    // The jet reaches 0.5 m above a sill at zero.
+    reject(&square(0.6, gate(0.0)), "below the ground");
+    reject(&square(0.5, gate(0.0)), "below the ground");
+    for face in square(0.4, gate(0.0)).face_openings().unwrap() {
+        assert_eq!((face.bottom, face.top), (0.4, 0.5));
+    }
+    // A higher sill keeps the jet above the same ground.
+    for face in square(0.6, gate(0.8)).face_openings().unwrap() {
+        assert!((face.top - 0.9).abs() < 1e-15 && face.bottom == 0.8);
+    }
+}
+
+#[test]
+fn every_opening_must_cross_a_cell_side() {
+    let wind = |direction: [f64; 2]| {
+        json!({"id": "slit", "line": [[1.7, 0.0], [2.3, 4.0]], "direction": direction,
+            "openings": [{"coefficient": 1.0}], "source": "Test"})
+    };
+    reject(&square(0.0, wind([0.0, 1.0])), "openings[0] lets nothing");
+    square(0.0, wind([0.1, 1.0])).validate().unwrap();
+    // Open only on the sides that the jet runs along.
+    let corner = json!({"id": "corner", "line": [[2.0, 0.0], [2.1, 2.0], [4.0, 2.1]],
+        "direction": [1.0, 0.0], "source": "Test",
+        "openings": [{"top_m": 0.5, "contraction": 1.0, "coefficient": 1.0}]});
+    let mut study = square(0.0, corner);
+    study.validate().unwrap();
+    for j in 0..2 {
+        study.bed[4 * j + 1] = 1.0;
+    }
+    reject(&study, "openings[0] lets nothing");
+}
+
+#[test]
+fn openings_do_not_overlap_anywhere_along_the_line() {
+    let pair = |low: Value, high: Value| {
+        json!({"id": "deck", "line": [[2.0, 1.0], [2.0, 2.0]], "source": "Test", "openings": [
+            {"top_m": low, "contraction": 1.0, "coefficient": 1.0},
+            {"bottom_m": high, "coefficient": 1.0}]})
+    };
+    // Apart at the middle of the only side, not at the start.
+    for high in [json!([0.8, 1.4]), json!([1.4, 0.8])] {
+        reject(&square(0.0, pair(json!(1.0), high)), "overlap in height");
+    }
+    let touching = square(0.0, pair(json!([0.9, 1.4]), json!([0.9, 1.4])));
+    touching.validate().unwrap();
+    // One above the other at each end, in turn.
+    let mut crossing = pair(json!(1.0), json!(1.0));
+    crossing["openings"] = json!([
+        {"bottom_m": [1.0, 3.0], "top_m": [2.0, 4.0], "contraction": 1.0, "coefficient": 1.0},
+        {"bottom_m": [3.0, 1.0], "top_m": [4.0, 2.0], "contraction": 1.0, "coefficient": 1.0},
+    ]);
+    reject(&square(0.0, crossing), "overlap in height along segment 0");
+}
+
+#[test]
+fn a_reversed_structure_is_the_same() {
+    let line = [[1.0, 0.0], [5.2, 6.9], [13.0, 8.1], [20.0, 13.0]];
+    let bottom = [0.31, 0.77, 0.93, 1.21];
+    let structure = |turn: bool| {
+        let (mut line, mut bottom) = (line, bottom);
+        if turn {
+            line.reverse();
+            bottom.reverse();
+        }
+        json!({"id": "dyke", "line": line, "source": "Test", "openings": [
+            {"bottom_m": bottom, "top_m": 1.7, "contraction": 0.7, "coefficient": 0.9}]})
+    };
+    let faces = with(json!([structure(false)])).face_openings().unwrap();
+    let mut back = with(json!([structure(true)])).face_openings().unwrap();
+    back.reverse();
+    for face in &mut back {
+        face.direction = face.direction.map(|x| -x);
+        face.sign = -face.sign;
+    }
+    assert_eq!(faces, back);
+}
+
 #[test]
 fn missing_or_unknown_fields_are_not_read() {
     for name in ["id", "line", "openings", "source"] {

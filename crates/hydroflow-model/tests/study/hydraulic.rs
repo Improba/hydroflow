@@ -439,6 +439,14 @@ fn structure_lines_use_the_projected_coordinates_of_the_grid() {
     let found: Vec<_> = faces.iter().map(|f| (f.cell, f.bottom, f.sign)).collect();
     assert_eq!(found, [([1, 1], 1.25, -1.0), ([1, 0], 1.75, -1.0)]);
 
+    // Rounding of projected coordinates passes, a point outside by less than half a cell does not.
+    let mut outside = source.clone();
+    outside["domain"]["structures"][0]["line"][0][1] = json!(north + 1e-8);
+    let study: Study = serde_json::from_value(outside.clone()).unwrap();
+    study.hydraulic_study().unwrap();
+    outside["domain"]["structures"][0]["line"][0][1] = json!(north + 0.8);
+    reject(outside, "line[0] lies outside the grid");
+
     let mut dummy: Value = serde_json::from_str(super::DUMMY).unwrap();
     dummy["domain"]["structures"] = source["domain"]["structures"].clone();
     reject(dummy, "domain.structures");

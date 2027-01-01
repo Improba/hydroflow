@@ -721,7 +721,7 @@ export interface components {
             direction?: components["schemas"]["InputFinite"][];
             /** @description Name, unique among the structures of the study. */
             id: components["schemas"]["InputLabel"];
-            /** @description Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. */
+            /** @description Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. The line may not turn back over itself. */
             line: components["schemas"]["InputFinite"][][];
             /** @description Openings one above the other, without overlap. An empty list makes a wall. */
             openings: components["schemas"]["InputStructureOpening"][];
@@ -739,7 +739,7 @@ export interface components {
             coefficient: number;
             /**
              * Format: double
-             * @description Share of the height between bottom and top that the jet fills, in (0, 1]. Required with `top_m` and refused without it.
+             * @description Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.
              */
             contraction?: number;
             /** @description Elevation in metres of the edge of a gate or deck above the water. Omit without one. */
@@ -1426,7 +1426,7 @@ export interface components {
             direction?: components["schemas"]["OutputFinite"][];
             /** @description Name, unique among the structures of the study. */
             id: components["schemas"]["OutputLabel"];
-            /** @description Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. */
+            /** @description Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. The line may not turn back over itself. */
             line: components["schemas"]["OutputFinite"][][];
             /** @description Openings one above the other, without overlap. An empty list makes a wall. */
             openings: components["schemas"]["OutputStructureOpening"][];
@@ -1447,6 +1447,8 @@ export interface components {
             structure: components["schemas"]["OutputLabel"];
             /** @description Net volume since the start in cubic metres. */
             volume_m3: components["schemas"]["OutputFinite"];
+            /** @description Width in metres that the grid gives to the opening: its cell sides above the ground, seen along the jet. */
+            width_m: components["schemas"]["OutputPositive"];
         };
         /** @description One opening along the whole line of its structure. */
         OutputStructureOpening: {
@@ -1459,7 +1461,7 @@ export interface components {
             coefficient: number;
             /**
              * Format: double
-             * @description Share of the height between bottom and top that the jet fills, in (0, 1]. Required with `top_m` and refused without it.
+             * @description Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.
              */
             contraction?: number;
             /** @description Elevation in metres of the edge of a gate or deck above the water. Omit without one. */

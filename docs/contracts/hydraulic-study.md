@@ -165,14 +165,24 @@ Only the [staggered scheme](../science/models/staggered.md#7-structures) support
 | `openings` | One above the other, along the whole line. An empty list makes a wall. For a gate in a dyke, use a separate structure on its part of the line |
 | `bottom_m` | Crest or sill elevation, one number or one per point of the line, linear in between. Omit for the ground. Higher ground takes its place |
 | `top_m` | Optional edge of a gate or deck, in the same two forms, above `bottom_m` |
-| `contraction` | Required with `top_m` and refused without it, above 0 and at most 1. Share of the height between bottom and top that the jet fills |
+| `contraction` | Required with `top_m` and refused without it, above 0 and at most 1. Share of the height between bottom and top that the jet fills. Higher ground hides the lower part of that height without raising its ceiling |
 | `coefficient` | Required, above 0 and at most 1.5. Share of free width times discharge coefficient |
 | `source` | Nonblank citation or documented assumption |
 
-Each point moves to the nearest cell corner. The reader refuses a line outside the grid, shorter than one cell side once moved,
-along a side of the domain or twice over the same cell side, and two structures on the same cell side. It also refuses
-openings that overlap in height, an opening that the ground closes along the whole line, a `direction` parallel to a segment, and two
-coefficients above 1 on successive cell sides. Keep the structure out of `bed`, or the ground will stand in its openings.
+Each point moves to the nearest cell corner. The reader refuses, and names the structure and the segment, point or opening:
+
+- a point more than 1e-6 m outside the grid, which only allows for the rounding of projected coordinates;
+- a line shorter than one cell side once moved, or along a side of the domain;
+- a line that turns back over itself: two successive segments in opposite directions, within 1e-6 radian, or a line that comes back over two or
+  more successive cell sides. Corners too sharp for the cells fall under this rule. A survey finer than the cells passes as long as its
+  segments stay within a right angle of one another where it hesitates between two corners;
+- a line that meets itself at a cell corner once moved. A ring may close, if its first and last points are the same;
+- two structures on the same cell side, or two coefficients above 1 on successive cell sides;
+- two openings that overlap in height anywhere along the line, its ends included, even below the ground;
+- an opening whose useful height lies below the ground along the whole line, or whose jet runs along every open cell side;
+- a `direction` parallel to a segment.
+
+Keep the structure out of `bed`, or the ground will stand in its openings.
 
 The summary lists `structures` like the run [diagnostics](diagnostics.md#water-through-structures).
 

@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use super::{History, Steps};
 use crate::{Error, Result};
 use hydroflow_model::{
@@ -7,9 +9,11 @@ use hydroflow_model::{
 use hydroflow_store::SeriesSample;
 use serde_json::{Map, Value, json};
 
-/// Starts the name of a row about an opening. Its position in `structures` follows, since
-/// identifiers of the series cannot hold the name of a structure.
-const PREFIX: &str = "structure_";
+/// Names of the rows about an opening, in their order. They hold its position in `structures`,
+/// since identifiers of the series cannot hold the name of a structure.
+fn structure_rows(k: usize) -> [String; 2] {
+    ["discharge_m3_s", "volume_m3"].map(|quantity| format!("structure_{k}_{quantity}"))
+}
 
 impl History {
     pub(in crate::worker) fn samples(&self, elapsed_s: u32) -> Result<Vec<SeriesSample>> {
@@ -31,13 +35,11 @@ impl History {
             }
         }
         for (k, flow) in s.structures.iter().enumerate() {
-            for (quantity, value) in [
-                ("discharge_m3_s", flow.discharge_m3_s),
-                ("volume_m3", flow.volume_m3),
-            ] {
+            let values = [flow.discharge_m3_s, flow.volume_m3];
+            for (name, value) in structure_rows(k).into_iter().zip(values) {
                 samples.push(SeriesSample {
                     elapsed_s,
-                    name: format!("{PREFIX}{k}_{quantity}"),
+                    name,
                     value,
                 });
             }
@@ -60,8 +62,9 @@ impl History {
             return Err(invalid());
         }
         let mut latest = self.summary()?;
-        // Rows of the structures do not enter the summary of a frame. They keep the same names.
-        let quantities = 2 * std::mem::take(&mut latest.structures).len();
+        // Rows of the structures do not enter the summary of a frame. Every date has them all.
+        let openings = std::mem::take(&mut latest.structures).len();
+        let expected: BTreeSet<_> = (0..openings).flat_map(structure_rows).collect();
         let mut earlier = None;
         let mut rows = samples.iter().peekable();
         let mut accepted = self.steps.times().iter().copied().peekable();
@@ -82,7 +85,7 @@ impl History {
                     return Err(invalid());
                 }
                 previous = &row.name;
-                if row.name.starts_with(PREFIX) {
+                if expected.contains(&row.name) {
                     structures += 1;
                     continue;
                 }
@@ -100,7 +103,7 @@ impl History {
             let s: HydraulicDiagnostics =
                 serde_json::from_value(Value::Object(fields)).map_err(|_| invalid())?;
             s.validate()?;
-            if structures != quantities {
+            if structures != expected.len() {
                 return Err(invalid());
             }
             while accepted.peek().is_some_and(|&t| t <= f64::from(time)) {

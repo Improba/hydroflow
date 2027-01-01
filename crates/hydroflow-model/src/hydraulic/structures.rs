@@ -11,13 +11,16 @@ use crate::contract::{ContractError, Finite, Label, present};
 /// Largest discharge coefficient of an opening.
 const MAX_COEFFICIENT: f64 = 1.5;
 
+/// Sine under which a direction counts as parallel to a line or to a cell side.
+const PARALLEL: f64 = 1e-9;
+
 /// A structure along a line of cell sides. Water passes only through its openings.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Structure {
     /// Name, unique among the structures of the study.
     pub id: Label,
-    /// Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell.
+    /// Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. The line may not turn back over itself.
     #[schemars(with = "Vec<[Finite; 2]>", length(min = 2))]
     pub line: Vec<[f64; 2]>,
     /// Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment.
@@ -55,7 +58,7 @@ pub struct StructureOpening {
     )]
     #[schemars(with = "Levels")]
     pub top_m: Option<Levels>,
-    /// Share of the height between bottom and top that the jet fills, in (0, 1]. Required with `top_m` and refused without it.
+    /// Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.
     #[serde(
         default,
         deserialize_with = "present",
@@ -92,7 +95,7 @@ pub struct FaceOpening {
     pub cell: [usize; 2],
     /// Elevation in metres, not below the higher bed of the two cells.
     pub bottom: f64,
-    /// Bottom plus the height that the jet fills, infinite without `top_m`. Equal to the bottom where closed.
+    /// Useful ceiling, infinite without `top_m`. Equal to the bottom where the ground closes the opening.
     pub top: f64,
     pub coefficient: f64,
     /// Unit vector.
@@ -102,10 +105,20 @@ pub struct FaceOpening {
 }
 
 impl Levels {
-    fn at(&self, segment: usize, share: f64) -> f64 {
+    fn point(&self, k: usize) -> f64 {
         match self {
             Self::Uniform(value) => *value,
-            Self::Along(values) => (1.0 - share) * values[segment] + share * values[segment + 1],
+            Self::Along(values) => values[k],
+        }
+    }
+
+    /// Between both ends of a segment, with their weights.
+    fn at(&self, link: &line::Link) -> f64 {
+        match self {
+            Self::Uniform(value) => *value,
+            Self::Along(values) => {
+                link.weights[0] * values[link.segment] + link.weights[1] * values[link.segment + 1]
+            }
         }
     }
 
@@ -141,10 +154,7 @@ impl StructureOpening {
                 return Err("contraction must be above 0 and at most 1".into());
             }
             if let Some(bottom) = &self.bottom_m
-                && (0..points).any(|k| {
-                    let (segment, share) = (k.saturating_sub(1), f64::from(u8::from(k > 0)));
-                    top.at(segment, share) <= bottom.at(segment, share)
-                })
+                && (0..points).any(|k| top.point(k) <= bottom.point(k))
             {
                 return Err("top_m must lie above bottom_m at every point".into());
             }
@@ -157,6 +167,30 @@ impl StructureOpening {
             ));
         }
         Ok(())
+    }
+
+    /// Given span at a point of the line. Without a bottom it holds all the ground.
+    fn span(&self, k: usize) -> [f64; 2] {
+        let level = |levels: &Option<Levels>| levels.as_ref().map(|levels| levels.point(k));
+        [
+            level(&self.bottom_m).unwrap_or(f64::NEG_INFINITY),
+            level(&self.top_m).unwrap_or(f64::INFINITY),
+        ]
+    }
+
+    /// Bottom and useful ceiling on a face, both at the bed where the ground closes it. The
+    /// ground can hide a part of the height that the jet fills, never move it.
+    fn levels(&self, link: &line::Link, bed: f64) -> [f64; 2] {
+        let bottom = self.bottom_m.as_ref().map_or(bed, |levels| levels.at(link));
+        let top = match (&self.top_m, self.contraction) {
+            (Some(top), Some(contraction)) => {
+                let top = top.at(link);
+                (bottom + contraction * (top - bottom)).min(top)
+            }
+            _ => f64::INFINITY,
+        };
+        let bottom = bottom.max(bed);
+        [bottom, top.max(bottom)]
     }
 }
 
@@ -179,6 +213,16 @@ impl Structure {
                 .check(self.line.len())
                 .map_err(|why| format!("openings[{k}].{why}"))?;
         }
+        for (k, opening) in self.openings.iter().enumerate() {
+            for (other, below) in self.openings[..k].iter().enumerate() {
+                if let Some(point) = overlap(opening, below, self.line.len()) {
+                    return Err(format!(
+                        "openings[{other}] and openings[{k}] overlap in height along segment {}",
+                        point.saturating_sub(1)
+                    ));
+                }
+            }
+        }
         Ok(())
     }
 
@@ -189,7 +233,7 @@ impl Structure {
         for (k, ends) in self.line.windows(2).enumerate() {
             let normal = unit([ends[1][1] - ends[0][1], ends[0][0] - ends[1][0]]);
             if let (Some([x, y]), Some([a, b])) = (given, normal)
-                && (x * a + y * b).abs() < 1e-9
+                && (x * a + y * b).abs() < PARALLEL
             {
                 return Err(format!("direction is parallel to segment {k} of the line"));
             }
@@ -208,6 +252,7 @@ impl Structure {
         self.check()?;
         let directions = self.directions()?;
         let mut open = vec![false; self.openings.len()];
+        let mut crossed = open.clone();
         for link in line::trace(&self.line, [study.nx, study.ny], study.dx)? {
             let [i, j] = link.cell;
             let after = j * study.nx + i;
@@ -227,28 +272,16 @@ impl Structure {
             if self.openings.is_empty() {
                 out.push(face);
             }
-            let at = |levels: &Levels| levels.at(link.segment, link.share);
-            let mut spans: Vec<[f64; 2]> = Vec::new();
             for (k, opening) in self.openings.iter().enumerate() {
-                let bottom = opening.bottom_m.as_ref().map_or(bed, at).max(bed);
-                let edge = opening.top_m.as_ref().map_or(f64::INFINITY, at).max(bottom);
-                for (other, [low, high]) in spans.iter().enumerate() {
-                    if bottom.max(*low) < edge.min(*high) {
-                        return Err(format!(
-                            "openings[{other}] and openings[{k}] overlap in height along segment {}",
-                            link.segment
-                        ));
-                    }
+                let [bottom, top] = opening.levels(&link, bed);
+                if top > bottom {
+                    open[k] = true;
+                    crossed[k] |= face.direction[face.axis].abs() > PARALLEL;
                 }
-                spans.push([bottom, edge]);
-                open[k] |= edge > bottom;
                 out.push(FaceOpening {
                     opening: Some(k),
                     bottom,
-                    top: match opening.contraction {
-                        Some(contraction) => bottom + contraction * (edge - bottom),
-                        None => edge,
-                    },
+                    top,
                     coefficient: opening.coefficient,
                     ..face
                 });
@@ -256,11 +289,27 @@ impl Structure {
         }
         if let Some(k) = open.iter().position(|open| !open) {
             return Err(format!(
-                "openings[{k}].top_m is below the ground along the whole line, so nothing can pass. Check the terrain or remove the opening"
+                "openings[{k}] is below the ground along the whole line, up to the height that its jet fills. Check the terrain and the contraction, or remove the opening"
+            ));
+        }
+        if let Some(k) = crossed.iter().position(|crossed| !crossed) {
+            return Err(format!(
+                "openings[{k}] lets nothing through: once the line is moved to the grid nodes, its jet runs along every open cell side. Check direction or use smaller cells"
             ));
         }
         Ok(())
     }
+}
+
+/// First point of the line by which two openings have overlapped. Levels are linear in between,
+/// so two openings stay apart along a segment when the same one is above at both ends.
+fn overlap(a: &StructureOpening, b: &StructureOpening, points: usize) -> Option<usize> {
+    let mut order = None;
+    (0..points).find(|&k| {
+        let ([low, high], [other_low, other_high]) = (a.span(k), b.span(k));
+        let above = low >= other_high;
+        !above && high > other_low || *order.get_or_insert(above) != above
+    })
 }
 
 fn unit([x, y]: [f64; 2]) -> Option<[f64; 2]> {

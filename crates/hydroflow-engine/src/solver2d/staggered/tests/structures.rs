@@ -92,6 +92,9 @@ fn a_restart_needs_the_openings_of_its_own_study() {
     refuse(&s, |state| {
         state.openings.as_mut().unwrap().speeds[0] = Real::NAN;
     });
+    refuse(&s, |state| {
+        state.openings.as_mut().unwrap().flows[0].width_m += 1.0;
+    });
     refuse(&flood(), |_| {});
     let mut longer = s.clone();
     longer.structures[1].line[1][1] += 0.5;
@@ -137,6 +140,7 @@ fn overtopping_follows_the_free_weir_law() {
         let speed = end.qx[c].hypot(end.qy[c]) / end.h[c];
         let energy = end.h[c] - crest + speed * speed / (2.0 * 9.81);
         let length = (head[0] - foot[0]).hypot(head[1] - foot[1]);
+        assert!((flow.width_m / length - 1.0).abs() < 1e-12);
         let law = length * coefficient * (2.0 * energy / 3.0).powf(1.5) * (9.81 as Real).sqrt();
         let ratio = flow.discharge_m3_s / law;
         println!("line {foot:?} to {head:?}: {ratio:.4} of the free weir law");
@@ -174,4 +178,43 @@ fn only_the_reported_volume_changes_sides() {
         assert!((pool(&s.h, true) - pool(&end.h, true) - volume).abs() < 1e-10);
         assert!((pool(&end.h, false) - pool(&s.h, false) - volume).abs() < 1e-10);
     }
+}
+
+/// The only water stands beside a diagonal, which reverses without changing its faces.
+#[test]
+fn a_reversed_line_only_changes_the_sign_of_its_discharge() {
+    let flow = |line: [[Real; 2]; 2]| {
+        let mut s = study(4, 4, 1.0, Stop::Steps(1));
+        s.h = vec![0.0; 16];
+        s.h[4 + 2] = 1.0;
+        let weir = structure("weir", &line, vec![opening(None, 1.0)]);
+        let s = with_structures(s, vec![weir]);
+        let end = run(&s, None, None, 1).pop().unwrap();
+        end.openings.unwrap().flows[0]
+    };
+    let (there, back) = (
+        flow([[1.0, 1.0], [2.0, 2.0]]),
+        flow([[2.0, 2.0], [1.0, 1.0]]),
+    );
+    assert_eq!(there.discharge_m3_s, -back.discharge_m3_s);
+    assert_eq!(there.width_m, back.width_m);
+}
+
+/// Declared ground hides a part of a gate, as in a study whose dyke stands in its terrain.
+#[test]
+fn the_reported_width_leaves_out_what_the_ground_closes() {
+    let mut s = study(6, 6, 1.0, Stop::Steps(1));
+    for j in 0..2 {
+        s.bed[6 * j + 3] = 1.0;
+    }
+    let gate = StructureOpening {
+        top_m: Some(Levels::Uniform(1.0)),
+        contraction: Some(0.6),
+        ..opening(Some(Levels::Uniform(0.0)), 1.0)
+    };
+    let gate = structure("gate", &[[3.0, 0.0], [3.0, 6.0]], vec![gate]);
+    let end = run(&with_structures(s, vec![gate]), None, None, 1)
+        .pop()
+        .unwrap();
+    assert_eq!(end.openings.unwrap().flows[0].width_m, 4.0);
 }

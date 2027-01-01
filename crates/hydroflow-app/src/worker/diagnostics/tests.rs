@@ -152,6 +152,59 @@ fn restored_history_checks_state_clock_maps_and_series() {
 }
 
 #[test]
+fn series_of_structures_keep_their_names_at_each_date() {
+    let mut s = study();
+    (s.dy, s.cfl, s.gravity) = (2.0, 0.25, 9.81);
+    (s.qx, s.qy) = (vec![0.0; 4], vec![0.0; 4]);
+    s.scheme = Some(serde_json::from_value(json!({"kind": "staggered"})).unwrap());
+    s.structures = serde_json::from_value(json!([{
+        "id": "weir", "line": [[2.0, 0.0], [2.0, 4.0]], "source": "Test",
+        "openings": [
+            {"top_m": 4.0, "contraction": 1.0, "coefficient": 1.0},
+            {"bottom_m": 5.0, "coefficient": 1.0},
+        ],
+    }]))
+    .unwrap();
+    s.validate().unwrap();
+    let flow = OpeningFlow {
+        width_m: 4.0,
+        ..OpeningFlow::default()
+    };
+    let mut history = History::new(&s);
+    let mut samples = Vec::new();
+    for time in 0..3 {
+        history
+            .observe(
+                &s,
+                time,
+                time as f64,
+                [&s.h, &s.qx, &s.qy],
+                BoundaryBalance::default(),
+                &[flow; 2],
+                None,
+            )
+            .unwrap();
+        samples.extend(history.samples(time as u32).unwrap());
+    }
+    history.validate_series_prefix(1, 3, &samples).unwrap();
+    for (from, to) in [
+        ("structure_1_volume_m3", "structure_2_volume_m3"),
+        ("structure_1_volume_m3", "structure_1_width_m"),
+        ("structure_0_volume_m3", "structure_0_volume_m3x"),
+    ] {
+        for time in 0..3 {
+            let mut bad = samples.clone();
+            for row in &mut bad {
+                if row.elapsed_s == time && row.name == from {
+                    row.name = to.to_owned();
+                }
+            }
+            assert!(history.validate_series_prefix(1, 3, &bad).is_err(), "{to}");
+        }
+    }
+}
+
+#[test]
 #[ignore = "requires the local frozen A03 study export"]
 fn a03_diagnostics_match_independent_smoke_trace() {
     use hydroflow_engine::solver2d::integrate;

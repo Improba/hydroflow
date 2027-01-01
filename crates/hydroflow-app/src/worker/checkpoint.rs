@@ -63,6 +63,7 @@ struct Openings<V> {
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Flow {
+    width_m: Finite,
     discharge_m3_s: Finite,
     volume_m3: Finite,
     peak_m3_s: Finite,
@@ -77,6 +78,7 @@ struct Flow {
 impl Flow {
     fn new(flow: &OpeningFlow) -> Result<Self> {
         Ok(Self {
+            width_m: Finite::new(flow.width_m)?,
             discharge_m3_s: Finite::new(flow.discharge_m3_s)?,
             volume_m3: Finite::new(flow.volume_m3)?,
             peak_m3_s: Finite::new(flow.peak_m3_s)?,
@@ -86,6 +88,7 @@ impl Flow {
 
     fn restore(self) -> OpeningFlow {
         OpeningFlow {
+            width_m: self.width_m.get(),
             discharge_m3_s: self.discharge_m3_s.get(),
             volume_m3: self.volume_m3.get(),
             peak_m3_s: self.peak_m3_s.get(),

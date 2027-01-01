@@ -55,6 +55,8 @@ pub struct StructureFlow {
     pub structure: Label,
     /// Zero-based position of the opening in its structure.
     pub opening: Index,
+    /// Width in metres that the grid gives to the opening: its cell sides above the ground, seen along the jet.
+    pub width_m: Positive,
     /// Mean discharge over the last step in cubic metres per second.
     pub discharge_m3_s: Finite,
     /// Net volume since the start in cubic metres.

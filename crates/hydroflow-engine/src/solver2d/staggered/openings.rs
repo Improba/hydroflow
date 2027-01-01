@@ -1,6 +1,6 @@
 //! Structures of a study on the faces of the engine, and the water that passes through them.
 
-use hydroflow_model::hydraulic::HydraulicStudy;
+use hydroflow_model::hydraulic::{FaceOpening, HydraulicStudy};
 
 use crate::{Real, base::Opening};
 
@@ -15,6 +15,9 @@ pub struct OpeningFlow {
     pub peak_m3_s: Real,
     /// End of that step. `None` while no water has passed.
     pub peak_time_s: Option<Real>,
+    /// Width in metres that the grid gives to the opening: its faces above the ground, seen
+    /// along the jet.
+    pub width_m: Real,
 }
 
 /// What a restart needs to go on with structures.
@@ -34,7 +37,8 @@ impl OpeningState {
         time: Real,
     ) -> Result<(), String> {
         let faces = study.face_openings().map_err(|why| why.to_string())?;
-        let openings = count(study);
+        let start = still(study, &faces);
+        let openings = start.len();
         if self.speeds.len() != faces.len() || self.flows.len() != openings {
             return Err(format!(
                 "restart structures must have {} speeds and {openings} openings, found {} and {}",
@@ -54,6 +58,7 @@ impl OpeningState {
         };
         if self.speeds.iter().any(|speed| !speed.is_finite())
             || !self.flows.iter().all(valid)
+            || (self.flows.iter().zip(&start)).any(|(flow, start)| flow.width_m != start.width_m)
             || (step == 0 && self.speeds.iter().any(|&speed| speed != 0.0))
         {
             return Err("restart structures hold invalid speeds or discharges".into());
@@ -62,8 +67,28 @@ impl OpeningState {
     }
 }
 
-fn count(study: &HydraulicStudy) -> usize {
-    study.structures.iter().map(|s| s.openings.len()).sum()
+/// Place of the first opening of each structure among those of the study, then their number.
+fn places(study: &HydraulicStudy) -> Vec<usize> {
+    let mut next = vec![0];
+    for structure in &study.structures {
+        next.push(next[next.len() - 1] + structure.openings.len());
+    }
+    next
+}
+
+/// Openings of a study before any water has passed.
+fn still(study: &HydraulicStudy, faces: &[FaceOpening]) -> Vec<OpeningFlow> {
+    let first = places(study);
+    let mut flows = vec![OpeningFlow::default(); first[study.structures.len()]];
+    for face in faces {
+        if let Some(opening) = face.opening
+            && face.top > face.bottom
+        {
+            let width = face.direction[face.axis].abs() * study.dx;
+            flows[first[face.structure] + opening].width_m += width;
+        }
+    }
+    flows
 }
 
 pub(super) struct Structures {
@@ -82,13 +107,7 @@ impl Structures {
             return Ok((None, Vec::new()));
         }
         let faces = study.face_openings().map_err(|why| why.to_string())?;
-        let mut next = 0;
-        let first: Vec<_> = (study.structures.iter())
-            .map(|structure| {
-                next += structure.openings.len();
-                next - structure.openings.len()
-            })
-            .collect();
+        let first = places(study);
         let structures = Self {
             places: faces
                 .iter()
@@ -96,7 +115,7 @@ impl Structures {
                 .collect(),
             flows: match saved {
                 Some(saved) => saved.flows.clone(),
-                None => vec![OpeningFlow::default(); next],
+                None => still(study, &faces),
             },
         };
         let openings = faces.iter().map(|face| Opening {

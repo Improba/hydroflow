@@ -9,7 +9,7 @@ use hydroflow_engine::solver2d::{
 };
 use hydroflow_model::study::MAX_THREADS;
 use hydroflow_model::{
-    contract::{Finite, Index},
+    contract::{Finite, Index, Positive},
     hydraulic::{HydraulicStudy, Stop},
     manifest::StructureFlow,
 };
@@ -240,6 +240,7 @@ pub(crate) fn structure_flows(
             Ok(StructureFlow {
                 structure: id.clone(),
                 opening: Index::new(k as u32)?,
+                width_m: Positive::new(flow.width_m)?,
                 discharge_m3_s: Finite::new(flow.discharge_m3_s)?,
                 volume_m3: Finite::new(flow.volume_m3)?,
                 peak_m3_s: Finite::new(flow.peak_m3_s)?,

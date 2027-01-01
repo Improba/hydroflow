@@ -543,12 +543,17 @@
         "volume_m3": {
           "description": "Net volume since the start in cubic metres.",
           "$ref": "#/$defs/Finite"
+        },
+        "width_m": {
+          "description": "Width in metres that the grid gives to the opening: its cell sides above the ground, seen along the jet.",
+          "$ref": "#/$defs/Positive"
         }
       },
       "additionalProperties": false,
       "required": [
         "structure",
         "opening",
+        "width_m",
         "discharge_m3_s",
         "volume_m3",
         "peak_m3_s"

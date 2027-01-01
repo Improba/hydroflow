@@ -1353,7 +1353,7 @@
             "description": "Name, unique among the structures of the study."
           },
           "line": {
-            "description": "Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell.",
+            "description": "Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. The line may not turn back over itself.",
             "items": {
               "items": {
                 "$ref": "#/components/schemas/InputFinite"
@@ -1402,7 +1402,7 @@
             "type": "number"
           },
           "contraction": {
-            "description": "Share of the height between bottom and top that the jet fills, in (0, 1]. Required with `top_m` and refused without it.",
+            "description": "Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.",
             "exclusiveMinimum": 0,
             "format": "double",
             "maximum": 1,
@@ -4019,7 +4019,7 @@
             "description": "Name, unique among the structures of the study."
           },
           "line": {
-            "description": "Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell.",
+            "description": "Points `[x, y]` in metres, in the coordinates of the grid. Each one moves to the nearest corner of a cell. The line may not turn back over itself.",
             "items": {
               "items": {
                 "$ref": "#/components/schemas/OutputFinite"
@@ -4079,11 +4079,16 @@
           "volume_m3": {
             "$ref": "#/components/schemas/OutputFinite",
             "description": "Net volume since the start in cubic metres."
+          },
+          "width_m": {
+            "$ref": "#/components/schemas/OutputPositive",
+            "description": "Width in metres that the grid gives to the opening: its cell sides above the ground, seen along the jet."
           }
         },
         "required": [
           "structure",
           "opening",
+          "width_m",
           "discharge_m3_s",
           "volume_m3",
           "peak_m3_s"
@@ -4106,7 +4111,7 @@
             "type": "number"
           },
           "contraction": {
-            "description": "Share of the height between bottom and top that the jet fills, in (0, 1]. Required with `top_m` and refused without it.",
+            "description": "Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.",
             "exclusiveMinimum": 0,
             "format": "double",
             "maximum": 1,

@@ -170,8 +170,11 @@ balance of that cell. A step, a dyke, a weir, a gate and a bridge differ only by
 none of them: a study [declares](../../contracts/hydraulic-study.md#structures) each one.
 
 **Data.** An opening has a bottom `z`, not below the higher bed of its two cells, a useful height `D`, a coefficient
-`c` and the direction `n` of its jet. `D` is the contraction times the height from `z` to the given top, or infinite without a top.
-Where the ground reaches the top the opening is closed. A face of a structure without opening is a wall.
+`c` and the direction `n` of its jet. Without a top `D` is infinite. With one, the useful ceiling `z + D` is the given bottom plus the
+contraction times the height from there to the top. It is fixed before the ground counts: ground above the given bottom raises `z`, never
+the ceiling, and closes the opening where it reaches it. Without a given bottom, the ground is the bottom.
+A face of a structure without opening is a wall. In a study every opening starts at `U = 0`, even inside a moving initial flow,
+so it passes almost nothing at first and holds that flow back until the speed has grown.
 
 **Law.** The unknown is the speed `U` in the upstream cell, of depth `h`. The unit discharge is `q = c h U`. A face across axis `a`
 passes `|n_a| q`, so an oblique line passes `q` times its true length. With `H` the height of the upstream level above `z`,
@@ -200,8 +203,13 @@ The jet never carries more than the available head.
 
 **From the line to the grid.** Each point moves to the nearest corner of a cell. The chain then follows cell sides from corner to corner,
 each time to the corner nearer to the segment, and leaves or meets the sides of the domain straight. Water cannot pass diagonally.
-The width of the faces seen along the normal adds up to the length between the moved ends.
+A line walked backwards, or seen in a mirror, gives the same faces, except that no rule can hold in a mirror around the middle cell of an odd grid.
 Levels vary linearly along each segment. The jet is perpendicular to the segment as given, before its ends move, or follows `direction`.
+
+The width that the grid gives to an opening is `Σ |n_a| Δ` over its faces above the ground. The run publishes it as
+[`width_m`](../../contracts/diagnostics.md#water-through-structures). Moving the points changes each extent of the line, along x and along y,
+by up to one cell, so along the perpendicular of a straight line the width differs from its length by up to `(|n_x| + |n_y|) Δ`, at most 1.41 cells.
+It equals the length only if the ends already lie on corners. With `direction`, it is the width seen along that direction. Compare it with the survey.
 
 **Limits**
 
@@ -209,8 +217,10 @@ Levels vary linearly along each segment. The jet is perpendicular to the segment
   The contraction acts once the water reaches the useful height, slightly before it touches the edge.
 - Only the speed along the jet passes an oblique line. A current at 30° from `n` shows a local speed error of 30%. Give the direction of the piers.
 - Between two structures a single cell apart, the widening loss counts in full. Both coefficients cannot exceed one there.
+- A corner sharper than the cells can show is refused, and a corner may move by one cell side.
 - Jets above and below a deck mix in the next cell: only their mean is carried.
-- The energy of a fall is lost in the cell below. Transient energy has no proven bound.
+- The energy of a fall is lost in the cell below. Transient energy has no proven bound. The first step from rest on thin films may
+  raise it by up to about 1%, with or without structures: a known defect of the scheme.
 - No long culvert, pump or growing breach. Friction inside the opening belongs to its coefficient.
 
 **Observed.** The [trials of the openings](../../../crates/hydroflow-engine/tests/openings.rs) hold these. Limits were fixed
@@ -224,10 +234,11 @@ before the engine was written, by an author who did not see it. Except for the b
 | Supercritical flow, Froude 3, over a step of 0.1 m | 1.01277 m, as in theory |
 | Uniform flow through oblique lines at 20° and 45°, along the jet | Unchanged within 1e-6 |
 | Dyke at 0°, 27° and 45° | 0.8 to 2.1% above the law, read in the upstream cell |
-| 400 random closed grounds | Mass exact. Energy after the first step never above its start. One step may gain up to 6e-4 |
+| 400 random closed grounds | Mass exact to rounding. Energy never above the larger of the first two states. The first step may raise it by up to about 1%, a later one by up to 6e-4 |
 | Two basins levelling for 5,000 s | **Misses its limit:** levels still differ by 6.4 mm for 5. Without any opening they differ by 7.2 mm |
+| Cost of openings, nine runs on six threads of a busy machine | **Not conclusive:** 1.041 to 1.127 times the time without them, for a limit of 1.1 |
 
 No structure has been compared with a laboratory or field measurement.
 
 Checked by the tests of the study connection: a dyke along an axis and another at 27°, above a deep reservoir, each pass the free weir
-discharge within 3%. Volumes through structures match the change of the pools. Restarts and worker counts do not change a bit.
+discharge within 3%. Volumes through structures match the change of the pools. A reversed line gives the opposite discharge. Restarts and worker counts do not change a bit.
