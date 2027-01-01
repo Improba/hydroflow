@@ -9,8 +9,9 @@ use std::{
 use hydroflow_app::{
     Application, Error, duplicate_variant, estimate,
     export::{ExportInput, ExportKind, result_quality},
-    model::{contract::Label, manifest::RunManifest},
+    model::{contract::Label, manifest::RunManifest, study::Study},
     summary::SummaryInput,
+    with_ground,
 };
 
 use super::{CONFLICT, FAILURE, Failure, INVALID_STUDY, Result, USAGE_ERROR, json, run_id, study};
@@ -39,8 +40,22 @@ pub fn variant_file(file: &Path, name: &OsStr, output: &Path) -> Result<u8> {
     let name = Label::new(name.to_str().ok_or_else(Failure::usage)?)
         .map_err(|error| invalid_study(error.into()))?;
     let variant = duplicate_variant(&study(file)?, &name).map_err(invalid_study)?;
+    publish(&variant, output)?;
+    json(&variant)
+}
+
+/// Write the study again with the ground of its fine zones, and print how they fit the grid.
+pub fn zone_ground(file: &Path, source: &OsStr, options: &OsStr, output: &Path) -> Result<u8> {
+    let refined =
+        with_ground(&study(file)?, Path::new(source), Path::new(options)).map_err(invalid_study)?;
+    publish(&refined, output)?;
+    let (_, report) = (refined.refined_study()).map_err(|error| invalid_study(error.into()))?;
+    json(&report)
+}
+
+fn publish(study: &Study, output: &Path) -> Result<()> {
     let mut bytes =
-        serde_json::to_vec_pretty(&variant).map_err(|error| Failure::new(FAILURE, error))?;
+        serde_json::to_vec_pretty(study).map_err(|error| Failure::new(FAILURE, error))?;
     bytes.push(b'\n');
 
     // Publish the completed study through an exclusive link.
@@ -62,8 +77,7 @@ pub fn variant_file(file: &Path, name: &OsStr, output: &Path) -> Result<u8> {
         } else {
             error.into()
         }
-    })?;
-    json(&variant)
+    })
 }
 
 pub fn export_file(root: &Path, kind: &OsStr, id: &OsStr, output: &Path) -> Result<u8> {
