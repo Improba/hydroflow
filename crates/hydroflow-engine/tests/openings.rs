@@ -15,6 +15,10 @@ mod closed;
 mod current;
 #[path = "openings/law.rs"]
 mod law;
+#[path = "openings/passages.rs"]
+mod passages;
+#[path = "openings/reference.rs"]
+mod reference;
 #[path = "openings/scene.rs"]
 mod scene;
 #[path = "openings/steady.rs"]
