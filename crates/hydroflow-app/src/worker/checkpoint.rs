@@ -11,9 +11,9 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use super::{
     diagnostics::History,
-    hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, physics_warnings},
+    hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, physics_warnings, study_warnings},
 };
-use crate::{Error, Result, fine_cells, hazard::HazardMaps};
+use crate::{Error, Result, hazard::HazardMaps};
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -309,7 +309,7 @@ pub(super) fn load(
         ));
     }
     let (_, refinement) = study.refined_study()?;
-    let notes = fine_cells::notes(study, refinement.as_ref())?;
+    let notes = study_warnings(study, hydraulic, refinement.as_ref())?;
     let physics = physics_warnings(restart.balance).map(|(_, warning)| warning);
     let known: Vec<_> = notes.into_iter().chain(physics).collect();
     let mut warnings = manifest.warnings.iter().map(|warning| warning.as_str());

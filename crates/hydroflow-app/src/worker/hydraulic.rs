@@ -21,8 +21,8 @@ use super::{
     HydraulicBackend, Output, StopRequests, checkpoint,
     diagnostics::{History, MapScratch},
 };
-use crate::{Error, Result, RunEvent, fine_cells, hazard::HazardMaps, write_json};
-pub(super) use warnings::physics_warnings;
+use crate::{Error, Result, RunEvent, hazard::HazardMaps, write_json};
+pub(super) use warnings::{physics_warnings, study_warnings};
 
 pub(super) const DEADLINE_WARNING: &str =
     "Runtime limit reached. Resume the run to continue from its latest checkpoint.";
@@ -40,7 +40,7 @@ impl Output<'_> {
         #[cfg(feature = "measure-output")]
         let preparation_started = Instant::now();
         let (hydraulic, refinement) = study.refined_study()?;
-        let notes = fine_cells::notes(study, refinement.as_ref())?;
+        let notes = study_warnings(study, &hydraulic, refinement.as_ref())?;
         let (restart, history, hazard, frames) = if let Some(parent_id) =
             &self.manifest.resumed_from
         {
