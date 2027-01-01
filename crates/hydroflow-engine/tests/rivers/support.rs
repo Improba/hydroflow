@@ -55,6 +55,7 @@ pub fn dry(
         scheme: None,
         boundaries: Some(Boundaries::default()),
         structures: vec![],
+        division: None,
         stop: Stop::Time(seconds),
     }
 }
@@ -122,6 +123,7 @@ pub fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Ve
                 enriched: enriched.save(),
                 faces: None,
                 openings: None,
+                fine: None,
             });
             Ok(true)
         },
@@ -157,6 +159,7 @@ pub fn end(study: &HydraulicStudy) -> Restart {
                     enriched: None,
                     faces: None,
                     openings: None,
+                    fine: None,
                 });
             }
             Ok(true)

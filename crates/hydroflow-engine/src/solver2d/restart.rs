@@ -2,7 +2,7 @@
 
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Scheme, Stop};
 
-use super::{BoundaryBalance, EnrichedState, OpeningState, state::State};
+use super::{BoundaryBalance, EnrichedState, FineState, OpeningState, state::State};
 use crate::Real;
 
 /// A snapshot at an observation boundary. Discharges include the dry projection.
@@ -21,6 +21,8 @@ pub struct Restart {
     pub faces: Option<[Vec<Real>; 2]>,
     /// Present exactly when the study declares structures.
     pub openings: Option<OpeningState>,
+    /// Present exactly when the grid is divided, in place of `faces`.
+    pub fine: Option<FineState>,
 }
 
 impl Restart {
@@ -62,6 +64,11 @@ impl Restart {
         self.check_balance(study)?;
         self.check_fields(study)?;
         self.check_faces(study)?;
+        match (&self.fine, &study.division) {
+            (Some(state), Some(division)) => state.check(study, division, &self.h)?,
+            (None, None) => {}
+            _ => return Err("restart fine cells differ from the study".into()),
+        }
         match &self.openings {
             Some(state) if !study.structures.is_empty() => {
                 state.check(study, self.step, self.time)?
@@ -78,7 +85,7 @@ impl Restart {
     }
 
     fn check_faces(&self, study: &HydraulicStudy) -> Result<(), String> {
-        let wanted = matches!(study.scheme, Some(Scheme::Staggered {}));
+        let wanted = matches!(study.scheme, Some(Scheme::Staggered {})) && study.division.is_none();
         let Some([u, v]) = &self.faces else {
             return if wanted {
                 Err("restart of the staggered scheme needs its face speeds".into())

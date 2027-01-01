@@ -12,6 +12,8 @@ use crate::{
 mod exclusion_mask;
 mod geometry;
 mod hazard;
+mod outline;
+mod refinement;
 pub(crate) mod spatial;
 mod terrain_metadata;
 mod validation;
@@ -22,6 +24,9 @@ pub use exclusion_mask::{
 };
 pub use geometry::{GridAxis, Probe, Section, StudyPoint};
 pub use hazard::{Hazard, MAX_HAZARD_THRESHOLDS};
+pub use refinement::{
+    FineGround, MAX_GROUND_SAMPLES, Refinement, RefinementReport, Zone, ZoneReport,
+};
 use spatial::{PixelRegistrationWire, ProjectedCrsWire, RowOrderWire, vertical_datum};
 pub use terrain_metadata::{BedDeclaration, TerrainMetadata};
 
@@ -85,6 +90,14 @@ pub struct Domain {
     /// Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub structures: Vec<Structure>,
+    /// Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "Refinement")]
+    pub refinement: Option<Box<Refinement>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]

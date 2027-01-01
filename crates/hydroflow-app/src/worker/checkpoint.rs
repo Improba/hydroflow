@@ -1,5 +1,5 @@
 use hydroflow_engine::solver2d::{
-    BoundaryBalance, Enriched, EnrichedState, OpeningFlow, OpeningState, Restart,
+    BoundaryBalance, Enriched, EnrichedState, FineState, OpeningFlow, OpeningState, Restart,
 };
 use hydroflow_model::{
     contract::{Finite, Version1},
@@ -13,7 +13,7 @@ use super::{
     diagnostics::History,
     hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, physics_warnings},
 };
-use crate::{Error, Result, hazard::HazardMaps};
+use crate::{Error, Result, fine_cells, hazard::HazardMaps};
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -38,6 +38,9 @@ struct Payload<H, V> {
     /// Only for studies with structures.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     openings: Option<Openings<V>>,
+    /// Only for studies with fine zones: depths then face speeds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    fine: Option<[V; 2]>,
     history: H,
 }
 
@@ -169,6 +172,11 @@ pub(super) fn write(
             })
         })
         .transpose()?;
+    let fine = extra.save_fine();
+    let fine = match &fine {
+        Some(state) => Some([finite(&state.h)?, finite(&state.speeds)?]),
+        None => None,
+    };
     let enriched = extra.save();
     let enriched = enriched
         .as_ref()
@@ -209,6 +217,7 @@ pub(super) fn write(
         enriched,
         faces,
         openings,
+        fine,
         history,
     };
     Ok(archive.write_checkpoint_with(|output| Ok(serde_json::to_writer(output, &payload)?))?)
@@ -278,6 +287,10 @@ pub(super) fn load(
             speeds: values(state.speeds),
             flows: state.flows.into_iter().map(Flow::restore).collect(),
         }),
+        fine: payload.fine.map(|[h, speeds]| FineState {
+            h: values(h),
+            speeds: values(speeds),
+        }),
     };
     let study = parent.study();
     let period_s = study.period_s();
@@ -286,6 +299,7 @@ pub(super) fn load(
         .map_err(Error::invalid)?;
     let history = payload.history;
     history.validate_restore(hydraulic, &restart)?;
+    history.validate_fine(study, hydraulic, restart.fine.as_ref())?;
     let summary = history.summary()?;
     if serde_json::to_vec(&manifest.diagnostics)? != serde_json::to_vec(&summary)?
         || parent.read_maxima()? != history.maxima(hydraulic)?
@@ -294,14 +308,15 @@ pub(super) fn load(
             "checkpoint diagnostics differ from the parent archive",
         ));
     }
-    let physics: Vec<_> = physics_warnings(restart.balance)
-        .map(|(_, warning)| warning)
-        .collect();
+    let (_, refinement) = study.refined_study()?;
+    let notes = refinement.as_ref().map_or_else(Vec::new, fine_cells::notes);
+    let physics = physics_warnings(restart.balance).map(|(_, warning)| warning);
+    let known: Vec<_> = notes.into_iter().chain(physics).collect();
     let mut warnings = manifest.warnings.iter().map(|warning| warning.as_str());
     if !warnings
         .by_ref()
-        .take(physics.len())
-        .eq(physics.iter().map(String::as_str))
+        .take(known.len())
+        .eq(known.iter().map(String::as_str))
         || !matches!(warnings.next(), Some(DEADLINE_WARNING | SIGNAL_WARNING))
         || warnings.next().is_some()
     {

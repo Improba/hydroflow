@@ -441,6 +441,10 @@
             "$ref": "#/components/schemas/InputProjectedCrs",
             "description": "A projected CRS in metres. Verify the EPSG reference against source metadata."
           },
+          "refinement": {
+            "$ref": "#/components/schemas/InputRefinement",
+            "description": "Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole."
+          },
           "sections": {
             "description": "Named straight sections in the study's projected coordinate system.",
             "items": {
@@ -726,6 +730,51 @@
           "m/s"
         ],
         "type": "string"
+      },
+      "InputFineGround": {
+        "additionalProperties": false,
+        "description": "Elevations on a rectangle of study cells, with several samples along each cell side.",
+        "properties": {
+          "columns": {
+            "$ref": "#/components/schemas/InputCount"
+          },
+          "divisions": {
+            "$ref": "#/components/schemas/InputCount",
+            "description": "Samples along each side of a study cell."
+          },
+          "elevation_m": {
+            "description": "Rows of samples from north to south, each from west to east.",
+            "items": {
+              "$ref": "#/components/schemas/InputFinite"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_column": {
+            "$ref": "#/components/schemas/InputIndex"
+          },
+          "first_row": {
+            "$ref": "#/components/schemas/InputIndex",
+            "description": "First study row of the rectangle, from the north."
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/InputTerrainProvenance",
+            "description": "Origin of the raster that gave these samples."
+          },
+          "rows": {
+            "$ref": "#/components/schemas/InputCount",
+            "description": "Extent in study cells."
+          }
+        },
+        "required": [
+          "first_row",
+          "first_column",
+          "rows",
+          "columns",
+          "divisions",
+          "elevation_m"
+        ],
+        "type": "object"
       },
       "InputFinite": {
         "maximum": 1.7976931348623157e+308,
@@ -1110,6 +1159,28 @@
         },
         "required": [
           "epsg"
+        ],
+        "type": "object"
+      },
+      "InputRefinement": {
+        "additionalProperties": false,
+        "description": "Parts of the grid divided into finer cells, for the staggered scheme only.",
+        "properties": {
+          "ground": {
+            "$ref": "#/components/schemas/InputFineGround",
+            "description": "Elevations finer than the grid. Omit to keep the elevation of each starting cell."
+          },
+          "zones": {
+            "description": "At least one. The highest level wins where zones overlap.",
+            "items": {
+              "$ref": "#/components/schemas/InputZone"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones"
         ],
         "type": "object"
       },
@@ -1809,6 +1880,40 @@
           }
         ]
       },
+      "InputZone": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "level": {
+            "description": "Times the cell side is halved.",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "outline": {
+            "description": "Simple polygon, easting then northing. It closes by itself. Every cell that shares area with it is divided.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/InputFinite"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 1000,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "outline",
+          "level"
+        ],
+        "type": "object"
+      },
       "OutputArtefactKind": {
         "enum": [
           "field",
@@ -2454,6 +2559,10 @@
             "$ref": "#/components/schemas/OutputProjectedCrs",
             "description": "A projected CRS in metres. Verify the EPSG reference against source metadata."
           },
+          "refinement": {
+            "$ref": "#/components/schemas/OutputRefinement",
+            "description": "Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole."
+          },
           "sections": {
             "description": "Named straight sections in the study's projected coordinate system.",
             "items": {
@@ -2848,6 +2957,51 @@
           "m/s"
         ],
         "type": "string"
+      },
+      "OutputFineGround": {
+        "additionalProperties": false,
+        "description": "Elevations on a rectangle of study cells, with several samples along each cell side.",
+        "properties": {
+          "columns": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "divisions": {
+            "$ref": "#/components/schemas/OutputCount",
+            "description": "Samples along each side of a study cell."
+          },
+          "elevation_m": {
+            "description": "Rows of samples from north to south, each from west to east.",
+            "items": {
+              "$ref": "#/components/schemas/OutputFinite"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_column": {
+            "$ref": "#/components/schemas/OutputIndex"
+          },
+          "first_row": {
+            "$ref": "#/components/schemas/OutputIndex",
+            "description": "First study row of the rectangle, from the north."
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/OutputTerrainProvenance",
+            "description": "Origin of the raster that gave these samples."
+          },
+          "rows": {
+            "$ref": "#/components/schemas/OutputCount",
+            "description": "Extent in study cells."
+          }
+        },
+        "required": [
+          "first_row",
+          "first_column",
+          "rows",
+          "columns",
+          "divisions",
+          "elevation_m"
+        ],
+        "type": "object"
       },
       "OutputFinite": {
         "maximum": 1.7976931348623157e+308,
@@ -3485,6 +3639,141 @@
         "required": [
           "low",
           "high"
+        ],
+        "type": "object"
+      },
+      "OutputRefinement": {
+        "additionalProperties": false,
+        "description": "Parts of the grid divided into finer cells, for the staggered scheme only.",
+        "properties": {
+          "ground": {
+            "$ref": "#/components/schemas/OutputFineGround",
+            "description": "Elevations finer than the grid. Omit to keep the elevation of each starting cell."
+          },
+          "zones": {
+            "description": "At least one. The highest level wins where zones overlap.",
+            "items": {
+              "$ref": "#/components/schemas/OutputZone"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones"
+        ],
+        "type": "object"
+      },
+      "OutputRefinementEstimate": {
+        "properties": {
+          "fit": {
+            "$ref": "#/components/schemas/OutputRefinementReport"
+          },
+          "whole_grid_reference_steps": {
+            "description": "The same study without its zones.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "whole_grid_runtime_s": {
+            "$ref": "#/components/schemas/OutputRange2"
+          },
+          "work_ratio": {
+            "description": "Computed cells times central steps, over the same product without zones.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "fit",
+          "whole_grid_reference_steps",
+          "whole_grid_runtime_s",
+          "work_ratio"
+        ],
+        "type": "object"
+      },
+      "OutputRefinementReport": {
+        "description": "How the zones were fitted to the grid.",
+        "properties": {
+          "computed_cells": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dry_cells_below_level": {
+            "description": "Fine cells of a dry study cell whose ground lies below the initial water level of one of\nits four neighbours. They start dry, and water may enter them from the first step.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ground_sample_m": {
+            "description": "Spacing of the finer ground. Omitted when none is given.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "initial_volume_change_m3": {
+            "description": "Change of the initial volume of water that comes with the finer ground.",
+            "format": "double",
+            "type": "number"
+          },
+          "largest_depth_below_level_m": {
+            "description": "Largest depth of that ground below that level.",
+            "format": "double",
+            "type": "number"
+          },
+          "largest_ground_gap_m": {
+            "description": "Largest gap between the elevation of a divided study cell and the mean of its finer ground.",
+            "format": "double",
+            "type": "number"
+          },
+          "refined_cells": {
+            "description": "Study cells that share area with an outline, counted once where zones overlap.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "smallest_cell_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "starting_cells": {
+            "description": "Study cells before any division, and cells computed after it.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "transition_area_m2": {
+            "format": "double",
+            "type": "number"
+          },
+          "transition_cells": {
+            "description": "Study cells divided, or divided further, so that neighbours differ by one level at most.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/OutputZoneReport"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones",
+          "refined_cells",
+          "transition_cells",
+          "transition_area_m2",
+          "starting_cells",
+          "computed_cells",
+          "smallest_cell_m",
+          "largest_ground_gap_m",
+          "initial_volume_change_m3",
+          "dry_cells_below_level",
+          "largest_depth_below_level_m"
         ],
         "type": "object"
       },
@@ -4215,6 +4504,17 @@
             "minimum": 0,
             "type": "integer"
           },
+          "refinement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputRefinementEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the fine zones fit the grid and what they cost. Omitted without any."
+          },
           "requested_threads": {
             "format": "uint32",
             "minimum": 0,
@@ -4743,6 +5043,80 @@
             "type": "object"
           }
         ]
+      },
+      "OutputZone": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "level": {
+            "description": "Times the cell side is halved.",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "outline": {
+            "description": "Simple polygon, easting then northing. It closes by itself. Every cell that shares area with it is divided.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/OutputFinite"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 1000,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "outline",
+          "level"
+        ],
+        "type": "object"
+      },
+      "OutputZoneReport": {
+        "properties": {
+          "cell_side_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "drawn_area_m2": {
+            "description": "Area inside the outline.",
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "level": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "refined_area_m2": {
+            "description": "Area of the study cells that share area with the outline.",
+            "format": "double",
+            "type": "number"
+          },
+          "refined_cells": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "level",
+          "cell_side_m",
+          "drawn_area_m2",
+          "refined_area_m2",
+          "refined_cells"
+        ],
+        "type": "object"
       }
     }
   },

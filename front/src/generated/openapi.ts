@@ -493,6 +493,8 @@ export interface components {
             probes?: components["schemas"]["InputProbe"][];
             /** @description A projected CRS in metres. Verify the EPSG reference against source metadata. */
             projected_crs: components["schemas"]["InputProjectedCrs"];
+            /** @description Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole. */
+            refinement?: components["schemas"]["InputRefinement"];
             /** @description Named straight sections in the study's projected coordinate system. */
             sections?: components["schemas"]["InputSection"][];
             /** @description Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system. */
@@ -566,6 +568,21 @@ export interface components {
         InputFieldName: "dummy_signal" | "dummy_east_component" | "dummy_north_component" | "depth" | "velocity_east" | "velocity_north";
         /** @enum {string} */
         InputFieldUnit: "1" | "m" | "m/s";
+        /** @description Elevations on a rectangle of study cells, with several samples along each cell side. */
+        InputFineGround: {
+            columns: components["schemas"]["InputCount"];
+            /** @description Samples along each side of a study cell. */
+            divisions: components["schemas"]["InputCount"];
+            /** @description Rows of samples from north to south, each from west to east. */
+            elevation_m: components["schemas"]["InputFinite"][];
+            first_column: components["schemas"]["InputIndex"];
+            /** @description First study row of the rectangle, from the north. */
+            first_row: components["schemas"]["InputIndex"];
+            /** @description Origin of the raster that gave these samples. */
+            provenance?: components["schemas"]["InputTerrainProvenance"];
+            /** @description Extent in study cells. */
+            rows: components["schemas"]["InputCount"];
+        };
         InputFinite: number;
         InputGrid: {
             /** @description Coordinates are easting then northing. Columns increase eastward. */
@@ -659,6 +676,13 @@ export interface components {
         };
         InputProjectedCrs: {
             epsg: components["schemas"]["InputEpsgCode"];
+        };
+        /** @description Parts of the grid divided into finer cells, for the staggered scheme only. */
+        InputRefinement: {
+            /** @description Elevations finer than the grid. Omit to keep the elevation of each starting cell. */
+            ground?: components["schemas"]["InputFineGround"];
+            /** @description At least one. The highest level wins where zones overlap. */
+            zones: components["schemas"]["InputZone"][];
         };
         InputRelativePath: string;
         /** @description A Manning coefficient with its provenance. */
@@ -851,6 +875,13 @@ export interface components {
             /** @constant */
             kind: "elevation";
         };
+        InputZone: {
+            id: components["schemas"]["InputLabel"];
+            /** @description Times the cell side is halved. */
+            level: number;
+            /** @description Simple polygon, easting then northing. It closes by itself. Every cell that shares area with it is divided. */
+            outline: components["schemas"]["InputFinite"][][];
+        };
         /** @enum {string} */
         OutputArtefactKind: "field" | "other";
         OutputAvailableModel: {
@@ -1025,6 +1056,8 @@ export interface components {
             probes?: components["schemas"]["OutputProbe"][];
             /** @description A projected CRS in metres. Verify the EPSG reference against source metadata. */
             projected_crs: components["schemas"]["OutputProjectedCrs"];
+            /** @description Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole. */
+            refinement?: components["schemas"]["OutputRefinement"];
             /** @description Named straight sections in the study's projected coordinate system. */
             sections?: components["schemas"]["OutputSection"][];
             /** @description Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system. */
@@ -1124,6 +1157,21 @@ export interface components {
         OutputFieldName: "dummy_signal" | "dummy_east_component" | "dummy_north_component" | "depth" | "velocity_east" | "velocity_north";
         /** @enum {string} */
         OutputFieldUnit: "1" | "m" | "m/s";
+        /** @description Elevations on a rectangle of study cells, with several samples along each cell side. */
+        OutputFineGround: {
+            columns: components["schemas"]["OutputCount"];
+            /** @description Samples along each side of a study cell. */
+            divisions: components["schemas"]["OutputCount"];
+            /** @description Rows of samples from north to south, each from west to east. */
+            elevation_m: components["schemas"]["OutputFinite"][];
+            first_column: components["schemas"]["OutputIndex"];
+            /** @description First study row of the rectangle, from the north. */
+            first_row: components["schemas"]["OutputIndex"];
+            /** @description Origin of the raster that gave these samples. */
+            provenance?: components["schemas"]["OutputTerrainProvenance"];
+            /** @description Extent in study cells. */
+            rows: components["schemas"]["OutputCount"];
+        };
         OutputFinite: number;
         /** @enum {string} */
         OutputFloatPrecision: "f32" | "f64";
@@ -1286,6 +1334,78 @@ export interface components {
             high: number;
             /** Format: double */
             low: number;
+        };
+        /** @description Parts of the grid divided into finer cells, for the staggered scheme only. */
+        OutputRefinement: {
+            /** @description Elevations finer than the grid. Omit to keep the elevation of each starting cell. */
+            ground?: components["schemas"]["OutputFineGround"];
+            /** @description At least one. The highest level wins where zones overlap. */
+            zones: components["schemas"]["OutputZone"][];
+        };
+        OutputRefinementEstimate: {
+            fit: components["schemas"]["OutputRefinementReport"];
+            /**
+             * Format: uint64
+             * @description The same study without its zones.
+             */
+            whole_grid_reference_steps: number;
+            whole_grid_runtime_s: components["schemas"]["OutputRange2"];
+            /**
+             * Format: double
+             * @description Computed cells times central steps, over the same product without zones.
+             */
+            work_ratio: number;
+        };
+        /** @description How the zones were fitted to the grid. */
+        OutputRefinementReport: {
+            /** Format: uint64 */
+            computed_cells: number;
+            /**
+             * Format: uint64
+             * @description Fine cells of a dry study cell whose ground lies below the initial water level of one of
+             *     its four neighbours. They start dry, and water may enter them from the first step.
+             */
+            dry_cells_below_level: number;
+            /**
+             * Format: double
+             * @description Spacing of the finer ground. Omitted when none is given.
+             */
+            ground_sample_m?: number | null;
+            /**
+             * Format: double
+             * @description Change of the initial volume of water that comes with the finer ground.
+             */
+            initial_volume_change_m3: number;
+            /**
+             * Format: double
+             * @description Largest depth of that ground below that level.
+             */
+            largest_depth_below_level_m: number;
+            /**
+             * Format: double
+             * @description Largest gap between the elevation of a divided study cell and the mean of its finer ground.
+             */
+            largest_ground_gap_m: number;
+            /**
+             * Format: uint64
+             * @description Study cells that share area with an outline, counted once where zones overlap.
+             */
+            refined_cells: number;
+            /** Format: double */
+            smallest_cell_m: number;
+            /**
+             * Format: uint64
+             * @description Study cells before any division, and cells computed after it.
+             */
+            starting_cells: number;
+            /** Format: double */
+            transition_area_m2: number;
+            /**
+             * Format: uint64
+             * @description Study cells divided, or divided further, so that neighbours differ by one level at most.
+             */
+            transition_cells: number;
+            zones: components["schemas"]["OutputZoneReport"][];
         };
         OutputRelativePath: string;
         /** @enum {string} */
@@ -1499,6 +1619,8 @@ export interface components {
             reference_exceeds_step_budget: boolean;
             /** Format: uint64 */
             reference_steps: number;
+            /** @description How the fine zones fit the grid and what they cost. Omitted without any. */
+            refinement?: components["schemas"]["OutputRefinementEstimate"] | null;
             /** Format: uint32 */
             requested_threads: number;
             resolved_study_sha256: components["schemas"]["OutputSha256"];
@@ -1641,6 +1763,32 @@ export interface components {
             elevation_m: components["schemas"]["OutputFinite"];
             /** @constant */
             kind: "elevation";
+        };
+        OutputZone: {
+            id: components["schemas"]["OutputLabel"];
+            /** @description Times the cell side is halved. */
+            level: number;
+            /** @description Simple polygon, easting then northing. It closes by itself. Every cell that shares area with it is divided. */
+            outline: components["schemas"]["OutputFinite"][][];
+        };
+        OutputZoneReport: {
+            /** Format: double */
+            cell_side_m: number;
+            /**
+             * Format: double
+             * @description Area inside the outline.
+             */
+            drawn_area_m2: number;
+            id: components["schemas"]["OutputLabel"];
+            /** Format: uint32 */
+            level: number;
+            /**
+             * Format: double
+             * @description Area of the study cells that share area with the outline.
+             */
+            refined_area_m2: number;
+            /** Format: uint64 */
+            refined_cells: number;
         };
     };
     responses: never;

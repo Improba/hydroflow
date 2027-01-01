@@ -61,6 +61,7 @@ fn probe(threads: u32) -> Result<(), String> {
         boundaries: None,
         manning: None,
         structures: vec![],
+        division: None,
         stop: Stop::Steps(1),
     };
     let mut session = Session::new_observed(&study, None, None)?;

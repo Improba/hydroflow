@@ -84,6 +84,15 @@ pub(super) fn summarize(study: &Study) -> Result<Components> {
     if !domain.structures.is_empty() {
         summary.insert("domain.structures", described(&domain.structures, 2048)?);
     }
+    if let Some(refinement) = &domain.refinement {
+        summary.insert(
+            "domain.refinement.zones",
+            described(&refinement.zones, 2048)?,
+        );
+        if let Some(ground) = &refinement.ground {
+            summary.insert("domain.refinement.ground", field(&ground.elevation_m)?);
+        }
+    }
     if let Some(metadata) = &domain.terrain_metadata {
         summary.insert("domain.terrain_metadata.bed", json!(metadata.bed));
         summary.insert(

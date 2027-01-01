@@ -24,12 +24,16 @@ The raster must fall on the grid and cover the divided cells. `OPTIONS.json` is 
 
 ## Rules
 
-1. **Rounding.** Every starting cell that shares area with an outline is divided. Where zones overlap the highest level wins.
+1. **Rounding.** Every starting cell that shares more than one millionth of its area with an outline is divided. This tolerance only
+   absorbs the rounding of projected coordinates along cell sides. A point up to one micrometre outside the grid counts as on its side. Where zones overlap the highest level wins.
 2. **Transition.** Two neighbours differ by one level at most. Cells are added around a zone until this holds.
 3. **Ground.** A fine cell takes the mean of the samples that it covers, by area. Samples larger than the cell give their own value:
    no detail is invented, and the run says so. Without `ground` the elevation of the starting cell is used. Cells that are not divided keep `domain.terrain`.
-4. **Initial water.** A wet starting cell gives its water level to its fine cells, so a lake at rest stays at rest. A dry one gives dry cells.
-   Speed is kept. The volume can therefore change with the ground. The estimate states by how much.
+4. **Initial water.** A wet starting cell gives its water level to its fine cells. A dry one gives dry cells, even where their ground lies below the
+   water level beside it. They are not filled: water may enter them from the first step. So a lake at rest stays at rest only where no such cell
+   lies along its shore. Speed is kept. The volume can therefore change with the ground. The estimate and the run state how many dry fine
+   cells lie below the level of a neighbouring starting cell and the largest depth, and the estimate states the change of volume.
+   This count looks only at the four neighbouring starting cells, and only at the initial water: a dry hollow further away is not counted.
 5. **Roughness** comes from the starting cell.
 
 ## Path of a run
@@ -55,12 +59,13 @@ A mean hides detail, so the detail is kept apart:
 **Before a run**, `estimate` has a `refinement` object and one plain sentence per zone: area drawn, area refined, cells added by rule 2, cells in total,
 and runtime with and without the zones. Steps follow the smallest cell. Time uses the measured cost of the divided grid, on one thread.
 
-**In the run**, warnings state the means, any missing detail of the ground, and [S-21](../science/limits.md) in two sentences:
-a front on wet ground that crosses a zone edge, and a flow on a slope oblique to the grid.
+**In the run**, warnings state the means, any missing detail of the ground, the dry fine cells of rule 4, and [S-21](../science/limits.md) in
+three sentences: a front on wet ground that crosses a zone edge, a flow on a slope oblique to the grid, and a stability observed but not proven.
 
 ## Refused
 
-Another scheme, structures, more than one thread, a grid of one cell, more than 4,000,000 cells in total, an outline that crosses itself or leaves the
+**Declared structures**, the main limit: a dyke, weir, gate or bridge cannot be used together with a zone, even far from it.
+Also another scheme, more than one thread, a grid of one cell, more than 4,000,000 cells in total, an outline that crosses itself or leaves the
 grid, and a `ground` that misses a divided cell. CUDA refuses the scheme itself. Rain does not exist in a study.
 
 ## Checks
@@ -73,6 +78,6 @@ Limits set before any run.
 | One zone through the product, against `Divided` called directly | Same bits |
 | Water balance with a discharge entering and a level | 1e-12 relative |
 | Run stopped and resumed, against the run in one go | Same bits |
-| Lake at rest over a fine ground | 1e-12 m/s |
+| Lake at rest over a fine ground, no dry fine cell below its level | 1e-12 m/s |
 | Each refusal | Its own message |
 | File to results through the command line | Completes, balance within 1e-12 |

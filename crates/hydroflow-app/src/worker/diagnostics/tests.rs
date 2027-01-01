@@ -21,6 +21,7 @@ fn study() -> HydraulicStudy {
         scheme: None,
         boundaries: None,
         structures: vec![],
+        division: None,
         stop: Stop::Time(16.0),
     }
 }
@@ -133,6 +134,7 @@ fn restored_history_checks_state_clock_maps_and_series() {
         enriched: None,
         faces: None,
         openings: None,
+        fine: None,
         step: 1,
         time: 1.0,
         h: s.h.clone(),

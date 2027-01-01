@@ -55,6 +55,7 @@ fn restart(step: u64, time: f64, [h, qx, qy]: State) -> Restart {
         enriched: None,
         faces: None,
         openings: None,
+        fine: None,
     }
 }
 

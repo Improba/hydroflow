@@ -42,6 +42,8 @@ pub struct Divided {
     states: [State; 3],
     duals: [Duals; 3],
     fluxes: Vec<f64>,
+    sides: [Side; 4],
+    share: f64,
 }
 
 impl Divided {
@@ -77,7 +79,38 @@ impl Divided {
             duals: [kernel.duals(), kernel.duals(), kernel.duals()],
             fluxes: vec![0.0; faces],
             kernel,
+            sides,
+            share: SHARE,
         })
+    }
+
+    /// Take steps of this share of the largest admissible one, at most [`SHARE`].
+    pub fn set_share(&mut self, share: f64) -> Result<(), String> {
+        if !(share > 0.0 && share <= SHARE) {
+            return Err(format!(
+                "the share of the step must be in (0, {SHARE}], not {share}"
+            ));
+        }
+        self.share = share;
+        Ok(())
+    }
+
+    /// Change the values imposed on the sides for the next steps, not their kinds.
+    pub fn set_sides(&mut self, sides: [Side; 4]) -> Result<(), String> {
+        if sides == self.sides {
+            return Ok(());
+        }
+        check(&sides)?;
+        let kind = std::mem::discriminant::<Side>;
+        if (0..4).any(|k| kind(&sides[k]) != kind(&self.sides[k])) {
+            return Err("the kinds of the sides cannot change".into());
+        }
+        self.kernel.replace_sides(&sides);
+        // Every state keeps what the sides impose beyond the cells.
+        let start = self.kernel.state(self.h(), self.speeds());
+        self.states = [start.clone(), start.clone(), start];
+        self.sides = sides;
+        Ok(())
     }
 
     /// One step of at most `dt_max`. On error the state is untouched.
@@ -92,9 +125,12 @@ impl Divided {
             states: [start, one, two],
             duals: [first, second, third],
             fluxes,
+            share: most,
+            ..
         } = self;
+        let most = *most;
         let fits = |dt: f64, limit: f64| dt <= (1.0 - 1e-12) * limit;
-        let mut dt = dt_max.min(SHARE * kernel.prepare(start, first)?);
+        let mut dt = dt_max.min(most * kernel.prepare(start, first)?);
         let mut redone = 0;
         let mut lowest = f64::INFINITY;
         loop {
@@ -113,7 +149,7 @@ impl Divided {
                     break;
                 }
             }
-            dt = SHARE * largest;
+            dt = most * largest;
             redone += 1;
         }
         let mean = |k: usize| mean_flux(first.flux[k], second.flux[k], third.flux[k]);

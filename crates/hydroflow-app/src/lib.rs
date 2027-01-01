@@ -1,6 +1,7 @@
 //! Synchronous local operations shared by the command line, HTTP and MCP.
 mod compare;
 mod estimate;
+mod fine_cells;
 mod hazard;
 mod launch;
 mod repository;
@@ -19,7 +20,8 @@ use std::{fmt, fs, io, path::Path};
 use time::OffsetDateTime;
 
 pub use compare::{Comparison, VariableComparison, compare};
-pub use estimate::{StudyEstimate, estimate};
+pub use estimate::{RefinementEstimate, StudyEstimate, estimate};
+pub use fine_cells::FineExport;
 pub use hydroflow_engine::{CAPABILITIES, SYNTHETIC_LABEL};
 pub use hydroflow_model as model;
 pub use hydroflow_store::{RunArchive, resolved_study_sha256};
@@ -27,7 +29,7 @@ pub use launch::{LaunchPolicy, Target, runner_identity};
 pub use repository::Application;
 pub use terrain::{
     IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, MAX_STUDIO_CELLS,
-    RegisteredTerrainCache, TerrainImport,
+    RegisteredTerrainCache, TerrainImport, with_ground,
 };
 pub use validation::{decode_json, validate_study};
 pub use variant::duplicate_variant;

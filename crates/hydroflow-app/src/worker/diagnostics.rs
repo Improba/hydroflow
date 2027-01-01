@@ -1,10 +1,12 @@
+mod fine;
 mod grid;
 mod series;
 mod steps;
 #[cfg(test)]
 mod tests;
 
-use crate::{Error, Result, verification::structure_flows};
+use crate::{Error, Result, fine_cells::FineDepths, verification::structure_flows};
+use fine::Fine;
 pub(super) use grid::MapScratch;
 use grid::{Maps, bed_steps};
 use hydroflow_engine::solver2d::{BoundaryBalance, OpeningFlow, Restart, Workers};
@@ -23,6 +25,9 @@ pub(super) struct History {
     bed_steps: Vec<f64>,
     maxima: Maps,
     latest: Option<HydraulicDiagnostics>,
+    /// Only for studies with fine zones.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    fine: Option<Fine>,
 }
 
 impl History {
@@ -32,6 +37,7 @@ impl History {
             bed_steps: bed_steps(study),
             maxima: Maps::empty(study.h.len()),
             latest: None,
+            fine: None,
         }
     }
 
@@ -119,17 +125,20 @@ impl History {
                 .collect()
         };
         #[derive(Serialize)]
-        struct MapsFile {
+        struct MapsFile<'a> {
             nx: usize,
             ny: usize,
             max_bed_step_ratio: Vec<f64>,
             max_froude: Vec<f64>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            refined: Option<&'a FineDepths>,
         }
         Ok(serde_json::to_vec(&MapsFile {
             nx: study.nx,
             ny: study.ny,
             max_bed_step_ratio: fields(&self.maxima.max_bed_step_ratio),
             max_froude: fields(&self.maxima.max_froude),
+            refined: self.fine.as_ref().map(|fine| &fine.depths),
         })?)
     }
 

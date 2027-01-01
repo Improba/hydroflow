@@ -1,6 +1,8 @@
 //! One explicit pass over the cells, faces and exchanges of a divided grid. All comes from the
 //! start of the pass, except the water that each face moves at its end.
 
+mod sides;
+
 use super::exchanges::{Exchanges, Link, Pair};
 use super::{GRAVITY, Mesh, Side, finite};
 use crate::base::{entry_speed, kept, larger, minmod, pos, pushed, smaller, wave};

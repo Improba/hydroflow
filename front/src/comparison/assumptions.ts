@@ -14,6 +14,7 @@ const settings: Record<string, { label: string; unit?: string; cell?: boolean }>
   'domain.probes': { label: 'Probes' },
   'domain.sections': { label: 'Sections' },
   'domain.structures': { label: 'Hydraulic structures' },
+  'domain.refinement': { label: 'Fine zones' },
   'domain.projected_crs.epsg': { label: 'Projected CRS (EPSG)' },
   'domain.terrain.elevation_m': { label: 'Terrain elevation', unit: 'm', cell: true },
   'domain.terrain_metadata.bed': { label: 'Bed assumption' },

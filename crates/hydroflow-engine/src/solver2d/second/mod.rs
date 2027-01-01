@@ -29,7 +29,7 @@ use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Stop};
 use rayon::ThreadPool;
 
 use super::{
-    BoundaryBalance, OpeningFlow, OpeningState, Restart,
+    BoundaryBalance, FineState, OpeningFlow, OpeningState, Restart,
     boundary::{Limits, Moment, OpenFaces},
     restart,
     state::{Grid, State},
@@ -57,6 +57,7 @@ pub struct Enriched<'a> {
     region: Option<(&'a Region, &'a Grid<'a>, &'a [Row])>,
     faces: Option<[&'a [Real]; 2]>,
     openings: Option<(&'a [Real], &'a [OpeningFlow])>,
+    fine: Option<[&'a [Real]; 2]>,
 }
 
 impl Enriched<'_> {
@@ -65,6 +66,7 @@ impl Enriched<'_> {
         region: None,
         faces: None,
         openings: None,
+        fine: None,
     };
 
     /// Copy what a restart needs. `None` without enrichment.
@@ -91,6 +93,14 @@ impl Enriched<'_> {
         })
     }
 
+    /// Copy the state of a divided grid. `None` on a whole one.
+    pub fn save_fine(&self) -> Option<FineState> {
+        self.fine.map(|[depths, speeds]| FineState {
+            h: depths.to_vec(),
+            speeds: speeds.to_vec(),
+        })
+    }
+
     /// Water through each opening, by structure. Empty without structures.
     pub fn opening_flows(&self) -> &[OpeningFlow] {
         self.openings.map_or(&[], |(_, flows)| flows)
@@ -107,7 +117,21 @@ impl<'a> Enriched<'a> {
             region: None,
             faces: Some([u, v]),
             openings,
+            fine: None,
         }
+    }
+
+    /// Depths of the fine cells and speeds of their faces.
+    pub(super) fn with_fine(depths: &'a [Real], speeds: &'a [Real]) -> Self {
+        Self {
+            fine: Some([depths, speeds]),
+            ..Self::NONE
+        }
+    }
+
+    /// Depth of every cell after division, in the order of the study's division.
+    pub fn fine_depths(&self) -> Option<&'a [Real]> {
+        self.fine.map(|[depths, _]| depths)
     }
 }
 
@@ -328,6 +352,7 @@ impl Solver<'_> {
             region: (self.region.as_ref()).map(|r| (r, &self.grid, &self.now.rows[..])),
             faces: None,
             openings: None,
+            fine: None,
         }
     }
 }

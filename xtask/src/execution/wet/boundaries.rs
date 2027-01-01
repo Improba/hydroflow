@@ -252,6 +252,7 @@ impl Strip {
                 qx: vec![qx; count],
                 qy: vec![qy; count],
                 structures: vec![],
+                division: None,
                 stop: self.stop,
                 manning: Some(Manning {
                     default: Roughness {

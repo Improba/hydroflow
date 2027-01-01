@@ -7,6 +7,7 @@ use super::super::{Restart, integrate_threaded_with_workers};
 use super::{State, face_speeds};
 use crate::Real;
 
+mod fine;
 mod structures;
 
 fn study(nx: usize, ny: usize, d: Real, stop: Stop) -> HydraulicStudy {
@@ -28,6 +29,7 @@ fn study(nx: usize, ny: usize, d: Real, stop: Stop) -> HydraulicStudy {
         scheme: Some(Scheme::Staggered {}),
         boundaries: None,
         structures: vec![],
+        division: None,
         stop,
     }
 }
@@ -81,6 +83,7 @@ fn run(
                 enriched: extra.save(),
                 faces: extra.save_faces(),
                 openings: extra.save_openings(),
+                fine: extra.save_fine(),
             });
             Ok(true)
         },
