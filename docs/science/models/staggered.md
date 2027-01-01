@@ -236,7 +236,7 @@ before the engine was written, by an author who did not see it. Except for the b
 | Dyke at 0°, 27° and 45° | 0.8 to 2.1% above the law, read in the upstream cell |
 | 400 random closed grounds | Mass exact to rounding. Energy never above the larger of the first two states. The first step may raise it by up to about 1%, a later one by up to 6e-4 |
 | Two basins levelling for 5,000 s | **Misses its limit:** levels still differ by 6.4 mm for 5. Without any opening they differ by 7.2 mm |
-| Cost of openings, nine runs on six threads of a busy machine | **Not conclusive:** 1.041 to 1.127 times the time without them, for a limit of 1.1 |
+| Cost of openings on six threads of a shared machine, 27 runs in three series | **Not conclusive:** 1.008 to 1.241 times the time without them, for a limit of 1.1. Four runs exceed it. Medians 1.084, 1.083 and 1.054 |
 
 No structure has been compared with a laboratory or field measurement.
 
