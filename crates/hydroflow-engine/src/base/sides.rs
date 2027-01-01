@@ -4,11 +4,50 @@
 use std::collections::BTreeMap;
 
 use super::{
-    Entering, Inlet, River, Side, Sides,
+    Entering, Inlet, River, Sides,
     frame::{
         Bound, DUALS, Duals, Edge, FLUX, Frame, G, MASS, MOMENTUM, SLOPE, SPEEDS, State, slot,
     },
 };
+
+/// Condition of one face of a side of the domain. Values are those of the start of a
+/// step. Only a river applies their mean over the step; the others bound its length by the largest.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Side {
+    Wall,
+    /// Unit discharge `q >= 0` entering, m2/s. Without a speed, the water enters at `min(q / h, (g q)^(1/3))`, at most critical.
+    Discharge {
+        q: f64,
+        speed: Option<f64>,
+        /// How fast `q` changes during the step, in a straight line, m2/s2.
+        rate: f64,
+    },
+    /// Imposed water level, m; `speed > 0` enters and serves only entering water.
+    Level {
+        eta: f64,
+        speed: f64,
+        /// How fast `eta` changes during the step, in a straight line, m/s.
+        rate: f64,
+    },
+    /// Outflow without pressure. Water leaves by its own speed and none enters.
+    Free,
+    /// As [`Self::Free`], with the weight of the water on the slope of the river after the side.
+    /// Needs friction in the cell.
+    Normal {
+        slope: f64,
+    },
+    /// River of this number, one on a side: its faces share its discharge at each step as
+    /// [`share`] does.
+    River {
+        river: u32,
+        /// Slope of the river before the side. Without it, the level is the critical one.
+        slope: Option<f64>,
+        /// At the start of the step, m3/s.
+        discharge: f64,
+        /// How fast it changes during the step, in a straight line, m3/s2.
+        rate: f64,
+    },
+}
 
 impl Side {
     /// Whether the face has a speed and an equation of its own.
@@ -21,14 +60,51 @@ impl Side {
         matches!(self, Self::Free | Self::Normal { .. })
     }
 
-    /// Discharge imposed on the face. That of a river is not known yet.
-    pub(crate) fn entering(&self) -> Option<Entering> {
+    /// Discharge imposed on the face by a step of `dt`. That of a river is not known yet.
+    pub(crate) fn entering(&self, dt: f64) -> Option<Entering> {
         match *self {
-            Self::Discharge { q, speed } => Some(Entering::new(q, speed)),
+            Self::Discharge { q, speed, rate } => {
+                let mut entering = Entering::new(q, speed);
+                entering.most = largest(q, rate, dt);
+                Some(entering)
+            }
             Self::River { .. } => Some(Entering::default()),
             _ => None,
         }
     }
+
+    /// Water beyond an imposed level over this bed during a step of `dt`.
+    pub(crate) fn beyond(&self, bed: f64, dt: f64) -> Option<Beyond> {
+        let Self::Level { eta, speed, rate } = *self else {
+            return None;
+        };
+        Some(Beyond {
+            depth: (eta - bed).max(0.0),
+            most: (largest(eta, rate, dt) - bed).max(0.0),
+            speed,
+        })
+    }
+
+    /// Whether the value imposed changes during the next step. Rivers tell it themselves.
+    pub(crate) fn varies(&self) -> bool {
+        matches!(self, Self::Discharge { rate, .. } | Self::Level { rate, .. } if *rate != 0.0)
+    }
+}
+
+/// Water that stands beyond a level.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Beyond {
+    /// Depth at the start of the step, which the step keeps, m.
+    pub depth: f64,
+    /// Largest during the step. Condition (C3) reads it.
+    pub most: f64,
+    pub speed: f64,
+}
+
+/// Largest value, during a step of `dt`, of a quantity that changes in a straight line. It never
+/// grows when the step gets shorter.
+fn largest(start: f64, rate: f64, dt: f64) -> f64 {
+    start + (rate * dt).max(0.0)
 }
 
 /// Refuse a normal depth without friction to set it.
@@ -58,10 +134,13 @@ pub(crate) fn check([nx, ny]: [usize; 2], sides: &Sides) -> Result<(), String> {
     }
     let valid = |side: &Side| match *side {
         Side::Wall | Side::Free => true,
-        Side::Discharge { q, speed } => {
-            q >= 0.0 && q.is_finite() && speed.is_none_or(f64::is_finite)
+        Side::Discharge { q, speed, rate } => {
+            q >= 0.0
+                && [q, rate, speed.unwrap_or(0.0)]
+                    .iter()
+                    .all(|x| x.is_finite())
         }
-        Side::Level { eta, speed } => eta.is_finite() && speed.is_finite(),
+        Side::Level { eta, speed, rate } => [eta, speed, rate].iter().all(|x| x.is_finite()),
         Side::Normal { slope } => slope > 0.0 && slope.is_finite(),
         Side::River {
             slope,
@@ -118,10 +197,12 @@ pub(crate) fn check_change<'a>(
 
 /// Wave speed counted by condition (C3), over `sqrt(g h)`. The fastest wave of the grid turns at
 /// `2 sqrt(d g h) / dx`, and three passes follow it up to `sqrt(3) / dt`. Waves run along the `d`
-/// directions in which a pressure acts somewhere: between two cells, or between a cell and a level.
+/// directions in which a force can start water somewhere: the pressure between two cells or between a
+/// cell and a level, or the weight of the water that leaves at its normal depth.
 pub(crate) fn wave([nx, ny]: [usize; 2], sides: &Sides) -> f64 {
-    let level = |side: usize| (sides[side].iter()).any(|face| matches!(face, Side::Level { .. }));
-    let along = |cells: usize, d: usize| cells > 1 || level(2 * d) || level(2 * d + 1);
+    let pushes = |face: &Side| matches!(face, Side::Level { .. } | Side::Normal { .. });
+    let pushed = |side: usize| sides[side].iter().any(pushes);
+    let along = |cells: usize, d: usize| cells > 1 || pushed(2 * d) || pushed(2 * d + 1);
     let directions = u8::from(along(nx, 0)) + u8::from(along(ny, 1));
     2.0 * (f64::from(directions) / 3.0).sqrt()
 }
@@ -135,22 +216,26 @@ impl Frame {
         for (bound, new) in self.bounds.iter_mut().zip(sides.iter().flatten()) {
             changed |= bound.condition != *new;
             bound.condition = *new;
-            bound.entering = new.entering();
         }
         for river in &mut self.rivers {
             river.replace(|k| &self.bounds[k].condition);
         }
-        self.set_rivers(0.0)?;
+        self.set_values(0.0)?;
         Ok(changed)
     }
 
-    /// Whether a river changes during the next step.
+    /// Whether a value imposed on the sides changes during the next step.
     pub fn varies(&self) -> bool {
         self.rivers.iter().any(River::varies)
+            || self.bounds.iter().any(|bound| bound.condition.varies())
     }
 
-    /// Share the rivers between their faces for a step of `dt`.
-    pub fn set_rivers(&mut self, dt: f64) -> Result<(), String> {
+    /// What the sides impose during a step of `dt`. Rivers share theirs between their faces.
+    pub fn set_values(&mut self, dt: f64) -> Result<(), String> {
+        for bound in &mut self.bounds {
+            bound.entering = bound.condition.entering(dt);
+            bound.beyond = (bound.condition).beyond(self.bed[bound.edge.ghost], dt);
+        }
         for river in &self.rivers {
             river.enter(dt, |k, entering| self.bounds[k].entering = Some(entering))?;
         }
@@ -160,11 +245,11 @@ impl Frame {
     /// Outside depths and speeds of the imposed levels.
     pub fn set_outside(&self, x: &mut State) {
         for bound in &self.bounds {
-            if let Side::Level { eta, speed } = bound.condition {
+            if let Some(beyond) = bound.beyond {
                 let Edge { ghost, outer, .. } = bound.edge;
-                x.h[ghost] = (eta - self.bed[ghost]).max(0.0);
-                x.ended[ghost] = x.h[ghost];
-                x.u[slot(self.w, SPEEDS, bound.axis(), outer)] = bound.inward() * speed;
+                x.h[ghost] = beyond.depth;
+                x.ended[ghost] = beyond.depth;
+                x.u[slot(self.w, SPEEDS, bound.axis(), outer)] = bound.inward() * beyond.speed;
             }
         }
     }
@@ -244,13 +329,12 @@ impl Frame {
             if let Some(entering) = bound.entering {
                 rate = rate.max(entering.rate());
             }
-            if let Side::Level { speed, .. } = bound.condition {
-                let Edge { ghost, face, .. } = bound.edge;
-                if x.h[ghost] > 0.0 {
-                    let u = x.u[slot(self.w, SPEEDS, bound.axis(), face)];
-                    let c = (G * x.h[ghost]).sqrt();
-                    rate = rate.max(u.abs().max(speed.abs()) + self.wave * c);
-                }
+            if let Some(beyond) = bound.beyond
+                && beyond.most > 0.0
+            {
+                let u = x.u[slot(self.w, SPEEDS, bound.axis(), bound.edge.face)];
+                let c = (G * beyond.most).sqrt();
+                rate = rate.max(u.abs().max(beyond.speed.abs()) + self.wave * c);
             }
         }
         rate

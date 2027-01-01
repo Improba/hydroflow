@@ -16,7 +16,7 @@ use hydroflow_model::{
 use rustix::fs::{Mode, OFlags};
 use serde::Serialize;
 
-use crate::{Error, Result, decode_json};
+use crate::{Error, Result, decode_json, rivers};
 
 const MAX_STUDY_BYTES: u64 = 32 * 1024 * 1024;
 const MAX_CELLS: usize = 240_000;
@@ -35,6 +35,9 @@ pub struct VerificationSummary {
     /// Water through each opening of each structure.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub structures: Vec<StructureFlow>,
+    /// What a reader must know of the rivers that enter, as the estimate tells it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub warnings: Vec<String>,
 }
 
 /// Volumes integrated from the applied face fluxes and first warning times.
@@ -193,6 +196,7 @@ fn write_trace(
                 steps: index,
                 boundary_balance: None,
                 structures: Vec::new(),
+                warnings: Vec::new(),
                 elapsed_s,
             });
             balance = volumes;
@@ -226,6 +230,7 @@ fn write_trace(
         });
     }
     last.structures = structure_flows(study, &flows)?;
+    last.warnings = rivers::notes(study)?;
     output.flush()?;
     output.get_ref().sync_all()?;
     Ok(last)

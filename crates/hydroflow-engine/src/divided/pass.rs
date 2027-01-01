@@ -5,7 +5,9 @@ mod sides;
 
 use super::exchanges::{Exchanges, Link, Pair};
 use super::{GRAVITY, Mesh, Side, Sides, finite};
-use crate::base::{River, half_mass, inward, kept, larger, minmod, pos, pushed, smaller, wave};
+use crate::base::{
+    Beyond, River, half_mass, inward, kept, larger, minmod, pos, pushed, smaller, wave,
+};
 use sides::{Entry, Opposite, Weight};
 
 /// Depths of the cells then of their ghosts, and speeds of the faces then of those beyond.
@@ -42,7 +44,7 @@ impl Mean<'_> {
 struct Level {
     face: usize,
     ghost: usize,
-    speed: f64,
+    beyond: Beyond,
     /// Inverse of the smallest side of the cell inside, m-1.
     size: f64,
 }
@@ -134,10 +136,10 @@ impl Kernel {
             let sign = inward(at.side);
             bed.push(bed[at.cell]);
             match *condition {
-                Side::Level { speed, .. } => levels.push(Level {
+                Side::Level { .. } => levels.push(Level {
                     face: at.face,
                     ghost: cells + k,
-                    speed,
+                    beyond: Beyond::default(),
                     size: sizes[at.cell][2],
                 }),
                 Side::Free => pull[at.face] = 0.0,
@@ -150,7 +152,7 @@ impl Kernel {
                     fixed.push(at.face);
                 }
             }
-            if let Some(water) = condition.entering() {
+            if let Some(water) = condition.entering(0.0) {
                 opposites.extend(sides::opposite(&mesh, at, entries.len(), water.q));
                 entries.push(Entry {
                     face: at.face,
@@ -206,14 +208,11 @@ impl Kernel {
             mesh,
         };
         for (k, condition) in kernel.conditions.iter().enumerate() {
-            if let Side::Level { eta, .. } = *condition {
-                kernel.ended[cells + k] = (eta - kernel.bed[cells + k]).max(0.0);
-            }
             if condition.drains() && friction {
                 kernel.rough[kernel.mesh.sides()[k].face] *= half_mass();
             }
         }
-        kernel.set_rivers(0.0)?;
+        kernel.set_values(0.0)?;
         Ok(kernel)
     }
 
@@ -236,7 +235,7 @@ impl Kernel {
         for level in &self.levels {
             let k = level.ghost - cells;
             let sign = inward(self.mesh.sides()[k].side);
-            state.u[faces + k] = sign * level.speed;
+            state.u[faces + k] = sign * level.beyond.speed;
         }
         state
     }
@@ -321,9 +320,9 @@ impl Kernel {
             rate = larger(rate, entry.water.rate() * self.sizes[entry.cell][2]);
         }
         for level in &self.levels {
-            let h = x.h[level.ghost];
+            let h = level.beyond.most;
             if h > 0.0 {
-                let speed = x.u[level.face].abs().max(level.speed.abs());
+                let speed = x.u[level.face].abs().max(level.beyond.speed.abs());
                 rate = larger(
                     rate,
                     (speed + self.wave * (GRAVITY * h).sqrt()) * level.size,

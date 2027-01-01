@@ -396,10 +396,12 @@ fn sides_at(study: &HydraulicStudy, time: Real) -> Result<Sides, String> {
             Boundary::Level { stage_m, .. } => Side::Level {
                 eta: stage_m.value_at(time),
                 speed: 0.0,
+                rate: stage_m.rate_at(time),
             },
             Boundary::Discharge { inflow_m2_s, .. } => Side::Discharge {
                 q: inflow_m2_s.value_at(time),
                 speed: None,
+                rate: inflow_m2_s.rate_at(time),
             },
             Boundary::NormalDepth { slope } => Side::Normal { slope: *slope },
             Boundary::RiverInflow {

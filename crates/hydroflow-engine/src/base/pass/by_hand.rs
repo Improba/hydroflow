@@ -26,10 +26,12 @@ fn beside(entry: f64, exit: f64, v: f64) -> Base {
     let level = Side::Level {
         eta: 1.0,
         speed: 0.0,
+        rate: 0.0,
     };
     let discharge = Side::Discharge {
         q: entry,
         speed: None,
+        rate: 0.0,
     };
     let mut speeds = vec![0.0; 9];
     speeds[3] = v;
@@ -86,6 +88,7 @@ fn a_wall_between_two_levels_keeps_its_zero() {
     let level = Side::Level {
         eta: 1.0,
         speed: 0.0,
+        rate: 0.0,
     };
     let u = vec![-1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
     let west = vec![level, Side::Wall, level];

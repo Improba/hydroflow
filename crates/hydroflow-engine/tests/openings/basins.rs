@@ -135,7 +135,11 @@ fn bridge(q: f64, variant: usize) {
     let h = (0..48).map(|i| if i < 40 { 2.0 } else { 0.0 }).collect();
     let mut scene = Scene::channel(1.0, bed, h);
     scene.manning.fill(0.03);
-    scene.sides[0] = Side::Discharge { q, speed: None };
+    scene.sides[0] = Side::Discharge {
+        q,
+        speed: None,
+        rate: 0.0,
+    };
     scene.sides[1] = Side::Free;
     let full = Gate::new(0, 20, 0, 0.0);
     match variant {

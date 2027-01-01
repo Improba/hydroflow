@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use super::jets::Jets;
 use super::openings::Openings;
 use super::rivers::{Entering, Inlet, River};
-use super::sides::{braked, check, half_mass, inward, wave};
+use super::sides::{Beyond, braked, check, half_mass, inward, wave};
 use super::{Setup, Side};
 
 pub(crate) const G: f64 = 9.81;
@@ -154,7 +154,7 @@ impl Frame {
             for (edge, condition) in frame.edges(side).zip(conditions) {
                 frame.bed[edge.ghost] = frame.bed[edge.inside];
                 n[edge.ghost] = n[edge.inside];
-                if condition.entering().is_some() || matches!(condition, Side::Level { .. }) {
+                if condition.entering(0.0).is_some() || matches!(condition, Side::Level { .. }) {
                     let (i, j) = (edge.ghost % w, edge.ghost / w);
                     frame.fixed[j] = union(frame.fixed[j], (i, i + 1));
                 }
@@ -164,7 +164,8 @@ impl Frame {
                 frame.bounds.push(Bound {
                     side,
                     condition: *condition,
-                    entering: condition.entering(),
+                    entering: None,
+                    beyond: None,
                     edge,
                 });
             }
@@ -179,7 +180,7 @@ impl Frame {
         });
         braked(beside.clone())?;
         frame.rivers = River::all(beside)?;
-        frame.set_rivers(0.0)?;
+        frame.set_values(0.0)?;
         frame.moving = [0, 1].map(|d| {
             let row = |j| {
                 split(
@@ -337,6 +338,8 @@ pub(super) struct Bound {
     pub condition: Side,
     /// Discharge imposed on the face, if any.
     pub entering: Option<Entering>,
+    /// Water beyond an imposed level, if any.
+    pub beyond: Option<Beyond>,
     pub edge: Edge,
 }
 

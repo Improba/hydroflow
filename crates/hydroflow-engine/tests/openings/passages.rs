@@ -176,6 +176,7 @@ fn passage_entry_speed() {
     scene.sides[0] = Side::Discharge {
         q: 2.0,
         speed: Some(1.5),
+        rate: 0.0,
     };
     scene.gate(Gate::new(0, 1, 0, 0.0), 1.5);
     let mut run = scene.start("entry speed");
@@ -260,6 +261,7 @@ fn crossing(name: &str, upward: bool) {
         scene.sides[0] = Side::Discharge {
             q: fast,
             speed: Some(fast),
+            rate: 0.0,
         };
     } else {
         // A torrent running into the east wall: the bore goes back through the opening.

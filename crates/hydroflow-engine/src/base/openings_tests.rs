@@ -77,6 +77,7 @@ fn a_uniform_current_crosses_full_openings() {
         sides[0] = Side::Discharge {
             q: speed,
             speed: Some(speed),
+            rate: 0.0,
         };
         sides[1] = Side::Free;
         let n = 60;
@@ -133,10 +134,12 @@ fn mirrors_and_transposition_agree_around_openings() {
         Side::Discharge {
             q: 0.8,
             speed: None,
+            rate: 0.0,
         },
         Side::Level {
             eta: 1.2,
             speed: 0.4,
+            rate: 0.0,
         },
         Side::Wall,
         Side::Free,

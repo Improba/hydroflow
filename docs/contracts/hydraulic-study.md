@@ -65,7 +65,7 @@ default, omit `boundaries`. Explicit `null` is invalid.
 |---|---|
 | Mirror wall | `"wall"` reflects the normal discharge. |
 | Free outflow | `"outflow"` copies the interior state. The summary flags backflow and approximate use under critical or subcritical conditions. The result may then depend on the initial water. With the [staggered scheme](../science/models/staggered.md#6-limits) water leaves at its own speed and none comes in. |
-| Prescribed level | `{"level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres with the same datum as `bed`. Requires active subcritical flow on both sides of the face. |
+| Prescribed level | `{"level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres with the same datum as `bed`. Requires active subcritical flow on both sides of the face, except with the [staggered scheme](../science/models/staggered.md). |
 | Prescribed inflow discharge | `{"discharge":{"inflow_m2_s":{"constant":0.125}}}` specifies strictly positive inward discharge per unit width in m²/s. Zero is refused, even for a while in a series: use `"wall"` where no water enters. Requires active subcritical flow on both sides, except with the [staggered scheme](../science/models/staggered.md). |
 | Supercritical inflow | `{"supercritical_inflow":{"depth_m":{"constant":0.2},"inflow_m2_s":{"constant":1.0}}}` specifies depth in metres and strictly positive inward discharge per unit width. The prescribed depth must exceed `dry_depth`. Requires active supercritical inflow on both sides. The [staggered scheme](../science/models/staggered.md) refuses it. |
 | River inflow | `{"river_inflow":{"discharge_m3_s":{"constant":30.0}}}` specifies a total discharge in m³/s, zero or more, shared among the faces of its segment. Accepts dry cells and every regime. With the [staggered scheme](../science/models/staggered.md), also accepts `slope`, strictly positive. |
@@ -98,7 +98,7 @@ valley, with walls on the rest.
   With the staggered scheme, give `slope`, that of the river before the edge, if you know it:
   `{"river_inflow":{"discharge_m3_s":{"constant":30.0},"slope":0.001}}`. It sets the level that shares the discharge, and requires positive
   Manning roughness in every cell beside it. Without it the critical level is used and a warning says so. No slope is ever guessed.
-- `river_level` acts as a wall where the bed and the water stay below the level.
+- `river_level` acts as a wall where the level stays below the bed and no water stands inside.
   Where water stands above a level that lies below the bed, it falls freely. Where
   water leaves too fast to see the level, it leaves freely. The summary gives the
   first such time as `first_loose_level_s`. Water can enter when the level outside
@@ -135,13 +135,14 @@ finite and strictly increasing. Values must be finite and satisfy the
 constraints of their field. `linear` interpolates between samples. `hold`
 uses the most recent sample, including at the exact sample time. Both modes
 hold the last value after the final sample. The solver shortens each step to
-reach the next sample time exactly. The first-order scheme uses data at the start
+reach the next sample time exactly. The first-order and staggered schemes use data at the start
 of the step, except for `river_inflow`, which uses the mean over the step.
 
 The model checks the static input constraints. For `level`, `discharge` and
-`supercritical_inflow`, the solver checks the local flow regime at every face before the first update and before each
+`supercritical_inflow`, the first-order and second-order schemes check the local flow regime at every face before the first update and before each
 subsequent update. If a prescribed trace or interior state lies outside the
-required regime, the simulation stops with a diagnostic.
+required regime, the simulation stops with a diagnostic. The [staggered scheme](../science/models/staggered.md#6-limits) makes no such
+check: `level` and `discharge` accept dry cells and every regime there, and it warns of some uses.
 
 ## Structures
 

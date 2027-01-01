@@ -141,8 +141,12 @@ fn a_river_runs_from_its_file_to_its_warnings() {
         for command in ["validate", "estimate"] {
             let done = workspace.execute(&[command, "river.json"]);
             assert!(done.status.success(), "{command}: {done:?}");
-            let told = String::from_utf8_lossy(&done.stdout).contains(missing);
-            assert!(command != "estimate" || told, "{done:?}");
+            let told = if command == "validate" {
+                &done.stderr
+            } else {
+                &done.stdout
+            };
+            assert!(String::from_utf8_lossy(told).contains(missing), "{done:?}");
         }
         let manifest = output_json(&workspace.in_root(&["run", "river.json"]), 0);
         assert_eq!(manifest["state"], "completed");

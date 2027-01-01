@@ -275,7 +275,7 @@ const reasons: Record<BoundaryType, string> = {
   periodic: 'This edge connects to its opposite.',
   river_inflow: 'The study prescribes the total discharge of a river.',
   river_level: 'The study prescribes the water level outside, which may lie below part of the bed.',
-  normal_depth: 'Water leaves at the Manning normal depth for the given slope.',
+  normal_depth: 'Water leaves as on a river of this slope. Its depth is the Manning normal depth only in uniform flow.',
 }
 
 /** What a condition does, where the staggered scheme differs from the others. */

@@ -28,6 +28,7 @@ pub use hydroflow_model as model;
 pub use hydroflow_store::{RunArchive, resolved_study_sha256};
 pub use launch::{LaunchPolicy, Target, runner_identity};
 pub use repository::Application;
+pub use rivers::river_notes;
 pub use terrain::{
     IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, MAX_STUDIO_CELLS,
     RegisteredTerrainCache, TerrainImport, with_ground,

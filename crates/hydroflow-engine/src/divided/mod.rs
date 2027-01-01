@@ -128,14 +128,14 @@ impl Divided {
         let fits = |dt: f64, limit: f64| dt <= (1.0 - 1e-12) * limit;
         let varies = kernel.varies();
         if varies {
-            kernel.set_rivers(0.0)?;
+            kernel.set_values(0.0)?;
         }
         let mut dt = dt_max.min(most * kernel.prepare(start, first)?);
         let mut redone = 0;
         let mut lowest = f64::INFINITY;
         loop {
             if varies {
-                kernel.set_rivers(dt)?;
+                kernel.set_values(dt)?;
                 let most = most * kernel.prepare(start, first)?;
                 if dt > (1.0 + 1e-12) * most {
                     dt = most;
@@ -176,10 +176,10 @@ impl Divided {
     }
 
     /// Steps until `duration` is reached exactly. On error the state is that of the call.
-    /// The sides keep their values, so no river may vary.
+    /// The sides keep their values, so none may vary.
     pub fn advance(&mut self, duration: f64) -> Result<Vec<StepInfo>, String> {
         if self.kernel.varies() {
-            return Err("a river that varies needs its discharge at each step".into());
+            return Err("a side that varies needs its value at each step".into());
         }
         let saved = (self.states[0].clone(), self.fluxes.clone());
         let (mut left, mut steps) = (duration, Vec::new());

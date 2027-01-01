@@ -22,11 +22,12 @@ pub use openings::Opening;
 use openings::Openings;
 use pass::{Mean, pass};
 pub use rivers::{Inlet, share};
+pub use sides::Side;
 // The divided grid applies the same laws.
 pub(crate) use frame::G as GRAVITY;
 pub(crate) use pass::{kept, larger, minmod, pos, pushed, smaller};
 pub(crate) use rivers::{Entering, River};
-pub(crate) use sides::{braked, check, check_change, half_mass, inward, wave};
+pub(crate) use sides::{Beyond, braked, check, check_change, half_mass, inward, wave};
 
 /// Share of the largest admissible step, unless the caller asks for less.
 pub const SHARE: f64 = 0.9;
@@ -56,40 +57,6 @@ pub struct Grid {
     pub dx: f64,
 }
 
-/// Condition of one face of a side of the domain.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Side {
-    Wall,
-    /// Unit discharge `q >= 0` entering, m2/s. Without a speed, the water enters at `min(q / h, (g q)^(1/3))`, at most critical.
-    Discharge {
-        q: f64,
-        speed: Option<f64>,
-    },
-    /// Imposed water level, m; `speed > 0` enters and serves only entering water.
-    Level {
-        eta: f64,
-        speed: f64,
-    },
-    /// Outflow without pressure. Water leaves by its own speed and none enters.
-    Free,
-    /// As [`Self::Free`], with the weight of the water on the slope of the river after the side.
-    /// Needs friction in the cell.
-    Normal {
-        slope: f64,
-    },
-    /// River of this number, one on a side: its faces share its discharge at each step as
-    /// [`share`] does.
-    River {
-        river: u32,
-        /// Slope of the river before the side. Without it, the level is the critical one.
-        slope: Option<f64>,
-        /// At the start of the step, m3/s.
-        discharge: f64,
-        /// How fast it changes during the step, in a straight line, m3/s2.
-        rate: f64,
-    },
-}
-
 impl Grid {
     /// The same condition all along each side.
     pub fn whole(&self, sides: [Side; 4]) -> Sides {
@@ -117,8 +84,8 @@ pub struct Setup {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StepInfo {
     pub dt: f64,
-    /// Times the step started again because a later pass, or the water that a rising river
-    /// brings during the step, asked for a shorter one.
+    /// Times the step started again because a later pass, or what a rising river, level or
+    /// discharge brings during the step, asked for a shorter one.
     pub redone: u32,
     /// `sum(h) - sum(h^n)` expected from the sides, m.
     pub inflow: f64,
@@ -240,10 +207,10 @@ impl Base {
     }
 
     /// Steps until `duration` is reached exactly. On error the state is that of the call.
-    /// The sides keep their values, so no river may vary.
+    /// The sides keep their values, so none may vary.
     pub fn advance(&mut self, duration: f64) -> Result<Vec<StepInfo>, String> {
         if self.frame.varies() {
-            return Err("a river that varies needs its discharge at each step".into());
+            return Err("a side that varies needs its value at each step".into());
         }
         self.run(|base| {
             let (mut left, mut steps) = (duration, Vec::new());
@@ -303,13 +270,13 @@ impl Base {
         let fits = |dt: f64, limit: f64| dt <= (1.0 - 1e-12) * limit;
         let varies = frame.varies();
         if varies {
-            frame.set_rivers(0.0)?;
+            frame.set_values(0.0)?;
         }
         let mut dt = dt_max.min(*share * limit(frame, start, first)?);
         let mut redone = 0;
         loop {
             if varies {
-                frame.set_rivers(dt)?;
+                frame.set_values(dt)?;
                 let most = *share * limit(frame, start, first)?;
                 if dt > (1.0 + 1e-12) * most {
                     dt = most;

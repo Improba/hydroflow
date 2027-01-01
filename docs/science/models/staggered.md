@@ -46,8 +46,8 @@ largest step that keeps, at the start of each pass:
 
 - the outflow of each cell within the water it holds, and 3/2 of that of each face volume;
 - `λ (max|u| + max|v| + 2√(d/3) √(gh)) ≤ 1` in wet cells, `d` being the number of directions in which a pressure acts
-  somewhere in the grid: between two cells, or between a cell and a `level` side. So `d` is 2, except on a grid one cell wide
-  without `level` along it. Until 2027-01-01 such a grid always counted one direction, and lost a lake at rest between two levels:
+  somewhere in the grid: between two cells, or between a cell and a `level` side. The weight of the water at a `normal_depth` side counts too, since
+  it can start water at rest. So `d` is 2, except on a grid one cell wide without `level` or `normal_depth` along it. Until 2027-01-01 such a grid always counted one direction, and lost a lake at rest between two levels:
   0.14 m/s after 500 steps on a row of 16 cells.
 
 If a later pass asks for less, the step starts again. There is no physical depth threshold. Once the
@@ -82,7 +82,8 @@ Segments do not matter: at the speed of the face if water leaves, at zero if it 
   zero on dry faces and walls, and where dry ground stands above the water beside it.
 - The discharge of a cell is the mean of its two faces over the last step. It is zero at or
   below `dry_depth`, which has no other effect here.
-- Signals keep their value at the start of a step, except `river_inflow`, which takes its mean over the step. Steps end at samples and output times.
+- Signals keep their value at the start of a step, except `river_inflow`, which takes its mean over the step. The largest value that a `level` or a
+  `discharge` takes during the step counts in the limit above: a step that it makes too long starts again, shorter. Until 2027-01-01 a step over dry ground could pass a whole rise. Steps end at samples and output times.
 - Boundary volumes add the face discharges, and agree with the change of water to rounding.
 - A checkpoint also stores the face speeds. Resuming gives the same bits.
 - A run that asks for a number of steps moves dry ground by at most one second at a time.
@@ -177,7 +178,7 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 - Levels are too high upstream of an abrupt step of the ground, whatever the cells. Declare it as a structure.
 - At 0.9 of the largest step the linear analysis finds growing short waves above Froude 1, and energy can rise for
   a step in violent flow. A `cfl` of 0.8 or less removes the first and reduces the second.
-- A free side imposes nothing on subcritical outflow. Use it where the outflow is supercritical, and
+- A free side imposes a horizontal water surface on subcritical outflow: no pressure acts on it. That is a condition, which the study did not choose. Use it where the outflow is supercritical, and
   `level` elsewhere. The run reports the first step that starts with subcritical use. The depth and the speed are those of that instant. The thin front that first
   reaches a dry free side is often that slow, so a dry start can raise it too, even if the flow leaves faster later. In such flow one wave comes back from
   downstream, and nothing says what it brings. Several steady states are then possible and **the initial water can decide which one the run keeps.**
@@ -200,6 +201,7 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
   back from downstream has the same fault, slope or not. The run warns when no slope is given. It never takes the slope of an outlet instead.
 - **A steep river enters by `river_inflow` at its critical depth**, since this condition does not give a depth. The estimate and the run say so beforehand when the slope given makes a torrent.
   The summary gives the first and last steps that start with a cell below the critical depth of what enters it, as `torrential_inflow_s`.
+- **The estimate of the number of steps starts from the water initially inside.** It knows neither what enters later nor the faster flow that follows.
 - **`normal_depth` is exact in uniform flow only.** Too gentle a slope can keep a standing jump on a steep bed.
 - **`river_level` and supercritical inflow with a given depth are refused.** Both were programmed and tried on 2027-01-01. In a dry steep channel with a `river_level` 2 m above the bed
   at the low end, the water rose up to 2.9 m above that level and drowned the torrent at its inlet after 23.9 s. Use `level` for a known downstream level, `river_inflow` for a known

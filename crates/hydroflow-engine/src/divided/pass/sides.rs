@@ -59,7 +59,7 @@ pub(super) fn rivers(
         (side, inlet)
     });
     braked(beside.clone())?;
-    River::all(beside.filter(|(side, _)| side.entering().is_some()))
+    River::all(beside.filter(|(side, _)| side.entering(0.0).is_some()))
 }
 
 /// Condition of each face of the sides: that of the starting cell beside it.
@@ -97,39 +97,38 @@ impl Kernel {
         }
         self.sides.clone_from(sides);
         self.conditions = of_faces(&self.mesh, sides);
-        let (cells, conditions) = (self.mesh.cells().len(), &self.conditions);
-        for (k, condition) in conditions.iter().enumerate() {
-            if let Side::Level { eta, .. } = *condition {
-                self.ended[cells + k] = (eta - self.bed[cells + k]).max(0.0);
-            }
-        }
-        for level in &mut self.levels {
-            if let Side::Level { speed, .. } = conditions[level.ghost - cells] {
-                level.speed = speed;
-            }
-        }
-        // Entries follow the faces of the sides with a discharge, in order.
-        let values = conditions.iter().filter_map(Side::entering);
-        for (entry, water) in self.entries.iter_mut().zip(values) {
-            entry.water = water;
-        }
+        let conditions = &self.conditions;
         let imposed: Vec<&Side> = (conditions.iter())
-            .filter(|side| side.entering().is_some())
+            .filter(|side| side.entering(0.0).is_some())
             .collect();
         for river in &mut self.rivers {
             river.replace(|k| imposed[k]);
         }
-        self.set_rivers(0.0)?;
+        self.set_values(0.0)?;
         Ok(true)
     }
 
-    /// Whether a river changes during the next step.
+    /// Whether a value imposed on the sides changes during the next step.
     pub fn varies(&self) -> bool {
-        self.rivers.iter().any(River::varies)
+        self.rivers.iter().any(River::varies) || self.conditions.iter().any(Side::varies)
     }
 
-    /// Share the rivers between their faces for a step of `dt`, and tell the opposite faces.
-    pub fn set_rivers(&mut self, dt: f64) -> Result<(), String> {
+    /// What the sides impose during a step of `dt`, told to the opposite faces. Rivers share theirs
+    /// between their faces.
+    pub fn set_values(&mut self, dt: f64) -> Result<(), String> {
+        let cells = self.mesh.cells().len();
+        for level in &mut self.levels {
+            let condition = &self.conditions[level.ghost - cells];
+            if let Some(beyond) = condition.beyond(self.bed[level.ghost], dt) {
+                level.beyond = beyond;
+                self.ended[level.ghost] = beyond.depth;
+            }
+        }
+        // Entries follow the faces of the sides with a discharge, in order.
+        let values = self.conditions.iter().filter_map(|side| side.entering(dt));
+        for (entry, water) in self.entries.iter_mut().zip(values) {
+            entry.water = water;
+        }
         for river in &self.rivers {
             river.enter(dt, |k, water| self.entries[k].water = water)?;
         }

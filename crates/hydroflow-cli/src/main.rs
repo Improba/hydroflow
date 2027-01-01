@@ -141,7 +141,13 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
                 .map_err(|_| Failure::usage())?;
             json(&document.read())
         }
-        [command, file] if command == "validate" => json(&study(Path::new(file))?),
+        [command, file] if command == "validate" => {
+            let study = study(Path::new(file))?;
+            for note in hydroflow_app::river_notes(&study)? {
+                writeln!(io::stderr(), "{note}")?;
+            }
+            json(&study)
+        }
         [command, file] if command == "estimate" => study_tools::estimate_file(Path::new(file)),
         [command, file, name, output] if command == "variant" => {
             study_tools::variant_file(Path::new(file), name, Path::new(output))

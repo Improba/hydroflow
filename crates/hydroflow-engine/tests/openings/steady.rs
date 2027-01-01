@@ -51,6 +51,7 @@ fn plate(crest: usize, d: usize) {
     scene.sides[2 * d] = Side::Discharge {
         q: Q_PLATE,
         speed: None,
+        rate: 0.0,
     };
     scene.sides[2 * d + 1] = Side::Free;
     for face in [60, 60 + crest] {
@@ -147,7 +148,11 @@ fn o2_drowned_steps() {
         .map(|i| if i < 60 { 1.5 - bed[i] } else { 0.0 })
         .collect();
     let mut scene = Scene::channel(1.0, bed.clone(), h);
-    scene.sides[0] = Side::Discharge { q, speed: None };
+    scene.sides[0] = Side::Discharge {
+        q,
+        speed: None,
+        rate: 0.0,
+    };
     scene.sides[1] = Side::Free;
     scene.manning.fill(0.1);
     for (face, bottom) in [(20, 0.5), (40, 0.5), (60, weir)] {
@@ -200,6 +205,7 @@ fn sluice(drowned: bool) -> (Run, f64) {
     scene.sides[0] = Side::Discharge {
         q: Q_GATE,
         speed: None,
+        rate: 0.0,
     };
     scene.sides[1] = Side::Free;
     let mut gate = Gate::new(0, 20, 0, 0.0);

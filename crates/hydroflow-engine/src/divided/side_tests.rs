@@ -9,6 +9,7 @@ const LAM: f64 = 1.0 / 64.0;
 const LEVEL: Side = Side::Level {
     eta: 1.0,
     speed: 0.0,
+    rate: 0.0,
 };
 
 /// Flat and smooth cells of 1 m whose western faces have these conditions, the others being walls.
@@ -79,7 +80,11 @@ fn across(run: &Divided, face: usize, side: usize) -> f64 {
 }
 
 fn entry(q: f64) -> Side {
-    Side::Discharge { q, speed: None }
+    Side::Discharge {
+        q,
+        speed: None,
+        rate: 0.0,
+    }
 }
 
 /// The numbers of the same trial on the regular grid.
@@ -158,4 +163,28 @@ fn a_slope_reaches_across_one_dry_cell() {
         let brought = 4.5 - (after[at(&run, 0, [1.0, 0.5])] + 3.0) / LAM;
         assert!((brought - expected).abs() <= LIMIT, "{brought}");
     }
+}
+
+/// Nothing but the slope after the side moves this water.
+#[test]
+fn a_normal_depth_bounds_the_step_of_a_single_cell() {
+    let grid = Grid {
+        nx: 1,
+        ny: 1,
+        dx: 1.0,
+    };
+    let mut sides = grid.whole([Side::Wall; 4]);
+    sides[1] = vec![Side::Normal { slope: 0.01 }];
+    let setup = Setup {
+        mesh: Mesh::new(grid, &[0], [false; 2]).unwrap(),
+        bed: vec![0.0],
+        manning: vec![0.03],
+        sides,
+    };
+    let mut run = Divided::new(setup, vec![1.0], None).unwrap();
+    let info = run.step(f64::MAX).unwrap();
+    assert!(
+        info.dt > 0.1 && info.dt < 1.0 && info.inflow < 0.0,
+        "{info:?}"
+    );
 }
