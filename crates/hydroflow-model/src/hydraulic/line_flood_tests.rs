@@ -67,7 +67,15 @@ fn accept(lines: &[Line], count: [usize; 2]) -> Option<Vec<Link>> {
 fn leaks(lines: &[Line], count: [usize; 2], links: &[Link]) -> bool {
     let exact: Vec<Vec<Point>> = (lines.iter())
         .map(|line| {
-            let point = |p: &[f64; 2]| [0, 1].map(|d| place(SIZE * p[d], count[d], SIZE).unwrap());
+            let point = |p: &[f64; 2]| {
+                [0, 1].map(|d| {
+                    place(
+                        aside(SIZE * p[d], count[d] as f64 * SIZE).unwrap(),
+                        count[d],
+                        SIZE,
+                    )
+                })
+            };
             line.iter().map(point).collect()
         })
         .collect();

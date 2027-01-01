@@ -67,14 +67,17 @@ pub(super) struct Trace {
 /// Put a line on a grid of `count` cells of width `size` from the origin. Where the line has
 /// tips, [`contact`] must then find nothing near them.
 pub(super) fn trace(line: &[[f64; 2]], count: [usize; 2], size: f64) -> Result<Trace, String> {
+    // Points beside a side of the grid move to it here, once, for the faces and the levels alike.
+    let mut line = line.to_vec();
     let mut points = Vec::with_capacity(line.len());
-    for (k, point) in line.iter().enumerate() {
-        let exact = [0, 1].map(|d| place(point[d], count[d], size));
-        let [Some(x), Some(y)] = exact else {
-            return Err(format!("line[{k}] lies outside the grid"));
-        };
-        points.push([x, y]);
+    for (k, point) in line.iter_mut().enumerate() {
+        for d in 0..2 {
+            point[d] = aside(point[d], count[d] as f64 * size)
+                .ok_or_else(|| format!("line[{k}] lies outside the grid"))?;
+        }
+        points.push([0, 1].map(|d| place(point[d], count[d], size)));
     }
+    let line = &line[..];
     let mut passes = BTreeMap::<_, (Link, Option<Link>)>::new();
     for (segment, ends) in points.windows(2).enumerate() {
         for axis in 0..2 {
@@ -118,22 +121,24 @@ pub(super) fn trace(line: &[[f64; 2]], count: [usize; 2], size: f64) -> Result<T
     })
 }
 
-/// Exact coordinate, or none outside the grid. Rounding starts from the middle of the grid, so
-/// that mirrored points stay mirrored.
-fn place(value: f64, count: usize, size: f64) -> Option<i128> {
-    let end = count as f64 * size;
+/// A coordinate, moved to the side of the grid if it is beside it. None outside the grid.
+fn aside(value: f64, end: f64) -> Option<f64> {
     if !(-ROUNDING_M..=end + ROUNDING_M).contains(&value) {
-        return None;
+        None
+    } else if value <= ROUNDING_M {
+        Some(0.0)
+    } else if value >= end - ROUNDING_M {
+        Some(end)
+    } else {
+        Some(value)
     }
-    let middle = count as i128 * HALF;
-    if value <= ROUNDING_M {
-        return Some(0);
-    }
-    if value >= end - ROUNDING_M {
-        return Some(2 * middle);
-    }
-    let cells = (value - 0.5 * end) / size;
-    Some(2 * (cells * HALF as f64).round() as i128 + middle)
+}
+
+/// Exact coordinate of a point of the grid. Rounding starts from the middle of the grid, so
+/// that mirrored points stay mirrored.
+fn place(value: f64, count: usize, size: f64) -> i128 {
+    let cells = (value - 0.5 * (count as f64 * size)) / size;
+    2 * (cells * HALF as f64).round() as i128 + count as i128 * HALF
 }
 
 /// Coordinate of the centre of a row of cells.

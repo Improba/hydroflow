@@ -108,3 +108,24 @@ fn a_line_along_a_column_of_a_long_grid_keeps_its_levels() {
     study.structures = serde_json::from_value(json!([corner, wall])).unwrap();
     reject(&study, "within 1 mm");
 }
+
+/// A point beside a side moves to it for its levels as for its faces.
+#[test]
+fn a_point_beside_a_side_moves_to_it_for_good() {
+    let gate = json!({"id": "gate", "line": [[0.000_000_9, 0.0], [0.03, 20.01]], "source": "Test",
+        "openings": [{"bottom_m": 0.0, "top_m": [20.1, 0.1], "contraction": 1.0, "coefficient": 1.0}]});
+    let (nx, ny, size) = (100, 2_001, 0.01);
+    let bed = |cell: usize| 20.1 - 20.0 * ((cell / nx) as f64 + 0.5) * size / 20.01;
+    let study = HydraulicStudy {
+        nx,
+        ny,
+        dx: size,
+        dy: size,
+        bed: (0..nx * ny).map(bed).collect(),
+        h: vec![1.0; nx * ny],
+        qx: vec![0.0; nx * ny],
+        qy: vec![0.0; nx * ny],
+        ..with(json!([gate]))
+    };
+    reject(&study, "below the ground");
+}
