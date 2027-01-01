@@ -13,6 +13,9 @@ mod hazard;
 #[path = "study/hydraulic.rs"]
 mod hydraulic;
 
+#[path = "study/refinement.rs"]
+mod refinement;
+
 const DUMMY: &str = include_str!("../examples/dummy.json");
 
 fn dummy_document() -> Value {

@@ -84,6 +84,22 @@ pub(super) fn summarize(study: &Study) -> Result<Components> {
     if !domain.structures.is_empty() {
         summary.insert("domain.structures", described(&domain.structures, 2048)?);
     }
+    if let Some(refinement) = &domain.refinement {
+        summary.insert(
+            "domain.refinement.zones",
+            described(&refinement.zones, 2048)?,
+        );
+        if let Some(ground) = &refinement.ground {
+            let mut placed = field(&ground.elevation_m)?;
+            placed["first_row"] = json!(ground.first_row);
+            placed["first_column"] = json!(ground.first_column);
+            placed["rows"] = json!(ground.rows);
+            placed["columns"] = json!(ground.columns);
+            placed["divisions"] = json!(ground.divisions);
+            placed["provenance_sha256"] = json!(fingerprint(&ground.provenance)?);
+            summary.insert("domain.refinement.ground", placed);
+        }
+    }
     if let Some(metadata) = &domain.terrain_metadata {
         summary.insert("domain.terrain_metadata.bed", json!(metadata.bed));
         summary.insert(

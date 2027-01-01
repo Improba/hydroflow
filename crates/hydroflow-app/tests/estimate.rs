@@ -138,3 +138,41 @@ fn hydraulic_steps_account_for_cfl_and_output_ticks() {
     assert_eq!(capped.reference_steps, 1_000_000);
     assert!(serde_json::to_vec(&capped).is_ok());
 }
+
+#[test]
+fn a_level_beside_a_single_row_counts_its_direction() {
+    let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
+    value["numerics"]["scheme"] = json!({"kind": "staggered"});
+    value["numerics"]["cfl"] = json!(0.5);
+    value["numerics"]["manning"]["zone_ids"] = json!([0, 0, 0]);
+    value["domain"]["grid"]["rows"] = json!(1);
+    for side in ["cell_width_m", "cell_height_m"] {
+        value["domain"]["grid"][side] = json!(1.0);
+    }
+    value["domain"]["terrain"]["elevation_m"] = json!([0.0, 0.0, 0.0]);
+    value["conditions"]["initial"] =
+        json!({"depth_m": [1.0, 1.0, 1.0], "qx_m2_s": [0.0, 0.0, 0.0], "qy_m2_s": [0.0, 0.0, 0.0]});
+    for edge in [1, 3] {
+        value["conditions"]["boundaries"][edge]["end_index_exclusive"] = json!(1);
+    }
+    let steps = |value: &Value| {
+        let study = validate_study(&serde_json::to_vec(value).unwrap()).unwrap();
+        let estimate = estimate(&study).unwrap();
+        (
+            estimate.reference_steps,
+            estimate.frames - 1,
+            study.period_s(),
+        )
+    };
+    let expected = |directions: f64, period: u32| {
+        let rate = 2.0 * (directions / 3.0 * 9.81_f64).sqrt() / 0.5;
+        (rate * f64::from(period)).ceil() as u64
+    };
+    let (alone, intervals, period) = steps(&value);
+    assert_eq!(alone, expected(1.0, period) * intervals);
+    value["conditions"]["boundaries"][0]["condition"] = json!({
+        "kind": "hydraulic", "value": {"level": {"stage_m": {"constant": 1.0}}}
+    });
+    let (beside, ..) = steps(&value);
+    assert_eq!(beside, expected(2.0, period) * intervals);
+}

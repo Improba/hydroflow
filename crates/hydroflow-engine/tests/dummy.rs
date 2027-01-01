@@ -44,6 +44,7 @@ fn dummy() -> Study {
             probes: Vec::new(),
             sections: Vec::new(),
             structures: Vec::new(),
+            refinement: None,
         },
         conditions: Conditions {
             initial: None,

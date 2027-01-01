@@ -159,6 +159,7 @@ impl<'a> Inputs<'a> {
             cfl: self.cfl,
             dry_depth: self.dry_depth,
             structures: vec![],
+            division: None,
             stop: Stop::Time(self.final_time),
             scheme: None,
             boundaries: Some(boundaries),

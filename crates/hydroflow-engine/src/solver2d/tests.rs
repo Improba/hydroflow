@@ -35,8 +35,7 @@ fn hllc_preserves_a_stationary_shear_that_hll_diffuses() {
     let contact = flux::<true>(FLAT, l, r, Axis::X).unwrap();
     let control = flux::<false>(FLAT, l, r, Axis::X).unwrap();
     assert_eq!(contact.mass, 0.0);
-    assert_eq!(contact.normal_left, 2.0); // hydrostatic pressure
-    assert_eq!(contact.normal_right, 2.0);
+    assert_eq!([contact.normal_left, contact.normal_right], [2.0; 2]); // hydrostatic
     assert_eq!(contact.tangent, 0.0);
     assert_eq!(control.tangent, 2.0); // -c/2 times the jump in qy
     assert_eq!(contact.mass, control.mass);
@@ -117,6 +116,7 @@ pub(super) fn basin(nx: usize, ny: usize) -> HydraulicStudy {
         qx: vec![0.0; nx * ny],
         qy: vec![0.0; nx * ny],
         structures: vec![],
+        division: None,
         stop: Stop::Steps(1),
     }
 }

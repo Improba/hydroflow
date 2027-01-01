@@ -116,6 +116,36 @@ function cropArray(values: number[], grid: Grid, cells: CropCells, rowStart: num
   return cropped
 }
 
+type Refinement = NonNullable<Study['domain']['refinement']>
+
+/** Outlines keep their coordinates. The finer ground is placed by cells, so it is cut and moved with the grid. */
+function cropRefinement({ zones, ground }: Refinement, { left, top, right, bottom }: CropCells): Refinement | null {
+  if (!ground) return { zones }
+  const { first_row, first_column, rows, columns, divisions, elevation_m, provenance } = ground
+  const west = Math.max(left, first_column)
+  const east = Math.min(right, first_column + columns)
+  const north = Math.max(top, first_row)
+  const south = Math.min(bottom, first_row + rows)
+  if (west >= east || north >= south) return null
+  const width = columns * divisions
+  if (elevation_m.length !== width * rows * divisions) throw new Error('The finer ground does not cover its cells.')
+  const samples: number[] = []
+  for (let row = (north - first_row) * divisions; row < (south - first_row) * divisions; row++) {
+    const start = row * width
+    for (let i = (west - first_column) * divisions; i < (east - first_column) * divisions; i++) {
+      samples.push(elevation_m[start + i] as number)
+    }
+  }
+  const clipped = samples.length < elevation_m.length
+  return { zones, ground: {
+    ...ground, first_row: north - top, first_column: west - left, rows: south - north, columns: east - west,
+    elevation_m: samples,
+    ...(provenance && clipped ? { provenance: {
+      ...provenance, transformations: [...provenance.transformations, 'clip_to_extent'],
+    } } : {}),
+  } }
+}
+
 export function cropStudy(study: Study, cells: CropCells): CropResult {
   const { domain, conditions, numerics } = study
   const { grid, terrain, terrain_metadata: metadata, probes, sections } = domain
@@ -140,11 +170,17 @@ export function cropStudy(study: Study, cells: CropCells): CropResult {
   if (excludedProbe) return { error: `The crop excludes probe “${excludedProbe.id}”. Widen the crop or move the probe first.` }
   const excludedSection = sections?.find(section => !containsPoint(extent, section.start) || !containsPoint(extent, section.end))
   if (excludedSection) return { error: `The crop excludes an endpoint of section “${excludedSection.id}”. Widen the crop or move the endpoint first.` }
+  // A point up to one micrometre outside counts as on the side, as in the study contract.
+  const cutZone = domain.refinement?.zones.find(zone => zone.outline.some(([x = NaN, y = NaN]) =>
+    !(x >= extent.west - 1e-6 && x <= extent.east + 1e-6 && y >= extent.south - 1e-6 && y <= extent.north + 1e-6)))
+  if (cutZone) return { error: `The crop cuts fine zone “${cutZone.id}”. Widen the crop or change the zone first.` }
   const { error, segments } = cropBoundaries(conditions.boundaries, grid, cells, rowStart, rowEnd)
   if (error || !segments) return { error: error ?? 'The crop could not preserve the boundary conditions.' }
 
   const crop = (values: number[]) => cropArray(values, grid, cells, rowStart, rowEnd)
   try {
+    const refinement = domain.refinement && cropRefinement(domain.refinement, cells)
+    if (refinement === null) return { error: 'The crop removes the whole finer ground of the zones. Widen the crop to keep it.' }
     const initial = conditions.initial
     const manning = 'manning' in numerics ? numerics.manning : undefined
     // The full import artefact no longer identifies this subset. Keep the bed declaration and source records.
@@ -161,6 +197,7 @@ export function cropStudy(study: Study, cells: CropCells): CropResult {
         ...domain, grid: croppedGrid,
         terrain: terrain.kind === 'grid' ? { ...terrain, elevation_m: crop(terrain.elevation_m) } : terrain,
         ...(croppedMetadata ? { terrain_metadata: croppedMetadata } : {}),
+        ...(refinement ? { refinement } : {}),
       },
       conditions: {
         ...conditions, boundaries: segments,

@@ -11,7 +11,7 @@ use super::{ExportKind, ExportLabel, result_quality};
 use crate::{Error, Result};
 
 pub(super) mod frame;
-pub(super) mod section;
+pub(crate) mod section;
 
 use frame::{Frame, cell_index, speed};
 
@@ -307,7 +307,7 @@ fn diagnostic_unit(quantity: &str) -> &'static str {
         "m3"
     } else if matches!(quantity, "min_dt_s" | "median_dt_s") {
         "s"
-    } else if quantity == "min_depth_m" {
+    } else if quantity == "min_depth_m" || quantity.ends_with("_refined_depth_m") {
         "m"
     } else if quantity.starts_with("dummy_east_component_")
         || quantity.starts_with("dummy_north_component_")

@@ -34,6 +34,7 @@ pub(super) fn study(
         }),
         boundaries: None,
         structures: vec![],
+        division: None,
         stop,
     }
 }
@@ -72,6 +73,7 @@ pub(super) fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize
                 enriched: enriched.save(),
                 faces: None,
                 openings: None,
+                fine: None,
             });
             Ok(true)
         },

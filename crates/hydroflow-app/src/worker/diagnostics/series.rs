@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use super::{History, Steps};
+use super::{Fine, History, Steps};
 use crate::{Error, Result};
 use hydroflow_model::{
     contract::{Finite, Positive},
@@ -44,6 +44,11 @@ impl History {
                 });
             }
         }
+        if let Some(fine) = &self.fine {
+            for sample in fine.samples(elapsed_s) {
+                samples.push(sample?);
+            }
+        }
         samples.sort_unstable_by(|a, b| a.name.cmp(&b.name));
         Ok(samples)
     }
@@ -62,9 +67,10 @@ impl History {
             return Err(invalid());
         }
         let mut latest = self.summary()?;
-        // Rows of the structures do not enter the summary of a frame. Every date has them all.
+        // Rows of the structures and of the fine cells do not enter the summary of a frame. Every date has them all.
         let openings = std::mem::take(&mut latest.structures).len();
-        let expected: BTreeSet<_> = (0..openings).flat_map(structure_rows).collect();
+        let fine = self.fine.iter().flat_map(Fine::rows);
+        let expected: BTreeSet<_> = (0..openings).flat_map(structure_rows).chain(fine).collect();
         let mut earlier = None;
         let mut rows = samples.iter().peekable();
         let mut accepted = self.steps.times().iter().copied().peekable();
@@ -78,7 +84,7 @@ impl History {
             let mut fields = Map::new();
             fields.insert("elapsed_s".to_owned(), json!(time));
             let mut previous = "";
-            let mut structures = 0;
+            let mut others = 0;
             while rows.peek().is_some_and(|row| row.elapsed_s == time) {
                 let row = rows.next().unwrap();
                 if row.name.as_str() <= previous || row.name == "elapsed_s" {
@@ -86,7 +92,7 @@ impl History {
                 }
                 previous = &row.name;
                 if expected.contains(&row.name) {
-                    structures += 1;
+                    others += 1;
                     continue;
                 }
                 let x = row.value.get();
@@ -103,7 +109,7 @@ impl History {
             let s: HydraulicDiagnostics =
                 serde_json::from_value(Value::Object(fields)).map_err(|_| invalid())?;
             s.validate()?;
-            if structures != expected.len() {
+            if others != expected.len() {
                 return Err(invalid());
             }
             while accepted.peek().is_some_and(|&t| t <= f64::from(time)) {

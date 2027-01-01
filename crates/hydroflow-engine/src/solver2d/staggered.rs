@@ -1,6 +1,7 @@
 //! Runs the explicit base engine for a study. The engine knows neither time signals nor
 //! cell discharges, so they are handled here. See docs/science/models/staggered.md.
 
+mod fine;
 mod openings;
 
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Signal, Stop};
@@ -13,6 +14,7 @@ use crate::{
     base::{Base, Grid, Setup, Side, StepInfo},
 };
 
+pub use fine::FineState;
 use openings::Structures;
 pub use openings::{OpeningFlow, OpeningState};
 
@@ -30,13 +32,7 @@ pub(super) fn evolve(
     saved: Option<&Restart>,
     period_s: Option<u32>,
     pool: Option<&ThreadPool>,
-    mut observer: impl FnMut(
-        u64,
-        Real,
-        [&[Real]; 3],
-        BoundaryBalance,
-        Enriched<'_>,
-    ) -> Result<bool, String>,
+    observer: impl FnMut(u64, Real, [&[Real]; 3], BoundaryBalance, Enriched<'_>) -> Result<bool, String>,
 ) -> Result<BoundaryBalance, String> {
     // Outside a pool the engine would take every core.
     let single;
@@ -50,10 +46,44 @@ pub(super) fn evolve(
             &single
         }
     };
+    if study.division.is_some() {
+        let run = fine::Run::new(study, saved)?;
+        return drive(run, study, saved, period_s, pool, observer);
+    }
+    let run = pool.install(|| Run::new(study, saved))?;
+    drive(run, study, saved, period_s, pool, observer)
+}
+
+/// Receives the step, time, fields, side volumes and the state that only some schemes have.
+trait Observer:
+    FnMut(u64, Real, [&[Real]; 3], BoundaryBalance, Enriched<'_>) -> Result<bool, String>
+{
+}
+
+impl<F> Observer for F where
+    F: FnMut(u64, Real, [&[Real]; 3], BoundaryBalance, Enriched<'_>) -> Result<bool, String>
+{
+}
+
+/// A run on a whole or on a divided grid.
+trait Stepper: Send {
+    /// Advance by one step with the side values of its start and return its end.
+    fn advance(&mut self, time: Real, period_s: Option<u32>) -> Result<Real, String>;
+    fn balance(&self) -> BoundaryBalance;
+    fn show(&self, step: u64, time: Real, observer: &mut impl Observer) -> Result<bool, String>;
+}
+
+fn drive(
+    mut run: impl Stepper,
+    study: &HydraulicStudy,
+    saved: Option<&Restart>,
+    period_s: Option<u32>,
+    pool: &ThreadPool,
+    mut observer: impl Observer,
+) -> Result<BoundaryBalance, String> {
     let (step, mut time) = saved.map_or((0, 0.0), |saved| (saved.step, saved.time));
-    let mut run = pool.install(|| Run::new(study, saved))?;
     if !run.show(step, time, &mut observer)? {
-        return Ok(run.balance);
+        return Ok(run.balance());
     }
     for index in step + 1..=MAX_STEPS {
         time = pool
@@ -64,7 +94,7 @@ pub(super) fn evolve(
             Stop::Time(target) => time == target,
         };
         if !run.show(index, time, &mut observer)? || done {
-            return Ok(run.balance);
+            return Ok(run.balance());
         }
     }
     Err(format!(
@@ -113,32 +143,6 @@ impl<'a> Run<'a> {
         })
     }
 
-    /// Advance by one step with the side values of its start and return its end.
-    fn advance(&mut self, time: Real, period_s: Option<u32>) -> Result<Real, String> {
-        let study = self.study;
-        self.base.set_sides(sides_at(study, time)?)?;
-        // The engine finds its own limit. Without water it has none, so a request
-        // for a number of steps then moves by a second.
-        let dry = self.base.h().iter().all(|&h| h == 0.0);
-        let limit = match study.stop {
-            Stop::Steps(_) if !dry => Some(Real::MAX),
-            _ => None,
-        };
-        let (most, end) =
-            restart::window(time, study.stop, period_s, next_knot(study, time), limit);
-        let info = self.base.step(most)?;
-        let end = if info.dt == most { end } else { time + info.dt };
-        if !end.is_finite() || end <= time {
-            return Err(format!("time failed to advance with dt={}", info.dt));
-        }
-        self.settle(time, info)?;
-        if let Some(structures) = &mut self.structures {
-            structures.add(self.base.opening_flows(), study.dx, info.dt, end)?;
-        }
-        self.publish();
-        Ok(end)
-    }
-
     /// Add the volumes of a step, side by side, from its face discharges.
     fn settle(&mut self, time: Real, info: StepInfo) -> Result<(), String> {
         let (nx, ny) = (self.study.nx, self.study.ny);
@@ -169,17 +173,12 @@ impl<'a> Run<'a> {
                 free |= outlet && h > 0.0 && -q <= h * (self.study.gravity * h).sqrt();
             }
         }
-        let balance = &mut self.balance;
-        balance.inflow_m3 += scale * entered;
-        balance.outflow_m3 += scale * left;
-        if free {
-            balance.first_approximate_outflow_s.get_or_insert(time);
-        }
-        if !balance.inflow_m3.is_finite() || !balance.outflow_m3.is_finite() {
-            return Err(format!(
-                "nonfinite cumulative boundary volumes: {balance:?}"
-            ));
-        }
+        record(
+            &mut self.balance,
+            time,
+            [scale * entered, scale * left],
+            free,
+        )?;
         debug_assert!(
             (scale * (entered - left) - area * info.inflow).abs()
                 <= 1e-9 * (scale * (entered + left)),
@@ -212,24 +211,80 @@ impl<'a> Run<'a> {
                 }
             });
     }
+}
 
-    fn show(
-        &self,
-        step: u64,
-        time: Real,
-        observer: &mut impl FnMut(
-            u64,
-            Real,
-            [&[Real]; 3],
-            BoundaryBalance,
-            Enriched<'_>,
-        ) -> Result<bool, String>,
-    ) -> Result<bool, String> {
+impl Stepper for Run<'_> {
+    fn advance(&mut self, time: Real, period_s: Option<u32>) -> Result<Real, String> {
+        let study = self.study;
+        self.base.set_sides(sides_at(study, time)?)?;
+        let (most, end) = window(study, time, period_s, self.base.h());
+        let info = self.base.step(most)?;
+        let end = end_of(time, info.dt, most, end)?;
+        self.settle(time, info)?;
+        if let Some(structures) = &mut self.structures {
+            structures.add(self.base.opening_flows(), study.dx, info.dt, end)?;
+        }
+        self.publish();
+        Ok(end)
+    }
+
+    fn balance(&self) -> BoundaryBalance {
+        self.balance
+    }
+
+    fn show(&self, step: u64, time: Real, observer: &mut impl Observer) -> Result<bool, String> {
         let openings = (self.structures.as_ref())
             .map(|structures| (self.base.opening_speeds(), structures.flows.as_slice()));
         let extra = Enriched::with_faces(self.base.u(), self.base.v(), openings);
         observer(step, time, self.fields.fields(), self.balance, extra)
     }
+}
+
+/// Longest step from `time`, and its end.
+fn window(
+    study: &HydraulicStudy,
+    time: Real,
+    period_s: Option<u32>,
+    depths: &[Real],
+) -> (Real, Real) {
+    // The engine finds its own limit. Without water it has none, so a request
+    // for a number of steps then moves by a second.
+    let dry = depths.iter().all(|&h| h == 0.0);
+    let limit = match study.stop {
+        Stop::Steps(_) if !dry => Some(Real::MAX),
+        _ => None,
+    };
+    restart::window(time, study.stop, period_s, next_knot(study, time), limit)
+}
+
+/// End of a step of `dt`, for a longest one of `most` that stops at `end`.
+fn end_of(time: Real, dt: Real, most: Real, end: Real) -> Result<Real, String> {
+    let end = if dt == most { end } else { time + dt };
+    if !end.is_finite() || end <= time {
+        return Err(format!("time failed to advance with dt={dt}"));
+    }
+    Ok(end)
+}
+
+/// Add the volumes that entered and left during a step. `free` tells that water left a free
+/// side slower than its waves.
+fn record(
+    balance: &mut BoundaryBalance,
+    time: Real,
+    [entered, left]: [Real; 2],
+    free: bool,
+) -> Result<(), String> {
+    balance.inflow_m3 += entered;
+    balance.outflow_m3 += left;
+    if free {
+        balance.first_approximate_outflow_s.get_or_insert(time);
+    }
+    if !balance.inflow_m3.is_finite() || !balance.outflow_m3.is_finite() {
+        return Err(format!(
+            "nonfinite cumulative boundary volumes: {balance:?}"
+        ));
+    }
+    Ok(())
 }
 
 /// West, east, south and north conditions.

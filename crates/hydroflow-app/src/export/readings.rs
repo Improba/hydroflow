@@ -20,7 +20,10 @@ use super::{
         section::Sampling,
     },
 };
-use crate::{Error, Result};
+use crate::{
+    Error, Result,
+    fine_cells::{SECTION_NOTE, divided_mask},
+};
 
 pub use profile::{ProfileInput, ProfileSpan, ProfileUnits, SampledProfile, sample_profile};
 
@@ -102,6 +105,9 @@ pub enum SeriesData {
         unit: DischargeUnit,
         samples: Vec<SectionSample>,
         peak: Option<Peak>,
+        /// What the discharge rests on. Omitted when the line meets no divided cell.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        note: Option<String>,
     },
 }
 
@@ -310,6 +316,7 @@ fn section_series(
         unit: DischargeUnit::CubicMetresPerSecond,
         samples,
         peak,
+        note: (sampling.meets(&divided_mask(study)?)).then(|| SECTION_NOTE.into()),
     })
 }
 

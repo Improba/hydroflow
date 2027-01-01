@@ -2,11 +2,14 @@
 mod artefacts;
 mod cache;
 mod studio;
+mod zones;
 
 pub use cache::RegisteredTerrainCache;
 pub use studio::{
     IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, MAX_STUDIO_CELLS,
 };
+
+pub use zones::with_ground;
 
 use std::{
     collections::BTreeMap,

@@ -403,6 +403,10 @@
           "description": "A projected CRS in metres. Verify the EPSG reference against source metadata.",
           "$ref": "#/$defs/ProjectedCrs"
         },
+        "refinement": {
+          "description": "Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole.",
+          "$ref": "#/$defs/Refinement"
+        },
         "sections": {
           "description": "Named straight sections in the study's projected coordinate system.",
           "type": "array",
@@ -645,6 +649,51 @@
         "1",
         "m",
         "m/s"
+      ]
+    },
+    "FineGround": {
+      "description": "Elevations on a rectangle of study cells, with several samples along each cell side.",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "$ref": "#/$defs/Count"
+        },
+        "divisions": {
+          "description": "Samples along each side of a study cell.",
+          "$ref": "#/$defs/Count"
+        },
+        "elevation_m": {
+          "description": "Rows of samples from north to south, each from west to east.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finite"
+          },
+          "minItems": 1
+        },
+        "first_column": {
+          "$ref": "#/$defs/Index"
+        },
+        "first_row": {
+          "description": "First study row of the rectangle, from the north.",
+          "$ref": "#/$defs/Index"
+        },
+        "provenance": {
+          "description": "Origin of the raster that gave these samples.",
+          "$ref": "#/$defs/TerrainProvenance"
+        },
+        "rows": {
+          "description": "Extent in study cells.",
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "first_row",
+        "first_column",
+        "rows",
+        "columns",
+        "divisions",
+        "elevation_m"
       ]
     },
     "Finite": {
@@ -1016,6 +1065,28 @@
       "additionalProperties": false,
       "required": [
         "epsg"
+      ]
+    },
+    "Refinement": {
+      "description": "Parts of the grid divided into finer cells, for the staggered scheme only.",
+      "type": "object",
+      "properties": {
+        "ground": {
+          "description": "Elevations finer than the grid. Omit to keep the elevation of each starting cell.",
+          "$ref": "#/$defs/FineGround"
+        },
+        "zones": {
+          "description": "At least one. The highest level wins where zones overlap.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Zone"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "zones"
       ]
     },
     "RelativePath": {
@@ -1549,6 +1620,40 @@
             "elevation_m"
           ]
         }
+      ]
+    },
+    "Zone": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Label"
+        },
+        "level": {
+          "description": "Times the cell side is halved.",
+          "type": "integer",
+          "maximum": 12,
+          "minimum": 1
+        },
+        "outline": {
+          "description": "Simple polygon, easting then northing. It closes by itself. Every cell that shares area with it is divided.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Finite"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          },
+          "maxItems": 1000,
+          "minItems": 3
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "outline",
+        "level"
       ]
     }
   }

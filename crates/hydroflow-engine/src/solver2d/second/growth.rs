@@ -125,6 +125,7 @@ mod tests {
                 scheme: None,
                 boundaries: None,
                 structures: vec![],
+                division: None,
                 stop: Stop::Steps(1),
             };
             for rare in [3, 40, 400] {

@@ -61,7 +61,9 @@ study CRS in easting, northing order. The value's unit appears in
   span lengths multiplied by the cell's depth and depth-averaged
   velocity along the left normal to the section. Reversing the section
   reverses the sign. This is a calculation from saved cell-centred
-  fields. Use the run diagnostics for finite-volume boundary balances.
+  fields. Where the segment cuts only part of a cell divided by
+  [fine zones](fine-zones.md), the discharge can be wrong. The run's warnings
+  say when a section meets such a cell. Use the run diagnostics for finite-volume boundary balances.
 
 The `applicability` column describes the sampled or derived value. A
 probe requires at least one saved horizontal field. Section discharge

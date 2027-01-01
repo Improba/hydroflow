@@ -38,6 +38,7 @@ const USAGE: &str = "Usage:
   hydroflow validate FILE
   hydroflow estimate FILE
   hydroflow variant FILE NAME OUTPUT_FILE
+  hydroflow zone-ground FILE ELEVATION_TIF OPTIONS_JSON OUTPUT_FILE
   hydroflow verify-2d-final STUDY_JSON OUTPUT_DIR
   hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]
   hydroflow --root PATH run FILE [--target cpu|cuda] (default: cpu)
@@ -55,6 +56,7 @@ const USAGE: &str = "Usage:
   hydroflow --root PATH study-summary RUN_ID [RUN_ID ...]
   hydroflow --root PATH export series|fields|study ID OUTPUT_FILE
   hydroflow --root PATH export hazard ID OUTPUT_DIR
+  hydroflow --root PATH export refined ID OUTPUT_FILE
   hydroflow --root PATH list
   hydroflow --root PATH events ID
   hydroflow --root PATH cancel ID
@@ -144,6 +146,9 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
         [command, file, name, output] if command == "variant" => {
             study_tools::variant_file(Path::new(file), name, Path::new(output))
         }
+        [command, file, source, options, output] if command == "zone-ground" => {
+            study_tools::zone_ground(Path::new(file), source, options, Path::new(output))
+        }
         [command, file, output, options @ ..]
             if command == "verify-2d" || (command == "verify-2d-final" && options.is_empty()) =>
         {
@@ -228,6 +233,9 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
         (Some("study-summary"), ids) => study_tools::summary(root, ids),
         (Some("export"), [kind, id, output]) if kind == "hazard" => {
             json(&Application::local(root)?.export_hazard(&run_id(id)?, Path::new(output))?)
+        }
+        (Some("export"), [kind, id, output]) if kind == "refined" => {
+            json(&Application::local(root)?.export_fine_cells(&run_id(id)?, Path::new(output))?)
         }
         (Some("export"), [kind, id, output]) => {
             study_tools::export_file(root, kind, id, Path::new(output))

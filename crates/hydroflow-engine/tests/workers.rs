@@ -37,6 +37,7 @@ fn uneven(nx: usize, ny: usize) -> HydraulicStudy {
             zone_ids: (0..count).map(|i| (i % 7) % 2).collect(),
         }),
         structures: vec![],
+        division: None,
         stop: Stop::Steps(8),
     };
     let mut seed = 0x5ca7_8b0d_u32;
@@ -168,6 +169,7 @@ fn interruptions_can_change_worker_count_without_changing_the_trajectory() {
                     enriched: None,
                     faces: None,
                     openings: None,
+                    fine: None,
                     step,
                     time,
                     h: h.to_vec(),

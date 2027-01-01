@@ -73,6 +73,7 @@ fn first_order(end: f64, threads: usize) -> Result<Run, Box<dyn Error>> {
             north: Boundary::Wall,
         }),
         structures: vec![],
+        division: None,
         stop: Stop::Time(end),
     };
     study.validate()?;

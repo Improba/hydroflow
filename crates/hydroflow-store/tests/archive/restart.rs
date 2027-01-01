@@ -89,8 +89,8 @@ fn rejects_unknown_or_oversize_payloads_before_opening() {
         assert!(error.contains("unexpected archive entry"), "{error}");
         fs::remove_file(archive.path().join(name)).unwrap();
     }
-    // Room for the largest dense grid: 264 and 50 bytes per cell.
-    for (name, limit) in [(CHECKPOINT, 1_081_065_536), (MAXIMA, 200_001_024)] {
+    // Room for the largest grid, divided or not: 464 and 100 bytes per cell.
+    for (name, limit) in [(CHECKPOINT, 1_881_065_536), (MAXIMA, 400_001_024)] {
         let file = fs::File::options()
             .write(true)
             .open(archive.path().join(name))

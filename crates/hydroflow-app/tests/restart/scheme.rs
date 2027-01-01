@@ -43,6 +43,29 @@ fn staggered_runs_resume_without_changing_a_bit() {
     check_resume(&with_scheme(study, json!({"kind": "staggered"}), 1));
 }
 
+#[cfg(target_os = "linux")]
+#[test]
+fn runs_with_fine_zones_resume_without_changing_a_bit() {
+    let mut study = wet_bed(None);
+    let grid = &mut study.domain.grid;
+    grid.cell_height_m = grid.cell_width_m;
+    let (west, north) = (grid.origin_easting_m.get(), grid.origin_northing_m.get());
+    let corner = [west + 5.1, north - 4.9];
+    let outline = [
+        corner,
+        [corner[0] + 1.0, corner[1]],
+        [corner[0], corner[1] + 1.0],
+    ];
+    study.domain.refinement =
+        serde_json::from_value(json!({"zones": [{"id": "Mill", "outline": outline, "level": 1}]}))
+            .unwrap();
+    study.domain.probes = serde_json::from_value(json!([
+        {"id": "Mill", "point": {"easting_m": west + 5.2, "northing_m": north - 4.8}},
+    ]))
+    .unwrap();
+    check_resume(&with_scheme(study, json!({"kind": "staggered"}), 1));
+}
+
 #[test]
 fn schemes_change_the_result_and_workers_do_not() {
     let dir = TestDirectory::new();

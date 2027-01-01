@@ -4,7 +4,7 @@ import type { MapApplicability } from '../map/exclusions.ts'
 import { studioGeometry } from '../prepare/geometry.ts'
 import { qualityLabels } from '../prepare/run-api.ts'
 import type { FieldName } from '../studio/api.ts'
-import { fieldLabels, mapGrid, number, terrainValues } from '../studio/grid.ts'
+import { dividedNote, fieldLabels, mapGrid, number, terrainValues } from '../studio/grid.ts'
 import { Icon } from '../studio/Icon.tsx'
 import { Timeline } from '../studio/Timeline.tsx'
 import { Message } from '../studio/ui.tsx'
@@ -56,6 +56,7 @@ export function ComparisonMaps({ runs, index, choose, time, blocked, ready, same
   const status = !sameGrid ? 'The runs use different grids or reference systems.'
     : !field ? 'The runs have no matching saved grid quantities.'
     : time.count === 0 ? 'The runs have no shared saved times.' : ''
+  const divided = dividedNote(a.study) ?? dividedNote(b.study)
   const attrs = { grid, selectedCell: selected, onSelectCell: select, mode, fieldLabel: label, fieldUnits: unit }
   const picked = selected?.index
   const cellDifference = picked === undefined ? undefined : delta?.[picked]
@@ -80,6 +81,7 @@ export function ComparisonMaps({ runs, index, choose, time, blocked, ready, same
         <span>{a.study.model === 'swe_2d' ? '2D shallow water · Calculated fields' : 'Software test · Calculated fields'}</span>
         <span>{grid.crs} · {grid.columns} × {grid.rows} cells</span>
       </div>
+      {divided && <p className="comparison-note">{divided} A difference between fine cells is not seen.</p>}
       {resource.kind === 'loading' && <p className="comparison-note" role="status">Loading shared frame…</p>}
       {resource.kind === 'error' && <div className="comparison-note" role="alert">
         {resource.message} <button type="button" className="button" onClick={refresh}>Retry frame</button>

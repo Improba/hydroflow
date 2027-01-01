@@ -159,6 +159,7 @@ fn study_domain(
         probes: Vec::new(),
         sections: Vec::new(),
         structures: Vec::new(),
+        refinement: None,
     })
 }
 

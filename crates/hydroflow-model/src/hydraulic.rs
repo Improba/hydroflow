@@ -1,6 +1,7 @@
 //! Input contract for single-threaded hydraulic verification.
 
 mod boundary;
+mod division;
 mod line;
 mod scheme;
 mod structures;
@@ -13,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use crate::contract::{ContractError, Finite, Positive, Version1, present};
 
 pub use boundary::{Boundaries, Boundary, Interpolation, Sample, Signal};
+pub use division::{Division, mean, parts};
 pub use scheme::{Enrichment, Scheme};
 pub use structures::{FaceOpening, Levels, Structure, StructureOpening};
 
@@ -88,6 +90,9 @@ pub struct HydraulicStudy {
     /// Steps, weirs, dykes, gates and bridges, for the staggered scheme only. The origin of their lines is the southwest corner of the grid.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub structures: Vec<Structure>,
+    /// Fine cells of a [`crate::study::Study`]. It has no form in this document.
+    #[serde(skip)]
+    pub division: Option<Division>,
     pub stop: Stop,
 }
 
@@ -251,6 +256,9 @@ impl HydraulicStudy {
         }
         if let Some(scheme) = &self.scheme {
             scheme.validate(self)?;
+        }
+        if let Some(division) = &self.division {
+            division.validate(self)?;
         }
         self.face_openings()?;
         Ok(cells)

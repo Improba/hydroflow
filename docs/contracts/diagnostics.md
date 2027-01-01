@@ -82,6 +82,10 @@ north to south and columns from west to east, matching the study and field
 archives. A cell that stays dry has zero in both maps. For the greatest depth,
 level and speed, arrival times and durations, ask for [hazard maps](hazard.md).
 
+With [fine zones](fine-zones.md) both maps use the mean of each study cell, and `refined` adds `max_depth_m` and `last_depth_m`, with one
+value per computed cell. Study cells follow from south to north and west to east, and so do the fine cells inside each. `export refined`
+gives these depths their positions. `series.csv` adds `probe_K_refined_depth_m` for each probe in a divided cell.
+
 `series.csv` includes the summary at initialization and each scheduled
 output time. At each time, rows use the manifest field names in ascending
 lexical order. The `elapsed_s` column gives the sample time. Omitted

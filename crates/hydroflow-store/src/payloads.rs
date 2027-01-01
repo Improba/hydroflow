@@ -18,14 +18,16 @@ pub(crate) const CHECKPOINT: Payload = Payload {
     directory: "checkpoints",
     name: "latest.bin",
     // Each number takes at most 25 bytes of JSON. A cell has nine numbers and
-    // two flags, and a one-cell-wide grid has two corners per cell.
-    limit: 264 * MAX_HYDRAULIC_CELLS + 25 * MAX_STEPS + 64 * 1024,
+    // two flags, and a one-cell-wide grid has two corners per cell. A divided grid adds
+    // up to eight numbers per fine cell.
+    limit: 464 * MAX_HYDRAULIC_CELLS + 25 * MAX_STEPS + 64 * 1024,
 };
 
 pub(crate) const MAXIMA: Payload = Payload {
     directory: "diagnostics",
     name: "maxima.json",
-    limit: 2 * 25 * MAX_HYDRAULIC_CELLS + 1024,
+    // Two numbers per cell of the study and two per fine cell.
+    limit: 4 * 25 * MAX_HYDRAULIC_CELLS + 1024,
 };
 
 /// Room for eight thresholds in every cell of a four-million-cell grid.

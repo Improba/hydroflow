@@ -74,14 +74,17 @@ fn complete_grid_round_trips_float64_and_output_times() {
     let north = [f64::MAX; 12];
     for (time, signal_value) in [(0, signal), (2, east), (4, north)] {
         writer
-            .append(FieldFrame {
-                elapsed_s: time,
-                values: &[
-                    (FieldName::DummyNorthComponent, &north),
-                    (FieldName::DummySignal, &signal_value),
-                    (FieldName::DummyEastComponent, &east),
-                ],
-            })
+            .append(
+                FieldFrame {
+                    elapsed_s: time,
+                    values: &[
+                        (FieldName::DummyNorthComponent, &north),
+                        (FieldName::DummySignal, &signal_value),
+                        (FieldName::DummyEastComponent, &east),
+                    ],
+                },
+                None,
+            )
             .unwrap();
     }
     writer.finish(true).unwrap();
@@ -107,18 +110,24 @@ fn float32_rejects_rounding_and_can_retry_the_same_frame() {
     for bad in [0.1, f64::MAX, f64::NAN] {
         assert!(
             writer
-                .append(FieldFrame {
-                    elapsed_s: 0,
-                    values: &[(FieldName::DummySignal, &[bad])],
-                })
+                .append(
+                    FieldFrame {
+                        elapsed_s: 0,
+                        values: &[(FieldName::DummySignal, &[bad])],
+                    },
+                    None
+                )
                 .is_err()
         );
     }
     writer
-        .append(FieldFrame {
-            elapsed_s: 0,
-            values: &[(FieldName::DummySignal, &[-0.0])],
-        })
+        .append(
+            FieldFrame {
+                elapsed_s: 0,
+                values: &[(FieldName::DummySignal, &[-0.0])],
+            },
+            None,
+        )
         .unwrap();
     writer.finish(false).unwrap();
     let reader = run.open(&study, FloatPrecision::F32, false);
@@ -132,10 +141,13 @@ fn missing_chunk_is_rejected_even_with_a_recomputed_inventory() {
     let run = TestRun::new();
     let (study, mut writer) = signal_writer(&run.fields());
     writer
-        .append(FieldFrame {
-            elapsed_s: 0,
-            values: &[(FieldName::DummySignal, &[0.0])],
-        })
+        .append(
+            FieldFrame {
+                elapsed_s: 0,
+                values: &[(FieldName::DummySignal, &[0.0])],
+            },
+            None,
+        )
         .unwrap();
     writer.finish(false).unwrap();
     fs::remove_file(run.fields().join("dummy_signal/c/0")).unwrap();
@@ -156,10 +168,13 @@ fn replacing_a_valid_chunk_after_open_is_rejected_by_its_hash() {
     let run = TestRun::new();
     let (study, mut writer) = signal_writer(&run.fields());
     writer
-        .append(FieldFrame {
-            elapsed_s: 0,
-            values: &[(FieldName::DummySignal, &[1.0])],
-        })
+        .append(
+            FieldFrame {
+                elapsed_s: 0,
+                values: &[(FieldName::DummySignal, &[1.0])],
+            },
+            None,
+        )
         .unwrap();
     writer.finish(false).unwrap();
     let reader = run.open(&study, FloatPrecision::F32, false);

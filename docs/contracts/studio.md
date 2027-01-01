@@ -175,7 +175,10 @@ endpoint is a projected `{easting_m, northing_m}` object in metres.
   period and actual interval. The interval is null without saved frames.
 - Each point sample provides the frame index, elapsed seconds, depth in metres,
   east and north velocities and speed in m/s, and wetness. Unavailable numbers
-  are null. A section uses the same directed walk and signed discharge in m³/s
+  are null. A section that meets a cell divided by [fine zones](fine-zones.md)
+  carries a `note`: its discharge and peak use the mean of each study cell, so they can be
+  wrong where the section cuts only part of a divided cell. Without such a cell there is no `note`.
+  A section uses the same directed walk and signed discharge in m³/s
   as the [CSV export](exports.md). The first saved occurrence wins peak ties.
   Point peaks are calculated from the sampled series, with the same cadence
   as the saved fields. No separate higher-frequency probe record is implied.
@@ -186,7 +189,8 @@ endpoint is a projected `{easting_m, northing_m}` object in metres.
   Ordered spans report the native row and column, bed, depth, water surface,
   velocity components, speed and wetness. A section crosses the flow. A
   longitudinal profile follows it. Neither operation interpolates between
-  cells. A missing field stays unavailable. With zero frames only the bed
+  cells. With [fine zones](fine-zones.md), the surface of a divided cell comes from its
+  wet fine cells, and is null in a run that did not store it. A missing field stays unavailable. With zero frames only the bed
   is available and the elapsed time is null.
 - Field `depth` reduces the saved depths. Field `speed` reduces the length
   of each simultaneous pair of velocity components. Extrema between saved

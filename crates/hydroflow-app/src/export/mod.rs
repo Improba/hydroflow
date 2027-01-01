@@ -4,7 +4,7 @@ mod bundle;
 mod hazard;
 pub mod peaks;
 pub mod readings;
-mod series;
+pub(crate) mod series;
 mod storage;
 
 use std::{fs::File, path::Path};

@@ -7,6 +7,8 @@ use std::{
 
 use serde_json::{Value, json};
 
+#[path = "study_tools/fine_zones.rs"]
+mod fine_zones;
 #[path = "study_tools/hazard.rs"]
 mod hazard;
 mod hydraulics;
