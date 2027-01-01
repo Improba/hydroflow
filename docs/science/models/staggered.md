@@ -384,8 +384,8 @@ Limits were fixed before this code. A [Python prototype](../../../crates/hydrofl
 | G11, flood past an oblique dyke, the dyke alone divided, against fine cells everywhere | Mean gap of the highest depth outside the divided zone 15.6 mm for 154 mm undivided, of the arrival 0.96 s for 4.15 s | Divided by 1.5, and no later |
 | [G9](../../../crates/hydroflow-engine/examples/divided_cost.rs), time against steps times cells, one thread kept on one core, five series | 1% below to 6% above | 30% |
 
-G9 compares the divided grid with itself undivided, which takes about 1.5 times as long as the code of the regular grid. Against that code the same
-case costs 7.1 to 7.5 times as much, for 4.66 predicted. On a shared machine with unlike cores, runs free to move between them
+G9 compares the divided grid with itself undivided, which takes about 1.15 times as long as the code of the regular grid, per cell and step. With its zone
+it takes 1.23 times as long. Against that code the whole case takes 5.7 times as long, for 4.66 predicted from its cells and steps. Until 2027-01-01 these were 1.5, 1.5 and 7. On a shared machine with unlike cores, runs free to move between them
 ranged from 15% below to 58% above in an earlier version: two of seven were over the limit.
 
 In G11 the reference is the same scheme on an invented ground: it shows the use of dividing, not agreement with a real flood.

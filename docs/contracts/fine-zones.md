@@ -94,7 +94,8 @@ the ratio of cell updates as a [range](study-estimate.md#calibration-and-extrapo
 scenarios, not guarantees: the step of the study without zones, and a step shorter by the ratio of sides. A run can fall between them. The program cannot tell where before the run. Time uses the measured cost of the divided grid, on one thread.
 
 **In the run**, warnings state the means, any missing detail of the ground, the dry fine cells of rule 4, and [S-21](../science/limits.md) in
-three sentences: a front on wet ground that crosses a zone edge, a flow on a slope oblique to the grid, and a stability observed but not proven.
+a few sentences: a front on wet ground that crosses a zone edge, a flow on a slope oblique to the grid, an error in the acceleration at the edge, and a stability observed but not proven.
+Beside a change of cell size, the slope of the water surface along each small face adds a third of itself to the gradient that drives the face, with opposite signs on the two faces of a pair. Their acceleration is off by `g/3` times that slope: this does not shrink with the cells, though it cancels over the pair at first order, so read results away from that edge.
 As without zones, others appear during the run where water [enters beside water that leaves](../science/models/staggered.md#6-limits).
 
 ## Refused
@@ -102,6 +103,9 @@ As without zones, others appear during the run where water [enters beside water 
 **Declared structures**, the main limit: a dyke, weir, gate or bridge cannot be used together with a zone, even far from it.
 Also another scheme, more than one thread, a grid of one cell, more than 4,000,000 cells in total, an outline that crosses itself or leaves the
 grid, and a `ground` that misses a divided cell. CUDA refuses the scheme itself. Rain does not exist in a study.
+
+**One thread.** A run with a zone uses one thread. On one laptop (Core Ultra 7 155H) and one wet grid of 590,000 cells, one cell and step then took 4.3 times as long as on a
+whole grid with 4 threads, and 7.2 times with 10. An independent measure with 4 threads gave 3.26. Expect other figures on other machines and grids.
 
 ## Checks
 

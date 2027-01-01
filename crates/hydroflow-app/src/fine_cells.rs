@@ -32,8 +32,12 @@ pub(crate) struct FineDepths {
     pub last_depth_m: Vec<f64>,
 }
 
-/// Three decimals at most, or powers of ten for a value that they would hide.
+/// Three decimals at most, or powers of ten for a value that they would hide or that has more than
+/// nine digits before them. At most 14 characters.
 pub(crate) fn short(value: f64) -> String {
+    if value.abs() >= 1e9 {
+        return format!("{value:.3e}");
+    }
     let text = format!("{value:.3}");
     let text = text.trim_end_matches('0').trim_end_matches('.');
     match text {
@@ -47,8 +51,8 @@ pub(crate) fn short(value: f64) -> String {
 pub(crate) fn flooded_at_once(report: &RefinementReport) -> Option<String> {
     (report.dry_cells_below_level > 0).then(|| {
         format!(
-            "Fine zones: {} dry fine cells lie up to {} m below the water level of a neighbouring \
-             study cell. They start dry and water may enter at once.",
+            "Fine zones: {} dry fine cells lie up to {} m below the water level of a study cell \
+             beside them. Water may enter at once.",
             report.dry_cells_below_level,
             short(report.largest_depth_below_level_m)
         )
@@ -71,11 +75,24 @@ pub(crate) fn divided_mask(study: &Study) -> Result<Vec<bool>> {
     Ok(mask)
 }
 
-/// Warnings of a run, none without fine zones. Each fits in a label.
+/// Warnings of a run, none without fine zones.
 pub(crate) fn notes(study: &Study, report: Option<&RefinementReport>) -> Result<Vec<String>> {
     let Some(report) = report else {
         return Ok(Vec::new());
     };
+    let divided = divided_mask(study)?;
+    let sections = &study.domain.sections;
+    let mut met = 0;
+    for section in sections {
+        let line = Sampling::new(&study.domain.grid, section.start, section.end)?;
+        met += usize::from(line.meets(&divided));
+    }
+    Ok(sentences(report, [met, sections.len()]))
+}
+
+/// The same from what was found: `met` sections of a study meet a divided cell. Each sentence fits
+/// in a label whatever the numbers.
+fn sentences(report: &RefinementReport, [met, sections]: [usize; 2]) -> Vec<String> {
     let mut notes = vec![
         format!(
             "Fine zones: {} study cells touched by the outlines, {} divided further to grade them, \
@@ -86,18 +103,10 @@ pub(crate) fn notes(study: &Study, report: Option<&RefinementReport>) -> Result<
          means. Water levels are read on its wet fine cells."
             .into(),
     ];
-    let divided = divided_mask(study)?;
-    let sections = &study.domain.sections;
-    let mut met = 0;
-    for section in sections {
-        let line = Sampling::new(&study.domain.grid, section.start, section.end)?;
-        met += usize::from(line.meets(&divided));
-    }
     if met > 0 {
         notes.push(format!(
-            "Fine zones: {met} of {} sections meet a divided cell. Their discharge can be wrong \
-             if they cut part of it. Extend them to study cell limits or leave the zone.",
-            sections.len()
+            "Fine zones: {met} of {sections} sections meet a divided cell. Their discharge can be wrong \
+             there. Extend them to study cell limits."
         ));
     }
     let smallest = report.smallest_cell_m;
@@ -130,11 +139,15 @@ pub(crate) fn notes(study: &Study, report: Option<&RefinementReport>) -> Result<
              trial its error was 1.25 times that of a whole grid.",
             "Fine zones: a flow on a slope oblique to the grid is less accurate where cells \
              change size. In a trial its speed was 1.1% off.",
+            "Fine zones: beside a change of cell size, the acceleration of each small face is off by g/3 \
+             times the slope of the water surface along the face.",
+            "Fine zones: this error does not shrink with the cells. It cancels over the pair of faces \
+             at first order. Read results away from that edge.",
             "Fine zones: stability where cells change size was observed in trials. It is not proven.",
         ]
         .map(String::from),
     );
-    Ok(notes)
+    notes
 }
 
 /// Position of each divided study cell in the order of the study, in the order of the solver.
@@ -288,10 +301,52 @@ fn write(
 
 #[cfg(test)]
 mod tests {
-    use hydroflow_model::study::Study;
+    use hydroflow_model::{contract::Label, study::Study};
     use serde_json::{Value, json};
 
     use super::*;
+
+    /// A run stops when a warning is too long for a label.
+    #[test]
+    fn every_warning_fits_a_label_whatever_its_numbers() {
+        let widest = [
+            f64::MAX,
+            -f64::MAX,
+            -f64::MIN_POSITIVE,
+            -999_999_999.999,
+            1e80,
+        ];
+        for value in widest {
+            // No ground, then samples larger than the smallest cell, then smaller ones.
+            for (ground_sample_m, smallest_cell_m) in [
+                (None, value),
+                (Some(value.abs()), value),
+                (Some(value), value.abs()),
+            ] {
+                let report = RefinementReport {
+                    zones: Vec::new(),
+                    refined_cells: u64::MAX,
+                    transition_cells: u64::MAX,
+                    transition_area_m2: value,
+                    starting_cells: u64::MAX,
+                    computed_cells: u64::MAX,
+                    smallest_cell_m,
+                    ground_sample_m,
+                    largest_ground_gap_m: value,
+                    initial_volume_change_m3: value,
+                    dry_cells_below_level: u64::MAX,
+                    largest_depth_below_level_m: value,
+                };
+                let sentences = sentences(&report, [usize::MAX; 2]);
+                assert!(sentences.iter().any(|s| s.contains("dry fine cells")));
+                assert!(sentences.iter().any(|s| s.contains("sections")));
+                for text in sentences {
+                    let count = text.chars().count();
+                    assert!(Label::new(&text).is_ok(), "{count} characters: {text}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn a_level_is_the_mean_of_ground_and_depth_over_wet_fine_cells() {
