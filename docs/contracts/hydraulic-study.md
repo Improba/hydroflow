@@ -180,7 +180,7 @@ The reader refuses, and names the structure and the segments, point or opening:
 - two structures on the same cell side, or two coefficients above 1 on successive cell sides;
 - two openings that overlap in height anywhere along the line, its ends included, even below the ground;
 - an opening whose useful height lies below the ground along the whole line, or whose jet runs along every open cell side. On a cell side,
-  an opening less than 1e-9 m high counts as closed, for its width and its discharge alike;
+  an opening less than 1e-4 m high counts as closed, for its width and its discharge alike;
 - a `direction` parallel to a segment that carries a cell side.
 
 Keep the structure out of `bed`, or the ground will stand in its openings.

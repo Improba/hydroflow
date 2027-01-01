@@ -267,14 +267,35 @@ fn a_sloping_ceiling_on_the_ground_is_closed() {
         0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0,
     ];
     let thirds = [0.0, 1.1, 2.3, 2.9, 4.7, 6.0];
-    for points in [&[0.0, 6.0][..], &[0.0, 3.0, 6.0], &middles, &thirds] {
+    // A point beside a row of centres, nearer than the rounding of the coordinates.
+    let beside = [0.0, 1.500_000_4, 6.0];
+    for points in [
+        &[0.0, 6.0][..],
+        &[0.0, 3.0, 6.0],
+        &middles,
+        &thirds,
+        &beside,
+    ] {
         for turn in [false, true] {
             reject(&gate(points, turn, 0.0), "below the ground");
-            reject(&gate(points, turn, 9e-10), "below the ground");
-            let open = gate(points, turn, 2e-9).face_openings().unwrap();
+            reject(&gate(points, turn, 9e-5), "below the ground");
+            let open = gate(points, turn, 2e-4).face_openings().unwrap();
             assert!(open.iter().all(|face| face.top > face.bottom));
         }
     }
+    // The same beside a centre on a grid whose size is not a round number.
+    let size = 0.666_666_6;
+    let mut study = tall(
+        0.0,
+        json!([{"id": "gate", "line": [[1.25, 0.0], [1.25, 1.0], [1.25, 4.0 - 4e-7]],
+            "source": "Test", "openings": [{"bottom_m": 0.0,
+            "top_m": [0.125, 0.25, (5.0 - 4e-7) / 8.0], "contraction": 1.0, "coefficient": 1.0}]}]),
+    );
+    (study.dx, study.dy) = (size, size);
+    study.bed = (0..24)
+        .map(|c| (1.0 + (f64::from(c / 4) + 0.5) * size) / 8.0)
+        .collect();
+    reject(&study, "below the ground");
 }
 
 #[test]

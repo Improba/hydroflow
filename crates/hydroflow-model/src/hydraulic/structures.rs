@@ -11,8 +11,10 @@ use crate::contract::{ContractError, Finite, Label, present};
 /// Largest discharge coefficient of an opening.
 const MAX_COEFFICIENT: f64 = 1.5;
 
-/// Height in metres under which an opening is closed. Interpolated levels carry a rounding.
-const SLIT_M: f64 = 1e-9;
+/// Height in metres under which an opening is closed. Faces come from coordinates rounded to
+/// 2^-20 cell, so a level is known to that part of its change over a cell: this covers changes
+/// of 100 m, and no survey is that fine.
+const SLIT_M: f64 = 1e-4;
 /// Sine under which a direction counts as parallel to a line or to a cell side.
 const PARALLEL: f64 = 1e-9;
 
