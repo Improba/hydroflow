@@ -3,7 +3,7 @@
 A study describes what to run. A manifest records what happened. Both files
 are UTF-8 JSON. D0 uses a deterministic dummy model throughout. Its numbers
 have no hydraulic interpretation. D1 adds [hydraulic execution and restart](resume.md),
-[diagnostics](diagnostics.md), optional [hazard maps](hazard.md) and a separate [hydraulic verification input](hydraulic-study.md).
+[diagnostics](diagnostics.md), optional [hazard maps](hazard.md), optional [fine zones](fine-zones.md) and a separate [hydraulic verification input](hydraulic-study.md).
 
 | Contract | Example | Generated schema |
 |---|---|---|
