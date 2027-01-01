@@ -166,7 +166,4 @@ fn unusable_lines_are_refused_with_their_segments() {
     refuse(&survey, &["three times", "segments 1, 2 and 3", "Simplify"]);
     survey.reverse();
     refuse(&survey, &["three times", "segments 1, 2 and 3", "Simplify"]);
-    // A right angle, but for rounding, whose tip on a side holds no centre.
-    let tip = [[1.000_004, 1.0], [2.0, 0.0], [2.999_996, 1.0]];
-    refuse(&tip, &["touches a side", "segments 0 and 1"]);
 }

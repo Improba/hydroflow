@@ -298,6 +298,22 @@ fn a_sloping_ceiling_on_the_ground_is_closed() {
     reject(&study, "below the ground");
 }
 
+/// The line meets a row of centres at a very small angle. A coarse rounding moved the crossing
+/// past the middle point, which opened 5 cm above the ground.
+#[test]
+fn a_line_that_grazes_a_row_of_centres_keeps_its_levels() {
+    let gate = json!({"id": "gate", "line": [[0.0, 14.999983], [20.0, 15.000003], [40.0, 15.000023]],
+        "direction": [1.0, 1.0], "source": "Test", "openings": [
+            {"bottom_m": 0.0, "top_m": [0.1, 0.6, 1.1], "contraction": 1.0, "coefficient": 1.0}]});
+    let mut study = square(0.55, gate);
+    (study.dx, study.dy) = (10.0, 10.0);
+    let faces = study.face_openings().unwrap();
+    let crossing = faces.iter().find(|face| face.axis == 0).unwrap();
+    assert!((crossing.top - 0.55).abs() < 1e-9 && crossing.cell == [2, 1]);
+    study.bed[8..].fill(1.1);
+    reject(&study, "below the ground");
+}
+
 #[test]
 fn structures_that_touch_between_two_centres_are_refused() {
     let wall =
@@ -306,9 +322,16 @@ fn structures_that_touch_between_two_centres_are_refused() {
     let high = |tip: f64| wall("high", json!([[0.0, 4.75], [2.0, tip], [4.0, 4.75]]));
     reject(
         &tall(0.0, json!([low, high(2.75)])),
-        "segments 0 and 1, the line meets segment 0 of structures[1] \"high\"",
+        "segments 0 and 1, the line comes within 1 mm of segment 0 of structures[1] \"high\"",
     );
+    reject(&tall(0.0, json!([low, high(2.7505)])), "within 1 mm");
     tall(0.0, json!([low, high(2.8)])).validate().unwrap();
+    // A right angle, but for rounding, whose tip on a side holds no centre.
+    let tip = wall(
+        "tip",
+        json!([[1.000_004, 1.0], [2.0, 0.0], [2.999_996, 1.0]]),
+    );
+    reject(&tall(0.0, json!([tip])), "a side of the domain");
     let eight = json!([
         [0.0, 0.75],
         [2.0, 2.75],
@@ -318,7 +341,10 @@ fn structures_that_touch_between_two_centres_are_refused() {
         [0.0, 4.75],
         [0.0, 0.75]
     ]);
-    reject(&tall(0.0, json!([wall("eight", eight)])), "meets segment");
+    reject(
+        &tall(0.0, json!([wall("eight", eight)])),
+        "within 1 mm of segment",
+    );
 }
 
 #[test]

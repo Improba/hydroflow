@@ -204,18 +204,20 @@ The jet never carries more than the available head.
 
 **From the line to the grid.** A link joins the centres of two neighbouring cells. Their common face belongs to the structure if the line
 crosses the link an odd number of times. So no water can go round a line that is closed or ends on the sides of the domain, and a line
-walked backwards gives the same faces with opposite signs. Coordinates are rounded once to 2^-20 cell, then the comparisons are exact.
+walked backwards gives the same faces with opposite signs. Coordinates are rounded once to 2^-40 cell, finer than any survey, then the comparisons are exact.
+A point within 1e-6 m of a side of the domain lies on it.
 A centre that lies on the line counts as an infinitesimal step nearer to the middle of the grid. Mirrored lines therefore have mirrored faces,
 unless a coordinate falls on the edge of that rounding, and except on an odd grid if the line passes through a centre of its middle row or column, or has a point on that row or column.
 
 A link crossed twice has no face: the line goes round no centre there. That is accepted only where the line goes forward, that is where no two of its
-segments in between turn by more than a right angle from each other, a ring along either of its two parts, and where nothing touches it in between:
-no side of the domain, no other part of the line, no other structure. Such a contact could close a compartment that the grid would lose.
+segments in between turn by more than a right angle from each other, a ring along either of its two parts, and where nothing comes within 1 mm of it
+in between: no side of the domain, no other part of the line, no other structure. Such a contact could close a compartment that the grid would lose,
+and a thinner gap is not surveyed. The line itself goes on from the link, which is no contact until it has first gone 2 mm away from there.
 Otherwise, and for three crossings or more, the line is finer than the grid or overlaps itself, and is refused. A survey with a point every half cell is
 refused in 1 to 2% of cases for a noise of 0.05 cell and about 65% for 0.2: simplify it to the scale of the grid.
 
-Levels are interpolated where the line crosses the link. Coordinates rounded to 2^-20 cell leave a doubt of that part of the
-level change over a cell, so an opening less than 1e-4 m high is closed. The jet is perpendicular to the segment that crosses, or follows `direction`.
+Levels are interpolated where the line crosses the link. They carry a rounding and no survey is finer,
+so an opening less than 1e-4 m high is closed. The jet is perpendicular to the segment that crosses, or follows `direction`.
 The width of an opening is the sum actually used, `Σ |n_a| Δ` over its faces above the ground. The run publishes it as
 [`width_m`](../../contracts/diagnostics.md#water-through-structures). It may differ from the surveyed length: a straight line gains or loses up to one cell
 in each direction, and its part within half a cell of a side of the domain, where there is no link, has no face. With `direction`, it is the

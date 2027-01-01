@@ -15,13 +15,18 @@ mod contacts;
 use contacts::Tip;
 pub(super) use contacts::contact;
 
-/// How far outside the grid a point may lie, in metres. It covers the rounding of projected
-/// coordinates and nothing else.
+/// Distance in metres within which a point lies on a side of the domain, from inside or outside.
+/// It covers the rounding of projected coordinates and nothing else.
 const ROUNDING_M: f64 = 1e-6;
 /// Cosine below which two directions oppose each other. Rounding can take a right angle there.
 const OPPOSED: f64 = -1e-5;
-/// Half a cell in the unit of the exact coordinates. Points are rounded to two units.
-const HALF: i128 = 1 << 20;
+/// Half a cell in the unit of the exact coordinates. Points are rounded to two units, 2^-40 cell:
+/// finer than binary64 coordinates can hold beyond a few thousand cells, and far finer than any survey.
+///
+/// With `nx ny ≤ 4e6 < 2^22`, a coordinate stays below `2^22 · 2^41 = 2^63` in any shape of grid.
+/// The only products multiply an extent along x by one along y, so each stays below
+/// `nx ny · 2^82 < 2^104` and their difference below `2^105`, well within 127 bits.
+const HALF: i128 = 1 << 40;
 
 /// A point in units of `HALF`, from the origin of the grid.
 type Point = [i128; 2];
@@ -45,13 +50,16 @@ pub(super) struct Link {
 pub(super) struct Trace {
     /// Faces that carry the line, in the order of the grid.
     pub faces: Vec<Link>,
-    points: Vec<Point>,
+    /// Points as given.
+    places: Vec<[f64; 2]>,
+    /// Whether the line closes, once rounded.
+    ring: bool,
     /// Parts that cross a link and come back over it, without a face.
     tips: Vec<Tip>,
 }
 
 /// Put a line on a grid of `count` cells of width `size` from the origin. Where the line has
-/// tips, [`contact`] must then find nothing that touches them.
+/// tips, [`contact`] must then find nothing near them.
 pub(super) fn trace(line: &[[f64; 2]], count: [usize; 2], size: f64) -> Result<Trace, String> {
     let mut points = Vec::with_capacity(line.len());
     for (k, point) in line.iter().enumerate() {
@@ -66,11 +74,12 @@ pub(super) fn trace(line: &[[f64; 2]], count: [usize; 2], size: f64) -> Result<T
         for axis in 0..2 {
             cross(axis, [ends[0], ends[1]], count, |mut link| {
                 link.segment = segment;
-                // From the coordinates as given: the rounded ones would move sloping levels.
+                // From the coordinates as given. Each distance to the row is rounded only once,
+                // since a segment may meet it at a very small angle.
                 let [from, to] = [0, 1].map(|end| line[segment + end][1 - axis]);
-                let row = (link.cell[1 - axis] as f64 + 0.5) * size;
+                let past = |place: f64| (link.cell[1 - axis] as f64 + 0.5).mul_add(size, -place);
                 link.weights =
-                    [to - row, row - from].map(|part| (part / (to - from)).clamp(0.0, 1.0));
+                    [-past(to), past(from)].map(|part| (part / (to - from)).clamp(0.0, 1.0));
                 match passes.entry((axis, link.cell[1], link.cell[0])) {
                     Entry::Vacant(entry) => {
                         entry.insert((link, None));
@@ -94,7 +103,7 @@ pub(super) fn trace(line: &[[f64; 2]], count: [usize; 2], size: f64) -> Result<T
     for &(first, second) in passes.values() {
         match second {
             None => faces.push(first),
-            Some(second) => tips.push(tip(line, &points, count, [first, second])?),
+            Some(second) => tips.push(tip(line, &points, [first, second])?),
         }
     }
     if faces.is_empty() {
@@ -102,7 +111,8 @@ pub(super) fn trace(line: &[[f64; 2]], count: [usize; 2], size: f64) -> Result<T
     }
     Ok(Trace {
         faces,
-        points,
+        places: line.to_vec(),
+        ring: points.first() == points.last(),
         tips,
     })
 }
@@ -114,8 +124,15 @@ fn place(value: f64, count: usize, size: f64) -> Option<i128> {
     if !(-ROUNDING_M..=end + ROUNDING_M).contains(&value) {
         return None;
     }
-    let cells = (value.clamp(0.0, end) - 0.5 * end) / size;
-    Some(2 * (cells * HALF as f64).round() as i128 + count as i128 * HALF)
+    let middle = count as i128 * HALF;
+    if value <= ROUNDING_M {
+        return Some(0);
+    }
+    if value >= end - ROUNDING_M {
+        return Some(2 * middle);
+    }
+    let cells = (value - 0.5 * end) / size;
+    Some(2 * (cells * HALF as f64).round() as i128 + middle)
 }
 
 /// Coordinate of the centre of a row of cells.
@@ -198,18 +215,13 @@ fn cross(
     Ok(())
 }
 
-/// The part of a line between two passes over one link, if it goes forward there and touches
-/// no side of the domain. It then goes round no centre. A ring may do so along either part.
-fn tip(
-    line: &[[f64; 2]],
-    points: &[Point],
-    count: [usize; 2],
-    [first, second]: [Link; 2],
-) -> Result<Tip, String> {
+/// The part of a line between two passes over one link, if it goes forward there. It then goes
+/// round no centre. A ring may do so along either part.
+fn tip(line: &[[f64; 2]], points: &[Point], [first, second]: [Link; 2]) -> Result<Tip, String> {
     let segments = points.len() - 1;
     let found = Tip::new(first, second, segments);
     let ring = points[0] == points[segments];
-    let tip = [Some(found), ring.then(|| Tip::new(second, first, segments))]
+    [Some(found), ring.then(|| Tip::new(second, first, segments))]
         .into_iter()
         .flatten()
         .find(|tip| {
@@ -220,22 +232,13 @@ fn tip(
                 .collect();
             // Both senses, since rounding could tell them apart.
             goes_forward(steps.iter()) && goes_forward(steps.iter().rev())
-        });
-    let why = match tip {
-        None => "turns back",
-        Some(tip) => {
-            let edge = |d: usize| [0, 2 * HALF * count[d] as i128];
-            let on_side = |k: usize| (0..2).any(|d| edge(d).contains(&points[k][d]));
-            if !tip.segments().skip(1).any(on_side) {
-                return Ok(tip);
-            }
-            "touches a side of the domain"
-        }
-    };
-    Err(format!(
-        "line {why} between its two passes by the same two cell centres, in segments {} and {}. Simplify it to the scale of the grid or use smaller cells",
-        first.segment, second.segment
-    ))
+        })
+        .ok_or_else(|| {
+            format!(
+                "line turns back between its two passes by the same two cell centres, in segments {} and {}. Simplify it to the scale of the grid or use smaller cells",
+                first.segment, second.segment
+            )
+        })
 }
 
 /// Whether no two directions oppose each other.

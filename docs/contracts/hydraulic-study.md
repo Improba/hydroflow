@@ -172,10 +172,11 @@ Only the [staggered scheme](../science/models/staggered.md#7-structures) support
 The structure takes the sides between two cells whose centres the line separates, by the [rule of the sheet](../science/models/staggered.md#7-structures).
 The reader refuses, and names the structure and the segments, point or opening:
 
-- a point more than 1e-6 m outside the grid, which only allows for the rounding of projected coordinates;
+- a point more than 1e-6 m outside the grid. Within that distance of a side, inside or outside, it lies on the side: this only allows for the
+  rounding of projected coordinates;
 - a line that separates no two neighbouring centres, for instance one that is too short or follows a side of the domain;
 - a line that passes twice between the same two centres, if it turns by more than a right angle in between, or if a side of the domain, another
-  part of the line or another structure touches it there. This covers a line that comes back over itself and two parts less than a cell apart;
+  part of the line or another structure comes within 1 mm of it there. This covers a line that comes back over itself and two parts less than a cell apart;
 - a line that passes three times or more between the same two centres. Simplify such a survey to the scale of the grid;
 - two structures on the same cell side, or two coefficients above 1 on successive cell sides;
 - two openings that overlap in height anywhere along the line, its ends included, even below the ground;

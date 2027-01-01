@@ -142,3 +142,99 @@ fn a_line_that_keeps_coming_back_is_refused_at_once() {
     let error = trace(&line, [2000, 5], 1.0).err().unwrap();
     assert!(error.contains("segments 0, 1 and 2"), "{error}");
 }
+
+/// Coordinates as whole numbers of 2^-60, which hold them exactly.
+fn whole(value: f64) -> i128 {
+    let scaled = value * (1_u64 << 60) as f64;
+    assert!(scaled.fract() == 0.0);
+    scaled as i128
+}
+
+/// Lines almost along a row of centres, against crossings computed from the coordinates as given
+/// with whole numbers.
+#[test]
+fn lines_that_graze_a_row_of_centres_keep_their_crossings() {
+    let mut random = Random(31);
+    let (mut checked, mut worst) = (0, 0.0_f64);
+    for k in 0..40_000 {
+        let size = [10.0, 0.5, 0.7, 1.0][k % 4];
+        let (count, row) = ([8, 5], 1 + random.below(3));
+        let height = 10.0_f64.powf(-9.0 + 4.0 * random.next());
+        let points = 2 + random.below(3);
+        let line: Line = (0..points)
+            .map(|n| {
+                let x = (n as f64 + 0.8 * random.next()) * 8.0 / points as f64;
+                [x, row as f64 + 0.5 + height * (2.0 * random.next() - 1.0)].map(|c| c * size)
+            })
+            .collect();
+        let levels: Vec<_> = line.iter().map(|_| 3.0 * random.next()).collect();
+        let cell = whole(size);
+        let centre = (2 * row as i128 + 1) * cell / 2;
+        let gaps: Vec<_> = line.iter().map(|p| whole(p[1]) - centre).collect();
+        // Nearer than the rounding of the grid, the segment that crosses is not decided.
+        let close = |gap: &i128| gap.abs() * (1 << 38) < cell;
+        if gaps.iter().any(close) {
+            continue;
+        }
+        let mut expected: BTreeMap<usize, Vec<f64>> = BTreeMap::new();
+        let mut clear = true;
+        for s in 0..points - 1 {
+            if (gaps[s] > 0) == (gaps[s + 1] > 0) {
+                continue;
+            }
+            let share = gaps[s] as f64 / (gaps[s] - gaps[s + 1]) as f64;
+            let x = (line[s][0] + share * (line[s + 1][0] - line[s][0])) / size;
+            // Nor is the face, if the crossing may lie on either side of a centre.
+            let doubt =
+                8.0 * cell as f64 / (1_u64 << 40) as f64 / (gaps[s] - gaps[s + 1]).abs() as f64;
+            let past = (x + 0.5).floor();
+            clear &= (x + 0.5 - past).min(past + 1.0 - x - 0.5) > 8.0 * doubt + 1e-9;
+            let level = levels[s] + share * (levels[s + 1] - levels[s]);
+            expected.entry(past as usize).or_default().push(level);
+        }
+        if !clear {
+            continue;
+        }
+        let Ok(found) = trace(&line, count, size) else {
+            continue;
+        };
+        expected.retain(|i, at| at.len() % 2 == 1 && (1..count[0]).contains(i));
+        let along: Vec<_> = found.faces.iter().filter(|l| l.axis == 0).collect();
+        let places: Vec<_> = along.iter().map(|l| l.cell).collect();
+        let wanted: Vec<_> = expected.keys().map(|&i| [i, row]).collect();
+        assert_eq!(places, wanted, "{size} {line:?}");
+        for link in along {
+            let level =
+                link.weights[0] * levels[link.segment] + link.weights[1] * levels[link.segment + 1];
+            worst = worst.max((level - expected[&link.cell[0]][0]).abs());
+            checked += 1;
+        }
+    }
+    println!("grazing lines: {checked} crossings, levels within {worst:e} m");
+    assert!(checked > 10_000 && worst < 1e-6);
+}
+
+/// Neighbouring points less than a millimetre from the link do not count as a contact.
+#[test]
+fn a_line_does_not_touch_the_tip_it_goes_on_from() {
+    for beside in [1e-6, 3e-4, 9e-4, 3e-3] {
+        let tip = |x: f64, y: f64| [x, 1.5 + y];
+        let mut line = vec![
+            [1.0, 0.5],
+            tip(1.7 - beside, -beside),
+            tip(1.7 + beside, beside),
+            [2.0, 1.8],
+            tip(2.3 - beside, beside),
+            tip(2.3 + beside, -beside),
+            [3.0, 0.5],
+        ];
+        for ring in [false, true] {
+            if ring {
+                line.push(line[0]);
+            }
+            let trace = trace(&line, [4, 4], 1.0).unwrap();
+            assert!(!trace.tips.is_empty());
+            assert!(contact(&[trace], [4.0; 2]).is_none(), "{beside} {ring}");
+        }
+    }
+}

@@ -1,179 +1,288 @@
-//! What touches the tip of a line that crosses a link and comes back over it.
+//! What comes near the tip of a line that crosses a link and comes back over it.
 //!
-//! If nothing touches the tips over an open link, following each of them leads from one of its
-//! centres to the other. So both lie in the same compartment, and the grid may join them. A
-//! side of the domain, another part of the line or another structure on a tip could close a
-//! compartment there.
+//! If nothing touches the tip, a closed way that separates cells and takes one of its passes
+//! takes the other too. So both centres of the link lie in the same compartment, and the grid
+//! may join them. A side of the domain, another part of the line or another structure on the
+//! tip could close a compartment there. A gap under `NEAR_M` counts as closed: it is not
+//! surveyed, and the grid would leak through it.
+//!
+//! The line itself goes on from both ends of the tip, on the link. That is no contact as long
+//! as it stays within `LEFT_M` of that end. From where it first leaves, it counts like any other
+//! part. Distances are in metres, from the coordinates as given.
 
-use super::{HALF, Link, Point, Trace, above, centre};
+use super::{Link, Trace};
 
-/// Segments tested together before one by one.
-const BLOCK: usize = 64;
+/// Distance under which two parts of structures count as touching.
+const NEAR_M: f64 = 1e-3;
+/// Distance at which a line has left the end of its own tip, above `NEAR_M` so that a straight
+/// line never counts as near.
+const LEFT_M: f64 = 2e-3;
+
+/// A point in metres.
+type Place = [f64; 2];
 
 /// The part of a line between two passes over the same link.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Tip {
-    /// Segments of both passes, in the order of the walk. Past the end of a ring the first is
-    /// the greater.
-    first: usize,
-    last: usize,
+    /// Both passes, in the order of the walk. Past the end of a ring the first segment is the
+    /// greater.
+    first: Link,
+    last: Link,
     /// Number of segments of the line.
     segments: usize,
-    axis: usize,
-    cell: [usize; 2],
 }
 
-/// A tip, and the segment that touches it.
+/// A tip, and what comes near it: a segment, or a side of the domain if none.
 pub(in super::super) struct Contact {
     pub line: usize,
     pub segments: [usize; 2],
-    pub other: usize,
-    pub segment: usize,
+    pub other: Option<(usize, usize)>,
 }
 
-/// Least and greatest coordinates.
-type Extent = [Point; 2];
+/// Where the line has left one end of a tip: number of segments from there, then the place. None
+/// if it ends before.
+type Exit = Option<(usize, Place)>;
 
 impl Tip {
     pub fn new(first: Link, last: Link, segments: usize) -> Self {
         Self {
-            first: first.segment,
-            last: last.segment,
+            first,
+            last,
             segments,
-            axis: first.axis,
-            cell: first.cell,
         }
     }
 
     /// Segments of the tip, both passes included, in the order of the walk.
     pub fn segments(self) -> impl Iterator<Item = usize> {
-        let end = if self.first > self.last {
-            self.last + self.segments
+        let (first, last) = (self.first.segment, self.last.segment);
+        let end = if first > last {
+            last + self.segments
         } else {
-            self.last
+            last
         };
-        (self.first..=end).map(move |k| k % self.segments)
+        (first..=end).map(move |k| k % self.segments)
     }
 
-    fn holds(self, segment: usize) -> bool {
-        if self.first > self.last {
-            segment >= self.first || segment <= self.last
-        } else {
-            (self.first..=self.last).contains(&segment)
-        }
+    /// Places of the tip, from the link and back to it.
+    fn places(self, points: &[Place]) -> Vec<Place> {
+        let on_link = |link: Link| {
+            let [a, b] = [points[link.segment], points[link.segment + 1]];
+            [0, 1].map(|d| link.weights[0] * a[d] + link.weights[1] * b[d])
+        };
+        [on_link(self.first)]
+            .into_iter()
+            .chain(self.segments().skip(1).map(|k| points[k]))
+            .chain([on_link(self.last)])
+            .collect()
     }
 
-    /// The tip lies between the link and the points that follow its first pass.
-    fn extent(self, points: &[Point]) -> Extent {
-        let mut ends = [self.cell.map(centre); 2];
-        ends[0][self.axis] -= 2 * HALF;
-        self.segments()
-            .skip(1)
-            .fold(ends, |all, k| join(all, [points[k]; 2]))
-    }
-
-    /// Whether a segment of some line touches the tip, beyond the link.
-    fn touched(self, points: &[Point], count: [usize; 2], other: [Point; 2]) -> bool {
-        let d = 1 - self.axis;
-        let row = self.cell[d];
-        let past = |gap| above(gap, row, count[d]);
-        let beyond = past(points[self.first + 1][d] - centre(row));
-        self.segments().any(|k| {
-            let [a, b] = [points[k], points[k + 1]];
-            // Both passes count from the link on.
-            let whole = k != self.first && k != self.last;
-            let counts = |gap: i128| whole || past(gap) == beyond;
-            let (u, v) = (minus(b, a), minus(other[1], other[0]));
-            let apart = minus(other[0], a);
-            let area = cross(u, v);
-            if a == b {
-                // Its neighbours hold this point.
-                false
-            } else if area != 0 {
-                let sense = area.signum();
-                let size = area * sense;
-                let along = cross(apart, v) * sense;
-                let across = cross(apart, u) * sense;
-                (0..=size).contains(&along)
-                    && (0..=size).contains(&across)
-                    && counts((a[d] - centre(row)) * size + along * u[d])
-            } else if cross(apart, u) != 0 {
-                false
-            } else {
-                // On one straight line, they share a part that ends at some of these points.
-                [a, b, other[0], other[1]].into_iter().any(|point| {
-                    within(point, [a, b]) && within(point, other) && counts(point[d] - centre(row))
-                })
+    /// Follow the line back from the first end of the tip, or on from the last one.
+    fn exit(self, points: &[Place], end: Place, back: bool, ring: bool) -> Exit {
+        let mut from = end;
+        for steps in 0..self.segments {
+            let to = match (back, ring) {
+                (true, false) => self.first.segment.checked_sub(steps)?,
+                (true, true) => (self.first.segment + self.segments - steps) % self.segments,
+                (false, false) => self.last.segment + 1 + steps,
+                (false, true) => (self.last.segment + 1 + steps) % self.segments,
+            };
+            let to = *points.get(to)?;
+            if squared(to, end) > LEFT_M * LEFT_M {
+                // Where the segment leaves the circle that holds its start.
+                let [[u, v], [x, y]] = [minus(to, from), minus(from, end)];
+                let (length, along) = (u * u + v * v, u * x + v * y);
+                let depth = (LEFT_M * LEFT_M - squared(from, end)).max(0.0);
+                let share = ((along * along + length * depth).sqrt() - along) / length;
+                return Some((steps, between(from, to, share.min(1.0))));
             }
-        })
+            from = to;
+        }
+        None
+    }
+
+    /// Part of a segment of the same line that lies outside the tip, past both exits.
+    fn outside(
+        self,
+        points: &[Place],
+        segment: usize,
+        ring: bool,
+        [back, on]: [Exit; 2],
+    ) -> Option<[Place; 2]> {
+        let (first, last) = (self.first.segment, self.last.segment);
+        let within = if first > last {
+            segment > first || segment < last
+        } else {
+            first < segment && segment < last
+        };
+        if within {
+            return None;
+        }
+        // Steps from either end of the tip. An open line has only one way to each segment.
+        let steps = |from: usize, to: usize| {
+            if ring {
+                Some((to + self.segments - from) % self.segments)
+            } else {
+                to.checked_sub(from)
+            }
+        };
+        let mut part = [points[segment], points[segment + 1]];
+        for (steps, exit, end) in [
+            (steps(segment, first), back, 1),
+            (steps(last, segment), on, 0),
+        ] {
+            if let Some(steps) = steps {
+                let (left, place) = exit?;
+                if steps < left {
+                    return None;
+                }
+                if steps == left {
+                    part[end] = place;
+                }
+            }
+        }
+        Some(part)
     }
 }
 
-fn minus(a: Point, b: Point) -> Point {
+/// Least and greatest coordinates.
+#[derive(Clone, Copy)]
+struct Extent([Place; 2]);
+
+impl Extent {
+    fn of(places: &[Place]) -> Self {
+        let first = Self([places[0]; 2]);
+        (places.iter()).fold(first, |all, &place| all.join(Self([place; 2])))
+    }
+
+    fn join(self, other: Self) -> Self {
+        Self([
+            [0, 1].map(|d| self.0[0][d].min(other.0[0][d])),
+            [0, 1].map(|d| self.0[1][d].max(other.0[1][d])),
+        ])
+    }
+
+    fn near(self, other: Self) -> bool {
+        (0..2)
+            .all(|d| self.0[0][d] < other.0[1][d] + NEAR_M && other.0[0][d] < self.0[1][d] + NEAR_M)
+    }
+}
+
+/// Extents of successive segments, by pairs of pairs. The first one holds them all.
+struct Tree {
+    extents: Vec<Option<Extent>>,
+    leaves: usize,
+}
+
+impl Tree {
+    fn new(segments: impl ExactSizeIterator<Item = Extent>) -> Self {
+        let leaves = segments.len().next_power_of_two();
+        let mut extents = vec![None; 2 * leaves];
+        for (k, extent) in segments.enumerate() {
+            extents[leaves + k] = Some(extent);
+        }
+        for k in (1..leaves).rev() {
+            extents[k] = match [extents[2 * k], extents[2 * k + 1]] {
+                [Some(a), Some(b)] => Some(a.join(b)),
+                [a, _] => a,
+            };
+        }
+        Self { extents, leaves }
+    }
+
+    /// First segment near an extent that satisfies a test.
+    fn find(&self, near: Extent, test: impl Fn(usize) -> bool) -> Option<usize> {
+        let mut next = vec![1];
+        while let Some(k) = next.pop() {
+            if self.extents[k].is_some_and(|extent| extent.near(near)) {
+                if k < self.leaves {
+                    next.extend([2 * k + 1, 2 * k]);
+                } else if test(k - self.leaves) {
+                    return Some(k - self.leaves);
+                }
+            }
+        }
+        None
+    }
+}
+
+fn between(a: Place, b: Place, share: f64) -> Place {
+    [0, 1].map(|d| a[d] + share * (b[d] - a[d]))
+}
+
+fn minus(a: Place, b: Place) -> Place {
     [a[0] - b[0], a[1] - b[1]]
 }
 
-fn cross(a: Point, b: Point) -> i128 {
-    a[0] * b[1] - a[1] * b[0]
+/// Squared distance.
+fn squared(a: Place, b: Place) -> f64 {
+    let [x, y] = minus(a, b);
+    x * x + y * y
 }
 
-fn join(a: Extent, b: Extent) -> Extent {
-    [
-        [0, 1].map(|d| a[0][d].min(b[0][d]).min(b[1][d])),
-        [0, 1].map(|d| a[1][d].max(b[0][d]).max(b[1][d])),
-    ]
+fn to_segment(place: Place, [a, b]: [Place; 2]) -> f64 {
+    let ([u, v], [x, y]) = (minus(b, a), minus(place, a));
+    // No share on a segment without length.
+    let share = (x * u + y * v) / (u * u + v * v);
+    let share = if share > 0.0 { share.min(1.0) } else { 0.0 };
+    squared(place, between(a, b, share))
 }
 
-fn extent(points: &[Point]) -> Extent {
-    points
-        .iter()
-        .fold([points[0]; 2], |all, &point| join(all, [point; 2]))
+fn near(one: [Place; 2], two: [Place; 2]) -> bool {
+    let side = |[a, b]: [Place; 2], p: Place| {
+        let ([u, v], [x, y]) = (minus(b, a), minus(p, a));
+        u * y - v * x > 0.0
+    };
+    let touches = |place: &Place, ends| to_segment(*place, ends) < NEAR_M * NEAR_M;
+    one.iter().any(|place| touches(place, two))
+        || two.iter().any(|place| touches(place, one))
+        || side(one, two[0]) != side(one, two[1]) && side(two, one[0]) != side(two, one[1])
 }
 
-fn apart(a: Extent, b: Extent) -> bool {
-    (0..2).any(|d| a[1][d] < b[0][d] || b[1][d] < a[0][d])
-}
-
-fn within(point: Point, ends: [Point; 2]) -> bool {
-    !apart([point; 2], extent(&ends))
-}
-
-/// First contact between a tip of these lines and another part of them.
-pub(in super::super) fn contact(lines: &[Trace], count: [usize; 2]) -> Option<Contact> {
+/// First tip of these lines that something else comes near, on a grid that ends at `end`.
+pub(in super::super) fn contact(lines: &[Trace], end: Place) -> Option<Contact> {
     if lines.iter().all(|line| line.tips.is_empty()) {
         return None;
     }
-    // Consecutive blocks share a point, since their segments do.
-    let blocks: Vec<Vec<_>> = (lines.iter())
-        .map(|line| {
-            let starts = (0..line.points.len() - 1).step_by(BLOCK);
-            starts
-                .map(|start| {
-                    let end = (start + BLOCK).min(line.points.len() - 1);
-                    (start..end, extent(&line.points[start..=end]))
-                })
-                .collect()
-        })
+    let names: Vec<_> = (lines.iter().enumerate())
+        .flat_map(|(k, line)| (0..line.places.len() - 1).map(move |segment| (k, segment)))
         .collect();
+    let ends = |(line, segment): (usize, usize)| {
+        let places = &lines[line].places;
+        [places[segment], places[segment + 1]]
+    };
+    let tree = Tree::new(names.iter().map(|&name| Extent::of(&ends(name))));
     for (k, line) in lines.iter().enumerate() {
-        for tip in &line.tips {
-            let near = tip.extent(&line.points);
-            for (other, blocks) in blocks.iter().enumerate() {
-                let close = blocks.iter().filter(|block| !apart(block.1, near));
-                for segment in close.flat_map(|block| block.0.clone()) {
-                    if other == k && tip.holds(segment) {
-                        continue;
-                    }
-                    let ends = [0, 1].map(|d| lines[other].points[segment + d]);
-                    if !apart(extent(&ends), near) && tip.touched(&line.points, count, ends) {
-                        return Some(Contact {
-                            line: k,
-                            segments: [tip.first, tip.last],
-                            other,
-                            segment,
-                        });
-                    }
-                }
+        let points = &line.places;
+        let ring = line.ring;
+        for &tip in &line.tips {
+            let places = tip.places(points);
+            let extent = Extent::of(&places);
+            let found = |other| {
+                Some(Contact {
+                    line: k,
+                    segments: [tip.first.segment, tip.last.segment],
+                    other,
+                })
+            };
+            let [low, high] = extent.0;
+            if (0..2).any(|d| low[d] < NEAR_M || high[d] > end[d] - NEAR_M) {
+                return found(None);
+            }
+            let back = tip.exit(points, places[0], true, ring);
+            let on = tip.exit(points, places[places.len() - 1], false, ring);
+            let touches = |at: usize| {
+                let (other, segment) = names[at];
+                let part = if other == k {
+                    tip.outside(points, segment, ring, [back, on])
+                } else {
+                    Some(ends(names[at]))
+                };
+                part.is_some_and(|part| {
+                    places.windows(2).any(|ends| near([ends[0], ends[1]], part))
+                })
+            };
+            if let Some(at) = tree.find(extent, touches) {
+                return found(Some(names[at]));
             }
         }
     }

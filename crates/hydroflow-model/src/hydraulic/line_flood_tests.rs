@@ -59,7 +59,8 @@ fn accept(lines: &[Line], count: [usize; 2]) -> Option<Vec<Link>> {
         .collect::<Option<_>>()?;
     let found: Vec<_> = traces.iter().flat_map(|t| t.faces.clone()).collect();
     let places: BTreeSet<_> = found.iter().map(|l| (l.axis, l.cell)).collect();
-    (places.len() == found.len() && contact(&traces, count).is_none()).then_some(found)
+    (places.len() == found.len() && contact(&traces, count.map(|n| n as f64 * SIZE)).is_none())
+        .then_some(found)
 }
 
 /// Whether water can go from one compartment to another by the faces left open.
@@ -70,7 +71,7 @@ fn leaks(lines: &[Line], count: [usize; 2], links: &[Link]) -> bool {
             line.iter().map(point).collect()
         })
         .collect();
-    let rounds = rounds(&exact, count);
+    let rounds = rounds(&exact, count, 1e-3 / SIZE);
     let mut left: BTreeSet<_> = (0..count[0] * count[1]).collect();
     while let Some(&k) = left.first() {
         let mut pool = 0_u128;
@@ -226,9 +227,11 @@ fn lobes_that_touch_by_their_tips_are_refused() {
         assert!(accept(&lines, count).is_none());
     }
     assert!(accept(&[inner], count).is_none());
-    // A hair apart, both lobes hold.
+    // Closer than a millimetre they count as touching. A centimetre apart, both lobes hold.
     let mut apart = apart;
-    apart[1][1][1] += 1e-5;
+    apart[1][1][1] += 1e-3;
+    assert!(accept(&apart, count).is_none());
+    apart[1][1][1] += 1e-2;
     let links = accept(&apart, count).unwrap();
     assert!(!leaks(&apart, count, &links));
 }
@@ -297,4 +300,37 @@ fn figures_that_touch_or_cross_do_not_leak() {
         assert!(accepted("figures of eight and touching rings", eights)[0] >= 2000);
         assert!(accepted("two or three structures", several)[0] >= 500);
     }
+}
+
+/// The tip lies on the wall but for the rounding of its coordinates, one or the other way.
+#[test]
+fn a_tip_against_an_oblique_wall_does_not_leak() {
+    let mut random = Random(29);
+    let mut cases = Vec::new();
+    for k in 0..10_000 {
+        let count = [0; 2].map(|_| 4 + random.below(7));
+        let size = count.map(|n| n as f64);
+        // From a point along a direction up to a side of the domain.
+        let reach = |from: [f64; 2], angle: f64| {
+            let step = [angle.cos(), angle.sin()];
+            let room = [0, 1].map(|d| {
+                let side = if step[d] > 0.0 { size[d] } else { 0.0 };
+                (side - from[d]) / step[d]
+            });
+            let length = room[0].min(room[1]);
+            [0, 1].map(|d| (from[d] + length * step[d]).clamp(0.0, size[d]))
+        };
+        let (middle, angle) = (random.inside(count, false), TAU * random.next());
+        let wall = [angle, angle + TAU / 2.0].map(|angle| reach(middle, angle));
+        let share = 0.2 + 0.6 * random.next();
+        let gap = [0.0, 0.0, 1e-9, 1e-5, 1e-3][k % 5];
+        let mut tip = [0, 1].map(|d| wall[0][d] + share * (wall[1][d] - wall[0][d]));
+        tip[0] -= gap * angle.sin();
+        tip[1] += gap * angle.cos();
+        // Both legs leave on the same side of the wall, at right angles or more.
+        let turn = TAU / 4.0 * random.next();
+        let legs = [0.5 * turn, TAU / 4.0 + turn].map(|turn| reach(tip, angle + turn));
+        cases.push((vec![wall.to_vec(), vec![legs[0], tip, legs[1]]], count));
+    }
+    assert!(accepted("tips against a wall", cases)[0] >= 300);
 }

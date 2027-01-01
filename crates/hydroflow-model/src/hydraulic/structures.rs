@@ -11,9 +11,8 @@ use crate::contract::{ContractError, Finite, Label, present};
 /// Largest discharge coefficient of an opening.
 const MAX_COEFFICIENT: f64 = 1.5;
 
-/// Height in metres under which an opening is closed. Faces come from coordinates rounded to
-/// 2^-20 cell, so a level is known to that part of its change over a cell: this covers changes
-/// of 100 m, and no survey is that fine.
+/// Height in metres under which an opening is closed. Levels carry the rounding of coordinates
+/// and of interpolation, and no survey is that fine.
 const SLIT_M: f64 = 1e-4;
 /// Sine under which a direction counts as parallel to a line or to a cell side.
 const PARALLEL: f64 = 1e-9;
@@ -379,17 +378,17 @@ impl HydraulicStudy {
                 }
             }
         }
-        if let Some(touch) = line::contact(&traces, [self.nx, self.ny]) {
+        let end = [self.nx, self.ny].map(|count| count as f64 * self.dx);
+        if let Some(touch) = line::contact(&traces, end) {
             let [first, last] = touch.segments;
-            let other = if touch.other == touch.line {
-                String::new()
-            } else {
-                format!(" of {}", name(touch.other))
+            let other = match touch.other {
+                None => "a side of the domain".into(),
+                Some((line, segment)) if line == touch.line => format!("segment {segment}"),
+                Some((line, segment)) => format!("segment {segment} of {}", name(line)),
             };
             return Err(ContractError::new(format!(
-                "{}: between its two passes by the same two cell centres, in segments {first} and {last}, the line meets segment {}{other}. The grid would lose what they enclose. Move them apart, simplify the line or use smaller cells",
-                name(touch.line),
-                touch.segment
+                "{}: between its two passes by the same two cell centres, in segments {first} and {last}, the line comes within 1 mm of {other}. The grid would lose what they enclose. Move them apart, simplify the line or use smaller cells",
+                name(touch.line)
             )));
         }
         // Each stage of such a pair would create energy, so the engine refuses them.
