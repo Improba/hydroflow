@@ -8,9 +8,12 @@ use crate::law;
 use crate::scene::{Gate, OPEN, Run, Scene, worst};
 
 /// O4: "level gap" is the highest minus the lowest level of all cells, the
-/// widest over each window. The first limit, 5 mm in the last window, was missed (6.4 mm) and
-/// badly set: the same basin without any opening keeps 7.2 mm. Changed after measurement, the
-/// trial now asks for no more than that basin in every window.
+/// widest over each window; in the last one it stays under this, m.
+const LEVEL_GAP: f64 = 0.005;
+/// Known misses of that limit: ceiling, and a bound on the gap. The limit is
+/// missed, not moved; the basin without any opening keeps 7.2 mm there. Any
+/// other miss or a larger one fails.
+const KNOWN_GAPS: [(f64, f64); 2] = [(OPEN, 6.43e-3), (0.3, 6.39e-3)];
 const WINDOWS: [(f64, f64); 3] = [(0.0, 100.0), (900.0, 1000.0), (4900.0, 5000.0)];
 /// O6: total discharge, read against min(q, 1), and each opening against its law,
 /// after 450 s: the 150 s of the prototype leave the discharge above its limit.
@@ -65,22 +68,32 @@ fn basins(height: Option<f64>) -> [f64; 3] {
     gaps
 }
 
-fn no_worse_than_free(height: f64) {
+/// The limit of the table, and in every window no more than without opening.
+fn judged(height: f64) {
     let (gaps, free) = rayon::join(|| basins(Some(height)), || basins(None));
     assert!(
         gaps.iter().zip(&free).all(|(gap, free)| gap <= free),
         "O4 D={height}: {gaps:?} m, {free:?} m without opening"
     );
+    let known = KNOWN_GAPS.iter().find(|k| k.0 == height);
+    let last = gaps[2];
+    assert!(
+        last < LEVEL_GAP || known.is_some_and(|k| last <= k.1),
+        "O4 D={height}: last gap {last} m"
+    );
+    if last >= LEVEL_GAP {
+        println!("O4 D={height}: known miss of the {LEVEL_GAP} m limit, {last:.5e} m");
+    }
 }
 
 #[test]
 fn o4_full_opening() {
-    no_worse_than_free(OPEN);
+    judged(OPEN);
 }
 
 #[test]
 fn o4_under_a_ceiling() {
-    no_worse_than_free(0.3);
+    judged(0.3);
 }
 
 /// Speed towards increasing index carried by face `i`, as the next cell sees it.

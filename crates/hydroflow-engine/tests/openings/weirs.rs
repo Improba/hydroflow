@@ -38,7 +38,7 @@ fn dike(angle: f64, period: f64, periods: usize) {
         h[k] + scene.bed[k] - CREST + (u * u + v * v) / (2.0 * G)
     };
     let length = period * periods as f64;
-    let (mut ratios, mut discharge, mut laws, mut projected) = (Vec::new(), 0.0, 0.0, 0.0);
+    let (mut ratios, mut discharge, mut expected, mut projected) = (Vec::new(), 0.0, 0.0, 0.0);
     for (gate, flow) in scene.gates.iter().zip(run.base.opening_flows()) {
         let [i, j] = gate.cell;
         let (x, y) = if gate.axis == 0 {
@@ -60,7 +60,7 @@ fn dike(angle: f64, period: f64, periods: usize) {
         let q = law::free_fall(total(from));
         ratios.push(flow.abs() / (gate.n_a() * q));
         discharge += flow.abs();
-        laws += q;
+        expected += gate.n_a() * q;
         projected += gate.n_a();
     }
     assert!(
@@ -69,12 +69,11 @@ fn dike(angle: f64, period: f64, periods: usize) {
     );
     let count = ratios.len() as f64;
     let mean = ratios.iter().sum::<f64>() / count;
-    let whole = discharge / (length * laws / count);
+    let whole = discharge / expected;
     println!(
-        "{name}: {count} faces, mean ratio {mean:.4}, total over length {whole:.4}, mean law {:.5} m2/s",
-        laws / count
+        "{name}: {count} faces, mean ratio {mean:.4}, sum |F| over sum n_a q {whole:.4}, sum n_a q {expected:.5} m2/s"
     );
-    assert!(laws > 0.0, "{name}: no head over the crest");
+    assert!(expected > 0.0, "{name}: no head over the crest");
     assert!(
         (mean - 1.0).abs() <= DIKE && (whole - 1.0).abs() <= DIKE,
         "{name}: mean {mean}, total {whole}"

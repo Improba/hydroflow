@@ -4,11 +4,16 @@
 use hydroflow_engine::base::Base;
 use rayon::prelude::*;
 
-use crate::scene::{FREE, Gate, Random, Run, Scene, worst};
+use crate::law;
+use crate::passages::follow;
+use crate::reference::Reference;
+use crate::scene::{FREE, G, Gate, Random, Run, Scene, worst};
 use crate::terrain::{moving, rugged};
 
 /// O9 and O17: images to this.
 const IMAGE: f64 = 1e-10;
+/// O17: one step of the engine against the reference; rounding only.
+const IMAGE_REFERENCE: f64 = 1e-12;
 
 /// A flip along x, along y, then a transposition.
 #[derive(Clone, Copy, Debug)]
@@ -382,29 +387,44 @@ fn o17_step_started_again() {
     assert!(first.bits() == second.bits(), "O17: states differ");
 }
 
-/// Astra's counterexample: h 1 on both sides, approaches 2 and 1, U -0.175,
-/// `dt / dx` 0.1; four cells so that the faces beyond give the approaches.
+/// Astra's counterexample, given for g = 1: h 1 on both sides, approaches 2
+/// and 1, U -0.175, dt / dx 0.1; here speeds times sqrt(g) and dt over sqrt(g).
+/// Four cells so that the faces beyond give the approaches. The torrent cap
+/// leaves only the branch towards R = -0.025 sqrt(g) with kappa 1.
 #[test]
 fn o17_both_branches() {
+    let root = G.sqrt();
+    let dt = 0.1 / root;
     let mut scene = Scene::channel(1.0, vec![0.0; 4], vec![1.0; 4]);
-    (scene.u[1], scene.u[3]) = (2.0, -1.0);
-    scene.gate(Gate::new(0, 2, 0, 0.0), -0.175);
+    (scene.u[1], scene.u[3]) = (2.0 * root, -root);
+    scene.gate(Gate::new(0, 2, 0, 0.0), -0.175 * root);
+    let side = |approach| law::Side {
+        h: 1.0,
+        eta: 1.0,
+        approach,
+    };
+    let (left, right) = (side(2.0 * root), side(root));
+    let after = law::pass_speed(0.0, f64::INFINITY, 1.0, left, right, -0.175 * root, dt);
+    let by_hand = -0.05 * root / (1.0 + 1.005_f64.sqrt());
+    assert!(
+        (after - by_hand).abs() <= 1e-14,
+        "O17 Astra: first pass {after}, by hand {by_hand}"
+    );
     let mut a = scene.start("O17 Astra");
     let mut b = MIRROR.scene(&scene).start("O17 Astra mirrored");
+    // The first step of the engine holds that pass: the reference does all three.
+    let mut c = scene.start("O17 Astra against the reference");
+    let mut reference = Reference::new(&scene, None);
+    let off = follow(&mut c, &mut reference, dt, 1, IMAGE_REFERENCE, |_| {});
     let mut largest = 0.0;
     for step in 1..=60 {
-        a.step(0.1);
-        b.step(0.1);
+        a.step(dt);
+        b.step(dt);
         let gap = MIRROR.gap(&a, &b);
-        if step == 1 {
-            println!(
-                "O17 Astra: U after one step {:.6}, mirrored {:.6}",
-                a.base.opening_speeds()[0],
-                b.base.opening_speeds()[0]
-            );
-        }
         assert!(gap <= IMAGE, "O17 Astra step {step}: {gap:e}");
         largest = worst(largest, gap);
     }
-    println!("O17 Astra: largest gap over 60 steps {largest:e}");
+    println!(
+        "O17 Astra: first pass U {after:.9} (by hand {by_hand:.9}), first step {off:.2e} from the reference, mirror gap over 60 steps {largest:e}"
+    );
 }
