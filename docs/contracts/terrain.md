@@ -124,6 +124,9 @@ Import preserves source coordinates and elevations and performs no gap
 filling or reprojection. A study grid requires complete elevations.
 Identical source bytes and metadata produce the same artefact digest.
 
+To make a study from a part of it or with larger cells, see
+[how a draft chooses them](mcp.md#choose-an-area-and-a-cell-size).
+
 The [software parity check](../../crates/hydroflow-server/tests/parity.py)
 uses an offline synthetic fixture. To also verify the registered Reyran
 extract, run it with `HYDROFLOW_TERRAIN_CACHE` set to the directory containing

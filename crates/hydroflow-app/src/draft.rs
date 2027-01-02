@@ -1,4 +1,5 @@
 //! A study in preparation, kept in the run root. Nothing is filled in for the person.
+mod cells;
 mod study;
 
 use std::{fs::File, io};
@@ -63,14 +64,15 @@ fn without_defaults(schema: &mut Schema) {
     }
 }
 
-/// Imported terrain. Large files need an extent or blocks of cells.
+/// Imported terrain. Large files need an area, larger cells, or both: show the person ground.larger_cells.
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct DraftTerrain {
     /// Given by import_terrain.
     artefact_sha256: Sha256,
     requested_extent: Option<Area>,
-    /// Average this many cells along each side into one.
+    /// Average this many cells along each side into one. Tell the person that an average lowers dikes
+    /// and fills narrow river beds.
     block_size: Option<Count>,
 }
 
@@ -136,6 +138,10 @@ struct Draft {
     version: u32,
     /// Checked as [`DraftAnswers`], without nulls.
     answers: Map<String, Value>,
+    /// Kept from the answer about the terrain: reading a whole tile takes up to a second.
+    /// Finishing reads and verifies the terrain again.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ground: Option<Ground>,
 }
 
 /// A draft on disk, with the digest of its ID, version and answers.
@@ -296,7 +302,9 @@ impl Application {
             }
         }
         draft.version += 1;
-        let sha256 = draft.sha256(&id)?;
+        if given.iter().any(|name| name == "terrain") {
+            draft.ground = None;
+        }
         // The view reads the terrain, so a terrain that cannot serve is never saved.
         let view = draft.view(self, id.clone());
         let view = view.map_err(|why| match why {
@@ -306,7 +314,7 @@ impl Application {
         })?;
         // Another terrain can leave an earlier place outside. That one is only asked again.
         let outside = (view.missing.iter()).find(|item| {
-            [OFF_GROUND, OUTSIDE].contains(&item.message)
+            [OFF_GROUND, OUTSIDE].contains(&item.message.as_ref())
                 && given.iter().any(|name| name == item.answer)
         });
         if let Some(Missing {
@@ -315,6 +323,7 @@ impl Application {
         {
             return Err(refused(answer, &message.trim_end_matches('.')));
         }
+        let sha256 = draft.sha256(&id)?;
         let saved = serde_json::to_vec(&SavedDraft { sha256, draft })?;
         let name = format!("{}.json", id.as_str());
         publish(&self.folder(DRAFTS)?, &name, &saved, RenameFlags::empty())?;
@@ -334,9 +343,12 @@ impl Draft {
             && self.read().is_ok_and(|answers| answers.check().is_ok())
     }
 
-    fn view(&self, app: &Application, draft_id: RunId) -> Result<DraftView> {
+    fn view(&mut self, app: &Application, draft_id: RunId) -> Result<DraftView> {
         let answers = self.read()?;
-        let ground = answers.select(app)?.map(|(_, ground)| ground);
+        if self.ground.is_none() {
+            self.ground = answers.select(app)?.map(|(_, ground)| ground);
+        }
+        let ground = self.ground.clone();
         Ok(DraftView {
             draft_id,
             version: self.version,

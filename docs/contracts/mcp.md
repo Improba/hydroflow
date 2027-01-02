@@ -77,6 +77,24 @@ An opening takes the whole cells whose centre is at `from_m` or beyond and befor
 A width of some whole cells is therefore kept wherever it starts. Any other changes by less than one cell.
 Show the limits and `width_m` of `openings` to the person to confirm.
 
+#### Choose an area and a cell size
+
+One IGN LiDAR HD tile has 4 million cells of 0.5 m, and a draft takes at most the
+[240,000 cells of Studio](studio.md#studio-routes). The answer `terrain` therefore accepts, beside
+`artefact_sha256`, a `requested_extent` and a `block_size`, each optional. They follow the
+[rules of Studio](studio.md#terrain-domains): whole cells inside the area, then the mean of each block.
+
+```json
+{"terrain":{"artefact_sha256":"DIGEST","block_size":10,"requested_extent":{"min_easting_m":1004000,"min_northing_m":6274000,"max_easting_m":1004600,"max_northing_m":6274500}}}
+```
+
+`ground` gives what was kept: `extent`, `columns`, `rows`, `cells`, `cell_size_m`, and the lowest and
+highest heights after averaging. A ground with too many cells is saved and shown all the same, so that the person can
+choose within it. `missing` then gives its count, the limit and sizes that fit. `ground.larger_cells`
+lists the `block_size` of each. Nothing is chosen for the person. An average lowers dikes and fills
+narrow river beds, which [changes where the water goes](../science/limits.md) (S-11).
+To keep the height of a dike, declare it as a [structure](hydraulic-study.md#structures) in a copy of the study.
+
 The draft covers one river that enters, one place where water leaves, a dry start or still water,
 one roughness or no friction, a duration, a depth threshold and the places where the person wants to know the water.
 Each place has a name and coordinates and becomes a probe of the study. Send an empty list when there are none:
@@ -88,7 +106,7 @@ To change them, edit a copy of the finished study in Studio.
 An invalid answer saves nothing. That includes a place past the end of an edge of the chosen ground
 or narrower than a cell. If another terrain leaves an earlier place outside, `missing` asks for it
 again. A change or a finish must cite the `version` last read, and a newer
-one refuses it. Finishing keeps the draft and adds the study to those that Studio lists.
+one refuses it. Only an answer about the terrain, and finishing, read the heights again. Finishing keeps the draft and adds the study to those that Studio lists.
 Send the `resolved_study_sha256` of the reply, alone, as the `study_sha256` of `estimate`, `plan`
 then `launch`. An unknown digest, or a draft or study changed on disk, is refused. The [HTTP API](http.md) and the CLI command `draft` share these operations.
 

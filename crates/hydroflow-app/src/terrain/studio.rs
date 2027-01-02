@@ -55,6 +55,7 @@ impl Application {
             &request.artefact_sha256,
             request.requested_extent,
             request.block_size.unwrap_or(1),
+            MAX_STUDIO_CELLS,
         )?;
         let report = terrain.report.clone();
         let domain = self.study_domain(terrain, &request.artefact_sha256, request.bed)?;
@@ -66,6 +67,7 @@ impl Application {
         artefact: &Sha256,
         extent: Option<Extent>,
         block_size: u32,
+        max_cells: u64,
     ) -> Result<ImportedTerrain> {
         // A saved terrain never changes and its digest is checked, so reading it takes no lock.
         let imported = artefacts::read(&self.root, artefact)?;
@@ -77,7 +79,7 @@ impl Application {
             ));
         }
         let terrain = imported
-            .select(extent, block_size, MAX_STUDIO_CELLS)
+            .select(extent, block_size, max_cells)
             .map_err(|why| Error::invalid(why.to_string()))?;
         reject_missing(terrain.report.quality.missing_cells.get())?;
         Ok(terrain)

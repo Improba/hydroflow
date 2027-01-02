@@ -1,19 +1,23 @@
 //! From imported terrain to a valid study, as an assistant who asks the person.
 use super::*;
-use hydroflow_app::operations::Operation;
 use sha2::{Digest, Sha256};
 
 /// Ground of 80 by 50 cells of 5 m that falls to the east, as the import stores it.
 fn terrain(root: &Path) -> String {
+    let heights = (0..4000).map(|k| 10.0 - 0.05 * f64::from(k % 80));
+    stored(root, 80, 50, 5.0, heights.collect())
+}
+
+fn stored(root: &Path, columns: u32, rows: u32, cell: f64, heights: Vec<f64>) -> String {
     let digest = "1".repeat(64);
-    let heights: Vec<_> = (0..4000).map(|k| 10.0 - 0.05 * f64::from(k % 80)).collect();
+    let [low, high] = [f64::min, f64::max].map(|pick| heights.iter().copied().reduce(pick));
     let artefact = json!({
         "report": {
             "grid": {
-                "columns": 80, "rows": 50, "origin_easting_m": 700000, "origin_northing_m": 6600250,
+                "columns": columns, "rows": rows, "origin_easting_m": 700000, "origin_northing_m": 6600250,
                 "origin_corner": "north_west", "pixel_registration": "cell_corner",
                 "axis_order": "easting_northing", "row_order": "north_to_south",
-                "cell_width_m": 5, "cell_height_m": 5
+                "cell_width_m": cell, "cell_height_m": cell
             },
             "horizontal_epsg": 2154, "vertical_epsg": 5720,
             "provenance": {
@@ -22,9 +26,9 @@ fn terrain(root: &Path) -> String {
                 "horizontal_reference": "epsg_geo_key", "transformations": []
             },
             "quality": {
-                "valid_cells": 4000, "missing_cells": 0, "rows_with_missing_cells": 0,
+                "valid_cells": heights.len(), "missing_cells": 0, "rows_with_missing_cells": 0,
                 "no_data": {"kind": "value", "value": -9999.0},
-                "min_elevation_m": 6.05, "max_elevation_m": 10.0
+                "min_elevation_m": low, "max_elevation_m": high
             }
         },
         "elevations_m": heights,
@@ -229,6 +233,12 @@ fn a_draft_shows_the_width_that_opens_and_refuses_what_cannot_serve() {
             "Correct river: This place goes past the end of the edge",
         ),
         (
+            json!({"terrain": {"artefact_sha256": artefact, "requested_extent": {
+                "min_easting_m": 699_999, "min_northing_m": 6_600_000,
+                "max_easting_m": 700_400, "max_northing_m": 6_600_250}}}),
+            "699999 to 700400 is not within 700000 to 700400",
+        ),
+        (
             json!({"places": [{"name": "Far", "easting_m": 1, "northing_m": 1}]}),
             "Correct places: A place is outside the ground",
         ),
@@ -246,6 +256,98 @@ fn a_draft_shows_the_width_that_opens_and_refuses_what_cannot_serve() {
         missing.contains("goes past the end of the edge"),
         "{missing}"
     );
+}
+
+/// 600 by 500 cells of 0.5 m: a plain at 10 m with a dike one cell wide, 3 m high.
+#[test]
+fn a_ground_too_large_asks_for_an_area_or_larger_cells() {
+    let mut client = Session::start("draft-large");
+    let heights = (0..300_000).map(|k| if k % 600 == 301 { 13.0 } else { 10.0 });
+    let artefact = stored(&client.root, 600, 500, 0.5, heights.collect());
+    let ground = |more: Value| {
+        let mut terrain = json!({"artefact_sha256": artefact});
+        (terrain.as_object_mut().unwrap()).extend(more.as_object().unwrap().clone());
+        json!({"terrain": terrain})
+    };
+    let first = json!({"answers": ground(json!({}))}).to_string();
+    let view = plans::structured(client.call("draft_create", &first));
+    assert_eq!(view["ground"]["cells"], 300_000);
+    let larger = [(2, 1.0, 75_000), (4, 2.0, 18_750), (8, 4.0, 4_650)].map(
+        |(block, size, cells)| json!({"block_size": block, "cell_size_m": size, "cells": cells}),
+    );
+    assert_eq!(view["ground"]["larger_cells"], json!(larger));
+    let missing = view["missing"].as_array().unwrap();
+    let asks = missing.iter().find(|item| item["answer"] == "terrain");
+    let asks = asks.unwrap()["message"].as_str().unwrap();
+    for words in [
+        "300000 cells of 0.5 m",
+        "240000 at most",
+        "1 m, 2 m, 4 m",
+        "lowers dikes",
+    ] {
+        assert!(asks.contains(words), "{asks}");
+    }
+    let id = &view["draft_id"];
+    let finish = json!({"draft_id": id, "version": 1}).to_string();
+    let refused = plans::assert_tool_error(client.call("draft_finish", &finish));
+    assert!(
+        refused.contains("- terrain: This ground makes 300000"),
+        "{refused}"
+    );
+
+    let mut send = |version: u32, answers: Value| {
+        let change = json!({"draft_id": id, "version": version, "answers": answers});
+        plans::structured(client.call("draft_answer", &change.to_string()))
+    };
+    // Whole cells inside the area, then whole blocks: 199.5 m by 100 m in blocks of 2 m.
+    let area = json!({"min_easting_m": 700_000.25, "min_northing_m": 6_600_100,
+        "max_easting_m": 700_200, "max_northing_m": 6_600_200});
+    let part = json!({"requested_extent": area, "block_size": 4});
+    let mut answers = ground(part);
+    answers["river"] = json!({"edge": "west", "from_m": 6_600_120, "to_m": 6_600_130});
+    answers["outlet"] = json!({"edge": "east", "from_m": 6_600_120, "to_m": 6_600_130});
+    answers["places"] = json!([{"name": "Mill", "easting_m": 700_100, "northing_m": 6_600_150}]);
+    let view = send(1, answers);
+    assert!(!asked(&view).contains(&"terrain"));
+    // The dike fills one cell in four of its block, so its 3 m become 0.75 m.
+    assert_eq!(
+        view["ground"],
+        json!({"extent": {"min_easting_m": 700_000.5, "min_northing_m": 6_600_100.0,
+            "max_easting_m": 700_198.5, "max_northing_m": 6_600_200.0},
+            "columns": 99, "rows": 50, "cell_size_m": 2.0, "cells": 4_950,
+            "lowest_m": 10.0, "highest_m": 10.75})
+    );
+
+    // Later answers use the ground kept with the draft. Finishing reads the terrain again.
+    let file = client.root.join(format!("terrain-imports/{artefact}.json"));
+    let away = file.with_extension("away");
+    fs::rename(&file, &away).unwrap();
+    let mut send = |version: u32, answers: Value| {
+        let change = json!({"draft_id": id, "version": version, "answers": answers});
+        client.call("draft_answer", &change.to_string())
+    };
+    let named = plans::structured(send(2, json!({"name": "Village"})));
+    assert_eq!(named["ground"], view["ground"]);
+    let north = json!({"min_easting_m": 700_000, "min_northing_m": 6_600_200,
+        "max_easting_m": 700_300, "max_northing_m": 6_600_250});
+    let moved = ground(json!({"requested_extent": north, "block_size": 2}));
+    let gone = plans::assert_tool_error(send(3, moved.clone()));
+    assert!(gone.contains("no imported terrain"), "{gone}");
+    fs::rename(&away, &file).unwrap();
+    let view = plans::structured(send(3, moved));
+    assert_eq!(view["openings"], json!([]));
+    for (answer, message) in [
+        ("river", "past the end"),
+        ("outlet", "past the end"),
+        ("places", "outside the ground"),
+    ] {
+        let missing = view["missing"].as_array().unwrap();
+        let again = missing
+            .iter()
+            .find(|item| item["answer"] == answer)
+            .unwrap();
+        assert!(again["message"].as_str().unwrap().contains(message));
+    }
 }
 
 #[test]
@@ -280,16 +382,14 @@ fn drafts_refuse_links_and_answers_changed_on_disk() {
 
 #[test]
 fn two_readers_share_one_terrain() {
-    let mut client = Session::start("draft-readers");
-    let answers = json!({"answers": {"terrain": {"artefact_sha256": terrain(&client.root)}}});
-    let draft = plans::structured(client.call("draft_create", &answers.to_string()));
+    let client = Session::start("draft-readers");
+    let chosen = json!({"artefact_sha256": terrain(&client.root),
+        "bed": {"kind": "assumption", "description": "Fixture"}});
     let app = hydroflow_app::Application::local(&client.root).unwrap();
-    let input = json!({"draft_id": draft["draft_id"]}).to_string();
     let read = || {
         for _ in 0..20 {
-            let policy = hydroflow_app::LaunchPolicy::Fresh;
-            let view = Operation::DraftRead.invoke(&app, input.as_bytes(), policy);
-            assert_eq!(view.unwrap(), draft);
+            let request = serde_json::from_value(chosen.clone()).unwrap();
+            app.imported_terrain_domain(request).unwrap();
         }
     };
     thread::scope(|scope| {
