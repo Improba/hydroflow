@@ -158,7 +158,7 @@ pub fn reduce_peak(archive: &RunArchive, field: PeakField) -> Result<PeakMap> {
                 .zip(east.into_iter().zip(north))
                 .enumerate()
             {
-                let speed = east.hypot(north);
+                let speed = libm::hypot(east, north);
                 if !speed.is_finite() {
                     return Err(Error::Conflict(format!(
                         "saved velocity magnitude exceeds float64 range at frame {frame}, cell {cell}"

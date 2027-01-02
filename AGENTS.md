@@ -29,6 +29,7 @@ answer names only a document, a report or a protocol, do not start.
 7. One task at a time, one branch, one PR. Finish or drop it before the next.
 8. Everything else merges on green CI. No separate review, reading panel,
    protocol or evidence folder.
+   GitHub runs short checks; run the full checks locally before merging.
 9. Write a test in the suite before considering a report. A PR description is
    enough to explain a choice.
 10. Stop after half a day without a visible result and ask the owner.

@@ -17,7 +17,7 @@ impl Sampling {
             AxisWalk::new(northing, start.northing_m.get(), end.northing_m.get())?,
         ];
         let [dx, dy] = axes.map(|axis| axis.delta);
-        let length = dx.hypot(dy);
+        let length = libm::hypot(dx, dy);
         if length == 0.0 || !length.is_finite() {
             return Err(Error::invalid("section must have a finite positive length"));
         }

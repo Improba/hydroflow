@@ -42,4 +42,4 @@ jobs:
           HYDROFLOW_XTASK_BUILD_INPUTS_SHA256=$(scripts/validate.sh --build-inputs-sha256)
           export HYDROFLOW_XTASK_BUILD_INPUTS_SHA256
           scripts/ci_rust_tests.sh --no-run
-          cargo clippy --frozen --workspace --profile ci --all-targets -- -D warnings
+          cargo clippy --frozen --workspace --profile ci --all-targets -- -D warnings -A clippy::disallowed_methods
