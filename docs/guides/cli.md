@@ -292,8 +292,9 @@ Manifest and event commands record the run's quality on standard error
 as `result_quality=VALUE run_id=ID`.
 
 `validate` also says there that the study is valid. `validate` and `estimate` warn of what a hydraulic study leaves
-out: friction, scheme, maximum maps. Before it starts, `run` states these three and whether the estimate means
-anything. `run` and `resume` end with each warning of the manifest, as `warning: TEXT`.
+out: friction, scheme, maximum maps. Before it starts, `run` states its scheme, the same warnings, and when the estimate means
+nothing. `run` and `resume` end with the other warnings of the manifest, as `warning: TEXT`. A standard error that
+is full or closed changes neither the work nor the result.
 
 | Command | JSON result |
 |---|---|

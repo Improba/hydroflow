@@ -62,9 +62,9 @@ Give an easting and a northing in the study's projected coordinates, or the `id`
 prints one JSON object, and the same in plain words on standard error. Its values are those of the maps in the study
 cell that holds the place: `max_depth_m`, `max_level_m`, `max_depth_time_s`, and for each entry of `thresholds` its
 `arrival_time_s`, `duration_s` and `open_at_end`. When `open_at_end` is true the depth was still above the threshold
-in the last state, so the duration is a lower bound. A value that does not exist is omitted. `wet` is false in a cell
+in the last state, so the duration is a lower bound. A value that does not exist is omitted, as `max_depth_m` is in a cell
 that never exceeded the dry depth. `divided_cell` is true where fine zones divide the cell: its values then rest on
-means, as above, and `export refined` gives each fine cell.
+means, as above, its level counts only its wet fine cells, and `export refined` gives each fine cell.
 
 A place outside the grid, an unknown probe and a run without `outputs.hazard` are refused.
 A maximum can still change with the size of the cells: see S-23 in the [limits](../science/limits.md).

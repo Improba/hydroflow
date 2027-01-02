@@ -10,7 +10,6 @@ use hydroflow_app::{
     Application, Error, baseless_estimate, duplicate_variant, estimate,
     export::{ExportInput, ExportKind, result_quality},
     model::{contract::Label, manifest::RunManifest, study::Study},
-    study_notes,
     summary::SummaryInput,
     with_ground,
 };
@@ -22,8 +21,8 @@ use super::{
 pub fn estimate_file(file: &Path) -> Result<u8> {
     let study = study(file)?;
     let result = estimate(&study).map_err(invalid_study)?;
-    screen::warn(study_notes(&study)?.iter().map(String::as_str))?;
-    screen::warn(baseless_estimate(&study))?;
+    let notes = result.notes.iter().map(String::as_str);
+    screen::warn(notes.chain(baseless_estimate(&study)));
     json(&result)
 }
 

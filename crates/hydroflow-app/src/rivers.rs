@@ -42,7 +42,7 @@ fn note(river: &RiverEntry) -> Option<String> {
     river.torrent.then(|| {
         format!(
             "Torrent by the river slope given, {place}. Its water enters at the critical depth. \
-             Only other schemes take its depth."
+             Check the slope, or try second_order."
         )
     })
 }

@@ -93,8 +93,10 @@ A run made before `divided_level` existed opens as before. Its profiles give no 
 the ratio of cell updates as a [range](study-estimate.md#calibration-and-extrapolation), and as an indication the runtime with and without the zones. Its ends are two
 scenarios, not guarantees: the step of the study without zones, and a step shorter by the ratio of sides. A run can fall between them. The program cannot tell where before the run. Time uses the measured cost of the divided grid, on one thread.
 
-**In the run**, warnings state the means, any missing detail of the ground, the dry fine cells of rule 4, and [S-21](../science/limits.md) in
-a few sentences: a front on wet ground that crosses a zone edge, a flow on a slope oblique to the grid, an error in the acceleration at the edge, and a stability observed but not proven.
+**In the run**, warnings state the cells computed, sections that meet a divided cell, any missing detail of the ground and the dry fine cells of rule 4. One last sentence
+points here for what holds with every zone, [S-21](../science/limits.md). In a divided cell, maps, probes, speeds, times, hazard and diagnostics rest on means, and water levels are read on its wet fine cells.
+A front on wet ground that crosses a zone edge leaves a ripple: in a trial its error was 1.25 times that of a whole grid. A flow on a slope oblique to the grid is less accurate where cells change size: in a trial
+its speed was 1.1% off. Stability where cells change size was observed in trials, and is not proven.
 Beside a change of cell size, the slope of the water surface along each small face adds a third of itself to the gradient that drives the face, with opposite signs on the two faces of a pair. Their acceleration is off by `g/3` times that slope: this does not shrink with the cells, though it cancels over the pair at first order, so read results away from that edge.
 As without zones, others appear during the run where water [enters beside water that leaves](../science/models/staggered.md#6-limits).
 

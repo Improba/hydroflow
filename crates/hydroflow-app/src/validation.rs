@@ -156,6 +156,15 @@ mod tests {
                 "Correct numerics: missing `cfl`, `threads` at",
             ),
             (
+                refused(&|n| *n = serde_json::json!([1, {"kind": "disabled"}])),
+                "Correct numerics: invalid type: sequence, expected an object",
+            ),
+            (
+                refused(&|n| *n = serde_json::json!({})),
+                "Correct numerics: missing `gravity`, `cfl`, `dry_depth`, `threads` for model swe_2d, \
+                 or `time_step_s`, `warning` for model dummy",
+            ),
+            (
                 refused(&|n| n["gravity"] = "9.81".into()),
                 "Correct numerics.gravity: invalid type: string",
             ),

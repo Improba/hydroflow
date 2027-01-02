@@ -3,35 +3,50 @@
 use std::io::{Write, stderr};
 
 use hydroflow_app::{
-    Omissions, baseless_estimate,
-    model::study::{Numerics, Study},
+    GENERAL_NOTE, baseless_estimate,
+    model::{
+        hydraulic::Scheme,
+        study::{Numerics, Study},
+    },
+    study_notes,
 };
 
 use super::Result;
 
-pub fn warn<'a>(sentences: impl IntoIterator<Item = &'a str>) -> Result<()> {
-    let mut stderr = stderr().lock();
-    for sentence in sentences {
-        writeln!(stderr, "warning: {sentence}")?;
-    }
-    Ok(())
+/// Show a text. A full or closed standard error must not stop any work.
+pub fn say(text: &str) {
+    let _ = writeln!(stderr().lock(), "{text}");
 }
 
-/// State what a hydraulic study chose, or what follows when it did not.
-pub fn before_run(study: &Study) -> Result<()> {
-    let Numerics::Hydraulic { scheme, .. } = &study.numerics else {
-        return Ok(());
-    };
-    let omitted = Omissions::of(study);
-    let scheme = serde_json::json!(scheme);
-    let scheme = format!("scheme: {}", scheme["kind"].as_str().unwrap_or_default());
-    writeln!(
-        stderr().lock(),
-        "{}\n{}\n{}\n{}",
-        omitted.scheme.unwrap_or(&scheme),
-        omitted.friction.unwrap_or("friction: Manning"),
-        omitted.maximum_maps.unwrap_or("maximum maps: asked for"),
-        baseless_estimate(study).unwrap_or("estimate: rests on the initial water alone"),
-    )?;
-    Ok(())
+/// Show each warning, last the one that says nothing of this run.
+pub fn warn<'a>(warnings: impl IntoIterator<Item = &'a str>) {
+    let mut warnings: Vec<_> = warnings.into_iter().collect();
+    warnings.sort_by_key(|warning| *warning == GENERAL_NOTE);
+    for warning in warnings {
+        say(&format!("warning: {warning}"));
+    }
+}
+
+/// Say the scheme of a hydraulic study and what it leaves out. Return the warnings shown.
+pub fn before_run(study: &Study) -> Result<Vec<String>> {
+    if let Numerics::Hydraulic {
+        scheme: Some(scheme),
+        ..
+    } = &study.numerics
+    {
+        let name = match scheme {
+            Scheme::FirstOrder {} => "first_order",
+            Scheme::SecondOrder { .. } => "second_order",
+            Scheme::Staggered {} => "staggered",
+        };
+        say(&format!("scheme: {name}"));
+    }
+    let notes = study_notes(study)?;
+    warn(
+        notes
+            .iter()
+            .map(String::as_str)
+            .chain(baseless_estimate(study)),
+    );
+    Ok(notes)
 }

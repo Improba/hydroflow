@@ -23,12 +23,12 @@ use time::OffsetDateTime;
 
 pub use compare::{Comparison, VariableComparison, compare};
 pub use estimate::{RefinementEstimate, StudyEstimate, baseless_estimate, estimate};
-pub use fine_cells::FineExport;
+pub use fine_cells::{FineExport, GENERAL_NOTE};
 pub use hydroflow_engine::{CAPABILITIES, SYNTHETIC_LABEL};
 pub use hydroflow_model as model;
 pub use hydroflow_store::{RunArchive, resolved_study_sha256};
 pub use launch::{LaunchPolicy, Target, runner_identity};
-pub use omissions::{Omissions, study_notes};
+pub use omissions::study_notes;
 pub use repository::Application;
 pub use terrain::{
     IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, MAX_STUDIO_CELLS,

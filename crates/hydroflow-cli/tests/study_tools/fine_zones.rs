@@ -150,22 +150,21 @@ fn a_study_with_a_zone_runs_from_its_file_to_its_fine_depths() {
         assert!(said.contains(part), "{said}");
     }
 
-    let manifest = output_json(&workspace.in_root(&["run", "fine.json"]), 0);
+    let run = workspace.in_root(&["run", "fine.json"]);
+    let manifest = output_json(&run, 0);
     assert_eq!(manifest["state"], "completed");
     let gap = manifest["diagnostics"]["relative_residual"]
         .as_f64()
         .unwrap();
     println!("relative residual: {gap:e}");
     assert!(gap.abs() <= 1e-12, "{gap:e}");
-    let warnings = manifest["warnings"].to_string();
-    for part in [
-        "front on wet ground",
-        "slope oblique",
-        "not proven",
-        "rest on means",
-    ] {
-        assert!(warnings.contains(part), "{warnings}");
+    // What holds for every zone takes one sentence, shown after those of this run.
+    let general = "warning: Fine zones: see docs/contracts/fine-zones.md";
+    let (specific, _) = stderr(&run).split_once(general).unwrap();
+    for part in ["cells computed", "finer ground differs"] {
+        assert!(specific.contains(part), "{specific}");
     }
+    assert!(stderr(&run).contains("divided cells give means"));
 
     let id = run_id(&manifest);
     let export = |kind: &str, file: &str| workspace.in_root(&["export", kind, id, file]);

@@ -68,7 +68,7 @@ pub(crate) fn dispatch(args: &[OsString]) -> Result<u8> {
                 return Err(Error::invalid("use a local directory for batch run archives").into());
             }
             let app = Application::new(&root, &batch.root.join("bin/hydroflow-runner"))?;
-            run_with(app, study.model, |app| {
+            run_with(app, study.model, &[], |app| {
                 app.launch_fresh_with_id(study, &task.run_id)
             })
         }

@@ -41,41 +41,72 @@ fn what_a_study_leaves_out_is_said_before_its_run_and_kept_with_it() {
         assert_eq!(kept.len(), if told { 2 } else { 0 }, "{kept:?}");
         for (warning, part) in kept.iter().zip(OMITTED) {
             assert!(warning.contains(part), "{warning}");
-            assert!(stderr(&run).contains(&format!("\nwarning: {warning}\n")));
+            // Said before the run, so not again at its end.
+            assert_eq!(
+                stderr(&run)
+                    .matches(&format!("warning: {warning}\n"))
+                    .count(),
+                1
+            );
         }
     }
 }
 
 #[test]
-fn a_run_states_its_choices_before_it_starts() {
+fn a_run_says_its_scheme_first_and_when_its_estimate_means_nothing() {
     let workspace = Workspace::new();
     let mut study: Value = serde_json::from_str(LAKE).unwrap();
-    study["outputs"]["hazard"] = json!({"depth_thresholds_m": [0.05, 0.5]});
-    let run = |study: &Value| {
+    study["outputs"]["hazard"] = json!({"depth_thresholds_m": [0.05]});
+    study["numerics"]["scheme"] = json!({"kind": "second_order"});
+    let before = |study: &Value| {
         fs::write(workspace.0.join("study.json"), study.to_string()).unwrap();
         let done = workspace.in_root(&["run", "study.json"]);
         output_json(&done, 0);
         let (before, _) = stderr(&done).split_once("run_id=").unwrap();
         before.to_owned()
     };
-    let before = run(&study);
-    assert_eq!(
-        before.lines().skip(1).collect::<Vec<_>>(),
-        [
-            "friction: Manning",
-            "maximum maps: asked for",
-            "estimate: rests on the initial water alone"
-        ]
-    );
+    assert_eq!(before(&study), "scheme: second_order\n");
 
-    // A dry domain that its sides feed: the initial water says nothing of the work.
+    // A dry domain that its sides may feed: the initial water says nothing of the work.
     study["conditions"]["initial"]["depth_m"] = json!([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
-    study["conditions"]["boundaries"][3] = json!(
-        {"edge": "west", "start_index": 0, "end_index_exclusive": 2, "condition":
-            {"kind": "hydraulic", "value": {"river_inflow": {"discharge_m3_s": {"constant": 1.0}}}}}
+    study["conditions"]["boundaries"][3]["condition"] = json!(
+        {"kind": "hydraulic", "value": {"river_inflow": {"discharge_m3_s": {"constant": 1.0}}}}
     );
-    let before = run(&study);
-    assert!(before.contains("mean nothing here"), "{before}");
+    assert!(before(&study).contains("mean nothing here"));
     let estimate = workspace.execute(&["estimate", "study.json"]);
     assert!(stderr(&estimate).contains("mean nothing here"));
+}
+
+/// A full or closed standard error changes neither the work, nor the status, nor the result.
+#[cfg(target_os = "linux")]
+#[test]
+fn nothing_depends_on_standard_error() {
+    let workspace = Workspace::new();
+    let mut study: Value = serde_json::from_str(LAKE).unwrap();
+    study["outputs"]["hazard"] = json!({"depth_thresholds_m": [0.05]});
+    fs::write(workspace.0.join("lake.json"), study.to_string()).unwrap();
+    let id = output_json(&workspace.in_root(&["run", "lake.json"]), 0);
+    let id = run_id(&id);
+    let place = place::place(&study, 0);
+    let [easting, northing] = ["easting_m", "northing_m"].map(|axis| place[axis].to_string());
+    for args in [
+        &["validate", "lake.json"][..],
+        &["estimate", "lake.json"],
+        &["--root", "run records", "run", "lake.json"],
+        &["--root", "run records", "at", id, &easting, &northing],
+    ] {
+        let usual = output_json(&workspace.execute(args), 0);
+        let full = fs::File::options().write(true).open("/dev/full").unwrap();
+        let (reader, closed) = std::io::pipe().unwrap();
+        drop(reader);
+        for target in [Stdio::from(full), Stdio::from(closed)] {
+            let done = workspace.cli().args(args).stderr(target).output().unwrap();
+            let told = output_json(&done, 0);
+            if args.contains(&"run") {
+                assert_eq!(told["artefacts"], usual["artefacts"]);
+            } else {
+                assert_eq!(told, usual, "{args:?}");
+            }
+        }
+    }
 }

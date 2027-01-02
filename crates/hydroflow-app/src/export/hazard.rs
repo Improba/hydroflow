@@ -141,8 +141,8 @@ impl Application {
         let study = archive.study();
         if study.outputs.hazard.is_none() {
             return Err(Error::Conflict(
-                "the study of this run has no outputs.hazard. Maximum maps were not asked for, so \
-                 the run kept no maximum, arrival or duration. Add it and run again"
+                "the study of this run has no outputs.hazard, so its maximum maps, arrivals \
+                 and durations cannot be exported"
                     .into(),
             ));
         }
@@ -173,16 +173,11 @@ impl Application {
 
     /// Write the hazard maps of a published run into a new directory.
     pub fn export_hazard(&self, id: &RunId, destination: &Path) -> Result<HazardExport> {
-        let Recorded {
-            archive,
-            hazard,
-            dry_depth_m,
-            levels,
-        } = self.recorded_hazard(id)?;
-        let run = archive.manifest();
-        let study = archive.study();
+        let recorded = self.recorded_hazard(id)?;
+        let (hazard, run) = (&recorded.hazard, recorded.archive.manifest());
+        let study = recorded.archive.study();
         let stage = Stage::new(destination)?;
-        let rasters = write_rasters(study, &hazard, &levels, &stage.path)?;
+        let rasters = write_rasters(study, hazard, &recorded.levels, &stage.path)?;
         let export = HazardExport {
             schema_version: 1,
             run_id: run.run_id.clone(),
@@ -191,7 +186,7 @@ impl Application {
             resolved_study_sha256: run.resolved_study_sha256.clone(),
             step_count: hazard.step(),
             elapsed_s: hazard.time(),
-            dry_depth_m,
+            dry_depth_m: recorded.dry_depth_m,
             projected_crs_epsg: study.domain.projected_crs.epsg.get(),
             vertical_datum_epsg: vertical_epsg(study),
             sample_type: "float64",

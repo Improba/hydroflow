@@ -146,16 +146,12 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
         }
         [command, file] if command == "validate" => {
             let study = study(Path::new(file))?;
-            writeln!(
-                io::stderr(),
+            let notes = hydroflow_app::study_notes(&study)?;
+            screen::say(&format!(
                 "{}: the study is valid.",
                 Path::new(file).display()
-            )?;
-            screen::warn(
-                hydroflow_app::study_notes(&study)?
-                    .iter()
-                    .map(String::as_str),
-            )?;
+            ));
+            screen::warn(notes.iter().map(String::as_str));
             json(&study)
         }
         [command, file] if command == "estimate" => study_tools::estimate_file(Path::new(file)),
@@ -221,15 +217,17 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
                 _ => return Err(Failure::usage()),
             };
             let study = study(Path::new(file))?;
-            screen::before_run(&study)?;
-            run(root, study.model, |app| {
+            let said = screen::before_run(&study)?;
+            run_with(Application::local(root)?, study.model, &said, |app| {
                 app.launch_on(&study, LaunchPolicy::Fresh, target)
             })
         }
         (Some("campaign"), args) => campaign::dispatch(root, args),
         (Some("resume"), [id]) => {
             let id = run_id(id)?;
-            run(root, Model::Swe2d, |app| app.resume(&id))
+            run_with(Application::local(root)?, Model::Swe2d, &[], |app| {
+                app.resume(&id)
+            })
         }
         (Some("inspect"), [id]) => {
             let id = run_id(id)?;
@@ -299,17 +297,11 @@ fn study(path: &Path) -> Result<Study> {
         .map_err(|error| Failure::new(INVALID_STUDY, format!("{}: {error}", path.display())))
 }
 
-fn run(
-    root: &Path,
-    model: Model,
-    launch: impl FnOnce(&Application) -> hydroflow_app::Result<RunId>,
-) -> Result<u8> {
-    run_with(Application::local(root)?, model, launch)
-}
-
+/// Follow a run to its end. The warnings already `said` are not shown again.
 fn run_with(
     app: Application,
     model: Model,
+    said: &[String],
     launch: impl FnOnce(&Application) -> hydroflow_app::Result<RunId>,
 ) -> Result<u8> {
     let interrupted = Arc::new(AtomicBool::new(false));
@@ -338,7 +330,8 @@ fn run_with(
             Err(error) => return Err(Failure::new(FAILURE, error)),
         }
     };
-    screen::warn(manifest.warnings.iter().map(|warning| warning.as_str()))?;
+    let warnings = manifest.warnings.iter().map(|warning| warning.as_str());
+    screen::warn(warnings.filter(|warning| !said.iter().any(|known| known == warning)));
     study_tools::report_quality(&manifest);
     json(&manifest)?;
     Ok(match manifest.state {

@@ -17,7 +17,7 @@ fn release() -> Value {
 }
 
 /// Middle of a cell of the study.
-fn place(study: &Value, cell: usize) -> Value {
+pub(super) fn place(study: &Value, cell: usize) -> Value {
     let grid = &study["domain"]["grid"];
     let read = |name: &str| grid[name].as_f64().unwrap();
     let columns = grid["columns"].as_u64().unwrap() as usize;
@@ -73,7 +73,7 @@ fn a_place_gives_its_maxima_and_how_long_it_was_flooded() {
     assert!(!rest.contains_key("arrival_time_s"), "{rest:?}");
 
     let dry = at(&workspace, id, &place(&study, 5));
-    assert_eq!(output_json(&dry, 0)["wet"], false);
+    assert!(output_json(&dry, 0).get("max_depth_m").is_none());
     assert!(stderr(&dry).contains("never"), "{dry:?}");
     diagnostic(
         &workspace.in_root(&["at", id, "0", "0"]),
@@ -96,7 +96,7 @@ fn a_place_in_a_divided_cell_says_what_its_values_rest_on() {
     diagnostic(
         &workspace.in_root(&["at", run_id(&plain), "Mill"]),
         5,
-        "Maximum maps were not asked for",
+        "no outputs.hazard, so its maximum maps",
     );
 
     study["outputs"]["hazard"] = json!({"depth_thresholds_m": [0.05]});

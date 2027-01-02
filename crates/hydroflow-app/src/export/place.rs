@@ -7,11 +7,7 @@ use hydroflow_model::{
 };
 use serde::Serialize;
 
-use super::{
-    ResultQuality,
-    hazard::{Recorded, vertical_epsg},
-    result_quality,
-};
+use super::{ResultQuality, hazard::vertical_epsg, result_quality};
 use crate::{Application, Error, Result, hazard::Quantity};
 
 /// A position in the study's projected coordinates, or a probe that the study declares.
@@ -39,8 +35,7 @@ pub struct PlaceReading {
     /// Whether fine zones divide the cell. Its level is then the mean of the highest levels of its
     /// fine cells, and every other value rests on its means.
     pub divided_cell: bool,
-    /// Whether the depth of the cell ever exceeded the dry depth.
-    pub wet: bool,
+    /// Absent in a cell that never exceeded the dry depth.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_depth_m: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -63,7 +58,7 @@ pub struct PlaceCell {
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct PlaceThreshold {
     pub depth_m: f64,
-    /// Omitted when the depth never exceeded the threshold.
+    /// Absent when the depth never exceeded the threshold.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub arrival_time_s: Option<f64>,
     pub duration_s: f64,
@@ -74,14 +69,9 @@ pub struct PlaceThreshold {
 impl Application {
     /// Read the hazard values of a published run at one place.
     pub fn read_place(&self, id: &RunId, place: &Place) -> Result<PlaceReading> {
-        let Recorded {
-            archive,
-            hazard,
-            dry_depth_m,
-            levels,
-        } = self.recorded_hazard(id)?;
-        let run = archive.manifest();
-        let study = archive.study();
+        let recorded = self.recorded_hazard(id)?;
+        let (hazard, run) = (&recorded.hazard, recorded.archive.manifest());
+        let study = recorded.archive.study();
         let (probe, point) = locate(study, place)?;
         let grid = &study.domain.grid;
         let (eastings, northings) = grid.storage_axes()?;
@@ -102,7 +92,7 @@ impl Application {
         };
         let at = [row as usize, column as usize];
         let index = at[0] * grid.columns.get() as usize + at[1];
-        let divided = levels.iter().find(|(cell, _)| *cell == index);
+        let divided = recorded.levels.iter().find(|(cell, _)| *cell == index);
         let max_depth_m = hazard.value(at, Quantity::MaxDepth);
         let asked = (study.outputs.hazard.iter()).flat_map(|asked| &asked.depth_thresholds_m);
         let thresholds = asked.enumerate().filter_map(|(k, depth)| {
@@ -119,7 +109,7 @@ impl Application {
             state: run.state,
             quality: result_quality(run),
             elapsed_s: hazard.time(),
-            dry_depth_m,
+            dry_depth_m: recorded.dry_depth_m,
             vertical_datum_epsg: vertical_epsg(study),
             probe,
             easting_m: point.easting_m,
@@ -131,7 +121,6 @@ impl Application {
                 height_m: grid.cell_height_m.get(),
             },
             divided_cell: divided.is_some(),
-            wet: max_depth_m.is_some(),
             max_depth_m,
             max_level_m: match divided {
                 Some((_, level)) => *level,
@@ -153,12 +142,13 @@ fn locate(study: &Study, place: &Place) -> Result<(Option<Label>, StudyPoint)> {
         return Ok((Some(id.clone()), probe.point));
     }
     let names: Vec<_> = probes.iter().map(|probe| probe.id.as_str()).collect();
-    let declared = match names.is_empty() {
-        true => "The study declares no probe. Give an easting and a northing".into(),
-        false => format!("Declared probes: {}", names.join(", ")),
-    };
     Err(Error::invalid(format!(
-        "no probe {:?} in the study of this run. {declared}",
-        id.as_str()
+        "no probe {:?} in the study of this run. Declared probes: {}",
+        id.as_str(),
+        if names.is_empty() {
+            "none".into()
+        } else {
+            names.join(", ")
+        }
     )))
 }
