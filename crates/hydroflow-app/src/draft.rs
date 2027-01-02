@@ -1,5 +1,6 @@
 //! A study in preparation, kept in the run root. Nothing is filled in for the person.
 mod cells;
+mod curve;
 mod study;
 
 use std::{fs::File, io};
@@ -25,6 +26,8 @@ use crate::{
     study_notes,
 };
 pub(crate) use cells::{TOO_LARGE, TOO_LONG};
+use curve::{Curve, CurveFacts};
+pub(crate) use curve::{LATE_START, LOW_LEVEL, NEGATIVE, NOT_LATER, TOO_MANY_POINTS, TOO_SHORT};
 pub(crate) use study::{
     BELOW_GROUND, NO_WIDTH, NOT_SQUARE, OFF_GROUND, OUTSIDE, OVERLAP, SAME_NAME,
     SLOPE_NEEDS_ROUGHNESS, SMALL_THRESHOLD, TOO_MANY_PLACES, WHOLE_SECONDS,
@@ -33,7 +36,7 @@ use study::{Ground, Missing, Opening, TechnicalValues};
 
 const DRAFTS: &str = ".study-drafts";
 /// Far above the longest answers that a draft accepts.
-const MAX_DRAFT_BYTES: u64 = 64 * 1024;
+const MAX_DRAFT_BYTES: u64 = 192 * 1024;
 
 pub(crate) const REFUSED: &str = "Correct {}: {}. Nothing was saved.";
 pub(crate) const UNKNOWN: &str = "no draft with ID {}";
@@ -51,8 +54,8 @@ struct DraftAnswers {
     bed: Option<BedDeclaration>,
     /// Where the river comes in.
     river: Option<Reach>,
-    /// Total of the river, not per metre of width.
-    discharge_m3_s: Option<Positive>,
+    /// Total of the river, not per metre of width. One value above zero, or the flood in time.
+    discharge_m3_s: Option<Curve>,
     /// Slope of the river before the edge, in m/m. Leave out if unknown.
     river_slope: Option<Positive>,
     /// Where water leaves.
@@ -120,6 +123,8 @@ enum Outflow {
     Slope { slope: Positive },
     /// Nothing holds the water back beyond the edge.
     Free {},
+    /// A level known there, in the height reference of the terrain. Water can come back in.
+    Level { level_m: Curve },
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -207,6 +212,7 @@ pub(crate) struct DraftView {
     answers: Map<String, Value>,
     ground: Option<Ground>,
     openings: Vec<Opening>,
+    curves: Vec<CurveFacts>,
     /// Every answer to give or correct before the study can be finished.
     missing: Vec<Missing>,
     /// Answers that help but that the person may not know.
@@ -330,6 +336,11 @@ impl Application {
         if given.iter().any(|name| name == "terrain") {
             draft.ground = None;
         }
+        if let Some(ground) = &mut draft.ground
+            && given.iter().any(|name| name == "outlet")
+        {
+            ground.outlet_bed_m = None;
+        }
         // The view reads the terrain, so a terrain that cannot serve is never saved.
         let view = draft.view(self, id.clone());
         let view = view.map_err(|why| match why {
@@ -373,7 +384,8 @@ impl Draft {
 
     fn view(&mut self, app: &Application, draft_id: RunId) -> Result<DraftView> {
         let answers = self.read()?;
-        if self.ground.is_none() {
+        let bed = self.ground.as_ref().and_then(|ground| ground.outlet_bed_m);
+        if self.ground.is_none() || (bed.is_none() && answers.needs_bed()) {
             self.ground = answers.select(app)?.map(|(_, ground)| ground);
         }
         let ground = self.ground.clone();
@@ -381,6 +393,7 @@ impl Draft {
             draft_id,
             version: self.version,
             openings: answers.openings(ground.as_ref()),
+            curves: answers.curves(),
             missing: self.missing(&answers, ground.as_ref()),
             optional: self.optional(),
             technical_values: self.technical_values(),

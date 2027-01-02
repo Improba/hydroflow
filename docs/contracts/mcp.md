@@ -98,16 +98,41 @@ To keep the height of a dike, declare it as a [structure](hydraulic-study.md#str
 
 The draft covers one river that enters, one place where water leaves, a dry start or still water,
 one roughness or no friction, a duration, a depth threshold and the places where the person wants to know the water.
+The river and the level at the outlet can [change in time](#a-flood-that-rises-and-falls).
 Each place has a name and coordinates and becomes a probe of the study. Send an empty list when there are none:
 `read_place` reads any other place of the ground after the run. It makes studies with the staggered
 scheme only. `technical_values` shows the settings that no question asks. Its `cfl` is 0.8, below the
 largest allowed, because of the [limits of the scheme](../science/models/staggered.md#6-limits).
 To change them, edit a copy of the finished study in Studio.
 
+An outlet is a river that goes on with a slope (`slope`), a side that holds nothing back (`free`), or a known level
+(`level`). The level becomes the [condition `level`](hydraulic-study.md#boundary-conditions), the one advised for a known
+downstream level with the staggered scheme. Water can come back in when it stands higher than the water inside.
+It is not validated for [water that leaves as a torrent](../science/models/staggered.md#6-limits).
+
+#### A flood that rises and falls
+
+`discharge_m3_s`, and `level_m` of the outlet, take one value or a `series` of points `[seconds, value]`:
+
+```json
+{"discharge_m3_s":{"series":[[0,50],[108000,1200],[259200,80]]},"outflow":{"kind":"level","level_m":98.5}}
+```
+
+- Values are linear between points, as the engine reads them. The study holds the same points.
+- Times count from the start of the study. The first is 0 and each is later than the one before. Calendar dates are not read.
+- The series must last as long as the study or longer. `missing` asks for the rest: nothing is prolonged. Later points do not serve.
+- A discharge is zero or more. One value alone must be above zero. Levels are metres in the height reference of the terrain.
+- `missing` asks again for a level that goes down to the lowest ground of the outlet, `ground.outlet_bed_m`, or below it.
+- A series takes 1,000 points at most.
+
+`curves` gives the lowest and highest values, the time of the highest and, for the river, `volume_m3`: all the water that
+enters during the study, or during the series until the duration is known. Show it to the person. It is the best check of units and times.
+Studio shows these values and can replace them by one number or another choice. It cannot enter a series yet.
+
 An invalid answer saves nothing. That includes a place past the end of an edge of the chosen ground
 or narrower than a cell. If another terrain leaves an earlier place outside, `missing` asks for it
 again. A change or a finish must cite the `version` last read, and a newer
-one refuses it. Only an answer about the terrain, and finishing, read the heights again. Finishing keeps the draft and adds the study to those that Studio lists.
+one refuses it. Only an answer about the terrain, an outlet with a known level, and finishing, read the heights again. Finishing keeps the draft and adds the study to those that Studio lists.
 Send the `resolved_study_sha256` of the reply, alone, as the `study_sha256` of `estimate`, `plan`
 then `launch`. An unknown digest, or a draft or study changed on disk, is refused. The [HTTP API](http.md) and the CLI command `draft` share these operations.
 

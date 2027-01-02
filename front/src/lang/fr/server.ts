@@ -4,6 +4,7 @@ import type { Say, Texts } from '../index.ts'
 const names: Record<string, string> = { north: 'nord', east: 'est', south: 'sud', west: 'ouest' }
 const side = (name = '') => `côté ${names[name] ?? name}`
 const from = (name = '') => `en partant ${name === 'east' || name === 'west' ? 'de l’' : 'du '}${names[name] ?? name}`
+const time = (seconds = '') => Number(seconds) % 36 ? `${figure(seconds)} s` : `${figure(String(Number(seconds) / 3600))} h`
 
 /** Each code must be said here. */
 export const server: Record<keyof Texts['server'], Say> = {
@@ -23,6 +24,12 @@ export const server: Record<keyof Texts['server'], Say> = {
   whole_seconds: () => 'Saisissez une durée supérieure à zéro, en secondes entières.',
   terrain_too_large: (cells, size, most, sizes) => `Ce terrain donne ${figure(cells)} mailles de ${figure(size)} m. Une étude en accepte ${figure(most)} au plus. Choisissez une zone plus petite, ou des mailles plus grandes. Sur cette zone, ces tailles conviennent : ${exact(sizes!).replaceAll(', ', ' ; ')}. De grandes mailles abaissent les digues et comblent les lits étroits.`,
   terrain_too_long: (most, cells) => `Une étude accepte ${figure(most)} mailles au plus, et ce terrain en donne ${figure(cells)}. Choisissez une zone plus petite.`,
+  curve_late_start: () => 'Le premier temps doit être 0, le début de l’étude.',
+  curve_not_later: () => 'Chaque temps doit venir après le précédent.',
+  curve_negative: () => 'Un débit ne peut pas être négatif.',
+  curve_too_many: () => 'Donnez 1 000 points au plus, par exemple un par heure.',
+  curve_too_short: (end, study) => `Ces valeurs s’arrêtent après ${time(end)} et l’étude dure ${time(study)}. Donnez la suite, ou une durée plus courte.`,
+  level_too_low: (level, bed) => `Le niveau à la sortie de l’eau descend à ${figure(level)} m, mais le point le plus bas du terrain y est à ${figure(bed)} m. Corrigez ce niveau, ou montrez une autre sortie.`,
   label: () => 'Saisissez un texte court, de 160 caractères au plus.',
   positive_number: () => 'Saisissez un nombre supérieur à zéro.',
   terrain_missing_cells: cells => `Ce terrain a des trous : ${figure(cells)} mailles sans altitude. Gardez une partie sans trou.`,

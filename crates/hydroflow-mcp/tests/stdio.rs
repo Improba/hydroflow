@@ -329,6 +329,9 @@ mod campaign;
 mod channel;
 #[path = "stdio/draft.rs"]
 mod draft;
+
+#[path = "stdio/flood.rs"]
+mod flood;
 #[path = "stdio/summary.rs"]
 mod summary;
 

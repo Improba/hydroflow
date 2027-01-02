@@ -465,6 +465,17 @@
         "title": "CreateDraft",
         "type": "object"
       },
+      "InputCurve": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/InputFinite"
+          },
+          {
+            "$ref": "#/components/schemas/InputSeries"
+          }
+        ],
+        "description": "One value, or a series in time."
+      },
       "InputDocument": {
         "enum": [
           "sheet",
@@ -578,13 +589,13 @@
           "discharge_m3_s": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/InputPositive"
+                "$ref": "#/components/schemas/InputCurve"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Total of the river, not per metre of width."
+            "description": "Total of the river, not per metre of width. One value above zero, or the flood in time."
           },
           "duration_s": {
             "anyOf": [
@@ -1440,6 +1451,24 @@
               "kind"
             ],
             "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "A level known there, in the height reference of the terrain. Water can come back in.",
+            "properties": {
+              "kind": {
+                "const": "level",
+                "type": "string"
+              },
+              "level_m": {
+                "$ref": "#/components/schemas/InputCurve"
+              }
+            },
+            "required": [
+              "kind",
+              "level_m"
+            ],
+            "type": "object"
           }
         ]
       },
@@ -1783,6 +1812,27 @@
           "id",
           "start",
           "end"
+        ],
+        "type": "object"
+      },
+      "InputSeries": {
+        "additionalProperties": false,
+        "description": "Points [seconds since the start, value], linear in between. The first is at 0 and the last at the end of the\nstudy or later.",
+        "properties": {
+          "series": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/InputFinite"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "series"
         ],
         "type": "object"
       },
@@ -3078,6 +3128,41 @@
         ],
         "type": "object"
       },
+      "OutputCurveFacts": {
+        "description": "What a value does during the study. Show it to the person to confirm, the volume above all.",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "highest": {
+            "format": "double",
+            "type": "number"
+          },
+          "highest_time_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "lowest": {
+            "format": "double",
+            "type": "number"
+          },
+          "volume_m3": {
+            "description": "All the water of the river over the study, or over the series until the duration is known.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "answer",
+          "lowest",
+          "highest",
+          "highest_time_s"
+        ],
+        "type": "object"
+      },
       "OutputDocument": {
         "enum": [
           "sheet",
@@ -3179,6 +3264,12 @@
           "codes": {
             "$ref": "#/components/schemas/OutputCodes"
           },
+          "curves": {
+            "items": {
+              "$ref": "#/components/schemas/OutputCurveFacts"
+            },
+            "type": "array"
+          },
           "draft_id": {
             "$ref": "#/components/schemas/OutputRunId"
           },
@@ -3227,6 +3318,7 @@
           "answers",
           "ground",
           "openings",
+          "curves",
           "missing",
           "optional",
           "technical_values"
@@ -3809,6 +3901,17 @@
               "integer",
               "null"
             ]
+          },
+          "outlet_bed_m": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputFinite"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lowest ground where the water leaves, read only for a known level."
           },
           "rows": {
             "$ref": "#/components/schemas/OutputCount"

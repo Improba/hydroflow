@@ -4,7 +4,7 @@ import { exact, isCode, message, plain, t as texts } from '../lang/index.ts'
 import { inspectTerrain } from '../prepare/terrain-api.ts'
 import { errorMessage } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
-import { groundSize, outside, readValue, tooLarge, without } from './draft.ts'
+import { curveText, groundSize, outside, readValue, tooLarge, without } from './draft.ts'
 import type { ChosenGround, Field, StepName } from './draft.ts'
 import { Box, Choice, Problem, useDraft, Value } from './fields.tsx'
 
@@ -162,15 +162,21 @@ function Opening({ answer }: { answer: 'river' | 'outlet' }) {
 
 function Water() {
   const t = texts().draft.water
+  const { view } = useDraft()
+  // A series comes from an assistant or the API. Its boxes are not here yet.
+  const flood = typeof view?.answers.discharge_m3_s === 'object' && view.curves.find(curve => curve.answer === 'discharge_m3_s')
+  const level = view?.curves.find(curve => curve.answer === 'outflow')
   return <>
     <section><h3>{t.river}</h3>
       <Opening answer="river" />
+      {flood && <p className="draft-fact">{t.flood(curveText(flood))}</p>}
       <Value answer="discharge_m3_s" label={t.discharge} hint={t.dischargeHint} />
       <details className="draft-more"><summary>{t.slopeBefore}</summary>
         <Value answer="river_slope" label={t.slopeBeforeField} hint={t.slopeBeforeHint} /></details>
     </section>
     <section><h3>{t.outlet}</h3>
       <Opening answer="outlet" />
+      {level && <p className="draft-fact">{t.known(curveText(level))}</p>}
       <Choice answer="outflow" legend={t.after} options={[
         { kind: 'slope', label: t.goesOn, fields: [{ name: 'slope', label: of => of.draft.water.slope, hint: t.slopeHint }] },
         { kind: 'free', label: t.free, fields: [] },

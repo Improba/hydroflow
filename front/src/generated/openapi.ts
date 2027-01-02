@@ -595,6 +595,8 @@ export interface components {
             /** @default {} */
             answers?: components["schemas"]["InputDraftAnswers"];
         };
+        /** @description One value, or a series in time. */
+        InputCurve: components["schemas"]["InputFinite"] | components["schemas"]["InputSeries"];
         /** @enum {string} */
         InputDocument: "sheet" | "limits" | "matrix" | "report";
         /** DocumentInput */
@@ -628,8 +630,8 @@ export interface components {
             bed?: components["schemas"]["InputBedDeclaration"] | null;
             /** @description Count the time above this depth. */
             depth_threshold_m?: components["schemas"]["InputPositive"] | null;
-            /** @description Total of the river, not per metre of width. */
-            discharge_m3_s?: components["schemas"]["InputPositive"] | null;
+            /** @description Total of the river, not per metre of width. One value above zero, or the flood in time. */
+            discharge_m3_s?: components["schemas"]["InputCurve"] | null;
             duration_s?: components["schemas"]["InputCount"] | null;
             friction?: components["schemas"]["InputFriction"] | null;
             name?: components["schemas"]["InputLabel"] | null;
@@ -838,6 +840,10 @@ export interface components {
         } | {
             /** @constant */
             kind: "free";
+        } | {
+            /** @constant */
+            kind: "level";
+            level_m: components["schemas"]["InputCurve"];
         };
         InputOutputField: {
             dimensions: components["schemas"]["InputFieldDimensions"];
@@ -930,6 +936,13 @@ export interface components {
             end: components["schemas"]["InputStudyPoint"];
             id: components["schemas"]["InputLabel"];
             start: components["schemas"]["InputStudyPoint"];
+        };
+        /**
+         * @description Points [seconds since the start, value], linear in between. The first is at 0 and the last at the end of the
+         *     study or later.
+         */
+        InputSeries: {
+            series: components["schemas"]["InputFinite"][][];
         };
         InputSha256: string;
         /** @enum {string} */
@@ -1283,6 +1296,21 @@ export interface components {
             prec_div: boolean;
             prec_sqrt: boolean;
         };
+        /** @description What a value does during the study. Show it to the person to confirm, the volume above all. */
+        OutputCurveFacts: {
+            answer: string;
+            /** Format: double */
+            highest: number;
+            /** Format: double */
+            highest_time_s: number;
+            /** Format: double */
+            lowest: number;
+            /**
+             * Format: double
+             * @description All the water of the river over the study, or over the series until the duration is known.
+             */
+            volume_m3?: number | null;
+        };
         /** @enum {string} */
         OutputDocument: "sheet" | "limits" | "matrix" | "report";
         /** DocumentOutput */
@@ -1317,6 +1345,7 @@ export interface components {
                 [key: string]: unknown;
             };
             codes?: components["schemas"]["OutputCodes"];
+            curves: components["schemas"]["OutputCurveFacts"][];
             draft_id: components["schemas"]["OutputRunId"];
             ground: components["schemas"]["OutputGround"] | null;
             /** @description Every answer to give or correct before the study can be finished. */
@@ -1478,6 +1507,8 @@ export interface components {
             lowest_m: components["schemas"]["OutputFinite"] | null;
             /** Format: uint64 */
             missing_cells?: number | null;
+            /** @description Lowest ground where the water leaves, read only for a known level. */
+            outlet_bed_m?: components["schemas"]["OutputFinite"] | null;
             rows: components["schemas"]["OutputCount"];
         };
         /** @description Per-cell hazard values taken over every accepted solver step. */

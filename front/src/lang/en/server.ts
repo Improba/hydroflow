@@ -1,6 +1,7 @@
 import { figure } from '../index.ts'
 
 const first = (time: string) => `First recorded at ${figure(time)} s of simulated time.`
+const time = (seconds = '') => Number(seconds) % 36 ? `${figure(seconds)} s` : `${figure(String(Number(seconds) / 3600))} h`
 
 /** Codes of crates/hydroflow-app/src/phrases.rs. Null shows the sentence of the server as it is.
  * A text here replaces it where `plain` shows it. */
@@ -12,6 +13,8 @@ export const server = {
   whole_seconds: () => 'Enter a time above zero, in whole seconds.',
   terrain_too_large: null, terrain_too_long: null,
   level_below_ground: null, slope_needs_roughness: null, threshold_too_small: null,
+  curve_late_start: null, curve_not_later: null, curve_negative: null, curve_too_many: null, level_too_low: null,
+  curve_too_short: (end: string, study: string) => `These values stop after ${time(end)} and the study lasts ${time(study)}. Give the rest of the values, or a shorter duration.`,
   label: () => 'Enter a short text, 160 characters at most.',
   positive_number: () => 'Enter a number above zero.',
   terrain_missing_cells: (cells: string) => `This ground has ${figure(cells)} cells without a height. Keep a part without gaps.`,

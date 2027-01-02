@@ -3,7 +3,7 @@ use super::*;
 use sha2::{Digest, Sha256};
 
 /// Ground of 80 by 50 cells of 5 m that falls to the east, as the import stores it.
-fn terrain(root: &Path) -> String {
+pub(super) fn terrain(root: &Path) -> String {
     let heights = (0..4000).map(|k| 10.0 - 0.05 * f64::from(k % 80));
     stored(root, 80, 50, 5.0, heights.collect())
 }
@@ -46,7 +46,7 @@ fn stored(root: &Path, columns: u32, rows: u32, cell: f64, heights: Vec<f64>) ->
     digest
 }
 
-fn asked(view: &Value) -> Vec<&str> {
+pub(super) fn asked(view: &Value) -> Vec<&str> {
     let missing = view["missing"].as_array().unwrap();
     assert!(
         missing

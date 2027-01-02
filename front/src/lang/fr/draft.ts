@@ -54,6 +54,7 @@ export const draft: Texts['draft'] = {
     opening: (drawn, open, cell, edge) => drawn === open
       ? `${open} m ouverts sur le côté ${edges[edge]}.`
       : `${drawn} m dessinés, ${open} m ouverts sur le côté ${edges[edge]} : le calcul utilise des mailles entières de ${cell} m.`,
+    flood: curve => `Le débit change au cours du temps : ${curve}. Un nombre saisi ci-dessous le remplace.`, known: curve => `Le niveau d’eau y est connu : ${curve}. Un choix ci-dessous le remplace.`,
     discharge: 'Débit (m³/s)', dischargeHint: 'De toute la rivière, et non par mètre de largeur.',
     slopeBefore: 'Pente de la rivière avant le bord, si vous la connaissez', slopeBeforeField: 'Pente (m/m)',
     slopeBeforeHint: 'Par exemple 0,002, soit 2 m de descente sur 1 km. Sans elle, le niveau d’eau à l’entrée de la rivière peut être trop bas.',
@@ -61,6 +62,10 @@ export const draft: Texts['draft'] = {
     slopeHint: 'Par exemple 0,002, soit 2 m de descente sur 1 km.', free: 'Rien ne retient l’eau',
     start: 'Au départ', dry: 'Le terrain est sec', wet: 'Il y a déjà de l’eau',
     level: 'Niveau d’eau (m)', levelHint: 'Dans le même système d’altitude que le terrain. Tous les creux sous ce niveau sont remplis.',
+  },
+  curve: {
+    range: (low, high) => `de ${low} à ${high}`, peak: time => `pointe après ${time}`, top: time => `au plus haut après ${time}`,
+    millions: value => `${value} ${/^1(,|$)/u.test(value) ? 'million' : 'millions'} de m³`,
   },
   friction: {
     title: 'Frottement du sol', roughness: 'Le sol ralentit l’eau', none: 'Pas de frottement', noneNote: 'L’eau ira trop vite et restera trop basse.',
@@ -80,7 +85,7 @@ export const draft: Texts['draft'] = {
     unknown: 'Impossible de dire à l’avance combien de temps prendra ce calcul : le terrain est sec au départ, et tout dépend de l’eau qui entrera. Vous pourrez l’arrêter à tout moment.',
     run: 'Lancer le calcul', starting: 'Démarrage…', notes: many => `Remarques (${many})`,
     ground: (size, cell, bed) => `${size}, mailles de ${cell} m, lit de la rivière ${bed ? 'compris' : 'non compris'}`,
-    water: (flow, into, out, start) => `Entrée de ${flow} m³/s ${into}, sortie ${out}. ${start}.`,
+    water: (flow, into, out, start) => `Entrée ${into} : ${flow}. Sortie ${out}. ${start}.`, level: (out, level) => `${out}, niveau ${level}`,
     wet: level => `Eau déjà présente, jusqu’à ${level} m`,
     through: (width, edge) => `sur ${width} m du côté ${edges[edge]}`,
     roughness: (n, source) => `Manning ${n}, d’après « ${source} »`,

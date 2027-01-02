@@ -203,7 +203,7 @@ def draft_parity(work, command, http, mcp, artefact):
     answers = {
         'name': 'Two cells', 'terrain': {'artefact_sha256': artefact, 'requested_extent': extent},
         'bed': {'kind': 'assumption', 'description': 'Heights used as the bed'},
-        'river': {'edge': 'west', **side}, 'discharge_m3_s': 0.5,
+        'river': {'edge': 'west', **side}, 'discharge_m3_s': {'series': [[0, 0], [30, 0.5], [60, 0.25]]},
         'outlet': {'edge': 'east', **side}, 'outflow': {'kind': 'free'},
         'start': {'kind': 'water', 'level_m': 46}, 'duration_s': 60, 'depth_threshold_m': 0.1,
         'places': [{'name': 'Mill', 'easting_m': 650001, 'northing_m': 6999997}],

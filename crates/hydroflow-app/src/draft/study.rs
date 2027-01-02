@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 
 use super::{
     Area, Draft, DraftAnswers, DraftPlace, DraftTerrain, Friction, Outflow, Reach, Start, cells,
+    curve::Curve,
 };
 use crate::{Application, Error, Result, phrases::fill, terrain::MISSING_CELLS, validate_study};
 
@@ -48,9 +49,9 @@ const QUESTIONS: [(&str, &str); 12] = [
     ("terrain", "Choose the ground the water runs over."),
     ("bed", "Say whether these heights include the river bed, and how you know."),
     ("river", "No water can come in yet. Show where the river enters."),
-    ("discharge_m3_s", "Enter the total discharge of the river, in m³/s. Not per metre of width."),
+    ("discharge_m3_s", "Enter the total discharge of the river, in m³/s. Not per metre of width. It can change over time."),
     ("outlet", "No water can leave yet. Show where the water leaves. Everywhere else, the edges are walls."),
-    ("outflow", "Enter the slope after the edge, in m/m, or say that nothing holds the water back there."),
+    ("outflow", "Enter the slope after the edge, in m/m, or the water level at the edge, or say that nothing holds the water back there."),
     ("start", "Say whether the ground is dry at the start, or give the water level, in metres, in the height reference of the ground. Every hollow lower than this level is filled, even far from the river."),
     ("friction", "Enter a Manning roughness, in s/m^(1/3), and where it comes from, or choose no friction."),
     ("duration_s", "Choose how long to simulate, in whole seconds."),
@@ -78,7 +79,7 @@ pub(crate) const WHOLE_SECONDS: &str = "enter a whole number of seconds, 1 at le
 pub(crate) const NOT_SQUARE: &str = "its cells must be square";
 const RIVER_SLOPE: &str = "Enter the slope of the river before the edge, in m/m, if you know it.";
 
-fn ask(answer: &'static str, message: impl Into<Cow<'static, str>>) -> Missing {
+pub(super) fn ask(answer: &'static str, message: impl Into<Cow<'static, str>>) -> Missing {
     let action = "ask_the_person";
     Missing {
         answer,
@@ -101,6 +102,9 @@ pub(super) struct Ground {
     missing_cells: Option<u64>,
     lowest_m: Option<Finite>,
     highest_m: Option<Finite>,
+    /// Lowest ground where the water leaves, read only for a known level.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) outlet_bed_m: Option<Finite>,
     /// Some block_size that fit in a study over this area, the finest first. Any larger one fits too.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     cell_sizes: Vec<cells::CellSize>,
@@ -139,6 +143,7 @@ impl Ground {
             missing_cells: Some(report.quality.missing_cells.get()).filter(|cells| *cells > 0),
             lowest_m: report.quality.min_elevation_m,
             highest_m: report.quality.max_elevation_m,
+            outlet_bed_m: None,
         })
     }
 }
@@ -165,7 +170,7 @@ impl DraftTerrain {
 }
 
 impl Ground {
-    fn length(&self, edge: Edge) -> u32 {
+    pub(super) fn length(&self, edge: Edge) -> u32 {
         match edge {
             Edge::North | Edge::South => self.columns.get(),
             Edge::East | Edge::West => self.rows.get(),
@@ -180,7 +185,7 @@ impl Ground {
 
     /// Edge cells whose centre is in the reach, from the west or from the north as in a study.
     /// The larger end is left out, so a reach of some whole cells opens that many wherever it starts.
-    fn cells(&self, reach: &Reach) -> Option<Range<u32>> {
+    pub(super) fn cells(&self, reach: &Reach) -> Option<Range<u32>> {
         let (from, to) = (reach.from_m.get(), reach.to_m.get());
         let (low, high) = self.ends(reach.edge, &(0..self.length(reach.edge)));
         if from.min(to) < low || from.max(to) > high {
@@ -215,7 +220,8 @@ impl DraftAnswers {
             return Ok(None);
         };
         let (terrain, sizes) = chosen.select(app)?;
-        let ground = Ground::new(&terrain, sizes)?;
+        let mut ground = Ground::new(&terrain, sizes)?;
+        ground.outlet_bed_m = self.outlet_bed(&ground, &terrain.elevations_m);
         Ok(Some((terrain, ground)))
     }
 
@@ -225,6 +231,7 @@ impl DraftAnswers {
         if reaches.any(|reach| reach.from_m == reach.to_m) {
             return Err(NO_WIDTH);
         }
+        self.check_curves()?;
         let places = self.places.as_deref().unwrap_or_default();
         if places.len() > MAX_PLACES {
             return Err(TOO_MANY_PLACES);
@@ -302,6 +309,7 @@ impl Draft {
                 missing.push(ask("start", BELOW_GROUND));
             }
         }
+        answers.ask_curves(ground, &mut missing);
         if matches!(answers.friction, Some(Friction::NoFriction {}))
             && (answers.river_slope.is_some()
                 || matches!(answers.outflow, Some(Outflow::Slope { .. })))
@@ -395,7 +403,7 @@ impl Draft {
             "conditions": {
                 "start_time_utc": technical.start_time_utc,
                 "duration_s": self.answers["duration_s"],
-                "boundaries": self.edges(&ground, &answers),
+                "boundaries": Self::edges(&ground, &answers),
                 "initial": {"depth_m": depths, "qx_m2_s": still, "qy_m2_s": still},
             },
             "numerics": {
@@ -421,13 +429,15 @@ impl Draft {
     }
 
     /// Walls everywhere except where the river enters and where water leaves.
-    fn edges(&self, ground: &Ground, answers: &DraftAnswers) -> Vec<Value> {
-        let mut river = json!({"discharge_m3_s": {"constant": self.answers["discharge_m3_s"]}});
+    fn edges(ground: &Ground, answers: &DraftAnswers) -> Vec<Value> {
+        let mut river =
+            json!({"discharge_m3_s": answers.discharge_m3_s.as_ref().map(Curve::signal)});
         if let Some(slope) = answers.river_slope {
             river["slope"] = json!(slope);
         }
         let outflow = match &answers.outflow {
             Some(Outflow::Slope { slope }) => json!({"normal_depth": {"slope": slope}}),
+            Some(Outflow::Level { level_m }) => json!({"level": {"stage_m": level_m.signal()}}),
             _ => json!("outflow"),
         };
         let mut openings: Vec<_> = [

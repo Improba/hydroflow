@@ -25,6 +25,9 @@ const READING: &str = "Units end the names, and times count from the start. An a
     exist, as max_depth_m where it stayed dry. If open_at_end is true, duration_s is a lower bound. \
     Tell the person at_end_note and maximum_note.";
 
+const ANSWERS: &str =
+    "Answers of the person, with the fields that the draft_answer tool describes.";
+
 const ASK_THE_PERSON: &str = "Send a full study, or study_sha256 alone for one that draft_finish saved. \
     Ask the person for any missing value, such as the bed friction. Never invent one.";
 
@@ -66,6 +69,10 @@ fn operation_tool(operation: Operation) -> RegisteredTool {
         Operation::Estimate | Operation::Launch => {
             input = study();
             input["properties"] = json!({"study_sha256":{"type":"string"}});
+        }
+        Operation::DraftCreate => {
+            input = json!({"type":"object", "additionalProperties":false,
+                "properties":{"answers":{"type":"object", "description":ANSWERS}}});
         }
         Operation::Variant => {
             input["properties"]["study"] = study();

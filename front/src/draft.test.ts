@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { areaBetween, DraftSession, estimated, exactDuration, outside, readChoice, reachBetween, readValue, resumeStep, sentence, showValue, summary, timeUnit, without } from './draft/draft.ts'
+import { areaBetween, curveText, DraftSession, estimated, exactDuration, outside, readChoice, reachBetween, readValue, resumeStep, sentence, showValue, summary, timeUnit, without } from './draft/draft.ts'
 import type { DraftView } from './draft/draft.ts'
 import { ApiError } from './studio/api.ts'
 
@@ -163,6 +163,11 @@ test('a number too large, a wrong one and an empty box of a choice are refused b
 test('an estimated time reads like a person would say it', () => {
   const said = [[0.089, 5.384], [170, 190], [120, 600], [30, 3600]].map(([low, high]) => estimated({ low: low!, high: high! }))
   assert.deepEqual(said, ['a few seconds', 'about 3 min', 'between 2 and 10 min', 'between 30 s and 60 min'])
+})
+
+test('a flood is said with its peak and its volume', () => {
+  const flood = { answer: 'discharge_m3_s', lowest: 50, highest: 1200, highest_time_s: 108000, volume_m3: 2.1e8 }
+  assert.equal(curveText(flood), 'from 50 to 1\u202f200 m³/s, peak after 30 h, 210 million m³')
 })
 
 test('two clicks near an edge give whole cells of that edge', () => {

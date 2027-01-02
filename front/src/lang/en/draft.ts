@@ -53,6 +53,7 @@ export const draft = {
     opening: (drawn: string, open: string, cell: string, edge: keyof typeof edges) => drawn === open
       ? `${open} m open on the ${edges[edge]} side.`
       : `${drawn} m drawn, ${open} m open on the ${edges[edge]} side: the calculation uses whole ${cell} m cells.`,
+    flood: (curve: string) => `The discharge changes over time: ${curve}. A number below replaces it.`, known: (curve: string) => `The water level is known there: ${curve}. A choice below replaces it.`,
     discharge: 'Discharge (m³/s)', dischargeHint: 'Of the whole river, not per metre of width.',
     slopeBefore: 'River slope before the edge, if you know it', slopeBeforeField: 'Slope (m/m)',
     slopeBeforeHint: 'For example 0.002, which is 2 m down over 1 km. Without it, the level where the river enters may be too low.',
@@ -60,6 +61,10 @@ export const draft = {
     slopeHint: 'For example 0.002, which is 2 m down over 1 km.', free: 'Nothing holds the water back',
     start: 'At the start', dry: 'The ground is dry', wet: 'There is already water',
     level: 'Water level (m)', levelHint: 'In the same heights as the ground. Every hollow below this level is filled.',
+  },
+  curve: {
+    range: (low: string, high: string) => `from ${low} to ${high}`, peak: (time: string) => `peak after ${time}`, top: (time: string) => `highest after ${time}`,
+    millions: (value: string) => `${value} million m³`,
   },
   friction: {
     title: 'Friction of the ground', roughness: 'The ground slows the water', none: 'No friction', noneNote: 'The water will go too fast and stay too low.',
@@ -79,7 +84,7 @@ export const draft = {
     unknown: 'Nobody can tell yet how long this calculation will take: the ground starts dry, and everything depends on the water that comes in. You can stop it at any time.',
     run: 'Run', starting: 'Starting…', notes: (many: number) => `Notes (${many})`,
     ground: (size: string, cell: string, bed: boolean) => `${size}, cells of ${cell} m, ${bed ? 'river bed included' : 'river bed not included'}`,
-    water: (flow: string, into: string, out: string, start: string) => `${flow} m³/s in ${into}, out ${out}. ${start}.`,
+    water: (flow: string, into: string, out: string, start: string) => `In ${into}: ${flow}. Out ${out}. ${start}.`, level: (out: string, level: string) => `${out}, level ${level}`,
     wet: (level: string) => `Water already there, up to ${level} m`,
     through: (width: string, edge: keyof typeof edges) => `through ${width} m on the ${edges[edge]} side`,
     roughness: (n: string, source: string) => `Manning ${n}, from “${source}”`,

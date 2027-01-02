@@ -267,7 +267,8 @@ export function readValue(value: string, text = false, unit?: number): Entry {
   return Math.abs(read) < 1e10 ? { typed, value: read } : { typed, wrong: message(texts => texts.draft.refused.number) }
 }
 /** A saved answer as its box shows it. */
-export function showValue(saved: string | number | undefined, unit = 1) {
+export function showValue(saved: string | number | object | undefined, unit = 1) {
+  if (typeof saved === 'object') return ''
   return String(typeof saved === 'number' ? saved / unit : saved ?? '')
 }
 /** Hours, minutes or seconds: the largest that gives a duration in a whole number. */
@@ -354,8 +355,18 @@ export function groundSize({ columns, rows, cell_size_m: size }: NonNullable<Dra
   return [columns * size, rows * size, size].map(number) as [string, string, string]
 }
 
+/** What a discharge or a level does during the study, in the middle of a sentence. */
+export function curveText({ answer, lowest, highest, highest_time_s, volume_m3: volume }: DraftView['curves'][number]) {
+  const { range, peak, top, millions } = t().draft.curve
+  const [unit, when] = answer === 'outflow' ? ['m', top] : ['m³/s', peak]
+  const digits = (value: number) => format(value, { maximumSignificantDigits: 3 })
+  const water = volume == null ? [] : [volume < 1e6 ? `${digits(volume)} m³` : millions(digits(volume / 1e6))]
+  const values = lowest === highest ? number(highest) : range(number(lowest), number(highest))
+  return [`${values} ${unit}`, ...lowest === highest ? [] : [when(duration(highest_time_s))], ...water].join(', ')
+}
+
 /** One line for a step, or null while an answer is missing. */
-export function summary({ answers, ground, openings, missing }: DraftView, step: StepName) {
+export function summary({ answers, ground, openings, curves, missing }: DraftView, step: StepName) {
   if (!ground || missing.some(item => stepOf(item.answer) === step)) return null
   const { run, friction, water } = t().draft
   if (step === 'ground') {
@@ -372,7 +383,8 @@ export function summary({ answers, ground, openings, missing }: DraftView, step:
     const open = openings.find(item => item.answer === answer)
     return open ? run.through(exact(open.width_m), open.edge) : ''
   }) as [string, string]
-  return run.water(exact(answers.discharge_m3_s!), into, out, answers.start?.kind === 'water' ? run.wet(exact(answers.start.level_m)) : water.dry)
+  const [flow = '', level] = ['discharge_m3_s', 'outflow'].map(answer => curves.filter(item => item.answer === answer).map(curveText)[0])
+  return run.water(flow, into, level ? run.level(out, level) : out, answers.start?.kind === 'water' ? run.wet(exact(answers.start.level_m)) : water.dry)
 }
 
 /** What happened at a place, in one or two sentences. */
