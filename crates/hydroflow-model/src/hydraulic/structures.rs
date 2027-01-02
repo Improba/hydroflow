@@ -340,7 +340,7 @@ fn overlap(a: &StructureOpening, b: &StructureOpening, points: usize) -> Option<
 }
 
 fn unit([x, y]: [f64; 2]) -> Option<[f64; 2]> {
-    let length = x.hypot(y);
+    let length = libm::hypot(x, y);
     (length > 0.0 && length.is_finite()).then(|| [x / length, y / length])
 }
 

@@ -1,6 +1,6 @@
 # Explore a study in the local Studio
 
-Use Linux with Node.js 24 and npm, plus the [build tools](../../README.md#save-your-first-study).
+Use Linux with Node.js 24 and npm, plus the [build tools](../../README.md#try-it).
 From the project root, follow the [service setup](../contracts/studio.md#local-studio-service).
 Open the address printed by the server. Keep that terminal open.
 To inspect existing runs, use their parent directory as `--root`. For
@@ -10,6 +10,14 @@ The server accepts connections from this computer only. Stop it with Ctrl+C.
 ## Open or create a study
 
 For the bridge and the Reyran, follow the [local exercise guide](examples/local-studies.md).
+
+The supplied examples, and every study made from them or from terrain, use the earlier first-order
+calculation. For a new study choose the [staggered one](../science/models/staggered.md), which is
+experimental. Open the [channel example](../../crates/hydroflow-model/examples/channel.json) with
+**Open study file**, or set `"scheme": {"kind": "staggered"}` inside `numerics` in the full study JSON.
+Dykes, weirs, gates, bridges, [fine zones](../contracts/fine-zones.md) and [maximum maps](../contracts/hazard.md)
+have no screen yet. Write them in that JSON. Read arrivals and durations from the command line.
+Studio accepts at most 240,000 cells. Use the [command line](cli.md#run-a-large-grid) above that.
 
 - Open **Fictional dam-break wave** to see a synthetic valley and the initial water release.
   The terrain and location are for practice. The home illustrations are decorative.

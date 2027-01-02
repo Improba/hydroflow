@@ -3,8 +3,8 @@
 This document defines HydroFlow. It lists every feature, whether delivered or prospective, and records its status. It is the authoritative product reference. `README.md` explains the project's purpose and audience, `AGENTS.md` sets repository contribution rules, and the rest of `docs/` provides detail.
 
 - **Location** `docs/PRODUCT.md`.
-- **Last updated** 30 December 2026, at D1 closeout and D2 and C1 entry.
-- **Product state** The local CLI, API and MCP run synthetic tests and [depth-averaged hydraulics](science/models/shallow-water-2d.md) with [restart](contracts/resume.md). The [2D checks](../validation/reports/gates/d1/evidence/README.md) cover analytical and regression cases. A qualified transient measurement comparison remains outstanding. The demonstration cannot predict flooding.
+- **Last updated** 2 January 2027, after the move to [one calculation](architecture/adr/0016-one-calculation.md).
+- **Product state** The local CLI, API and MCP run synthetic tests and [depth-averaged hydraulics](science/models/shallow-water-2d.md) with [restart](contracts/resume.md). The [2D checks](../validation/reports/gates/d1/evidence/README.md) cover analytical and regression cases. New studies use the [staggered scheme](science/models/staggered.md), which is experimental, with structures, fine zones, rivers at the sides and maximum maps. The Studio covers only part of this. Laboratory comparisons exist and some miss their limits. A qualified transient measurement comparison in the field remains outstanding. HydroFlow cannot be relied on to predict flooding.
 - **Name** HydroFlow is a working name to verify before any external demonstration.
 
 **Order of precedence.** This document takes precedence over the architecture decisions (`docs/architecture/adr/`), which take precedence over the phase plan (`docs/plans/`). Resolve any conflict in the lower-ranking document. The original design documents have been superseded and remain outside the repository.
@@ -171,18 +171,20 @@ The [current plan](plans/README.md) sets the order of work. The phases above des
 
 ### 4.2. 2D model
 
-The 2D model simulates water over terrain assuming hydrostatic pressure. Vertical variations are unresolved. The model comes with published limitations (F-QUA-004).
+The 2D model simulates water over terrain assuming hydrostatic pressure. Vertical variations are unresolved. Three schemes run today. HydroFlow [moves to one](architecture/adr/0016-one-calculation.md), the staggered scheme (F-2D-009). The two others stay for earlier studies until the conditions of that decision are met. The model comes with published limitations (F-QUA-004).
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
 | F-2D-001 | Simulate water depth and depth-averaged velocity over time, including wetting and drying (interface in D2). | delivered | D1 | Interface, CLI, API, MCP | [Steady, wetting, conservation and convergence checks](../validation/reports/gates/d1/threads/standard.json) and [hydraulic parity](../validation/reports/gates/d1/interfaces/logiciel.md#hydraulic-parity) | [Guide](science/models/shallow-water-2d.md) |
 | F-2D-002 | Set the initial state and inlet and outlet boundary conditions, with prescribed discharge or level that can be constant or time-varying (interface in D2). | delivered | D1 | Interface, CLI, API, MCP | [Prescribed, free and periodic boundary experiments](../validation/reports/gates/d1/boundaries/README.md) | [Guide](contracts/resume.md) |
 | F-2D-003 | Set bed friction by zone, with a visible default and its source (interface in D2). | delivered | D1 | Interface, CLI, API, MCP | [Manning verification](../validation/reports/gates/d1/friction/README.md) and [steep thin-sheet results](../validation/reports/gates/d1/boundaries/rapide.json) | [Guide](contracts/hydraulic-study.md#manning-roughness) |
-| F-2D-004 | Request higher accuracy using a second-order scheme if an error-versus-cost trial supports it. | under consideration | D1 | CLI, API, MCP |  |  |
-| F-2D-005 | Represent weirs, gates, and bridges using hydraulic laws. | under consideration | D5 | Interface, CLI |  |  |
-| F-2D-006 | Run a finer local area in the same study using nested blocks driven by the overall simulation, with a transfer balance. | under consideration | D3 | Interface, CLI |  |  |
+| F-2D-004 | Request higher accuracy using a second-order scheme. Kept for earlier studies and comparison, with no new features. | delivered | D1 | CLI, API, MCP | [Restart and worker checks](../crates/hydroflow-app/tests/restart/scheme.rs) | [Model sheet](science/models/second-order.md), experimental |
+| F-2D-005 | Represent dykes, weirs, gates, and bridges using hydraulic laws. | in progress | D5 | Interface, CLI, API, MCP | [Trials of the openings](../crates/hydroflow-engine/tests/openings.rs) | [Contract](contracts/hydraulic-study.md#structures). Written in the study file, experimental. Cannot be used with fine zones. Studio screen pending |
+| F-2D-006 | Run a finer local area in the same study, in zones the engineer draws, with a balance of water over the whole. | in progress | D3 | Interface, CLI, API, MCP | [Study checks](../crates/hydroflow-model/tests/study/refinement.rs) | [Contract](contracts/fine-zones.md). Written in the study file, experimental. Cannot be used with structures. Studio screen pending |
 | F-2D-007 | Use an unstructured or adaptive mesh. | under consideration | unscheduled | Interface, CLI |  |  |
 | F-2D-008 | Simulate a long wave from a dam break, flash flood, or tsunami inundation, including its front, arrival time, and peak depth (interface in D2). | under consideration | D1 | Interface, CLI, API, MCP | Wet-bed and dry-bed dam-break cases pass. [Transient evidence still missing](../validation/reports/gates/d1/evidence/scope.md). Retain a qualified comparison regardless of outcome | `docs/science/models/` |
+| F-2D-009 | Use one calculation for every new study, the staggered scheme, with its limits shown before and after a run. | in progress | D2 | Interface, CLI, API, MCP | [Acceptance trials](../crates/hydroflow-engine/tests/base.rs) | [Model sheet](science/models/staggered.md), experimental. The Studio examples still use first order |
+| F-2D-010 | Record the greatest depth, level and speed, the first arrival and the duration in each cell. Read them at a place or export them as maps. | in progress | D2 | Interface, CLI | [Map and reading checks](../crates/hydroflow-cli/tests/study_tools/hazard.rs) | [Contract](contracts/hazard.md). Every surface can record them. Only the CLI reads and exports them. Studio display is F-STU-013 |
 
 ### 4.3. 1D model and nesting
 
@@ -276,13 +278,13 @@ The other areas list capabilities available through the CLI in the Surfaces colu
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-API-001 | Control the engine through a documented, versioned local HTTP API with the same operations as the CLI. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
+| F-API-001 | Control the engine through a documented, versioned local HTTP API that shares the CLI's operations to validate, estimate, copy, run, follow, resume, compare and export series, fields and studies. Maps of maxima, readings of maxima at a place, tables of fine cells and cluster batches are CLI only. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
 | F-API-002 | Track a run through progress events, without polling. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
 | F-API-003 | Retrieve large results separately as binary data by reference and hash. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
 
 ### 4.10. MCP (AI agents)
 
-AI agents use HydroFlow through MCP, which provides the same operations and checks as the CLI and API. All of HydroFlow is usable without an agent.
+AI agents use HydroFlow through MCP, which shares the checks of the CLI and API and the operations to validate, estimate, copy, run, follow, resume and compare. It exports series only, as a reference to a file that HTTP serves. All of HydroFlow is usable without an agent.
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
@@ -375,12 +377,12 @@ The [R0 closeout](plans/archive/r0.md#13-closeout) records planning choices, evi
 | Q3 | Use present-day Reyran terrain unchanged. Test a lowered bed, varied roughness, the A8 crossing and sea level. Quimperlé is a conditional fallback. | F-PRJ-003, F-PRJ-006 | [Site assessment](data/sites.md), recheck in D1 and D2 |
 | Q4 | Use React, TypeScript and Vite, Giro3D as the first candidate for Plan and optional Relief, and uPlot for curves. | F-STU-002 to F-STU-010 | [D2 trials and limits](plans/d2.md#4-selected-parameters-and-sizing) |
 | Q5 | Use Zarr v3 with unsharded gzip chunks per variable and external hashes. | F-CMP-004, F-API-003 | [Field format](architecture/adr/format-champs.md), verify in D0 |
-| Q6 | Measure scaling now. Keep the backend reversible after the rejected shared-state trial. D3 starts with a local zoom trial. Complete Studio last and release only qualified features. | Areas 4.2 to 4.5 and 4.12 | [T10 and V13](plans/decisions.md), 30 December 2026 |
+| Q6 | Measure scaling now. Keep the backend reversible after the rejected shared-state trial. D3 starts with a local zoom trial. Release only qualified features. Studio work from creating a study to reading its results is open again. The rest of the Studio waits. | Areas 4.2 to 4.5 and 4.12 | [T10 and V13](plans/decisions.md), 30 December 2026, lifted in part by the owner on 2 January 2027 |
 | Q7 | Keep the uniform baseline. Test the cost and validity of a fixed horizontal zoom separately from variable vertical detail. | F-2D-006, F-2D-007 | [Both placements missed the cost target](architecture/adr/fixed-zoom.md). A general adaptive mesh remains unscheduled |
 | Q8 | Evaluate GPU acceleration libraries and precision in a bounded trial. The [R0 GPU trial](architecture/adr/calcul-gpu.md) informs the candidate selection. | F-EXE-009 | Decide at D5 entry |
 | Q9 | Trial on a real cluster. The default is evidence from a local scheduler, with a real cluster subject to the project owner's decision. | F-EXE-007 | No deadline |
 | Q10 | Operating systems supported by the desktop application and installer signing. | F-DIS-003, F-DIS-004 | [Qualification targets and unsigned packages](plans/d6.md#3-entry-requirements-and-open-parameters) |
-| Q11 | Licence, public or private repository, and public product name. | Entire product | Before any external demonstration |
+| Q11 | Licence and public product name. The repository is public, without a licence. | Entire product | Before any external demonstration |
 | Q12 | Investigate one model with adjustable vertical detail. Test recovery of hydrostatic flow, effects of shear and pressure, and accuracy of individual outputs. Start the mathematics now and retain the delivery order. | F-ADP-001, areas 4.2 to 4.4, CAP-6 | [Research tests](science/precision-adaptable.md), [D1 review](plans/archive/d1.md#adaptive-physics), [U1 to U5](plans/adaptive-physics.md) from D2, review at the D6 gate and D4a entry |
 | Q13 | Use depth-averaged flow for long waves within its limits. Compare multilayer non-hydrostatic and Serre-Green-Naghdi predictions for short waves. Bound the breaking-wave study to a local impact. Moving-bed generation stays out of scope. | F-2D-008, F-LOC-006 to F-LOC-008 | D1 long waves, D4a dispersion, D4b impact |
 

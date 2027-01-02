@@ -307,8 +307,9 @@ fn goes_forward<'a>(mut steps: impl Iterator<Item = &'a [f64; 2]>) -> bool {
         return true;
     };
     let (mut right, mut left) = (first, first);
-    let agree =
-        |[x, y]: [f64; 2], [u, v]: [f64; 2]| x * u + y * v >= OPPOSED * (x.hypot(y) * u.hypot(v));
+    let agree = |[x, y]: [f64; 2], [u, v]: [f64; 2]| {
+        x * u + y * v >= OPPOSED * (libm::hypot(x, y) * libm::hypot(u, v))
+    };
     let turn = |[x, y]: [f64; 2], [u, v]: [f64; 2]| x * v - y * u;
     steps.all(|&step| {
         let fits = agree(right, step) && agree(left, step);

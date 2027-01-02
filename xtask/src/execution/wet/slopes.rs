@@ -171,7 +171,7 @@ impl Recurrence {
         Self {
             acceleration: plane.gravity * plane.slope,
             depth: plane.depth,
-            normal: plane.depth.powf(2.0 / 3.0) * plane.slope.sqrt() / roughness,
+            normal: libm::pow(plane.depth, 2.0 / 3.0) * plane.slope.sqrt() / roughness,
             time: 0.0,
             speed: 0.0,
             max_error: 0.0,

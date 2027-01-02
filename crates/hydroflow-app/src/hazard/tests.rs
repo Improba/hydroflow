@@ -135,7 +135,7 @@ fn shortcuts_and_workers_do_not_change_a_bit() {
         let mut expected = None;
         for (_, [h, qx, qy]) in &states {
             if h[cell] > dry {
-                let v = (qx[cell] / h[cell]).hypot(qy[cell] / h[cell]);
+                let v = libm::hypot(qx[cell] / h[cell], qy[cell] / h[cell]);
                 let (a, b) = expected.unwrap_or((0.0_f64, 0.0_f64));
                 expected = Some((a.max(v), b.max(h[cell] * v)));
             }

@@ -7,6 +7,7 @@ publish.workspace = true
 description = "Shared domain types for local free-surface hydraulics studies"
 
 [dependencies]
+libm = "0.2.16"
 schemars = { version = "1.2.3", default-features = false, features = ["derive", "std"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }

@@ -1,5 +1,7 @@
 //! Independent case verification. The engine is accessed through the CLI only.
 
+#![cfg_attr(not(test), deny(clippy::disallowed_methods))]
+
 mod check;
 mod csv;
 mod discover;

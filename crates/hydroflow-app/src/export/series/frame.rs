@@ -52,5 +52,5 @@ pub(in crate::export) fn cell_index(grid: &Grid, point: StudyPoint) -> Option<(u
 }
 
 pub(in crate::export) fn speed(east: f64, north: f64) -> Option<Finite> {
-    Finite::new(east.hypot(north)).ok()
+    Finite::new(libm::hypot(east, north)).ok()
 }

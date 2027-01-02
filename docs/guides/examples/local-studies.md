@@ -15,6 +15,7 @@ explains how a future model could represent more vertical detail.
 Choose **Fictional bridge flood**. The opened study is called **Fictional
 bridge tutorial**. The [study](../../../data/examples/bridge/study.json)
 and both incoming flows are bundled locally. No terrain service is needed.
+It uses the earlier first-order calculation. The [first study guide](../first-study.md) runs it with the new one.
 The Bridge probe marks a location. This experiment does not model a bridge
 structure or estimate its capacity.
 

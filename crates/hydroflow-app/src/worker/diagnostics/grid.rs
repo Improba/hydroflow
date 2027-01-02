@@ -89,7 +89,7 @@ impl Block {
             block.total.add(depth);
             if depth > study.dry_depth {
                 let ratio = bed_steps[offset] / depth;
-                let speed = (qx[offset] / depth).hypot(qy[offset] / depth);
+                let speed = libm::hypot(qx[offset] / depth, qy[offset] / depth);
                 let wave_speed = study.gravity.sqrt() * depth.sqrt();
                 let froude = speed / wave_speed;
                 if !ratio.is_finite() || !froude.is_finite() {

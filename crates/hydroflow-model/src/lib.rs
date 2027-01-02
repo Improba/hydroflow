@@ -3,6 +3,8 @@
 //! The model uses SI units and projected Cartesian study coordinates. Wall-clock
 //! timestamps use UTC. See [units] and [coordinates] for the numeric conventions.
 
+#![cfg_attr(not(test), deny(clippy::disallowed_methods))]
+
 pub mod coordinates;
 pub mod units;
 

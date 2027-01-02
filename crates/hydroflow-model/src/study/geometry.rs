@@ -220,7 +220,7 @@ impl Domain {
             }
             let dx = section.end.easting_m.get() - section.start.easting_m.get();
             let dy = section.end.northing_m.get() - section.start.northing_m.get();
-            let length = dx.hypot(dy);
+            let length = libm::hypot(dx, dy);
             if length == 0.0 || !length.is_finite() {
                 return Err(ContractError::new(format!(
                     "domain.sections[{index}] must have a finite positive length in metres"

@@ -1,23 +1,42 @@
 # HydroFlow documentation
 
-## Where to start
+New to HydroFlow? Read the [overview](../README.md), then run the [first study](guides/first-study.md).
 
-| Reader | Suggested reading |
+## Use it
+
+| You want to | Read |
 |---|---|
-| New to HydroFlow | [Overview](../README.md) and [product at a glance](PRODUCT.md#1-product-at-a-glance) |
-| Engineer | [Main workflow](PRODUCT.md#13-main-workflow) and [user profiles](design/personas.md) |
-| First installation | [Three commands](../README.md#try-it) and [reader trials](../validation/reports/gates/d0/usage/README.md) |
-| Software verification | [Replay instructions](testing.md#software-verification) and [CLI/API evidence](../validation/reports/gates/d0/logiciel.md) |
-| Command line user | [Run and compare the lake example](guides/cli.md), [run campaigns](guides/campaigns.md) or [select CUDA](guides/cuda.md) |
-| Designer | [Principles](design/principles.md), [workflows](design/journeys.md) and [mockups](design/mockups/README.md) |
-| Scientist | [Verification](testing.md), [product principles](PRODUCT.md#2-product-principles) and [model limits](science/limits.md) |
-| Browser user | [Open the Studio](guides/run-list.md), [compare two local studies](guides/examples/local-studies.md) and [run the local service](contracts/studio.md) |
-| API user | [Local HTTP workflow](contracts/http.md) and [OpenAPI document](contracts/openapi.json) |
-| Agent developer | [Local MCP tools](contracts/mcp.md) and [client replay](../validation/reports/gates/d0/mcp/README.md) |
-| Contributor | [Contributor guide](../AGENTS.md), [conventions](plans/conventions.md) and [architecture decisions](#architecture-decisions) |
-| Reviewer | [Roadmap](plans/README.md), [progress tracker](plans/etat.md) and [verification](testing.md) |
+| Run a flood, change it and compare | [First study](guides/first-study.md) |
+| Work in the browser | [Studio guide](guides/run-list.md) and [three worked examples](guides/examples/local-studies.md) |
+| Use the command line | [Command line guide](guides/cli.md) |
+| Run a series of studies, here or on a cluster | [Campaigns](guides/campaigns.md) |
+| Connect an assistant | [MCP tools](contracts/mcp.md) |
+| Call it from a program | [Local HTTP API](contracts/http.md) and its [OpenAPI document](contracts/openapi.json) |
+| Run on an NVIDIA card | [CUDA guide](guides/cuda.md). It refuses the calculation used for new studies |
 
-## Where to find an answer
+## Write a study
+
+| Subject | Read |
+|---|---|
+| Ground heights | [Terrain import](contracts/terrain.md) |
+| Grid, named places and sections | [Study geometry](contracts/study-geometry.md) |
+| Order of the rows, units and edges. Read this first | [Organize the input](contracts/resume.md#organize-the-input) |
+| Rivers, levels, friction, dykes, weirs, gates and bridges | [Hydraulic input](contracts/hydraulic-study.md) |
+| Smaller cells in places | [Fine zones](contracts/fine-zones.md) |
+| Greatest depth, arrival and duration maps | [Hazard maps](contracts/hazard.md) |
+| All the formats | [Study and run contracts](contracts/README.md) |
+
+## Judge a result
+
+Start with the [known limits](science/limits.md), then the [sheet of the calculation](science/models/staggered.md)
+and the [validation matrix](science/validation.md).
+
+## Work on the project
+
+Read the [contributor guide](../AGENTS.md), the [current plan](plans/README.md), the
+[product reference](PRODUCT.md) and how to [run the checks](testing.md).
+
+## Every topic
 
 Keep one authoritative account of each topic. Link to it from other documents.
 
@@ -34,7 +53,9 @@ Keep one authoritative account of each topic. Link to it from other documents.
 | Checks, commands, budgets and verification protocols | [Verification](testing.md) |
 | Architecture | [Workspace and data flow](architecture/overview.md), [architecture decisions](#architecture-decisions) |
 | Study and run formats | [Versioned contracts](contracts/README.md), [hazard maps](contracts/hazard.md) and [hydraulic verification input](contracts/hydraulic-study.md) |
-| Guides, model descriptions and interface design | `docs/` |
+| Interface design | [Principles](design/principles.md), [profiles](design/personas.md), [workflows](design/journeys.md) and [mockups](design/mockups/README.md) |
+| Studio service and its routes | [Local Studio service](contracts/studio.md) |
+| Packaging trial | [Staged Linux service](guides/packaging.md) |
 | Equations, assumptions, numerical schemes and validity | [Staggered scheme](science/models/staggered.md) for new studies, experimental. For earlier studies, [first order](science/models/shallow-water-2d.md) and [second order](science/models/second-order.md). Also [1D Saint-Venant](science/models/saint-venant-1d.md) and [local models](science/local-models.md) |
 | Known limitations and retained failures | [Model limits](science/limits.md) |
 | How to establish, freeze and revise evidence | [Validation protocol](science/protocol.md) and [generated matrix](science/validation.md) |
@@ -88,19 +109,19 @@ precedence over phase plans. The conventions govern the rules summarised in the 
 
 ## Writing the root README
 
-Aim for at most 150 lines. Use everyday language or explain each technical term at
-first use. Describe applications and principles. Link to the product reference for
-the feature list and its status. Keep version-dependent numbers in reports.
+Write for someone who has never heard of HydroFlow. Aim for 80 to 110 lines, in everyday
+language, and explain each technical term at first use. Say what the program does today,
+checked in the code. Leave plans to the [product reference](PRODUCT.md).
 
-1. Give the name and a one-sentence promise. Include a captioned image in the full version.
-2. Pose three or four accessible questions and state what the reader could learn.
-3. Explain inputs, physical laws and levels of detail with an easy-to-picture comparison.
-4. Explain in five lines what programs and agents check and where use is limited.
-5. Give at most three installation commands and a first study in five steps. During setup, state that there is nothing to install.
-6. Include a one-line project status and a single link to [PRODUCT.md](PRODUCT.md).
-7. Offer one starting point per audience.
-8. Explain licensing and contact options. At this stage no license to use the software has been granted.
+1. Say in two sentences what it is and who it is for, and that it is experimental.
+2. List what a person can do, and through which access: Studio, command line or assistant.
+3. Say what not to expect, in a few honest lines, with a link to the [limits](science/limits.md).
+4. Give commands that were run from a clean copy, and a value that the reader should see.
+5. Send each reader to one document by need.
+6. End with the status, the licence and how to contribute. No licence has been granted.
 
+Use real images of a fictional study, say so in the caption, and keep the way to produce them
+in a guide. Images live in `docs/guides/images/`, under 300 KB each.
 The [reading protocol](testing.md) explains how to assess comprehension in a fresh session.
 
 ## Target layout
@@ -115,7 +136,7 @@ docs/
     README.md                   Roadmap
     <phase>.md                  Phase plan
     archive/                    Closed plans
-  guides/                       Getting started, commands and examples
+  guides/                       Getting started, commands, examples and images
   design/                       Interface principles, workflows and mockups
   science/
     models/                     Model specifications

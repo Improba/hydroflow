@@ -87,8 +87,13 @@ threshold. GitHub CI remains mandatory for each merge.
 From the root of a Linux clone with Git, Bash 5, Python 3.11+, Node.js 24 with npm and GNU `timeout`,
 install the toolchain pinned in `rust-toolchain.toml` through rustup. Run
 `cargo fetch --locked` on first use and after dependency changes. Rust checks run offline. The frontend installs the npm lock on every run. Stage new files first. The script reads
-the working copies of files listed in the Git index. GitHub runs the full suite
-on PRs and pushes to `main`, cancels superseded runs and caps each job at five minutes.
+the working copies of files listed in the Git index.
+
+GitHub runs short checks; run the full checks locally before merging. It checks PRs and
+pushes to `main`, cancels superseded runs and caps each job at five minutes. Push a commit to
+a `check/` branch to have GitHub check it before `main` moves to it. GitHub skips the
+Staggered step and the long physics tests named in the [test script](../scripts/ci_rust_tests.sh).
+A local `scripts/ci.sh rust` runs them all.
 
 Use `scripts/ci.sh hygiene`, `scripts/ci.sh rust`, `scripts/ci.sh rust-unit` or
 `scripts/ci.sh front` for a single job. With no argument the script runs all four. GitHub runs the jobs in parallel and checks
@@ -111,7 +116,7 @@ are allowed. GitHub rejects overrides.
 | Clippy and Tests | Within Rust job | All targets, warnings as errors, then workspace tests with the frozen lock and `ci` profile |
 | Corpus | 30 s | Check the validation definitions, the evidence lock and generated matrix |
 | Smoke | 30 s | Run `scripts/check_smoke.py` including the negative controls |
-| Staggered | 30 s | Run the smoke cases with the [staggered scheme](science/models/staggered.md) and compare with its recorded misses |
+| Staggered | 120 s | Local only. Run the smoke cases with the [staggered scheme](science/models/staggered.md) and compare with its recorded misses |
 
 CI fetches pinned build dependencies before starting the offline checks.
 It runs one configuration with small tracked fixtures. Hydraulic datasets,

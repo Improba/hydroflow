@@ -11,7 +11,7 @@ use std::process::Command;
 const MODEL: &str = "hydroflow-model";
 const ENGINE: &str = "hydroflow-engine";
 const CRATES_IO: &str = "registry+https://github.com/rust-lang/crates.io-index";
-const MODEL_ALLOWLIST: &[&str] = &["schemars", "serde", "serde_json"];
+const MODEL_ALLOWLIST: &[&str] = &["libm", "schemars", "serde", "serde_json"];
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -6,6 +6,14 @@ Use one `Real` alias for IEEE 754 binary64 in the CPU kernel.
 Use the pure Rust `libm` crate for transcendental functions. Use binary64
 square root and basic operators without fast math, reassociation or implicit
 contraction. Do not rely on native library implementations of transcendental functions.
+This includes `hypot`. Clippy rejects the native functions in the crates that
+compute results, through `clippy.toml`. Tests may use them.
+
+Programs built before 2 January 2027 used the native `hypot` for maximum speeds, maximum
+Froude numbers, hazard peaks, exported speeds, and the directions of sections and
+structures. Their values can differ from new ones in the last digits. In a study
+with structures, this can reach every field. Other depths and velocity components
+are unchanged.
 
 Index each variable in a separate flat array, x increasing first and rows
 from south to north. Allocate all work buffers before the time loop.
