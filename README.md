@@ -14,11 +14,11 @@ It is for engineers and researchers who study rivers, floods and dam breaks, and
 You describe a place and a flood in a **study**: the ground, the water that enters and leaves, and how long to follow it.
 HydroFlow divides the ground into small squares, called cells. It calculates the depth and speed of the water in each one, over time.
 
-There are three ways to work, and they use the same studies and the same calculation:
+There are three ways to work. They share the same studies, and the same study gives the same results in each:
 
 - **Studio** shows maps and curves in your browser.
 - **The command line** gives access to everything.
-- **An assistant** is a software agent, a program that follows instructions to perform a task. It connects through MCP, a shared way for software agents to use tools.
+- **An assistant** can prepare, run and compare studies for you. It is a software agent, a program that follows instructions to perform a task. It connects through MCP, a shared way for software agents to use tools.
 
 | You want to | Studio | Command line | Assistant |
 |---|---|---|---|
@@ -43,7 +43,7 @@ Each run keeps its study, its results and its warnings together, so that you can
 
 ## What not to expect
 
-- **No proof on a real flood.** It is checked against known solutions and laboratory measurements, and some checks fail. No hydraulic engineer has reviewed it.
+- **Not proven on a real flood.** HydroFlow is checked against known solutions and laboratory measurements, and some checks fail. No hydraulic engineer has reviewed it.
 - **The greatest depths can be too high** where a steep wave hits a wall or meets slow water. Smaller cells do not correct this.
 - **Results can change with the size of the cells.** Compare two sizes before you rely on a value.
 - **Smaller cells and dykes, weirs, gates or bridges cannot be used in the same study.**
@@ -62,7 +62,7 @@ cargo build --locked --profile ci --workspace --bins
 target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/channel.json
 ```
 
-The last command follows one minute of water in a small invented channel. It prints a line that starts with `run_id=`.
+The last command follows one minute of water in a small invented channel. It prints a line that starts with `run_id=`, then a long record of the run.
 Put what follows the equals sign in place of `RUN_ID` to read the result at a place, given by its coordinates:
 
 ```sh
@@ -81,7 +81,7 @@ target/ci/hydroflow-server --root .work/runs --port 0 --studio-dir front/dist
 
 Choose **Run history**, then your run. Press Ctrl+C in the terminal to stop Studio.
 
-This channel uses the newer of two calculations, the one to choose for your studies. The examples inside Studio still use the earlier one.
+This channel uses the newest calculation, the one to choose for your studies. The examples inside Studio still use an earlier one.
 
 ## Where to go next
 
