@@ -31,7 +31,7 @@ Your own programs can also use the [local HTTP service](docs/contracts/http.md).
 | Estimate the time needed, run, and stop a run | Yes | Yes | Yes |
 | See depth and speed on a map, at each saved time | Yes | Exports the values | No |
 | Follow depth and speed at one place | As a curve, anywhere | As a table, at places named in the study | Prepares the same table, which you download |
-| Get the greatest depth, first arrival and duration at a place | Greatest depth only, from saved times | Yes | No |
+| Get the greatest depth, first arrival and duration at a place | Greatest depth only, from saved times | Yes | Yes |
 | Export maps of these values for mapping software such as QGIS | No | Yes | No |
 | Copy a study, change it and compare the two results | Yes | Yes | Yes |
 | Run a series of studies | No | Yes | Yes |
