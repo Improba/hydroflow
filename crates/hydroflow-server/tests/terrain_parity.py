@@ -219,6 +219,7 @@ def draft_parity(work, command, http, mcp, artefact):
     for call in (lambda name, args: http(f"/api/v1/drafts{'' if name == 'create' else '/' + name}", args),
                  lambda name, args: mcp.call(f'draft_{name}', args)):
         draft = call('create', {'answers': answers})
+        draft['answers']['discharge_m3_s'] = answers['discharge_m3_s']  # MCP leaves the points out.
         require({**draft, 'draft_id': None} == {**created, 'draft_id': None}, 'drafts differ')
         require([item['answer'] for item in draft['missing']] == ['friction'], draft['missing'])
         change = {'draft_id': draft['draft_id'], 'version': 1, 'answers': friction}

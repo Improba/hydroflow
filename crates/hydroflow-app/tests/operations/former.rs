@@ -15,7 +15,7 @@ pub(super) fn former_events(root: &TestRoot, id: &str, scheme: &str) -> String {
     let events = std::fs::read_to_string(root.0.join(id).join("events.jsonl")).unwrap();
     let recent = |line: &&str| {
         line.contains("Water entered beside water leaving")
-            || line.contains("Speed along the side can be wrong there")
+            || line.contains("Speed can be wrong along the")
             || line.contains("No friction:")
             || line.contains(S24)
     };

@@ -1,7 +1,6 @@
-import { figure } from '../index.ts'
+import { duration, figure } from '../index.ts'
 
 const first = (time: string) => `First recorded at ${figure(time)} s of simulated time.`
-const time = (seconds = '') => Number(seconds) % 36 ? `${figure(seconds)} s` : `${figure(String(Number(seconds) / 3600))} h`
 
 /** Codes of crates/hydroflow-app/src/phrases.rs. Null shows the sentence of the server as it is.
  * A text here replaces it where `plain` shows it. */
@@ -14,7 +13,7 @@ export const server = {
   terrain_too_large: null, terrain_too_long: null,
   level_below_ground: null, slope_needs_roughness: null, threshold_too_small: null,
   curve_late_start: null, curve_not_later: null, curve_negative: null, curve_too_many: null, level_too_low: null,
-  curve_too_short: (end: string, study: string) => `These values stop after ${time(end)} and the study lasts ${time(study)}. Give the rest of the values, or a shorter duration.`,
+  curve_too_short: (end: string, study: string) => `These values stop after ${duration(Number(end))} and the study lasts ${duration(Number(study))}. Give the rest of the values, or a shorter duration.`,
   label: () => 'Enter a short text, 160 characters at most.',
   positive_number: () => 'Enter a number above zero.',
   terrain_missing_cells: (cells: string) => `This ground has ${figure(cells)} cells without a height. Keep a part without gaps.`,
@@ -33,6 +32,6 @@ export const server = {
   outflow_approximate: (time: string) => `Free outflow used an approximate boundary condition, so the result may depend on the initial water. ${first(time)}`,
   outflow_backflow: (time: string) => `Water entered through a free outlet. ${first(time)}`,
   level_loose: null, inlet_torrential: null,
-  faces_meet: null, faces_meet_trial: null, time_limit: null, stop_requested: null,
+  faces_meet: null, faces_meet_trial: null, faces_meet_near: null, time_limit: null, stop_requested: null,
   side: null, side_width: null, side_part: null, side_parts: null,
 }

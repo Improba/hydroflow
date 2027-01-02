@@ -30,6 +30,10 @@ fn a_flood_enters_with_its_exact_volume_and_every_wrong_series_is_refused() {
             {"answer": "outflow", "lowest": 6.5, "highest": 7.0, "highest_time_s": 300.0}
         ])
     );
+    assert_eq!(view["answers"]["discharge_m3_s"], json!({"points": 4}));
+    let whole = json!({"draft_id": view["draft_id"]}).to_string();
+    let whole = plans::structured(client.call("draft_read", &whole));
+    assert_eq!(whole["answers"]["discharge_m3_s"], json!({"series": flood}));
     let mut version = 1;
     let id = view["draft_id"].clone();
     let mut send = |client: &mut Session, answers: Value| {

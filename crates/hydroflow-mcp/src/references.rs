@@ -11,7 +11,7 @@ use hydroflow_app::{
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 use sha2::{Digest, Sha256 as Hasher};
 
 #[derive(Deserialize)]
@@ -57,4 +57,16 @@ pub(crate) fn variant(value: Value) -> Result<Value> {
         model: study.model,
         study_sha256,
     })?)
+}
+
+/// An assistant has just sent the points of a series. Their number and `curves` are enough to check them.
+pub(crate) fn draft(mut view: Value) -> Value {
+    for path in ["/answers/discharge_m3_s", "/answers/outflow/level_m"] {
+        if let Some(curve) = view.pointer_mut(path)
+            && let Some(points) = curve["series"].as_array()
+        {
+            *curve = json!({"points": points.len()});
+        }
+    }
+    view
 }

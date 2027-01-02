@@ -1,11 +1,12 @@
 import type { components } from '../generated/openapi.ts'
-import { exact, format, isCode, message, plain, t } from '../lang/index.ts'
+import { duration, exact, format, isCode, message, plain, t } from '../lang/index.ts'
 import type { Texts } from '../lang/index.ts'
 import { ApiError, errorMessage, json } from '../studio/api.ts'
 import { number, readDecimal } from '../studio/grid.ts'
 
+export { duration }
 type Schemas = components['schemas']
-type Answers = Schemas['InputDraftAnswers']
+export type Answers = Schemas['InputDraftAnswers']
 export type AnswerName = keyof Answers
 export type DraftView = Omit<Schemas['OutputDraftView'], 'answers'> & {
   answers: { [Name in AnswerName]?: NonNullable<Answers[Name]> }
@@ -267,8 +268,7 @@ export function readValue(value: string, text = false, unit?: number): Entry {
   return Math.abs(read) < 1e10 ? { typed, value: read } : { typed, wrong: message(texts => texts.draft.refused.number) }
 }
 /** A saved answer as its box shows it. */
-export function showValue(saved: string | number | object | undefined, unit = 1) {
-  if (typeof saved === 'object') return ''
+export function showValue(saved: string | number | undefined, unit = 1) {
   return String(typeof saved === 'number' ? saved / unit : saved ?? '')
 }
 /** Hours, minutes or seconds: the largest that gives a duration in a whole number. */
@@ -302,7 +302,8 @@ export function without(saved: Place[] | null | undefined, removed: Place[]) {
 }
 
 export type Field = { name: string; label: (texts: Texts) => string; hint?: string; text?: boolean }
-export type Option = { kind: string; label: string; note?: string; fields: Field[] }
+/** `read` reads the boxes of an answer that `fields` cannot describe. */
+export type Option = { kind: string; label: string; note?: string; fields: Field[]; read?: (typed: Record<string, string>) => Entry }
 
 /** The boxes of a choice as typed, with what is missing or wrong. */
 export function readChoice(tag: string, option: Option, typed: Record<string, string>): Entry {
@@ -332,13 +333,6 @@ export function reachBetween(ground: NonNullable<DraftView['ground']>, a: Point,
   return { edge, from_m: Math.max(low, Math.min(a[axis], b[axis]) - size / 2), to_m: Math.min(high, Math.max(a[axis], b[axis]) + size / 2) }
 }
 
-/** A length of time, never longer than it was. */
-export function duration(seconds: number) {
-  if (seconds < 120) return `${Math.floor(seconds)} s`
-  const [minutes, rest] = [Math.floor(seconds / 60), Math.floor(seconds % 60)]
-  if (minutes < 120) return `${minutes} min${rest ? ` ${rest} s` : ''}`
-  return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
-}
 const rough = (seconds: number) => duration(seconds < 120 ? Math.round(seconds) : Math.round(seconds / 60) * 60)
 
 /** How long a run may take, without more precision than an estimate has. */
@@ -355,14 +349,21 @@ export function groundSize({ columns, rows, cell_size_m: size }: NonNullable<Dra
   return [columns * size, rows * size, size].map(number) as [string, string, string]
 }
 
-/** What a discharge or a level does during the study, in the middle of a sentence. */
-export function curveText({ answer, lowest, highest, highest_time_s, volume_m3: volume }: DraftView['curves'][number]) {
-  const { range, peak, top, millions } = t().draft.curve
-  const [unit, when] = answer === 'outflow' ? ['m', top] : ['m³/s', peak]
+/** The water that came in, to three digits. */
+export function volume(cubicMetres: number) {
   const digits = (value: number) => format(value, { maximumSignificantDigits: 3 })
-  const water = volume == null ? [] : [volume < 1e6 ? `${digits(volume)} m³` : millions(digits(volume / 1e6))]
-  const values = lowest === highest ? number(highest) : range(number(lowest), number(highest))
-  return [`${values} ${unit}`, ...lowest === highest ? [] : [when(duration(highest_time_s))], ...water].join(', ')
+  const { millions } = t().draft.curve
+  return cubicMetres < 1e6 ? `${digits(cubicMetres)} m³` : millions(digits(cubicMetres / 1e6))
+}
+
+/** What a value does during the study, in the middle of a sentence. */
+export function curveText({ answer, lowest, highest, highest_time_s, volume_m3 }: DraftView['curves'][number]) {
+  const { range, peak, top } = t().draft.curve
+  const river = answer === 'discharge_m3_s'
+  const unit = river ? 'm³/s' : 'm'
+  const values = lowest === highest ? [`${number(highest)} ${unit}`]
+    : [`${range(number(lowest), number(highest))} ${unit}`, (river ? peak : top)((highest_time_s % 3600 ? duration : exactDuration)(highest_time_s))]
+  return [...values, ...volume_m3 == null ? [] : [volume(volume_m3)]].join(', ')
 }
 
 /** One line for a step, or null while an answer is missing. */

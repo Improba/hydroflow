@@ -8,7 +8,7 @@ import { archive, errorMessage, json } from '../studio/api.ts'
 import { mapGrid, terrainValues } from '../studio/grid.ts'
 import { draftHref, routeHref } from '../studio/screens.ts'
 import { useResource } from '../studio/useResource.ts'
-import { estimated, sentence, stepNames, stepOf, summary } from './draft.ts'
+import { estimated, sentence, stepNames, stepOf, summary, volume } from './draft.ts'
 import type { AnswerName, PlaceReading, StepName } from './draft.ts'
 import { DraftMap } from './DraftMap.tsx'
 import { useDraft } from './fields.tsx'
@@ -72,10 +72,14 @@ export function RunResult({ run }: { run: string }) {
     if (!completed) return null
     const { study: { name, domain }, manifest } = await archive(run, signal)
     // The result stays readable when the draft cannot be compared.
-    const changed = await session.differs(manifest.resolved_study_sha256).catch(() => false)
+    const changed = await session.differs(manifest.resolved_study_sha256).catch(() => undefined)
     const [peak, places] = await Promise.all([loadPeak(run, 'depth', domain.grid, signal), Promise.all((domain.probes ?? []).map(async ({ id }) =>
       ({ id, reading: await post<PlaceReading>('runs/place', { run_id: run, place: { probe: id } }, signal) })))])
-    return { name, changed, places, map: { grid: mapGrid({ domain }), terrain: terrainValues({ domain }), geometry: studioGeometry(domain),
+    // The river brings its exact volume, so the rest came in through the outlet with a known level.
+    const river = session.view?.answers.outflow?.kind === 'level' && session.view.curves.find(curve => curve.answer === 'discharge_m3_s')?.volume_m3
+    const extra = changed === false && river ? (manifest.diagnostics?.inflow_m3 ?? 0) - river : 0
+    const returned = river && extra > 1e-6 * river ? [volume(extra), volume(river)] as const : null
+    return { name, changed, returned, places, map: { grid: mapGrid({ domain }), terrain: terrainValues({ domain }), geometry: studioGeometry(domain),
       field: peak.values, cellStates: peak.states } }
   }, [run, completed, session])
   const { resource } = useResource(load)
@@ -86,6 +90,7 @@ export function RunResult({ run }: { run: string }) {
       {result?.changed && <p className="draft-caution" role="status">{t.stale}</p>}<p className="draft-caution">{t.caution}</p></>}
     {result ? <ul className="draft-readings">{result.places.map(({ id, reading }) => <li key={id}><strong>{id}</strong><p>{sentence(reading)}</p></li>)}</ul>
       : completed && <p role="status">{resource.kind === 'error' ? plain(resource.message) : t.reading}</p>}
+    {result?.returned && <p className="draft-fact">{t.returned(...result.returned)}</p>}
     {result && <a className="draft-link" href={routeHref('run', run)}>{t.more}</a>}
     {monitor.snapshot?.progress?.quality === 'complete' ? <details className="draft-more"><summary>{t.notes}</summary>{status}</details> : status}
     <a className="draft-link" href={draftHref(view!.draft_id, 'ground')}>{t.edit}</a>

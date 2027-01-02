@@ -97,6 +97,7 @@ const PHRASES: &[(&str, &str)] = &[
     ("inlet_torrential", TORRENTIAL_INLET),
     ("faces_meet", MEETING),
     ("faces_meet_trial", TRIAL),
+    ("faces_meet_near", NEAR),
     ("time_limit", DEADLINE_WARNING),
     ("stop_requested", SIGNAL_WARNING),
 ];

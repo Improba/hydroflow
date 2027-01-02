@@ -1,10 +1,9 @@
-import { exact, figure } from '../index.ts'
+import { duration, exact, figure } from '../index.ts'
 import type { Say, Texts } from '../index.ts'
 
 const names: Record<string, string> = { north: 'nord', east: 'est', south: 'sud', west: 'ouest' }
 const side = (name = '') => `côté ${names[name] ?? name}`
 const from = (name = '') => `en partant ${name === 'east' || name === 'west' ? 'de l’' : 'du '}${names[name] ?? name}`
-const time = (seconds = '') => Number(seconds) % 36 ? `${figure(seconds)} s` : `${figure(String(Number(seconds) / 3600))} h`
 
 /** Each code must be said here. */
 export const server: Record<keyof Texts['server'], Say> = {
@@ -27,8 +26,8 @@ export const server: Record<keyof Texts['server'], Say> = {
   curve_late_start: () => 'Le premier temps doit être 0, le début de l’étude.',
   curve_not_later: () => 'Chaque temps doit venir après le précédent.',
   curve_negative: () => 'Un débit ne peut pas être négatif.',
-  curve_too_many: () => 'Donnez 1 000 points au plus, par exemple un par heure.',
-  curve_too_short: (end, study) => `Ces valeurs s’arrêtent après ${time(end)} et l’étude dure ${time(study)}. Donnez la suite, ou une durée plus courte.`,
+  curve_too_many: () => 'Donnez 1 000 lignes au plus, par exemple une par heure.',
+  curve_too_short: (end, study) => `Ces valeurs s’arrêtent après ${duration(Number(end))} et l’étude dure ${duration(Number(study))}. Donnez la suite, ou une durée plus courte.`,
   level_too_low: (level, bed) => `Le niveau à la sortie de l’eau descend à ${figure(level)} m, mais le point le plus bas du terrain y est à ${figure(bed)} m. Corrigez ce niveau, ou montrez une autre sortie.`,
   label: () => 'Saisissez un texte court, de 160 caractères au plus.',
   positive_number: () => 'Saisissez un nombre supérieur à zéro.',
@@ -58,6 +57,7 @@ export const server: Record<keyof Texts['server'], Say> = {
   inlet_torrential: (first, last) => `Hauteur d’eau inférieure à la hauteur critique à une entrée de rivière : la première fois à ${figure(first)} s, la dernière à ${figure(last)} s, avec des interruptions possibles. Normal quand le départ est à sec. Si cela dure, déplacez l’entrée.`,
   faces_meet: (place, time, entered, left) => `De l’eau est entrée à côté d’eau qui sortait, ${place}, t = ${figure(time)} s : ${figure(entered)} m³ entrés, ${figure(left)} m³ sortis.`,
   faces_meet_trial: () => 'La vitesse le long du côté peut y être fausse. Dans un essai : 14 % d’erreur en un point à dix mailles, 1,5 % en moyenne au-delà, 62 à 100 % plus près, et davantage avec des mailles plus fines.',
+  faces_meet_near: place => `De l’eau entre et sort côte à côte : la vitesse peut être fausse le long du bord, ${place}. Dans un essai : 14 % d’erreur en un point à dix mailles, 1,5 % en moyenne au-delà, 62 à 100 % plus près, et davantage avec des mailles plus fines.`,
   time_limit: () => 'Limite de temps de calcul atteinte. Reprenez le calcul pour continuer depuis son dernier point de reprise.',
   stop_requested: () => 'Arrêt demandé. Reprenez le calcul pour continuer depuis son dernier point de reprise.',
   side,

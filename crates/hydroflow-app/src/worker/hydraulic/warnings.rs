@@ -23,6 +23,9 @@ pub(crate) const TORRENTIAL_INLET: &str = "Water below critical depth at a river
      gaps. Normal at a dry start. If it lasts, move the inlet.";
 pub(crate) const MEETING: &str =
     "Water entered beside water leaving on the {}, t={} s: {} m3 in, {} m3 out.";
+/// The side where water met first. Archives of earlier programs hold [`TRIAL`], without the side.
+pub(crate) const NEAR: &str = "Speed can be wrong along the {}. In a trial, 14% at one place ten cells away, 1.5% \
+     on average beyond, 62 to 100% closer, more on finer cells.";
 pub(crate) const TRIAL: &str = "Speed along the side can be wrong there. In a trial, 14% at one place ten cells away, 1.5% \
      on average beyond, 62 to 100% closer, more on finer cells.";
 
@@ -70,11 +73,13 @@ pub(in crate::worker) fn physics_warnings(
     }));
     let meetings = (0..4).zip(balance.first_meetings);
     let meetings: Vec<_> = meetings
-        .filter_map(|(side, meeting)| meeting.map(|meeting| (meeting.time_s, met(side, meeting))))
+        .filter_map(|(side, meeting)| meeting.map(|meeting| (side, meeting)))
         .collect();
-    let first = meetings.iter().map(|(time, _)| *time).reduce(f64::min);
-    warnings.extend(meetings);
-    warnings.extend(first.map(|time| (time, TRIAL.to_owned())));
+    let first = (meetings.iter()).min_by(|(_, a), (_, b)| a.time_s.total_cmp(&b.time_s));
+    let near = first.map(|(side, at)| (at.time_s, fill(NEAR, &[&place(*side, &[])])));
+    warnings
+        .extend((meetings.iter()).map(|(side, meeting)| (meeting.time_s, met(*side, *meeting))));
+    warnings.extend(near);
     warnings.sort_by(|(a, _), (b, _)| a.total_cmp(b));
     warnings.into_iter()
 }

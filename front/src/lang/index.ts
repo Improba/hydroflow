@@ -73,6 +73,13 @@ export const shownNumber = (text: string) => text.includes(',') ? text : exact(t
 /** A measure of a sentence of the server, with all its digits. */
 export const figure = (value = '') => exact(Number(value))
 
+/** A length of time, never longer than it was. */
+export function duration(seconds: number) {
+  if (seconds < 120) return `${Math.floor(seconds)} s`
+  const [minutes, rest] = [Math.floor(seconds / 60), Math.floor(seconds % 60)]
+  if (minutes < 120) return `${minutes} min${rest ? ` ${rest} s` : ''}`
+  return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
+}
 /** A moment in UTC. */
 export function moment(iso: string) {
   return new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso))

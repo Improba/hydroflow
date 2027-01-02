@@ -30,3 +30,12 @@
 .draft-fact small { display: block; margin-top: 4px; color: var(--muted); }
 .draft-more .draft-actions, .draft-boxes > .draft-actions { justify-content: flex-start; }
 .draft-boxes .button[aria-pressed="true"] { border-color: var(--accent); background: var(--wash); font-weight: 650; }
+.draft-curve { margin: 0; }
+.draft-curve svg { display: block; width: 100%; }
+.draft-curve polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.draft-curve circle { fill: var(--accent); }
+.draft-curve text { fill: var(--muted); font-size: 11px; }
+.draft-curve-axis { stroke: var(--line); }
+.draft-curve-end { stroke: var(--muted); stroke-dasharray: 3 3; }
+.draft-curve figcaption { font-weight: 600; }
+.draft-boxes textarea { font-variant-numeric: tabular-nums; }

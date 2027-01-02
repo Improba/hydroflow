@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import type { MapCell } from '../map/StudioMap.tsx'
 import { exact, plain, t as texts } from '../lang/index.ts'
 import { NumberInput } from '../studio/ui.tsx'
@@ -79,7 +79,7 @@ export function Value({ answer, label, hint, text, units }: {
 
 /** An answer chosen among a few, with the boxes of the one chosen. With a hint, its parent shows the problem. */
 export function Choice({ answer, legend, tag = 'kind', options, hint }: {
-  answer: AnswerName; legend: string; tag?: string; options: Option[]; hint?: (kind: string) => string
+  answer: AnswerName; legend: string; tag?: string; options: (Option & { body?: ReactNode })[]; hint?: (kind: string) => string
 }) {
   const { session, view } = useDraft()
   const saved = view?.answers[answer] as Record<string, string | number> | undefined
@@ -91,9 +91,10 @@ export function Choice({ answer, legend, tag = 'kind', options, hint }: {
     {options.map((option, index) => <div key={option.kind}>
       <label className={option.note ? 'draft-option draft-quiet' : 'draft-option'}><input type="radio" name={`choice-${answer}`} id={index || hint ? undefined : `answer-${answer}`}
         checked={kind === option.kind} onChange={() => {
-          session.enter(answer, readChoice(tag, option, typed))
+          session.enter(answer, option.read ? option.read(typed) : readChoice(tag, option, typed))
           void session.commit(answer)
         }} /> {option.label}{option.note && `. ${option.note}`}</label>
+      {kind === option.kind && option.body && <div className="draft-boxes">{option.body}</div>}
       {kind === option.kind && option.fields.length > 0 && <div className="draft-boxes">
         {hint && <small>{hint(option.kind)}</small>}
         {option.fields.map(field => <Box key={field.name} label={field.label(texts())} hint={field.hint} text={field.text}
@@ -101,6 +102,6 @@ export function Choice({ answer, legend, tag = 'kind', options, hint }: {
           change={value => session.enter(answer, readChoice(tag, option, { ...typed, [field.name]: value }))} />)}
       </div>}
     </div>)}
-    {!hint && <Problem answer={answer} />}
+    {!hint && !options.find(option => option.kind === kind)?.body && <Problem answer={answer} />}
   </fieldset>
 }
