@@ -26,7 +26,7 @@ export const server = {
   zone_outside: (from: string, to: string, low: string, high: string) => `This part goes from ${figure(from)} to ${figure(to)} m, but the ground goes from ${figure(low)} to ${figure(high)} m. Correct its limits.`,
   zone_empty: () => 'The west limit must be below the east one, and the south limit below the north one.',
   zone_too_small: () => 'This part is smaller than one cell. Choose a larger part, or smaller cells first.',
-  highest_at_end: null, highest_mean_at_end: null, estimate_unknown: null,
+  highest_at_end: null, highest_mean_at_end: null, estimate_unknown: null, estimate_too_many_steps: null,
   river_no_slope: null, river_torrent: null, staggered: null, maximum_too_high: null,
   no_friction: null, no_scheme: null, no_maximum_maps: null,
   outflow_approximate: (time: string) => `Free outflow used an approximate boundary condition, so the result may depend on the initial water. ${first(time)}`,

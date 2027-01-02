@@ -41,6 +41,7 @@ function Estimate({ estimate }: { estimate: RunEstimate }) {
   const s = t().prepare.run
   // The bounds that the server gives then are far too wide to help.
   const unknown = estimate.assumptions.some(text => isCode(text, 'estimate_unknown')) && s.unknown
+  const tooMany = estimate.assumptions.find(text => isCode(text, 'estimate_too_many_steps'))
   const items = [
     [s.cells, format(estimate.cells)],
     [s.steps, unknown || interval(format(estimate.steps.low), format(estimate.steps.high))],
@@ -55,8 +56,8 @@ function Estimate({ estimate }: { estimate: RunEstimate }) {
     <h3>{s.estimate}</h3>
     <dl>{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <p className="editor-note">{s.scenarios}</p>
-    {estimate.reference_exceeds_step_budget &&
-      <p className="run-warning" role="status"><Icon name="limits" /><span>{s.budget}</span></p>}
+    {tooMany &&
+      <p className="run-warning" role="status"><Icon name="limits" /><span>{say(tooMany)}</span></p>}
     <details className="run-assumptions">
       <summary>{s.assumptions}</summary>
       <ul>{estimate.assumptions.map(assumption => <li key={assumption}>{say(assumption)}</li>)}</ul>

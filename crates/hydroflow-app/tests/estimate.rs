@@ -1,5 +1,5 @@
 use hydroflow_app::{
-    duplicate_variant, estimate,
+    StudyEstimate, duplicate_variant, estimate,
     model::{contract::Label, study::FieldDimensions},
     resolved_study_sha256, validate_study,
 };
@@ -125,6 +125,8 @@ fn hydraulic_steps_account_for_cfl_and_output_ticks() {
     assert_eq!((e.steps.low, e.reference_steps, e.steps.high), (4, 8, 16));
     assert_eq!(e.raw_field_bytes, 6 * 3 * 3 * 8);
     assert_eq!(e.runtime_limit_ms, Some(7));
+    let warned = |e: &StudyEstimate| e.assumptions.iter().any(|a| a.contains("larger cells"));
+    assert!(!warned(&e));
     value["conditions"]["initial"]["depth_m"] = json!(vec![0.0; 6]);
     let dry = calc(&value);
     assert_eq!(
@@ -134,7 +136,7 @@ fn hydraulic_steps_account_for_cfl_and_output_ticks() {
     value["conditions"]["initial"]["depth_m"] = json!(vec![1.0; 6]);
     value["numerics"]["cfl"] = json!(1e-12);
     let capped = calc(&value);
-    assert!(capped.reference_exceeds_step_budget);
+    assert!(capped.reference_exceeds_step_budget && warned(&capped));
     assert_eq!(capped.reference_steps, 1_000_000);
     assert!(serde_json::to_vec(&capped).is_ok());
 }

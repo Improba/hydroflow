@@ -88,6 +88,7 @@ const PHRASES: &[(&str, &str)] = &[
     ("highest_at_end", AT_END),
     ("highest_mean_at_end", MEAN_AT_END),
     ("estimate_unknown", crate::estimate::UNKNOWN),
+    ("estimate_too_many_steps", crate::estimate::TOO_MANY_STEPS),
     ("no_friction", crate::omissions::NO_FRICTION),
     ("no_scheme", crate::omissions::NO_SCHEME),
     ("no_maximum_maps", crate::omissions::NO_MAPS),

@@ -25,7 +25,8 @@ export function RunStep({ go }: { go: (step: StepName, answer?: string) => void 
     if (version === null) return null
     const { notes, resolved_study_sha256: study_sha256 } = await session.finish(version)
     const { runtime_s, assumptions } = await post<RunEstimate>('studies/estimate', { study_sha256 }, signal)
-    return { notes, runtime_s, unknown: assumptions.some(text => isCode(text, 'estimate_unknown')) }
+    const tooMany = assumptions.find(text => isCode(text, 'estimate_too_many_steps'))
+    return { notes, runtime_s, tooMany, unknown: assumptions.some(text => isCode(text, 'estimate_unknown')) }
   }, [session, version])
   const { resource } = useResource(load)
   const ready = resource.kind === 'ready' ? resource.value : null
@@ -55,6 +56,7 @@ export function RunStep({ go }: { go: (step: StepName, answer?: string) => void 
     })}</ul></div>}
     {resource.kind === 'loading' && <p role="status">{t.estimating}</p>}
     {ready && <p>{ready.unknown ? t.unknown : t.time(estimated(ready.runtime_s))}</p>}
+    {ready?.tooMany && <p className="draft-caution" role="status">{say(ready.tooMany)}</p>}
     {refusal && <p className="editor-error" role="alert">{plain(refusal)}</p>}
     <button type="button" className="button primary" disabled={!ready || starting} onClick={() => void start()}>{starting ? t.starting : t.run}</button>
     {!!ready?.notes.length && <details className="draft-more"><summary>{t.notes(ready.notes.length)}</summary>

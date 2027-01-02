@@ -64,7 +64,7 @@ export const prepare: Texts['prepare'] = {
   run: {
     estimate: 'Estimation du calcul', cells: 'Mailles', steps: 'Pas de temps', runtime: 'Temps de calcul', unknown: 'Inconnu avant le calcul', memory: 'Mémoire maximale', storage: 'Place pour les champs', frames: 'Instants enregistrés', threads: 'Fils d’exécution locaux',
     deadline: 'Limite de temps de calcul', noDeadline: 'Aucune', scenarios: 'Ces scénarios dépendent de l’écoulement, du matériel et de la fréquence d’enregistrement. La limite porte sur le temps du solveur.',
-    budget: 'Le scénario de référence dépasse le nombre de pas permis. Revoyez la durée simulée et les réglages du pas de temps.', assumptions: 'Hypothèses de l’estimation',
+    assumptions: 'Hypothèses de l’estimation',
     scope: 'Hypothèses du modèle et du lit', model: 'Écoulement 2D en eau peu profonde, moyenné sur la hauteur d’eau, sur un fond fixe. Pour la recherche seulement. Le modèle a peu de preuves en régime transitoire et ne peut pas prévoir une inondation.',
     assumedBed: 'Lit supposé.', bathymetry: 'Bathymétrie déclarée.', noBed: 'Aucune déclaration du lit n’est enregistrée. Vérifiez que le terrain représente bien le lit avant d’interpréter un calcul.',
     synthetic: 'Essai logiciel synthétique. Ses champs n’ont aucun sens hydraulique.', validating: 'Vérification des données de l’étude…', passed: 'Données vérifiées', digest: 'SHA-256 des données vérifiées',

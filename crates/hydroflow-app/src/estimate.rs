@@ -12,7 +12,7 @@ use refinement::{Rates, staggered_rates};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::{Error, Result, omissions, resolved_study_sha256, rivers};
+use crate::{Error, Result, omissions, phrases, resolved_study_sha256, rivers};
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Range<T> {
@@ -48,6 +48,8 @@ pub struct StudyEstimate {
 
 struct Work {
     steps: Range<u64>,
+    /// The same before clipping to the budget.
+    needed: Range<u64>,
     reference_steps: u64,
     exceeds_budget: bool,
     /// Central steps if the fastest water stood in the smallest cells throughout, before any clipping.
@@ -59,6 +61,10 @@ struct Work {
 pub(crate) const UNKNOWN: &str = "Steps and time are unknown before this run: the ground starts dry \
     and its sides may bring water. The numbers given are only bounds: one step per saved state, then \
     the step limit of the solver.";
+
+/// Steps allowed, then the fewest and the most that the run could need.
+pub(crate) const TOO_MANY_STEPS: &str = "A run stops after {} steps and this one could need {} to {}. \
+    It could fail before its end. Shorten its duration or choose larger cells.";
 
 /// Say when the steps cannot be known: the initial water, which gives them, says nothing of them.
 pub fn baseless_estimate(study: &Study) -> Option<&'static str> {
@@ -189,6 +195,12 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
         Some(fit) => Some(RefinementEstimate::new(study, fit, &work)?),
         None => None,
     };
+    if work.needed.high > MAX_STEPS {
+        let Range { low, high } = work.needed;
+        let told = phrases::fill(TOO_MANY_STEPS, &[&MAX_STEPS, &low, &high]);
+        assumptions.push(told.clone());
+        notes.push(told);
+    }
     if let Some(refinement) = &refinement {
         assumptions.extend(refinement.sentences(study, &work.runtime_s));
     }
@@ -227,6 +239,10 @@ fn synthetic_work(study: &Study, cells: u64, chunks: u64, raw_bytes: u64) -> Wor
         reference_steps: count,
         most_reference_steps: count,
         steps: Range {
+            low: count,
+            high: count,
+        },
+        needed: Range {
             low: count,
             high: count,
         },
@@ -286,12 +302,16 @@ fn hydraulic_work(
         per_interval.saturating_mul(intervals)
     };
     let reference_steps = project(rates.initial, 1.0);
+    let needed = Range {
+        low: project(rates.least, 0.5),
+        high: project(rates.most, 2.0),
+    };
     let steps = Range {
-        low: project(rates.least, 0.5).min(MAX_STEPS),
+        low: needed.low.min(MAX_STEPS),
         high: if unknown {
             MAX_STEPS
         } else {
-            project(rates.most, 2.0).min(MAX_STEPS)
+            needed.high.min(MAX_STEPS)
         },
     };
     let threads = study.threads();
@@ -343,6 +363,7 @@ fn hydraulic_work(
         exceeds_budget: reference_steps > MAX_STEPS,
         most_reference_steps: project(rates.most, 1.0),
         steps,
+        needed,
         runtime_s,
         peak_memory_bytes,
     }

@@ -43,6 +43,7 @@ export const server: Record<keyof Texts['server'], Say> = {
   zone_too_small: () => 'Cette partie est plus petite qu’une maille. Choisissez une partie plus grande, ou d’abord des mailles plus petites.',
   highest_at_end: () => 'La plus grande hauteur d’eau est atteinte à la fin du calcul. Un calcul plus long pourrait donner plus.',
   highest_mean_at_end: () => 'Dans cette maille divisée, la plus grande hauteur d’eau moyenne est atteinte à la fin du calcul. Un calcul plus long pourrait donner plus.',
+  estimate_too_many_steps: (most, low, high) => `Un calcul s’arrête après ${figure(most)} pas et celui-ci pourrait en demander de ${figure(low)} à ${figure(high)}. Il pourrait échouer avant la fin. Raccourcissez la durée ou choisissez des mailles plus grandes.`,
   estimate_unknown: () => 'Le nombre de pas et la durée sont inconnus avant ce calcul : le terrain est sec au départ et de l’eau peut entrer par ses bords. Les nombres donnés ne sont que des bornes : un pas par état enregistré, puis la limite de pas du calcul.',
   river_no_slope: place => `Pente de la rivière non donnée, ${place} : son niveau d’eau peut être trop bas. La partie la plus profonde peut recevoir trop de débit. Donnez la pente en amont.`,
   river_torrent: place => `Régime torrentiel d’après la pente donnée, ${place}. La vitesse d’entrée est limitée à la vitesse critique, moins en eau profonde. Vérifiez la pente.`,

@@ -62,7 +62,7 @@ export const prepare = {
   run: {
     estimate: 'Run estimate', cells: 'Cells', steps: 'Time steps', runtime: 'Wall-clock runtime', unknown: 'Unknown before the run', memory: 'Peak worker memory', storage: 'Field storage', frames: 'Stored frames', threads: 'Local threads',
     deadline: 'Integration deadline', noDeadline: 'None configured', scenarios: 'These scenarios depend on flow, hardware and output cadence. The integration deadline covers solver time.',
-    budget: 'The reference scenario exceeds the solver’s step budget. Review the simulated duration and time-step settings.', assumptions: 'Estimate assumptions',
+    assumptions: 'Estimate assumptions',
     scope: 'Model and bed assumptions', model: 'Depth-averaged 2D shallow water over a fixed bed. For research studies only. The model has limited evidence for transient flow and cannot predict flooding.',
     assumedBed: 'Assumed bed.', bathymetry: 'Declared bathymetry.', noBed: 'No bed declaration is stored. Verify that the terrain represents the bed before interpreting a run.',
     synthetic: 'Synthetic software test. Its fields carry no hydraulic meaning.', validating: 'Validating study inputs…', passed: 'Input checks passed', digest: 'Checked input SHA-256',
