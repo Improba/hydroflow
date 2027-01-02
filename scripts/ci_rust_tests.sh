@@ -17,26 +17,29 @@ if [[ ${GITHUB_ACTIONS:-} == true ]]; then
         {print}
         END {fflush()}') 2>&1
 fi
-# Long calculations, over five seconds each on four threads. They run
-# on every local check. GitHub skips them, and runs any test that is not named here.
-long=(
-    d1::d1a_plate_both_axes d1::d1b_bump_40_to_80 d3::d3_closed_0 d3::d3_closed_2 d3::d3_open
-    d4::d4_threads d5::d5_ d7::d7_ d8::d8_oblique d8::d8_wave_oblique d9::d9_channel
-    radial::d5_reference_converges
-    against_base::g3_rows_and_columns against_base::g3_without_division
-    current::g10b_a_noise_decays_at_froude_3 random::g2_random_grounds
-    steady::o1_crest steady::o3_free_gate
-    a_river_that_stops_drains a_steady_river_settles a_flood_enters_a_dry_valley
-    rest::a_rippled_lake rest::disturbed_uniform_flow
-    studio_checks_saves_and_launches_a_large_study
+# The calculations of the engine and the restarts take most of the time. Every local check runs
+# them all. GitHub runs this fixed set of them, those whose name holds one of these words. A new
+# group of calculations stays local. The tests of all other programs run everywhere.
+calculations=(base divided openings rivers restart)
+short=(
+    d1::d1b_bump_10 d1::d1c d2:: d3::d3_interface d8::d8_aligned
+    current::g4 flood:: prototype:: sides:: basins:: closed:: passages:: weirs::
+    exchange:: hard:: ramps:: boundaries:: preview:: visibility::
+    staggered_runs_with_a_river resume_rejects cancelling deadline
 )
-skip=()
 if [[ $mode != rust-unit ]]; then
-    if [[ ${GITHUB_ACTIONS:-} == true ]]; then
-        skip=("${long[@]/#/--skip=}")
-        echo "Skipped on GitHub, run scripts/ci.sh rust locally: ${long[*]}"
+    if [[ ${GITHUB_ACTIONS:-} == true && $mode != --no-run ]]; then
+        echo "GitHub runs a short set of calculations. Run scripts/ci.sh rust locally for all."
+        others=()
+        for file in crates/*/tests/*.rs xtask/tests/*.rs; do
+            name=$(basename "$file" .rs)
+            [[ " ${calculations[*]} " == *" $name "* ]] || others+=("$name")
+        done
+        cargo test "${args[@]}" "${others[@]/#/--test=}"
+        cargo test "${args[@]}" "${calculations[@]/#/--test=}" -- "${short[@]}"
+    else
+        cargo test "${args[@]}" --test '*' "${warm[@]}"
     fi
-    cargo test "${args[@]}" --test '*' "${warm[@]}" -- "${skip[@]}"
 fi
 if [[ $mode != rust ]]; then
     cargo test "${args[@]}" --lib --bins "${warm[@]}" \
