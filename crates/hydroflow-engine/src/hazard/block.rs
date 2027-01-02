@@ -102,7 +102,7 @@ impl Block {
             if still || below {
                 continue;
             }
-            let magnitude = u.hypot(v);
+            let magnitude = libm::hypot(u, v);
             speed[i] = speed[i].max(magnitude);
             depth_speed[i] = depth_speed[i].max(h[i] * magnitude);
         }

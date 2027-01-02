@@ -1,5 +1,7 @@
 //! Local, bounded import of elevation rasters and their provenance.
 
+#![cfg_attr(not(test), deny(clippy::disallowed_methods))]
+
 mod archive;
 mod directory;
 mod geokeys;

@@ -55,7 +55,7 @@ These decisions commit the company externally. Agents proceed using the interim 
 | ID | Decision | Interim approach | What depends on it |
 |---|---|---|---|
 | X1 | Product licence | The repository grants no use licence. Keep out third-party copyleft files (TELEMAC cases use GPL v3 and SWASHES uses CeCILL-V2). Use permissively licensed dependencies only, checked by the `hygiene` job | Any distribution |
-| X2 | Private or public repository | Keep the current visibility | CI budgets measured in E7 at current visibility |
+| X2 | Private or public repository | Settled by the owner: the repository is public. No licence follows from it (X1) | CI budgets measured in E7 while the repository was private |
 | X3 | Public name | HydroFlow is a working name already used in the Rust ecosystem and similar to existing names in the field. Keep identifiers neutral and avoid publishing under the working name | Trademark search before any external demonstration |
 | X4 | Industry contact or external demonstration | Prepare the demonstrator and its evidence | No phase |
 | X5 | Publication of results or figures outside the company | Reports disclose that agents performed verification and usability tests and document the methods | Communications and solver documentation |

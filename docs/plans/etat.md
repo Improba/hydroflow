@@ -10,6 +10,7 @@ branch or PR exists, `in progress` for a branch or open PR, `complete` after mer
 ## Handoff on 30 December 2026
 
 Autonomous development is paused after consolidation. Keep Studio last.
+On 2 January 2027 the owner lifted this rule for creating a study through to reading its results. See the [current plan](README.md).
 When work resumes, start with the [feasibility review](adaptive-physics.md#feasibility-review-before-the-next-trial)
 under [T11](decisions.md). Preserve previous measurements and failed
 thresholds. No new campaign or production change is scheduled.
