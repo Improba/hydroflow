@@ -73,8 +73,9 @@ A draft holds the answers of the person on the server, so an assistant need not 
 Create it, send answers as they come, then finish it. Every reply lists all that is `missing`, with
 a `message` to show the person and the action `ask_the_person`. Ask, and never answer for them.
 `optional` lists what the person may not know. Places are in map coordinates within `ground.extent`.
-A place opens the whole cells whose centre it covers, so its width can change. Show the limits and
-`width_m` of `openings` to the person to confirm.
+An opening takes the whole cells whose centre is at `from_m` or beyond and before `to_m`, in increasing coordinates.
+A width of some whole cells is therefore kept wherever it starts. Any other changes by less than one cell.
+Show the limits and `width_m` of `openings` to the person to confirm.
 
 The draft covers one river that enters, one place where water leaves, a dry start or still water,
 one roughness or no friction, a duration, a depth threshold and the places where the person wants to know the water.

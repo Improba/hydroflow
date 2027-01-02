@@ -16,7 +16,7 @@ type Shown = Pick<StudioMapProps, 'grid' | 'terrain'> & Partial<StudioMapProps>
 
 /** The chosen ground, with what is already placed on it, or the map of a finished run. */
 export function DraftMap({ result }: { result?: Shown }) {
-  const { view, aim, setAim, enter, entries, save } = useDraft()
+  const { session, view, aim, setAim, entries } = useDraft()
   const ground = view?.ground
   const terrain = JSON.stringify(view?.answers.terrain)
   const load = useCallback(async (signal: AbortSignal) => {
@@ -43,17 +43,19 @@ export function DraftMap({ result }: { result?: Shown }) {
   function pick(cell: MapCell, byKey?: boolean) {
     if (!aim || !ground || byKey) return
     const { answer, first } = aim
-    if (answer === 'places') enter(answer, { typed: { ...entries.places?.typed, easting: String(cell.x), northing: String(cell.y) } })
+    if (answer === 'places') session.enter(answer, { typed: { ...entries.places?.typed, easting: String(cell.x), northing: String(cell.y) } })
     if (answer === 'places' || !first) return setAim({ answer, first: cell })
     const reach = reachBetween(ground, first, cell)
     setAim(reach ? null : { answer, note: t.far })
-    if (reach) void save(answer, reach, { typed: {} })
+    if (!reach) return
+    session.enter(answer, { kind: reach.edge, typed: { from_m: String(reach.from_m), to_m: String(reach.to_m) }, value: reach })
+    void session.commit(answer)
   }
   const drawn: Shown | null = result ?? (resource.kind === 'ready' ? resource.value : null)
   return <div className="map-workspace">
     <div className="draft-map-note" data-active={!!aim} role="status">
       <span>{!aim ? drawn ? t.move : '' : aim.answer === 'places' ? t.place : aim.note ?? (aim.first ? t.second : t.first)}</span>
-      {aim && <button type="button" className="button" onClick={() => { enter(aim.answer); setAim(null) }}>{t.cancel}</button>}
+      {aim && <button type="button" className="button" onClick={() => { if (aim.answer === 'places') session.discard('places'); setAim(null) }}>{t.cancel}</button>}
     </div>
     <div className="map-view" role="region" aria-label={t.label}>
       {drawn ? <Suspense fallback={<Message title={t.loading} loading />}>

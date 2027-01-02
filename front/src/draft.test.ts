@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DraftSession, estimated, readChoice, reachBetween, resumeStep, sentence, summary } from './draft/draft.ts'
+import { DraftSession, estimated, outside, readChoice, reachBetween, readValue, resumeStep, sentence, showValue, summary } from './draft/draft.ts'
 import type { DraftView } from './draft/draft.ts'
 import { ApiError } from './studio/api.ts'
 
@@ -18,30 +18,106 @@ test('a draft resumes at the first step that still needs an answer and its summa
   assert.equal(summary(view, 'friction'), 'No friction')
 })
 
-test('a change made elsewhere is shown and nothing typed before it replaces it', async () => {
-  let server = draft(1, { discharge_m3_s: 10 })
+/** A server that keeps one draft, and a session that has read it. */
+async function open(answers: DraftView['answers'], ...missing: string[]) {
+  const server = { now: draft(1, answers, ...missing), sent: [] as unknown[], broken: false }
   const session = new DraftSession(async <T>(path: string, body: unknown) => {
-    const { version, answers } = body as { version: number; answers: DraftView['answers'] }
+    const { version, answers: given } = body as { version: number; answers: DraftView['answers'] }
+    if (path !== '/read' && version !== server.now.version) throw new ApiError(409, 'older version')
+    if (path === '/finish') return { resolved_study_sha256: `study-${version}` } as T
     if (path === '/answer') {
-      if (version !== server.version) throw new ApiError(409, 'older version')
-      server = draft(version + 1, { ...server.answers, ...answers })
+      server.sent.push(given)
+      if (server.broken) throw new Error('No connection')
+      server.now = draft(version + 1, { ...server.now.answers, ...given }, ...missing)
     }
-    return server as T
-  })
+    return server.now as T
+  }, 5)
   await session.read('one')
-  server = draft(2, { discharge_m3_s: 25 })
-  const typed = [session.answer({ discharge_m3_s: 12 }), session.answer({ discharge_m3_s: 13 })]
-  assert.deepEqual(await Promise.all(typed), [{ kind: 'changed', answers: ['discharge_m3_s'] }, { kind: 'changed', answers: [] }])
-  assert.equal(server.answers.discharge_m3_s, 25)
-  assert.deepEqual(await session.answer({ discharge_m3_s: 13 }), { kind: 'saved' })
-  assert.equal(server.answers.discharge_m3_s, 13)
+  return { server, session }
+}
+const pause = () => new Promise(resolve => setTimeout(resolve, 25))
+const places = ['a', 'b', 'c'].map((name, index) => ({ name, easting_m: 200 * index, northing_m: 50 }))
+
+test('60 minutes stay 60 minutes once saved, and the unit never changes by itself', async () => {
+  const { server, session } = await open({})
+  session.enter('duration_s', readValue('60', false, 60))
+  await session.commit('duration_s')
+  assert.equal(server.now.answers.duration_s, 3600)
+  assert.deepEqual(session.typed('duration_s')?.typed, { value: '60', unit: '60' })
+  assert.deepEqual([showValue(3600, 60), showValue(3600, 3600)], ['60', '1'])
 })
 
-test('a decimal comma is read and an empty box is not an answer', () => {
-  const option = { kind: 'slope', label: '', fields: [{ name: 'slope', label: '' }] }
-  assert.deepEqual(readChoice('kind', option, { slope: '0,005' }), { kind: 'slope', slope: 0.005 })
-  assert.equal(readChoice('kind', option, { slope: ' ' }), null)
-  assert.match(String(readChoice('kind', option, { slope: '1,2,3' })), /Enter a number/)
+test('what is typed never silently replaces an answer changed elsewhere', async () => {
+  for (const reread of [true, false]) {
+    const { server, session } = await open({ discharge_m3_s: 10 })
+    session.enter('discharge_m3_s', readValue('12'))
+    server.now = draft(2, { discharge_m3_s: 25 })
+    if (reread) await session.read('one')
+    await session.commit('discharge_m3_s')
+    assert.equal(server.now.answers.discharge_m3_s, 25)
+    assert.deepEqual([session.changed, session.unsaved], [['discharge_m3_s'], ['discharge_m3_s']])
+    assert.equal(session.typed('discharge_m3_s')?.typed.value, '12')
+    await session.keep('discharge_m3_s')
+    assert.equal(server.now.answers.discharge_m3_s, 12)
+  }
+})
+
+test('a study runs only when nothing waits or was refused, at the version on screen', async () => {
+  const { server, session } = await open({ name: 'old' })
+  session.enter('name', readValue('new', true))
+  await assert.rejects(session.finish(1), /just changed/)
+  server.broken = true
+  await session.commit('name')
+  assert.deepEqual([session.settled, session.unsaved], [false, ['name']])
+  await assert.rejects(session.finish(1), /just changed/)
+  server.broken = false
+  await session.commit('name')
+  await assert.rejects(session.finish(1), /just changed/)
+  assert.equal((await session.finish(2)).resolved_study_sha256, 'study-2')
+})
+
+test('a result says when the answers are no longer those of its study', async () => {
+  const { session } = await open({ name: 'old' })
+  assert.equal(await session.differs('study-1'), false)
+  session.enter('name', readValue('new', true))
+  assert.equal(await session.differs('study-1'), true)
+  await session.commit('name')
+  assert.deepEqual([await session.differs('study-1'), await session.differs('study-2')], [true, false])
+})
+
+test('typing is saved after a pause, but an emptied box only when the person leaves it', async () => {
+  const { server, session } = await open({ name: 'old' })
+  session.enter('name', readValue('n', true))
+  session.enter('name', readValue('new', true))
+  assert.equal(session.settled, false)
+  await pause()
+  assert.deepEqual([server.sent, session.settled], [[{ name: 'new' }], true])
+  session.enter('name', readValue('', true))
+  await pause()
+  assert.deepEqual([server.sent.length, session.unsaved], [1, ['name']])
+  await session.commit('name')
+  assert.deepEqual(server.sent[1], { name: null })
+})
+
+test('quick removals each apply to the latest list, and places left outside go together', async () => {
+  const { server, session } = await open({ places })
+  const without = (...names: string[]) => session.change('places', saved => saved.places!.filter(({ name }) => !names.includes(name)))
+  await Promise.all([without('a'), without('b')])
+  assert.deepEqual(server.now.answers.places, [places[2]])
+  const far = places.map(place => ({ ...place, easting_m: place.easting_m + 150 }))
+  assert.deepEqual(outside(draft(1, { places: far })), ['b', 'c'])
+})
+
+test('a number too large, a wrong one and an empty box of a choice are refused beside the field', async () => {
+  const option = { kind: 'slope', label: '', fields: [{ name: 'slope', label: 'Slope' }] }
+  assert.deepEqual(readChoice('kind', option, { slope: '0,005' }).value, { kind: 'slope', slope: 0.005 })
+  for (const typed of ['1e309', '1e12', '1,2,3']) assert.match(readValue(typed).wrong!, /Enter a number/)
+  const { server, session } = await open({ outflow: { kind: 'free' }, discharge_m3_s: 10 })
+  session.enter('discharge_m3_s', readValue('1e309'))
+  session.enter('outflow', readChoice('kind', option, {}))
+  await Promise.all([session.commit('discharge_m3_s'), session.commit('outflow')])
+  assert.deepEqual([server.sent, session.unsaved], [[], ['discharge_m3_s', 'outflow']])
+  assert.match(session.entries.outflow!.message!, /Still to fill in: Slope/)
 })
 
 test('an estimated time reads like a person would say it', () => {
@@ -55,8 +131,8 @@ test('two clicks near an edge give whole cells of that edge', () => {
 })
 
 test('a place that was still above the depth at the end says so', () => {
-  const reading = { max_depth_m: 1.234, max_depth_time_s: 600, elapsed_s: 1200, quality: 'complete',
-    thresholds: [{ depth_m: 0.5, arrival_time_s: 300, duration_s: 900, open_at_end: true }] }
+  const reading = { max_depth_m: 1.234, max_depth_time_s: 900, elapsed_s: 900, quality: 'complete',
+    thresholds: [{ depth_m: 0.5, arrival_time_s: 300, duration_s: 813, open_at_end: true }] }
   assert.equal(sentence(reading as Parameters<typeof sentence>[0]),
-    'Highest depth 1.23 m, 10 min after the start. Above 0.5 m for at least 15 min: still above at the end.')
+    'Highest depth 1.23 m, reached at the end of the run. A longer run could give more. Above 0.5 m for at least 13 min 33 s: still above at the end.')
 })

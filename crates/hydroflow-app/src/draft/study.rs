@@ -153,6 +153,7 @@ impl Ground {
     }
 
     /// Edge cells whose centre is in the reach, from the west or from the north as in a study.
+    /// The larger end is left out, so a reach of some whole cells opens that many wherever it starts.
     fn cells(&self, reach: &Reach) -> Option<Range<u32>> {
         let (from, to) = (reach.from_m.get(), reach.to_m.get());
         let (low, high) = self.ends(reach.edge, &(0..self.length(reach.edge)));
@@ -161,7 +162,7 @@ impl Ground {
         }
         let inside = |index: &u32| {
             let (low, high) = self.ends(reach.edge, &(*index..*index + 1));
-            (from.min(to)..=from.max(to)).contains(&((low + high) / 2.0))
+            (from.min(to)..from.max(to)).contains(&((low + high) / 2.0))
         };
         let length = self.length(reach.edge);
         let first = (0..length).find(inside)?;

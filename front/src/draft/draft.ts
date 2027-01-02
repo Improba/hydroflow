@@ -11,7 +11,11 @@ export type DraftView = Omit<Schemas['OutputDraftView'], 'answers'> & {
 }
 export type Finished = Schemas['OutputFinishedDraft']
 export type PlaceReading = Schemas['OutputPlaceReading']
-export type Outcome = { kind: 'saved' } | { kind: 'refused'; message: string } | { kind: 'changed'; answers: AnswerName[] }
+/** What a person gives for an answer: the text of the boxes, and its value or what is wrong with it. Null removes the answer. */
+export type Entry = { kind?: string; typed: Record<string, string>; value?: unknown; wrong?: string }
+/** An entry not saved yet. It starts from the saved answer `base` and never replaces another one. */
+export type Pending = Entry & { base: string; state: 'typing' | 'sending' | 'stopped'; message?: string; conflict?: boolean }
+type Make = (saved: DraftView['answers']) => unknown
 
 export const steps = {
   ground: ['terrain', 'bed'],
@@ -42,74 +46,206 @@ export function plain(message: string) {
 type Call = <T>(path: string, body: unknown) => Promise<T>
 const send: Call = (path, body) => json(`/api/v1/drafts${path}`, undefined, JSON.stringify(body))
 
-/** The draft of the server. Changes go one at a time, each with the version last seen. */
+/** The saved draft and what is not saved yet. Changes go one at a time, each with the version last seen. */
 export class DraftSession {
   view: DraftView | null = null
+  entries: Partial<Record<AnswerName, Pending>> = {}
+  /** What somebody else changed, until the person has read it. */
+  changed: AnswerName[] | null = null
+  tick = 0
+  private written: Partial<Record<AnswerName, { entry: Entry; saved: string }>> = {}
+  private timers: Partial<Record<AnswerName, ReturnType<typeof setTimeout>>> = {}
+  private listeners = new Set<() => void>()
   private queue: Promise<unknown> = Promise.resolve()
-  private changes = 0
+  private sending = 0
   private readonly call: Call
-  constructor(call: Call = send) { this.call = call }
+  private readonly pause: number
+  constructor(call: Call = send, pause = 800) { this.call = call; this.pause = pause }
 
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => { this.listeners.delete(listener) }
+  }
+  private tell() {
+    this.entries = { ...this.entries }
+    this.tick++
+    this.listeners.forEach(listener => listener())
+  }
   private next<T>(work: () => Promise<T>) {
     const result = this.queue.then(work)
     this.queue = result.catch(() => undefined)
     return result
   }
+  private saved(answer: AnswerName) { return JSON.stringify(this.view?.answers[answer] ?? null) }
 
-  private async reread(id: string): Promise<AnswerName[] | null> {
-    const before = this.view
-    this.view = await this.call<DraftView>('/read', { draft_id: id })
-    if (before?.draft_id !== id || before.version === this.view.version) return null
-    this.changes++
-    const { answers } = this.view
-    return (Object.keys(texts.answers) as AnswerName[])
-      .filter(name => JSON.stringify(answers[name]) !== JSON.stringify(before.answers[name]))
+  get settled() { return !this.sending && !Object.keys(this.entries).length }
+  get unsaved() { return (Object.keys(this.entries) as AnswerName[]).filter(name => this.entries[name]!.state === 'stopped') }
+
+  /** The boxes to show: what is pending, or how the saved answer was written. */
+  typed(answer: AnswerName): Entry | undefined {
+    const written = this.written[answer]
+    return this.entries[answer] ?? (written?.saved === this.saved(answer) ? written.entry : undefined)
   }
 
-  /** Returns what somebody else changed, or null. */
-  read(id: string) {
-    return this.next(() => this.reread(id))
+  /** Holds what was typed, and saves it after a short pause. */
+  enter(answer: AnswerName, entry: Entry) {
+    const { base = this.saved(answer), conflict } = this.entries[answer] ?? {}
+    this.entries[answer] = { ...entry, base, conflict, state: 'typing' }
+    clearTimeout(this.timers[answer])
+    this.timers[answer] = setTimeout(() => void this.commit(answer, false), this.pause)
+    this.tell()
   }
 
-  answer(answers: Answers): Promise<Outcome> {
-    const seen = this.changes
+  /** Saves what was typed. Only a person who left the box can have meant to empty it. */
+  async commit(answer: AnswerName, left = true) {
+    clearTimeout(this.timers[answer])
+    const entry = this.entries[answer]
+    if (!entry || entry.state === 'sending') return false
+    if (!this.sending && !entry.conflict && JSON.stringify(entry.value) === entry.base) {
+      this.written[answer] = { entry, saved: entry.base }
+      this.discard(answer)
+      return true
+    }
+    if (entry.value === undefined || (entry.value === null && !left)) return this.stop(entry, entry.wrong)
+    return this.change(answer, () => entry.value, entry)
+  }
+  discard(answer: AnswerName) {
+    clearTimeout(this.timers[answer])
+    delete this.entries[answer]
+    this.tell()
+  }
+  /** The person has seen the other answer and keeps theirs. */
+  keep(answer: AnswerName) {
+    const entry = this.entries[answer]!
+    entry.base = this.saved(answer)
+    entry.conflict = false
+    return this.commit(answer)
+  }
+  private stop(entry: Pending, message?: string) {
+    entry.state = 'stopped'
+    entry.message = entry.conflict ? texts.refused.conflict : message ?? texts.refused.waiting
+    this.tell()
+    return false
+  }
+
+  /** Applies a change to the latest saved answer. */
+  change(answer: AnswerName, make: Make, entry?: Pending) {
+    if (entry) {
+      clearTimeout(this.timers[answer])
+      entry.state = 'sending'
+    }
+    this.sending++
+    this.tell()
     return this.next(async () => {
-      const { view } = this
-      // The person has not seen what changed since this was typed.
-      if (seen !== this.changes) return { kind: 'changed', answers: [] }
       try {
-        this.view = await this.call<DraftView>(view ? '/answer' : '',
-          view ? { draft_id: view.draft_id, version: view.version, answers } : { answers })
-        return { kind: 'saved' }
+        await this.put(answer, make, entry)
+        const now = this.entries[answer]
+        if (entry) this.written[answer] = { entry, saved: this.saved(answer) }
+        if (entry && now === entry) delete this.entries[answer]
+        else if (now) now.base = this.saved(answer)
+        return true
       } catch (error) {
-        if (view && error instanceof ApiError && error.status === 409) {
-          const changed = await this.reread(view.draft_id).catch(() => null)
-          if (changed) return { kind: 'changed', answers: changed }
-        }
-        return { kind: 'refused', message: plain(errorMessage(error)) }
+        return this.stop(entry ?? (this.entries[answer] ??= { typed: {}, base: this.saved(answer), state: 'stopped' }), plain(errorMessage(error)))
+      } finally {
+        this.sending--
+        this.tell()
       }
     })
   }
+  private async put(answer: AnswerName, make: Make, entry?: Pending) {
+    for (;;) {
+      const { view } = this
+      // A place is added to the latest list, whoever changed it.
+      if (entry && answer !== 'places' && entry.base !== this.saved(answer)) entry.conflict = true
+      if (entry?.conflict) throw new Error(texts.refused.conflict)
+      const answers = { [answer]: make(view?.answers ?? {}) }
+      try {
+        this.view = await this.call<DraftView>(view ? '/answer' : '', view ? { draft_id: view.draft_id, version: view.version, answers } : { answers })
+        return
+      } catch (error) {
+        if (!view || !(error instanceof ApiError) || error.status !== 409 || !await this.reread(view.draft_id)) throw error
+      }
+    }
+  }
 
-  finish() {
-    return this.next(() => this.call<Finished>('/finish', { draft_id: this.view?.draft_id, version: this.view?.version }))
+  /** Reads the draft again. True when somebody else changed it. */
+  read(id: string) { return this.next(() => this.reread(id)) }
+  private async reread(id: string) {
+    const before = this.view
+    this.view = await this.call<DraftView>('/read', { draft_id: id })
+    const { answers, version } = this.view
+    const moved = before?.draft_id === id && before.version !== version
+    if (moved) {
+      const names = Object.keys(texts.answers) as AnswerName[]
+      this.changed = names.filter(name => this.changed?.includes(name) || JSON.stringify(answers[name]) !== JSON.stringify(before.answers[name]))
+      for (const name of names) {
+        const entry = this.entries[name]
+        if (!entry || name === 'places' || entry.base === this.saved(name)) continue
+        entry.conflict = true
+        this.stop(entry)
+      }
+    }
+    this.tell()
+    return moved
+  }
+  understood() {
+    this.changed = null
+    this.tell()
+  }
+
+  /** Finishes the version on screen, and nothing else. */
+  finish(version: number) {
+    return this.next(async () => {
+      const { view } = this
+      if (!view || !this.settled || view.version !== version) throw new Error(texts.refused.moved)
+      try {
+        return await this.call<Finished>('/finish', { draft_id: view.draft_id, version })
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 409 || !await this.reread(view.draft_id)) throw error
+        throw new Error(texts.refused.moved, { cause: error })
+      }
+    })
+  }
+  /** True when the answers no longer give the study that was calculated. */
+  async differs(study: string) {
+    const { view } = this
+    return !view || !this.settled || view.missing.length > 0 || (await this.finish(view.version)).resolved_study_sha256 !== study
   }
 }
 
-export type Field = { name: string; label: string; hint?: string; text?: boolean }
-export type Option = { kind: string; label: string; fields: Field[] }
+/** One box as typed. A unit multiplies the number, and the answer is then a whole number. */
+export function readValue(value: string, text = false, unit?: number): Entry {
+  const typed = { value, ...(unit ? { unit: String(unit) } : {}) }
+  if (!value.trim()) return { typed, value: null }
+  if (text) return { typed, value: value.trim() }
+  const read = unit ? Math.round(readDecimal(value) * unit) : readDecimal(value)
+  return Math.abs(read) < 1e10 ? { typed, value: read } : { typed, wrong: texts.refused.number }
+}
+/** A saved answer as its box shows it. */
+export function showValue(saved: string | number | undefined, unit = 1) {
+  return typeof saved === 'number' ? String(Number((saved / unit).toPrecision(unit > 1 ? 6 : 15))) : saved ?? ''
+}
 
-/** The answer typed, a message to correct it, or null while a box is empty. */
-export function readChoice(tag: string, option: Option, typed: Record<string, string>) {
-  const answer: Record<string, unknown> = { [tag]: option.kind }
-  for (const { name, text } of option.fields) {
-    const given = typed[name]?.trim()
-    if (!given) return null
-    const value = text ? given : readDecimal(given)
-    if (Number.isNaN(value)) return texts.refused.number
-    answer[name] = value
+/** The places that another ground left outside. They can only be removed together. */
+export function outside({ ground, answers }: DraftView) {
+  if (!ground) return []
+  const { min_easting_m: west, max_easting_m: east, min_northing_m: south, max_northing_m: north } = ground.extent
+  return (answers.places ?? []).filter(({ easting_m: x, northing_m: y }) => x < west || x > east || y < south || y > north).map(({ name }) => name)
+}
+
+export type Field = { name: string; label: string; hint?: string; text?: boolean }
+export type Option = { kind: string; label: string; note?: string; fields: Field[] }
+
+/** The boxes of a choice as typed, with what is missing or wrong. */
+export function readChoice(tag: string, option: Option, typed: Record<string, string>): Entry {
+  const entry = { kind: option.kind, typed }
+  const value: Record<string, unknown> = { [tag]: option.kind }
+  for (const { name, label, text } of option.fields) {
+    const read = readValue(typed[name] ?? '', text)
+    if (read.value == null) return { ...entry, wrong: read.wrong ?? texts.refused.incomplete(label) }
+    value[name] = read.value
   }
-  return answer
+  return { ...entry, value }
 }
 
 type Point = { x: number; y: number }
@@ -128,18 +264,21 @@ export function reachBetween(ground: NonNullable<DraftView['ground']>, a: Point,
   return { edge, from_m: Math.max(low, Math.min(a[axis], b[axis]) - size / 2), to_m: Math.min(high, Math.max(a[axis], b[axis]) + size / 2) }
 }
 
+/** A length of time, never longer than it was. */
 export function duration(seconds: number) {
-  if (seconds < 120) return `${Math.round(seconds)} s`
-  const minutes = Math.round(seconds / 60)
-  return minutes < 120 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
+  if (seconds < 120) return `${Math.floor(seconds)} s`
+  const [minutes, rest] = [Math.floor(seconds / 60), Math.floor(seconds % 60)]
+  if (minutes < 120) return `${minutes} min${rest ? ` ${rest} s` : ''}`
+  return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
 }
+const rough = (seconds: number) => duration(seconds < 120 ? Math.round(seconds) : Math.round(seconds / 60) * 60)
 
 /** How long a run may take, without more precision than an estimate has. */
 export function estimated({ low, high }: { low: number; high: number }) {
   const { seconds, about, between } = texts.run
   if (high < 10) return seconds
-  const [least, most] = [duration(low), duration(high)]
-  if (high <= 1.5 * low) return about(duration((low + high) / 2))
+  const [least, most] = [rough(low), rough(high)]
+  if (high <= 1.5 * low) return about(rough((low + high) / 2))
   const unit = / \w+$/u.exec(most)![0]
   return between(least.endsWith(unit) && !least.includes('h ') ? least.slice(0, -unit.length) : least, most)
 }

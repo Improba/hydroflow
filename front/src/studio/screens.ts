@@ -41,7 +41,7 @@ export function draftHref(...parts: string[]) {
   return ['#/draft', ...parts].join('/')
 }
 
-/** The browser only remembers which draft was open last. The answers stay on the server. */
+/** The browser only remembers which draft was open last, and at which step. The answers stay on the server. */
 export function lastDraft(id?: string) {
   if (id) localStorage.setItem('hydroflow-draft', id)
   return localStorage.getItem('hydroflow-draft')

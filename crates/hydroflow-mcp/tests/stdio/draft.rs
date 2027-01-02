@@ -203,13 +203,13 @@ fn a_draft_shows_the_width_that_opens_and_refuses_what_cannot_serve() {
     let mut client = Session::start("draft-width");
     let artefact = terrain(&client.root);
     let river = |from: f64, to: f64| json!({"edge": "west", "from_m": from, "to_m": to});
-    // Two neighbouring cell centres, 5 m apart, open both cells.
+    // 15 m from one cell centre to another open 15 m, not the four cells they touch.
     let answers = json!({"terrain": {"artefact_sha256": artefact},
-        "river": river(6600002.5, 6600007.5)});
+        "river": river(6600002.5, 6600017.5)});
     let created = client.call("draft_create", &json!({"answers": answers}).to_string());
     let view = plans::structured(created);
     let opening = json!({"answer": "river", "edge": "west", "from_m": 6600000.0,
-        "to_m": 6600010.0, "width_m": 10.0});
+        "to_m": 6600015.0, "width_m": 15.0});
     assert_eq!(view["openings"], json!([opening]));
     let mut send = |version: u32, answers: Value| {
         let change = json!({"draft_id": view["draft_id"], "version": version, "answers": answers});

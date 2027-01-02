@@ -7,7 +7,7 @@ export const texts = {
     title: 'New study', back: 'Studies', name: 'Study name', nameHint: 'For example: North valley, autumn flood',
     saved: 'Saved as you go. You can close this page.', saving: 'Saving…', next: 'Next: ', opening: 'Opening your study…', unreadable: 'Could not open this study',
     changed: (what: string) => `This study was changed somewhere else, for example by your assistant${what && `: ${what}`}. You now see the latest answers.`,
-    lost: 'What you just entered was not saved. Check the latest answer, then enter yours again if you still want it.',
+    unsaved: (what: string) => `Not saved: ${what}`,
     understood: 'OK', resume: 'Continue your last study',
   },
   steps: {
@@ -54,14 +54,15 @@ export const texts = {
     level: 'Water level (m)', levelHint: 'In the same heights as the ground. Every hollow below this level is filled.',
   },
   friction: {
-    title: 'Friction of the ground', roughness: 'The ground slows the water', none: 'No friction',
-    n: 'Roughness (Manning n, s/m^1/3)', source: 'Where does this value come from?',
+    title: 'Friction of the ground', roughness: 'The ground slows the water', none: 'No friction', noneNote: 'The water will go too fast and stay too low.',
+    n: 'Roughness (Manning n, s/m^1/3)', nHint: 'How much the surface slows the water: from about 0.02 for smooth ground to 0.1 for dense plants. Not sure? Ask someone who knows the river.',
+    source: 'Where does this value come from?',
   },
   question: {
     duration: 'How long to simulate', unit: 'Unit', min: 'minutes', h: 'hours', threshold: 'Count the time above this depth (m)',
     places: 'Places to follow', placesHint: 'You get the highest depth there.',
     add: 'Add a place', none: 'No place for now', noneSaved: 'No place to follow.', name: 'Name of the place', easting: 'Easting (m)', northing: 'Northing (m)',
-    save: 'Save this place', remove: 'Remove', where: 'Click the map, or type the position.',
+    save: 'Save this place', remove: 'Remove', removeOutside: (names: string) => `Remove every place outside the ground: ${names}`, where: 'Click the map, or type the position.',
   },
   run: {
     missing: (many: number) => `${count(many, 'answer')} missing:`, incomplete: 'Not complete yet',
@@ -76,16 +77,18 @@ export const texts = {
     question: (time: string, depth: number, places: number) => `${time}, time above ${depth} m, ${count(places, 'place')}`,
   },
   result: {
-    title: 'What happened at your places', reading: 'Reading the result…', edit: 'Change an answer and run again', notes: 'Notes', legend: 'Highest depth at saved times', more: 'Curves and other maps',
+    title: 'What happened at your places', reading: 'Reading the result…', edit: 'Change an answer and run again', notes: 'Notes', study: 'Study calculated: ', stale: 'Your answers have changed since this run. This result is for the study as it was.', legend: 'Highest depth at saved times', more: 'Curves and other maps',
     dry: 'Stayed dry.', highest: (depth: string, when: string) => `Highest depth ${depth}, ${when} after the start.`,
-    rising: (depth: string) => `Highest depth ${depth}, at the end of the run: it may still have been rising.`,
+    rising: (depth: string) => `Highest depth ${depth}, reached at the end of the run. A longer run could give more.`,
     never: (depth: number) => `Never above ${depth} m.`, above: (depth: number, time: string) => `Above ${depth} m for ${time}.`,
     open: (depth: number, time: string) => `Above ${depth} m for at least ${time}: still above at the end.`,
     stopped: (time: string) => `The calculation stopped early, after ${time}.`, film: 'less than 0.01 m',
     caution: 'Experimental calculation, not for safety decisions: the highest depth can be too high where a steep wave hits a wall or meets slow water.',
   },
   refused: {
-    number: 'Enter a number, for example 12.5.', incomplete: 'Not saved yet: fill in every box.',
+    number: 'Enter a number, for example 12.5.', incomplete: (label: string) => `Not saved yet. Still to fill in: ${label}`, waiting: 'Not saved yet.',
+    conflict: 'This answer was changed somewhere else. What you typed is not saved.', now: (saved?: string | number) => `The saved answer is now: ${saved ?? 'none'}.`, keep: 'Save mine', retry: 'Try again', drop: 'Discard mine',
+    moved: 'The study has just changed. Check it, then run again.',
     /** Messages of the server that name a file key or a format, in plain words. */
     server: [
       [/vertical|elevation units/iu, 'Studio reads heights in metres measured from NGF-IGN69 only.'],

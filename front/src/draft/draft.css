@@ -24,3 +24,5 @@
 .draft-notice { margin-top: 10px; border-radius: 7px; }
 .draft-map-note { border-bottom: 1px solid var(--line); }
 .draft-map-note[data-active="true"] { color: #005c50; background: var(--wash); font-weight: 650; }
+.draft-answer:has(.editor-error) input { border-color: #c98a2b; }
+.draft-quiet { color: var(--muted); font-size: .8rem; }

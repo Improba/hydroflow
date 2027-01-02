@@ -1,20 +1,22 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { inspectTerrain } from '../prepare/terrain-api.ts'
 import { errorMessage } from '../studio/api.ts'
-import { number, readDecimal } from '../studio/grid.ts'
-import { groundSize, plain } from './draft.ts'
+import { number } from '../studio/grid.ts'
+import { groundSize, outside, plain, readValue } from './draft.ts'
 import type { StepName } from './draft.ts'
 import { Box, Choice, Problem, useDraft, Value } from './fields.tsx'
 import { texts } from './texts.ts'
 
 function GroundFile({ done }: { done: () => void }) {
-  const { view, save } = useDraft()
+  const { session, view } = useDraft()
   const t = texts.ground
   const [chosen, setChosen] = useState(false)
   const [vertical, setVertical] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
+  // A file chosen and not read yet leaves with this form.
+  useEffect(() => () => { if (session.entries.terrain && !session.entries.terrain.value) session.discard('terrain') }, [session])
   async function use(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const values = new FormData(event.currentTarget)
@@ -24,7 +26,8 @@ function GroundFile({ done }: { done: () => void }) {
     try {
       const options = { source: source!, licence: licence!, source_date: source_date!, ...(evidence ? { vertical_reference: { epsg: 5720, evidence } } : {}) }
       const { artefact_sha256 } = await inspectTerrain(values.get('file') as File, options, new AbortController().signal, () => undefined)
-      if (await save('terrain', { artefact_sha256 })) done()
+      session.enter('terrain', { typed: {}, value: { artefact_sha256 } })
+      if (await session.commit('terrain')) done()
     } catch (error) {
       const message = errorMessage(error)
       if (/missing a vertical/u.test(message)) setVertical(true)
@@ -36,7 +39,7 @@ function GroundFile({ done }: { done: () => void }) {
   return <form className="draft-answer" onSubmit={event => void use(event)}>
     <label className="editor-field"><span>{t.file}</span>
       <input name="file" id="answer-terrain" type="file" accept=".tif,.tiff,.zip,image/tiff,application/zip" required
-        onChange={event => { setChosen(!!event.currentTarget.files?.length); setVertical(false); setProblem('') }} /><small>{t.fileHint}</small></label>
+        onChange={event => { setChosen(!!event.currentTarget.files?.length); session.enter('terrain', { typed: {} }); setVertical(false); setProblem('') }} /><small>{t.fileHint}</small></label>
     {chosen && <>
       <label className="editor-field"><span>{t.source}</span><input name="source" required maxLength={160} /></label>
       <label className="editor-field"><span>{t.licence}</span><input name="licence" required maxLength={160} /></label>
@@ -118,43 +121,46 @@ function Water() {
 function Friction() {
   const t = texts.friction
   return <Choice answer="friction" legend={t.title} options={[
-    { kind: 'roughness', label: t.roughness, fields: [{ name: 'manning_n', label: t.n }, { name: 'source', label: t.source, text: true }] },
-    { kind: 'no_friction', label: t.none, fields: [] },
+    { kind: 'roughness', label: t.roughness, fields: [{ name: 'manning_n', label: t.n, hint: t.nHint }, { name: 'source', label: t.source, text: true }] },
+    { kind: 'no_friction', label: t.none, note: t.noneNote, fields: [] },
   ]} />
 }
 
 function Places() {
-  const { view, save, entries, enter, aim, setAim } = useDraft()
+  const { session, view, entries, aim, setAim } = useDraft()
   const t = texts.question
   const places = view?.answers.places
-  const entry = entries.places
+  const lost = view ? outside(view) : []
   // A click on the map fills the position, and the boxes can still correct it.
-  const typed = { ...entry?.typed }
-  const change = (name: string) => (value: string) => enter('places', { typed: { ...typed, [name]: value } })
+  const typed = { ...entries.places?.typed }
+  const open = aim?.answer === 'places' || Object.keys(typed).length > 0
+  const change = (name: string) => (value: string) => session.enter('places', { typed: { ...typed, [name]: value } })
+  const remove = (names: string[]) => void session.change('places', saved => (saved.places ?? []).filter(({ name }) => !names.includes(name)))
   async function add(event: FormEvent) {
     event.preventDefault()
-    const [easting_m, northing_m] = [readDecimal(typed.easting ?? ''), readDecimal(typed.northing ?? '')]
-    if (!typed.name?.trim()) return enter('places', { typed, message: texts.refused.incomplete })
-    if (Number.isNaN(easting_m + northing_m)) return enter('places', { typed, message: t.where })
-    const place = { name: typed.name.trim(), easting_m, northing_m }
-    if (await save('places', [...places ?? [], place], { typed })) setAim(null)
+    const [name = '', easting_m, northing_m] = [typed.name?.trim(), readValue(typed.easting ?? '').value, readValue(typed.northing ?? '').value]
+    const wrong = !name ? texts.refused.incomplete(t.name) : easting_m == null || northing_m == null ? t.where : undefined
+    session.enter('places', { typed, wrong })
+    if (wrong) return void session.commit('places')
+    if (await session.change('places', saved => [...saved.places ?? [], { name, easting_m, northing_m }], session.entries.places)) setAim(null)
   }
   return <div className="draft-answer"><h3>{t.places}</h3>
     {!places && <small>{t.placesHint}</small>}
     {places?.length === 0 && <p className="draft-fact">{t.noneSaved}</p>}
     <ul className="draft-places">{places?.map(place => <li key={place.name}><strong>{place.name}</strong>
       <button type="button" className="button" aria-label={`${t.remove} ${place.name}`}
-        onClick={() => void save('places', places.filter(other => other !== place))}>{t.remove}</button></li>)}</ul>
-    {aim?.answer === 'places' ? <form className="draft-boxes" onSubmit={event => void add(event)}>
+        onClick={() => remove([place.name])}>{t.remove}</button></li>)}</ul>
+    {lost.length > 0 && <button type="button" className="button" onClick={() => remove(lost)}>{t.removeOutside(lost.join(', '))}</button>}
+    {open ? <form className="draft-boxes" onSubmit={event => void add(event)}>
       <small>{t.where}</small>
       <Box text label={t.name} value={typed.name ?? ''} change={change('name')} />
       <div className="draft-value"><Box label={t.easting} value={typed.easting ?? ''} change={change('easting')} />
         <Box label={t.northing} value={typed.northing ?? ''} change={change('northing')} /></div>
       <div className="draft-actions"><button type="submit" className="button primary">{t.save}</button>
-        <button type="button" className="button" onClick={() => { enter('places'); setAim(null) }}>{texts.map.cancel}</button></div>
+        <button type="button" className="button" onClick={() => { session.discard('places'); setAim(null) }}>{texts.map.cancel}</button></div>
     </form> : <div className="draft-actions">
       <button type="button" className="button" id="answer-places" disabled={!view?.ground} onClick={() => setAim({ answer: 'places' })}>{t.add}</button>
-      {!places && <button type="button" className="button" onClick={() => void save('places', [])}>{t.none}</button>}
+      {!places && <button type="button" className="button" onClick={() => void session.change('places', saved => saved.places ?? [])}>{t.none}</button>}
     </div>}
     <Problem answer="places" />
   </div>
