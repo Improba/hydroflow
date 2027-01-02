@@ -12,7 +12,7 @@ use hydroflow_app::{
     operations::{Operation, launch_on, list_response},
 };
 use hydroflow_model::manifest::{RunId, Sha256};
-use serde_json::json;
+use serde_json::{Value, json};
 
 pub fn method(op: Operation) -> MethodFilter {
     match op.method() {
@@ -87,16 +87,19 @@ pub async fn invoke(service: Service, op: Operation, bytes: Vec<u8>) -> Result<R
         } else {
             op.invoke(&service.app, &bytes, LaunchPolicy::Fresh)?
         };
-        if openapi::CODED.contains(&op) {
-            let codes = codes_in(&response);
-            if !codes.is_empty() {
-                response["codes"] = json!(codes);
-            }
-        }
+        add_codes(op, &mut response);
         Ok(response)
     })
     .await??;
     Ok((success_status(op), Json(value)).into_response())
+}
+
+/// Gives the codes of the sentences to the responses that can carry them.
+pub(crate) fn add_codes(op: Operation, response: &mut Value) {
+    let codes = codes_in(response);
+    if openapi::CODED.contains(&op) && !codes.is_empty() {
+        response["codes"] = json!(codes);
+    }
 }
 
 pub(crate) fn success_status(op: Operation) -> StatusCode {

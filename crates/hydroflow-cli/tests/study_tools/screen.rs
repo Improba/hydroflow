@@ -79,6 +79,15 @@ fn a_run_says_its_scheme_first_and_when_its_estimate_means_nothing() {
     let frames = told["frames"].as_u64().unwrap();
     assert_eq!(told["steps"], json!({"low": frames - 1, "high": 1_000_000}));
     assert!(told["assumptions"].to_string().contains("are unknown"));
+
+    // A film below the dry depth has a speed, which must not raise the least number of steps.
+    study["conditions"]["initial"]["depth_m"] = json!([1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6]);
+    study["conditions"]["duration_s"] = json!(10_000);
+    study["outputs"]["every_steps"] = json!(10_000);
+    fs::write(workspace.0.join("study.json"), study.to_string()).unwrap();
+    let film = output_json(&workspace.execute(&["estimate", "study.json"]), 0);
+    assert_eq!(film["steps"], json!({"low": 1, "high": 1_000_000}));
+    assert_eq!(film["reference_steps"], 1);
 }
 
 /// A full or closed standard error changes neither the work, nor the status, nor the result.

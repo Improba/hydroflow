@@ -80,8 +80,10 @@ pub fn decode(bytes: &[u8], options: &TerrainImportOptions) -> Result<DecodedRas
         .unwrap_or(1);
     if !matches!(compression, 1 | 5 | 32773) {
         let method = CompressionMethod::from_u16_exhaustive(compression);
-        return Err(TerrainError::new(format!(
-            "GeoTIFF {method:?} compression (code {compression}) is unsupported"
+        let name = format!("{method:?}");
+        return Err(TerrainError::new(crate::sentences::fill(
+            crate::sentences::COMPRESSION,
+            &[&name, &compression],
         )));
     }
     let format = decoder

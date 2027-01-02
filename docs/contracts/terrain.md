@@ -2,6 +2,7 @@
 
 Import a single-band elevation GeoTIFF with uncompressed, LZW or PackBits
 encoding. It can also be the only member of a stored or deflated ZIP.
+For another encoding inside the GeoTIFF, save the file again without compression or with LZW.
 The source metadata records the origin, licence and source edition date.
 Use the source's date as `YYYY`, `YYYY-MM` or `YYYY-MM-DD`: give only what the source says. An optional `expected_sha256`
 verifies the exact source bytes. For a registered input, copy that digest

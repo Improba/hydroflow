@@ -3,7 +3,7 @@
 mod bundle;
 mod hazard;
 pub mod peaks;
-mod place;
+pub(crate) mod place;
 pub mod readings;
 pub(crate) mod series;
 mod storage;

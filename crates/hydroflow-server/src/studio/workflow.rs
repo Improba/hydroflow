@@ -14,16 +14,18 @@ use hydroflow_model::manifest::Sha256;
 use tokio::task::spawn_blocking;
 
 use super::{Studio, size};
-use crate::{ApiError, runs::success_status};
+use crate::{
+    ApiError,
+    runs::{add_codes, success_status},
+};
 
 pub fn check(operation: Operation) -> MethodRouter<Studio> {
     post(move |State(state): State<Studio>, body: Bytes| async move {
         spawn_blocking(move || {
             size::check_study(&body)?;
-            operation
-                .invoke(&state.app, &body, LaunchPolicy::Fresh)
-                .map(Json)
-                .map_err(ApiError::from)
+            let mut response = operation.invoke(&state.app, &body, LaunchPolicy::Fresh)?;
+            add_codes(operation, &mut response);
+            Ok::<_, ApiError>(Json(response))
         })
         .await?
     })

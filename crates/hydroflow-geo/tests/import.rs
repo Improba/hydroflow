@@ -265,7 +265,11 @@ fn decodes_lzw_and_packbits_and_explicitly_rejects_tiff_deflate() {
         tags.write_tag(Tag::Compression, 8_u16).unwrap();
     });
     let error = import_terrain(&bytes, &options()).unwrap_err();
-    assert!(error.to_string().contains("Deflate compression (code 8)"));
+    assert!(
+        error
+            .to_string()
+            .contains("compression: Deflate (code 8). Save the file again")
+    );
 }
 
 #[test]

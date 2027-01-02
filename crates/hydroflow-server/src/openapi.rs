@@ -4,7 +4,8 @@ use hydroflow_app::operations::Operation;
 use serde_json::{Map, Value, json};
 
 /// Responses that can carry codes beside their sentences. MCP and the command line have none.
-pub(crate) const CODED: [Operation; 7] = [
+pub(crate) const CODED: [Operation; 8] = [
+    Operation::Estimate,
     Operation::Inspect,
     Operation::Monitor,
     Operation::ReadPlace,

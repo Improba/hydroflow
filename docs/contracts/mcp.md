@@ -90,8 +90,9 @@ One IGN LiDAR HD tile has 4 million cells of 0.5 m, and a draft takes at most th
 
 `ground` gives what was kept: `extent`, `columns`, `rows`, `cells`, `cell_size_m`, and the lowest and
 highest heights after averaging. A ground with too many cells is saved and shown all the same, so that the person can
-choose within it. `missing` then gives its count, the limit and sizes that fit. `ground.larger_cells`
-lists the `block_size` of each. Nothing is chosen for the person. An average lowers dikes and fills
+choose within it. `missing` then gives its count, the limit and sizes that fit. `ground.cell_sizes`
+always lists the sizes offered for the chosen part, each with its `block_size` and `cells`. With `preview: true`, `draft_answer`
+saves nothing and returns the draft that the answers would give: compare `missing` before you choose another ground. Nothing is chosen for the person. An average lowers dikes and fills
 narrow river beds, which [changes where the water goes](../science/limits.md) (S-11).
 To keep the height of a dike, declare it as a [structure](hydraulic-study.md#structures) in a copy of the study.
 

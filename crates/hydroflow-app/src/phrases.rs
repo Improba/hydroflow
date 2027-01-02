@@ -3,8 +3,9 @@
 //! sentence has its code too. Both sides share one constant, so they cannot drift apart. Any other
 //! sentence has none and is shown as it is.
 
-use std::{collections::BTreeMap, fmt::Display};
+use std::collections::BTreeMap;
 
+pub(crate) use hydroflow_geo::sentences::fill;
 use hydroflow_geo::{SOURCE_DATE_RULE, sentences as terrain};
 use hydroflow_model::contract::{LABEL_RULE, POSITIVE_COUNT, POSITIVE_NUMBER};
 use serde::Serialize;
@@ -12,6 +13,7 @@ use serde_json::Value;
 
 use crate::{
     draft,
+    export::place::{AT_END, MEAN_AT_END},
     rivers::{
         MAXIMUM, NO_SLOPE, SIDE, SIDE_PART, SIDE_PARTS, SIDE_WIDTH, SIDES, STAGGERED, TORRENT,
     },
@@ -51,6 +53,9 @@ const PHRASES: &[(&str, &str)] = &[
     ("level_below_ground", draft::BELOW_GROUND),
     ("slope_needs_roughness", draft::SLOPE_NEEDS_ROUGHNESS),
     ("threshold_too_small", draft::SMALL_THRESHOLD),
+    ("whole_seconds", draft::WHOLE_SECONDS),
+    ("terrain_too_large", draft::TOO_LARGE),
+    ("terrain_too_long", draft::TOO_LONG),
     ("label", LABEL_RULE),
     ("positive_number", POSITIVE_NUMBER),
     ("positive_number", POSITIVE_COUNT),
@@ -66,10 +71,17 @@ const PHRASES: &[(&str, &str)] = &[
     ("terrain_file", terrain::NOT_ONE_MEMBER),
     ("terrain_file", terrain::NOT_ONE_IMAGE),
     ("terrain_file", terrain::NOT_ONE_BAND),
+    ("terrain_compression", terrain::COMPRESSION),
+    ("zone_outside", terrain::OUTSIDE),
+    ("zone_empty", terrain::NO_AREA),
+    ("zone_too_small", terrain::NO_WHOLE_CELL),
     ("river_no_slope", NO_SLOPE),
     ("river_torrent", TORRENT),
     ("staggered", STAGGERED),
     ("maximum_too_high", MAXIMUM),
+    ("highest_at_end", AT_END),
+    ("highest_mean_at_end", MEAN_AT_END),
+    ("estimate_unknown", crate::estimate::UNKNOWN),
     ("no_friction", crate::omissions::NO_FRICTION),
     ("no_scheme", crate::omissions::NO_SCHEME),
     ("no_maximum_maps", crate::omissions::NO_MAPS),
@@ -90,16 +102,6 @@ const PLACES: &[(&str, &str)] = &[
     ("side_width", SIDE_WIDTH),
     ("side", SIDE),
 ];
-
-/// Write a sentence from its template.
-pub(crate) fn fill(template: &str, values: &[&dyn Display]) -> String {
-    let mut parts = template.split("{}");
-    let mut text = parts.next().unwrap_or_default().to_owned();
-    for (value, part) in values.iter().zip(parts) {
-        text += &format!("{value}{part}");
-    }
-    text
-}
 
 fn values<'a>(template: &str, text: &'a str) -> Option<Vec<&'a str>> {
     let mut parts: Vec<_> = template.split("{}").collect();

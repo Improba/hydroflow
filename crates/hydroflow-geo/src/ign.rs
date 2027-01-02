@@ -150,9 +150,7 @@ impl AreaPlan {
         catalogue: catalogue::Catalogue,
     ) -> Result<Self, TerrainError> {
         if !requested_extent.is_area() {
-            return Err(TerrainError::new(
-                "expected a finite nonempty Lambert-93 extent",
-            ));
+            return Err(TerrainError::new(crate::sentences::NO_AREA));
         }
         let block = cell_size_m / NATIVE_STEP_M;
         if !block.is_finite() || block < 1.0 || block.fract() != 0.0 {

@@ -24,9 +24,10 @@ use crate::{
     studies::publish,
     study_notes,
 };
+pub(crate) use cells::{TOO_LARGE, TOO_LONG};
 pub(crate) use study::{
     BELOW_GROUND, NO_WIDTH, NOT_SQUARE, OFF_GROUND, OUTSIDE, OVERLAP, SAME_NAME,
-    SLOPE_NEEDS_ROUGHNESS, SMALL_THRESHOLD, TOO_MANY_PLACES,
+    SLOPE_NEEDS_ROUGHNESS, SMALL_THRESHOLD, TOO_MANY_PLACES, WHOLE_SECONDS,
 };
 use study::{Ground, Missing, Opening, TechnicalValues};
 
@@ -74,7 +75,7 @@ fn without_defaults(schema: &mut Schema) {
     }
 }
 
-/// Imported terrain. Large files need an area, larger cells, or both: show the person ground.larger_cells.
+/// Imported terrain. Large files need an area, larger cells, or both: show the person ground.cell_sizes.
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct DraftTerrain {
@@ -176,6 +177,10 @@ pub(crate) struct AnswerDraft {
     draft_id: RunId,
     /// Version last read. The change is refused if the draft has a newer one.
     version: u32,
+    /// Show the draft that these answers would give, and save nothing. A new terrain can leave earlier places
+    /// outside: compare missing, and tell the person before you save.
+    #[serde(default)]
+    preview: bool,
     #[schemars(with = "DraftAnswers")]
     answers: Map<String, Value>,
 }
@@ -222,13 +227,18 @@ pub(crate) struct FinishedDraft {
 
 pub(crate) fn create(app: &Application, input: CreateDraft, _: LaunchPolicy) -> Result<DraftView> {
     let _lock = app.lock_drafts()?;
-    app.change_draft(allocate_id("draft")?, Draft::default(), input.answers)
+    app.change_draft(
+        allocate_id("draft")?,
+        Draft::default(),
+        input.answers,
+        false,
+    )
 }
 
 pub(crate) fn answer(app: &Application, input: AnswerDraft, _: LaunchPolicy) -> Result<DraftView> {
     let _lock = app.lock_drafts()?;
     let draft = app.read_draft(&input.draft_id, Some(input.version))?;
-    app.change_draft(input.draft_id, draft, input.answers)
+    app.change_draft(input.draft_id, draft, input.answers, input.preview)
 }
 
 pub(crate) fn read(app: &Application, input: ReadDraft, _: LaunchPolicy) -> Result<DraftView> {
@@ -286,12 +296,13 @@ impl Application {
         }
     }
 
-    /// Save all the answers under a new version, or none.
+    /// Save all the answers under a new version, or none. A preview saves none.
     fn change_draft(
         &self,
         id: RunId,
         mut draft: Draft,
         answers: Map<String, Value>,
+        preview: bool,
     ) -> Result<DraftView> {
         let refused =
             |name: &str, why: &dyn std::fmt::Display| Error::invalid(fill(REFUSED, &[&name, &why]));
@@ -299,7 +310,15 @@ impl Application {
         for (name, value) in answers {
             // Read one at a time so that a refusal names the answer.
             let alone = Value::Object(Map::from_iter([(name.clone(), value.clone())]));
-            let read = DraftAnswers::deserialize(alone).map_err(|why| refused(&name, &why))?;
+            // Otherwise the refusal would only name the type of the number.
+            let seconds = name == "duration_s"
+                && value
+                    .as_f64()
+                    .is_some_and(|seconds| value.is_f64() || seconds < 1.0);
+            let read = DraftAnswers::deserialize(alone).map_err(|why| {
+                let why: &dyn std::fmt::Display = if seconds { &WHOLE_SECONDS } else { &why };
+                refused(&name, why)
+            })?;
             read.check().map_err(|why| refused(&name, &why))?;
             if value.is_null() {
                 draft.answers.remove(&name);
@@ -307,7 +326,7 @@ impl Application {
                 draft.answers.insert(name, value);
             }
         }
-        draft.version += 1;
+        draft.version += u32::from(!preview);
         if given.iter().any(|name| name == "terrain") {
             draft.ground = None;
         }
@@ -328,6 +347,9 @@ impl Application {
         }) = outside
         {
             return Err(refused(answer, &message.trim_end_matches('.')));
+        }
+        if preview {
+            return Ok(view);
         }
         let sha256 = draft.sha256(&id)?;
         let saved = serde_json::to_vec(&SavedDraft { sha256, draft })?;

@@ -229,6 +229,14 @@ fn a_draft_shows_the_width_that_opens_and_refuses_what_cannot_serve() {
             "Correct depth_threshold_m: enter at least 0.000001 m",
         ),
         (
+            json!({"duration_s": -60}),
+            "Correct duration_s: enter a whole number of seconds, 1 at least",
+        ),
+        (
+            json!({"duration_s": 1.5}),
+            "Correct duration_s: enter a whole number of seconds, 1 at least",
+        ),
+        (
             json!({"river": river(6600000.0, 6600250.000001)}),
             "Correct river: This place goes past the end of the edge",
         ),
@@ -275,7 +283,7 @@ fn a_ground_too_large_asks_for_an_area_or_larger_cells() {
     let larger = [(2, 1.0, 75_000), (4, 2.0, 18_750), (8, 4.0, 4_650)].map(
         |(block, size, cells)| json!({"block_size": block, "cell_size_m": size, "cells": cells}),
     );
-    assert_eq!(view["ground"]["larger_cells"], json!(larger));
+    assert_eq!(view["ground"]["cell_sizes"], json!(larger));
     let missing = view["missing"].as_array().unwrap();
     let asks = missing.iter().find(|item| item["answer"] == "terrain");
     let asks = asks.unwrap()["message"].as_str().unwrap();
@@ -315,7 +323,11 @@ fn a_ground_too_large_asks_for_an_area_or_larger_cells() {
         json!({"extent": {"min_easting_m": 700_000.5, "min_northing_m": 6_600_100.0,
             "max_easting_m": 700_198.5, "max_northing_m": 6_600_200.0},
             "columns": 99, "rows": 50, "cell_size_m": 2.0, "cells": 4_950,
-            "lowest_m": 10.0, "highest_m": 10.75})
+            "lowest_m": 10.0, "highest_m": 10.75,
+            // A smaller area allows the cells of the file again.
+            "cell_sizes": [{"block_size": 1, "cell_size_m": 0.5, "cells": 79_800},
+                {"block_size": 2, "cell_size_m": 1.0, "cells": 19_900},
+                {"block_size": 4, "cell_size_m": 2.0, "cells": 4_950}]})
     );
 
     // Later answers use the ground kept with the draft. Finishing reads the terrain again.
@@ -334,7 +346,15 @@ fn a_ground_too_large_asks_for_an_area_or_larger_cells() {
     let gone = plans::assert_tool_error(send(3, moved.clone()));
     assert!(gone.contains("no imported terrain"), "{gone}");
     fs::rename(&away, &file).unwrap();
-    let view = plans::structured(send(3, moved));
+    // A preview says what another ground would leave outside, and saves nothing.
+    let change = json!({"draft_id": id, "version": 3, "answers": moved.clone(), "preview": true});
+    let seen = plans::structured(client.call("draft_answer", &change.to_string()));
+    assert_eq!(seen["version"], 3);
+    let change = json!({"draft_id": id, "version": 3, "answers": moved}).to_string();
+    let view = plans::structured(client.call("draft_answer", &change));
+    assert_eq!(view["version"], 4);
+    assert_eq!(seen["missing"], view["missing"]);
+    assert_eq!(seen["ground"], view["ground"]);
     // Less than one cell of 0.5 m outside comes back to the edge.
     assert_eq!(view["ground"]["extent"]["min_easting_m"], 700_000.0);
     assert_eq!(view["ground"]["extent"]["max_northing_m"], 6_600_250.0);

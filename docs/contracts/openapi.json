@@ -10,6 +10,11 @@
           "draft_id": {
             "$ref": "#/components/schemas/InputRunId"
           },
+          "preview": {
+            "default": false,
+            "description": "Show the draft that these answers would give, and save nothing. A new terrain can leave earlier places\noutside: compare missing, and tell the person before you save.",
+            "type": "boolean"
+          },
           "version": {
             "description": "Version last read. The change is refused if the draft has a newer one.",
             "format": "uint32",
@@ -709,7 +714,7 @@
       },
       "InputDraftTerrain": {
         "additionalProperties": false,
-        "description": "Imported terrain. Large files need an area, larger cells, or both: show the person ground.larger_cells.",
+        "description": "Imported terrain. Large files need an area, larger cells, or both: show the person ground.cell_sizes.",
         "properties": {
           "artefact_sha256": {
             "$ref": "#/components/schemas/InputSha256",
@@ -2909,6 +2914,30 @@
         "title": "Cancellation",
         "type": "object"
       },
+      "OutputCellSize": {
+        "properties": {
+          "block_size": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cell_size_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "cells": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "block_size",
+          "cell_size_m",
+          "cells"
+        ],
+        "type": "object"
+      },
       "OutputCodes": {
         "additionalProperties": {
           "$ref": "#/components/schemas/OutputPhrase"
@@ -3735,6 +3764,13 @@
           "cell_size_m": {
             "$ref": "#/components/schemas/OutputPositive"
           },
+          "cell_sizes": {
+            "description": "Some block_size that fit in a study over this area, the finest first. Any larger one fits too.",
+            "items": {
+              "$ref": "#/components/schemas/OutputCellSize"
+            },
+            "type": "array"
+          },
           "cells": {
             "format": "uint64",
             "minimum": 0,
@@ -3755,13 +3791,6 @@
                 "type": "null"
               }
             ]
-          },
-          "larger_cells": {
-            "description": "Sizes that fit in a study, when this ground has too many cells.",
-            "items": {
-              "$ref": "#/components/schemas/OutputLargerCells"
-            },
-            "type": "array"
           },
           "lowest_m": {
             "anyOf": [
@@ -3989,30 +4018,6 @@
         "minLength": 1,
         "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f])(?=[\\s\\S]*\\S)",
         "type": "string"
-      },
-      "OutputLargerCells": {
-        "properties": {
-          "block_size": {
-            "format": "uint32",
-            "minimum": 0,
-            "type": "integer"
-          },
-          "cell_size_m": {
-            "format": "double",
-            "type": "number"
-          },
-          "cells": {
-            "format": "uint64",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "block_size",
-          "cell_size_m",
-          "cells"
-        ],
-        "type": "object"
       },
       "OutputLaunchedCampaign": {
         "additionalProperties": false,
@@ -4421,7 +4426,7 @@
         "description": "Values of the study cell that holds the place. Absent ones are omitted.",
         "properties": {
           "at_end_note": {
-            "description": "Given when the greatest depth is at the last instant of the run.",
+            "description": "Given when the greatest depth, a mean in a divided cell, is at the last instant of the run.",
             "type": [
               "string",
               "null"
@@ -5477,6 +5482,9 @@
             "format": "uint64",
             "minimum": 0,
             "type": "integer"
+          },
+          "codes": {
+            "$ref": "#/components/schemas/OutputCodes"
           },
           "frames": {
             "format": "uint64",

@@ -139,3 +139,25 @@ fn a_place_in_a_divided_cell_says_what_its_values_rest_on() {
     assert!(!stderr(&far).contains("rest on means"));
     assert_eq!(output_json(&far, 0)["divided_cell"], false);
 }
+
+/// The highest level of a divided cell averages fine cells that peaked at different times, some of
+/// them before the end. Only its mean depth is greatest at the last instant.
+#[test]
+fn the_end_of_a_run_dates_only_the_mean_depth_of_a_divided_cell() {
+    let workspace = Workspace::new();
+    let mut study = release();
+    study["domain"]["grid"]["cell_height_m"] = json!(5.0);
+    study["domain"]["terrain"]["elevation_m"] = json!([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+    let (west, north) = (700_005.5, 6_600_000.5);
+    study["domain"]["refinement"] = json!({"zones": [{"id": "Fine", "level": 2, "outline": [
+        [west, north], [west + 4.5, north], [west + 4.5, north - 4.5], [west, north - 4.5]]}]});
+    study["numerics"]["scheme"] = json!({"kind": "staggered"});
+    study["conditions"]["duration_s"] = json!(2);
+    fs::write(workspace.0.join("divided.json"), study.to_string()).unwrap();
+    let run = output_json(&workspace.in_root(&["run", "divided.json"]), 0);
+    let read = output_json(&at(&workspace, run_id(&run), &place(&study, 1)), 0);
+    assert_eq!(read["divided_cell"], true);
+    assert_eq!(read["max_depth_time_s"], read["elapsed_s"]);
+    let note = read["at_end_note"].as_str().unwrap();
+    assert!(note.contains("greatest mean water depth"), "{note}");
+}

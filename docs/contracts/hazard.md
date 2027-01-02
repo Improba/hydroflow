@@ -72,7 +72,8 @@ The MCP tool `read_place` and `POST /api/v1/runs/place` return the same object.
 A place outside the grid, an unknown probe, a run that is still active and a run without `outputs.hazard` are refused.
 A maximum can still change with the size of the cells: see S-23 in the [limits](../science/limits.md). With the staggered
 scheme it can be too high where a steep front reflects or meets slow water, on any cells: S-24. `maximum_note` recalls it, here and in `hazard.json`.
-`at_end_note` is given when `max_depth_time_s` is the end of the run: the flood can go higher.
+`at_end_note` is given when `max_depth_time_s` is the end of the run: a longer run could give more.
+In a divided cell it speaks only of the mean water depth, as the highest level can come earlier.
 
 ## Continuing a run
 

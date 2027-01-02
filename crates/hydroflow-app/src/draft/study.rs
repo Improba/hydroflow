@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use super::{
     Area, Draft, DraftAnswers, DraftPlace, DraftTerrain, Friction, Outflow, Reach, Start, cells,
 };
-use crate::{Application, Error, Result, validate_study};
+use crate::{Application, Error, Result, terrain::select, validate_study};
 
 /// Settings that no question asks, by their names in the study. Change them in a copy in Studio.
 #[derive(Serialize, JsonSchema)]
@@ -74,6 +74,7 @@ pub(crate) const SLOPE_NEEDS_ROUGHNESS: &str =
 pub(crate) const NO_WIDTH: &str = "from_m and to_m are equal, so nothing opens. Show both ends";
 pub(crate) const SMALL_THRESHOLD: &str =
     "enter at least 0.000001 m. The ground counts as dry below this depth";
+pub(crate) const WHOLE_SECONDS: &str = "enter a whole number of seconds, 1 at least";
 pub(crate) const NOT_SQUARE: &str = "its cells must be square";
 const RIVER_SLOPE: &str = "Enter the slope of the river before the edge, in m/m, if you know it.";
 
@@ -98,9 +99,9 @@ pub(super) struct Ground {
     cells: u64,
     lowest_m: Option<Finite>,
     highest_m: Option<Finite>,
-    /// Sizes that fit in a study, when this ground has too many cells.
+    /// Some block_size that fit in a study over this area, the finest first. Any larger one fits too.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    larger_cells: Vec<cells::LargerCells>,
+    cell_sizes: Vec<cells::CellSize>,
 }
 
 /// Whole cells that open for an answer. Show their width to the person to confirm.
@@ -114,7 +115,7 @@ pub(super) struct Opening {
 }
 
 impl Ground {
-    fn new(terrain: &ImportedTerrain, block: u32) -> Result<Self> {
+    fn new(terrain: &ImportedTerrain, cell_sizes: Vec<cells::CellSize>) -> Result<Self> {
         let report = &terrain.report;
         let grid = report.grid.study_grid()?;
         if grid.cell_width_m != grid.cell_height_m {
@@ -132,7 +133,7 @@ impl Ground {
             rows: grid.rows,
             cell_size_m: grid.cell_width_m,
             cells: grid.cell_count(),
-            larger_cells: cells::larger(&grid, block),
+            cell_sizes,
             lowest_m: report.quality.min_elevation_m,
             highest_m: report.quality.max_elevation_m,
         })
@@ -140,7 +141,8 @@ impl Ground {
 }
 
 impl DraftTerrain {
-    fn select(&self, app: &Application) -> Result<ImportedTerrain> {
+    /// The chosen cells, and the sizes that fit over the same part of the file.
+    fn select(&self, app: &Application) -> Result<(ImportedTerrain, Vec<cells::CellSize>)> {
         let extent = self.requested_extent.as_ref().map(|area| Extent {
             min_easting_m: area.min_easting_m.get(),
             min_northing_m: area.min_northing_m.get(),
@@ -148,13 +150,13 @@ impl DraftTerrain {
             max_northing_m: area.max_northing_m.get(),
         });
         let block = self.block_size.map_or(1, Count::get);
+        let source = app.read_terrain(&self.artefact_sha256)?;
+        let within = source.cells_within(extent);
+        let within = within.map_err(|why| Error::invalid(why.to_string()))?;
+        let sizes = cells::sizes(within, source.report.grid.cell_width_m.get());
         // A ground too large for a study is shown, so that the person can choose a part of it.
-        app.select_terrain(
-            &self.artefact_sha256,
-            extent,
-            block,
-            MAX_RASTER_CELLS as u64,
-        )
+        let terrain = select(source, extent, block, MAX_RASTER_CELLS as u64)?;
+        Ok((terrain, sizes))
     }
 }
 
@@ -208,8 +210,8 @@ impl DraftAnswers {
         let Some(chosen) = &self.terrain else {
             return Ok(None);
         };
-        let terrain = chosen.select(app)?;
-        let ground = Ground::new(&terrain, chosen.block_size.map_or(1, Count::get))?;
+        let (terrain, sizes) = chosen.select(app)?;
+        let ground = Ground::new(&terrain, sizes)?;
         Ok(Some((terrain, ground)))
     }
 
@@ -266,7 +268,7 @@ impl Draft {
             .collect();
         if let Some(ground) = ground {
             let size = ground.cell_size_m.get();
-            let too_large = cells::too_large(ground.cells, size, &ground.larger_cells);
+            let too_large = cells::too_large(ground.cells, size, &ground.cell_sizes);
             // First, because the places depend on it.
             missing.splice(0..0, too_large.map(|message| ask("terrain", message)));
             let places = [("river", &answers.river), ("outlet", &answers.outlet)];

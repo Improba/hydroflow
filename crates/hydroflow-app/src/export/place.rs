@@ -26,9 +26,12 @@ pub(crate) struct PlaceInput {
     place: Place,
 }
 
-/// The rule proves no more: the water may have been about to fall.
-const AT_END: &str = "The highest level is reached at the end of the run. The flood can go higher: \
-    run longer to find out.";
+/// The time of the maximum proves no more: the water may have been about to fall.
+pub(crate) const AT_END: &str =
+    "The greatest water depth is reached at the end of the run. A longer run could give more.";
+/// In a divided cell that time is of the mean depth. Some fine cells may already be falling.
+pub(crate) const MEAN_AT_END: &str = "In this divided cell, the greatest mean water depth is \
+    reached at the end of the run. A longer run could give more.";
 
 /// Values of the study cell that holds the place. Absent ones are omitted.
 #[derive(Clone, Debug, Serialize, JsonSchema)]
@@ -59,7 +62,7 @@ pub struct PlaceReading {
     /// Given with a maximum of the staggered scheme only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub maximum_note: Option<&'static str>,
-    /// Given when the greatest depth is at the last instant of the run.
+    /// Given when the greatest depth, a mean in a divided cell, is at the last instant of the run.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub at_end_note: Option<&'static str>,
     /// In the order of the study. Empty in a cell that was never wet.
@@ -157,7 +160,8 @@ impl Application {
             },
             max_depth_time_s,
             maximum_note: max_depth_m.and_then(|_| maximum_note(study)),
-            at_end_note: (max_depth_time_s.filter(|time| *time >= hazard.time())).map(|_| AT_END),
+            at_end_note: (max_depth_time_s.filter(|time| *time >= hazard.time()))
+                .map(|_| divided.map_or(AT_END, |_| MEAN_AT_END)),
             thresholds: thresholds.collect(),
         })
     }

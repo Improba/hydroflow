@@ -56,6 +56,10 @@ struct Work {
     peak_memory_bytes: Range<u64>,
 }
 
+pub(crate) const UNKNOWN: &str = "Steps and time are unknown before this run: the ground starts dry \
+    and its sides may bring water. The numbers given are only bounds: one step per saved state, then \
+    the step limit of the solver.";
+
 /// Say when the steps cannot be known: the initial water, which gives them, says nothing of them.
 pub fn baseless_estimate(study: &Study) -> Option<&'static str> {
     let Numerics::Hydraulic { dry_depth, .. } = study.numerics else {
@@ -74,11 +78,7 @@ pub fn baseless_estimate(study: &Study) -> Option<&'static str> {
         )
     });
     let mut depths = (study.conditions.initial.iter()).flat_map(|initial| &initial.depth_m);
-    (fed && depths.all(|depth| depth.get() <= dry_depth)).then_some(
-        "Steps and time are unknown before this run: the ground starts dry and its sides may bring \
-         water. The numbers given are only bounds: one step per saved state, then the step limit of \
-         the solver.",
-    )
+    (fed && depths.all(|depth| depth.get() <= dry_depth)).then_some(UNKNOWN)
 }
 
 /// Estimate the work for a complete fresh run without advancing the solver.
@@ -275,7 +275,12 @@ fn hydraulic_work(
     frame_bytes: u64,
 ) -> Work {
     let intervals = frames - 1;
+    let unknown = baseless_estimate(study).is_some();
     let project = |rate: f64, multiplier: f64| {
+        // A film of water gives a speed too, which says nothing of the steps.
+        if unknown {
+            return intervals;
+        }
         let reference = rate / cfl * f64::from(study.period_s());
         let per_interval = (reference * multiplier).ceil().max(1.0) as u64;
         per_interval.saturating_mul(intervals)
@@ -283,9 +288,10 @@ fn hydraulic_work(
     let reference_steps = project(rates.initial, 1.0);
     let steps = Range {
         low: project(rates.least, 0.5).min(MAX_STEPS),
-        high: match baseless_estimate(study) {
-            Some(_) => MAX_STEPS,
-            None => project(rates.most, 2.0).min(MAX_STEPS),
+        high: if unknown {
+            MAX_STEPS
+        } else {
+            project(rates.most, 2.0).min(MAX_STEPS)
         },
     };
     let threads = study.threads();

@@ -89,6 +89,8 @@ and `values` lists the texts and numbers in the sentence. A value can be
 another `{code, values}`. A sentence without a code is absent from
 `codes`. Commands, MCP tools and saved files carry only the sentences.
 
+A response can gain fields. A client must ignore those it does not know.
+
 For campaigns, an unknown ID returns 404. An active campaign coordinator in
 the same root, or a coordinator that stopped before saving a terminal
 report, returns 409 on the corresponding launch or result operation.

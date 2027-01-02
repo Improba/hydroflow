@@ -51,8 +51,8 @@ impl Application {
         &self,
         request: ImportedDomainRequest,
     ) -> Result<ImportedDomain> {
-        let terrain = self.select_terrain(
-            &request.artefact_sha256,
+        let terrain = select(
+            self.read_terrain(&request.artefact_sha256)?,
             request.requested_extent,
             request.block_size.unwrap_or(1),
             MAX_STUDIO_CELLS,
@@ -62,13 +62,7 @@ impl Application {
         Ok(ImportedDomain { domain, report })
     }
 
-    pub(crate) fn select_terrain(
-        &self,
-        artefact: &Sha256,
-        extent: Option<Extent>,
-        block_size: u32,
-        max_cells: u64,
-    ) -> Result<ImportedTerrain> {
+    pub(crate) fn read_terrain(&self, artefact: &Sha256) -> Result<ImportedTerrain> {
         // A saved terrain never changes and its digest is checked, so reading it takes no lock.
         let imported = artefacts::read(&self.root, artefact)?;
         if imported.report.horizontal_epsg.get() != 2154
@@ -78,11 +72,7 @@ impl Application {
                 "imported terrain must use Lambert-93 and NGF-IGN69",
             ));
         }
-        let terrain = imported
-            .select(extent, block_size, max_cells)
-            .map_err(|why| Error::invalid(why.to_string()))?;
-        reject_missing(terrain.report.quality.missing_cells.get())?;
-        Ok(terrain)
+        Ok(imported)
     }
 
     pub(crate) fn study_domain(
@@ -132,6 +122,20 @@ impl Application {
         }
         Ok(result)
     }
+}
+
+/// The cells to compute. None of them may miss its height.
+pub(crate) fn select(
+    imported: ImportedTerrain,
+    extent: Option<Extent>,
+    block_size: u32,
+    max_cells: u64,
+) -> Result<ImportedTerrain> {
+    let terrain = imported
+        .select(extent, block_size, max_cells)
+        .map_err(|why| Error::invalid(why.to_string()))?;
+    reject_missing(terrain.report.quality.missing_cells.get())?;
+    Ok(terrain)
 }
 
 pub(crate) const MISSING_CELLS: &str =

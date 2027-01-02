@@ -36,6 +36,11 @@ in the header applies at once and keeps the entries in progress. The
 browser remembers it. Numbers and dates follow the language. Units,
 identifiers and the names that a person gave stay the same.
 
+Every displayed number can be copied and typed again. Spaces can group
+thousands. French takes a decimal comma or point. English takes a point and
+refuses every comma, as `1,234` could mean two values. A change of language
+never changes a typed or saved value.
+
 The texts are in `front/src/lang/en` and `front/src/lang/fr`. The English
 list sets the keys, so a text missing in French stops the compilation.
 

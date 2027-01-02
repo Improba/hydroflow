@@ -293,3 +293,26 @@ fn studio_leaves_grids_beyond_its_limit_to_the_command_line() {
         .assert_status(200);
     refused(server.get(&format!("{STUDIO}/runs/{id}")));
 }
+
+/// Studio recognises an unknown duration by its code, whichever route it asks.
+#[test]
+fn an_unknown_duration_has_a_code_on_both_estimate_routes() {
+    let mut study: Value = serde_json::from_str(HYDRAULIC).unwrap();
+    study["conditions"]["initial"]["depth_m"] = json!([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+    study["conditions"]["boundaries"][3]["condition"] = json!({"kind": "hydraulic", "value":
+        {"discharge": {"inflow_m2_s": {"constant": 0.3}}}});
+    study["numerics"]["scheme"] = json!({"kind": "staggered"});
+    study["domain"]["grid"]["cell_height_m"] = json!(5.0);
+    let root = TestRoot::new();
+    let dist = build_fixture();
+    let server = root.start_with(Some(&dist.0));
+    for route in ["/api/v1/studies/estimate", STUDIO_ESTIMATE] {
+        let estimate = server.post(route, &study.to_string()).json(200);
+        let codes = estimate["codes"].as_object().unwrap();
+        assert!(
+            codes
+                .values()
+                .any(|phrase| phrase["code"] == "estimate_unknown")
+        );
+    }
+}

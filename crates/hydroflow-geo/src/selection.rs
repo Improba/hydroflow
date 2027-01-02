@@ -8,7 +8,9 @@ use hydroflow_model::{
 
 use crate::{
     ImportedTerrain, MAX_RASTER_CELLS, NoDataMarker, TerrainError, TerrainTransformation,
-    ign::Extent, raster,
+    ign::Extent,
+    raster,
+    sentences::{NO_AREA, NO_WHOLE_CELL, OUTSIDE, fill},
 };
 
 impl ImportedTerrain {
@@ -32,25 +34,12 @@ impl ImportedTerrain {
         }
 
         let (easting, northing) = grid.storage_axes()?;
-        let (columns, rows) = match extent {
-            Some(extent) if extent.is_area() => (
-                inward(easting, extent.min_easting_m, extent.max_easting_m)?,
-                inward(northing, extent.min_northing_m, extent.max_northing_m)?,
-            ),
-            Some(_) => {
-                return Err(TerrainError::new(
-                    "expected a finite nonempty Lambert-93 extent",
-                ));
-            }
-            None => (0..easting.cell_count(), 0..northing.cell_count()),
-        };
+        let [columns, rows] = within([easting, northing], extent)?;
         let output_columns = (columns.end - columns.start) / block;
         let output_rows = (rows.end - rows.start) / block;
         let output_cells = u64::from(output_columns) * u64::from(output_rows);
         if output_cells == 0 {
-            return Err(TerrainError::new(
-                "extent contains no complete output cell at this block size",
-            ));
+            return Err(TerrainError::new(NO_WHOLE_CELL));
         }
         if output_cells > max_cells {
             return Err(TerrainError::new(format!(
@@ -112,14 +101,31 @@ impl ImportedTerrain {
         }
         Ok(self)
     }
+
+    /// Columns and rows of whole source cells in the extent, before any average.
+    pub fn cells_within(&self, extent: Option<Extent>) -> Result<[u32; 2], TerrainError> {
+        let (easting, northing) = self.report.grid.study_grid()?.storage_axes()?;
+        Ok(within([easting, northing], extent)?.map(|cells| cells.end - cells.start))
+    }
+}
+
+fn within(axes: [GridAxis; 2], extent: Option<Extent>) -> Result<[Range<u32>; 2], TerrainError> {
+    let [easting, northing] = axes;
+    match extent {
+        Some(extent) if extent.is_area() => Ok([
+            inward(easting, extent.min_easting_m, extent.max_easting_m)?,
+            inward(northing, extent.min_northing_m, extent.max_northing_m)?,
+        ]),
+        Some(_) => Err(TerrainError::new(NO_AREA)),
+        None => Ok([0..easting.cell_count(), 0..northing.cell_count()]),
+    }
 }
 
 /// Bring a limit back to the edge that it passes by less than one source cell. Tiles seldom start
-/// on a round number.
+/// on a round number. Compare positions: a difference of large coordinates loses the last digits.
 pub(crate) fn to_edge(limit: f64, low: f64, high: f64, cell: f64) -> f64 {
-    let edge = limit.clamp(low, high);
-    if (limit - edge).abs() < cell {
-        edge
+    if low - cell < limit && limit < high + cell {
+        limit.clamp(low, high)
     } else {
         limit
     }
@@ -133,11 +139,7 @@ fn inward(axis: GridAxis, min: f64, max: f64) -> Result<Range<u32>, TerrainError
     let (low, high) = (a.min(b), a.max(b));
     let [from, to] = [min, max].map(|limit| to_edge(limit, low, high, axis.increment_m().abs()));
     let (near, far) = if ascending { (from, to) } else { (to, from) };
-    let outside = || {
-        TerrainError::new(format!(
-            "extent falls outside the imported terrain: {min} to {max} is not within {low} to {high}"
-        ))
-    };
+    let outside = || TerrainError::new(fill(OUTSIDE, &[&min, &max, &low, &high]));
     let start = axis.cell_at(near).ok_or_else(outside)?;
     let end = axis.cell_at(far).ok_or_else(outside)?;
     let start = start + u32::from(axis.edge(start) != near);
@@ -169,4 +171,12 @@ fn block_mean(
         mean += adjustment;
     }
     mean
+}
+
+#[test]
+fn a_limit_one_whole_cell_outside_does_not_come_back() {
+    // 700000 - 699999.9 is less than 0.1 once rounded.
+    assert_eq!(to_edge(699_999.9, 700_000.0, 700_010.0, 0.1), 699_999.9);
+    assert_eq!(to_edge(699_999.91, 700_000.0, 700_010.0, 0.1), 700_000.0);
+    assert_eq!(to_edge(700_010.1, 700_000.0, 700_010.0, 0.1), 700_010.1);
 }
