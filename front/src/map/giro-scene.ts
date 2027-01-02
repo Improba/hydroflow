@@ -7,7 +7,7 @@ import GiroMap from '@giro3d/giro3d/entities/Map.js'
 import { LinearFilter, NearestFilter, OrthographicCamera, Plane, Raycaster, Vector2, Vector3, WebGLRenderer } from 'three'
 import { cellAtLocalPoint, cellNearLocalPoint, gridSize, keyboardCell } from './grid.ts'
 import type { MapCell, MapGrid, MapMode, Samples } from './grid.ts'
-import { basemapOpacity, elevationRange, mapBackground, rasterSize } from './rasters.ts'
+import { basemapOpacity, blockSize, elevationRange, mapBackground, maxDots, rasterSize, reduceGround } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
 import { basemapSize } from './basemap.ts'
 import { navigation } from './giro-camera.ts'
@@ -18,12 +18,12 @@ import type { MapBounds, MapGeometry } from './geometry-overlay.ts'
 interface SceneInputs {
   grid: MapGrid
   ground: Samples | null
-  groundRaster: ColourRaster | null
   exclusions: ColourRaster | null
   overlay: HTMLCanvasElement
 }
 
 export interface SceneContent {
+  groundRaster: ColourRaster | null
   fieldRaster: ColourRaster | null
   basemapRaster: ColourRaster | null
   mode: MapMode
@@ -40,10 +40,11 @@ export interface SceneView {
 export function createScene(
   host: HTMLDivElement,
   marker: HTMLDivElement,
-  { grid, ground, groundRaster, exclusions, overlay }: SceneInputs,
+  { grid, ground, exclusions, overlay }: SceneInputs,
   view: SceneView,
   onPick: (cell: MapCell, byKey?: boolean) => void,
   onPainted: (content: SceneContent) => void,
+  onBlock: (block: number) => void,
   onUnavailable: () => void,
 ) {
   const { width, height } = gridSize(grid)
@@ -64,14 +65,16 @@ export function createScene(
   const terrain = { enabled: Boolean(range), segments: 128, stitching: true, skirts: { enabled: false, depth: 0 } }
   const map = new GiroMap({ extent, terrain, maxSubdivisionLevel: 2, lighting: false })
   const maxTextureSize = Math.min(2048, instance.renderer.capabilities.maxTextureSize)
-  const elevation = ground && range ? new ElevationLayer({
+  const heights = reduceGround(grid, ground, blockSize(grid, maxTextureSize))
+  const detail = rasterSize(grid, Math.min(maxDots, instance.renderer.capabilities.maxTextureSize))
+  const elevation = heights.ground && range ? new ElevationLayer({
     name: 'Archived terrain elevation',
-    source: new GridImage(extent, elevationTexture(grid, ground, range.min, maxTextureSize), { elevation: true }),
+    source: new GridImage(extent, elevationTexture(heights.grid, heights.ground, range.min, maxTextureSize), { elevation: true }),
     minmax: { min: 0, max: reliefHeight },
   }) : null
-  const landSource = new GridImage(extent, colourTexture(groundRaster, true))
+  const landSource = new GridImage(extent, colourTexture(view.content.groundRaster, true), { size: detail })
   const basemapSource = new GridImage(extent, colourTexture(view.content.basemapRaster, true), { size: basemapSize(grid) })
-  const fieldSource = new GridImage(extent, colourTexture(view.content.fieldRaster, false), { size: rasterSize(grid, 2048) })
+  const fieldSource = new GridImage(extent, colourTexture(view.content.fieldRaster, false), { size: detail })
   const basemapLayer = new ColorLayer({
     name: 'Plan IGN', source: basemapSource, opacity: basemapOpacity, minFilter: LinearFilter, magFilter: LinearFilter,
   })
@@ -150,6 +153,7 @@ export function createScene(
   function afterRender() {
     reportPainted()
     renderedMode = mode
+    onBlock(blockSize(grid, Math.min(nav.pixels(), instance.renderer.capabilities.maxTextureSize)))
     paintAnnotations()
     marker.hidden = true
     if (!selectedCell || !added) return
@@ -263,6 +267,7 @@ export function createScene(
       editor.setAttribute('aria-label', view.labels[mode])
       // Queue one frame before changing sources, which can otherwise trigger an immediate draw.
       render()
+      if (content.groundRaster !== previous.groundRaster) landSource.replace(colourTexture(content.groundRaster, true))
       if (content.fieldRaster !== previous.fieldRaster) fieldSource.replace(colourTexture(content.fieldRaster, false))
       if (content.basemapRaster !== previous.basemapRaster) {
         basemapSource.replace(colourTexture(content.basemapRaster, true))

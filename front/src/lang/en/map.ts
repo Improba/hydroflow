@@ -8,6 +8,7 @@ export const map = {
     velocity: ['<−3', '−3 to −1.5', '−1.5 to −0.5', '−0.5 to 0.5', '0.5 to 1.5', '1.5 to 3', '≥3'],
     scalar: ['Negative', 'Zero', 'Positive'], speed: ['<0.5', '0.5–1.5', '1.5–3', '≥3'], extent: ['Inundated'],
   },
+  reduced: (cells: number) => `Reduced map: a dot is ${cells} × ${cells} cells (strongest water value, mean ground). Zoom in for detail`,
   dry: 'Dry', missing: 'Missing', contours: (interval: string) => `Terrain contours every ${interval} m`,
   unverified: (why: string) => `Applicability unverified · ${why}`, exclusion: 'Registered exclusion', noExclusion: 'Registered mask has no excluded cells',
   basemap: {

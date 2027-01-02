@@ -26,8 +26,11 @@ export class GridImage extends ImageSource {
   getExtent() { return this.extent }
 
   adjustExtentAndPixelSize(request: Extent): GridExtent {
-    const { width, height } = this.size
-    return request.fitToGrid(this.extent, width, height)
+    // A tile over much of a large grid is small on the screen. Closer ones have a pixel per cell.
+    const [part, whole] = [request.dimensions(), this.extent.dimensions()]
+    const pixels = Math.max(part.x / whole.x * this.size.width, part.y / whole.y * this.size.height)
+    const scale = Math.min(1, 2048 / pixels)
+    return request.fitToGrid(this.extent, Math.round(this.size.width * scale), Math.round(this.size.height * scale))
   }
 
   getImages() {

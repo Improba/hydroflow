@@ -22,6 +22,63 @@ export const fieldBands = {
   extent: { breaks: [], colours: ['#62d8ef'] },
 }
 
+/** Above this, a texture can fail to load. Grids with a longer side stay a little reduced at any zoom. */
+export const maxDots = 8192
+
+/** Cells along each side of a dot, so that a map this wide or high never has more dots than pixels. */
+export function blockSize(grid: MapGrid, pixels: number) {
+  const least = Math.max(grid.columns, grid.rows) / Math.max(1, Math.min(pixels, maxDots))
+  let block = 1
+  // 1, 2, 3, 4, 6, 8, 12…
+  while (block < least) block = block === 1 ? 2 : block % 3 ? block * 1.5 : block * 4 / 3
+  return block
+}
+
+/** The same ground in larger cells. A cell that two dots share counts in both. */
+function reduce(grid: MapGrid, block: number, visit: (dot: number, cell: number) => void): MapGrid {
+  const [columns, rows] = [Math.ceil(grid.columns / block), Math.ceil(grid.rows / block)]
+  for (let y = 0; y < rows; y++) {
+    const below = Math.ceil((y + 1) * grid.rows / rows)
+    for (let row = Math.floor(y * grid.rows / rows); row < below; row++) {
+      for (let x = 0; x < columns; x++) {
+        const right = Math.ceil((x + 1) * grid.columns / columns)
+        for (let column = Math.floor(x * grid.columns / columns); column < right; column++) visit(y * columns + x, row * grid.columns + column)
+      }
+    }
+  }
+  return { ...grid, columns, rows, cellWidth: grid.cellWidth * grid.columns / columns, cellHeight: grid.cellHeight * grid.rows / rows }
+}
+
+/** Mean of the known heights under each dot. */
+export function reduceGround(grid: MapGrid, ground: Samples | null, block: number) {
+  if (!ground || block === 1) return { grid, ground }
+  const dots = Math.ceil(grid.columns / block) * Math.ceil(grid.rows / block)
+  const [means, known] = [new Float64Array(dots), new Uint32Array(dots)]
+  const reduced = reduce(grid, block, (dot, cell) => {
+    const height = ground[cell]!
+    if (Number.isFinite(height)) means[dot]! += (height - means[dot]!) / ++known[dot]!
+  })
+  return { grid: reduced, ground: means.map((mean, dot) => known[dot] ? mean : NaN) }
+}
+
+const weight = { dry: 1, missing: 2, unknown: 3, wet: 4 }
+
+/** Each dot shows one of its cells: a wet one if there is any, and the one whose value is furthest from zero. */
+export function reduceField(grid: MapGrid, field: Samples | null, wetMask: Uint8Array | null, kind: FieldKind, cellStates: Uint8Array | null | undefined, block: number) {
+  if (!field || block === 1) return { grid, field, wetMask, cellStates }
+  const dots = Math.ceil(grid.columns / block) * Math.ceil(grid.rows / block)
+  const [shown, weights] = [new Uint32Array(dots), new Uint8Array(dots)]
+  const reduced = reduce(grid, block, (dot, cell) => {
+    const value = field[cell]
+    const heavy = weight[sampleState(value, wetMask?.[cell], kind, cellStates?.[cell])]
+    if (heavy < weights[dot]! || (heavy === weights[dot] && !(Math.abs(value!) > Math.abs(field[shown[dot]!]!)))) return
+    weights[dot] = heavy
+    shown[dot] = cell
+  })
+  const states = (all: Uint8Array) => Uint8Array.from(shown, cell => all[cell]!)
+  return { grid: reduced, field: Float64Array.from(shown, cell => field[cell]!), wetMask: wetMask && states(wetMask), cellStates: cellStates && states(cellStates) }
+}
+
 export function rasterSize(grid: MapGrid, limit: number) {
   const ratio = Math.min(1, limit / Math.max(grid.rows, grid.columns))
   return { width: Math.max(1, Math.round(grid.columns * ratio)), height: Math.max(1, Math.round(grid.rows * ratio)) }
@@ -65,8 +122,7 @@ function contourSpacing(span: number): number | null {
   return step * order
 }
 
-export function terrainRaster(grid: MapGrid, ground: Samples | null, limit = 2048) {
-  const range = elevationRange(ground)
+export function terrainRaster(grid: MapGrid, ground: Samples | null, range = elevationRange(ground), limit = maxDots) {
   if (!ground || !range) return null
   const heightSpan = Math.max(1, range.max - range.min)
   const contourInterval = contourSpacing(range.max - range.min)
@@ -110,7 +166,7 @@ export function terrainRaster(grid: MapGrid, ground: Samples | null, limit = 204
 }
 
 export function fieldRaster(
-  grid: MapGrid, field: Samples | null, wetMask: Uint8Array | null, kind: FieldKind, limit = 2048,
+  grid: MapGrid, field: Samples | null, wetMask: Uint8Array | null, kind: FieldKind, limit = maxDots,
   cellStates?: Uint8Array | null,
 ) {
   if (!field || ((kind === 'velocity' || kind === 'speed') && !wetMask && !cellStates)) return null

@@ -5,7 +5,7 @@ import { cellNearLocalPoint, gridSize, keyboardCell } from './grid.ts'
 import type { MapCell, MapGrid } from './grid.ts'
 import { paintGeometry } from './geometry-overlay.ts'
 import type { MapBounds, MapGeometry } from './geometry-overlay.ts'
-import { basemapOpacity, mapBackground, rasterCanvas } from './rasters.ts'
+import { basemapOpacity, blockSize, mapBackground, rasterCanvas } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
 
 interface Props {
@@ -18,9 +18,10 @@ interface Props {
   onSelectCell: (cell: MapCell, byKey?: boolean) => void
   geometry?: MapGeometry
   cropPreview?: MapBounds | null
+  onBlock: (block: number) => void
 }
 
-export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, exclusions, selectedCell, onSelectCell, geometry, cropPreview }: Props) {
+export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, exclusions, selectedCell, onSelectCell, geometry, cropPreview, onBlock }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const view = useRef({ x: 0, y: 0, zoom: 1 })
   const gesture = useRef<{ id: number; x: number; y: number; dragged: boolean } | null>(null)
@@ -53,6 +54,7 @@ export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, exc
     context.fillStyle = mapBackground
     context.fillRect(0, 0, width, height)
     const { left, top, mapWidth, mapHeight, metresToPixels } = placement(width, height)
+    onBlock(blockSize(grid, Math.max(mapWidth, mapHeight) * ratio))
     context.strokeStyle = '#819198'
     context.lineWidth = 1
     context.strokeRect(left, top, mapWidth, mapHeight)
@@ -85,7 +87,7 @@ export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, exc
       context.fillStyle = '#f2cb70'
       context.fill()
     }
-  }, [basemap, cropPreview, exclusionOverlay, field, geometry, grid.cellHeight, grid.cellWidth, grid.south, grid.west, ground, placement, selectedCell])
+  }, [basemap, cropPreview, exclusionOverlay, field, geometry, grid, ground, onBlock, placement, selectedCell])
 
   const zoom = useCallback((delta: number) => {
     view.current.zoom = Math.max(0.65, Math.min(24, view.current.zoom * Math.exp(-delta * 0.0015)))

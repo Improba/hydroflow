@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../lang/index.ts'
 import type { Scene, SceneContent, SceneView } from './giro-scene.ts'
 import type { FieldKind, MapCell, MapGrid, MapMode, Samples } from './grid.ts'
 import type { MapBounds, MapGeometry } from './geometry-overlay.ts'
-import { fieldRaster, terrainRaster } from './rasters.ts'
+import { blockSize, elevationRange, fieldRaster, reduceField, reduceGround, terrainRaster } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
 import { exclusionRaster } from './exclusions.ts'
 import type { MapApplicability } from './exclusions.ts'
@@ -49,9 +49,23 @@ function MapScene({
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const [paintedContent, setPaintedContent] = useState<SceneContent | null>(null)
   const [basemap, setBasemap] = useState<ColourRaster | null>(null)
-  const groundRaster = useMemo(() => terrainRaster(grid, terrain), [grid, terrain])
-  const resultRaster = useMemo(() => fieldRaster(grid, field, wetMask, fieldKind, undefined, cellStates),
-    [grid, field, wetMask, fieldKind, cellStates])
+  const [block, setBlock] = useState(() => blockSize(grid, 1024))
+  const settling = useRef<{ block: number; timer?: ReturnType<typeof setTimeout> }>({ block })
+  // Draw again once the zoom has settled.
+  const onBlock = useCallback((next: number) => {
+    if (settling.current.block === next) return
+    clearTimeout(settling.current.timer)
+    settling.current = { block: next, timer: setTimeout(() => setBlock(next), 150) }
+  }, [])
+  const range = useMemo(() => elevationRange(terrain), [terrain])
+  const groundRaster = useMemo(() => {
+    const reduced = reduceGround(grid, terrain, block)
+    return terrainRaster(reduced.grid, reduced.ground, range)
+  }, [grid, terrain, range, block])
+  const resultRaster = useMemo(() => {
+    const reduced = reduceField(grid, field, wetMask, fieldKind, cellStates, block)
+    return fieldRaster(reduced.grid, reduced.field, reduced.wetMask, fieldKind, undefined, reduced.cellStates)
+  }, [grid, field, wetMask, fieldKind, cellStates, block])
   const excluded = applicability?.kind === 'registered' ? applicability.excluded : null
   const exclusions = useMemo(() => excluded ? exclusionRaster(grid, excluded) : null, [grid, excluded])
   const host = useRef<HTMLDivElement>(null)
@@ -60,8 +74,8 @@ function MapScene({
   const scene = useRef<Scene | null>(null)
   const sceneMode = groundRaster ? mode : 'plan'
   const content = useMemo<SceneContent>(() => ({
-    mode: sceneMode, fieldRaster: resultRaster, basemapRaster: mode === 'plan' ? basemap : null,
-  }), [sceneMode, resultRaster, mode, basemap])
+    mode: sceneMode, groundRaster, fieldRaster: resultRaster, basemapRaster: mode === 'plan' ? basemap : null,
+  }), [sceneMode, groundRaster, resultRaster, mode, basemap])
   const view = useMemo<SceneView>(() => ({ content, selectedCell, geometry, cropPreview, labels: s }),
     [content, selectedCell, geometry, cropPreview, s])
   const currentView = useRef(view)
@@ -94,8 +108,8 @@ function MapScene({
     }
     void import('./giro-scene.ts').then(async ({ createScene }) => {
       if (!active) return
-      const created = createScene(element, dot, { grid, ground: terrain, groundRaster, exclusions, overlay }, currentView.current,
-        (cell, byKey) => select.current(cell, byKey), setPaintedContent, unavailable)
+      const created = createScene(element, dot, { grid, ground: terrain, exclusions, overlay }, currentView.current,
+        (cell, byKey) => select.current(cell, byKey), setPaintedContent, onBlock, unavailable)
       scene.current = created
       await created.ready
       if (active && scene.current === created) setStatus('ready')
@@ -105,25 +119,26 @@ function MapScene({
       scene.current?.dispose()
       scene.current = null
     }
-  }, [grid, terrain, groundRaster, exclusions])
+  }, [grid, terrain, exclusions, onBlock])
 
   const description = !painted ? s.rendering : mode === 'relief'
     ? !groundRaster ? s.noTerrain
       : status === 'unavailable' ? s.noRelief
         : s.reliefView
     : status === 'unavailable' ? s.local : null
+  const notes = [description, block > 1 && s.reduced(block)].filter(Boolean).join(' · ')
 
   return (
     <div className="studio-map" data-product="F-STU-008" data-view={effectiveMode} data-painted={painted} aria-label={s.label}>
       {!ready && <PlanCanvas grid={grid} groundRaster={groundRaster} fieldRaster={resultRaster}
         basemapRaster={content.basemapRaster} exclusions={exclusions} selectedCell={selectedCell} onSelectCell={onSelectCell}
-        geometry={geometry} cropPreview={cropPreview} />}
+        geometry={geometry} cropPreview={cropPreview} onBlock={onBlock} />}
       <div className="studio-map-giro" data-renderer={ready ? 'giro3d' : undefined} aria-hidden={!ready} inert={!ready}>
         <div className="studio-map-giro-target" ref={host} />
         <canvas className="studio-map-annotations" ref={annotations} hidden={!geometry && !cropPreview} aria-hidden />
         <div className="studio-map-pin" ref={marker} hidden aria-hidden />
       </div>
-      {description && <span className="studio-map-view" role="status">{description}</span>}
+      {notes && <span className="studio-map-view" role="status" data-block={block}>{notes}</span>}
       {mode === 'plan' && <span className="studio-map-north" aria-label={s.north}>↑ N</span>}
       <MapLegend kind={field ? fieldKind : undefined} label={fieldLabel} units={fieldUnits}
         contourInterval={groundRaster?.contourInterval} applicability={applicability} />

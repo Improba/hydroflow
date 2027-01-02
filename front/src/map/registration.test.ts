@@ -4,7 +4,7 @@ import { basemapRequest } from './basemap.ts'
 import { exclusionRaster } from './exclusions.ts'
 import { cellAtLocalPoint, cellCentre, keyboardCell, sampleState } from './grid.ts'
 import type { MapGrid } from './grid.ts'
-import { fieldRaster, terrainRaster } from './rasters.ts'
+import { blockSize, fieldRaster, reduceField, reduceGround, terrainRaster } from './rasters.ts'
 
 const grid: MapGrid = { columns: 3, rows: 2, west: 700_000, south: 6_600_000, cellWidth: 5, cellHeight: 8, crs: 'EPSG:2154' }
 
@@ -39,6 +39,21 @@ test('the north-first map palette keeps dry, missing, wet zero velocity and sign
   assert.ok(ground)
   assert.notDeepEqual(ground.pixels.slice(0, 4), ground.pixels.slice(12, 16))
   assert.equal(ground.pixels[11], 255)
+})
+
+test('a reduced map keeps one wet cell, the furthest value from zero and the mean ground', () => {
+  const wide: MapGrid = { ...grid, columns: 5, rows: 2, cellWidth: 6 }
+  assert.deepEqual([5, 4, 2, 1].map(pixels => blockSize(wide, pixels)), [1, 2, 3, 6])
+  // Columns 0 to 4. The first dot takes columns 0 and 1, the second 1 to 3, the third 3 and 4.
+  const depths = Float64Array.of(0, 0.2, 0, 0, NaN, 0, 0, 0, 0, 0)
+  const water = reduceField(wide, depths, null, 'depth', null, 2)
+  assert.deepEqual(water.field, Float64Array.of(0.2, 0.2, NaN))
+  assert.deepEqual([water.grid.columns, water.grid.rows, water.grid.cellWidth, water.grid.cellHeight], [3, 1, 10, 16])
+  const states = Uint8Array.of(2, 1, 1, 1, 0, 1, 1, 1, 3, 1)
+  const speeds = reduceField(wide, Float64Array.of(-3, 9, 1, 1, 0, 2, 2, 2, 5, 1), null, 'velocity', states, 2)
+  assert.deepEqual([speeds.field, speeds.cellStates], [Float64Array.of(-3, 5, 5), Uint8Array.of(2, 3, 3)])
+  assert.deepEqual(reduceGround(wide, Float64Array.of(1, 2, NaN, NaN, NaN, 3, 6, NaN, NaN, NaN), 2).ground, Float64Array.of(3, 4, NaN))
+  assert.equal(reduceField(wide, depths, null, 'depth', null, 1).field, depths)
 })
 
 test('exclusion hatching remains within flagged cells with gaps for the underlying field', () => {

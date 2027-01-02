@@ -70,6 +70,11 @@ export function navigation(instance: Instance, host: HTMLElement, width: number,
     resize()
   }
 
+  /** Pixels of the screen along the longer side of the map at this zoom. */
+  function pixels() {
+    return Math.max(width, height) * instance.domElement.height * camera.zoom / (camera.top - camera.bottom)
+  }
+
   function pan(dx: number, dy: number) {
     if (mode !== 'plan') return
     const metresPerPixel = (camera.top - camera.bottom) / host.clientHeight / camera.zoom
@@ -86,7 +91,7 @@ export function navigation(instance: Instance, host: HTMLElement, width: number,
   }
 
   return {
-    fit, pan, zoom,
+    fit, pan, zoom, pixels,
     dispose() {
       observer.disconnect()
       instance.view.setControls(null)
