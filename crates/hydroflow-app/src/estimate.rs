@@ -56,7 +56,7 @@ struct Work {
     peak_memory_bytes: Range<u64>,
 }
 
-/// Say when estimated steps and times mean nothing: they rest on the initial water alone.
+/// Say when the steps cannot be known: the initial water, which gives them, says nothing of them.
 pub fn baseless_estimate(study: &Study) -> Option<&'static str> {
     let Numerics::Hydraulic { dry_depth, .. } = study.numerics else {
         return None;
@@ -75,8 +75,9 @@ pub fn baseless_estimate(study: &Study) -> Option<&'static str> {
     });
     let mut depths = (study.conditions.initial.iter()).flat_map(|initial| &initial.depth_m);
     (fed && depths.all(|depth| depth.get() <= dry_depth)).then_some(
-        "Estimated steps and time mean nothing here: they rest on the initial water, and this \
-         domain starts dry and its sides may feed it.",
+        "The number of steps cannot be known before this run: the ground starts dry and its sides may \
+         bring water. The estimate goes from one step per saved state, the least possible, to the step \
+         limit of the solver. Its longest time follows from that limit, so the run should be shorter.",
     )
 }
 
@@ -133,9 +134,14 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
             ref scheme,
             ..
         } => {
-            assumptions.push(format!("Use initial interior CFL speeds at half, unchanged and double magnitude, \
+            let speeds = || {
+                format!(
+                    "Use initial interior CFL speeds at half, unchanged and double magnitude, \
                 clipping to output times and the {MAX_STEPS}-step solver cap. Boundary forcing, signal knots \
-                and later wetting can change the step count."));
+                and later wetting can change the step count."
+                )
+            };
+            assumptions.push(baseless_estimate(study).map_or_else(speeds, String::from));
             let (hydraulic, fit) = study.refined_study()?;
             let rivers = rivers::notes(&hydraulic)?;
             assumptions.extend(rivers.clone());
@@ -277,7 +283,10 @@ fn hydraulic_work(
     let reference_steps = project(rates.initial, 1.0);
     let steps = Range {
         low: project(rates.least, 0.5).min(MAX_STEPS),
-        high: project(rates.most, 2.0).min(MAX_STEPS),
+        high: match baseless_estimate(study) {
+            Some(_) => MAX_STEPS,
+            None => project(rates.most, 2.0).min(MAX_STEPS),
+        },
     };
     let threads = study.threads();
     let slow = RATES.iter().rev().find(|r| r.0 <= threads).unwrap().1;
