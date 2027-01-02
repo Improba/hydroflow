@@ -54,7 +54,7 @@ fn studio_resolves_imported_domains_by_digest_and_rejects_missing_cells() {
     assert_eq!(fs::read_to_string(&file).unwrap(), bytes);
 
     let mut invalid = request.clone();
-    invalid["requested_extent"]["min_easting_m"] = json!(699999.99);
+    invalid["requested_extent"]["min_easting_m"] = json!(699999.0);
     server
         .post(IMPORTED, &invalid.to_string())
         .assert_status(400);

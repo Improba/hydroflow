@@ -124,7 +124,7 @@ fn rejects_an_extent_outside_coverage_before_opening_its_cache() {
         .arg("fetch-terrain")
         .arg(&cache)
         .args([
-            "1002999.74",
+            "1002999.25",
             "6274400",
             "1003210",
             "6274410",

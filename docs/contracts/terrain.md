@@ -49,8 +49,9 @@ The four bounding coordinates are minimum easting, minimum northing, maximum
 easting and maximum northing in Lambert-93 metres. The final number is the
 output cell width and height in metres, a positive multiple of 0.5. The
 initial catalogue covers the six registered Reyran gorge tiles with IGN
-edition 2025-03-13. A request outside this coverage fails before tile access,
-including when only a sliver of the requested extent is outside coverage.
+edition 2025-03-13. A limit that passes the outer edge of this coverage
+by less than one native cell of 0.5 m comes back to it. Further out, or over a gap between
+tiles, the request fails before tile access.
 
 The command reads and verifies the local cache by default. To download missing
 tiles, add `--allow-network` for that invocation. This requires `curl` and sends

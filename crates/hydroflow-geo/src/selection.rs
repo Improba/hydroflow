@@ -114,18 +114,28 @@ impl ImportedTerrain {
     }
 }
 
+/// Bring a limit back to the edge that it passes by less than one source cell. Tiles seldom start
+/// on a round number.
+pub(crate) fn to_edge(limit: f64, low: f64, high: f64, cell: f64) -> f64 {
+    let edge = limit.clamp(low, high);
+    if (limit - edge).abs() < cell {
+        edge
+    } else {
+        limit
+    }
+}
+
 /// Keep only whole cells and use exact edge comparisons even on a decimal lattice.
 fn inward(axis: GridAxis, min: f64, max: f64) -> Result<Range<u32>, TerrainError> {
     let last = axis.cell_count();
     let ascending = axis.increment_m() > 0.0;
-    let (near, far) = if ascending { (min, max) } else { (max, min) };
-    // An IGN tile starts a quarter of a metre off the whole kilometre, so give its limits.
+    let (a, b) = (axis.edge(0), axis.edge(last));
+    let (low, high) = (a.min(b), a.max(b));
+    let [from, to] = [min, max].map(|limit| to_edge(limit, low, high, axis.increment_m().abs()));
+    let (near, far) = if ascending { (from, to) } else { (to, from) };
     let outside = || {
-        let (a, b) = (axis.edge(0), axis.edge(last));
         TerrainError::new(format!(
-            "extent falls outside the imported terrain: {min} to {max} is not within {} to {}",
-            a.min(b),
-            a.max(b)
+            "extent falls outside the imported terrain: {min} to {max} is not within {low} to {high}"
         ))
     };
     let start = axis.cell_at(near).ok_or_else(outside)?;

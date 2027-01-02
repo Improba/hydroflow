@@ -234,9 +234,9 @@ fn a_draft_shows_the_width_that_opens_and_refuses_what_cannot_serve() {
         ),
         (
             json!({"terrain": {"artefact_sha256": artefact, "requested_extent": {
-                "min_easting_m": 699_999, "min_northing_m": 6_600_000,
+                "min_easting_m": 699_995, "min_northing_m": 6_600_000,
                 "max_easting_m": 700_400, "max_northing_m": 6_600_250}}}),
-            "699999 to 700400 is not within 700000 to 700400",
+            "699995 to 700400 is not within 700000 to 700400",
         ),
         (
             json!({"places": [{"name": "Far", "easting_m": 1, "northing_m": 1}]}),
@@ -328,13 +328,16 @@ fn a_ground_too_large_asks_for_an_area_or_larger_cells() {
     };
     let named = plans::structured(send(2, json!({"name": "Village"})));
     assert_eq!(named["ground"], view["ground"]);
-    let north = json!({"min_easting_m": 700_000, "min_northing_m": 6_600_200,
-        "max_easting_m": 700_300, "max_northing_m": 6_600_250});
+    let north = json!({"min_easting_m": 699_999.75, "min_northing_m": 6_600_200,
+        "max_easting_m": 700_299.75, "max_northing_m": 6_600_250.25});
     let moved = ground(json!({"requested_extent": north, "block_size": 2}));
     let gone = plans::assert_tool_error(send(3, moved.clone()));
     assert!(gone.contains("no imported terrain"), "{gone}");
     fs::rename(&away, &file).unwrap();
     let view = plans::structured(send(3, moved));
+    // Less than one cell of 0.5 m outside comes back to the edge.
+    assert_eq!(view["ground"]["extent"]["min_easting_m"], 700_000.0);
+    assert_eq!(view["ground"]["extent"]["max_northing_m"], 6_600_250.0);
     assert_eq!(view["openings"], json!([]));
     for (answer, message) in [
         ("river", "past the end"),

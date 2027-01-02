@@ -170,6 +170,21 @@ fn rejects_partial_coverage_even_where_clipping_would_drop_the_gap() {
 }
 
 #[test]
+fn a_round_kilometre_comes_back_to_the_edge_of_the_coverage() {
+    let extent = Extent {
+        min_easting_m: 1004000.0,
+        min_northing_m: 6273000.0,
+        max_easting_m: 1005000.0,
+        max_northing_m: 6274000.0,
+    };
+    let kept = AreaPlan::registered(extent, 0.5).unwrap().grid_extent;
+    assert_eq!(
+        (kept.min_northing_m, kept.max_easting_m),
+        (6273000.25, 1004999.75)
+    );
+}
+
+#[test]
 fn rejects_inconsistent_raster_position_even_when_bytes_match_the_pin() {
     let values = vec![1.0; TILE_CELLS * TILE_CELLS];
     let wrong = synthetic_tile(1003000.0, &values);

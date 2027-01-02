@@ -96,7 +96,9 @@ requires `artefact_sha256` and `bed`, and accepts optional
 `requested_extent` and `block_size`. The extent uses Lambert-93 metre
 coordinates `min_easting_m`, `min_northing_m`, `max_easting_m` and
 `max_northing_m`. An omitted extent selects the whole raster. A supplied
-extent must stay inside the raster and snaps inward to source cell
+extent that passes an edge of the raster by less than one source cell
+comes back to that edge, because tiles seldom start on a round number.
+Further out it is refused. It then snaps inward to source cell
 edges. The positive integer block size defaults to one. The service
 takes the arithmetic mean within each whole block and discards partial
 blocks at the ends of the storage axes. Cell order and registration
