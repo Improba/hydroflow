@@ -24,10 +24,7 @@ impl From<Error> for ApiError {
 
 impl ApiError {
     fn archive() -> Self {
-        Self(
-            StatusCode::CONFLICT,
-            "Run archive verification failed".into(),
-        )
+        Self(StatusCode::CONFLICT, hydroflow_app::DAMAGED_RUN.into())
     }
     pub(crate) fn internal() -> Self {
         Self(

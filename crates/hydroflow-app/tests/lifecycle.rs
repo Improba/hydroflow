@@ -121,7 +121,7 @@ fn assert_comparison(app: &Application, left: &RunId, right: &RunId, difference:
 fn runs_reports_reuses_and_compares_synthetic_studies() {
     let directory = TestDirectory::new();
     let app = directory.application("runs");
-    assert!(app.list().unwrap().is_empty());
+    assert!(app.list().unwrap().runs.is_empty());
 
     let study = validate_study(DUMMY).unwrap();
     let first = TestRun::launch(&app, &study);
@@ -184,7 +184,7 @@ fn runs_reports_reuses_and_compares_synthetic_studies() {
     };
     assert_eq!(reused.id, first.id);
     assert_eq!(
-        app.list().unwrap().as_slice(),
+        app.list().unwrap().runs.as_slice(),
         std::slice::from_ref(&manifest)
     );
 
@@ -204,7 +204,7 @@ fn runs_reports_reuses_and_compares_synthetic_studies() {
     );
     assert_comparison(&app, &first.id, &variant.id, 1.0);
     assert_comparison(&app, &variant.id, &first.id, -1.0);
-    assert_eq!(app.list().unwrap().len(), 3);
+    assert_eq!(app.list().unwrap().runs.len(), 3);
 }
 
 fn changed_elevation(bytes: &[u8]) -> Vec<u8> {
@@ -308,7 +308,7 @@ fn assert_stopped(request: StopRequest, state: RunState) {
     let study = active_study();
     let run = TestRun::launch(&app, &study);
     wait_for_progress(&run);
-    assert_eq!(app.list().unwrap()[0].run_id, run.id);
+    assert_eq!(app.list().unwrap().runs[0].run_id, run.id);
     let reused = TestRun {
         app: &app,
         id: app.launch(&study, LaunchPolicy::Reuse).unwrap(),
@@ -354,7 +354,7 @@ fn assert_stopped(request: StopRequest, state: RunState) {
     assert!(terminal.timestamps.started_at.is_some());
     assert!(terminal.timestamps.finished_at.is_some());
     assert_eq!(
-        app.list().unwrap().as_slice(),
+        app.list().unwrap().runs.as_slice(),
         std::slice::from_ref(&terminal)
     );
     assert_eq!(app.inspect(&run.id).unwrap(), terminal);
@@ -410,7 +410,7 @@ fn spawn_failure_publishes_a_failed_archive() {
     assert!(manifest.timestamps.finished_at.is_some());
     assert_eq!(manifest.exit_code, None);
     assert_eq!(
-        app.list().unwrap().as_slice(),
+        app.list().unwrap().runs.as_slice(),
         std::slice::from_ref(&manifest)
     );
     let archive = app.archive(&run.id).unwrap();

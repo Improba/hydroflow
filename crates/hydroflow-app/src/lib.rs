@@ -38,7 +38,7 @@ pub use kept::Kept;
 pub use launch::{LaunchPolicy, Target, runner_identity};
 pub use omissions::study_notes;
 pub use phrases::{Codes, codes, codes_in};
-pub use repository::Application;
+pub use repository::{Application, RunListing};
 pub use studies::MAX_SAVED_STUDY_BYTES;
 pub use terrain::{
     IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, RegisteredTerrainCache,
@@ -52,6 +52,9 @@ pub use verification::{
 pub use worker::{HydraulicBackend, HydraulicObserver, execute, execute_accelerated};
 
 pub type Result<T> = std::result::Result<T, Error>;
+
+/// What a person reads for a run that the disk no longer gives back whole.
+pub const DAMAGED_RUN: &str = "This run cannot be opened: its files on disk are damaged.";
 
 /// Explain how to interpret a result from the given model.
 pub fn model_label(model: Model) -> &'static str {

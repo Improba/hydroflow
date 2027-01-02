@@ -57,7 +57,7 @@ a null `state` are invalid.
 | `inspect` | `run_id` | Result quality and manifest with relative artefact references and hashes |
 | `read_place` | `run_id` and `place`, either `{"position":{"easting_m":700222,"northing_m":6599942}}` or `{"probe":"Mill"}` | [Maximum depth and level, arrival and durations](hazard.md#read-at-a-place) at that place, as the CLI command `at` gives them |
 | `compare` | `left_run_id` and `right_run_id` | Aggregated differences on matching quantities and both quality labels |
-| `list` | `{}` or one `state` | Run summaries with quality, optionally filtered |
+| `list` | `{}` or one `state` | Run summaries with quality, optionally filtered. `damaged_run_ids` names the runs that cannot be read |
 | `campaign_result` | `campaign_id` | [Campaign report](campaign.md#report) with ordered run summaries and archive references |
 | `study_activity` | `study_sha256` and optional `cursor` | Page of [recorded study activity](study-activity.md) |
 

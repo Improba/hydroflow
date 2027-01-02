@@ -459,7 +459,7 @@ fn resume_rejects_modified_checkpoints_and_mismatched_provenance() {
     assert!(app.resume(&run.id).is_err());
     fs::write(&manifest, original_manifest).unwrap();
     assert_eq!(app.archive(&run.id).unwrap().manifest(), parent.manifest());
-    assert_eq!(app.list().unwrap().len(), 2);
+    assert_eq!(app.list().unwrap().runs.len(), 2);
 }
 
 #[test]

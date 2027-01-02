@@ -19,22 +19,22 @@ test('posts the raw empty object to the local list endpoint and returns runs', a
       body: '{}',
       credentials: 'omit',
     })
-    return Response.json({ label: 'Synthetic', runs: [run] })
+    return Response.json({ label: 'Synthetic', runs: [run], damaged_run_ids: ['torn'] })
   }
-  assert.deepEqual(await listRuns(request), [run])
+  assert.deepEqual(await listRuns(request), { runs: [run], damaged: ['torn'] })
 })
 
 test('keeps the model of each run and rejects unknown or missing models', async () => {
   const hydraulic = { ...run, model: 'swe_2d', run_id: 'lake' }
   const response = (runs: unknown[]) => async () => Response.json({ label: 'Local', runs })
-  assert.deepEqual(await listRuns(response([run, hydraulic])), [run, hydraulic])
+  assert.deepEqual((await listRuns(response([run, hydraulic]))).runs, [run, hydraulic])
   for (const model of [undefined, 'unknown', 'constructor']) {
     await assert.rejects(listRuns(response([{ ...hydraulic, model }])), /invalid run list/)
   }
 })
 
 test('accepts an empty run list', async () => {
-  assert.deepEqual(await listRuns(async () => Response.json({ label: 'Synthetic', runs: [] })), [])
+  assert.deepEqual(await listRuns(async () => Response.json({ label: 'Synthetic', runs: [] })), { runs: [], damaged: [] })
 })
 
 test('rejects a failed response with its HTTP status', async () => {

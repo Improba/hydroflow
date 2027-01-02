@@ -5035,6 +5035,13 @@
       "OutputRunList": {
         "additionalProperties": false,
         "properties": {
+          "damaged_run_ids": {
+            "description": "Runs whose files cannot be read, whatever state was asked for. They have no result to use.",
+            "items": {
+              "$ref": "#/components/schemas/OutputRunId"
+            },
+            "type": "array"
+          },
           "label": {
             "type": "string"
           },

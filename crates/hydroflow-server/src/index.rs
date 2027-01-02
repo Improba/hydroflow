@@ -1,6 +1,5 @@
 use crate::ApiError;
-use hydroflow_app::Application;
-use hydroflow_model::manifest::RunManifest;
+use hydroflow_app::{Application, RunListing};
 use redb::{Database, ReadableTable, TableDefinition};
 
 const RUNS: TableDefinition<&str, &[u8]> = TableDefinition::new("runs");
@@ -22,9 +21,10 @@ impl Index {
 
     /// Reconcile under the write lock so an older snapshot cannot replace a newer one.
     /// This also picks up CLI runs and removed archives without a server notification.
-    pub fn refresh(&self, app: &Application) -> Result<Vec<RunManifest>, ApiError> {
+    pub fn refresh(&self, app: &Application) -> Result<RunListing, ApiError> {
         let tx = self.0.begin_write().map_err(failure)?;
-        let records = app.list()?;
+        let mut listing = app.list()?;
+        let records = std::mem::take(&mut listing.runs);
         let mut current = Vec::with_capacity(records.len());
         {
             let mut table = tx.open_table(RUNS).map_err(failure)?;
@@ -55,6 +55,7 @@ impl Index {
             }
         }
         tx.commit().map_err(failure)?;
-        Ok(current)
+        listing.runs = current;
+        Ok(listing)
     }
 }

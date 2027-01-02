@@ -16,7 +16,7 @@ fn resume_preview_verifies_the_checkpoint_and_creates_no_child() {
     assert_eq!(plan["source"]["quality"], "partial");
     assert_eq!(plan["resources"]["runtime_limit_ms"], 1);
     assert_eq!(plan["changed_assumptions"], json!({}));
-    assert_eq!(app.list().unwrap().len(), 1);
+    assert_eq!(app.list().unwrap().runs.len(), 1);
     fs::write(parent.path().join(CHECKPOINT), b"corrupt").unwrap();
     assert!(Operation::Resume.preview(&app, &input, None).is_err());
 }

@@ -348,7 +348,16 @@ fn a_damaged_run_still_listed_is_replaced_by_a_new_one() {
     let again = plans::structured(client.planned("launch", &study));
     assert_eq!(again["run_id"], fresh["run_id"]);
     assert!(again.get("damaged_run_id").is_none());
-    plans::assert_tool_error(client.call("list", "{}"));
+    // Neither a finished nor an active record that cannot be read hides the good run.
+    fs::create_dir(client.root.join(".active/torn")).unwrap();
+    fs::write(client.root.join(".active/torn/manifest.json"), "{").unwrap();
+    let listed = plans::structured(client.call("list", r#"{"state":"completed"}"#));
+    assert_eq!(listed["runs"][0]["run_id"], fresh["run_id"]);
+    assert_eq!(listed["damaged_run_ids"], json!([id, "torn"]));
+    for id in [id, json!("torn")] {
+        let opened = client.call("inspect", &json!({"run_id": id}).to_string());
+        assert!(plans::assert_tool_error(opened).contains("files on disk are damaged"));
+    }
 }
 
 #[path = "stdio/campaign.rs"]

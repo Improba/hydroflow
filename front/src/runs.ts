@@ -24,9 +24,10 @@ function isRunList(value: unknown): value is RunList {
   if (typeof value !== 'object' || value === null) return false
   const list = value as Record<string, unknown>
   return typeof list.label === 'string' && Array.isArray(list.runs) && list.runs.every(isRunSummary)
+    && Array.isArray(list.damaged_run_ids ?? [])
 }
 
-export async function listRuns(request = fetch): Promise<RunSummary[]> {
+export async function listRuns(request = fetch): Promise<{ runs: RunSummary[]; damaged: string[] }> {
   const input: ListInput = {}
   let response: Response
   try {
@@ -46,5 +47,5 @@ export async function listRuns(request = fetch): Promise<RunSummary[]> {
   if (!isRunList(payload)) {
     throw new Error(message(texts => texts.common.errors.runList))
   }
-  return payload.runs
+  return { runs: payload.runs, damaged: payload.damaged_run_ids ?? [] }
 }

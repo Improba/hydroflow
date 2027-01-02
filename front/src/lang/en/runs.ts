@@ -5,6 +5,7 @@ export const runs = {
   none: 'No runs yet', noneHint: 'Prepare and start a local run, then refresh this list.',
   table: 'Run table', id: 'Run ID', state: 'State', queuedAt: 'Queued at', queued: 'Queued (UTC)', study: 'Study SHA-256',
   monitor: 'Monitor run', waitingResources: 'Waiting for local resources',
+  damaged: 'Damaged', damagedHint: 'Its files cannot be read. The other runs are not affected.',
   status: 'Run status', monitorFailed: 'Run monitor unavailable', lastUpdate: 'Showing the last recorded update.', retryMonitor: 'Retry monitoring',
   reading: 'Reading run status…', waitingFirst: 'Waiting for the first progress event.', warning: 'Run warning.',
   requesting: 'Requesting cancellation…', requested: 'Cancellation requested', cancel: 'Cancel run', stopping: 'Waiting for the local worker to stop.',

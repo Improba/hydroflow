@@ -67,7 +67,8 @@ fn dispatch_retains_duplicate_and_integer_token_checks() {
             assert!(error.to_string().contains(expected), "{error}");
         }
     }
-    assert!(app.list().unwrap().is_empty());
+    let none = app.list().unwrap();
+    assert!(none.runs.is_empty());
 
     for invalid in [
         "[]",
@@ -78,13 +79,13 @@ fn dispatch_retains_duplicate_and_integer_token_checks() {
         r#"{"state":"running","st\u0061te":"running"}"#,
     ] {
         assert!(matches!(
-            list_response(&[], invalid.as_bytes()),
+            list_response(&none, invalid.as_bytes()),
             Err(Error::Invalid(_))
         ));
     }
-    assert_eq!(list_response(&[], b"{}").unwrap()["runs"], json!([]));
+    assert_eq!(list_response(&none, b"{}").unwrap()["runs"], json!([]));
     assert_eq!(
-        list_response(&[], br#"{"state":"queued"}"#).unwrap()["runs"],
+        list_response(&none, br#"{"state":"queued"}"#).unwrap()["runs"],
         json!([])
     );
 
@@ -160,10 +161,7 @@ fn dispatched_run_shares_digest_and_reports_bounded_summaries() {
 
     let listed = invoke(Operation::List, b"{}");
     assert_eq!(listed, invoke(Operation::List, br#"{"state":"completed"}"#));
-    assert_eq!(
-        listed,
-        list_response(std::slice::from_ref(&manifest), b"{}").unwrap()
-    );
+    assert_eq!(listed, list_response(&app.list().unwrap(), b"{}").unwrap());
     assert_eq!(
         listed,
         json!({
@@ -392,7 +390,7 @@ fn study_operations_reject_incomplete_or_inconsistent_terrain_metadata() {
         assert!(matches!(error, Error::Invalid(_)));
         assert!(error.to_string().contains(field), "{error}");
     }
-    assert!(app.list().unwrap().is_empty());
+    assert!(app.list().unwrap().runs.is_empty());
 }
 
 #[test]

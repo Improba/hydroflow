@@ -6,6 +6,7 @@ export const runs: Texts['runs'] = {
   none: 'Aucun calcul pour l’instant', noneHint: 'Préparez et lancez un calcul local, puis actualisez cette liste.',
   table: 'Tableau des calculs', id: 'Identifiant du calcul', state: 'État', queuedAt: 'Mis en attente le', queued: 'Mis en attente (UTC)', study: 'SHA-256 de l’étude',
   monitor: 'Suivre le calcul', waitingResources: 'En attente de ressources sur cet ordinateur',
+  damaged: 'Abîmé', damagedHint: 'Ses fichiers sont illisibles. Les autres calculs ne sont pas touchés.',
   status: 'État du calcul', monitorFailed: 'Suivi du calcul non disponible', lastUpdate: 'Dernière mise à jour enregistrée.', retryMonitor: 'Reprendre le suivi',
   reading: 'Lecture de l’état du calcul…', waitingFirst: 'En attente des premières nouvelles du calcul.', warning: 'Avertissement du calcul.',
   requesting: 'Demande d’annulation…', requested: 'Annulation demandée', cancel: 'Annuler le calcul', stopping: 'En attente de l’arrêt du calcul.',

@@ -8,11 +8,11 @@ import { comparisonHref, routeHref, screenFeatures } from './screens.ts'
 import { Message } from './ui.tsx'
 import { useResource } from './useResource.ts'
 
-type Runs = Awaited<ReturnType<typeof listRuns>>
+type Runs = Awaited<ReturnType<typeof listRuns>>['runs']
 
 export { RunStatus }
 
-function RunTable({ runs, watch }: { runs: Runs; watch: (run: Runs[number]) => void }) {
+function RunTable({ runs, damaged, watch }: { runs: Runs; damaged: string[]; watch: (run: Runs[number]) => void }) {
   const { runs: s, common } = t()
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label={s.table}>
@@ -38,6 +38,11 @@ function RunTable({ runs, watch }: { runs: Runs; watch: (run: Runs[number]) => v
             <td><span className="mobile-label" aria-hidden="true">{s.study}</span>
               <code className="digest" title={run.resolved_study_sha256}>{run.resolved_study_sha256}</code></td>
           </tr>)}
+          {damaged.map(id => <tr key={id}>
+            <th scope="row"><a className="run-link" href={routeHref('run', id)}><code className="run-id">{id}</code><Icon name="chevron" /></a></th>
+            <td colSpan={3}><span className="run-state" data-state="failed"><Icon name="limits" />{s.damaged}</span>
+              <span className="history-quality">{s.damagedHint}</span></td>
+          </tr>)}
         </tbody>
       </table>
     </div>
@@ -51,8 +56,10 @@ export function RunHistory() {
   const [watched, setWatched] = useState<Runs[number]>()
   const monitor = useRunMonitor(watched?.run_id)
   const latest = monitor.snapshot?.progress
-  const runs = resource.kind === 'ready' ? resource.value.map(run =>
+  const runs = resource.kind === 'ready' ? resource.value.runs.map(run =>
     run.run_id === latest?.run_id ? { ...run, state: latest.state, quality: latest.quality } : run) : []
+  const damaged = resource.kind === 'ready' ? resource.value.damaged : []
+  const many = runs.length + damaged.length
   return (
     <main id="main" className="wide-frame archive-page" data-catalogue={screenFeatures.runs}>
       <div className="section-heading page-heading">
@@ -71,12 +78,12 @@ export function RunHistory() {
         <div className="panel-heading">
           <h2 id="archive-heading">{s.history}</h2>
           {resource.kind === 'ready' && <span className="monospace muted" role="status">
-            {s.count(resource.value.length)}
+            {s.count(many)}
           </span>}
         </div>
         {resource.kind === 'loading' && <Message title={s.loading} loading />}
         {resource.kind === 'error' && <Message title={s.failed} error><p>{say(resource.message)}</p></Message>}
-        {resource.kind === 'ready' && (resource.value.length > 0 ? <RunTable runs={runs} watch={setWatched} /> :
+        {resource.kind === 'ready' && (many > 0 ? <RunTable runs={runs} damaged={damaged} watch={setWatched} /> :
           <Message title={s.none} icon="archive"><p>{s.noneHint}</p></Message>)}
       </section>
     </main>

@@ -66,7 +66,7 @@ impl Installation {
             .expect("CUDA preflight should reject the request")
             .to_string();
         assert!(error.contains(message), "{error}");
-        assert!(self.app.list().unwrap().is_empty());
+        assert!(self.app.list().unwrap().runs.is_empty());
         assert_eq!(
             fs::read_dir(self.app.root().join(".active"))
                 .unwrap()
@@ -78,7 +78,7 @@ impl Installation {
 
 impl Drop for Installation {
     fn drop(&mut self) {
-        for entry in self.app.list().unwrap_or_default() {
+        for entry in self.app.list().unwrap_or_default().runs {
             if !entry.state.is_terminal() {
                 let _ = self.app.cancel(&entry.run_id);
                 let _ = self.app.wait(&entry.run_id, TIMEOUT);

@@ -7,6 +7,7 @@ const from = (name = '') => `en partant ${name === 'east' || name === 'west' ? '
 
 /** Each code must be said here. */
 export const server: Record<keyof Texts['server'], Say> = {
+  run_damaged: () => 'Ce calcul ne peut pas être ouvert : ses fichiers sur le disque sont abîmés.',
   refused: (_answer, why) => `${why} Rien n’a été enregistré.`,
   draft_changed_on_disk: id => `L’étude en préparation ${id} a été modifiée sur le disque : ses réponses ne sont pas sûres. Commencez-en une nouvelle.`,
   draft_unknown: id => `Aucune étude en préparation ne porte l’identifiant ${id}.`,

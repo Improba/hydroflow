@@ -235,6 +235,9 @@ pub struct LaunchedRun {
 struct RunList {
     label: &'static str,
     runs: Vec<RunSummary>,
+    /// Runs whose files cannot be read, whatever state was asked for. They have no result to use.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    damaged_run_ids: Vec<RunId>,
 }
 
 #[derive(Serialize, JsonSchema)]
@@ -375,24 +378,20 @@ fn list(app: &Application, input: ListInput, _: LaunchPolicy) -> Result<RunList>
     Ok(summarize_runs(&app.list()?, input))
 }
 
-/// Apply the same list contract to manifests supplied by an adapter's index.
-pub fn list_response(runs: &[RunManifest], bytes: &[u8]) -> Result<Value> {
+/// Apply the same list contract to a listing supplied by an adapter's index.
+pub fn list_response(listing: &crate::RunListing, bytes: &[u8]) -> Result<Value> {
     require_object(bytes)?;
     let input = decode_json(bytes)?;
-    Ok(serde_json::to_value(summarize_runs(runs, input))?)
+    Ok(serde_json::to_value(summarize_runs(listing, input))?)
 }
 
 fn require_object(bytes: &[u8]) -> Result<()> {
-    if bytes.trim_ascii_start().starts_with(b"{") {
-        Ok(())
-    } else {
-        Err(Error::invalid("send the operation input as a JSON object"))
-    }
+    let refused = || Error::invalid("send the operation input as a JSON object");
+    (bytes.trim_ascii_start().starts_with(b"{").then_some(())).ok_or_else(refused)
 }
 
-fn summarize_runs(runs: &[RunManifest], input: ListInput) -> RunList {
-    let runs: Vec<_> = runs
-        .iter()
+fn summarize_runs(listing: &crate::RunListing, input: ListInput) -> RunList {
+    let runs: Vec<_> = (listing.runs.iter())
         .filter(|run| input.state.is_none_or(|state| run.state == state))
         .map(|run| RunSummary {
             run_id: run.run_id.clone(),
@@ -409,7 +408,11 @@ fn summarize_runs(runs: &[RunManifest], input: ListInput) -> RunList {
     } else {
         "Run summaries. See each run's model for its interpretation."
     };
-    RunList { label, runs }
+    RunList {
+        label,
+        runs,
+        damaged_run_ids: listing.damaged.clone(),
+    }
 }
 
 fn inspect(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<InspectedRun> {

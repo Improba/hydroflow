@@ -13,7 +13,7 @@ use std::{
 };
 
 use hydroflow_app::{
-    Application, Error, LaunchPolicy, Target,
+    Application, DAMAGED_RUN, Error, LaunchPolicy, Target,
     evidence::{DocumentInput, available_models},
     model::{
         manifest::{RunId, RunState, Sha256},
@@ -107,6 +107,7 @@ impl From<Error> for Failure {
         let code = match error {
             Error::NotFound(_) => NOT_FOUND,
             Error::Conflict(_) => CONFLICT,
+            Error::Storage(why) => return Self::new(FAILURE, format!("{DAMAGED_RUN} ({why})")),
             _ => FAILURE,
         };
         Self::new(code, error)
@@ -265,11 +266,14 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
             study_tools::export_file(root, kind, id, Path::new(output))
         }
         (Some("list"), []) => {
-            let manifests = Application::local(root)?.list()?;
-            for manifest in &manifests {
+            let listing = Application::local(root)?.list()?;
+            for manifest in &listing.runs {
                 study_tools::report_quality(manifest);
             }
-            json(&manifests)
+            for id in &listing.damaged {
+                let _ = writeln!(io::stderr().lock(), "damaged_run_id={}", id.as_str());
+            }
+            json(&listing.runs)
         }
         (Some("events"), [id]) => {
             let id = run_id(id)?;

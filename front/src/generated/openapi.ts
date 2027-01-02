@@ -1863,6 +1863,8 @@ export interface components {
         };
         /** RunList */
         OutputRunList: {
+            /** @description Runs whose files cannot be read, whatever state was asked for. They have no result to use. */
+            damaged_run_ids?: components["schemas"]["OutputRunId"][];
             label: string;
             runs: components["schemas"]["OutputRunSummary"][];
         };

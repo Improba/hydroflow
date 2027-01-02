@@ -21,7 +21,7 @@ import { commonOutputs, commonTimes, maskUnverified, readSummary, sameGrid } fro
 import type { ArchivePair, Pair, Summary } from './model.ts'
 import './comparison.css'
 
-type Run = Awaited<ReturnType<typeof listRuns>>[number]
+type Run = Awaited<ReturnType<typeof listRuns>>['runs'][number]
 type Selection = Pair<string>
 
 function RunPicker({ side, runs, value, other, choose, names }: {
@@ -191,7 +191,7 @@ export function Comparison({ initialLeft }: { initialLeft: string }) {
   const load = useCallback((signal: AbortSignal) => listRuns((url, options) => fetch(url, { ...options, signal })), [])
   const s = t().comparison
   const { resource, refresh } = useResource(load)
-  const runs = resource.kind === 'ready' ? resource.value.filter(run => !isActiveRun(run.state)) : []
+  const runs = resource.kind === 'ready' ? resource.value.runs.filter(run => !isActiveRun(run.state)) : []
   const [left, setLeft] = useState(initialLeft)
   const [right, setRight] = useState('')
   const [selected, setSelected] = useState<Selection | null>(null)

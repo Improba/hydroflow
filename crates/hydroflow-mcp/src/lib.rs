@@ -134,7 +134,7 @@ impl ServerHandler for HydroTools {
             Ok(Err(
                 Error::Invalid(message) | Error::NotFound(message) | Error::Conflict(message),
             )) => limits::failure(message),
-            Ok(Err(Error::Storage(_))) => limits::failure("Run archive verification failed"),
+            Ok(Err(Error::Storage(_))) => limits::failure(hydroflow_app::DAMAGED_RUN),
             Ok(Err(Error::Timeout)) => limits::failure(Error::Timeout.to_string()),
             Ok(Err(Error::Io(_) | Error::Json(_))) | Err(_) => {
                 limits::failure("Local operation failed")

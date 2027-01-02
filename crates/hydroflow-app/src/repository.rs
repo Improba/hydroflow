@@ -29,6 +29,13 @@ pub struct Application {
     listed: Arc<Kept<RunId, RunManifest>>,
 }
 
+/// The runs of a root, newest first, and apart those whose files on disk cannot be read.
+#[derive(Debug, Default)]
+pub struct RunListing {
+    pub runs: Vec<RunManifest>,
+    pub damaged: Vec<RunId>,
+}
+
 impl Application {
     pub fn new(root: &Path, worker: &Path) -> Result<Self> {
         fs::create_dir_all(root)?;
@@ -70,7 +77,7 @@ impl Application {
     fn verified(&self, id: &RunId) -> Result<RunArchive> {
         let archive = RunArchive::open(&self.archive_path(id)?)?;
         if &archive.manifest().run_id != id {
-            return Err(Error::invalid("archive ID differs from directory name"));
+            return Err(damaged("archive ID differs from directory name"));
         }
         Ok(archive)
     }
@@ -105,8 +112,11 @@ impl Application {
     }
 
     pub fn inspect(&self, id: &RunId) -> Result<RunManifest> {
-        self.recover(id)?;
-        self.read_manifest(id)
+        let found = self.recover(id).and_then(|()| self.read_manifest(id));
+        found.map_err(|why| match why {
+            Error::Invalid(_) | Error::Io(_) | Error::Json(_) => damaged(why.to_string()),
+            _ => why,
+        })
     }
 
     /// Read the current record without reconciling a lost supervisor.
@@ -163,7 +173,8 @@ impl Application {
                 let Some(id) = entry.file_name().to_str().and_then(|s| RunId::new(s).ok()) else {
                     continue;
                 };
-                if entry.file_type()?.is_dir() && entry.path().join("manifest.json").try_exists()? {
+                let record = entry.path().join("manifest.json");
+                if entry.file_type()?.is_dir() && record.try_exists().unwrap_or(true) {
                     ids.insert(id);
                 }
             }
@@ -171,23 +182,26 @@ impl Application {
         Ok(ids)
     }
 
-    pub fn list(&self) -> Result<Vec<RunManifest>> {
+    /// A run that cannot be read never hides the others.
+    pub fn list(&self) -> Result<RunListing> {
         let ids = self.run_ids()?;
         self.listed.retain(|id| ids.contains(id));
-        let mut runs = ids
-            .iter()
-            .map(|id| {
-                self.listed
-                    .show(id, &self.manifest_path(id), || self.inspect(id))
-            })
-            .collect::<Result<Vec<_>>>()?;
-        runs.sort_by(|a, b| {
+        let mut listing = RunListing::default();
+        for id in ids {
+            match (self.listed).show(&id, &self.manifest_path(&id), || self.inspect(&id)) {
+                Ok(run) => listing.runs.push(run),
+                // It left the root since its name was read.
+                Err(Error::NotFound(_)) => (),
+                Err(_) => listing.damaged.push(id),
+            }
+        }
+        listing.runs.sort_by(|a, b| {
             b.timestamps
                 .queued_at
                 .cmp(&a.timestamps.queued_at)
                 .then_with(|| b.run_id.cmp(&a.run_id))
         });
-        Ok(runs)
+        Ok(listing)
     }
 
     /// Complete JSON lines only. A partial trailing write will appear on the next read.
@@ -275,6 +289,10 @@ impl Application {
             thread::sleep(Duration::from_millis(3));
         }
     }
+}
+
+fn damaged(why: impl Into<String>) -> Error {
+    Error::Storage(hydroflow_store::Error::Invalid(why.into()))
 }
 
 fn missing(id: &RunId) -> Error {

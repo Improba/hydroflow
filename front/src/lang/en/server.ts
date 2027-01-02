@@ -5,7 +5,7 @@ const first = (time: string) => `First recorded at ${figure(time)} s of simulate
 /** Codes of crates/hydroflow-app/src/phrases.rs. Null shows the sentence of the server as it is.
  * A text here replaces it where `plain` shows it. */
 export const server = {
-  refused: null,
+  run_damaged: null, refused: null,
   draft_changed_on_disk: null, draft_unknown: null, cells_not_square: null,
   opening_off_ground: null, opening_no_width: () => 'Both ends are at the same place. Show two different ends.',
   openings_overlap: null, place_outside: null, places_same_name: null, places_too_many: null,

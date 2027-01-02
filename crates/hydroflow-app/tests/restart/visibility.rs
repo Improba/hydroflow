@@ -21,7 +21,7 @@ fn shared_operations_list_both_models_and_resume_verified_runs() {
     let archive = h.wait(RunState::Interrupted);
     assert_eq!(archive.manifest().model, Model::Swe2d);
     let all = app.list().unwrap();
-    assert_eq!(all.len(), 2);
+    assert_eq!(all.runs.len(), 2);
     let indexed = list_response(&all, b"{}").unwrap();
     assert_eq!(
         indexed["label"],

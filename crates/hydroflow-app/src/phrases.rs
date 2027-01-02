@@ -40,6 +40,7 @@ pub type Codes = BTreeMap<String, Phrase>;
 
 /// Codes never change meaning. No sentence fits two of them, and `{}` stands for a value.
 const PHRASES: &[(&str, &str)] = &[
+    ("run_damaged", crate::DAMAGED_RUN),
     ("refused", draft::REFUSED),
     ("draft_changed_on_disk", draft::CHANGED_ON_DISK),
     ("draft_unknown", draft::UNKNOWN),
