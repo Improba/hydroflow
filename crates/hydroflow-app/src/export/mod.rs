@@ -22,6 +22,7 @@ use crate::{Application, Error, Result};
 
 pub use hazard::{HazardExport, HazardRaster};
 pub use place::{Place, PlaceCell, PlaceReading, PlaceThreshold};
+pub(crate) use place::{PlaceInput, read_place};
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, JsonSchema, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]

@@ -67,7 +67,9 @@ in the last state, so the duration is a lower bound. A value that does not exist
 that never exceeded the dry depth. `divided_cell` is true where fine zones divide the cell: its values then rest on
 means, as above, its level counts only its wet fine cells, and `export refined` gives each fine cell.
 
-A place outside the grid, an unknown probe and a run without `outputs.hazard` are refused.
+The MCP tool `read_place` and `POST /api/v1/runs/place` return the same object.
+
+A place outside the grid, an unknown probe, a run that is still active and a run without `outputs.hazard` are refused.
 A maximum can still change with the size of the cells: see S-23 in the [limits](../science/limits.md). With the staggered
 scheme it can be too high where a steep front reflects or meets slow water, on any cells: S-24. `maximum_note` recalls it, here and in `hazard.json`.
 

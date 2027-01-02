@@ -40,6 +40,7 @@ pub enum ActivityTool {
     Cancel,
     Monitor,
     Inspect,
+    ReadPlace,
     Compare,
     StudySummary,
     CampaignLaunch,

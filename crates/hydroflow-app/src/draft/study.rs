@@ -1,16 +1,16 @@
 //! What a draft still needs, and the study it makes.
-use std::ops::Range;
+use std::{collections::BTreeSet, ops::Range};
 
 use hydroflow_geo::{ImportedTerrain, ign::Extent};
 use hydroflow_model::{
     contract::{Count, Finite, Positive},
-    study::{Edge, Study, Terrain},
+    study::{Edge, Probe, Study, StudyPoint, Terrain},
 };
 use schemars::JsonSchema;
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use super::{Area, Draft, DraftAnswers, DraftTerrain, Friction, Outflow, Reach, Start};
+use super::{Area, Draft, DraftAnswers, DraftPlace, DraftTerrain, Friction, Outflow, Reach, Start};
 use crate::{Application, Error, Result, validate_study};
 
 /// Settings that no question asks, by their names in the study. Change them in a copy in Studio.
@@ -41,7 +41,7 @@ pub(super) struct Missing {
 
 /// Every text shown to the person is here, in the order of the questions.
 #[rustfmt::skip]
-const QUESTIONS: [(&str, &str); 11] = [
+const QUESTIONS: [(&str, &str); 12] = [
     ("name", "Name this study."),
     ("terrain", "Choose the ground the water runs over."),
     ("bed", "Say whether these heights include the river bed, and how you know."),
@@ -53,9 +53,15 @@ const QUESTIONS: [(&str, &str); 11] = [
     ("friction", "Enter a Manning roughness, in s/m^(1/3), and where it comes from, or choose no friction."),
     ("duration_s", "Choose how long to simulate, in whole seconds."),
     ("depth_threshold_m", "Choose the depth above which to count the time, in metres."),
+    ("places", "Name the places where you want to know the water, with their coordinates, or say none."),
 ];
 pub(super) const OFF_GROUND: &str =
     "This place goes past the end of the edge, or is narrower than a cell. Show it again.";
+pub(super) const OUTSIDE: &str = "A place is outside the ground. Correct it or remove it.";
+const SAME_NAME: &str = "two places have the same name. Give each its own";
+/// Keeps the longest answers within the size of a draft.
+const MAX_PLACES: usize = 30;
+const TOO_MANY_PLACES: &str = "give 30 places at most. Any other can be read after the run";
 const OVERLAP: &str = "The river enters where the water leaves. Show two separate places.";
 const BELOW_GROUND: &str = "This water level is below all the ground. Correct it, or choose dry.";
 const SLOPE_NEEDS_ROUGHNESS: &str =
@@ -140,6 +146,12 @@ impl Ground {
         }
     }
 
+    fn holds(&self, at: &DraftPlace) -> bool {
+        let area = &self.extent;
+        (area.min_easting_m..=area.max_easting_m).contains(&at.easting_m)
+            && (area.min_northing_m..=area.max_northing_m).contains(&at.northing_m)
+    }
+
     /// Edge cells whose centre is in the reach, from the west or from the north as in a study.
     fn cells(&self, reach: &Reach) -> Option<Range<u32>> {
         let (from, to) = (reach.from_m.get(), reach.to_m.get());
@@ -185,6 +197,14 @@ impl DraftAnswers {
         let mut reaches = [&self.river, &self.outlet].into_iter().flatten();
         if reaches.any(|reach| reach.from_m == reach.to_m) {
             return Err(NO_WIDTH);
+        }
+        let places = self.places.as_deref().unwrap_or_default();
+        if places.len() > MAX_PLACES {
+            return Err(TOO_MANY_PLACES);
+        }
+        let names: BTreeSet<_> = places.iter().map(|place| &place.name).collect();
+        if names.len() < places.len() {
+            return Err(SAME_NAME);
         }
         match self.depth_threshold_m {
             Some(depth) if depth.get() < DRY_DEPTH_M => Err(SMALL_THRESHOLD),
@@ -238,6 +258,10 @@ impl Draft {
                 && a.start.max(b.start) < a.end.min(b.end)
             {
                 missing.push(ask("outlet", OVERLAP));
+            }
+            let mut places = answers.places.iter().flatten();
+            if !places.all(|place| ground.holds(place)) {
+                missing.push(ask("places", OUTSIDE));
             }
             if let Some(Start::Water { level_m }) = answers.start
                 && ground.lowest_m.is_some_and(|lowest| level_m <= lowest)
@@ -297,7 +321,16 @@ impl Draft {
                 "This draft is not ready. Ask the person, and never choose for them:{lines}"
             )));
         };
-        let domain = app.study_domain(terrain, &chosen.artefact_sha256, bed)?;
+        let mut domain = app.study_domain(terrain, &chosen.artefact_sha256, bed)?;
+        let places = answers.places.take().unwrap_or_default();
+        let probe = |place: DraftPlace| Probe {
+            id: place.name,
+            point: StudyPoint {
+                easting_m: place.easting_m,
+                northing_m: place.northing_m,
+            },
+        };
+        domain.probes = places.into_iter().map(probe).collect();
         let Terrain::Grid { elevation_m } = &domain.terrain else {
             return Err(Error::invalid("the terrain has no elevations"));
         };

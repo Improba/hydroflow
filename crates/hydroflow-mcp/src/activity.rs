@@ -94,6 +94,7 @@ fn activity_tool(operation: Operation) -> Option<ActivityTool> {
         Operation::Cancel => ActivityTool::Cancel,
         Operation::Monitor => ActivityTool::Monitor,
         Operation::Inspect => ActivityTool::Inspect,
+        Operation::ReadPlace => ActivityTool::ReadPlace,
         Operation::Compare => ActivityTool::Compare,
         Operation::CampaignLaunch => ActivityTool::CampaignLaunch,
         Operation::CampaignResult => ActivityTool::CampaignResult,

@@ -632,6 +632,16 @@
             ],
             "description": "Where water leaves."
           },
+          "places": {
+            "description": "Places to follow, by name. An empty list means none.",
+            "items": {
+              "$ref": "#/components/schemas/InputDraftPlace"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "river": {
             "anyOf": [
               {
@@ -675,6 +685,26 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "InputDraftPlace": {
+        "additionalProperties": false,
+        "properties": {
+          "easting_m": {
+            "$ref": "#/components/schemas/InputFinite"
+          },
+          "name": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "northing_m": {
+            "$ref": "#/components/schemas/InputFinite"
+          }
+        },
+        "required": [
+          "name",
+          "easting_m",
+          "northing_m"
+        ],
         "type": "object"
       },
       "InputDraftTerrain": {
@@ -1458,6 +1488,52 @@
           "cell_centre"
         ],
         "type": "string"
+      },
+      "InputPlace": {
+        "description": "A position in the study's projected coordinates, or a probe that the study declares.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "position": {
+                "$ref": "#/components/schemas/InputStudyPoint"
+              }
+            },
+            "required": [
+              "position"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "probe": {
+                "$ref": "#/components/schemas/InputLabel"
+              }
+            },
+            "required": [
+              "probe"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "InputPlaceInput": {
+        "additionalProperties": false,
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/InputPlace"
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/InputRunId"
+          }
+        },
+        "required": [
+          "run_id",
+          "place"
+        ],
+        "title": "PlaceInput",
+        "type": "object"
       },
       "InputPositive": {
         "exclusiveMinimum": 0,
@@ -4236,6 +4312,175 @@
         ],
         "type": "string"
       },
+      "OutputPlaceCell": {
+        "description": "Middle and size of the cell.",
+        "properties": {
+          "easting_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "height_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "northing_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "width_m": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "easting_m",
+          "northing_m",
+          "width_m",
+          "height_m"
+        ],
+        "type": "object"
+      },
+      "OutputPlaceReading": {
+        "description": "Values of the study cell that holds the place. Absent ones are omitted.",
+        "properties": {
+          "cell": {
+            "$ref": "#/components/schemas/OutputPlaceCell"
+          },
+          "divided_cell": {
+            "description": "Whether fine zones divide the cell. Its level is then the mean of the highest levels of its\nfine cells, and every other value rests on its means.",
+            "type": "boolean"
+          },
+          "dry_depth_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "easting_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "elapsed_s": {
+            "description": "Simulated time covered by the values.",
+            "format": "double",
+            "type": "number"
+          },
+          "max_depth_m": {
+            "description": "Absent in a cell that never exceeded the dry depth.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max_depth_time_s": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max_level_m": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "maximum_note": {
+            "description": "Given with a maximum of the staggered scheme only.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "northing_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "probe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quality": {
+            "$ref": "#/components/schemas/OutputResultQuality"
+          },
+          "run_id": {
+            "$ref": "#/components/schemas/OutputRunId"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/OutputRunState"
+          },
+          "thresholds": {
+            "description": "In the order of the study. Empty in a cell that was never wet.",
+            "items": {
+              "$ref": "#/components/schemas/OutputPlaceThreshold"
+            },
+            "type": "array"
+          },
+          "vertical_datum_epsg": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "schema_version",
+          "run_id",
+          "state",
+          "quality",
+          "elapsed_s",
+          "dry_depth_m",
+          "vertical_datum_epsg",
+          "easting_m",
+          "northing_m",
+          "cell",
+          "divided_cell",
+          "thresholds"
+        ],
+        "title": "PlaceReading",
+        "type": "object"
+      },
+      "OutputPlaceThreshold": {
+        "properties": {
+          "arrival_time_s": {
+            "description": "Absent when the depth never exceeded the threshold.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "depth_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "duration_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "open_at_end": {
+            "description": "The depth was still above the threshold at the end, so the duration is a lower bound.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "depth_m",
+          "duration_s",
+          "open_at_end"
+        ],
+        "type": "object"
+      },
       "OutputPositive": {
         "exclusiveMinimum": 0,
         "maximum": 1.7976931348623157e+308,
@@ -6473,6 +6718,52 @@
         "summary": "List run summaries with their models, optionally filtered by state."
       }
     },
+    "/api/v1/runs/place": {
+      "post": {
+        "operationId": "read_place",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputPlaceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputPlaceReading"
+                }
+              }
+            },
+            "description": "Read the maximum water depth and level at a place of a finished run, when they came, and how long the depth stayed above each threshold. In metres and seconds from the start."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run, field or export."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Read the maximum water depth and level at a place of a finished run, when they came, and how long the depth stayed above each threshold. In metres and seconds from the start."
+      }
+    },
     "/api/v1/runs/{run_id}": {
       "get": {
         "operationId": "inspect",
@@ -7081,7 +7372,7 @@
                 }
               }
             },
-            "description": "Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256."
+            "description": "Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256. Use a GeoTIFF with one band of heights, or a ZIP of it alone, in Lambert-93 (EPSG:2154). Heights are in metres, NGF-IGN69 (EPSG:5720). If the file does not say so, give vertical_reference at the import."
           },
           "400": {
             "description": "Invalid input. Correct the indicated field or JSON syntax."
@@ -7102,7 +7393,7 @@
             "description": "Local operation failed."
           }
         },
-        "summary": "Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256."
+        "summary": "Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256. Use a GeoTIFF with one band of heights, or a ZIP of it alone, in Lambert-93 (EPSG:2154). Heights are in metres, NGF-IGN69 (EPSG:5720). If the file does not say so, give vertical_reference at the import."
       }
     }
   }

@@ -56,6 +56,7 @@ See the [generated OpenAPI document](openapi.json), also available at
 | POST | `/studies/variant` | Send a `study` object and a distinct `name`. Returns the full study with the new name for editing |
 | POST | `/runs` | Send a study. The optional [target](../guides/cuda.md) query parameter accepts `cpu` (default) or `cuda`. Invalid or repeated targets and failed device probes return 400 before queuing. Success returns the ID and resolved hash |
 | POST | `/runs/list` | `{}` returns run summaries with `model` and `quality` per row. An optional `state` string filters them |
+| POST | `/runs/place` | Send `run_id` and a `place`, as for the [MCP tool](mcp.md#workflow) `read_place`. Returns the [maxima, arrivals and durations](hazard.md#read-at-a-place) there |
 | GET | `/runs/{run_id}` | Inspect result quality and the live or terminal manifest with file references |
 | GET | `/runs/{run_id}/monitor` | Read state, quality, latest progress and the last warning when available |
 | GET | `/runs/{run_id}/events` | Follow progress as server-sent events until a terminal state |

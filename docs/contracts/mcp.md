@@ -55,6 +55,7 @@ a null `state` are invalid.
 | `monitor` | `run_id` | State, result quality, most recent step and warning when available |
 | `study_summary` | `run_ids` with 1 to 100 distinct published run IDs | [Study summary](study-summary.md) with SHA-256 and length, inline or by local reconstruction |
 | `inspect` | `run_id` | Result quality and manifest with relative artefact references and hashes |
+| `read_place` | `run_id` and `place`, either `{"position":{"easting_m":700222,"northing_m":6599942}}` or `{"probe":"Mill"}` | [Maximum depth and level, arrival and durations](hazard.md#read-at-a-place) at that place, as the CLI command `at` gives them |
 | `compare` | `left_run_id` and `right_run_id` | Aggregated differences on matching quantities and both quality labels |
 | `list` | `{}` or one `state` | Run summaries with quality, optionally filtered |
 | `campaign_result` | `campaign_id` | [Campaign report](campaign.md#report) with ordered run summaries and archive references |
@@ -76,7 +77,9 @@ A place opens the whole cells whose centre it covers, so its width can change. S
 `width_m` of `openings` to the person to confirm.
 
 The draft covers one river that enters, one place where water leaves, a dry start or still water,
-one roughness or no friction, a duration and a depth threshold. It makes studies with the staggered
+one roughness or no friction, a duration, a depth threshold and the places where the person wants to know the water.
+Each place has a name and coordinates and becomes a probe of the study. Send an empty list when there are none:
+`read_place` reads any other place of the ground after the run. It makes studies with the staggered
 scheme only. `technical_values` shows the settings that no question asks. Its `cfl` is 0.8, below the
 largest allowed, because of the [limits of the scheme](../science/models/staggered.md#6-limits).
 To change them, edit a copy of the finished study in Studio.

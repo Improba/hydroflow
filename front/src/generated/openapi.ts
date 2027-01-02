@@ -225,6 +225,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the maximum water depth and level at a place of a finished run, when they came, and how long the depth stayed above each threshold. In metres and seconds from the start. */
+        post: operations["read_place"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}": {
         parameters: {
             query?: never;
@@ -421,7 +438,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256. */
+        /** Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256. Use a GeoTIFF with one band of heights, or a ZIP of it alone, in Lambert-93 (EPSG:2154). Heights are in metres, NGF-IGN69 (EPSG:5720). If the file does not say so, give vertical_reference at the import. */
         post: operations["upload_terrain_chunk"];
         delete?: never;
         options?: never;
@@ -613,12 +630,19 @@ export interface components {
             outflow?: components["schemas"]["InputOutflow"] | null;
             /** @description Where water leaves. */
             outlet?: components["schemas"]["InputReach"] | null;
+            /** @description Places to follow, by name. An empty list means none. */
+            places?: components["schemas"]["InputDraftPlace"][] | null;
             /** @description Where the river comes in. */
             river?: components["schemas"]["InputReach"] | null;
             /** @description Slope of the river before the edge, in m/m. Leave out if unknown. */
             river_slope?: components["schemas"]["InputPositive"] | null;
             start?: components["schemas"]["InputStart"] | null;
             terrain?: components["schemas"]["InputDraftTerrain"] | null;
+        };
+        InputDraftPlace: {
+            easting_m: components["schemas"]["InputFinite"];
+            name: components["schemas"]["InputLabel"];
+            northing_m: components["schemas"]["InputFinite"];
         };
         /** @description Imported terrain. Large files need an extent or blocks of cells. */
         InputDraftTerrain: {
@@ -820,6 +844,17 @@ export interface components {
         };
         /** @enum {string} */
         InputPixelRegistration: "cell_corner" | "cell_centre";
+        /** @description A position in the study's projected coordinates, or a probe that the study declares. */
+        InputPlace: {
+            position: components["schemas"]["InputStudyPoint"];
+        } | {
+            probe: components["schemas"]["InputLabel"];
+        };
+        /** PlaceInput */
+        InputPlaceInput: {
+            place: components["schemas"]["InputPlace"];
+            run_id: components["schemas"]["InputRunId"];
+        };
         InputPositive: number;
         /** @description A named location on or inside the computational rectangle. */
         InputProbe: {
@@ -1558,6 +1593,72 @@ export interface components {
         };
         /** @enum {string} */
         OutputPixelRegistration: "cell_corner" | "cell_centre";
+        /** @description Middle and size of the cell. */
+        OutputPlaceCell: {
+            /** Format: double */
+            easting_m: number;
+            /** Format: double */
+            height_m: number;
+            /** Format: double */
+            northing_m: number;
+            /** Format: double */
+            width_m: number;
+        };
+        /**
+         * PlaceReading
+         * @description Values of the study cell that holds the place. Absent ones are omitted.
+         */
+        OutputPlaceReading: {
+            cell: components["schemas"]["OutputPlaceCell"];
+            /**
+             * @description Whether fine zones divide the cell. Its level is then the mean of the highest levels of its
+             *     fine cells, and every other value rests on its means.
+             */
+            divided_cell: boolean;
+            /** Format: double */
+            dry_depth_m: number;
+            easting_m: components["schemas"]["OutputFinite"];
+            /**
+             * Format: double
+             * @description Simulated time covered by the values.
+             */
+            elapsed_s: number;
+            /**
+             * Format: double
+             * @description Absent in a cell that never exceeded the dry depth.
+             */
+            max_depth_m?: number | null;
+            /** Format: double */
+            max_depth_time_s?: number | null;
+            /** Format: double */
+            max_level_m?: number | null;
+            /** @description Given with a maximum of the staggered scheme only. */
+            maximum_note?: string | null;
+            northing_m: components["schemas"]["OutputFinite"];
+            probe?: components["schemas"]["OutputLabel"] | null;
+            quality: components["schemas"]["OutputResultQuality"];
+            run_id: components["schemas"]["OutputRunId"];
+            /** Format: uint32 */
+            schema_version: number;
+            state: components["schemas"]["OutputRunState"];
+            /** @description In the order of the study. Empty in a cell that was never wet. */
+            thresholds: components["schemas"]["OutputPlaceThreshold"][];
+            /** Format: uint32 */
+            vertical_datum_epsg: number | null;
+        };
+        OutputPlaceThreshold: {
+            /**
+             * Format: double
+             * @description Absent when the depth never exceeded the threshold.
+             */
+            arrival_time_s?: number | null;
+            /** Format: double */
+            depth_m: number;
+            /** Format: double */
+            duration_s: number;
+            /** @description The depth was still above the threshold at the end, so the duration is a lower bound. */
+            open_at_end: boolean;
+        };
         OutputPositive: number;
         /** @description A named location on or inside the computational rectangle. */
         OutputProbe: {
@@ -2946,6 +3047,72 @@ export interface operations {
             };
         };
     };
+    read_place: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputPlaceInput"];
+            };
+        };
+        responses: {
+            /** @description Read the maximum water depth and level at a place of a finished run, when they came, and how long the depth stayed above each threshold. In metres and seconds from the start. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputPlaceReading"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run, field or export. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     inspect: {
         parameters: {
             query?: never;
@@ -3684,7 +3851,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256. */
+            /** @description Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256. Use a GeoTIFF with one band of heights, or a ZIP of it alone, in Lambert-93 (EPSG:2154). Heights are in metres, NGF-IGN69 (EPSG:5720). If the file does not say so, give vertical_reference at the import. */
             200: {
                 headers: {
                     [name: string]: unknown;

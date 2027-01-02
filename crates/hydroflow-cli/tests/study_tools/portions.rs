@@ -137,7 +137,7 @@ fn a_river_runs_from_its_file_to_its_warnings() {
         ]}});
         let bare = with(json!({"discharge_m3_s": rising}));
         fs::write(workspace.0.join("river.json"), bare.to_string()).unwrap();
-        let missing = "No river slope given, west side, segment 2 from the north: the critical";
+        let missing = "No river slope given, west side, 6 m wide: its level may be too low";
         for command in ["validate", "estimate"] {
             let done = workspace.execute(&[command, "river.json"]);
             assert!(done.status.success(), "{command}: {done:?}");

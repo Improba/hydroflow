@@ -292,6 +292,9 @@ fn plan_cancels_the_active_run_it_described() {
         thread::sleep(Duration::from_millis(10));
     }
 
+    let place = json!({"run_id": started["run_id"], "place": {"probe": "Mill"}}).to_string();
+    let early = plans::assert_tool_error(client.call("read_place", &place));
+    assert!(early.contains("still active"), "{early}");
     let plan_input = plans::plan_args("cancel", &target);
     let plan = plans::structured(client.call("plan", &plan_input.to_string()));
     assert_eq!(plan["preview"]["source"]["run_id"], started["run_id"]);

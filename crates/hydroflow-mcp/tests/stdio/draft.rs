@@ -55,7 +55,7 @@ fn a_draft_asks_for_the_roughness_then_runs_by_its_digest() {
     let mut client = Session::start("draft");
     let artefact = terrain(&client.root);
     let empty = plans::structured(client.call("draft_create", "{}"));
-    assert_eq!(asked(&empty).len(), 11);
+    assert_eq!(asked(&empty).len(), 12);
     assert_eq!(empty["answers"], json!({}));
 
     let id = &empty["draft_id"];
@@ -71,7 +71,7 @@ fn a_draft_asks_for_the_roughness_then_runs_by_its_digest() {
         "duration_s": 600, "depth_threshold_m": 0.5,
     });
     let view = plans::structured(client.call("draft_answer", &send(1, answers)));
-    assert_eq!(asked(&view), ["friction"]);
+    assert_eq!(asked(&view), ["friction", "places"]);
     assert!(view["answers"].get("friction").is_none());
     let finish = |version| json!({"draft_id": id, "version": version}).to_string();
     let refused = plans::assert_tool_error(client.call("draft_finish", &finish(2)));
@@ -92,15 +92,22 @@ fn a_draft_asks_for_the_roughness_then_runs_by_its_digest() {
     let bad = plans::assert_tool_error(client.call("draft_answer", &send(2, bad)));
     assert!(bad.contains("Correct discharge_m3_s"), "{bad}");
     let wrong = json!({"friction": {"kind": "no_friction"},
-        "outlet": {"edge": "west", "from_m": 6600010, "to_m": 6600025}});
+        "outlet": {"edge": "west", "from_m": 6600010, "to_m": 6600025}, "places": []});
     let view = plans::structured(client.call("draft_answer", &send(2, wrong)));
     assert_eq!(asked(&view), ["outlet", "friction"]);
     assert_eq!(view["answers"]["discharge_m3_s"], 2);
     assert_eq!(view["answers"]["duration_s"], 600);
 
+    let point = json!({"easting_m": 700002.5, "northing_m": 6600012.5});
+    let mut mill = point.clone();
+    mill["name"] = json!("Mill");
+    let twice = json!({"places": [mill, mill]});
+    let twice = plans::assert_tool_error(client.call("draft_answer", &send(3, twice)));
+    assert!(twice.contains("same name"), "{twice}");
     let right = json!({
         "friction": {"kind": "roughness", "manning_n": 0.035, "source": "Given by the person"},
         "outlet": {"edge": "east", "from_m": 6600025, "to_m": 6600000},
+        "places": [mill],
     });
     let view = plans::structured(client.call("draft_answer", &send(3, right)));
     assert_eq!(asked(&view), [""; 0]);
@@ -113,6 +120,12 @@ fn a_draft_asks_for_the_roughness_then_runs_by_its_digest() {
     assert_eq!(study["numerics"]["scheme"]["kind"], "staggered");
     assert_eq!(study["numerics"]["cfl"], 0.8);
     assert_eq!(done["technical_values"]["cfl"], 0.8);
+    assert_eq!(
+        study["domain"]["probes"],
+        json!([{"id": "Mill", "point": point}])
+    );
+    let note = "No river slope given, west side, 10 m wide: its level may be too low.";
+    assert!(done["notes"][0].as_str().unwrap().starts_with(note));
     assert_eq!(done["openings"], view["openings"]);
     assert_eq!(study["numerics"]["manning"]["default"]["n"], 0.035);
     assert_eq!(
@@ -145,9 +158,37 @@ fn a_draft_asks_for_the_roughness_then_runs_by_its_digest() {
         plans::structured(client.call("monitor", &run))["state"] == "completed"
     }));
 
+    // The same answer as the command, at a named place and anywhere else.
+    let id = started["run_id"].as_str().unwrap();
+    for (place, words) in [
+        (json!({"probe": "Mill"}), &["Mill"][..]),
+        (
+            json!({"position": {"easting_m": 700200, "northing_m": 6600010}}),
+            &["700200", "6600010"],
+        ),
+    ] {
+        let input = json!({"run_id": id, "place": place}).to_string();
+        let read = plans::structured(client.call("read_place", &input));
+        assert!(read["max_depth_m"].as_f64().unwrap() > 0.0, "{read}");
+        assert!(read["maximum_note"].as_str().unwrap().contains("too high"));
+        assert_eq!(read["thresholds"][0]["depth_m"], 0.5);
+        // Built beside this host for its own tests.
+        let cli = Path::new(env!("CARGO_BIN_EXE_hydroflow-mcp")).with_file_name("hydroflow");
+        let root = client.root.to_str().unwrap();
+        let said = Command::new(cli)
+            .args(["--root", root, "at", id])
+            .args(words)
+            .output()
+            .unwrap();
+        assert_eq!(read, serde_json::from_slice::<Value>(&said.stdout).unwrap());
+    }
+
     let mut refused = |tool: &str, arguments: Value| {
         plans::assert_tool_error(client.call(tool, &arguments.to_string()))
     };
+    let far = json!({"position": {"easting_m": 0, "northing_m": 0}});
+    let far = refused("read_place", json!({"run_id": id, "place": far}));
+    assert!(far.contains("outside the grid"), "{far}");
     let both = json!({"study_sha256": digest, "name": "Village"});
     assert!(refused("estimate", both).contains("not both"));
     let unknown = plans::plan_args("launch", &json!({"study_sha256": "0".repeat(64)}));
@@ -186,6 +227,10 @@ fn a_draft_shows_the_width_that_opens_and_refuses_what_cannot_serve() {
         (
             json!({"river": river(6600000.0, 6600250.000001)}),
             "Correct river: This place goes past the end of the edge",
+        ),
+        (
+            json!({"places": [{"name": "Far", "easting_m": 1, "northing_m": 1}]}),
+            "Correct places: A place is outside the ground",
         ),
     ] {
         let refused = plans::assert_tool_error(send(1, answers));

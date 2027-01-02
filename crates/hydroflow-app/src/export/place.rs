@@ -5,19 +5,29 @@ use hydroflow_model::{
     manifest::{RunId, RunState},
     study::{Study, StudyPoint, Terrain},
 };
-use serde::Serialize;
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 
 use super::{ResultQuality, hazard::vertical_epsg, result_quality};
-use crate::{Application, Error, Result, hazard::Quantity, rivers::maximum_note};
+use crate::{Application, Error, LaunchPolicy, Result, hazard::Quantity, rivers::maximum_note};
 
 /// A position in the study's projected coordinates, or a probe that the study declares.
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
 pub enum Place {
     Position(StudyPoint),
     Probe(Label),
 }
 
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct PlaceInput {
+    run_id: RunId,
+    place: Place,
+}
+
 /// Values of the study cell that holds the place. Absent ones are omitted.
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct PlaceReading {
     pub schema_version: u32,
     pub run_id: RunId,
@@ -50,7 +60,7 @@ pub struct PlaceReading {
 }
 
 /// Middle and size of the cell.
-#[derive(Clone, Copy, Debug, Serialize)]
+#[derive(Clone, Copy, Debug, Serialize, JsonSchema)]
 pub struct PlaceCell {
     pub easting_m: f64,
     pub northing_m: f64,
@@ -58,7 +68,7 @@ pub struct PlaceCell {
     pub height_m: f64,
 }
 
-#[derive(Clone, Copy, Debug, Serialize)]
+#[derive(Clone, Copy, Debug, Serialize, JsonSchema)]
 pub struct PlaceThreshold {
     pub depth_m: f64,
     /// Absent when the depth never exceeded the threshold.
@@ -67,6 +77,14 @@ pub struct PlaceThreshold {
     pub duration_s: f64,
     /// The depth was still above the threshold at the end, so the duration is a lower bound.
     pub open_at_end: bool,
+}
+
+pub(crate) fn read_place(
+    app: &Application,
+    input: PlaceInput,
+    _: LaunchPolicy,
+) -> Result<PlaceReading> {
+    app.read_place(&input.run_id, &input.place)
 }
 
 impl Application {

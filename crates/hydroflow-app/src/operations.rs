@@ -21,7 +21,7 @@ use crate::{
         finish, read,
     },
     evidence::{DocumentInput, DocumentOutput, ModelsInput, ModelsOutput, document, models},
-    export::{ExportInput, ResultQuality, result_quality},
+    export::{ExportInput, PlaceInput, PlaceReading, ResultQuality, read_place, result_quality},
     model_label,
     studies::SubmittedStudy,
     terrain::{
@@ -110,6 +110,8 @@ operations! {
     RunIdInput => InspectedRun, decode_json, inspect;
     Monitor "monitor" "GET" "/api/v1/runs/{run_id}/monitor" "Read the latest state, progress and warning for a run.",
     RunIdInput => RunProgress, decode_json, monitor;
+    ReadPlace "read_place" "POST" "/api/v1/runs/place" "Read the maximum water depth and level at a place of a finished run, when they came, and how long the depth stayed above each threshold. In metres and seconds from the start.",
+    PlaceInput => PlaceReading, decode_json, read_place;
     Events "events" "GET" "/api/v1/runs/{run_id}/events" "Stream run progress and warnings as server-sent events.",
     RunIdInput => RunEvent;
     Cancel "cancel" "POST" "/api/v1/runs/{run_id}/cancel" "Request cancellation of an active run.",
@@ -128,7 +130,7 @@ operations! {
     ModelsInput => ModelsOutput, decode_json, models;
     Document "document" "POST" "/api/v1/document" "Read the model sheet of a calculation, the limitations, the validation matrix or a validation report.",
     DocumentInput => DocumentOutput, decode_json, document;
-    UploadTerrainChunk "upload_terrain_chunk" "POST" "/api/v1/terrain/upload-chunk" "Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256.",
+    UploadTerrainChunk "upload_terrain_chunk" "POST" "/api/v1/terrain/upload-chunk" "Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256. Use a GeoTIFF with one band of heights, or a ZIP of it alone, in Lambert-93 (EPSG:2154). Heights are in metres, NGF-IGN69 (EPSG:5720). If the file does not say so, give vertical_reference at the import.",
     TerrainChunk => TerrainUpload, decode_json, upload_chunk;
     ImportTerrain "import_terrain" "POST" "/api/v1/terrain/import" "Verify and import an uploaded terrain file and return its provenance and quality report.",
     UploadedTerrain => TerrainImport, decode_json, import_uploaded;

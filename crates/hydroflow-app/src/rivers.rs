@@ -3,11 +3,11 @@
 
 use hydroflow_engine::solver2d::{RiverEntry, river_entries};
 use hydroflow_model::{
-    hydraulic::{HydraulicStudy, Scheme},
+    hydraulic::{Boundaries, HydraulicStudy, Scheme},
     study::{Numerics, Study},
 };
 
-use crate::{Error, Result};
+use crate::{Error, Result, fine_cells::short};
 
 /// S-24 in docs/science/limits.md.
 const STAGGERED: &str = "Experimental scheme: maximum levels can be too high where a steep front \
@@ -56,15 +56,26 @@ pub(crate) fn entries(study: &HydraulicStudy) -> Result<Vec<String>> {
         return Ok(Vec::new());
     }
     let rivers = river_entries(study).map_err(Error::invalid)?;
-    Ok(rivers.iter().filter_map(note).collect())
+    let entry = |river: &RiverEntry| match (&rivers[..], &study.boundaries) {
+        // Nobody numbers the parts of a side when only one river enters.
+        ([_], Some(sides)) => place(river.side, &[]) + &width(study, sides, river),
+        _ => place(river.side, river.part.as_slice()),
+    };
+    Ok((rivers.iter().filter_map(|river| note(river, &entry(river)))).collect())
 }
 
-fn note(river: &RiverEntry) -> Option<String> {
-    let place = place(river.side, river.part.as_slice());
+fn width(study: &HydraulicStudy, sides: &Boundaries, river: &RiverEntry) -> String {
+    let side = [&sides.west, &sides.east, &sides.south, &sides.north][river.side];
+    let cells = 0..if river.side < 2 { study.ny } else { study.nx };
+    let open = cells.filter(|at| side.part_at(*at) == river.part.unwrap_or(0));
+    format!(", {} m wide", short(open.count() as f64 * study.dx))
+}
+
+fn note(river: &RiverEntry, place: &str) -> Option<String> {
     if !river.sloped {
         return Some(format!(
-            "No river slope given, {place}: the critical level is used. Too much water may enter \
-             by the bed. Give the slope upstream."
+            "No river slope given, {place}: its level may be too low. The deepest part may get too \
+             much of the flow. Give the slope upstream."
         ));
     }
     river.torrent.then(|| {
@@ -83,7 +94,7 @@ mod tests {
     fn notes_fit_a_label() {
         hydroflow_model::contract::Label::new(STAGGERED).unwrap();
         for (sloped, torrent, expected) in [
-            (false, false, "the critical level is used"),
+            (false, false, "its level may be too low"),
             (true, true, "capped at critical"),
         ] {
             let river = RiverEntry {
@@ -92,7 +103,7 @@ mod tests {
                 sloped,
                 torrent,
             };
-            let text = note(&river).unwrap();
+            let text = note(&river, &place(3, &[99_998])).unwrap();
             assert!(text.contains(expected));
             assert!(text.contains("north side, segment 99999 from the west"));
             hydroflow_model::contract::Label::new(&text).unwrap();
