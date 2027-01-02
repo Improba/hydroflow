@@ -164,6 +164,36 @@ fn resume_uses_an_empty_post_and_keeps_the_parent_archive() {
 }
 
 #[test]
+fn a_place_is_read_over_http_or_refused() {
+    let root = TestRoot::new();
+    let server = root.start();
+    let done = |study: &str| {
+        let id = server.post(RUNS, study).json(202)["run_id"].take();
+        assert_terminal(
+            &server,
+            &format!("{RUNS}/{}", id.as_str().unwrap()),
+            "completed",
+        );
+        id
+    };
+    let id = done(include_str!(
+        "../../../hydroflow-model/examples/channel.json"
+    ));
+    let read = |id: &Value, easting: f64| {
+        let place = json!({"position": {"easting_m": easting, "northing_m": 6600007.5}});
+        server.post(
+            &format!("{RUNS}/place"),
+            &json!({"run_id": id, "place": place}).to_string(),
+        )
+    };
+    let found = read(&id, 700010.0).json(200);
+    assert!(found["max_depth_m"].as_f64().unwrap() > 0.0, "{found}");
+    read(&id, 0.0).assert_status(400);
+    read(&json!("run-1-2-3"), 700010.0).assert_status(404);
+    read(&done(HYDRAULIC), 700010.0).assert_status(409);
+}
+
+#[test]
 fn discovery_routes_accept_only_the_document_keys() {
     let root = TestRoot::new();
     let server = root.start();

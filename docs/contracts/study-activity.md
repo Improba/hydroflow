@@ -28,7 +28,7 @@ The MCP host records a call once for each distinct study it can identify:
 |---|---|
 | `validate`, `estimate`, `launch` | The resolved submitted study if valid |
 | `variant` | The valid source study and, on success, the named copy |
-| `monitor`, `inspect`, `resume`, `export_series`, `cancel` | The local run's study |
+| `monitor`, `inspect`, `read_place`, `resume`, `export_series`, `cancel` | The local run's study |
 | `study_summary` | One entry per distinct study from verified sources. Reject invalid selections before attribution |
 | `compare` | Each identifiable local run's study |
 | `campaign_launch` | Distinct studies in the validated inline bundle |

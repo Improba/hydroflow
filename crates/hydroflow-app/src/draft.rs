@@ -22,7 +22,7 @@ use crate::{
     studies::publish,
     study_notes,
 };
-use study::{Ground, Missing, OFF_GROUND, Opening, TechnicalValues};
+use study::{Ground, Missing, OFF_GROUND, OUTSIDE, Opening, TechnicalValues};
 
 const DRAFTS: &str = ".study-drafts";
 /// Far above the longest answers that a draft accepts.
@@ -51,6 +51,8 @@ struct DraftAnswers {
     duration_s: Option<Count>,
     /// Count the time above this depth.
     depth_threshold_m: Option<Positive>,
+    /// Places to follow, by name. An empty list means none.
+    places: Option<Vec<DraftPlace>>,
 }
 
 /// A client that fills in a default of null would remove an answer.
@@ -70,6 +72,14 @@ struct DraftTerrain {
     requested_extent: Option<Area>,
     /// Average this many cells along each side into one.
     block_size: Option<Count>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct DraftPlace {
+    name: Label,
+    easting_m: Finite,
+    northing_m: Finite,
 }
 
 #[derive(Clone, Deserialize, Serialize, JsonSchema)]
@@ -296,7 +306,8 @@ impl Application {
         })?;
         // Another terrain can leave an earlier place outside. That one is only asked again.
         let outside = (view.missing.iter()).find(|item| {
-            item.message == OFF_GROUND && given.iter().any(|name| name == item.answer)
+            [OFF_GROUND, OUTSIDE].contains(&item.message)
+                && given.iter().any(|name| name == item.answer)
         });
         if let Some(Missing {
             answer, message, ..

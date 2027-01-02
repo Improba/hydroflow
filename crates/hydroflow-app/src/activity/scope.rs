@@ -59,7 +59,7 @@ pub fn activity_studies(
             scope.studies.extend(study(app, &arguments["study"]));
             scope.studies.extend(digest_field(output, "study_sha256"));
         }
-        Resume | Inspect | Monitor | Cancel | ExportSeries => {
+        Resume | Inspect | ReadPlace | Monitor | Cancel | ExportSeries => {
             let identified = (tool == Resume)
                 .then(|| digest_field(output, "resolved_study_sha256"))
                 .flatten();
