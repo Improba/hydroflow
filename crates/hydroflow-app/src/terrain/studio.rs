@@ -11,7 +11,7 @@ use hydroflow_model::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::{Application, Error, Result};
+use crate::{Application, Error, Result, phrases::fill};
 
 use super::{RegisteredTerrainCache, artefacts};
 
@@ -132,11 +132,12 @@ impl Application {
     }
 }
 
+pub(crate) const MISSING_CELLS: &str =
+    "selected terrain has {} missing cells; select an area with complete elevations";
+
 fn reject_missing(missing: u64) -> Result<()> {
     if missing == 0 {
         return Ok(());
     }
-    Err(Error::invalid(format!(
-        "selected terrain has {missing} missing cells; select an area with complete elevations"
-    )))
+    Err(Error::invalid(fill(MISSING_CELLS, &[&missing])))
 }

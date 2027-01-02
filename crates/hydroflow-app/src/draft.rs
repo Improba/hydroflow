@@ -19,14 +19,24 @@ use crate::{
     activity::{open_regular, read_bytes},
     decode_json,
     launch::allocate_id,
+    phrases::fill,
     studies::publish,
     study_notes,
 };
-use study::{Ground, Missing, OFF_GROUND, OUTSIDE, Opening, TechnicalValues};
+pub(crate) use study::{
+    BELOW_GROUND, NO_WIDTH, NOT_SQUARE, OFF_GROUND, OUTSIDE, OVERLAP, SAME_NAME,
+    SLOPE_NEEDS_ROUGHNESS, SMALL_THRESHOLD, TOO_MANY_PLACES,
+};
+use study::{Ground, Missing, Opening, TechnicalValues};
 
 const DRAFTS: &str = ".study-drafts";
 /// Far above the longest answers that a draft accepts.
 const MAX_DRAFT_BYTES: u64 = 64 * 1024;
+
+pub(crate) const REFUSED: &str = "Correct {}: {}. Nothing was saved.";
+pub(crate) const UNKNOWN: &str = "no draft with ID {}";
+pub(crate) const CHANGED_ON_DISK: &str =
+    "Draft {} was changed on disk, so its answers are not safe. Start a new one.";
 
 /// Answers about the study. Only the person can give them. Send null to remove one.
 #[derive(Default, Deserialize, JsonSchema)]
@@ -254,15 +264,12 @@ impl Application {
         let directory = self.folder(DRAFTS)?;
         let read = read_bytes(&directory, &format!("{id_text}.json"), MAX_DRAFT_BYTES);
         if matches!(&read, Err(why) if why.kind() == io::ErrorKind::NotFound) {
-            return Err(Error::NotFound(format!("no draft with ID {id_text}")));
+            return Err(Error::NotFound(fill(UNKNOWN, &[&id_text])));
         }
         let draft = (read.ok().and_then(|bytes| decode_json(&bytes).ok()))
             .filter(|saved: &SavedDraft| saved.draft.is_intact(id, &saved.sha256))
             .map(|saved| saved.draft)
-            .ok_or_else(|| {
-                let why = "was changed on disk, so its answers are not safe. Start a new one.";
-                Error::Conflict(format!("Draft {id_text} {why}"))
-            })?;
+            .ok_or_else(|| Error::Conflict(fill(CHANGED_ON_DISK, &[&id_text])))?;
         match expected {
             Some(read) if read != draft.version => Err(Error::Conflict(format!(
                 "This draft changed since you read it: you read version {read}, it is now version \
@@ -280,9 +287,8 @@ impl Application {
         mut draft: Draft,
         answers: Map<String, Value>,
     ) -> Result<DraftView> {
-        let refused = |name: &str, why: &dyn std::fmt::Display| {
-            Error::invalid(format!("Correct {name}: {why}. Nothing was saved."))
-        };
+        let refused =
+            |name: &str, why: &dyn std::fmt::Display| Error::invalid(fill(REFUSED, &[&name, &why]));
         let given: Vec<_> = answers.keys().cloned().collect();
         for (name, value) in answers {
             // Read one at a time so that a refusal names the answer.

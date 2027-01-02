@@ -24,7 +24,7 @@ use crate::{Error, Result, RunEvent, now, write_json};
 
 mod checkpoint;
 mod diagnostics;
-mod hydraulic;
+pub(crate) mod hydraulic;
 mod stop;
 
 use stop::StopRequests;

@@ -3,6 +3,17 @@ use crate::runs::success_status;
 use hydroflow_app::operations::Operation;
 use serde_json::{Map, Value, json};
 
+/// Responses that can carry codes beside their sentences. MCP and the command line have none.
+pub(crate) const CODED: [Operation; 7] = [
+    Operation::Inspect,
+    Operation::Monitor,
+    Operation::ReadPlace,
+    Operation::DraftCreate,
+    Operation::DraftAnswer,
+    Operation::DraftRead,
+    Operation::DraftFinish,
+];
+
 pub fn document() -> Value {
     let mut schemas = Map::new();
     let mut paths = json!({});
@@ -23,9 +34,38 @@ pub fn document() -> Value {
             "properties":{"message":{"type":"string"}}
         }),
     );
+    schemas.insert(
+        "OutputCodes".into(),
+        json!({
+            "type":"object",
+            "description":"Stable codes of the sentences of this response, by sentence. A sentence without a code is absent.",
+            "additionalProperties":{"$ref":"#/components/schemas/OutputPhrase"}
+        }),
+    );
+    schemas.insert(
+        "OutputPhrase".into(),
+        json!({
+            "type":"object","additionalProperties":false,"required":["code","values"],
+            "properties":{
+                "code":{"type":"string"},
+                "values":{"type":"array","items":{"anyOf":[
+                    {"type":"string"},{"$ref":"#/components/schemas/OutputPhrase"}
+                ]}}
+            }
+        }),
+    );
+    let mut coded = Vec::new();
     for &op in Operation::ALL {
         let input = register(op.input_schema(), "Input", &mut schemas);
         let output = register(op.output_schema(), "Output", &mut schemas);
+        if CODED.contains(&op) {
+            coded.push(
+                output["$ref"]
+                    .as_str()
+                    .unwrap()
+                    .replace("#/components/schemas/", ""),
+            );
+        }
         let status = success_status(op);
         let status = status.as_str();
         let (media, schema) = match op {
@@ -116,6 +156,9 @@ pub fn document() -> Value {
             _ => {}
         }
         paths[op.path()][op.method().to_lowercase()] = route;
+    }
+    for name in coded {
+        schemas[&name]["properties"]["codes"] = json!({"$ref":"#/components/schemas/OutputCodes"});
     }
     // MCP keeps one flat object, as its clients refuse alternatives at the root.
     let submitted = &mut schemas["InputSubmittedStudy"];

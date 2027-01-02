@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use hydroflow_app::{
-    Error,
+    Codes, Error, codes,
     export::{ResultQuality, result_quality},
 };
 use hydroflow_model::{
@@ -26,6 +26,9 @@ struct Metadata<'a> {
     quality: ResultQuality,
     frame_count: usize,
     period_s: u32,
+    /// Of the warnings in the manifest. The archive only holds the sentences.
+    #[serde(skip_serializing_if = "Codes::is_empty")]
+    codes: Codes,
 }
 
 pub async fn metadata(
@@ -42,6 +45,7 @@ pub async fn metadata(
             quality: result_quality(archive.manifest()),
             frame_count: archive.fields().map_or(0, |fields| fields.frame_count()),
             period_s: archive.study().period_s(),
+            codes: codes((archive.manifest().warnings.iter()).map(|warning| warning.as_str())),
         })
         .into_response())
     })

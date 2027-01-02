@@ -1,4 +1,4 @@
-use crate::{ApiError, Service, exports, streams};
+use crate::{ApiError, Service, exports, openapi, streams};
 use axum::{
     Json,
     body::Bytes,
@@ -8,7 +8,7 @@ use axum::{
     routing::{MethodFilter, MethodRouter, on},
 };
 use hydroflow_app::{
-    Error, LaunchPolicy, Target,
+    Error, LaunchPolicy, Target, codes_in,
     operations::{Operation, launch_on, list_response},
 };
 use hydroflow_model::manifest::{RunId, Sha256};
@@ -82,11 +82,17 @@ async fn launch(
 
 pub async fn invoke(service: Service, op: Operation, bytes: Vec<u8>) -> Result<Response, ApiError> {
     let value = tokio::task::spawn_blocking(move || -> Result<_, ApiError> {
-        let response = if op == Operation::List {
+        let mut response = if op == Operation::List {
             list_response(&service.index.refresh(&service.app)?, &bytes)?
         } else {
             op.invoke(&service.app, &bytes, LaunchPolicy::Fresh)?
         };
+        if openapi::CODED.contains(&op) {
+            let codes = codes_in(&response);
+            if !codes.is_empty() {
+                response["codes"] = json!(codes);
+            }
+        }
         Ok(response)
     })
     .await??;

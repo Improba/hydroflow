@@ -3,7 +3,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use hydroflow_app::Error;
+use hydroflow_app::{Error, codes};
 use serde_json::json;
 use std::io;
 
@@ -53,6 +53,11 @@ impl From<hydroflow_store::Error> for ApiError {
 }
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        (self.0, Json(json!({"message":self.1}))).into_response()
+        let codes = codes([self.1.as_str()]);
+        let mut body = json!({"message":self.1});
+        if !codes.is_empty() {
+            body["codes"] = json!(codes);
+        }
+        (self.0, Json(body)).into_response()
     }
 }

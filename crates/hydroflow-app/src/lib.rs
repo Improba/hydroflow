@@ -9,6 +9,7 @@ mod fine_cells;
 mod hazard;
 mod launch;
 mod omissions;
+mod phrases;
 mod repository;
 mod rivers;
 mod studies;
@@ -34,6 +35,7 @@ pub use hydroflow_model as model;
 pub use hydroflow_store::{RunArchive, resolved_study_sha256};
 pub use launch::{LaunchPolicy, Target, runner_identity};
 pub use omissions::study_notes;
+pub use phrases::{Codes, codes, codes_in};
 pub use repository::Application;
 pub use studies::MAX_SAVED_STUDY_BYTES;
 pub use terrain::{

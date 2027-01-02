@@ -1,4 +1,4 @@
-mod warnings;
+pub(crate) mod warnings;
 
 use std::{
     path::Path,
@@ -25,9 +25,9 @@ use crate::{Error, Result, RunEvent, hazard::HazardMaps, write_json};
 use warnings::count;
 pub(super) use warnings::{notes, physics_warnings};
 
-pub(super) const DEADLINE_WARNING: &str =
+pub(crate) const DEADLINE_WARNING: &str =
     "Runtime limit reached. Resume the run to continue from its latest checkpoint.";
-pub(super) const SIGNAL_WARNING: &str =
+pub(crate) const SIGNAL_WARNING: &str =
     "Stop requested. Resume the run to continue from its latest checkpoint.";
 
 impl Output<'_> {

@@ -9,11 +9,22 @@ use hydroflow_model::{
 use crate::{
     Result, fine_cells,
     omissions::omissions,
+    phrases::fill,
     rivers::{self, place},
 };
 
-const TRIAL: &str = "Speed along the side can be wrong there. In a trial, 14% at one place ten cells \
-                     away, 1.5% on average beyond, 62 to 100% closer, more on finer cells.";
+pub(crate) const APPROXIMATE_OUTFLOW: &str = "Free outflow used approximate critical or subcritical extrapolation from t={} s. The \
+     result may depend on the initial water. Review it.";
+pub(crate) const BACKFLOW: &str = "Free outflow admitted backflow from t={} s. Review the outlet prescription and \
+     diagnostics.backflow_m3.";
+pub(crate) const LOOSE_LEVEL: &str = "Water left freely over a prescribed river level from t={} s. The level had no effect \
+     there. Review it against the bed.";
+pub(crate) const TORRENTIAL_INLET: &str = "Water below critical depth at a river inlet: first at {} s, last at {} s, with possible \
+     gaps. Normal at a dry start. If it lasts, move the inlet.";
+pub(crate) const MEETING: &str =
+    "Water entered beside water leaving on the {}, t={} s: {} m3 in, {} m3 out.";
+pub(crate) const TRIAL: &str = "Speed along the side can be wrong there. In a trial, 14% at one place ten cells away, 1.5% \
+     on average beyond, 62 to 100% closer, more on finer cells.";
 
 /// Warnings that the study calls for before its first step, in a fixed order.
 pub(in crate::worker) fn notes(
@@ -44,35 +55,18 @@ pub(in crate::worker) fn physics_warnings(
     balance: BoundaryBalance,
 ) -> impl Iterator<Item = (f64, String)> {
     let outlets = [
-        (
-            balance.first_approximate_outflow_s,
-            "Free outflow used approximate critical or subcritical extrapolation",
-            "The result may depend on the initial water. Review it.",
-        ),
-        (
-            balance.first_backflow_s,
-            "Free outflow admitted backflow",
-            "Review the outlet prescription and diagnostics.backflow_m3.",
-        ),
-        (
-            balance.first_loose_level_s,
-            "Water left freely over a prescribed river level",
-            "The level had no effect there. Review it against the bed.",
-        ),
+        (balance.first_approximate_outflow_s, APPROXIMATE_OUTFLOW),
+        (balance.first_backflow_s, BACKFLOW),
+        (balance.first_loose_level_s, LOOSE_LEVEL),
     ];
     let mut warnings: Vec<_> = (outlets.into_iter())
-        .filter_map(|(time, message, advice)| {
-            time.map(|time| (time, format!("{message} from t={time:e} s. {advice}")))
+        .filter_map(|(time, message)| {
+            time.map(|time| (time, fill(message, &[&format!("{time:e}")])))
         })
         .collect();
     warnings.extend(balance.torrential_inflow_s.map(|[first, last]| {
-        let message = format!(
-            "Water below critical depth at a river inlet: first at {} s, last at {} s, with possible \
-             gaps. Normal at a dry start. If it lasts, move the inlet.",
-            fine_cells::short(first),
-            fine_cells::short(last)
-        );
-        (first, message)
+        let times = [first, last].map(fine_cells::short);
+        (first, fill(TORRENTIAL_INLET, &[&times[0], &times[1]]))
     }));
     let meetings = (0..4).zip(balance.first_meetings);
     let meetings: Vec<_> = meetings
@@ -99,10 +93,8 @@ fn met(side: usize, meeting: Meeting) -> String {
         Some(parts) => parts.map(|part| part as usize).into(),
     };
     let place = place(side, &parts);
-    format!(
-        "Water entered beside water leaving on the {place}, t={time_s:e} s: \
-         {entered:.2e} m3 in, {left:.2e} m3 out."
-    )
+    let [entered, left] = [entered, left].map(|volume| format!("{volume:.2e}"));
+    fill(MEETING, &[&place, &format!("{time_s:e}"), &entered, &left])
 }
 
 #[cfg(test)]

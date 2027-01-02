@@ -1225,6 +1225,10 @@ export interface components {
             label: string;
             run_id: components["schemas"]["OutputRunId"];
         };
+        /** @description Stable codes of the sentences of this response, by sentence. A sentence without a code is absent. */
+        OutputCodes: {
+            [key: string]: components["schemas"]["OutputPhrase"];
+        };
         /** ComparedRuns */
         OutputComparedRuns: {
             comparison: components["schemas"]["OutputComparison"];
@@ -1295,6 +1299,7 @@ export interface components {
             answers: {
                 [key: string]: unknown;
             };
+            codes?: components["schemas"]["OutputCodes"];
             draft_id: components["schemas"]["OutputRunId"];
             ground: components["schemas"]["OutputGround"] | null;
             /** @description Every answer to give or correct before the study can be finished. */
@@ -1416,6 +1421,7 @@ export interface components {
         OutputFinishedDraft: {
             /** Format: uint64 */
             cells: number;
+            codes?: components["schemas"]["OutputCodes"];
             name: components["schemas"]["OutputLabel"];
             notes: string[];
             openings: components["schemas"]["OutputOpening"][];
@@ -1494,6 +1500,7 @@ export interface components {
         };
         /** InspectedRun */
         OutputInspectedRun: {
+            codes?: components["schemas"]["OutputCodes"];
             label: string;
             manifest: components["schemas"]["OutputRunManifest"];
             quality: components["schemas"]["OutputResultQuality"];
@@ -1590,6 +1597,10 @@ export interface components {
             /** @description Maxima, arrival times and durations for flood hazard maps. Omit to skip them. */
             hazard?: components["schemas"]["OutputHazard"];
         };
+        OutputPhrase: {
+            code: string;
+            values: (string | components["schemas"]["OutputPhrase"])[];
+        };
         /** @enum {string} */
         OutputPixelRegistration: "cell_corner" | "cell_centre";
         /** @description Middle and size of the cell. */
@@ -1609,6 +1620,7 @@ export interface components {
          */
         OutputPlaceReading: {
             cell: components["schemas"]["OutputPlaceCell"];
+            codes?: components["schemas"]["OutputCodes"];
             /**
              * @description Whether fine zones divide the cell. Its level is then the mean of the highest levels of its
              *     fine cells, and every other value rests on its means.
@@ -1816,6 +1828,7 @@ export interface components {
         };
         /** RunProgress */
         OutputRunProgress: {
+            codes?: components["schemas"]["OutputCodes"];
             /** Format: uint32 */
             elapsed_s?: number;
             label: string;

@@ -2909,6 +2909,13 @@
         "title": "Cancellation",
         "type": "object"
       },
+      "OutputCodes": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/OutputPhrase"
+        },
+        "description": "Stable codes of the sentences of this response, by sentence. A sentence without a code is absent.",
+        "type": "object"
+      },
       "OutputComparedRuns": {
         "additionalProperties": false,
         "properties": {
@@ -3139,6 +3146,9 @@
           "answers": {
             "additionalProperties": true,
             "type": "object"
+          },
+          "codes": {
+            "$ref": "#/components/schemas/OutputCodes"
           },
           "draft_id": {
             "$ref": "#/components/schemas/OutputRunId"
@@ -3610,6 +3620,9 @@
             "minimum": 0,
             "type": "integer"
           },
+          "codes": {
+            "$ref": "#/components/schemas/OutputCodes"
+          },
           "name": {
             "$ref": "#/components/schemas/OutputLabel"
           },
@@ -3922,6 +3935,9 @@
       "OutputInspectedRun": {
         "additionalProperties": false,
         "properties": {
+          "codes": {
+            "$ref": "#/components/schemas/OutputCodes"
+          },
           "label": {
             "type": "string"
           },
@@ -4304,6 +4320,32 @@
         ],
         "type": "object"
       },
+      "OutputPhrase": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/components/schemas/OutputPhrase"
+                }
+              ]
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "values"
+        ],
+        "type": "object"
+      },
       "OutputPixelRegistration": {
         "enum": [
           "cell_corner",
@@ -4344,6 +4386,9 @@
         "properties": {
           "cell": {
             "$ref": "#/components/schemas/OutputPlaceCell"
+          },
+          "codes": {
+            "$ref": "#/components/schemas/OutputCodes"
           },
           "divided_cell": {
             "description": "Whether fine zones divide the cell. Its level is then the mean of the highest levels of its\nfine cells, and every other value rests on its means.",
@@ -4913,6 +4958,9 @@
       "OutputRunProgress": {
         "additionalProperties": false,
         "properties": {
+          "codes": {
+            "$ref": "#/components/schemas/OutputCodes"
+          },
           "elapsed_s": {
             "format": "uint32",
             "minimum": 0,

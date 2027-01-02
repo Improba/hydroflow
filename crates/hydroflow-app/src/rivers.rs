@@ -7,16 +7,22 @@ use hydroflow_model::{
     study::{Numerics, Study},
 };
 
-use crate::{Error, Result, fine_cells::short};
+use crate::{Error, Result, fine_cells::short, phrases::fill};
 
 /// S-24 in docs/science/limits.md.
-const STAGGERED: &str = "Experimental scheme: maximum levels can be too high where a steep front \
-    reflects or meets slow water. A finer grid does not help.";
+pub(crate) const STAGGERED: &str = "Experimental scheme: maximum levels can be too high where a steep front reflects or meets \
+     slow water. A finer grid does not help.";
 
 /// S-24 again, for a maximum read or exported away from the warnings of its run.
-const MAXIMUM: &str = "Staggered scheme: this maximum can be too high. See S-24 in the limits.";
+pub(crate) const MAXIMUM: &str =
+    "Staggered scheme: this maximum can be too high. See S-24 in the limits.";
 
-const SIDES: [&str; 4] = ["west", "east", "south", "north"];
+pub(crate) const NO_SLOPE: &str = "No river slope given, {}: its level may be too low. The deepest part may take too much \
+     flow. Give the slope upstream.";
+pub(crate) const TORRENT: &str = "Torrent by the river slope given, {}. Entry speed is capped at critical, less in deep \
+     water. Check the slope.";
+
+pub(crate) const SIDES: [&str; 4] = ["west", "east", "south", "north"];
 
 /// A side and its segments in words. Segments count from 1, as the study orders them along its edge.
 pub(crate) fn place(side: usize, parts: &[usize]) -> String {
@@ -73,17 +79,9 @@ fn width(study: &HydraulicStudy, sides: &Boundaries, river: &RiverEntry) -> Stri
 
 fn note(river: &RiverEntry, place: &str) -> Option<String> {
     if !river.sloped {
-        return Some(format!(
-            "No river slope given, {place}: its level may be too low. The deepest part may take too \
-             much flow. Give the slope upstream."
-        ));
+        return Some(fill(NO_SLOPE, &[&place]));
     }
-    river.torrent.then(|| {
-        format!(
-            "Torrent by the river slope given, {place}. Entry speed is capped at critical, less in \
-             deep water. Check the slope."
-        )
-    })
+    river.torrent.then(|| fill(TORRENT, &[&place]))
 }
 
 #[cfg(test)]

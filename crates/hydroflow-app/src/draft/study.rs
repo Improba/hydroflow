@@ -55,20 +55,24 @@ const QUESTIONS: [(&str, &str); 12] = [
     ("depth_threshold_m", "Choose the depth above which to count the time, in metres."),
     ("places", "Name the places where you want to know the water, with their coordinates, or say none."),
 ];
-pub(super) const OFF_GROUND: &str =
+pub(crate) const OFF_GROUND: &str =
     "This place goes past the end of the edge, or is narrower than a cell. Show it again.";
-pub(super) const OUTSIDE: &str = "A place is outside the ground. Correct it or remove it.";
-const SAME_NAME: &str = "two places have the same name. Give each its own";
+pub(crate) const OUTSIDE: &str = "A place is outside the ground. Correct it or remove it.";
+pub(crate) const SAME_NAME: &str = "two places have the same name. Give each its own";
 /// Keeps the longest answers within the size of a draft.
 const MAX_PLACES: usize = 30;
-const TOO_MANY_PLACES: &str = "give 30 places at most. Any other can be read after the run";
-const OVERLAP: &str = "The river enters where the water leaves. Show two separate places.";
-const BELOW_GROUND: &str = "This water level is below all the ground. Correct it, or choose dry.";
-const SLOPE_NEEDS_ROUGHNESS: &str =
+pub(crate) const TOO_MANY_PLACES: &str =
+    "give 30 places at most. Any other can be read after the run";
+pub(crate) const OVERLAP: &str =
+    "The river enters where the water leaves. Show two separate places.";
+pub(crate) const BELOW_GROUND: &str =
+    "This water level is below all the ground. Correct it, or choose dry.";
+pub(crate) const SLOPE_NEEDS_ROUGHNESS: &str =
     "A river given by its slope needs a roughness. Enter one, or remove the slope.";
-const NO_WIDTH: &str = "from_m and to_m are equal, so nothing opens. Show both ends";
-const SMALL_THRESHOLD: &str =
+pub(crate) const NO_WIDTH: &str = "from_m and to_m are equal, so nothing opens. Show both ends";
+pub(crate) const SMALL_THRESHOLD: &str =
     "enter at least 0.000001 m. The ground counts as dry below this depth";
+pub(crate) const NOT_SQUARE: &str = "its cells must be square";
 const RIVER_SLOPE: &str = "Enter the slope of the river before the edge, in m/m, if you know it.";
 
 fn ask(answer: &'static str, message: &'static str) -> Missing {
@@ -106,7 +110,7 @@ impl Ground {
         let report = &terrain.report;
         let grid = report.grid.study_grid()?;
         if grid.cell_width_m != grid.cell_height_m {
-            return Err(Error::invalid("its cells must be square"));
+            return Err(Error::invalid(NOT_SQUARE));
         }
         let (easting, northing) = grid.storage_axes()?;
         Ok(Ground {
