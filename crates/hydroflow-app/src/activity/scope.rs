@@ -6,11 +6,11 @@ use std::{
 };
 
 use hydroflow_model::manifest::{RunId, RunManifest, Sha256};
-use rustix::fs::{Mode, OFlags, fstat, open, openat};
+use rustix::fs::{Mode, OFlags, open};
 use serde_json::Value;
 use sha2::{Digest, Sha256 as Hasher};
 
-use super::{ActivityTool, DIRECTORY_FLAGS, directory_at};
+use super::{ActivityTool, DIRECTORY_FLAGS, directory_at, open_regular};
 use crate::{
     Application,
     campaign::{Campaign, CampaignBundle, CampaignInventory, MAX_BUNDLE_BYTES},
@@ -233,10 +233,8 @@ fn check_digest(parent: &File, name: &str, limit: u64, expected: &Sha256) -> io:
 }
 
 fn bounded_file(parent: &File, name: &str, limit: u64) -> io::Result<io::Take<File>> {
-    let flags = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC | OFlags::NONBLOCK;
-    let file = File::from(openat(parent, name, flags, Mode::empty())?);
-    let metadata = file.metadata()?;
-    if !metadata.is_file() || metadata.len() > limit || fstat(&file)?.st_nlink != 1 {
+    let file = open_regular(parent, name, OFlags::RDONLY)?;
+    if file.metadata()?.len() > limit {
         return Err(invalid_record());
     }
     Ok(file.take(limit + 1))

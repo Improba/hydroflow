@@ -75,7 +75,8 @@ fn a_draft_asks_for_the_roughness_then_runs_by_its_digest() {
     let finish = |version| json!({"draft_id": id, "version": version}).to_string();
     let refused = plans::assert_tool_error(client.call("draft_finish", &finish(2)));
     assert!(
-        refused.contains("Ask the person") && refused.contains("- friction: Enter a roughness")
+        refused.contains("Ask the person")
+            && refused.contains("- friction: Enter a Manning roughness")
     );
 
     // A change based on an older reading, here by the person, never erases the newer one.
@@ -109,6 +110,9 @@ fn a_draft_asks_for_the_roughness_then_runs_by_its_digest() {
     let saved = (client.root).join(format!(".studio-studies/{digest}.json"));
     let study: Value = serde_json::from_slice(&fs::read(&saved).unwrap()).unwrap();
     assert_eq!(study["numerics"]["scheme"]["kind"], "staggered");
+    assert_eq!(study["numerics"]["cfl"], 0.8);
+    assert_eq!(done["technical_values"]["cfl"], 0.8);
+    assert_eq!(done["openings"], view["openings"]);
     assert_eq!(study["numerics"]["manning"]["default"]["n"], 0.035);
     assert_eq!(
         study["outputs"]["every_steps"],
@@ -150,4 +154,73 @@ fn a_draft_asks_for_the_roughness_then_runs_by_its_digest() {
     fs::write(&saved, study.to_string().replace("Village", "Town")).unwrap();
     let altered = refused("plan", plans::plan_args("launch", &reference));
     assert!(altered.contains("was changed on disk"), "{altered}");
+}
+
+#[test]
+fn a_draft_shows_the_width_that_opens_and_refuses_what_cannot_serve() {
+    let mut client = Session::start("draft-width");
+    let artefact = terrain(&client.root);
+    let river = |from: f64, to: f64| json!({"edge": "west", "from_m": from, "to_m": to});
+    // Two neighbouring cell centres, 5 m apart, open both cells.
+    let answers = json!({"terrain": {"artefact_sha256": artefact},
+        "river": river(6600002.5, 6600007.5)});
+    let created = client.call("draft_create", &json!({"answers": answers}).to_string());
+    let view = plans::structured(created);
+    let opening = json!({"answer": "river", "edge": "west", "from_m": 6600000.0,
+        "to_m": 6600010.0, "width_m": 10.0});
+    assert_eq!(view["openings"], json!([opening]));
+    let mut send = |version: u32, answers: Value| {
+        let change = json!({"draft_id": view["draft_id"], "version": version, "answers": answers});
+        client.call("draft_answer", &change.to_string())
+    };
+    for (answers, why) in [
+        (
+            json!({"river": river(6600002.5, 6600002.5)}),
+            "Correct river: from_m and to_m are equal",
+        ),
+        (
+            json!({"depth_threshold_m": 1e-7}),
+            "Correct depth_threshold_m: enter at least 0.000001 m",
+        ),
+    ] {
+        let refused = plans::assert_tool_error(send(1, answers));
+        assert!(refused.contains(why), "{refused}");
+    }
+    let outside = plans::structured(send(1, json!({"river": river(6599990.0, 6600010.0)})));
+    assert_eq!(outside["openings"], json!([]));
+    let missing = outside["missing"].to_string();
+    assert!(
+        missing.contains("goes past the end of the edge"),
+        "{missing}"
+    );
+}
+
+#[test]
+fn drafts_refuse_links_and_answers_changed_on_disk() {
+    let mut client = Session::start("draft-disk");
+    let answers = json!({"answers": {"start": {"kind": "dry"}}}).to_string();
+    let draft = plans::structured(client.call("draft_create", &answers));
+    let id = draft["draft_id"].as_str().unwrap();
+    let folder = client.root.join(".study-drafts");
+    let (file, lock) = (folder.join(format!("{id}.json")), folder.join("lock"));
+    let outside = client.root.join("outside.json");
+    let original = fs::read_to_string(&file).unwrap();
+    let read = json!({"draft_id": id}).to_string();
+
+    let altered = original.replace(r#"{"kind":"dry"}"#, "null");
+    assert_ne!(altered, original);
+    fs::write(&file, altered).unwrap();
+    let refused = plans::assert_tool_error(client.call("draft_read", &read));
+    assert!(refused.contains("was changed on disk"), "{refused}");
+
+    fs::write(&outside, &original).unwrap();
+    for linked in [&file, &lock] {
+        fs::remove_file(linked).unwrap();
+        std::os::unix::fs::symlink(&outside, linked).unwrap();
+    }
+    plans::assert_tool_error(client.call("draft_read", &read));
+    let change = json!({"draft_id": id, "version": 1, "answers": {"name": "Village"}}).to_string();
+    plans::assert_tool_error(client.call("draft_answer", &change));
+    plans::assert_tool_error(client.call("draft_create", &answers));
+    assert_eq!(fs::read_to_string(&outside).unwrap(), original);
 }

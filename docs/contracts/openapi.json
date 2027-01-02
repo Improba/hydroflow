@@ -557,7 +557,6 @@
                 "type": "null"
               }
             ],
-            "default": null,
             "description": "Whether the heights include the river bed, in the words of the person."
           },
           "depth_threshold_m": {
@@ -569,7 +568,6 @@
                 "type": "null"
               }
             ],
-            "default": null,
             "description": "Count the time above this depth."
           },
           "discharge_m3_s": {
@@ -581,7 +579,7 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "description": "Total of the river, not per metre of width."
           },
           "duration_s": {
             "anyOf": [
@@ -591,8 +589,7 @@
               {
                 "type": "null"
               }
-            ],
-            "default": null
+            ]
           },
           "friction": {
             "anyOf": [
@@ -612,8 +609,7 @@
               {
                 "type": "null"
               }
-            ],
-            "default": null
+            ]
           },
           "outflow": {
             "anyOf": [
@@ -656,7 +652,6 @@
                 "type": "null"
               }
             ],
-            "default": null,
             "description": "Slope of the river before the edge, in m/m. Leave out if unknown."
           },
           "start": {
@@ -1957,37 +1952,26 @@
         "type": "object"
       },
       "InputSubmittedStudy": {
-        "additionalProperties": false,
         "description": "Every field of a study, or study_sha256 alone for a saved one.",
-        "properties": {
-          "conditions": {
-            "$ref": "#/components/schemas/InputConditions"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/InputStudy"
           },
-          "domain": {
-            "$ref": "#/components/schemas/InputDomain"
-          },
-          "model": {
-            "$ref": "#/components/schemas/InputModel"
-          },
-          "name": {
-            "$ref": "#/components/schemas/InputLabel"
-          },
-          "numerics": {
-            "$ref": "#/components/schemas/InputNumerics"
-          },
-          "outputs": {
-            "$ref": "#/components/schemas/InputOutputs"
-          },
-          "schema_version": {
-            "$ref": "#/components/schemas/InputVersion1"
-          },
-          "study_sha256": {
-            "$ref": "#/components/schemas/InputSha256",
-            "description": "Digest of a saved study, given by draft_finish. Send it alone."
+          {
+            "additionalProperties": false,
+            "properties": {
+              "study_sha256": {
+                "$ref": "#/components/schemas/InputSha256",
+                "description": "Digest of a saved study, given by draft_finish. Send it alone."
+              }
+            },
+            "required": [
+              "study_sha256"
+            ],
+            "type": "object"
           }
-        },
-        "title": "SubmittedStudy",
-        "type": "object"
+        ],
+        "title": "SubmittedStudy"
       },
       "InputTerrain": {
         "oneOf": [
@@ -3101,6 +3085,12 @@
             },
             "type": "array"
           },
+          "openings": {
+            "items": {
+              "$ref": "#/components/schemas/OutputOpening"
+            },
+            "type": "array"
+          },
           "optional": {
             "description": "Answers that help but that the person may not know.",
             "items": {
@@ -3122,6 +3112,7 @@
           "version",
           "answers",
           "ground",
+          "openings",
           "missing",
           "optional",
           "technical_values"
@@ -3553,6 +3544,12 @@
             },
             "type": "array"
           },
+          "openings": {
+            "items": {
+              "$ref": "#/components/schemas/OutputOpening"
+            },
+            "type": "array"
+          },
           "resolved_study_sha256": {
             "$ref": "#/components/schemas/OutputSha256",
             "description": "Send it alone as study_sha256 to estimate, plan and launch this study."
@@ -3565,6 +3562,7 @@
           "resolved_study_sha256",
           "name",
           "cells",
+          "openings",
           "technical_values",
           "notes"
         ],
@@ -4148,6 +4146,37 @@
             "type": "object"
           }
         ]
+      },
+      "OutputOpening": {
+        "description": "Whole cells that open for an answer. Show their width to the person to confirm.",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "edge": {
+            "$ref": "#/components/schemas/OutputEdge"
+          },
+          "from_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "to_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "width_m": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "answer",
+          "edge",
+          "from_m",
+          "to_m",
+          "width_m"
+        ],
+        "type": "object"
       },
       "OutputOriginCorner": {
         "enum": [

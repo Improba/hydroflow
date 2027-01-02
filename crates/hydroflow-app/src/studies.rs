@@ -50,23 +50,20 @@ impl Application {
             return Err(Error::invalid("the saved study exceeds 32 MiB"));
         }
         let id = resolved_study_sha256(&validate_study(bytes)?)?;
-        let directory = self.studies_directory()?;
-        let (temporary, mut file) = Temporary::create(&directory)?;
-        file.write_all(bytes)?;
-        file.sync_all()?;
-        let (from, to) = (temporary.name.as_str(), format!("{}.json", id.as_str()));
-        match renameat_with(&directory, from, &directory, to, RenameFlags::NOREPLACE) {
-            Ok(()) => directory.sync_all()?,
+        let (directory, name) = (self.folder(DIRECTORY)?, format!("{}.json", id.as_str()));
+        match publish(&directory, &name, bytes, RenameFlags::NOREPLACE) {
             // A retry or a concurrent request can hold the same study.
-            Err(Errno::EXIST) => drop(self.saved_study(&id)?),
-            Err(why) => return Err(io::Error::from(why).into()),
+            Err(Error::Io(why)) if why.kind() == io::ErrorKind::AlreadyExists => {
+                self.saved_study(&id)?;
+            }
+            published => published?,
         }
         Ok(id)
     }
 
     pub fn saved_study(&self, id: &Sha256) -> Result<Study> {
         let (id_text, limit) = (id.as_str(), MAX_SAVED_STUDY_BYTES as u64);
-        let directory = self.studies_directory()?;
+        let directory = self.folder(DIRECTORY)?;
         let read = read_bytes(&directory, &format!("{id_text}.json"), limit);
         if matches!(&read, Err(why) if why.kind() == io::ErrorKind::NotFound) {
             return Err(Error::NotFound(format!("No saved study {id_text}.")));
@@ -78,7 +75,7 @@ impl Application {
 
     pub fn saved_studies(&self) -> Result<Vec<Sha256>> {
         let mut studies = Vec::new();
-        for entry in Dir::read_from(self.studies_directory()?).map_err(io::Error::from)? {
+        for entry in Dir::read_from(self.folder(DIRECTORY)?).map_err(io::Error::from)? {
             let entry = entry.map_err(io::Error::from)?;
             let name = entry.file_name().to_str().ok();
             let stem = name.and_then(|name| name.strip_suffix(".json"));
@@ -87,13 +84,23 @@ impl Application {
         Ok(studies)
     }
 
-    fn studies_directory(&self) -> io::Result<File> {
+    /// A folder of the run root, made on first use and never reached through a link.
+    pub(crate) fn folder(&self, name: &str) -> io::Result<File> {
         let root = File::from(open(self.root(), DIRECTORY_FLAGS, Mode::empty())?);
-        match mkdirat(&root, DIRECTORY, Mode::RWXU) {
+        match mkdirat(&root, name, Mode::RWXU) {
             Ok(()) => root.sync_all()?,
             Err(Errno::EXIST) => (),
             Err(why) => return Err(why.into()),
         }
-        directory_at(&root, DIRECTORY)
+        directory_at(&root, name)
     }
+}
+
+/// Write a whole file or nothing. The flags say whether it can replace another.
+pub(crate) fn publish(at: &File, name: &str, bytes: &[u8], flags: RenameFlags) -> Result<()> {
+    let (temporary, mut file) = Temporary::create(at)?;
+    file.write_all(bytes)?;
+    file.sync_all()?;
+    renameat_with(at, temporary.name.as_str(), at, name, flags).map_err(io::Error::from)?;
+    Ok(at.sync_all()?)
 }

@@ -219,18 +219,17 @@ pub(crate) fn directory_at(parent: &File, name: &str) -> io::Result<File> {
 }
 
 fn open_log(directory: &File, study: &Sha256, access: OFlags) -> io::Result<File> {
-    let name = format!("{}.jsonl", study.as_str());
+    open_regular(directory, &format!("{}.jsonl", study.as_str()), access)
+}
+
+/// Open a regular file that has one name, never through a link.
+pub(crate) fn open_regular(directory: &File, name: &str, access: OFlags) -> io::Result<File> {
     let flags = access | OFlags::NOFOLLOW | OFlags::NONBLOCK | OFlags::CLOEXEC;
-    let log = File::from(openat(
-        directory,
-        name.as_str(),
-        flags,
-        Mode::RUSR | Mode::WUSR,
-    )?);
-    if !log.metadata()?.is_file() || fstat(&log)?.st_nlink != 1 {
+    let file = File::from(openat(directory, name, flags, Mode::RUSR | Mode::WUSR)?);
+    if !file.metadata()?.is_file() || fstat(&file)?.st_nlink != 1 {
         return Err(invalid_record());
     }
-    Ok(log)
+    Ok(file)
 }
 
 fn check_offset(log: &mut File, offset: u64, end: u64) -> io::Result<()> {

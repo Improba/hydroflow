@@ -117,6 +117,17 @@ pub fn document() -> Value {
         }
         paths[op.path()][op.method().to_lowercase()] = route;
     }
+    // MCP keeps one flat object, as its clients refuse alternatives at the root.
+    let submitted = &mut schemas["InputSubmittedStudy"];
+    let digest = submitted["properties"]["study_sha256"].take();
+    *submitted = json!({
+        "title":submitted["title"], "description":submitted["description"],
+        "oneOf":[
+            {"$ref":"#/components/schemas/InputStudy"},
+            {"type":"object","additionalProperties":false,"required":["study_sha256"],
+                "properties":{"study_sha256":digest}}
+        ]
+    });
     json!({
         "openapi":"3.1.0",
         "info":{"title":"HydroFlow local API","version":"1.0.0",
@@ -252,6 +263,19 @@ mod tests {
         assert_eq!(
             launch["requestBody"]["content"]["application/json"]["schema"]["$ref"],
             "#/components/schemas/InputSubmittedStudy"
+        );
+        let forms = &schemas["InputSubmittedStudy"]["oneOf"];
+        assert_eq!(forms[0]["$ref"], "#/components/schemas/InputStudy");
+        assert_eq!(forms[1]["required"], json!(["study_sha256"]));
+        for closed in [&schemas["InputStudy"], &forms[1]] {
+            assert_eq!(closed["additionalProperties"], false);
+        }
+        let answers = schemas["InputDraftAnswers"]["properties"].as_object();
+        assert!(
+            answers
+                .unwrap()
+                .values()
+                .all(|answer| answer.get("default").is_none())
         );
         assert!(resume.get("requestBody").is_none());
         assert_eq!(resume["parameters"][0]["name"], "run_id");

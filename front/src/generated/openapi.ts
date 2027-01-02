@@ -601,32 +601,21 @@ export interface components {
         };
         /** @description Answers about the study. Only the person can give them. Send null to remove one. */
         InputDraftAnswers: {
-            /**
-             * @description Whether the heights include the river bed, in the words of the person.
-             * @default null
-             */
+            /** @description Whether the heights include the river bed, in the words of the person. */
             bed?: components["schemas"]["InputBedDeclaration"] | null;
-            /**
-             * @description Count the time above this depth.
-             * @default null
-             */
+            /** @description Count the time above this depth. */
             depth_threshold_m?: components["schemas"]["InputPositive"] | null;
-            /** @default null */
+            /** @description Total of the river, not per metre of width. */
             discharge_m3_s?: components["schemas"]["InputPositive"] | null;
-            /** @default null */
             duration_s?: components["schemas"]["InputCount"] | null;
             friction?: components["schemas"]["InputFriction"] | null;
-            /** @default null */
             name?: components["schemas"]["InputLabel"] | null;
             outflow?: components["schemas"]["InputOutflow"] | null;
             /** @description Where water leaves. */
             outlet?: components["schemas"]["InputReach"] | null;
             /** @description Where the river comes in. */
             river?: components["schemas"]["InputReach"] | null;
-            /**
-             * @description Slope of the river before the edge, in m/m. Leave out if unknown.
-             * @default null
-             */
+            /** @description Slope of the river before the edge, in m/m. Leave out if unknown. */
             river_slope?: components["schemas"]["InputPositive"] | null;
             start?: components["schemas"]["InputStart"] | null;
             terrain?: components["schemas"]["InputDraftTerrain"] | null;
@@ -971,16 +960,9 @@ export interface components {
          * SubmittedStudy
          * @description Every field of a study, or study_sha256 alone for a saved one.
          */
-        InputSubmittedStudy: {
-            conditions?: components["schemas"]["InputConditions"];
-            domain?: components["schemas"]["InputDomain"];
-            model?: components["schemas"]["InputModel"];
-            name?: components["schemas"]["InputLabel"];
-            numerics?: components["schemas"]["InputNumerics"];
-            outputs?: components["schemas"]["InputOutputs"];
-            schema_version?: components["schemas"]["InputVersion1"];
+        InputSubmittedStudy: components["schemas"]["InputStudy"] | {
             /** @description Digest of a saved study, given by draft_finish. Send it alone. */
-            study_sha256?: components["schemas"]["InputSha256"];
+            study_sha256: components["schemas"]["InputSha256"];
         };
         InputTerrain: {
             elevation_m: components["schemas"]["InputFinite"];
@@ -1283,6 +1265,7 @@ export interface components {
             ground: components["schemas"]["OutputGround"] | null;
             /** @description Every answer to give or correct before the study can be finished. */
             missing: components["schemas"]["OutputMissing"][];
+            openings: components["schemas"]["OutputOpening"][];
             /** @description Answers that help but that the person may not know. */
             optional: components["schemas"]["OutputMissing"][];
             technical_values: components["schemas"]["OutputTechnicalValues"];
@@ -1401,6 +1384,7 @@ export interface components {
             cells: number;
             name: components["schemas"]["OutputLabel"];
             notes: string[];
+            openings: components["schemas"]["OutputOpening"][];
             /** @description Send it alone as study_sha256 to estimate, plan and launch this study. */
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             technical_values: components["schemas"]["OutputTechnicalValues"];
@@ -1546,6 +1530,17 @@ export interface components {
             /** @description Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme. */
             scheme?: components["schemas"]["OutputScheme"];
             threads: number;
+        };
+        /** @description Whole cells that open for an answer. Show their width to the person to confirm. */
+        OutputOpening: {
+            answer: string;
+            edge: components["schemas"]["OutputEdge"];
+            /** Format: double */
+            from_m: number;
+            /** Format: double */
+            to_m: number;
+            /** Format: double */
+            width_m: number;
         };
         /** @enum {string} */
         OutputOriginCorner: "north_west" | "south_west";

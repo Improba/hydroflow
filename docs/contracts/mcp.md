@@ -72,16 +72,19 @@ A draft holds the answers of the person on the server, so an assistant need not 
 Create it, send answers as they come, then finish it. Every reply lists all that is `missing`, with
 a `message` to show the person and the action `ask_the_person`. Ask, and never answer for them.
 `optional` lists what the person may not know. Places are in map coordinates within `ground.extent`.
+A place opens the whole cells whose centre it covers, so its width can change. Show the limits and
+`width_m` of `openings` to the person to confirm.
 
 The draft covers one river that enters, one place where water leaves, a dry start or still water,
 one roughness or no friction, a duration and a depth threshold. It makes studies with the staggered
-scheme only. `technical_values` shows the settings that no question asks. To change them, edit
-a copy of the finished study in Studio.
+scheme only. `technical_values` shows the settings that no question asks. Its `cfl` is 0.8, below the
+largest allowed, because of the [limits of the scheme](../science/models/staggered.md#6-limits).
+To change them, edit a copy of the finished study in Studio.
 
 An invalid answer saves nothing. A change or a finish must cite the `version` last read, and a newer
 one refuses it. Finishing keeps the draft and adds the study to those that Studio lists.
 Send the `resolved_study_sha256` of the reply, alone, as the `study_sha256` of `estimate`, `plan`
-then `launch`. An unknown digest or a file changed since is refused. The [HTTP API](http.md) and the CLI command `draft` share these operations.
+then `launch`. An unknown digest, or a draft or study changed on disk, is refused. The [HTTP API](http.md) and the CLI command `draft` share these operations.
 
 ### Review before execution
 

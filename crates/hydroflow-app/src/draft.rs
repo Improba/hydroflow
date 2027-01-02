@@ -1,28 +1,37 @@
 //! A study in preparation, kept in the run root. Nothing is filled in for the person.
 mod study;
 
-use std::fs::{self, File};
+use std::{fs::File, io};
 
 use hydroflow_model::{
     contract::{Count, Finite, Label, Positive},
     manifest::{RunId, Sha256},
     study::{BedDeclaration, Edge},
 };
-use schemars::JsonSchema;
+use rustix::fs::{OFlags, RenameFlags};
+use schemars::{JsonSchema, Schema};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use sha2::{Digest, Sha256 as Hasher};
 
 use crate::{
-    Application, Error, LaunchPolicy, Result, decode_json, launch::allocate_id, study_notes,
-    write_json,
+    Application, Error, LaunchPolicy, Result,
+    activity::{open_regular, read_bytes},
+    decode_json,
+    launch::allocate_id,
+    studies::publish,
+    study_notes,
 };
-use study::{Ground, Missing, TechnicalValues};
+use study::{Ground, Missing, Opening, TechnicalValues};
 
 const DRAFTS: &str = ".study-drafts";
+/// Far above the longest answers that a draft accepts.
+const MAX_DRAFT_BYTES: u64 = 64 * 1024;
 
 /// Answers about the study. Only the person can give them. Send null to remove one.
 #[derive(Default, Deserialize, JsonSchema)]
 #[serde(default, deny_unknown_fields)]
+#[schemars(transform = without_defaults)]
 struct DraftAnswers {
     name: Option<Label>,
     terrain: Option<DraftTerrain>,
@@ -30,6 +39,7 @@ struct DraftAnswers {
     bed: Option<BedDeclaration>,
     /// Where the river comes in.
     river: Option<Reach>,
+    /// Total of the river, not per metre of width.
     discharge_m3_s: Option<Positive>,
     /// Slope of the river before the edge, in m/m. Leave out if unknown.
     river_slope: Option<Positive>,
@@ -41,6 +51,14 @@ struct DraftAnswers {
     duration_s: Option<Count>,
     /// Count the time above this depth.
     depth_threshold_m: Option<Positive>,
+}
+
+/// A client that fills in a default of null would remove an answer.
+fn without_defaults(schema: &mut Schema) {
+    let fields = schema.get_mut("properties").and_then(Value::as_object_mut);
+    for field in fields.into_iter().flat_map(Map::values_mut) {
+        field.as_object_mut().map(|field| field.remove("default"));
+    }
 }
 
 /// Imported terrain. Large files need an extent or blocks of cells.
@@ -103,11 +121,19 @@ enum Friction {
 }
 
 #[derive(Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 struct Draft {
     version: u32,
     /// Checked as [`DraftAnswers`], without nulls.
     answers: Map<String, Value>,
-    ground: Option<Ground>,
+}
+
+/// A draft on disk, with the digest of its ID, version and answers.
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct SavedDraft {
+    sha256: Sha256,
+    draft: Draft,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -149,6 +175,7 @@ pub(crate) struct DraftView {
     #[schemars(with = "Map<String, Value>")]
     answers: Map<String, Value>,
     ground: Option<Ground>,
+    openings: Vec<Opening>,
     /// Every answer to give or correct before the study can be finished.
     missing: Vec<Missing>,
     /// Answers that help but that the person may not know.
@@ -162,6 +189,7 @@ pub(crate) struct FinishedDraft {
     resolved_study_sha256: Sha256,
     name: Label,
     cells: u64,
+    openings: Vec<Opening>,
     technical_values: TechnicalValues,
     notes: Vec<String>,
 }
@@ -178,7 +206,8 @@ pub(crate) fn answer(app: &Application, input: AnswerDraft, _: LaunchPolicy) -> 
 }
 
 pub(crate) fn read(app: &Application, input: ReadDraft, _: LaunchPolicy) -> Result<DraftView> {
-    app.read_draft(&input.draft_id, None)?.view(input.draft_id)
+    app.read_draft(&input.draft_id, None)?
+        .view(app, input.draft_id)
 }
 
 /// The draft stays. A later change makes another study.
@@ -189,12 +218,13 @@ pub(crate) fn finish(
 ) -> Result<FinishedDraft> {
     let _lock = app.lock_drafts()?;
     let draft = app.read_draft(&input.draft_id, Some(input.version))?;
-    let study = draft.study(app)?;
+    let (study, openings) = draft.study(app)?;
     Ok(FinishedDraft {
         resolved_study_sha256: app.save_study(&serde_json::to_vec(&study)?)?,
         technical_values: draft.technical_values(),
         notes: study_notes(&study)?,
         cells: study.domain.grid.cell_count(),
+        openings,
         name: study.name,
     })
 }
@@ -202,22 +232,27 @@ pub(crate) fn finish(
 impl Application {
     /// Several hosts can share a root, so the lock is a file.
     fn lock_drafts(&self) -> Result<File> {
-        let directory = self.root.join(DRAFTS);
-        fs::create_dir_all(&directory)?;
-        let lock = File::create(directory.join("lock"))?;
+        let access = OFlags::RDWR | OFlags::CREATE;
+        let lock = open_regular(&self.folder(DRAFTS)?, "lock", access)
+            .map_err(|why| Error::Conflict(format!("Cannot use the lock of the drafts: {why}")))?;
         lock.lock()?;
         Ok(lock)
     }
 
     fn read_draft(&self, id: &RunId, expected: Option<u32>) -> Result<Draft> {
-        let path = self.root.join(DRAFTS).join(format!("{}.json", id.as_str()));
-        let bytes = fs::read(path).map_err(|why| match why.kind() {
-            std::io::ErrorKind::NotFound => {
-                Error::NotFound(format!("no draft with ID {}", id.as_str()))
-            }
-            _ => why.into(),
-        })?;
-        let draft: Draft = decode_json(&bytes)?;
+        let id_text = id.as_str();
+        let directory = self.folder(DRAFTS)?;
+        let read = read_bytes(&directory, &format!("{id_text}.json"), MAX_DRAFT_BYTES);
+        if matches!(&read, Err(why) if why.kind() == io::ErrorKind::NotFound) {
+            return Err(Error::NotFound(format!("no draft with ID {id_text}")));
+        }
+        let draft = (read.ok().and_then(|bytes| decode_json(&bytes).ok()))
+            .filter(|saved: &SavedDraft| saved.draft.is_intact(id, &saved.sha256))
+            .map(|saved| saved.draft)
+            .ok_or_else(|| {
+                let why = "was changed on disk, so its answers are not safe. Start a new one.";
+                Error::Conflict(format!("Draft {id_text} {why}"))
+            })?;
         match expected {
             Some(read) if read != draft.version => Err(Error::Conflict(format!(
                 "This draft changed since you read it: you read version {read}, it is now version \
@@ -242,10 +277,7 @@ impl Application {
             // Read one at a time so that a refusal names the answer.
             let alone = Value::Object(Map::from_iter([(name.clone(), value.clone())]));
             let read = DraftAnswers::deserialize(alone).map_err(|why| refused(&name, &why))?;
-            if name == "terrain" {
-                let ground = read.terrain.map(|chosen| chosen.ground(self));
-                draft.ground = ground.transpose().map_err(|why| refused(&name, &why))?;
-            }
+            read.check().map_err(|why| refused(&name, &why))?;
             if value.is_null() {
                 draft.answers.remove(&name);
             } else {
@@ -253,22 +285,41 @@ impl Application {
             }
         }
         draft.version += 1;
-        let path = self.root.join(DRAFTS).join(format!("{}.json", id.as_str()));
-        write_json(&path, &draft)?;
-        draft.view(id)
+        let sha256 = draft.sha256(&id)?;
+        // The view reads the terrain, so a terrain that cannot serve is never saved.
+        let view = draft.view(self, id.clone());
+        let view = view.map_err(|why| refused("terrain", &why))?;
+        let saved = serde_json::to_vec(&SavedDraft { sha256, draft })?;
+        let name = format!("{}.json", id.as_str());
+        publish(&self.folder(DRAFTS)?, &name, &saved, RenameFlags::empty())?;
+        Ok(view)
     }
 }
 
 impl Draft {
-    fn view(self, draft_id: RunId) -> Result<DraftView> {
+    fn sha256(&self, id: &RunId) -> Result<Sha256> {
+        let bytes = serde_json::to_vec(&(id, self))?;
+        Ok(Sha256::new(&format!("{:x}", Hasher::digest(bytes)))?)
+    }
+
+    fn is_intact(&self, id: &RunId, expected: &Sha256) -> bool {
+        self.sha256(id).is_ok_and(|found| found == *expected)
+            && !self.answers.values().any(Value::is_null)
+            && self.read().is_ok_and(|answers| answers.check().is_ok())
+    }
+
+    fn view(&self, app: &Application, draft_id: RunId) -> Result<DraftView> {
+        let answers = self.read()?;
+        let ground = answers.select(app)?.map(|(_, ground)| ground);
         Ok(DraftView {
             draft_id,
             version: self.version,
-            missing: self.missing()?,
+            openings: answers.openings(ground.as_ref()),
+            missing: self.missing(&answers, ground.as_ref()),
             optional: self.optional(),
             technical_values: self.technical_values(),
-            answers: self.answers,
-            ground: self.ground,
+            answers: self.answers.clone(),
+            ground,
         })
     }
 }

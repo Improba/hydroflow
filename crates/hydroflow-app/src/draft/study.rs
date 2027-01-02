@@ -7,7 +7,7 @@ use hydroflow_model::{
     study::{Edge, Study, Terrain},
 };
 use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use serde_json::{Value, json};
 
 use super::{Area, Draft, DraftAnswers, DraftTerrain, Friction, Outflow, Reach, Start};
@@ -26,6 +26,10 @@ pub(super) struct TechnicalValues {
 }
 
 const MAX_SAVED_INTERVALS: u32 = 120;
+/// The largest allowed, 0.9, lets short waves grow in fast flow: section 6 of
+/// docs/science/models/staggered.md.
+const CFL: f64 = 0.8;
+const DRY_DEPTH_M: f64 = 1e-6;
 
 /// Something to ask the person, with a text they can read.
 #[derive(Serialize, JsonSchema)]
@@ -42,21 +46,24 @@ const QUESTIONS: [(&str, &str); 11] = [
     ("terrain", "Choose the ground the water runs over."),
     ("bed", "Say whether these heights include the river bed, and how you know."),
     ("river", "No water can come in yet. Show where the river enters."),
-    ("discharge_m3_s", "Enter the discharge of the river."),
-    ("outlet", "No water can leave yet. Show where the water leaves."),
-    ("outflow", "Enter the slope after the edge, or say that nothing holds the water back there."),
-    ("start", "Say whether the ground is dry at the start, or give the level of the water already there."),
-    ("friction", "Enter a roughness and where it comes from, or choose no friction."),
-    ("duration_s", "Choose how long to simulate."),
-    ("depth_threshold_m", "Choose the depth above which to count the time."),
+    ("discharge_m3_s", "Enter the total discharge of the river, in m³/s. Not per metre of width."),
+    ("outlet", "No water can leave yet. Show where the water leaves. Everywhere else, the edges are walls."),
+    ("outflow", "Enter the slope after the edge, in m/m, or say that nothing holds the water back there."),
+    ("start", "Say whether the ground is dry at the start, or give the water level, in metres, in the height reference of the ground. Every hollow lower than this level is filled, even far from the river."),
+    ("friction", "Enter a Manning roughness, in s/m^(1/3), and where it comes from, or choose no friction."),
+    ("duration_s", "Choose how long to simulate, in whole seconds."),
+    ("depth_threshold_m", "Choose the depth above which to count the time, in metres."),
 ];
 const OFF_GROUND: &str =
-    "This place is not on the edge of the ground, or is smaller than a cell. Show it again.";
+    "This place goes past the end of the edge, or is narrower than a cell. Show it again.";
 const OVERLAP: &str = "The river enters where the water leaves. Show two separate places.";
 const BELOW_GROUND: &str = "This water level is below all the ground. Correct it, or choose dry.";
 const SLOPE_NEEDS_ROUGHNESS: &str =
     "A river given by its slope needs a roughness. Enter one, or remove the slope.";
-const RIVER_SLOPE: &str = "Enter the slope of the river before the edge, if you know it.";
+const NO_WIDTH: &str = "from_m and to_m are equal, so nothing opens. Show both ends";
+const SMALL_THRESHOLD: &str =
+    "enter at least 0.000001 m. The ground counts as dry below this depth";
+const RIVER_SLOPE: &str = "Enter the slope of the river before the edge, in m/m, if you know it.";
 
 fn ask(answer: &'static str, message: &'static str) -> Missing {
     let action = "ask_the_person";
@@ -68,7 +75,7 @@ fn ask(answer: &'static str, message: &'static str) -> Missing {
 }
 
 /// Ground of the chosen terrain, to place the river and the outlet.
-#[derive(Deserialize, Serialize, JsonSchema)]
+#[derive(Serialize, JsonSchema)]
 pub(super) struct Ground {
     extent: Area,
     columns: Count,
@@ -78,9 +85,19 @@ pub(super) struct Ground {
     highest_m: Option<Finite>,
 }
 
-impl DraftTerrain {
-    pub(super) fn ground(&self, app: &Application) -> Result<Ground> {
-        let report = self.select(app)?.report;
+/// Whole cells that open for an answer. Show their width to the person to confirm.
+#[derive(Serialize, JsonSchema)]
+pub(super) struct Opening {
+    answer: &'static str,
+    edge: Edge,
+    from_m: f64,
+    to_m: f64,
+    width_m: f64,
+}
+
+impl Ground {
+    fn new(terrain: &ImportedTerrain) -> Result<Self> {
+        let report = &terrain.report;
         let grid = report.grid.study_grid()?;
         if grid.cell_width_m != grid.cell_height_m {
             return Err(Error::invalid("its cells must be square"));
@@ -100,7 +117,9 @@ impl DraftTerrain {
             highest_m: report.quality.max_elevation_m,
         })
     }
+}
 
+impl DraftTerrain {
     fn select(&self, app: &Application) -> Result<ImportedTerrain> {
         let extent = self.requested_extent.as_ref().map(|area| Extent {
             min_easting_m: area.min_easting_m.get(),
@@ -124,34 +143,89 @@ impl Ground {
     /// Edge cells whose centre is in the reach, from the west or from the north as in a study.
     fn cells(&self, reach: &Reach) -> Option<Range<u32>> {
         let (from, to) = (reach.from_m.get(), reach.to_m.get());
+        let (low, high) = self.ends(reach.edge, &(0..self.length(reach.edge)));
+        // Ends computed from the cell size can differ from typed ones in their last digits.
+        let slack = 1e-6 * self.cell_size_m.get();
+        if from.min(to) < low - slack || from.max(to) > high + slack {
+            return None;
+        }
         let inside = |index: &u32| {
-            let along = (f64::from(*index) + 0.5) * self.cell_size_m.get();
-            let centre = match reach.edge {
-                Edge::North | Edge::South => self.extent.min_easting_m.get() + along,
-                Edge::East | Edge::West => self.extent.max_northing_m.get() - along,
-            };
-            (from.min(to)..=from.max(to)).contains(&centre)
+            let (low, high) = self.ends(reach.edge, &(*index..*index + 1));
+            (from.min(to)..=from.max(to)).contains(&((low + high) / 2.0))
         };
         let length = self.length(reach.edge);
         let first = (0..length).find(inside)?;
         let last = (first..length).rev().find(inside)?;
         Some(first..last + 1)
     }
+
+    /// Map coordinates of the two ends of some edge cells, the smaller first.
+    fn ends(&self, edge: Edge, cells: &Range<u32>) -> (f64, f64) {
+        let size = self.cell_size_m.get();
+        let (origin, step) = match edge {
+            Edge::North | Edge::South => (self.extent.min_easting_m.get(), size),
+            Edge::East | Edge::West => (self.extent.max_northing_m.get(), -size),
+        };
+        let [a, b] = [cells.start, cells.end].map(|index| origin + step * f64::from(index));
+        (a.min(b), a.max(b))
+    }
+}
+
+impl DraftAnswers {
+    /// The chosen terrain, verified, and its ground.
+    pub(super) fn select(&self, app: &Application) -> Result<Option<(ImportedTerrain, Ground)>> {
+        let Some(chosen) = &self.terrain else {
+            return Ok(None);
+        };
+        let terrain = chosen.select(app)?;
+        let ground = Ground::new(&terrain)?;
+        Ok(Some((terrain, ground)))
+    }
+
+    /// Limits that need no other answer, so that a later step never refuses an accepted one.
+    pub(super) fn check(&self) -> std::result::Result<(), &'static str> {
+        let mut reaches = [&self.river, &self.outlet].into_iter().flatten();
+        if reaches.any(|reach| reach.from_m == reach.to_m) {
+            return Err(NO_WIDTH);
+        }
+        match self.depth_threshold_m {
+            Some(depth) if depth.get() < DRY_DEPTH_M => Err(SMALL_THRESHOLD),
+            _ => Ok(()),
+        }
+    }
+
+    pub(super) fn openings(&self, ground: Option<&Ground>) -> Vec<Opening> {
+        let places = [("river", &self.river), ("outlet", &self.outlet)];
+        let open = |(answer, reach): (_, &Option<Reach>)| {
+            let (ground, reach) = (ground?, reach.as_ref()?);
+            let cells = ground.cells(reach)?;
+            let (from_m, to_m) = ground.ends(reach.edge, &cells);
+            let width_m = f64::from(cells.end - cells.start) * ground.cell_size_m.get();
+            let edge = reach.edge;
+            Some(Opening {
+                answer,
+                edge,
+                from_m,
+                to_m,
+                width_m,
+            })
+        };
+        places.into_iter().filter_map(open).collect()
+    }
 }
 
 impl Draft {
-    fn read(&self) -> Result<DraftAnswers> {
+    pub(super) fn read(&self) -> Result<DraftAnswers> {
         Ok(serde_json::from_value(Value::Object(self.answers.clone()))?)
     }
 
     /// All that prevents the study, at once.
-    pub(super) fn missing(&self) -> Result<Vec<Missing>> {
-        let answers = self.read()?;
+    pub(super) fn missing(&self, answers: &DraftAnswers, ground: Option<&Ground>) -> Vec<Missing> {
         let mut missing: Vec<_> = (QUESTIONS.iter())
             .filter(|(answer, _)| !self.answers.contains_key(*answer))
             .map(|&(answer, message)| ask(answer, message))
             .collect();
-        if let Some(ground) = &self.ground {
+        if let Some(ground) = ground {
             let places = [("river", &answers.river), ("outlet", &answers.outlet)];
             let [river, outlet] = places.map(|(answer, reach)| {
                 let reach = reach.as_ref()?;
@@ -179,7 +253,7 @@ impl Draft {
         {
             missing.push(ask("friction", SLOPE_NEEDS_ROUGHNESS));
         }
-        Ok(missing)
+        missing
     }
 
     pub(super) fn optional(&self) -> Vec<Missing> {
@@ -200,19 +274,20 @@ impl Draft {
         TechnicalValues {
             start_time_utc: "2000-01-01T00:00:00.000Z",
             gravity: 9.81,
-            cfl: 0.9,
-            dry_depth: 1e-6,
+            cfl: CFL,
+            dry_depth: DRY_DEPTH_M,
             threads: 1,
             every_steps: period,
         }
     }
 
-    /// The study, or the list of everything missing.
-    pub(super) fn study(&self, app: &Application) -> Result<Study> {
-        let missing = self.missing()?;
+    /// The study and what opens on its edges, or the list of everything missing.
+    pub(super) fn study(&self, app: &Application) -> Result<(Study, Vec<Opening>)> {
         let mut answers = self.read()?;
-        let (Some(ground), Some(chosen), Some(bed), []) = (
-            &self.ground,
+        let selected = answers.select(app)?;
+        let missing = self.missing(&answers, selected.as_ref().map(|(_, ground)| ground));
+        let (Some((terrain, ground)), Some(chosen), Some(bed), []) = (
+            selected,
             answers.terrain.take(),
             answers.bed.take(),
             &missing[..],
@@ -224,7 +299,7 @@ impl Draft {
                 "This draft is not ready. Ask the person, and never choose for them:{lines}"
             )));
         };
-        let domain = app.study_domain(chosen.select(app)?, &chosen.artefact_sha256, bed)?;
+        let domain = app.study_domain(terrain, &chosen.artefact_sha256, bed)?;
         let Terrain::Grid { elevation_m } = &domain.terrain else {
             return Err(Error::invalid("the terrain has no elevations"));
         };
@@ -256,7 +331,7 @@ impl Draft {
             "conditions": {
                 "start_time_utc": technical.start_time_utc,
                 "duration_s": self.answers["duration_s"],
-                "boundaries": self.edges(ground, &answers),
+                "boundaries": self.edges(&ground, &answers),
                 "initial": {"depth_m": depths, "qx_m2_s": still, "qy_m2_s": still},
             },
             "numerics": {
@@ -272,12 +347,13 @@ impl Draft {
                 "hazard": {"depth_thresholds_m": [self.answers["depth_threshold_m"]]},
             },
         });
-        if let Some(Friction::Roughness { manning_n, source }) = answers.friction {
+        if let Some(Friction::Roughness { manning_n, source }) = &answers.friction {
             study["numerics"]["manning"] = json!({
                 "default": {"n": manning_n, "source": source}, "zones": [], "zone_ids": [],
             });
         }
-        validate_study(&serde_json::to_vec(&study)?)
+        let study = validate_study(&serde_json::to_vec(&study)?)?;
+        Ok((study, answers.openings(Some(&ground))))
     }
 
     /// Walls everywhere except where the river enters and where water leaves.
