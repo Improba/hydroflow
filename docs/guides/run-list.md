@@ -11,23 +11,20 @@ The server accepts connections from this computer only. Stop it with Ctrl+C.
 
 For the bridge and the Reyran, follow the [local exercise guide](examples/local-studies.md).
 
-The supplied examples, and every study made from them or from terrain, use the earlier first-order
-calculation. For a new study choose the [staggered one](../science/models/staggered.md), which is
-experimental. Open the [channel example](../../crates/hydroflow-model/examples/channel.json) with
-**Open study file**, or set `"scheme": {"kind": "staggered"}` inside `numerics` in the full study JSON.
+The supplied examples, and every study made from them, use the earlier first-order calculation.
+**New study** uses the [staggered one](../science/models/staggered.md), which is experimental.
+To choose it in a study file, set `"scheme": {"kind": "staggered"}` inside `numerics`.
 Dykes, weirs, gates, bridges, [fine zones](../contracts/fine-zones.md) and [maximum maps](../contracts/hazard.md)
-have no screen yet. Write them in that JSON. Read arrivals and durations from the command line.
+have no screen yet. Write them in that JSON. **New study** records the maxima and reads them at your places.
 Studio accepts at most 240,000 cells. Use the [command line](cli.md#run-a-large-grid) above that.
 
 - Open **Fictional dam-break wave** to see a synthetic valley and the initial water release.
   The terrain and location are for practice. The home illustrations are decorative.
-- **Start from terrain** opens an empty map. Import a local grid or select
-  registered IGN data before saving or running. The new grid starts dry with
-  closed edges. Review the lake example's initial run settings and assumed
-  friction for your site. The study retains the source and each crop operation.
-- **New study** saves a named copy of one of the examples in the local store.
-  Reopen it from **Saved studies**. **Open study file** imports a valid
-  [study JSON file](../contracts/README.md) into that store.
+- **New study** asks five questions: ground, water, friction, what you want to know, then run.
+  Nothing is filled in for you. Answers are saved as you go: **Continue your last study** reopens them.
+  To start from registered IGN data, open an example, choose **Prepare study**, then replace its terrain.
+- **Open study file** imports a valid [study JSON file](../contracts/README.md) into the local store.
+  Reopen it from **Saved studies**.
 - Check **Terrain & grid**, **Flow conditions** and **Output fields** in the study tree.
   **Overview** links to the model sheet, limits, validation matrix and report.
   Opening a study leaves it unchanged. Choose **Prepare study** on a hydraulic

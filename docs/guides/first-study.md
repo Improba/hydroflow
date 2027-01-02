@@ -86,12 +86,18 @@ Open **Run history** and choose the run with more water. Select **Point · Bridg
 
 *Depth and speed at the same place. Every value comes from this fictional run.*
 
-The Studio reads peaks from the saved times only. The arrival and duration maps are not in it yet.
+The maps of peaks in the Studio read the saved times only. The arrival and duration maps are not in it yet.
 
 ## 5. Use your own place
 
-- Bring the ground from an [elevation file](../contracts/terrain.md). The import reads French
-  Lambert-93 files with NGF-IGN69 heights.
+In the Studio, choose **New study** and answer its five questions. You need an
+[elevation file](../contracts/terrain.md) in French Lambert-93 with NGF-IGN69 heights, the discharge of
+the river and the friction of the ground. Click the map to show where water comes in, where it leaves and
+the places to follow. **Run** lists what is missing. After the run, each place has its highest depth,
+when it happened and how long the water stayed above the depth you chose.
+
+For anything else, write the study file:
+
 - Start from the [channel example](../../crates/hydroflow-model/examples/channel.json). Read
   [how a study is laid out](../contracts/resume.md#organize-the-input) first: its rows go from north
   to south. The pages linked below also describe a checking format whose rows go the other way.

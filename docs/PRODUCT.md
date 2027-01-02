@@ -167,7 +167,7 @@ The [current plan](plans/README.md) sets the order of work. The phases above des
 | F-PRJ-013 | Modify a variant's terrain with documented geometry for a levee, fill, cut, or breach, while preserving the original terrain. | under consideration | D5 | Interface, CLI |  |  |
 | F-PRJ-014 | Calibrate a parameter against measurements on request, with a preview to accept or reject and separate cases for calibration and verification. | under consideration | unscheduled | Interface, CLI |  |  |
 | F-PRJ-015 | Use additional public sources for land cover and terrain outside France. | under consideration | unscheduled | Interface, CLI |  |  |
-| F-PRJ-016 | Prepare a study from imported terrain by answering questions. Everything missing is listed and nothing is filled in. | in progress | D2 | Interface, CLI, API, MCP | [Draft through CLI, HTTP and MCP](../crates/hydroflow-server/tests/terrain_parity.py) | [Draft](contracts/mcp.md#from-terrain-to-a-study). Studio pending |
+| F-PRJ-016 | Prepare a study from imported terrain by answering questions. Everything missing is listed and nothing is filled in. | in progress | D2 | Interface, CLI, API, MCP | [Draft through CLI, HTTP and MCP](../crates/hydroflow-server/tests/terrain_parity.py), [logic of the screen](../front/src/draft.test.ts) | [Draft](contracts/mcp.md#from-terrain-to-a-study), [Studio](guides/first-study.md#5-use-your-own-place). One river |
 
 ### 4.2. 2D model
 

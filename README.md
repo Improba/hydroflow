@@ -25,13 +25,13 @@ Your own programs can also use the [local HTTP service](docs/contracts/http.md).
 | You want to | Studio | Command line | Assistant |
 |---|---|---|---|
 | Import ground heights from a file, in French coordinates for now | Yes, into the study | Yes, into the study | Yes, into the study |
-| Describe rivers, water levels and the roughness of the ground | Yes | By answering questions, or in the study file | By answering questions, or in the study file |
+| Describe rivers, water levels and the roughness of the ground | By answering questions, for one river | By answering questions, or in the study file | By answering questions, or in the study file |
 | Add dykes, weirs, gates and bridges | In the study file | In the study file | In the study file |
 | Use smaller cells in places you choose | In the study file | In the study file | In the study file |
 | Estimate the time needed, run, and stop a run | Yes | Yes | Yes |
 | See depth and speed on a map, at each saved time | Yes | Exports the values | No |
 | Follow depth and speed at one place | As a curve, anywhere | As a table, at places named in the study | Prepares the same table, which you download |
-| Get the greatest depth, first arrival and duration at a place | Greatest depth only, from saved times | Yes | No |
+| Get the greatest depth, first arrival and duration at a place | At the places named in **New study** | Yes | No |
 | Export maps of these values for mapping software such as QGIS | No | Yes | No |
 | Copy a study, change it and compare the two results | Yes | Yes | Yes |
 | Run a series of studies | No | Yes | Yes |
@@ -83,7 +83,7 @@ target/ci/hydroflow-server --root .work/runs --port 0 --studio-dir front/dist
 
 Choose **Run history**, then your run. Press Ctrl+C in the terminal to stop Studio.
 
-This channel uses the newest calculation, the one to choose for your studies. The examples inside Studio still use an earlier one.
+This channel uses the newest calculation, the one to choose for your studies. **New study** in Studio uses it too. The examples there still use an earlier one.
 
 ## Where to go next
 
