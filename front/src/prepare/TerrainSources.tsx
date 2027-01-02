@@ -77,8 +77,8 @@ export function TerrainImport({ disabled, run, prepare, dirty }: SourceProps) {
           </label>
           <label className="editor-field">Terrain source<input name="source" required maxLength={160} /></label>
           <label className="editor-field">Licence<input name="licence" required maxLength={160} /></label>
-          <label className="editor-field"><span id={`${id}-date-label`}>Source edition date</span><input name="source_date" aria-labelledby={`${id}-date-label`} aria-describedby={`${id}-date-help`} type="date" required />
-            <small className="editor-note" id={`${id}-date-help`}>Use the date recorded by the data producer.</small>
+          <label className="editor-field"><span id={`${id}-date-label`}>Source edition date</span><input name="source_date" aria-labelledby={`${id}-date-label`} aria-describedby={`${id}-date-help`} required maxLength={10} />
+            <small className="editor-note" id={`${id}-date-help`}>Use the date recorded by the data producer: 2026, 2026-03 or 2026-03-13.</small>
           </label>
           <details className="terrain-evidence">
             <summary>Reference evidence</summary>

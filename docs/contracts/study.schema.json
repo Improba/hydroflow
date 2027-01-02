@@ -1275,10 +1275,9 @@
     },
     "SourceDate": {
       "type": "string",
-      "format": "date",
       "maxLength": 10,
-      "minLength": 10,
-      "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+      "minLength": 4,
+      "pattern": "^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
     },
     "SourceUrl": {
       "type": "string",

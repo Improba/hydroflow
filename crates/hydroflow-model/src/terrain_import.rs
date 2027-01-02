@@ -39,20 +39,21 @@ pub struct TerrainImportOptions {
     pub expected_sha256: Option<Sha256>,
 }
 
-/// A calendar date recorded by the data source.
+/// A year, a month or a day recorded by the data source.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(try_from = "String")]
 pub struct SourceDate(String);
 
 impl SourceDate {
     pub fn new(value: &str) -> Result<Self, ContractError> {
-        if value.len() != 10 {
-            return Err(ContractError::new(
-                "expected a valid source date YYYY-MM-DD",
-            ));
-        }
-        Timestamp::new(&format!("{value}T00:00:00Z"))
-            .map_err(|_| ContractError::new("expected a valid source date YYYY-MM-DD"))?;
+        let invalid = || ContractError::new("expected a source date YYYY, YYYY-MM or YYYY-MM-DD");
+        let rest = match value.len() {
+            4 => "-01-01",
+            7 => "-01",
+            10 => "",
+            _ => return Err(invalid()),
+        };
+        Timestamp::new(&format!("{value}{rest}T00:00:00Z")).map_err(|_| invalid())?;
         Ok(Self(value.to_owned()))
     }
 
@@ -68,8 +69,8 @@ impl JsonSchema for SourceDate {
 
     fn json_schema(_: &mut SchemaGenerator) -> Schema {
         json_schema!({
-            "type": "string", "format": "date", "minLength": 10, "maxLength": 10,
-            "pattern": r"^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+            "type": "string", "minLength": 4, "maxLength": 10,
+            "pattern": r"^(?!0000)[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
         })
     }
 }

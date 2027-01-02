@@ -81,3 +81,14 @@ fn labels_count_characters_and_refuse_controls() {
         assert!(Label::new(invalid).is_err());
     }
 }
+
+#[test]
+fn a_source_date_keeps_only_what_the_source_says() {
+    use hydroflow_model::terrain_import::SourceDate;
+    for known in ["2026", "2026-03", "2026-03-13", "2024-02-29"] {
+        assert_eq!(SourceDate::new(known).unwrap().as_str(), known);
+    }
+    for wrong in ["", "0000", "2026-13", "2026-3", "2026-02-30"] {
+        assert!(SourceDate::new(wrong).is_err(), "{wrong}");
+    }
+}

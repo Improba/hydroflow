@@ -935,7 +935,6 @@ export interface components {
                 samples: components["schemas"]["InputSample"][];
             };
         };
-        /** Format: date */
         InputSourceDate: string;
         InputSourceUrl: string;
         InputStart: {
@@ -1886,7 +1885,6 @@ export interface components {
                 samples: components["schemas"]["OutputSample"][];
             };
         };
-        /** Format: date */
         OutputSourceDate: string;
         OutputSourceUrl: string;
         OutputStreamError: {
