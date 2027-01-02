@@ -1,0 +1,168 @@
+{
+  "parent_commit": "ce24ef3b7104dc97c8d4ca94dc0205bf1d5d3b04",
+  "profile": "ci",
+  "machine": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "toolchain": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+  "cli_sha256": "9b9f36d1b6dd17c25303928c930ea229817b9af875bbb0901811d24ceb2a9f8b",
+  "worker_sha256": "f761c7268cf5c177a5b8eb96f3a5dc973a8f2ea6e443b35c9f4bbfb69bbef4cc",
+  "method": "Built with uncommitted changes on the parent commit. perf_counter around the blocking CLI run, pinned with taskset to processor 11, whose sibling thread 10 stayed almost idle. GNU time maximum RSS over the CLI and its worker. Fresh run root each time, two series. Rate is computed cells times accepted steps over wall time. Synthetic studies, staggered scheme, one thread.",
+  "machine_state": "Shared, load average 11 to 12. Another job kept eight processors busy, which held the clock of the processor between 2.2 and 2.7 GHz, for 4.5 GHz at most. A quiet machine should be faster.",
+  "unpinned": "One run each before pinning, from 1.02 to 1.45 million cell steps per second on the same four divided studies.",
+  "samples": [
+    {
+      "study": "river, 640 by 320 m, cells of 8 m",
+      "resolved_study_sha256": "5ad6fd8ff70477095ed5e3fa0b38b8bbdb0e7a953a64c1d8480e54700bffed39",
+      "computed_cells": 3200,
+      "steps": 381,
+      "wall_s": 0.626,
+      "peak_rss_bytes": 12423168,
+      "cell_steps_per_s": 1948906,
+      "clock_mhz": 2190,
+      "sibling_busy_percent": 8
+    },
+    {
+      "study": "river, 8 m, zone of 118 by 118 m at level 2",
+      "resolved_study_sha256": "c99d9f90d704d5f4dba65395b19b976b0e9ea65ebe11f2c5bd6095d59caa37a0",
+      "computed_cells": 7232,
+      "steps": 1471,
+      "wall_s": 7.173,
+      "peak_rss_bytes": 22839296,
+      "cell_steps_per_s": 1483159,
+      "clock_mhz": 2315,
+      "sibling_busy_percent": 8
+    },
+    {
+      "study": "river, 2 m everywhere",
+      "resolved_study_sha256": "779f9c4532781971edc31224ea21f163daab6f2c2dd195cdedaa239284d4537d",
+      "computed_cells": 51200,
+      "steps": 1670,
+      "wall_s": 20.852,
+      "peak_rss_bytes": 42250240,
+      "cell_steps_per_s": 4100451,
+      "clock_mhz": 2498,
+      "sibling_busy_percent": 1
+    },
+    {
+      "study": "river, 1280 by 640 m, 4 m, zone of 718 by 418 m at level 1",
+      "resolved_study_sha256": "82d02aa1a4317c3e23eaa620662dca9236ef5868a17e78496913a34d5921c916",
+      "computed_cells": 107900,
+      "steps": 249,
+      "wall_s": 15.411,
+      "peak_rss_bytes": 192004096,
+      "cell_steps_per_s": 1743388,
+      "clock_mhz": 2400,
+      "sibling_busy_percent": 1
+    },
+    {
+      "study": "river, 1280 by 640 m, 8 m, the same zone at level 2",
+      "resolved_study_sha256": "df31202eee2a33793d35819d79a1d0c5df3af8056fad664975b9a0bf0bed2fdb",
+      "computed_cells": 86009,
+      "steps": 248,
+      "wall_s": 11.943,
+      "peak_rss_bytes": 155336704,
+      "cell_steps_per_s": 1785977,
+      "clock_mhz": 2383,
+      "sibling_busy_percent": 1
+    },
+    {
+      "study": "water everywhere, 1280 by 640 m, 4 m",
+      "resolved_study_sha256": "f948d9f6c0ae6eb9f0251522670a8a36dd6c524e2f2104aad4e6d57a218487fc",
+      "computed_cells": 51200,
+      "steps": 333,
+      "wall_s": 8.537,
+      "peak_rss_bytes": 42344448,
+      "cell_steps_per_s": 1997124,
+      "clock_mhz": 2343,
+      "sibling_busy_percent": 1
+    },
+    {
+      "study": "water everywhere, 4 m, the same zone at level 1",
+      "resolved_study_sha256": "cf1c4ffcb19a55a47f32ebda01ac460df36bff6fefc17d2c40db72c159b885cd",
+      "computed_cells": 107900,
+      "steps": 642,
+      "wall_s": 50.113,
+      "peak_rss_bytes": 192024576,
+      "cell_steps_per_s": 1382313,
+      "clock_mhz": 2480,
+      "sibling_busy_percent": 1
+    },
+    {
+      "study": "river, 640 by 320 m, cells of 8 m",
+      "resolved_study_sha256": "5ad6fd8ff70477095ed5e3fa0b38b8bbdb0e7a953a64c1d8480e54700bffed39",
+      "computed_cells": 3200,
+      "steps": 381,
+      "wall_s": 0.673,
+      "peak_rss_bytes": 12410880,
+      "cell_steps_per_s": 1812727,
+      "clock_mhz": 2647,
+      "sibling_busy_percent": 18
+    },
+    {
+      "study": "river, 8 m, zone of 118 by 118 m at level 2",
+      "resolved_study_sha256": "c99d9f90d704d5f4dba65395b19b976b0e9ea65ebe11f2c5bd6095d59caa37a0",
+      "computed_cells": 7232,
+      "steps": 1471,
+      "wall_s": 7.29,
+      "peak_rss_bytes": 22892544,
+      "cell_steps_per_s": 1459303,
+      "clock_mhz": 2376,
+      "sibling_busy_percent": 1
+    },
+    {
+      "study": "river, 2 m everywhere",
+      "resolved_study_sha256": "779f9c4532781971edc31224ea21f163daab6f2c2dd195cdedaa239284d4537d",
+      "computed_cells": 51200,
+      "steps": 1670,
+      "wall_s": 21.25,
+      "peak_rss_bytes": 42283008,
+      "cell_steps_per_s": 4023809,
+      "clock_mhz": 2200,
+      "sibling_busy_percent": 2
+    },
+    {
+      "study": "river, 1280 by 640 m, 4 m, zone of 718 by 418 m at level 1",
+      "resolved_study_sha256": "82d02aa1a4317c3e23eaa620662dca9236ef5868a17e78496913a34d5921c916",
+      "computed_cells": 107900,
+      "steps": 249,
+      "wall_s": 15.587,
+      "peak_rss_bytes": 192036864,
+      "cell_steps_per_s": 1723634,
+      "clock_mhz": 2400,
+      "sibling_busy_percent": 2
+    },
+    {
+      "study": "river, 1280 by 640 m, 8 m, the same zone at level 2",
+      "resolved_study_sha256": "df31202eee2a33793d35819d79a1d0c5df3af8056fad664975b9a0bf0bed2fdb",
+      "computed_cells": 86009,
+      "steps": 248,
+      "wall_s": 12.044,
+      "peak_rss_bytes": 155512832,
+      "cell_steps_per_s": 1771033,
+      "clock_mhz": 2399,
+      "sibling_busy_percent": 1
+    },
+    {
+      "study": "water everywhere, 1280 by 640 m, 4 m",
+      "resolved_study_sha256": "f948d9f6c0ae6eb9f0251522670a8a36dd6c524e2f2104aad4e6d57a218487fc",
+      "computed_cells": 51200,
+      "steps": 333,
+      "wall_s": 8.759,
+      "peak_rss_bytes": 42303488,
+      "cell_steps_per_s": 1946602,
+      "clock_mhz": 2300,
+      "sibling_busy_percent": 1
+    },
+    {
+      "study": "water everywhere, 4 m, the same zone at level 1",
+      "resolved_study_sha256": "cf1c4ffcb19a55a47f32ebda01ac460df36bff6fefc17d2c40db72c159b885cd",
+      "computed_cells": 107900,
+      "steps": 642,
+      "wall_s": 50.39,
+      "peak_rss_bytes": 191897600,
+      "cell_steps_per_s": 1374718,
+      "clock_mhz": 2300,
+      "sibling_busy_percent": 1
+    }
+  ]
+}

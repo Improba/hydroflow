@@ -68,6 +68,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         }),
         scheme: Some(scheme),
         boundaries: None,
+        structures: vec![],
+        division: None,
         stop: Stop::Time(end),
     };
     study.validate()?;

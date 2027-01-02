@@ -24,6 +24,8 @@ fn grid(nx: usize, ny: usize) -> HydraulicStudy {
         manning: None,
         scheme: None,
         boundaries: None,
+        structures: vec![],
+        division: None,
         stop: Stop::Steps(12),
     }
 }

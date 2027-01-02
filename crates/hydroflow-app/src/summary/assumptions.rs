@@ -25,6 +25,12 @@ pub struct StudyAssumptions {
     pub initial_water_recorded: bool,
     pub boundary_segment_count: usize,
     pub boundary_kinds: Vec<BoundaryKind>,
+    /// Number of declared hydraulic structures. Omitted without any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub structure_count: Option<usize>,
+    /// Number of zones with finer cells. Omitted without any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fine_zone_count: Option<usize>,
     pub numerics: NumericalAssumptions,
     pub outputs: Outputs,
 }
@@ -166,6 +172,8 @@ impl StudyAssumptions {
             initial_water_recorded: conditions.initial.is_some(),
             boundary_segment_count: conditions.boundaries.len(),
             boundary_kinds,
+            structure_count: Some(domain.structures.len()).filter(|&count| count > 0),
+            fine_zone_count: domain.refinement.as_ref().map(|r| r.zones.len()),
             numerics,
             outputs: study.outputs.clone(),
         }

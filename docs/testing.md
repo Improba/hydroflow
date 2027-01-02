@@ -111,6 +111,7 @@ are allowed. GitHub rejects overrides.
 | Clippy and Tests | Within Rust job | All targets, warnings as errors, then workspace tests with the frozen lock and `ci` profile |
 | Corpus | 30 s | Check the validation definitions, the evidence lock and generated matrix |
 | Smoke | 30 s | Run `scripts/check_smoke.py` including the negative controls |
+| Staggered | 30 s | Run the smoke cases with the [staggered scheme](science/models/staggered.md) and compare with its recorded misses |
 
 CI fetches pinned build dependencies before starting the offline checks.
 It runs one configuration with small tracked fixtures. Hydraulic datasets,

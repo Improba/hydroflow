@@ -1,7 +1,10 @@
 //! Input contract for single-threaded hydraulic verification.
 
 mod boundary;
+mod division;
+mod line;
 mod scheme;
+mod structures;
 
 use std::fmt;
 
@@ -11,7 +14,9 @@ use serde::{Deserialize, Serialize};
 use crate::contract::{ContractError, Finite, Positive, Version1, present};
 
 pub use boundary::{Boundaries, Boundary, Interpolation, Sample, Signal};
+pub use division::{Division, mean, parts};
 pub use scheme::{Enrichment, Scheme};
+pub use structures::{FaceOpening, Levels, Structure, StructureOpening};
 
 /// Maximum number of updates in a hydraulic trajectory, including restarts.
 /// The output clock needs this times any u32 period to stay below 2^53.
@@ -74,7 +79,7 @@ pub struct HydraulicStudy {
     )]
     #[schemars(with = "Boundaries")]
     pub boundaries: Option<Boundaries>,
-    /// Numerical scheme. Omit for the first-order scheme.
+    /// Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme.
     #[serde(
         default,
         deserialize_with = "present",
@@ -82,6 +87,12 @@ pub struct HydraulicStudy {
     )]
     #[schemars(with = "Scheme")]
     pub scheme: Option<Scheme>,
+    /// Steps, weirs, dykes, gates and bridges, for the staggered scheme only. The origin of their lines is the southwest corner of the grid.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub structures: Vec<Structure>,
+    /// Fine cells of a [`crate::study::Study`]. It has no form in this document.
+    #[serde(skip)]
+    pub division: Option<Division>,
     pub stop: Stop,
 }
 
@@ -135,9 +146,9 @@ pub(crate) fn cfl_schema(_: &mut SchemaGenerator) -> Schema {
 }
 
 impl HydraulicStudy {
-    /// Whether the balances are second order in space and time.
-    pub fn is_second_order(&self) -> bool {
-        matches!(self.scheme, Some(Scheme::SecondOrder { .. }))
+    /// Whether the default scheme runs, asked for or not.
+    pub fn is_first_order(&self) -> bool {
+        matches!(self.scheme, None | Some(Scheme::FirstOrder {}))
     }
 
     /// Validate the complete initial state before execution.
@@ -244,8 +255,12 @@ impl HydraulicStudy {
             boundaries.validate(self)?;
         }
         if let Some(scheme) = &self.scheme {
-            scheme.validate(self.boundaries.as_ref())?;
+            scheme.validate(self)?;
         }
+        if let Some(division) = &self.division {
+            division.validate(self)?;
+        }
+        self.face_openings()?;
         Ok(cells)
     }
 }

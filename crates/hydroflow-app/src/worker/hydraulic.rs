@@ -1,3 +1,5 @@
+mod warnings;
+
 use std::{
     path::Path,
     time::{Duration, Instant},
@@ -20,6 +22,8 @@ use super::{
     diagnostics::{History, MapScratch},
 };
 use crate::{Error, Result, RunEvent, hazard::HazardMaps, write_json};
+use warnings::count;
+pub(super) use warnings::{notes, physics_warnings};
 
 pub(super) const DEADLINE_WARNING: &str =
     "Runtime limit reached. Resume the run to continue from its latest checkpoint.";
@@ -36,7 +40,8 @@ impl Output<'_> {
     ) -> Result<RunState> {
         #[cfg(feature = "measure-output")]
         let preparation_started = Instant::now();
-        let hydraulic = study.hydraulic_study()?;
+        let (hydraulic, refinement) = study.refined_study()?;
+        let notes = notes(study, &hydraulic, refinement.as_ref())?;
         let (restart, history, hazard, frames) = if let Some(parent_id) =
             &self.manifest.resumed_from
         {
@@ -48,8 +53,9 @@ impl Output<'_> {
             }
             let saved = checkpoint::load(&parent, &self.manifest.engine, &hydraulic)?;
             self.archive.copy_prefix(&parent)?;
-            self.manifest.warnings = physics_warnings(saved.restart.balance)
-                .map(|(_, warning)| Label::new(&warning))
+            let physics = physics_warnings(saved.restart.balance).map(|(_, warning)| warning);
+            self.manifest.warnings = (notes.iter().cloned().chain(physics))
+                .map(|warning| Label::new(&warning))
                 .collect::<std::result::Result<_, _>>()?;
             write_json(self.manifest_path, self.manifest)?;
             (
@@ -60,7 +66,8 @@ impl Output<'_> {
             )
         } else {
             let hazard = HazardMaps::new(study, &hydraulic);
-            (None, History::new(&hydraulic), hazard, 0)
+            let history = History::new(&hydraulic).with_fine_cells(study, &hydraulic);
+            (None, history, hazard, 0)
         };
         let expected = self.manifest.engine.clone();
         let mut run = Integration {
@@ -82,7 +89,12 @@ impl Output<'_> {
             frames,
             last_progress: None,
             terminal: RunState::Completed,
+            notes: notes.len(),
+            balance: BoundaryBalance::default(),
         };
+        if !run.restoring && !notes.is_empty() {
+            run.note(notes)?;
+        }
         let mut observer_error = None;
         #[cfg(feature = "measure-output")]
         let mut timing = IntegrationTiming::new(preparation_started);
@@ -129,6 +141,7 @@ impl Output<'_> {
         };
         #[cfg(feature = "measure-output")]
         let integration_ended = Instant::now();
+        run.refresh()?;
         #[cfg(feature = "measure-output")]
         let stream_time = *run.output.output_time - output_before;
         if let Some(error) = observer_error {
@@ -190,6 +203,10 @@ struct Integration<'a, 'output> {
     frames: usize,
     last_progress: Option<u32>,
     terminal: RunState,
+    /// Warnings known before the run. They come first.
+    notes: usize,
+    /// Of the last accepted step.
+    balance: BoundaryBalance,
 }
 
 impl Integration<'_, '_> {
@@ -210,8 +227,10 @@ impl Integration<'_, '_> {
                 time,
                 state,
                 balance,
+                enriched.opening_flows(),
                 Some((workers, &mut self.map_scratch)),
             )?;
+            self.history.observe_fine(enriched.fine_depths())?;
             if let Some(hazard) = &mut self.hazard {
                 hazard.observe(step, time, state, workers);
             }
@@ -260,7 +279,7 @@ impl Integration<'_, '_> {
             time,
             state,
             balance,
-            enriched.save(),
+            enriched,
         )?;
         self.output.manifest.warnings.push(Label::new(warning)?);
         self.terminal = RunState::Interrupted;
@@ -275,10 +294,13 @@ impl Integration<'_, '_> {
             .map(|(field, values)| (*field, values.as_slice()))
             .collect();
         let samples = self.history.samples(elapsed_s)?;
-        self.output.archive.append_frame(FieldFrame {
+        let level =
+            (self.study.stores_divided_level()).then(|| self.history.divided_level(self.hydraulic));
+        let frame = FieldFrame {
             elapsed_s,
             values: &values,
-        })?;
+        };
+        (self.output.archive).append_divided_frame(frame, level.as_deref())?;
         for sample in samples {
             self.output.archive.append_series(&sample)?;
         }
@@ -287,11 +309,9 @@ impl Integration<'_, '_> {
     }
 
     fn warn(&mut self, balance: BoundaryBalance) -> Result<()> {
-        let count = usize::from(balance.first_backflow_s.is_some())
-            + usize::from(balance.first_approximate_outflow_s.is_some())
-            + usize::from(balance.first_loose_level_s.is_some());
-        let known = self.output.manifest.warnings.len();
-        if count == known {
+        self.balance = balance;
+        let known = self.output.manifest.warnings.len() - self.notes;
+        if count(balance) == known {
             return Ok(());
         }
         #[cfg(feature = "measure-output")]
@@ -306,6 +326,24 @@ impl Integration<'_, '_> {
             *self.output.output_time += write_started.elapsed();
         }
         result
+    }
+
+    /// Write again the warnings that name the last time of what they tell.
+    fn refresh(&mut self) -> Result<()> {
+        let warnings = &mut self.output.manifest.warnings[self.notes..];
+        for (warning, (_, message)) in warnings.iter_mut().zip(physics_warnings(self.balance)) {
+            *warning = Label::new(&message)?;
+        }
+        Ok(())
+    }
+
+    /// Tell what the study implies before its first step.
+    fn note(&mut self, notes: Vec<String>) -> Result<()> {
+        for message in notes {
+            self.output.manifest.warnings.push(Label::new(&message)?);
+            self.event(0, Some(message))?;
+        }
+        write_json(self.output.manifest_path, self.output.manifest)
     }
 
     fn progress(&mut self, elapsed_s: u32) -> Result<()> {
@@ -415,33 +453,6 @@ impl IntegrationTiming {
         });
         eprintln!("hydroflow-hydraulic-nanos={timing}");
     }
-}
-
-pub(super) fn physics_warnings(balance: BoundaryBalance) -> impl Iterator<Item = (f64, String)> {
-    let mut warnings = [
-        (
-            balance.first_approximate_outflow_s,
-            "Free outflow used approximate critical or subcritical extrapolation",
-            "Review the outlet prescription.",
-        ),
-        (
-            balance.first_backflow_s,
-            "Free outflow admitted backflow",
-            "Review the outlet prescription and diagnostics.backflow_m3.",
-        ),
-        (
-            balance.first_loose_level_s,
-            "Water left freely over a prescribed river level",
-            "The level had no effect there. Review it against the bed.",
-        ),
-    ];
-    warnings.sort_by(|(a, _, _), (b, _, _)| {
-        a.unwrap_or(f64::INFINITY)
-            .total_cmp(&b.unwrap_or(f64::INFINITY))
-    });
-    warnings.into_iter().filter_map(|(time, message, advice)| {
-        time.map(|time| (time, format!("{message} from t={time:e} s. {advice}")))
-    })
 }
 
 pub(super) fn field_values(

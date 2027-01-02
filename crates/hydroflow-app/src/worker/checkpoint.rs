@@ -1,4 +1,7 @@
-use hydroflow_engine::solver2d::{BoundaryBalance, EnrichedState, Restart};
+use hydroflow_engine::solver2d::{
+    BoundaryBalance, Enriched, EnrichedState, FineState, Meeting, OpeningFlow, OpeningState,
+    Restart,
+};
 use hydroflow_model::{
     contract::{Finite, Version1},
     hydraulic::HydraulicStudy,
@@ -9,7 +12,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use super::{
     diagnostics::History,
-    hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, physics_warnings},
+    hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, notes, physics_warnings},
 };
 use crate::{Error, Result, hazard::HazardMaps};
 
@@ -30,6 +33,15 @@ struct Payload<H, V> {
     /// Only for studies with local enrichment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     enriched: Option<Extra<V>>,
+    /// Only for studies with the staggered scheme.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    faces: Option<[V; 2]>,
+    /// Only for studies with structures.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    openings: Option<Openings<V>>,
+    /// Only for studies with fine zones: depths then face speeds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    fine: Option<[V; 2]>,
     history: H,
 }
 
@@ -43,6 +55,50 @@ struct Extra<V> {
     corners: Vec<u8>,
     clock: Finite,
     phase: u8,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Openings<V> {
+    speeds: V,
+    flows: Vec<Flow>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Flow {
+    width_m: Finite,
+    discharge_m3_s: Finite,
+    volume_m3: Finite,
+    peak_m3_s: Finite,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    peak_time_s: Option<Finite>,
+}
+
+impl Flow {
+    fn new(flow: &OpeningFlow) -> Result<Self> {
+        Ok(Self {
+            width_m: Finite::new(flow.width_m)?,
+            discharge_m3_s: Finite::new(flow.discharge_m3_s)?,
+            volume_m3: Finite::new(flow.volume_m3)?,
+            peak_m3_s: Finite::new(flow.peak_m3_s)?,
+            peak_time_s: flow.peak_time_s.map(Finite::new).transpose()?,
+        })
+    }
+
+    fn restore(self) -> OpeningFlow {
+        OpeningFlow {
+            width_m: self.width_m.get(),
+            discharge_m3_s: self.discharge_m3_s.get(),
+            volume_m3: self.volume_m3.get(),
+            peak_m3_s: self.peak_m3_s.get(),
+            peak_time_s: self.peak_time_s.map(Finite::get),
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -69,6 +125,23 @@ struct Balance {
         skip_serializing_if = "Option::is_none"
     )]
     first_loose_level_s: Option<Finite>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    torrential_inflow_s: Option<[Finite; 2]>,
+    /// West, east, south and north. Omitted without any.
+    #[serde(default, skip_serializing_if = "no_meeting")]
+    first_meetings: [Option<SavedMeeting>; 4],
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SavedMeeting {
+    time_s: Finite,
+    parts: Option<[u32; 2]>,
+    volumes_m3: [Finite; 2],
+}
+
+fn no_meeting(meetings: &[Option<SavedMeeting>; 4]) -> bool {
+    meetings.iter().all(Option::is_none)
 }
 
 fn present<'de, D: Deserializer<'de>>(
@@ -99,9 +172,30 @@ pub(super) fn write(
     time: f64,
     state: [&[f64]; 3],
     balance: BoundaryBalance,
-    enriched: Option<EnrichedState>,
+    extra: Enriched<'_>,
 ) -> Result<()> {
     let [h, qx, qy] = state.map(finite);
+    let faces = extra.save_faces();
+    let faces = match &faces {
+        Some([u, v]) => Some([finite(u)?, finite(v)?]),
+        None => None,
+    };
+    let openings = extra.save_openings();
+    let openings = openings
+        .as_ref()
+        .map(|state| -> Result<Openings<_>> {
+            Ok(Openings {
+                speeds: finite(&state.speeds)?,
+                flows: state.flows.iter().map(Flow::new).collect::<Result<_>>()?,
+            })
+        })
+        .transpose()?;
+    let fine = extra.save_fine();
+    let fine = match &fine {
+        Some(state) => Some([finite(&state.h)?, finite(&state.speeds)?]),
+        None => None,
+    };
+    let enriched = extra.save();
     let enriched = enriched
         .as_ref()
         .map(|state| -> Result<Extra<_>> {
@@ -137,11 +231,34 @@ pub(super) fn write(
                 .map(Finite::new)
                 .transpose()?,
             first_loose_level_s: balance.first_loose_level_s.map(Finite::new).transpose()?,
+            torrential_inflow_s: match balance.torrential_inflow_s {
+                Some([first, last]) => Some([Finite::new(first)?, Finite::new(last)?]),
+                None => None,
+            },
+            first_meetings: save_meetings(balance.first_meetings)?,
         },
         enriched,
+        faces,
+        openings,
+        fine,
         history,
     };
     Ok(archive.write_checkpoint_with(|output| Ok(serde_json::to_writer(output, &payload)?))?)
+}
+
+fn save_meetings(meetings: [Option<Meeting>; 4]) -> Result<[Option<SavedMeeting>; 4]> {
+    let mut saved = [const { None }; 4];
+    for (saved, meeting) in saved.iter_mut().zip(meetings) {
+        if let Some(meeting) = meeting {
+            let [entered, left] = meeting.volumes_m3;
+            *saved = Some(SavedMeeting {
+                time_s: Finite::new(meeting.time_s)?,
+                parts: meeting.parts,
+                volumes_m3: [Finite::new(entered)?, Finite::new(left)?],
+            });
+        }
+    }
+    Ok(saved)
 }
 
 pub(super) struct Resume {
@@ -193,6 +310,16 @@ pub(super) fn load(
             first_backflow_s: balance.first_backflow_s.map(Finite::get),
             first_approximate_outflow_s: balance.first_approximate_outflow_s.map(Finite::get),
             first_loose_level_s: balance.first_loose_level_s.map(Finite::get),
+            torrential_inflow_s: balance
+                .torrential_inflow_s
+                .map(|span| span.map(Finite::get)),
+            first_meetings: balance.first_meetings.map(|meeting| {
+                meeting.map(|saved| Meeting {
+                    time_s: saved.time_s.get(),
+                    parts: saved.parts,
+                    volumes_m3: saved.volumes_m3.map(Finite::get),
+                })
+            }),
         },
         enriched: payload.enriched.map(|extra| EnrichedState {
             vertical: values(extra.vertical),
@@ -203,6 +330,15 @@ pub(super) fn load(
             clock: extra.clock.get(),
             phase: extra.phase,
         }),
+        faces: payload.faces.map(|faces| faces.map(values)),
+        openings: payload.openings.map(|state| OpeningState {
+            speeds: values(state.speeds),
+            flows: state.flows.into_iter().map(Flow::restore).collect(),
+        }),
+        fine: payload.fine.map(|[h, speeds]| FineState {
+            h: values(h),
+            speeds: values(speeds),
+        }),
     };
     let study = parent.study();
     let period_s = study.period_s();
@@ -211,6 +347,7 @@ pub(super) fn load(
         .map_err(Error::invalid)?;
     let history = payload.history;
     history.validate_restore(hydraulic, &restart)?;
+    history.validate_fine(study, hydraulic, restart.fine.as_ref())?;
     let summary = history.summary()?;
     if serde_json::to_vec(&manifest.diagnostics)? != serde_json::to_vec(&summary)?
         || parent.read_maxima()? != history.maxima(hydraulic)?
@@ -219,14 +356,15 @@ pub(super) fn load(
             "checkpoint diagnostics differ from the parent archive",
         ));
     }
-    let physics: Vec<_> = physics_warnings(restart.balance)
-        .map(|(_, warning)| warning)
-        .collect();
+    let (_, refinement) = study.refined_study()?;
+    let notes = notes(study, hydraulic, refinement.as_ref())?;
+    let physics = physics_warnings(restart.balance).map(|(_, warning)| warning);
+    let known: Vec<_> = notes.into_iter().chain(physics).collect();
     let mut warnings = manifest.warnings.iter().map(|warning| warning.as_str());
     if !warnings
         .by_ref()
-        .take(physics.len())
-        .eq(physics.iter().map(String::as_str))
+        .take(known.len())
+        .eq(known.iter().map(String::as_str))
         || !matches!(warnings.next(), Some(DEADLINE_WARNING | SIGNAL_WARNING))
         || warnings.next().is_some()
     {

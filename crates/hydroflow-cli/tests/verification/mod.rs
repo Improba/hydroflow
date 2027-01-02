@@ -320,3 +320,63 @@ fn endpoint_only_mode_matches_unabridged_trace_for_steps_and_time() {
         );
     }
 }
+
+#[test]
+fn structures_report_their_water_and_need_their_scheme() {
+    let workspace = Workspace::new();
+    let mut study = wet_study(json!({"time": 1.0}));
+    for (field, value) in [
+        ("bed", [0.0; 4]),
+        ("h", [1.0, 0.5, 1.0, 0.5]),
+        ("qx", [0.0; 4]),
+        ("qy", [0.0; 4]),
+    ] {
+        study[field] = json!(value);
+    }
+    study["structures"] = json!([{
+        "id": "weir", "line": [[1.0, 2.0], [1.0, 0.0]], "source": "Test",
+        "openings": [{"bottom_m": 0.6, "coefficient": 0.9}],
+    }]);
+    write_study(&workspace, &study);
+    let refused = verify(&workspace);
+    assert!(!refused.status.success());
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("staggered scheme"));
+
+    study["scheme"] = json!({"kind": "staggered"});
+    write_study(&workspace, &study);
+    let summary = output_json(&verify(&workspace), 0);
+    let flow = &summary["structures"][0];
+    assert_eq!(
+        (&flow["structure"], &flow["opening"]),
+        (&json!("weir"), &json!(0))
+    );
+    // Walked southward, the line has the pool on its right. The water goes to its left.
+    assert!(flow["volume_m3"].as_f64().unwrap() < -0.01, "{flow}");
+}
+
+#[test]
+fn the_summary_tells_that_a_river_has_no_slope() {
+    let dir = Workspace::new();
+    let mut study = json!({
+        "schema_version": 1, "nx": 2, "ny": 1, "dx": 1.0, "dy": 1.0, "gravity": 9.81, "cfl": 0.9,
+        "dry_depth": 1e-6, "bed": [0.0, 0.0], "h": [1.0, 1.0], "qx": [0.0, 0.0], "qy": [0.0, 0.0],
+        "manning": {"default": {"n": 0.03, "source": "Test"}, "zones": [], "zone_ids": [0, 0]},
+        "scheme": {"kind": "staggered"}, "stop": {"steps": 2},
+        "boundaries": {"west": {"river_inflow": {"discharge_m3_s": {"constant": 1.0}}},
+            "east": "wall", "south": "wall", "north": "wall"},
+    });
+    for told in [true, false] {
+        fs::write(dir.0.join("river.json"), study.to_string()).unwrap();
+        let output = if told { "bare" } else { "sloped" };
+        let done = dir.execute(&["verify-2d", "river.json", output]);
+        assert!(done.status.success(), "{done:?}");
+        let summary: Value = serde_json::from_slice(&done.stdout).unwrap();
+        let first = summary["warnings"][0].as_str();
+        assert_eq!(
+            first.is_some_and(|text| text.starts_with("No river slope given, west side")),
+            told
+        );
+        assert_eq!(summary.get("warnings").is_some(), told);
+        study["boundaries"]["west"]["river_inflow"]["slope"] = json!(0.001);
+    }
+}

@@ -96,6 +96,8 @@ fn grid(
         h: Vec::with_capacity(count),
         qx: Vec::with_capacity(count),
         qy: Vec::with_capacity(count),
+        structures: vec![],
+        division: None,
         stop,
         manning: None,
         scheme: None,

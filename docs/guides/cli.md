@@ -12,11 +12,15 @@ their interpretation and the documents available for each. Read a document
 without starting a run or connecting to a server.
 
 ```sh
-target/ci/hydroflow document sheet
+target/ci/hydroflow document sheet staggered
 target/ci/hydroflow document limits
 target/ci/hydroflow document matrix
 target/ci/hydroflow document report
 ```
+
+For a new study, use the [staggered scheme](../science/models/staggered.md), which is experimental, and read
+its [limits](../science/models/staggered.md#6-limits). Start from the [channel example](../../crates/hydroflow-model/examples/channel.json).
+The lake examples below keep the first-order scheme of earlier studies, described by `document sheet first_order`.
 
 Read `content` as Markdown for the first three documents and parse the
 last as JSON. The report is a [reviewed extended report](../../validation/reports/gates/d1/evidence/etendu.json).
@@ -85,9 +89,13 @@ The optional events `first_backflow_s` and `first_approximate_outflow_s`
 give the start time of the first affected step, or `null` if none.
 Free outflow under subcritical or critical conditions uses an approximate
 extrapolation. `first_loose_level_s` appears when water left a `river_level`
-without obeying it, with the start time of the first such step. A `level`,
+without obeying it, with the start time of the first such step. `torrential_inflow_s` appears with
+the staggered scheme when a river entered a cell shallower than the critical
+depth, with the start times of the first and last such steps. With that scheme the summary also lists in `warnings` each river that enters
+without a `slope` or as a torrent, and `validate` prints the same on standard error. A `level`,
 `discharge` or `supercritical_inflow` outside its admitted flow regime
-stops the calculation and leaves no published trace.
+stops the calculation and leaves no published trace, except with the staggered
+scheme, which does not stop for the regime.
 
 The trace has no header. Each record contains a little-endian `u64` step
 index, a little-endian binary64 elapsed time in seconds, then the `h`, `qx`
@@ -250,6 +258,34 @@ position. `hazard.json` lists each map with its unit and the time covered.
 Read [how thin water, arrivals and durations are counted](../contracts/hazard.md)
 before using them. An interrupted run gives maps up to its last step.
 
+To read one place without a map, give its easting and northing, or the name of a declared probe.
+
+```sh
+"$cli" --root "$runs" at "$id" 700222 6599942
+```
+
+See [what it returns](../contracts/hazard.md#read-at-a-place). A maximum can still change with the size of the cells.
+
+## Refine the grid in places
+
+Add [fine zones](../contracts/fine-zones.md) to a study with the staggered scheme. Put this inside `domain`, with your own outline and level:
+
+```json
+"refinement": {"zones": [{"id": "Mill", "outline": [[700012, 6600006], [700024, 6600006], [700024, 6600016]], "level": 2}]}
+```
+
+Give the zones the finer ground of a GeoTIFF, read what they cost, run, then export the fine cells.
+`options.json` is that of a [terrain import](../contracts/terrain.md).
+
+```sh
+"$cli" zone-ground study.json elevation.tif options.json fine-study.json
+"$cli" estimate fine-study.json
+"$cli" --root "$runs" run fine-study.json
+"$cli" --root "$runs" export refined "$id" fine-cells.csv
+```
+
+Without `zone-ground` the cells are smaller and the ground keeps the detail of the study.
+
 ## Standard output
 
 Each result is a single UTF-8 JSON value followed by a newline. Diagnostics,
@@ -259,6 +295,11 @@ publishes a failed, cancelled or interrupted manifest still prints it.
 Manifest and event commands record the run's quality on standard error
 as `result_quality=VALUE run_id=ID`.
 
+`validate` also says there that the study is valid. `validate` and `estimate` warn of what a hydraulic study leaves
+out: friction, scheme, maximum maps. Before it starts, `run` states its scheme, the same warnings, and when the estimate means
+nothing. `run` and `resume` end with the other warnings of the manifest, as `warning: TEXT`. A standard error that
+is full or closed changes neither the work nor the result.
+
 | Command | JSON result |
 |---|---|
 | `models` | Object with a `models` array, each with `model`, `label` and `documents` |
@@ -267,15 +308,18 @@ as `result_quality=VALUE run_id=ID`.
 | `validate FILE` | Validated version 1 [study object](../contracts/study.schema.json) |
 | `estimate FILE` | Cell and frame counts, step, runtime, memory and output ranges, assumptions and the resolved study hash |
 | `variant FILE NAME OUTPUT_FILE` | Study object written to the new output file |
+| `zone-ground FILE ELEVATION_TIF OPTIONS_JSON OUTPUT_FILE` | How the [fine zones](../contracts/fine-zones.md) fit the grid. The study with its ground is written to the new output file |
 | `verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]` | Object with integer `steps` and numeric `elapsed_s` for the final update, plus `boundary_balance` when boundaries are specified |
 | `verify-2d-final STUDY_JSON OUTPUT_DIR` | Same summary with a two-record trace |
 | `run FILE` | Terminal version 1 [run manifest](../contracts/manifest.schema.json) |
 | `inspect ID` | Current version 1 [run manifest](../contracts/manifest.schema.json) |
 | `list` | Array of run manifests, newest queued timestamp first and descending ID for ties |
 | `events ID` | Array of objects with integer `step`, `total_steps`, and `elapsed_s` and optional string `warning`, in recorded order. `elapsed_s` measures model time |
-| `compare LEFT_ID RIGHT_ID` | Run IDs and quality labels, integer `frame_count`, and array `variables`. Each variable has string `name` and `unit`, integer `sample_count`, and numeric `max_absolute_difference`, `mean_absolute_difference`, and `signed_bias`. Bias is the mean of right minus left |
+| `compare LEFT_ID RIGHT_ID` | Run IDs and quality labels, integer `frame_count`, and array `variables`. Each variable has string `name` and `unit`, integer `sample_count`, and numeric `max_absolute_difference`, `mean_absolute_difference`, and `signed_bias`. Bias is the mean of right minus left. With fine zones, `note` says that the values are means over each study cell |
+| `at ID EASTING NORTHING` or `at ID PROBE` | [Maxima, arrivals and durations](../contracts/hazard.md#read-at-a-place) in the study cell that holds the place |
 | `export KIND ID OUTPUT_FILE` | Export metadata with file size, SHA-256, suggested filename, media type, state and quality |
 | `export hazard ID OUTPUT_DIR` | [Hazard index](../contracts/hazard.md#raster-export) with run state, quality, covered time and the list of rasters |
+| `export refined ID OUTPUT_FILE` | Run state, quality and number of fine cells written to the CSV table |
 | `cancel ID` | Object with string `run_id` and boolean `cancel_requested` set to `true` |
 | `--help` or `-h` | Empty |
 

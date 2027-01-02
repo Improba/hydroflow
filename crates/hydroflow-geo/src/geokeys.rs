@@ -1,6 +1,6 @@
 use std::{collections::BTreeMap, io::Cursor};
 
-use hydroflow_model::{contract::Count, coordinates::PixelRegistration};
+use hydroflow_model::{contract::Count, coordinates::PixelRegistration, terrain_import::NGF_IGN69};
 use tiff::{decoder::Decoder, tags::Tag};
 
 use crate::{HorizontalReference, TerrainError, VerticalReference};
@@ -14,7 +14,6 @@ const VERTICAL_CRS: u16 = 4096;
 const VERTICAL_UNITS: u16 = 4099;
 pub const METRE: u16 = 9001;
 const LAMBERT_93: u16 = 2154;
-const NGF_IGN69: u16 = 5720;
 pub const USER_DEFINED: u16 = 32767;
 
 pub struct References {

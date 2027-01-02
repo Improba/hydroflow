@@ -98,6 +98,7 @@ function ComparisonSummary({ summary, blocked, loading, unverified, retry }: {
       <strong>Differences withheld.</strong> {blocked} {retry && <button className="button" onClick={retry}>Retry comparison</button>}
     </div> : loading ? <p className="comparison-note" role="status">Checking comparison compatibility…</p> : summary && <>
       <p className="comparison-note">Raw CLI statistics over all saved samples in {summary.frame_count} frames, including any excluded cells.</p>
+      {summary.note && <p className="comparison-note" data-testid="comparison-means">{summary.note}</p>}
       {unverified ? <p className="comparison-warning">Exclusion applicability is unverified. Local differences are withheld.</p>
         : <p className="comparison-note">Consult the map and probe applicability before using a local difference.</p>}
       <div className="comparison-table comparison-summary" role="region" aria-label="CLI comparison statistics" tabIndex={0}>

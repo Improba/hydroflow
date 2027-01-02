@@ -434,7 +434,7 @@ fn execute_trace(
         Trace::All(count) => ("verify-2d", count),
         Trace::Endpoints => ("verify-2d-final", None),
     };
-    let study = &input.study;
+    let study = &cli.with_scheme(&input.study);
     study
         .validate()
         .map_err(|error| format!("invalid study: {error}"))?;

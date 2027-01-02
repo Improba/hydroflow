@@ -1,13 +1,15 @@
+mod fine;
 mod grid;
 mod series;
 mod steps;
 #[cfg(test)]
 mod tests;
 
-use crate::{Error, Result};
+use crate::{Error, Result, fine_cells::FineDepths, verification::structure_flows};
+use fine::Fine;
 pub(super) use grid::MapScratch;
 use grid::{Maps, bed_steps};
-use hydroflow_engine::solver2d::{BoundaryBalance, Restart, Workers};
+use hydroflow_engine::solver2d::{BoundaryBalance, OpeningFlow, Restart, Workers};
 use hydroflow_model::{
     contract::{Finite, Positive},
     hydraulic::HydraulicStudy,
@@ -23,6 +25,9 @@ pub(super) struct History {
     bed_steps: Vec<f64>,
     maxima: Maps,
     latest: Option<HydraulicDiagnostics>,
+    /// Only for studies with fine zones.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    fine: Option<Fine>,
 }
 
 impl History {
@@ -32,9 +37,11 @@ impl History {
             bed_steps: bed_steps(study),
             maxima: Maps::empty(study.h.len()),
             latest: None,
+            fine: None,
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn observe(
         &mut self,
         study: &HydraulicStudy,
@@ -42,6 +49,7 @@ impl History {
         time: f64,
         state: [&[f64]; 3],
         balance: BoundaryBalance,
+        flows: &[OpeningFlow],
         work: Option<(&Workers<'_>, &mut MapScratch)>,
     ) -> Result<()> {
         let old = self.latest.as_ref();
@@ -95,6 +103,7 @@ impl History {
             max_affected_volume_fraction: Finite::new(old.map_or(state.affected, |s| {
                 s.max_affected_volume_fraction.get().max(state.affected)
             }))?,
+            structures: structure_flows(study, flows)?,
         };
         latest.validate()?;
         self.latest = Some(latest);
@@ -116,17 +125,20 @@ impl History {
                 .collect()
         };
         #[derive(Serialize)]
-        struct MapsFile {
+        struct MapsFile<'a> {
             nx: usize,
             ny: usize,
             max_bed_step_ratio: Vec<f64>,
             max_froude: Vec<f64>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            refined: Option<&'a FineDepths>,
         }
         Ok(serde_json::to_vec(&MapsFile {
             nx: study.nx,
             ny: study.ny,
             max_bed_step_ratio: fields(&self.maxima.max_bed_step_ratio),
             max_froude: fields(&self.maxima.max_froude),
+            refined: self.fine.as_ref().map(|fine| &fine.depths),
         })?)
     }
 
@@ -135,6 +147,7 @@ impl History {
         s.validate()?;
         let (min_dt, median_dt) = self.steps.stats();
         let terrain = bed_steps(study);
+        let flows = restart.openings.as_ref().map_or(&[][..], |o| &o.flows);
         let mut endpoints = Maps::empty(study.h.len());
         let initial = endpoints.observe(study, &terrain, [&study.h, &study.qx, &study.qy], None)?;
         let current = endpoints.observe(
@@ -153,6 +166,7 @@ impl History {
             || s.inflow_m3.get() != restart.balance.inflow_m3
             || s.outflow_m3.get() != restart.balance.outflow_m3
             || s.backflow_m3.get() != restart.balance.backflow_m3
+            || s.structures != structure_flows(study, flows)?
             || s.initial_volume_m3.get() != initial.volume
             || s.final_volume_m3.get() != current.volume
             || s.min_depth_m.get() > initial.min_depth.min(current.min_depth)

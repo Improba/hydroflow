@@ -64,7 +64,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read the model sheet, limitations, validation matrix or validation report. */
+        /** Read the model sheet of a calculation, the limitations, the validation matrix or a validation report. */
         post: operations["document"];
         delete?: never;
         options?: never;
@@ -412,6 +412,11 @@ export interface components {
         } | {
             river_inflow: {
                 discharge_m3_s: components["schemas"]["InputSignal"];
+                /**
+                 * @description Slope of the river before the grid, with the staggered scheme only. It sets the
+                 *     common level. Without it that level is critical, and the run warns.
+                 */
+                slope?: components["schemas"]["InputPositive"];
             };
         } | {
             river_level: {
@@ -483,6 +488,8 @@ export interface components {
         /** DocumentInput */
         InputDocumentInput: {
             document: components["schemas"]["InputDocument"];
+            /** @description Sheet of this calculation, `numerics.scheme.kind` of the study. Omit for first order. */
+            scheme?: components["schemas"]["InputSheetScheme"];
         };
         InputDomain: {
             /** @description Optional spatial evidence for the applicability of point readings. */
@@ -493,8 +500,12 @@ export interface components {
             probes?: components["schemas"]["InputProbe"][];
             /** @description A projected CRS in metres. Verify the EPSG reference against source metadata. */
             projected_crs: components["schemas"]["InputProjectedCrs"];
+            /** @description Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole. */
+            refinement?: components["schemas"]["InputRefinement"];
             /** @description Named straight sections in the study's projected coordinate system. */
             sections?: components["schemas"]["InputSection"][];
+            /** @description Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system. */
+            structures?: components["schemas"]["InputStructure"][];
             terrain: components["schemas"]["InputTerrain"];
             terrain_metadata?: components["schemas"]["InputTerrainMetadata"];
             vertical_datum: components["schemas"]["InputVerticalDatum"];
@@ -564,6 +575,21 @@ export interface components {
         InputFieldName: "dummy_signal" | "dummy_east_component" | "dummy_north_component" | "depth" | "velocity_east" | "velocity_north";
         /** @enum {string} */
         InputFieldUnit: "1" | "m" | "m/s";
+        /** @description Elevations on a rectangle of study cells, with several samples along each cell side. */
+        InputFineGround: {
+            columns: components["schemas"]["InputCount"];
+            /** @description Samples along each side of a study cell. */
+            divisions: components["schemas"]["InputCount"];
+            /** @description Rows of samples from north to south, each from west to east. */
+            elevation_m: components["schemas"]["InputFinite"][];
+            first_column: components["schemas"]["InputIndex"];
+            /** @description First study row of the rectangle, from the north. */
+            first_row: components["schemas"]["InputIndex"];
+            /** @description Origin of the raster that gave these samples. */
+            provenance?: components["schemas"]["InputTerrainProvenance"];
+            /** @description Extent in study cells. */
+            rows: components["schemas"]["InputCount"];
+        };
         InputFinite: number;
         InputGrid: {
             /** @description Coordinates are easting then northing. Columns increase eastward. */
@@ -599,6 +625,8 @@ export interface components {
         /** @description Interpolation between time series knots. Both modes hold the final value. */
         InputInterpolation: "linear" | "hold";
         InputLabel: string;
+        /** @description An elevation in metres, the same along the line or one per point and linear between them. */
+        InputLevels: components["schemas"]["InputFinite"] | components["schemas"]["InputFinite"][];
         /** ListInput */
         InputListInput: {
             state?: components["schemas"]["InputRunState"];
@@ -624,10 +652,11 @@ export interface components {
             cfl: number;
             dry_depth: components["schemas"]["InputPositive"];
             gravity: components["schemas"]["InputPositive"];
+            /** @description Bed friction. Omit only for a bed without friction. */
             manning?: components["schemas"]["InputManning"];
             /** @description Maximum integration time in milliseconds per invocation. */
             max_runtime_ms?: components["schemas"]["InputCount"];
-            /** @description Numerical scheme. Omit for the first-order scheme. */
+            /** @description Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme. */
             scheme?: components["schemas"]["InputScheme"];
             threads: number;
         };
@@ -655,6 +684,13 @@ export interface components {
         };
         InputProjectedCrs: {
             epsg: components["schemas"]["InputEpsgCode"];
+        };
+        /** @description Parts of the grid divided into finer cells, for the staggered scheme only. */
+        InputRefinement: {
+            /** @description Elevations finer than the grid. Omit to keep the elevation of each starting cell. */
+            ground?: components["schemas"]["InputFineGround"];
+            /** @description At least one. The highest level wins where zones overlap. */
+            zones: components["schemas"]["InputZone"][];
         };
         InputRelativePath: string;
         /** @description A Manning coefficient with its provenance. */
@@ -687,6 +723,9 @@ export interface components {
             enrichment?: components["schemas"]["InputEnrichment"];
             /** @constant */
             kind: "second_order";
+        } | {
+            /** @constant */
+            kind: "staggered";
         };
         /** @description A named, directed straight segment on or inside the computational rectangle. */
         InputSection: {
@@ -695,6 +734,8 @@ export interface components {
             start: components["schemas"]["InputStudyPoint"];
         };
         InputSha256: string;
+        /** @enum {string} */
+        InputSheetScheme: "first_order" | "second_order" | "staggered";
         /** @description Constant or sampled boundary input in the units of its field. */
         InputSignal: {
             constant: components["schemas"]["InputFinite"];
@@ -708,6 +749,36 @@ export interface components {
         /** Format: date */
         InputSourceDate: string;
         InputSourceUrl: string;
+        /** @description A structure along a line of cell sides. Water passes only through its openings. */
+        InputStructure: {
+            /** @description Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment. */
+            direction?: components["schemas"]["InputFinite"][];
+            /** @description Name, unique among the structures of the study. */
+            id: components["schemas"]["InputLabel"];
+            /** @description Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates. */
+            line: components["schemas"]["InputFinite"][][];
+            /** @description Openings one above the other, without overlap. An empty list makes a wall. */
+            openings: components["schemas"]["InputStructureOpening"][];
+            /** @description Citation or documented assumption supporting the geometry and the coefficients. */
+            source: string;
+        };
+        /** @description One opening along the whole line of its structure. */
+        InputStructureOpening: {
+            /** @description Crest or sill elevation in metres. Omit for the ground. Ground above it takes its place. */
+            bottom_m?: components["schemas"]["InputLevels"];
+            /**
+             * Format: double
+             * @description Share of free width times discharge coefficient, in (0, 1.5]. One for an ideal opening.
+             */
+            coefficient: number;
+            /**
+             * Format: double
+             * @description Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.
+             */
+            contraction?: number;
+            /** @description Elevation in metres of the edge of a gate or deck above the water. Omit without one. */
+            top_m?: components["schemas"]["InputLevels"];
+        };
         /**
          * Study
          * @description A resolved v1 study. All settings needed for replay are explicit.
@@ -814,6 +885,13 @@ export interface components {
             /** @constant */
             kind: "elevation";
         };
+        InputZone: {
+            id: components["schemas"]["InputLabel"];
+            /** @description Times the cell side is halved. */
+            level: number;
+            /** @description Simple polygon, easting then northing. It closes by itself. Every cell that shares area with it is divided. */
+            outline: components["schemas"]["InputFinite"][][];
+        };
         /** @enum {string} */
         OutputArtefactKind: "field" | "other";
         OutputAvailableModel: {
@@ -873,6 +951,11 @@ export interface components {
         } | {
             river_inflow: {
                 discharge_m3_s: components["schemas"]["OutputSignal"];
+                /**
+                 * @description Slope of the river before the grid, with the staggered scheme only. It sets the
+                 *     common level. Without it that level is critical, and the run warns.
+                 */
+                slope?: components["schemas"]["OutputPositive"];
             };
         } | {
             river_level: {
@@ -946,6 +1029,8 @@ export interface components {
             frame_count: number;
             left_quality: components["schemas"]["OutputResultQuality"];
             left_run_id: components["schemas"]["OutputRunId"];
+            /** @description What the differences cannot show. Omitted when neither study has fine zones. */
+            note?: string | null;
             right_quality: components["schemas"]["OutputResultQuality"];
             right_run_id: components["schemas"]["OutputRunId"];
             /** @description Common quantities in the order declared by the left study. */
@@ -988,8 +1073,12 @@ export interface components {
             probes?: components["schemas"]["OutputProbe"][];
             /** @description A projected CRS in metres. Verify the EPSG reference against source metadata. */
             projected_crs: components["schemas"]["OutputProjectedCrs"];
+            /** @description Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole. */
+            refinement?: components["schemas"]["OutputRefinement"];
             /** @description Named straight sections in the study's projected coordinate system. */
             sections?: components["schemas"]["OutputSection"][];
+            /** @description Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system. */
+            structures?: components["schemas"]["OutputStructure"][];
             terrain: components["schemas"]["OutputTerrain"];
             terrain_metadata?: components["schemas"]["OutputTerrainMetadata"];
             vertical_datum: components["schemas"]["OutputVerticalDatum"];
@@ -1085,6 +1174,21 @@ export interface components {
         OutputFieldName: "dummy_signal" | "dummy_east_component" | "dummy_north_component" | "depth" | "velocity_east" | "velocity_north";
         /** @enum {string} */
         OutputFieldUnit: "1" | "m" | "m/s";
+        /** @description Elevations on a rectangle of study cells, with several samples along each cell side. */
+        OutputFineGround: {
+            columns: components["schemas"]["OutputCount"];
+            /** @description Samples along each side of a study cell. */
+            divisions: components["schemas"]["OutputCount"];
+            /** @description Rows of samples from north to south, each from west to east. */
+            elevation_m: components["schemas"]["OutputFinite"][];
+            first_column: components["schemas"]["OutputIndex"];
+            /** @description First study row of the rectangle, from the north. */
+            first_row: components["schemas"]["OutputIndex"];
+            /** @description Origin of the raster that gave these samples. */
+            provenance?: components["schemas"]["OutputTerrainProvenance"];
+            /** @description Extent in study cells. */
+            rows: components["schemas"]["OutputCount"];
+        };
         OutputFinite: number;
         /** @enum {string} */
         OutputFloatPrecision: "f32" | "f64";
@@ -1132,6 +1236,8 @@ export interface components {
             residual_m3: components["schemas"]["OutputFinite"];
             /** Format: uint32 */
             step_count: number;
+            /** @description Water through each opening of each declared structure, in the order of the study. */
+            structures?: components["schemas"]["OutputStructureFlow"][];
             volume_scale_m3: components["schemas"]["OutputFinite"];
         };
         OutputIndex: number;
@@ -1162,6 +1268,8 @@ export interface components {
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             run_id: components["schemas"]["OutputRunId"];
         };
+        /** @description An elevation in metres, the same along the line or one per point and linear between them. */
+        OutputLevels: components["schemas"]["OutputFinite"] | components["schemas"]["OutputFinite"][];
         /** @description Time-independent Manning roughness by cell. */
         OutputManning: {
             /** @description Roughness used by cells with zone ID zero. */
@@ -1200,10 +1308,11 @@ export interface components {
             cfl: number;
             dry_depth: components["schemas"]["OutputPositive"];
             gravity: components["schemas"]["OutputPositive"];
+            /** @description Bed friction. Omit only for a bed without friction. */
             manning?: components["schemas"]["OutputManning"];
             /** @description Maximum integration time in milliseconds per invocation. */
             max_runtime_ms?: components["schemas"]["OutputCount"];
-            /** @description Numerical scheme. Omit for the first-order scheme. */
+            /** @description Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme. */
             scheme?: components["schemas"]["OutputScheme"];
             threads: number;
         };
@@ -1243,6 +1352,85 @@ export interface components {
             high: number;
             /** Format: double */
             low: number;
+        };
+        /** @description Parts of the grid divided into finer cells, for the staggered scheme only. */
+        OutputRefinement: {
+            /** @description Elevations finer than the grid. Omit to keep the elevation of each starting cell. */
+            ground?: components["schemas"]["OutputFineGround"];
+            /** @description At least one. The highest level wins where zones overlap. */
+            zones: components["schemas"]["OutputZone"][];
+        };
+        OutputRefinementEstimate: {
+            fit: components["schemas"]["OutputRefinementReport"];
+            /**
+             * Format: uint64
+             * @description Steps of an extreme scenario, when the solver stops before that many: the fastest initial water
+             *     stands in the smallest cells throughout. Omitted otherwise.
+             */
+            steps_over_budget?: number | null;
+            /**
+             * Format: uint64
+             * @description The same study without its zones.
+             */
+            whole_grid_reference_steps: number;
+            whole_grid_runtime_s: components["schemas"]["OutputRange2"];
+            /**
+             * @description Cell updates over those of the same study without zones, in two scenarios at equal depths and
+             *     speeds: the step of that study, and a step shorter by the ratio of cell sides. A run can fall
+             *     between them, and other depths or speeds can lead outside.
+             */
+            work_ratio: components["schemas"]["OutputRange2"];
+        };
+        /** @description How the zones were fitted to the grid. */
+        OutputRefinementReport: {
+            /** Format: uint64 */
+            computed_cells: number;
+            /**
+             * Format: uint64
+             * @description Fine cells of a dry study cell whose ground lies below the initial water level of one of
+             *     its four neighbours. They start dry, and water may enter them from the first step.
+             */
+            dry_cells_below_level: number;
+            /**
+             * Format: double
+             * @description Spacing of the finer ground. Omitted when none is given.
+             */
+            ground_sample_m?: number | null;
+            /**
+             * Format: double
+             * @description Change of the initial volume of water that comes with the finer ground.
+             */
+            initial_volume_change_m3: number;
+            /**
+             * Format: double
+             * @description Largest depth of that ground below that level.
+             */
+            largest_depth_below_level_m: number;
+            /**
+             * Format: double
+             * @description Largest gap between the elevation of a divided study cell and the mean of its finer ground.
+             */
+            largest_ground_gap_m: number;
+            /**
+             * Format: uint64
+             * @description Study cells that share area with an outline, counted once where zones overlap.
+             */
+            refined_cells: number;
+            /** Format: double */
+            smallest_cell_m: number;
+            /**
+             * Format: uint64
+             * @description Study cells before any division, and cells computed after it.
+             */
+            starting_cells: number;
+            /** Format: double */
+            transition_area_m2: number;
+            /**
+             * Format: uint64
+             * @description Study cells divided, or divided further, so that neighbours differ by one level at most.
+             */
+            transition_cells: number;
+            zones: components["schemas"]["OutputZoneReport"][];
         };
         OutputRelativePath: string;
         /** @enum {string} */
@@ -1350,6 +1538,9 @@ export interface components {
             enrichment?: components["schemas"]["OutputEnrichment"];
             /** @constant */
             kind: "second_order";
+        } | {
+            /** @constant */
+            kind: "staggered";
         };
         /** @description A named, directed straight segment on or inside the computational rectangle. */
         OutputSection: {
@@ -1373,6 +1564,53 @@ export interface components {
         OutputSourceUrl: string;
         OutputStreamError: {
             message: string;
+        };
+        /** @description A structure along a line of cell sides. Water passes only through its openings. */
+        OutputStructure: {
+            /** @description Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment. */
+            direction?: components["schemas"]["OutputFinite"][];
+            /** @description Name, unique among the structures of the study. */
+            id: components["schemas"]["OutputLabel"];
+            /** @description Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates. */
+            line: components["schemas"]["OutputFinite"][][];
+            /** @description Openings one above the other, without overlap. An empty list makes a wall. */
+            openings: components["schemas"]["OutputStructureOpening"][];
+            /** @description Citation or documented assumption supporting the geometry and the coefficients. */
+            source: string;
+        };
+        /** @description Water through one opening, positive from the left to the right of the line of its structure, walked from its first point to its last. */
+        OutputStructureFlow: {
+            /** @description Mean discharge over the last step in cubic metres per second. */
+            discharge_m3_s: components["schemas"]["OutputFinite"];
+            /** @description Zero-based position of the opening in its structure. */
+            opening: components["schemas"]["OutputIndex"];
+            /** @description Discharge of the step where it was largest in either direction, with its sign. */
+            peak_m3_s: components["schemas"]["OutputFinite"];
+            /** @description End of that step in seconds. Omitted while no water has passed. */
+            peak_time_s?: components["schemas"]["OutputFinite"];
+            /** @description Name of the structure. */
+            structure: components["schemas"]["OutputLabel"];
+            /** @description Net volume since the start in cubic metres. */
+            volume_m3: components["schemas"]["OutputFinite"];
+            /** @description Width in metres that the grid gives to the opening: its cell sides above the ground, seen along the jet. */
+            width_m: components["schemas"]["OutputPositive"];
+        };
+        /** @description One opening along the whole line of its structure. */
+        OutputStructureOpening: {
+            /** @description Crest or sill elevation in metres. Omit for the ground. Ground above it takes its place. */
+            bottom_m?: components["schemas"]["OutputLevels"];
+            /**
+             * Format: double
+             * @description Share of free width times discharge coefficient, in (0, 1.5]. One for an ideal opening.
+             */
+            coefficient: number;
+            /**
+             * Format: double
+             * @description Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.
+             */
+            contraction?: number;
+            /** @description Elevation in metres of the edge of a gate or deck above the water. Omit without one. */
+            top_m?: components["schemas"]["OutputLevels"];
         };
         /**
          * Study
@@ -1406,6 +1644,8 @@ export interface components {
             reference_exceeds_step_budget: boolean;
             /** Format: uint64 */
             reference_steps: number;
+            /** @description How the fine zones fit the grid and what they cost. Omitted without any. */
+            refinement?: components["schemas"]["OutputRefinementEstimate"] | null;
             /** Format: uint32 */
             requested_threads: number;
             resolved_study_sha256: components["schemas"]["OutputSha256"];
@@ -1548,6 +1788,45 @@ export interface components {
             elevation_m: components["schemas"]["OutputFinite"];
             /** @constant */
             kind: "elevation";
+        };
+        OutputZone: {
+            id: components["schemas"]["OutputLabel"];
+            /** @description Times the cell side is halved. */
+            level: number;
+            /** @description Simple polygon, easting then northing. It closes by itself. Every cell that shares area with it is divided. */
+            outline: components["schemas"]["OutputFinite"][][];
+        };
+        OutputZoneReport: {
+            /**
+             * Format: double
+             * @description Cell side that the level asks for.
+             */
+            cell_side_m: number;
+            /**
+             * Format: double
+             * @description Area inside the outline.
+             */
+            drawn_area_m2: number;
+            /**
+             * Format: uint64
+             * @description Study cells of the zone divided further than its level asks, by a finer zone or a transition.
+             */
+            finer_cells: number;
+            id: components["schemas"]["OutputLabel"];
+            /** Format: uint32 */
+            level: number;
+            /**
+             * Format: double
+             * @description Area of the study cells that share area with the outline.
+             */
+            refined_area_m2: number;
+            /** Format: uint64 */
+            refined_cells: number;
+            /**
+             * Format: double
+             * @description Side of the smallest cell computed in the zone.
+             */
+            smallest_cell_m: number;
         };
     };
     responses: never;
@@ -1774,7 +2053,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Read the model sheet, limitations, validation matrix or validation report. */
+            /** @description Read the model sheet of a calculation, the limitations, the validation matrix or a validation report. */
             200: {
                 headers: {
                     [name: string]: unknown;

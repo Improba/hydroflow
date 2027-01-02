@@ -3,6 +3,7 @@ use std::fmt;
 use serde::{Deserialize, Deserializer, de};
 
 use super::{Boundary, Signal, zero_signal};
+use crate::contract::present;
 
 // Serde's regular external tagging also accepts {"wall":null} and
 // {"outflow":null}. Limit object tags to the variants that carry fields.
@@ -27,6 +28,8 @@ enum BoundaryObject {
     },
     RiverInflow {
         discharge_m3_s: Signal,
+        #[serde(default, deserialize_with = "present")]
+        slope: Option<f64>,
     },
     RiverLevel {
         stage_m: Signal,

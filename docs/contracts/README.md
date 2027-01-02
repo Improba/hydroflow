@@ -3,11 +3,12 @@
 A study describes what to run. A manifest records what happened. Both files
 are UTF-8 JSON. D0 uses a deterministic dummy model throughout. Its numbers
 have no hydraulic interpretation. D1 adds [hydraulic execution and restart](resume.md),
-[diagnostics](diagnostics.md), optional [hazard maps](hazard.md) and a separate [hydraulic verification input](hydraulic-study.md).
+[diagnostics](diagnostics.md), optional [hazard maps](hazard.md), optional [fine zones](fine-zones.md) and a separate [hydraulic verification input](hydraulic-study.md).
 
 | Contract | Example | Generated schema |
 |---|---|---|
-| Study v1 | [Lake at rest](../../crates/hydroflow-model/examples/hydraulic.json) | [Study](study.schema.json) |
+| Study v1, to start a new study | [Fictional channel](../../crates/hydroflow-model/examples/channel.json) | [Study](study.schema.json) |
+| Study v1, first-order scheme | [Lake at rest](../../crates/hydroflow-model/examples/hydraulic.json) | [Study](study.schema.json) |
 | Study v1 | [Small synthetic grid](../../crates/hydroflow-model/examples/dummy.json) | [Study](study.schema.json) |
 | Run v1 | [Format fixture with illustrative digests](../../crates/hydroflow-model/examples/manifest.json) | [Manifest](manifest.schema.json) |
 | [Campaign v1](campaign.md) | [Two-study campaign](campaign.md) | [Campaign](campaign.schema.json) |

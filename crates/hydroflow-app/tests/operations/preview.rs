@@ -139,6 +139,33 @@ fn maximum_campaign_preview_covers_every_run_without_snapshot_or_admission() {
 }
 
 #[test]
+fn campaign_preview_gives_each_warning_once_with_its_runs() {
+    let root = TestRoot::new();
+    let channel = include_str!("../../../hydroflow-model/examples/channel.json");
+    let entries = ["lake", "channel", "channel"]
+        .iter()
+        .enumerate()
+        .map(|(i, name)| json!({"id": format!("run-{i}"), "study": format!("{name}.json")}));
+    let entries: Vec<_> = entries.collect();
+    let bytes = serde_json::to_vec(&json!({
+        "campaign": json!({"schema_version": 1, "max_parallel": 1, "runs": entries}).to_string(),
+        "studies": {"lake.json": std::str::from_utf8(HYDRAULIC).unwrap(), "channel.json": channel},
+    }))
+    .unwrap();
+    let plan = Operation::CampaignLaunch
+        .preview(&root.app(), &bytes, None)
+        .unwrap();
+    let warnings = plan["assumptions"]["warnings"].as_array().unwrap();
+    let about = |words: &str| -> Vec<_> {
+        let named = |warning: &&Value| warning["text"].as_str().unwrap().contains(words);
+        let found = warnings.iter().filter(named);
+        found.map(|warning| &warning["runs"]).collect()
+    };
+    assert_eq!(about("maximum levels can be too high"), [&json!([2, 3])]);
+    assert_eq!(about("No maximum maps"), [&json!([1])]);
+}
+
+#[test]
 fn series_preview_verifies_the_archive_without_staging_an_export() {
     let root = TestRoot::new();
     let app = root.app();

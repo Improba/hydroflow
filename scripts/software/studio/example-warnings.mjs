@@ -9,7 +9,7 @@ export function checkWarnings(messages, displayed) {
     const expected = new Map([
       ['Free outflow admitted backflow', 'Water entered through a free outlet.'],
       ['Free outflow used approximate critical or subcritical extrapolation',
-        'Free outflow used an approximate boundary condition.'],
+        'Free outflow used an approximate boundary condition, so the result may depend on the initial water.'],
     ]).get(kind)
     if (!expected) {
       assert.equal(displayed[index], raw)

@@ -5,6 +5,7 @@ use std::{
     sync::Arc,
 };
 
+mod divided;
 mod hazard;
 mod verified;
 
@@ -91,11 +92,10 @@ impl ArchiveWriter {
 
     /// Appends a scheduled frame for all fields in the study.
     pub fn append_frame(&mut self, frame: FieldFrame<'_>) -> Result<()> {
-        let result = self.write_frame(frame);
-        self.record_write(result)
+        self.append_divided_frame(frame, None)
     }
 
-    fn write_frame(&mut self, frame: FieldFrame<'_>) -> Result<()> {
+    fn write_frame(&mut self, frame: FieldFrame<'_>, level: Option<&[f64]>) -> Result<()> {
         if self.fields.is_none() {
             self.fields = Some(FieldWriter::new(
                 &self.staging.path().join(FIELDS),
@@ -106,7 +106,7 @@ impl ArchiveWriter {
         self.fields
             .as_mut()
             .expect("field writer initialized")
-            .append(frame)
+            .append(frame, level)
     }
 
     /// Appends a JSON object as a single event line. The caller supplies any

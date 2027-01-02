@@ -31,6 +31,11 @@ export function northFirst(study: Study, values: readonly number[] | Float64Arra
   return ordered
 }
 
+/** What a value read in a divided cell rests on. The water level of a profile has its own rule. */
+export function dividedNote(study: Study) {
+  return study.domain.refinement ? 'Fine zones: a divided cell shows means over its fine cells.' : null
+}
+
 export function terrainValues(study: Study) {
   const { terrain, grid } = study.domain
   return terrain.kind === 'grid'

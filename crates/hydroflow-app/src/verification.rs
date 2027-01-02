@@ -4,19 +4,25 @@ use std::{
     path::Path,
 };
 
-use hydroflow_engine::solver2d::solve_threaded;
-use hydroflow_model::hydraulic::{HydraulicStudy, Stop};
+use hydroflow_engine::solver2d::{
+    BoundaryBalance, Enriched, OpeningFlow, Workers, integrate_threaded_with_workers,
+};
 use hydroflow_model::study::MAX_THREADS;
+use hydroflow_model::{
+    contract::{Finite, Index, Positive},
+    hydraulic::{HydraulicStudy, Stop},
+    manifest::StructureFlow,
+};
 use rustix::fs::{Mode, OFlags};
 use serde::Serialize;
 
-use crate::{Error, Result, decode_json};
+use crate::{Error, Result, decode_json, rivers};
 
 const MAX_STUDY_BYTES: u64 = 32 * 1024 * 1024;
 const MAX_CELLS: usize = 240_000;
 const MAX_TRACE_BYTES: u64 = 1024 * 1024 * 1024;
 
-#[derive(Clone, Copy, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct VerificationSummary {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub requested_threads: Option<usize>,
@@ -26,6 +32,12 @@ pub struct VerificationSummary {
     pub elapsed_s: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub boundary_balance: Option<VerificationBalance>,
+    /// Water through each opening of each structure.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub structures: Vec<StructureFlow>,
+    /// What a reader must know of the rivers that enter, as the estimate tells it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub warnings: Vec<String>,
 }
 
 /// Volumes integrated from the applied face fluxes and first warning times.
@@ -39,6 +51,9 @@ pub struct VerificationBalance {
     /// First time water left over a river level without obeying it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub first_loose_level_s: Option<f64>,
+    /// First and last times when a river entered water shallower than its critical depth.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub torrential_inflow_s: Option<[f64; 2]>,
 }
 
 /// Solve an isolated hydraulic study and publish its complete binary64 trace.
@@ -142,16 +157,21 @@ fn write_trace(
     let mut output = BufWriter::with_capacity(64 * 1024, file);
     let mut record = vec![0_u8; 16 + 24 * cells];
     let mut last: Option<VerificationSummary> = None;
-    let (balance, effective) = solve_threaded(
+    let mut balance = BoundaryBalance::default();
+    let mut flows: Vec<OpeningFlow> = Vec::new();
+    let effective = integrate_threaded_with_workers(
         study,
+        None,
+        None,
         requested.unwrap_or(1),
-        |index, elapsed_s, h, qx, qy| {
+        |index, elapsed_s, [h, qx, qy], volumes, extra: Enriched<'_>, _: &Workers<'_>| {
             if !endpoints && index >= max_records {
                 return Err(trace_limit());
             }
-            let expected = last.map_or(0, |previous| previous.steps + 1);
-            let valid_time =
-                last.map_or(elapsed_s == 0.0, |previous| elapsed_s > previous.elapsed_s);
+            let expected = last.as_ref().map_or(0, |previous| previous.steps + 1);
+            let valid_time = last
+                .as_ref()
+                .map_or(elapsed_s == 0.0, |previous| elapsed_s > previous.elapsed_s);
             if index != expected || !elapsed_s.is_finite() || !valid_time {
                 return Err(format!(
                     "invalid index or elapsed time for trace record {index}"
@@ -175,9 +195,15 @@ fn write_trace(
                 effective_threads: None,
                 steps: index,
                 boundary_balance: None,
+                structures: Vec::new(),
+                warnings: Vec::new(),
                 elapsed_s,
             });
-            Ok(())
+            balance = volumes;
+            if finished {
+                flows = extra.opening_flows().to_vec();
+            }
+            Ok(true)
         },
     )
     .map_err(io::Error::other)?;
@@ -200,11 +226,37 @@ fn write_trace(
             first_backflow_s: balance.first_backflow_s,
             first_approximate_outflow_s: balance.first_approximate_outflow_s,
             first_loose_level_s: balance.first_loose_level_s,
+            torrential_inflow_s: balance.torrential_inflow_s,
         });
     }
+    last.structures = structure_flows(study, &flows)?;
+    last.warnings = rivers::entries(study)?;
     output.flush()?;
     output.get_ref().sync_all()?;
     Ok(last)
+}
+
+/// Name the water through each opening. Both lists follow the order of the study.
+pub(crate) fn structure_flows(
+    study: &HydraulicStudy,
+    flows: &[OpeningFlow],
+) -> Result<Vec<StructureFlow>> {
+    let openings = (study.structures.iter())
+        .flat_map(|structure| (0..structure.openings.len()).map(move |k| (&structure.id, k)));
+    openings
+        .zip(flows)
+        .map(|((id, k), flow)| {
+            Ok(StructureFlow {
+                structure: id.clone(),
+                opening: Index::new(k as u32)?,
+                width_m: Positive::new(flow.width_m)?,
+                discharge_m3_s: Finite::new(flow.discharge_m3_s)?,
+                volume_m3: Finite::new(flow.volume_m3)?,
+                peak_m3_s: Finite::new(flow.peak_m3_s)?,
+                peak_time_s: flow.peak_time_s.map(Finite::new).transpose()?,
+            })
+        })
+        .collect()
 }
 
 // Encode a complete row of the time history before calling the buffered writer.

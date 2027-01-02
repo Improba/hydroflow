@@ -1,0 +1,101 @@
+//! What a user is told of a study with the staggered scheme before its first step: what holds for
+//! every such study, then the rivers that enter.
+
+use hydroflow_engine::solver2d::{RiverEntry, river_entries};
+use hydroflow_model::{
+    hydraulic::{HydraulicStudy, Scheme},
+    study::{Numerics, Study},
+};
+
+use crate::{Error, Result};
+
+/// S-24 in docs/science/limits.md.
+const STAGGERED: &str = "Experimental scheme: maximum levels can be too high where a steep front \
+    reflects or meets slow water. A finer grid does not help.";
+
+/// S-24 again, for a maximum read or exported away from the warnings of its run.
+const MAXIMUM: &str = "Staggered scheme: this maximum can be too high. See S-24 in the limits.";
+
+const SIDES: [&str; 4] = ["west", "east", "south", "north"];
+
+/// A side and its segments in words. Segments count from 1, as the study orders them along its edge.
+pub(crate) fn place(side: usize, parts: &[usize]) -> String {
+    let name = SIDES[side];
+    let from = if side < 2 { "north" } else { "west" };
+    match parts {
+        [] => format!("{name} side"),
+        [part] => format!("{name} side, segment {} from the {from}", part + 1),
+        [first, last, ..] => format!(
+            "{name} side, segments {} and {} from the {from}",
+            first + 1,
+            last + 1
+        ),
+    }
+}
+
+/// What goes with the maxima of a study with the staggered scheme.
+pub(crate) fn maximum_note(study: &Study) -> Option<&'static str> {
+    let Numerics::Hydraulic { scheme, .. } = &study.numerics else {
+        return None;
+    };
+    matches!(scheme, Some(Scheme::Staggered {})).then_some(MAXIMUM)
+}
+
+/// Warnings of a valid study with the staggered scheme, none otherwise. Each fits in a label.
+pub(crate) fn notes(study: &HydraulicStudy) -> Result<Vec<String>> {
+    let mut notes = entries(study)?;
+    if matches!(study.scheme, Some(Scheme::Staggered {})) {
+        notes.push(STAGGERED.into());
+    }
+    Ok(notes)
+}
+
+/// Those of the rivers only, for a verification trace.
+pub(crate) fn entries(study: &HydraulicStudy) -> Result<Vec<String>> {
+    if !matches!(study.scheme, Some(Scheme::Staggered {})) {
+        return Ok(Vec::new());
+    }
+    let rivers = river_entries(study).map_err(Error::invalid)?;
+    Ok(rivers.iter().filter_map(note).collect())
+}
+
+fn note(river: &RiverEntry) -> Option<String> {
+    let place = place(river.side, river.part.as_slice());
+    if !river.sloped {
+        return Some(format!(
+            "No river slope given, {place}: the critical level is used. Too much water may enter \
+             by the bed. Give the slope upstream."
+        ));
+    }
+    river.torrent.then(|| {
+        format!(
+            "Torrent by the river slope given, {place}. Entry speed is capped at critical, less in \
+             deep water. Check the slope."
+        )
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn notes_fit_a_label() {
+        hydroflow_model::contract::Label::new(STAGGERED).unwrap();
+        for (sloped, torrent, expected) in [
+            (false, false, "the critical level is used"),
+            (true, true, "capped at critical"),
+        ] {
+            let river = RiverEntry {
+                side: 3,
+                part: Some(99_998),
+                sloped,
+                torrent,
+            };
+            let text = note(&river).unwrap();
+            assert!(text.contains(expected));
+            assert!(text.contains("north side, segment 99999 from the west"));
+            hydroflow_model::contract::Label::new(&text).unwrap();
+        }
+    }
+}

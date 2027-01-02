@@ -467,5 +467,7 @@ fn check_references(root: &Value, schema: &Value) {
     }
 }
 
+#[path = "operations/fine_zones.rs"]
+mod fine_zones;
 #[path = "operations/preview.rs"]
 mod preview;

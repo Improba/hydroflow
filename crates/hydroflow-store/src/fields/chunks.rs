@@ -11,8 +11,17 @@ use crate::{Error, Result, inventory};
 
 pub(super) const GZIP_LEVEL: u32 = 6;
 
-pub(super) fn validate(values: &[f64], precision: FloatPrecision, name: &str) -> Result<()> {
+/// `gaps` allows NaN where there is no value.
+pub(super) fn validate(
+    values: &[f64],
+    precision: FloatPrecision,
+    name: &str,
+    gaps: bool,
+) -> Result<()> {
     for (index, &value) in values.iter().enumerate() {
+        if gaps && value.is_nan() {
+            continue;
+        }
         if !value.is_finite() {
             return Err(Error::invalid(format!(
                 "field {name} has a non-finite value at cell {index}"
@@ -76,6 +85,7 @@ pub(super) fn decode(
     compressed: &[u8],
     cells: usize,
     precision: FloatPrecision,
+    gaps: bool,
 ) -> Result<Vec<f64>> {
     let expected_bytes = cells * sample_bytes(precision);
     let mut decoder = GzDecoder::new(compressed);
@@ -111,7 +121,7 @@ pub(super) fn decode(
             .map(|&bytes| f64::from_le_bytes(bytes))
             .collect(),
     };
-    if values.iter().any(|value| !value.is_finite()) {
+    if (values.iter()).any(|value| !(value.is_finite() || gaps && value.is_nan())) {
         return Err(Error::invalid(format!(
             "field chunk {} contains a non-finite value",
             path.display()

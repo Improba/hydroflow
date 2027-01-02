@@ -100,7 +100,8 @@ impl OpenFaces {
     /// of the step and the rest on its start.
     fn share(&mut self, study: &HydraulicStudy, [time, end]: [Real; 2], late: Real) {
         for river in &self.rivers {
-            let Boundary::RiverInflow { discharge_m3_s } = self.parts[river.part].condition(study)
+            let Boundary::RiverInflow { discharge_m3_s, .. } =
+                self.parts[river.part].condition(study)
             else {
                 unreachable!("only river inlets share a discharge");
             };

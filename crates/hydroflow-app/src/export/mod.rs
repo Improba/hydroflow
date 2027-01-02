@@ -3,8 +3,9 @@
 mod bundle;
 mod hazard;
 pub mod peaks;
+mod place;
 pub mod readings;
-mod series;
+pub(crate) mod series;
 mod storage;
 
 use std::{fs::File, path::Path};
@@ -20,6 +21,7 @@ use serde::{Deserialize, Serialize};
 use crate::{Application, Error, Result};
 
 pub use hazard::{HazardExport, HazardRaster};
+pub use place::{Place, PlaceCell, PlaceReading, PlaceThreshold};
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, JsonSchema, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]

@@ -23,7 +23,7 @@ The launch request returns HTTP 202 and the ID immediately. Set `id` to
 that ID for the subsequent calls.
 
 ```sh
-study=crates/hydroflow-model/examples/hydraulic.json
+study=crates/hydroflow-model/examples/channel.json
 curl --json '{}' "$base/api/v1/models"
 curl --json '{"document":"limits"}' "$base/api/v1/document"
 curl --json "@$study" "$base/api/v1/studies/validate"
@@ -34,13 +34,16 @@ curl "$base/api/v1/runs/$id"
 curl --json '{}' "$base/api/v1/runs/list"
 ```
 
+Call `studies/estimate` and read its `assumptions` before you launch. They carry the warnings
+about the study, such as the limits of its scheme. `studies/validate` does not give them.
+
 See the [generated OpenAPI document](openapi.json), also available at
 `GET /api/v1/openapi.json`. All paths below start with `/api/v1`.
 
 | Method | Path | Request and result |
 |---|---|---|
 | POST | `/models` | Send `{}` to discover model identifiers, labels and documents |
-| POST | `/document` | Send `{"document":"sheet"}` or request `limits`, `matrix` or `report`. Returns source, media type and embedded content |
+| POST | `/document` | Send `{"document":"sheet","scheme":"staggered"}` or request `limits`, `matrix` or `report` without `scheme`. An omitted `scheme` gives the first-order sheet. Returns source, media type and embedded content |
 | POST | `/terrain/upload-chunk` | Upload a chunk of [terrain bytes](terrain.md) by expected SHA-256, total size and offset. Returns the next offset |
 | POST | `/terrain/import` | Verify a complete upload and return its terrain report and artefact reference |
 | POST | `/runs/{run_id}/resume` | Empty body. Continue a verified interrupted hydraulic run. HTTP 202 returns the new ID and study hash |

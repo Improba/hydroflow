@@ -1,4 +1,6 @@
-use super::{History, Steps};
+use std::collections::BTreeSet;
+
+use super::{Fine, History, Steps};
 use crate::{Error, Result};
 use hydroflow_model::{
     contract::{Finite, Positive},
@@ -6,6 +8,12 @@ use hydroflow_model::{
 };
 use hydroflow_store::SeriesSample;
 use serde_json::{Map, Value, json};
+
+/// Names of the rows about an opening, in their order. They hold its position in `structures`,
+/// since identifiers of the series cannot hold the name of a structure.
+fn structure_rows(k: usize) -> [String; 2] {
+    ["discharge_m3_s", "volume_m3"].map(|quantity| format!("structure_{k}_{quantity}"))
+}
 
 impl History {
     pub(in crate::worker) fn samples(&self, elapsed_s: u32) -> Result<Vec<SeriesSample>> {
@@ -15,15 +23,30 @@ impl History {
                 "diagnostic samples require the current output time",
             ));
         }
-        let values = serde_json::to_value(s)?;
+        let values = serde_json::to_value(&s)?;
         let mut samples = Vec::new();
         for (name, value) in values.as_object().expect("summary is an object") {
-            if name != "elapsed_s" {
+            if name != "elapsed_s" && name != "structures" {
                 samples.push(SeriesSample {
                     elapsed_s,
                     name: name.clone(),
                     value: Finite::new(value.as_f64().expect("diagnostic is numeric"))?,
                 });
+            }
+        }
+        for (k, flow) in s.structures.iter().enumerate() {
+            let values = [flow.discharge_m3_s, flow.volume_m3];
+            for (name, value) in structure_rows(k).into_iter().zip(values) {
+                samples.push(SeriesSample {
+                    elapsed_s,
+                    name,
+                    value,
+                });
+            }
+        }
+        if let Some(fine) = &self.fine {
+            for sample in fine.samples(elapsed_s) {
+                samples.push(sample?);
             }
         }
         samples.sort_unstable_by(|a, b| a.name.cmp(&b.name));
@@ -43,7 +66,11 @@ impl History {
         {
             return Err(invalid());
         }
-        let latest = self.summary()?;
+        let mut latest = self.summary()?;
+        // Rows of the structures and of the fine cells do not enter the summary of a frame. Every date has them all.
+        let openings = std::mem::take(&mut latest.structures).len();
+        let fine = self.fine.iter().flat_map(Fine::rows);
+        let expected: BTreeSet<_> = (0..openings).flat_map(structure_rows).chain(fine).collect();
         let mut earlier = None;
         let mut rows = samples.iter().peekable();
         let mut accepted = self.steps.times().iter().copied().peekable();
@@ -57,12 +84,17 @@ impl History {
             let mut fields = Map::new();
             fields.insert("elapsed_s".to_owned(), json!(time));
             let mut previous = "";
+            let mut others = 0;
             while rows.peek().is_some_and(|row| row.elapsed_s == time) {
                 let row = rows.next().unwrap();
                 if row.name.as_str() <= previous || row.name == "elapsed_s" {
                     return Err(invalid());
                 }
                 previous = &row.name;
+                if expected.contains(&row.name) {
+                    others += 1;
+                    continue;
+                }
                 let x = row.value.get();
                 let value = match row.name.as_str() {
                     "step_count" | "max_residual_step"
@@ -77,6 +109,9 @@ impl History {
             let s: HydraulicDiagnostics =
                 serde_json::from_value(Value::Object(fields)).map_err(|_| invalid())?;
             s.validate()?;
+            if others != expected.len() {
+                return Err(invalid());
+            }
             while accepted.peek().is_some_and(|&t| t <= f64::from(time)) {
                 steps
                     .add(accepted.next().unwrap())
@@ -98,8 +133,8 @@ impl History {
                 let expected = self.samples(time)?;
                 if !samples[from..through]
                     .iter()
-                    .map(|r| r.value.get().to_bits())
-                    .eq(expected.iter().map(|r| r.value.get().to_bits()))
+                    .map(|r| (&r.name, r.value.get().to_bits()))
+                    .eq(expected.iter().map(|r| (&r.name, r.value.get().to_bits())))
                     || s != latest
                 {
                     return Err(invalid());

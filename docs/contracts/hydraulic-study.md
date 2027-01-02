@@ -18,11 +18,12 @@ shallow-water solver with optional Manning bed friction. See the
 | `h` | Initial cell depths in metres. Every depth must be nonnegative. |
 | `qx`, `qy` | Initial x and y discharges per unit width in square metres per second. |
 | `manning` | Optional bed roughness by zone. Omit for frictionless flow. |
-| `scheme` | Optional [scheme](../science/models/second-order.md). Omit for first order. |
+| `scheme` | Optional, [second order](../science/models/second-order.md) or [staggered](../science/models/staggered.md). New studies use staggered. Without it first order runs, as in earlier studies. |
 | `boundaries` | Optional conditions on the four grid sides. Omit for four mirror walls. |
+| `structures` | Optional [steps, weirs, dykes, gates and bridges](#structures), for the staggered scheme only. |
 | `stop` | Exactly one of `{"steps": 200}` or `{"time": 0.6564282340950668}`. |
 
-All fields except `manning`, `scheme` and `boundaries` are required. The reader rejects unknown or duplicate keys and
+All fields except `manning`, `scheme`, `boundaries` and `structures` are required. The reader rejects unknown or duplicate keys and
 requires integer tokens in integer fields. Floating-point inputs must be finite
 and use binary64 round-trip parsing. Each of `bed`, `h`, `qx` and `qy` has
 exactly `nx * ny` entries. The first entry is the southwest cell. Index
@@ -36,6 +37,9 @@ When present, `manning` is an object containing `default`, `zones` and
 nonblank `source` citing the basis for the value or documenting an assumption.
 A zero coefficient is valid and also requires a source. The user supplies the
 default. The solver uses it in every cell whose zone ID is `0`.
+
+When a [Study](resume.md#organize-the-input) omits `manning`, `validate`, `estimate` and `run` say that it has no
+friction, and the run keeps this in its warnings. The same holds for an omitted `scheme`.
 
 Supply one integer ID per cell in `zone_ids`, in the same row-major order as
 `bed`. IDs `1` through the length of `zones` select the corresponding overrides
@@ -63,12 +67,12 @@ default, omit `boundaries`. Explicit `null` is invalid.
 | Condition | JSON form and meaning |
 |---|---|
 | Mirror wall | `"wall"` reflects the normal discharge. |
-| Free outflow | `"outflow"` copies the interior state. The summary flags backflow and approximate use under critical or subcritical conditions. |
-| Prescribed level | `{"level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres with the same datum as `bed`. Requires active subcritical flow on both sides of the face. |
-| Prescribed inflow discharge | `{"discharge":{"inflow_m2_s":{"constant":0.125}}}` specifies strictly positive inward discharge per unit width in m²/s. Requires active subcritical flow on both sides. |
-| Supercritical inflow | `{"supercritical_inflow":{"depth_m":{"constant":0.2},"inflow_m2_s":{"constant":1.0}}}` specifies depth in metres and strictly positive inward discharge per unit width. The prescribed depth must exceed `dry_depth`. Requires active supercritical inflow on both sides. |
-| River inflow | `{"river_inflow":{"discharge_m3_s":{"constant":30.0}}}` specifies a total discharge in m³/s, zero or more, shared among the faces of its segment. Accepts dry cells and every regime. |
-| River level | `{"river_level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres. Accepts dry cells and supercritical outflow. |
+| Free outflow | `"outflow"` copies the interior state. The summary flags backflow and approximate use under critical or subcritical conditions. The result may then depend on the initial water. With the [staggered scheme](../science/models/staggered.md#6-limits) water leaves at its own speed and none comes in. |
+| Prescribed level | `{"level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation at the side, in metres with the same datum as `bed`. Requires active subcritical flow on both sides of the face, except with the [staggered scheme](../science/models/staggered.md). There the water outside stands still: use `river_inflow` for a river that enters. |
+| Prescribed inflow discharge | `{"discharge":{"inflow_m2_s":{"constant":0.125}}}` specifies strictly positive inward discharge per unit width in m²/s. Zero is refused, even for a while in a series: use `"wall"` where no water enters. Requires active subcritical flow on both sides, except with the [staggered scheme](../science/models/staggered.md). |
+| Supercritical inflow | `{"supercritical_inflow":{"depth_m":{"constant":0.2},"inflow_m2_s":{"constant":1.0}}}` specifies depth in metres and strictly positive inward discharge per unit width. The prescribed depth must exceed `dry_depth`. Requires active supercritical inflow on both sides. The [staggered scheme](../science/models/staggered.md) refuses it. |
+| River inflow | `{"river_inflow":{"discharge_m3_s":{"constant":30.0}}}` specifies a total discharge in m³/s, zero or more, shared among the faces of its segment. Accepts dry cells and every regime. With the [staggered scheme](../science/models/staggered.md), also accepts `slope`, strictly positive. |
+| River level | `{"river_level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres. Accepts dry cells and supercritical outflow. The [staggered scheme](../science/models/staggered.md) refuses it: use `level` for a known downstream level, `river_inflow` for a known discharge, `normal_depth` for a river that leaves. |
 | Normal depth | `{"normal_depth":{"slope":0.001}}` lets water leave as uniform flow on this strictly positive slope. Lets no water in. Requires positive Manning roughness in every cell beside it. |
 | Periodic | `{"periodic":{"bed_offset_m":0.0}}` couples the side to its opposite. Both opposite sides must be periodic with equal and opposite finite offsets. |
 
@@ -94,7 +98,10 @@ valley, with walls on the rest.
   segment. Its volume is the integral of the signal to rounding. The segment may
   start dry. Give each separate channel a segment and a discharge of its own.
   Without discharge it is a wall.
-- `river_level` acts as a wall where the bed and the water stay below the level.
+  With the staggered scheme, give `slope`, that of the river before the edge, if you know it:
+  `{"river_inflow":{"discharge_m3_s":{"constant":30.0},"slope":0.001}}`. It sets the level that shares the discharge, and requires positive
+  Manning roughness in every cell beside it. Without it the critical level is used and a warning says so. No slope is ever guessed.
+- `river_level` acts as a wall where the level stays below the bed and no water stands inside.
   Where water stands above a level that lies below the bed, it falls freely. Where
   water leaves too fast to see the level, it leaves freely. The summary gives the
   first such time as `first_loose_level_s`. Water can enter when the level outside
@@ -104,7 +111,9 @@ valley, with walls on the rest.
   surface over the backwater length upstream. The slope goes on past the edge and
   gives energy to the water, even to a film.
 
-Use `level` and `discharge` when the calculation must stop outside their regime.
+With the first and second order schemes, use `level` and `discharge` when the
+calculation must stop outside their regime. The staggered scheme does not stop
+for the regime.
 A stage-discharge curve is not available.
 See the [equations](../science/models/shallow-water-2d.md#63-rivers) and their
 [limits](../science/limits.md).
@@ -131,13 +140,62 @@ finite and strictly increasing. Values must be finite and satisfy the
 constraints of their field. `linear` interpolates between samples. `hold`
 uses the most recent sample, including at the exact sample time. Both modes
 hold the last value after the final sample. The solver shortens each step to
-reach the next sample time exactly. The first-order scheme uses data at the start
+reach the next sample time exactly. The first-order and staggered schemes use data at the start
 of the step, except for `river_inflow`, which uses the mean over the step.
 
 The model checks the static input constraints. For `level`, `discharge` and
-`supercritical_inflow`, the solver checks the local flow regime at every face before the first update and before each
+`supercritical_inflow`, the first-order and second-order schemes check the local flow regime at every face before the first update and before each
 subsequent update. If a prescribed trace or interior state lies outside the
-required regime, the simulation stops with a diagnostic.
+required regime, the simulation stops with a diagnostic. The [staggered scheme](../science/models/staggered.md#6-limits) makes no such
+check: `level` and `discharge` accept dry cells and every regime there, and it warns of some uses.
+
+## Structures
+
+Each entry of `structures` is a line of cell sides where water passes only through the given openings.
+Only the [staggered scheme](../science/models/staggered.md#7-structures) supports them. Every other scheme refuses the study.
+
+```json
+{
+  "id": "sluice",
+  "line": [[30.0, 10.0], [30.0, 14.0]],
+  "openings": [
+    {"top_m": 0.5, "contraction": 0.61, "coefficient": 0.95},
+    {"bottom_m": [2.2, 2.3], "coefficient": 0.95}
+  ],
+  "source": "Survey of 2024"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Nonblank name, unique among structures |
+| `line` | At least two points `[x, y]` in metres from the southwest corner of the grid. In a [Study](resume.md#organize-the-input), projected easting and northing |
+| `direction` | Optional `[x, y]` along the jet, of any length, for instance along bridge piers. Omit for the perpendicular to each segment |
+| `openings` | One above the other, along the whole line. An empty list makes a wall. For a gate in a dyke, use a separate structure on its part of the line |
+| `bottom_m` | Crest or sill elevation, one number or one per point of the line, linear in between. Omit for the ground. Higher ground takes its place |
+| `top_m` | Optional edge of a gate or deck, in the same two forms, above `bottom_m` |
+| `contraction` | Required with `top_m` and refused without it, above 0 and at most 1. Share of the height between bottom and top that the jet fills. Higher ground hides the lower part of that height without raising its ceiling |
+| `coefficient` | Required, above 0 and at most 1.5. Share of free width times discharge coefficient |
+| `source` | Nonblank citation or documented assumption |
+
+The structure takes the sides between two cells whose centres the line separates, by the [rule of the sheet](../science/models/staggered.md#7-structures).
+The reader refuses, and names the structure and the segments, point or opening:
+
+- a point more than 1e-6 m outside the grid. Within that distance of a side, inside or outside, it lies on the side: this only allows for the
+  rounding of projected coordinates;
+- a line that separates no two neighbouring centres, for instance one that is too short or follows a side of the domain;
+- a line that passes twice between the same two centres, if it turns by more than a right angle in between, or if a side of the domain, another
+  part of the line or another structure comes within 1 mm of it there. This covers a line that comes back over itself and two parts less than a cell apart;
+- a line that passes three times or more between the same two centres. Simplify such a survey to the scale of the grid;
+- two structures on the same cell side, or two coefficients above 1 on successive cell sides;
+- two openings that overlap in height anywhere along the line, its ends included, even below the ground;
+- an opening whose useful height lies below the ground along the whole line, or whose jet runs along every open cell side. On a cell side,
+  an opening less than 1e-4 m high counts as closed, for its width and its discharge alike;
+- a `direction` parallel to a segment that carries a cell side.
+
+Keep the structure out of `bed`, or the ground will stand in its openings.
+
+The summary lists `structures` like the run [diagnostics](diagnostics.md#water-through-structures).
 
 ## Initial state and termination
 

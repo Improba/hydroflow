@@ -1,8 +1,8 @@
-# Two local studies
+# Three local studies
 
 Open the [Studio](../run-list.md) on your computer. An input check verifies
 that HydroFlow can run the study. It cannot tell you whether the assumptions
-describe a real flood. Both exercises use the research version of the
+describe a real flood. These exercises use the research version of the
 [depth-averaged model](../../science/models/shallow-water-2d.md).
 The Relief view changes the camera. It uses exactly the same saved water
 depths as Plan. The simulation computes one depth and one depth-averaged
@@ -23,6 +23,19 @@ at 0.15 m²/s. The [original](../../../data/examples/bridge/original-inflow.json
 reaches 0.9 m²/s and the [alternative](../../../data/examples/bridge/reduced-inflow.json)
 reaches 0.5 m²/s at the same time. The model interpolates linearly
 between samples. Every six seconds, it saves a map.
+
+## An overtopped dyke with a sluice
+
+The [study](../../../data/examples/dyke/study.json) fills an invented reservoir until water passes over a dyke.
+The dyke is absent from the terrain. Three [structures](../../contracts/hydraulic-study.md#structures) hold it: two crests and,
+between them, a sluice with a gate below and a crest above. Run it from the command line.
+
+```sh
+target/ci/hydroflow --root .work/runs run data/examples/dyke/study.json
+```
+
+The [diagnostics](../../contracts/diagnostics.md#water-through-structures) in the manifest give the discharge, volume and peak of each opening.
+At the end they add up to the 14.4 m³/s that enter.
 
 ## A fictional release on today's Reyran terrain
 

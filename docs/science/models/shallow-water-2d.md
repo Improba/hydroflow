@@ -6,6 +6,7 @@
 | Product scope | F-2D-001 to F-2D-003, F-QUA-003 and F-QUA-004 ([product reference](../../PRODUCT.md)) |
 | Numerical scheme | [ADR 0010](../../architecture/adr/0010-schema-2d.md) |
 | Status | D1 reference implementation with moving shorelines, zonal friction and prescribed boundaries. The full R0 specification below includes later stages. |
+| New studies | Use the [staggered scheme](staggered.md). This sheet describes the first-order scheme, which runs when a study gives no scheme |
 | Related documents | [Limits](../limits.md), [validation matrix](../validation.md) and [protocol](../protocol.md) |
 
 The [bibliography](../bibliography.md) records the source and status of claims from the literature.
@@ -281,7 +282,8 @@ A fully discrete entropy inequality, general steady flows with nonzero discharge
 
 ### 5.8. Optional schemes
 
-A study can ask for [second order and local enrichment](second-order.md). This section
+A study can ask for [second order and local enrichment](second-order.md) or for the
+[explicit staggered scheme](staggered.md). This section
 describes the default.
 
 ## 6. Boundary conditions

@@ -14,6 +14,7 @@ use hydroflow_model::{
     manifest::{RunId, RunState, Sha256},
     study::{Study, Terrain},
 };
+use hydroflow_store::RunArchive;
 use rustix::{
     fs::{CWD, RenameFlags, renameat_with},
     io::Errno,
@@ -23,7 +24,9 @@ use serde::Serialize;
 use super::{ResultQuality, result_quality, storage};
 use crate::{
     Application, Error, Result,
+    fine_cells::{divided_levels, stored_depths},
     hazard::{HazardMaps, Quantity},
+    rivers::maximum_note,
 };
 
 const INDEX: &str = "hazard.json";
@@ -44,6 +47,9 @@ pub struct HazardExport {
     pub vertical_datum_epsg: Option<u32>,
     pub sample_type: &'static str,
     pub no_data: f64,
+    /// Given with the staggered scheme only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub maximum_note: Option<&'static str>,
     pub rasters: Vec<HazardRaster>,
 }
 
@@ -54,6 +60,9 @@ pub struct HazardRaster {
     pub unit: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub depth_threshold_m: Option<f64>,
+    /// What the value of a divided study cell rests on. Omitted without fine zones.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub divided_cells: Option<&'static str>,
     pub cells_with_value: usize,
     pub size_bytes: SafeUint,
     pub sha256: Sha256,
@@ -119,16 +128,26 @@ fn maps(thresholds: &[f64]) -> Vec<Map> {
     maps
 }
 
+/// The hazard values of a published run, checked against its study.
+pub(super) struct Recorded {
+    pub archive: RunArchive,
+    pub hazard: HazardMaps,
+    pub dry_depth_m: f64,
+    /// Highest level of each divided cell, by its index in the study. Empty without fine zones.
+    pub levels: Vec<(usize, Option<f64>)>,
+}
+
 impl Application {
-    /// Write the hazard maps of a published run into a new directory.
-    pub fn export_hazard(&self, id: &RunId, destination: &Path) -> Result<HazardExport> {
+    pub(super) fn recorded_hazard(&self, id: &RunId) -> Result<Recorded> {
         self.recover(id)?;
         let archive = self.archive(id)?;
         let run = archive.manifest();
         let study = archive.study();
         if study.outputs.hazard.is_none() {
             return Err(Error::Conflict(
-                "the study of this run has no outputs.hazard".into(),
+                "the study of this run has no outputs.hazard, so its maximum maps, arrivals \
+                 and durations cannot be exported"
+                    .into(),
             ));
         }
         if run.diagnostics.is_none() {
@@ -140,8 +159,29 @@ impl Application {
         let hydraulic = study.hydraulic_study()?;
         let hazard = HazardMaps::read(&archive.read_hazard()?, study, &hydraulic)?;
 
+        // For a highest level, each fine cell has its own ground and its own highest depth.
+        let levels = match &hydraulic.division {
+            Some(_) => {
+                let depths = stored_depths(&archive, &hydraulic)?;
+                divided_levels(&hydraulic, &depths.max_depth_m)
+            }
+            None => Vec::new(),
+        };
+        Ok(Recorded {
+            hazard,
+            dry_depth_m: hydraulic.dry_depth,
+            levels,
+            archive,
+        })
+    }
+
+    /// Write the hazard maps of a published run into a new directory.
+    pub fn export_hazard(&self, id: &RunId, destination: &Path) -> Result<HazardExport> {
+        let recorded = self.recorded_hazard(id)?;
+        let (hazard, run) = (&recorded.hazard, recorded.archive.manifest());
+        let study = recorded.archive.study();
         let stage = Stage::new(destination)?;
-        let rasters = write_rasters(study, &hazard, &stage.path)?;
+        let rasters = write_rasters(study, hazard, &recorded.levels, &stage.path)?;
         let export = HazardExport {
             schema_version: 1,
             run_id: run.run_id.clone(),
@@ -150,14 +190,12 @@ impl Application {
             resolved_study_sha256: run.resolved_study_sha256.clone(),
             step_count: hazard.step(),
             elapsed_s: hazard.time(),
-            dry_depth_m: hydraulic.dry_depth,
+            dry_depth_m: recorded.dry_depth_m,
             projected_crs_epsg: study.domain.projected_crs.epsg.get(),
-            vertical_datum_epsg: match study.domain.vertical_datum {
-                VerticalDatum::Unknown => None,
-                VerticalDatum::Epsg(code) => Some(code.get()),
-            },
+            vertical_datum_epsg: vertical_epsg(study),
             sample_type: "float64",
             no_data: NO_DATA,
+            maximum_note: maximum_note(study),
             rasters,
         };
         let mut index = File::create_new(stage.path.join(INDEX))?;
@@ -169,7 +207,20 @@ impl Application {
     }
 }
 
-fn write_rasters(study: &Study, hazard: &HazardMaps, output: &Path) -> Result<Vec<HazardRaster>> {
+pub(super) fn vertical_epsg(study: &Study) -> Option<u32> {
+    match study.domain.vertical_datum {
+        VerticalDatum::Unknown => None,
+        VerticalDatum::Epsg(code) => Some(code.get()),
+    }
+}
+
+/// `levels` replaces the highest level of the divided cells.
+fn write_rasters(
+    study: &Study,
+    hazard: &HazardMaps,
+    levels: &[(usize, Option<f64>)],
+    output: &Path,
+) -> Result<Vec<HazardRaster>> {
     let Terrain::Grid { elevation_m: bed } = &study.domain.terrain else {
         unreachable!("validated hydraulic terrain");
     };
@@ -188,14 +239,24 @@ fn write_rasters(study: &Study, hazard: &HazardMaps, output: &Path) -> Result<Ve
             for (value, bed) in values.iter_mut().zip(bed) {
                 *value = value.map(|depth| bed.get() + depth);
             }
+            for &(cell, level) in levels {
+                values[cell] = level;
+            }
         }
-        let (file, description) = match map.threshold {
+        let (file, mut description) = match map.threshold {
             Some(depth) => (
                 format!("{}_{depth}m.tif", map.name),
                 format!("{} {depth} m", map.label),
             ),
             None => (format!("{}.tif", map.name), map.label.to_owned()),
         };
+        let basis = study.domain.refinement.as_ref().map(|_| match map.name {
+            "max_level" => "divided cells: mean of the highest levels of the fine cells",
+            _ => "divided cells: from means",
+        });
+        if let Some(basis) = basis {
+            description = format!("{description} ({basis})");
+        }
         let mut target = File::options()
             .read(true)
             .write(true)
@@ -223,6 +284,7 @@ fn write_rasters(study: &Study, hazard: &HazardMaps, output: &Path) -> Result<Ve
             quantity: map.name,
             unit: map.unit,
             depth_threshold_m: map.threshold,
+            divided_cells: basis,
             cells_with_value: values.iter().flatten().count(),
             size_bytes,
         });

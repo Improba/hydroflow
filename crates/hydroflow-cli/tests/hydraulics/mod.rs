@@ -34,13 +34,27 @@ fn discovery_needs_no_run_root_or_access_to_an_arbitrary_path() {
         result["models"][1]["documents"],
         json!(["sheet", "limits", "matrix", "report"])
     );
-    for name in ["sheet", "limits", "matrix", "report"] {
-        let doc = output_json(&workspace.execute(&["document", name]), 0);
+    for name in [
+        &["sheet"][..],
+        &["sheet", "staggered"],
+        &["limits"],
+        &["matrix"],
+        &["report"],
+    ] {
+        let doc = output_json(&workspace.execute(&[&["document"], name].concat()), 0);
         let source = doc["source"].as_str().unwrap();
         let file = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../..")
             .join(source);
         assert_eq!(fs::read_to_string(file).unwrap(), doc["content"]);
+        assert_eq!(source.ends_with("staggered.md"), name.len() == 2);
+    }
+    for wrong in [["sheet", "unknown"], ["limits", "staggered"]] {
+        diagnostic(
+            &workspace.execute(&[&["document"], &wrong[..]].concat()),
+            2,
+            "Usage",
+        );
     }
     diagnostic(&workspace.execute(&["document", "../unknown"]), 2, "Usage");
     assert!(!workspace.0.join("run records").exists());

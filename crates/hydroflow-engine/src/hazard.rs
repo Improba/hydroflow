@@ -102,6 +102,12 @@ impl HazardCells {
         self.blocks[index] = Some(Block::from_values(cells, values));
     }
 
+    /// Whether a cell was above a threshold, given by index, in the last observed state.
+    pub fn above_at_end(&self, cell: usize, threshold: usize) -> bool {
+        (self.blocks[cell / BLOCK].as_ref())
+            .is_some_and(|block| block.above_at_end(cell % BLOCK, threshold))
+    }
+
     /// The value in a cell for a history that ends at `end`.
     pub fn value(&self, cell: usize, quantity: Quantity, end: f64) -> Option<f64> {
         self.blocks[cell / BLOCK]

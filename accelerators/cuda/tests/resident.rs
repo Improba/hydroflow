@@ -26,6 +26,8 @@ fn grid() -> HydraulicStudy {
         manning: None,
         scheme: None,
         boundaries: None,
+        structures: vec![],
+        division: None,
         stop: Stop::Steps(12),
     }
 }
@@ -118,6 +120,9 @@ fn restart_carries_clock_and_stops_before_new_observations() {
         if step == 5 {
             saved = Some(Restart {
                 enriched: None,
+                faces: None,
+                openings: None,
+                fine: None,
                 step,
                 time,
                 h: h.to_vec(),

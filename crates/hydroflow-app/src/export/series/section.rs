@@ -2,7 +2,7 @@ use hydroflow_model::study::{Grid, GridAxis, StudyPoint};
 
 use crate::{Error, Result};
 
-pub(in crate::export) struct Sampling {
+pub(crate) struct Sampling {
     axes: [AxisWalk; 2],
     columns: usize,
     length: f64,
@@ -10,7 +10,7 @@ pub(in crate::export) struct Sampling {
 }
 
 impl Sampling {
-    pub(in crate::export) fn new(grid: &Grid, start: StudyPoint, end: StudyPoint) -> Result<Self> {
+    pub(crate) fn new(grid: &Grid, start: StudyPoint, end: StudyPoint) -> Result<Self> {
         let (easting, northing) = grid.storage_axes()?;
         let axes = [
             AxisWalk::new(easting, start.easting_m.get(), end.easting_m.get())?,
@@ -31,6 +31,15 @@ impl Sampling {
 
     pub(in crate::export) fn length(&self) -> f64 {
         self.length
+    }
+
+    /// Whether a part of the section reads a cell of this mask, which may be empty.
+    pub(crate) fn meets(&self, mask: &[bool]) -> bool {
+        let mut met = false;
+        if !mask.is_empty() {
+            self.visit_spans(|span| met |= mask[span.index]);
+        }
+        met
     }
 
     pub(in crate::export) fn visit_spans(&self, mut visit: impl FnMut(Span)) {

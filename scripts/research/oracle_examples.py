@@ -41,9 +41,11 @@ WARNINGS = {
     "first_backflow_s": ("Free outflow admitted backflow",
                          "Review the outlet prescription and diagnostics.backflow_m3."),
     "first_approximate_outflow_s": ("Free outflow used approximate critical or subcritical extrapolation",
-                                    "Review the outlet prescription."),
+                                    "The result may depend on the initial water. Review it."),
 }
 NON_FIELDS = {"diagnostics/maxima.json", "events.jsonl", "series.csv"}
+# Runs archived before 2027-01-02 end with this advice instead.
+FORMER_ADVICE = "Review the outlet prescription."
 RESOLVED = "study.resolved.json"
 
 require = scaling.require
@@ -104,7 +106,8 @@ def _balance(diagnostics, warnings):
     require(all(map(number, balance.values())), "Invalid cumulative balance")
     require(balance["backflow_m3"] <= balance["inflow_m3"], "Backflow exceeds cumulative inflow")
     for key, (message, advice) in WARNINGS.items():
-        pattern = rf"{re.escape(message)} from t=([0-9]+(?:\.[0-9]+)?e[+-]?[0-9]+) s\. {re.escape(advice)}"
+        ending = f"(?:{re.escape(advice)}|{re.escape(FORMER_ADVICE)})"
+        pattern = rf"{re.escape(message)} from t=([0-9]+(?:\.[0-9]+)?e[+-]?[0-9]+) s\. {ending}"
         matches = [match[1] for warning in warnings if (match := re.fullmatch(pattern, warning))]
         require(len(matches) <= 1, f"Duplicate warning for {key}")
         time = float(matches[0]) if matches else None

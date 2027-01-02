@@ -43,6 +43,8 @@ fn dummy() -> Study {
             exclusion_mask: None,
             probes: Vec::new(),
             sections: Vec::new(),
+            structures: Vec::new(),
+            refinement: None,
         },
         conditions: Conditions {
             initial: None,

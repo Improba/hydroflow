@@ -28,6 +28,8 @@ fn dense_study(steps: u64) -> HydraulicStudy {
         scheme: None,
         boundaries: None,
         manning: None,
+        structures: vec![],
+        division: None,
         stop: Stop::Steps(steps),
     };
     for i in 0..CELLS {

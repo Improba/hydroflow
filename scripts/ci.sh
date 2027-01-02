@@ -70,6 +70,7 @@ if [[ $job == rust* || $job == all ]]; then
     if [[ $job != rust-unit ]]; then
         run_step Corpus 30 scripts/check_cases.sh
         run_step Smoke 30 python3 -B scripts/check_smoke.py
+        run_step Staggered 30 python3 -B scripts/check_scheme.py staggered
     fi
 fi
 

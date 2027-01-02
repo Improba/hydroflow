@@ -157,6 +157,10 @@
                 "properties": {
                   "discharge_m3_s": {
                     "$ref": "#/components/schemas/InputSignal"
+                  },
+                  "slope": {
+                    "$ref": "#/components/schemas/InputPositive",
+                    "description": "Slope of the river before the grid, with the staggered scheme only. It sets the\ncommon level. Without it that level is critical, and the run warns."
                   }
                 },
                 "required": [
@@ -411,6 +415,10 @@
         "properties": {
           "document": {
             "$ref": "#/components/schemas/InputDocument"
+          },
+          "scheme": {
+            "$ref": "#/components/schemas/InputSheetScheme",
+            "description": "Sheet of this calculation, `numerics.scheme.kind` of the study. Omit for first order."
           }
         },
         "required": [
@@ -441,10 +449,21 @@
             "$ref": "#/components/schemas/InputProjectedCrs",
             "description": "A projected CRS in metres. Verify the EPSG reference against source metadata."
           },
+          "refinement": {
+            "$ref": "#/components/schemas/InputRefinement",
+            "description": "Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole."
+          },
           "sections": {
             "description": "Named straight sections in the study's projected coordinate system.",
             "items": {
               "$ref": "#/components/schemas/InputSection"
+            },
+            "type": "array"
+          },
+          "structures": {
+            "description": "Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system.",
+            "items": {
+              "$ref": "#/components/schemas/InputStructure"
             },
             "type": "array"
           },
@@ -720,6 +739,51 @@
         ],
         "type": "string"
       },
+      "InputFineGround": {
+        "additionalProperties": false,
+        "description": "Elevations on a rectangle of study cells, with several samples along each cell side.",
+        "properties": {
+          "columns": {
+            "$ref": "#/components/schemas/InputCount"
+          },
+          "divisions": {
+            "$ref": "#/components/schemas/InputCount",
+            "description": "Samples along each side of a study cell."
+          },
+          "elevation_m": {
+            "description": "Rows of samples from north to south, each from west to east.",
+            "items": {
+              "$ref": "#/components/schemas/InputFinite"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_column": {
+            "$ref": "#/components/schemas/InputIndex"
+          },
+          "first_row": {
+            "$ref": "#/components/schemas/InputIndex",
+            "description": "First study row of the rectangle, from the north."
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/InputTerrainProvenance",
+            "description": "Origin of the raster that gave these samples."
+          },
+          "rows": {
+            "$ref": "#/components/schemas/InputCount",
+            "description": "Extent in study cells."
+          }
+        },
+        "required": [
+          "first_row",
+          "first_column",
+          "rows",
+          "columns",
+          "divisions",
+          "elevation_m"
+        ],
+        "type": "object"
+      },
       "InputFinite": {
         "maximum": 1.7976931348623157e+308,
         "minimum": -1.7976931348623157e+308,
@@ -869,6 +933,21 @@
         "pattern": "^(?![\\s\\S]*[\\x00-\\x1f\\x7f])(?=[\\s\\S]*\\S)",
         "type": "string"
       },
+      "InputLevels": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/InputFinite"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/InputFinite"
+            },
+            "minItems": 2,
+            "type": "array"
+          }
+        ],
+        "description": "An elevation in metres, the same along the line or one per point and linear between them."
+      },
       "InputListInput": {
         "additionalProperties": false,
         "properties": {
@@ -973,7 +1052,8 @@
                 "$ref": "#/components/schemas/InputPositive"
               },
               "manning": {
-                "$ref": "#/components/schemas/InputManning"
+                "$ref": "#/components/schemas/InputManning",
+                "description": "Bed friction. Omit only for a bed without friction."
               },
               "max_runtime_ms": {
                 "$ref": "#/components/schemas/InputCount",
@@ -981,7 +1061,7 @@
               },
               "scheme": {
                 "$ref": "#/components/schemas/InputScheme",
-                "description": "Numerical scheme. Omit for the first-order scheme."
+                "description": "Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme."
               },
               "threads": {
                 "maximum": 64,
@@ -1088,6 +1168,28 @@
         },
         "required": [
           "epsg"
+        ],
+        "type": "object"
+      },
+      "InputRefinement": {
+        "additionalProperties": false,
+        "description": "Parts of the grid divided into finer cells, for the staggered scheme only.",
+        "properties": {
+          "ground": {
+            "$ref": "#/components/schemas/InputFineGround",
+            "description": "Elevations finer than the grid. Omit to keep the elevation of each starting cell."
+          },
+          "zones": {
+            "description": "At least one. The highest level wins where zones overlap.",
+            "items": {
+              "$ref": "#/components/schemas/InputZone"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones"
         ],
         "type": "object"
       },
@@ -1209,6 +1311,20 @@
               "kind"
             ],
             "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "For new studies. Experimental. Explicit scheme with depths in square cells and speeds on faces. Refuses studies outside its scope.",
+            "properties": {
+              "kind": {
+                "const": "staggered",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
           }
         ]
       },
@@ -1237,6 +1353,14 @@
         "maxLength": 64,
         "minLength": 64,
         "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "InputSheetScheme": {
+        "enum": [
+          "first_order",
+          "second_order",
+          "staggered"
+        ],
         "type": "string"
       },
       "InputSignal": {
@@ -1298,6 +1422,89 @@
         "minLength": 8,
         "pattern": "^https?://(?=[^/?#])[!-~]+(?![\\s\\S])",
         "type": "string"
+      },
+      "InputStructure": {
+        "additionalProperties": false,
+        "description": "A structure along a line of cell sides. Water passes only through its openings.",
+        "properties": {
+          "direction": {
+            "description": "Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment.",
+            "items": {
+              "$ref": "#/components/schemas/InputFinite"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "id": {
+            "$ref": "#/components/schemas/InputLabel",
+            "description": "Name, unique among the structures of the study."
+          },
+          "line": {
+            "description": "Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/InputFinite"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "minItems": 2,
+            "type": "array"
+          },
+          "openings": {
+            "description": "Openings one above the other, without overlap. An empty list makes a wall.",
+            "items": {
+              "$ref": "#/components/schemas/InputStructureOpening"
+            },
+            "type": "array"
+          },
+          "source": {
+            "description": "Citation or documented assumption supporting the geometry and the coefficients.",
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "openings",
+          "source"
+        ],
+        "type": "object"
+      },
+      "InputStructureOpening": {
+        "additionalProperties": false,
+        "description": "One opening along the whole line of its structure.",
+        "properties": {
+          "bottom_m": {
+            "$ref": "#/components/schemas/InputLevels",
+            "description": "Crest or sill elevation in metres. Omit for the ground. Ground above it takes its place."
+          },
+          "coefficient": {
+            "description": "Share of free width times discharge coefficient, in (0, 1.5]. One for an ideal opening.",
+            "exclusiveMinimum": 0,
+            "format": "double",
+            "maximum": 1.5,
+            "type": "number"
+          },
+          "contraction": {
+            "description": "Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.",
+            "exclusiveMinimum": 0,
+            "format": "double",
+            "maximum": 1,
+            "type": "number"
+          },
+          "top_m": {
+            "$ref": "#/components/schemas/InputLevels",
+            "description": "Elevation in metres of the edge of a gate or deck above the water. Omit without one."
+          }
+        },
+        "required": [
+          "coefficient"
+        ],
+        "type": "object"
       },
       "InputStudy": {
         "additionalProperties": false,
@@ -1690,6 +1897,40 @@
           }
         ]
       },
+      "InputZone": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "level": {
+            "description": "Times the cell side is halved.",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "outline": {
+            "description": "Simple polygon, easting then northing. It closes by itself. Every cell that shares area with it is divided.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/InputFinite"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 1000,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "outline",
+          "level"
+        ],
+        "type": "object"
+      },
       "OutputArtefactKind": {
         "enum": [
           "field",
@@ -1884,6 +2125,10 @@
                 "properties": {
                   "discharge_m3_s": {
                     "$ref": "#/components/schemas/OutputSignal"
+                  },
+                  "slope": {
+                    "$ref": "#/components/schemas/OutputPositive",
+                    "description": "Slope of the river before the grid, with the staggered scheme only. It sets the\ncommon level. Without it that level is critical, and the run warns."
                   }
                 },
                 "required": [
@@ -2185,6 +2430,13 @@
           "left_run_id": {
             "$ref": "#/components/schemas/OutputRunId"
           },
+          "note": {
+            "description": "What the differences cannot show. Omitted when neither study has fine zones.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "right_quality": {
             "$ref": "#/components/schemas/OutputResultQuality"
           },
@@ -2335,10 +2587,21 @@
             "$ref": "#/components/schemas/OutputProjectedCrs",
             "description": "A projected CRS in metres. Verify the EPSG reference against source metadata."
           },
+          "refinement": {
+            "$ref": "#/components/schemas/OutputRefinement",
+            "description": "Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole."
+          },
           "sections": {
             "description": "Named straight sections in the study's projected coordinate system.",
             "items": {
               "$ref": "#/components/schemas/OutputSection"
+            },
+            "type": "array"
+          },
+          "structures": {
+            "description": "Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system.",
+            "items": {
+              "$ref": "#/components/schemas/OutputStructure"
             },
             "type": "array"
           },
@@ -2723,6 +2986,51 @@
         ],
         "type": "string"
       },
+      "OutputFineGround": {
+        "additionalProperties": false,
+        "description": "Elevations on a rectangle of study cells, with several samples along each cell side.",
+        "properties": {
+          "columns": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "divisions": {
+            "$ref": "#/components/schemas/OutputCount",
+            "description": "Samples along each side of a study cell."
+          },
+          "elevation_m": {
+            "description": "Rows of samples from north to south, each from west to east.",
+            "items": {
+              "$ref": "#/components/schemas/OutputFinite"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_column": {
+            "$ref": "#/components/schemas/OutputIndex"
+          },
+          "first_row": {
+            "$ref": "#/components/schemas/OutputIndex",
+            "description": "First study row of the rectangle, from the north."
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/OutputTerrainProvenance",
+            "description": "Origin of the raster that gave these samples."
+          },
+          "rows": {
+            "$ref": "#/components/schemas/OutputCount",
+            "description": "Extent in study cells."
+          }
+        },
+        "required": [
+          "first_row",
+          "first_column",
+          "rows",
+          "columns",
+          "divisions",
+          "elevation_m"
+        ],
+        "type": "object"
+      },
       "OutputFinite": {
         "maximum": 1.7976931348623157e+308,
         "minimum": -1.7976931348623157e+308,
@@ -2880,6 +3188,13 @@
             "minimum": 0,
             "type": "integer"
           },
+          "structures": {
+            "description": "Water through each opening of each declared structure, in the order of the study.",
+            "items": {
+              "$ref": "#/components/schemas/OutputStructureFlow"
+            },
+            "type": "array"
+          },
           "volume_scale_m3": {
             "$ref": "#/components/schemas/OutputFinite"
           }
@@ -3021,6 +3336,21 @@
         ],
         "title": "LaunchedRun",
         "type": "object"
+      },
+      "OutputLevels": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/OutputFinite"
+            },
+            "minItems": 2,
+            "type": "array"
+          }
+        ],
+        "description": "An elevation in metres, the same along the line or one per point and linear between them."
       },
       "OutputManning": {
         "additionalProperties": false,
@@ -3186,7 +3516,8 @@
                 "$ref": "#/components/schemas/OutputPositive"
               },
               "manning": {
-                "$ref": "#/components/schemas/OutputManning"
+                "$ref": "#/components/schemas/OutputManning",
+                "description": "Bed friction. Omit only for a bed without friction."
               },
               "max_runtime_ms": {
                 "$ref": "#/components/schemas/OutputCount",
@@ -3194,7 +3525,7 @@
               },
               "scheme": {
                 "$ref": "#/components/schemas/OutputScheme",
-                "description": "Numerical scheme. Omit for the first-order scheme."
+                "description": "Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme."
               },
               "threads": {
                 "maximum": 64,
@@ -3337,6 +3668,149 @@
         "required": [
           "low",
           "high"
+        ],
+        "type": "object"
+      },
+      "OutputRefinement": {
+        "additionalProperties": false,
+        "description": "Parts of the grid divided into finer cells, for the staggered scheme only.",
+        "properties": {
+          "ground": {
+            "$ref": "#/components/schemas/OutputFineGround",
+            "description": "Elevations finer than the grid. Omit to keep the elevation of each starting cell."
+          },
+          "zones": {
+            "description": "At least one. The highest level wins where zones overlap.",
+            "items": {
+              "$ref": "#/components/schemas/OutputZone"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones"
+        ],
+        "type": "object"
+      },
+      "OutputRefinementEstimate": {
+        "properties": {
+          "fit": {
+            "$ref": "#/components/schemas/OutputRefinementReport"
+          },
+          "steps_over_budget": {
+            "description": "Steps of an extreme scenario, when the solver stops before that many: the fastest initial water\nstands in the smallest cells throughout. Omitted otherwise.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "whole_grid_reference_steps": {
+            "description": "The same study without its zones.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "whole_grid_runtime_s": {
+            "$ref": "#/components/schemas/OutputRange2"
+          },
+          "work_ratio": {
+            "$ref": "#/components/schemas/OutputRange2",
+            "description": "Cell updates over those of the same study without zones, in two scenarios at equal depths and\nspeeds: the step of that study, and a step shorter by the ratio of cell sides. A run can fall\nbetween them, and other depths or speeds can lead outside."
+          }
+        },
+        "required": [
+          "fit",
+          "whole_grid_reference_steps",
+          "whole_grid_runtime_s",
+          "work_ratio"
+        ],
+        "type": "object"
+      },
+      "OutputRefinementReport": {
+        "description": "How the zones were fitted to the grid.",
+        "properties": {
+          "computed_cells": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dry_cells_below_level": {
+            "description": "Fine cells of a dry study cell whose ground lies below the initial water level of one of\nits four neighbours. They start dry, and water may enter them from the first step.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ground_sample_m": {
+            "description": "Spacing of the finer ground. Omitted when none is given.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "initial_volume_change_m3": {
+            "description": "Change of the initial volume of water that comes with the finer ground.",
+            "format": "double",
+            "type": "number"
+          },
+          "largest_depth_below_level_m": {
+            "description": "Largest depth of that ground below that level.",
+            "format": "double",
+            "type": "number"
+          },
+          "largest_ground_gap_m": {
+            "description": "Largest gap between the elevation of a divided study cell and the mean of its finer ground.",
+            "format": "double",
+            "type": "number"
+          },
+          "refined_cells": {
+            "description": "Study cells that share area with an outline, counted once where zones overlap.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "smallest_cell_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "starting_cells": {
+            "description": "Study cells before any division, and cells computed after it.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "transition_area_m2": {
+            "format": "double",
+            "type": "number"
+          },
+          "transition_cells": {
+            "description": "Study cells divided, or divided further, so that neighbours differ by one level at most.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/OutputZoneReport"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones",
+          "refined_cells",
+          "transition_cells",
+          "transition_area_m2",
+          "starting_cells",
+          "computed_cells",
+          "smallest_cell_m",
+          "largest_ground_gap_m",
+          "initial_volume_change_m3",
+          "dry_cells_below_level",
+          "largest_depth_below_level_m"
         ],
         "type": "object"
       },
@@ -3737,6 +4211,20 @@
               "kind"
             ],
             "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "For new studies. Experimental. Explicit scheme with depths in square cells and speeds on faces. Refuses studies outside its scope.",
+            "properties": {
+              "kind": {
+                "const": "staggered",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
           }
         ]
       },
@@ -3839,6 +4327,132 @@
         ],
         "type": "object"
       },
+      "OutputStructure": {
+        "additionalProperties": false,
+        "description": "A structure along a line of cell sides. Water passes only through its openings.",
+        "properties": {
+          "direction": {
+            "description": "Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment.",
+            "items": {
+              "$ref": "#/components/schemas/OutputFinite"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "id": {
+            "$ref": "#/components/schemas/OutputLabel",
+            "description": "Name, unique among the structures of the study."
+          },
+          "line": {
+            "description": "Points `[x, y]` in metres, in the coordinates of the grid. The structure takes the cell sides whose two cell centres the line separates.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/OutputFinite"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "minItems": 2,
+            "type": "array"
+          },
+          "openings": {
+            "description": "Openings one above the other, without overlap. An empty list makes a wall.",
+            "items": {
+              "$ref": "#/components/schemas/OutputStructureOpening"
+            },
+            "type": "array"
+          },
+          "source": {
+            "description": "Citation or documented assumption supporting the geometry and the coefficients.",
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "openings",
+          "source"
+        ],
+        "type": "object"
+      },
+      "OutputStructureFlow": {
+        "additionalProperties": false,
+        "description": "Water through one opening, positive from the left to the right of the line of its structure, walked from its first point to its last.",
+        "properties": {
+          "discharge_m3_s": {
+            "$ref": "#/components/schemas/OutputFinite",
+            "description": "Mean discharge over the last step in cubic metres per second."
+          },
+          "opening": {
+            "$ref": "#/components/schemas/OutputIndex",
+            "description": "Zero-based position of the opening in its structure."
+          },
+          "peak_m3_s": {
+            "$ref": "#/components/schemas/OutputFinite",
+            "description": "Discharge of the step where it was largest in either direction, with its sign."
+          },
+          "peak_time_s": {
+            "$ref": "#/components/schemas/OutputFinite",
+            "description": "End of that step in seconds. Omitted while no water has passed."
+          },
+          "structure": {
+            "$ref": "#/components/schemas/OutputLabel",
+            "description": "Name of the structure."
+          },
+          "volume_m3": {
+            "$ref": "#/components/schemas/OutputFinite",
+            "description": "Net volume since the start in cubic metres."
+          },
+          "width_m": {
+            "$ref": "#/components/schemas/OutputPositive",
+            "description": "Width in metres that the grid gives to the opening: its cell sides above the ground, seen along the jet."
+          }
+        },
+        "required": [
+          "structure",
+          "opening",
+          "width_m",
+          "discharge_m3_s",
+          "volume_m3",
+          "peak_m3_s"
+        ],
+        "type": "object"
+      },
+      "OutputStructureOpening": {
+        "additionalProperties": false,
+        "description": "One opening along the whole line of its structure.",
+        "properties": {
+          "bottom_m": {
+            "$ref": "#/components/schemas/OutputLevels",
+            "description": "Crest or sill elevation in metres. Omit for the ground. Ground above it takes its place."
+          },
+          "coefficient": {
+            "description": "Share of free width times discharge coefficient, in (0, 1.5]. One for an ideal opening.",
+            "exclusiveMinimum": 0,
+            "format": "double",
+            "maximum": 1.5,
+            "type": "number"
+          },
+          "contraction": {
+            "description": "Share of the height between bottom and top that the jet fills, in (0, 1], before the ground hides any of it. Required with `top_m` and refused without it.",
+            "exclusiveMinimum": 0,
+            "format": "double",
+            "maximum": 1,
+            "type": "number"
+          },
+          "top_m": {
+            "$ref": "#/components/schemas/OutputLevels",
+            "description": "Elevation in metres of the edge of a gate or deck above the water. Omit without one."
+          }
+        },
+        "required": [
+          "coefficient"
+        ],
+        "type": "object"
+      },
       "OutputStudy": {
         "additionalProperties": false,
         "description": "A resolved v1 study. All settings needed for replay are explicit.",
@@ -3926,6 +4540,17 @@
             "format": "uint64",
             "minimum": 0,
             "type": "integer"
+          },
+          "refinement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputRefinementEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the fine zones fit the grid and what they cost. Omitted without any."
           },
           "requested_threads": {
             "format": "uint32",
@@ -4455,6 +5080,94 @@
             "type": "object"
           }
         ]
+      },
+      "OutputZone": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "level": {
+            "description": "Times the cell side is halved.",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "outline": {
+            "description": "Simple polygon, easting then northing. It closes by itself. Every cell that shares area with it is divided.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/OutputFinite"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 1000,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "outline",
+          "level"
+        ],
+        "type": "object"
+      },
+      "OutputZoneReport": {
+        "properties": {
+          "cell_side_m": {
+            "description": "Cell side that the level asks for.",
+            "format": "double",
+            "type": "number"
+          },
+          "drawn_area_m2": {
+            "description": "Area inside the outline.",
+            "format": "double",
+            "type": "number"
+          },
+          "finer_cells": {
+            "description": "Study cells of the zone divided further than its level asks, by a finer zone or a transition.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
+          "level": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "refined_area_m2": {
+            "description": "Area of the study cells that share area with the outline.",
+            "format": "double",
+            "type": "number"
+          },
+          "refined_cells": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "smallest_cell_m": {
+            "description": "Side of the smallest cell computed in the zone.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "level",
+          "cell_side_m",
+          "finer_cells",
+          "smallest_cell_m",
+          "drawn_area_m2",
+          "refined_area_m2",
+          "refined_cells"
+        ],
+        "type": "object"
       }
     }
   },
@@ -4628,7 +5341,7 @@
                 }
               }
             },
-            "description": "Read the model sheet, limitations, validation matrix or validation report."
+            "description": "Read the model sheet of a calculation, the limitations, the validation matrix or a validation report."
           },
           "400": {
             "description": "Invalid input. Correct the indicated field or JSON syntax."
@@ -4649,7 +5362,7 @@
             "description": "Local operation failed."
           }
         },
-        "summary": "Read the model sheet, limitations, validation matrix or validation report."
+        "summary": "Read the model sheet of a calculation, the limitations, the validation matrix or a validation report."
       }
     },
     "/api/v1/exports": {

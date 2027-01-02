@@ -1,11 +1,12 @@
 use super::{
     BoundaryCondition, BoundarySegment, DummyWarning, Edge, FieldDimensions, FieldName,
-    MAX_HYDRAULIC_CELLS, Model, Numerics, Study, Terrain, VerticalSampling,
+    MAX_HYDRAULIC_CELLS, Model, Numerics, RefinementReport, Study, Terrain, VerticalSampling,
+    refinement::southwest,
 };
 use crate::{
     contract::{ContractError, Finite},
     coordinates::{RowOrder, VerticalDatum},
-    hydraulic::{Boundaries, Boundary, HydraulicStudy, Manning, Stop},
+    hydraulic::{Boundaries, Boundary, HydraulicStudy, Manning, Stop, Structure},
 };
 
 const MAX_DUMMY_CELLS: u64 = 240_000;
@@ -35,6 +36,16 @@ impl Study {
         if self.conditions.initial.is_some() {
             return Err(ContractError::new(
                 "conditions.initial is supported only with model swe_2d",
+            ));
+        }
+        if !self.domain.structures.is_empty() {
+            return Err(ContractError::new(
+                "domain.structures is supported only with model swe_2d",
+            ));
+        }
+        if self.domain.refinement.is_some() {
+            return Err(ContractError::new(
+                "domain.refinement is supported only with model swe_2d",
             ));
         }
         let Numerics::Dummy {
@@ -110,6 +121,13 @@ impl Study {
     /// For mixed edges the result contains a solver-only face mask. Serialize
     /// the original Study for replay, since verification JSON has no such mask.
     pub fn hydraulic_study(&self) -> Result<HydraulicStudy, ContractError> {
+        self.refined_study().map(|(study, _)| study)
+    }
+
+    /// As [`Self::hydraulic_study`], with how the fine zones were fitted to the grid.
+    pub fn refined_study(
+        &self,
+    ) -> Result<(HydraulicStudy, Option<RefinementReport>), ContractError> {
         if self.model != Model::Swe2d {
             return Err(ContractError::new(
                 "hydraulic conversion requires model swe_2d",
@@ -141,6 +159,11 @@ impl Study {
                 "numerics.threads must be at most {} for model swe_2d",
                 super::MAX_THREADS
             )));
+        }
+        if self.domain.refinement.is_some() && threads.get() != 1 {
+            return Err(ContractError::new(
+                "domain.refinement runs on one thread. Set numerics.threads to 1",
+            ));
         }
         self.validate_hydraulic_schedule()?;
         self.validate_outputs()?;
@@ -198,7 +221,7 @@ impl Study {
                 .map(|value| value.get())
                 .collect()
         };
-        let hydraulic = HydraulicStudy {
+        let mut hydraulic = HydraulicStudy {
             schema_version: 1,
             nx,
             ny,
@@ -213,16 +236,41 @@ impl Study {
             qy: flip(&initial.qy_m2_s),
             manning,
             scheme: scheme.clone(),
+            structures: self.local_structures()?,
+            division: None,
             boundaries: Some(boundaries),
             stop: Stop::Time(f64::from(self.conditions.duration_s.get())),
         };
+        // Report a fault of the study itself before those of its zones.
         hydraulic.validate()?;
-        Ok(hydraulic)
+        let Some(refinement) = &self.domain.refinement else {
+            return Ok((hydraulic, None));
+        };
+        let report = refinement.resolve(grid, &mut hydraulic)?;
+        hydraulic.validate()?;
+        Ok((hydraulic, Some(report)))
+    }
+
+    /// Structures with their lines measured from the southwest corner of the grid.
+    fn local_structures(&self) -> Result<Vec<Structure>, ContractError> {
+        let origin = southwest(&self.domain.grid)?;
+        let mut structures = self.domain.structures.clone();
+        for [x, y] in structures.iter_mut().flat_map(|s| &mut s.line) {
+            *x -= origin[0];
+            *y -= origin[1];
+        }
+        Ok(structures)
     }
 
     fn validate_terrain_metadata(&self) -> Result<(), ContractError> {
         if let Some(metadata) = &self.domain.terrain_metadata {
             metadata.validate(matches!(&self.domain.terrain, Terrain::Grid { .. }))?;
+        }
+        let refinement = self.domain.refinement.as_ref();
+        if let Some(ground) = refinement.and_then(|refinement| refinement.ground.as_ref())
+            && let Some(provenance) = &ground.provenance
+        {
+            self.domain.accepts_elevations(provenance.vertical_epsg())?;
         }
         Ok(())
     }

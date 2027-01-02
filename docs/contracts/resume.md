@@ -24,10 +24,14 @@ for each of the following arrays.
 | `conditions.initial.depth_m` | Nonnegative water depth in metres |
 | `conditions.initial.qx_m2_s` | Discharge per unit width, positive east |
 | `conditions.initial.qy_m2_s` | Discharge per unit width, positive north |
+| `domain.structures` | Optional [hydraulic structures](hydraulic-study.md#structures). Not an array of cells. Their lines use projected easting and northing |
 | `numerics.manning.zone_ids` | Optional roughness zoning when Manning friction uses a zone grid |
 
-`numerics.scheme` selects [second order and local enrichment](../science/models/second-order.md).
-Omit it for the first-order scheme.
+Set `numerics.scheme` to `{"kind":"staggered"}` in every new study. This [scheme](../science/models/staggered.md)
+is experimental and refuses what it does not compute, such as cells that are not square.
+Without the field the first-order scheme runs, as in earlier studies.
+[Second order and local enrichment](../science/models/second-order.md) also serve earlier studies.
+[Decision 0016](../architecture/adr/0016-one-calculation.md) gives the reasons.
 
 The adapter reverses rows for the southwest-first solver, including the
 roughness zones, and restores north-first order on output. Changing row
@@ -41,7 +45,8 @@ calculation. Two faces meeting at a corner belong to separate edges.
 
 A full edge accepts `{"kind":"wall"}` or a `hydraulic` condition with a
 [boundary prescription](hydraulic-study.md) in `value`. Segments of one edge can
-hold any conditions except a periodic one. For example, on
+hold any conditions except a periodic one. The [staggered scheme](../science/models/staggered.md#1-scope)
+accepts only walls, free outflow, levels, inflow discharges, river inflows and normal depths. For example, on
 a grid with 600 rows, the following two entries in `conditions.boundaries`
 close the northern 130 faces on the west and open the southern 470.
 
@@ -147,8 +152,8 @@ record two Linux signal interruptions and a deadline replay.
 
 The checkpoint contains versioned JSON in `checkpoints/latest.bin`.
 Round-trip binary64 parsing preserves the accepted clock, depth and both
-discharges, cumulative boundary volumes, warning history and diagnostic
-state. It is bound to the study digest, parent ID and recorded engine
+discharges, cumulative boundary volumes, the first place on each side where water entered beside water that left, the speeds, volumes and peaks of structures,
+warning history and diagnostic state. It is bound to the study digest, parent ID and recorded engine
 provenance, including compiler, machine description, precision and thread
 count. Continue on the same installation. Both the launcher and the
 worker check the archive and checkpoint before resuming. Digests detect

@@ -257,7 +257,7 @@ pub(crate) fn check_identity(
     };
     let scratch = Scratch::new().map_err(|e| e.to_string())?;
     let run = |path: &Path, n| {
-        let cli = Cli::open(path)?;
+        let cli = Cli::open(path, None)?;
         let (run, frame) = run_with_worker_count(
             &cli,
             &scratch.0,

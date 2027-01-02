@@ -29,7 +29,7 @@ use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Stop};
 use rayon::ThreadPool;
 
 use super::{
-    BoundaryBalance, Restart,
+    BoundaryBalance, FineState, OpeningFlow, OpeningState, Restart,
     boundary::{Limits, Moment, OpenFaces},
     restart,
     state::{Grid, State},
@@ -51,22 +51,87 @@ const RETRIES: u32 = 40;
 /// shares of a cell where cells are small.
 const THIN_DEPTH: Real = 0.01;
 
-/// The part of the state that only enriched runs have.
+/// The part of the state that only some schemes have.
 #[derive(Clone, Copy)]
-pub struct Enriched<'a>(Option<(&'a Region, &'a Grid<'a>, &'a [Row])>);
+pub struct Enriched<'a> {
+    region: Option<(&'a Region, &'a Grid<'a>, &'a [Row])>,
+    faces: Option<[&'a [Real]; 2]>,
+    openings: Option<(&'a [Real], &'a [OpeningFlow])>,
+    fine: Option<[&'a [Real]; 2]>,
+}
 
 impl Enriched<'_> {
     /// Plain shallow water.
-    pub const NONE: Self = Self(None);
+    pub const NONE: Self = Self {
+        region: None,
+        faces: None,
+        openings: None,
+        fine: None,
+    };
 
     /// Copy what a restart needs. `None` without enrichment.
     pub fn save(&self) -> Option<EnrichedState> {
-        self.0.map(|(region, grid, rows)| region.save(grid, rows))
+        self.region
+            .map(|(region, grid, rows)| region.save(grid, rows))
     }
 
     /// Cells whose pressure is solved for at this step.
     pub fn cells(&self) -> Option<usize> {
-        self.0.map(|(region, ..)| region.count)
+        self.region.map(|(region, ..)| region.count)
+    }
+
+    /// Copy the face speeds that a restart needs. `None` unless they are unknowns.
+    pub fn save_faces(&self) -> Option<[Vec<Real>; 2]> {
+        self.faces.map(|faces| faces.map(<[Real]>::to_vec))
+    }
+
+    /// Copy the state of the structures. `None` without structures.
+    pub fn save_openings(&self) -> Option<OpeningState> {
+        self.openings.map(|(speeds, flows)| OpeningState {
+            speeds: speeds.to_vec(),
+            flows: flows.to_vec(),
+        })
+    }
+
+    /// Copy the state of a divided grid. `None` on a whole one.
+    pub fn save_fine(&self) -> Option<FineState> {
+        self.fine.map(|[depths, speeds]| FineState {
+            h: depths.to_vec(),
+            speeds: speeds.to_vec(),
+        })
+    }
+
+    /// Water through each opening, by structure. Empty without structures.
+    pub fn opening_flows(&self) -> &[OpeningFlow] {
+        self.openings.map_or(&[], |(_, flows)| flows)
+    }
+}
+
+impl<'a> Enriched<'a> {
+    pub(super) fn with_faces(
+        u: &'a [Real],
+        v: &'a [Real],
+        openings: Option<(&'a [Real], &'a [OpeningFlow])>,
+    ) -> Self {
+        Self {
+            region: None,
+            faces: Some([u, v]),
+            openings,
+            fine: None,
+        }
+    }
+
+    /// Depths of the fine cells and speeds of their faces.
+    pub(super) fn with_fine(depths: &'a [Real], speeds: &'a [Real]) -> Self {
+        Self {
+            fine: Some([depths, speeds]),
+            ..Self::NONE
+        }
+    }
+
+    /// Depth of every cell after division, in the order of the study's division.
+    pub fn fine_depths(&self) -> Option<&'a [Real]> {
+        self.fine.map(|[depths, _]| depths)
     }
 }
 
@@ -283,11 +348,12 @@ impl Solver<'_> {
     }
 
     fn enriched(&self) -> Enriched<'_> {
-        Enriched(
-            self.region
-                .as_ref()
-                .map(|r| (r, &self.grid, &self.now.rows[..])),
-        )
+        Enriched {
+            region: (self.region.as_ref()).map(|r| (r, &self.grid, &self.now.rows[..])),
+            faces: None,
+            openings: None,
+            fine: None,
+        }
     }
 }
 

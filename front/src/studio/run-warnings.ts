@@ -7,7 +7,7 @@ export function describeOutletWarning(message: string) {
   const elapsed = Number(match[2])
   if (!Number.isFinite(elapsed) || elapsed < 0) return null
   const label = match[1] === 'admitted backflow' ? 'Water entered through a free outlet'
-    : 'Free outflow used an approximate boundary condition'
+    : 'Free outflow used an approximate boundary condition, so the result may depend on the initial water'
   const time = elapsed > 0 && elapsed < 0.01 ? 'before 0.01 s' : `at ${seconds.format(elapsed)} s`
   return `${label}. First recorded ${time} of simulated time.`
 }

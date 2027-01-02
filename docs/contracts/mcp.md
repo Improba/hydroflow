@@ -1,7 +1,9 @@
 # Local MCP tools
 
-Use the [hydraulic example](../../crates/hydroflow-model/examples/hydraulic.json)
-for research through a Model Context Protocol (MCP) client. The
+Start from the [channel example](../../crates/hydroflow-model/examples/channel.json)
+for research through a Model Context Protocol (MCP) client. It uses the
+[staggered scheme](../science/models/staggered.md), as every new study should.
+That scheme is experimental and needs square cells: read its [limits](../science/models/staggered.md#6-limits). The
 [dummy study](../../crates/hydroflow-model/examples/dummy.json) only
 tests the software. Check the `model` on each list entry before interpreting it.
 
@@ -25,7 +27,10 @@ carries protocol messages only. Reconnect with the same root to inspect run reco
 Use `tools/list` to discover the current input and output schemas. MCP shares
 operation names and validation rules with the [local API](http.md).
 The `estimate` and `launch` schemas omit study field descriptions already
-available in `validate` to keep discovery within the response budget.
+available in `validate` to keep discovery within the response budget. For the same
+reason `plan` refers to other tools for the schemas of its `arguments` and `baseline`.
+They keep that of `scheme`. Ask the person for any missing value, such as the bed
+friction and its source. Never copy the invented values of the example into a real study.
 Arguments are JSON objects. For `validate` and `estimate`, pass the fields of
 a study directly. Duplicate keys, floating-point tokens for integer fields and
 a null `state` are invalid.
@@ -33,7 +38,7 @@ a null `state` are invalid.
 | Tool | Arguments | Result |
 |---|---|---|
 | `models` | `{}` | Available model identifiers, labels and document names |
-| `document` | `{"document":"sheet"}` or use `limits`, `matrix` or `report` | Document reference with `document`, `source`, `media_type` and `sha256` |
+| `document` | `{"document":"sheet","scheme":"staggered"}` or use `limits`, `matrix` or `report` without `scheme`. For earlier studies, `scheme` is `first_order`, also when omitted, or `second_order` | Document reference with `document`, `source`, `media_type` and `sha256` |
 | `upload_terrain_chunk` | `input_sha256`, `size_bytes`, `offset_bytes`, `data_base64` | Cumulative bytes received for this [terrain upload](terrain.md), held temporarily until import |
 | `validate` | The study | Resolved study SHA-256 |
 | `estimate` | The study | Cell and frame counts, ranges for steps, runtime, memory and output, and assumptions |
@@ -71,6 +76,7 @@ Replace `RUN_ID` with the identifier from the run record.
 The `preview` describes `effects`, `resources`, `source`, `assumptions` and
 `changed_assumptions`. An `estimate` is included where applicable. For
 `launch`, pass a baseline study in `baseline` to see changed assumptions.
+For `campaign_launch`, `assumptions.warnings` gives each warning once, with the positions of its runs.
 The preview performs local validation and reads any required inputs.
 Execution starts after the client calls the named tool with the reviewed
 `plan_id` and the same `arguments` object. For example, replace `PLAN_ID`
@@ -116,7 +122,7 @@ error code. Use the local HTTP API or CLI for details beyond the cap.
 
 For `document`, retrieve the exact `content` from
 `target/ci/hydroflow document NAME` or `POST /api/v1/document` with
-`{"document":"NAME"}`. The reference digest covers the UTF-8 bytes of
+`{"document":"NAME"}`. Add the scheme after `sheet`, or as `scheme` over HTTP. The reference digest covers the UTF-8 bytes of
 `content`. For `export_series`, use the relative `download_path` on the local
 HTTP server running against the same root. Use the CLI or
 [HTTP API](http.md#events-and-binary-results) for field and study files.

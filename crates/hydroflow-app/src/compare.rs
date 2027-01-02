@@ -11,6 +11,9 @@ use crate::{
     export::{ResultQuality, result_quality},
 };
 
+const MEANS: &str = "At least one study has fine zones. The values compared are means over each study cell, \
+     so a difference between the fine cells of a divided cell is not seen.";
+
 /// Aggregate field differences between two archived runs.
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -22,6 +25,9 @@ pub struct Comparison {
     pub frame_count: usize,
     /// Common quantities in the order declared by the left study.
     pub variables: Vec<VariableComparison>,
+    /// What the differences cannot show. Omitted when neither study has fine zones.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
@@ -101,6 +107,10 @@ pub fn compare(left: &RunArchive, right: &RunArchive) -> Result<Comparison> {
         right_quality: result_quality(right.manifest()),
         frame_count,
         variables,
+        note: [left_domain, right_domain]
+            .iter()
+            .any(|domain| domain.refinement.is_some())
+            .then(|| MEANS.into()),
     })
 }
 

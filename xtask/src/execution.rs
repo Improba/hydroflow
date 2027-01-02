@@ -10,6 +10,7 @@ pub(crate) use wet::workers::check_identity;
 
 use crate::fields::{hex, valid_capability};
 use crate::model::{Case, Threshold};
+use hydroflow_model::hydraulic::{HydraulicStudy, Scheme};
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -103,11 +104,17 @@ pub struct ArchiveRun {
 pub struct Cli {
     pub sha256: String,
     pub capabilities: BTreeSet<String>,
+    /// Replaces the scheme of every study.
+    pub scheme: Option<Scheme>,
     path: PathBuf,
 }
 
 impl Cli {
-    pub fn open(path: &Path) -> Result<Self, String> {
+    pub fn open(path: &Path, scheme: Option<&str>) -> Result<Self, String> {
+        let scheme = scheme
+            .map(|kind| serde_json::from_value(serde_json::json!({"kind": kind})))
+            .transpose()
+            .map_err(|error| format!("invalid scheme: {error}"))?;
         let path = path
             .canonicalize()
             .map_err(|error| format!("resolve CLI {}: {error}", path.display()))?;
@@ -135,9 +142,18 @@ impl Cli {
         }
         Ok(Self {
             sha256,
+            scheme,
             path,
             capabilities: found,
         })
+    }
+
+    fn with_scheme(&self, study: &HydraulicStudy) -> HydraulicStudy {
+        let mut study = study.clone();
+        if self.scheme.is_some() {
+            study.scheme.clone_from(&self.scheme);
+        }
+        study
     }
 
     fn launch(&self, run_root: &Path, study_file: &Path) -> Result<Value, String> {

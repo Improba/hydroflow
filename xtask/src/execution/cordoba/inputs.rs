@@ -267,6 +267,8 @@ impl Experiment {
                 zone_ids: vec![],
             }),
             scheme: None,
+            structures: vec![],
+            division: None,
             boundaries: Some(Boundaries {
                 west: Boundary::Discharge {
                     inflow_m2_s: Signal::Constant(self.q),

@@ -34,6 +34,23 @@ first step reaching that peak and its scale. For a registered closed-basin
 case with positive initial volume, divide the peak by the initial volume
 to compare against its registered drift threshold.
 
+## Water through structures
+
+With declared [structures](hydraulic-study.md#structures), `structures` has one entry per opening, in the order of the study. Walls have none.
+Discharges are **positive from the left to the right of the line, walked from its first point to its last**.
+
+| Member | Meaning |
+|---|---|
+| `structure`, `opening` | Name of the structure and zero-based position of the opening in it |
+| `width_m` | Width that the grid gives to the opening: its cell sides above the ground, seen along the jet. It can differ from the [surveyed length](../science/models/staggered.md#7-structures) |
+| `discharge_m3_s` | Mean discharge over the last accepted step |
+| `volume_m3` | Net volume since initialization. Water that comes back is subtracted |
+| `peak_m3_s` | Discharge of the accepted step where it was largest in either direction, with its sign |
+| `peak_time_s` | End of that step. Omitted while no water has passed |
+
+`series.csv` stores the first two quantities at each output as `structure_K_discharge_m3_s` and `structure_K_volume_m3`,
+where `K` is the zero-based position of the entry in this list. These volumes stay inside the domain and do not enter its balance.
+
 ## Depth, time steps and relief
 
 `min_depth_m` includes every cell at every observation. An invalid
@@ -64,6 +81,10 @@ dimensionless arrays of length `nx * ny`. `max_bed_step_ratio` and
 north to south and columns from west to east, matching the study and field
 archives. A cell that stays dry has zero in both maps. For the greatest depth,
 level and speed, arrival times and durations, ask for [hazard maps](hazard.md).
+
+With [fine zones](fine-zones.md) both maps use the mean of each study cell, and `refined` adds `max_depth_m` and `last_depth_m`, with one
+value per computed cell. Study cells follow from south to north and west to east, and so do the fine cells inside each. `export refined`
+gives these depths their positions. `series.csv` adds `probe_K_refined_depth_m` for each probe in a divided cell.
 
 `series.csv` includes the summary at initialization and each scheduled
 output time. At each time, rows use the manifest field names in ascending

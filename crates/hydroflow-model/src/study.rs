@@ -6,12 +6,15 @@ use serde::{Deserialize, Serialize};
 use crate::{
     contract::{Count, Finite, Index, Label, Positive, Timestamp, Version1, present},
     coordinates::{PixelRegistration, ProjectedCrs, RowOrder, VerticalDatum},
-    hydraulic::{Boundary, Manning, Scheme, cfl_schema, depths_schema},
+    hydraulic::{Boundary, Manning, Scheme, Structure, cfl_schema, depths_schema},
 };
 
 mod exclusion_mask;
 mod geometry;
 mod hazard;
+mod numerics;
+mod outline;
+mod refinement;
 pub(crate) mod spatial;
 mod terrain_metadata;
 mod validation;
@@ -22,6 +25,9 @@ pub use exclusion_mask::{
 };
 pub use geometry::{GridAxis, Probe, Section, StudyPoint};
 pub use hazard::{Hazard, MAX_HAZARD_THRESHOLDS};
+pub use refinement::{
+    FineGround, MAX_GROUND_SAMPLES, Refinement, RefinementReport, Zone, ZoneReport,
+};
 use spatial::{PixelRegistrationWire, ProjectedCrsWire, RowOrderWire, vertical_datum};
 pub use terrain_metadata::{BedDeclaration, TerrainMetadata};
 
@@ -82,6 +88,17 @@ pub struct Domain {
     /// Named straight sections in the study's projected coordinate system.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sections: Vec<Section>,
+    /// Hydraulic structures, for the staggered scheme only. Their lines give easting then northing in the study's projected coordinate system.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub structures: Vec<Structure>,
+    /// Zones where cells are finer, for the staggered scheme only. Omit to keep the grid whole.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "Refinement")]
+    pub refinement: Option<Box<Refinement>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -225,12 +242,8 @@ pub enum BoundaryCondition {
     Hydraulic { value: Boundary },
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(
-    untagged,
-    deny_unknown_fields,
-    expecting = "dummy numerics with time_step_s and warning, or hydraulic numerics with gravity, cfl, dry_depth and threads"
-)]
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
+#[serde(untagged, deny_unknown_fields)]
 pub enum Numerics {
     Dummy {
         /// Fixed length of one dummy time step in whole seconds.
@@ -244,6 +257,7 @@ pub enum Numerics {
         cfl: f64,
         #[schemars(with = "Positive")]
         dry_depth: f64,
+        /// Bed friction. Omit only for a bed without friction.
         #[serde(
             default,
             deserialize_with = "present",
@@ -251,7 +265,7 @@ pub enum Numerics {
         )]
         #[schemars(with = "Manning")]
         manning: Option<Manning>,
-        /// Numerical scheme. Omit for the first-order scheme.
+        /// Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme.
         #[serde(
             default,
             deserialize_with = "present",

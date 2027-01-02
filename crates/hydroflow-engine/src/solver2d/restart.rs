@@ -1,8 +1,8 @@
 //! Accepted solver state, independent of the checkpoint storage format.
 
-use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Stop};
+use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Scheme, Stop};
 
-use super::{BoundaryBalance, EnrichedState, state::State};
+use super::{BoundaryBalance, EnrichedState, FineState, OpeningState, state::State};
 use crate::Real;
 
 /// A snapshot at an observation boundary. Discharges include the dry projection.
@@ -17,6 +17,12 @@ pub struct Restart {
     pub balance: BoundaryBalance,
     /// Present exactly when the study asks for enrichment.
     pub enriched: Option<EnrichedState>,
+    /// Speeds on the faces crossed by x, then by y. Present exactly with the staggered scheme.
+    pub faces: Option<[Vec<Real>; 2]>,
+    /// Present exactly when the study declares structures.
+    pub openings: Option<OpeningState>,
+    /// Present exactly when the grid is divided, in place of `faces`.
+    pub fine: Option<FineState>,
 }
 
 impl Restart {
@@ -57,12 +63,47 @@ impl Restart {
         }
         self.check_balance(study)?;
         self.check_fields(study)?;
+        self.check_faces(study)?;
+        match (&self.fine, &study.division) {
+            (Some(state), Some(division)) => state.check(study, division, &self.h)?,
+            (None, None) => {}
+            _ => return Err("restart fine cells differ from the study".into()),
+        }
+        match &self.openings {
+            Some(state) if !study.structures.is_empty() => {
+                state.check(study, self.step, self.time)?
+            }
+            None if study.structures.is_empty() => {}
+            _ => return Err("restart structures differ from the study".into()),
+        }
         let wanted = study.scheme.as_ref().and_then(|s| s.enrichment()).is_some();
         match &self.enriched {
             Some(state) if wanted => state.check(study),
             None if !wanted => Ok(()),
             _ => Err("restart enrichment differs from the study".into()),
         }
+    }
+
+    fn check_faces(&self, study: &HydraulicStudy) -> Result<(), String> {
+        let wanted = matches!(study.scheme, Some(Scheme::Staggered {})) && study.division.is_none();
+        let Some([u, v]) = &self.faces else {
+            return if wanted {
+                Err("restart of the staggered scheme needs its face speeds".into())
+            } else {
+                Ok(())
+            };
+        };
+        let (nx, ny) = (study.nx, study.ny);
+        if !wanted {
+            return Err("restart face speeds differ from the study".into());
+        }
+        if u.len() != (nx + 1) * ny || v.len() != nx * (ny + 1) {
+            return Err("restart face speeds do not match the grid".into());
+        }
+        if u.iter().chain(v).any(|speed| !speed.is_finite()) {
+            return Err("restart face speeds must be finite".into());
+        }
+        Ok(())
     }
 
     fn check_balance(&self, study: &HydraulicStudy) -> Result<(), String> {
@@ -76,7 +117,7 @@ impl Restart {
         if let Some(sides) = &study.boundaries {
             let sides = [&sides.west, &sides.east, &sides.south, &sides.north];
             for side in sides.into_iter().flat_map(|side| side.parts()) {
-                free |= matches!(side, Boundary::Outflow | Boundary::Partition { .. });
+                free |= matches!(side, Boundary::Outflow);
                 inlet |= matches!(
                     side,
                     Boundary::Discharge { .. } | Boundary::SupercriticalInflow { .. }
@@ -103,6 +144,11 @@ impl Restart {
             || (!free && !level && !stage && !normal && b.outflow_m3 != 0.0)
             || warnings.into_iter().flatten().any(|t| !free || late(t))
             || b.first_loose_level_s.is_some_and(|t| !stage || late(t))
+            || b.torrential_inflow_s.is_some_and(|[first, last]| {
+                let staggered = matches!(study.scheme, Some(Scheme::Staggered {}));
+                !(staggered && river && first <= last) || late(first) || late(last)
+            })
+            || !self.meetings_fit(study, late)
         {
             return Err(format!(
                 "invalid restart boundary balance at t={}: {b:?}",
@@ -110,6 +156,28 @@ impl Restart {
             ));
         }
         Ok(())
+    }
+
+    /// Whether each meeting of inflow and outflow could have been recorded before this state.
+    fn meetings_fit(&self, study: &HydraulicStudy, late: impl Fn(Real) -> bool) -> bool {
+        let b = self.balance;
+        let staggered = matches!(study.scheme, Some(Scheme::Staggered {}));
+        let crossed = b.inflow_m3 > 0.0 && b.outflow_m3 > 0.0;
+        let sides = study.boundaries.as_ref();
+        let sides = sides.map(|b| [&b.west, &b.east, &b.south, &b.north]);
+        (b.first_meetings.iter().enumerate()).all(|(side, meeting)| {
+            meeting.is_none_or(|meeting| {
+                let count = sides.map_or(0, |sides| sides[side].parts().len());
+                let parts = match meeting.parts {
+                    Some(parts) => count > 1 && parts.iter().all(|&part| (part as usize) < count),
+                    None => count == 1,
+                };
+                let within = |volume: Real, total| (0.0..=total).contains(&volume);
+                let [entered, left] = meeting.volumes_m3;
+                let volumes = within(entered, b.inflow_m3) && within(left, b.outflow_m3);
+                staggered && crossed && parts && volumes && !late(meeting.time_s)
+            })
+        })
     }
 
     fn check_fields(&self, study: &HydraulicStudy) -> Result<(), String> {

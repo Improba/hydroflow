@@ -54,12 +54,17 @@ pub fn dry(
         manning: None,
         scheme: None,
         boundaries: Some(Boundaries::default()),
+        structures: vec![],
+        division: None,
         stop: Stop::Time(seconds),
     }
 }
 
 pub fn river(discharge_m3_s: Signal) -> Boundary {
-    Boundary::RiverInflow { discharge_m3_s }
+    Boundary::RiverInflow {
+        discharge_m3_s,
+        slope: None,
+    }
 }
 
 pub fn level(stage: f64) -> Boundary {
@@ -119,6 +124,9 @@ pub fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize) -> Ve
                 qy: qy.to_vec(),
                 balance,
                 enriched: enriched.save(),
+                faces: None,
+                openings: None,
+                fine: None,
             });
             Ok(true)
         },
@@ -152,6 +160,9 @@ pub fn end(study: &HydraulicStudy) -> Restart {
                     qy: qy.to_vec(),
                     balance,
                     enriched: None,
+                    faces: None,
+                    openings: None,
+                    fine: None,
                 });
             }
             Ok(true)

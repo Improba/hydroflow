@@ -1,13 +1,18 @@
 //! Pre-launch workload scenarios. Calibration and scope are documented in study-estimate.md.
+
+mod refinement;
+
 use hydroflow_model::{
-    hydraulic::{MAX_STEPS, Scheme},
+    hydraulic::{Boundary, MAX_STEPS, Scheme},
     manifest::{FloatPrecision, Sha256},
-    study::{FieldDimensions, Model, Numerics, Study},
+    study::{BoundaryCondition, FieldDimensions, Model, Numerics, Study},
 };
+pub use refinement::RefinementEstimate;
+use refinement::{Rates, staggered_rates};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::{Error, Result, resolved_study_sha256};
+use crate::{Error, Result, omissions, resolved_study_sha256, rivers};
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Range<T> {
@@ -32,15 +37,47 @@ pub struct StudyEstimate {
     pub raw_field_bytes: u64,
     pub metadata_bytes: u64,
     pub output_bytes: Range<u64>,
+    /// How the fine zones fit the grid and what they cost. Omitted without any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refinement: Option<RefinementEstimate>,
     pub assumptions: Vec<String>,
+    /// What to tell a person, outside the document.
+    #[serde(skip)]
+    pub notes: Vec<String>,
 }
 
 struct Work {
     steps: Range<u64>,
     reference_steps: u64,
     exceeds_budget: bool,
+    /// Central steps if the fastest water stood in the smallest cells throughout, before any clipping.
+    most_reference_steps: u64,
     runtime_s: Range<f64>,
     peak_memory_bytes: Range<u64>,
+}
+
+/// Say when estimated steps and times mean nothing: they rest on the initial water alone.
+pub fn baseless_estimate(study: &Study) -> Option<&'static str> {
+    let Numerics::Hydraulic { dry_depth, .. } = study.numerics else {
+        return None;
+    };
+    let fed = study.conditions.boundaries.iter().any(|segment| {
+        matches!(
+            segment.condition,
+            BoundaryCondition::Hydraulic {
+                value: Boundary::Level { .. }
+                    | Boundary::Discharge { .. }
+                    | Boundary::SupercriticalInflow { .. }
+                    | Boundary::RiverInflow { .. }
+                    | Boundary::RiverLevel { .. }
+            }
+        )
+    });
+    let mut depths = (study.conditions.initial.iter()).flat_map(|initial| &initial.depth_m);
+    (fed && depths.all(|depth| depth.get() <= dry_depth)).then_some(
+        "Estimated steps and time mean nothing here: they rest on the initial water, and this \
+         domain starts dry and its sides may feed it.",
+    )
 }
 
 /// Estimate the work for a complete fresh run without advancing the solver.
@@ -50,14 +87,15 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
         .map_err(|why| Error::invalid(why.to_string()))?;
     let cells = study.domain.grid.cell_count();
     let frames = 1 + u64::from(study.conditions.duration_s.get() / study.period_s());
-    let chunks = frames * study.outputs.fields.len() as u64;
+    let divided_level = study.stores_divided_level().then_some(cells);
+    let chunks = frames * (study.outputs.fields.len() as u64 + u64::from(divided_level.is_some()));
     let mut bytes_per_frame = 0;
     let mut stored_block_overhead = 0;
-    for field in &study.outputs.fields {
-        let samples = match field.dimensions {
-            FieldDimensions::HorizontalGrid { .. } => cells,
-            FieldDimensions::Scalar {} => 1,
-        };
+    let declared = (study.outputs.fields.iter()).map(|field| match field.dimensions {
+        FieldDimensions::HorizontalGrid { .. } => cells,
+        FieldDimensions::Scalar {} => 1,
+    });
+    for samples in declared.chain(divided_level) {
         let bytes = 8 * samples;
         bytes_per_frame += bytes;
         stored_block_overhead += 18 + 5 * bytes.div_ceil(16_384);
@@ -77,6 +115,8 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
         "Calibration and formulas: docs/contracts/study-estimate.md. \
          No solver steps or hardware probes are run by estimate.".into(),
     ];
+    let mut report = None;
+    let mut notes = Vec::new();
     let work = match study.numerics {
         Numerics::Dummy { .. } => {
             assumptions.push(
@@ -96,48 +136,56 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
             assumptions.push(format!("Use initial interior CFL speeds at half, unchanged and double magnitude, \
                 clipping to output times and the {MAX_STEPS}-step solver cap. Boundary forcing, signal knots \
                 and later wetting can change the step count."));
-            assumptions.push("Use the neighboring measured D1 thread counts for dense wet integration. \
+            let (hydraulic, fit) = study.refined_study()?;
+            let rivers = rivers::notes(&hydraulic)?;
+            assumptions.extend(rivers.clone());
+            notes = omissions::notes(study, rivers);
+            let rates = match &fit {
+                Some(_) => "rates measured on divided grids, on one thread",
+                None => "neighboring measured D1 thread counts for dense wet integration",
+            };
+            assumptions.push(format!("Use the {rates}. \
                 The slower scenario adds archive work at the synthetic reference rate. Different hardware, \
-                flow or a deadline can change the outcome.".into());
-            let initial = study
-                .conditions
-                .initial
-                .as_ref()
-                .expect("validated hydraulic state");
+                flow or a deadline can change the outcome."));
+            report = fit;
             let mut max_x: f64 = 0.0;
             let mut max_y: f64 = 0.0;
-            for ((depth, qx), qy) in initial
-                .depth_m
-                .iter()
-                .zip(&initial.qx_m2_s)
-                .zip(&initial.qy_m2_s)
-            {
-                let h = depth.get();
+            for ((&h, qx), qy) in hydraulic.h.iter().zip(&hydraulic.qx).zip(&hydraulic.qy) {
                 let c = (gravity * h).sqrt();
-                let u = if h > dry_depth {
-                    qx.get().abs() / h
-                } else {
-                    0.0
-                };
-                let v = if h > dry_depth {
-                    qy.get().abs() / h
-                } else {
-                    0.0
-                };
+                let u = if h > dry_depth { qx.abs() / h } else { 0.0 };
+                let v = if h > dry_depth { qy.abs() / h } else { 0.0 };
                 max_x = max_x.max(u + c);
                 max_y = max_y.max(v + c);
             }
             let grid = &study.domain.grid;
             let (width, height) = (grid.cell_width_m.get(), grid.cell_height_m.get());
-            let mut rate = max_x / width + max_y / height;
-            if !matches!(scheme, Some(Scheme::SecondOrder { .. })) {
+            let sum = max_x / width + max_y / height;
+            let rates = match scheme {
                 // The first order keeps waves within half a long cell.
-                rate = rate.max(2.0 * (max_x.min(max_y) / width.min(height)));
-            }
-            let inverse_dt = rate / cfl;
-            hydraulic_work(study, inverse_dt, frames, chunks, bytes_per_frame)
+                None | Some(Scheme::FirstOrder {}) => {
+                    Rates::same(sum.max(2.0 * (max_x.min(max_y) / width.min(height))))
+                }
+                Some(Scheme::SecondOrder { .. }) => Rates::same(sum),
+                Some(Scheme::Staggered {}) => staggered_rates(&hydraulic),
+            };
+            let computed = report.as_ref().map(|fit| fit.computed_cells);
+            hydraulic_work(
+                study,
+                computed,
+                rates,
+                cfl,
+                [frames, chunks],
+                bytes_per_frame,
+            )
         }
     };
+    let refinement = match report {
+        Some(fit) => Some(RefinementEstimate::new(study, fit, &work)?),
+        None => None,
+    };
+    if let Some(refinement) = &refinement {
+        assumptions.extend(refinement.sentences(study, &work.runtime_s));
+    }
     Ok(StudyEstimate {
         model: study.model,
         resolved_study_sha256: resolved_study_sha256(study)?,
@@ -154,7 +202,9 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
         raw_field_bytes,
         metadata_bytes,
         output_bytes,
+        refinement,
         assumptions,
+        notes,
     })
 }
 
@@ -169,6 +219,7 @@ fn synthetic_work(study: &Study, cells: u64, chunks: u64, raw_bytes: u64) -> Wor
     let updates = (count * cells) as f64;
     Work {
         reference_steps: count,
+        most_reference_steps: count,
         steps: Range {
             low: count,
             high: count,
@@ -197,39 +248,56 @@ const RATES: [(u32, f64, f64); 4] = [
 
 // Second order took 3 times the first-order time on four workers in a mostly dry valley.
 const SECOND_ORDER: (f64, f64) = (1.5, 3.0);
+// The staggered scheme took 0.84 times the first-order time per step on one worker and 2.8 times
+// on six, in a mostly dry valley.
+const STAGGERED: (f64, f64) = (0.8, 3.0);
+// Cell steps per second on a divided grid, on its one thread: study-estimate.md. The fast end comes
+// from runs pinned to a quiet processor, 1.37 to 1.79 million. The slow end comes from runs free to
+// move on the same busy machine, 1.02 to 1.45 million, because users do not pin theirs.
+const DIVIDED: (f64, f64) = (1_000_000.0, 1_790_000.0);
+// More memory per computed cell, least then most, from the peaks of the same runs.
+const DIVIDED_BYTES: (u64, u64) = (1_400, 1_900);
 // Cell steps per second with every cell enriched, on one worker. More workers gain little.
 const ENRICHED_RATE: f64 = 1_200_000.0;
 
 fn hydraulic_work(
     study: &Study,
-    inverse_dt: f64,
-    frames: u64,
-    chunks: u64,
+    divided: Option<u64>,
+    rates: Rates,
+    cfl: f64,
+    [frames, chunks]: [u64; 2],
     frame_bytes: u64,
 ) -> Work {
     let intervals = frames - 1;
-    let reference = inverse_dt * f64::from(study.period_s());
-    let project = |multiplier: f64| {
+    let project = |rate: f64, multiplier: f64| {
+        let reference = rate / cfl * f64::from(study.period_s());
         let per_interval = (reference * multiplier).ceil().max(1.0) as u64;
         per_interval.saturating_mul(intervals)
     };
-    let reference_steps = project(1.0);
+    let reference_steps = project(rates.initial, 1.0);
     let steps = Range {
-        low: project(0.5).min(MAX_STEPS),
-        high: project(2.0).min(MAX_STEPS),
+        low: project(rates.least, 0.5).min(MAX_STEPS),
+        high: project(rates.most, 2.0).min(MAX_STEPS),
     };
     let threads = study.threads();
     let slow = RATES.iter().rev().find(|r| r.0 <= threads).unwrap().1;
     let fast = RATES.iter().find(|r| r.0 >= threads).unwrap_or(&RATES[3]).2;
-    let cells = study.domain.grid.cell_count();
+    let cells = divided.unwrap_or(study.domain.grid.cell_count());
+    let (slow, fast) = if divided.is_some() {
+        DIVIDED
+    } else {
+        (slow, fast)
+    };
     let scheme = match &study.numerics {
         Numerics::Hydraulic { scheme, .. } => scheme.as_ref(),
         Numerics::Dummy { .. } => None,
     };
     let enriched = scheme.is_some_and(|s| s.enrichment().is_some());
     let ((least, most), buffers) = match scheme {
-        Some(Scheme::SecondOrder { .. }) => (SECOND_ORDER, 400),
-        _ => ((1.0, 1.0), 0),
+        Some(Scheme::SecondOrder { .. }) => (SECOND_ORDER, (400, 400)),
+        Some(Scheme::Staggered {}) if divided.is_some() => ((1.0, 1.0), DIVIDED_BYTES),
+        Some(Scheme::Staggered {}) => (STAGGERED, (424, 424)),
+        None | Some(Scheme::FirstOrder {}) => ((1.0, 1.0), (0, 0)),
     };
     let updates = (cells * steps.high) as f64;
     let pressure_s = if enriched {
@@ -249,15 +317,16 @@ fn hydraulic_work(
         2 * (32 + 24 * hazard.depth_thresholds_m.len() as u64)
     });
     let peak_memory_bytes = Range {
-        low: 6_500_000 + (32 + buffers) * cells,
+        low: 6_500_000 + (32 + buffers.0) * cells,
         high: 6_600_000
-            + (216 + 80 + 24 + buffers + hazard + if enriched { 400 } else { 0 }) * cells
+            + (216 + 80 + 24 + buffers.1 + hazard + if enriched { 400 } else { 0 }) * cells
             + 3 * frame_bytes
             + 16 * steps.high,
     };
     Work {
         reference_steps: reference_steps.min(MAX_STEPS),
         exceeds_budget: reference_steps > MAX_STEPS,
+        most_reference_steps: project(rates.most, 1.0),
         steps,
         runtime_s,
         peak_memory_bytes,

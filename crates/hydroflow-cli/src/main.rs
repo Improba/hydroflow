@@ -14,7 +14,7 @@ use std::{
 
 use hydroflow_app::{
     Application, Error, LaunchPolicy, Target,
-    evidence::{Document, available_models},
+    evidence::{DocumentInput, available_models},
     model::{
         manifest::{RunId, RunState},
         study::{Model, Study},
@@ -28,16 +28,20 @@ use signal_hook::{
 };
 
 mod campaign;
+mod place;
+mod screen;
 mod study_tools;
 mod terrain;
 
 const USAGE: &str = "Usage:
   hydroflow capabilities
   hydroflow models
-  hydroflow document sheet|limits|matrix|report
+  hydroflow document sheet [first_order|second_order|staggered]
+  hydroflow document limits|matrix|report
   hydroflow validate FILE
   hydroflow estimate FILE
   hydroflow variant FILE NAME OUTPUT_FILE
+  hydroflow zone-ground FILE ELEVATION_TIF OPTIONS_JSON OUTPUT_FILE
   hydroflow verify-2d-final STUDY_JSON OUTPUT_DIR
   hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]
   hydroflow --root PATH run FILE [--target cpu|cuda] (default: cpu)
@@ -53,8 +57,10 @@ const USAGE: &str = "Usage:
   hydroflow --root PATH inspect ID
   hydroflow --root PATH compare LEFT_ID RIGHT_ID
   hydroflow --root PATH study-summary RUN_ID [RUN_ID ...]
+  hydroflow --root PATH at ID EASTING NORTHING|PROBE
   hydroflow --root PATH export series|fields|study ID OUTPUT_FILE
   hydroflow --root PATH export hazard ID OUTPUT_DIR
+  hydroflow --root PATH export refined ID OUTPUT_FILE
   hydroflow --root PATH list
   hydroflow --root PATH events ID
   hydroflow --root PATH cancel ID
@@ -133,16 +139,31 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
             json(&serde_json::json!({"capabilities": hydroflow_app::CAPABILITIES}))
         }
         [command] if command == "models" => json(&available_models()),
-        [command, name] if command == "document" => {
-            let name = name.to_str().ok_or_else(Failure::usage)?;
-            let document: Document = serde_json::from_value(serde_json::Value::String(name.into()))
-                .map_err(|_| Failure::usage())?;
-            json(&document.read())
+        [command, name, scheme @ ..] if command == "document" && scheme.len() < 2 => {
+            let mut input = serde_json::json!({"document": name.to_str()});
+            if let [scheme] = scheme {
+                input["scheme"] = scheme.to_str().into();
+            }
+            let input: DocumentInput =
+                serde_json::from_value(input).map_err(|_| Failure::usage())?;
+            json(&input.read().map_err(|_| Failure::usage())?)
         }
-        [command, file] if command == "validate" => json(&study(Path::new(file))?),
+        [command, file] if command == "validate" => {
+            let study = study(Path::new(file))?;
+            let notes = hydroflow_app::study_notes(&study)?;
+            screen::say(&format!(
+                "{}: the study is valid.",
+                Path::new(file).display()
+            ));
+            screen::warn(notes.iter().map(String::as_str));
+            json(&study)
+        }
         [command, file] if command == "estimate" => study_tools::estimate_file(Path::new(file)),
         [command, file, name, output] if command == "variant" => {
             study_tools::variant_file(Path::new(file), name, Path::new(output))
+        }
+        [command, file, source, options, output] if command == "zone-ground" => {
+            study_tools::zone_ground(Path::new(file), source, options, Path::new(output))
         }
         [command, file, output, options @ ..]
             if command == "verify-2d" || (command == "verify-2d-final" && options.is_empty()) =>
@@ -200,14 +221,17 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
                 _ => return Err(Failure::usage()),
             };
             let study = study(Path::new(file))?;
-            run(root, study.model, |app| {
+            let said = screen::before_run(&study)?;
+            run_with(Application::local(root)?, study.model, &said, |app| {
                 app.launch_on(&study, LaunchPolicy::Fresh, target)
             })
         }
         (Some("campaign"), args) => campaign::dispatch(root, args),
         (Some("resume"), [id]) => {
             let id = run_id(id)?;
-            run(root, Model::Swe2d, |app| app.resume(&id))
+            run_with(Application::local(root)?, Model::Swe2d, &[], |app| {
+                app.resume(&id)
+            })
         }
         (Some("inspect"), [id]) => {
             let id = run_id(id)?;
@@ -226,8 +250,12 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
             json(&report)
         }
         (Some("study-summary"), ids) => study_tools::summary(root, ids),
+        (Some("at"), [id, place @ ..]) => place::read(root, &run_id(id)?, place),
         (Some("export"), [kind, id, output]) if kind == "hazard" => {
             json(&Application::local(root)?.export_hazard(&run_id(id)?, Path::new(output))?)
+        }
+        (Some("export"), [kind, id, output]) if kind == "refined" => {
+            json(&Application::local(root)?.export_fine_cells(&run_id(id)?, Path::new(output))?)
         }
         (Some("export"), [kind, id, output]) => {
             study_tools::export_file(root, kind, id, Path::new(output))
@@ -273,17 +301,11 @@ fn study(path: &Path) -> Result<Study> {
         .map_err(|error| Failure::new(INVALID_STUDY, format!("{}: {error}", path.display())))
 }
 
-fn run(
-    root: &Path,
-    model: Model,
-    launch: impl FnOnce(&Application) -> hydroflow_app::Result<RunId>,
-) -> Result<u8> {
-    run_with(Application::local(root)?, model, launch)
-}
-
+/// Follow a run to its end. The warnings already `said` are not shown again.
 fn run_with(
     app: Application,
     model: Model,
+    said: &[String],
     launch: impl FnOnce(&Application) -> hydroflow_app::Result<RunId>,
 ) -> Result<u8> {
     let interrupted = Arc::new(AtomicBool::new(false));
@@ -312,6 +334,8 @@ fn run_with(
             Err(error) => return Err(Failure::new(FAILURE, error)),
         }
     };
+    let warnings = manifest.warnings.iter().map(|warning| warning.as_str());
+    screen::warn(warnings.filter(|warning| !said.iter().any(|known| known == warning)));
     study_tools::report_quality(&manifest);
     json(&manifest)?;
     Ok(match manifest.state {

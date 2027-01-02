@@ -33,6 +33,8 @@ pub(super) fn study(
             enrichment: threshold.map(|threshold| Enrichment { threshold }),
         }),
         boundaries: None,
+        structures: vec![],
+        division: None,
         stop,
     }
 }
@@ -57,7 +59,7 @@ pub(super) fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize
         None,
         threads,
         |step, time, [h, qx, qy], balance, enriched, _| {
-            if let Some((region, ..)) = enriched.0 {
+            if let Some((region, ..)) = enriched.region {
                 let mut cells = region.cells.flags().zip(region.near.flags());
                 assert!(cells.all(|(cell, near)| near || !cell), "step {step}");
             }
@@ -69,6 +71,9 @@ pub(super) fn run(study: &HydraulicStudy, from: Option<&Restart>, threads: usize
                 qy: qy.to_vec(),
                 balance,
                 enriched: enriched.save(),
+                faces: None,
+                openings: None,
+                fine: None,
             });
             Ok(true)
         },

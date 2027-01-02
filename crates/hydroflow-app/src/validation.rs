@@ -93,6 +93,7 @@ impl<'de> Visitor<'de> for Unique {
 mod tests {
     use super::*;
     const DUMMY: &str = include_str!("../../hydroflow-model/examples/dummy.json");
+    const HYDRAULIC: &str = include_str!("../../hydroflow-model/examples/hydraulic.json");
 
     #[test]
     fn report_invalid_fields_and_units_before_launch() {
@@ -123,6 +124,56 @@ mod tests {
             let bad = DUMMY.replacen(old, new, 1);
             let error = validate_study(bad.as_bytes()).unwrap_err().to_string();
             assert!(error.contains("Correct") && error.contains(hint), "{error}");
+        }
+    }
+
+    #[test]
+    fn a_refusal_names_the_faulty_numerics_and_every_missing_one() {
+        let refused = |change: &dyn Fn(&mut serde_json::Value)| {
+            let mut study: serde_json::Value = serde_json::from_str(HYDRAULIC).unwrap();
+            change(&mut study["numerics"]);
+            validate_study(study.to_string().as_bytes())
+                .unwrap_err()
+                .to_string()
+        };
+        let drop = |value: &mut serde_json::Value, name: &str| {
+            value.as_object_mut().unwrap().remove(name).unwrap();
+        };
+        for (error, expected) in [
+            (
+                refused(&|n| drop(&mut n["manning"]["default"], "source")),
+                "Correct numerics.manning.default: missing field `source`",
+            ),
+            (
+                refused(&|n| drop(&mut n["manning"], "zones")),
+                "Correct numerics.manning: missing field `zones`",
+            ),
+            (
+                refused(&|n| {
+                    drop(n, "threads");
+                    drop(n, "cfl");
+                }),
+                "Correct numerics: missing `cfl`, `threads` at",
+            ),
+            (
+                refused(&|n| *n = serde_json::json!([1, {"kind": "disabled"}])),
+                "Correct numerics: invalid type: sequence, expected an object",
+            ),
+            (
+                refused(&|n| *n = serde_json::json!({})),
+                "Correct numerics: missing `gravity`, `cfl`, `dry_depth`, `threads` for model swe_2d, \
+                 or `time_step_s`, `warning` for model dummy",
+            ),
+            (
+                refused(&|n| n["gravity"] = "9.81".into()),
+                "Correct numerics.gravity: invalid type: string",
+            ),
+            (
+                refused(&|n| n["time_step_s"] = 1.into()),
+                "Correct numerics: `time_step_s` and `warning` are for model dummy",
+            ),
+        ] {
+            assert!(error.starts_with(expected), "{error}");
         }
     }
 

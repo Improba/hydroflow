@@ -14,6 +14,23 @@ pub struct BoundaryBalance {
     pub first_approximate_outflow_s: Option<Real>,
     /// Water left over a [`Boundary::RiverLevel`] without obeying it.
     pub first_loose_level_s: Option<Real>,
+    /// First and last steps that started with water shallower than the critical depth of what
+    /// enters by a [`Boundary::RiverInflow`], with the staggered scheme.
+    pub torrential_inflow_s: Option<[Real; 2]>,
+    /// First meeting on the west, east, south and north sides, with the staggered scheme.
+    pub first_meetings: [Option<Meeting>; 4],
+}
+
+/// Water that entered through a face and left through the next one on the same side, by their mean
+/// discharges over one step. These are the discharges that the volumes add up.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Meeting {
+    /// Start of the step, s.
+    pub time_s: Real,
+    /// Entering then leaving position in [`Boundary::parts`], on a side with several conditions.
+    pub parts: Option<[u32; 2]>,
+    /// Volumes that entered by one face and left by the other in this step.
+    pub volumes_m3: [Real; 2],
 }
 
 impl OpenFace {

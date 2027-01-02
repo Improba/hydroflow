@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use crate::contract::{ContractError, Count, Index, Label, SafeUint, Timestamp, Version1, present};
 use crate::study::{Model, TerrainMetadata};
 
-pub use diagnostics::HydraulicDiagnostics;
+pub use diagnostics::{HydraulicDiagnostics, StructureFlow};
 pub use strings::{GitCommit, RelativePath, RunId, Sha256};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, JsonSchema)]
