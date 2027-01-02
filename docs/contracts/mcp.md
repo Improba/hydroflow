@@ -81,7 +81,9 @@ scheme only. `technical_values` shows the settings that no question asks. Its `c
 largest allowed, because of the [limits of the scheme](../science/models/staggered.md#6-limits).
 To change them, edit a copy of the finished study in Studio.
 
-An invalid answer saves nothing. A change or a finish must cite the `version` last read, and a newer
+An invalid answer saves nothing. That includes a place past the end of an edge of the chosen ground
+or narrower than a cell. If another terrain leaves an earlier place outside, `missing` asks for it
+again. A change or a finish must cite the `version` last read, and a newer
 one refuses it. Finishing keeps the draft and adds the study to those that Studio lists.
 Send the `resolved_study_sha256` of the reply, alone, as the `study_sha256` of `estimate`, `plan`
 then `launch`. An unknown digest, or a draft or study changed on disk, is refused. The [HTTP API](http.md) and the CLI command `draft` share these operations.

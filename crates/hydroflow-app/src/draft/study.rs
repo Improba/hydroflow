@@ -34,8 +34,8 @@ const DRY_DEPTH_M: f64 = 1e-6;
 /// Something to ask the person, with a text they can read.
 #[derive(Serialize, JsonSchema)]
 pub(super) struct Missing {
-    answer: &'static str,
-    message: &'static str,
+    pub(super) answer: &'static str,
+    pub(super) message: &'static str,
     action: &'static str,
 }
 
@@ -54,7 +54,7 @@ const QUESTIONS: [(&str, &str); 11] = [
     ("duration_s", "Choose how long to simulate, in whole seconds."),
     ("depth_threshold_m", "Choose the depth above which to count the time, in metres."),
 ];
-const OFF_GROUND: &str =
+pub(super) const OFF_GROUND: &str =
     "This place goes past the end of the edge, or is narrower than a cell. Show it again.";
 const OVERLAP: &str = "The river enters where the water leaves. Show two separate places.";
 const BELOW_GROUND: &str = "This water level is below all the ground. Correct it, or choose dry.";
@@ -144,9 +144,7 @@ impl Ground {
     fn cells(&self, reach: &Reach) -> Option<Range<u32>> {
         let (from, to) = (reach.from_m.get(), reach.to_m.get());
         let (low, high) = self.ends(reach.edge, &(0..self.length(reach.edge)));
-        // Ends computed from the cell size can differ from typed ones in their last digits.
-        let slack = 1e-6 * self.cell_size_m.get();
-        if from.min(to) < low - slack || from.max(to) > high + slack {
+        if from.min(to) < low || from.max(to) > high {
             return None;
         }
         let inside = |index: &u32| {

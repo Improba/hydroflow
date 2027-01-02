@@ -67,7 +67,7 @@ impl Application {
         extent: Option<Extent>,
         block_size: u32,
     ) -> Result<ImportedTerrain> {
-        let _import = self.terrain.acquire_import()?;
+        // A saved terrain never changes and its digest is checked, so reading it takes no lock.
         let imported = artefacts::read(&self.root, artefact)?;
         if imported.report.horizontal_epsg.get() != 2154
             || imported.report.vertical_epsg.get() != 5720

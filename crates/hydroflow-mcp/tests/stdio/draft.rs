@@ -1,5 +1,6 @@
 //! From imported terrain to a valid study, as an assistant who asks the person.
 use super::*;
+use hydroflow_app::operations::Operation;
 use sha2::{Digest, Sha256};
 
 /// Ground of 80 by 50 cells of 5 m that falls to the east, as the import stores it.
@@ -182,11 +183,18 @@ fn a_draft_shows_the_width_that_opens_and_refuses_what_cannot_serve() {
             json!({"depth_threshold_m": 1e-7}),
             "Correct depth_threshold_m: enter at least 0.000001 m",
         ),
+        (
+            json!({"river": river(6600000.0, 6600250.000001)}),
+            "Correct river: This place goes past the end of the edge",
+        ),
     ] {
         let refused = plans::assert_tool_error(send(1, answers));
         assert!(refused.contains(why), "{refused}");
     }
-    let outside = plans::structured(send(1, json!({"river": river(6599990.0, 6600010.0)})));
+    let smaller = json!({"artefact_sha256": artefact, "requested_extent": {
+        "min_easting_m": 700000, "min_northing_m": 6600100,
+        "max_easting_m": 700400, "max_northing_m": 6600250}});
+    let outside = plans::structured(send(1, json!({"terrain": smaller})));
     assert_eq!(outside["openings"], json!([]));
     let missing = outside["missing"].to_string();
     assert!(
@@ -223,4 +231,24 @@ fn drafts_refuse_links_and_answers_changed_on_disk() {
     plans::assert_tool_error(client.call("draft_answer", &change));
     plans::assert_tool_error(client.call("draft_create", &answers));
     assert_eq!(fs::read_to_string(&outside).unwrap(), original);
+}
+
+#[test]
+fn two_readers_share_one_terrain() {
+    let mut client = Session::start("draft-readers");
+    let answers = json!({"answers": {"terrain": {"artefact_sha256": terrain(&client.root)}}});
+    let draft = plans::structured(client.call("draft_create", &answers.to_string()));
+    let app = hydroflow_app::Application::local(&client.root).unwrap();
+    let input = json!({"draft_id": draft["draft_id"]}).to_string();
+    let read = || {
+        for _ in 0..20 {
+            let policy = hydroflow_app::LaunchPolicy::Fresh;
+            let view = Operation::DraftRead.invoke(&app, input.as_bytes(), policy);
+            assert_eq!(view.unwrap(), draft);
+        }
+    };
+    thread::scope(|scope| {
+        scope.spawn(read);
+        scope.spawn(read);
+    });
 }

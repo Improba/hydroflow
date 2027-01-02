@@ -22,7 +22,7 @@ use crate::{
     studies::publish,
     study_notes,
 };
-use study::{Ground, Missing, Opening, TechnicalValues};
+use study::{Ground, Missing, OFF_GROUND, Opening, TechnicalValues};
 
 const DRAFTS: &str = ".study-drafts";
 /// Far above the longest answers that a draft accepts.
@@ -273,6 +273,7 @@ impl Application {
         let refused = |name: &str, why: &dyn std::fmt::Display| {
             Error::invalid(format!("Correct {name}: {why}. Nothing was saved."))
         };
+        let given: Vec<_> = answers.keys().cloned().collect();
         for (name, value) in answers {
             // Read one at a time so that a refusal names the answer.
             let alone = Value::Object(Map::from_iter([(name.clone(), value.clone())]));
@@ -288,7 +289,21 @@ impl Application {
         let sha256 = draft.sha256(&id)?;
         // The view reads the terrain, so a terrain that cannot serve is never saved.
         let view = draft.view(self, id.clone());
-        let view = view.map_err(|why| refused("terrain", &why))?;
+        let view = view.map_err(|why| match why {
+            Error::Invalid(_) | Error::NotFound(_) => refused("terrain", &why),
+            // The terrain chosen is not at fault.
+            _ => why,
+        })?;
+        // Another terrain can leave an earlier place outside. That one is only asked again.
+        let outside = (view.missing.iter()).find(|item| {
+            item.message == OFF_GROUND && given.iter().any(|name| name == item.answer)
+        });
+        if let Some(Missing {
+            answer, message, ..
+        }) = outside
+        {
+            return Err(refused(answer, &message.trim_end_matches('.')));
+        }
         let saved = serde_json::to_vec(&SavedDraft { sha256, draft })?;
         let name = format!("{}.json", id.as_str());
         publish(&self.folder(DRAFTS)?, &name, &saved, RenameFlags::empty())?;
