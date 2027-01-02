@@ -1,10 +1,7 @@
 //! What a user is told of the rivers that enter with the staggered scheme, before the run.
 
 use hydroflow_engine::solver2d::{RiverEntry, river_entries};
-use hydroflow_model::{
-    hydraulic::{HydraulicStudy, Scheme},
-    study::{Model, Study},
-};
+use hydroflow_model::hydraulic::{HydraulicStudy, Scheme};
 
 use crate::{Error, Result};
 
@@ -34,14 +31,6 @@ pub(crate) fn notes(study: &HydraulicStudy) -> Result<Vec<String>> {
     Ok(rivers.iter().filter_map(note).collect())
 }
 
-/// What to tell of the rivers of a valid study before any run.
-pub fn river_notes(study: &Study) -> Result<Vec<String>> {
-    match study.model {
-        Model::Swe2d => notes(&study.hydraulic_study()?),
-        _ => Ok(Vec::new()),
-    }
-}
-
 fn note(river: &RiverEntry) -> Option<String> {
     let place = place(river.side, river.part.as_slice());
     if !river.sloped {
@@ -53,7 +42,7 @@ fn note(river: &RiverEntry) -> Option<String> {
     river.torrent.then(|| {
         format!(
             "Torrent by the river slope given, {place}. Its water enters at the critical depth. \
-             Only other schemes take its depth."
+             Check the slope."
         )
     })
 }

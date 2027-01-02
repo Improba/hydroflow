@@ -68,6 +68,20 @@ impl HazardMaps {
         self.step
     }
 
+    /// The value in one cell, by row from the north and column from the west.
+    pub fn value(&self, [row, column]: [usize; 2], quantity: Quantity) -> Option<f64> {
+        (self.cells).value(self.cell([row, column]), quantity, self.time)
+    }
+
+    /// Whether that cell was above a threshold, given by index, in the last recorded state.
+    pub fn above_at_end(&self, place: [usize; 2], threshold: usize) -> bool {
+        self.cells.above_at_end(self.cell(place), threshold)
+    }
+
+    fn cell(&self, [row, column]: [usize; 2]) -> usize {
+        (self.ny - 1 - row) * self.nx + column
+    }
+
     /// One value per cell from north to south, west to east.
     pub fn rows(&self, quantity: Quantity) -> impl Iterator<Item = Option<f64>> {
         (0..self.ny).rev().flat_map(move |row| {

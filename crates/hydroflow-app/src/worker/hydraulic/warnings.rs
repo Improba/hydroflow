@@ -8,6 +8,7 @@ use hydroflow_model::{
 
 use crate::{
     Result, fine_cells,
+    omissions::omissions,
     rivers::{self, place},
 };
 
@@ -20,7 +21,8 @@ pub(in crate::worker) fn notes(
     hydraulic: &HydraulicStudy,
     refinement: Option<&RefinementReport>,
 ) -> Result<Vec<String>> {
-    let mut notes = rivers::notes(hydraulic)?;
+    let mut notes: Vec<_> = omissions(study).collect();
+    notes.extend(rivers::notes(hydraulic)?);
     notes.extend(fine_cells::notes(study, refinement)?);
     Ok(notes)
 }
@@ -65,8 +67,10 @@ pub(in crate::worker) fn physics_warnings(
         .collect();
     warnings.extend(balance.torrential_inflow_s.map(|[first, last]| {
         let message = format!(
-            "River inflow met water below the critical depth from t={first:e} s to t={last:e} s. \
-             Only other schemes take the depth of a torrent."
+            "A river entered as a torrent, at its critical depth, from {} s to {} s. Normal at a dry \
+             start. If it lasts, move the inlet.",
+            fine_cells::short(first),
+            fine_cells::short(last)
         );
         (first, message)
     }));

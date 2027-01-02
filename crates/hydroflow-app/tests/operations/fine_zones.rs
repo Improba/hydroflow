@@ -347,16 +347,17 @@ fn a_study_without_zones_keeps_the_bytes_of_the_program_before_them() {
     }
 }
 
-/// SHA-256 of the events without the warning that inflow touches outflow, which came later. The
-/// level at the exit of this river calls for it with the staggered scheme only.
+/// SHA-256 of the events without the warnings that came later: no friction, and inflow that touches
+/// outflow. The level at the exit of this river calls for the second with the staggered scheme only.
 fn former_events(root: &TestRoot, id: &str, scheme: &str) -> String {
     let events = std::fs::read_to_string(root.0.join(id).join("events.jsonl")).unwrap();
     let recent = |line: &&str| {
         line.contains("Water entered beside water leaving")
             || line.contains("Speed along the side can be wrong there")
+            || line.contains("No friction:")
     };
     let (added, former): (Vec<_>, Vec<_>) = events.split_inclusive('\n').partition(recent);
-    assert_eq!(added.len(), if scheme == "staggered" { 2 } else { 0 });
+    assert_eq!(added.len(), if scheme == "staggered" { 3 } else { 1 });
     format!("{:x}", Sha256::digest(former.concat()))
 }
 

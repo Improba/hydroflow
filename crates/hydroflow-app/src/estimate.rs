@@ -3,16 +3,16 @@
 mod refinement;
 
 use hydroflow_model::{
-    hydraulic::{MAX_STEPS, Scheme},
+    hydraulic::{Boundary, MAX_STEPS, Scheme},
     manifest::{FloatPrecision, Sha256},
-    study::{FieldDimensions, Model, Numerics, Study},
+    study::{BoundaryCondition, FieldDimensions, Model, Numerics, Study},
 };
 pub use refinement::RefinementEstimate;
 use refinement::{Rates, staggered_rates};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::{Error, Result, resolved_study_sha256, rivers};
+use crate::{Error, Result, omissions, resolved_study_sha256, rivers};
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Range<T> {
@@ -41,6 +41,9 @@ pub struct StudyEstimate {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refinement: Option<RefinementEstimate>,
     pub assumptions: Vec<String>,
+    /// What to tell a person, outside the document.
+    #[serde(skip)]
+    pub notes: Vec<String>,
 }
 
 struct Work {
@@ -51,6 +54,30 @@ struct Work {
     most_reference_steps: u64,
     runtime_s: Range<f64>,
     peak_memory_bytes: Range<u64>,
+}
+
+/// Say when estimated steps and times mean nothing: they rest on the initial water alone.
+pub fn baseless_estimate(study: &Study) -> Option<&'static str> {
+    let Numerics::Hydraulic { dry_depth, .. } = study.numerics else {
+        return None;
+    };
+    let fed = study.conditions.boundaries.iter().any(|segment| {
+        matches!(
+            segment.condition,
+            BoundaryCondition::Hydraulic {
+                value: Boundary::Level { .. }
+                    | Boundary::Discharge { .. }
+                    | Boundary::SupercriticalInflow { .. }
+                    | Boundary::RiverInflow { .. }
+                    | Boundary::RiverLevel { .. }
+            }
+        )
+    });
+    let mut depths = (study.conditions.initial.iter()).flat_map(|initial| &initial.depth_m);
+    (fed && depths.all(|depth| depth.get() <= dry_depth)).then_some(
+        "Estimated steps and time mean nothing here: they rest on the initial water, and this \
+         domain starts dry and its sides may feed it.",
+    )
 }
 
 /// Estimate the work for a complete fresh run without advancing the solver.
@@ -89,6 +116,7 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
          No solver steps or hardware probes are run by estimate.".into(),
     ];
     let mut report = None;
+    let mut notes = Vec::new();
     let work = match study.numerics {
         Numerics::Dummy { .. } => {
             assumptions.push(
@@ -109,7 +137,9 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
                 clipping to output times and the {MAX_STEPS}-step solver cap. Boundary forcing, signal knots \
                 and later wetting can change the step count."));
             let (hydraulic, fit) = study.refined_study()?;
-            assumptions.extend(rivers::notes(&hydraulic)?);
+            let rivers = rivers::notes(&hydraulic)?;
+            assumptions.extend(rivers.clone());
+            notes = omissions::notes(study, rivers);
             let rates = match &fit {
                 Some(_) => "rates measured on divided grids, on one thread",
                 None => "neighboring measured D1 thread counts for dense wet integration",
@@ -174,6 +204,7 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
         output_bytes,
         refinement,
         assumptions,
+        notes,
     })
 }
 

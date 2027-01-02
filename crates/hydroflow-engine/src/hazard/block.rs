@@ -167,6 +167,12 @@ impl Block {
             })
     }
 
+    /// Whether the last observed depth of a cell was above a threshold.
+    pub fn above_at_end(&self, cell: usize, threshold: usize) -> bool {
+        let since = FIXED + PER_THRESHOLD * threshold + 2;
+        !self.values[self.cells * since + cell].is_nan()
+    }
+
     pub fn value(&self, cell: usize, quantity: Quantity, end: f64) -> Option<f64> {
         let at = |column: usize| self.values[self.cells * column + cell];
         if at(MAX_DEPTH) == 0.0 {

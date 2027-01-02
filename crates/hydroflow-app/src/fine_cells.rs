@@ -59,6 +59,10 @@ pub(crate) fn flooded_at_once(report: &RefinementReport) -> Option<String> {
     })
 }
 
+/// What holds for every zone: S-21 in docs/science/limits.md. Commands show it after the notes of the run.
+pub const GENERAL_NOTE: &str = "Fine zones: see docs/contracts/fine-zones.md. Results are less accurate \
+    where cells change size, and divided cells give means. Read away from zone edges.";
+
 /// Stands beside the discharge of a section that meets a divided cell.
 pub(crate) const SECTION_NOTE: &str = "This discharge uses the mean of each study cell, so it can be \
     wrong where the section cuts only part of a divided cell. Extend the section to the limits of \
@@ -93,16 +97,11 @@ pub(crate) fn notes(study: &Study, report: Option<&RefinementReport>) -> Result<
 /// The same from what was found: `met` sections of a study meet a divided cell. Each sentence fits
 /// in a label whatever the numbers.
 fn sentences(report: &RefinementReport, [met, sections]: [usize; 2]) -> Vec<String> {
-    let mut notes = vec![
-        format!(
-            "Fine zones: {} study cells touched by the outlines, {} divided further to grade them, \
+    let mut notes = vec![format!(
+        "Fine zones: {} study cells touched by the outlines, {} divided further to grade them, \
              {} cells computed.",
-            report.refined_cells, report.transition_cells, report.computed_cells
-        ),
-        "Fine zones: in a divided cell, maps, probes, speeds, times, hazard and diagnostics rest on \
-         means. Water levels are read on its wet fine cells."
-            .into(),
-    ];
+        report.refined_cells, report.transition_cells, report.computed_cells
+    )];
     if met > 0 {
         notes.push(format!(
             "Fine zones: {met} of {sections} sections meet a divided cell. Their discharge can be wrong \
@@ -132,21 +131,7 @@ fn sentences(report: &RefinementReport, [met, sections]: [usize; 2]) -> Vec<Stri
         ));
     }
     notes.extend(flooded_at_once(report));
-    // S-21 in docs/science/limits.md.
-    notes.extend(
-        [
-            "Fine zones: a front on wet ground that crosses a zone edge leaves a ripple. In a \
-             trial its error was 1.25 times that of a whole grid.",
-            "Fine zones: a flow on a slope oblique to the grid is less accurate where cells \
-             change size. In a trial its speed was 1.1% off.",
-            "Fine zones: beside a change of cell size, the acceleration of each small face is off by g/3 \
-             times the slope of the water surface along the face.",
-            "Fine zones: this error does not shrink with the cells. It cancels over the pair of faces \
-             at first order. Read results away from that edge.",
-            "Fine zones: stability where cells change size was observed in trials. It is not proven.",
-        ]
-        .map(String::from),
-    );
+    notes.push(GENERAL_NOTE.into());
     notes
 }
 

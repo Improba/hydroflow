@@ -12,6 +12,7 @@ use crate::{
 mod exclusion_mask;
 mod geometry;
 mod hazard;
+mod numerics;
 mod outline;
 mod refinement;
 pub(crate) mod spatial;
@@ -241,12 +242,8 @@ pub enum BoundaryCondition {
     Hydraulic { value: Boundary },
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(
-    untagged,
-    deny_unknown_fields,
-    expecting = "dummy numerics with time_step_s and warning, or hydraulic numerics with gravity, cfl, dry_depth and threads"
-)]
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
+#[serde(untagged, deny_unknown_fields)]
 pub enum Numerics {
     Dummy {
         /// Fixed length of one dummy time step in whole seconds.
