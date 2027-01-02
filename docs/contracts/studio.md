@@ -31,7 +31,7 @@ no network requests to obtain imagery.
 ## Languages
 
 Studio is in English and French. It starts in the language of the browser,
-or in English when the browser asks for another one. The `EN | FR` choice
+or in English when the browser asks for another one. The `FR | EN` choice
 in the header applies at once and keeps the entries in progress. The
 browser remembers it. Numbers and dates follow the language. Units,
 identifiers and the names that a person gave stay the same.

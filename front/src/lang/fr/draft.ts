@@ -88,7 +88,7 @@ export const draft: Texts['draft'] = {
   },
   refused: {
     number: 'Saisissez un nombre, par exemple 12,5.', incomplete: label => `Pas encore enregistré. Reste à remplir : ${label}`, waiting: 'Pas encore enregistré.',
-    conflict: 'Cette réponse a été modifiée ailleurs. Votre saisie n’est pas enregistrée.', now: saved => `La réponse enregistrée est maintenant : ${saved ?? 'aucune'}.`, keep: 'Enregistrer la mienne', retry: 'Réessayer', drop: 'Abandonner la mienne',
+    conflict: 'Cette réponse a été modifiée ailleurs. Votre saisie n’est pas enregistrée.', now: saved => `La réponse enregistrée est maintenant : ${saved ?? 'aucune'}.`, keep: 'Enregistrer ma saisie', retry: 'Réessayer', drop: 'Abandonner ma saisie',
     moved: 'L’étude vient de changer. Vérifiez-la, puis relancez le calcul.',
   },
 }

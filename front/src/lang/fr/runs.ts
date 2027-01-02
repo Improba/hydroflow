@@ -34,7 +34,7 @@ export const runs: Texts['runs'] = {
     },
   },
   variant: {
-    open: 'Copier en variante', default: name => `${name} variante`,
+    open: 'Copier en variante', default: name => `${name} (variante)`,
     copyOf: 'Enregistrez une copie séparée de ', purpose: ', à modifier et à calculer dans la préparation.', name: 'Nom de la variante',
     create: 'Créer la variante', creating: 'Création de la variante…', saving: 'Enregistrement local de la variante.',
     presets: { 'reduced-inflow': 'Débit entrant réduit', 'reyran-roughness': 'Rugosité de Manning 0,045' },
