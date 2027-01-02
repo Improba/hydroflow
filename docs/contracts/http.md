@@ -34,6 +34,9 @@ curl "$base/api/v1/runs/$id"
 curl --json '{}' "$base/api/v1/runs/list"
 ```
 
+Call `studies/estimate` and read its `assumptions` before you launch. They carry the warnings
+about the study, such as the limits of its scheme. `studies/validate` does not give them.
+
 See the [generated OpenAPI document](openapi.json), also available at
 `GET /api/v1/openapi.json`. All paths below start with `/api/v1`.
 
