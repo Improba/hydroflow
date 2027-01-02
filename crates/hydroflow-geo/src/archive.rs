@@ -11,9 +11,7 @@ pub fn read_zip(input: &[u8]) -> Result<(Vec<u8>, RelativePath), TerrainError> {
     let mut archive = ZipArchive::new(Cursor::new(input)).map_err(zip_error)?;
     if archive.len() != 1 || archive.offset() != 0 || archive.central_directory_start() != directory
     {
-        return Err(TerrainError::new(
-            "terrain ZIP must contain exactly one member and start at byte zero",
-        ));
+        return Err(TerrainError::new(crate::sentences::NOT_ONE_MEMBER));
     }
     let mut entry = archive.by_index(0).map_err(zip_error)?;
     if entry.header_start() != 0 {

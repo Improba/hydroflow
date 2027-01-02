@@ -41,9 +41,9 @@ list sets the keys, so a text missing in French stops the compilation.
 
 The server sends its sentences in English, with a [code](http.md) beside
 the ones it knows. Studio translates from the code. It shows a sentence
-without a code in English. Archives store only the sentences: the server
-finds the code again when it reads an archive, so earlier runs are
-translated too and no archive changes.
+without a code in English. The same template writes a sentence and
+recognises it, and no sentence fits two codes. Archives store only the
+sentences, so this translates earlier runs without changing any archive.
 
 ## Studio routes
 

@@ -39,6 +39,8 @@ pub struct TerrainImportOptions {
     pub expected_sha256: Option<Sha256>,
 }
 
+pub const SOURCE_DATE_RULE: &str = "expected a source date YYYY, YYYY-MM or YYYY-MM-DD";
+
 /// A year, a month or a day recorded by the data source.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(try_from = "String")]
@@ -46,7 +48,7 @@ pub struct SourceDate(String);
 
 impl SourceDate {
     pub fn new(value: &str) -> Result<Self, ContractError> {
-        let invalid = || ContractError::new("expected a source date YYYY, YYYY-MM or YYYY-MM-DD");
+        let invalid = || ContractError::new(SOURCE_DATE_RULE);
         let rest = match value.len() {
             4 => "-01-01",
             7 => "-01",

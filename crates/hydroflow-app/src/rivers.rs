@@ -24,18 +24,20 @@ pub(crate) const TORRENT: &str = "Torrent by the river slope given, {}. Entry sp
 
 pub(crate) const SIDES: [&str; 4] = ["west", "east", "south", "north"];
 
+/// Where a river enters or two faces meet.
+pub(crate) const SIDE: &str = "{} side";
+pub(crate) const SIDE_PART: &str = "{} side, segment {} from the {}";
+pub(crate) const SIDE_PARTS: &str = "{} side, segments {} and {} from the {}";
+pub(crate) const SIDE_WIDTH: &str = "{} side, {} m wide";
+
 /// A side and its segments in words. Segments count from 1, as the study orders them along its edge.
 pub(crate) fn place(side: usize, parts: &[usize]) -> String {
     let name = SIDES[side];
     let from = if side < 2 { "north" } else { "west" };
     match parts {
-        [] => format!("{name} side"),
-        [part] => format!("{name} side, segment {} from the {from}", part + 1),
-        [first, last, ..] => format!(
-            "{name} side, segments {} and {} from the {from}",
-            first + 1,
-            last + 1
-        ),
+        [] => fill(SIDE, &[&name]),
+        [part] => fill(SIDE_PART, &[&name, &(part + 1), &from]),
+        [first, last, ..] => fill(SIDE_PARTS, &[&name, &(first + 1), &(last + 1), &from]),
     }
 }
 
@@ -64,7 +66,10 @@ pub(crate) fn entries(study: &HydraulicStudy) -> Result<Vec<String>> {
     let rivers = river_entries(study).map_err(Error::invalid)?;
     let entry = |river: &RiverEntry| match (&rivers[..], &study.boundaries) {
         // Nobody numbers the parts of a side when only one river enters.
-        ([_], Some(sides)) => place(river.side, &[]) + &width(study, sides, river),
+        ([_], Some(sides)) => fill(
+            SIDE_WIDTH,
+            &[&SIDES[river.side], &width(study, sides, river)],
+        ),
         _ => place(river.side, river.part.as_slice()),
     };
     Ok((rivers.iter().filter_map(|river| note(river, &entry(river)))).collect())
@@ -74,7 +79,7 @@ fn width(study: &HydraulicStudy, sides: &Boundaries, river: &RiverEntry) -> Stri
     let side = [&sides.west, &sides.east, &sides.south, &sides.north][river.side];
     let cells = 0..if river.side < 2 { study.ny } else { study.nx };
     let open = cells.filter(|at| side.part_at(*at) == river.part.unwrap_or(0));
-    format!(", {} m wide", short(open.count() as f64 * study.dx))
+    short(open.count() as f64 * study.dx)
 }
 
 fn note(river: &RiverEntry, place: &str) -> Option<String> {

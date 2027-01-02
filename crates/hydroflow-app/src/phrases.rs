@@ -1,15 +1,20 @@
 //! Stable codes for the sentences that a person reads, so that Studio can say them in its language.
 //! A sentence is recognised by the very text that writes it, so an archive that only kept the
-//! sentence has its code too. Any other sentence has none and is shown as it is.
+//! sentence has its code too. Both sides share one constant, so they cannot drift apart. Any other
+//! sentence has none and is shown as it is.
 
 use std::{collections::BTreeMap, fmt::Display};
 
+use hydroflow_geo::{SOURCE_DATE_RULE, sentences as terrain};
+use hydroflow_model::contract::{LABEL_RULE, POSITIVE_COUNT, POSITIVE_NUMBER};
 use serde::Serialize;
 use serde_json::Value;
 
 use crate::{
     draft,
-    rivers::{MAXIMUM, NO_SLOPE, SIDES, STAGGERED, TORRENT},
+    rivers::{
+        MAXIMUM, NO_SLOPE, SIDE, SIDE_PART, SIDE_PARTS, SIDE_WIDTH, SIDES, STAGGERED, TORRENT,
+    },
     terrain::MISSING_CELLS,
     worker::hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, warnings::*},
 };
@@ -31,7 +36,7 @@ enum Part {
 /// Codes by sentence.
 pub type Codes = BTreeMap<String, Phrase>;
 
-/// Codes never change meaning. The first template that fits wins, and `{}` stands for a value.
+/// Codes never change meaning. No sentence fits two of them, and `{}` stands for a value.
 const PHRASES: &[(&str, &str)] = &[
     ("refused", draft::REFUSED),
     ("draft_changed_on_disk", draft::CHANGED_ON_DISK),
@@ -46,35 +51,21 @@ const PHRASES: &[(&str, &str)] = &[
     ("level_below_ground", draft::BELOW_GROUND),
     ("slope_needs_roughness", draft::SLOPE_NEEDS_ROUGHNESS),
     ("threshold_too_small", draft::SMALL_THRESHOLD),
-    (
-        "label",
-        "expected a nonblank label of at most 160 characters without control codes{}",
-    ),
-    ("positive_number", "expected a positive finite number"),
-    ("positive_number", "expected a positive count"),
-    ("positive_number", "invalid type: {}, expected {}"),
-    ("positive_number", "invalid value: {}, expected {}"),
+    ("label", LABEL_RULE),
+    ("positive_number", POSITIVE_NUMBER),
+    ("positive_number", POSITIVE_COUNT),
     ("terrain_missing_cells", MISSING_CELLS),
-    (
-        "terrain_date",
-        "expected a source date YYYY, YYYY-MM or YYYY-MM-DD{}",
-    ),
-    (
-        "terrain_vertical_missing",
-        "terrain is missing a vertical CRS or metre elevation units; \
-         supply a source-backed vertical reference",
-    ),
-    ("terrain_vertical", "terrain vertical reference EPSG:{}"),
-    ("terrain_vertical", "GeoKey 4096 {}"),
-    ("terrain_vertical", "GeoKey 4099 {}"),
-    ("terrain_horizontal", "GeoKey {}"),
-    ("terrain_horizontal", "user-defined GeoKey {}"),
-    ("terrain_file", "GeoTIFF {}"),
-    ("terrain_file", "terrain ZIP{}"),
-    (
-        "terrain_file",
-        "terrain input must be a GeoTIFF or a ZIP containing one GeoTIFF",
-    ),
+    ("terrain_date", SOURCE_DATE_RULE),
+    ("terrain_vertical_missing", terrain::NO_VERTICAL),
+    ("terrain_vertical", terrain::OTHER_VERTICAL),
+    ("terrain_vertical", terrain::OTHER_VERTICAL_UNITS),
+    ("terrain_horizontal", terrain::NOT_PROJECTED),
+    ("terrain_horizontal", terrain::NO_PROJECTION),
+    ("terrain_horizontal", terrain::OTHER_PROJECTION),
+    ("terrain_file", terrain::NOT_A_TERRAIN_FILE),
+    ("terrain_file", terrain::NOT_ONE_MEMBER),
+    ("terrain_file", terrain::NOT_ONE_IMAGE),
+    ("terrain_file", terrain::NOT_ONE_BAND),
     ("river_no_slope", NO_SLOPE),
     ("river_torrent", TORRENT),
     ("staggered", STAGGERED),
@@ -94,10 +85,10 @@ const PHRASES: &[(&str, &str)] = &[
 
 /// Where a river enters or two faces meet.
 const PLACES: &[(&str, &str)] = &[
-    ("side_part", "{} side, segment {} from the {}"),
-    ("side_parts", "{} side, segments {} and {} from the {}"),
-    ("side_width", "{} side, {} m wide"),
-    ("side", "{} side"),
+    ("side_part", SIDE_PART),
+    ("side_parts", SIDE_PARTS),
+    ("side_width", SIDE_WIDTH),
+    ("side", SIDE),
 ];
 
 /// Write a sentence from its template.
@@ -127,7 +118,8 @@ fn values<'a>(template: &str, text: &'a str) -> Option<Vec<&'a str>> {
 }
 
 fn find(table: &[(&'static str, &str)], text: &str) -> Option<Phrase> {
-    // A refusal quotes a sentence without its full stop.
+    // A refusal quotes a sentence without its full stop, and JSON adds where it stopped reading.
+    let text = text.split(" at line ").next().unwrap_or(text);
     let text = text.strip_suffix('.').unwrap_or(text);
     table.iter().find_map(|&(code, template)| {
         let found = values(template.strip_suffix('.').unwrap_or(template), text)?;
@@ -177,6 +169,37 @@ mod tests {
             let text = fill(template, &[&"1", &"2", &"3", &"4"]);
             assert_eq!(read(&text)["code"], code, "{text}");
         }
+    }
+
+    /// Whatever their values, two sentences that start differently cannot be confused, so the order
+    /// of the table decides nothing. The places all start with a side: they are filled in.
+    #[test]
+    fn no_sentence_has_two_codes() {
+        for (index, &(code, template)) in PHRASES.iter().enumerate() {
+            let start = template.split("{}").next().unwrap();
+            assert!(!start.is_empty(), "{template}");
+            for &(other, rival) in &PHRASES[index + 1..] {
+                let rival = rival.split("{}").next().unwrap();
+                let apart = !start.starts_with(rival) && !rival.starts_with(start);
+                assert!(code == other || apart, "{start} | {rival}");
+            }
+        }
+        for &(code, template) in PLACES {
+            let text = fill(template, &[&"north", &"1", &"2", &"west"]);
+            let fits = PLACES.iter().filter(|(_, rival)| {
+                let found = values(rival, &text);
+                found.is_some_and(|found| SIDES.contains(&found[0]))
+            });
+            assert_eq!(fits.map(|place| place.0).collect::<Vec<_>>(), [code]);
+        }
+    }
+
+    #[test]
+    fn a_rule_of_an_answer_keeps_its_code_inside_json() {
+        let error =
+            serde_json::from_str::<Vec<hydroflow_model::contract::Label>>("[\" \"]").unwrap_err();
+        assert!(error.to_string().contains(" at line "), "{error}");
+        assert_eq!(read(&error.to_string())["code"], "label");
     }
 
     #[test]

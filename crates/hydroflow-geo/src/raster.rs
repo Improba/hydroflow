@@ -48,9 +48,7 @@ pub fn decode(bytes: &[u8], options: &TerrainImportOptions) -> Result<DecodedRas
             .unwrap_or(1)
             != 1
     {
-        return Err(TerrainError::new(
-            "GeoTIFF must contain one elevation image without masks or overviews",
-        ));
+        return Err(TerrainError::new(crate::sentences::NOT_ONE_IMAGE));
     }
     if decoder
         .find_tag_unsigned::<u16>(Tag::Orientation)?
@@ -74,9 +72,7 @@ pub fn decode(bytes: &[u8], options: &TerrainImportOptions) -> Result<DecodedRas
             bits
         }
         _ => {
-            return Err(TerrainError::new(
-                "GeoTIFF requires one black-is-zero numeric elevation band",
-            ));
+            return Err(TerrainError::new(crate::sentences::NOT_ONE_BAND));
         }
     };
     let compression = decoder

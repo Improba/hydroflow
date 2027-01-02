@@ -3,7 +3,7 @@ use std::{collections::BTreeMap, io::Cursor};
 use hydroflow_model::{contract::Count, coordinates::PixelRegistration, terrain_import::NGF_IGN69};
 use tiff::{decoder::Decoder, tags::Tag};
 
-use crate::{HorizontalReference, TerrainError, VerticalReference};
+use crate::{HorizontalReference, TerrainError, VerticalReference, sentences};
 
 pub const MODEL: u16 = 1024;
 pub const RASTER: u16 = 1025;
@@ -61,9 +61,7 @@ pub fn read(
     let keys = parse(&raw, &doubles, &text)?;
 
     if keys.code(MODEL)? != Some(1) {
-        return Err(TerrainError::new(
-            "GeoKey 1024 must identify a projected horizontal CRS",
-        ));
+        return Err(TerrainError::new(sentences::NOT_PROJECTED));
     }
     let registration = match keys.code(RASTER)? {
         Some(1) => PixelRegistration::CellCorner,
@@ -89,14 +87,12 @@ pub fn read(
             HorizontalReference::IgnLambert93Citation
         }
         Some(code) => {
-            return Err(TerrainError::new(format!(
-                "GeoKey 3072 has unsupported projected CRS EPSG:{code}"
-            )));
+            return Err(TerrainError::new(
+                sentences::OTHER_PROJECTION.replace("{}", &code.to_string()),
+            ));
         }
         None => {
-            return Err(TerrainError::new(
-                "GeoKey 3072 must identify the projected CRS",
-            ));
+            return Err(TerrainError::new(sentences::NO_PROJECTION));
         }
     };
 
@@ -104,9 +100,9 @@ pub fn read(
     if let Some(code) = vertical
         && code != NGF_IGN69
     {
-        return Err(TerrainError::new(format!(
-            "GeoKey 4096 has unsupported vertical CRS code {code}"
-        )));
+        return Err(TerrainError::new(
+            sentences::OTHER_VERTICAL.replace("{}", &code.to_string()),
+        ));
     }
     if let Some(reference) = declaration
         && reference.epsg.get() != u32::from(NGF_IGN69)
@@ -120,14 +116,10 @@ pub fn read(
     if let Some(units) = units
         && units != METRE
     {
-        return Err(TerrainError::new(
-            "GeoKey 4099 does not identify metre elevation units",
-        ));
+        return Err(TerrainError::new(sentences::OTHER_VERTICAL_UNITS));
     }
     if declaration.is_none() && (vertical.is_none() || units.is_none()) {
-        return Err(TerrainError::new(
-            "terrain is missing a vertical CRS or metre elevation units; supply a source-backed vertical reference",
-        ));
+        return Err(TerrainError::new(sentences::NO_VERTICAL));
     }
 
     Ok(References {

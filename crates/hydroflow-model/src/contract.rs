@@ -67,7 +67,7 @@ impl<'de> Deserialize<'de> for Version1 {
 schema!(Version1, json_schema!({"type": "integer", "const": 1}));
 
 macro_rules! number {
-    ($name:ident, $inner:ty, $valid:expr, $message:literal, $schema:expr) => {
+    ($name:ident, $inner:ty, $valid:expr, $message:expr, $schema:expr) => {
         #[derive(Clone, Copy, Debug, PartialEq, PartialOrd, Serialize)]
         #[serde(transparent)]
         pub struct $name($inner);
@@ -96,6 +96,10 @@ macro_rules! number {
     };
 }
 
+pub const POSITIVE_COUNT: &str = "expected a positive count";
+pub const POSITIVE_NUMBER: &str = "expected a positive finite number";
+pub const LABEL_RULE: &str =
+    "expected a nonblank label of at most 160 characters without control codes";
 pub const MAX_SAFE_INTEGER: u64 = (1_u64 << 53) - 1;
 
 number!(
@@ -109,7 +113,7 @@ number!(
     Count,
     u32,
     |n| n > 0,
-    "expected a positive count",
+    POSITIVE_COUNT,
     json_schema!({"type": "integer", "minimum": 1, "maximum": u32::MAX})
 );
 number!(
@@ -130,7 +134,7 @@ number!(
     Positive,
     f64,
     |x: f64| x.is_finite() && x > 0.0,
-    "expected a positive finite number",
+    POSITIVE_NUMBER,
     json_schema!({"type": "number", "exclusiveMinimum": 0, "maximum": f64::MAX})
 );
 
@@ -172,9 +176,7 @@ impl Label {
     pub fn new(s: &str) -> Result<Self, ContractError> {
         if s.trim().is_empty() || s.chars().count() > 160 || s.bytes().any(|b| b.is_ascii_control())
         {
-            return Err(ContractError::new(
-                "expected a nonblank label of at most 160 characters without control codes",
-            ));
+            return Err(ContractError::new(LABEL_RULE));
         }
         Ok(Self(s.to_owned()))
     }

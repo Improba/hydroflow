@@ -8,6 +8,7 @@ mod geokeys;
 pub mod ign;
 mod raster;
 mod selection;
+pub mod sentences;
 mod write;
 
 use std::{borrow::Cow, error::Error, fmt};
@@ -197,9 +198,7 @@ pub fn import_terrain(
         raster_bytes.get(..4),
         Some(b"II\x2a\0" | b"MM\0\x2a" | b"II\x2b\0" | b"MM\0\x2b")
     ) {
-        return Err(TerrainError::new(
-            "terrain input must be a GeoTIFF or a ZIP containing one GeoTIFF",
-        ));
+        return Err(TerrainError::new(sentences::NOT_A_TERRAIN_FILE));
     }
 
     let raster::DecodedRaster {
