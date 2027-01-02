@@ -22,7 +22,9 @@ Studio accepts at most 240,000 cells. Use the [command line](cli.md#run-a-large-
   The terrain and location are for practice. The home illustrations are decorative.
 - **New study** asks five questions: ground, water, friction, what you want to know, then run.
   Nothing is filled in for you. Answers are saved as you go: **Continue your last study** reopens them.
-  To start from registered IGN data, open an example, choose **Prepare study**, then replace its terrain.
+  **Limit:** it takes an elevation file only, not the [registered IGN terrain](../contracts/terrain.md#registered-ign-terrain-by-area).
+  For that terrain, open **Lake at rest**, choose **Prepare study**, then replace its terrain. The source,
+  licence and date come from the catalogue, but the study keeps the earlier calculation.
 - **Open study file** imports a valid [study JSON file](../contracts/README.md) into the local store.
   Reopen it from **Saved studies**.
 - Check **Terrain & grid**, **Flow conditions** and **Output fields** in the study tree.
