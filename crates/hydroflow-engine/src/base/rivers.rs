@@ -1,7 +1,7 @@
 //! How a river shares its discharge between the faces of a side. The share reads what the study
 //! declares and the ground, never the water present: `docs/science/models/staggered.md`.
 
-use super::{Side, frame::G};
+use super::{Side, frame::G, sides::mean};
 
 /// Ground beside one face through which a river enters.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -25,10 +25,6 @@ pub(crate) struct Entering {
 }
 
 impl Entering {
-    pub fn new(q: f64, speed: Option<f64>) -> Self {
-        Self { q, most: q, speed }
-    }
-
     /// Speed of the entering water, towards the inside, beside a cell of this depth.
     pub fn speed_into(&self, depth: f64) -> f64 {
         // `min` drops the undefined 0 / 0 of a zero discharge into a dry cell.
@@ -215,15 +211,10 @@ impl River {
         self.rate != 0.0
     }
 
-    /// Give each face its discharge over a step of `dt`. The mean of a discharge that varies in a
-    /// straight line is that of the middle. No share shrinks when the discharge grows, so the
-    /// larger of the start and of the mean covers every shorter step.
+    /// Give each face its mean discharge over a step of `dt`. No share shrinks when the discharge
+    /// grows, so the larger of the start and of the mean covers every shorter step.
     pub fn enter(&self, dt: f64, mut set: impl FnMut(usize, Entering)) -> Result<(), String> {
-        let mean = if self.varies() {
-            (self.discharge + 0.5 * dt * self.rate).max(0.0)
-        } else {
-            self.discharge
-        };
+        let mean = mean(self.discharge, self.rate, dt);
         let shares = share(&self.inlets, self.slope, mean)?;
         let most = if mean < self.discharge {
             share(&self.inlets, self.slope, self.discharge)?
