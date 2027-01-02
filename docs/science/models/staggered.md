@@ -1,8 +1,8 @@
 # Explicit staggered scheme
 
-**Experimental and off by default.** An alternative scheme for the
+**Experimental. For [every new study](../../architecture/adr/0016-one-calculation.md).** A scheme for the
 [2D model](shallow-water-2d.md), chosen with `"scheme": {"kind": "staggered"}` in a study.
-Without it the first-order scheme runs and nothing changes.
+Without it the first-order scheme runs, as in earlier studies.
 
 ## 1. Scope
 
