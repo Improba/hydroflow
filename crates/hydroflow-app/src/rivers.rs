@@ -74,8 +74,8 @@ fn width(study: &HydraulicStudy, sides: &Boundaries, river: &RiverEntry) -> Stri
 fn note(river: &RiverEntry, place: &str) -> Option<String> {
     if !river.sloped {
         return Some(format!(
-            "No river slope given, {place}: its level may be too low. The deepest part may get too \
-             much of the flow. Give the slope upstream."
+            "No river slope given, {place}: its level may be too low. The deepest part may take too \
+             much flow. Give the slope upstream."
         ));
     }
     river.torrent.then(|| {
@@ -99,13 +99,13 @@ mod tests {
         ] {
             let river = RiverEntry {
                 side: 3,
-                part: Some(99_998),
+                part: Some(9_999_998),
                 sloped,
                 torrent,
             };
-            let text = note(&river, &place(3, &[99_998])).unwrap();
+            let text = note(&river, &place(3, &[9_999_998])).unwrap();
             assert!(text.contains(expected));
-            assert!(text.contains("north side, segment 99999 from the west"));
+            assert!(text.contains("north side, segment 9999999 from the west"));
             hydroflow_model::contract::Label::new(&text).unwrap();
         }
     }
