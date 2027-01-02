@@ -104,15 +104,14 @@ export function StudyDraft({ id, step: asked, run }: { id?: string; step?: strin
         {stepNames.map(name => <button key={name} className="tree-item" type="button" aria-current={name === step ? 'step' : undefined} onClick={() => go(name)}>
           <Icon name={complete(name) ? 'check' : icons[name]} />{texts.steps[name].title}</button>)}
       </nav></aside>
-      <DraftMap />
-      {run ? <RunResult key={run} run={run} /> : <aside className="inspector preparation" aria-labelledby="draft-question">
+      {run ? <RunResult key={run} run={run} /> : <><DraftMap /><aside className="inspector preparation" aria-labelledby="draft-question">
         <div className="editor-scroll" key={step}>
           <h2 id="draft-question">{texts.steps[step].question}</h2>
           {Panel ? <Panel /> : <RunStep go={go} />}
         </div>
         {following && <div className="prep-next"><button type="button" className={complete(step) ? 'button primary' : 'button'} onClick={() => go(following)}>
           {t.next}{texts.steps[following].title} <Icon name="arrow" /></button></div>}
-      </aside>}
+      </aside></>}
     </div>
   </main></DraftContext>
 }

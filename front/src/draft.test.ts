@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DraftSession, readChoice, reachBetween, resumeStep, sentence, summary } from './draft/draft.ts'
+import { DraftSession, estimated, readChoice, reachBetween, resumeStep, sentence, summary } from './draft/draft.ts'
 import type { DraftView } from './draft/draft.ts'
 import { ApiError } from './studio/api.ts'
 
@@ -42,6 +42,11 @@ test('a decimal comma is read and an empty box is not an answer', () => {
   assert.deepEqual(readChoice('kind', option, { slope: '0,005' }), { kind: 'slope', slope: 0.005 })
   assert.equal(readChoice('kind', option, { slope: ' ' }), null)
   assert.match(String(readChoice('kind', option, { slope: '1,2,3' })), /Enter a number/)
+})
+
+test('an estimated time reads like a person would say it', () => {
+  const said = [[0.089, 5.384], [170, 190], [120, 600], [30, 3600]].map(([low, high]) => estimated({ low: low!, high: high! }))
+  assert.deepEqual(said, ['a few seconds', 'about 3 min', 'between 2 and 10 min', 'between 30 s and 60 min'])
 })
 
 test('two clicks near an edge give whole cells of that edge', () => {

@@ -1,11 +1,15 @@
 import { useCallback, useState } from 'react'
+import { studioGeometry } from '../prepare/geometry.ts'
 import type { LaunchedRun, RunEstimate } from '../prepare/run-api.ts'
 import { RunMonitor, useRunMonitor } from '../prepare/RunMonitor.tsx'
+import { loadPeak } from '../results/fields.ts'
 import { ApiError, archive, errorMessage, json } from '../studio/api.ts'
-import { draftHref } from '../studio/screens.ts'
+import { mapGrid, terrainValues } from '../studio/grid.ts'
+import { draftHref, routeHref } from '../studio/screens.ts'
 import { useResource } from '../studio/useResource.ts'
-import { duration, plain, sentence, stepNames, stepOf, summary } from './draft.ts'
+import { estimated, plain, sentence, stepNames, stepOf, summary } from './draft.ts'
 import type { AnswerName, PlaceReading, StepName } from './draft.ts'
+import { DraftMap } from './DraftMap.tsx'
 import { useDraft } from './fields.tsx'
 import { texts } from './texts.ts'
 
@@ -23,7 +27,7 @@ export function RunStep({ go }: { go: (step: StepName, answer?: string) => void 
     try {
       const { notes, resolved_study_sha256: study_sha256 } = await session.finish()
       const { runtime_s } = await post<RunEstimate>('studies/estimate', { study_sha256 }, signal)
-      return { notes, study_sha256, time: duration(Math.ceil(runtime_s.high)) }
+      return { notes, study_sha256, time: estimated(runtime_s) }
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) await reread()
       throw error
@@ -67,16 +71,22 @@ export function RunResult({ run }: { run: string }) {
   const monitor = useRunMonitor(run)
   const completed = monitor.snapshot?.progress?.state === 'completed'
   const load = useCallback(async (signal: AbortSignal) => {
-    const probes = completed ? (await archive(run, signal)).study.domain.probes ?? [] : []
-    return Promise.all(probes.map(async ({ id }) =>
-      ({ id, text: sentence(await post<PlaceReading>('runs/place', { run_id: run, place: { probe: id } }, signal)) })))
+    if (!completed) return null
+    const { study: { domain } } = await archive(run, signal)
+    const [peak, places] = await Promise.all([loadPeak(run, 'depth', domain.grid, signal), Promise.all((domain.probes ?? []).map(async ({ id }) =>
+      ({ id, text: sentence(await post<PlaceReading>('runs/place', { run_id: run, place: { probe: id } }, signal)) })))])
+    return { places, map: { grid: mapGrid({ domain }), terrain: terrainValues({ domain }), geometry: studioGeometry(domain),
+      field: peak.values, cellStates: peak.states, fieldLabel: t.legend } }
   }, [run, completed])
   const { resource } = useResource(load)
-  return <aside className="inspector preparation" aria-label={t.title}><div className="editor-scroll">
+  const result = resource.kind === 'ready' ? resource.value : null
+  const status = <RunMonitor runId={run} model="swe_2d" monitor={monitor} />
+  return <><DraftMap result={result?.map} /><aside className="inspector preparation" aria-label={t.title}><div className="editor-scroll">
     {completed && <><h2>{t.title}</h2><p className="draft-caution">{t.caution}</p></>}
-    {resource.kind === 'ready' ? <ul className="draft-readings">{resource.value.map(({ id, text }) => <li key={id}><strong>{id}</strong><p>{text}</p></li>)}</ul>
-      : <p role="status">{resource.kind === 'error' ? plain(resource.message) : t.reading}</p>}
-    <RunMonitor runId={run} model="swe_2d" monitor={monitor} />
+    {result ? <ul className="draft-readings">{result.places.map(({ id, text }) => <li key={id}><strong>{id}</strong><p>{text}</p></li>)}</ul>
+      : completed && <p role="status">{resource.kind === 'error' ? plain(resource.message) : t.reading}</p>}
+    {result && <a className="draft-link" href={routeHref('run', run)}>{t.more}</a>}
+    {monitor.snapshot?.progress?.quality === 'complete' ? <details className="draft-more"><summary>{t.notes}</summary>{status}</details> : status}
     <a className="draft-link" href={draftHref(view!.draft_id, 'ground')}>{t.edit}</a>
-  </div></aside>
+  </div></aside></>
 }

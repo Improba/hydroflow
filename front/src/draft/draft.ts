@@ -134,6 +134,16 @@ export function duration(seconds: number) {
   return minutes < 120 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
 }
 
+/** How long a run may take, without more precision than an estimate has. */
+export function estimated({ low, high }: { low: number; high: number }) {
+  const { seconds, about, between } = texts.run
+  if (high < 10) return seconds
+  const [least, most] = [duration(low), duration(high)]
+  if (high <= 1.5 * low) return about(duration((low + high) / 2))
+  const unit = / \w+$/u.exec(most)![0]
+  return between(least.endsWith(unit) && !least.includes('h ') ? least.slice(0, -unit.length) : least, most)
+}
+
 export function groundSize({ columns, rows, cell_size_m: size }: NonNullable<DraftView['ground']>) {
   return [columns * size, rows * size, size].map(number) as [string, string, string]
 }

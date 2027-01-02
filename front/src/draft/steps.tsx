@@ -40,7 +40,7 @@ function GroundFile({ done }: { done: () => void }) {
     {chosen && <>
       <label className="editor-field"><span>{t.source}</span><input name="source" required maxLength={160} /></label>
       <label className="editor-field"><span>{t.licence}</span><input name="licence" required maxLength={160} /></label>
-      <label className="editor-field"><span>{t.date}</span><input name="date" type="date" required /></label>
+      <label className="editor-field"><span>{t.date}</span><input name="date" required maxLength={10} /><small>{t.dateHint}</small></label>
       {vertical && <label className="editor-field"><span>{t.vertical}</span>
         <span className="editor-error" role="alert">{t.verticalNote}</span><input name="vertical" autoFocus required maxLength={160} /></label>}
       {problem && <p className="editor-error" role="alert">{problem}</p>}

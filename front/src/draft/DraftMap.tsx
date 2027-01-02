@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo } from 'react'
-import type { MapCell } from '../map/StudioMap.tsx'
+import type { MapCell, StudioMapProps } from '../map/StudioMap.tsx'
 import type { MapGeometry } from '../map/geometry-overlay.ts'
 import { importedDomain } from '../prepare/terrain-api.ts'
 import { mapGrid, terrainValues } from '../studio/grid.ts'
@@ -12,8 +12,10 @@ import { texts } from './texts.ts'
 const StudioMap = lazy(() => import('../map/StudioMap.tsx').then(module => ({ default: module.StudioMap })))
 const t = texts.map
 
-/** The chosen ground, with what is already placed on it. */
-export function DraftMap() {
+type Shown = Pick<StudioMapProps, 'grid' | 'terrain'> & Partial<StudioMapProps>
+
+/** The chosen ground, with what is already placed on it, or the map of a finished run. */
+export function DraftMap({ result }: { result?: Shown }) {
   const { view, aim, setAim, enter, entries, save } = useDraft()
   const ground = view?.ground
   const terrain = JSON.stringify(view?.answers.terrain)
@@ -47,7 +49,7 @@ export function DraftMap() {
     setAim(reach ? null : { answer, note: t.far })
     if (reach) void save(answer, reach, { typed: {} })
   }
-  const drawn = resource.kind === 'ready' ? resource.value : null
+  const drawn: Shown | null = result ?? (resource.kind === 'ready' ? resource.value : null)
   return <div className="map-workspace">
     <div className="draft-map-note" data-active={!!aim} role="status">
       <span>{!aim ? drawn ? t.move : '' : aim.answer === 'places' ? t.place : aim.note ?? (aim.first ? t.second : t.first)}</span>
@@ -55,7 +57,7 @@ export function DraftMap() {
     </div>
     <div className="map-view" role="region" aria-label={t.label}>
       {drawn ? <Suspense fallback={<Message title={t.loading} loading />}>
-        <StudioMap {...drawn} field={null} fieldLabel={t.label} mode="plan" geometry={geometry} selectedCell={aim?.first ?? null} onSelectCell={pick} /></Suspense>
+        <StudioMap field={null} fieldLabel={t.label} mode="plan" geometry={geometry} {...drawn} selectedCell={aim?.first ?? null} onSelectCell={pick} /></Suspense>
         : resource.kind === 'error' ? <Message title={t.problem} error><p>{resource.message}</p></Message>
           : terrain ? <Message title={t.loading} loading /> : <Message title={t.empty} icon="map"><p>{t.emptyNote}</p></Message>}
     </div>

@@ -30,7 +30,7 @@ export const texts = {
   },
   ground: {
     file: 'Elevation file', fileHint: 'A GeoTIFF, or a ZIP that holds one, in French Lambert-93 coordinates. It stays on this computer.',
-    source: 'Where does it come from?', licence: 'Licence', date: 'Date of the data', vertical: 'What are heights measured from?',
+    source: 'Where does it come from?', licence: 'Licence', date: 'Date of the data', dateHint: 'The year is enough: 2026, 2026-03 or 2026-03-13.', vertical: 'What are heights measured from?',
     verticalNote: 'This file does not say what its heights are measured from. Studio reads NGF-IGN69 only. Say how you know it applies.',
     use: 'Use this ground', reading: 'Reading the file…', replace: 'Choose another file', keep: 'Keep this ground',
     facts: (width: string, height: string, cell: string, low: string, high: string) =>
@@ -65,7 +65,8 @@ export const texts = {
   },
   run: {
     missing: (many: number) => `${count(many, 'answer')} missing:`, incomplete: 'Not complete yet',
-    estimating: 'Estimating the time…', time: (most: string) => `Estimated time on this computer: up to ${most}.`,
+    estimating: 'Estimating the time…', time: (length: string) => `Estimated time on this computer: ${length}.`,
+    seconds: 'a few seconds', about: (time: string) => `about ${time}`, between: (low: string, high: string) => `between ${low} and ${high}`,
     run: 'Run', starting: 'Starting…', notes: (many: number) => `Notes (${many})`,
     ground: (size: string, bed: boolean) => `${size}, ${bed ? 'river bed included' : 'river bed not included'}`,
     water: (flow: number, into: string, out: string, start: string) => `${flow} m³/s in ${into}, out ${out}. ${start}.`,
@@ -75,7 +76,7 @@ export const texts = {
     question: (time: string, depth: number, places: number) => `${time}, time above ${depth} m, ${count(places, 'place')}`,
   },
   result: {
-    title: 'What happened at your places', reading: 'Reading the result…', edit: 'Change an answer and run again',
+    title: 'What happened at your places', reading: 'Reading the result…', edit: 'Change an answer and run again', notes: 'Notes', legend: 'Highest depth at saved times', more: 'Curves and other maps',
     dry: 'Stayed dry.', highest: (depth: string, when: string) => `Highest depth ${depth}, ${when} after the start.`,
     rising: (depth: string) => `Highest depth ${depth}, at the end of the run: it may still have been rising.`,
     never: (depth: number) => `Never above ${depth} m.`, above: (depth: number, time: string) => `Above ${depth} m for ${time}.`,
@@ -91,6 +92,7 @@ export const texts = {
       [/geokey|projected|horizontal/iu, 'Studio reads French Lambert-93 files only. This file uses other coordinates, or does not say which.'],
       [/geotiff|tiff|zip/iu, 'This file cannot be read. Choose a GeoTIFF with one band of heights, or a ZIP that holds one.'],
       [/missing/u, 'This ground has gaps. Choose a file with heights everywhere.'],
+      [/source date/u, 'Enter the date as 2026, 2026-03 or 2026-03-13.'],
       [/from_m/u, 'Both ends are at the same place. Show two different ends.'],
       [/nonblank/u, 'Enter a short text, 160 characters at most.'],
       [/expected (a positive|u32)|invalid (type|value)/u, 'Enter a number above zero.'],
