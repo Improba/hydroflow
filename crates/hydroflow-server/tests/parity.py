@@ -63,7 +63,10 @@ def request(base, path, body=None, *, binary=False, status=None):
             require(r.status == status, f'HTTP {path} returned {r.status}, expected {status}')
         if binary:
             return r.read()
-        return json.load(r)
+        response = json.load(r)
+        if isinstance(response, dict):
+            response.pop('codes', None)  # Only HTTP gives codes beside its sentences.
+        return response
 
 
 def wait_completed(inspect, run_id):
