@@ -1,4 +1,7 @@
 //! Synchronous local operations shared by the command line, HTTP and MCP.
+
+#![cfg_attr(not(test), deny(clippy::disallowed_methods))]
+
 mod compare;
 mod estimate;
 mod fine_cells;

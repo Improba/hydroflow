@@ -93,7 +93,7 @@ fn bridges(lines: &[Vec<Point>], gap: f64) -> Vec<Vec<Point>> {
                     }
                     let [[x, y], [u, v]] =
                         [minus(point, ends[0]), minus(ends[1], ends[0])].map(real);
-                    let length = u.hypot(v);
+                    let length = libm::hypot(u, v);
                     if (x * v - y * u).abs() < gap * length
                         && (0.0..=length * length).contains(&(x * u + y * v))
                     {
@@ -105,7 +105,7 @@ fn bridges(lines: &[Vec<Point>], gap: f64) -> Vec<Vec<Point>> {
                     }
                     for &end in ends {
                         let [x, y] = real(minus(point, end));
-                        if x.hypot(y) < gap {
+                        if libm::hypot(x, y) < gap {
                             found.push(vec![point, end]);
                         }
                     }

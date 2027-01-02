@@ -66,7 +66,8 @@ if [[ $job == rust* || $job == all ]]; then
     fi
     if [[ $job != rust ]]; then
         run_step Rustfmt 10 cargo fmt --all -- --check
-        run_step Clippy "$budget" cargo clippy --workspace --profile ci --frozen --all-targets -- -D warnings
+        run_step Clippy "$budget" cargo clippy --workspace --profile ci --frozen --all-targets \
+            -- -D warnings -A clippy::disallowed_methods
     fi
     run_step Tests "$budget" scripts/ci_rust_tests.sh "$job"
     if [[ $job != rust-unit ]]; then

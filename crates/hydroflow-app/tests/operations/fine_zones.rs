@@ -270,7 +270,7 @@ fn the_estimate_names_the_cells_and_the_measurements_that_it_uses() {
 }
 
 /// A river over steps, with a discharge, a level, a probe and hazard maps. No
-/// roughness: its power comes from the mathematics library of the machine.
+/// roughness.
 fn whole_river(scheme: &str) -> Value {
     let (columns, rows) = (12_usize, 8_usize);
     let mut study = lake([0.0; 4]);
@@ -319,19 +319,20 @@ fn whole_river(scheme: &str) -> Value {
 #[test]
 fn a_study_without_zones_keeps_the_bytes_of_the_program_before_them() {
     // Digests of the same studies run by the program built from commit 84b3eff, the last one
-    // without fine zones. Each covers the path and the SHA-256 of every file of the run.
+    // without fine zones, with its native `hypot` calls replaced by `libm::hypot` and nothing else.
+    // Each covers the path and the SHA-256 of every file of the run.
     for (scheme, before) in [
         (
             "first_order",
-            "fda645a4ff2a6547beff9c83f582ef4ab6fdb0102fb6de359a6a15c7c52af3fd",
+            "f58f18c0bcfc1798305ae5e5df3de4bf27836e52832c7dea192dc913ce9abd78",
         ),
         (
             "second_order",
-            "79696cb5f122a94445d007d512cda23bfd6d09c8b27cf506328892b2e063e4cb",
+            "abef0f6b68a4880e482452ee136319e56c3eea72e75641ed637f4db37ae89e48",
         ),
         (
             "staggered",
-            "ee645234b2aebba722bf0d52f29c2ee7bae6d58651595fe7a76af4b3291251a4",
+            "6505cb1bbd3158b1d600a24179d013eb07a12395c6d2aea437ef54d3c88188d2",
         ),
     ] {
         let root = TestRoot::new();

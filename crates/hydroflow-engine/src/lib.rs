@@ -1,6 +1,7 @@
 //! Synchronous execution of synthetic studies and technical 2D verification runs.
 
 #![forbid(unsafe_code)]
+#![cfg_attr(not(test), deny(clippy::disallowed_methods))]
 
 use std::{error::Error, fmt};
 
