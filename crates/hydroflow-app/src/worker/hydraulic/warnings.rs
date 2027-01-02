@@ -68,7 +68,8 @@ pub(in crate::worker) fn physics_warnings(
         })
         .collect();
     warnings.extend(balance.torrential_inflow_s.map(|[first, last]| {
-        let times = [first, last].map(fine_cells::short);
+        // To the second past a quarter of an hour: the whole sentence must fit a label.
+        let times = [first, last].map(|t| fine_cells::short(if t < 1e3 { t } else { t.round() }));
         (first, fill(TORRENTIAL_INLET, &[&times[0], &times[1]]))
     }));
     let meetings = (0..4).zip(balance.first_meetings);
@@ -128,7 +129,7 @@ mod tests {
         balance.first_meetings[0] = meeting(2.0 * LATE, None);
         balance.first_backflow_s = Some(3.0 * LATE);
         balance.first_loose_level_s = Some(3.0 * LATE);
-        balance.torrential_inflow_s = Some([3.0 * LATE, 1e5 + LATE]);
+        balance.torrential_inflow_s = Some([415_694.076, 415_694.076]);
         let after: Vec<_> = physics_warnings(balance).collect();
         assert_eq!(after.len(), count(balance));
         assert_eq!(after[..3], before);

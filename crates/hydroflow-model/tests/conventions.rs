@@ -53,3 +53,13 @@ fn elevation_comparison_requires_matching_known_datums() {
         );
     }
 }
+
+#[test]
+fn advice_of_any_length_gives_a_label() {
+    use hydroflow_model::contract::Label;
+    for text in ["", "\n", "é", &"é".repeat(160), &"é ".repeat(900), "a\tb"] {
+        assert!(Label::new(Label::advice(text).as_str()).is_ok(), "{text}");
+    }
+    let whole = "é".repeat(160);
+    assert_eq!(Label::advice(&whole), Label::new(&whole).unwrap());
+}

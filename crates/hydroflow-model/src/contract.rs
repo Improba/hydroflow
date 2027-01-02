@@ -180,6 +180,15 @@ impl Label {
         }
         Ok(Self(s.to_owned()))
     }
+
+    /// What a program tells a person, cut to fit. It never fails: no advice may stop a calculation.
+    pub fn advice(s: &str) -> Self {
+        let mut text: String = (s.chars().filter(|ch| !ch.is_ascii_control())).collect();
+        if text.chars().count() > 160 {
+            text = text.chars().take(159).chain(['…']).collect();
+        }
+        Self::new(&text).unwrap_or_else(|_| Self("No text.".into()))
+    }
 }
 
 text!(

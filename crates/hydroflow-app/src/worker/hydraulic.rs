@@ -55,8 +55,8 @@ impl Output<'_> {
             self.archive.copy_prefix(&parent)?;
             let physics = physics_warnings(saved.restart.balance).map(|(_, warning)| warning);
             self.manifest.warnings = (notes.iter().cloned().chain(physics))
-                .map(|warning| Label::new(&warning))
-                .collect::<std::result::Result<_, _>>()?;
+                .map(|warning| Label::advice(&warning))
+                .collect();
             write_json(self.manifest_path, self.manifest)?;
             (
                 Some(saved.restart),
@@ -141,7 +141,7 @@ impl Output<'_> {
         };
         #[cfg(feature = "measure-output")]
         let integration_ended = Instant::now();
-        run.refresh()?;
+        run.refresh();
         #[cfg(feature = "measure-output")]
         let stream_time = *run.output.output_time - output_before;
         if let Some(error) = observer_error {
@@ -281,7 +281,7 @@ impl Integration<'_, '_> {
             balance,
             enriched,
         )?;
-        self.output.manifest.warnings.push(Label::new(warning)?);
+        self.output.manifest.warnings.push(Label::advice(warning));
         self.terminal = RunState::Interrupted;
         self.progress(elapsed_s)?;
         Ok(false)
@@ -317,7 +317,7 @@ impl Integration<'_, '_> {
         #[cfg(feature = "measure-output")]
         let write_started = Instant::now();
         for (time, message) in physics_warnings(balance).skip(known) {
-            self.output.manifest.warnings.push(Label::new(&message)?);
+            self.output.manifest.warnings.push(Label::advice(&message));
             self.event(time as u32, Some(message))?;
         }
         let result = write_json(self.output.manifest_path, self.output.manifest);
@@ -329,18 +329,17 @@ impl Integration<'_, '_> {
     }
 
     /// Write again the warnings that name the last time of what they tell.
-    fn refresh(&mut self) -> Result<()> {
+    fn refresh(&mut self) {
         let warnings = &mut self.output.manifest.warnings[self.notes..];
         for (warning, (_, message)) in warnings.iter_mut().zip(physics_warnings(self.balance)) {
-            *warning = Label::new(&message)?;
+            *warning = Label::advice(&message);
         }
-        Ok(())
     }
 
     /// Tell what the study implies before its first step.
     fn note(&mut self, notes: Vec<String>) -> Result<()> {
         for message in notes {
-            self.output.manifest.warnings.push(Label::new(&message)?);
+            self.output.manifest.warnings.push(Label::advice(&message));
             self.event(0, Some(message))?;
         }
         write_json(self.output.manifest_path, self.output.manifest)
@@ -381,7 +380,7 @@ impl Integration<'_, '_> {
         self.output
             .manifest
             .warnings
-            .push(Label::new(&format!("{context}{label}{advice}"))?);
+            .push(Label::advice(&format!("{context}{label}{advice}")));
         write_json(self.output.manifest_path, self.output.manifest)?;
         self.event(time as u32, Some(format!("{context}{message}{advice}")))?;
         Ok(RunState::Failed)
