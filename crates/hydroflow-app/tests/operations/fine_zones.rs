@@ -15,6 +15,10 @@ use sha2::{Digest, Sha256};
 
 use super::*;
 
+#[path = "former.rs"]
+mod former;
+use former::{former_estimate, former_events};
+
 const WEST: f64 = 700_000.0;
 const SOUTH: f64 = 6_600_000.0;
 
@@ -347,20 +351,6 @@ fn a_study_without_zones_keeps_the_bytes_of_the_program_before_them() {
     }
 }
 
-/// SHA-256 of the events without the warnings that came later: no friction, and inflow that touches
-/// outflow. The level at the exit of this river calls for the second with the staggered scheme only.
-fn former_events(root: &TestRoot, id: &str, scheme: &str) -> String {
-    let events = std::fs::read_to_string(root.0.join(id).join("events.jsonl")).unwrap();
-    let recent = |line: &&str| {
-        line.contains("Water entered beside water leaving")
-            || line.contains("Speed along the side can be wrong there")
-            || line.contains("No friction:")
-    };
-    let (added, former): (Vec<_>, Vec<_>) = events.split_inclusive('\n').partition(recent);
-    assert_eq!(added.len(), if scheme == "staggered" { 3 } else { 1 });
-    format!("{:x}", Sha256::digest(former.concat()))
-}
-
 fn estimated(study: &Value) -> Value {
     let study = validate_study(&serde_json::to_vec(study).unwrap()).unwrap();
     serde_json::to_value(estimate(&study).unwrap()).unwrap()
@@ -493,6 +483,7 @@ fn a_study_without_zones_keeps_its_estimate() {
         let study = whole_river(scheme);
         let study = validate_study(&serde_json::to_vec(&study).unwrap()).unwrap();
         let told = serde_json::to_string(&estimate(&study).unwrap()).unwrap();
+        let told = former_estimate(told, scheme);
         let digest = format!("{:x}", Sha256::digest(&told));
         println!("{scheme} {digest}");
         assert_eq!(digest, before, "{scheme}\n{told}");

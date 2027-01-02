@@ -38,7 +38,12 @@ fn the_documented_example_runs_and_reads_with_the_scheme_of_new_studies() {
     }
     let result = plans::structured(client.call("inspect", &run));
     assert_eq!(result["quality"], "complete");
-    assert_eq!(result["manifest"]["warnings"], json!([]));
+    // Nothing is said of this study but what holds for every staggered one.
+    let told = json!([
+        "Experimental scheme: maximum levels can be too high where a steep front reflects or meets \
+         slow water. A finer grid does not help."
+    ]);
+    assert_eq!(result["manifest"]["warnings"], told);
     // 0.5 m²/s over three cells of 5 m during 60 s.
     let inflow = result["manifest"]["diagnostics"]["inflow_m3"]
         .as_f64()

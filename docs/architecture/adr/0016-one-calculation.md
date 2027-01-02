@@ -5,8 +5,8 @@
 [zones chosen in the study](../../contracts/fine-zones.md). This replaces
 [decision 0015](0015-optional-second-order.md).
 
-- The scheme arrives as **experimental**. Its [limits](../../science/limits.md) S-20, S-21
-  and S-23 stay displayed. Its results are for research, not for engineering.
+- The scheme arrives as **experimental**. Its [limits](../../science/limits.md) S-20, S-21,
+  S-23 and S-24 stay displayed. Its results are for research, not for engineering.
 - Every new study writes `"scheme": {"kind": "staggered"}`. There is no new default.
 - A study without `scheme` keeps its meaning for ever: first order.
 - First and second order still run for earlier studies and as a comparison. They gain no features.
@@ -24,4 +24,5 @@ through Studio and MCP, and a refused study gets a clear message that says how t
 - Replacements for the cases that only it passes are reviewed, with thresholds set before the runs.
 - The laboratory case m01 and a dry front with friction are judged with the staggered scheme.
 - The cause of the maxima that change with the cell size is understood and displayed.
+- The excess of maximum levels behind a steep front, S-24, is corrected before first order is removed.
 - Archived runs of every scheme still open.

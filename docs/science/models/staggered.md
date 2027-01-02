@@ -177,6 +177,7 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 
 - Extended values reduce to first order at extremes, jumps and shores. Every wave and crest needs several cells.
 - Levels are too high upstream of an abrupt step of the ground, whatever the cells. Declare it as a structure.
+- **Maximum levels can be too high where a steep front reflects or meets slow water**, and finer cells do not help: S-24 in the [limits](../limits.md).
 - At 0.9 of the largest step the linear analysis finds growing short waves above Froude 1, and energy can rise for
   a step in violent flow. A `cfl` of 0.8 or less removes the first and reduces the second.
 - A free side imposes a horizontal water surface on subcritical outflow: no pressure acts on it. That is a condition, which the study did not choose. Use it where the outflow is supercritical, and

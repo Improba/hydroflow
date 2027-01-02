@@ -1,9 +1,14 @@
-//! What a user is told of the rivers that enter with the staggered scheme, before the run.
+//! What a user is told of a study with the staggered scheme before its first step: what holds for
+//! every such study, then the rivers that enter.
 
 use hydroflow_engine::solver2d::{RiverEntry, river_entries};
 use hydroflow_model::hydraulic::{HydraulicStudy, Scheme};
 
 use crate::{Error, Result};
+
+/// S-24 in docs/science/limits.md.
+const STAGGERED: &str = "Experimental scheme: maximum levels can be too high where a steep front \
+    reflects or meets slow water. A finer grid does not help.";
 
 const SIDES: [&str; 4] = ["west", "east", "south", "north"];
 
@@ -22,8 +27,17 @@ pub(crate) fn place(side: usize, parts: &[usize]) -> String {
     }
 }
 
-/// Warnings that the rivers of a valid study call for. Each fits in a label.
+/// Warnings of a valid study with the staggered scheme, none otherwise. Each fits in a label.
 pub(crate) fn notes(study: &HydraulicStudy) -> Result<Vec<String>> {
+    let mut notes = entries(study)?;
+    if matches!(study.scheme, Some(Scheme::Staggered {})) {
+        notes.push(STAGGERED.into());
+    }
+    Ok(notes)
+}
+
+/// Those of the rivers only, for a verification trace.
+pub(crate) fn entries(study: &HydraulicStudy) -> Result<Vec<String>> {
     if !matches!(study.scheme, Some(Scheme::Staggered {})) {
         return Ok(Vec::new());
     }
@@ -53,6 +67,7 @@ mod tests {
 
     #[test]
     fn notes_fit_a_label() {
+        hydroflow_model::contract::Label::new(STAGGERED).unwrap();
         for (sloped, torrent, expected) in [
             (false, false, "the critical level is used"),
             (true, true, "at the critical depth"),

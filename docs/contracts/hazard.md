@@ -67,7 +67,8 @@ that never exceeded the dry depth. `divided_cell` is true where fine zones divid
 means, as above, its level counts only its wet fine cells, and `export refined` gives each fine cell.
 
 A place outside the grid, an unknown probe and a run without `outputs.hazard` are refused.
-A maximum can still change with the size of the cells: see S-23 in the [limits](../science/limits.md).
+A maximum can still change with the size of the cells: see S-23 in the [limits](../science/limits.md). With the staggered
+scheme it can be too high where a steep front reflects or meets slow water, on any cells: S-24.
 
 ## Continuing a run
 

@@ -230,7 +230,7 @@ fn write_trace(
         });
     }
     last.structures = structure_flows(study, &flows)?;
-    last.warnings = rivers::notes(study)?;
+    last.warnings = rivers::entries(study)?;
     output.flush()?;
     output.get_ref().sync_all()?;
     Ok(last)
