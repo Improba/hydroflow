@@ -73,7 +73,11 @@ if [[ $job == rust* || $job == all ]]; then
     if [[ $job != rust-unit ]]; then
         run_step Corpus 30 scripts/check_cases.sh
         run_step Smoke 30 python3 -B scripts/check_smoke.py
-        run_step Staggered 75 python3 -B scripts/check_scheme.py staggered
+        if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+            echo "Staggered does not run on GitHub. Run scripts/ci.sh rust locally before merging."
+        else
+            run_step Staggered 120 python3 -B scripts/check_scheme.py staggered
+        fi
     fi
 fi
 

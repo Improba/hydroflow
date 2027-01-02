@@ -17,8 +17,23 @@ if [[ ${GITHUB_ACTIONS:-} == true ]]; then
         {print}
         END {fflush()}') 2>&1
 fi
+# Long physics calculations of the engine, over five seconds each on four threads. They run
+# on every local check. GitHub skips them, and runs any test that is not named here.
+long=(
+    d1::d1a_plate_both_axes d1::d1b_bump_40_to_80 d3::d3_closed_0 d3::d3_closed_2 d3::d3_open
+    d4::d4_threads d5::d5_ d7::d7_ d8::d8_oblique d8::d8_wave_oblique d9::d9_channel
+    radial::d5_reference_converges
+    against_base::g3_rows_and_columns against_base::g3_without_division
+    current::g10b_a_noise_decays_at_froude_3 random::g2_random_grounds
+    steady::o1_crest steady::o3_free_gate
+)
+skip=()
 if [[ $mode != rust-unit ]]; then
-    cargo test "${args[@]}" --test '*' "${warm[@]}"
+    if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+        skip=("${long[@]/#/--skip=}")
+        echo "Skipped on GitHub, run scripts/ci.sh rust locally: ${long[*]}"
+    fi
+    cargo test "${args[@]}" --test '*' "${warm[@]}" -- "${skip[@]}"
 fi
 if [[ $mode != rust ]]; then
     cargo test "${args[@]}" --lib --bins "${warm[@]}" \
