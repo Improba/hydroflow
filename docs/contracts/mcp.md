@@ -26,10 +26,8 @@ carries protocol messages only. Reconnect with the same root to inspect run reco
 
 Use `tools/list` to discover the current input and output schemas. MCP shares
 operation names and validation rules with the [local API](http.md).
-The `estimate` and `launch` schemas omit study field descriptions already
-available in `validate` to keep discovery within the response budget. For the same
-reason `plan` refers to other tools for the schemas of its `arguments` and `baseline`.
-They keep that of `scheme`. Ask the person for any missing value, such as the bed
+Only `validate` describes the study in full. `estimate`, `variant`, `launch` and `plan`
+refer to it, to keep discovery within the response budget. Ask the person for any missing value, such as the bed
 friction and its source. Never copy the invented values of the example into a real study.
 Arguments are JSON objects. For `validate` and `estimate`, pass the fields of
 a study directly. Duplicate keys, floating-point tokens for integer fields and
@@ -42,6 +40,10 @@ a null `state` are invalid.
 | `upload_terrain_chunk` | `input_sha256`, `size_bytes`, `offset_bytes`, `data_base64` | Cumulative bytes received for this [terrain upload](terrain.md), held temporarily until import |
 | `validate` | The study | Resolved study SHA-256 |
 | `estimate` | The study | Cell and frame counts, ranges for steps, runtime, memory and output, and assumptions |
+| `draft_create` | Optional `answers` | A [draft](#from-terrain-to-a-study) with its `draft_id`, `version`, `answers`, `ground` and `missing` list |
+| `draft_answer` | `draft_id`, the `version` last read, `answers` | The draft under its new version |
+| `draft_read` | `draft_id` | The draft |
+| `draft_finish` | `draft_id`, the `version` last read | A valid study with its digest, `technical_values` and `notes`, or the list of everything missing |
 | `variant` | `study`, `name` | Receipt with the proposed variant `name`, `model` and `study_sha256` |
 | `plan` | `tool`, `arguments` and optional `baseline` for `launch` | `plan_id` and `preview` for review |
 | `launch` | A reviewed `plan_id` and the study in `arguments` | Run ID and study hash without waiting for completion |
@@ -63,6 +65,23 @@ To prepare a variant, keep a local copy of the baseline study, use the
 copy and call `estimate`. The estimate gives the assumptions for each size
 and cost range. For `swe_2d`, select `numerics.threads` and an optional
 `numerics.max_runtime_ms`. A [continuation](resume.md) keeps these settings.
+
+### From terrain to a study
+
+A draft holds the answers of the person on the server, so an assistant need not write a study.
+Create it, send answers as they come, then finish it. Every reply lists all that is `missing`, with
+a `message` to show the person and the action `ask_the_person`. Ask, and never answer for them.
+`optional` lists what the person may not know. Places are in map coordinates within `ground.extent`.
+
+The draft covers one river that enters, one place where water leaves, a dry start or still water,
+one roughness or no friction, a duration and a depth threshold. It makes studies with the staggered
+scheme only. `technical_values` shows the settings that no question asks. Change them in the
+finished study, under the same names.
+
+An invalid answer saves nothing. A change or a finish must cite the `version` last read, and a newer
+one refuses it. Finishing keeps the draft and adds the study to those that Studio lists.
+A study too large for one reply, near 2,000 cells, comes back without `study`. It can then be run
+from Studio, not through MCP. The [HTTP API](http.md) and the CLI command `draft` share these operations.
 
 ### Review before execution
 

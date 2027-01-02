@@ -1,6 +1,54 @@
 {
   "components": {
     "schemas": {
+      "InputAnswerDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/InputDraftAnswers"
+          },
+          "draft_id": {
+            "$ref": "#/components/schemas/InputRunId"
+          },
+          "version": {
+            "description": "Version last read. The change is refused if the draft has a newer one.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "draft_id",
+          "version",
+          "answers"
+        ],
+        "title": "AnswerDraft",
+        "type": "object"
+      },
+      "InputArea": {
+        "additionalProperties": false,
+        "properties": {
+          "max_easting_m": {
+            "$ref": "#/components/schemas/InputFinite"
+          },
+          "max_northing_m": {
+            "$ref": "#/components/schemas/InputFinite"
+          },
+          "min_easting_m": {
+            "$ref": "#/components/schemas/InputFinite"
+          },
+          "min_northing_m": {
+            "$ref": "#/components/schemas/InputFinite"
+          }
+        },
+        "required": [
+          "min_easting_m",
+          "min_northing_m",
+          "max_easting_m",
+          "max_northing_m"
+        ],
+        "type": "object"
+      },
       "InputAxisOrder": {
         "enum": [
           "easting_northing"
@@ -401,6 +449,17 @@
         "minimum": 1,
         "type": "integer"
       },
+      "InputCreateDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/InputDraftAnswers",
+            "default": {}
+          }
+        },
+        "title": "CreateDraft",
+        "type": "object"
+      },
       "InputDocument": {
         "enum": [
           "sheet",
@@ -482,6 +541,179 @@
           "vertical_datum",
           "grid",
           "terrain"
+        ],
+        "type": "object"
+      },
+      "InputDraftAnswers": {
+        "additionalProperties": false,
+        "description": "Answers about the study. Only the person can give them. Send null to remove one.",
+        "properties": {
+          "bed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputBedDeclaration"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Whether the heights include the river bed, in the words of the person."
+          },
+          "depth_threshold_m": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputPositive"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Count the time above this depth."
+          },
+          "discharge_m3_s": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputPositive"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputCount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "friction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputFriction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputLabel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "outflow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputOutflow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outlet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputReach"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where water leaves."
+          },
+          "river": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputReach"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the river comes in."
+          },
+          "river_slope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputPositive"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Slope of the river before the edge, in m/m. Leave out if unknown."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputStart"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terrain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputDraftTerrain"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "InputDraftTerrain": {
+        "additionalProperties": false,
+        "description": "Imported terrain. Large files need an extent or blocks of cells.",
+        "properties": {
+          "artefact_sha256": {
+            "$ref": "#/components/schemas/InputSha256",
+            "description": "Given by import_terrain."
+          },
+          "block_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputCount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Average this many cells along each side into one."
+          },
+          "requested_extent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "artefact_sha256"
         ],
         "type": "object"
       },
@@ -784,10 +1016,69 @@
         ],
         "type": "object"
       },
+      "InputFinishDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "draft_id": {
+            "$ref": "#/components/schemas/InputRunId"
+          },
+          "version": {
+            "description": "Version last read, so that the study holds the answers reviewed.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "draft_id",
+          "version"
+        ],
+        "title": "FinishDraft",
+        "type": "object"
+      },
       "InputFinite": {
         "maximum": 1.7976931348623157e+308,
         "minimum": -1.7976931348623157e+308,
         "type": "number"
+      },
+      "InputFriction": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "Manning coefficient in s/m^(1/3), and where it comes from.",
+            "properties": {
+              "kind": {
+                "const": "roughness",
+                "type": "string"
+              },
+              "manning_n": {
+                "$ref": "#/components/schemas/InputPositive"
+              },
+              "source": {
+                "$ref": "#/components/schemas/InputLabel"
+              }
+            },
+            "required": [
+              "kind",
+              "manning_n",
+              "source"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "no_friction",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "InputGrid": {
         "additionalProperties": false,
@@ -1086,6 +1377,42 @@
         ],
         "type": "string"
       },
+      "InputOutflow": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "A river goes on beyond the edge with this slope, in m/m.",
+            "properties": {
+              "kind": {
+                "const": "slope",
+                "type": "string"
+              },
+              "slope": {
+                "$ref": "#/components/schemas/InputPositive"
+              }
+            },
+            "required": [
+              "kind",
+              "slope"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Nothing holds the water back beyond the edge.",
+            "properties": {
+              "kind": {
+                "const": "free",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "InputOutputField": {
         "additionalProperties": false,
         "properties": {
@@ -1169,6 +1496,40 @@
         "required": [
           "epsg"
         ],
+        "type": "object"
+      },
+      "InputReach": {
+        "additionalProperties": false,
+        "description": "Part of an edge of the ground, in map coordinates: easting on north and south, northing on east and west.",
+        "properties": {
+          "edge": {
+            "$ref": "#/components/schemas/InputEdge"
+          },
+          "from_m": {
+            "$ref": "#/components/schemas/InputFinite"
+          },
+          "to_m": {
+            "$ref": "#/components/schemas/InputFinite"
+          }
+        },
+        "required": [
+          "edge",
+          "from_m",
+          "to_m"
+        ],
+        "type": "object"
+      },
+      "InputReadDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "draft_id": {
+            "$ref": "#/components/schemas/InputRunId"
+          }
+        },
+        "required": [
+          "draft_id"
+        ],
+        "title": "ReadDraft",
         "type": "object"
       },
       "InputRefinement": {
@@ -1422,6 +1783,41 @@
         "minLength": 8,
         "pattern": "^https?://(?=[^/?#])[!-~]+(?![\\s\\S])",
         "type": "string"
+      },
+      "InputStart": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "dry",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Still water up to this level, in the height reference of the terrain.",
+            "properties": {
+              "kind": {
+                "const": "water",
+                "type": "string"
+              },
+              "level_m": {
+                "$ref": "#/components/schemas/InputFinite"
+              }
+            },
+            "required": [
+              "kind",
+              "level_m"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "InputStructure": {
         "additionalProperties": false,
@@ -1928,6 +2324,30 @@
           "id",
           "outline",
           "level"
+        ],
+        "type": "object"
+      },
+      "OutputArea": {
+        "additionalProperties": false,
+        "properties": {
+          "max_easting_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "max_northing_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "min_easting_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          },
+          "min_northing_m": {
+            "$ref": "#/components/schemas/OutputFinite"
+          }
+        },
+        "required": [
+          "min_easting_m",
+          "min_northing_m",
+          "max_easting_m",
+          "max_northing_m"
         ],
         "type": "object"
       },
@@ -2623,6 +3043,60 @@
         ],
         "type": "object"
       },
+      "OutputDraftView": {
+        "properties": {
+          "answers": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "draft_id": {
+            "$ref": "#/components/schemas/OutputRunId"
+          },
+          "ground": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputGround"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "description": "Every answer to give or correct before the study can be finished.",
+            "items": {
+              "$ref": "#/components/schemas/OutputMissing"
+            },
+            "type": "array"
+          },
+          "optional": {
+            "description": "Answers that help but that the person may not know.",
+            "items": {
+              "$ref": "#/components/schemas/OutputMissing"
+            },
+            "type": "array"
+          },
+          "technical_values": {
+            "$ref": "#/components/schemas/OutputTechnicalValues"
+          },
+          "version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "draft_id",
+          "version",
+          "answers",
+          "ground",
+          "missing",
+          "optional",
+          "technical_values"
+        ],
+        "title": "DraftView",
+        "type": "object"
+      },
       "OutputDummyWarning": {
         "oneOf": [
           {
@@ -3031,6 +3505,33 @@
         ],
         "type": "object"
       },
+      "OutputFinishedDraft": {
+        "properties": {
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "resolved_study_sha256": {
+            "$ref": "#/components/schemas/OutputSha256"
+          },
+          "study": {
+            "$ref": "#/components/schemas/OutputStudy"
+          },
+          "technical_values": {
+            "$ref": "#/components/schemas/OutputTechnicalValues"
+          }
+        },
+        "required": [
+          "resolved_study_sha256",
+          "study",
+          "technical_values",
+          "notes"
+        ],
+        "title": "FinishedDraft",
+        "type": "object"
+      },
       "OutputFinite": {
         "maximum": 1.7976931348623157e+308,
         "minimum": -1.7976931348623157e+308,
@@ -3100,6 +3601,52 @@
           "cell_width_m",
           "cell_height_m",
           "missing_data"
+        ],
+        "type": "object"
+      },
+      "OutputGround": {
+        "description": "Ground of the chosen terrain, to place the river and the outlet.",
+        "properties": {
+          "cell_size_m": {
+            "$ref": "#/components/schemas/OutputPositive"
+          },
+          "columns": {
+            "$ref": "#/components/schemas/OutputCount"
+          },
+          "extent": {
+            "$ref": "#/components/schemas/OutputArea"
+          },
+          "highest_m": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputFinite"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lowest_m": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputFinite"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rows": {
+            "$ref": "#/components/schemas/OutputCount"
+          }
+        },
+        "required": [
+          "extent",
+          "columns",
+          "rows",
+          "cell_size_m",
+          "lowest_m",
+          "highest_m"
         ],
         "type": "object"
       },
@@ -3381,6 +3928,26 @@
           "default",
           "zones",
           "zone_ids"
+        ],
+        "type": "object"
+      },
+      "OutputMissing": {
+        "description": "Something to ask the person, with a text they can read.",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "message",
+          "action"
         ],
         "type": "object"
       },
@@ -4613,6 +5180,49 @@
         ],
         "type": "object"
       },
+      "OutputTechnicalValues": {
+        "description": "Settings that no question asks, by their names in the study. Change them in the finished study.",
+        "properties": {
+          "cfl": {
+            "format": "double",
+            "type": "number"
+          },
+          "dry_depth": {
+            "format": "double",
+            "type": "number"
+          },
+          "every_steps": {
+            "description": "Seconds between two saved states, a divisor of the duration.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "gravity": {
+            "format": "double",
+            "type": "number"
+          },
+          "start_time_utc": {
+            "type": "string"
+          },
+          "threads": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start_time_utc",
+          "gravity",
+          "cfl",
+          "dry_depth",
+          "threads",
+          "every_steps"
+        ],
+        "type": "object"
+      },
       "OutputTerminalEvent": {
         "additionalProperties": false,
         "properties": {
@@ -5363,6 +5973,190 @@
           }
         },
         "summary": "Read the model sheet of a calculation, the limitations, the validation matrix or a validation report."
+      }
+    },
+    "/api/v1/drafts": {
+      "post": {
+        "operationId": "draft_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputCreateDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputDraftView"
+                }
+              }
+            },
+            "description": "Start a study draft from answers of the person, all optional. Returns what is missing."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run, field or export."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Start a study draft from answers of the person, all optional. Returns what is missing."
+      }
+    },
+    "/api/v1/drafts/answer": {
+      "post": {
+        "operationId": "draft_answer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputAnswerDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputDraftView"
+                }
+              }
+            },
+            "description": "Add or correct answers of the person in a study draft. Returns what is missing."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run, field or export."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Add or correct answers of the person in a study draft. Returns what is missing."
+      }
+    },
+    "/api/v1/drafts/finish": {
+      "post": {
+        "operationId": "draft_finish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputFinishDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputFinishedDraft"
+                }
+              }
+            },
+            "description": "Make and save a valid study from a draft, or list everything missing."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run, field or export."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Make and save a valid study from a draft, or list everything missing."
+      }
+    },
+    "/api/v1/drafts/read": {
+      "post": {
+        "operationId": "draft_read",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputReadDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputDraftView"
+                }
+              }
+            },
+            "description": "Read the answers of a study draft and everything still missing."
+          },
+          "400": {
+            "description": "Invalid input. Correct the indicated field or JSON syntax."
+          },
+          "403": {
+            "description": "The host or origin is disallowed."
+          },
+          "404": {
+            "description": "Unknown run, field or export."
+          },
+          "409": {
+            "description": "The run state or archive does not permit the operation."
+          },
+          "415": {
+            "description": "A JSON body requires application/json."
+          },
+          "500": {
+            "description": "Local operation failed."
+          }
+        },
+        "summary": "Read the answers of a study draft and everything still missing."
       }
     },
     "/api/v1/exports": {

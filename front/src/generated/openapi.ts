@@ -72,6 +72,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a study draft from answers of the person, all optional. Returns what is missing. */
+        post: operations["draft_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drafts/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add or correct answers of the person in a study draft. Returns what is missing. */
+        post: operations["draft_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drafts/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make and save a valid study from a draft, or list everything missing. */
+        post: operations["draft_finish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drafts/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the answers of a study draft and everything still missing. */
+        post: operations["draft_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/exports": {
         parameters: {
             query?: never;
@@ -365,6 +433,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnswerDraft */
+        InputAnswerDraft: {
+            answers: components["schemas"]["InputDraftAnswers"];
+            draft_id: components["schemas"]["InputRunId"];
+            /**
+             * Format: uint32
+             * @description Version last read. The change is refused if the draft has a newer one.
+             */
+            version: number;
+        };
+        InputArea: {
+            max_easting_m: components["schemas"]["InputFinite"];
+            max_northing_m: components["schemas"]["InputFinite"];
+            min_easting_m: components["schemas"]["InputFinite"];
+            min_northing_m: components["schemas"]["InputFinite"];
+        };
         /** @enum {string} */
         InputAxisOrder: "easting_northing";
         /** @description User declaration about the elevations supplied in the study. */
@@ -483,6 +567,11 @@ export interface components {
             start_time_utc: components["schemas"]["InputTimestamp"];
         };
         InputCount: number;
+        /** CreateDraft */
+        InputCreateDraft: {
+            /** @default {} */
+            answers?: components["schemas"]["InputDraftAnswers"];
+        };
         /** @enum {string} */
         InputDocument: "sheet" | "limits" | "matrix" | "report";
         /** DocumentInput */
@@ -509,6 +598,46 @@ export interface components {
             terrain: components["schemas"]["InputTerrain"];
             terrain_metadata?: components["schemas"]["InputTerrainMetadata"];
             vertical_datum: components["schemas"]["InputVerticalDatum"];
+        };
+        /** @description Answers about the study. Only the person can give them. Send null to remove one. */
+        InputDraftAnswers: {
+            /**
+             * @description Whether the heights include the river bed, in the words of the person.
+             * @default null
+             */
+            bed?: components["schemas"]["InputBedDeclaration"] | null;
+            /**
+             * @description Count the time above this depth.
+             * @default null
+             */
+            depth_threshold_m?: components["schemas"]["InputPositive"] | null;
+            /** @default null */
+            discharge_m3_s?: components["schemas"]["InputPositive"] | null;
+            /** @default null */
+            duration_s?: components["schemas"]["InputCount"] | null;
+            friction?: components["schemas"]["InputFriction"] | null;
+            /** @default null */
+            name?: components["schemas"]["InputLabel"] | null;
+            outflow?: components["schemas"]["InputOutflow"] | null;
+            /** @description Where water leaves. */
+            outlet?: components["schemas"]["InputReach"] | null;
+            /** @description Where the river comes in. */
+            river?: components["schemas"]["InputReach"] | null;
+            /**
+             * @description Slope of the river before the edge, in m/m. Leave out if unknown.
+             * @default null
+             */
+            river_slope?: components["schemas"]["InputPositive"] | null;
+            start?: components["schemas"]["InputStart"] | null;
+            terrain?: components["schemas"]["InputDraftTerrain"] | null;
+        };
+        /** @description Imported terrain. Large files need an extent or blocks of cells. */
+        InputDraftTerrain: {
+            /** @description Given by import_terrain. */
+            artefact_sha256: components["schemas"]["InputSha256"];
+            /** @description Average this many cells along each side into one. */
+            block_size?: components["schemas"]["InputCount"] | null;
+            requested_extent?: components["schemas"]["InputArea"] | null;
         };
         InputDummyWarning: {
             /** @constant */
@@ -590,7 +719,25 @@ export interface components {
             /** @description Extent in study cells. */
             rows: components["schemas"]["InputCount"];
         };
+        /** FinishDraft */
+        InputFinishDraft: {
+            draft_id: components["schemas"]["InputRunId"];
+            /**
+             * Format: uint32
+             * @description Version last read, so that the study holds the answers reviewed.
+             */
+            version: number;
+        };
         InputFinite: number;
+        InputFriction: {
+            /** @constant */
+            kind: "roughness";
+            manning_n: components["schemas"]["InputPositive"];
+            source: components["schemas"]["InputLabel"];
+        } | {
+            /** @constant */
+            kind: "no_friction";
+        };
         InputGrid: {
             /** @description Coordinates are easting then northing. Columns increase eastward. */
             axis_order: components["schemas"]["InputAxisOrder"];
@@ -662,6 +809,14 @@ export interface components {
         };
         /** @enum {string} */
         InputOriginCorner: "north_west" | "south_west";
+        InputOutflow: {
+            /** @constant */
+            kind: "slope";
+            slope: components["schemas"]["InputPositive"];
+        } | {
+            /** @constant */
+            kind: "free";
+        };
         InputOutputField: {
             dimensions: components["schemas"]["InputFieldDimensions"];
             name: components["schemas"]["InputFieldName"];
@@ -684,6 +839,16 @@ export interface components {
         };
         InputProjectedCrs: {
             epsg: components["schemas"]["InputEpsgCode"];
+        };
+        /** @description Part of an edge of the ground, in map coordinates: easting on north and south, northing on east and west. */
+        InputReach: {
+            edge: components["schemas"]["InputEdge"];
+            from_m: components["schemas"]["InputFinite"];
+            to_m: components["schemas"]["InputFinite"];
+        };
+        /** ReadDraft */
+        InputReadDraft: {
+            draft_id: components["schemas"]["InputRunId"];
         };
         /** @description Parts of the grid divided into finer cells, for the staggered scheme only. */
         InputRefinement: {
@@ -749,6 +914,14 @@ export interface components {
         /** Format: date */
         InputSourceDate: string;
         InputSourceUrl: string;
+        InputStart: {
+            /** @constant */
+            kind: "dry";
+        } | {
+            /** @constant */
+            kind: "water";
+            level_m: components["schemas"]["InputFinite"];
+        };
         /** @description A structure along a line of cell sides. Water passes only through its openings. */
         InputStructure: {
             /** @description Direction `[x, y]` of the jet, for instance that of bridge piers. Omit for the perpendicular to each segment. */
@@ -891,6 +1064,12 @@ export interface components {
             level: number;
             /** @description Simple polygon, easting then northing. It closes by itself. Every cell that shares area with it is divided. */
             outline: components["schemas"]["InputFinite"][][];
+        };
+        OutputArea: {
+            max_easting_m: components["schemas"]["OutputFinite"];
+            max_northing_m: components["schemas"]["OutputFinite"];
+            min_easting_m: components["schemas"]["OutputFinite"];
+            min_northing_m: components["schemas"]["OutputFinite"];
         };
         /** @enum {string} */
         OutputArtefactKind: "field" | "other";
@@ -1083,6 +1262,21 @@ export interface components {
             terrain_metadata?: components["schemas"]["OutputTerrainMetadata"];
             vertical_datum: components["schemas"]["OutputVerticalDatum"];
         };
+        /** DraftView */
+        OutputDraftView: {
+            answers: {
+                [key: string]: unknown;
+            };
+            draft_id: components["schemas"]["OutputRunId"];
+            ground: components["schemas"]["OutputGround"] | null;
+            /** @description Every answer to give or correct before the study can be finished. */
+            missing: components["schemas"]["OutputMissing"][];
+            /** @description Answers that help but that the person may not know. */
+            optional: components["schemas"]["OutputMissing"][];
+            technical_values: components["schemas"]["OutputTechnicalValues"];
+            /** Format: uint32 */
+            version: number;
+        };
         OutputDummyWarning: {
             /** @constant */
             kind: "disabled";
@@ -1189,6 +1383,13 @@ export interface components {
             /** @description Extent in study cells. */
             rows: components["schemas"]["OutputCount"];
         };
+        /** FinishedDraft */
+        OutputFinishedDraft: {
+            notes: string[];
+            resolved_study_sha256: components["schemas"]["OutputSha256"];
+            study: components["schemas"]["OutputStudy"];
+            technical_values: components["schemas"]["OutputTechnicalValues"];
+        };
         OutputFinite: number;
         /** @enum {string} */
         OutputFloatPrecision: "f32" | "f64";
@@ -1206,6 +1407,15 @@ export interface components {
             origin_northing_m: components["schemas"]["OutputFinite"];
             pixel_registration: components["schemas"]["OutputPixelRegistration"];
             row_order: components["schemas"]["OutputRowOrder"];
+            rows: components["schemas"]["OutputCount"];
+        };
+        /** @description Ground of the chosen terrain, to place the river and the outlet. */
+        OutputGround: {
+            cell_size_m: components["schemas"]["OutputPositive"];
+            columns: components["schemas"]["OutputCount"];
+            extent: components["schemas"]["OutputArea"];
+            highest_m: components["schemas"]["OutputFinite"] | null;
+            lowest_m: components["schemas"]["OutputFinite"] | null;
             rows: components["schemas"]["OutputCount"];
         };
         /** @description Per-cell hazard values taken over every accepted solver step. */
@@ -1278,6 +1488,12 @@ export interface components {
             zone_ids: number[];
             /** @description Zone overrides ordered by ID starting at one. */
             zones: components["schemas"]["OutputRoughness"][];
+        };
+        /** @description Something to ask the person, with a text they can read. */
+        OutputMissing: {
+            action: string;
+            answer: string;
+            message: string;
         };
         OutputMissingData: "reject";
         /** @description Inclusive zero-based bounding rectangle of all missing cells, in raster order. */
@@ -1658,6 +1874,23 @@ export interface components {
         OutputStudyPoint: {
             easting_m: components["schemas"]["OutputFinite"];
             northing_m: components["schemas"]["OutputFinite"];
+        };
+        /** @description Settings that no question asks, by their names in the study. Change them in the finished study. */
+        OutputTechnicalValues: {
+            /** Format: double */
+            cfl: number;
+            /** Format: double */
+            dry_depth: number;
+            /**
+             * Format: uint32
+             * @description Seconds between two saved states, a divisor of the duration.
+             */
+            every_steps: number | null;
+            /** Format: double */
+            gravity: number;
+            start_time_utc: string;
+            /** Format: uint32 */
+            threads: number;
         };
         OutputTerminalEvent: {
             quality: components["schemas"]["OutputResultQuality"];
@@ -2060,6 +2293,270 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OutputDocumentOutput"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run, field or export. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    draft_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputCreateDraft"];
+            };
+        };
+        responses: {
+            /** @description Start a study draft from answers of the person, all optional. Returns what is missing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputDraftView"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run, field or export. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    draft_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputAnswerDraft"];
+            };
+        };
+        responses: {
+            /** @description Add or correct answers of the person in a study draft. Returns what is missing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputDraftView"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run, field or export. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    draft_finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputFinishDraft"];
+            };
+        };
+        responses: {
+            /** @description Make and save a valid study from a draft, or list everything missing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputFinishedDraft"];
+                };
+            };
+            /** @description Invalid input. Correct the indicated field or JSON syntax. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The host or origin is disallowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown run, field or export. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The run state or archive does not permit the operation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A JSON body requires application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Local operation failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    draft_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputReadDraft"];
+            };
+        };
+        responses: {
+            /** @description Read the answers of a study draft and everything still missing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputDraftView"];
                 };
             };
             /** @description Invalid input. Correct the indicated field or JSON syntax. */

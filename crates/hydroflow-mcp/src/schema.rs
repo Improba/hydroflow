@@ -12,9 +12,13 @@ use serde_json::{Value, json};
 
 use crate::{
     plans::OPERATIONS,
-    references::{DocumentReference, VariantReceipt},
+    references::{DocumentReference, DraftReceipt, VariantReceipt},
     summary::SummaryReceipt,
 };
+
+/// Validate describes the study in full. The list of tools has no room for other copies.
+const STUDY: &str = "The study, with the fields that the validate tool describes. \
+    Every new study sets numerics.scheme.kind to staggered.";
 
 const ASK_THE_PERSON: &str =
     "Ask the person for any missing value, such as the bed friction. Never invent one.";
@@ -51,13 +55,15 @@ pub(crate) fn tools() -> Vec<RegisteredTool> {
 }
 
 fn operation_tool(operation: Operation) -> RegisteredTool {
+    let study = || json!({"type":"object", "description":STUDY});
     let mut input = operation.input_schema();
-    if matches!(
-        operation,
-        Operation::Estimate | Operation::Launch | Operation::Variant
-    ) {
-        // Validate already includes the full Study annotations.
-        strip_descriptions(&mut input);
+    match operation {
+        Operation::Estimate | Operation::Launch => input = study(),
+        Operation::Variant => {
+            input["properties"]["study"] = study();
+            input["$defs"] = json!({"Label": input["$defs"]["Label"]});
+        }
+        _ => (),
     }
     let (description, input): (String, _) = if OPERATIONS.contains(&operation) {
         let description = format!(
@@ -96,6 +102,7 @@ fn operation_tool(operation: Operation) -> RegisteredTool {
     let output = match operation {
         Operation::Document => output_schema::<DocumentReference>(),
         Operation::Variant => output_schema::<VariantReceipt>(),
+        Operation::DraftFinish => output_schema::<DraftReceipt>(),
         _ => operation.output_schema(),
     };
     RegisteredTool {
@@ -218,29 +225,6 @@ fn embed(schema: Value, field: &str, mut wrapper: Value) -> Value {
     wrapper
 }
 
-// The validate schema documents the shared Study fields in detail.
-// Keep the full shape without repeating those annotations, except the choice of calculation.
-fn strip_descriptions(schema: &mut Value) {
-    match schema {
-        Value::Array(values) => values.iter_mut().for_each(strip_descriptions),
-        Value::Object(object) => {
-            if object.get("description").is_some_and(Value::is_string) {
-                object.remove("description");
-            }
-            for (name, value) in object {
-                let kept = (name == "scheme")
-                    .then(|| value.get("description").cloned())
-                    .flatten();
-                strip_descriptions(value);
-                if let Some(description) = kept {
-                    value["description"] = description;
-                }
-            }
-        }
-        _ => (),
-    }
-}
-
 // Rust integer format annotations have no portable JSON Schema meaning.
 fn normalize_formats(node: &mut Value) {
     match node {
@@ -273,24 +257,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn compact_schemas_keep_every_study_constraint() {
-        let validate = operation_tool(Operation::Validate).tool;
-        let estimate = operation_tool(Operation::Estimate).tool;
-        let mut annotated = Value::Object((*validate.input_schema).clone());
-        let compact = Value::Object((*estimate.input_schema).clone());
-        assert_ne!(annotated, compact);
-        strip_descriptions(&mut annotated);
-        assert_eq!(annotated, compact);
-        let numerics = compact["$defs"]["Numerics"].to_string();
-        assert!(numerics.contains("Every new study sets"), "{numerics}");
-
-        let launch = operation_tool(Operation::Launch).tool;
-        let mut launch_study = launch.input_schema["properties"]["arguments"].clone();
-        for key in ["$schema", "$defs"] {
-            if let Some(value) = launch.input_schema.get(key) {
-                launch_study[key] = value.clone();
-            }
+    fn one_tool_describes_the_study_and_the_others_refer_to_it() {
+        let input = |operation| {
+            let schema = (*operation_tool(operation).tool.input_schema).clone();
+            Value::Object(schema)
+        };
+        let full = input(Operation::Validate);
+        assert!(full["$defs"]["Numerics"].to_string().contains("staggered"));
+        let variant = input(Operation::Variant);
+        assert!(variant["$defs"]["Label"].is_object());
+        for reference in [
+            &input(Operation::Estimate),
+            &input(Operation::Launch)["properties"]["arguments"],
+            &variant["properties"]["study"],
+        ] {
+            let text = reference["description"].as_str().unwrap();
+            assert!(text.contains("validate") && text.contains("staggered"));
         }
-        assert_eq!(launch_study, compact);
     }
 }

@@ -16,6 +16,10 @@ use crate::{
     Application, Comparison, Error, LaunchPolicy, Result, RunEvent, StudyEstimate, Target,
     campaign::{CampaignBundle, CampaignReport},
     decode_json,
+    draft::{
+        AnswerDraft, CreateDraft, DraftView, FinishDraft, FinishedDraft, ReadDraft, answer, create,
+        finish, read,
+    },
     evidence::{DocumentInput, DocumentOutput, ModelsInput, ModelsOutput, document, models},
     export::{ExportInput, ResultQuality, result_quality},
     model_label,
@@ -126,6 +130,14 @@ operations! {
     CampaignBundle => LaunchedCampaign, decode_campaign, campaign_launch;
     CampaignResult "campaign_result" "GET" "/api/v1/campaigns/{campaign_id}" "Read a local campaign report with ordered run summaries and archive references.",
     CampaignIdInput => CampaignReport, decode_json, campaign_result;
+    DraftCreate "draft_create" "POST" "/api/v1/drafts" "Start a study draft from answers of the person, all optional. Returns what is missing.",
+    CreateDraft => DraftView, decode_json, create;
+    DraftAnswer "draft_answer" "POST" "/api/v1/drafts/answer" "Add or correct answers of the person in a study draft. Returns what is missing.",
+    AnswerDraft => DraftView, decode_json, answer;
+    DraftRead "draft_read" "POST" "/api/v1/drafts/read" "Read the answers of a study draft and everything still missing.",
+    ReadDraft => DraftView, decode_json, read;
+    DraftFinish "draft_finish" "POST" "/api/v1/drafts/finish" "Make and save a valid study from a draft, or list everything missing.",
+    FinishDraft => FinishedDraft, decode_json, finish;
 }
 
 fn input_schema<T: JsonSchema>() -> Value {

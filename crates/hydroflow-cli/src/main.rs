@@ -65,6 +65,10 @@ const USAGE: &str = "Usage:
   hydroflow --root PATH events ID
   hydroflow --root PATH cancel ID
   hydroflow --root PATH import-terrain FILE OPTIONS_JSON
+  hydroflow --root PATH draft create [ANSWERS_JSON]
+  hydroflow --root PATH draft read ID
+  hydroflow --root PATH draft answer ID VERSION ANSWERS_JSON
+  hydroflow --root PATH draft finish ID VERSION
   hydroflow fetch-terrain CACHE MIN_E MIN_N MAX_E MAX_N CELL_SIZE_M [--allow-network] [--bed-assumption TEXT]
   hydroflow --help
 ";
@@ -279,6 +283,7 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
             Application::local(root)?.cancel(&id)?;
             json(&serde_json::json!({ "run_id": id, "cancel_requested": true }))
         }
+        (Some("draft"), args) => study_tools::draft(root, args),
         (Some("import-terrain"), [source, options]) => json(
             &Application::local(root)?
                 .import_terrain_file(Path::new(source), Path::new(options))?,

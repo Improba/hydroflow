@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use hydroflow_geo::{
-    TerrainReport,
+    ImportedTerrain, TerrainReport,
     ign::{AreaPlan, AreaSamples, Extent},
 };
 use hydroflow_model::{
@@ -51,8 +51,24 @@ impl Application {
         &self,
         request: ImportedDomainRequest,
     ) -> Result<ImportedDomain> {
+        let terrain = self.select_terrain(
+            &request.artefact_sha256,
+            request.requested_extent,
+            request.block_size.unwrap_or(1),
+        )?;
+        let report = terrain.report.clone();
+        let domain = self.study_domain(terrain, &request.artefact_sha256, request.bed)?;
+        Ok(ImportedDomain { domain, report })
+    }
+
+    pub(crate) fn select_terrain(
+        &self,
+        artefact: &Sha256,
+        extent: Option<Extent>,
+        block_size: u32,
+    ) -> Result<ImportedTerrain> {
         let _import = self.terrain.acquire_import()?;
-        let imported = artefacts::read(&self.root, &request.artefact_sha256)?;
+        let imported = artefacts::read(&self.root, artefact)?;
         if imported.report.horizontal_epsg.get() != 2154
             || imported.report.vertical_epsg.get() != 5720
         {
@@ -61,24 +77,28 @@ impl Application {
             ));
         }
         let terrain = imported
-            .select(
-                request.requested_extent,
-                request.block_size.unwrap_or(1),
-                MAX_STUDIO_CELLS,
-            )
+            .select(extent, block_size, MAX_STUDIO_CELLS)
             .map_err(|why| Error::invalid(why.to_string()))?;
-        let report = terrain.report.clone();
-        reject_missing(report.quality.missing_cells.get())?;
+        reject_missing(terrain.report.quality.missing_cells.get())?;
+        Ok(terrain)
+    }
+
+    pub(crate) fn study_domain(
+        &self,
+        terrain: ImportedTerrain,
+        artefact: &Sha256,
+        bed: BedDeclaration,
+    ) -> Result<Domain> {
         let study_crs = ProjectedCrs {
             epsg: EpsgCode::new(2154).expect("Lambert-93 EPSG code is positive"),
         };
         let mut domain = terrain
-            .into_domain(study_crs, request.bed)
+            .into_domain(study_crs, bed)
             .map_err(|why| Error::invalid(why.to_string()))?;
         if let Some(metadata) = &mut domain.terrain_metadata {
-            metadata.artefact_sha256 = Some(request.artefact_sha256);
+            metadata.artefact_sha256 = Some(artefact.clone());
         }
-        Ok(ImportedDomain { domain, report })
+        Ok(domain)
     }
 
     /// The caller sets the cache location at startup. The request can only select registered coverage.

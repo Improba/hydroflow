@@ -324,6 +324,8 @@ fn plan_cancels_the_active_run_it_described() {
 mod campaign;
 #[path = "stdio/channel.rs"]
 mod channel;
+#[path = "stdio/draft.rs"]
+mod draft;
 #[path = "stdio/summary.rs"]
 mod summary;
 

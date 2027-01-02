@@ -84,6 +84,7 @@ impl HydroTools {
         let result = match operation {
             Operation::Document => references::document(value)?,
             Operation::Variant => references::variant(value)?,
+            Operation::DraftFinish => references::finished_draft(value),
             _ => value,
         };
         limits::structured(result)

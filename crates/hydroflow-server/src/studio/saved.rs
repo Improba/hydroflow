@@ -10,7 +10,7 @@ use axum::{
     body::Bytes,
     extract::{Path as RoutePath, State},
 };
-use hydroflow_app::{Error, LaunchPolicy, operations::Operation, validate_study};
+use hydroflow_app::{Error, LaunchPolicy, SAVED_STUDIES, operations::Operation, validate_study};
 use hydroflow_model::{
     contract::Label,
     manifest::Sha256,
@@ -54,7 +54,7 @@ pub struct StudyList {
 impl SavedStudies {
     pub fn open(root: &Path) -> io::Result<Self> {
         let run_root = open_directory(root)?;
-        let name = ".studio-studies";
+        let name = SAVED_STUDIES;
         match mkdirat(&run_root, name, Mode::RWXU) {
             Ok(()) => run_root.sync_all()?,
             Err(Errno::EXIST) => (),

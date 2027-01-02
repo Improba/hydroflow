@@ -195,6 +195,40 @@ def real_extract(work, roots, command, http, mcp, cache):
     print('\n```json\n' + json.dumps(report, indent=2, ensure_ascii=False) + '\n```')
 
 
+def draft_parity(work, command, http, mcp, artefact):
+    """Make one study from the same answers through the three interfaces."""
+    extent = {'min_easting_m': 650000, 'max_easting_m': 650004,
+              'min_northing_m': 6999996, 'max_northing_m': 6999998}
+    side = {'from_m': 6999996, 'to_m': 6999998}
+    answers = {
+        'name': 'Two cells', 'terrain': {'artefact_sha256': artefact, 'requested_extent': extent},
+        'bed': {'kind': 'assumption', 'description': 'Heights used as the bed'},
+        'river': {'edge': 'west', **side}, 'discharge_m3_s': 0.5,
+        'outlet': {'edge': 'east', **side}, 'outflow': {'kind': 'free'},
+        'start': {'kind': 'water', 'level_m': 46}, 'duration_s': 60, 'depth_threshold_m': 0.1,
+    }
+    friction = {'friction': {'kind': 'no_friction'}}
+    first, second = work / 'answers.json', work / 'friction.json'
+    first.write_text(json.dumps(answers), encoding='utf-8')
+    second.write_text(json.dumps(friction), encoding='utf-8')
+    cli = ('--root', work / 'cli', 'draft')
+    created = command(*cli, 'create', first)
+    command(*cli, 'answer', created['draft_id'], '1', second)
+    finished = [command(*cli, 'finish', created['draft_id'], '2')]
+    for call in (lambda name, args: http(f"/api/v1/drafts{'' if name == 'create' else '/' + name}", args),
+                 lambda name, args: mcp.call(f'draft_{name}', args)):
+        draft = call('create', {'answers': answers})
+        require({**draft, 'draft_id': None} == {**created, 'draft_id': None}, 'drafts differ')
+        require([item['answer'] for item in draft['missing']] == ['friction'], draft['missing'])
+        change = {'draft_id': draft['draft_id'], 'version': 1, 'answers': friction}
+        require(call('answer', change)['missing'] == [], 'the draft still misses an answer')
+        finished.append(call('finish', {'draft_id': draft['draft_id'], 'version': 2}))
+    require(finished[0] == finished[1] == finished[2], 'finished drafts differ')
+    require(finished[0]['study']['conditions']['initial']['depth_m'] == [0.5, 0.0], finished[0]['study'])
+    stale = {'draft_id': draft['draft_id'], 'version': 1, 'answers': friction}
+    require('changed since you read it' in mcp.raw_call('draft_answer', stale)['content'][0]['text'], stale)
+
+
 def verify_terrain(work, command, http, mcp):
     names = {tool['name'] for tool in mcp.rpc('tools/list', {})['tools']}
     require({'upload_terrain_chunk', 'import_terrain'} <= names, names)
@@ -214,10 +248,12 @@ def verify_terrain(work, command, http, mcp):
     require(report['quality'] == expected_quality, report['quality'])
     artefact = json.loads((roots[0] / imported['artefact_path']).read_bytes())
     require(artefact == {'report': report, 'elevations_m': [41.25, None, 45.5, 47.0]}, artefact)
+    draft_parity(work, command, http, mcp, imported['artefact_sha256'])
     negative_controls(work, command, source, options_path, http, mcp)
     print('\n## Terrain import parity\n')
     print(f"- Repeated CLI imports, HTTP and MCP matched synthetic artefact `{imported['artefact_sha256']}`.")
     print('- Verified no-data location and decoded elevations.')
+    print('- One draft gave the same missing answers and the same study through CLI, HTTP and MCP.')
     print('- Rejected archive escapes, symlinks, oversized inputs, wrong chunk order and bad digests.')
     if cache := os.environ.get('HYDROFLOW_TERRAIN_CACHE'):
         real_extract(work, roots, command, http, mcp, Path(cache))

@@ -49,6 +49,10 @@ See the [generated OpenAPI document](openapi.json), also available at
 | POST | `/runs/{run_id}/resume` | Empty body. Continue a verified interrupted hydraulic run. HTTP 202 returns the new ID and study hash |
 | POST | `/studies/validate` | A [study](README.md) returns its resolved hash |
 | POST | `/studies/estimate` | A study returns the grid cell and frame counts, estimated step, runtime, memory and output ranges, and assumptions |
+| POST | `/drafts` | Start a [study draft](mcp.md#from-terrain-to-a-study) from optional `answers`. Returns everything missing |
+| POST | `/drafts/answer` | Send `draft_id`, `version` and `answers`. An older `version` returns 409 |
+| POST | `/drafts/read` | Send `draft_id` to read the draft |
+| POST | `/drafts/finish` | Send `draft_id` and `version`. Returns the study, or 400 with everything missing |
 | POST | `/studies/variant` | Send a `study` object and a distinct `name`. Returns the full study with the new name for editing |
 | POST | `/runs` | Send a study. The optional [target](../guides/cuda.md) query parameter accepts `cpu` (default) or `cuda`. Invalid or repeated targets and failed device probes return 400 before queuing. Success returns the ID and resolved hash |
 | POST | `/runs/list` | `{}` returns run summaries with `model` and `quality` per row. An optional `state` string filters them |

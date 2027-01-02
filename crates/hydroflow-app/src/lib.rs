@@ -1,5 +1,6 @@
 //! Synchronous local operations shared by the command line, HTTP and MCP.
 mod compare;
+mod draft;
 mod estimate;
 mod fine_cells;
 mod hazard;
@@ -22,6 +23,7 @@ use std::{fmt, fs, io, path::Path};
 use time::OffsetDateTime;
 
 pub use compare::{Comparison, VariableComparison, compare};
+pub use draft::SAVED_STUDIES;
 pub use estimate::{RefinementEstimate, StudyEstimate, baseless_estimate, estimate};
 pub use fine_cells::{FineExport, GENERAL_NOTE};
 pub use hydroflow_engine::{CAPABILITIES, SYNTHETIC_LABEL};
