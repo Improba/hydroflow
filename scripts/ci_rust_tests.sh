@@ -17,7 +17,7 @@ if [[ ${GITHUB_ACTIONS:-} == true ]]; then
         {print}
         END {fflush()}') 2>&1
 fi
-# Long physics calculations of the engine, over five seconds each on four threads. They run
+# Long calculations, over five seconds each on four threads. They run
 # on every local check. GitHub skips them, and runs any test that is not named here.
 long=(
     d1::d1a_plate_both_axes d1::d1b_bump_40_to_80 d3::d3_closed_0 d3::d3_closed_2 d3::d3_open
@@ -26,6 +26,9 @@ long=(
     against_base::g3_rows_and_columns against_base::g3_without_division
     current::g10b_a_noise_decays_at_froude_3 random::g2_random_grounds
     steady::o1_crest steady::o3_free_gate
+    a_river_that_stops_drains a_steady_river_settles a_flood_enters_a_dry_valley
+    rest::a_rippled_lake rest::disturbed_uniform_flow
+    studio_checks_saves_and_launches_a_large_study
 )
 skip=()
 if [[ $mode != rust-unit ]]; then

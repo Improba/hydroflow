@@ -206,6 +206,7 @@ def draft_parity(work, command, http, mcp, artefact):
         'river': {'edge': 'west', **side}, 'discharge_m3_s': 0.5,
         'outlet': {'edge': 'east', **side}, 'outflow': {'kind': 'free'},
         'start': {'kind': 'water', 'level_m': 46}, 'duration_s': 60, 'depth_threshold_m': 0.1,
+        'places': [{'name': 'Mill', 'easting_m': 650001, 'northing_m': 6999997}],
     }
     friction = {'friction': {'kind': 'no_friction'}}
     first, second = work / 'answers.json', work / 'friction.json'

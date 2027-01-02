@@ -50,6 +50,21 @@ def verify_case(item, case):
                 f"{name} incomplete trace rejection evidence")
 
 
+def smoke_cases(*reports):
+    """Registered smoke cases, each of which every report must hold exactly once."""
+    cases = {}
+    for path in (ROOT / "validation/cases").glob("*/case.toml"):
+        case = tomllib.loads(path.read_text())
+        if case["status"] == "ready" and case["profile"] == "smoke":
+            cases[case["id"]] = case
+    for report in reports:
+        every = [c["id"] for c in report["cases"]]
+        ready = [c["id"] for c in report["cases"] if c["status"] == "ready"]
+        require(cases and sorted(ready) == sorted(cases) and len(every) == len(set(every)),
+                "missing or duplicated smoke case")
+    return cases
+
+
 def verify(normal, controls):
     require(normal["mode"] == "scientific" and normal["xtask_build_inputs_verified"] is True,
             "smoke ran without verified inputs")
@@ -59,14 +74,7 @@ def verify(normal, controls):
     for key in ("profile", "filter", "lock_sha256", "commit", "engine_sha256", "cli_sha256",
                 "cli_capabilities", "xtask_build_inputs_sha256"):
         require(normal[key] == controls[key] and (key == "filter" or normal[key]), f"mismatch for {key}")
-    cases = {}
-    for path in (ROOT / "validation/cases").glob("*/case.toml"):
-        case = tomllib.loads(path.read_text())
-        if case["status"] == "ready" and case["profile"] == "smoke":
-            cases[case["id"]] = case
-    for report in (normal, controls):
-        ids = [c["id"] for c in report["cases"] if c["status"] == "ready"]
-        require(cases and sorted(ids) == sorted(cases), "missing or duplicated smoke case")
+    cases = smoke_cases(normal, controls)
     for item in normal["cases"]:
         if item["status"] != "ready":
             continue

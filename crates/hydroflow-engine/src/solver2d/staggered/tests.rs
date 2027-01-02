@@ -206,25 +206,6 @@ fn steps_stop_at_signal_samples_and_output_times() {
     assert_eq!(times.last(), Some(&6.0));
 }
 
-/// The volume through an imposed discharge is the sum of the values that start each step.
-#[test]
-fn a_signal_holds_its_first_value_during_each_step() {
-    let mut s = study(8, 1, 1.0, Stop::Time(5.0));
-    s.h.fill(1.0);
-    let signal = series(Interpolation::Linear, &[(0.0, 0.1), (5.0, 1.1)]);
-    s.boundaries = Some(Boundaries {
-        west: discharge(signal.clone()),
-        ..Boundaries::default()
-    });
-    let states = run(&s, None, None, 1);
-    let held: Real = states
-        .windows(2)
-        .map(|w| (w[1].time - w[0].time) * signal.value_at(w[0].time))
-        .sum();
-    let entered = states.last().unwrap().balance.inflow_m3;
-    assert!((entered / held - 1.0).abs() < 1e-13, "{entered} {held}");
-}
-
 #[test]
 fn the_courant_number_of_the_study_sets_the_step() {
     let first = |cfl: Real| {

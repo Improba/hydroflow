@@ -278,13 +278,13 @@ The other areas list capabilities available through the CLI in the Surfaces colu
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-API-001 | Control the engine through a documented, versioned local HTTP API that shares the CLI's operations to validate, estimate, copy, run, follow, resume, compare and export series, fields and studies. Maps of maxima, readings of maxima at a place, tables of fine cells and cluster batches are CLI only. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
+| F-API-001 | Control the engine through a documented, versioned local HTTP API that shares the CLI's operations to validate, estimate, copy, run, follow, resume, compare, read maxima at a place and export series, fields and studies. Maps of maxima, tables of fine cells and cluster batches are CLI only. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
 | F-API-002 | Track a run through progress events, without polling. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
 | F-API-003 | Retrieve large results separately as binary data by reference and hash. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
 
 ### 4.10. MCP (AI agents)
 
-AI agents use HydroFlow through MCP, which shares the checks of the CLI and API and the operations to validate, estimate, copy, run, follow, resume and compare. It exports series only, as a reference to a file that HTTP serves. All of HydroFlow is usable without an agent.
+AI agents use HydroFlow through MCP, which shares the checks of the CLI and API and the operations to prepare, validate, estimate, copy, run, follow, resume, compare and read maxima at a place. It exports series only, as a reference to a file that HTTP serves. All of HydroFlow is usable without an agent.
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|

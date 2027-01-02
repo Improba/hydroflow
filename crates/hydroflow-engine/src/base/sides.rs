@@ -10,8 +10,8 @@ use super::{
     },
 };
 
-/// Condition of one face of a side of the domain. Values are those of the start of a
-/// step. Only a river applies their mean over the step; the others bound its length by the largest.
+/// Condition of one face of a side of the domain. Values are those of the start of a step. Discharges
+/// apply their mean over the step, a level its start. The largest bounds the step.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Side {
     Wall,
@@ -73,9 +73,8 @@ impl Side {
     pub(crate) fn entering(&self, dt: f64) -> Option<Entering> {
         match *self {
             Self::Discharge { q, speed, rate } => {
-                let mut entering = Entering::new(q, speed);
-                entering.most = largest(q, rate, dt);
-                Some(entering)
+                let (q, most) = (mean(q, rate, dt), largest(q, rate, dt));
+                Some(Entering { q, most, speed })
             }
             Self::River { .. } => Some(Entering::default()),
             _ => None,
@@ -114,6 +113,12 @@ pub(crate) struct Beyond {
 /// grows when the step gets shorter.
 fn largest(start: f64, rate: f64, dt: f64) -> f64 {
     start + (rate * dt).max(0.0)
+}
+
+/// Mean, during a step of `dt`, of a discharge that changes in a straight line: that of the middle.
+/// It never passes [`largest`]. Rounding must not take it below zero.
+pub(super) fn mean(start: f64, rate: f64, dt: f64) -> f64 {
+    (start + 0.5 * dt * rate).max(0.0)
 }
 
 /// Refuse a normal depth without friction to set it.
