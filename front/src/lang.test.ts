@@ -47,6 +47,14 @@ test('a sentence of the server is said by its code, and stays in English without
   for (const text of ['Something else. (HTTP 500)', 'Newer server.']) assert.equal(say(text), text)
 })
 
+test('a run warning about an outlet says what happened at a readable time', () => {
+  const warning = 'Free outflow admitted backflow from t=5.679935931195396e2 s. Review it.'
+  learn({ codes: { [warning]: { code: 'outflow_backflow', values: ['5.679935931195396e2'] } } })
+  assert.equal(plain(warning), 'Water entered through a free outlet. First recorded at 567.994 s of simulated time.')
+  setLanguage('fr')
+  assert.match(plain(warning), /à partir de t\u00a0=\u00a0567,994\u00a0s/u)
+})
+
 test('a message kept in a state follows a change of language', () => {
   const option = { kind: 'slope', label: '', fields: [{ name: 'slope', label: (texts: typeof fr) => texts.draft.water.slope }] }
   const kept = readChoice('kind', option, {}).wrong!

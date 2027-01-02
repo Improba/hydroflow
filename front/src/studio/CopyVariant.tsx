@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import type { SubmitEvent } from 'react'
+import { exact, say, t } from '../lang/index.ts'
 import { errorMessage } from './api.ts'
 import type { Study } from './api.ts'
 import { applyExamplePreset, examplePreset } from './example-studies.ts'
@@ -10,6 +11,7 @@ import { Dialog } from './ui.tsx'
 import './study-tools.css'
 
 export function CopyVariant({ study }: { study: Study }) {
+  const s = t().runs.variant
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [name, setName] = useState('')
@@ -19,7 +21,8 @@ export function CopyVariant({ study }: { study: Study }) {
   const statusId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const preset = examplePreset(study)
-  const defaultName = `${[...study.name.trim()].slice(0, 152).join('')} variant`
+  const defaultName = s.default([...study.name.trim()].slice(0, 150).join(''))
+  const presetName = preset ? s.presets[preset.id] : ''
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -48,11 +51,11 @@ export function CopyVariant({ study }: { study: Study }) {
       setIssue('')
       setUsePreset(false)
       setOpen(true)
-    }}><Icon name="layers" /> Copy as variant</button>
-    {open && <Dialog title="Copy as variant" close={() => setOpen(false)} closeDisabled={busy} initialFocus={inputRef}>
+    }}><Icon name="layers" /> {s.open}</button>
+    {open && <Dialog title={s.open} close={() => setOpen(false)} closeDisabled={busy} initialFocus={inputRef}>
       <form className="dialog-body variant-form" onSubmit={submit}>
-        <p>Save a separate copy of <strong>{study.name}</strong> for editing and running in preparation.</p>
-        <label htmlFor={fieldId}>Variant name</label>
+        <p>{s.copyOf}<strong>{study.name}</strong>{s.purpose}</p>
+        <label htmlFor={fieldId}>{s.name}</label>
         <input id={fieldId} ref={inputRef} value={name} onChange={event => {
           setName(event.currentTarget.value)
           setIssue('')
@@ -63,22 +66,22 @@ export function CopyVariant({ study }: { study: Study }) {
             onChange={event => {
               const checked = event.currentTarget.checked
               setUsePreset(checked)
-              if (name === defaultName || name === preset.label) setName(checked ? preset.label : defaultName)
+              if (name === defaultName || name === presetName) setName(checked ? presetName : defaultName)
               setIssue('')
             }} />
-          {preset.label}
-          {preset.id === 'reyran-roughness' && <small>Replace the default Manning n of {preset.from} s/m⅓ in the copy.</small>}
+          {presetName}
+          {preset.id === 'reyran-roughness' && <small>{s.roughness(exact(preset.from))}</small>}
           {preset.id === 'reduced-inflow' && preset.changes.map(({ time, from, to }) => <small key={time}>
-            At {time} s, west inflow changes from {from} to {to} m²/s.
+            {s.inflow(exact(time), exact(from), exact(to))}
           </small>)}
         </label>}
-        {issue && <p id={statusId} className="inline-error" role="alert">{issue}</p>}
+        {issue && <p id={statusId} className="inline-error" role="alert">{say(issue)}</p>}
         <div className="dialog-actions">
           <button type="submit" className="button primary" aria-disabled={busy}>
-            <Icon name="layers" /> {busy ? 'Creating variant…' : 'Create variant'}
+            <Icon name="layers" /> {busy ? s.creating : s.create}
           </button>
         </div>
-        {busy && <span className="visually-hidden" role="status">Saving the variant locally.</span>}
+        {busy && <span className="visually-hidden" role="status">{s.saving}</span>}
       </form>
     </Dialog>}
   </>

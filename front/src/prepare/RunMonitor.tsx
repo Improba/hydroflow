@@ -1,29 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
-import { stateLabels } from '../runs.ts'
+import { format, say, t } from '../lang/index.ts'
 import { Icon } from '../studio/Icon.tsx'
 import { errorMessage } from '../studio/api.ts'
 import type { Study } from '../studio/api.ts'
 import { routeHref } from '../studio/screens.ts'
-import { cancelRun, isActiveRun, monitorRun, progressMetric, qualityLabels } from './run-api.ts'
+import { cancelRun, isActiveRun, monitorRun, progressMetric } from './run-api.ts'
 import type { RunProgress } from './run-api.ts'
 import './run.css'
 
 type Snapshot = { runId: string; progress?: RunProgress; error?: string }
 
 const pollIntervalMs = 900
-const count = new Intl.NumberFormat('en-GB')
-
-const qualityNotes = {
-  pending: '',
-  complete: 'The calculation reached the requested stop. Review the run diagnostics before interpreting results.',
-  partial: 'The calculation stopped before its requested end. The run record shows which frames are available.',
-  failed: 'Review the recorded warning and run diagnostics before retrying.',
-  unconverged: 'The hydraulic solver reached its step limit. Review the volume balance and time-step settings before retrying.',
-} satisfies Record<RunProgress['quality'], string>
 
 export function RunStatus({ state }: { state: RunProgress['state'] }) {
   const icon = state === 'completed' ? 'check' : state === 'failed' ? 'limits' : 'clock'
-  return <span className="run-state" data-state={state}><Icon name={icon} />{stateLabels[state]}</span>
+  return <span className="run-state" data-state={state}><Icon name={icon} />{t().common.states[state]}</span>
 }
 
 export function useRunMonitor(runId: string | undefined) {
@@ -74,6 +65,7 @@ export function RunMonitor({ runId, model, monitor, knownState }: {
   monitor: Monitor
   knownState?: RunProgress['state']
 }) {
+  const { runs: s, common } = t()
   const { snapshot, refresh } = monitor
   const [cancellation, setCancellation] = useState<'idle' | 'pending' | 'accepted'>('idle')
   const [cancelError, setCancelError] = useState('')
@@ -97,42 +89,42 @@ export function RunMonitor({ runId, model, monitor, knownState }: {
     }
   }
 
-  return <section className="run-monitor editor-group" aria-label="Run status" tabIndex={-1} ref={focus}
+  return <section className="run-monitor editor-group" aria-label={s.status} tabIndex={-1} ref={focus}
     data-testid="run-monitor"
     data-state={state} data-quality={run?.quality}>
     <div className="run-monitor-heading">
-      <h3>Run status</h3><span aria-live="polite">{state && <RunStatus state={state} />}</span>
+      <h3>{s.status}</h3><span aria-live="polite">{state && <RunStatus state={state} />}</span>
     </div>
-    <p className="run-identifier"><span>Run ID</span> <code>{runId}</code></p>
+    <p className="run-identifier"><span>{s.id}</span> <code>{runId}</code></p>
     {snapshot?.error && <div className="run-summary" role="alert">
-      <strong>Run monitor unavailable</strong>
-      <p className="editor-error">{snapshot.error}</p>
-      {run && <p className="editor-note">Showing the last recorded update.</p>}
-      <button type="button" className="button" onClick={refresh}>Retry monitoring</button>
+      <strong>{s.monitorFailed}</strong>
+      <p className="editor-error">{say(snapshot.error)}</p>
+      {run && <p className="editor-note">{s.lastUpdate}</p>}
+      <button type="button" className="button" onClick={refresh}>{s.retryMonitor}</button>
     </div>}
-    {!snapshot?.error && !run && <p className="editor-note" role="status">Reading run status…</p>}
+    {!snapshot?.error && !run && <p className="editor-note" role="status">{s.reading}</p>}
     {run && <div className="run-summary">
       {metric ? <div className="run-progress">
-        <p data-testid="run-progress-text">{metric.label} <strong>{count.format(metric.value)}
-          {metric.total !== undefined && <> / {count.format(metric.total)}</>}{metric.unit}</strong></p>
+        <p data-testid="run-progress-text">{metric.label} <strong>{format(metric.value)}
+          {metric.total !== undefined && <> / {format(metric.total)}</>}{metric.unit}</strong></p>
         {metric.total !== undefined && metric.total > 0 && <progress
           data-testid="run-progress" aria-label={metric.label} value={metric.value} max={metric.total} />}
-      </div> : active && <p className="editor-note">Waiting for the first progress event.</p>}
-      {run.warning && <p className="run-warning"><Icon name="limits" /><span><strong>Run warning.</strong> {run.warning}</span></p>}
+      </div> : active && <p className="editor-note">{s.waitingFirst}</p>}
+      {run.warning && <p className="run-warning"><Icon name="limits" /><span><strong>{s.warning}</strong> {say(run.warning)}</span></p>}
       {run.quality !== 'pending' && <div className="run-outcome" role="status">
-        <strong>{qualityLabels[run.quality]}</strong><p>{qualityNotes[run.quality]}</p>
+        <strong>{common.quality[run.quality]}</strong><p>{s.notes[run.quality]}</p>
       </div>}
     </div>}
     {active && <div className="run-actions">
       <button type="button" className="button" data-testid="run-cancel" disabled={cancellation !== 'idle'} onClick={() => { void cancel() }}>
-        {cancellation === 'pending' ? 'Requesting cancellation…' : cancellation === 'accepted' ? 'Cancellation requested' : 'Cancel run'}
+        {cancellation === 'pending' ? s.requesting : cancellation === 'accepted' ? s.requested : s.cancel}
       </button>
     </div>}
-    {active && cancellation === 'accepted' && <p className="editor-note" role="status">Waiting for the local worker to stop.</p>}
-    {active && cancelError && <p className="editor-error" role="alert">{cancelError}</p>}
+    {active && cancellation === 'accepted' && <p className="editor-note" role="status">{s.stopping}</p>}
+    {active && cancelError && <p className="editor-error" role="alert">{say(cancelError)}</p>}
     {!active && <div className="run-actions">
       <a className="button primary" href={routeHref('run', runId)} data-testid="run-results">
-        {run?.quality === 'failed' || run?.quality === 'unconverged' ? 'Open diagnostics' : 'Open results'} <Icon name="chevron" />
+        {run?.quality === 'failed' || run?.quality === 'unconverged' ? s.openDiagnostics : s.openResults} <Icon name="chevron" />
       </a>
     </div>}
   </section>

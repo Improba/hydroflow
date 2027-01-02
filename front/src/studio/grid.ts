@@ -1,14 +1,5 @@
-import { format } from '../lang/index.ts'
-import type { FieldName, Study } from './api.ts'
-
-export const fieldLabels = {
-  depth: 'Water depth',
-  velocity_east: 'Eastward velocity',
-  velocity_north: 'Northward velocity',
-  dummy_signal: 'Synthetic signal',
-  dummy_east_component: 'Synthetic east component',
-  dummy_north_component: 'Synthetic north component',
-} satisfies Record<FieldName, string>
+import { format, t } from '../lang/index.ts'
+import type { Study } from './api.ts'
 
 type Gridded = Pick<Study, 'domain'>
 
@@ -36,7 +27,7 @@ export function northFirst(study: Gridded, values: readonly number[] | Float64Ar
 
 /** What a value read in a divided cell rests on. The water level of a profile has its own rule. */
 export function dividedNote(study: Study) {
-  return study.domain.refinement ? 'Fine zones: a divided cell shows means over its fine cells.' : null
+  return study.domain.refinement ? t().common.divided : null
 }
 
 export function terrainValues(study: Gridded) {

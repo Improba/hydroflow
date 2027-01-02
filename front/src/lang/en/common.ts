@@ -1,0 +1,37 @@
+export const common = {
+  retry: 'Retry', refresh: 'Refresh', close: 'Close', closeDialog: 'Close dialog', unavailable: 'Unavailable', cancel: 'Cancel',
+  models: { dummy: 'Synthetic test', swe_2d: '2D hydraulics (research)' },
+  states: { queued: 'Queued', running: 'Running', completed: 'Completed', failed: 'Failed', cancelled: 'Cancelled', interrupted: 'Interrupted' },
+  quality: {
+    pending: 'Awaiting results', complete: 'Complete results', partial: 'Partial results', failed: 'Failed result', unconverged: 'Unconverged',
+  },
+  fields: {
+    depth: 'Water depth', velocity_east: 'Eastward velocity', velocity_north: 'Northward velocity',
+    dummy_signal: 'Synthetic signal', dummy_east_component: 'Synthetic east component', dummy_north_component: 'Synthetic north component',
+  },
+  derived: { extent: 'Inundation extent', speed: 'Speed', peak_depth: 'Peak depth', peak_speed: 'Peak speed' },
+  edges: { north: 'North', east: 'East', south: 'South', west: 'West' },
+  boundaries: {
+    wall: 'Mirror wall', outflow: 'Free outflow', level: 'Prescribed level', discharge: 'Prescribed inflow',
+    supercritical_inflow: 'Supercritical inflow', periodic: 'Periodic', river_inflow: 'River inflow', river_level: 'River level',
+    normal_depth: 'Normal-depth outlet', open: 'Open',
+  },
+  mask: { missing_mask: 'No exclusion mask', registration: 'Uncertain mask registration' },
+  divided: 'Fine zones: a divided cell shows means over its fine cells.',
+  mapView: 'Map view', plan: 'Plan', relief: 'Relief', map: 'Map', mapQuantity: 'Map quantity', list: ', ', openingPlot: 'Opening plot…',
+  cells: (many: string) => `${many} cells`,
+  cell: (column: number, row: number) => `Cell ${column}, ${row}`,
+  rowColumn: (row: number, column: number) => `Row ${row}, column ${column}`,
+  position: (east: string, north: string) => `E ${east} m · N ${north} m`,
+  at: (value: string, time: string) => `${value} at ${time} s`,
+  segment: (edge: string, first: number, last: number) => `${edge} · cells ${first}–${last}`,
+  errors: {
+    request: 'The local request failed. Try again.',
+    offline: 'Check that the local HydroFlow server is running, then try again.',
+    offlineRuns: 'Check that the local HydroFlow server is running, then retry.',
+    status: (status: number) => `The local API returned HTTP ${status}.`,
+    statusRuns: (status: number) => `The local API returned HTTP ${status}. Check the server, then retry.`,
+    runList: 'The local API returned an invalid run list.',
+    frameSize: 'The saved frame size does not match the study grid.',
+  },
+}

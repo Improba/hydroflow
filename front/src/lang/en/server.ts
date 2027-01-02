@@ -1,5 +1,7 @@
+const first = (time: string) => `First recorded at ${time} s of simulated time.`
+
 /** Codes of crates/hydroflow-app/src/phrases.rs. Null shows the sentence of the server as it is.
- * A text here replaces it only on the New study screen. */
+ * A text here replaces it where `plain` shows it. */
 export const server = {
   refused: null,
   draft_changed_on_disk: null, draft_unknown: null, cells_not_square: null,
@@ -16,7 +18,9 @@ export const server = {
   terrain_file: () => 'This file cannot be read. Choose a GeoTIFF with one band of heights, or a ZIP that holds one.',
   river_no_slope: null, river_torrent: null, staggered: null, maximum_too_high: null,
   no_friction: null, no_scheme: null, no_maximum_maps: null,
-  outflow_approximate: null, outflow_backflow: null, level_loose: null, inlet_torrential: null,
+  outflow_approximate: (time: string) => `Free outflow used an approximate boundary condition, so the result may depend on the initial water. ${first(time)}`,
+  outflow_backflow: (time: string) => `Water entered through a free outlet. ${first(time)}`,
+  level_loose: null, inlet_torrential: null,
   faces_meet: null, faces_meet_trial: null, time_limit: null, stop_requested: null,
   side: null, side_width: null, side_part: null, side_parts: null,
 }

@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { modelLabels } from '../runs.ts'
-import { t } from '../lang/index.ts'
+import { say, t } from '../lang/index.ts'
 import { Contours } from './Contours.tsx'
 import { Icon } from './Icon.tsx'
 import type { IconName } from './Icon.tsx'
@@ -12,20 +11,18 @@ import { draftHref, lastDraft, routeHref, screenFeatures } from './screens.ts'
 import { Message } from './ui.tsx'
 import { useResource } from './useResource.ts'
 
-const exampleArt: Record<string, { title: string; icon: IconName; variant: 'valley' | 'channel' }> = {
-  [bridgeExample.id]: { title: bridgeExample.name, icon: 'wave', variant: 'channel' },
-  'fictional-wave': { title: 'Fictional dam-break wave', icon: 'wave', variant: 'valley' },
-  'lake-at-rest': { title: 'Lake at rest', icon: 'droplet', variant: 'channel' },
-  'dummy-signal': { title: 'Synthetic grid', icon: 'grid', variant: 'channel' },
+const exampleArt: Record<string, { icon: IconName; variant: 'valley' | 'channel' }> = {
+  [bridgeExample.id]: { icon: 'wave', variant: 'channel' },
+  'fictional-wave': { icon: 'wave', variant: 'valley' },
+  'lake-at-rest': { icon: 'droplet', variant: 'channel' },
+  'dummy-signal': { icon: 'grid', variant: 'channel' },
 }
 const exampleOrder = Object.keys(exampleArt)
 
-function exampleTitle(item: Example) {
-  return exampleArt[item.id]?.title ?? item.name
-}
-
 function ExampleCard({ item }: { item: Example }) {
   const art = exampleArt[item.id]
+  const s = t().home
+  const { title, description } = s.examples[item.id as keyof typeof s.examples] ?? { title: item.name, description: item.description }
   return (
     <a className="example-card" href={routeHref('example', item.id)}>
       <div className={`example-art ${item.id === 'dummy-signal' ? 'software-art' : ''}`}>
@@ -34,22 +31,24 @@ function ExampleCard({ item }: { item: Example }) {
       </div>
       <div className="example-copy">
         <div className="example-kind"><Icon name={item.model === 'dummy' ? 'grid' : 'wave'} />
-          {item.model === 'dummy' ? 'Software test' : 'Synthetic hydraulics'}</div>
-        <h3>{exampleTitle(item)}</h3>
-        <p>{item.description}</p>
-        <span className="example-action">Open example <Icon name="arrow" /></span>
+          {item.model === 'dummy' ? s.softwareTest : s.synthetic}</div>
+        <h3>{title}</h3>
+        <p>{description}</p>
+        <span className="example-action">{s.openExample} <Icon name="arrow" /></span>
       </div>
     </a>
   )
 }
 
 export function Home() {
+  const s = t().home
+  const { retry, models } = t().common
   const exampleList = useResource(examples)
   const saved = useResource(savedStudies)
   const begun = lastDraft()
   const [importing, setImporting] = useState(false)
   const [importProblem, setImportProblem] = useState<{
-    file: string; message: string; action?: string; preparedReyran: boolean
+    file: string; reason: string; wrongFile: boolean; preparedReyran: boolean
   } | null>(null)
   const picker = useRef<HTMLInputElement>(null)
   const reyranPicker = useRef<HTMLInputElement>(null)
@@ -69,30 +68,28 @@ export function Home() {
       const saved = await saveStudy(source)
       window.location.hash = routeHref('study', saved.id)
     } catch (error) {
-      const action = error instanceof ApiError && error.status === 400
-        ? 'Check that the file is a HydroFlow study JSON. Correct the reported issue or choose another file.'
-        : undefined
-      setImportProblem({ file: file.name, message: errorMessage(error), action, preparedReyran })
+      const wrongFile = error instanceof ApiError && error.status === 400
+      setImportProblem({ file: file.name, reason: errorMessage(error), wrongFile, preparedReyran })
     } finally {
       setImporting(false)
     }
   }
   const importError = importProblem && <div role="alert" className="import-error">
-    <p className="inline-error"><strong>Could not open {importProblem.file}.</strong> {importProblem.message}</p>
-    {importProblem.action && <p>{importProblem.action}</p>}
+    <p className="inline-error"><strong>{s.notOpened(importProblem.file)}</strong> {say(importProblem.reason)}</p>
+    {importProblem.wrongFile && <p>{s.wrongFile}</p>}
   </div>
 
   return (
     <main id="main" className="wide-frame home" data-catalogue={screenFeatures.home}>
       <section className="home-hero" aria-labelledby="home-title">
         <div className="hero-content">
-          <h1 id="home-title">Hydraulic studies</h1>
-          <p>Open a local study, explore an example, or inspect a recorded 2D run.</p>
+          <h1 id="home-title">{s.title}</h1>
+          <p>{s.intro}</p>
           <div className="hero-actions">
-            <a className="button primary" href={draftHref()}><Icon name="plus" /> New study</a>
+            <a className="button primary" href={draftHref()}><Icon name="plus" /> {s.create}</a>
             {begun && <a className="button" href={draftHref(begun)}>{t().draft.page.resume}</a>}
             <button type="button" className="button" disabled={importing} onClick={() => picker.current?.click()}>
-              <Icon name="folder" /> {importing ? 'Opening…' : 'Open study file'}
+              <Icon name="folder" /> {importing ? s.opening : s.open}
             </button>
             <input ref={picker} type="file" accept=".json,application/json" hidden onChange={event => void openFile(event)} />
           </div>
@@ -103,21 +100,21 @@ export function Home() {
 
       <section className="home-section" aria-labelledby="example-heading">
         <div className="section-heading">
-          <div><h2 id="example-heading">Example studies</h2><p>Explore the terrain and inputs for each example.</p></div>
-          <span className="text-chip"><Icon name="lock" /> Available offline</span>
+          <div><h2 id="example-heading">{s.examplesTitle}</h2><p>{s.examplesIntro}</p></div>
+          <span className="text-chip"><Icon name="lock" /> {s.offline}</span>
         </div>
-        {exampleList.resource.kind === 'loading' && <Message title="Loading examples…" loading />}
-        {exampleList.resource.kind === 'error' && <Message title="Could not load examples" error>
-          <p>{exampleList.resource.message}</p><button className="button" onClick={exampleList.refresh}>Retry</button>
+        {exampleList.resource.kind === 'loading' && <Message title={s.loadingExamples} loading />}
+        {exampleList.resource.kind === 'error' && <Message title={s.examplesFailed} error>
+          <p>{say(exampleList.resource.message)}</p><button className="button" onClick={exampleList.refresh}>{retry}</button>
         </Message>}
         <div className="example-grid">{items.map(item => <ExampleCard key={item.id} item={item} />)}</div>
         <article className="surface reyran-example" aria-labelledby="reyran-example-title">
           <div>
-            <h3 id="reyran-example-title">Fictional Reyran gorge exercise</h3>
-            <p>A fictional release over present-day terrain. Open a prepared Reyran study JSON from your computer.</p>
+            <h3 id="reyran-example-title">{s.reyranTitle}</h3>
+            <p>{s.reyranIntro}</p>
           </div>
           <button type="button" className="button" disabled={importing} onClick={() => reyranPicker.current?.click()}>
-            <Icon name="folder" /> Open prepared Reyran study
+            <Icon name="folder" /> {s.reyranOpen}
           </button>
           <input ref={reyranPicker} type="file" accept=".json,application/json" hidden
             data-testid="reyran-study-file" onChange={event => void openFile(event, true)} />
@@ -127,23 +124,23 @@ export function Home() {
 
       <section className="home-section" aria-labelledby="saved-heading">
         <div className="section-heading">
-          <div><h2 id="saved-heading">Saved studies</h2><p>Reopen a study saved by this local server.</p></div>
-          <a className="button" href="#/runs"><Icon name="archive" /> Run history</a>
+          <div><h2 id="saved-heading">{s.savedTitle}</h2><p>{s.savedIntro}</p></div>
+          <a className="button" href="#/runs"><Icon name="archive" /> {t().shell.history}</a>
         </div>
         <div className="surface saved-studies">
-          {saved.resource.kind === 'loading' && <Message title="Loading saved studies…" loading />}
-          {saved.resource.kind === 'error' && <Message title="Could not load saved studies" error>
-            <p>{saved.resource.message}</p><button className="button" onClick={saved.refresh}>Retry</button>
+          {saved.resource.kind === 'loading' && <Message title={s.loadingSaved} loading />}
+          {saved.resource.kind === 'error' && <Message title={s.savedFailed} error>
+            <p>{say(saved.resource.message)}</p><button className="button" onClick={saved.refresh}>{retry}</button>
           </Message>}
           {saved.resource.kind === 'ready' && (saved.resource.value.length ? (
             <ul>{saved.resource.value.map(item => <li key={item.id}>
               <a className="saved-row" href={routeHref('study', item.id)}>
                 <span className="file-icon"><Icon name="file" /></span>
-                <span><strong>{item.name}</strong><small>{modelLabels[item.model]}</small></span>
+                <span><strong>{item.name}</strong><small>{models[item.model]}</small></span>
                 <Icon name="chevron" />
               </a>
             </li>)}</ul>
-          ) : <Message title="No saved studies" icon="folder"><p>Create a study or open a JSON study file to add it here.</p></Message>)}
+          ) : <Message title={s.savedNone} icon="folder"><p>{s.savedNoneHint}</p></Message>)}
         </div>
       </section>
     </main>

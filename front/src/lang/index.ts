@@ -57,8 +57,19 @@ export function format(value: number, options: Intl.NumberFormatOptions = {}) {
 }
 
 /** Every digit of a number, with the decimal mark of the language. */
-export function exact(value: number) {
+export function exact(value: number | string) {
   return language === 'fr' ? String(value).replace('.', ',') : String(value)
+}
+
+/** A number of a sentence, without more digits than a person reads. */
+function brief(value: number) {
+  return Math.abs(value) < 0.001 && value !== 0 ? format(value, { maximumSignificantDigits: 3, notation: 'scientific' })
+    : format(value, { maximumSignificantDigits: 6 })
+}
+
+/** A moment in UTC. */
+export function moment(iso: string) {
+  return new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso))
 }
 
 /** An English message to keep in a state or an error. `say` gives it in the language of the moment. */
@@ -77,7 +88,7 @@ export function learn(response: unknown) {
 function phraseText({ code, values }: Phrase): string | undefined {
   const write = (t().server as Record<string, Say | null | undefined>)[code]
   return write?.(...values.map(value => typeof value !== 'string' ? phraseText(value) ?? ''
-    : /^-?\d+(\.\d+)?(e-?\d+)?$/u.test(value) ? exact(Number(value)) : value))
+    : /^-?\d+(\.\d+)?(e-?\d+)?$/u.test(value) ? brief(Number(value)) : value))
 }
 
 /** Splits a message from the status that the transport adds to it. */

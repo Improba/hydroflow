@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
+import { t } from '../lang/index.ts'
 import { Icon } from './Icon.tsx'
 import type { IconName } from './Icon.tsx'
 
@@ -34,7 +35,7 @@ export function Dialog({ title, close, children, className = '', closeText, clos
     }}>
       <div className="dialog-header">
         <h2 id={titleId}>{title}</h2>
-        <button type="button" className={closeText ? 'button dialog-close' : 'icon-button'} aria-label="Close dialog"
+        <button type="button" className={closeText ? 'button dialog-close' : 'icon-button'} aria-label={t().common.closeDialog}
           disabled={closeDisabled} onClick={close}>
           <Icon name="close" /> {closeText}
         </button>

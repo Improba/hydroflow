@@ -1,3 +1,4 @@
+import { t } from '../lang/index.ts'
 import type { PointSample, ProfileSpan, SampledProfile, SampledSeries, SectionSample } from './types.ts'
 
 type TimedSample = PointSample | SectionSample
@@ -11,9 +12,9 @@ export type PlotColumn = {
   values: (number | null)[]
 }
 export const sampleMarks = {
-  dry: { label: 'Dry', color: '#667983' },
-  thin_film: { label: 'Thin film', color: '#93631c' },
-  missing: { label: 'Missing value', color: '#a43e58' },
+  dry: { color: '#667983' },
+  thin_film: { color: '#93631c' },
+  missing: { color: '#a43e58' },
 }
 export type SampleMark = keyof typeof sampleMarks
 type Mark = { start: number; end: number; kind: SampleMark }
@@ -71,7 +72,7 @@ export function seriesMark(sample: TimedSample): SampleMark | undefined {
   }
 }
 
-export function seriesPlot({ data, source }: SampledSeries): PlotData {
+export function seriesPlot({ data, source }: SampledSeries, { elapsed, columns: labels } = t().results): PlotData {
   const samples = data.samples
   const x = samples.map(sample => sample.elapsed_s)
   const marks: Mark[] = []
@@ -79,26 +80,26 @@ export function seriesPlot({ data, source }: SampledSeries): PlotData {
   const end = source.interval?.last_elapsed_s ?? x.at(-1) ?? start
   const domain: [number, number] = [start, end > start ? end : start + (source.period_s || 1)]
   const columns: PlotColumn[] = data.kind === 'section' ? [{
-    label: 'Signed discharge', unit: data.unit, scale: 'discharge', color: '#0a7361',
+    label: labels.signed, unit: data.unit, scale: 'discharge', color: '#0a7361',
     values: data.samples.map(sample => sample.discharge_m3_s),
   }] : [
-    { label: 'Water depth', unit: data.units.depth, scale: 'depth', color: '#0a7361',
+    { label: labels.depth, unit: data.units.depth, scale: 'depth', color: '#0a7361',
       values: data.samples.map(sample => sample.depth_m) },
-    { label: 'Speed', unit: data.units.velocity, scale: 'velocity', color: '#265b94',
+    { label: labels.speed, unit: data.units.velocity, scale: 'velocity', color: '#265b94',
       values: data.samples.map(sample => sample.speed_m_s) },
-    { label: 'East velocity', unit: data.units.velocity, scale: 'velocity', color: '#915519', dash: [6, 3],
+    { label: labels.east, unit: data.units.velocity, scale: 'velocity', color: '#915519', dash: [6, 3],
       values: data.samples.map(sample => sample.velocity_east_m_s) },
-    { label: 'North velocity', unit: data.units.velocity, scale: 'velocity', color: '#803c88', dash: [2, 3],
+    { label: labels.north, unit: data.units.velocity, scale: 'velocity', color: '#803c88', dash: [2, 3],
       values: data.samples.map(sample => sample.velocity_north_m_s) },
   ]
   for (const sample of samples) {
     const kind = seriesMark(sample)
     if (kind) marks.push({ start: sample.elapsed_s, end: sample.elapsed_s, kind })
   }
-  return { x, xLabel: 'Elapsed time (s)', domain, columns, marks }
+  return { x, xLabel: elapsed, domain, columns, marks }
 }
 
-export function profilePlot(profile: SampledProfile): PlotData {
+export function profilePlot(profile: SampledProfile, { distance, columns: labels } = t().results): PlotData {
   const marks: Mark[] = []
   for (const span of profile.spans) {
     if (span.wetness === 'wet') continue
@@ -107,12 +108,12 @@ export function profilePlot(profile: SampledProfile): PlotData {
   return {
     x: profile.spans.map(span => span.start_distance_m),
     ends: profile.spans.map(span => span.end_distance_m),
-    xLabel: `Distance along line (${profile.units.distance})`,
+    xLabel: distance(profile.units.distance),
     domain: [0, profile.length_m || 1],
     columns: [
-      { label: 'Bed', unit: profile.units.bed, scale: 'elevation', color: '#805723',
+      { label: labels.bed, unit: profile.units.bed, scale: 'elevation', color: '#805723',
         values: profile.spans.map(span => span.bed_m) },
-      { label: 'Water surface', unit: profile.units.surface, scale: 'elevation', color: '#15658a', dash: [7, 3],
+      { label: labels.surface, unit: profile.units.surface, scale: 'elevation', color: '#15658a', dash: [7, 3],
         values: profile.spans.map(span => span.surface_m) },
     ],
     marks,

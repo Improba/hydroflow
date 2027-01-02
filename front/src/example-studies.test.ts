@@ -25,7 +25,7 @@ test('the offline bridge preset replaces only the supplied west boundary input',
 
   const copy = applyExamplePreset(original)
   assert.deepEqual(copy, expected)
-  assert.equal(bridgeInflow(copy)?.label, 'Reduced incoming flow')
+  assert.equal(bridgeInflow(copy)?.kind, 'reduced')
   assert.equal(examplePreset(copy), null)
   assert.deepEqual(original, JSON.parse(bridgeFixture('study')))
 })

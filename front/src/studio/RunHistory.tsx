@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react'
+import { moment, say, t } from '../lang/index.ts'
 import { RunMonitor, RunStatus, useRunMonitor } from '../prepare/RunMonitor.tsx'
-import { isActiveRun, qualityLabels } from '../prepare/run-api.ts'
-import { listRuns, modelLabels } from '../runs.ts'
+import { isActiveRun } from '../prepare/run-api.ts'
+import { listRuns } from '../runs.ts'
 import { Icon } from './Icon.tsx'
 import { comparisonHref, routeHref, screenFeatures } from './screens.ts'
 import { Message } from './ui.tsx'
@@ -9,37 +10,32 @@ import { useResource } from './useResource.ts'
 
 type Runs = Awaited<ReturnType<typeof listRuns>>
 
-const utc = new Intl.DateTimeFormat('en-GB', {
-  dateStyle: 'medium',
-  timeStyle: 'medium',
-  timeZone: 'UTC',
-})
-
 export { RunStatus }
 
 function RunTable({ runs, watch }: { runs: Runs; watch: (run: Runs[number]) => void }) {
+  const { runs: s, common } = t()
   return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label="Run table">
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={s.table}>
       <table aria-labelledby="archive-heading">
         <thead><tr>
-          <th scope="col">Run ID</th><th scope="col">State</th>
-          <th scope="col">Queued at <span className="utc">(UTC)</span></th><th scope="col">Study SHA-256</th>
+          <th scope="col">{s.id}</th><th scope="col">{s.state}</th>
+          <th scope="col">{s.queuedAt} <span className="utc">(UTC)</span></th><th scope="col">{s.study}</th>
         </tr></thead>
         <tbody>
           {runs.map(run => <tr key={run.run_id}>
             <th scope="row">
               <a className="run-link" href={routeHref('run', run.run_id)}><code className="run-id">{run.run_id}</code><Icon name="chevron" /></a>
-              <span className="model-name">{modelLabels[run.model]}</span>
+              <span className="model-name">{common.models[run.model]}</span>
               {isActiveRun(run.state) && <button className="button history-monitor-action" type="button" onClick={() => watch(run)}>
-                Monitor run
+                {s.monitor}
               </button>}
             </th>
-            <td><span className="mobile-label" aria-hidden="true">State</span><RunStatus state={run.state} />
-              {run.state === 'queued' && <span className="history-quality">Waiting for local resources</span>}
-              {run.quality !== 'pending' && <span className="history-quality">{qualityLabels[run.quality]}</span>}</td>
-            <td><span className="mobile-label" aria-hidden="true">Queued (UTC)</span>
-              <time dateTime={run.queued_at}>{utc.format(new Date(run.queued_at))}</time></td>
-            <td><span className="mobile-label" aria-hidden="true">Study SHA-256</span>
+            <td><span className="mobile-label" aria-hidden="true">{s.state}</span><RunStatus state={run.state} />
+              {run.state === 'queued' && <span className="history-quality">{s.waitingResources}</span>}
+              {run.quality !== 'pending' && <span className="history-quality">{common.quality[run.quality]}</span>}</td>
+            <td><span className="mobile-label" aria-hidden="true">{s.queued}</span>
+              <time dateTime={run.queued_at}>{moment(run.queued_at)}</time></td>
+            <td><span className="mobile-label" aria-hidden="true">{s.study}</span>
               <code className="digest" title={run.resolved_study_sha256}>{run.resolved_study_sha256}</code></td>
           </tr>)}
         </tbody>
@@ -49,6 +45,7 @@ function RunTable({ runs, watch }: { runs: Runs; watch: (run: Runs[number]) => v
 }
 
 export function RunHistory() {
+  const { runs: s, common } = t()
   const load = useCallback((signal: AbortSignal) => listRuns((url, options) => fetch(url, { ...options, signal })), [])
   const { resource, refresh } = useResource(load)
   const [watched, setWatched] = useState<Runs[number]>()
@@ -59,11 +56,11 @@ export function RunHistory() {
   return (
     <main id="main" className="wide-frame archive-page" data-catalogue={screenFeatures.runs}>
       <div className="section-heading page-heading">
-        <div><h1>Local runs</h1><p>Inspect calculations and software tests saved on this computer.</p></div>
+        <div><h1>{s.title}</h1><p>{s.intro}</p></div>
         <div className="workspace-actions">
-          <a className="button" href={comparisonHref()}><Icon name="layers" /> Compare variants</a>
+          <a className="button" href={comparisonHref()}><Icon name="layers" /> {s.compare}</a>
           <button type="button" className="button" disabled={resource.kind === 'loading'} onClick={refresh}>
-            <Icon name="refresh" /> {resource.kind === 'error' ? 'Retry' : 'Refresh'}
+            <Icon name="refresh" /> {resource.kind === 'error' ? common.retry : common.refresh}
           </button>
         </div>
       </div>
@@ -72,15 +69,15 @@ export function RunHistory() {
       </div>}
       <section className="surface" aria-labelledby="archive-heading">
         <div className="panel-heading">
-          <h2 id="archive-heading">Run history</h2>
+          <h2 id="archive-heading">{s.history}</h2>
           {resource.kind === 'ready' && <span className="monospace muted" role="status">
-            {resource.value.length} {resource.value.length === 1 ? 'run' : 'runs'}
+            {s.count(resource.value.length)}
           </span>}
         </div>
-        {resource.kind === 'loading' && <Message title="Loading run history…" loading />}
-        {resource.kind === 'error' && <Message title="Could not load runs" error><p>{resource.message}</p></Message>}
+        {resource.kind === 'loading' && <Message title={s.loading} loading />}
+        {resource.kind === 'error' && <Message title={s.failed} error><p>{say(resource.message)}</p></Message>}
         {resource.kind === 'ready' && (resource.value.length > 0 ? <RunTable runs={runs} watch={setWatched} /> :
-          <Message title="No runs yet" icon="archive"><p>Prepare and start a local run, then refresh this list.</p></Message>)}
+          <Message title={s.none} icon="archive"><p>{s.noneHint}</p></Message>)}
       </section>
     </main>
   )

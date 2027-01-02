@@ -1,14 +1,11 @@
 import { useCallback, useState } from 'react'
+import { say, t } from '../lang/index.ts'
 import { evidence } from './api.ts'
 import type { EvidenceDocument } from './api.ts'
 import { evidenceBlocks, evidenceInline, linkedEvidence } from './evidence-markdown.ts'
 import { Icon } from './Icon.tsx'
 import { Dialog, Message } from './ui.tsx'
 import { useResource } from './useResource.ts'
-
-const documentTitles: Record<EvidenceDocument, string> = {
-  sheet: '2D model sheet', limits: 'Model limits', matrix: 'Validation matrix', report: 'Validation report',
-}
 
 type OpenDocument = (document: EvidenceDocument) => void
 
@@ -47,7 +44,7 @@ function EvidenceArticle({ content, source, document, open }: {
           const List = block.kind === 'ordered-list' ? 'ol' : 'ul'
           return <List key={index}>{block.items.map((item, row) => <li key={row}>{inline(item)}</li>)}</List>
         }
-        case 'table': return <div key={index} className="evidence-table" tabIndex={0} role="region" aria-label="Scrollable evidence table">
+        case 'table': return <div key={index} className="evidence-table" tabIndex={0} role="region" aria-label={t().workspace.evidence.table}>
           <table><thead><tr>{block.headers.map((cell, column) => <th key={column} scope="col">{inline(cell)}</th>)}</tr></thead>
             <tbody>{block.rows.map((row, rowIndex) => <tr key={rowIndex}>
               {block.headers.map((_, column) => <td key={column}>{inline(row[column] ?? '')}</td>)}
@@ -60,20 +57,19 @@ function EvidenceArticle({ content, source, document, open }: {
 }
 
 export function EvidenceViewer({ active, close, open }: { active: EvidenceDocument; close: () => void; open: OpenDocument }) {
+  const { workspace: { evidence: s }, common } = t()
   const load = useCallback((signal: AbortSignal) => evidence(active, signal), [active])
   const { resource, refresh } = useResource(load)
-  return <Dialog title={documentTitles[active]} close={close} className="evidence-dialog" closeText="Close">
+  return <Dialog title={s.titles[active]} close={close} className="evidence-dialog" closeText={common.close}>
     <div className="dialog-body evidence-body" key={active}>
-      {resource.kind === 'loading' && <Message title="Loading model evidence…" loading />}
-      {resource.kind === 'error' && <Message title="Could not load evidence" error><p>{resource.message}</p>
-        <button type="button" className="button" onClick={refresh}>Retry</button></Message>}
+      {resource.kind === 'loading' && <Message title={s.loading} loading />}
+      {resource.kind === 'error' && <Message title={s.failed} error><p>{say(resource.message)}</p>
+        <button type="button" className="button" onClick={refresh}>{common.retry}</button></Message>}
       {resource.kind === 'ready' && <>
         <p className="doc-source">{resource.value.source}</p>
         {active === 'limits' && <section className="evidence-summary" aria-labelledby="scope-summary">
-          <h3 id="scope-summary"><Icon name="limits" /> Applicability at a glance</h3>
-          <p>The 2D model assumes hydrostatic pressure and a fixed bed. It averages horizontal velocity over the water depth.
-            Thin fronts can spread across cells, and the reported time of first wetting depends on the time step and dry-depth threshold.
-            A small volume residual can still accompany large local errors.</p>
+          <h3 id="scope-summary"><Icon name="limits" /> {s.glance}</h3>
+          <p>{s.summary}</p>
         </section>}
         {resource.value.media_type === 'text/markdown'
           ? <EvidenceArticle content={resource.value.content} source={resource.value.source} document={active} open={open} />
@@ -84,12 +80,13 @@ export function EvidenceViewer({ active, close, open }: { active: EvidenceDocume
 }
 
 export function EvidenceLinks() {
+  const s = t().workspace.evidence
   const [active, setActive] = useState<EvidenceDocument | null>(null)
   return <section className="evidence-links" aria-labelledby="evidence-heading">
-    <h3 id="evidence-heading">Model evidence</h3>
-    {(Object.keys(documentTitles) as EvidenceDocument[]).map(document => (
+    <h3 id="evidence-heading">{s.heading}</h3>
+    {(Object.keys(s.titles) as EvidenceDocument[]).map(document => (
       <button type="button" key={document} onClick={() => setActive(document)}>
-        <Icon name="file" /> {documentTitles[document]} <Icon name="chevron" />
+        <Icon name="file" /> {s.titles[document]} <Icon name="chevron" />
       </button>
     ))}
     {active && <EvidenceViewer active={active} close={() => setActive(null)} open={setActive} />}

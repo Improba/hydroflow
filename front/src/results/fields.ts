@@ -1,3 +1,4 @@
+import { message } from '../lang/index.ts'
 import { fieldCellStates } from '../map/grid.ts'
 import { request } from '../studio/api.ts'
 import type { Manifest, Study } from '../studio/api.ts'
@@ -58,24 +59,24 @@ function validMetadata(metadata: unknown, runId: string, field: PeakField, grid:
 }
 
 export function readPeak(bytes: ArrayBuffer, runId: string, field: PeakField, grid: StudyGrid): PeakFieldData {
-  if (bytes.byteLength < 4) throw new Error('The saved peak map is missing its metadata length.')
+  if (bytes.byteLength < 4) throw new Error(message(texts => texts.results.peakMap.length))
   const data = new DataView(bytes)
   const metadataLength = data.getUint32(0, true)
   const samplesOffset = 4 + metadataLength
-  if (samplesOffset > bytes.byteLength) throw new Error('The saved peak map metadata is truncated.')
+  if (samplesOffset > bytes.byteLength) throw new Error(message(texts => texts.results.peakMap.truncated))
   let metadata: unknown
   try {
     metadata = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes, 4, metadataLength)))
   } catch {
-    throw new Error('The saved peak map metadata could not be read.')
+    throw new Error(message(texts => texts.results.peakMap.unreadable))
   }
-  if (!validMetadata(metadata, runId, field, grid)) throw new Error('The saved peak map metadata does not match the run, grid or field.')
+  if (!validMetadata(metadata, runId, field, grid)) throw new Error(message(texts => texts.results.peakMap.mismatch))
 
   const { columns, rows, row_order: order } = grid
   const cells = columns * rows
   const statesOffset = samplesOffset + cells * 8
   if (!count(cells) || cells === 0 || bytes.byteLength !== statesOffset + cells) {
-    throw new Error('The saved peak map size does not match the study grid.')
+    throw new Error(message(texts => texts.results.peakMap.size))
   }
   const values = new Float64Array(cells)
   const states = new Uint8Array(cells)
@@ -85,9 +86,9 @@ export function readPeak(bytes: ArrayBuffer, runId: string, field: PeakField, gr
       const source = storedRow * columns + column
       const target = row * columns + column
       const state = data.getUint8(statesOffset + source)
-      if (state > fieldCellStates.unknown) throw new Error('The saved peak map has an invalid cell state.')
+      if (state > fieldCellStates.unknown) throw new Error(message(texts => texts.results.peakMap.state))
       const value = state === fieldCellStates.missing ? NaN : data.getFloat64(samplesOffset + source * 8, true)
-      if (state !== fieldCellStates.missing && !finiteNonnegative(value)) throw new Error('The saved peak map has an invalid value.')
+      if (state !== fieldCellStates.missing && !finiteNonnegative(value)) throw new Error(message(texts => texts.results.peakMap.value))
       states[target] = state
       values[target] = value
     }
@@ -101,7 +102,7 @@ export async function loadPeak(runId: string, field: PeakField, grid: StudyGrid,
 }
 
 export function speedValues(east: Float64Array, north: Float64Array) {
-  if (east.length !== north.length) throw new Error('The saved velocity components have different sizes.')
+  if (east.length !== north.length) throw new Error(message(texts => texts.results.peakMap.velocity))
   return Float64Array.from(east, (value, index) => {
     const speed = Math.hypot(value, north[index]!)
     return Number.isFinite(speed) ? speed : NaN

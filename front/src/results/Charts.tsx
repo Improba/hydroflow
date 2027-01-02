@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import uPlot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
+import { exact as digits, format, t } from '../lang/index.ts'
 import { bedName, Provenance } from '../prepare/TerrainFacts.tsx'
 import { bedText } from '../prepare/terrain.ts'
 import type { Study } from '../studio/api.ts'
@@ -11,18 +12,18 @@ import type { SampledProfile, SampledSeries, SamplingSource } from './types.ts'
 import './charts.css'
 
 const axisFont = '11px system-ui, sans-serif'
-const axisNumber = new Intl.NumberFormat('en', { maximumSignificantDigits: 4, useGrouping: false })
 
 function exact(value: number | null | undefined, unit: string) {
-  return value == null ? 'Unavailable' : `${value} ${unit}`
+  return value == null ? t().common.unavailable : `${digits(value)} ${unit}`
 }
 
 function qualityNote({ quality, stored_frames, scheduled_frames }: SamplingSource) {
+  const s = t().results
   const notices = []
-  if (quality === 'unconverged') notices.push('Run did not converge')
-  if (quality === 'failed') notices.push('Run failed')
+  if (quality === 'unconverged') notices.push(s.unconverged)
+  if (quality === 'failed') notices.push(s.failed)
   if (quality === 'partial' || (stored_frames > 0 && stored_frames < scheduled_frames)) {
-    notices.push(`Partial archive · ${stored_frames} of ${scheduled_frames} scheduled frames saved`)
+    notices.push(s.partial(stored_frames, scheduled_frames))
   }
   return notices.join(' · ')
 }
@@ -34,7 +35,7 @@ function plotAxis(scale: string, side: uPlot.Axis.Side, label: string, stroke = 
     values: (_plot, ticks) => ticks.map(value => {
       const magnitude = Math.abs(value)
       return magnitude >= 1e5 || (magnitude > 0 && magnitude < 1e-3)
-        ? value.toExponential(2) : axisNumber.format(value)
+        ? digits(value.toExponential(2)) : format(value, { maximumSignificantDigits: 4, useGrouping: false })
     }),
     ticks: { size: 4, stroke: '#cddcde' }, grid: { show: side !== 1, stroke: '#e5edef' },
     border: { show: true, stroke: '#cddcde' },
@@ -112,9 +113,7 @@ function makeOptions(data: PlotData, width: number, height: number, positionCurs
   for (const column of data.columns) {
     if (!scales[column.scale]) {
       const side = column.scale === 'velocity' ? 1 : 3
-      const label = {
-        depth: 'Depth', discharge: 'Discharge', velocity: 'Velocity', elevation: 'Elevation', difference: 'B − A',
-      }[column.scale]
+      const label = t().results.axes[column.scale]
       const color = column.scale === 'elevation' ? '#526671' : column.color
       axes.push(plotAxis(column.scale, side, `${label} (${column.unit})`, color))
       scales[column.scale] = { range: valueRange(column.scale) }
@@ -213,17 +212,18 @@ function ChartPlot({ data, cursors, onPreview, onPick }: {
 }
 
 function ChartLegend({ data, time }: { data: PlotData; time?: boolean }) {
+  const s = t().results
   const marks = useMemo(() => [...new Set(data.marks.map(mark => mark.kind))], [data])
-  return <ul className="chart-legend" aria-label="Plot legend">
+  return <ul className="chart-legend" aria-label={s.legend}>
     {data.columns.map(column => <li key={column.label}>
       <i aria-hidden="true" className={`chart-swatch ${legendStyle(column)}`}
         style={{ color: column.color }} />{column.label} ({column.unit})
     </li>)}
     {marks.map(kind => <li key={kind}>
       <i aria-hidden="true" className="chart-mark" style={{ backgroundColor: sampleMarks[kind].color }} />
-      {sampleMarks[kind].label}
+      {s.marks[kind]}
     </li>)}
-    {time && <li><i aria-hidden="true" className="chart-saved-mark" />Saved time</li>}
+    {time && <li><i aria-hidden="true" className="chart-saved-mark" />{s.savedTime}</li>}
   </ul>
 }
 
@@ -245,7 +245,8 @@ function valueText(data: PlotData, offset: number) {
 }
 
 export function SeriesChart({ series, index, choose }: { series: SampledSeries; index: number; choose: (index: number) => void }) {
-  const data = useMemo(() => seriesPlot(series), [series])
+  const s = t().results
+  const data = useMemo(() => seriesPlot(series, s), [series, s])
   const { samples } = series.data
   const offset = frameOffset(samples, index)
   const saved = samples[offset]
@@ -267,7 +268,7 @@ export function SeriesChart({ series, index, choose }: { series: SampledSeries; 
   }
 
   const section = series.data.kind === 'section'
-  return <figure className="result-chart series-chart" aria-label={section ? 'Section discharge series' : 'Point time series'}>
+  return <figure className="result-chart series-chart" aria-label={section ? s.sectionSeries : s.pointSeries}>
     {quality && <p className="chart-quality">{quality}</p>}
     {samples.length > 0 ? <>
       <ChartLegend data={data} time />
@@ -276,51 +277,50 @@ export function SeriesChart({ series, index, choose }: { series: SampledSeries; 
           const sample = samples[sampleAtOrBefore(samples, value, tolerance)]
           if (sample) choose(sample.frame_index)
         }} />
-      <p className="chart-note">Point to preview. Clicking selects the latest saved sample at or before that time.
-        {section && ' Positive discharge is toward the left when facing from start to end.'}</p>
-      <label className="chart-slider"><span>Saved time</span>
+      <p className="chart-note">{s.pointHint}{section && ` ${s.sectionHint}`}</p>
+      <label className="chart-slider"><span>{s.savedTime}</span>
         <input type="range" min={0} max={Math.max(1, last)} value={index} disabled={last === 0}
-          aria-label="Chart saved time" aria-valuetext={`${selectedTime} seconds, ${selectedMark ? `${sampleMarks[selectedMark].label}, ` : ''}${valueText(data, offset)}`}
+          aria-label={s.chartTime} aria-valuetext={`${s.seconds(digits(selectedTime))}, ${selectedMark ? `${s.marks[selectedMark]}, ` : ''}${valueText(data, offset)}`}
           onChange={event => { setHover(null); choose(event.currentTarget.valueAsNumber) }} />
       </label>
       <div className="chart-selected" data-frame={index}>
-        <p className="chart-reading-heading"><strong>Selected sample</strong>
-          <time dateTime={`PT${selectedTime}S`}>{selectedTime} s</time>
-          {selectedMark && <span className={`chart-status ${selectedMark}`}>{sampleMarks[selectedMark].label}</span>}</p>
+        <p className="chart-reading-heading"><strong>{s.selectedSample}</strong>
+          <time dateTime={`PT${selectedTime}S`}>{digits(selectedTime)} s</time>
+          {selectedMark && <span className={`chart-status ${selectedMark}`}>{s.marks[selectedMark]}</span>}</p>
         <Readings columns={data.columns} offset={offset} />
       </div>
       {preview && <div className="chart-preview">
-        <p className="chart-reading-heading"><strong>Preview</strong>
-          <time dateTime={`PT${preview.elapsed_s}S`}>{preview.elapsed_s} s</time>
-          {previewMark && <span className={`chart-status ${previewMark}`}>{sampleMarks[previewMark].label}</span>}</p>
+        <p className="chart-reading-heading"><strong>{s.preview}</strong>
+          <time dateTime={`PT${preview.elapsed_s}S`}>{digits(preview.elapsed_s)} s</time>
+          {previewMark && <span className={`chart-status ${previewMark}`}>{s.marks[previewMark]}</span>}</p>
         <Readings columns={data.columns} offset={previewOffset} />
       </div>}
-    </> : <p className="chart-note">No saved samples are available for this series.</p>}
+    </> : <p className="chart-note">{s.noSeries}</p>}
   </figure>
 }
 
 export function ProfileChart({ profile, terrain, divided }: {
   profile: SampledProfile; terrain: Study['domain']['terrain_metadata']; divided: boolean
 }) {
-  const data = useMemo(() => profilePlot(profile), [profile])
+  const s = t().results
+  const data = useMemo(() => profilePlot(profile, s), [profile, s])
   const [selected, setSelected] = useState(0)
   const index = Math.min(selected, profile.spans.length - 1)
   const span = profile.spans[index]
   const quality = qualityNote(profile.source)
   const unit = profile.units.distance
-  const distance = span ? `${span.start_distance_m} to ${span.end_distance_m} ${unit}` : 'Unavailable'
+  const distance = span ? s.from(digits(span.start_distance_m), digits(span.end_distance_m), unit) : t().common.unavailable
   const selection = span && { start: span.start_distance_m, end: span.end_distance_m }
-  const status = span && span.wetness !== 'wet' ? sampleMarks[span.wetness].label : null
+  const status = span && span.wetness !== 'wet' ? s.marks[span.wetness] : null
 
-  return <figure className="result-chart profile-chart" aria-label="Bed and water surface profile">
+  return <figure className="result-chart profile-chart" aria-label={s.profileChart}>
     {quality && <p className="chart-quality">{quality}</p>}
     <div className="chart-provenance">
       {terrain ? <p><strong>{bedName(terrain.bed)}</strong> <span>{bedText(terrain.bed)}</span></p>
-        : <p><strong>Bed provenance unknown</strong> <span>This run records no bed source or assumption.</span></p>}
-      <p><strong>Calculated water surface</strong> <span>Bed elevation plus saved water depth.
-        {divided && ' In a divided cell, the mean level of its wet fine cells. The bed drawn there is the elevation of the study cell.'}</span></p>
+        : <p><strong>{s.bedUnknown}</strong> <span>{s.noBed}</span></p>}
+      <p><strong>{s.surface}</strong> <span>{s.surfaceNote}{divided && ` ${s.dividedSurface}`}</span></p>
       {!!terrain?.provenance?.length && <details className="terrain-evidence">
-        <summary>Terrain source details</summary>
+        <summary>{s.terrainSource}</summary>
         <Provenance entries={terrain.provenance} artefact={terrain.artefact_sha256} />
       </details>}
     </div>
@@ -330,27 +330,27 @@ export function ProfileChart({ profile, terrain, divided }: {
         const offset = profileSpanAt(profile.spans, value)
         if (offset >= 0) setSelected(offset)
       }} />
-      <p className="chart-note">One horizontal segment per sampled cell. Distance increases from start to end.
-        {profile.elapsed_s === null && ' No water surface is available without a saved frame.'}</p>
-      <label className="chart-slider"><span>Profile span</span>
+      <p className="chart-note">{s.spanNote}{profile.elapsed_s === null && ` ${s.noSurface}`}</p>
+      <label className="chart-slider"><span>{s.span}</span>
         <input type="range" min={0} max={Math.max(1, profile.spans.length - 1)} value={index}
-          disabled={profile.spans.length < 2} aria-label="Profile span"
+          disabled={profile.spans.length < 2} aria-label={s.span}
           aria-valuetext={`${distance}, ${status ? `${status}, ` : ''}${valueText(data, index)}`}
           onChange={event => setSelected(event.currentTarget.valueAsNumber)} />
       </label>
       <div className="chart-selected" data-span={index}>
-        <p className="chart-reading-heading"><strong>Selected span</strong><span>{distance}</span>
+        <p className="chart-reading-heading"><strong>{s.selectedSpan}</strong><span>{distance}</span>
           {status && <span className={`chart-status ${span.wetness}`}>{status}</span>}
-          {profile.elapsed_s !== null && <time dateTime={`PT${profile.elapsed_s}S`}>{profile.elapsed_s} s</time>}</p>
+          {profile.elapsed_s !== null && <time dateTime={`PT${profile.elapsed_s}S`}>{digits(profile.elapsed_s)} s</time>}</p>
         <Readings columns={data.columns} offset={index} />
       </div>
-    </> : <p className="chart-note">No cell spans are available along this profile.</p>}
+    </> : <p className="chart-note">{s.noSpans}</p>}
   </figure>
 }
 
 export function DifferenceChart({ data, index, choose }: { data: PlotData; index: number; choose: (index: number) => void }) {
+  const s = t().results
   const time = data.x[index]
-  return <figure className="result-chart series-chart" aria-label="Probe difference over saved time">
+  return <figure className="result-chart series-chart" aria-label={s.difference}>
     <ChartLegend data={data} time />
     <ChartPlot data={data} cursors={{ selected: time === undefined ? undefined : { start: time } }}
       onPick={({ value }) => {
@@ -359,7 +359,7 @@ export function DifferenceChart({ data, index, choose }: { data: PlotData; index
         choose(next)
       }} />
     <div className="chart-selected" data-frame={index}>
-      <p className="chart-reading-heading"><strong>Selected sample</strong><time dateTime={`PT${time}S`}>{time} s</time></p>
+      <p className="chart-reading-heading"><strong>{s.selectedSample}</strong><time dateTime={`PT${time}S`}>{time === undefined ? '' : digits(time)} s</time></p>
       <Readings columns={data.columns} offset={index} />
     </div>
   </figure>

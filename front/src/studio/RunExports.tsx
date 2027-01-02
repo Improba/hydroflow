@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { qualityLabels } from '../prepare/run-api.ts'
+import { message, say, t } from '../lang/index.ts'
 import { errorMessage } from './api.ts'
 import type { Archive } from './api.ts'
 import { Icon } from './Icon.tsx'
@@ -9,12 +9,9 @@ import { Dialog } from './ui.tsx'
 import './study-tools.css'
 
 const formats = [
-  { kind: 'series', label: 'Series CSV', download: 'Download series CSV', icon: 'signal', feature: 'F-CMP-003',
-    detail: 'Diagnostic, probe and section time series.' },
-  { kind: 'fields', label: 'Fields Zarr', download: 'Download fields Zarr', icon: 'grid', feature: 'F-CMP-004',
-    detail: 'ZIP containing the computed fields in Zarr v3.' },
-  { kind: 'study', label: 'Replay package', download: 'Download replay package', icon: 'archive', feature: 'F-CMP-005',
-    detail: 'ZIP containing the resolved study, input references and verified run archive.' },
+  { kind: 'series', icon: 'signal', feature: 'F-CMP-003' },
+  { kind: 'fields', icon: 'grid', feature: 'F-CMP-004' },
+  { kind: 'study', icon: 'archive', feature: 'F-CMP-005' },
 ] as const
 
 export function RunExports({ record }: { record: Archive }) {
@@ -23,17 +20,17 @@ export function RunExports({ record }: { record: Archive }) {
   const [exports, setExports] = useState<Partial<Record<ExportKind, ExportReference>>>({})
   const [issue, setIssue] = useState<{ kind: ExportKind; message: string }>()
   const [status, setStatus] = useState('')
-  const quality = qualityLabels[record.quality]
+  const s = t().runs.export
 
   async function prepare(format: typeof formats[number]) {
     if (pending) return
     setPending(format.kind)
     setIssue(undefined)
-    setStatus(`Preparing ${format.label}…`)
+    setStatus(message(({ runs: { export: of } }) => of.preparing(of.formats[format.kind].label)))
     try {
       const reference = await prepareExport(record, format.kind)
       setExports(previous => ({ ...previous, [format.kind]: reference }))
-      setStatus(`${format.label} is ready to download.`)
+      setStatus(message(({ runs: { export: of } }) => of.ready(of.formats[format.kind].label)))
     } catch (error) {
       setIssue({ kind: format.kind, message: errorMessage(error) })
       setStatus('')
@@ -44,28 +41,29 @@ export function RunExports({ record }: { record: Archive }) {
 
   return <>
     <button className="button" type="button" data-catalogue="F-CMP-003 F-CMP-004 F-CMP-005"
-      onClick={() => setOpen(true)}><Icon name="archive" /> Export</button>
-    {open && <Dialog title="Export run" close={() => setOpen(false)}>
+      onClick={() => setOpen(true)}><Icon name="archive" /> {s.open}</button>
+    {open && <Dialog title={s.title} close={() => setOpen(false)}>
       <div className="dialog-body run-exports">
         <div className="export-context">
           <strong>{record.study.name}</strong>
           <code>{record.manifest.run_id}</code>
-          <span className="text-chip" data-quality={record.quality}>{quality}</span>
+          <span className="text-chip" data-quality={record.quality}>{t().common.quality[record.quality]}</span>
         </div>
         <ul className="export-formats">{formats.map(format => {
           const reference = exports[format.kind]
+          const { label, detail, download } = s.formats[format.kind]
           const unavailable = format.kind === 'fields' && record.frame_count === 0
           return <li key={format.kind} data-catalogue={format.feature}>
-            <p>{unavailable ? 'No saved field frames are available.' : format.detail}</p>
+            <p>{unavailable ? s.none : detail}</p>
             <button type="button" className="button" aria-disabled={Boolean(pending) || undefined} disabled={unavailable}
-              onClick={() => void prepare(format)}><Icon name={format.icon} /> {format.label}</button>
+              onClick={() => void prepare(format)}><Icon name={format.icon} /> {label}</button>
             {reference && <a className="button primary" href={reference.download_path} download>
-              <Icon name="arrow" /> {format.download}
+              <Icon name="arrow" /> {download}
             </a>}
-            {issue?.kind === format.kind && <p className="inline-error" role="alert">{issue.message}</p>}
+            {issue?.kind === format.kind && <p className="inline-error" role="alert">{say(issue.message)}</p>}
           </li>
         })}</ul>
-        <p role="status" className="export-status">{status}</p>
+        <p role="status" className="export-status">{say(status)}</p>
       </div>
     </Dialog>}
   </>

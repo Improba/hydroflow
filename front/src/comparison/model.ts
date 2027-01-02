@@ -1,3 +1,4 @@
+import { t } from '../lang/index.ts'
 import type { components } from '../generated/openapi.ts'
 import { mapApplicability } from '../map/exclusions.ts'
 import type { MapApplicability } from '../map/exclusions.ts'
@@ -88,13 +89,9 @@ export function unionMask([left, right]: Pair<MapApplicability>): MapApplicabili
 
 export function maskReason([left, right]: Pair<MapApplicability>) {
   const reasons = []
-  if (left.kind === 'unverified') reasons.push(`A · ${maskLabel(left.reason)}`)
-  if (right.kind === 'unverified') reasons.push(`B · ${maskLabel(right.reason)}`)
+  if (left.kind === 'unverified') reasons.push(`A · ${t().common.mask[left.reason]}`)
+  if (right.kind === 'unverified') reasons.push(`B · ${t().common.mask[right.reason]}`)
   return reasons.join(' · ')
-}
-
-function maskLabel(reason: 'missing_mask' | 'registration') {
-  return reason === 'missing_mask' ? 'No exclusion mask' : 'Uncertain mask registration'
 }
 
 export function isVelocity(name: FieldName) {
@@ -126,16 +123,18 @@ export function difference(left: number | null | undefined, right: number | null
 }
 
 export function peakDifference(left: Peak, right: Peak) {
+  const s = t().comparison.probes
   const value = difference(left?.value, right?.value)
   if (value === null) return null
-  if (value === 0) return { value: 0, direction: 'Same in both runs' }
-  return { value, direction: value > 0 ? 'Higher in B' : 'Lower in B' }
+  if (value === 0) return { value: 0, direction: s.same }
+  return { value, direction: value > 0 ? s.higher : s.lower }
 }
 
 type SavedPointSeries = { source: SamplingSource; data: PointSeries }
 export type DepthOrder = { kind: 'equal' } | { kind: 'greater'; side: 'A' | 'B'; studyName: string }
 
 export function compareProbe(runs: ArchivePair, a: SavedPointSeries | null, b: SavedPointSeries | null) {
+  const s = t().comparison.probes
   const outputs = commonOutputs(runs)
   const has = (name: string) => outputs.some(output => output.name === name)
   const depth = !!a && !!b && has('depth') && a.data.units.depth === b.data.units.depth
@@ -145,12 +144,12 @@ export function compareProbe(runs: ArchivePair, a: SavedPointSeries | null, b: S
   const sameSchedule = !!a && !!b &&
     a.source.start_time_utc === b.source.start_time_utc && a.source.period_s === b.source.period_s &&
     a.source.stored_frames === b.source.stored_frames && a.source.scheduled_frames === b.source.scheduled_frames
-  const reason = !a || !b ? 'Both runs must contain a reading at this probe.' :
-    a.source.quality !== 'complete' || b.source.quality !== 'complete' ? 'Both probe series must come from complete results.' :
-    !sameValue(a.data.point, b.data.point) ? 'The recorded probe coordinates differ.' :
+  const reason = !a || !b ? s.bothNeeded :
+    a.source.quality !== 'complete' || b.source.quality !== 'complete' ? s.bothComplete :
+    !sameValue(a.data.point, b.data.point) ? s.coordinates :
     a.data.applicability.status !== 'outside_mask' || b.data.applicability.status !== 'outside_mask'
-      ? 'Both locations must be verified outside their exclusion masks.'
-      : !depth && !speed ? 'The runs share no supported saved probe quantities.' : ''
+      ? s.masks
+      : !depth && !speed ? s.noShared : ''
   const delta = !reason && sameSchedule && depth ? peakDifference(a.data.peaks.depth, b.data.peaks.depth) : null
   let order: DepthOrder | null = null
   if (delta) {

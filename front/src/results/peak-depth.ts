@@ -1,7 +1,8 @@
+import { exact, format, t } from '../lang/index.ts'
 import type { Peak } from './types.ts'
 
 export function savedDepthText(peak: Peak, unit: string, precision: 'rounded' | 'exact') {
-  if (!peak) return 'Unavailable'
-  const value = precision === 'rounded' ? peak.value.toFixed(2) : String(peak.value)
-  return `${value} ${unit} at ${peak.elapsed_s} s`
+  if (!peak) return t().common.unavailable
+  const value = precision === 'rounded' ? format(peak.value, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }) : exact(peak.value)
+  return t().common.at(`${value} ${unit}`, exact(peak.elapsed_s))
 }

@@ -3,6 +3,7 @@ import originalInflowSource from '../../../data/examples/bridge/original-inflow.
 import reducedInflowSource from '../../../data/examples/bridge/reduced-inflow.json' with { type: 'json' }
 import reyranManifest from '../../../data/examples/reyran/manifest.json' with { type: 'json' }
 import { sameValue } from '../comparison/model.ts'
+import { message as keep } from '../lang/index.ts'
 import type { Signal } from '../prepare/conditions-model.ts'
 import { example } from './api.ts'
 import type { Example, Study } from './api.ts'
@@ -43,9 +44,9 @@ export function bridgeInflow(study: Study) {
   if (condition.kind !== 'hydraulic' || typeof condition.value !== 'object' || !('discharge' in condition.value)) return null
   const { discharge } = condition.value
   const signal = discharge.inflow_m2_s
-  const label = sameValue(signal, originalInflow) ? 'Original incoming flow'
-    : sameValue(signal, reducedInflow) ? 'Reduced incoming flow' : 'Edited incoming flow'
-  return { segment, discharge, signal, label }
+  const kind = sameValue(signal, originalInflow) ? 'original'
+    : sameValue(signal, reducedInflow) ? 'reduced' : 'edited'
+  return { segment, discharge, signal, kind } as const
 }
 
 export function reyranBed(study: Study | null) {
@@ -56,7 +57,7 @@ export function reyranBed(study: Study | null) {
 
 export async function readReyranFile(file: Blob) {
   const expected = preparedReyranInputs.find(input => input.input_bytes === file.size)
-  const message = 'Choose a prepared Reyran baseline or rougher file that matches the example manifest. Use Open study file for an edited study.'
+  const message = keep(texts => texts.home.reyranFile)
   if (!expected) throw new Error(message)
   const bytes = await file.arrayBuffer()
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
@@ -66,12 +67,12 @@ export async function readReyranFile(file: Blob) {
 }
 
 export function examplePreset(study: Study) {
-  if (bridgeInflow(study)?.label === 'Original incoming flow') {
-    return { id: 'reduced-inflow', label: 'Reduced incoming flow', changes: bridgeInflowChanges } as const
+  if (bridgeInflow(study)?.kind === 'original') {
+    return { id: 'reduced-inflow', changes: bridgeInflowChanges } as const
   }
   const manning = 'dry_depth' in study.numerics ? study.numerics.manning : undefined
   if (reyranBed(study) && manning?.default.n === 0.035 && manning.zones.length === 0) {
-    return { id: 'reyran-roughness', label: 'Manning roughness 0.045', from: '0.035' } as const
+    return { id: 'reyran-roughness', from: 0.035 } as const
   }
   return null
 }
@@ -91,5 +92,5 @@ export function applyExamplePreset(study: Study): Study {
     const manning = study.numerics.manning
     return { ...study, numerics: { ...numerics, manning: { ...manning, default: { ...manning.default, n: 0.045 } } } }
   }
-  throw new Error('The prepared example input is unavailable for this study.')
+  throw new Error(keep(texts => texts.runs.variant.noPreset))
 }

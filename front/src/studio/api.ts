@@ -1,5 +1,5 @@
 import type { components } from '../generated/openapi.ts'
-import { learn } from '../lang/index.ts'
+import { learn, message as keep } from '../lang/index.ts'
 
 export type Study = components['schemas']['InputStudy']
 export type Manifest = components['schemas']['OutputRunManifest']
@@ -30,7 +30,7 @@ export async function request(path: string, signal?: AbortSignal, body?: string,
     ...(body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body }),
   }).catch((error: unknown) => {
     if (signal?.aborted) throw error
-    throw new Error('Check that the local HydroFlow server is running, then try again.')
+    throw new Error(keep(texts => texts.common.errors.offline))
   })
   if (!response.ok) {
     const detail: unknown = await response.json().catch(() => undefined)
@@ -39,7 +39,7 @@ export async function request(path: string, signal?: AbortSignal, body?: string,
       ? detail.message.trim()
       : ''
     throw new ApiError(response.status, message ? `${message} (HTTP ${response.status})`
-      : `The local API returned HTTP ${response.status}.`)
+      : keep(texts => texts.common.errors.status(response.status)))
   }
   return response
 }
@@ -95,11 +95,11 @@ export async function frame(id: string, index: number, field: FieldName, size: n
 }
 
 export function readFrame(bytes: ArrayBuffer, size: number) {
-  if (bytes.byteLength !== size * 8) throw new Error('The saved frame size does not match the study grid.')
+  if (bytes.byteLength !== size * 8) throw new Error(keep(texts => texts.common.errors.frameSize))
   const values = new DataView(bytes)
   return Float64Array.from({ length: size }, (_, i) => values.getFloat64(i * 8, true))
 }
 
 export function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : 'The local request failed. Try again.'
+  return error instanceof Error ? error.message : keep(texts => texts.common.errors.request)
 }

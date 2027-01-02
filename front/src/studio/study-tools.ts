@@ -1,4 +1,5 @@
 import type { components } from '../generated/openapi.ts'
+import { message } from '../lang/index.ts'
 import { json } from './api.ts'
 import type { Archive, SavedStudy, Study } from './api.ts'
 
@@ -9,12 +10,12 @@ const sha256 = /^[a-f0-9]{64}$/
 
 export function variantNameIssue(name: string, original: string) {
   const clean = name.trim()
-  if (!clean) return 'Enter a name for the variant.'
+  if (!clean) return message(texts => texts.runs.variant.missing)
   const characters = [...clean]
   if (characters.length > 160 || characters.some(character => character <= '\u001f' || character === '\u007f')) {
-    return 'Use up to 160 characters without control codes.'
+    return message(texts => texts.runs.variant.long)
   }
-  if (clean === original.trim()) return 'Choose a name distinct from the original study.'
+  if (clean === original.trim()) return message(texts => texts.runs.variant.same)
   return ''
 }
 
@@ -24,7 +25,7 @@ export async function saveVariant(study: Study, name: string) {
   const input: components['schemas']['InputVariantInput'] = { study, name: name.trim() }
   const result = await json<SavedStudy>('/api/v1/studio/studies/variant', undefined, JSON.stringify(input))
   if (!result || !sha256.test(result.id) || result.id !== result.resolved_study_sha256 || result.study?.name !== input.name) {
-    throw new Error('The local API did not return the saved variant.')
+    throw new Error(message(texts => texts.runs.variant.notSaved))
   }
   return result
 }
@@ -37,7 +38,7 @@ export async function prepareExport(record: Archive, kind: ExportKind) {
   if (!artifact || artifact.run_id !== runId || artifact.kind !== kind || artifact.state !== record.manifest.state
     || artifact.quality !== record.quality || !sha256.test(artifact.sha256)
     || reference.download_path !== `/api/v1/runs/${encodeURIComponent(runId)}/exports/${artifact.sha256}`) {
-    throw new Error('The local API returned an export reference that does not match this run.')
+    throw new Error(message(texts => texts.runs.errors.exported))
   }
   return reference
 }

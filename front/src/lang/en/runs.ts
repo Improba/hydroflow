@@ -1,0 +1,45 @@
+/** The run history, the monitor of a run and its exports. */
+export const runs = {
+  title: 'Local runs', intro: 'Inspect calculations and software tests saved on this computer.', compare: 'Compare variants',
+  history: 'Run history', count: (many: number) => `${many} ${many === 1 ? 'run' : 'runs'}`, loading: 'Loading run history…', failed: 'Could not load runs',
+  none: 'No runs yet', noneHint: 'Prepare and start a local run, then refresh this list.',
+  table: 'Run table', id: 'Run ID', state: 'State', queuedAt: 'Queued at', queued: 'Queued (UTC)', study: 'Study SHA-256',
+  monitor: 'Monitor run', waitingResources: 'Waiting for local resources',
+  status: 'Run status', monitorFailed: 'Run monitor unavailable', lastUpdate: 'Showing the last recorded update.', retryMonitor: 'Retry monitoring',
+  reading: 'Reading run status…', waitingFirst: 'Waiting for the first progress event.', warning: 'Run warning.',
+  requesting: 'Requesting cancellation…', requested: 'Cancellation requested', cancel: 'Cancel run', stopping: 'Waiting for the local worker to stop.',
+  openDiagnostics: 'Open diagnostics', openResults: 'Open results', simulated: 'Simulated time', steps: 'Completed steps',
+  notes: {
+    pending: '',
+    complete: 'The calculation reached the requested stop. Review the run diagnostics before interpreting results.',
+    partial: 'The calculation stopped before its requested end. The run record shows which frames are available.',
+    failed: 'Review the recorded warning and run diagnostics before retrying.',
+    unconverged: 'The hydraulic solver reached its step limit. Review the volume balance and time-step settings before retrying.',
+  },
+  errors: {
+    estimate: 'The estimate describes a different study. Validate again before starting a run.',
+    progress: 'The local API returned progress for a different run.',
+    cancel: 'The local API did not acknowledge the cancellation.',
+    exported: 'The local API returned an export reference that does not match this run.',
+  },
+  export: {
+    open: 'Export', title: 'Export run', none: 'No saved field frames are available.',
+    preparing: (name: string) => `Preparing ${name}…`, ready: (name: string) => `${name} is ready to download.`,
+    formats: {
+      series: { label: 'Series CSV', download: 'Download series CSV', detail: 'Diagnostic, probe and section time series.' },
+      fields: { label: 'Fields Zarr', download: 'Download fields Zarr', detail: 'ZIP containing the computed fields in Zarr v3.' },
+      study: { label: 'Replay package', download: 'Download replay package',
+        detail: 'ZIP containing the resolved study, input references and verified run archive.' },
+    },
+  },
+  variant: {
+    open: 'Copy as variant', default: (name: string) => `${name} variant`,
+    copyOf: 'Save a separate copy of ', purpose: ' for editing and running in preparation.', name: 'Variant name',
+    create: 'Create variant', creating: 'Creating variant…', saving: 'Saving the variant locally.',
+    presets: { 'reduced-inflow': 'Reduced incoming flow', 'reyran-roughness': 'Manning roughness 0.045' },
+    roughness: (from: string) => `Replace the default Manning n of ${from} s/m⅓ in the copy.`,
+    inflow: (time: string, from: string, to: string) => `At ${time} s, west inflow changes from ${from} to ${to} m²/s.`,
+    missing: 'Enter a name for the variant.', long: 'Use up to 160 characters without control codes.', same: 'Choose a name distinct from the original study.',
+    notSaved: 'The local API did not return the saved variant.', noPreset: 'The prepared example input is unavailable for this study.',
+  },
+}

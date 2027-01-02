@@ -1,46 +1,30 @@
+import { t } from '../lang/index.ts'
 import { cellCentre } from '../map/grid.ts'
 import type { Study } from '../studio/api.ts'
 import { mapGrid, number } from '../studio/grid.ts'
 import { sameValue } from './model.ts'
 
-const settings: Record<string, { label: string; unit?: string; cell?: boolean }> = {
-  'model': { label: 'Physical model' },
-  'conditions.duration_s': { label: 'Simulated duration', unit: 's' },
-  'conditions.start_time_utc': { label: 'Start time (UTC)' },
-  'conditions.boundaries': { label: 'Boundary conditions' },
-  'conditions.initial.depth_m': { label: 'Initial water depth', unit: 'm', cell: true },
-  'conditions.initial.qx_m2_s': { label: 'Initial eastward discharge per unit width', unit: 'm²/s', cell: true },
-  'conditions.initial.qy_m2_s': { label: 'Initial northward discharge per unit width', unit: 'm²/s', cell: true },
-  'domain.probes': { label: 'Probes' },
-  'domain.sections': { label: 'Sections' },
-  'domain.structures': { label: 'Hydraulic structures' },
-  'domain.refinement': { label: 'Fine zones' },
-  'domain.projected_crs.epsg': { label: 'Projected CRS (EPSG)' },
-  'domain.terrain.elevation_m': { label: 'Terrain elevation', unit: 'm', cell: true },
-  'domain.terrain_metadata.bed': { label: 'Bed assumption' },
-  'domain.exclusion_mask': { label: 'Exclusion mask' },
-  'domain.exclusion_mask.excluded': { label: 'Excluded cells', cell: true },
-  'numerics.manning.default.n': { label: 'Manning roughness', unit: 's/m⅓' },
-  'numerics.manning.default.source': { label: 'Manning roughness source' },
-  'numerics.manning.zone_ids': { label: 'Manning roughness zone IDs', cell: true },
-  'numerics.manning.zones': { label: 'Manning roughness zones' },
-  'numerics.dry_depth': { label: 'Dry depth threshold', unit: 'm' },
-  'numerics.cfl': { label: 'Courant number' },
-  'numerics.scheme': { label: 'Numerical scheme' },
-  'numerics.gravity': { label: 'Gravity', unit: 'm/s²' },
-  'numerics.max_runtime_ms': { label: 'Maximum run time', unit: 'ms' },
-  'numerics.threads': { label: 'Worker threads' },
-  'outputs.every_steps': { label: 'Output interval' },
-  'outputs.fields': { label: 'Saved fields' },
-  'outputs.hazard.depth_thresholds_m': { label: 'Hazard depth thresholds', unit: 'm' },
+const settings: Record<string, { unit?: string; cell?: boolean }> = {
+  'conditions.duration_s': { unit: 's' },
+  'conditions.initial.depth_m': { unit: 'm', cell: true },
+  'conditions.initial.qx_m2_s': { unit: 'm²/s', cell: true },
+  'conditions.initial.qy_m2_s': { unit: 'm²/s', cell: true },
+  'domain.terrain.elevation_m': { unit: 'm', cell: true },
+  'domain.exclusion_mask.excluded': { cell: true },
+  'numerics.manning.default.n': { unit: 's/m⅓' },
+  'numerics.manning.zone_ids': { cell: true },
+  'numerics.dry_depth': { unit: 'm' },
+  'numerics.gravity': { unit: 'm/s²' },
+  'numerics.max_runtime_ms': { unit: 'ms' },
+  'outputs.hazard.depth_thresholds_m': { unit: 'm' },
 }
 
-const signals: Record<string, { label: string; unit: string }> = {
-  inflow_m2_s: { label: 'Incoming flow per unit width', unit: 'm²/s' },
-  stage_m: { label: 'Prescribed water level', unit: 'm' },
-  depth_m: { label: 'Prescribed water depth', unit: 'm' },
-  tangent_m_s: { label: 'Tangential velocity', unit: 'm/s' },
-  bed_offset_m: { label: 'Periodic bed offset', unit: 'm' },
+const signals: Record<string, { unit: string }> = {
+  inflow_m2_s: { unit: 'm²/s' },
+  stage_m: { unit: 'm' },
+  depth_m: { unit: 'm' },
+  tangent_m_s: { unit: 'm/s' },
+  bed_offset_m: { unit: 'm' },
 }
 
 type Setting = { path: string; label: string; unit?: string; sideUnits?: readonly [string, string]; cell?: boolean }
@@ -57,14 +41,16 @@ export function humanName(key: string) {
 }
 
 function setting(path: string, context: string): Setting {
-  if (settings[path]) return { path, ...settings[path] }
+  const { assumptions: s } = t().comparison
+  const known = s.settings[path as keyof typeof s.settings]
+  if (known) return { path, label: known, ...settings[path] }
   const parts = path.split('.')
   const last = parts.at(-1)!
   const signalKey = parts.find(key => Object.hasOwn(signals, key))
   const signal = signalKey && signals[signalKey]
   if (signal && context) {
-    const suffix = { samples: ' · Saved input samples', interpolation: ' · Interpolation' }[last] ?? ''
-    return { path, label: `${context} · ${signal.label}${suffix}`, unit: last === 'interpolation' ? undefined : signal.unit }
+    const suffix = last === 'samples' ? ` · ${s.samples}` : last === 'interpolation' ? ` · ${s.interpolation}` : ''
+    return { path, label: `${context} · ${s.signals[signalKey as keyof typeof s.signals]}${suffix}`, unit: last === 'interpolation' ? undefined : signal.unit }
   }
   const near = parts.slice(0, -1).map(humanName).join(' · ')
   return { path, label: `${context || near} · ${humanName(last)}` }
@@ -83,9 +69,7 @@ const boundaryKey = ({ edge, start_index, end_index_exclusive }: Boundary) =>
   `${edge}.${start_index}.${end_index_exclusive}`
 
 function boundaryLabel({ edge, start_index, end_index_exclusive }: Boundary) {
-  const first = start_index + 1
-  const cells = first === end_index_exclusive ? `cell ${first}` : `cells ${first}–${end_index_exclusive}`
-  return `${humanName(edge)} boundary (${cells})`
+  return t().comparison.assumptions.boundary(t().common.edges[edge], start_index + 1, end_index_exclusive)
 }
 
 function compareValue(changes: Change[], left: unknown, right: unknown, path = '', context = '') {
@@ -131,8 +115,8 @@ export function differingAssumptions(left: Study, right: Study) {
   compareValue(changes, left, right)
   const path = 'outputs.every_steps'
   const interval = changes.find(change => change.path === path)
-  const unitA = left.model === 'swe_2d' ? 's' : 'steps'
-  const unitB = right.model === 'swe_2d' ? 's' : 'steps'
+  const unitA = left.model === 'swe_2d' ? 's' : t().comparison.assumptions.steps
+  const unitB = right.model === 'swe_2d' ? 's' : t().comparison.assumptions.steps
   if (unitA !== unitB) {
     const sideUnits = [unitA, unitB] as const
     if (interval) interval.sideUnits = sideUnits
@@ -166,7 +150,7 @@ export function coordinates(study: Study, index: number) {
   const row = study.domain.grid.row_order === 'north_to_south' ? storedRow : grid.rows - storedRow - 1
   const cell = cellCentre(grid, row, column)
   return cell ? {
-    label: `Row ${row + 1}, column ${column + 1}`,
-    centre: `E ${number(cell.x)} m · N ${number(cell.y)} m`,
+    label: t().common.rowColumn(row + 1, column + 1),
+    centre: t().common.position(number(cell.x), number(cell.y)),
   } : null
 }

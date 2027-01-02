@@ -34,6 +34,7 @@ export interface SceneView {
   selectedCell: MapCell | null
   geometry?: MapGeometry
   cropPreview?: MapBounds | null
+  labels: Record<MapMode, string>
 }
 
 export function createScene(
@@ -111,7 +112,7 @@ export function createScene(
 
   function setMode(next: MapMode) {
     mode = next
-    editor.setAttribute('aria-label', mode === 'plan' ? 'Plan map, Giro3D' : 'Relief map, Giro3D')
+    editor.setAttribute('aria-label', view.labels[mode])
     renderedMode = null
     marker.hidden = true
     nav.fit(mode)
@@ -259,6 +260,7 @@ export function createScene(
       const previous = view.content
       const { content } = next
       view = next
+      editor.setAttribute('aria-label', view.labels[mode])
       // Queue one frame before changing sources, which can otherwise trigger an immediate draw.
       render()
       if (content.fieldRaster !== previous.fieldRaster) fieldSource.replace(colourTexture(content.fieldRaster, false))

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { exact, t } from '../lang/index.ts'
 import { basemapRequest, fetchBasemap } from './basemap.ts'
 import type { MapGrid } from './grid.ts'
 import type { ColourRaster } from './rasters.ts'
@@ -42,21 +43,22 @@ export function BasemapControl({ grid, onRaster }: Props) {
     setStatus('off')
   }
 
+  const s = t().map.basemap
   return (
     <div className="studio-basemap" data-product="F-STU-010">
       {status === 'off' ? (
         <details>
-          <summary>Basemap off</summary>
-          <p>Enabling Plan IGN sends the study extent in Lambert-93 to IGN Géoplateforme.</p>
-          <p className="studio-basemap-extent">{request.searchParams.get('BBOX')?.split(',').join(', ')} m (west, south, east, north)</p>
-          <button type="button" onClick={enable}>Enable Plan IGN</button>
+          <summary>{s.off}</summary>
+          <p>{s.notice}</p>
+          <p className="studio-basemap-extent">{s.extent(request.searchParams.get('BBOX')?.split(',').map(value => exact(Number(value))).join(t().common.list) ?? '')}</p>
+          <button type="button" onClick={enable}>{s.enable}</button>
         </details>
       ) : (
         <>
-          <button type="button" onClick={disable}>Disable basemap</button>
-          {status === 'loading' && <span role="status">Loading Plan IGN</span>}
-          {status === 'unavailable' && <span role="status">Plan IGN unavailable. Local map is available.</span>}
-          {status === 'on' && <span>Plan IGN © IGN · Open Licence 2.0</span>}
+          <button type="button" onClick={disable}>{s.disable}</button>
+          {status === 'loading' && <span role="status">{s.loading}</span>}
+          {status === 'unavailable' && <span role="status">{s.unavailable}</span>}
+          {status === 'on' && <span>{s.credit}</span>}
         </>
       )}
     </div>

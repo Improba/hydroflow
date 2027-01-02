@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { t } from '../lang/index.ts'
 import type { Scene, SceneContent, SceneView } from './giro-scene.ts'
 import type { FieldKind, MapCell, MapGrid, MapMode, Samples } from './grid.ts'
 import type { MapBounds, MapGeometry } from './geometry-overlay.ts'
@@ -44,6 +45,7 @@ function MapScene({
   grid, terrain, field, wetMask = null, cellStates, fieldKind = 'depth', fieldLabel, fieldUnits,
   mode, selectedCell, onSelectCell, onEffectiveModeChange, geometry, cropPreview, applicability,
 }: StudioMapProps) {
+  const s = t().map
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const [paintedContent, setPaintedContent] = useState<SceneContent | null>(null)
   const [basemap, setBasemap] = useState<ColourRaster | null>(null)
@@ -60,7 +62,8 @@ function MapScene({
   const content = useMemo<SceneContent>(() => ({
     mode: sceneMode, fieldRaster: resultRaster, basemapRaster: mode === 'plan' ? basemap : null,
   }), [sceneMode, resultRaster, mode, basemap])
-  const view = useMemo<SceneView>(() => ({ content, selectedCell, geometry, cropPreview }), [content, selectedCell, geometry, cropPreview])
+  const view = useMemo<SceneView>(() => ({ content, selectedCell, geometry, cropPreview, labels: s }),
+    [content, selectedCell, geometry, cropPreview, s])
   const currentView = useRef(view)
   const select = useRef(onSelectCell)
   const ready = status === 'ready'
@@ -104,14 +107,14 @@ function MapScene({
     }
   }, [grid, terrain, groundRaster, exclusions])
 
-  const description = !painted ? 'Rendering map…' : mode === 'relief'
-    ? !groundRaster ? 'Relief unavailable. This archive has no terrain elevations. Showing Plan.'
-      : status === 'unavailable' ? 'Relief unavailable. This device could not render the terrain. Showing Plan.'
-        : 'Relief · Terrain view · Vertical scale 1×'
-    : status === 'unavailable' ? 'Plan · Local rendering' : null
+  const description = !painted ? s.rendering : mode === 'relief'
+    ? !groundRaster ? s.noTerrain
+      : status === 'unavailable' ? s.noRelief
+        : s.reliefView
+    : status === 'unavailable' ? s.local : null
 
   return (
-    <div className="studio-map" data-product="F-STU-008" data-view={effectiveMode} data-painted={painted} aria-label="Study map">
+    <div className="studio-map" data-product="F-STU-008" data-view={effectiveMode} data-painted={painted} aria-label={s.label}>
       {!ready && <PlanCanvas grid={grid} groundRaster={groundRaster} fieldRaster={resultRaster}
         basemapRaster={content.basemapRaster} exclusions={exclusions} selectedCell={selectedCell} onSelectCell={onSelectCell}
         geometry={geometry} cropPreview={cropPreview} />}
@@ -121,7 +124,7 @@ function MapScene({
         <div className="studio-map-pin" ref={marker} hidden aria-hidden />
       </div>
       {description && <span className="studio-map-view" role="status">{description}</span>}
-      {mode === 'plan' && <span className="studio-map-north" aria-label="North is up">↑ N</span>}
+      {mode === 'plan' && <span className="studio-map-north" aria-label={s.north}>↑ N</span>}
       <MapLegend kind={field ? fieldKind : undefined} label={fieldLabel} units={fieldUnits}
         contourInterval={groundRaster?.contourInterval} applicability={applicability} />
       {mode === 'plan' && <BasemapControl grid={grid} onRaster={setBasemap} />}

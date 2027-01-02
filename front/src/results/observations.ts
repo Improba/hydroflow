@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { message, t } from '../lang/index.ts'
 import { cellCentre } from '../map/grid.ts'
 import type { MapCell } from '../map/grid.ts'
 import { studioGeometry } from '../prepare/geometry.ts'
@@ -17,7 +18,7 @@ function sample<T>(id: string, operation: string, selection: object, signal: Abo
 
 export async function pointSeries(runId: string, target: PointTarget, signal: AbortSignal) {
   const { data, source } = await sample<SampledSeries>(runId, 'series', target, signal)
-  if (data.kind !== 'point') throw new Error('The saved observation is not a point series.')
+  if (data.kind !== 'point') throw new Error(message(texts => texts.results.notPoint))
   return { data, source }
 }
 
@@ -29,12 +30,13 @@ export function useObservations(study: Study, archive?: Archive) {
   const [drawing, draw] = useState<Draw | null>(null)
   const [profile, showProfile] = useState(false)
   const [problem, setProblem] = useState('')
+  const { start: startLabel, drawnLine } = t().results
   const geometry = useMemo(() => {
     const current = studioGeometry(study.domain)
-    if (drawing?.start) return { ...current, probes: [...current.probes, { id: 'Start', point: drawing.start }] }
+    if (drawing?.start) return { ...current, probes: [...current.probes, { id: startLabel, point: drawing.start }] }
     if (target?.target !== 'segment') return current
-    return { ...current, sections: [...current.sections, { id: 'Drawn line', start: target.start, end: target.end }] }
-  }, [study, target, drawing])
+    return { ...current, sections: [...current.sections, { id: drawnLine, start: target.start, end: target.end }] }
+  }, [study, target, drawing, startLabel, drawnLine])
 
   function select(selection: SeriesTarget | null, cell: MapCell | null = null) {
     draw(null)
@@ -53,7 +55,7 @@ export function useObservations(study: Study, archive?: Archive) {
     }
     const { start } = drawing
     if (start.easting_m === end.easting_m && start.northing_m === end.northing_m) {
-      return setProblem('Choose a different cell for the other end.')
+      return setProblem(message(texts => texts.results.otherEnd))
     }
     select({ target: 'segment', start, end }, cell)
     showProfile(drawing.profile)

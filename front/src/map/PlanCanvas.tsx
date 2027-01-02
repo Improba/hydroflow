@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
+import { t } from '../lang/index.ts'
 import { cellNearLocalPoint, gridSize, keyboardCell } from './grid.ts'
 import type { MapCell, MapGrid } from './grid.ts'
 import { paintGeometry } from './geometry-overlay.ts'
@@ -154,7 +155,7 @@ export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, exc
     event.preventDefault()
   }
 
-  return <canvas className="studio-map-surface" data-renderer="canvas" aria-label="Plan map, local canvas"
+  return <canvas className="studio-map-surface" data-renderer="canvas" aria-label={t().map.planCanvas}
     ref={canvas} tabIndex={0} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
     onPointerCancel={() => { gesture.current = null }} onKeyDown={keyDown} />
 }
