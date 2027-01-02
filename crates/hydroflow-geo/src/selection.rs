@@ -119,7 +119,15 @@ fn inward(axis: GridAxis, min: f64, max: f64) -> Result<Range<u32>, TerrainError
     let last = axis.cell_count();
     let ascending = axis.increment_m() > 0.0;
     let (near, far) = if ascending { (min, max) } else { (max, min) };
-    let outside = || TerrainError::new("extent falls outside the imported terrain");
+    // An IGN tile starts a quarter of a metre off the whole kilometre, so give its limits.
+    let outside = || {
+        let (a, b) = (axis.edge(0), axis.edge(last));
+        TerrainError::new(format!(
+            "extent falls outside the imported terrain: {min} to {max} is not within {} to {}",
+            a.min(b),
+            a.max(b)
+        ))
+    };
     let start = axis.cell_at(near).ok_or_else(outside)?;
     let end = axis.cell_at(far).ok_or_else(outside)?;
     let start = start + u32::from(axis.edge(start) != near);
