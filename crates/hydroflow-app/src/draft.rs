@@ -86,7 +86,7 @@ struct DraftTerrain {
     artefact_sha256: Sha256,
     requested_extent: Option<Area>,
     /// Average this many cells along each side into one. Tell the person that an average lowers dikes
-    /// and fills narrow river beds.
+    /// and fills narrow river beds, and that cells half as large take about 8 times longer.
     block_size: Option<Count>,
 }
 

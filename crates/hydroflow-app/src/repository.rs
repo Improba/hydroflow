@@ -1,11 +1,11 @@
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     fs::{self, File},
     io,
     path::{Path, PathBuf},
-    sync::Arc,
+    sync::{Arc, Mutex, PoisonError},
     thread,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime},
 };
 
 use hydroflow_model::{
@@ -26,6 +26,8 @@ pub struct Application {
     pub(crate) worker: PathBuf,
     pub(crate) terrain: Arc<TerrainImports>,
     pub(crate) hosted: Arc<HostedCampaigns>,
+    /// Finished runs already verified for a list, with the time their manifest was written.
+    listed: Arc<Mutex<BTreeMap<RunId, (SystemTime, RunManifest)>>>,
 }
 
 impl Application {
@@ -42,6 +44,7 @@ impl Application {
             worker: std::path::absolute(worker)?,
             terrain: Arc::default(),
             hosted: Arc::default(),
+            listed: Arc::default(),
         })
     }
 
@@ -160,7 +163,7 @@ impl Application {
         }
         let mut runs = ids
             .iter()
-            .map(|id| self.inspect(id))
+            .map(|id| self.listed(id))
             .collect::<Result<Vec<_>>>()?;
         runs.sort_by(|a, b| {
             b.timestamps
@@ -169,6 +172,23 @@ impl Application {
                 .then_with(|| b.run_id.cmp(&a.run_id))
         });
         Ok(runs)
+    }
+
+    /// A finished run never changes and checking a large one takes seconds, so a list does it once.
+    fn listed(&self, id: &RunId) -> Result<RunManifest> {
+        let manifest = self.root.join(id.as_str()).join("manifest.json");
+        let Ok(written) = fs::metadata(manifest).and_then(|file| file.modified()) else {
+            return self.inspect(id);
+        };
+        let known = || self.listed.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some((at, run)) = known().get(id)
+            && *at == written
+        {
+            return Ok(run.clone());
+        }
+        let run = self.inspect(id)?;
+        known().insert(id.clone(), (written, run.clone()));
+        Ok(run)
     }
 
     /// Complete JSON lines only. A partial trailing write will appear on the next read.

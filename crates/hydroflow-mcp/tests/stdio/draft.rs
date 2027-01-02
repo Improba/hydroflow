@@ -270,7 +270,7 @@ fn a_draft_shows_the_width_that_opens_and_refuses_what_cannot_serve() {
 
 /// 600 by 500 cells of 0.5 m: a plain at 10 m with a dike one cell wide, 3 m high.
 #[test]
-fn a_ground_too_large_asks_for_an_area_or_larger_cells() {
+fn a_ground_offers_an_area_or_larger_cells() {
     let mut client = Session::start("draft-large");
     let heights = (0..300_000).map(|k| if k % 600 == 301 { 13.0 } else { 10.0 });
     let artefact = stored(&client.root, 600, 500, 0.5, heights.collect());
@@ -282,28 +282,13 @@ fn a_ground_too_large_asks_for_an_area_or_larger_cells() {
     let first = json!({"answers": ground(json!({}))}).to_string();
     let view = plans::structured(client.call("draft_create", &first));
     assert_eq!(view["ground"]["cells"], 300_000);
-    let larger = [(2, 1.0, 75_000), (4, 2.0, 18_750), (8, 4.0, 4_650)].map(
+    let larger = [(1, 0.5, 300_000), (2, 1.0, 75_000), (4, 2.0, 18_750)].map(
         |(block, size, cells)| json!({"block_size": block, "cell_size_m": size, "cells": cells}),
     );
     assert_eq!(view["ground"]["cell_sizes"], json!(larger));
-    let missing = view["missing"].as_array().unwrap();
-    let asks = missing.iter().find(|item| item["answer"] == "terrain");
-    let asks = asks.unwrap()["message"].as_str().unwrap();
-    for words in [
-        "300000 cells of 0.5 m",
-        "240000 at most",
-        "1 m, 2 m, 4 m",
-        "lowers dikes",
-    ] {
-        assert!(asks.contains(words), "{asks}");
-    }
+    // Beyond the former limit of a draft, and within that of the engine.
+    assert!(!asked(&view).contains(&"terrain"));
     let id = &view["draft_id"];
-    let finish = json!({"draft_id": id, "version": 1}).to_string();
-    let refused = plans::assert_tool_error(client.call("draft_finish", &finish));
-    assert!(
-        refused.contains("- terrain: This ground makes 300000"),
-        "{refused}"
-    );
 
     let mut send = |version: u32, answers: Value| {
         let change = json!({"draft_id": id, "version": version, "answers": answers});

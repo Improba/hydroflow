@@ -740,7 +740,7 @@
                 "type": "null"
               }
             ],
-            "description": "Average this many cells along each side into one. Tell the person that an average lowers dikes\nand fills narrow river beds."
+            "description": "Average this many cells along each side into one. Tell the person that an average lowers dikes\nand fills narrow river beds, and that cells half as large take about 8 times longer."
           },
           "requested_extent": {
             "anyOf": [

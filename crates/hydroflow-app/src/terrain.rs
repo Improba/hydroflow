@@ -7,9 +7,7 @@ mod zones;
 pub(crate) use artefacts::Temporary;
 pub use cache::RegisteredTerrainCache;
 pub(crate) use studio::MISSING_CELLS;
-pub use studio::{
-    IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, MAX_STUDIO_CELLS,
-};
+pub use studio::{IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest};
 
 pub use zones::with_ground;
 

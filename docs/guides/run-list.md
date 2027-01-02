@@ -16,7 +16,7 @@ The supplied examples, and every study made from them, use the earlier first-ord
 To choose it in a study file, set `"scheme": {"kind": "staggered"}` inside `numerics`.
 Dykes, weirs, gates, bridges, [fine zones](../contracts/fine-zones.md) and [maximum maps](../contracts/hazard.md)
 have no screen yet. Write them in that JSON. **New study** records the maxima and reads them at your places.
-Studio accepts at most 240,000 cells. Use the [command line](cli.md#run-a-large-grid) above that.
+Studio accepts up to four million cells. More cells take longer: read the estimate before you run.
 
 - Open **Fictional dam-break wave** to see a synthetic valley and the initial water release.
   The terrain and location are for practice. The home illustrations are decorative.

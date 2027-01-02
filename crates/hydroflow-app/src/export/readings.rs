@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use super::{
     ResultQuality, result_quality,
     series::{
-        frame::{Frame, cell_index, speed},
+        frame::{Frame, cell_index, share_frames, speed},
         section::Sampling,
     },
 };
@@ -255,20 +255,24 @@ fn point_series(archive: &RunArchive, id: Option<Label>, point: StudyPoint) -> R
     let mut peaks = PointPeaks::default();
     let mut samples = Vec::new();
     if let Some(reader) = archive.fields() {
-        samples.reserve(reader.frame_count());
-        for frame_index in 0..reader.frame_count() {
-            let elapsed_s = elapsed_at(archive, frame_index)?;
+        let sample = |frame_index| {
             let frame = Frame::read(study, reader, frame_index, |name| {
                 location.is_some() && hydraulic_field(name)
             })?;
-            let values = PointValues::at(study, location.map(|(_, _, index)| (&frame, index)));
-            Peak::update(&mut peaks.depth, frame_index, elapsed_s, values.depth_m);
-            Peak::update(&mut peaks.speed, frame_index, elapsed_s, values.speed_m_s);
-            samples.push(PointSample {
+            Ok(PointSample {
                 frame_index,
-                elapsed_s,
-                values,
-            });
+                elapsed_s: elapsed_at(archive, frame_index)?,
+                values: PointValues::at(study, location.map(|(_, _, index)| (&frame, index))),
+            })
+        };
+        let parts = share_frames(reader.frame_count(), |frames| {
+            frames.map(sample).collect::<Result<Vec<_>>>()
+        })?;
+        samples = parts.concat();
+        for sample in &samples {
+            let (at, elapsed_s, values) = (sample.frame_index, sample.elapsed_s, &sample.values);
+            Peak::update(&mut peaks.depth, at, elapsed_s, values.depth_m);
+            Peak::update(&mut peaks.speed, at, elapsed_s, values.speed_m_s);
         }
     }
     Ok(SeriesData::Point {

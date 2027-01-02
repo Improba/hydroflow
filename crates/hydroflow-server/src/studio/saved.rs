@@ -1,3 +1,9 @@
+use std::{
+    collections::BTreeMap,
+    sync::{Mutex, PoisonError},
+    time::SystemTime,
+};
+
 use axum::{
     Json,
     body::Bytes,
@@ -12,7 +18,7 @@ use hydroflow_model::{
 use serde::Serialize;
 use tokio::task::spawn_blocking;
 
-use super::{Studio, size};
+use super::Studio;
 use crate::ApiError;
 
 #[derive(Serialize)]
@@ -22,12 +28,15 @@ pub struct SavedStudy {
     study: Study,
 }
 
-#[derive(Serialize)]
-struct Summary {
+#[derive(Clone, Serialize)]
+pub struct Summary {
     id: Sha256,
     name: Label,
     model: Model,
 }
+
+/// Studies already verified for the list, with the time each file was written.
+pub type Summaries = Mutex<BTreeMap<Sha256, (SystemTime, Summary)>>;
 
 #[derive(Serialize)]
 pub struct StudyList {
@@ -47,12 +56,25 @@ impl Studio {
     fn list(&self) -> Result<StudyList, ApiError> {
         let mut studies = Vec::new();
         for id in self.app.saved_studies()? {
-            let study = self.read(&id)?.study;
-            studies.push(Summary {
-                id,
-                name: study.name,
-                model: study.model,
-            });
+            let written = self.app.saved_study_written(&id)?;
+            let known = || {
+                self.summaries
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+            };
+            let listed = known().get(&id).filter(|(at, _)| *at == written).cloned();
+            if let Some((_, summary)) = listed {
+                studies.push(summary);
+                continue;
+            }
+            let Study { name, model, .. } = self.read(&id)?.study;
+            let summary = Summary {
+                id: id.clone(),
+                name,
+                model,
+            };
+            known().insert(id, (written, summary.clone()));
+            studies.push(summary);
         }
         studies.sort_by(|left, right| {
             left.name
@@ -64,7 +86,6 @@ impl Studio {
     }
 
     fn save(&self, body: &[u8]) -> Result<SavedStudy, ApiError> {
-        size::check_study(body)?;
         self.read(&self.app.save_study(body)?)
     }
 }

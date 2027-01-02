@@ -39,8 +39,8 @@ pub use phrases::{Codes, codes, codes_in};
 pub use repository::Application;
 pub use studies::MAX_SAVED_STUDY_BYTES;
 pub use terrain::{
-    IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, MAX_STUDIO_CELLS,
-    RegisteredTerrainCache, TerrainImport, with_ground,
+    IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, RegisteredTerrainCache,
+    TerrainImport, with_ground,
 };
 pub use validation::{decode_json, validate_study};
 pub use variant::duplicate_variant;

@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize, de::value::StrDeserializer};
 use sha2::{Digest, Sha256};
 use tokio::task::spawn_blocking;
 
-use super::{Studio, size};
+use super::Studio;
 use crate::ApiError;
 
 #[derive(Serialize)]
@@ -37,8 +37,7 @@ pub async fn metadata(
 ) -> Result<Response, ApiError> {
     let id = RunId::new(&id).map_err(Error::from)?;
     spawn_blocking(move || {
-        let archive = state.app.archive(&id)?;
-        size::check(archive.study().domain.grid.cell_count())?;
+        let archive = state.archives.open(&state.app, &id)?;
         Ok(Json(Metadata {
             study: archive.study(),
             manifest: archive.manifest(),
@@ -66,7 +65,7 @@ pub async fn frame(
     let field = FieldName::deserialize(StrDeserializer::<serde::de::value::Error>::new(&field))
         .map_err(|_| missing())?;
     spawn_blocking(move || {
-        let archive = state.app.archive(&id)?;
+        let archive = state.archives.get(&state.app, &id)?;
         let fields = archive.fields().ok_or_else(missing)?;
         if index >= fields.frame_count()
             || !archive

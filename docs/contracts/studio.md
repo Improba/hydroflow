@@ -93,22 +93,26 @@ The variant route accepts `{study, name}` and returns the same saved study
 response. It applies the [variant operation](study-estimate.md) used by
 the CLI, HTTP and MCP, then publishes the copy using the saved study rules.
 The request limit includes 2 KiB for the name and JSON wrapper on top of
-the 32 MiB saved study limit.
+the saved study limit.
 
 Save, validation, estimate, and launch take the full version 1 study as
-`application/json`, with a 32 MiB request limit for these Studio routes
-and the corresponding saved file. Validation, estimate and launch return
+`application/json`, up to 544 MB (four million cells in full precision)
+for these Studio routes and the corresponding saved file. Validation, estimate and launch return
 the same response objects as the [local API](http.md). For launch, send
 the digest from validation in the `X-HydroFlow-Study-SHA256` header. The
 server verifies it before allocating a run and returns HTTP 409 if the
 study changed. Use the run ID with the standard monitor, events and
 cancellation routes. Other request bodies retain the 2 MiB local API limit.
 
-Studio handles at most 240,000 grid cells, because the browser holds every
-input array in memory. Save, variant, validation, estimate, launch and run
-metadata return HTTP 400 for a larger grid, with a message that points to the
-[command line](../guides/cli.md#run-a-large-grid). The
-[application limits](resume.md#size-limits) are higher.
+Studio, the drafts and MCP take every grid that the engine takes: the
+[application limits](resume.md#size-limits) are the only ones. The browser holds
+the exact values of the run on screen, about 0.8 GB for four million cells.
+
+The map never draws more dots than the screen has pixels. When a dot covers
+several cells, the map says how many, and zooming in draws each cell. A dot is
+wet if one of its cells is, and shows the water value furthest from zero. Without
+water, an unknown cell comes first, then a missing one. The ground is the mean of
+the known heights. Values read at a place always come from the exact cell.
 
 ## Terrain domains
 
@@ -150,7 +154,7 @@ An imported raster requires either a bed assumption
 `{"kind":"bathymetry","source":"…"}`. Choose bathymetry when the imported
 raster already incorporates the cited riverbed data. IGN uses the pinned
 heights with an assumption. Both routes require complete selected
-elevations and limit the output to 240,000 cells. A selected block is
+elevations and limit the output to four million cells. A selected block is
 missing if any source cell in the block is missing. Invalid requests
 and missing output cells return HTTP 400. A missing imported digest
 returns HTTP 404. Verification failures and unavailable cache tiles
@@ -179,8 +183,8 @@ encoding is applied.
 The reader verifies the [run directory](run-directory.md) and checks the
 requested stored chunk against the inventory when decoding. The
 [digest-based API](http.md#events-and-binary-results) also provides the
-original gzip chunk for interchange. Verification currently reopens the
-archive on each request, so reading cost grows with archive size.
+original gzip chunk for interchange. Opening a run verifies its whole archive.
+The server keeps the last two open, and then checks only the chunks it reads.
 
 An invalid study or malformed digest returns HTTP 400. A missing example,
 study, run or frame returns HTTP 404. An active run without a published

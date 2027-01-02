@@ -1,7 +1,7 @@
+mod archives;
 mod examples;
 mod readings;
 mod saved;
-mod size;
 mod slices;
 mod static_files;
 mod terrain;
@@ -29,6 +29,8 @@ struct Studio {
     app: Application,
     files: Arc<static_files::StudioFiles>,
     terrain_cache: Arc<PathBuf>,
+    archives: Arc<archives::Opened>,
+    summaries: Arc<saved::Summaries>,
     sampling: Arc<tokio::sync::Semaphore>,
 }
 
@@ -43,6 +45,8 @@ pub fn router(
         app,
         files: Arc::new(files),
         terrain_cache: Arc::new(cache),
+        archives: Arc::default(),
+        summaries: Arc::default(),
         sampling: Arc::new(tokio::sync::Semaphore::new(2)),
     };
     let study_limit = DefaultBodyLimit::max(MAX_STUDIO_STUDY_BYTES);

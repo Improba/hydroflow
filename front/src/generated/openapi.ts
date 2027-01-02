@@ -658,7 +658,7 @@ export interface components {
             artefact_sha256: components["schemas"]["InputSha256"];
             /**
              * @description Average this many cells along each side into one. Tell the person that an average lowers dikes
-             *     and fills narrow river beds.
+             *     and fills narrow river beds, and that cells half as large take about 8 times longer.
              */
             block_size?: components["schemas"]["InputCount"] | null;
             requested_extent?: components["schemas"]["InputArea"] | null;

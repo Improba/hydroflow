@@ -13,7 +13,7 @@ use hydroflow_app::{
 use hydroflow_model::manifest::Sha256;
 use tokio::task::spawn_blocking;
 
-use super::{Studio, size};
+use super::Studio;
 use crate::{
     ApiError,
     runs::{add_codes, success_status},
@@ -22,7 +22,6 @@ use crate::{
 pub fn check(operation: Operation) -> MethodRouter<Studio> {
     post(move |State(state): State<Studio>, body: Bytes| async move {
         spawn_blocking(move || {
-            size::check_study(&body)?;
             let mut response = operation.invoke(&state.app, &body, LaunchPolicy::Fresh)?;
             add_codes(operation, &mut response);
             Ok::<_, ApiError>(Json(response))
@@ -48,10 +47,6 @@ pub async fn launch(
         .ok_or_else(|| {
             Error::invalid("send the validated study digest in X-HydroFlow-Study-SHA256")
         })?;
-    let launched = spawn_blocking(move || {
-        size::check_study(&body)?;
-        launch_checked(&state.app, &body, &digest)
-    })
-    .await??;
+    let launched = spawn_blocking(move || launch_checked(&state.app, &body, &digest)).await??;
     Ok((success_status(Operation::Launch), Json(launched)).into_response())
 }

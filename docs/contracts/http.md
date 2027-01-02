@@ -128,9 +128,9 @@ physical interpretation, check the model documentation and the run diagnostics.
 The server reconciles a local redb index (`.index.redb`) with run directories
 on startup and before listing. This includes runs started from the CLI.
 Only run directories are authoritative. With the server stopped, moving
-the index aside and restarting rebuilds the list. The D0 implementation
-verifies the inventory during reconciliation, so listing cost grows with
-archive size. Revisit this before large production runs.
+the index aside and restarting rebuilds the list. The first
+listing verifies every finished run. Later ones verify a run again only when its
+manifest has changed, and opening a run always verifies it.
 
 The [operation registry](../../crates/hydroflow-app/src/operations.rs)
 describes the paths, methods, typed arguments and responses. The generator

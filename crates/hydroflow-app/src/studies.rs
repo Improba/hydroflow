@@ -1,9 +1,12 @@
 //! Finished studies of a run root, each in a file named by its resolved digest.
-use std::fs::File;
+use std::fs::{self, File};
 use std::io::{self, Write};
-use std::{borrow::Cow, collections::BTreeMap};
+use std::{borrow::Cow, collections::BTreeMap, time::SystemTime};
 
-use hydroflow_model::{manifest::Sha256, study::Study};
+use hydroflow_model::{
+    manifest::Sha256,
+    study::{MAX_HYDRAULIC_CELLS, Study},
+};
 use rustix::fs::{Dir, Mode, RenameFlags, mkdirat, open, renameat_with};
 use rustix::io::Errno;
 use schemars::JsonSchema;
@@ -14,7 +17,9 @@ use crate::terrain::Temporary;
 use crate::{Application, Error, Result, decode_json, resolved_study_sha256, validate_study};
 
 const DIRECTORY: &str = ".studio-studies";
-pub const MAX_SAVED_STUDY_BYTES: usize = 32 * 1024 * 1024;
+// Four binary64 values, a roughness zone and a mask per cell without spaces, plus what does not
+// grow with the grid.
+pub const MAX_SAVED_STUDY_BYTES: usize = 128 * MAX_HYDRAULIC_CELLS as usize + 32 * 1024 * 1024;
 
 /// Every field of a study, or study_sha256 alone for a saved one.
 #[derive(JsonSchema)]
@@ -47,7 +52,9 @@ impl Application {
 
     pub fn save_study(&self, bytes: &[u8]) -> Result<Sha256> {
         if bytes.len() > MAX_SAVED_STUDY_BYTES {
-            return Err(Error::invalid("the saved study exceeds 32 MiB"));
+            return Err(Error::invalid(format!(
+                "the saved study exceeds {MAX_SAVED_STUDY_BYTES} bytes"
+            )));
         }
         let id = resolved_study_sha256(&validate_study(bytes)?)?;
         let (directory, name) = (self.folder(DIRECTORY)?, format!("{}.json", id.as_str()));
@@ -71,6 +78,15 @@ impl Application {
         (read.ok().and_then(|bytes| validate_study(&bytes).ok()))
             .filter(|study| resolved_study_sha256(study).is_ok_and(|found| found == *id))
             .ok_or_else(|| Error::Conflict(format!("Saved study {id_text} was changed on disk.")))
+    }
+
+    /// Time the file of a saved study was written, to read it again only after a change.
+    pub fn saved_study_written(&self, id: &Sha256) -> Result<SystemTime> {
+        let file = self
+            .root()
+            .join(DIRECTORY)
+            .join(format!("{}.json", id.as_str()));
+        Ok(fs::symlink_metadata(file)?.modified()?)
     }
 
     pub fn saved_studies(&self) -> Result<Vec<Sha256>> {

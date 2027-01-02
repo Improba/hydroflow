@@ -33,7 +33,7 @@ async fn sample(
         .map_err(|_| Error::Conflict("result sampling has stopped".into()))?;
     let result = spawn_blocking(move || {
         let _permit = permit;
-        let archive = state.app.archive(&run_id)?;
+        let archive = state.archives.get(&state.app, &run_id)?;
         operation(&archive)
     })
     .await??;

@@ -167,7 +167,7 @@ the [size limits and measured costs](../contracts/resume.md#size-limits) first.
 - Choose the output period with disk space in mind. `estimate` gives
   `output_bytes` for the whole run.
 
-Studio, the HTTP API and MCP have their own smaller limits.
+Studio and MCP take the same grids. The general HTTP API keeps its 2 MiB request limit.
 
 ## Summarize the two archived runs
 

@@ -147,12 +147,13 @@ fn studio_ign_defaults_to_verified_offline_cache() {
     outside["allow_network"] = json!(true);
     server.post(IGN, &outside.to_string()).assert_status(400);
     let mut oversized = request.clone();
+    oversized["requested_extent"]["min_northing_m"] = json!(6273500.25);
     oversized["requested_extent"]["max_easting_m"] = json!(1004999.75);
     oversized["requested_extent"]["max_northing_m"] = json!(6275000.25);
     oversized["cell_size_m"] = json!(0.5);
     oversized["allow_network"] = json!(true);
     let limit = server.post(IGN, &oversized.to_string()).json(400);
-    assert!(limit["message"].as_str().unwrap().contains("240000"));
+    assert!(limit["message"].as_str().unwrap().contains("4000000"));
     let mut bathymetry = request.clone();
     bathymetry["bed"] = json!({"kind":"bathymetry","source":"User survey"});
     bathymetry["allow_network"] = json!(true);
@@ -247,8 +248,9 @@ fn studio_checks_saves_and_launches_a_large_study_with_the_validated_digest() {
     assert_eq!(manifest["manifest"]["resolved_study_sha256"], digest);
 }
 
+/// More cells than Studio and the drafts once took: the engine now sets the only limit.
 #[test]
-fn studio_leaves_grids_beyond_its_limit_to_the_command_line() {
+fn studio_takes_any_grid_that_the_engine_takes() {
     let root = TestRoot::new();
     let dist = build_fixture();
     let server = root.start_with(Some(&dist.0));
@@ -268,33 +270,36 @@ fn studio_leaves_grids_beyond_its_limit_to_the_command_line() {
     }
     study["numerics"]["manning"]["zones"] = json!([]);
     study["numerics"]["manning"]["zone_ids"] = json!([]);
-    let body = study.to_string();
-    let refused = |response: Response| {
-        let error = response.json(400);
-        let message = error["message"].as_str().unwrap();
-        assert!(message.contains("at most 240000 grid cells"), "{message}");
-        assert!(message.contains("command line"), "{message}");
-    };
-    for route in [STUDIO_VALIDATE, STUDIO_ESTIMATE, SAVED] {
-        refused(server.post(route, &body));
-    }
-    refused(server.request(
-        "POST",
-        STUDIO_LAUNCH,
-        &[
-            ("Content-Type", "application/json"),
-            ("X-HydroFlow-Study-SHA256", &"0".repeat(64)),
-        ],
-        &body,
-    ));
 
-    // The application runs it, and Studio declines to load the result.
-    let launched = server.post(RUNS, &body).json(202);
-    let id = launched["run_id"].as_str().unwrap();
+    let id = server.post(SAVED, &study.to_string()).json(200)["id"].clone();
+    for _ in 0..2 {
+        assert_eq!(server.get(SAVED).json(200)["studies"][0]["id"], id);
+    }
+    let digest = json!({"study_sha256": id}).to_string();
+    let launched = server.post(RUNS, &digest).json(202);
+    let run = launched["run_id"].as_str().unwrap();
     server
-        .get(&format!("{RUNS}/{id}/events"))
+        .get(&format!("{RUNS}/{run}/events"))
         .assert_status(200);
-    refused(server.get(&format!("{STUDIO}/runs/{id}")));
+    let path = format!("{STUDIO}/runs/{run}");
+    assert_eq!(server.get(&path).json(200)["frame_count"], 2);
+    let frame = server.get(&format!("{path}/frames/1/depth"));
+    assert_eq!(frame.body.len(), 8 * CELLS);
+    for _ in 0..2 {
+        assert_eq!(server.post(LIST, "{}").json(200)["runs"][0]["run_id"], run);
+    }
+    // A run kept open is not served once its folder has gone.
+    fs::remove_dir_all(root.0.join(run)).unwrap();
+    server
+        .get(&format!("{path}/frames/1/depth"))
+        .assert_status(404);
+
+    study["domain"]["grid"]["rows"] = json!(8_200);
+    for route in [STUDIO_VALIDATE, STUDIO_ESTIMATE, SAVED] {
+        let error = server.post(route, &study.to_string()).json(400);
+        let message = error["message"].as_str().unwrap();
+        assert!(message.contains("at most 4000000 grid cells"), "{message}");
+    }
 }
 
 /// Studio recognises an unknown duration by its code, whichever route it asks.

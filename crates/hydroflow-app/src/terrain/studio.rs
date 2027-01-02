@@ -7,7 +7,7 @@ use hydroflow_geo::{
 use hydroflow_model::{
     coordinates::{EpsgCode, ProjectedCrs},
     manifest::Sha256,
-    study::{BedDeclaration, Domain},
+    study::{BedDeclaration, Domain, MAX_HYDRAULIC_CELLS},
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -17,10 +17,6 @@ use crate::{Application, Error, Result, phrases::fill};
 use super::{RegisteredTerrainCache, artefacts};
 
 pub use hydroflow_geo::ign::AcquiredTerrain as IgnTerrain;
-
-/// Largest grid that Studio prepares, saves, launches or displays. The browser holds
-/// every input array in memory, so larger studies use the command line.
-pub const MAX_STUDIO_CELLS: u64 = 240_000;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -56,7 +52,7 @@ impl Application {
             self.read_terrain(&request.artefact_sha256)?,
             request.requested_extent,
             request.block_size.unwrap_or(1),
-            MAX_STUDIO_CELLS,
+            MAX_HYDRAULIC_CELLS,
         )?;
         let report = terrain.report.clone();
         let domain = self.study_domain(terrain, &request.artefact_sha256, request.bed)?;
@@ -67,7 +63,7 @@ impl Application {
     pub fn terrain_map(&self, request: ImportedDomainRequest) -> Result<Value> {
         let (extent, block) = (request.requested_extent, request.block_size.unwrap_or(1));
         let terrain = (self.read_terrain(&request.artefact_sha256)?)
-            .select(extent, block, MAX_STUDIO_CELLS)
+            .select(extent, block, MAX_HYDRAULIC_CELLS)
             .map_err(|why| Error::invalid(why.to_string()))?;
         Ok(
             json!({"grid": terrain.report.grid, "projected_crs": {"epsg": 2154},
@@ -119,9 +115,9 @@ impl Application {
         }
         let plan = AreaPlan::registered(request.requested_extent, request.cell_size_m)
             .map_err(|why| Error::invalid(why.to_string()))?;
-        if plan.cell_count() > MAX_STUDIO_CELLS {
+        if plan.cell_count() > MAX_HYDRAULIC_CELLS {
             return Err(Error::invalid(format!(
-                "terrain grid exceeds {MAX_STUDIO_CELLS} cells; increase cell size or reduce extent"
+                "terrain grid exceeds {MAX_HYDRAULIC_CELLS} cells; increase cell size or reduce extent"
             )));
         }
         let _import = self.terrain.acquire_import()?;
