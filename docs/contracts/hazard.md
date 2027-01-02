@@ -37,7 +37,8 @@ explicit `null` are rejected.
 - "Above" means strictly greater, for the thresholds and for the dry depth.
 - **Thin water.** A cell is wet when its depth exceeds `numerics.dry_depth`, as
   in the [diagnostics](diagnostics.md). At or below it, speed is zero and the
-  depth is not recorded. A cell that never exceeds it has no value in any map.
+  depth is not recorded. A cell that never exceeds it has no value in any map,
+  except `max_level` in a cell divided by fine zones, as above.
   Just above it, speed is discharge divided by a very small depth and can be
   large. Read `max_speed` together with `max_depth_speed`.
 - **Duration.** A step from `t0` to `t1` counts in full when the state at `t0` is
@@ -68,7 +69,7 @@ means, as above, its level counts only its wet fine cells, and `export refined` 
 
 A place outside the grid, an unknown probe and a run without `outputs.hazard` are refused.
 A maximum can still change with the size of the cells: see S-23 in the [limits](../science/limits.md). With the staggered
-scheme it can be too high where a steep front reflects or meets slow water, on any cells: S-24.
+scheme it can be too high where a steep front reflects or meets slow water, on any cells: S-24. `maximum_note` recalls it, here and in `hazard.json`.
 
 ## Continuing a run
 

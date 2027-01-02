@@ -2,13 +2,19 @@
 //! every such study, then the rivers that enter.
 
 use hydroflow_engine::solver2d::{RiverEntry, river_entries};
-use hydroflow_model::hydraulic::{HydraulicStudy, Scheme};
+use hydroflow_model::{
+    hydraulic::{HydraulicStudy, Scheme},
+    study::{Numerics, Study},
+};
 
 use crate::{Error, Result};
 
 /// S-24 in docs/science/limits.md.
 const STAGGERED: &str = "Experimental scheme: maximum levels can be too high where a steep front \
     reflects or meets slow water. A finer grid does not help.";
+
+/// S-24 again, for a maximum read or exported away from the warnings of its run.
+const MAXIMUM: &str = "Staggered scheme: this maximum can be too high. See S-24 in the limits.";
 
 const SIDES: [&str; 4] = ["west", "east", "south", "north"];
 
@@ -25,6 +31,14 @@ pub(crate) fn place(side: usize, parts: &[usize]) -> String {
             last + 1
         ),
     }
+}
+
+/// What goes with the maxima of a study with the staggered scheme.
+pub(crate) fn maximum_note(study: &Study) -> Option<&'static str> {
+    let Numerics::Hydraulic { scheme, .. } = &study.numerics else {
+        return None;
+    };
+    matches!(scheme, Some(Scheme::Staggered {})).then_some(MAXIMUM)
 }
 
 /// Warnings of a valid study with the staggered scheme, none otherwise. Each fits in a label.
@@ -55,8 +69,8 @@ fn note(river: &RiverEntry) -> Option<String> {
     }
     river.torrent.then(|| {
         format!(
-            "Torrent by the river slope given, {place}. Its water enters at the critical depth. \
-             Check the slope."
+            "Torrent by the river slope given, {place}. Entry speed is capped at critical, less in \
+             deep water. Check the slope."
         )
     })
 }
@@ -70,7 +84,7 @@ mod tests {
         hydroflow_model::contract::Label::new(STAGGERED).unwrap();
         for (sloped, torrent, expected) in [
             (false, false, "the critical level is used"),
-            (true, true, "at the critical depth"),
+            (true, true, "capped at critical"),
         ] {
             let river = RiverEntry {
                 side: 3,

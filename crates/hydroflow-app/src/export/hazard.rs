@@ -26,6 +26,7 @@ use crate::{
     Application, Error, Result,
     fine_cells::{divided_levels, stored_depths},
     hazard::{HazardMaps, Quantity},
+    rivers::maximum_note,
 };
 
 const INDEX: &str = "hazard.json";
@@ -46,6 +47,9 @@ pub struct HazardExport {
     pub vertical_datum_epsg: Option<u32>,
     pub sample_type: &'static str,
     pub no_data: f64,
+    /// Given with the staggered scheme only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub maximum_note: Option<&'static str>,
     pub rasters: Vec<HazardRaster>,
 }
 
@@ -191,6 +195,7 @@ impl Application {
             vertical_datum_epsg: vertical_epsg(study),
             sample_type: "float64",
             no_data: NO_DATA,
+            maximum_note: maximum_note(study),
             rasters,
         };
         let mut index = File::create_new(stage.path.join(INDEX))?;

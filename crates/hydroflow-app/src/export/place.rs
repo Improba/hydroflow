@@ -8,7 +8,7 @@ use hydroflow_model::{
 use serde::Serialize;
 
 use super::{ResultQuality, hazard::vertical_epsg, result_quality};
-use crate::{Application, Error, Result, hazard::Quantity};
+use crate::{Application, Error, Result, hazard::Quantity, rivers::maximum_note};
 
 /// A position in the study's projected coordinates, or a probe that the study declares.
 pub enum Place {
@@ -42,6 +42,9 @@ pub struct PlaceReading {
     pub max_level_m: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_depth_time_s: Option<f64>,
+    /// Given with a maximum of the staggered scheme only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub maximum_note: Option<&'static str>,
     /// In the order of the study. Empty in a cell that was never wet.
     pub thresholds: Vec<PlaceThreshold>,
 }
@@ -127,6 +130,7 @@ impl Application {
                 None => max_depth_m.map(|depth| elevation_m[index].get() + depth),
             },
             max_depth_time_s: hazard.value(at, Quantity::MaxDepthTime),
+            maximum_note: max_depth_m.and_then(|_| maximum_note(study)),
             thresholds: thresholds.collect(),
         })
     }

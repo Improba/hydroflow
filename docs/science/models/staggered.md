@@ -201,7 +201,8 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 - **The level of an entering river is not computed from the water.** Without a slope the critical level stands too low for a slow river: too much water
   enters by the bed, too little over flooded banks. In a valley with sloping banks the axis then gets 54% of the discharge instead of 36%. A river held
   back from downstream has the same fault, slope or not. The run warns when no slope is given. It never takes the slope of an outlet instead.
-- **A steep river enters by `river_inflow` at its critical depth**, since this condition does not give a depth. The estimate and the run say so beforehand when the slope given makes a torrent.
+- **A steep river does not enter as a torrent by `river_inflow`**, since this condition does not give a depth. Its speed is the discharge per metre over the depth
+  inside, capped at the critical speed: it is lower where the water inside is deeper than the critical depth. The estimate and the run say so beforehand when the slope given makes a torrent.
   The summary gives the first and last steps that start with a cell below the critical depth of what enters it, as `torrential_inflow_s`.
 - **The estimate of the number of steps starts from the water initially inside.** It knows neither what enters later nor the faster flow that follows.
 - **`normal_depth` is exact in uniform flow only.** Too gentle a slope can keep a standing jump on a steep bed.

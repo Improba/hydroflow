@@ -48,6 +48,7 @@ fn a_place_gives_its_maxima_and_how_long_it_was_flooded() {
     assert_eq!(mill["max_depth_m"], 1.0);
     assert_eq!(mill["max_level_m"], 11.0);
     assert_eq!(mill["max_depth_time_s"], 0.0);
+    assert!(mill.get("maximum_note").is_none());
     let [low, high] = [0, 1].map(|k| &mill["thresholds"][k]);
     assert_eq!(
         (&low["depth_m"], &low["arrival_time_s"]),
@@ -105,8 +106,12 @@ fn a_place_in_a_divided_cell_says_what_its_values_rest_on() {
     let id = run_id(&run);
     let mill = workspace.in_root(&["at", id, "Mill"]);
     assert!(stderr(&mill).contains("rest on means"), "{mill:?}");
+    assert!(stderr(&mill).contains("See S-24"), "{mill:?}");
     let mill = output_json(&mill, 0);
     assert_eq!(mill["divided_cell"], true);
+    let maps = output_json(&workspace.in_root(&["export", "hazard", id, "maps"]), 0);
+    assert!(maps["maximum_note"].as_str().unwrap().contains("S-24"));
+    assert_eq!(maps["maximum_note"], mill["maximum_note"]);
     // The same level as the map: the mean over the fine cells, apart from ground plus mean depth.
     let level = mill["max_level_m"].as_f64().unwrap();
     output_json(
