@@ -16,7 +16,7 @@ use hydroflow_app::{
     Application, Error, LaunchPolicy, Target,
     evidence::{DocumentInput, available_models},
     model::{
-        manifest::{RunId, RunState},
+        manifest::{RunId, RunState, Sha256},
         study::{Model, Study},
     },
     model_label, validate_study, verify_2d_with_threads,
@@ -33,6 +33,8 @@ mod screen;
 mod study_tools;
 mod terrain;
 
+use study_tools::estimated;
+
 const USAGE: &str = "Usage:
   hydroflow capabilities
   hydroflow models
@@ -45,6 +47,7 @@ const USAGE: &str = "Usage:
   hydroflow verify-2d-final STUDY_JSON OUTPUT_DIR
   hydroflow verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]
   hydroflow --root PATH run FILE [--target cpu|cuda] (default: cpu)
+  hydroflow --root PATH validate|estimate|run --study SHA256 [--target cpu|cuda]
   hydroflow --root PATH campaign run FILE
   hydroflow campaign slurm prepare CAMPAIGN_FILE BATCH_DIR
   hydroflow campaign slurm verify BATCH_DIR
@@ -152,17 +155,8 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
                 serde_json::from_value(input).map_err(|_| Failure::usage())?;
             json(&input.read().map_err(|_| Failure::usage())?)
         }
-        [command, file] if command == "validate" => {
-            let study = study(Path::new(file))?;
-            let notes = hydroflow_app::study_notes(&study)?;
-            screen::say(&format!(
-                "{}: the study is valid.",
-                Path::new(file).display()
-            ));
-            screen::warn(notes.iter().map(String::as_str));
-            json(&study)
-        }
-        [command, file] if command == "estimate" => study_tools::estimate_file(Path::new(file)),
+        [command, file] if command == "validate" => validate(file, &study(Path::new(file))?),
+        [command, file] if command == "estimate" => estimated(&study(Path::new(file))?),
         [command, file, name, output] if command == "variant" => {
             study_tools::variant_file(Path::new(file), name, Path::new(output))
         }
@@ -214,7 +208,13 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
 
 fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
     match (command.to_str(), args) {
+        (Some("validate"), [flag, id]) if flag == "--study" => validate(id, &saved(root, id)?),
+        (Some("estimate"), [flag, id]) if flag == "--study" => estimated(&saved(root, id)?),
         (Some("run"), [file, options @ ..]) if file != "--target" => {
+            let (id, options) = match options {
+                [id, options @ ..] if file == "--study" => (Some(id), options),
+                _ => (None, options),
+            };
             let target = match options {
                 [] => Target::Cpu,
                 [flag, target] if flag == "--target" => match target.to_str() {
@@ -224,7 +224,7 @@ fn in_root(root: &Path, command: &OsStr, args: &[OsString]) -> Result<u8> {
                 },
                 _ => return Err(Failure::usage()),
             };
-            let study = study(Path::new(file))?;
+            let study = id.map_or_else(|| study(Path::new(file)), |id| saved(root, id))?;
             let said = screen::before_run(&study)?;
             run_with(Application::local(root)?, study.model, &said, |app| {
                 app.launch_on(&study, LaunchPolicy::Fresh, target)
@@ -304,6 +304,19 @@ fn study(path: &Path) -> Result<Study> {
         .map_err(|error| Failure::new(FAILURE, format!("read {}: {error}", path.display())))?;
     validate_study(&bytes)
         .map_err(|error| Failure::new(INVALID_STUDY, format!("{}: {error}", path.display())))
+}
+
+/// Read a study finished from a draft or saved in Studio.
+fn saved(root: &Path, id: &OsStr) -> Result<Study> {
+    let id = Sha256::new(&id.to_string_lossy()).map_err(|why| Failure::new(USAGE_ERROR, why))?;
+    Ok(Application::local(root)?.saved_study(&id)?)
+}
+
+fn validate(name: &OsStr, study: &Study) -> Result<u8> {
+    let notes = hydroflow_app::study_notes(study)?;
+    screen::say(&format!("{}: the study is valid.", name.display()));
+    screen::warn(notes.iter().map(String::as_str));
+    json(study)
 }
 
 /// Follow a run to its end. The warnings already `said` are not shown again.

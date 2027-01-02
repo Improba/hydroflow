@@ -9,13 +9,10 @@ use hydroflow_app::{
     },
     resolved_study_sha256,
 };
-use rmcp::model::JsonObject;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256 as Hasher};
-
-use crate::limits;
 
 #[derive(Deserialize)]
 struct EmbeddedDocument {
@@ -40,27 +37,6 @@ pub(crate) struct VariantReceipt {
     name: Label,
     model: Model,
     study_sha256: Sha256,
-}
-
-/// Shape of a finished draft. The study is absent when one reply cannot hold it.
-#[derive(JsonSchema, Serialize)]
-pub(crate) struct DraftReceipt {
-    resolved_study_sha256: Sha256,
-    /// As the validate tool describes it.
-    study: Option<JsonObject>,
-    study_absent: Option<&'static str>,
-    technical_values: JsonObject,
-    notes: Vec<String>,
-}
-
-pub(crate) fn finished_draft(mut value: Value) -> Value {
-    if limits::structured(value.clone()).is_err() {
-        value["study"] = Value::Null;
-        value["study_absent"] = "The study is valid and saved, but too large for a reply. \
-            The person can open it in Studio, under Saved studies, and run it there."
-            .into();
-    }
-    value
 }
 
 pub(crate) fn document(value: Value) -> Result<Value> {

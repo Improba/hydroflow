@@ -251,7 +251,7 @@ mod tests {
         assert_eq!(target["schema"]["default"], "cpu");
         assert_eq!(
             launch["requestBody"]["content"]["application/json"]["schema"]["$ref"],
-            "#/components/schemas/InputStudy"
+            "#/components/schemas/InputSubmittedStudy"
         );
         assert!(resume.get("requestBody").is_none());
         assert_eq!(resume["parameters"][0]["name"], "run_id");

@@ -51,12 +51,12 @@ pub fn activity_studies(
     let mut scope = ActivityScope::default();
     match tool {
         Validate | Estimate | Launch => {
-            scope
-                .studies
-                .extend(digest_field(output, "resolved_study_sha256").or_else(|| study(arguments)));
+            scope.studies.extend(
+                digest_field(output, "resolved_study_sha256").or_else(|| study(app, arguments)),
+            );
         }
         Variant => {
-            scope.studies.extend(study(&arguments["study"]));
+            scope.studies.extend(study(app, &arguments["study"]));
             scope.studies.extend(digest_field(output, "study_sha256"));
         }
         Resume | Inspect | Monitor | Cancel | ExportSeries => {
@@ -98,9 +98,9 @@ fn digest_field(value: Option<&Value>, field: &str) -> Option<Sha256> {
     Sha256::new(value?.get(field)?.as_str()?).ok()
 }
 
-fn study(value: &Value) -> Option<Sha256> {
+fn study(app: &Application, value: &Value) -> Option<Sha256> {
     let input = serde_json::to_vec(value).ok()?;
-    resolved_study_sha256(&validate_study(&input).ok()?).ok()
+    resolved_study_sha256(&validate_study(&app.submitted(&input).ok()?).ok()?).ok()
 }
 
 fn campaign_bundle(arguments: &Value) -> Option<Vec<Sha256>> {
@@ -212,7 +212,7 @@ fn read_record<T: serde::de::DeserializeOwned>(
     decode_json(&read_bytes(parent, name, limit)?).map_err(|_| invalid_record())
 }
 
-fn read_bytes(parent: &File, name: &str, limit: u64) -> io::Result<Vec<u8>> {
+pub(crate) fn read_bytes(parent: &File, name: &str, limit: u64) -> io::Result<Vec<u8>> {
     let mut file = bounded_file(parent, name, limit)?;
     let mut bytes = Vec::new();
     if file.read_to_end(&mut bytes)? > limit as usize {

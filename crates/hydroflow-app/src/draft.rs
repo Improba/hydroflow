@@ -6,21 +6,19 @@ use std::fs::{self, File};
 use hydroflow_model::{
     contract::{Count, Finite, Label, Positive},
     manifest::{RunId, Sha256},
-    study::{BedDeclaration, Edge, Study},
+    study::{BedDeclaration, Edge},
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::{
-    Application, Error, LaunchPolicy, Result, decode_json, launch::allocate_id,
-    resolved_study_sha256, study_notes, write_json,
+    Application, Error, LaunchPolicy, Result, decode_json, launch::allocate_id, study_notes,
+    write_json,
 };
 use study::{Ground, Missing, TechnicalValues};
 
 const DRAFTS: &str = ".study-drafts";
-/// Directory of a run root where Studio lists the saved studies, each under its digest.
-pub const SAVED_STUDIES: &str = ".studio-studies";
 
 /// Answers about the study. Only the person can give them. Send null to remove one.
 #[derive(Default, Deserialize, JsonSchema)]
@@ -160,8 +158,10 @@ pub(crate) struct DraftView {
 
 #[derive(Serialize, JsonSchema)]
 pub(crate) struct FinishedDraft {
+    /// Send it alone as study_sha256 to estimate, plan and launch this study.
     resolved_study_sha256: Sha256,
-    study: Study,
+    name: Label,
+    cells: u64,
     technical_values: TechnicalValues,
     notes: Vec<String>,
 }
@@ -190,15 +190,12 @@ pub(crate) fn finish(
     let _lock = app.lock_drafts()?;
     let draft = app.read_draft(&input.draft_id, Some(input.version))?;
     let study = draft.study(app)?;
-    let digest = resolved_study_sha256(&study)?;
-    let directory = app.root.join(SAVED_STUDIES);
-    fs::create_dir_all(&directory)?;
-    write_json(&directory.join(format!("{}.json", digest.as_str())), &study)?;
     Ok(FinishedDraft {
-        resolved_study_sha256: digest,
+        resolved_study_sha256: app.save_study(&serde_json::to_vec(&study)?)?,
         technical_values: draft.technical_values(),
         notes: study_notes(&study)?,
-        study,
+        cells: study.domain.grid.cell_count(),
+        name: study.name,
     })
 }
 

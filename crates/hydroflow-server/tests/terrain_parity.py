@@ -224,7 +224,16 @@ def draft_parity(work, command, http, mcp, artefact):
         require(call('answer', change)['missing'] == [], 'the draft still misses an answer')
         finished.append(call('finish', {'draft_id': draft['draft_id'], 'version': 2}))
     require(finished[0] == finished[1] == finished[2], 'finished drafts differ')
-    require(finished[0]['study']['conditions']['initial']['depth_m'] == [0.5, 0.0], finished[0]['study'])
+    digest = finished[0]['resolved_study_sha256']
+    study = json.loads((work / 'cli/.studio-studies' / f'{digest}.json').read_bytes())
+    require(study['conditions']['initial']['depth_m'] == [0.5, 0.0], study)
+    saved = {'study_sha256': digest}
+    estimates = [command(*cli[:2], 'estimate', '--study', digest),
+                 http('/api/v1/studies/estimate', saved), mcp.call('estimate', saved)]
+    require(estimates[0] == estimates[1] == estimates[2], 'estimates by digest differ')
+    require(command(*cli[:2], 'validate', '--study', digest) == study, 'CLI validation by digest differs')
+    for run in (command(*cli[:2], 'run', '--study', digest), http('/api/v1/runs', saved)):
+        require(run['resolved_study_sha256'] == digest, run)
     stale = {'draft_id': draft['draft_id'], 'version': 1, 'answers': friction}
     require('changed since you read it' in mcp.raw_call('draft_answer', stale)['content'][0]['text'], stale)
 

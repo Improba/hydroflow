@@ -952,10 +952,7 @@ export interface components {
             /** @description Elevation in metres of the edge of a gate or deck above the water. Omit without one. */
             top_m?: components["schemas"]["InputLevels"];
         };
-        /**
-         * Study
-         * @description A resolved v1 study. All settings needed for replay are explicit.
-         */
+        /** @description A resolved v1 study. All settings needed for replay are explicit. */
         InputStudy: {
             conditions: components["schemas"]["InputConditions"];
             domain: components["schemas"]["InputDomain"];
@@ -969,6 +966,21 @@ export interface components {
         InputStudyPoint: {
             easting_m: components["schemas"]["InputFinite"];
             northing_m: components["schemas"]["InputFinite"];
+        };
+        /**
+         * SubmittedStudy
+         * @description Every field of a study, or study_sha256 alone for a saved one.
+         */
+        InputSubmittedStudy: {
+            conditions?: components["schemas"]["InputConditions"];
+            domain?: components["schemas"]["InputDomain"];
+            model?: components["schemas"]["InputModel"];
+            name?: components["schemas"]["InputLabel"];
+            numerics?: components["schemas"]["InputNumerics"];
+            outputs?: components["schemas"]["InputOutputs"];
+            schema_version?: components["schemas"]["InputVersion1"];
+            /** @description Digest of a saved study, given by draft_finish. Send it alone. */
+            study_sha256?: components["schemas"]["InputSha256"];
         };
         InputTerrain: {
             elevation_m: components["schemas"]["InputFinite"];
@@ -1385,9 +1397,12 @@ export interface components {
         };
         /** FinishedDraft */
         OutputFinishedDraft: {
+            /** Format: uint64 */
+            cells: number;
+            name: components["schemas"]["OutputLabel"];
             notes: string[];
+            /** @description Send it alone as study_sha256 to estimate, plan and launch this study. */
             resolved_study_sha256: components["schemas"]["OutputSha256"];
-            study: components["schemas"]["OutputStudy"];
             technical_values: components["schemas"]["OutputTechnicalValues"];
         };
         OutputFinite: number;
@@ -1875,7 +1890,7 @@ export interface components {
             easting_m: components["schemas"]["OutputFinite"];
             northing_m: components["schemas"]["OutputFinite"];
         };
-        /** @description Settings that no question asks, by their names in the study. Change them in the finished study. */
+        /** @description Settings that no question asks, by their names in the study. Change them in a copy in Studio. */
         OutputTechnicalValues: {
             /** Format: double */
             cfl: number;
@@ -2813,7 +2828,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["InputStudy"];
+                "application/json": components["schemas"]["InputSubmittedStudy"];
             };
         };
         responses: {
@@ -3406,7 +3421,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["InputStudy"];
+                "application/json": components["schemas"]["InputSubmittedStudy"];
             };
         };
         responses: {
@@ -3472,7 +3487,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["InputStudy"];
+                "application/json": components["schemas"]["InputSubmittedStudy"];
             };
         };
         responses: {

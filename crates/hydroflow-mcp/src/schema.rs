@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 
 use crate::{
     plans::OPERATIONS,
-    references::{DocumentReference, DraftReceipt, VariantReceipt},
+    references::{DocumentReference, VariantReceipt},
     summary::SummaryReceipt,
 };
 
@@ -20,8 +20,8 @@ use crate::{
 const STUDY: &str = "The study, with the fields that the validate tool describes. \
     Every new study sets numerics.scheme.kind to staggered.";
 
-const ASK_THE_PERSON: &str =
-    "Ask the person for any missing value, such as the bed friction. Never invent one.";
+const ASK_THE_PERSON: &str = "Send a full study, or study_sha256 alone for one that draft_finish saved. \
+    Ask the person for any missing value, such as the bed friction. Never invent one.";
 
 #[derive(Clone, Copy)]
 pub(crate) enum Dispatch {
@@ -58,7 +58,10 @@ fn operation_tool(operation: Operation) -> RegisteredTool {
     let study = || json!({"type":"object", "description":STUDY});
     let mut input = operation.input_schema();
     match operation {
-        Operation::Estimate | Operation::Launch => input = study(),
+        Operation::Estimate | Operation::Launch => {
+            input = study();
+            input["properties"] = json!({"study_sha256":{"type":"string"}});
+        }
         Operation::Variant => {
             input["properties"]["study"] = study();
             input["$defs"] = json!({"Label": input["$defs"]["Label"]});
@@ -102,7 +105,6 @@ fn operation_tool(operation: Operation) -> RegisteredTool {
     let output = match operation {
         Operation::Document => output_schema::<DocumentReference>(),
         Operation::Variant => output_schema::<VariantReceipt>(),
-        Operation::DraftFinish => output_schema::<DraftReceipt>(),
         _ => operation.output_schema(),
     };
     RegisteredTool {
@@ -140,7 +142,7 @@ fn plan_tool() -> RegisteredTool {
             },
             "baseline":{
                 "type":"object",
-                "description":"Study to compare with, for launch only. Use the schema of validate."
+                "description":"Study to compare with, for launch only. Use the schema of validate, or study_sha256 alone."
             }
         },
         "required":["tool", "arguments"],

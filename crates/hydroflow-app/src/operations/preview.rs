@@ -32,7 +32,7 @@ impl Operation {
             return Err(Error::invalid("Only launch accepts a baseline study."));
         }
         let mut plan = match self {
-            Self::Launch => launch_plan(&validate_study(bytes)?, baseline)?,
+            Self::Launch => launch_plan(app, &app.submitted(bytes)?, baseline)?,
             Self::CampaignLaunch => campaign_plan(&decode_campaign(bytes)?.prepare()?)?,
             Self::ImportTerrain => {
                 let (size, report) = terrain::preview_import(app, decode_json(bytes)?)?;
@@ -69,11 +69,12 @@ fn resources(study: &Study) -> Value {
     json!({"requested_threads": study.threads(), "runtime_limit_ms": study.runtime_ms()})
 }
 
-fn launch_plan(study: &Study, baseline: Option<&[u8]>) -> Result<Value> {
+fn launch_plan(app: &Application, bytes: &[u8], baseline: Option<&[u8]>) -> Result<Value> {
+    let study = &validate_study(bytes)?;
     let cost = estimate(study)?;
     let assumptions = assumptions::summarize(study)?;
     let changed = if let Some(bytes) = baseline {
-        let baseline = validate_study(bytes)?;
+        let baseline = validate_study(&app.submitted(bytes)?)?;
         let before = assumptions::summarize(&baseline)?;
         let mut changes = json!({});
         for key in assumptions::changed(&before, &assumptions) {

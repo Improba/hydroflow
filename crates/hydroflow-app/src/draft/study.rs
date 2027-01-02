@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use super::{Area, Draft, DraftAnswers, DraftTerrain, Friction, Outflow, Reach, Start};
 use crate::{Application, Error, Result, validate_study};
 
-/// Settings that no question asks, by their names in the study. Change them in the finished study.
+/// Settings that no question asks, by their names in the study. Change them in a copy in Studio.
 #[derive(Serialize, JsonSchema)]
 pub(super) struct TechnicalValues {
     start_time_utc: &'static str,

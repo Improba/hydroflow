@@ -311,6 +311,7 @@ is full or closed changes neither the work nor the result.
 | `zone-ground FILE ELEVATION_TIF OPTIONS_JSON OUTPUT_FILE` | How the [fine zones](../contracts/fine-zones.md) fit the grid. The study with its ground is written to the new output file |
 | `verify-2d STUDY_JSON OUTPUT_DIR [--threads COUNT]` | Object with integer `steps` and numeric `elapsed_s` for the final update, plus `boundary_balance` when boundaries are specified |
 | `verify-2d-final STUDY_JSON OUTPUT_DIR` | Same summary with a two-record trace |
+| `validate`, `estimate` or `run` with `--study SHA256` | The same for a study saved under `--root`, by a finished draft or Studio |
 | `run FILE` | Terminal version 1 [run manifest](../contracts/manifest.schema.json) |
 | `inspect ID` | Current version 1 [run manifest](../contracts/manifest.schema.json) |
 | `list` | Array of run manifests, newest queued timestamp first and descending ID for ties |

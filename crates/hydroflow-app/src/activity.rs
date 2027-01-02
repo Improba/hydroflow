@@ -16,12 +16,13 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{Application, Error, Result, now};
+pub(crate) use scope::read_bytes;
 pub use scope::{ActivityScope, activity_studies};
 
 const DIRECTORY: &str = ".study-activity";
 const PAGE_SIZE: usize = 64;
 const LINE_LIMIT: usize = 512;
-const DIRECTORY_FLAGS: OFlags = OFlags::RDONLY
+pub(crate) const DIRECTORY_FLAGS: OFlags = OFlags::RDONLY
     .union(OFlags::DIRECTORY)
     .union(OFlags::NOFOLLOW)
     .union(OFlags::CLOEXEC);
@@ -208,7 +209,7 @@ fn directory_at_root(root: &Path) -> io::Result<File> {
     directory_at(&root, DIRECTORY)
 }
 
-fn directory_at(parent: &File, name: &str) -> io::Result<File> {
+pub(crate) fn directory_at(parent: &File, name: &str) -> io::Result<File> {
     Ok(File::from(openat(
         parent,
         name,

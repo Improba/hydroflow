@@ -23,6 +23,7 @@ use crate::{
     evidence::{DocumentInput, DocumentOutput, ModelsInput, ModelsOutput, document, models},
     export::{ExportInput, ResultQuality, result_quality},
     model_label,
+    studies::SubmittedStudy,
     terrain::{
         TerrainChunk, TerrainImport, TerrainUpload, UploadedTerrain, import_uploaded, upload_chunk,
     },
@@ -69,6 +70,10 @@ macro_rules! operations {
 
             /// Dispatch a JSON operation directly from the original argument bytes.
             pub fn invoke(self, app: &Application, bytes: &[u8], policy: LaunchPolicy) -> Result<Value> {
+                let bytes = &*match self {
+                    Self::Validate | Self::Estimate | Self::Launch => app.submitted(bytes)?,
+                    _ => bytes.into(),
+                };
                 match self {
                     $(Self::$variant => operations!(@invoke app, bytes, policy, $input, $output
                         $(, $decode, $handler)?)),+
@@ -78,7 +83,8 @@ macro_rules! operations {
     };
     (@invoke $app:ident, $bytes:ident, $policy:ident, $input:ty, $output:ty, $decode:ident, $handler:ident) => {{
         require_object($bytes)?;
-        let input: $input = $decode($bytes)?;
+        // The handler sets the type: a submitted study is a study by now.
+        let input = $decode($bytes)?;
         let output: $output = $handler($app, input, $policy)?;
         Ok(serde_json::to_value(output)?)
     }};
@@ -89,13 +95,13 @@ macro_rules! operations {
 
 operations! {
     Validate "validate" "POST" "/api/v1/studies/validate" "Validate a study and return its resolved digest.",
-    Study => ValidatedStudy, validate_study, validate;
+    SubmittedStudy => ValidatedStudy, validate_study, validate;
     Estimate "estimate" "POST" "/api/v1/studies/estimate" "Estimate cells, steps, runtime, memory and output size without running the study.",
-    Study => StudyEstimate, validate_study, estimate;
+    SubmittedStudy => StudyEstimate, validate_study, estimate;
     Variant "variant" "POST" "/api/v1/studies/variant" "Return a separately named copy of a study for editing.",
     VariantInput => Study, decode_json, variant;
     Launch "launch" "POST" "/api/v1/runs" "Start a run and return its ID immediately.",
-    Study => LaunchedRun, validate_study, launch;
+    SubmittedStudy => LaunchedRun, validate_study, launch;
     Resume "resume" "POST" "/api/v1/runs/{run_id}/resume" "Continue an interrupted hydraulic run from its verified checkpoint and return a new run ID.",
     RunIdInput => LaunchedRun, decode_json, resume;
     List "list" "POST" "/api/v1/runs/list" "List run summaries with their models, optionally filtered by state.",
@@ -300,12 +306,13 @@ pub fn launch_on(
     target: Target,
 ) -> Result<LaunchedRun> {
     require_object(input)?;
-    launch_study(app, &validate_study(input)?, policy, target, None)
+    let study = validate_study(&app.submitted(input)?)?;
+    launch_study(app, &study, policy, target, None)
 }
 
 /// Launch only when the submitted study still resolves to its validated digest.
 pub fn launch_checked(app: &Application, input: &[u8], expected: &Sha256) -> Result<LaunchedRun> {
-    let study = validate_study(input)?;
+    let study = validate_study(&app.submitted(input)?)?;
     launch_study(
         app,
         &study,
@@ -322,7 +329,7 @@ pub fn launch_with_verified_digest(
     expected: &Sha256,
     policy: LaunchPolicy,
 ) -> Result<Value> {
-    let study = validate_study(bytes)?;
+    let study = validate_study(&app.submitted(bytes)?)?;
     Ok(serde_json::to_value(launch_study(
         app,
         &study,

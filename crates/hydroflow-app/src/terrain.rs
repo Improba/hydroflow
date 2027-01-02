@@ -4,6 +4,7 @@ mod cache;
 mod studio;
 mod zones;
 
+pub(crate) use artefacts::Temporary;
 pub use cache::RegisteredTerrainCache;
 pub use studio::{
     IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, MAX_STUDIO_CELLS,

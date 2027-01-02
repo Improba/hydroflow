@@ -20,7 +20,7 @@ use axum::{
 };
 use hydroflow_app::{Application, operations::Operation};
 
-const MAX_STUDIO_STUDY_BYTES: usize = 32 * 1024 * 1024;
+const MAX_STUDIO_STUDY_BYTES: usize = hydroflow_app::MAX_SAVED_STUDY_BYTES;
 // The variant request wraps the study with a label of up to 160 characters.
 const MAX_STUDIO_VARIANT_BYTES: usize = MAX_STUDIO_STUDY_BYTES + 2 * 1024;
 
@@ -28,7 +28,6 @@ const MAX_STUDIO_VARIANT_BYTES: usize = MAX_STUDIO_STUDY_BYTES + 2 * 1024;
 struct Studio {
     app: Application,
     files: Arc<static_files::StudioFiles>,
-    studies: Arc<saved::SavedStudies>,
     terrain_cache: Arc<PathBuf>,
     sampling: Arc<tokio::sync::Semaphore>,
 }
@@ -39,12 +38,10 @@ pub fn router(
     terrain_cache: Option<PathBuf>,
 ) -> io::Result<Router> {
     let files = static_files::StudioFiles::open(directory, app.root())?;
-    let studies = saved::SavedStudies::open(app.root())?;
     let cache = terrain_cache.unwrap_or_else(|| app.root().join("terrain-cache"));
     let state = Studio {
         app,
         files: Arc::new(files),
-        studies: Arc::new(studies),
         terrain_cache: Arc::new(cache),
         sampling: Arc::new(tokio::sync::Semaphore::new(2)),
     };

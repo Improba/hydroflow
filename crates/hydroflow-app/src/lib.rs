@@ -8,6 +8,7 @@ mod launch;
 mod omissions;
 mod repository;
 mod rivers;
+mod studies;
 mod terrain;
 mod validation;
 mod variant;
@@ -23,7 +24,6 @@ use std::{fmt, fs, io, path::Path};
 use time::OffsetDateTime;
 
 pub use compare::{Comparison, VariableComparison, compare};
-pub use draft::SAVED_STUDIES;
 pub use estimate::{RefinementEstimate, StudyEstimate, baseless_estimate, estimate};
 pub use fine_cells::{FineExport, GENERAL_NOTE};
 pub use hydroflow_engine::{CAPABILITIES, SYNTHETIC_LABEL};
@@ -32,6 +32,7 @@ pub use hydroflow_store::{RunArchive, resolved_study_sha256};
 pub use launch::{LaunchPolicy, Target, runner_identity};
 pub use omissions::study_notes;
 pub use repository::Application;
+pub use studies::MAX_SAVED_STUDY_BYTES;
 pub use terrain::{
     IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, MAX_STUDIO_CELLS,
     RegisteredTerrainCache, TerrainImport, with_ground,

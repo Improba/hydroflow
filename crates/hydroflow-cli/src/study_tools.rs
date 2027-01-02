@@ -20,11 +20,10 @@ use super::{
     CONFLICT, FAILURE, Failure, INVALID_STUDY, Result, USAGE_ERROR, run_id, screen, study,
 };
 
-pub fn estimate_file(file: &Path) -> Result<u8> {
-    let study = study(file)?;
-    let result = estimate(&study).map_err(invalid_study)?;
+pub fn estimated(study: &Study) -> Result<u8> {
+    let result = estimate(study).map_err(invalid_study)?;
     let notes = result.notes.iter().map(String::as_str);
-    screen::warn(notes.chain(baseless_estimate(&study)));
+    screen::warn(notes.chain(baseless_estimate(study)));
     super::json(&result)
 }
 

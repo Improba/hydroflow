@@ -1937,7 +1937,6 @@
           "numerics",
           "outputs"
         ],
-        "title": "Study",
         "type": "object"
       },
       "InputStudyPoint": {
@@ -1955,6 +1954,39 @@
           "easting_m",
           "northing_m"
         ],
+        "type": "object"
+      },
+      "InputSubmittedStudy": {
+        "additionalProperties": false,
+        "description": "Every field of a study, or study_sha256 alone for a saved one.",
+        "properties": {
+          "conditions": {
+            "$ref": "#/components/schemas/InputConditions"
+          },
+          "domain": {
+            "$ref": "#/components/schemas/InputDomain"
+          },
+          "model": {
+            "$ref": "#/components/schemas/InputModel"
+          },
+          "name": {
+            "$ref": "#/components/schemas/InputLabel"
+          },
+          "numerics": {
+            "$ref": "#/components/schemas/InputNumerics"
+          },
+          "outputs": {
+            "$ref": "#/components/schemas/InputOutputs"
+          },
+          "schema_version": {
+            "$ref": "#/components/schemas/InputVersion1"
+          },
+          "study_sha256": {
+            "$ref": "#/components/schemas/InputSha256",
+            "description": "Digest of a saved study, given by draft_finish. Send it alone."
+          }
+        },
+        "title": "SubmittedStudy",
         "type": "object"
       },
       "InputTerrain": {
@@ -3507,6 +3539,14 @@
       },
       "OutputFinishedDraft": {
         "properties": {
+          "cells": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "$ref": "#/components/schemas/OutputLabel"
+          },
           "notes": {
             "items": {
               "type": "string"
@@ -3514,10 +3554,8 @@
             "type": "array"
           },
           "resolved_study_sha256": {
-            "$ref": "#/components/schemas/OutputSha256"
-          },
-          "study": {
-            "$ref": "#/components/schemas/OutputStudy"
+            "$ref": "#/components/schemas/OutputSha256",
+            "description": "Send it alone as study_sha256 to estimate, plan and launch this study."
           },
           "technical_values": {
             "$ref": "#/components/schemas/OutputTechnicalValues"
@@ -3525,7 +3563,8 @@
         },
         "required": [
           "resolved_study_sha256",
-          "study",
+          "name",
+          "cells",
           "technical_values",
           "notes"
         ],
@@ -5181,7 +5220,7 @@
         "type": "object"
       },
       "OutputTechnicalValues": {
-        "description": "Settings that no question asks, by their names in the study. Change them in the finished study.",
+        "description": "Settings that no question asks, by their names in the study. Change them in a copy in Studio.",
         "properties": {
           "cfl": {
             "format": "double",
@@ -6320,7 +6359,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/InputStudy"
+                "$ref": "#/components/schemas/InputSubmittedStudy"
               }
             }
           },
@@ -6814,7 +6853,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/InputStudy"
+                "$ref": "#/components/schemas/InputSubmittedStudy"
               }
             }
           },
@@ -6860,7 +6899,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/InputStudy"
+                "$ref": "#/components/schemas/InputSubmittedStudy"
               }
             }
           },

@@ -144,13 +144,13 @@ fn fingerprint(file: &mut File, size: u64) -> Result<Sha256> {
     Ok(Sha256::new(&format!("{:x}", hash.finalize()))?)
 }
 
-struct Temporary<'a> {
+pub(crate) struct Temporary<'a> {
     directory: &'a File,
-    name: String,
+    pub(crate) name: String,
 }
 
 impl<'a> Temporary<'a> {
-    fn create(directory: &'a File) -> Result<(Self, File)> {
+    pub(crate) fn create(directory: &'a File) -> Result<(Self, File)> {
         let flags = OFlags::RDWR | OFlags::CREATE | OFlags::EXCL | OFlags::CLOEXEC;
         loop {
             let sequence = NEXT_FILE.fetch_add(1, Ordering::Relaxed);
