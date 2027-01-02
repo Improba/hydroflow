@@ -99,7 +99,15 @@ export function paintGeometry(
   context.save()
   context.lineJoin = 'round'
   if (geometry) {
-    rectangle(geometry.domain)
+    const { west, east, south, north } = geometry.domain
+    if (subdivisions === 1) {
+      // On a flat map the line leaves a pixel free around the ground, whose drawing can spread that far when it is
+      // scaled to the screen. So it covers no cell at any zoom.
+      const [[left, top], [right, bottom]] = [project(west, north), project(east, south)]
+      const [x, y] = [Math.floor(left) - 2.5, Math.floor(top) - 2.5]
+      context.beginPath()
+      context.rect(x, y, Math.ceil(right) + 2.5 - x, Math.ceil(bottom) + 2.5 - y)
+    } else rectangle(geometry.domain)
     stroke(domainColour, 1, true)
   }
   if (preview) {
