@@ -68,7 +68,7 @@ pub(in crate::worker) fn physics_warnings(
     warnings.extend(balance.torrential_inflow_s.map(|[first, last]| {
         let message = format!(
             "A river entered as a torrent, at its critical depth, from {} s to {} s. Normal at a dry \
-             start. If it lasts, move the inlet or try second_order.",
+             start. If it lasts, move the inlet.",
             fine_cells::short(first),
             fine_cells::short(last)
         );
