@@ -644,11 +644,14 @@ export interface components {
             name: components["schemas"]["InputLabel"];
             northing_m: components["schemas"]["InputFinite"];
         };
-        /** @description Imported terrain. Large files need an extent or blocks of cells. */
+        /** @description Imported terrain. Large files need an area, larger cells, or both: show the person ground.larger_cells. */
         InputDraftTerrain: {
             /** @description Given by import_terrain. */
             artefact_sha256: components["schemas"]["InputSha256"];
-            /** @description Average this many cells along each side into one. */
+            /**
+             * @description Average this many cells along each side into one. Tell the person that an average lowers dikes
+             *     and fills narrow river beds.
+             */
             block_size?: components["schemas"]["InputCount"] | null;
             requested_extent?: components["schemas"]["InputArea"] | null;
         };
@@ -1451,9 +1454,13 @@ export interface components {
         /** @description Ground of the chosen terrain, to place the river and the outlet. */
         OutputGround: {
             cell_size_m: components["schemas"]["OutputPositive"];
+            /** Format: uint64 */
+            cells?: number;
             columns: components["schemas"]["OutputCount"];
             extent: components["schemas"]["OutputArea"];
             highest_m: components["schemas"]["OutputFinite"] | null;
+            /** @description Sizes that fit in a study, when this ground has too many cells. */
+            larger_cells?: components["schemas"]["OutputLargerCells"][];
             lowest_m: components["schemas"]["OutputFinite"] | null;
             rows: components["schemas"]["OutputCount"];
         };
@@ -1508,6 +1515,14 @@ export interface components {
         /** @description Interpolation between time series knots. Both modes hold the final value. */
         OutputInterpolation: "linear" | "hold";
         OutputLabel: string;
+        OutputLargerCells: {
+            /** Format: uint32 */
+            block_size: number;
+            /** Format: double */
+            cell_size_m: number;
+            /** Format: uint64 */
+            cells: number;
+        };
         /** LaunchedCampaign */
         OutputLaunchedCampaign: {
             campaign_id: components["schemas"]["OutputRunId"];
@@ -1619,6 +1634,8 @@ export interface components {
          * @description Values of the study cell that holds the place. Absent ones are omitted.
          */
         OutputPlaceReading: {
+            /** @description Given when the greatest depth is at the last instant of the run. */
+            at_end_note?: string | null;
             cell: components["schemas"]["OutputPlaceCell"];
             codes?: components["schemas"]["OutputCodes"];
             /**

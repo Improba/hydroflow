@@ -19,7 +19,8 @@ pub use catalogue::RegisteredTile;
 use self::catalogue::{NATIVE_STEP_M, TILE_CELLS};
 use crate::{
     ImportedTerrain, MAX_RASTER_CELLS, NoDataMarker, TerrainError, TerrainGrid, TerrainProvenance,
-    TerrainQuality, TerrainTransformation, import_terrain, raster, study_domain,
+    TerrainQuality, TerrainTransformation, import_terrain, raster, selection::to_edge,
+    study_domain,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -61,6 +62,24 @@ impl Extent {
             max_northing_m: self.max_northing_m.min(other.max_northing_m),
         };
         bounds.is_area().then_some(bounds)
+    }
+
+    /// The same rule as for an imported terrain, at the outer limits of the coverage.
+    fn to_edges(self, tiles: &catalogue::Catalogue) -> Self {
+        let fit = |limit, side: fn(Extent) -> [f64; 2]| {
+            let sides = || tiles.values().flat_map(|tile| side(tile.extent));
+            let low = sides().fold(f64::INFINITY, f64::min);
+            let high = sides().fold(f64::NEG_INFINITY, f64::max);
+            to_edge(limit, low, high, NATIVE_STEP_M)
+        };
+        let easting = |area: Extent| [area.min_easting_m, area.max_easting_m];
+        let northing = |area: Extent| [area.min_northing_m, area.max_northing_m];
+        Self {
+            min_easting_m: fit(self.min_easting_m, easting),
+            min_northing_m: fit(self.min_northing_m, northing),
+            max_easting_m: fit(self.max_easting_m, easting),
+            max_northing_m: fit(self.max_northing_m, northing),
+        }
     }
 
     fn snap(self, lower: fn(f64) -> f64, upper: fn(f64) -> f64) -> Self {
@@ -144,7 +163,8 @@ impl AreaPlan {
 
         // Test coverage on the native lattice. Tile edges also lie on this lattice,
         // so rounding out preserves the set of tiles intersecting the request.
-        let on_lattice = requested_extent.snap(f64::floor, f64::ceil);
+        let extent = requested_extent.to_edges(&catalogue);
+        let on_lattice = extent.snap(f64::floor, f64::ceil);
         let covered: f64 = catalogue
             .values()
             .filter_map(|tile| on_lattice.intersect(tile.extent))
@@ -156,7 +176,7 @@ impl AreaPlan {
             ));
         }
 
-        let inner = requested_extent.snap(f64::ceil, f64::floor);
+        let inner = extent.snap(f64::ceil, f64::floor);
         let columns = (inner.width() / cell_size_m).floor();
         let rows = (inner.height() / cell_size_m).floor();
         if columns < 1.0 || rows < 1.0 {

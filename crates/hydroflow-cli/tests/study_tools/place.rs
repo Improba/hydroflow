@@ -73,6 +73,12 @@ fn a_place_gives_its_maxima_and_how_long_it_was_flooded() {
     let rest = next["thresholds"][1].as_object().unwrap();
     assert!(!rest.contains_key("arrival_time_s"), "{rest:?}");
 
+    // The neighbour was deepest when the run ended. Mill only fell.
+    assert_eq!(next["max_depth_time_s"], next["elapsed_s"]);
+    let last = next["at_end_note"].as_str().unwrap();
+    assert!(last.contains("reached at the end of the run"), "{last}");
+    assert!(mill.get("at_end_note").is_none());
+
     let dry = at(&workspace, id, &place(&study, 5));
     assert!(output_json(&dry, 0).get("max_depth_m").is_none());
     assert!(stderr(&dry).contains("never"), "{dry:?}");
@@ -106,11 +112,11 @@ fn a_place_in_a_divided_cell_says_what_its_values_rest_on() {
     let id = run_id(&run);
     let mill = workspace.in_root(&["at", id, "Mill"]);
     assert!(stderr(&mill).contains("rest on means"), "{mill:?}");
-    assert!(stderr(&mill).contains("See S-24"), "{mill:?}");
+    assert!(stderr(&mill).contains("steep wave"), "{mill:?}");
     let mill = output_json(&mill, 0);
     assert_eq!(mill["divided_cell"], true);
     let maps = output_json(&workspace.in_root(&["export", "hazard", id, "maps"]), 0);
-    assert!(maps["maximum_note"].as_str().unwrap().contains("S-24"));
+    assert!(maps["maximum_note"].as_str().unwrap().contains("too high"));
     assert_eq!(maps["maximum_note"], mill["maximum_note"]);
     // The same level as the map: the mean over the fine cells, apart from ground plus mean depth.
     let level = mill["max_level_m"].as_f64().unwrap();

@@ -14,8 +14,8 @@ pub(crate) const STAGGERED: &str = "Experimental scheme: maximum levels can be t
      slow water. A finer grid does not help.";
 
 /// S-24 again, for a maximum read or exported away from the warnings of its run.
-pub(crate) const MAXIMUM: &str =
-    "Staggered scheme: this maximum can be too high. See S-24 in the limits.";
+pub(crate) const MAXIMUM: &str = "This maximum can be too high where a steep wave is thrown back or meets slow water. \
+    Do not rely on it alone at such a place.";
 
 pub(crate) const NO_SLOPE: &str = "No river slope given, {}: its level may be too low. The deepest part may take too much \
      flow. Give the slope upstream.";
