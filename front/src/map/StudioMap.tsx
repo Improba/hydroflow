@@ -25,7 +25,8 @@ export interface StudioMapProps {
   fieldUnits?: string
   mode: MapMode
   selectedCell: MapCell | null
-  onSelectCell: (cell: MapCell) => void
+  /** byKey is true when an arrow key moved the selection. */
+  onSelectCell: (cell: MapCell, byKey?: boolean) => void
   onEffectiveModeChange?: (mode: MapMode) => void
   geometry?: MapGeometry
   cropPreview?: MapBounds | null
@@ -91,7 +92,7 @@ function MapScene({
     void import('./giro-scene.ts').then(async ({ createScene }) => {
       if (!active) return
       const created = createScene(element, dot, { grid, ground: terrain, groundRaster, exclusions, overlay }, currentView.current,
-        cell => select.current(cell), setPaintedContent, unavailable)
+        (cell, byKey) => select.current(cell, byKey), setPaintedContent, unavailable)
       scene.current = created
       await created.ready
       if (active && scene.current === created) setStatus('ready')

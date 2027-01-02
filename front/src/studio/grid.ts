@@ -9,7 +9,9 @@ export const fieldLabels = {
   dummy_north_component: 'Synthetic north component',
 } satisfies Record<FieldName, string>
 
-export function mapGrid(study: Study) {
+type Gridded = Pick<Study, 'domain'>
+
+export function mapGrid(study: Gridded) {
   const { grid, projected_crs } = study.domain
   const { columns, rows, cell_width_m: cellWidth, cell_height_m: cellHeight } = grid
   const centre = grid.pixel_registration === 'cell_centre'
@@ -20,7 +22,7 @@ export function mapGrid(study: Study) {
   return { columns, rows, west, south, cellWidth, cellHeight, crs: `EPSG:${projected_crs.epsg}` }
 }
 
-export function northFirst(study: Study, values: readonly number[] | Float64Array) {
+export function northFirst(study: Gridded, values: readonly number[] | Float64Array) {
   const { rows, columns, row_order: order } = study.domain.grid
   if (order === 'north_to_south' && values instanceof Float64Array) return values
   const ordered = new Float64Array(rows * columns)
@@ -36,7 +38,7 @@ export function dividedNote(study: Study) {
   return study.domain.refinement ? 'Fine zones: a divided cell shows means over its fine cells.' : null
 }
 
-export function terrainValues(study: Study) {
+export function terrainValues(study: Gridded) {
   const { terrain, grid } = study.domain
   return terrain.kind === 'grid'
     ? northFirst(study, terrain.elevation_m)
@@ -60,4 +62,10 @@ const scientific = new Intl.NumberFormat('en-GB', { maximumSignificantDigits: 6,
 export function number(value: number) {
   const magnitude = Math.abs(value)
   return (magnitude > 0 && magnitude < 0.001 ? scientific : decimal).format(value)
+}
+
+/** A number typed by a person, with a decimal point or comma. NaN when it is not one. */
+export function readDecimal(text: string) {
+  const compact = text.replace(/\s/gu, '')
+  return /^[+-]?(\d+([.,]\d*)?|[.,]\d+)(e[+-]?\d+)?$/iu.test(compact) ? Number(compact.replace(',', '.')) : NaN
 }

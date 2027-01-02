@@ -1,0 +1,63 @@
+import { lazy, Suspense, useCallback, useMemo } from 'react'
+import type { MapCell } from '../map/StudioMap.tsx'
+import type { MapGeometry } from '../map/geometry-overlay.ts'
+import { importedDomain } from '../prepare/terrain-api.ts'
+import { mapGrid, terrainValues } from '../studio/grid.ts'
+import { Message } from '../studio/ui.tsx'
+import { useResource } from '../studio/useResource.ts'
+import { reachBetween } from './draft.ts'
+import { useDraft } from './fields.tsx'
+import { texts } from './texts.ts'
+
+const StudioMap = lazy(() => import('../map/StudioMap.tsx').then(module => ({ default: module.StudioMap })))
+const t = texts.map
+
+/** The chosen ground, with what is already placed on it. */
+export function DraftMap() {
+  const { view, aim, setAim, enter, entries, save } = useDraft()
+  const ground = view?.ground
+  const terrain = JSON.stringify(view?.answers.terrain)
+  const load = useCallback(async (signal: AbortSignal) => {
+    // The bed is asked apart. This domain only draws the map.
+    const choice = { block_size: 1, ...JSON.parse(terrain ?? '{}'), bed: { kind: 'assumption', description: t.label } }
+    if (!terrain) return null
+    const { domain } = await importedDomain(choice, signal)
+    return { grid: mapGrid({ domain }), terrain: terrainValues({ domain }) }
+  }, [terrain])
+  const { resource } = useResource(load)
+  const geometry = useMemo<MapGeometry | undefined>(() => {
+    if (!view?.ground) return
+    const { min_easting_m: west, max_easting_m: east, min_northing_m: south, max_northing_m: north } = view.ground.extent
+    const at = (edge: string, along: number) => edge === 'north' || edge === 'south'
+      ? { easting_m: along, northing_m: edge === 'north' ? north : south } : { easting_m: edge === 'west' ? west : east, northing_m: along }
+    return {
+      domain: { west, east, south, north },
+      sections: view.openings.map(({ answer, edge, from_m, to_m }) =>
+        ({ id: t[answer as 'river' | 'outlet'], start: at(edge, from_m), end: at(edge, to_m) })),
+      probes: [...(view.answers.places ?? []).map(({ name, ...point }) => ({ id: name, point })),
+        ...aim?.first ? [{ id: aim.answer === 'places' ? t.here : t.start, point: { easting_m: aim.first.x, northing_m: aim.first.y } }] : []],
+    }
+  }, [view, aim])
+  function pick(cell: MapCell, byKey?: boolean) {
+    if (!aim || !ground || byKey) return
+    const { answer, first } = aim
+    if (answer === 'places') enter(answer, { typed: { ...entries.places?.typed, easting: String(cell.x), northing: String(cell.y) } })
+    if (answer === 'places' || !first) return setAim({ answer, first: cell })
+    const reach = reachBetween(ground, first, cell)
+    setAim(reach ? null : { answer, note: t.far })
+    if (reach) void save(answer, reach, { typed: {} })
+  }
+  const drawn = resource.kind === 'ready' ? resource.value : null
+  return <div className="map-workspace">
+    <div className="draft-map-note" data-active={!!aim} role="status">
+      <span>{!aim ? drawn ? t.move : '' : aim.answer === 'places' ? t.place : aim.note ?? (aim.first ? t.second : t.first)}</span>
+      {aim && <button type="button" className="button" onClick={() => { enter(aim.answer); setAim(null) }}>{t.cancel}</button>}
+    </div>
+    <div className="map-view" role="region" aria-label={t.label}>
+      {drawn ? <Suspense fallback={<Message title={t.loading} loading />}>
+        <StudioMap {...drawn} field={null} fieldLabel={t.label} mode="plan" geometry={geometry} selectedCell={aim?.first ?? null} onSelectCell={pick} /></Suspense>
+        : resource.kind === 'error' ? <Message title={t.problem} error><p>{resource.message}</p></Message>
+          : terrain ? <Message title={t.loading} loading /> : <Message title={t.empty} icon="map"><p>{t.emptyNote}</p></Message>}
+    </div>
+  </div>
+}

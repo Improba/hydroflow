@@ -5,7 +5,7 @@ import ColorLayer from '@giro3d/giro3d/core/layer/ColorLayer.js'
 import ElevationLayer from '@giro3d/giro3d/core/layer/ElevationLayer.js'
 import GiroMap from '@giro3d/giro3d/entities/Map.js'
 import { LinearFilter, NearestFilter, OrthographicCamera, Plane, Raycaster, Vector2, Vector3, WebGLRenderer } from 'three'
-import { cellAtLocalPoint, gridSize, keyboardCell } from './grid.ts'
+import { cellAtLocalPoint, cellNearLocalPoint, gridSize, keyboardCell } from './grid.ts'
 import type { MapCell, MapGrid, MapMode, Samples } from './grid.ts'
 import { basemapOpacity, elevationRange, mapBackground, rasterSize } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
@@ -41,7 +41,7 @@ export function createScene(
   marker: HTMLDivElement,
   { grid, ground, groundRaster, exclusions, overlay }: SceneInputs,
   view: SceneView,
-  onPick: (cell: MapCell) => void,
+  onPick: (cell: MapCell, byKey?: boolean) => void,
   onPainted: (content: SceneContent) => void,
   onUnavailable: () => void,
 ) {
@@ -123,7 +123,7 @@ export function createScene(
       pointer.set(2 * x / editor.clientWidth - 1, 1 - 2 * y / editor.clientHeight)
       ray.setFromCamera(pointer, camera)
       const point = ray.ray.intersectPlane(plane, intersection)
-      return point ? cellAtLocalPoint(grid, point.x, point.y) : null
+      return point ? cellNearLocalPoint(grid, point.x, point.y) : null
     }
     pointer.set(x, y)
     const [result] = instance.pickObjectsAt(pointer, { where: [map], gpuPicking: false, limit: 1 })
@@ -225,7 +225,7 @@ export function createScene(
   }, { ...listen, passive: false })
   editor.addEventListener('keydown', event => {
     const cell = keyboardCell(grid, selectedCell, event.key)
-    if (cell) onPick(cell)
+    if (cell) onPick(cell, true)
     else if (event.key === 'Home') nav.fit()
     else if (mode === 'plan' && (event.key === '+' || event.key === '=')) nav.zoom(-120)
     else if (mode === 'plan' && event.key === '-') nav.zoom(120)

@@ -12,7 +12,6 @@ type EditorProps = {
   study: Study
   change: (next: Study) => void
   locked: boolean
-  empty?: boolean
   onPendingChange?: (pending: boolean) => void
 }
 
@@ -59,37 +58,35 @@ function CurrentBed({ study, change, locked, pending }: Omit<EditorProps, 'onPen
   </section>
 }
 
-function Confirmation({ candidate, study, locked, empty, apply, back }: {
-  candidate: TerrainCandidate; study: Study; locked: boolean; empty: boolean; apply: () => void; back: () => void
+function Confirmation({ candidate, study, locked, apply, back }: {
+  candidate: TerrainCandidate; study: Study; locked: boolean; apply: () => void; back: () => void
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const manning = 'manning' in study.numerics ? study.numerics.manning : undefined
   const bed = candidate.domain.terrain_metadata?.bed
   useEffect(() => { heading.current?.focus() }, [])
   return <section className="terrain-confirm">
-    <h4 tabIndex={-1} ref={heading}>{empty ? 'Confirm terrain grid' : 'Confirm replacement grid'}</h4>
+    <h4 tabIndex={-1} ref={heading}>Confirm replacement grid</h4>
     <TerrainFactsPanel facts={candidate.facts} />
     <p><strong>{bedName(bed)}</strong> {bedText(bed)}</p>
     <div className="terrain-caution">
-      <strong>{empty ? 'Initial settings for this grid' : 'Applying this grid resets spatial inputs'}</strong>
+      <strong>Applying this grid resets spatial inputs</strong>
       <ul>
         {study.model === 'swe_2d' && <li>Initial water and discharge start at zero everywhere. Edit the dry, still start in Flow conditions.</li>}
-        <li>{empty ? 'All four edges start as walls until you set site-specific boundaries in Flow conditions.'
-          : 'All four edges start as walls because the new site’s boundary conditions must be defined again.'}</li>
-        {!empty && manning && manning.zones.length > 0 && <li>Grid-specific Manning zones are cleared. The study’s default roughness applies uniformly.</li>}
-        {!empty && study.domain.refinement && <li>Fine zones and their ground are cleared. Their outlines belong to the previous grid.</li>}
-        {empty ? <li>Add observations in Domain &amp; probes once the grid is ready.</li>
-          : <li>Previous probes, sections and hydraulic structures are cleared. Place observations on the replacement grid.</li>}
+        <li>All four edges start as walls because the new site’s boundary conditions must be defined again.</li>
+        {manning && manning.zones.length > 0 && <li>Grid-specific Manning zones are cleared. The study’s default roughness applies uniformly.</li>}
+        {study.domain.refinement && <li>Fine zones and their ground are cleared. Their outlines belong to the previous grid.</li>}
+        <li>Previous probes, sections and hydraulic structures are cleared. Place observations on the replacement grid.</li>
       </ul>
     </div>
     <div className="terrain-actions">
-      <button type="button" className="button primary" disabled={locked} onClick={apply}>{empty ? 'Use terrain grid' : 'Replace study terrain'}</button>
+      <button type="button" className="button primary" disabled={locked} onClick={apply}>Replace study terrain</button>
       <button type="button" className="button" onClick={back}>Back to source</button>
     </div>
   </section>
 }
 
-export function TerrainEditor({ study, change, locked, empty = false, onPendingChange }: EditorProps) {
+export function TerrainEditor({ study, change, locked, onPendingChange }: EditorProps) {
   const [pendingBed, setPendingBed] = useState(false)
   const [pendingReplacement, setPendingReplacement] = useState(false)
   const [key, setKey] = useState(0)
@@ -100,9 +97,8 @@ export function TerrainEditor({ study, change, locked, empty = false, onPendingC
   const [notice, setNotice] = useState('')
   const active = useRef<AbortController | null>(null)
   const facts = useMemo(() => {
-    if (empty) return null
     return applied?.domain.terrain === study.domain.terrain ? applied.facts : studyTerrainFacts(study.domain)
-  }, [applied, empty, study.domain])
+  }, [applied, study.domain])
   const bedLocked = locked || pendingReplacement
   const sourcesLocked = locked || pendingBed || work !== ''
   const pending = pendingBed || pendingReplacement
@@ -147,31 +143,28 @@ export function TerrainEditor({ study, change, locked, empty = false, onPendingC
     change(replaceTerrain(study, candidate.domain))
     setApplied(candidate)
     discard()
-    setNotice(empty ? 'Terrain added. Review the domain and flow conditions before running.'
-      : 'Study terrain replaced. Review domain and flow conditions before running.')
+    setNotice('Study terrain replaced. Review domain and flow conditions before running.')
   }
 
   const sources = { disabled: sourcesLocked, run, prepare: setCandidate, dirty: () => setPendingReplacement(true) }
-  const sourceHeading = empty ? 'Add terrain' : 'Replace terrain'
   return <div className="terrain-editor">
-    {facts && <section className="editor-group terrain-current" aria-label="Current study terrain">
+    <section className="editor-group terrain-current" aria-label="Current study terrain">
       <h3>{study.domain.terrain.kind === 'synthetic_flat' ? 'Synthetic terrain' : 'Current study terrain'}</h3>
       <TerrainFactsPanel facts={facts} />
       <CurrentBed study={study} change={change} locked={bedLocked} pending={setPendingBed} />
-    </section>}
-    <section className="editor-group terrain-replace" aria-label={sourceHeading}>
-      <h3>{sourceHeading}</h3>
-      {empty && !candidate && <p className="editor-note terrain-start">Import a local GeoTIFF or ZIP, or choose a registered IGN area using Lambert-93 bounds. The map appears after you add the terrain grid.</p>}
+    </section>
+    <section className="editor-group terrain-replace" aria-label="Replace terrain">
+      <h3>Replace terrain</h3>
       <div key={key} className="terrain-source-options" hidden={!!candidate}>
-        <TerrainImport {...sources} empty={empty} />
+        <TerrainImport {...sources} />
         <TerrainIgn {...sources} />
       </div>
-      {candidate && <Confirmation candidate={candidate} study={study} locked={locked} empty={empty} apply={apply}
+      {candidate && <Confirmation candidate={candidate} study={study} locked={locked} apply={apply}
         back={() => setCandidate(null)} />}
       {work && <p className="terrain-progress" role="status"><span className="spinner" />{work}</p>}
       {notice && <p className="editor-note" role="status">{notice}</p>}
       {problem && <p className="editor-error" role="alert">{problem}</p>}
-      {pendingReplacement && <button className="button terrain-discard" type="button" onClick={discard}>{empty ? 'Discard terrain selection' : 'Discard replacement'}</button>}
+      {pendingReplacement && <button className="button terrain-discard" type="button" onClick={discard}>Discard replacement</button>}
     </section>
   </div>
 }

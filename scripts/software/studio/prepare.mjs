@@ -21,25 +21,6 @@ function point(row, column) {
   }
 }
 
-async function checkEmptyStudy({ page, button, capture }) {
-  await button('Start from terrain').click()
-  const map = page.getByRole('region', { name: 'Empty terrain map', exact: true })
-  await map.getByRole('heading', { name: 'No terrain yet', exact: true }).waitFor()
-  const editor = page.getByRole('region', { name: 'Add terrain', exact: true })
-  await editor.getByText('Import local terrain', { exact: true }).waitFor()
-  await editor.getByText('Get IGN terrain', { exact: true }).waitFor()
-  assert.equal(await page.locator('.studio-map').count(), 0)
-  const steps = page.getByRole('navigation', { name: 'Preparation steps' })
-  for (const step of ['Domain & probes', 'Flow conditions', 'Run settings', 'Check & run']) {
-    assert.ok(await steps.getByRole('button', { name: step, exact: true }).isDisabled(), step + ' requires terrain')
-  }
-  assert.ok(await button('Save as new study').isDisabled())
-  assert.equal(await button('Start local run').count(), 0)
-  await capture('study-without-terrain', map)
-  await button('Back to studies').click()
-  await page.getByRole('heading', { name: 'Hydraulic studies', exact: true }).waitFor()
-}
-
 async function drawGeometry({ page, button, capture, checkDefaults }) {
   await button('Domain & probes').click()
   const map = page.locator('.studio-map[data-painted="true"] [data-renderer="canvas"]')
@@ -242,7 +223,6 @@ export async function replayPreparation({ browser, base, checkCatalogue, evidenc
     const examplePath = '/api/v1/studio/examples/fictional-wave'
     const original = await (await local(examplePath)).text()
     await page.goto(base)
-    await checkEmptyStudy(ctx)
     await page.locator('a[href="#/example/fictional-wave"]').click()
     await button('Prepare study').click()
     const terrain = await importTerrain(ctx)

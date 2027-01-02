@@ -46,6 +46,15 @@ export function cellAtLocalPoint(grid: MapGrid, x: number, y: number): MapCell |
   return cellCentre(grid, row, column)
 }
 
+/** As above, and a click just past the edge takes the nearest cell. */
+export function cellNearLocalPoint(grid: MapGrid, x: number, y: number) {
+  const { width, height } = gridSize(grid)
+  const margin = 0.04 * Math.max(width, height)
+  if (x < -margin || y < -margin || x > width + margin || y > height + margin) return null
+  const [dx, dy] = [grid.cellWidth / 2, grid.cellHeight / 2]
+  return cellAtLocalPoint(grid, Math.max(dx, Math.min(width - dx, x)), Math.max(dy, Math.min(height - dy, y)))
+}
+
 export function sampleState(value: number | undefined, wet: number | undefined, kind: FieldKind, state?: number) {
   if (value === undefined || !Number.isFinite(value) || ((kind === 'depth' || kind === 'speed') && value < 0)) return 'missing'
   if (kind === 'extent' && value !== 0 && value !== 1) return 'missing'

@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
-import { cellAtLocalPoint, gridSize, keyboardCell } from './grid.ts'
+import { cellNearLocalPoint, gridSize, keyboardCell } from './grid.ts'
 import type { MapCell, MapGrid } from './grid.ts'
 import { paintGeometry } from './geometry-overlay.ts'
 import type { MapBounds, MapGeometry } from './geometry-overlay.ts'
@@ -14,7 +14,7 @@ interface Props {
   basemapRaster: ColourRaster | null
   exclusions: ColourRaster | null
   selectedCell: MapCell | null
-  onSelectCell: (cell: MapCell) => void
+  onSelectCell: (cell: MapCell, byKey?: boolean) => void
   geometry?: MapGeometry
   cropPreview?: MapBounds | null
 }
@@ -138,13 +138,13 @@ export function PlanCanvas({ grid, groundRaster, fieldRaster, basemapRaster, exc
     const { left, top, metresToPixels } = placement(host.width, host.height)
     const x = (event.clientX - host.left - left) / metresToPixels
     const y = extent.height - (event.clientY - host.top - top) / metresToPixels
-    const cell = cellAtLocalPoint(grid, x, y)
+    const cell = cellNearLocalPoint(grid, x, y)
     if (cell) onSelectCell(cell)
   }
 
   function keyDown(event: KeyboardEvent<HTMLCanvasElement>) {
     const cell = keyboardCell(grid, selectedCell, event.key)
-    if (cell) onSelectCell(cell)
+    if (cell) onSelectCell(cell, true)
     else if (event.key === '+' || event.key === '=') zoom(-120)
     else if (event.key === '-') zoom(120)
     else if (event.key === 'Home') {

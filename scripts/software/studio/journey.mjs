@@ -35,12 +35,8 @@ async function studyProperties(page, capture) {
 
 async function createAndOpenStudy(page, capture, renderer, study) {
   const name = `Lake inspection ${renderer}`
-  await page.getByRole('button', { name: 'New study', exact: true }).click()
-  const dialog = page.getByRole('dialog', { name: 'Create a local study' })
-  await dialog.getByLabel('Study name', { exact: true }).fill(name)
-  await dialog.getByLabel('Starting study', { exact: true }).selectOption('lake-at-rest')
-  await capture('create-study-dialog')
-  await dialog.getByRole('button', { name: 'Create study', exact: true }).click()
+  const lake = await (await page.request.get(new URL('/api/v1/studio/examples/lake-at-rest', page.url()).href)).json()
+  await page.locator('input[type="file"]').setInputFiles({ name: 'lake.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...lake, name })) })
   await page.getByRole('heading', { name, exact: true }).waitFor()
   await waitForMap(page, renderer)
   await capture('created-study')

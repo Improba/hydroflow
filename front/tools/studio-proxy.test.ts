@@ -26,6 +26,11 @@ test('the proxy target must name the local server with an explicit port', () => 
 
 const calls = [
   ['POST', '/api/v1/runs/list'],
+  ['POST', '/api/v1/drafts'],
+  ['POST', '/api/v1/drafts/answer'],
+  ['POST', '/api/v1/studies/estimate'],
+  ['POST', '/api/v1/runs'],
+  ['POST', '/api/v1/runs/place'],
   ['POST', '/api/v1/compare'],
   ['POST', '/api/v1/document'],
   ['POST', '/api/v1/exports'],
@@ -99,7 +104,6 @@ test('the dev proxy excludes neighbouring operations, suffixes, and malformed ID
     '/api/v1/document?document=limits',
     '/api/v1/document/limits',
     '/api/v1/document\n',
-    '/api/v1/runs',
     '/api/v1/runs/',
     '/api/v1/runs/run-1/events',
     '/api/v1/runs/run-1/resume',
@@ -112,7 +116,6 @@ test('the dev proxy excludes neighbouring operations, suffixes, and malformed ID
     '/api/v1/runs/run--1',
     `/api/v1/runs/${'a'.repeat(65)}`,
     '/api/v1/studies/validate',
-    '/api/v1/studies/estimate',
     '/api/v1/studio/launch/',
     '/api/v1/studio/studies/variant/',
     '/api/v1/studio/terrain/import',

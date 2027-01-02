@@ -1,14 +1,15 @@
 import { useRef, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import type { ChangeEvent } from 'react'
 import { modelLabels } from '../runs.ts'
+import { texts } from '../draft/texts.ts'
 import { Contours } from './Contours.tsx'
 import { Icon } from './Icon.tsx'
 import type { IconName } from './Icon.tsx'
 import { ApiError, examples, savedStudies, saveStudy, errorMessage } from './api.ts'
 import type { Example } from './api.ts'
-import { bridgeExample, openExample, readReyranFile } from './example-studies.ts'
-import { routeHref, screenFeatures } from './screens.ts'
-import { Dialog, Message } from './ui.tsx'
+import { bridgeExample, readReyranFile } from './example-studies.ts'
+import { draftHref, lastDraft, routeHref, screenFeatures } from './screens.ts'
+import { Message } from './ui.tsx'
 import { useResource } from './useResource.ts'
 
 const exampleArt: Record<string, { title: string; icon: IconName; variant: 'valley' | 'channel' }> = {
@@ -42,53 +43,10 @@ function ExampleCard({ item }: { item: Example }) {
   )
 }
 
-function NewStudy({ items, close }: { items: Example[]; close: () => void }) {
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState('')
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const name = String(form.get('name') ?? '').trim()
-    const selected = String(form.get('template') ?? '')
-    if (!name || !selected) {
-      setProblem('Enter a study name and choose a starting study.')
-      return
-    }
-    setBusy(true)
-    setProblem('')
-    try {
-      const template = await openExample(selected)
-      const saved = await saveStudy(JSON.stringify({ ...template, name }))
-      window.location.hash = routeHref('study', saved.id)
-    } catch (error) {
-      setProblem(errorMessage(error))
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <Dialog title="Create a local study" close={close}>
-      <form className="dialog-body create-form" onSubmit={create}>
-        <label>Study name<input name="name" autoFocus required maxLength={120} placeholder="e.g. North valley review" /></label>
-        <label><span id="starting-study-label">Starting study</span><select name="template" aria-labelledby="starting-study-label" required>
-          <option value="">Choose an example</option>
-          {items.map(item => <option key={item.id} value={item.id}>{exampleTitle(item)}</option>)}
-        </select></label>
-        <p className="muted">The new study is saved locally with the grid, inputs and model settings from the example you choose.</p>
-        {problem && <p className="inline-error" role="alert">{problem}</p>}
-        <div className="dialog-actions">
-          <button type="button" className="button" onClick={close}>Cancel</button>
-          <button type="submit" className="button primary" disabled={busy}>{busy ? 'Saving…' : 'Create study'}</button>
-        </div>
-      </form>
-    </Dialog>
-  )
-}
-
 export function Home() {
   const exampleList = useResource(examples)
   const saved = useResource(savedStudies)
-  const [dialog, setDialog] = useState(false)
+  const begun = lastDraft()
   const [importing, setImporting] = useState(false)
   const [importProblem, setImportProblem] = useState<{
     file: string; message: string; action?: string; preparedReyran: boolean
@@ -131,14 +89,10 @@ export function Home() {
           <h1 id="home-title">Hydraulic studies</h1>
           <p>Open a local study, explore an example, or inspect a recorded 2D run.</p>
           <div className="hero-actions">
-            <button type="button" className="button primary" onClick={() => setDialog(true)}>
-              <Icon name="plus" /> New study
-            </button>
+            <a className="button primary" href={draftHref()}><Icon name="plus" /> New study</a>
+            {begun && <a className="button" href={draftHref(begun)}>{texts.page.resume}</a>}
             <button type="button" className="button" disabled={importing} onClick={() => picker.current?.click()}>
               <Icon name="folder" /> {importing ? 'Opening…' : 'Open study file'}
-            </button>
-            <button type="button" className="button" onClick={() => { window.location.hash = '#/terrain' }}>
-              <Icon name="map" /> Start from terrain
             </button>
             <input ref={picker} type="file" accept=".json,application/json" hidden onChange={event => void openFile(event)} />
           </div>
@@ -192,7 +146,6 @@ export function Home() {
           ) : <Message title="No saved studies" icon="folder"><p>Create a study or open a JSON study file to add it here.</p></Message>)}
         </div>
       </section>
-      {dialog && <NewStudy items={items} close={() => setDialog(false)} />}
     </main>
   )
 }

@@ -51,10 +51,6 @@
 .saved-row strong { font-size: .88rem; }
 .saved-row small { color: var(--muted); font-size: .77rem; }
 .file-icon { display: grid; place-items: center; width: 33px; height: 33px; flex: 0 0 auto; border: 1px solid #d5e7e2; border-radius: 6px; color: var(--accent); background: #edf6f2; }
-.create-form { display: grid; gap: 15px; }
-.create-form label { display: grid; gap: 5px; font-size: .89rem; font-weight: 650; }
-.create-form input, .create-form select { width: 100%; padding: 9px; border: 1px solid #adbec3; border-radius: 6px; background: #fff; }
-.create-form p { font-size: .84rem; }
 
 .archive-page { padding: 41px 0; }
 .page-heading { margin-bottom: 20px; }
