@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { boundaryReason, boundaryType, boundaryTypes, hydraulicSegmentSpan, readBoundary, readSignal, showsInletSlope, signalDraft, tangentHelp, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
+import { en } from './lang/en/index.ts'
+import { boundaryReason, boundaryType, hydraulicSegmentSpan, readBoundary, readSignal, showsInletSlope, signalDraft, tangentHelp, updateBoundary, updateInitialWater, updateManning } from './prepare/conditions-model.ts'
 import type { BoundaryCondition, Segment } from './prepare/conditions-model.ts'
 import type { Study } from './studio/api.ts'
 
@@ -22,7 +23,7 @@ test('boundary labels cover diagnostic, string-valued and structured conditions'
       'Supercritical inflow'],
     [{ kind: 'hydraulic', value: { periodic: { bed_offset_m: 0 } } }, 'Periodic'],
   ]
-  for (const [condition, label] of cases) assert.equal(boundaryTypes[boundaryType(condition)], label)
+  for (const [condition, label] of cases) assert.equal(en.common.boundaries[boundaryType(condition)], label)
 })
 
 test('a pasted reduced hydrograph changes only the incoming flow', () => {
@@ -54,12 +55,12 @@ test('a pasted reduced hydrograph changes only the incoming flow', () => {
 
 test('signals identify the first invalid sample or value', () => {
   const draft = { ...signalDraft(), mode: 'series' as const }
-  assert.throws(() => readSignal(draft, 'Inflow', 0), /at least one sample/)
-  assert.throws(() => readSignal({ ...draft, samples: '1,0.1' }, 'Inflow', 0), /start at time 0/)
-  assert.throws(() => readSignal({ ...draft, samples: '0,0.1\n0,0.2' }, 'Inflow', 0), /sample 2 time must be greater than 0/)
-  assert.throws(() => readSignal({ ...draft, samples: '0,0.1\n2,0' }, 'Inflow', 0), /sample 2 value must be greater than 0/)
-  assert.throws(() => readSignal({ ...draft, samples: '0,0.1\n2,1e999' }, 'Inflow', 0), /sample 2 value must be a finite number/)
-  assert.deepEqual(readSignal({ ...draft, samples: '0\t-0.1\n2\t0.4' }, 'Water level'), {
+  assert.throws(() => readSignal(draft, () => 'Inflow', 0), /at least one sample/)
+  assert.throws(() => readSignal({ ...draft, samples: '1,0.1' }, () => 'Inflow', 0), /start at time 0/)
+  assert.throws(() => readSignal({ ...draft, samples: '0,0.1\n0,0.2' }, () => 'Inflow', 0), /sample 2 time must be greater than 0/)
+  assert.throws(() => readSignal({ ...draft, samples: '0,0.1\n2,0' }, () => 'Inflow', 0), /sample 2 value must be greater than 0/)
+  assert.throws(() => readSignal({ ...draft, samples: '0,0.1\n2,1e999' }, () => 'Inflow', 0), /sample 2 value must be a finite number/)
+  assert.deepEqual(readSignal({ ...draft, samples: '0\t-0.1\n2\t0.4' }, () => 'Water level'), {
     series: { interpolation: 'linear', samples: [{ time_s: 0, value: -0.1 }, { time_s: 2, value: 0.4 }] },
   })
 })

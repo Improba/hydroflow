@@ -16,7 +16,7 @@ HydroFlow divides the ground into small squares, called cells. It calculates the
 
 There are three ways to work. They share the same studies, and the same study gives the same results in each:
 
-- **Studio** shows maps and curves in your browser.
+- **Studio** shows maps and curves in your browser, in English or in French.
 - **The command line** has the widest choice of operations and exports. It draws no maps or curves.
 - **An assistant** can prepare, run and compare studies for you. It is a software agent, a program that follows instructions to perform a task. It connects through MCP, a shared way for software agents to use tools.
 

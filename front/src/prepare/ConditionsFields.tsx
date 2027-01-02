@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { say, t } from '../lang/index.ts'
 
 export function useConditionsDraft<T>(onPending: (pending: boolean) => void) {
   const [draft, setDraft] = useState<T>()
@@ -46,7 +47,7 @@ export function ConditionField({ id, label, rationale, children }: {
   return <div className="editor-field conditions-field">
     <label htmlFor={id}>{label}</label>
     {children}
-    {rationale && <small className="conditions-reason" id={`${id}-reason`}><strong>Prefilled</strong> · {rationale}</small>}
+    {rationale && <small className="conditions-reason" id={`${id}-reason`}><strong>{t().conditions.prefilled}</strong> · {rationale}</small>}
   </div>
 }
 
@@ -78,10 +79,10 @@ export function ConditionActions({ label, error, apply, discard, focusId }: {
   }
 
   return <div className="conditions-actions">
-    {error && <p className="editor-error" role="alert">{error}</p>}
+    {error && <p className="editor-error" role="alert">{say(error)}</p>}
     <div>
       <button type="button" className="button primary" onClick={event => finish(event.currentTarget, apply)}>{label}</button>
-      <button type="button" className="button" onClick={event => finish(event.currentTarget, discard)}>Discard edits</button>
+      <button type="button" className="button" onClick={event => finish(event.currentTarget, discard)}>{t().conditions.discard}</button>
     </div>
   </div>
 }

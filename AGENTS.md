@@ -34,7 +34,7 @@ answer names only a document, a report or a protocol, do not start.
    enough to explain a choice.
 10. Stop after half a day without a visible result and ask the owner.
 11. Code, tests and scripts stay under 500 lines per file. Repository text is in
-    English. CI makes no model calls and downloads no datasets.
+    English, except the French texts of Studio in `front/src/lang/fr`. CI makes no model calls and downloads no datasets.
 
 ## Reserved for the owner
 

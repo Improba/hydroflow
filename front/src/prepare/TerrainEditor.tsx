@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { message, say, t } from '../lang/index.ts'
 import { errorMessage } from '../studio/api.ts'
 import type { Study } from '../studio/api.ts'
 import { BedFields, bedName, readBedForm, TerrainFactsPanel } from './TerrainFacts.tsx'
@@ -16,6 +17,7 @@ type EditorProps = {
 }
 
 function CurrentBed({ study, change, locked, pending }: Omit<EditorProps, 'onPendingChange'> & { pending: (value: boolean) => void }) {
+  const s = t().terrain.bed
   const metadata = study.domain.terrain_metadata
   const bed = metadata?.bed
   const registeredSurface = metadata?.provenance?.some(source => source.source_url?.startsWith('https://data.geopf.fr/wms-r?'))
@@ -40,18 +42,18 @@ function CurrentBed({ study, change, locked, pending }: Omit<EditorProps, 'onPen
       setProblem(errorMessage(error))
     }
   }
-  return <section className="terrain-bed" aria-label="Current bed declaration">
+  return <section className="terrain-bed" aria-label={s.current}>
     <strong>{bedName(bed)}</strong>
-    <p>{bed ? bedText(bed) : 'Document how the elevations represent the riverbed.'}</p>
+    <p>{bed ? bedText(bed) : s.hint}</p>
     {!editing ? <button className="button" type="button" ref={editButton} disabled={locked}
-      onClick={() => { setEditing(true); pending(true) }}>{bed ? 'Edit bed declaration' : 'Declare bed'}</button> :
+      onClick={() => { setEditing(true); pending(true) }}>{bed ? s.edit : s.declare}</button> :
       <form onSubmit={submit}>
-        <fieldset className="terrain-fields" disabled={locked} aria-label="Edit bed declaration">
+        <fieldset className="terrain-fields" disabled={locked} aria-label={s.edit}>
           <BedFields initial={bed} allowBathymetry={allowBathymetry} />
-          {problem && <p className="editor-error" role="alert">{problem}</p>}
+          {problem && <p className="editor-error" role="alert">{say(problem)}</p>}
           <div className="terrain-actions">
-            <button type="submit" className="button primary">Save bed declaration</button>
-            <button type="button" className="button" onClick={end}>Discard bed edits</button>
+            <button type="submit" className="button primary">{s.save}</button>
+            <button type="button" className="button" onClick={end}>{s.discard}</button>
           </div>
         </fieldset>
       </form>}
@@ -61,32 +63,34 @@ function CurrentBed({ study, change, locked, pending }: Omit<EditorProps, 'onPen
 function Confirmation({ candidate, study, locked, apply, back }: {
   candidate: TerrainCandidate; study: Study; locked: boolean; apply: () => void; back: () => void
 }) {
+  const s = t().terrain.confirm
   const heading = useRef<HTMLHeadingElement>(null)
   const manning = 'manning' in study.numerics ? study.numerics.manning : undefined
   const bed = candidate.domain.terrain_metadata?.bed
   useEffect(() => { heading.current?.focus() }, [])
   return <section className="terrain-confirm">
-    <h4 tabIndex={-1} ref={heading}>Confirm replacement grid</h4>
+    <h4 tabIndex={-1} ref={heading}>{s.title}</h4>
     <TerrainFactsPanel facts={candidate.facts} />
     <p><strong>{bedName(bed)}</strong> {bedText(bed)}</p>
     <div className="terrain-caution">
-      <strong>Applying this grid resets spatial inputs</strong>
+      <strong>{s.resets}</strong>
       <ul>
-        {study.model === 'swe_2d' && <li>Initial water and discharge start at zero everywhere. Edit the dry, still start in Flow conditions.</li>}
-        <li>All four edges start as walls because the new site’s boundary conditions must be defined again.</li>
-        {manning && manning.zones.length > 0 && <li>Grid-specific Manning zones are cleared. The study’s default roughness applies uniformly.</li>}
-        {study.domain.refinement && <li>Fine zones and their ground are cleared. Their outlines belong to the previous grid.</li>}
-        <li>Previous probes, sections and hydraulic structures are cleared. Place observations on the replacement grid.</li>
+        {study.model === 'swe_2d' && <li>{s.water}</li>}
+        <li>{s.walls}</li>
+        {manning && manning.zones.length > 0 && <li>{s.zones}</li>}
+        {study.domain.refinement && <li>{s.fine}</li>}
+        <li>{s.places}</li>
       </ul>
     </div>
     <div className="terrain-actions">
-      <button type="button" className="button primary" disabled={locked} onClick={apply}>Replace study terrain</button>
-      <button type="button" className="button" onClick={back}>Back to source</button>
+      <button type="button" className="button primary" disabled={locked} onClick={apply}>{s.apply}</button>
+      <button type="button" className="button" onClick={back}>{s.back}</button>
     </div>
   </section>
 }
 
 export function TerrainEditor({ study, change, locked, onPendingChange }: EditorProps) {
+  const s = t().terrain.editor
   const [pendingBed, setPendingBed] = useState(false)
   const [pendingReplacement, setPendingReplacement] = useState(false)
   const [key, setKey] = useState(0)
@@ -109,14 +113,14 @@ export function TerrainEditor({ study, change, locked, onPendingChange }: Editor
   }, [onPendingChange, pending])
   useEffect(() => () => active.current?.abort(), [])
 
-  const run = (message: string, operation: (signal: AbortSignal, progress: (message: string) => void) => Promise<void>) => {
+  const run = (task: string, operation: (signal: AbortSignal, progress: (task: string) => void) => Promise<void>) => {
     if (locked || pendingBed || active.current) return
     const controller = new AbortController()
     active.current = controller
     setPendingReplacement(true)
     setProblem('')
     setNotice('')
-    setWork(message)
+    setWork(task)
     void operation(controller.signal, progress => { if (!controller.signal.aborted) setWork(progress) })
       .catch(error => { if (!controller.signal.aborted) setProblem(errorMessage(error)) })
       .finally(() => {
@@ -143,28 +147,28 @@ export function TerrainEditor({ study, change, locked, onPendingChange }: Editor
     change(replaceTerrain(study, candidate.domain))
     setApplied(candidate)
     discard()
-    setNotice('Study terrain replaced. Review domain and flow conditions before running.')
+    setNotice(message(texts => texts.terrain.editor.replaced))
   }
 
   const sources = { disabled: sourcesLocked, run, prepare: setCandidate, dirty: () => setPendingReplacement(true) }
   return <div className="terrain-editor">
-    <section className="editor-group terrain-current" aria-label="Current study terrain">
-      <h3>{study.domain.terrain.kind === 'synthetic_flat' ? 'Synthetic terrain' : 'Current study terrain'}</h3>
+    <section className="editor-group terrain-current" aria-label={s.current}>
+      <h3>{study.domain.terrain.kind === 'synthetic_flat' ? s.synthetic : s.current}</h3>
       <TerrainFactsPanel facts={facts} />
       <CurrentBed study={study} change={change} locked={bedLocked} pending={setPendingBed} />
     </section>
-    <section className="editor-group terrain-replace" aria-label="Replace terrain">
-      <h3>Replace terrain</h3>
+    <section className="editor-group terrain-replace" aria-label={s.replace}>
+      <h3>{s.replace}</h3>
       <div key={key} className="terrain-source-options" hidden={!!candidate}>
         <TerrainImport {...sources} />
         <TerrainIgn {...sources} />
       </div>
       {candidate && <Confirmation candidate={candidate} study={study} locked={locked} apply={apply}
         back={() => setCandidate(null)} />}
-      {work && <p className="terrain-progress" role="status"><span className="spinner" />{work}</p>}
-      {notice && <p className="editor-note" role="status">{notice}</p>}
-      {problem && <p className="editor-error" role="alert">{problem}</p>}
-      {pendingReplacement && <button className="button terrain-discard" type="button" onClick={discard}>Discard replacement</button>}
+      {work && <p className="terrain-progress" role="status"><span className="spinner" />{say(work)}</p>}
+      {notice && <p className="editor-note" role="status">{say(notice)}</p>}
+      {problem && <p className="editor-error" role="alert">{say(problem)}</p>}
+      {pendingReplacement && <button className="button terrain-discard" type="button" onClick={discard}>{s.discard}</button>}
     </section>
   </div>
 }

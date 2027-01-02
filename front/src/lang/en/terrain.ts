@@ -1,0 +1,67 @@
+export const terrain = {
+  bed: {
+    names: { none: 'Bed undeclared', bathymetry: 'Supplied bathymetry', assumption: 'Assumed bed' },
+    current: 'Current bed declaration', hint: 'Document how the elevations represent the riverbed.', edit: 'Edit bed declaration', declare: 'Declare bed', save: 'Save bed declaration', discard: 'Discard bed edits',
+    loaded: 'Loaded from the current study declaration.', startAssumed: 'Start with an assumption until you can cite bathymetry already included in the grid.',
+    declaration: 'Bed declaration', assumption: 'Assumption', explicit: 'The supplied surface requires an explicit description of how it represents the riverbed.',
+    source: 'Bathymetry source', description: 'Bed assumption', cite: 'Cite the riverbed survey already incorporated in these elevations and its datum.',
+    explain: 'Explain how the elevations represent the bed, including any treatment of surveyed water surfaces.',
+  },
+  confirm: {
+    title: 'Confirm replacement grid', resets: 'Applying this grid resets spatial inputs', water: 'Initial water and discharge start at zero everywhere. Edit the dry, still start in Flow conditions.',
+    walls: 'All four edges start as walls because the new site’s boundary conditions must be defined again.', zones: 'Grid-specific Manning zones are cleared. The study’s default roughness applies uniformly.',
+    fine: 'Fine zones and their ground are cleared. Their outlines belong to the previous grid.', places: 'Previous probes, sections and hydraulic structures are cleared. Place observations on the replacement grid.',
+    apply: 'Replace study terrain', back: 'Back to source',
+  },
+  editor: {
+    synthetic: 'Synthetic terrain', current: 'Current study terrain', replace: 'Replace terrain', discard: 'Discard replacement',
+    replaced: 'Study terrain replaced. Review domain and flow conditions before running.',
+  },
+  facts: {
+    transformations: {
+      extract_zip_member: 'ZIP member extracted', map_no_data_to_missing: 'No-data values mapped to missing elevations', mosaic_tiles: 'Tiles mosaicked',
+      clip_to_extent: 'Clipped to the requested extent', block_average: 'Source elevations averaged within blocks',
+    },
+    evidence: { epsg_geo_key: 'EPSG code from the GeoTIFF GeoKey', ign_lambert93_citation: 'IGN Lambert-93 citation in the GeoTIFF' },
+    noProvenance: 'No raster provenance is recorded for this study.', provenance: 'Source provenance', licence: 'Licence', edition: 'Edition date', attribution: 'Attribution',
+    sourceEvidence: 'Source evidence', tile: (index: number) => ` · tile ${index}`, projectionEvidence: 'Projection evidence', datumEvidence: 'Datum evidence', fromFile: 'Read from the GeoTIFF',
+    member: 'ZIP member', url: 'Source URL', licenceUrl: 'Licence URL', changes: 'Transformations', native: 'Native raster values',
+    inputDigest: 'Input SHA-256', rasterDigest: 'Raster SHA-256', importDigest: 'Import SHA-256',
+    grid: 'Grid', projection: 'Projection', datum: 'Elevation datum', unknown: 'Unknown', range: 'Elevation range', valid: 'Valid cells', missing: 'Missing cells',
+    between: (low: string, high: string) => `${low} to ${high} m`, across: (many: number, rows: string) => ` across ${rows} ${many === 1 ? 'row' : 'rows'}`,
+    noData: 'Source no-data', noDataBounds: 'No-data bounds',
+    block: (left: number, right: number, first: number, last: number) => `Columns ${left} to ${right}, rows ${first} to ${last} in raster order.`,
+    placement: 'Grid placement', easting: 'Easting bounds', northing: 'Northing bounds', registration: 'Registration', centre: 'Cell centre', corner: 'Cell corner',
+    order: 'Row order', northFirst: 'North to south', southFirst: 'South to north',
+  },
+  extent: {
+    title: 'Requested extent · Lambert-93',
+    fields: { min_easting_m: 'West easting (m)', max_easting_m: 'East easting (m)', min_northing_m: 'South northing (m)', max_northing_m: 'North northing (m)' },
+  },
+  file: {
+    title: 'Import local terrain', form: 'Local terrain source', file: 'Elevation file', fileHelp: 'Single-band GeoTIFF or a ZIP containing one GeoTIFF, up to 64 MiB. The file stays local.',
+    source: 'Terrain source', date: 'Source edition date', dateHelp: 'Use the date recorded by the data producer: 2026, 2026-03 or 2026-03-13.', references: 'Reference evidence',
+    vertical: 'Vertical CRS evidence', verticalHelp: 'If the file omits elevation reference metadata, cite the source that confirms NGF-IGN69 (EPSG:5720) in metres.',
+    digest: 'Expected SHA-256', digestHelp: 'Optional digest of the original file from a trusted source manifest.', inspect: 'Inspect terrain file', inspected: 'Inspected file',
+    gaps: 'Choose an area with complete elevations. Missing cells prevent use as a simulation grid.', gridForm: 'Imported grid and bed', crop: 'Select a smaller area',
+    cropHelp: 'Starts with the whole raster. Select a smaller area to use only part of the survey.', edges: 'Starts at the source raster edges. Enter a smaller extent to crop inward to complete source cells.',
+    block: 'Source cells per output edge', blockHelp: 'One source cell per output cell preserves the native resolution. Larger blocks average source elevations.', prepare: 'Prepare replacement grid',
+  },
+  ign: {
+    title: 'Get IGN terrain', form: 'Registered IGN terrain source', about: 'IGN LiDAR HD · Reyran gorge registered coverage · Licence Ouverte 2.0. Use the verified cache while offline.',
+    sample: 'Use Reyran sample extent', sampleNote: 'Documented Reyran example extent within the registered IGN coverage.', size: 'IGN output cell size (m)',
+    sizeHelp: 'The registered Reyran worked example uses 5 m cells. Enter a multiple of the native 0.5 m pixel size.', cache: 'Use verified cache', online: 'Online retrieval',
+    onlineNote: 'Approving this request allows the local service to send the bounds of missing registered tiles to IGN Géoplateforme (data.geopf.fr). Your requested rectangle is clipped locally.',
+    download: 'Download missing IGN tiles',
+  },
+  work: {
+    reading: 'Reading and verifying the elevation file…', decoding: 'Decoding the verified terrain file…', uploading: (percent: number) => `Uploading to the local service · ${percent}%`,
+    preparing: 'Preparing the replacement grid…', fetching: 'Checking the cache and fetching any missing registered tiles…', cache: 'Checking the local IGN cache…',
+  },
+  errors: {
+    bounds: 'Enter Lambert-93 bounds with west below east and south below north.', bed: 'Enter a nonblank bed declaration of up to 160 characters without control codes.',
+    choose: 'Choose a local elevation file.', source: 'Enter the terrain source and its licence.', digits: 'Enter the 64 hexadecimal digits of the expected SHA-256.',
+    gaps: 'The raster contains missing elevations. Select a smaller area with complete coverage or import a different file.', size: 'Choose a nonempty elevation file no larger than 64 MiB.',
+    digest: 'The expected SHA-256 does not match the selected file. Check the source digest or choose another file.', upload: 'The local server returned an invalid terrain upload acknowledgement.',
+  },
+}

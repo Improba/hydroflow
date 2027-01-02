@@ -1,26 +1,21 @@
 import { useState } from 'react'
+import { message, t } from '../lang/index.ts'
 import type { Study } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
 import { ConditionActions, ConditionField, ConditionNumber, prefilled, useConditionsDraft } from './ConditionsFields.tsx'
 import { ConditionsSignal } from './ConditionsSignals.tsx'
-import { boundaryReason, boundarySignals, boundaryType, boundaryTypes, edgeNames, edges, hydraulicSegmentSpan, oppositeEdge, readBoundary, segmentedHydraulicTypes, showsInletSlope, signalDraft, slopeHelp, tangentHelp, updateBoundary } from './conditions-model.ts'
+import { boundaryReason, boundarySignals, boundaryType, edges, hydraulicSegmentSpan, oppositeEdge, readBoundary, segmentedHydraulicTypes, showsInletSlope, signalDraft, tangentHelp, updateBoundary } from './conditions-model.ts'
 import type { BoundaryDraft, BoundaryType, Edge, Segment, Signal } from './conditions-model.ts'
 
 const hydraulicTypes: BoundaryType[] = ['wall', 'outflow', 'level', 'discharge', 'supercritical_inflow', 'periodic', 'river_inflow', 'river_level', 'normal_depth']
 const dummyTypes: BoundaryType[] = ['wall', 'open']
-const signalFields = {
-  stage: { label: 'Water level', unit: 'm', help: 'The elevation uses the same vertical datum as the bed.' },
-  depth: { label: 'Inlet depth', unit: 'm', help: 'Inlet depth must exceed the solver’s dry-depth threshold.' },
-  inflow: { label: 'Inflow', unit: 'm²/s', help: 'Positive values represent discharge into the study per metre of boundary.' },
-  tangent: { label: 'Tangential velocity', unit: 'm/s', help: '' },
-  riverStage: { label: 'River level', unit: 'm', help: 'The elevation uses the same vertical datum as the bed.' },
-  river: { label: 'River discharge', unit: 'm³/s', help: 'Total discharge of the river, shared along this boundary. Zero lets no water in.' },
-} as const
+const signalUnits = { stage: 'm', depth: 'm', inflow: 'm²/s', tangent: 'm/s', riverStage: 'm', river: 'm³/s' } as const
 
 function boundarySummary(segments: Segment[]) {
-  if (segments.length === 0) return 'Missing'
-  if (segments.length > 1) return `${segments.length} segments`
-  return boundaryTypes[boundaryType(segments[0]!.condition)]
+  const { conditions: { boundaries: s }, common } = t()
+  if (segments.length === 0) return s.missing
+  if (segments.length > 1) return s.segments(segments.length)
+  return common.boundaries[boundaryType(segments[0]!.condition)]
 }
 
 export function ConditionsBoundaries({ study, change, onPending }: {
@@ -28,6 +23,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
   change: (next: Study) => void
   onPending: (pending: boolean) => void
 }) {
+  const { conditions: { boundaries: s }, common: { edges: edgeNames, boundaries: boundaryTypes } } = t()
   const [edge, setEdge] = useState<Edge>()
   const [position, setPosition] = useState(0)
   const { draft, error, edit, discard, apply } = useConditionsDraft<BoundaryDraft>(onPending)
@@ -49,14 +45,14 @@ export function ConditionsBoundaries({ study, change, onPending }: {
   const modeReason = currentType && currentType === originalType ? boundaryReason(currentType, study) : undefined
   const offset = draft?.offset ?? String(current.offset ?? 0)
   const offsetReason = draft?.offset === undefined
-    ? current.offset === undefined ? 'Zero joins the two edges without shifting bed elevation.' : 'The study supplies this shift of the opposite bed.'
+    ? current.offset === undefined ? s.offsetZero : s.offsetStudy
     : undefined
   const dryDepth = 'dry_depth' in study.numerics ? study.numerics.dry_depth : 0
 
-  function showSignal(field: keyof typeof signalFields, initial: Signal | undefined) {
-    const meta = signalFields[field]
+  function showSignal(field: keyof typeof signalUnits, initial: Signal | undefined) {
+    const meta = s.signals[field]
     const original = signalDraft(initial)
-    return <ConditionsSignal id={`${id}-${field}`} label={`${label} ${meta.label.toLowerCase()}`} unit={meta.unit}
+    return <ConditionsSignal id={`${id}-${field}`} label={s.signal(label, meta.label)} unit={signalUnits[field]}
       original={original} value={draft?.[field] ?? original}
       help={field === 'tangent' ? tangentHelp(study) : meta.help}
       edit={value => {
@@ -65,8 +61,8 @@ export function ConditionsBoundaries({ study, change, onPending }: {
   }
 
   return <section className="editor-group conditions-boundaries">
-    <h4>Boundary conditions</h4>
-    <div className="conditions-edges" role="group" aria-label="Grid edges">
+    <h4>{s.title}</h4>
+    <div className="conditions-edges" role="group" aria-label={s.edges}>
       {edges.map(item => <button key={item} type="button" className="conditions-edge"
         id={`conditions-edge-${item}`} aria-expanded={item === edge}
         aria-controls={item === edge ? 'conditions-edge-panel' : undefined}
@@ -79,31 +75,31 @@ export function ConditionsBoundaries({ study, change, onPending }: {
         <span>{boundarySummary(boundaries.filter(existing => existing.edge === item))}</span>
       </button>)}
     </div>
-    {edge && <div className="conditions-edge-panel" id="conditions-edge-panel" aria-label={`${label} boundary controls`}>
+    {edge && <div className="conditions-edge-panel" id="conditions-edge-panel" aria-label={s.controls(label)}>
       {!editable ? <p className="editor-error">
-        This editor does not change segmented edges with a supercritical inflow or a periodic condition. Use the full study editor for this edge.
+        {s.notHere}
       </p> : <>
-        {segments.length > 1 && <ConditionField id={`${id}-segment`} label={`${label} segment`}>
+        {segments.length > 1 && <ConditionField id={`${id}-segment`} label={s.segment(label)}>
           <select id={`${id}-segment`} value={position} disabled={draft !== undefined}
             aria-describedby={span ? `${id}-segment-span` : undefined}
             onChange={event => setPosition(Number(event.target.value))}>
             {segments.map((item, index) => <option value={index} key={item.start_index}>
               {segmented ? `${hydraulicSegmentSpan(study, item).cells} · ${boundaryTypes[boundaryType(item.condition)]}`
-                : `Cells ${item.start_index + 1} to ${item.end_index_exclusive}`}
+                : s.cells(item.start_index + 1, item.end_index_exclusive)}
             </option>)}
           </select>
         </ConditionField>}
         {span && <p className="editor-note" id={`${id}-segment-span`}>
-          {span.indices} {span.axis} {number(span.start_m)} to {number(span.end_m)} m · {number(span.length_m)} m along the edge.
+          {span.indices} {s.span(span.axis, number(span.start_m), number(span.end_m), number(span.length_m))}
         </p>}
-        <ConditionField id={`${id}-type`} label={`${label} ${segmented ? 'segment condition' : 'boundary'}`} rationale={modeReason}>
+        <ConditionField id={`${id}-type`} label={s.condition(label, segmented)} rationale={modeReason}>
           <select id={`${id}-type`} value={currentType} {...prefilled(`${id}-type`, modeReason)}
             onChange={event => {
               const type = event.target.value as BoundaryType
               if (segmented && type === originalType) discard()
               else edit({ ...draft, type })
             }}>
-            {!currentType && <option value="" disabled>Choose a boundary condition</option>}
+            {!currentType && <option value="" disabled>{s.choose}</option>}
             {types.map(type => <option value={type} key={type}>
               {boundaryTypes[type]}
             </option>)}
@@ -118,39 +114,39 @@ export function ConditionsBoundaries({ study, change, onPending }: {
         {currentType === 'river_inflow' && <>
           {showSignal('river', current.river)}
           {showsInletSlope(study, current.inletSlope) && <>
-            <ConditionNumber id={`${id}-inlet-slope`} label={`${label} river slope (m/m, optional)`}
+            <ConditionNumber id={`${id}-inlet-slope`} label={s.riverSlope(label)}
               value={draft?.inletSlope ?? String(current.inletSlope ?? '')}
               edit={value => edit({ ...draft, type: 'river_inflow', inletSlope: value })} />
-            <p className="editor-note">{slopeHelp.inlet}</p>
+            <p className="editor-note">{s.inletHelp}</p>
           </>}
         </>}
         {currentType === 'river_level' && showSignal('riverStage', current.riverStage)}
         {currentType === 'normal_depth' && <>
-          <ConditionNumber id={`${id}-outlet-slope`} label={`${label} outlet slope (m/m)`}
+          <ConditionNumber id={`${id}-outlet-slope`} label={s.outletSlope(label)}
             value={draft?.outletSlope ?? String(current.outletSlope ?? '')}
             edit={value => edit({ ...draft, type: 'normal_depth', outletSlope: value })} />
-          <p className="editor-note">{slopeHelp.outlet}</p>
+          <p className="editor-note">{s.outletHelp}</p>
         </>}
         {(currentType === 'level' || currentType === 'discharge' || currentType === 'supercritical_inflow') &&
           <details className="conditions-advanced">
-            <summary>Tangential velocity</summary>
-            <p className="editor-note">Positive velocity points {edge === 'east' || edge === 'west' ? 'north' : 'east'} along the boundary.</p>
+            <summary>{s.tangent}</summary>
+            <p className="editor-note">{edge === 'east' || edge === 'west' ? s.tangentNorth : s.tangentEast}</p>
             {showSignal('tangent', current.tangent ?? { constant: 0 })}
           </details>}
         {currentType === 'periodic' && opposite && <>
-          <ConditionNumber id={`${id}-offset`} label="Bed offset (m)" rationale={offsetReason} value={offset}
+          <ConditionNumber id={`${id}-offset`} label={s.offset} rationale={offsetReason} value={offset}
             edit={value => edit({ ...draft, type: 'periodic', offset: value })} />
           <p className="editor-note">
             {oppositeSegments.length === 1 && boundaryType(oppositeSegments[0]!.condition) === 'periodic'
-              ? `${edgeNames[opposite]} pairs with this edge and uses the opposite offset.`
-              : `Applying this change also sets ${edgeNames[opposite].toLowerCase()} to Periodic, with the opposite offset.`}
+              ? s.paired(edgeNames[opposite])
+              : s.willPair(edgeNames[opposite])}
           </p>
         </>}
         {draft && currentType !== 'periodic' && originalType === 'periodic' && opposite &&
-          <p className="editor-note">Applying this change also sets {edgeNames[opposite].toLowerCase()} to Mirror wall.</p>}
-        {draft && <ConditionActions label="Apply boundary" focusId={`${id}-type`} error={error} discard={discard} apply={() => apply(() => {
+          <p className="editor-note">{s.willWall(edgeNames[opposite])}</p>}
+        {draft && <ConditionActions label={s.apply} focusId={`${id}-type`} error={error} discard={discard} apply={() => apply(() => {
           if (oppositeSegments.length > 1 && (draft.type === 'periodic' || originalType === 'periodic')) {
-            throw new Error('The opposite edge has multiple segments. Use the advanced study editor to define the periodic pair.')
+            throw new Error(message(texts => texts.conditions.errors.opposite))
           }
           change(updateBoundary(study, edge, segment, readBoundary(draft, segment?.condition, dryDepth)))
         })} />}

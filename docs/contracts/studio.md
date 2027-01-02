@@ -28,6 +28,23 @@ off until the engineer opts in from the georeferenced Plan view. A request
 can disclose the viewed extent to the imagery service. The server makes
 no network requests to obtain imagery.
 
+## Languages
+
+Studio is in English and French. It starts in the language of the browser,
+or in English when the browser asks for another one. The `EN | FR` choice
+in the header applies at once and keeps the entries in progress. The
+browser remembers it. Numbers and dates follow the language. Units,
+identifiers and the names that a person gave stay the same.
+
+The texts are in `front/src/lang/en` and `front/src/lang/fr`. The English
+list sets the keys, so a text missing in French stops the compilation.
+
+The server sends its sentences in English, with a [code](http.md) beside
+the ones it knows. Studio translates from the code. It shows a sentence
+without a code in English. Archives store only the sentences: the server
+finds the code again when it reads an archive, so earlier runs are
+translated too and no archive changes.
+
 ## Studio routes
 
 These routes support the built frontend. Paths are relative to
@@ -132,7 +149,8 @@ return HTTP 409.
 
 ## Field slices
 
-Published archive metadata is `{study, manifest, quality, frame_count, period_s}`.
+Published archive metadata is `{study, manifest, quality, frame_count, period_s}`,
+with `codes` when the manifest has [known warnings](#languages).
 The server assigns the same result quality as the [export contract](exports.md).
 The resolved study contains the native grid registration, projected CRS,
 vertical datum and field names, units and sampling. The manifest contains

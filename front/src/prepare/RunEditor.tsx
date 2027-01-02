@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { format, say, t } from '../lang/index.ts'
 import { Icon } from '../studio/Icon.tsx'
 import { BridgeInput, ReyranAssumptions } from '../studio/ExampleInputs.tsx'
 import { ApiError, errorMessage } from '../studio/api.ts'
@@ -12,103 +13,93 @@ type Check = { study: Study } & (
   | { kind: 'validating' }
   | { kind: 'estimating'; digest: string }
   | { kind: 'ready'; checked: CheckedRun }
-  | { kind: 'error'; digest?: string; message: string }
+  | { kind: 'error'; digest?: string; reason: string; status?: number }
 )
 type EditorProps = { study: Study; change: (next: Study) => void; locked: boolean; setLocked: (locked: boolean) => void }
 type SubmittedRun = LaunchedRun & { model: Study['model'] }
 
-const count = new Intl.NumberFormat('en-GB')
-const measure = new Intl.NumberFormat('en-GB', { maximumSignificantDigits: 4 })
+const measure = (value: number) => format(value, { maximumSignificantDigits: 4 })
 
 function interval(low: string, high: string) {
   return low === high ? low : `${low}–${high}`
 }
 
 function bytes(value: number) {
-  if (value >= 1e9) return `${measure.format(value / 1e9)} GB`
-  if (value >= 1e6) return `${measure.format(value / 1e6)} MB`
-  if (value >= 1e3) return `${measure.format(value / 1e3)} kB`
-  return `${count.format(value)} B`
+  if (value >= 1e9) return `${measure(value / 1e9)} GB`
+  if (value >= 1e6) return `${measure(value / 1e6)} MB`
+  if (value >= 1e3) return `${measure(value / 1e3)} kB`
+  return `${format(value)} B`
 }
 
 function runtime({ low, high }: RunEstimate['runtime_s']) {
   const scale = high >= 3600 ? { seconds: 3600, unit: 'h' } :
     high >= 60 ? { seconds: 60, unit: 'min' } : { seconds: 1, unit: 's' }
-  return `${interval(measure.format(low / scale.seconds), measure.format(high / scale.seconds))} ${scale.unit}`
+  return `${interval(measure(low / scale.seconds), measure(high / scale.seconds))} ${scale.unit}`
 }
 
 function Estimate({ estimate }: { estimate: RunEstimate }) {
+  const s = t().prepare.run
   const items = [
-    ['Cells', count.format(estimate.cells)],
-    ['Time steps', interval(count.format(estimate.steps.low), count.format(estimate.steps.high))],
-    ['Wall-clock runtime', runtime(estimate.runtime_s)],
-    ['Peak worker memory', interval(bytes(estimate.peak_memory_bytes.low), bytes(estimate.peak_memory_bytes.high))],
-    ['Field storage', interval(bytes(estimate.output_bytes.low), bytes(estimate.output_bytes.high))],
-    ['Stored frames', count.format(estimate.frames)],
-    ['Local threads', count.format(estimate.requested_threads)],
-    ['Integration deadline', estimate.runtime_limit_ms === null ? 'None configured' : `${count.format(estimate.runtime_limit_ms / 1000)} s`],
+    [s.cells, format(estimate.cells)],
+    [s.steps, interval(format(estimate.steps.low), format(estimate.steps.high))],
+    [s.runtime, runtime(estimate.runtime_s)],
+    [s.memory, interval(bytes(estimate.peak_memory_bytes.low), bytes(estimate.peak_memory_bytes.high))],
+    [s.storage, interval(bytes(estimate.output_bytes.low), bytes(estimate.output_bytes.high))],
+    [s.frames, format(estimate.frames)],
+    [s.threads, format(estimate.requested_threads)],
+    [s.deadline, estimate.runtime_limit_ms === null ? s.noDeadline : `${format(estimate.runtime_limit_ms / 1000)} s`],
   ]
-  return <section className="run-estimate" aria-label="Run estimate" data-testid="run-estimate">
-    <h3>Run estimate</h3>
+  return <section className="run-estimate" aria-label={s.estimate} data-testid="run-estimate">
+    <h3>{s.estimate}</h3>
     <dl>{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <p className="editor-note">These scenarios depend on flow, hardware and output cadence. The integration deadline covers solver time.</p>
+    <p className="editor-note">{s.scenarios}</p>
     {estimate.reference_exceeds_step_budget &&
-      <p className="run-warning" role="status"><Icon name="limits" /><span>The reference scenario exceeds the solver’s step budget.
-        Review the simulated duration and time-step settings.</span></p>}
+      <p className="run-warning" role="status"><Icon name="limits" /><span>{s.budget}</span></p>}
     <details className="run-assumptions">
-      <summary>Estimate assumptions</summary>
-      <ul>{estimate.assumptions.map(assumption => <li key={assumption}>{assumption}</li>)}</ul>
+      <summary>{s.assumptions}</summary>
+      <ul>{estimate.assumptions.map(assumption => <li key={assumption}>{say(assumption)}</li>)}</ul>
     </details>
   </section>
 }
 
 function ModelScope({ study }: { study: Study }) {
+  const s = t().prepare.run
   const bed = study.domain.terrain_metadata?.bed
-  return <section className="editor-group run-scope" aria-label="Model and bed assumptions">
-    <h3>Model and bed assumptions</h3>
+  return <section className="editor-group run-scope" aria-label={s.scope}>
+    <h3>{s.scope}</h3>
     {study.model === 'swe_2d' ? <>
-      <p className="editor-note">Depth-averaged 2D shallow water over a fixed bed. For research studies only.
-        The model has limited evidence for transient flow and cannot predict flooding.</p>
-      {!reyranBed(study) && <p className="editor-note">{bed?.kind === 'assumption' ? <><strong>Assumed bed.</strong> {bed.description}</> :
-        bed?.kind === 'bathymetry' ? <><strong>Declared bathymetry.</strong> {bed.source}</> :
-          'No bed declaration is stored. Verify that the terrain represents the bed before interpreting a run.'}</p>}
-    </> : <p className="editor-note">Synthetic software test. Its fields carry no hydraulic meaning.</p>}
+      <p className="editor-note">{s.model}</p>
+      {!reyranBed(study) && <p className="editor-note">{bed?.kind === 'assumption' ? <><strong>{s.assumedBed}</strong> {bed.description}</> :
+        bed?.kind === 'bathymetry' ? <><strong>{s.bathymetry}</strong> {bed.source}</> :
+          s.noBed}</p>}
+    </> : <p className="editor-note">{s.synthetic}</p>}
   </section>
 }
 
 function Checks({ check }: { check: Check | undefined }) {
+  const s = t().prepare.run
   const digest = check?.kind === 'ready' ? check.checked.digest : check && 'digest' in check ? check.digest : undefined
   return <>
-    {check?.kind === 'validating' && <p className="editor-note" role="status">Validating study inputs…</p>}
+    {check?.kind === 'validating' && <p className="editor-note" role="status">{s.validating}</p>}
     {digest && <div className="run-validation">
-      <p className="run-validation-status" role="status"><Icon name="check" /> Input checks passed</p>
-      <p className="run-identifier"><span>Checked input SHA-256</span> <code>{digest}</code></p>
+      <p className="run-validation-status" role="status"><Icon name="check" /> {s.passed}</p>
+      <p className="run-identifier"><span>{s.digest}</span> <code>{digest}</code></p>
     </div>}
-    {check?.kind === 'estimating' && <p className="editor-note" role="status">Estimating the validated study…</p>}
+    {check?.kind === 'estimating' && <p className="editor-note" role="status">{s.estimating}</p>}
     {check?.kind === 'error' && <div className="run-summary" role="alert">
-      <strong>{digest ? 'Estimate unavailable' : 'Validation could not complete'}</strong>
-      <p className="editor-error">{check.message}</p>
+      <strong>{digest ? s.noEstimate : s.notValidated}</strong>
+      <p className="editor-error">{say(check.reason)}{check.status === 400 && ` ${s.reviewField}`}{check.status === 413 && ` ${s.reduceGrid}`}</p>
     </div>}
     {check?.kind === 'ready' && <Estimate estimate={check.checked.estimate} />}
   </>
 }
 
-function checkError(error: unknown) {
-  const message = errorMessage(error)
-  if (error instanceof ApiError && error.status === 400) {
-    return `${message} Review the indicated field in Prepare, then validate again.`
-  }
-  if (error instanceof ApiError && error.status === 413) {
-    return `${message} Reduce the terrain grid size before checking this study again.`
-  }
-  return message
-}
-
 export function RunEditor({ study, locked, setLocked }: EditorProps) {
+  const s = t().prepare.run
   const [check, setCheck] = useState<Check>()
   const [run, setRun] = useState<SubmittedRun>()
   const [starting, setStarting] = useState(false)
-  const [launchError, setLaunchError] = useState('')
+  const [launchError, setLaunchError] = useState<{ text: keyof typeof s.launch; reason: string } | null>(null)
   const checkRequest = useRef<AbortController>(undefined)
   const launchPending = useRef(false)
   const current = check?.study === study ? check : undefined
@@ -124,7 +115,7 @@ export function RunEditor({ study, locked, setLocked }: EditorProps) {
     const controller = new AbortController()
     checkRequest.current = controller
     setCheck({ study, kind: 'validating' })
-    setLaunchError('')
+    setLaunchError(null)
     let digest: string | undefined
     try {
       const checked = await checkRun(JSON.stringify(study), controller.signal, hash => {
@@ -133,7 +124,8 @@ export function RunEditor({ study, locked, setLocked }: EditorProps) {
       })
       if (!controller.signal.aborted) setCheck({ study, kind: 'ready', checked })
     } catch (error) {
-      if (!controller.signal.aborted) setCheck({ study, kind: 'error', digest, message: checkError(error) })
+      if (!controller.signal.aborted) setCheck({ study, kind: 'error', digest, reason: errorMessage(error),
+        status: error instanceof ApiError ? error.status : undefined })
     }
   }
 
@@ -142,21 +134,21 @@ export function RunEditor({ study, locked, setLocked }: EditorProps) {
     launchPending.current = true
     setStarting(true)
     setLocked(true)
-    setLaunchError('')
+    setLaunchError(null)
     try {
       const submitted = await launchRun(current.checked)
       setRun({ ...submitted, model: study.model })
       if (submitted.resolved_study_sha256 !== current.checked.digest) {
-        setLaunchError('The launch reported a different study SHA-256. Cancel the run and review the local server.')
+        setLaunchError({ text: 'differs', reason: '' })
         setCheck(undefined)
       }
     } catch (error) {
-      const message = errorMessage(error)
+      const reason = errorMessage(error)
       if (error instanceof ApiError && error.status === 409) {
         setCheck(undefined)
-        setLaunchError(`The checked study could not be launched. ${message} Validate the study again.`)
+        setLaunchError({ text: 'refused', reason })
       } else {
-        setLaunchError(`Could not confirm the launch. ${message} Check the run history before retrying.`)
+        setLaunchError({ text: 'unconfirmed', reason })
       }
     } finally {
       launchPending.current = false
@@ -170,23 +162,24 @@ export function RunEditor({ study, locked, setLocked }: EditorProps) {
     <ReyranAssumptions study={study} />
     <ModelScope study={study} />
     {run && <RunMonitor key={run.run_id} runId={run.run_id} model={run.model} monitor={monitor} />}
-    <section className="editor-group run-checks" aria-label="Pre-run checks">
+    <section className="editor-group run-checks" aria-label={s.checks}>
       {!current && <p className="editor-note">{check
-        ? 'Study inputs changed. Validate and estimate this draft before starting.'
-        : 'Check the prepared inputs and estimate the resources needed for a local run.'}</p>}
+        ? s.changed
+        : s.first}</p>}
       <Checks check={current} />
       <div className="run-actions">
         <button type="button" className={current?.kind === 'ready' ? 'button' : 'button primary'}
           data-testid="run-validate" disabled={locked || starting || checking} onClick={() => { void validate() }}>
-          <Icon name="check" /> Validate and estimate
+          <Icon name="check" /> {s.validate}
         </button>
         <button type="button" className={current?.kind === 'ready' ? 'button primary' : 'button'}
           data-testid="run-start" disabled={locked || starting || active || current?.kind !== 'ready'} onClick={() => { void start() }}>
-          {starting ? 'Starting local run…' : 'Start local run'}
+          {starting ? s.starting : s.start}
         </button>
       </div>
-      {launchError && <p className="editor-error" role="alert">{launchError}</p>}
+      {launchError && <p className="editor-error" role="alert">
+        {launchError.text === 'differs' ? s.launch.differs : s.launch[launchError.text](say(launchError.reason))}</p>}
     </section>
-    <a className="run-history-link" href="#/runs" data-testid="run-history"><Icon name="archive" /> Run history <Icon name="chevron" /></a>
+    <a className="run-history-link" href="#/runs" data-testid="run-history"><Icon name="archive" /> {t().runs.history} <Icon name="chevron" /></a>
   </div>
 }

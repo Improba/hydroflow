@@ -249,6 +249,7 @@ The Studio is HydroFlow's single interface. Its design combines the Relief terra
 | F-STU-012 | Display velocity vectors and find a place by name. | under consideration | D2 | Interface |  |  |
 | F-STU-013 | Show water arrival time and inundation duration on the map. | under consideration | D2 | Interface |  |  |
 | F-STU-014 | Find the CLI command that reproduces the current action in the Studio. | under consideration | D2 | Interface |  |  |
+| F-STU-015 | Use Studio in French or English and change the language at any time without losing an entry. Sentences without a translation stay in English. | in progress | D2 | Interface | [Language checks](../front/src/lang.test.ts) | [Studio contract](contracts/studio.md#languages) |
 
 ### 4.7. Comparison and export
 

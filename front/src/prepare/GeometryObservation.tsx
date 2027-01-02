@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { say, t } from '../lang/index.ts'
 import type { MapCell } from '../map/grid.ts'
 import type { Study } from '../studio/api.ts'
 import { observationError } from './geometry.ts'
@@ -10,7 +11,6 @@ export type ObservationDraft =
   | { kind: 'section'; original?: Section }
 
 type CoordinateFields = [easting: string, northing: string]
-const savedValueReason = 'The current study provides these values when you edit an observation.'
 
 function fields(point?: Point): CoordinateFields {
   return point ? [String(point.easting_m), String(point.northing_m)] : ['', '']
@@ -18,34 +18,35 @@ function fields(point?: Point): CoordinateFields {
 
 function point([easting, northing]: CoordinateFields): Point {
   const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
-  const coordinate = (value: string) => decimal.test(value.trim()) ? Number(value) : NaN
+  const coordinate = (value: string) => decimal.test(value.trim().replace(',', '.')) ? Number(value.replace(',', '.')) : NaN
   return { easting_m: coordinate(easting), northing_m: coordinate(northing) }
 }
 
 interface PointFieldsProps {
-  label: 'Probe' | 'Start' | 'End'
+  place: 'probe' | 'start' | 'end'
   coordinates: CoordinateFields
   original?: Point
   selected: MapCell | null
   onChange: (coordinates: CoordinateFields) => void
 }
 
-function PointFields({ label, coordinates, original, selected, onChange }: PointFieldsProps) {
-  const saved = original ? { 'data-default': 'true', 'data-rationale': savedValueReason } : {}
+function PointFields({ place, coordinates, original, selected, onChange }: PointFieldsProps) {
+  const s = t().prepare.geometry
+  const saved = original ? { 'data-default': 'true', 'data-rationale': s.fromStudy } : {}
   return <div className="geometry-point">
     <div className="geometry-coordinate-pair">
       <label className="editor-field">
-        {label} easting (m)
+        {s.easting(s.places[place])}
         <input {...saved} inputMode="decimal" value={coordinates[0]} onChange={event => onChange([event.target.value, coordinates[1]])} />
       </label>
       <label className="editor-field">
-        {label} northing (m)
+        {s.northing(s.places[place])}
         <input {...saved} inputMode="decimal" value={coordinates[1]} onChange={event => onChange([coordinates[0], event.target.value])} />
       </label>
     </div>
     <button className="button geometry-use-cell" type="button" disabled={!selected} onClick={() => {
       if (selected) onChange([String(selected.x), String(selected.y)])
-    }}>Use selected cell for {label.toLowerCase()}</button>
+    }}>{s.useCell[place]}</button>
   </div>
 }
 
@@ -59,6 +60,7 @@ interface ObservationFormProps {
 }
 
 export function GeometryObservation({ study, draft, selected, locked, cancel, change }: ObservationFormProps) {
+  const { prepare: { geometry: s }, common } = t()
   const errorId = useId()
   const nameInput = useRef<HTMLInputElement>(null)
   const { kind, original } = draft
@@ -68,7 +70,6 @@ export function GeometryObservation({ study, draft, selected, locked, cancel, ch
   const [first, setFirst] = useState(() => fields(firstPoint))
   const [second, setSecond] = useState(() => fields(secondPoint))
   const [submitted, setSubmitted] = useState(false)
-  const label = kind === 'probe' ? 'Probe' : 'Section'
   const item: Probe | Section = kind === 'probe'
     ? { id: name, point: point(first) }
     : { id: name, start: point(first), end: point(second) }
@@ -108,21 +109,21 @@ export function GeometryObservation({ study, draft, selected, locked, cancel, ch
 
   return <form data-testid="geometry-observation" onSubmit={save} aria-describedby={error ? errorId : undefined}>
     <fieldset className="geometry-observation-fields" disabled={locked}>
-      <legend>{original ? 'Edit' : 'New'} {kind}</legend>
-      {original && <p className="editor-note">{savedValueReason}</p>}
+      <legend>{original ? s[kind].change : s[kind].create}</legend>
+      {original && <p className="editor-note">{s.fromStudy}</p>}
       <label className="editor-field">
-        {label} name
+        {s[kind].name}
         <input ref={nameInput} value={name} onChange={event => setName(event.target.value)}
-          data-default={original ? 'true' : undefined} data-rationale={original ? savedValueReason : undefined} />
+          data-default={original ? 'true' : undefined} data-rationale={original ? s.fromStudy : undefined} />
       </label>
-      <PointFields label={kind === 'probe' ? 'Probe' : 'Start'} coordinates={first} original={firstPoint} selected={selected} onChange={setFirst} />
-      {kind === 'section' && <PointFields label="End" coordinates={second} original={secondPoint} selected={selected} onChange={setSecond} />}
-      {error && <p className="editor-error" id={errorId} role="alert">{error}</p>}
+      <PointFields place={kind === 'probe' ? 'probe' : 'start'} coordinates={first} original={firstPoint} selected={selected} onChange={setFirst} />
+      {kind === 'section' && <PointFields place="end" coordinates={second} original={secondPoint} selected={selected} onChange={setSecond} />}
+      {error && <p className="editor-error" id={errorId} role="alert">{say(error)}</p>}
       <div className="geometry-actions">
-        <button className="button primary" type="submit">Save {kind}</button>
-        <button className="button" type="button" onClick={cancel}>Cancel</button>
+        <button className="button primary" type="submit">{s[kind].save}</button>
+        <button className="button" type="button" onClick={cancel}>{common.cancel}</button>
       </div>
-      {original && <button className="geometry-remove" type="button" onClick={remove}>Remove {kind}</button>}
+      {original && <button className="geometry-remove" type="button" onClick={remove}>{s[kind].remove}</button>}
     </fieldset>
   </form>
 }

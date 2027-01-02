@@ -1,4 +1,6 @@
 import type { components } from '../generated/openapi.ts'
+import { message } from '../lang/index.ts'
+import type { Texts } from '../lang/index.ts'
 import type { MapCell } from '../map/grid.ts'
 import { cellCentre } from '../map/grid.ts'
 import type { MapBounds, MapGeometry } from '../map/geometry-overlay.ts'
@@ -13,6 +15,9 @@ type Grid = Study['domain']['grid']
 const oppositeEdge = { north: 'south', south: 'north', west: 'east', east: 'west' } as const
 
 export type CropCells = { left: number; top: number; right: number; bottom: number }
+type Errors = Texts['prepare']['geometry']['errors']
+/** The sentence of a refusal, kept in English and shown in the language of the reader. */
+const why = (pick: (errors: Errors, texts: Texts) => string) => message(texts => pick(texts.prepare.geometry.errors, texts))
 type CropResult = { study: Study; error?: never } | { error: string; study?: never }
 
 function axes(grid: Grid) {
@@ -67,18 +72,18 @@ export function observationError(domain: Study['domain'], item: Probe | Section,
   if (!/[^\p{White_Space}]/u.test(item.id) || characters.length > 160 || characters.some(char => {
     const code = char.charCodeAt(0)
     return code < 32 || code === 127
-  })) return 'Enter a name of 1 to 160 characters without control characters.'
+  })) return why(errors => errors.name)
   const { probes, sections } = domain
   if (item.id !== previousId && (probes?.some(probe => probe.id === item.id) || sections?.some(section => section.id === item.id))) {
-    return 'Use a name that is unique across probes and sections.'
+    return why(errors => errors.unique)
   }
   const extent = bounds(domain.grid)
-  if ('point' in item) return containsPoint(extent, item.point) ? null : 'Place the probe inside or on the domain boundary.'
+  if ('point' in item) return containsPoint(extent, item.point) ? null : why(errors => errors.probe)
   if (!containsPoint(extent, item.start) || !containsPoint(extent, item.end)) {
-    return 'Place both section endpoints inside or on the domain boundary.'
+    return why(errors => errors.section)
   }
   const length = Math.hypot(item.end.easting_m - item.start.easting_m, item.end.northing_m - item.start.northing_m)
-  return length > 0 && Number.isFinite(length) ? null : 'Choose distinct endpoints that give the section a finite length.'
+  return length > 0 && Number.isFinite(length) ? null : why(errors => errors.length)
 }
 
 function cropBoundaries(boundaries: Boundary[], grid: Grid, cells: CropCells, rowStart: number, rowEnd: number) {
@@ -90,26 +95,26 @@ function cropBoundaries(boundaries: Boundary[], grid: Grid, cells: CropCells, ro
     const wall = condition.kind === 'wall' || (condition.kind === 'hydraulic' && condition.value === 'wall')
     const periodic = condition.kind === 'hydraulic' && typeof condition.value === 'object' && 'periodic' in condition.value
     if ((!wall && moved[edge]) || (periodic && moved[oppositeEdge[edge]])) {
-      return { error: `The crop moves the ${edge} boundary or its periodic partner. Keep those edges in place or review their conditions first.` }
+      return { error: why((errors, texts) => errors.moved(texts.common.edges[edge])) }
     }
     const offset = alongColumns ? cells.left : rowStart
     const limit = alongColumns ? cells.right : rowEnd
     const start = Math.max(offset, segment.start_index)
     const end = Math.min(limit, segment.end_index_exclusive)
     if (start < end) segments.push({ ...segment, start_index: start - offset, end_index_exclusive: end - offset })
-    else if (!wall) return { error: `The crop removes an open or prescribed segment on the ${edge} boundary. Widen the crop to keep it.` }
+    else if (!wall) return { error: why((errors, texts) => errors.removed(texts.common.edges[edge])) }
   }
   return { segments }
 }
 
 function cropArray(values: number[], grid: Grid, cells: CropCells, rowStart: number, rowEnd: number) {
-  if (values.length !== grid.rows * grid.columns) throw new Error('A study array does not cover the current domain.')
+  if (values.length !== grid.rows * grid.columns) throw new Error(why(errors => errors.size))
   const columns = cells.right - cells.left
   const cropped = new Array<number>(columns * (rowEnd - rowStart))
   for (let row = rowStart; row < rowEnd; row++) {
     for (let column = cells.left; column < cells.right; column++) {
       const value = values[row * grid.columns + column]
-      if (value === undefined) throw new Error('A study array contains a missing value in the selected rectangle.')
+      if (value === undefined) throw new Error(why(errors => errors.value))
       cropped[(row - rowStart) * columns + column - cells.left] = value
     }
   }
@@ -128,7 +133,7 @@ function cropRefinement({ zones, ground }: Refinement, { left, top, right, botto
   const south = Math.min(bottom, first_row + rows)
   if (west >= east || north >= south) return null
   const width = columns * divisions
-  if (elevation_m.length !== width * rows * divisions) throw new Error('The finer ground does not cover its cells.')
+  if (elevation_m.length !== width * rows * divisions) throw new Error(why(errors => errors.fine))
   const samples: number[] = []
   for (let row = (north - first_row) * divisions; row < (south - first_row) * divisions; row++) {
     const start = row * width
@@ -151,10 +156,10 @@ export function cropStudy(study: Study, cells: CropCells): CropResult {
   const { grid, terrain, terrain_metadata: metadata, probes, sections } = domain
   const { left, top, right, bottom } = cells
   if (![left, top, right, bottom].every(Number.isInteger) || left < 0 || top < 0 || right > grid.columns
-    || bottom > grid.rows || right <= left || bottom <= top) return { error: 'Choose a rectangle inside the current domain.' }
+    || bottom > grid.rows || right <= left || bottom <= top) return { error: why(errors => errors.rectangle) }
   if (left === 0 && top === 0 && right === grid.columns && bottom === grid.rows) return { study }
   if (domain.exclusion_mask) {
-    return { error: 'The exclusion mask is tied to this grid. Supply a checked mask for the new grid in the full study JSON.' }
+    return { error: why(errors => errors.mask) }
   }
 
   const { rowStep } = axes(grid)
@@ -167,20 +172,20 @@ export function cropStudy(study: Study, cells: CropCells): CropResult {
   }
   const extent = bounds(croppedGrid)
   const excludedProbe = probes?.find(probe => !containsPoint(extent, probe.point))
-  if (excludedProbe) return { error: `The crop excludes probe “${excludedProbe.id}”. Widen the crop or move the probe first.` }
+  if (excludedProbe) return { error: why(errors => errors.outsideProbe(excludedProbe.id)) }
   const excludedSection = sections?.find(section => !containsPoint(extent, section.start) || !containsPoint(extent, section.end))
-  if (excludedSection) return { error: `The crop excludes an endpoint of section “${excludedSection.id}”. Widen the crop or move the endpoint first.` }
+  if (excludedSection) return { error: why(errors => errors.outsideSection(excludedSection.id)) }
   // A point up to one micrometre outside counts as on the side, as in the study contract.
   const cutZone = domain.refinement?.zones.find(zone => zone.outline.some(([x = NaN, y = NaN]) =>
     !(x >= extent.west - 1e-6 && x <= extent.east + 1e-6 && y >= extent.south - 1e-6 && y <= extent.north + 1e-6)))
-  if (cutZone) return { error: `The crop cuts fine zone “${cutZone.id}”. Widen the crop or change the zone first.` }
+  if (cutZone) return { error: why(errors => errors.cutZone(cutZone.id)) }
   const { error, segments } = cropBoundaries(conditions.boundaries, grid, cells, rowStart, rowEnd)
-  if (error || !segments) return { error: error ?? 'The crop could not preserve the boundary conditions.' }
+  if (error || !segments) return { error: error ?? why(errors => errors.boundaries) }
 
   const crop = (values: number[]) => cropArray(values, grid, cells, rowStart, rowEnd)
   try {
     const refinement = domain.refinement && cropRefinement(domain.refinement, cells)
-    if (refinement === null) return { error: 'The crop removes the whole finer ground of the zones. Widen the crop to keep it.' }
+    if (refinement === null) return { error: why(errors => errors.noFine) }
     const initial = conditions.initial
     const manning = 'manning' in numerics ? numerics.manning : undefined
     // The full import artefact no longer identifies this subset. Keep the bed declaration and source records.
@@ -206,6 +211,6 @@ export function cropStudy(study: Study, cells: CropCells): CropResult {
       numerics: manning?.zone_ids.length ? { ...numerics, manning: { ...manning, zone_ids: crop(manning.zone_ids) } } : numerics,
     } }
   } catch (failure) {
-    return { error: failure instanceof Error ? failure.message : 'The study data could not be cropped.' }
+    return { error: failure instanceof Error ? failure.message : why(errors => errors.failed) }
   }
 }

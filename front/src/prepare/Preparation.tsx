@@ -4,6 +4,7 @@ import type { MapCell } from '../map/StudioMap.tsx'
 import type { MapBounds } from '../map/geometry-overlay.ts'
 import type { Study } from '../studio/api.ts'
 import { errorMessage, saveStudy } from '../studio/api.ts'
+import { say, t } from '../lang/index.ts'
 import { Icon } from '../studio/Icon.tsx'
 import { routeHref } from '../studio/screens.ts'
 import { ConditionsEditor } from './ConditionsEditor.tsx'
@@ -14,11 +15,11 @@ import { TerrainEditor } from './TerrainEditor.tsx'
 import './prepare.css'
 
 const steps = [
-  { title: 'Terrain & bed', icon: 'layers' },
-  { title: 'Domain & probes', icon: 'grid' },
-  { title: 'Flow conditions', icon: 'droplet' },
-  { title: 'Run settings', icon: 'sliders' },
-  { title: 'Check & run', icon: 'bolt' },
+  { id: 'terrain', icon: 'layers' },
+  { id: 'domain', icon: 'grid' },
+  { id: 'flow', icon: 'droplet' },
+  { id: 'settings', icon: 'sliders' },
+  { id: 'run', icon: 'bolt' },
 ] as const
 
 export interface DraftMap {
@@ -33,7 +34,7 @@ function useWarnOnExit(dirty: boolean) {
     const click = (event: MouseEvent) => {
       const anchor = event.target instanceof Element && event.target.closest('a')
       if (!anchor || !anchor.hash.startsWith('#/') || event.ctrlKey || event.metaKey || event.shiftKey) return
-      if (!confirm('Leave preparation and discard unsaved changes?')) event.preventDefault()
+      if (!confirm(t().prepare.leave)) event.preventDefault()
     }
     window.addEventListener('beforeunload', warn)
     document.addEventListener('click', click, true)
@@ -47,6 +48,7 @@ function useWarnOnExit(dirty: boolean) {
 export function Preparation({ original, close, Map }: {
   original: Study; close: () => void; Map: ComponentType<DraftMap>
 }) {
+  const s = t().prepare
   const [study, setStudy] = useState(original)
   const [step, setStep] = useState<number>(0)
   const [selected, pick] = useState<MapCell | null>(null)
@@ -84,7 +86,7 @@ export function Preparation({ original, close, Map }: {
     }
   }
   function exit() {
-    if (!dirty || confirm('Discard unsaved changes and leave preparation?')) close()
+    if (!dirty || confirm(s.discardAll)) close()
   }
   const editor = { study, change, locked: busy, onPendingChange: setPending }
 
@@ -93,40 +95,40 @@ export function Preparation({ original, close, Map }: {
     <div className="study-heading">
       <div className="breadcrumbs">
         <button type="button" className="back-to-inputs" onClick={exit} disabled={busy}>
-          <Icon name="back" /> Back to original
+          <Icon name="back" /> {s.back}
         </button>
-        <Icon name="chevron" /> Prepare study
+        <Icon name="chevron" /> {s.title}
       </div>
       <div className="study-title-row">
         <div><h1>{study.name}</h1>
-          <p>Depth-averaged flow · Research model · The original stays unchanged</p>
+          <p>{s.about}</p>
         </div>
         <div className="draft-actions">
-          <span role="status">{pending ? 'Edits awaiting review' : savedHere
-            ? <a href={routeHref('study', saved.id)}>Saved locally <Icon name="arrow" /></a>
-            : dirty ? 'Unsaved changes' : 'Working copy'}</span>
+          <span role="status">{pending ? s.awaiting : savedHere
+            ? <a href={routeHref('study', saved.id)}>{s.savedHere} <Icon name="arrow" /></a>
+            : dirty ? s.unsaved : s.copy}</span>
           <button type="button" className="button" disabled={blocked || savedHere} onClick={() => void save()}>
-            <Icon name="file" /> {saving ? 'Saving…' : 'Save as new study'}
+            <Icon name="file" /> {saving ? s.saving : s.save}
           </button>
         </div>
       </div>
-      {issue && <p role="alert" className="editor-error">{issue}</p>}
+      {issue && <p role="alert" className="editor-error">{say(issue)}</p>}
     </div>
     <div className="instrument prepare-grid">
       <aside className="study-tree">
-        <div className="pane-heading"><Icon name="sliders" /><h2>Preparation</h2></div>
-        <nav className="prep-steps" aria-label="Preparation steps">
-          {steps.map(({ title, icon }, index) => <button key={title} className="tree-item" type="button"
+        <div className="pane-heading"><Icon name="sliders" /><h2>{s.heading}</h2></div>
+        <nav className="prep-steps" aria-label={s.stepList}>
+          {steps.map(({ id, icon }, index) => <button key={id} className="tree-item" type="button"
             aria-current={index === step ? 'step' : undefined} disabled={blocked && index !== step}
             onClick={() => setStep(index)}>
-            <Icon name={icon} />{title}
+            <Icon name={icon} />{s.steps[id]}
           </button>)}
         </nav>
-        <div className="tree-footer"><a href="#/runs"><Icon name="archive" /> Local run history <Icon name="chevron" /></a></div>
+        <div className="tree-footer"><a href="#/runs"><Icon name="archive" /> {t().workspace.localHistory} <Icon name="chevron" /></a></div>
       </aside>
       <Map study={study} selection={{ selected, pick, crop }} />
       <aside className="inspector preparation" aria-labelledby="editor-title">
-        <div className="pane-heading"><Icon name={current.icon} /><h2 id="editor-title">{current.title}</h2>
+        <div className="pane-heading"><Icon name={current.icon} /><h2 id="editor-title">{s.steps[current.id]}</h2>
           <span>{step + 1} / {steps.length}</span>
         </div>
         {step < 4 && <div className="editor-scroll" key={step}>
@@ -139,9 +141,9 @@ export function Preparation({ original, close, Map }: {
           <RunEditor {...editor} setLocked={setLocked} />
         </div>
         {step < steps.length - 1 && <div className="prep-next">
-          {pending && <span role="status">Apply or discard edits before continuing.</span>}
+          {pending && <span role="status">{s.applyFirst}</span>}
           <button type="button" className="button primary" disabled={blocked} onClick={() => setStep(step + 1)}>
-            Next · {steps[step + 1]!.title} <Icon name="arrow" />
+            {s.next(s.steps[steps[step + 1]!.id])} <Icon name="arrow" />
           </button>
         </div>}
       </aside>

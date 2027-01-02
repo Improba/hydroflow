@@ -1,4 +1,5 @@
 import type { components } from '../generated/openapi.ts'
+import { message } from '../lang/index.ts'
 import type { Study } from '../studio/api.ts'
 
 export type Bed = components['schemas']['InputBedDeclaration']
@@ -19,12 +20,9 @@ export type TerrainFacts = {
 
 export type TerrainCandidate = { domain: Domain; facts: TerrainFacts }
 
-export const extentFields = [
-  ['min_easting_m', 'West easting (m)'], ['max_easting_m', 'East easting (m)'],
-  ['min_northing_m', 'South northing (m)'], ['max_northing_m', 'North northing (m)'],
-] as const
+export const extentFields = ['min_easting_m', 'max_easting_m', 'min_northing_m', 'max_northing_m'] as const
 
-export type Extent = Record<typeof extentFields[number][0], number>
+export type Extent = Record<typeof extentFields[number], number>
 
 // The registered-coverage example from docs/contracts/terrain.md.
 export const reyranExtent: Extent = {
@@ -53,7 +51,7 @@ export function readExtent(values: FormData): Extent {
   const south = coordinate('min_northing_m')
   const north = coordinate('max_northing_m')
   if (![west, east, south, north].every(Number.isFinite) || west >= east || south >= north) {
-    throw new Error('Enter Lambert-93 bounds with west below east and south below north.')
+    throw new Error(message(texts => texts.terrain.errors.bounds))
   }
   return { min_easting_m: west, max_easting_m: east, min_northing_m: south, max_northing_m: north }
 }
@@ -67,7 +65,7 @@ export function readBed(kind: Bed['kind'], text: string): Bed {
   const chars = Array.from(text)
   const control = chars.some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
   if (!label || Array.from(label).length > 160 || control) {
-    throw new Error('Enter a nonblank bed declaration of up to 160 characters without control codes.')
+    throw new Error(message(texts => texts.terrain.errors.bed))
   }
   return kind === 'bathymetry' ? { kind, source: label } : { kind, description: label }
 }

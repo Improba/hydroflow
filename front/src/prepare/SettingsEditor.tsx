@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { message, say, t } from '../lang/index.ts'
 import { errorMessage, json } from '../studio/api.ts'
 import type { Study } from '../studio/api.ts'
-import { fieldNames, fields, fromSettings, reasons, toSettings } from './settings.ts'
+import { fieldNames, fromSettings, toSettings } from './settings.ts'
 import type { Settings } from './settings.ts'
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function SettingsEditor({ study, locked, change, onPendingChange }: Props) {
+  const s = t().prepare.settings
   const [values, setValues] = useState(() => toSettings(study))
   const [pending, setPending] = useState(false)
   const [issue, setIssue] = useState('')
@@ -28,13 +30,14 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
     setRaw(text)
     setIssue('')
   }
-  function field(key: Exclude<keyof Settings, 'saved'>, label: string, type = 'number') {
+  function field(key: Exclude<keyof Settings, 'saved'>, type = 'number') {
+    const label = s.labels[key]
     return <label className="editor-field">
       <span>{label}</span>
       <input type={type} aria-label={label} step={type === 'number' ? 'any' : undefined}
-        data-default={initial[key] || "No integration deadline"} data-rationale={reasons[key]} value={values[key]}
+        data-default={initial[key] || s.noLimit} data-rationale={s.reasons[key]} value={values[key]}
         onChange={event => edit({ ...values, [key]: event.target.value })} />
-      <small><b>{initial[key] === values[key] ? 'Prefilled' : 'Edited'}</b> · {reasons[key]}</small>
+      <small><b>{initial[key] === values[key] ? s.prefilled : s.edited}</b> · {s.reasons[key]}</small>
     </label>
   }
   async function apply() {
@@ -44,7 +47,7 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
         setChecking(true)
         await json('/api/v1/studio/validate', undefined, raw)
         next = JSON.parse(raw) as Study
-        if (next.model !== 'swe_2d') throw new Error('Keep a hydraulic study in this workspace.')
+        if (next.model !== 'swe_2d') throw new Error(message(texts => texts.prepare.settings.errors.keepHydraulic))
       } else {
         next = fromSettings(study, values)
       }
@@ -61,44 +64,44 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
     }
   }
   return <>
-    <p className="editor-note">Prefilled from this study. Review the values and the reason for each before running.</p>
+    <p className="editor-note">{s.intro}</p>
     <fieldset className="settings-fields" disabled={locked || checking}>
       {raw === null ? <>
-        {field('name', 'Study name', 'text')}
-        {field('start', 'Start time (UTC)', 'text')}
-        {field('duration', 'Duration (s)')}
-        {field('interval', 'Save every (s)')}
-        {field('threads', 'Worker threads')}
-        <fieldset className="editor-group"><legend>Saved fields</legend>
+        {field('name', 'text')}
+        {field('start', 'text')}
+        {field('duration')}
+        {field('interval')}
+        {field('threads')}
+        <fieldset className="editor-group"><legend>{s.saved}</legend>
           {fieldNames.map(key => <label className="output-choice" key={key}>
             <input type="checkbox" checked={values.saved.includes(key)} data-default={String(initial.saved.includes(key))}
-              data-rationale={reasons[key]} onChange={e => edit({ ...values, saved: e.target.checked
+              data-rationale={s.reasons[key]} onChange={e => edit({ ...values, saved: e.target.checked
                 ? [...values.saved, key] : values.saved.filter(value => value !== key) })} />
-            <span>{fields[key]}<small><b>{initial.saved.includes(key) === values.saved.includes(key) ? 'Prefilled' : 'Edited'}</b> · {reasons[key]}</small></span>
+            <span>{s.fields[key]}<small><b>{initial.saved.includes(key) === values.saved.includes(key) ? s.prefilled : s.edited}</b> · {s.reasons[key]}</small></span>
           </label>)}
         </fieldset>
         <details className="advanced-settings">
-          <summary>Advanced settings · {advanced.length} total · {changed} changed</summary>
-          {field('limit', 'Integration time limit (ms)')}
-          {field('gravity', 'Gravity (m/s²)')}
-          {field('cfl', 'Courant number')}
-          {field('dry', 'Dry depth (m)')}
+          <summary>{s.advanced(advanced.length, changed)}</summary>
+          {field('limit')}
+          {field('gravity')}
+          {field('cfl')}
+          {field('dry')}
           <button type="button" className="button" disabled={pending}
-            onClick={() => edit(values, JSON.stringify(study, null, 2))}>Edit full study JSON</button>
+            onClick={() => edit(values, JSON.stringify(study, null, 2))}>{s.editJson}</button>
         </details>
-      </> : <label className="editor-field">Study JSON
-        <textarea aria-label="Study JSON" rows={18} spellCheck={false} value={raw}
-          data-default="Active study" data-rationale="Starts with the complete active study including geometry and source records."
+      </> : <label className="editor-field">{s.json}
+        <textarea aria-label={s.json} rows={18} spellCheck={false} value={raw}
+          data-default={s.active} data-rationale={s.jsonReason}
           onChange={event => edit(values, event.target.value)} />
-        <small><b>{raw === JSON.stringify(study, null, 2) ? 'Prefilled' : 'Edited'}</b> · Starts with the complete active study including geometry and source records. Applying checks the entire file.</small>
+        <small><b>{raw === JSON.stringify(study, null, 2) ? s.prefilled : s.edited}</b> · {s.jsonReason} {s.jsonCheck}</small>
       </label>}
     </fieldset>
-    {issue && <p role="alert" className="editor-error">{issue}</p>}
+    {issue && <p role="alert" className="editor-error">{say(issue)}</p>}
     <div className="settings-actions">
       <button className="button primary" disabled={!pending || locked || checking} onClick={() => void apply()}>
-        {checking ? 'Checking…' : 'Apply settings'}
+        {checking ? s.checking : s.apply}
       </button>
-      <button className="button" disabled={!pending || locked || checking} onClick={() => edit(initial)}>Discard edits</button>
+      <button className="button" disabled={!pending || locked || checking} onClick={() => edit(initial)}>{s.discard}</button>
     </div>
   </>
 }

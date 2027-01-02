@@ -1,4 +1,5 @@
 import type { components } from '../generated/openapi.ts'
+import { message } from '../lang/index.ts'
 import { json } from '../studio/api.ts'
 import type { Bed, Domain, Extent, TerrainCandidate, TerrainFacts, TerrainOptions } from './terrain.ts'
 
@@ -28,14 +29,14 @@ export function importFacts(report: ImportReport, artefact: string): TerrainFact
 
 export async function inspectTerrain(file: File, options: TerrainOptions, signal: AbortSignal,
   onProgress: (completed: number) => void) {
-  if (!file.size || file.size > fileLimit) throw new Error('Choose a nonempty elevation file no larger than 64 MiB.')
+  if (!file.size || file.size > fileLimit) throw new Error(message(texts => texts.terrain.errors.size))
   const bytes = new Uint8Array(await file.arrayBuffer())
   signal.throwIfAborted()
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
   signal.throwIfAborted()
   const input_sha256 = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
   if (options.expected_sha256 && options.expected_sha256 !== input_sha256) {
-    throw new Error('The expected SHA-256 does not match the selected file. Check the source digest or choose another file.')
+    throw new Error(message(texts => texts.terrain.errors.digest))
   }
   let offset = 0
   while (offset < bytes.length) {
@@ -45,7 +46,7 @@ export async function inspectTerrain(file: File, options: TerrainOptions, signal
     }, signal)
     if (result.input_sha256 !== input_sha256 || !Number.isInteger(result.received_bytes)
       || result.received_bytes < offset + chunk.length || result.received_bytes > bytes.length) {
-      throw new Error('The local server returned an invalid terrain upload acknowledgement.')
+      throw new Error(message(texts => texts.terrain.errors.upload))
     }
     offset = result.received_bytes
     onProgress(offset / bytes.length)

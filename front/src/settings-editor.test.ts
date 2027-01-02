@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { en } from './lang/en/index.ts'
 import type { Study } from './studio/api.ts'
-import { fieldNames, fromSettings, reasons, toSettings } from './prepare/settings.ts'
+import { fieldNames, fromSettings, toSettings } from './prepare/settings.ts'
 import type { Settings } from './prepare/settings.ts'
 
 function example(): Study {
@@ -15,9 +16,9 @@ test('editable run settings preserve all unspecified inputs and explain each pre
   const original = JSON.stringify(study)
   const initial = toSettings(study)
   assert.deepEqual(fromSettings(study, initial), study)
-  assert.deepEqual(Object.keys(reasons).sort(),
+  assert.deepEqual(Object.keys(en.prepare.settings.reasons).sort(),
     [...Object.keys(initial).filter(key => key !== 'saved'), ...fieldNames].sort())
-  for (const reason of Object.values(reasons)) assert.ok(reason.trim().length > 20)
+  for (const reason of Object.values(en.prepare.settings.reasons)) assert.ok(reason.trim().length > 20)
   const edited = fromSettings(study, { ...initial, threads: '4', interval: '1', limit: '1000', saved: ['depth'] })
   assert.equal(edited.outputs.fields.length, 1)
   assert.equal(edited.outputs.fields[0]?.name, 'depth')

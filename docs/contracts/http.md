@@ -82,6 +82,13 @@ is distinct from `null`, which is invalid, and from a known value such as
 export returns 404. Conflicting state and failed archive verification
 return 409. Correct the request before retrying.
 
+Error bodies and the responses that carry warnings, notes or missing
+answers can also have a `codes` object. Each key is a sentence of the
+response, unchanged. Its value is `{code, values}`, where `code` is stable
+and `values` lists the texts and numbers in the sentence. A value can be
+another `{code, values}`. A sentence without a code is absent from
+`codes`. Commands, MCP tools and saved files carry only the sentences.
+
 For campaigns, an unknown ID returns 404. An active campaign coordinator in
 the same root, or a coordinator that stopped before saving a terminal
 report, returns 409 on the corresponding launch or result operation.

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../lang/index.ts'
 import type { Study } from '../studio/api.ts'
 import { ConditionsBoundaries } from './ConditionsBoundaries.tsx'
 import { ConditionsInitial } from './ConditionsInitial.tsx'
@@ -16,10 +17,10 @@ export function ConditionsEditor({ study, change, locked, onPendingChange }: {
   useEffect(() => onPendingChange?.(hasPending), [hasPending, onPendingChange])
   const hydraulic = study.model === 'swe_2d'
 
-  return <fieldset className="conditions-editor" disabled={locked} aria-label="Flow inputs">
+  return <fieldset className="conditions-editor" disabled={locked} aria-label={t().conditions.title}>
     {hydraulic && <ConditionsInitial study={study} change={change}
       onPending={initial => setPending(previous => ({ ...previous, initial }))} />}
-    {!hydraulic && <p className="editor-note">The software diagnostic uses wall and open boundary metadata. Initial water and friction apply to hydraulic studies.</p>}
+    {!hydraulic && <p className="editor-note">{t().conditions.diagnostic}</p>}
     <ConditionsBoundaries study={study} change={change}
       onPending={boundaries => setPending(previous => ({ ...previous, boundaries }))} />
     {hydraulic && <ConditionsRoughness study={study} change={change}
