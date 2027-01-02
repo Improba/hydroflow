@@ -81,7 +81,9 @@ def control(request_body, entries, bundle):
 
 
 def root_entries(root):
-    return sorted(str(path.relative_to(root)) for path in root.rglob('*'))
+    # Planning adds to the local activity journal, which holds no run or campaign state.
+    paths = (path.relative_to(root) for path in root.rglob('*'))
+    return sorted(str(path) for path in paths if path.parts[0] != '.study-activity')
 
 
 def reject_cli(root, path):
