@@ -35,13 +35,43 @@ fn no_step_jumps_over_a_level_that_rises() {
     }
 }
 
+/// The mean discharge of a step brings its integral, though the rise makes the first steps start again.
 #[test]
-fn no_step_jumps_over_a_discharge_that_rises() {
+fn a_discharge_that_rises_over_dry_ground_brings_its_exact_volume() {
     let inflow = series(Interpolation::Linear, &[(0.0, 1e-12), (10.0, 1.0)]);
     for s in dry(discharge(inflow)) {
-        // A step keeps the discharge of its start, so a rising one brings a little less.
-        let once = entered(&s, None);
-        assert!((4.5..5.0).contains(&once), "{once}");
+        // The largest discharge of the step first tried, 1 m2/s after 10 s, sets the next trial.
+        assert!(run(&s, None, None, 1)[1].time <= 0.4501 / (9.81 as Real).cbrt());
+        for period in [None, Some(1)] {
+            let volume = entered(&s, period);
+            assert!((volume / (5.0 + 5e-12) - 1.0).abs() <= 1e-12, "{volume}");
+        }
+    }
+}
+
+/// One dry cell of 100 m takes 400 m3 from a ramp between 1 and 3 m2/s in 2 s, wherever the steps
+/// end. So do two cells, the first one divided. Irregular ends are runs that stop there and resume.
+#[test]
+fn the_volume_of_a_ramp_does_not_depend_on_output_times() {
+    let ramps = [[1.0, 3.0], [3.0, 1.0]].map(|[a, b]| [(0.0, a), (2.0, b)]);
+    for (ramp, cells) in ramps.iter().flat_map(|ramp| [(ramp, 1), (ramp, 2)]) {
+        let mut s = study(cells, 1, 100.0, Stop::Time(2.0));
+        s.boundaries = Some(Boundaries {
+            west: discharge(series(Interpolation::Linear, ramp)),
+            ..Boundaries::default()
+        });
+        if cells == 2 {
+            s = divide(s, vec![1, 0], |_, _| 0.0);
+        }
+        let mut volumes = [None, Some(1)].map(|period| entered(&s, period)).to_vec();
+        let mut saved: Option<Restart> = None;
+        for stop in [0.3, 0.7, 1.9, 2.0] {
+            s.stop = Stop::Time(stop);
+            saved = run(&s, saved.as_ref(), None, 1).pop();
+        }
+        volumes.push(saved.unwrap().balance.inflow_m3);
+        let exact = |volume: &Real| (volume / 400.0 - 1.0).abs() <= 1e-12;
+        assert!(volumes.iter().all(exact), "{ramp:?}: {volumes:?}");
     }
 }
 

@@ -53,7 +53,7 @@ largest step that keeps, at the start of each pass:
 If a later pass asks for less, the step starts again. There is no physical depth threshold. Once the
 speeds are known, depths below 1e-100 m are written as zero: far below any rounding, they only slow the processor.
 
-**Sides.** At a side, the bed brakes only over the real half cell. `discharge` gives `F`. Water enters at `min(q/h, (gq)^(1/3))`. `level` acts through
+**Sides.** At a side, the bed brakes only over the real half cell. `discharge` gives `F`, the mean `q` of the signal over the step. Water enters at `min(q/h, (gq)^(1/3))`. `level` acts through
 an outer cell with the bed of the inner one, and accepts dry cells. The water of that outer cell is calm and has a flat surface, so the friction term
 of the face is `δt g n² |V| / (2 θ*^(1/3))`, whether water enters or leaves. Until 2027-01-01 it was twice that: the outer half was braked as a river bed. `outflow` lets water leave
 at its own speed, without pressure, and lets none in. Its face moves half the water of the cell, `θ = h/2`, but that water is `h` deep,
@@ -83,7 +83,7 @@ Segments do not matter: at the speed of the face if water leaves, at zero if it 
   zero on dry faces and walls, and where dry ground stands above the water beside it.
 - The discharge of a cell is the mean of its two faces over the last step. It is zero at or
   below `dry_depth`, which has no other effect here.
-- Signals keep their value at the start of a step, except `river_inflow`, which takes its mean over the step. The largest value that a `level` or a
+- `discharge` and `river_inflow` take the mean of their signal over the step. A `level` keeps its value at the start: it imposes no volume, but lags by half a step on average. The largest value that a `level` or a
   `discharge` takes during the step counts in the limit above: a step that it makes too long starts again, shorter. Until 2027-01-01 a step over dry ground could pass a whole rise. Steps end at samples and output times.
 - Boundary volumes add the face discharges, and agree with the change of water to rounding.
 - A checkpoint also stores the face speeds. Resuming gives the same bits.
@@ -95,6 +95,14 @@ Depths stay nonnegative and mass is conserved. Each face has one speed. A lake a
 rest beside dry banks for any step. With the factor 3/2 above, transport gives weighted means of
 neighbouring speeds: it creates no new extreme. Kinetic energy may still rise with extended values.
 Averaging adds no energy. Mirrored and transposed problems have mirrored and transposed solutions.
+
+**Volume of a `discharge`.** Steps end at samples, so the signal of a step is a line `q + r t`. Its three passes take the same
+`q̄ = q + r δt/2`, and weigh 1/6, 1/6 and 2/3: `q̄ δt` enters per metre, the exact integral, wherever steps end. The other proofs hold:
+`q̄` never passes the larger end of the line, which the limit on waves reads, and the limits on the water that leaves are checked with
+the `q̄` of the step tried. A step that starts again takes the `q̄` of its new length, from the same water. An entry speed changes the
+momentum brought, not the volume. Fine cells take the same `q̄` per metre, and a restart begins where a step ended.
+Until 2027-01-02 a `discharge` kept its value at the start, and the volume was off by `-r δt²/2` per metre at each step: 200 m³ for 400 on a
+cell of 100 m whose inflow rises from 1 to 3 m²/s in 2 s, or 300 with an output each second. A constant discharge gives the same bits as before.
 
 ## 5. Observed
 
