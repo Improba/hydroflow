@@ -116,7 +116,7 @@ operations! {
     FieldInput => BinaryField;
     Models "models" "POST" "/api/v1/models" "List available models with their evidence document references.",
     ModelsInput => ModelsOutput, decode_json, models;
-    Document "document" "POST" "/api/v1/document" "Read the model sheet, limitations, validation matrix or validation report.",
+    Document "document" "POST" "/api/v1/document" "Read the model sheet of a calculation, the limitations, the validation matrix or a validation report.",
     DocumentInput => DocumentOutput, decode_json, document;
     UploadTerrainChunk "upload_terrain_chunk" "POST" "/api/v1/terrain/upload-chunk" "Upload the next bounded base64 chunk of a terrain file identified by its expected SHA-256.",
     TerrainChunk => TerrainUpload, decode_json, upload_chunk;

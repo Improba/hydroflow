@@ -79,7 +79,7 @@ pub struct HydraulicStudy {
     )]
     #[schemars(with = "Boundaries")]
     pub boundaries: Option<Boundaries>,
-    /// Numerical scheme. Omit for the first-order scheme.
+    /// Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme.
     #[serde(
         default,
         deserialize_with = "present",

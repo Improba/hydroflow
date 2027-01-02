@@ -64,7 +64,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read the model sheet, limitations, validation matrix or validation report. */
+        /** Read the model sheet of a calculation, the limitations, the validation matrix or a validation report. */
         post: operations["document"];
         delete?: never;
         options?: never;
@@ -488,6 +488,8 @@ export interface components {
         /** DocumentInput */
         InputDocumentInput: {
             document: components["schemas"]["InputDocument"];
+            /** @description Sheet of this calculation, `numerics.scheme.kind` of the study. Omit for first order. */
+            scheme?: components["schemas"]["InputSheetScheme"];
         };
         InputDomain: {
             /** @description Optional spatial evidence for the applicability of point readings. */
@@ -650,10 +652,11 @@ export interface components {
             cfl: number;
             dry_depth: components["schemas"]["InputPositive"];
             gravity: components["schemas"]["InputPositive"];
+            /** @description Bed friction. Omit only for a bed without friction. */
             manning?: components["schemas"]["InputManning"];
             /** @description Maximum integration time in milliseconds per invocation. */
             max_runtime_ms?: components["schemas"]["InputCount"];
-            /** @description Numerical scheme. Omit for the first-order scheme. */
+            /** @description Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme. */
             scheme?: components["schemas"]["InputScheme"];
             threads: number;
         };
@@ -731,6 +734,8 @@ export interface components {
             start: components["schemas"]["InputStudyPoint"];
         };
         InputSha256: string;
+        /** @enum {string} */
+        InputSheetScheme: "first_order" | "second_order" | "staggered";
         /** @description Constant or sampled boundary input in the units of its field. */
         InputSignal: {
             constant: components["schemas"]["InputFinite"];
@@ -1303,10 +1308,11 @@ export interface components {
             cfl: number;
             dry_depth: components["schemas"]["OutputPositive"];
             gravity: components["schemas"]["OutputPositive"];
+            /** @description Bed friction. Omit only for a bed without friction. */
             manning?: components["schemas"]["OutputManning"];
             /** @description Maximum integration time in milliseconds per invocation. */
             max_runtime_ms?: components["schemas"]["OutputCount"];
-            /** @description Numerical scheme. Omit for the first-order scheme. */
+            /** @description Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme. */
             scheme?: components["schemas"]["OutputScheme"];
             threads: number;
         };
@@ -2047,7 +2053,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Read the model sheet, limitations, validation matrix or validation report. */
+            /** @description Read the model sheet of a calculation, the limitations, the validation matrix or a validation report. */
             200: {
                 headers: {
                     [name: string]: unknown;

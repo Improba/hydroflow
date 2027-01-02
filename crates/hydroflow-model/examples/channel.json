@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "name": "Fictional channel with a steady inflow",
+  "model": "swe_2d",
+  "domain": {
+    "projected_crs": { "epsg": 2154 },
+    "vertical_datum": { "kind": "unknown" },
+    "grid": {
+      "columns": 8,
+      "rows": 3,
+      "origin_easting_m": 700000,
+      "origin_northing_m": 6600015,
+      "origin_corner": "north_west",
+      "pixel_registration": "cell_corner",
+      "axis_order": "easting_northing",
+      "row_order": "north_to_south",
+      "cell_width_m": 5,
+      "cell_height_m": 5,
+      "missing_data": "reject"
+    },
+    "terrain": {
+      "kind": "grid",
+      "elevation_m": [
+        0.35, 0.3, 0.25, 0.2, 0.15, 0.1, 0.05, -0.0,
+        0.35, 0.3, 0.25, 0.2, 0.15, 0.1, 0.05, -0.0,
+        0.35, 0.3, 0.25, 0.2, 0.15, 0.1, 0.05, -0.0
+      ]
+    },
+    "terrain_metadata": {
+      "bed": { "kind": "assumption", "description": "Invented bed that falls 1% towards the east" }
+    }
+  },
+  "conditions": {
+    "start_time_utc": "2026-01-01T00:00:00.000Z",
+    "duration_s": 60,
+    "boundaries": [
+      { "edge": "north", "start_index": 0, "end_index_exclusive": 8, "condition": { "kind": "wall" } },
+      {
+        "edge": "east", "start_index": 0, "end_index_exclusive": 3,
+        "condition": { "kind": "hydraulic", "value": { "normal_depth": { "slope": 0.01 } } }
+      },
+      { "edge": "south", "start_index": 0, "end_index_exclusive": 8, "condition": { "kind": "wall" } },
+      {
+        "edge": "west", "start_index": 0, "end_index_exclusive": 3,
+        "condition": { "kind": "hydraulic", "value": { "discharge": { "inflow_m2_s": { "constant": 0.5 } } } }
+      }
+    ],
+    "initial": {
+      "depth_m": [
+        0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3,
+        0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3,
+        0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3
+      ],
+      "qx_m2_s": [
+        0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0
+      ],
+      "qy_m2_s": [
+        0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0
+      ]
+    }
+  },
+  "numerics": {
+    "scheme": { "kind": "staggered" },
+    "gravity": 9.81,
+    "cfl": 0.9,
+    "dry_depth": 0.000001,
+    "manning": {
+      "default": { "n": 0.03, "source": "Assumed for this fictional channel. A real study needs the value for its own bed" },
+      "zones": [],
+      "zone_ids": []
+    },
+    "threads": 1
+  },
+  "outputs": {
+    "every_steps": 20,
+    "fields": [
+      { "name": "depth", "unit": "m", "dimensions": { "kind": "horizontal_grid", "vertical": { "kind": "depth_average" } } },
+      { "name": "velocity_east", "unit": "m/s", "dimensions": { "kind": "horizontal_grid", "vertical": { "kind": "depth_average" } } },
+      { "name": "velocity_north", "unit": "m/s", "dimensions": { "kind": "horizontal_grid", "vertical": { "kind": "depth_average" } } }
+    ],
+    "hazard": { "depth_thresholds_m": [0.05, 0.5] }
+  }
+}
