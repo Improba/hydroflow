@@ -1,8 +1,8 @@
 # Explicit staggered scheme
 
-**Experimental and off by default.** An alternative scheme for the
+**Experimental. For [every new study](../../architecture/adr/0016-one-calculation.md).** A scheme for the
 [2D model](shallow-water-2d.md), chosen with `"scheme": {"kind": "staggered"}` in a study.
-Without it the first-order scheme runs and nothing changes.
+Without it the first-order scheme runs, as in earlier studies.
 
 ## 1. Scope
 
@@ -177,6 +177,7 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 
 - Extended values reduce to first order at extremes, jumps and shores. Every wave and crest needs several cells.
 - Levels are too high upstream of an abrupt step of the ground, whatever the cells. Declare it as a structure.
+- **Maximum levels can be too high where a steep front reflects or meets slow water**, and finer cells do not help: S-24 in the [limits](../limits.md).
 - At 0.9 of the largest step the linear analysis finds growing short waves above Froude 1, and energy can rise for
   a step in violent flow. A `cfl` of 0.8 or less removes the first and reduces the second.
 - A free side imposes a horizontal water surface on subcritical outflow: no pressure acts on it. That is a condition, which the study did not choose. Use it where the outflow is supercritical, and
@@ -200,7 +201,8 @@ For another profile use `xtask run <profile> --cli <path> --scheme staggered`.
 - **The level of an entering river is not computed from the water.** Without a slope the critical level stands too low for a slow river: too much water
   enters by the bed, too little over flooded banks. In a valley with sloping banks the axis then gets 54% of the discharge instead of 36%. A river held
   back from downstream has the same fault, slope or not. The run warns when no slope is given. It never takes the slope of an outlet instead.
-- **A steep river enters by `river_inflow` at its critical depth**, since this condition does not give a depth. The estimate and the run say so beforehand when the slope given makes a torrent.
+- **A steep river does not enter as a torrent by `river_inflow`**, since this condition does not give a depth. Its speed is the discharge per metre over the depth
+  inside, capped at the critical speed: it is lower where the water inside is deeper than the critical depth. The estimate and the run say so beforehand when the slope given makes a torrent.
   The summary gives the first and last steps that start with a cell below the critical depth of what enters it, as `torrential_inflow_s`.
 - **The estimate of the number of steps starts from the water initially inside.** It knows neither what enters later nor the faster flow that follows.
 - **`normal_depth` is exact in uniform flow only.** Too gentle a slope can keep a standing jump on a steep bed.

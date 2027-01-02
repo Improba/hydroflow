@@ -16,6 +16,9 @@ use crate::{
     summary::SummaryReceipt,
 };
 
+const ASK_THE_PERSON: &str =
+    "Ask the person for any missing value, such as the bed friction. Never invent one.";
+
 #[derive(Clone, Copy)]
 pub(crate) enum Dispatch {
     Operation(Operation),
@@ -56,7 +59,7 @@ fn operation_tool(operation: Operation) -> RegisteredTool {
         // Validate already includes the full Study annotations.
         strip_descriptions(&mut input);
     }
-    let (description, input) = if OPERATIONS.contains(&operation) {
+    let (description, input): (String, _) = if OPERATIONS.contains(&operation) {
         let description = format!(
             "Execute a reviewed plan. {} Get the plan_id from the plan tool.",
             operation.description()
@@ -73,7 +76,7 @@ fn operation_tool(operation: Operation) -> RegisteredTool {
     } else {
         let description = match operation {
             Operation::Document => {
-                "Get a reference to a model sheet, limitations, validation matrix or validation report for retrieval through the local HTTP API or CLI."
+                "Get a reference to the model sheet of a calculation, the limitations, the validation matrix or a validation report for retrieval through the local HTTP API or CLI."
             }
             Operation::Variant => {
                 "Validate a separately named copy of a study and return its digest. Apply the name to your local study document to edit it."
@@ -81,6 +84,14 @@ fn operation_tool(operation: Operation) -> RegisteredTool {
             _ => operation.description(),
         };
         (description.into(), input)
+    };
+    let description = if matches!(
+        operation,
+        Operation::Validate | Operation::Estimate | Operation::Launch
+    ) {
+        format!("{description} {ASK_THE_PERSON}")
+    } else {
+        description
     };
     let output = match operation {
         Operation::Document => output_schema::<DocumentReference>(),
@@ -208,7 +219,7 @@ fn embed(schema: Value, field: &str, mut wrapper: Value) -> Value {
 }
 
 // The validate schema documents the shared Study fields in detail.
-// Keep the full shape without repeating those annotations.
+// Keep the full shape without repeating those annotations, except the choice of calculation.
 fn strip_descriptions(schema: &mut Value) {
     match schema {
         Value::Array(values) => values.iter_mut().for_each(strip_descriptions),
@@ -216,7 +227,15 @@ fn strip_descriptions(schema: &mut Value) {
             if object.get("description").is_some_and(Value::is_string) {
                 object.remove("description");
             }
-            object.values_mut().for_each(strip_descriptions);
+            for (name, value) in object {
+                let kept = (name == "scheme")
+                    .then(|| value.get("description").cloned())
+                    .flatten();
+                strip_descriptions(value);
+                if let Some(description) = kept {
+                    value["description"] = description;
+                }
+            }
         }
         _ => (),
     }
@@ -262,6 +281,8 @@ mod tests {
         assert_ne!(annotated, compact);
         strip_descriptions(&mut annotated);
         assert_eq!(annotated, compact);
+        let numerics = compact["$defs"]["Numerics"].to_string();
+        assert!(numerics.contains("Every new study sets"), "{numerics}");
 
         let launch = operation_tool(Operation::Launch).tool;
         let mut launch_study = launch.input_schema["properties"]["arguments"].clone();

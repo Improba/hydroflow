@@ -70,6 +70,7 @@ fn sentences(at: &PlaceReading) -> String {
         };
         lines.push(format!("  maximum level  {level:.3} m ({datum})"));
     }
+    lines.extend(at.maximum_note.map(|note| format!("  {note}")));
     lines.extend(at.thresholds.iter().map(flooded));
     if at.divided_cell {
         lines.push(

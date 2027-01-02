@@ -12,11 +12,15 @@ their interpretation and the documents available for each. Read a document
 without starting a run or connecting to a server.
 
 ```sh
-target/ci/hydroflow document sheet
+target/ci/hydroflow document sheet staggered
 target/ci/hydroflow document limits
 target/ci/hydroflow document matrix
 target/ci/hydroflow document report
 ```
+
+For a new study, use the [staggered scheme](../science/models/staggered.md), which is experimental, and read
+its [limits](../science/models/staggered.md#6-limits). Start from the [channel example](../../crates/hydroflow-model/examples/channel.json).
+The lake examples below keep the first-order scheme of earlier studies, described by `document sheet first_order`.
 
 Read `content` as Markdown for the first three documents and parse the
 last as JSON. The report is a [reviewed extended report](../../validation/reports/gates/d1/evidence/etendu.json).

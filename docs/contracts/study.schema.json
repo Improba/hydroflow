@@ -953,6 +953,7 @@
               "$ref": "#/$defs/Positive"
             },
             "manning": {
+              "description": "Bed friction. Omit only for a bed without friction.",
               "$ref": "#/$defs/Manning"
             },
             "max_runtime_ms": {
@@ -960,7 +961,7 @@
               "$ref": "#/$defs/Count"
             },
             "scheme": {
-              "description": "Numerical scheme. Omit for the first-order scheme.",
+              "description": "Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme.",
               "$ref": "#/$defs/Scheme"
             },
             "threads": {
@@ -1183,7 +1184,7 @@
           ]
         },
         {
-          "description": "Experimental. Explicit scheme with depths in cells and speeds on faces. Refuses studies outside its scope.",
+          "description": "For new studies. Experimental. Explicit scheme with depths in square cells and speeds on faces. Refuses studies outside its scope.",
           "type": "object",
           "properties": {
             "kind": {

@@ -14,7 +14,7 @@ use std::{
 
 use hydroflow_app::{
     Application, Error, LaunchPolicy, Target,
-    evidence::{Document, available_models},
+    evidence::{DocumentInput, available_models},
     model::{
         manifest::{RunId, RunState},
         study::{Model, Study},
@@ -36,7 +36,8 @@ mod terrain;
 const USAGE: &str = "Usage:
   hydroflow capabilities
   hydroflow models
-  hydroflow document sheet|limits|matrix|report
+  hydroflow document sheet [first_order|second_order|staggered]
+  hydroflow document limits|matrix|report
   hydroflow validate FILE
   hydroflow estimate FILE
   hydroflow variant FILE NAME OUTPUT_FILE
@@ -138,11 +139,14 @@ fn dispatch(args: &[OsString]) -> Result<u8> {
             json(&serde_json::json!({"capabilities": hydroflow_app::CAPABILITIES}))
         }
         [command] if command == "models" => json(&available_models()),
-        [command, name] if command == "document" => {
-            let name = name.to_str().ok_or_else(Failure::usage)?;
-            let document: Document = serde_json::from_value(serde_json::Value::String(name.into()))
-                .map_err(|_| Failure::usage())?;
-            json(&document.read())
+        [command, name, scheme @ ..] if command == "document" && scheme.len() < 2 => {
+            let mut input = serde_json::json!({"document": name.to_str()});
+            if let [scheme] = scheme {
+                input["scheme"] = scheme.to_str().into();
+            }
+            let input: DocumentInput =
+                serde_json::from_value(input).map_err(|_| Failure::usage())?;
+            json(&input.read().map_err(|_| Failure::usage())?)
         }
         [command, file] if command == "validate" => {
             let study = study(Path::new(file))?;

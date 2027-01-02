@@ -27,9 +27,11 @@ for each of the following arrays.
 | `domain.structures` | Optional [hydraulic structures](hydraulic-study.md#structures). Not an array of cells. Their lines use projected easting and northing |
 | `numerics.manning.zone_ids` | Optional roughness zoning when Manning friction uses a zone grid |
 
-`numerics.scheme` selects [second order and local enrichment](../science/models/second-order.md)
-or the experimental [staggered scheme](../science/models/staggered.md), which refuses many studies.
-Omit it for the first-order scheme.
+Set `numerics.scheme` to `{"kind":"staggered"}` in every new study. This [scheme](../science/models/staggered.md)
+is experimental and refuses what it does not compute, such as cells that are not square.
+Without the field the first-order scheme runs, as in earlier studies.
+[Second order and local enrichment](../science/models/second-order.md) also serve earlier studies.
+[Decision 0016](../architecture/adr/0016-one-calculation.md) gives the reasons.
 
 The adapter reverses rows for the southwest-first solver, including the
 roughness zones, and restores north-first order on output. Changing row

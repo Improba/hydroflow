@@ -23,7 +23,7 @@ pub enum Scheme {
         #[schemars(with = "Enrichment")]
         enrichment: Option<Enrichment>,
     },
-    /// Experimental. Explicit scheme with depths in cells and speeds on faces. Refuses studies outside its scope.
+    /// For new studies. Experimental. Explicit scheme with depths in square cells and speeds on faces. Refuses studies outside its scope.
     Staggered {},
 }
 

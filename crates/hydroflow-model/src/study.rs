@@ -257,6 +257,7 @@ pub enum Numerics {
         cfl: f64,
         #[schemars(with = "Positive")]
         dry_depth: f64,
+        /// Bed friction. Omit only for a bed without friction.
         #[serde(
             default,
             deserialize_with = "present",
@@ -264,7 +265,7 @@ pub enum Numerics {
         )]
         #[schemars(with = "Manning")]
         manning: Option<Manning>,
-        /// Numerical scheme. Omit for the first-order scheme.
+        /// Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme.
         #[serde(
             default,
             deserialize_with = "present",

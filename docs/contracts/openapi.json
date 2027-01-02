@@ -415,6 +415,10 @@
         "properties": {
           "document": {
             "$ref": "#/components/schemas/InputDocument"
+          },
+          "scheme": {
+            "$ref": "#/components/schemas/InputSheetScheme",
+            "description": "Sheet of this calculation, `numerics.scheme.kind` of the study. Omit for first order."
           }
         },
         "required": [
@@ -1048,7 +1052,8 @@
                 "$ref": "#/components/schemas/InputPositive"
               },
               "manning": {
-                "$ref": "#/components/schemas/InputManning"
+                "$ref": "#/components/schemas/InputManning",
+                "description": "Bed friction. Omit only for a bed without friction."
               },
               "max_runtime_ms": {
                 "$ref": "#/components/schemas/InputCount",
@@ -1056,7 +1061,7 @@
               },
               "scheme": {
                 "$ref": "#/components/schemas/InputScheme",
-                "description": "Numerical scheme. Omit for the first-order scheme."
+                "description": "Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme."
               },
               "threads": {
                 "maximum": 64,
@@ -1309,7 +1314,7 @@
           },
           {
             "additionalProperties": false,
-            "description": "Experimental. Explicit scheme with depths in cells and speeds on faces. Refuses studies outside its scope.",
+            "description": "For new studies. Experimental. Explicit scheme with depths in square cells and speeds on faces. Refuses studies outside its scope.",
             "properties": {
               "kind": {
                 "const": "staggered",
@@ -1348,6 +1353,14 @@
         "maxLength": 64,
         "minLength": 64,
         "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "InputSheetScheme": {
+        "enum": [
+          "first_order",
+          "second_order",
+          "staggered"
+        ],
         "type": "string"
       },
       "InputSignal": {
@@ -3503,7 +3516,8 @@
                 "$ref": "#/components/schemas/OutputPositive"
               },
               "manning": {
-                "$ref": "#/components/schemas/OutputManning"
+                "$ref": "#/components/schemas/OutputManning",
+                "description": "Bed friction. Omit only for a bed without friction."
               },
               "max_runtime_ms": {
                 "$ref": "#/components/schemas/OutputCount",
@@ -3511,7 +3525,7 @@
               },
               "scheme": {
                 "$ref": "#/components/schemas/OutputScheme",
-                "description": "Numerical scheme. Omit for the first-order scheme."
+                "description": "Calculation. Every new study sets kind to staggered. Omitted only in earlier studies, which run the first-order scheme."
               },
               "threads": {
                 "maximum": 64,
@@ -4200,7 +4214,7 @@
           },
           {
             "additionalProperties": false,
-            "description": "Experimental. Explicit scheme with depths in cells and speeds on faces. Refuses studies outside its scope.",
+            "description": "For new studies. Experimental. Explicit scheme with depths in square cells and speeds on faces. Refuses studies outside its scope.",
             "properties": {
               "kind": {
                 "const": "staggered",
@@ -5327,7 +5341,7 @@
                 }
               }
             },
-            "description": "Read the model sheet, limitations, validation matrix or validation report."
+            "description": "Read the model sheet of a calculation, the limitations, the validation matrix or a validation report."
           },
           "400": {
             "description": "Invalid input. Correct the indicated field or JSON syntax."
@@ -5348,7 +5362,7 @@
             "description": "Local operation failed."
           }
         },
-        "summary": "Read the model sheet, limitations, validation matrix or validation report."
+        "summary": "Read the model sheet of a calculation, the limitations, the validation matrix or a validation report."
       }
     },
     "/api/v1/exports": {

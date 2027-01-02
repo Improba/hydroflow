@@ -84,6 +84,8 @@ The lake bed is the ground under the water. A lake starts still above an uneven 
 HydroFlow calculates how water moves across each small patch of ground.
 It describes the water's speed and direction using an average over the full depth.
 It cannot tell you how fast the water moves near the bottom compared with the top.
+This lake uses the first calculation method. For a new study, use the [newer method](docs/science/models/staggered.md), which is still experimental.
+Copy the [channel example](crates/hydroflow-model/examples/channel.json) to begin.
 The [checks and limits](docs/science/limits.md) explain why a flood could arrive earlier or later than a calculation suggests.
 
 ### Inspect a saved result

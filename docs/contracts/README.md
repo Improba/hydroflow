@@ -7,7 +7,8 @@ have no hydraulic interpretation. D1 adds [hydraulic execution and restart](resu
 
 | Contract | Example | Generated schema |
 |---|---|---|
-| Study v1 | [Lake at rest](../../crates/hydroflow-model/examples/hydraulic.json) | [Study](study.schema.json) |
+| Study v1, to start a new study | [Fictional channel](../../crates/hydroflow-model/examples/channel.json) | [Study](study.schema.json) |
+| Study v1, first-order scheme | [Lake at rest](../../crates/hydroflow-model/examples/hydraulic.json) | [Study](study.schema.json) |
 | Study v1 | [Small synthetic grid](../../crates/hydroflow-model/examples/dummy.json) | [Study](study.schema.json) |
 | Run v1 | [Format fixture with illustrative digests](../../crates/hydroflow-model/examples/manifest.json) | [Manifest](manifest.schema.json) |
 | [Campaign v1](campaign.md) | [Two-study campaign](campaign.md) | [Campaign](campaign.schema.json) |
