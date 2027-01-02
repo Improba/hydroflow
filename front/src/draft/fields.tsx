@@ -1,11 +1,11 @@
 import { createContext, useContext } from 'react'
 import type { MapCell } from '../map/StudioMap.tsx'
+import { exact, plain, t as texts } from '../lang/index.ts'
 import { duration, readChoice, readValue, showValue } from './draft.ts'
 import type { AnswerName, DraftSession, DraftView, Option, Pending } from './draft.ts'
-import { texts } from './texts.ts'
 
 /** What the next click on the map gives. */
-export type Aim = { answer: 'river' | 'outlet' | 'places'; first?: MapCell; note?: string }
+export type Aim = { answer: 'river' | 'outlet' | 'places'; first?: MapCell; far?: boolean }
 
 export type Draft = {
   session: DraftSession
@@ -23,16 +23,17 @@ export function useDraft() {
 /** Why an answer is not saved and what to do, or what the server asks to correct in a saved one. */
 export function Problem({ answer }: { answer: AnswerName }) {
   const { session, view, entries } = useDraft()
+  const t = texts().draft.refused
   const entry = entries[answer]
   const wrong = view?.answers[answer] !== undefined && view.missing.find(item => item.answer === answer)?.message
   const message = entry ? entry.state === 'stopped' && entry.message : wrong
   const saved = view?.answers[answer]
-  return message ? <div className="editor-error" role="alert" id={`problem-${answer}`}>{message}
-    {entry?.conflict && typeof saved !== 'object' && ` ${texts.refused.now(answer === 'duration_s' && saved ? duration(Number(saved)) : saved)}`}
+  return message ? <div className="editor-error" role="alert" id={`problem-${answer}`}>{plain(message)}
+    {entry?.conflict && typeof saved !== 'object' && ` ${t.now(answer === 'duration_s' && saved ? duration(Number(saved)) : typeof saved === 'number' ? exact(saved) : saved)}`}
     {/* The box keeps the focus, or leaving it would save again and take the button away. */}
     {entry && <div className="draft-actions" onMouseDown={event => event.preventDefault()}>
-      {entry.value !== undefined && <button type="button" className="button" onClick={() => void session.keep(answer)}>{entry.conflict ? texts.refused.keep : texts.refused.retry}</button>}
-      <button type="button" className="button" onClick={() => session.discard(answer)}>{texts.refused.drop}</button></div>}
+      {entry.value !== undefined && <button type="button" className="button" onClick={() => void session.keep(answer)}>{entry.conflict ? t.keep : t.retry}</button>}
+      <button type="button" className="button" onClick={() => session.discard(answer)}>{t.drop}</button></div>}
   </div> : null
 }
 
@@ -62,7 +63,7 @@ export function Value({ answer, label, hint, text, units }: {
     <div className="draft-value">
       <Box id={`answer-${answer}`} {...{ label, hint, text, value }} problem={`problem-${answer}`}
         change={next => session.enter(answer, readValue(next, text, unit))} commit={() => void session.commit(answer)} />
-      {units && <label className="editor-field"><span>{texts.question.unit}</span>
+      {units && <label className="editor-field"><span>{texts().draft.question.unit}</span>
         <select value={unit} onChange={event => {
           localStorage.setItem(unitKey, event.currentTarget.value)
           session.enter(answer, readValue(value, text, Number(event.currentTarget.value)))
@@ -82,7 +83,7 @@ export function Choice({ answer, legend, tag = 'kind', options, hint }: {
   const saved = view?.answers[answer] as Record<string, string | number> | undefined
   const entry = session.typed(answer)
   const kind = entry?.kind ?? saved?.[tag]
-  const typed = entry?.typed ?? Object.fromEntries(Object.entries(saved ?? {}).map(([name, value]) => [name, String(value)]))
+  const typed = entry?.typed ?? Object.fromEntries(Object.entries(saved ?? {}).map(([name, value]) => [name, showValue(value)]))
   return <fieldset className="draft-answer draft-choice">
     <legend>{legend}</legend>
     {options.map((option, index) => <div key={option.kind}>
@@ -93,7 +94,7 @@ export function Choice({ answer, legend, tag = 'kind', options, hint }: {
         }} /> {option.label}{option.note && `. ${option.note}`}</label>
       {kind === option.kind && option.fields.length > 0 && <div className="draft-boxes">
         {hint && <small>{hint(option.kind)}</small>}
-        {option.fields.map(field => <Box key={field.name} label={field.label} hint={field.hint} text={field.text}
+        {option.fields.map(field => <Box key={field.name} label={field.label(texts())} hint={field.hint} text={field.text}
           value={typed[field.name] ?? ''} problem={`problem-${answer}`} commit={() => void session.commit(answer)}
           change={value => session.enter(answer, readChoice(tag, option, { ...typed, [field.name]: value }))} />)}
       </div>}

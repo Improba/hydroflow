@@ -1,4 +1,5 @@
 import type { components } from '../generated/openapi.ts'
+import { learn } from '../lang/index.ts'
 
 export type Study = components['schemas']['InputStudy']
 export type Manifest = components['schemas']['OutputRunManifest']
@@ -33,6 +34,7 @@ export async function request(path: string, signal?: AbortSignal, body?: string,
   })
   if (!response.ok) {
     const detail: unknown = await response.json().catch(() => undefined)
+    learn(detail)
     const message = detail && typeof detail === 'object' && 'message' in detail && typeof detail.message === 'string'
       ? detail.message.trim()
       : ''
@@ -44,7 +46,9 @@ export async function request(path: string, signal?: AbortSignal, body?: string,
 
 export async function json<T>(path: string, signal?: AbortSignal, body?: string): Promise<T> {
   const response = await request(path, signal, body)
-  return response.json() as Promise<T>
+  const result = await response.json() as T
+  learn(result)
+  return result
 }
 
 export async function examples(signal: AbortSignal) {

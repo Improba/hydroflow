@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
+import { chooseLanguage, currentLanguage, languages, subscribe, t } from './lang/index.ts'
 import { Home } from './studio/Home.tsx'
 import { Icon } from './studio/Icon.tsx'
 import { RunHistory } from './studio/RunHistory.tsx'
@@ -19,13 +20,16 @@ export default function App() {
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
 
+  // Each screen is drawn again in the new language and keeps its state.
+  const language = useSyncExternalStore(subscribe, currentLanguage)
+  const text = t().shell
   const page = route.page
   const routeId = 'id' in route ? route.id ?? '' : ''
   const routeView = page === 'run' ? route.view : undefined
   useEffect(() => {
-    const title = page === 'runs' ? 'Local runs' : page === 'home' ? 'Studies' : page === 'compare' ? 'Compare variants' : page === 'draft' ? 'New study' : 'Studio'
-    document.title = `${title} | HydroFlow`
-  }, [page])
+    const { titles } = t().shell
+    document.title = `${page === 'study' || page === 'example' || page === 'run' ? titles.other : titles[page]} | HydroFlow`
+  }, [page, language])
   useEffect(() => { window.scrollTo(0, 0) }, [page, routeId, routeView])
 
   return <>
@@ -34,23 +38,29 @@ export default function App() {
       const main = document.querySelector<HTMLElement>('main')
       main?.setAttribute('tabindex', '-1')
       main?.focus()
-    }}>Skip to content</a>
+    }}>{text.skip}</a>
     <header className="studio-bar">
-      <a href="#/" className="wordmark" aria-label="HydroFlow Studio home">
+      <a href="#/" className="wordmark" aria-label={text.home}>
         <span className="brand-mark"><Icon name="wave" /></span>
         <span>HydroFlow</span><span className="brand-studio">Studio</span>
       </a>
-      <nav className="app-nav" aria-label="Studio navigation">
-        <a href="#/" aria-current={page === 'home' ? 'page' : page === 'study' || page === 'example' || page === 'draft' ? 'location' : undefined}><Icon name="folder" /> Studies</a>
-        <a href="#/runs" aria-current={page === 'runs' ? 'page' : page === 'run' ? 'location' : undefined}><Icon name="archive" /> Run history</a>
-        <a href={comparisonHref()} aria-current={page === 'compare' ? 'page' : undefined}><Icon name="layers" /> Compare</a>
+      <nav className="app-nav" aria-label={text.navigation}>
+        <a href="#/" aria-current={page === 'home' ? 'page' : page === 'study' || page === 'example' || page === 'draft' ? 'location' : undefined}><Icon name="folder" /> {text.studies}</a>
+        <a href="#/runs" aria-current={page === 'runs' ? 'page' : page === 'run' ? 'location' : undefined}><Icon name="archive" /> {text.history}</a>
+        <a href={comparisonHref()} aria-current={page === 'compare' ? 'page' : undefined}><Icon name="layers" /> {text.compare}</a>
       </nav>
-      <span className="local-status"><span aria-hidden="true" /> Local workspace</span>
+      <div className="bar-end">
+        <span className="local-status"><span aria-hidden="true" /> {text.local}</span>
+        <div className="language-choice" role="group" aria-label={text.language}>
+          {languages.toReversed().map(name => <button key={name} type="button" lang={name} aria-pressed={name === language}
+            onClick={() => chooseLanguage(name)}>{name.toUpperCase()}</button>)}
+        </div>
+      </div>
     </header>
-    {page === 'draft' ? <Suspense fallback={<main id="main" data-catalogue={screenFeatures.draft}><Message title="Opening your study…" loading /></main>}>
+    {page === 'draft' ? <Suspense fallback={<main id="main" data-catalogue={screenFeatures.draft}><Message title={text.openingStudy} loading /></main>}>
       <StudyDraft {...route} />
     </Suspense> : page === 'home' ? <Home /> : page === 'runs' ? <RunHistory /> :
-      page === 'compare' ? <Suspense fallback={<main id="main" data-catalogue={screenFeatures.compare}><Message title="Opening comparison…" loading /></main>}>
+      page === 'compare' ? <Suspense fallback={<main id="main" data-catalogue={screenFeatures.compare}><Message title={text.openingComparison} loading /></main>}>
         <Comparison key={route.left} initialLeft={route.left} />
       </Suspense> :
       <Workspace key={`${page}/${routeId}/${routeView ?? ''}`} source={{ kind: page, id: routeId, view: routeView }} />}

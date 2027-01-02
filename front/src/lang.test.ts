@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import { afterEach, test } from 'node:test'
+import { readChoice, sentence } from './draft/draft.ts'
+import { exact, firstLanguage, learn, message, plain, say, setLanguage } from './lang/index.ts'
+import { fr } from './lang/fr/index.ts'
+import { number, readDecimal } from './studio/grid.ts'
+
+afterEach(() => setLanguage('en'))
+
+/** Every French sentence, with sample values in those that take some. */
+function sentences(texts: unknown): string[] {
+  if (typeof texts === 'string') return [texts]
+  if (typeof texts === 'function') {
+    try { return sentences((texts as (...values: unknown[]) => unknown)('1', '2', '3', '4', '5')) } catch { return [] }
+  }
+  return texts && typeof texts === 'object' ? Object.values(texts).flatMap(sentences) : []
+}
+
+test('the browser language is the first choice, and English stands for every other one', () => {
+  assert.equal(firstLanguage(null, ['fr-CA', 'en']), 'fr')
+  assert.equal(firstLanguage(null, ['de-DE']), 'en')
+  assert.equal(firstLanguage('en', ['fr-FR']), 'en')
+})
+
+test('numbers follow the language and can be typed again', () => {
+  assert.deepEqual([number(1234.5), exact(0.002)], ['1,234.5', '0.002'])
+  setLanguage('fr')
+  assert.deepEqual([number(1234.5), exact(0.002)], ['1\u202f234,5', '0,002'])
+  assert.deepEqual([readDecimal(number(1234.5)), readDecimal(exact(0.002))], [1234.5, 0.002])
+  const reading = { max_depth_m: 1.2, max_depth_time_s: 90, elapsed_s: 900, quality: 'complete', thresholds: [] }
+  assert.match(sentence(reading as unknown as Parameters<typeof sentence>[0]), /1,20\u00a0m, 90 s après le départ/u)
+})
+
+test('a sentence of the server is said by its code, and stays in English without one', () => {
+  const slope = 'No river slope given, north side, 12.5 m wide: its level may be too low.'
+  const wrong = 'Correct places: two places have the same name. Nothing was saved.'
+  learn({ codes: {
+    [slope]: { code: 'river_no_slope', values: [{ code: 'side_width', values: ['north', '12.5'] }] },
+    [wrong]: { code: 'refused', values: ['places', { code: 'places_same_name', values: [] }] },
+    'Newer server.': { code: 'not_known_here', values: [] },
+  } })
+  assert.equal(say(slope), slope)
+  assert.equal(plain(`${wrong} (HTTP 400)`), 'Two places have the same name.')
+  setLanguage('fr')
+  assert.match(say(slope), /côté nord, sur 12,5\u00a0m de large/u)
+  assert.equal(plain(`${wrong} (HTTP 400)`), 'Deux lieux portent le même nom. Donnez à chacun le sien.')
+  for (const text of ['Something else. (HTTP 500)', 'Newer server.']) assert.equal(say(text), text)
+})
+
+test('a message kept in a state follows a change of language', () => {
+  const option = { kind: 'slope', label: '', fields: [{ name: 'slope', label: (texts: typeof fr) => texts.draft.water.slope }] }
+  const kept = readChoice('kind', option, {}).wrong!
+  assert.equal(kept, 'Not saved yet. Still to fill in: Slope after the edge (m/m)')
+  setLanguage('fr')
+  assert.equal(plain(kept), 'Pas encore enregistré. Reste à remplir\u00a0: Pente après le bord (m/m)')
+  assert.equal(say(message(texts => texts.draft.refused.waiting)), 'Pas encore enregistré.')
+})
+
+test('French keeps its marks on the line of the word before', () => {
+  const wrong = sentences(fr).filter(text => / [;:?!»%]|« |['"]/u.test(text))
+  assert.deepEqual(wrong, [])
+})

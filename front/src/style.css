@@ -68,7 +68,13 @@ svg { display: block; flex-shrink: 0; }
 .app-nav a:hover, .app-nav a[aria-current] { color: #eefcf7; background: #1b3741; }
 .app-nav a[aria-current]::after { position: absolute; inset: auto 13px 0; height: 2px; content: ''; background: #80dfbd; }
 .app-nav a svg { width: 16px; height: 16px; }
-.local-status { justify-self: end; display: inline-flex; align-items: center; gap: 8px; color: #c7dddd; font-size: .78rem; white-space: nowrap; }
+.bar-end { justify-self: end; display: flex; align-items: center; gap: 18px; }
+.language-choice { display: flex; }
+.language-choice button { min-height: 32px; padding: 4px 8px; border: 0; color: #c7dddd; background: none; font: inherit; font-size: .78rem; cursor: pointer; }
+.language-choice button + button { border-left: 1px solid #3b6364; }
+.language-choice button:hover, .language-choice [aria-pressed="true"] { color: #fff; }
+.language-choice [aria-pressed="true"] { font-weight: 720; text-decoration: underline; text-underline-offset: 4px; }
+.local-status { display: inline-flex; align-items: center; gap: 8px; color: #c7dddd; font-size: .78rem; white-space: nowrap; }
 .local-status > span { width: 7px; height: 7px; border-radius: 50%; background: #9ee9cb; box-shadow: 0 0 0 3px #8cebc51d; }
 
 .button, .icon-button {
@@ -115,7 +121,7 @@ svg { display: block; flex-shrink: 0; }
 .inline-error { color: #923711; font-size: .87rem; overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
-  .studio-bar { grid-template-columns: auto 1fr; min-height: 54px; gap: 8px; }
+  .studio-bar { grid-template-columns: auto 1fr auto; min-height: 54px; gap: 8px; }
   .app-nav { justify-self: end; }
   .app-nav a { gap: 4px; padding-inline: 8px; font-size: .77rem; }
   .brand-studio, .local-status { display: none; }

@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Icon } from '../studio/Icon.tsx'
 import type { IconName } from '../studio/Icon.tsx'
 import { errorMessage } from '../studio/api.ts'
+import { plain, t as texts } from '../lang/index.ts'
 import { draftHref, lastDraft, screenFeatures } from '../studio/screens.ts'
 import { Message } from '../studio/ui.tsx'
 import { DraftSession, resumeStep, stepNames, stepOf } from './draft.ts'
@@ -11,12 +12,10 @@ import { DraftContext, Value } from './fields.tsx'
 import type { Aim } from './fields.tsx'
 import { RunResult, RunStep } from './run.tsx'
 import { stepPanels } from './steps.tsx'
-import { texts } from './texts.ts'
 import '../prepare/prepare.css'
 import './draft.css'
 
 const icons: Record<StepName, IconName> = { ground: 'layers', water: 'droplet', friction: 'relief', question: 'pin', run: 'bolt' }
-const t = texts.page
 
 /** Follows the session. What is saved stays on the server. */
 function useSession(id: string | undefined) {
@@ -44,7 +43,8 @@ function useSession(id: string | undefined) {
 export function StudyDraft({ id, step: asked, run }: { id?: string; step?: string; run?: string }) {
   const { draft, problem } = useSession(id)
   const { session, view, entries } = draft
-  const names = (answers: AnswerName[]) => answers.map(name => texts.answers[name]).join(', ')
+  const { page: t, steps, answers: answerNames } = texts().draft
+  const names = (answers: AnswerName[]) => answers.map(name => answerNames[name]).join(', ')
   const [focus, setFocus] = useState<string>()
   const step = stepNames.find(name => name === asked) ?? resumeStep(view)
   const current = view?.draft_id
@@ -69,7 +69,7 @@ export function StudyDraft({ id, step: asked, run }: { id?: string; step?: strin
     && ![...view.missing.map(item => item.answer), ...Object.keys(entries)].some(answer => stepOf(answer) === name)
 
   if (problem || (id && !view)) return <main id="main" className="study-page" data-catalogue={screenFeatures.draft}>
-    <Message title={problem ? t.unreadable : t.opening} error={!!problem} loading={!problem}><p>{problem}</p></Message></main>
+    <Message title={problem ? t.unreadable : t.opening} error={!!problem} loading={!problem}><p>{problem && plain(problem)}</p></Message></main>
   return <DraftContext value={draft}><main id="main" className="study-page prepare-page draft-page" data-catalogue={screenFeatures.draft}>
     <div className="study-heading">
       <div className="breadcrumbs"><a href="#/">{t.back}</a><Icon name="chevron" /> {t.title}</div>
@@ -83,15 +83,15 @@ export function StudyDraft({ id, step: asked, run }: { id?: string; step?: strin
     <div className="instrument">
       <aside className="study-tree"><nav className="prep-steps" aria-label={t.title}>
         {stepNames.map(name => <button key={name} className="tree-item" type="button" aria-current={name === step ? 'step' : undefined} onClick={() => go(name)}>
-          <Icon name={complete(name) ? 'check' : icons[name]} />{texts.steps[name].title}</button>)}
+          <Icon name={complete(name) ? 'check' : icons[name]} />{steps[name].title}</button>)}
       </nav></aside>
       {run ? <RunResult key={run} run={run} /> : <><DraftMap /><aside className="inspector preparation" aria-labelledby="draft-question">
         <div className="editor-scroll" key={step}>
-          <h2 id="draft-question">{texts.steps[step].question}</h2>
+          <h2 id="draft-question">{steps[step].question}</h2>
           {Panel ? <Panel /> : <RunStep go={go} />}
         </div>
         {following && <div className="prep-next"><button type="button" className={complete(step) ? 'button primary' : 'button'} onClick={() => go(following)}>
-          {t.next}{texts.steps[following].title} <Icon name="arrow" /></button></div>}
+          {t.next}{steps[following].title} <Icon name="arrow" /></button></div>}
       </aside></>}
     </div>
   </main></DraftContext>

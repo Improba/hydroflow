@@ -12,4 +12,9 @@ export default defineConfig([
     files: ['**/*.ts', '**/*.tsx'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
   },
+  {
+    // French puts a no-break space before some marks.
+    files: ['src/lang/fr/*.ts', 'src/**/*.test.ts'],
+    rules: { 'no-irregular-whitespace': ['error', { skipTemplates: true }] },
+  },
 ])

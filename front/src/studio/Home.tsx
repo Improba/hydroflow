@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { modelLabels } from '../runs.ts'
-import { texts } from '../draft/texts.ts'
+import { t } from '../lang/index.ts'
 import { Contours } from './Contours.tsx'
 import { Icon } from './Icon.tsx'
 import type { IconName } from './Icon.tsx'
@@ -90,7 +90,7 @@ export function Home() {
           <p>Open a local study, explore an example, or inspect a recorded 2D run.</p>
           <div className="hero-actions">
             <a className="button primary" href={draftHref()}><Icon name="plus" /> New study</a>
-            {begun && <a className="button" href={draftHref(begun)}>{texts.page.resume}</a>}
+            {begun && <a className="button" href={draftHref(begun)}>{t().draft.page.resume}</a>}
             <button type="button" className="button" disabled={importing} onClick={() => picker.current?.click()}>
               <Icon name="folder" /> {importing ? 'Opening…' : 'Open study file'}
             </button>

@@ -1,3 +1,4 @@
+import { format } from '../lang/index.ts'
 import type { FieldName, Study } from './api.ts'
 
 export const fieldLabels = {
@@ -57,11 +58,10 @@ export function range(values: Float64Array) {
   return Number.isFinite(min) ? [min, max] as const : null
 }
 
-const decimal = new Intl.NumberFormat('en-GB', { maximumSignificantDigits: 9 })
-const scientific = new Intl.NumberFormat('en-GB', { maximumSignificantDigits: 6, notation: 'scientific' })
 export function number(value: number) {
   const magnitude = Math.abs(value)
-  return (magnitude > 0 && magnitude < 0.001 ? scientific : decimal).format(value)
+  return format(value, magnitude > 0 && magnitude < 0.001
+    ? { maximumSignificantDigits: 6, notation: 'scientific' } : { maximumSignificantDigits: 9 })
 }
 
 /** A number typed by a person, with a decimal point or comma. NaN when it is not one. */

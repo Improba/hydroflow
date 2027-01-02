@@ -1,7 +1,8 @@
 import type { components } from '../generated/openapi.ts'
+import { exact, format, message, t } from '../lang/index.ts'
+import type { Texts } from '../lang/index.ts'
 import { ApiError, errorMessage, json } from '../studio/api.ts'
 import { number, readDecimal } from '../studio/grid.ts'
-import { texts } from './texts.ts'
 
 type Schemas = components['schemas']
 type Answers = Schemas['InputDraftAnswers']
@@ -37,11 +38,8 @@ export function resumeStep(view: DraftView | null): StepName {
   return stepNames.find(step => view.missing.some(item => stepOf(item.answer) === step)) ?? 'run'
 }
 
-/** A message of the server without its keys and codes. */
-export function plain(message: string) {
-  const own = message.replace(/ \(HTTP \d+\)$/u, '').replace(/^Correct \w+: /u, '').replace(/\.? Nothing was saved\.$/u, '.')
-  return texts.refused.server.find(([pattern]) => pattern.test(own))?.[1] ?? own.charAt(0).toUpperCase() + own.slice(1)
-}
+const conflict = () => message(texts => texts.draft.refused.conflict)
+const moved = () => message(texts => texts.draft.refused.moved)
 
 type Call = <T>(path: string, body: unknown) => Promise<T>
 const send: Call = (path, body) => json(`/api/v1/drafts${path}`, undefined, JSON.stringify(body))
@@ -121,9 +119,9 @@ export class DraftSession {
     entry.conflict = false
     return this.commit(answer)
   }
-  private stop(entry: Pending, message?: string) {
+  private stop(entry: Pending, reason?: string) {
     entry.state = 'stopped'
-    entry.message = entry.conflict ? texts.refused.conflict : message ?? texts.refused.waiting
+    entry.message = entry.conflict ? conflict() : reason ?? message(texts => texts.draft.refused.waiting)
     this.tell()
     return false
   }
@@ -145,7 +143,7 @@ export class DraftSession {
         else if (now) now.base = this.saved(answer)
         return true
       } catch (error) {
-        return this.stop(entry ?? (this.entries[answer] ??= { typed: {}, base: this.saved(answer), state: 'stopped' }), plain(errorMessage(error)))
+        return this.stop(entry ?? (this.entries[answer] ??= { typed: {}, base: this.saved(answer), state: 'stopped' }), errorMessage(error))
       } finally {
         this.sending--
         this.tell()
@@ -157,7 +155,7 @@ export class DraftSession {
       const { view } = this
       // A place is added to the latest list, whoever changed it.
       if (entry && answer !== 'places' && entry.base !== this.saved(answer)) entry.conflict = true
-      if (entry?.conflict) throw new Error(texts.refused.conflict)
+      if (entry?.conflict) throw new Error(conflict())
       const answers = { [answer]: make(view?.answers ?? {}) }
       try {
         this.view = await this.call<DraftView>(view ? '/answer' : '', view ? { draft_id: view.draft_id, version: view.version, answers } : { answers })
@@ -176,7 +174,7 @@ export class DraftSession {
     const { answers, version } = this.view
     const moved = before?.draft_id === id && before.version !== version
     if (moved) {
-      const names = Object.keys(texts.answers) as AnswerName[]
+      const names = Object.keys(t().draft.answers) as AnswerName[]
       this.changed = names.filter(name => this.changed?.includes(name) || JSON.stringify(answers[name]) !== JSON.stringify(before.answers[name]))
       for (const name of names) {
         const entry = this.entries[name]
@@ -197,12 +195,12 @@ export class DraftSession {
   finish(version: number) {
     return this.next(async () => {
       const { view } = this
-      if (!view || !this.settled || view.version !== version) throw new Error(texts.refused.moved)
+      if (!view || !this.settled || view.version !== version) throw new Error(moved())
       try {
         return await this.call<Finished>('/finish', { draft_id: view.draft_id, version })
       } catch (error) {
         if (!(error instanceof ApiError) || error.status !== 409 || !await this.reread(view.draft_id)) throw error
-        throw new Error(texts.refused.moved, { cause: error })
+        throw new Error(moved(), { cause: error })
       }
     })
   }
@@ -219,11 +217,11 @@ export function readValue(value: string, text = false, unit?: number): Entry {
   if (!value.trim()) return { typed, value: null }
   if (text) return { typed, value: value.trim() }
   const read = unit ? Math.round(readDecimal(value) * unit) : readDecimal(value)
-  return Math.abs(read) < 1e10 ? { typed, value: read } : { typed, wrong: texts.refused.number }
+  return Math.abs(read) < 1e10 ? { typed, value: read } : { typed, wrong: message(texts => texts.draft.refused.number) }
 }
 /** A saved answer as its box shows it. */
 export function showValue(saved: string | number | undefined, unit = 1) {
-  return typeof saved === 'number' ? String(Number((saved / unit).toPrecision(unit > 1 ? 6 : 15))) : saved ?? ''
+  return typeof saved === 'number' ? exact(Number((saved / unit).toPrecision(unit > 1 ? 6 : 15))) : saved ?? ''
 }
 
 /** The places that another ground left outside. They can only be removed together. */
@@ -239,7 +237,7 @@ export function without(saved: Place[] | null | undefined, removed: Place[]) {
     name === place.name && easting_m === place.easting_m && northing_m === place.northing_m))
 }
 
-export type Field = { name: string; label: string; hint?: string; text?: boolean }
+export type Field = { name: string; label: (texts: Texts) => string; hint?: string; text?: boolean }
 export type Option = { kind: string; label: string; note?: string; fields: Field[] }
 
 /** The boxes of a choice as typed, with what is missing or wrong. */
@@ -248,7 +246,7 @@ export function readChoice(tag: string, option: Option, typed: Record<string, st
   const value: Record<string, unknown> = { [tag]: option.kind }
   for (const { name, label, text } of option.fields) {
     const read = readValue(typed[name] ?? '', text)
-    if (read.value == null) return { ...entry, wrong: read.wrong ?? texts.refused.incomplete(label) }
+    if (read.value == null) return { ...entry, wrong: read.wrong ?? message(texts => texts.draft.refused.incomplete(label(texts))) }
     value[name] = read.value
   }
   return { ...entry, value }
@@ -281,7 +279,7 @@ const rough = (seconds: number) => duration(seconds < 120 ? Math.round(seconds) 
 
 /** How long a run may take, without more precision than an estimate has. */
 export function estimated({ low, high }: { low: number; high: number }) {
-  const { seconds, about, between } = texts.run
+  const { seconds, about, between } = t().draft.run
   if (high < 10) return seconds
   const [least, most] = [rough(low), rough(high)]
   if (high <= 1.5 * low) return about(rough((low + high) / 2))
@@ -296,29 +294,29 @@ export function groundSize({ columns, rows, cell_size_m: size }: NonNullable<Dra
 /** One line for a step, or null while an answer is missing. */
 export function summary({ answers, ground, openings, missing }: DraftView, step: StepName) {
   if (!ground || missing.some(item => stepOf(item.answer) === step)) return null
-  const { run } = texts
-  if (step === 'ground') return run.ground(groundSize(ground).slice(0, 2).join(' × ') + ' m', answers.bed?.kind === 'bathymetry')
+  const { run, friction, water } = t().draft
+  if (step === 'ground') return run.ground(t().draft.result.metres(groundSize(ground).slice(0, 2).join(' × ')), answers.bed?.kind === 'bathymetry')
   if (step === 'friction') {
-    return answers.friction?.kind === 'roughness' ? run.roughness(answers.friction.manning_n, answers.friction.source) : texts.friction.none
+    return answers.friction?.kind === 'roughness' ? run.roughness(exact(answers.friction.manning_n), answers.friction.source) : friction.none
   }
   if (step === 'question') {
-    return run.question(duration(answers.duration_s!), answers.depth_threshold_m!, answers.places!.length)
+    return run.question(duration(answers.duration_s!), exact(answers.depth_threshold_m!), answers.places!.length)
   }
   const [into, out] = ['river', 'outlet'].map(answer => {
     const open = openings.find(item => item.answer === answer)
-    return open ? run.through(open.width_m, open.edge) : ''
+    return open ? run.through(exact(open.width_m), open.edge) : ''
   }) as [string, string]
-  return run.water(answers.discharge_m3_s!, into, out, answers.start?.kind === 'water' ? run.wet(answers.start.level_m) : texts.water.dry)
+  return run.water(exact(answers.discharge_m3_s!), into, out, answers.start?.kind === 'water' ? run.wet(exact(answers.start.level_m)) : water.dry)
 }
 
 /** What happened at a place, in one or two sentences. */
 export function sentence(at: PlaceReading) {
-  const { result } = texts
+  const { result } = t().draft
   const stopped = at.quality === 'complete' ? [] : [result.stopped(duration(at.elapsed_s))]
   if (at.max_depth_m == null || at.max_depth_time_s == null) return [result.dry, ...stopped].join(' ')
-  const depth = at.max_depth_m < 0.01 ? result.film : `${at.max_depth_m.toFixed(2)} m`
+  const depth = at.max_depth_m < 0.01 ? result.film : result.metres(format(at.max_depth_m, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
   const highest = at.max_depth_time_s >= at.elapsed_s ? result.rising(depth) : result.highest(depth, duration(at.max_depth_time_s))
   const above = at.thresholds.map(({ depth_m, arrival_time_s: arrival, duration_s, open_at_end }) =>
-    arrival == null ? result.never(depth_m) : (open_at_end ? result.open : result.above)(depth_m, duration(duration_s)))
+    arrival == null ? result.never(exact(depth_m)) : (open_at_end ? result.open : result.above)(exact(depth_m), duration(duration_s)))
   return [highest, ...above, ...stopped].join(' ')
 }
