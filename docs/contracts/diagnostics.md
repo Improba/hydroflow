@@ -19,7 +19,9 @@ Multiplication by cell width and height converts the sum to cubic metres.
 
 `inflow_m3` and `outflow_m3` accumulate the volumes actually passed by
 boundary faces, including face width and accepted step duration. Each has
-positive sign. The cumulative part of inflow admitted at free outlets appears separately in
+positive sign. A `river_level` that turns the flow within a step adds to both.
+Shorter steps change these volumes where the water sloshes, not only the depths.
+The cumulative part of inflow admitted at free outlets appears separately in
 `backflow_m3`.
 The signed `residual_m3` equals final volume minus initial volume minus
 inflow plus outflow. Its `volume_scale_m3` is the largest of the four
@@ -60,7 +62,8 @@ depth. Its effect on accuracy depends on the bed shape and the flow.
 dimensionless arrays of length `nx * ny`. `max_bed_step_ratio` and
 `max_froude` contain per-cell maxima over all observations. Rows run from
 north to south and columns from west to east, matching the study and field
-archives. A cell that stays dry has zero in both maps.
+archives. A cell that stays dry has zero in both maps. For the greatest depth,
+level and speed, arrival times and durations, ask for [hazard maps](hazard.md).
 
 `series.csv` includes the summary at initialization and each scheduled
 output time. At each time, rows use the manifest field names in ascending

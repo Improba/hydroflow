@@ -19,6 +19,7 @@ fn main() -> Result<(), String> {
         qx: Vec::with_capacity(nx * ny),
         qy: Vec::with_capacity(nx * ny),
         manning: None,
+        scheme: None,
         boundaries: None,
         stop: Stop::Steps(1),
     };

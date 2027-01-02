@@ -1,6 +1,7 @@
 //! Input contract for single-threaded hydraulic verification.
 
 mod boundary;
+mod scheme;
 
 use std::fmt;
 
@@ -10,9 +11,11 @@ use serde::{Deserialize, Serialize};
 use crate::contract::{ContractError, Finite, Positive, Version1, present};
 
 pub use boundary::{Boundaries, Boundary, Interpolation, Sample, Signal};
+pub use scheme::{Enrichment, Scheme};
 
-/// Maximum number of updates in a hydraulic verification run.
-pub const MAX_STEPS: u64 = 100_000;
+/// Maximum number of updates in a hydraulic trajectory, including restarts.
+/// The output clock needs this times any u32 period to stay below 2^53.
+pub const MAX_STEPS: u64 = 1_000_000;
 
 /// Initial state and boundary conditions on a rectangular Cartesian grid.
 ///
@@ -71,6 +74,14 @@ pub struct HydraulicStudy {
     )]
     #[schemars(with = "Boundaries")]
     pub boundaries: Option<Boundaries>,
+    /// Numerical scheme. Omit for the first-order scheme.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "Scheme")]
+    pub scheme: Option<Scheme>,
     pub stop: Stop,
 }
 
@@ -124,6 +135,11 @@ pub(crate) fn cfl_schema(_: &mut SchemaGenerator) -> Schema {
 }
 
 impl HydraulicStudy {
+    /// Whether the balances are second order in space and time.
+    pub fn is_second_order(&self) -> bool {
+        matches!(self.scheme, Some(Scheme::SecondOrder { .. }))
+    }
+
     /// Validate the complete initial state before execution.
     pub fn validate(&self) -> Result<(), ContractError> {
         self.validated_cells().map(|_| ())
@@ -148,6 +164,18 @@ impl HydraulicStudy {
                 })
                 .collect()
         }))
+    }
+
+    /// Manning coefficient of one cell, zero without friction. Call only once
+    /// the roughness has been validated.
+    pub fn roughness_at(&self, cell: usize) -> f64 {
+        let Some(manning) = &self.manning else {
+            return 0.0;
+        };
+        match manning.zone_ids.get(cell) {
+            Some(&id) if id > 0 => manning.zones[id - 1].n,
+            _ => manning.default.n,
+        }
     }
 
     fn validated_cells(&self) -> Result<usize, ContractError> {
@@ -214,6 +242,9 @@ impl HydraulicStudy {
         }
         if let Some(boundaries) = &self.boundaries {
             boundaries.validate(self)?;
+        }
+        if let Some(scheme) = &self.scheme {
+            scheme.validate(self.boundaries.as_ref())?;
         }
         Ok(cells)
     }

@@ -116,6 +116,7 @@ impl Config {
             qx: Vec::with_capacity(cells.len()),
             qy: Vec::with_capacity(cells.len()),
             manning: None,
+            scheme: None,
             boundaries: None,
         };
         let mut zone_ids = Vec::with_capacity(cells.len());

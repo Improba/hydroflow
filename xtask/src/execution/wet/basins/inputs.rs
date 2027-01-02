@@ -125,6 +125,7 @@ pub(super) fn decode_initial(bytes: &[u8], basin: Basin) -> Result<HydraulicStud
     let dx = 4.0 / n as f64;
     let study = HydraulicStudy {
         manning: None,
+        scheme: None,
         boundaries: None,
         schema_version: 1,
         nx: n,

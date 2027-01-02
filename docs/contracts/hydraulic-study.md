@@ -2,7 +2,7 @@
 
 The `verify-2d` command reads a UTF-8 JSON object conforming to the
 [generated schema](hydraulic-study.schema.json). It supplies the complete
-initial state and boundary conditions for the first-order
+initial state and boundary conditions for the
 shallow-water solver with optional Manning bed friction. See the
 [2D model specification](../science/models/shallow-water-2d.md).
 
@@ -18,10 +18,11 @@ shallow-water solver with optional Manning bed friction. See the
 | `h` | Initial cell depths in metres. Every depth must be nonnegative. |
 | `qx`, `qy` | Initial x and y discharges per unit width in square metres per second. |
 | `manning` | Optional bed roughness by zone. Omit for frictionless flow. |
+| `scheme` | Optional [scheme](../science/models/second-order.md). Omit for first order. |
 | `boundaries` | Optional conditions on the four grid sides. Omit for four mirror walls. |
 | `stop` | Exactly one of `{"steps": 200}` or `{"time": 0.6564282340950668}`. |
 
-All fields except `manning` and `boundaries` are required. The reader rejects unknown or duplicate keys and
+All fields except `manning`, `scheme` and `boundaries` are required. The reader rejects unknown or duplicate keys and
 requires integer tokens in integer fields. Floating-point inputs must be finite
 and use binary64 round-trip parsing. Each of `bed`, `h`, `qx` and `qy` has
 exactly `nx * ny` entries. The first entry is the southwest cell. Index
@@ -66,6 +67,9 @@ default, omit `boundaries`. Explicit `null` is invalid.
 | Prescribed level | `{"level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres with the same datum as `bed`. Requires active subcritical flow on both sides of the face. |
 | Prescribed inflow discharge | `{"discharge":{"inflow_m2_s":{"constant":0.125}}}` specifies strictly positive inward discharge per unit width in m²/s. Requires active subcritical flow on both sides. |
 | Supercritical inflow | `{"supercritical_inflow":{"depth_m":{"constant":0.2},"inflow_m2_s":{"constant":1.0}}}` specifies depth in metres and strictly positive inward discharge per unit width. The prescribed depth must exceed `dry_depth`. Requires active supercritical inflow on both sides. |
+| River inflow | `{"river_inflow":{"discharge_m3_s":{"constant":30.0}}}` specifies a total discharge in m³/s, zero or more, shared among the faces of its segment. Accepts dry cells and every regime. |
+| River level | `{"river_level":{"stage_m":{"constant":2.0}}}` specifies the surface elevation in metres. Accepts dry cells and supercritical outflow. |
+| Normal depth | `{"normal_depth":{"slope":0.001}}` lets water leave as uniform flow on this strictly positive slope. Lets no water in. Requires positive Manning roughness in every cell beside it. |
 | Periodic | `{"periodic":{"bed_offset_m":0.0}}` couples the side to its opposite. Both opposite sides must be periodic with equal and opposite finite offsets. |
 
 At a periodic side, the solver adds the offset to the opposite bed elevation
@@ -80,9 +84,34 @@ inflow and the interior velocity during outflow. Omitted `tangent_m_s`
 resolves to `{"constant":0.0}` and is present when the study is serialized.
 Explicit `null` is invalid.
 
+### Rivers
+
+A [Study](resume.md#organize-the-input) can place each condition on a segment of
+an edge. A river that crosses an edge usually needs a segment as wide as its
+valley, with walls on the rest.
+
+- `river_inflow` shares the discharge by conveyance under one level across the
+  segment. Its volume is the integral of the signal to rounding. The segment may
+  start dry. Give each separate channel a segment and a discharge of its own.
+  Without discharge it is a wall.
+- `river_level` acts as a wall where the bed and the water stay below the level.
+  Where water stands above a level that lies below the bed, it falls freely. Where
+  water leaves too fast to see the level, it leaves freely. The summary gives the
+  first such time as `first_loose_level_s`. Water can enter when the level outside
+  is higher.
+- `normal_depth` fits a river that leaves on a steady slope, far from the area
+  under study. A slope that is wrong by a factor of two still bends the water
+  surface over the backwater length upstream. The slope goes on past the edge and
+  gives energy to the water, even to a film.
+
+Use `level` and `discharge` when the calculation must stop outside their regime.
+A stage-discharge curve is not available.
+See the [equations](../science/models/shallow-water-2d.md#63-rivers) and their
+[limits](../science/limits.md).
+
 ### Time series
 
-`stage_m`, `inflow_m2_s`, `depth_m` and `tangent_m_s` accept signals.
+`stage_m`, `discharge_m3_s`, `inflow_m2_s`, `depth_m` and `tangent_m_s` accept signals.
 A signal is either a `constant` number or a `series`, as in this stage signal.
 
 ```json
@@ -101,11 +130,12 @@ Every series has at least one sample and starts at time zero. Times must be
 finite and strictly increasing. Values must be finite and satisfy the
 constraints of their field. `linear` interpolates between samples. `hold`
 uses the most recent sample, including at the exact sample time. Both modes
-hold the last value after the final sample. The solver uses data at the start
-of each step and shortens the step to reach the next sample time exactly.
+hold the last value after the final sample. The solver shortens each step to
+reach the next sample time exactly. The first-order scheme uses data at the start
+of the step, except for `river_inflow`, which uses the mean over the step.
 
-The model checks the static input constraints. The solver checks the local
-flow regime at every prescribed face before the first update and before each
+The model checks the static input constraints. For `level`, `discharge` and
+`supercritical_inflow`, the solver checks the local flow regime at every face before the first update and before each
 subsequent update. If a prescribed trace or interior state lies outside the
 required regime, the simulation stops with a diagnostic.
 
@@ -117,9 +147,9 @@ positive zero wherever `h <= dry_depth`. It repeats that operation after
 each accepted update. No projection removes water. The trace therefore
 records the effective state. Retain the study to reconstruct the raw inputs.
 
-`steps` counts accepted updates from 1 through 100,000. `time` gives a positive
+`steps` counts accepted updates from 1 through 1,000,000. `time` gives a positive
 elapsed time in seconds. A time-stopped run shortens its final update as needed
-to reach the requested time and fails if it would need more than 100,000 updates.
+to reach the requested time and fails if it would need more than 1,000,000 updates.
 The shared `MAX_STEPS` constant defines the cap for both modes.
 
 The [Rust contract](../../crates/hydroflow-model/src/hydraulic.rs) defines

@@ -3,7 +3,7 @@ import type { Study } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
 import { ConditionActions, ConditionField, ConditionNumber, prefilled, useConditionsDraft } from './ConditionsFields.tsx'
 import { ConditionsSignal } from './ConditionsSignals.tsx'
-import { boundarySignals, boundaryType, boundaryTypes, edgeNames, edges, hydraulicSegmentSpan, oppositeEdge, readBoundary, segmentedHydraulicTypes, signalDraft, updateBoundary } from './conditions-model.ts'
+import { boundarySignals, boundaryType, boundaryTypes, edgeNames, edges, hydraulicSegmentSpan, oppositeEdge, readBoundary, riverTypes, segmentedHydraulicTypes, signalDraft, updateBoundary } from './conditions-model.ts'
 import type { BoundaryDraft, BoundaryType, Edge, Segment, Signal } from './conditions-model.ts'
 
 const reasons: Record<BoundaryType, string> = {
@@ -14,6 +14,9 @@ const reasons: Record<BoundaryType, string> = {
   discharge: 'The study prescribes inward discharge per unit width.',
   supercritical_inflow: 'The study prescribes both inlet depth and inward discharge.',
   periodic: 'This edge connects to its opposite.',
+  river_inflow: 'The study prescribes the total discharge of a river.',
+  river_level: 'The study prescribes the water level outside, which may lie below part of the bed.',
+  normal_depth: 'Water leaves at the Manning normal depth for the given slope.',
 }
 
 const hydraulicTypes: BoundaryType[] = ['wall', 'outflow', 'level', 'discharge', 'supercritical_inflow', 'periodic']
@@ -45,7 +48,9 @@ export function ConditionsBoundaries({ study, change, onPending }: {
   const segment = segments[position]
   const segmented = hydraulic && segments.length > 1
   const span = segmented && segment ? hydraulicSegmentSpan(study, segment) : undefined
-  const editable = !segmented || segments.every(item => segmentedHydraulicTypes.includes(boundaryType(item.condition)))
+  const editable = segmented
+    ? segments.every(item => segmentedHydraulicTypes.includes(boundaryType(item.condition)))
+    : !segment || !riverTypes.includes(boundaryType(segment.condition))
   const types = segmented ? segmentedHydraulicTypes : hydraulic ? hydraulicTypes : dummyTypes
   const originalType = segment ? boundaryType(segment.condition) : undefined
   const currentType = draft?.type ?? originalType ?? ''
@@ -89,7 +94,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
     </div>
     {edge && <div className="conditions-edge-panel" id="conditions-edge-panel" aria-label={`${label} boundary controls`}>
       {!editable ? <p className="editor-error">
-        Segmented hydraulic edges support only mirror walls and free outflow. Use the full study editor to correct this edge.
+        This editor changes only mirror walls and free outflow on segmented edges, and no river conditions. Use the full study editor for this edge.
       </p> : <>
         {segments.length > 1 && <ConditionField id={`${id}-segment`} label={`${label} segment`}>
           <select id={`${id}-segment`} value={position} disabled={draft !== undefined}

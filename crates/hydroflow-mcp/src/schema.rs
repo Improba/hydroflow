@@ -49,7 +49,10 @@ pub(crate) fn tools() -> Vec<RegisteredTool> {
 
 fn operation_tool(operation: Operation) -> RegisteredTool {
     let mut input = operation.input_schema();
-    if matches!(operation, Operation::Estimate | Operation::Launch) {
+    if matches!(
+        operation,
+        Operation::Estimate | Operation::Launch | Operation::Variant
+    ) {
         // Validate already includes the full Study annotations.
         strip_descriptions(&mut input);
     }

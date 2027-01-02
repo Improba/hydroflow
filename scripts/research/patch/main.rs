@@ -65,6 +65,7 @@ fn disabled_case() -> HydraulicStudy {
         qx: field(|i, _| (i - 3.0) * 0.04),
         qy: field(|_, j| (j - 1.0) * 0.03),
         manning: None,
+        scheme: None,
         boundaries: None,
         stop: Stop::Steps(1),
     }

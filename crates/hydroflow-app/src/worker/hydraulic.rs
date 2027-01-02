@@ -3,7 +3,9 @@ use std::{
     time::{Duration, Instant},
 };
 
-use hydroflow_engine::solver2d::{BoundaryBalance, Workers, integrate_threaded_with_workers};
+use hydroflow_engine::solver2d::{
+    BoundaryBalance, Enriched, Workers, integrate_threaded_with_workers,
+};
 use hydroflow_model::{
     contract::Label,
     coordinates::RowOrder,
@@ -17,7 +19,7 @@ use super::{
     HydraulicBackend, Output, StopRequests, checkpoint,
     diagnostics::{History, MapScratch},
 };
-use crate::{Error, Result, RunEvent, write_json};
+use crate::{Error, Result, RunEvent, hazard::HazardMaps, write_json};
 
 pub(super) const DEADLINE_WARNING: &str =
     "Runtime limit reached. Resume the run to continue from its latest checkpoint.";
@@ -35,7 +37,9 @@ impl Output<'_> {
         #[cfg(feature = "measure-output")]
         let preparation_started = Instant::now();
         let hydraulic = study.hydraulic_study()?;
-        let (restart, history, frames) = if let Some(parent_id) = &self.manifest.resumed_from {
+        let (restart, history, hazard, frames) = if let Some(parent_id) =
+            &self.manifest.resumed_from
+        {
             let parent = RunArchive::open(&root.join(parent_id.as_str()))?;
             if &parent.manifest().run_id != parent_id
                 || parent.manifest().resolved_study_sha256 != self.manifest.resolved_study_sha256
@@ -48,9 +52,15 @@ impl Output<'_> {
                 .map(|(_, warning)| Label::new(&warning))
                 .collect::<std::result::Result<_, _>>()?;
             write_json(self.manifest_path, self.manifest)?;
-            (Some(saved.restart), saved.history, saved.frames)
+            (
+                Some(saved.restart),
+                saved.history,
+                saved.hazard,
+                saved.frames,
+            )
         } else {
-            (None, History::new(&hydraulic), 0)
+            let hazard = HazardMaps::new(study, &hydraulic);
+            (None, History::new(&hydraulic), hazard, 0)
         };
         let expected = self.manifest.engine.clone();
         let mut run = Integration {
@@ -59,6 +69,7 @@ impl Output<'_> {
             hydraulic: &hydraulic,
             stop,
             history,
+            hazard,
             map_scratch: MapScratch::default(),
             started: Instant::now(),
             limit: study
@@ -79,10 +90,15 @@ impl Output<'_> {
         let output_before = *run.output.output_time;
         let period = Some(run.period_s);
         let threads = study.threads() as usize;
-        let mut observe = |step, time, state: [&[f64]; 3], balance, workers: &Workers<'_>| {
+        let mut observe = |step,
+                           time,
+                           state: [&[f64]; 3],
+                           balance,
+                           extra: Enriched<'_>,
+                           workers: &Workers<'_>| {
             #[cfg(feature = "measure-output")]
             let entered = timing.enter(step, workers);
-            let result = run.observe(step, time, state, balance, workers);
+            let result = run.observe(step, time, state, balance, extra, workers);
             #[cfg(feature = "measure-output")]
             timing.leave(entered);
             result.map_err(|error| {
@@ -97,7 +113,9 @@ impl Output<'_> {
                     restart.as_ref(),
                     period,
                     &expected,
-                    &mut |step, time, state, balance| observe(step, time, state, balance, workers),
+                    &mut |step, time, state, balance| {
+                        observe(step, time, state, balance, Enriched::NONE, workers)
+                    },
                 )?;
                 Ok(workers.count())
             }),
@@ -124,6 +142,11 @@ impl Output<'_> {
             #[cfg(feature = "measure-output")]
             let write_started = Instant::now();
             run.output.archive.write_maxima(&maxima)?;
+            if let Some(hazard) = &run.hazard {
+                run.output
+                    .archive
+                    .write_hazard_with(|output| hazard.write(output))?;
+            }
             #[cfg(feature = "measure-output")]
             {
                 final_diagnostics = write_started - integration_ended;
@@ -156,6 +179,7 @@ struct Integration<'a, 'output> {
     hydraulic: &'a HydraulicStudy,
     stop: &'a StopRequests,
     history: History,
+    hazard: Option<HazardMaps>,
     map_scratch: MapScratch,
     started: Instant,
     limit: Option<Duration>,
@@ -175,6 +199,7 @@ impl Integration<'_, '_> {
         time: f64,
         state: [&[f64]; 3],
         balance: BoundaryBalance,
+        enriched: Enriched<'_>,
         workers: &Workers<'_>,
     ) -> Result<bool> {
         let elapsed_s = time as u32;
@@ -187,6 +212,9 @@ impl Integration<'_, '_> {
                 balance,
                 Some((workers, &mut self.map_scratch)),
             )?;
+            if let Some(hazard) = &mut self.hazard {
+                hazard.observe(step, time, state, workers);
+            }
             self.accepted_time = Some(time);
             self.warn(balance)?;
             let next_tick = self.frames as u64 * u64::from(self.period_s);
@@ -223,7 +251,8 @@ impl Integration<'_, '_> {
             }
             _ => return Ok(true),
         };
-        let bytes = checkpoint::encode(
+        checkpoint::write(
+            self.output.archive,
             self.output.manifest,
             &self.history,
             self.frames,
@@ -231,8 +260,8 @@ impl Integration<'_, '_> {
             time,
             state,
             balance,
+            enriched.save(),
         )?;
-        self.output.archive.write_checkpoint(&bytes)?;
         self.output.manifest.warnings.push(Label::new(warning)?);
         self.terminal = RunState::Interrupted;
         self.progress(elapsed_s)?;
@@ -259,7 +288,8 @@ impl Integration<'_, '_> {
 
     fn warn(&mut self, balance: BoundaryBalance) -> Result<()> {
         let count = usize::from(balance.first_backflow_s.is_some())
-            + usize::from(balance.first_approximate_outflow_s.is_some());
+            + usize::from(balance.first_approximate_outflow_s.is_some())
+            + usize::from(balance.first_loose_level_s.is_some());
         let known = self.output.manifest.warnings.len();
         if count == known {
             return Ok(());
@@ -398,6 +428,11 @@ pub(super) fn physics_warnings(balance: BoundaryBalance) -> impl Iterator<Item =
             balance.first_backflow_s,
             "Free outflow admitted backflow",
             "Review the outlet prescription and diagnostics.backflow_m3.",
+        ),
+        (
+            balance.first_loose_level_s,
+            "Water left freely over a prescribed river level",
+            "The level had no effect there. Review it against the bed.",
         ),
     ];
     warnings.sort_by(|(a, _, _), (b, _, _)| {

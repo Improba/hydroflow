@@ -1,6 +1,6 @@
 use super::{
-    BoundaryCondition, BoundarySegment, DummyWarning, Edge, FieldDimensions, FieldName, Model,
-    Numerics, Study, Terrain, VerticalSampling,
+    BoundaryCondition, BoundarySegment, DummyWarning, Edge, FieldDimensions, FieldName,
+    MAX_HYDRAULIC_CELLS, Model, Numerics, Study, Terrain, VerticalSampling,
 };
 use crate::{
     contract::{ContractError, Finite},
@@ -11,9 +11,8 @@ use crate::{
 const MAX_DUMMY_CELLS: u64 = 240_000;
 const MAX_DUMMY_STEPS: u32 = 100_000;
 const MAX_DUMMY_CELL_STEPS: u64 = 24_000_000;
-const MAX_HYDRAULIC_CELLS: u64 = 240_000;
 const MAX_OUTPUT_INTERVALS: u32 = 100_000;
-const MAX_CELL_INTERVALS: u64 = 24_000_000;
+const MAX_CELL_INTERVALS: u64 = 500_000_000;
 
 impl Study {
     /// Check relationships that cannot be expressed as individual field constraints.
@@ -128,6 +127,7 @@ impl Study {
             cfl,
             dry_depth,
             manning,
+            scheme,
             threads,
             ..
         } = &self.numerics
@@ -212,6 +212,7 @@ impl Study {
             qx: flip(&initial.qx_m2_s),
             qy: flip(&initial.qy_m2_s),
             manning,
+            scheme: scheme.clone(),
             boundaries: Some(boundaries),
             stop: Stop::Time(f64::from(self.conditions.duration_s.get())),
         };
@@ -256,12 +257,13 @@ impl Study {
 
     fn hydraulic_edge(&self, edge: Edge) -> Result<Boundary, ContractError> {
         let segments = self.edge_segments(edge)?;
-        let mut outflow = Vec::new();
-        for segment in &segments {
+        let mut parts = Vec::with_capacity(segments.len());
+        let mut faces = Vec::new();
+        for (part, segment) in (0..).zip(&segments) {
             let condition = match &segment.condition {
                 BoundaryCondition::Wall {} => &Boundary::Wall,
                 BoundaryCondition::Hydraulic {
-                    value: Boundary::Partition { .. },
+                    value: Boundary::Partition { .. } | Boundary::Segments { .. },
                 } => {
                     return Err(ContractError::new(
                         "use conditions.boundaries segments to partition a study edge",
@@ -278,29 +280,35 @@ impl Study {
             if segments.len() == 1 {
                 return Ok(condition.clone());
             }
-            let free = match condition {
-                Boundary::Wall => false,
-                Boundary::Outflow => true,
-                _ => {
-                    return Err(ContractError::new(format!(
-                        "conditions.boundaries allows only wall and free outflow on a segmented {} edge. Use one full segment for a prescribed or periodic condition",
-                        edge.as_str()
-                    )));
-                }
-            };
-            outflow.resize(segment.end_index_exclusive.get() as usize, free);
+            if matches!(condition, Boundary::Periodic { .. }) {
+                return Err(ContractError::new(format!(
+                    "conditions.boundaries does not allow a periodic condition on a segmented {} edge. Use one full segment",
+                    edge.as_str()
+                )));
+            }
+            parts.push(condition.clone());
+            faces.resize(segment.end_index_exclusive.get() as usize, part);
         }
         // Keep uniform partitions on the same execution path as whole sides.
-        if !outflow.contains(&true) {
-            return Ok(Boundary::Wall);
-        }
-        if !outflow.contains(&false) {
-            return Ok(Boundary::Outflow);
+        for whole in [Boundary::Wall, Boundary::Outflow] {
+            if parts.iter().all(|part| *part == whole) {
+                return Ok(whole);
+            }
         }
         if matches!(edge, Edge::West | Edge::East) {
-            outflow.reverse();
+            faces.reverse();
         }
-        Ok(Boundary::Partition { outflow })
+        if parts
+            .iter()
+            .all(|part| matches!(part, Boundary::Wall | Boundary::Outflow))
+        {
+            let outflow = faces
+                .into_iter()
+                .map(|part: u32| parts[part as usize] == Boundary::Outflow)
+                .collect();
+            return Ok(Boundary::Partition { outflow });
+        }
+        Ok(Boundary::Segments { parts, faces })
     }
 
     fn edge_segments(&self, edge: Edge) -> Result<Vec<&BoundarySegment>, ContractError> {
@@ -334,6 +342,7 @@ impl Study {
     }
 
     fn validate_outputs(&self) -> Result<(), ContractError> {
+        self.validate_hazard()?;
         if self.outputs.fields.is_empty() {
             return Err(ContractError::new(
                 "outputs.fields must contain at least one field",

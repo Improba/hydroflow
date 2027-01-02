@@ -2,6 +2,7 @@ use std::{
     fs::{self, File, OpenOptions},
     io::Write,
     path::Path,
+    sync::Arc,
 };
 
 #[cfg(feature = "measure-output")]
@@ -105,10 +106,15 @@ fn execute_with_backend(
             "worker requires a queued manifest for this run ID",
         ));
     }
-    let study: Study = serde_json::from_slice(&fs::read(live.join("study.json"))?)?;
+    let study: Arc<Study> = Arc::new(serde_json::from_slice(&fs::read(live.join("study.json"))?)?);
     #[cfg(feature = "measure-output")]
     let started = Instant::now();
-    let mut archive = ArchiveWriter::new(root, id.clone(), &study, manifest.engine.precision)?;
+    let mut archive = ArchiveWriter::shared(
+        root,
+        id.clone(),
+        Arc::clone(&study),
+        manifest.engine.precision,
+    )?;
     #[cfg(feature = "measure-output")]
     let mut output_time = started.elapsed();
     if study.threads() != manifest.engine.threads.get() {

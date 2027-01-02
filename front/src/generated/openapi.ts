@@ -410,6 +410,18 @@ export interface components {
                 tangent_m_s?: components["schemas"]["InputSignal"];
             };
         } | {
+            river_inflow: {
+                discharge_m3_s: components["schemas"]["InputSignal"];
+            };
+        } | {
+            river_level: {
+                stage_m: components["schemas"]["InputSignal"];
+            };
+        } | {
+            normal_depth: {
+                slope: components["schemas"]["InputPositive"];
+            };
+        } | {
             periodic: {
                 bed_offset_m: components["schemas"]["InputFinite"];
             };
@@ -497,6 +509,11 @@ export interface components {
         };
         /** @enum {string} */
         InputEdge: "north" | "east" | "south" | "west";
+        /** @description Experimental bed pressure added where vertical motion matters. */
+        InputEnrichment: {
+            /** @description Enrich where the neglected vertical acceleration exceeds this fraction of gravity. Zero enriches all water that is deep enough. */
+            threshold: number;
+        };
         InputEpsgCode: number;
         /** @description A frozen raster describing where the study's point readings are excluded. */
         InputExclusionMask: {
@@ -563,6 +580,11 @@ export interface components {
             row_order: components["schemas"]["InputRowOrder"];
             rows: components["schemas"]["InputCount"];
         };
+        /** @description Per-cell hazard values taken over every accepted solver step. */
+        InputHazard: {
+            /** @description Strictly increasing depths in metres, none below numerics.dry_depth. Each gives an arrival time and a time spent above it. */
+            depth_thresholds_m: components["schemas"]["InputPositive"][];
+        };
         /** @enum {string} */
         InputHorizontalReference: "epsg_geo_key" | "ign_lambert93_citation";
         InputIndex: number;
@@ -605,6 +627,8 @@ export interface components {
             manning?: components["schemas"]["InputManning"];
             /** @description Maximum integration time in milliseconds per invocation. */
             max_runtime_ms?: components["schemas"]["InputCount"];
+            /** @description Numerical scheme. Omit for the first-order scheme. */
+            scheme?: components["schemas"]["InputScheme"];
             threads: number;
         };
         /** @enum {string} */
@@ -618,6 +642,8 @@ export interface components {
             /** @description Store initial and final states with a regular interval in dummy steps or hydraulic seconds. */
             every_steps: components["schemas"]["InputCount"];
             fields: components["schemas"]["InputOutputField"][];
+            /** @description Maxima, arrival times and durations for flood hazard maps. Omit to skip them. */
+            hazard?: components["schemas"]["InputHazard"];
         };
         /** @enum {string} */
         InputPixelRegistration: "cell_corner" | "cell_centre";
@@ -651,6 +677,16 @@ export interface components {
         InputSample: {
             time_s: number;
             value: components["schemas"]["InputFinite"];
+        };
+        /** @description Order of the shallow-water balances in space and time. */
+        InputScheme: {
+            /** @constant */
+            kind: "first_order";
+        } | {
+            /** @description Omit for shallow water everywhere. */
+            enrichment?: components["schemas"]["InputEnrichment"];
+            /** @constant */
+            kind: "second_order";
         };
         /** @description A named, directed straight segment on or inside the computational rectangle. */
         InputSection: {
@@ -835,6 +871,18 @@ export interface components {
                 tangent_m_s: components["schemas"]["OutputSignal"];
             };
         } | {
+            river_inflow: {
+                discharge_m3_s: components["schemas"]["OutputSignal"];
+            };
+        } | {
+            river_level: {
+                stage_m: components["schemas"]["OutputSignal"];
+            };
+        } | {
+            normal_depth: {
+                slope: components["schemas"]["OutputPositive"];
+            };
+        } | {
             periodic: {
                 bed_offset_m: components["schemas"]["OutputFinite"];
             };
@@ -965,6 +1013,11 @@ export interface components {
             toolchain: components["schemas"]["OutputLabel"];
             version: components["schemas"]["OutputLabel"];
         };
+        /** @description Experimental bed pressure added where vertical motion matters. */
+        OutputEnrichment: {
+            /** @description Enrich where the neglected vertical acceleration exceeds this fraction of gravity. Zero enriches all water that is deep enough. */
+            threshold: number;
+        };
         OutputEpsgCode: number;
         /** @description A frozen raster describing where the study's point readings are excluded. */
         OutputExclusionMask: {
@@ -1050,6 +1103,11 @@ export interface components {
             pixel_registration: components["schemas"]["OutputPixelRegistration"];
             row_order: components["schemas"]["OutputRowOrder"];
             rows: components["schemas"]["OutputCount"];
+        };
+        /** @description Per-cell hazard values taken over every accepted solver step. */
+        OutputHazard: {
+            /** @description Strictly increasing depths in metres, none below numerics.dry_depth. Each gives an arrival time and a time spent above it. */
+            depth_thresholds_m: components["schemas"]["OutputPositive"][];
         };
         /** @enum {string} */
         OutputHorizontalReference: "epsg_geo_key" | "ign_lambert93_citation";
@@ -1145,6 +1203,8 @@ export interface components {
             manning?: components["schemas"]["OutputManning"];
             /** @description Maximum integration time in milliseconds per invocation. */
             max_runtime_ms?: components["schemas"]["OutputCount"];
+            /** @description Numerical scheme. Omit for the first-order scheme. */
+            scheme?: components["schemas"]["OutputScheme"];
             threads: number;
         };
         /** @enum {string} */
@@ -1158,6 +1218,8 @@ export interface components {
             /** @description Store initial and final states with a regular interval in dummy steps or hydraulic seconds. */
             every_steps: components["schemas"]["OutputCount"];
             fields: components["schemas"]["OutputOutputField"][];
+            /** @description Maxima, arrival times and durations for flood hazard maps. Omit to skip them. */
+            hazard?: components["schemas"]["OutputHazard"];
         };
         /** @enum {string} */
         OutputPixelRegistration: "cell_corner" | "cell_centre";
@@ -1278,6 +1340,16 @@ export interface components {
         OutputSample: {
             time_s: number;
             value: components["schemas"]["OutputFinite"];
+        };
+        /** @description Order of the shallow-water balances in space and time. */
+        OutputScheme: {
+            /** @constant */
+            kind: "first_order";
+        } | {
+            /** @description Omit for shallow water everywhere. */
+            enrichment?: components["schemas"]["OutputEnrichment"];
+            /** @constant */
+            kind: "second_order";
         };
         /** @description A named, directed straight segment on or inside the computational rectangle. */
         OutputSection: {

@@ -33,9 +33,9 @@ Keep one authoritative account of each topic. Link to it from other documents.
 | Status of each work item | [Progress tracker](plans/etat.md) |
 | Checks, commands, budgets and verification protocols | [Verification](testing.md) |
 | Architecture | [Workspace and data flow](architecture/overview.md), [architecture decisions](#architecture-decisions) |
-| Study and run formats | [Versioned contracts](contracts/README.md) and [hydraulic verification input](contracts/hydraulic-study.md) |
+| Study and run formats | [Versioned contracts](contracts/README.md), [hazard maps](contracts/hazard.md) and [hydraulic verification input](contracts/hydraulic-study.md) |
 | Guides, model descriptions and interface design | `docs/` |
-| Equations, assumptions, numerical schemes and validity | [2D shallow water](science/models/shallow-water-2d.md), [1D Saint-Venant](science/models/saint-venant-1d.md) and [local models](science/local-models.md) |
+| Equations, assumptions, numerical schemes and validity | [2D shallow water](science/models/shallow-water-2d.md), [second order and enrichment](science/models/second-order.md), [1D Saint-Venant](science/models/saint-venant-1d.md) and [local models](science/local-models.md) |
 | Known limitations and retained failures | [Model limits](science/limits.md) |
 | How to establish, freeze and revise evidence | [Validation protocol](science/protocol.md) and [generated matrix](science/validation.md) |
 | When waves require more detailed physics | [Adaptive accuracy](science/precision-adaptable.md) and [two probes on one launch](science/spacing-results.md) and [their measured costs](science/distant-results.md) |
@@ -53,6 +53,7 @@ precedence over phase plans. The conventions govern the rules summarised in the 
 - [0012. Demonstrator](architecture/adr/0012-demonstrator.md)
 - [0013. Workload](architecture/adr/0013-workload.md)
 - [0014. Second-order trial](architecture/adr/0014-second-order.md)
+- [0015. Optional second order and enrichment](architecture/adr/0015-optional-second-order.md)
 - [0001. Repository language](architecture/adr/0001-langue.md)
 - [0002. File length](architecture/adr/0002-limite-de-longueur.md)
 - [0003. Technical naming](architecture/adr/0003-nommage-technique.md)

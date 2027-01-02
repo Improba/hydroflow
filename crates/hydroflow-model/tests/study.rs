@@ -7,6 +7,9 @@ use serde_json::{Value, json};
 #[path = "study/geometry.rs"]
 mod geometry;
 
+#[path = "study/hazard.rs"]
+mod hazard;
+
 #[path = "study/hydraulic.rs"]
 mod hydraulic;
 

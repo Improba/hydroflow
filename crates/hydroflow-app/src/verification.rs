@@ -36,6 +36,9 @@ pub struct VerificationBalance {
     pub backflow_m3: f64,
     pub first_backflow_s: Option<f64>,
     pub first_approximate_outflow_s: Option<f64>,
+    /// First time water left over a river level without obeying it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_loose_level_s: Option<f64>,
 }
 
 /// Solve an isolated hydraulic study and publish its complete binary64 trace.
@@ -196,6 +199,7 @@ fn write_trace(
             backflow_m3: balance.backflow_m3,
             first_backflow_s: balance.first_backflow_s,
             first_approximate_outflow_s: balance.first_approximate_outflow_s,
+            first_loose_level_s: balance.first_loose_level_s,
         });
     }
     output.flush()?;

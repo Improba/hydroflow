@@ -159,6 +159,7 @@ impl<'a> Inputs<'a> {
             cfl: self.cfl,
             dry_depth: self.dry_depth,
             stop: Stop::Time(self.final_time),
+            scheme: None,
             boundaries: Some(boundaries),
             manning: self.roughness.map(|n| Manning {
                 default: Roughness {

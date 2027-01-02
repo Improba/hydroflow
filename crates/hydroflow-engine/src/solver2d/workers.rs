@@ -5,7 +5,7 @@ use hydroflow_model::{hydraulic::HydraulicStudy, study::MAX_THREADS};
 use rayon::prelude::*;
 use rayon::{ThreadPool, ThreadPoolBuilder};
 
-use super::{BoundaryBalance, Restart, evolve};
+use super::{BoundaryBalance, Enriched, Restart, evolve};
 use crate::Real;
 
 /// As [`super::solve_with_balance`], returning the actual worker count too.
@@ -20,7 +20,7 @@ pub fn solve_threaded(
         None,
         None,
         pool.as_ref(),
-        |step, time, h, x, y, _| {
+        |step, time, [h, x, y], _, _| {
             observer(step, time, h, x, y)?;
             Ok(true)
         },
@@ -49,12 +49,13 @@ pub fn integrate_threaded(
         restart,
         period_s,
         threads,
-        |step, time, [h, qx, qy], balance, _| observer(step, time, h, qx, qy, balance),
+        |step, time, [h, qx, qy], balance, _, _| observer(step, time, h, qx, qy, balance),
     )
 }
 
 /// As [`integrate_threaded`], giving the caller's observer access to the
-/// integration's private worker pool for independent block operations.
+/// integration's private worker pool for independent block operations, and to
+/// the enriched part of the state.
 pub fn integrate_threaded_with_workers(
     study: &HydraulicStudy,
     restart: Option<&Restart>,
@@ -65,6 +66,7 @@ pub fn integrate_threaded_with_workers(
         Real,
         [&[Real]; 3],
         BoundaryBalance,
+        Enriched<'_>,
         &Workers<'_>,
     ) -> Result<bool, String>,
 ) -> Result<usize, String> {
@@ -75,7 +77,9 @@ pub fn integrate_threaded_with_workers(
         restart,
         period_s,
         pool.as_ref(),
-        |step, time, h, qx, qy, balance| observer(step, time, [h, qx, qy], balance, &workers),
+        |step, time, state, balance, enriched| {
+            observer(step, time, state, balance, enriched, &workers)
+        },
     )?;
     Ok(count)
 }
@@ -97,6 +101,28 @@ impl Workers<'_> {
     /// The number of workers, including the serial case.
     pub fn count(&self) -> usize {
         self.0.map_or(1, ThreadPool::current_num_threads)
+    }
+
+    /// Visit every item once with its index. A single worker visits items on the
+    /// caller in ascending order.
+    pub(crate) fn for_each_mut<T: Send>(
+        &self,
+        items: &mut [T],
+        visit: impl Fn(usize, &mut T) + Sync,
+    ) {
+        if let Some(pool) = self.0 {
+            pool.install(|| {
+                items
+                    .par_iter_mut()
+                    .with_min_len(16)
+                    .enumerate()
+                    .for_each(|(index, item)| visit(index, item));
+            });
+        } else {
+            for (index, item) in items.iter_mut().enumerate() {
+                visit(index, item);
+            }
+        }
     }
 
     /// Process corresponding chunks of two columns with one scratch entry per

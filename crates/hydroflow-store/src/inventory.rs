@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256 as Hasher};
 
 use crate::{
     EVENTS, Error, FIELDS, INPUTS, MANIFEST, Result, SERIES, STUDY,
-    payloads::{CHECKPOINT, MAXIMA, Payload},
+    payloads::{CHECKPOINT, HAZARD, MAXIMA, Payload},
     staging,
 };
 
@@ -149,6 +149,10 @@ fn visit(root: &Path, prefix: &str, sync: bool, artefacts: &mut Vec<RunArtefact>
                     }
                     name if name == MAXIMA.directory => {
                         artefacts.push(payload_artefact(root, &MAXIMA, sync)?);
+                        continue;
+                    }
+                    name if name == HAZARD.directory => {
+                        artefacts.push(payload_artefact(root, &HAZARD, sync)?);
                         continue;
                     }
                     FIELDS | INPUTS => (),

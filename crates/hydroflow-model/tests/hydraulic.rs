@@ -1,8 +1,11 @@
 use hydroflow_model::hydraulic::{HydraulicStudy, MAX_STEPS, Manning, Roughness, Stop};
+use hydroflow_model::study::MAX_HYDRAULIC_CELLS;
 use serde_json::{Value, json};
 
 #[path = "hydraulic/boundary.rs"]
 mod boundary;
+#[path = "hydraulic/scheme.rs"]
+mod scheme;
 
 const STUDY_JSON: &str = r#"{
     "schema_version": 1,
@@ -127,11 +130,11 @@ fn validates_dimensions_and_every_field_length() {
 }
 
 #[test]
-fn accepts_a_240000_cell_wet_grid() {
+fn accepts_the_largest_study_grid_when_wet() {
     let mut study = study();
-    study.nx = 600;
-    study.ny = 400;
-    let cells = 240_000;
+    study.nx = 2_000;
+    study.ny = 2_000;
+    let cells = MAX_HYDRAULIC_CELLS as usize;
     study.bed = vec![0.0; cells];
     study.h = vec![1.0; cells];
     study.qx = vec![0.0; cells];

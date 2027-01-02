@@ -1,5 +1,7 @@
 # Progress tracker
 
+> **Reference only.** The [current plan](README.md) replaces this document as working instructions.
+
 Read this first when [resuming work](lancement.md). Update each row in the corresponding PR.
 Under [section 11 of the conventions](conventions.md), the states are `pending` before a
 branch or PR exists, `in progress` for a branch or open PR, `complete` after merge and

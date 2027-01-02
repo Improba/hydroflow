@@ -53,6 +53,46 @@ fn dummy_estimate_counts_mixed_scalar_and_grid_storage() {
 }
 
 #[test]
+fn richer_schemes_cost_more_for_the_same_steps() {
+    let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
+    let mut calc = |scheme: Value| {
+        value["numerics"]["scheme"] = scheme;
+        value["domain"]["grid"]["cell_width_m"] = json!(1.0);
+        value["domain"]["grid"]["cell_height_m"] = json!(1.0);
+        estimate(&validate_study(&serde_json::to_vec(&value).unwrap()).unwrap()).unwrap()
+    };
+    let costs = [
+        json!({"kind": "first_order"}),
+        json!({"kind": "second_order"}),
+        json!({"kind": "second_order", "enrichment": {"threshold": 0.01}}),
+    ]
+    .map(&mut calc);
+    for pair in costs.windows(2) {
+        assert_eq!(pair[0].reference_steps, pair[1].reference_steps);
+        assert!(pair[0].runtime_s.high < pair[1].runtime_s.high);
+        assert!(pair[0].peak_memory_bytes.high < pair[1].peak_memory_bytes.high);
+    }
+}
+
+#[test]
+fn hazard_maps_add_memory_for_cells_that_may_flood() {
+    let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
+    let mut calc = |hazard: Option<Value>| {
+        if let Some(hazard) = hazard {
+            value["outputs"]["hazard"] = hazard;
+        }
+        estimate(&validate_study(&serde_json::to_vec(&value).unwrap()).unwrap()).unwrap()
+    };
+    let plain = calc(None);
+    let maps = calc(Some(json!({"depth_thresholds_m": [0.1, 1.0]})));
+    assert_eq!(plain.peak_memory_bytes.low, maps.peak_memory_bytes.low);
+    assert_eq!(
+        plain.peak_memory_bytes.high + 6 * 160,
+        maps.peak_memory_bytes.high
+    );
+}
+
+#[test]
 fn hydraulic_steps_account_for_cfl_and_output_ticks() {
     let mut value: Value = serde_json::from_slice(HYDRAULIC).unwrap();
     value["numerics"]["gravity"] = json!(4.0);
@@ -77,6 +117,6 @@ fn hydraulic_steps_account_for_cfl_and_output_ticks() {
     value["numerics"]["cfl"] = json!(1e-12);
     let capped = calc(&value);
     assert!(capped.reference_exceeds_step_budget);
-    assert_eq!(capped.reference_steps, 100_000);
+    assert_eq!(capped.reference_steps, 1_000_000);
     assert!(serde_json::to_vec(&capped).is_ok());
 }

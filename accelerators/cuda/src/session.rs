@@ -64,6 +64,13 @@ impl<'a> Session<'a> {
         period_s: Option<u32>,
         compact: bool,
     ) -> Result<Self, String> {
+        // The kernel still pushes thin water as the CPU did before its correction.
+        if study.bed.iter().any(|&z| z != study.bed[0]) {
+            return Err(
+                "the CUDA target does not have the corrected bed slope force yet, use the CPU"
+                    .into(),
+            );
+        }
         let perimeter = Perimeter::new(study, restart, period_s)?;
         let rows = perimeter.initial();
         let velocities = initial_speeds(&rows, study.gravity, study.dry_depth)?;

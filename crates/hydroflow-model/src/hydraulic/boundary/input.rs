@@ -25,6 +25,15 @@ enum BoundaryObject {
         #[serde(default = "zero_signal")]
         tangent_m_s: Signal,
     },
+    RiverInflow {
+        discharge_m3_s: Signal,
+    },
+    RiverLevel {
+        stage_m: Signal,
+    },
+    NormalDepth {
+        slope: f64,
+    },
     Periodic {
         bed_offset_m: f64,
     },

@@ -24,11 +24,13 @@ const settings: Record<string, { label: string; unit?: string; cell?: boolean }>
   'numerics.manning.zones': { label: 'Manning roughness zones' },
   'numerics.dry_depth': { label: 'Dry depth threshold', unit: 'm' },
   'numerics.cfl': { label: 'Courant number' },
+  'numerics.scheme': { label: 'Numerical scheme' },
   'numerics.gravity': { label: 'Gravity', unit: 'm/s²' },
   'numerics.max_runtime_ms': { label: 'Maximum run time', unit: 'ms' },
   'numerics.threads': { label: 'Worker threads' },
   'outputs.every_steps': { label: 'Output interval' },
   'outputs.fields': { label: 'Saved fields' },
+  'outputs.hazard.depth_thresholds_m': { label: 'Hazard depth thresholds', unit: 'm' },
 }
 
 const signals: Record<string, { label: string; unit: string }> = {

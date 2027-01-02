@@ -84,6 +84,10 @@
     "schema_version": {
       "$ref": "#/$defs/Version1"
     },
+    "scheme": {
+      "description": "Numerical scheme. Omit for the first-order scheme.",
+      "$ref": "#/$defs/Scheme"
+    },
     "stop": {
       "$ref": "#/$defs/Stop"
     }
@@ -232,6 +236,72 @@
           ]
         },
         {
+          "description": "River entering with a total discharge in m³/s, zero allowed. The segment\nshares it by conveyance below a common water level. Dry cells are accepted.",
+          "type": "object",
+          "properties": {
+            "river_inflow": {
+              "type": "object",
+              "properties": {
+                "discharge_m3_s": {
+                  "$ref": "#/$defs/Signal"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "discharge_m3_s"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "river_inflow"
+          ]
+        },
+        {
+          "description": "Water level outside the grid in metres. The bed above it lets water fall\nout. Supercritical water leaves freely unless the level can hold it.",
+          "type": "object",
+          "properties": {
+            "river_level": {
+              "type": "object",
+              "properties": {
+                "stage_m": {
+                  "$ref": "#/$defs/Signal"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "stage_m"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "river_level"
+          ]
+        },
+        {
+          "description": "Outflow at the Manning normal depth of the given positive energy slope.\nNo water enters. Dry cells are accepted.",
+          "type": "object",
+          "properties": {
+            "normal_depth": {
+              "type": "object",
+              "properties": {
+                "slope": {
+                  "$ref": "#/$defs/Positive"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "slope"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "normal_depth"
+          ]
+        },
+        {
           "description": "Couple to the opposite side and add the given offset to its bed elevation.",
           "type": "object",
           "properties": {
@@ -253,6 +323,22 @@
             "periodic"
           ]
         }
+      ]
+    },
+    "Enrichment": {
+      "description": "Experimental bed pressure added where vertical motion matters.",
+      "type": "object",
+      "properties": {
+        "threshold": {
+          "description": "Enrich where the neglected vertical acceleration exceeds this fraction of gravity. Zero enriches all water that is deep enough.",
+          "type": "number",
+          "maximum": 1,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "threshold"
       ]
     },
     "Finite": {
@@ -354,6 +440,43 @@
         "value"
       ]
     },
+    "Scheme": {
+      "description": "Order of the shallow-water balances in space and time.",
+      "oneOf": [
+        {
+          "description": "Forward Euler with piecewise constant depths. Used when no scheme is given.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "first_order"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Heun steps with limited linear profiles in each cell.",
+          "type": "object",
+          "properties": {
+            "enrichment": {
+              "description": "Omit for shallow water everywhere.",
+              "$ref": "#/$defs/Enrichment"
+            },
+            "kind": {
+              "type": "string",
+              "const": "second_order"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
     "Signal": {
       "description": "Constant or sampled boundary input in the units of its field.",
       "oneOf": [
@@ -411,7 +534,7 @@
             "steps": {
               "type": "integer",
               "format": "uint64",
-              "maximum": 100000,
+              "maximum": 1000000,
               "minimum": 1
             }
           },

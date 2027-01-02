@@ -57,6 +57,7 @@ fn probe(threads: u32) -> Result<(), String> {
         h: vec![1.0; 16],
         qx: vec![0.0; 16],
         qy: vec![0.0; 16],
+        scheme: None,
         boundaries: None,
         manning: None,
         stop: Stop::Steps(1),

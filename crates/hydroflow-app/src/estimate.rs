@@ -1,6 +1,6 @@
 //! Pre-launch workload scenarios. Calibration and scope are documented in study-estimate.md.
 use hydroflow_model::{
-    hydraulic::MAX_STEPS,
+    hydraulic::{MAX_STEPS, Scheme},
     manifest::{FloatPrecision, Sha256},
     study::{FieldDimensions, Model, Numerics, Study},
 };
@@ -90,11 +90,12 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
             gravity,
             cfl,
             dry_depth,
+            ref scheme,
             ..
         } => {
-            assumptions.push("Use initial interior CFL speeds at half, unchanged and double magnitude, \
-                clipping to output times and the 100000-step solver cap. Boundary forcing, signal knots \
-                and later wetting can change the step count.".into());
+            assumptions.push(format!("Use initial interior CFL speeds at half, unchanged and double magnitude, \
+                clipping to output times and the {MAX_STEPS}-step solver cap. Boundary forcing, signal knots \
+                and later wetting can change the step count."));
             assumptions.push("Use the neighboring measured D1 thread counts for dense wet integration. \
                 The slower scenario adds archive work at the synthetic reference rate. Different hardware, \
                 flow or a deadline can change the outcome.".into());
@@ -127,8 +128,13 @@ pub fn estimate(study: &Study) -> Result<StudyEstimate> {
                 max_y = max_y.max(v + c);
             }
             let grid = &study.domain.grid;
-            let inverse_dt =
-                (max_x / grid.cell_width_m.get() + max_y / grid.cell_height_m.get()) / cfl;
+            let (width, height) = (grid.cell_width_m.get(), grid.cell_height_m.get());
+            let mut rate = max_x / width + max_y / height;
+            if !matches!(scheme, Some(Scheme::SecondOrder { .. })) {
+                // The first order keeps waves within half a long cell.
+                rate = rate.max(2.0 * (max_x.min(max_y) / width.min(height)));
+            }
+            let inverse_dt = rate / cfl;
             hydraulic_work(study, inverse_dt, frames, chunks, bytes_per_frame)
         }
     };
@@ -189,6 +195,11 @@ const RATES: [(u32, f64, f64); 4] = [
     (22, 62_428_000.0, 67_628_000.0),
 ];
 
+// Second order took 3 times the first-order time on four workers in a mostly dry valley.
+const SECOND_ORDER: (f64, f64) = (1.5, 3.0);
+// Cell steps per second with every cell enriched, on one worker. More workers gain little.
+const ENRICHED_RATE: f64 = 1_200_000.0;
+
 fn hydraulic_work(
     study: &Study,
     inverse_dt: f64,
@@ -211,15 +222,38 @@ fn hydraulic_work(
     let slow = RATES.iter().rev().find(|r| r.0 <= threads).unwrap().1;
     let fast = RATES.iter().find(|r| r.0 >= threads).unwrap_or(&RATES[3]).2;
     let cells = study.domain.grid.cell_count();
+    let scheme = match &study.numerics {
+        Numerics::Hydraulic { scheme, .. } => scheme.as_ref(),
+        Numerics::Dummy { .. } => None,
+    };
+    let enriched = scheme.is_some_and(|s| s.enrichment().is_some());
+    let ((least, most), buffers) = match scheme {
+        Some(Scheme::SecondOrder { .. }) => (SECOND_ORDER, 400),
+        _ => ((1.0, 1.0), 0),
+    };
+    let updates = (cells * steps.high) as f64;
+    let pressure_s = if enriched {
+        updates / ENRICHED_RATE
+    } else {
+        0.0
+    };
     let runtime_s = Range {
-        low: 0.058 + (cells * steps.low) as f64 / fast,
+        low: 0.058 + (cells * steps.low) as f64 * least / fast,
         high: 0.062 * (chunks as f64 / 9.0).max(1.0)
-            + (cells * steps.high) as f64 / slow
+            + updates * most / slow
+            + pressure_s
             + archive_seconds(frames * frame_bytes),
     };
+    // Every cell ever wet, held once in memory and once more while writing.
+    let hazard = study.outputs.hazard.as_ref().map_or(0, |hazard| {
+        2 * (32 + 24 * hazard.depth_thresholds_m.len() as u64)
+    });
     let peak_memory_bytes = Range {
-        low: 6_500_000 + 32 * cells,
-        high: 6_600_000 + (216 + 32 + 24) * cells + 2 * frame_bytes + 16 * steps.high,
+        low: 6_500_000 + (32 + buffers) * cells,
+        high: 6_600_000
+            + (216 + 80 + 24 + buffers + hazard + if enriched { 400 } else { 0 }) * cells
+            + 3 * frame_bytes
+            + 16 * steps.high,
     };
     Work {
         reference_steps: reference_steps.min(MAX_STEPS),

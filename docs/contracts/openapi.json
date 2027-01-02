@@ -150,6 +150,72 @@
           },
           {
             "additionalProperties": false,
+            "description": "River entering with a total discharge in m³/s, zero allowed. The segment\nshares it by conveyance below a common water level. Dry cells are accepted.",
+            "properties": {
+              "river_inflow": {
+                "additionalProperties": false,
+                "properties": {
+                  "discharge_m3_s": {
+                    "$ref": "#/components/schemas/InputSignal"
+                  }
+                },
+                "required": [
+                  "discharge_m3_s"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "river_inflow"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Water level outside the grid in metres. The bed above it lets water fall\nout. Supercritical water leaves freely unless the level can hold it.",
+            "properties": {
+              "river_level": {
+                "additionalProperties": false,
+                "properties": {
+                  "stage_m": {
+                    "$ref": "#/components/schemas/InputSignal"
+                  }
+                },
+                "required": [
+                  "stage_m"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "river_level"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Outflow at the Manning normal depth of the given positive energy slope.\nNo water enters. Dry cells are accepted.",
+            "properties": {
+              "normal_depth": {
+                "additionalProperties": false,
+                "properties": {
+                  "slope": {
+                    "$ref": "#/components/schemas/InputPositive"
+                  }
+                },
+                "required": [
+                  "slope"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "normal_depth"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
             "description": "Couple to the opposite side and add the given offset to its bed elevation.",
             "properties": {
               "periodic": {
@@ -444,6 +510,22 @@
         ],
         "type": "string"
       },
+      "InputEnrichment": {
+        "additionalProperties": false,
+        "description": "Experimental bed pressure added where vertical motion matters.",
+        "properties": {
+          "threshold": {
+            "description": "Enrich where the neglected vertical acceleration exceeds this fraction of gravity. Zero enriches all water that is deep enough.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "threshold"
+        ],
+        "type": "object"
+      },
       "InputEpsgCode": {
         "maximum": 4294967295,
         "minimum": 1,
@@ -697,6 +779,25 @@
         ],
         "type": "object"
       },
+      "InputHazard": {
+        "additionalProperties": false,
+        "description": "Per-cell hazard values taken over every accepted solver step.",
+        "properties": {
+          "depth_thresholds_m": {
+            "description": "Strictly increasing depths in metres, none below numerics.dry_depth. Each gives an arrival time and a time spent above it.",
+            "items": {
+              "$ref": "#/components/schemas/InputPositive"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "depth_thresholds_m"
+        ],
+        "type": "object"
+      },
       "InputHorizontalReference": {
         "enum": [
           "epsg_geo_key",
@@ -878,6 +979,10 @@
                 "$ref": "#/components/schemas/InputCount",
                 "description": "Maximum integration time in milliseconds per invocation."
               },
+              "scheme": {
+                "$ref": "#/components/schemas/InputScheme",
+                "description": "Numerical scheme. Omit for the first-order scheme."
+              },
               "threads": {
                 "maximum": 64,
                 "minimum": 1,
@@ -933,6 +1038,10 @@
               "$ref": "#/components/schemas/InputOutputField"
             },
             "type": "array"
+          },
+          "hazard": {
+            "$ref": "#/components/schemas/InputHazard",
+            "description": "Maxima, arrival times and durations for flood hazard maps. Omit to skip them."
           }
         },
         "required": [
@@ -1065,6 +1174,43 @@
           "value"
         ],
         "type": "object"
+      },
+      "InputScheme": {
+        "description": "Order of the shallow-water balances in space and time.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "Forward Euler with piecewise constant depths. Used when no scheme is given.",
+            "properties": {
+              "kind": {
+                "const": "first_order",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Heun steps with limited linear profiles in each cell.",
+            "properties": {
+              "enrichment": {
+                "$ref": "#/components/schemas/InputEnrichment",
+                "description": "Omit for shallow water everywhere."
+              },
+              "kind": {
+                "const": "second_order",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "InputSection": {
         "additionalProperties": false,
@@ -1731,6 +1877,72 @@
           },
           {
             "additionalProperties": false,
+            "description": "River entering with a total discharge in m³/s, zero allowed. The segment\nshares it by conveyance below a common water level. Dry cells are accepted.",
+            "properties": {
+              "river_inflow": {
+                "additionalProperties": false,
+                "properties": {
+                  "discharge_m3_s": {
+                    "$ref": "#/components/schemas/OutputSignal"
+                  }
+                },
+                "required": [
+                  "discharge_m3_s"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "river_inflow"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Water level outside the grid in metres. The bed above it lets water fall\nout. Supercritical water leaves freely unless the level can hold it.",
+            "properties": {
+              "river_level": {
+                "additionalProperties": false,
+                "properties": {
+                  "stage_m": {
+                    "$ref": "#/components/schemas/OutputSignal"
+                  }
+                },
+                "required": [
+                  "stage_m"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "river_level"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Outflow at the Manning normal depth of the given positive energy slope.\nNo water enters. Dry cells are accepted.",
+            "properties": {
+              "normal_depth": {
+                "additionalProperties": false,
+                "properties": {
+                  "slope": {
+                    "$ref": "#/components/schemas/OutputPositive"
+                  }
+                },
+                "required": [
+                  "slope"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "normal_depth"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
             "description": "Couple to the opposite side and add the given offset to its bed elevation.",
             "properties": {
               "periodic": {
@@ -2227,6 +2439,22 @@
         ],
         "type": "object"
       },
+      "OutputEnrichment": {
+        "additionalProperties": false,
+        "description": "Experimental bed pressure added where vertical motion matters.",
+        "properties": {
+          "threshold": {
+            "description": "Enrich where the neglected vertical acceleration exceeds this fraction of gravity. Zero enriches all water that is deep enough.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "threshold"
+        ],
+        "type": "object"
+      },
       "OutputEpsgCode": {
         "maximum": 4294967295,
         "minimum": 1,
@@ -2564,6 +2792,25 @@
           "cell_width_m",
           "cell_height_m",
           "missing_data"
+        ],
+        "type": "object"
+      },
+      "OutputHazard": {
+        "additionalProperties": false,
+        "description": "Per-cell hazard values taken over every accepted solver step.",
+        "properties": {
+          "depth_thresholds_m": {
+            "description": "Strictly increasing depths in metres, none below numerics.dry_depth. Each gives an arrival time and a time spent above it.",
+            "items": {
+              "$ref": "#/components/schemas/OutputPositive"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "depth_thresholds_m"
         ],
         "type": "object"
       },
@@ -2945,6 +3192,10 @@
                 "$ref": "#/components/schemas/OutputCount",
                 "description": "Maximum integration time in milliseconds per invocation."
               },
+              "scheme": {
+                "$ref": "#/components/schemas/OutputScheme",
+                "description": "Numerical scheme. Omit for the first-order scheme."
+              },
               "threads": {
                 "maximum": 64,
                 "minimum": 1,
@@ -3000,6 +3251,10 @@
               "$ref": "#/components/schemas/OutputOutputField"
             },
             "type": "array"
+          },
+          "hazard": {
+            "$ref": "#/components/schemas/OutputHazard",
+            "description": "Maxima, arrival times and durations for flood hazard maps. Omit to skip them."
           }
         },
         "required": [
@@ -3447,6 +3702,43 @@
           "value"
         ],
         "type": "object"
+      },
+      "OutputScheme": {
+        "description": "Order of the shallow-water balances in space and time.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "Forward Euler with piecewise constant depths. Used when no scheme is given.",
+            "properties": {
+              "kind": {
+                "const": "first_order",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Heun steps with limited linear profiles in each cell.",
+            "properties": {
+              "enrichment": {
+                "$ref": "#/components/schemas/OutputEnrichment",
+                "description": "Omit for shallow water everywhere."
+              },
+              "kind": {
+                "const": "second_order",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "OutputSection": {
         "additionalProperties": false,

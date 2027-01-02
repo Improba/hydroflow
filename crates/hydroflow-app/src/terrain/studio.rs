@@ -17,7 +17,9 @@ use super::{RegisteredTerrainCache, artefacts};
 
 pub use hydroflow_geo::ign::AcquiredTerrain as IgnTerrain;
 
-const MAX_DOMAIN_CELLS: u64 = 240_000;
+/// Largest grid that Studio prepares, saves, launches or displays. The browser holds
+/// every input array in memory, so larger studies use the command line.
+pub const MAX_STUDIO_CELLS: u64 = 240_000;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -62,7 +64,7 @@ impl Application {
             .select(
                 request.requested_extent,
                 request.block_size.unwrap_or(1),
-                MAX_DOMAIN_CELLS,
+                MAX_STUDIO_CELLS,
             )
             .map_err(|why| Error::invalid(why.to_string()))?;
         let report = terrain.report.clone();
@@ -92,9 +94,9 @@ impl Application {
         }
         let plan = AreaPlan::registered(request.requested_extent, request.cell_size_m)
             .map_err(|why| Error::invalid(why.to_string()))?;
-        if plan.cell_count() > MAX_DOMAIN_CELLS {
+        if plan.cell_count() > MAX_STUDIO_CELLS {
             return Err(Error::invalid(format!(
-                "terrain grid exceeds {MAX_DOMAIN_CELLS} cells; increase cell size or reduce extent"
+                "terrain grid exceeds {MAX_STUDIO_CELLS} cells; increase cell size or reduce extent"
             )));
         }
         let _import = self.terrain.acquire_import()?;

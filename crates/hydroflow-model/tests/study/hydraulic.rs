@@ -254,24 +254,86 @@ fn equivalent_wall_and_outlet_segments_use_full_edge_conditions() {
 }
 
 #[test]
-fn segmented_edges_reject_missing_duplicate_or_unsupported_conditions() {
+fn segmented_edges_reject_missing_duplicate_or_periodic_segments() {
     for start in [0, 2, 3] {
         let mut source = split_edges();
         source["conditions"]["boundaries"][3]["start_index"] = json!(start);
         reject(source, "north edge from 0 to 3");
     }
+    let mut source = split_edges();
+    source["conditions"]["boundaries"][0]["condition"]["value"] =
+        json!({"periodic":{"bed_offset_m":0}});
+    reject(source, "periodic condition on a segmented west edge");
+}
+
+#[test]
+fn segments_carry_any_mix_of_conditions_but_periodic_in_solver_order() {
+    let river = json!({"river_inflow":{"discharge_m3_s":{"constant":0.0}}});
+    let normal = json!({"normal_depth":{"slope":0.001}});
+    let mut source = split_edges();
+    // The list is reversed: west, south, east and north tails, then heads.
+    source["conditions"]["boundaries"][0]["condition"]["value"] = river;
+    source["conditions"]["boundaries"][3]["condition"]["value"] = normal;
+    source["numerics"]["manning"] = json!({
+        "default":{"n":0.03,"source":"Test"}, "zones":[], "zone_ids":[]
+    });
+    let study: Study = serde_json::from_value(source.clone()).unwrap();
+    let sides = study.hydraulic_study().unwrap().boundaries.unwrap();
+    assert_eq!(serde_json::to_value(&study).unwrap(), source);
+    let river = Boundary::RiverInflow {
+        discharge_m3_s: Signal::Constant(0.0),
+    };
+    assert_eq!(
+        sides.west,
+        Boundary::Segments {
+            parts: vec![Boundary::Wall, river],
+            faces: vec![1, 0],
+        }
+    );
+    assert_eq!(
+        sides.north,
+        Boundary::Segments {
+            parts: vec![Boundary::Wall, Boundary::NormalDepth { slope: 0.001 }],
+            faces: vec![0, 1, 1],
+        }
+    );
+    // The original conditions of a whole side can now share it too.
     for value in [
         json!({"level":{"stage_m":{"constant":1}}}),
-        json!({"periodic":{"bed_offset_m":0}}),
         json!({"discharge":{"inflow_m2_s":{"constant":1}}}),
         json!({"supercritical_inflow":{"depth_m":{"constant":1},"inflow_m2_s":{"constant":4}}}),
+        json!({"river_level":{"stage_m":{"constant":1}}}),
     ] {
         let mut source = split_edges();
         source["conditions"]["boundaries"][0]["condition"]["value"] = value;
-        reject(
-            source,
-            "only wall and free outflow on a segmented west edge",
-        );
+        let study: Study = serde_json::from_value(source).unwrap();
+        study.validate().unwrap();
+    }
+}
+
+#[test]
+fn river_conditions_reject_negative_flow_and_a_slope_without_friction() {
+    for (value, problem) in [
+        (
+            json!({"river_inflow":{"discharge_m3_s":{"constant":-1}}}),
+            "river_inflow.discharge_m3_s must be zero or greater",
+        ),
+        (
+            json!({"normal_depth":{"slope":0}}),
+            "normal_depth.slope must be greater than 0",
+        ),
+        (
+            json!({"normal_depth":{"slope":0.01}}),
+            "needs a positive Manning coefficient",
+        ),
+    ] {
+        let mut source = split_edges();
+        source["numerics"]
+            .as_object_mut()
+            .unwrap()
+            .remove("manning");
+        source["conditions"]["boundaries"][0]["condition"]["value"] = value;
+        reject(source, problem);
     }
 }
 
@@ -280,12 +342,12 @@ fn hydraulic_schedule_limits_cells_and_scheduled_outputs() {
     for (duration, period, columns, problem) in [
         (5, 2, 3, "must divide conditions.duration_s"),
         (100_001, 1, 3, "at most 100000 output intervals"),
-        (4, 2, 120_001, "at most 240000 grid cells"),
+        (4, 2, 2_000_001, "at most 4000000 grid cells"),
         (
             500,
             2,
-            120_000,
-            "at most 24000000 grid cells times output intervals",
+            1_000_001,
+            "at most 500000000 grid cells times output intervals",
         ),
     ] {
         let mut source = document();

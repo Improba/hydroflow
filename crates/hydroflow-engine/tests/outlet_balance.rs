@@ -4,7 +4,7 @@ use hydroflow_engine::solver2d::{BoundaryBalance, solve_threaded, solve_with_bal
 use hydroflow_model::{
     contract::{Count, Finite, Index, Label, Positive, Timestamp, Version1},
     coordinates::{EpsgCode, PixelRegistration, ProjectedCrs, RowOrder, VerticalDatum},
-    hydraulic::{Boundary, Signal, Stop},
+    hydraulic::{Boundary, Stop},
     study::*,
 };
 
@@ -116,10 +116,12 @@ fn study(order: RowOrder, segments: Vec<BoundarySegment>, h: f64, qx: f64, qy: f
             cfl: 0.5,
             dry_depth: 1e-6,
             manning: None,
+            scheme: None,
             max_runtime_ms: None,
             threads: count(1),
         },
         outputs: Outputs {
+            hazard: None,
             every_steps: count(1),
             fields: [
                 FieldName::Depth,
@@ -183,7 +185,8 @@ fn close(actual: f64, expected: f64) {
 #[test]
 fn signed_volume_and_each_cell_obey_the_open_lengths() {
     // At h=1 the velocities equal the specific discharges. Wave celerity is 2.
-    let dt = 0.5 / ((QX.abs() + 2.0) / DX + (QY.abs() + 2.0) / DY);
+    // The slower speed crosses half of the shorter side of a cell.
+    let dt = 0.5 / (2.0 * (QY.abs() + 2.0) / DX);
     let inflow = dt * (QX * DY - QY * 3.0 * DX);
     let outflow = dt * (QX * 2.0 * DY - QY * DX);
     let mut baseline = None;
@@ -270,7 +273,7 @@ fn homogeneous_subsegments_match_whole_edges() {
 }
 
 #[test]
-fn malformed_partitions_and_prescribed_mixes_are_rejected() {
+fn malformed_partitions_and_periodic_mixes_are_rejected() {
     let order = RowOrder::NorthToSouth;
     study(order, mixed(order), 1.0, QX, QY)
         .hydraulic_study()
@@ -292,10 +295,7 @@ fn malformed_partitions_and_prescribed_mixes_are_rejected() {
     }
     let mut segments = mixed(order);
     segments[1].condition = BoundaryCondition::Hydraulic {
-        value: Boundary::Level {
-            stage_m: Signal::Constant(1.0),
-            tangent_m_s: Signal::Constant(0.0),
-        },
+        value: Boundary::Periodic { bed_offset_m: 0.0 },
     };
     assert!(
         study(order, segments, 1.0, QX, QY)

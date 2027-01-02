@@ -1,5 +1,7 @@
 # D4b. 3D CFD research trial
 
+> **Reference only.** The [current plan](README.md) replaces this document as working instructions.
+
 | Item | Value |
 |---|---|
 | Phase | D4b, time-boxed 3D CFD research trial |

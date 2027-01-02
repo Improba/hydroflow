@@ -26,6 +26,9 @@ for each of the following arrays.
 | `conditions.initial.qy_m2_s` | Discharge per unit width, positive north |
 | `numerics.manning.zone_ids` | Optional roughness zoning when Manning friction uses a zone grid |
 
+`numerics.scheme` selects [second order and local enrichment](../science/models/second-order.md).
+Omit it for the first-order scheme.
+
 The adapter reverses rows for the southwest-first solver, including the
 roughness zones, and restores north-first order on output. Changing row
 order leaves the vector signs intact.
@@ -37,8 +40,8 @@ from north to south. Both start at zero. List order has no effect on the
 calculation. Two faces meeting at a corner belong to separate edges.
 
 A full edge accepts `{"kind":"wall"}` or a `hydraulic` condition with a
-[boundary prescription](hydraulic-study.md) in `value`. On an edge with
-multiple segments, use only mirror walls or free outflow. For example, on
+[boundary prescription](hydraulic-study.md) in `value`. Segments of one edge can
+hold any conditions except a periodic one. For example, on
 a grid with 600 rows, the following two entries in `conditions.boundaries`
 close the northern 130 faces on the west and open the southern 470.
 
@@ -51,8 +54,14 @@ close the northern 130 faces on the west and open the southern 470.
 
 The other three edges still need complete coverage. A hydraulic value
 of `"wall"` is also a mirror wall. The dummy model's `open` condition
-has no hydraulic meaning. Prescribed and periodic conditions require a
-single full segment per affected edge.
+has no hydraulic meaning. A periodic condition requires a single full segment
+on both opposite edges.
+
+A [river](hydraulic-study.md#rivers) enters through part of an edge like this.
+
+```json
+{"edge":"west","start_index":40,"end_index_exclusive":60,"condition":{"kind":"hydraulic","value":{"river_inflow":{"discharge_m3_s":{"constant":30.0}}}}}
+```
 
 Archives retain the original Study and its segment order. Each launch or
 restart converts mixed edges to an internal mask in solver order, reversing
@@ -81,10 +90,36 @@ what happens between outputs.
 
 The solver clips its step to the next output, signal knot or end time
 whenever needed. A different sampling period can change the numerical
-trajectory. A view change cannot. The application allows at most 240,000
-cells, 100,000 output intervals and 24 million cell-intervals. The solver
-also caps the whole trajectory at 100,000 accepted updates across all
-continuations. A demanding study can reach this limit before its end time.
+trajectory. A view change cannot.
+
+## Size limits
+
+| Limit | Value | Reason |
+|---|---|---|
+| Cells | 4,000,000 | The run needed 1.7 GB of memory, a 130 MB study file and a 310 MB resolved study at this size |
+| Cells times output intervals | 500 million | Three binary64 fields take 12 GB before compression. This allows 26 hours of output every five minutes on 1.6 million cells |
+| Output intervals | 100,000 | One file per field and output time |
+| Accepted updates across all continuations | 1,000,000 | The clock history takes 24 MB of memory. A 10 m grid with 40 m of water makes about five updates per second of model time, so the previous 100,000 ended near five hours |
+
+These limits bound resources. They say nothing about accuracy. A demanding
+study can reach the update limit before its end time.
+
+The following figures come from a synthetic valley of 1,587,920 cells
+(1726 by 920 at 10 m, 2% wet at the start) on an Intel Core Ultra 7 155H with
+three workers and a release build. The machine was shared, so read the times as
+indicative.
+
+| Stage | Time | Peak memory |
+|---|---|---|
+| `validate`, `estimate` | 1 s | 180 MB |
+| `run`, start and publication | 3 s | 570 MB |
+| One saved instant of three fields | 0.1 s, or 0.9 s with every cell wet and irregular | |
+| Diagnostics at each update | 1.7 ms, next to 5.5 ms for the solver | |
+| `resume`, before and after integration | 6 s | 670 MB |
+| `inspect`, `export`, `study-summary` | 1 to 2 s | 250 MB |
+
+Every command that reads a run checks all its files first, so `list` takes
+this time for each run in the root. [Studio](studio.md) accepts smaller grids.
 
 ## Stop and continue
 
@@ -118,6 +153,9 @@ provenance, including compiler, machine description, precision and thread
 count. Continue on the same installation. Both the launcher and the
 worker check the archive and checkpoint before resuming. Digests detect
 damage under a trusted manifest. They do not authenticate the publisher.
+
+A study with [hazard maps](hazard.md) also continues from `hazard/cells.bin`, which
+must match the restored step, time and depths.
 
 The successor copies verified field and series bytes up to the saved
 cursor. Its event stream describes its own execution. The restored

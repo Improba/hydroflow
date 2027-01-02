@@ -6,6 +6,7 @@ mod geokeys;
 pub mod ign;
 mod raster;
 mod selection;
+mod write;
 
 use std::{borrow::Cow, error::Error, fmt};
 
@@ -21,6 +22,7 @@ use serde::{
     de::{Deserializer, Error as _, SeqAccess, Visitor},
 };
 use sha2::{Digest, Sha256 as Hasher};
+pub use write::{MapRaster, NO_DATA, write_map};
 
 /// Maximum bytes accepted for the source and for a decompressed archive member.
 pub const MAX_INPUT_BYTES: usize = 64 * 1024 * 1024;

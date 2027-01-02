@@ -39,7 +39,7 @@ fn partition_corner_gathers_inward_cells_and_keeps_each_face_separate() {
     let edges = gather(&perimeter, &perimeter.initial());
     let (dt, end, waves) = perimeter.prepare(0.0, [2.5, 2.25], &edges).unwrap();
     assert!(waves);
-    assert_eq!(end, 0.75 / (2.5 + 2.25 / 2.0));
+    assert_eq!(end, 0.75 / (2.0 * 2.25));
 
     let fluxes = perimeter.fluxes();
     // Both open faces see a bed rise of 1/2. Their normal pressures are
@@ -61,6 +61,7 @@ fn partition_corner_gathers_inward_cells_and_keeps_each_face_separate() {
             backflow_m3: 0.25 * dt,
             first_backflow_s: Some(0.0),
             first_approximate_outflow_s: Some(0.0),
+            first_loose_level_s: None,
         }
     );
     integrate(&study, None, None, |step, time, _, _, _, balance| {
@@ -130,6 +131,7 @@ fn restored_dry_state_clips_absolute_outputs_and_resets_only_closed_intervals() 
     study.qx[0] = 1.0;
     study.qy[0] = -1.0;
     let saved = Restart {
+        enriched: None,
         step: 1,
         time: 1.0,
         h: vec![0.0],
@@ -200,4 +202,24 @@ fn malformed_inputs_are_rejected_before_launch() {
     assert!(Perimeter::new(&study, None, None).is_err());
     study.nx = usize::MAX;
     assert!(Perimeter::new(&study, None, None).is_err());
+}
+
+#[test]
+fn river_conditions_are_refused_by_the_external_solver() {
+    let level = Boundary::RiverLevel {
+        stage_m: Signal::Constant(1.0),
+    };
+    let segments = Boundary::Segments {
+        parts: vec![level.clone()],
+        faces: vec![0],
+    };
+    for east in [level, segments] {
+        let mut study = basin(3, 1);
+        study.boundaries = Some(Boundaries {
+            east,
+            ..Default::default()
+        });
+        let error = Perimeter::new(&study, None, None).err().unwrap();
+        assert!(error.contains("does not support river"), "{error}");
+    }
 }

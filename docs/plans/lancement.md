@@ -1,5 +1,7 @@
 # Launching and resuming work
 
+> **Reference only.** The [current plan](README.md) replaces this document as working instructions.
+
 > Status as of 30 December 2026. This is a practical guide. The plans define the work, its order, and the required evidence. The project owner chooses which agents to launch, which models to use, and how to sequence them. See the [roadmap](README.md) for phase order, the [conventions](conventions.md) for rules, and the [progress tracker](etat.md) for current status.
 
 Start with the [feasibility and cost rules](conventions.md#feasibility-and-cost-before-implementation).

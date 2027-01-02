@@ -23,6 +23,7 @@ fn uneven(nx: usize, ny: usize) -> HydraulicStudy {
         qx: vec![0.0; count],
         qy: vec![0.0; count],
         bed: vec![0.0; count],
+        scheme: None,
         boundaries: None,
         manning: Some(Manning {
             default: Roughness {
@@ -163,6 +164,7 @@ fn interruptions_can_change_worker_count_without_changing_the_trajectory() {
         |step, time, h, qx, qy, balance| {
             if step == 3 {
                 saved = Some(Restart {
+                    enriched: None,
                     step,
                     time,
                     h: h.to_vec(),

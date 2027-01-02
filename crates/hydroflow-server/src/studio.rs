@@ -1,6 +1,7 @@
 mod examples;
 mod readings;
 mod saved;
+mod size;
 mod slices;
 mod static_files;
 mod terrain;

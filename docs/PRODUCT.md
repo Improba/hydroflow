@@ -144,7 +144,7 @@ The catalogue records each surface at its first delivery. Follow the [progress t
 | D5 | Scaling |
 | D6 | Integrated alpha release |
 
-On 30 December 2026 the project owner moved Studio completion to the end. Use the existing engine, campaigns and examples for D5. D3 and the non-UI work for D6 follow in parallel. D4a follows the D6 technical review, then D4b tests one bounded research question. Complete Studio and its outstanding checks last, including the demonstrator and integrated alpha. The [handoff rules](plans/conventions.md#studio-last) preserve each gate. The value `unscheduled` marks a capability with no assigned phase. The value `none` accompanies the `excluded` status.
+The [current plan](plans/README.md) sets the order of work. The phases above describe where a capability belongs and carry no schedule. The value `unscheduled` marks a capability with no assigned phase. The value `none` accompanies the `excluded` status.
 
 ## 4. Feature catalogue
 

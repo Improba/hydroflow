@@ -1,21 +1,21 @@
-use hydroflow_engine::solver2d::{BoundaryBalance, Restart};
+use hydroflow_engine::solver2d::{BoundaryBalance, EnrichedState, Restart};
 use hydroflow_model::{
     contract::{Finite, Version1},
     hydraulic::HydraulicStudy,
     manifest::{EngineProvenance, RunId, RunManifest, RunState, Sha256},
 };
-use hydroflow_store::RunArchive;
+use hydroflow_store::{ArchiveWriter, RunArchive};
 use serde::{Deserialize, Deserializer, Serialize};
 
 use super::{
     diagnostics::History,
     hydraulic::{DEADLINE_WARNING, SIGNAL_WARNING, field_values, physics_warnings},
 };
-use crate::{Error, Result};
+use crate::{Error, Result, hazard::HazardMaps};
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Payload<H> {
+struct Payload<H, V> {
     schema_version: Version1,
     run_id: RunId,
     resolved_study_sha256: Sha256,
@@ -23,11 +23,26 @@ struct Payload<H> {
     frames: usize,
     step: u64,
     time: Finite,
-    h: Vec<Finite>,
-    qx: Vec<Finite>,
-    qy: Vec<Finite>,
+    h: V,
+    qx: V,
+    qy: V,
     balance: Balance,
+    /// Only for studies with local enrichment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    enriched: Option<Extra<V>>,
     history: H,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Extra<V> {
+    vertical: V,
+    reference: V,
+    pressure: V,
+    cells: Vec<u8>,
+    corners: Vec<u8>,
+    clock: Finite,
+    phase: u8,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -48,6 +63,12 @@ struct Balance {
         skip_serializing_if = "Option::is_none"
     )]
     first_approximate_outflow_s: Option<Finite>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    first_loose_level_s: Option<Finite>,
 }
 
 fn present<'de, D: Deserializer<'de>>(
@@ -56,7 +77,21 @@ fn present<'de, D: Deserializer<'de>>(
     Finite::deserialize(deserializer).map(Some)
 }
 
-pub(super) fn encode(
+/// JSON has no infinities or NaN, so check before writing plain numbers.
+fn finite(values: &[f64]) -> Result<&[f64]> {
+    for &value in values {
+        Finite::new(value)?;
+    }
+    Ok(values)
+}
+
+fn values(values: Vec<Finite>) -> Vec<f64> {
+    values.into_iter().map(Finite::get).collect()
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn write(
+    archive: &mut ArchiveWriter,
     manifest: &RunManifest,
     history: &History,
     frames: usize,
@@ -64,15 +99,23 @@ pub(super) fn encode(
     time: f64,
     state: [&[f64]; 3],
     balance: BoundaryBalance,
-) -> Result<Vec<u8>> {
-    let finite = |values: &[f64]| {
-        values
-            .iter()
-            .copied()
-            .map(Finite::new)
-            .collect::<std::result::Result<_, _>>()
-    };
+    enriched: Option<EnrichedState>,
+) -> Result<()> {
     let [h, qx, qy] = state.map(finite);
+    let enriched = enriched
+        .as_ref()
+        .map(|state| -> Result<Extra<_>> {
+            Ok(Extra {
+                vertical: finite(&state.vertical)?,
+                reference: finite(&state.reference)?,
+                pressure: finite(&state.pressure)?,
+                cells: state.cells.clone(),
+                corners: state.corners.clone(),
+                clock: Finite::new(state.clock)?,
+                phase: state.phase,
+            })
+        })
+        .transpose()?;
     let payload = Payload {
         schema_version: Version1,
         run_id: manifest.run_id.clone(),
@@ -93,16 +136,19 @@ pub(super) fn encode(
                 .first_approximate_outflow_s
                 .map(Finite::new)
                 .transpose()?,
+            first_loose_level_s: balance.first_loose_level_s.map(Finite::new).transpose()?,
         },
+        enriched,
         history,
     };
-    Ok(serde_json::to_vec(&payload)?)
+    Ok(archive.write_checkpoint_with(|output| Ok(serde_json::to_writer(output, &payload)?))?)
 }
 
 pub(super) struct Resume {
     pub(super) restart: Restart,
     pub(super) history: History,
     pub(super) frames: usize,
+    pub(super) hazard: Option<HazardMaps>,
 }
 
 pub(super) fn load(
@@ -123,7 +169,7 @@ pub(super) fn load(
     }
     // The archive verifies the payload size and digest against the manifest
     // before decoding. The identity inside the payload binds it to this run.
-    let payload: Payload<History> = serde_json::from_slice(&parent.read_checkpoint()?)
+    let payload: Payload<History, Vec<Finite>> = serde_json::from_slice(&parent.read_checkpoint()?)
         .map_err(|error| Error::invalid(format!("invalid hydraulic checkpoint: {error}")))?;
     if payload.run_id != manifest.run_id
         || payload.resolved_study_sha256 != manifest.resolved_study_sha256
@@ -133,7 +179,6 @@ pub(super) fn load(
             "checkpoint identity differs from the parent manifest",
         ));
     }
-    let values = |values: Vec<Finite>| values.into_iter().map(Finite::get).collect();
     let balance = payload.balance;
     let restart = Restart {
         step: payload.step,
@@ -147,7 +192,17 @@ pub(super) fn load(
             backflow_m3: balance.backflow_m3.get(),
             first_backflow_s: balance.first_backflow_s.map(Finite::get),
             first_approximate_outflow_s: balance.first_approximate_outflow_s.map(Finite::get),
+            first_loose_level_s: balance.first_loose_level_s.map(Finite::get),
         },
+        enriched: payload.enriched.map(|extra| EnrichedState {
+            vertical: values(extra.vertical),
+            reference: values(extra.reference),
+            pressure: values(extra.pressure),
+            cells: extra.cells,
+            corners: extra.corners,
+            clock: extra.clock.get(),
+            phase: extra.phase,
+        }),
     };
     let study = parent.study();
     let period_s = study.period_s();
@@ -207,9 +262,17 @@ pub(super) fn load(
         }
     }
     history.validate_series_prefix(period_s, frames, &parent.read_series()?)?;
+    let hazard = if study.outputs.hazard.is_some() {
+        let maps = HazardMaps::read(&parent.read_hazard()?, study, hydraulic)?;
+        maps.validate_restore(&restart)?;
+        Some(maps)
+    } else {
+        None
+    };
     Ok(Resume {
         restart,
         history,
         frames,
+        hazard,
     })
 }

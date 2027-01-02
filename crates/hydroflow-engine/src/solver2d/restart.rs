@@ -2,7 +2,7 @@
 
 use hydroflow_model::hydraulic::{Boundary, HydraulicStudy, MAX_STEPS, Stop};
 
-use super::{BoundaryBalance, state::State};
+use super::{BoundaryBalance, EnrichedState, state::State};
 use crate::Real;
 
 /// A snapshot at an observation boundary. Discharges include the dry projection.
@@ -15,6 +15,8 @@ pub struct Restart {
     pub qx: Vec<Real>,
     pub qy: Vec<Real>,
     pub balance: BoundaryBalance,
+    /// Present exactly when the study asks for enrichment.
+    pub enriched: Option<EnrichedState>,
 }
 
 impl Restart {
@@ -54,7 +56,13 @@ impl Restart {
             ));
         }
         self.check_balance(study)?;
-        self.check_fields(study)
+        self.check_fields(study)?;
+        let wanted = study.scheme.as_ref().and_then(|s| s.enrichment()).is_some();
+        match &self.enriched {
+            Some(state) if wanted => state.check(study),
+            None if !wanted => Ok(()),
+            _ => Err("restart enrichment differs from the study".into()),
+        }
     }
 
     fn check_balance(&self, study: &HydraulicStudy) -> Result<(), String> {
@@ -62,17 +70,27 @@ impl Restart {
         let mut free = false;
         let mut inlet = false;
         let mut level = false;
+        let mut river = false;
+        let mut stage = false;
+        let mut normal = false;
         if let Some(sides) = &study.boundaries {
-            for side in [&sides.west, &sides.east, &sides.south, &sides.north] {
+            let sides = [&sides.west, &sides.east, &sides.south, &sides.north];
+            for side in sides.into_iter().flat_map(|side| side.parts()) {
                 free |= matches!(side, Boundary::Outflow | Boundary::Partition { .. });
                 inlet |= matches!(
                     side,
                     Boundary::Discharge { .. } | Boundary::SupercriticalInflow { .. }
                 );
                 level |= matches!(side, Boundary::Level { .. });
+                river |= matches!(side, Boundary::RiverInflow { .. });
+                stage |= matches!(side, Boundary::RiverLevel { .. });
+                normal |= matches!(side, Boundary::NormalDepth { .. });
             }
         }
         let volumes = [b.inflow_m3, b.outflow_m3, b.backflow_m3];
+        let late = |t: Real| {
+            !t.is_finite() || t.is_sign_negative() || t >= self.time || (self.step == 1 && t != 0.0)
+        };
         let warnings = [b.first_backflow_s, b.first_approximate_outflow_s];
         if volumes
             .iter()
@@ -80,16 +98,11 @@ impl Restart {
             || b.backflow_m3 > b.inflow_m3
             || (b.backflow_m3 > 0.0) != b.first_backflow_s.is_some()
             || (self.step == 0 && b != BoundaryBalance::default())
-            || (!inlet && !level && b.inflow_m3 != b.backflow_m3)
+            || (!inlet && !level && !river && !stage && b.inflow_m3 != b.backflow_m3)
             || (inlet && self.step > 0 && b.inflow_m3 == 0.0)
-            || (!free && !level && b.outflow_m3 != 0.0)
-            || warnings.into_iter().flatten().any(|t| {
-                !free
-                    || !t.is_finite()
-                    || t.is_sign_negative()
-                    || t >= self.time
-                    || (self.step == 1 && t != 0.0)
-            })
+            || (!free && !level && !stage && !normal && b.outflow_m3 != 0.0)
+            || warnings.into_iter().flatten().any(|t| !free || late(t))
+            || b.first_loose_level_s.is_some_and(|t| !stage || late(t))
         {
             return Err(format!(
                 "invalid restart boundary balance at t={}: {b:?}",

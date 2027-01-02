@@ -77,6 +77,10 @@ impl State {
         self.qy[i] = cell.qy;
     }
 
+    pub fn fields(&self) -> [&[Real]; 3] {
+        [&self.h, &self.qx, &self.qy]
+    }
+
     pub fn cell(&self, i: usize) -> Cell {
         Cell {
             h: self.h[i],
@@ -115,7 +119,7 @@ impl<'a> Grid<'a> {
         }
     }
 
-    pub fn sides(&self, axis: Axis) -> [&Boundary; 2] {
+    pub fn sides(&self, axis: Axis) -> [&'a Boundary; 2] {
         match (self.boundaries, axis) {
             (Some(b), Axis::X) => [&b.west, &b.east],
             (Some(b), Axis::Y) => [&b.south, &b.north],
@@ -124,7 +128,7 @@ impl<'a> Grid<'a> {
     }
 
     /// Resolve an exterior face in the same southwest-first order as the bed.
-    pub fn boundary(&self, axis: Axis, high: bool, cell: usize) -> &Boundary {
+    pub fn boundary(&self, axis: Axis, high: bool, cell: usize) -> &'a Boundary {
         match self.sides(axis)[high as usize] {
             Boundary::Partition { outflow } => {
                 let along = match axis {
@@ -136,6 +140,13 @@ impl<'a> Grid<'a> {
                 } else {
                     &Boundary::Wall
                 }
+            }
+            side @ Boundary::Segments { parts, .. } => {
+                let along = match axis {
+                    Axis::X => cell / self.nx,
+                    Axis::Y => cell % self.nx,
+                };
+                &parts[side.part_at(along)]
             }
             side => side,
         }

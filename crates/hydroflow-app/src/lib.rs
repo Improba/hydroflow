@@ -1,6 +1,7 @@
 //! Synchronous local operations shared by the command line, HTTP and MCP.
 mod compare;
 mod estimate;
+mod hazard;
 mod launch;
 mod repository;
 mod terrain;
@@ -25,8 +26,8 @@ pub use hydroflow_store::{RunArchive, resolved_study_sha256};
 pub use launch::{LaunchPolicy, Target, runner_identity};
 pub use repository::Application;
 pub use terrain::{
-    IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, RegisteredTerrainCache,
-    TerrainImport,
+    IgnDomainRequest, IgnTerrain, ImportedDomain, ImportedDomainRequest, MAX_STUDIO_CELLS,
+    RegisteredTerrainCache, TerrainImport,
 };
 pub use validation::{decode_json, validate_study};
 pub use variant::duplicate_variant;
