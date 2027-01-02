@@ -10,6 +10,13 @@ case $mode in
     all | rust | rust-unit) ;;
     *) exit 2 ;;
 esac
+# On GitHub, a failed test shows its name and message without opening the log.
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+    exec > >(awk '/ panicked at /{print "::error::" $0; n = 4; next}
+        n > 0 && NF {print "::error::" $0; n--; next}
+        {print}
+        END {fflush()}') 2>&1
+fi
 if [[ $mode != rust-unit ]]; then
     cargo test "${args[@]}" --test '*' "${warm[@]}"
 fi
