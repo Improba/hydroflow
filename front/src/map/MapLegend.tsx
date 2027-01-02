@@ -37,6 +37,7 @@ export function MapLegend({ kind, label, units, contourInterval, applicability }
         <span className="studio-map-legend-values">
           {kind !== 'scalar' && <span><i className="studio-map-key-dry" />{s.dry}</span>}
           <span><i className="studio-map-key-missing" />{s.missing}</span>
+          {(kind === 'velocity' || kind === 'speed') && <span><i style={{ backgroundColor: '#968ea3' }} />{s.unknown}</span>}
           {contours && <span>{contours}</span>}
         </span>
       </div> : contours && <div className="studio-map-field-legend">{contours}</div>}

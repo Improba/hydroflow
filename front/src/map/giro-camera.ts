@@ -2,6 +2,7 @@ import type Instance from '@giro3d/giro3d/core/Instance.js'
 import type { OrthographicCamera } from 'three'
 import { Vector3 } from 'three'
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js'
+import { maxZoom } from './grid.ts'
 import type { MapMode } from './grid.ts'
 
 export function navigation(instance: Instance, host: HTMLElement, width: number, height: number, reliefHeight: number) {
@@ -12,7 +13,7 @@ export function navigation(instance: Instance, host: HTMLElement, width: number,
   orbit.maxPolarAngle = Math.PI * 0.46
   orbit.minPolarAngle = 0.05
   orbit.minZoom = 0.65
-  orbit.maxZoom = 24
+  orbit.maxZoom = maxZoom
   const span = Math.max(width, height, reliefHeight)
   let mode: MapMode = 'plan'
   let visibleWidth = width
@@ -70,9 +71,11 @@ export function navigation(instance: Instance, host: HTMLElement, width: number,
     resize()
   }
 
-  /** Pixels of the screen along the longer side of the map at this zoom. */
-  function pixels() {
-    return Math.max(width, height) * instance.domElement.height * camera.zoom / (camera.top - camera.bottom)
+  /** Pixels of the screen across and along the map. A tilted square keeps a pixel when its thinnest side has √2. */
+  function pixels(zoom = camera.zoom) {
+    const tilt = mode === 'plan' ? 1 : Math.abs(camera.getWorldDirection(new Vector3()).z) / Math.SQRT2
+    const perMetre = tilt * instance.domElement.height * zoom / (camera.top - camera.bottom)
+    return [width * perMetre, height * perMetre] as const
   }
 
   function pan(dx: number, dy: number) {
@@ -85,7 +88,7 @@ export function navigation(instance: Instance, host: HTMLElement, width: number,
 
   function zoom(delta: number) {
     if (mode !== 'plan') return
-    camera.zoom = Math.max(0.65, Math.min(24, camera.zoom * Math.exp(-delta * 0.0015)))
+    camera.zoom = Math.max(0.65, Math.min(maxZoom, camera.zoom * Math.exp(-delta * 0.0015)))
     camera.updateProjectionMatrix()
     refresh()
   }

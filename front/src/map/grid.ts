@@ -6,6 +6,8 @@ export interface MapGrid {
   cellWidth: number
   cellHeight: number
   crs: string | null
+  /** Of a reduced grid, the part of its width and height that lies in the real one. */
+  cover?: readonly [number, number]
 }
 
 export interface MapCell {
@@ -20,6 +22,7 @@ export type MapMode = 'plan' | 'relief'
 export type FieldKind = 'depth' | 'velocity' | 'scalar' | 'speed' | 'extent'
 export type Samples = Float32Array | Float64Array
 
+export const maxZoom = 24
 export const fieldCellStates = { missing: 0, dry: 1, wet: 2, unknown: 3 } as const
 
 export function gridSize(grid: MapGrid) {

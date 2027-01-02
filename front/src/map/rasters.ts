@@ -4,6 +4,7 @@ import type { FieldKind, MapGrid, Samples } from './grid.ts'
 export interface ColourRaster {
   width: number
   height: number
+  cover?: MapGrid['cover']
   pixels: Uint8ClampedArray<ArrayBuffer>
 }
 
@@ -25,55 +26,66 @@ export const fieldBands = {
 /** Above this, a texture can fail to load. Grids with a longer side stay a little reduced at any zoom. */
 export const maxDots = 8192
 
-/** Cells along each side of a dot, so that a map this wide or high never has more dots than pixels. */
-export function blockSize(grid: MapGrid, pixels: number) {
-  const least = Math.max(grid.columns, grid.rows) / Math.max(1, Math.min(pixels, maxDots))
+/** Cells along each side of a block, so that no block is thinner than a pixel of a map this wide and high. */
+export function blockSize(grid: MapGrid, [width, height]: readonly [number, number], limit = maxDots) {
+  const least = Math.max(grid.columns / Math.max(1, Math.min(width, limit)), grid.rows / Math.max(1, Math.min(height, limit)))
   let block = 1
   // 1, 2, 3, 4, 6, 8, 12…
   while (block < least) block = block === 1 ? 2 : block % 3 ? block * 1.5 : block * 4 / 3
   return block
 }
 
-/** The same ground in larger cells. A cell that two dots share counts in both. */
-function reduce(grid: MapGrid, block: number, visit: (dot: number, cell: number) => void): MapGrid {
-  const [columns, rows] = [Math.ceil(grid.columns / block), Math.ceil(grid.rows / block)]
-  for (let y = 0; y < rows; y++) {
-    const below = Math.ceil((y + 1) * grid.rows / rows)
-    for (let row = Math.floor(y * grid.rows / rows); row < below; row++) {
-      for (let x = 0; x < columns; x++) {
-        const right = Math.ceil((x + 1) * grid.columns / columns)
-        for (let column = Math.floor(x * grid.columns / columns); column < right; column++) visit(y * columns + x, row * grid.columns + column)
+/** Cut a grid in blocks of n × n cells, each cell in one block only. The cells left in the east and south join
+ * the last block, which then fills two dots: the map draws the second over the cells left only. */
+export function blocks(grid: MapGrid, n: number) {
+  const [columns, rows] = [Math.ceil(grid.columns / n), Math.ceil(grid.rows / n)]
+  const [lastColumn, lastRow] = [Math.max(1, Math.floor(grid.columns / n)) - 1, Math.max(1, Math.floor(grid.rows / n)) - 1]
+  const first = (row: number, column: number) => Math.min(lastRow, row) * columns + Math.min(lastColumn, column)
+  return {
+    grid: { ...grid, columns, rows, cellWidth: grid.cellWidth * n, cellHeight: grid.cellHeight * n,
+      cover: [grid.columns / n / columns, grid.rows / n / rows] as const },
+    /** The value of each dot, from a value per block that visiting its cells builds. */
+    dots<T extends Uint8Array | Uint32Array | Float64Array>(values: T, visit: (block: number, cell: number) => void) {
+      for (let row = 0, cell = 0; row < grid.rows; row++) {
+        for (let column = 0; column < grid.columns; column++) visit(first(Math.floor(row / n), Math.floor(column / n)), cell++)
       }
-    }
+      return values.map((_, dot) => values[first(Math.floor(dot / columns), dot % columns)]!) as T
+    },
+    count: columns * rows,
   }
-  return { ...grid, columns, rows, cellWidth: grid.cellWidth * grid.columns / columns, cellHeight: grid.cellHeight * grid.rows / rows }
 }
 
-/** Mean of the known heights under each dot. */
+/** Mean of the known heights of each block. */
 export function reduceGround(grid: MapGrid, ground: Samples | null, block: number) {
   if (!ground || block === 1) return { grid, ground }
-  const dots = Math.ceil(grid.columns / block) * Math.ceil(grid.rows / block)
-  const [means, known] = [new Float64Array(dots), new Uint32Array(dots)]
-  const reduced = reduce(grid, block, (dot, cell) => {
+  const { grid: reduced, dots, count } = blocks(grid, block)
+  const [means, known] = [new Float64Array(count).fill(NaN), new Uint32Array(count)]
+  return { grid: reduced, ground: dots(means, (dot, cell) => {
     const height = ground[cell]!
-    if (Number.isFinite(height)) means[dot]! += (height - means[dot]!) / ++known[dot]!
-  })
-  return { grid: reduced, ground: means.map((mean, dot) => known[dot] ? mean : NaN) }
+    if (Number.isFinite(height)) means[dot] = known[dot]!++ ? means[dot]! + (height - means[dot]!) / known[dot]! : height
+  }) }
+}
+
+/** A block is excluded as soon as one of its cells is. */
+export function reduceExclusions(grid: MapGrid, excluded: Uint8Array, block: number) {
+  const { grid: reduced, dots, count } = blocks(grid, block)
+  const any = new Uint8Array(count)
+  return { grid: reduced, excluded: dots(any, (dot, cell) => { any[dot]! |= excluded[cell]! }) }
 }
 
 const weight = { dry: 1, missing: 2, unknown: 3, wet: 4 }
 
-/** Each dot shows one of its cells: a wet one if there is any, and the one whose value is furthest from zero. */
+/** Each block shows one of its cells: a wet one if there is any, and the one whose value is furthest from zero. */
 export function reduceField(grid: MapGrid, field: Samples | null, wetMask: Uint8Array | null, kind: FieldKind, cellStates: Uint8Array | null | undefined, block: number) {
   if (!field || block === 1) return { grid, field, wetMask, cellStates }
-  const dots = Math.ceil(grid.columns / block) * Math.ceil(grid.rows / block)
-  const [shown, weights] = [new Uint32Array(dots), new Uint8Array(dots)]
-  const reduced = reduce(grid, block, (dot, cell) => {
+  const { grid: reduced, dots, count } = blocks(grid, block)
+  const [chosen, weights] = [new Uint32Array(count), new Uint8Array(count)]
+  const shown = dots(chosen, (dot, cell) => {
     const value = field[cell]
     const heavy = weight[sampleState(value, wetMask?.[cell], kind, cellStates?.[cell])]
-    if (heavy < weights[dot]! || (heavy === weights[dot] && !(Math.abs(value!) > Math.abs(field[shown[dot]!]!)))) return
+    if (heavy < weights[dot]! || (heavy === weights[dot] && !(Math.abs(value!) > Math.abs(field[chosen[dot]!]!)))) return
     weights[dot] = heavy
-    shown[dot] = cell
+    chosen[dot] = cell
   })
   const states = (all: Uint8Array) => Uint8Array.from(shown, cell => all[cell]!)
   return { grid: reduced, field: Float64Array.from(shown, cell => field[cell]!), wetMask: wetMask && states(wetMask), cellStates: cellStates && states(cellStates) }
@@ -107,7 +119,7 @@ function makeRaster(grid: MapGrid, limit: number, encode: (row: number, column: 
       encode(row, column, pixels, (y * width + x) * 4)
     }
   }
-  return { width, height, pixels }
+  return { width, height, pixels, cover: grid.cover }
 }
 
 function paintHatch(row: number, column: number, pixels: Uint8ClampedArray, offset: number) {
@@ -181,6 +193,7 @@ export function fieldRaster(
     const cellState = cellStates ? cellStates[index] ?? fieldCellStates.missing : undefined
     const state = sampleState(value, wetMask?.[index], kind, cellState)
     if (state === 'missing') paintHatch(row, column, pixels, offset)
+    if (state === 'unknown') pixels.set([150, 142, 163, 255], offset)
     if (state === 'wet') {
       const bound = kind === 'scalar' ? Math.sign(value!) + 1 : breaks.findIndex(limit => value! < limit)
       pixels.set(palette[bound < 0 ? palette.length - 1 : bound]!, offset)
@@ -195,4 +208,10 @@ export function rasterCanvas(raster: ColourRaster | null) {
   canvas.height = raster.height
   canvas.getContext('2d')?.putImageData(new ImageData(raster.pixels, raster.width, raster.height), 0, 0)
   return canvas
+}
+
+/** Draw a raster over a map, without what lies past its real extent. */
+export function drawRaster(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement | null, raster: ColourRaster | null, place: readonly [number, number, number, number]) {
+  const [x, y] = raster?.cover ?? [1, 1]
+  if (canvas) context.drawImage(canvas, 0, 0, canvas.width * x, canvas.height * y, ...place)
 }

@@ -1,6 +1,6 @@
 import type { Study } from '../studio/api.ts'
 import type { MapGrid } from './grid.ts'
-import { rasterSize } from './rasters.ts'
+import { maxDots, rasterSize } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
 
 export type MapApplicability =
@@ -29,10 +29,14 @@ export function mapApplicability({ domain }: Study): MapApplicability {
   return { kind: 'registered', excluded }
 }
 
+/** Pixels of the hatch along each side of a cell. */
+export const hatchScale = ({ columns, rows }: MapGrid) => Math.max(1, Math.min(16, Math.floor(2048 / Math.max(columns, rows))))
+
 export function exclusionRaster(grid: MapGrid, excluded: Uint8Array): ColourRaster {
   const { columns, rows } = grid
-  const scale = Math.max(1, Math.min(16, Math.floor(2048 / Math.max(columns, rows))))
-  const { width, height } = rasterSize({ ...grid, columns: columns * scale, rows: rows * scale }, 2048)
+  // A dot of a reduced map can be one pixel of the screen, so it has no room for a hatch with gaps.
+  const scale = grid.cover ? 1 : hatchScale(grid)
+  const { width, height } = rasterSize({ ...grid, columns: columns * scale, rows: rows * scale }, maxDots)
   const pixels = new Uint8ClampedArray(width * height * 4)
   for (let y = 0; y < height; y++) {
     const row = Math.floor((y + 0.5) * rows / height)
@@ -44,8 +48,8 @@ export function exclusionRaster(grid: MapGrid, excluded: Uint8Array): ColourRast
       if (stripe === 0) pixels.set(hatchShadow, offset)
       else if (stripe <= 2) pixels.set(hatchLight, offset)
       // Keep subpixel hatch gaps distinguishable when the texture has few pixels per cell.
-      else if (scale < 4) pixels.set(hatchTint, offset)
+      else if (scale < 12) pixels.set(hatchTint, offset)
     }
   }
-  return { width, height, pixels }
+  return { width, height, pixels, cover: grid.cover }
 }

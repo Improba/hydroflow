@@ -3,8 +3,8 @@ import { test } from 'node:test'
 import { basemapRequest } from './basemap.ts'
 import { exclusionRaster } from './exclusions.ts'
 import { cellAtLocalPoint, cellCentre, keyboardCell, sampleState } from './grid.ts'
-import type { MapGrid } from './grid.ts'
-import { blockSize, fieldRaster, reduceField, reduceGround, terrainRaster } from './rasters.ts'
+import type { FieldKind, MapGrid } from './grid.ts'
+import { blocks, blockSize, fieldRaster, reduceExclusions, reduceField, reduceGround, terrainRaster } from './rasters.ts'
 
 const grid: MapGrid = { columns: 3, rows: 2, west: 700_000, south: 6_600_000, cellWidth: 5, cellHeight: 8, crs: 'EPSG:2154' }
 
@@ -41,19 +41,39 @@ test('the north-first map palette keeps dry, missing, wet zero velocity and sign
   assert.equal(ground.pixels[11], 255)
 })
 
-test('a reduced map keeps one wet cell, the furthest value from zero and the mean ground', () => {
+test('a reduced map shows each cell in one block and never hides water or an exclusion', () => {
   const wide: MapGrid = { ...grid, columns: 5, rows: 2, cellWidth: 6 }
-  assert.deepEqual([5, 4, 2, 1].map(pixels => blockSize(wide, pixels)), [1, 2, 3, 6])
-  // Columns 0 to 4. The first dot takes columns 0 and 1, the second 1 to 3, the third 3 and 4.
-  const depths = Float64Array.of(0, 0.2, 0, 0, NaN, 0, 0, 0, 0, 0)
-  const water = reduceField(wide, depths, null, 'depth', null, 2)
-  assert.deepEqual(water.field, Float64Array.of(0.2, 0.2, NaN))
-  assert.deepEqual([water.grid.columns, water.grid.rows, water.grid.cellWidth, water.grid.cellHeight], [3, 1, 10, 16])
-  const states = Uint8Array.of(2, 1, 1, 1, 0, 1, 1, 1, 3, 1)
-  const speeds = reduceField(wide, Float64Array.of(-3, 9, 1, 1, 0, 2, 2, 2, 5, 1), null, 'velocity', states, 2)
-  assert.deepEqual([speeds.field, speeds.cellStates], [Float64Array.of(-3, 5, 5), Uint8Array.of(2, 3, 3)])
-  assert.deepEqual(reduceGround(wide, Float64Array.of(1, 2, NaN, NaN, NaN, 3, 6, NaN, NaN, NaN), 2).ground, Float64Array.of(3, 4, NaN))
-  assert.equal(reduceField(wide, depths, null, 'depth', null, 1).field, depths)
+  const north = (...values: number[]) => Float64Array.of(...values, 0, 0, 0, 0, 0)
+  const field = (values: Float64Array, kind: FieldKind) => reduceField(wide, values, null, kind, null, 2).field
+  // The last block takes columns 2 to 4 and fills the last two dots.
+  assert.deepEqual(field(north(0, 1, 0, 0, 0), 'depth'), Float64Array.of(1, 0, 0))
+  assert.deepEqual(field(north(0, -4, 3, 0, 0), 'scalar'), Float64Array.of(-4, 3, 3))
+  assert.deepEqual(reduceGround(wide, Float64Array.of(1, 2, NaN, NaN, NaN, 3, 6, NaN, NaN, NaN), 2).ground, Float64Array.of(3, NaN, NaN))
+  // Cells of 5 × 1 m on a map of 880 × 176 pixels.
+  assert.equal(blockSize({ ...grid, columns: 528, rows: 528 }, [880, 176]), 3)
+  const long = { ...grid, columns: 2049, rows: 120 }
+  const one = Uint8Array.from({ length: 2049 * 120 }, (_, cell) => Number(cell === 1024))
+  for (const n of [1, 2]) {
+    const { grid: dots, excluded } = n === 1 ? { grid: long, excluded: one } : reduceExclusions(long, one, n)
+    assert.ok(exclusionRaster(dots, excluded).pixels[Math.floor(1024 / n) * 4 + 3])
+  }
+
+  let seed = 1
+  const random = (most: number) => (seed = seed * 48271 % 2147483647) % most
+  for (let trial = 0; trial < 300; trial++) {
+    const any = { ...grid, columns: 1 + random(40), rows: 1 + random(40) }
+    const n = 1 + random(12)
+    const wet = Float64Array.from({ length: any.columns * any.rows }, () => Number(random(20) === 0))
+    const { grid: dots, dots: fill, count } = blocks(any, n)
+    const owner = new Uint32Array(wet.length)
+    const [visits, met, size] = [new Uint8Array(wet.length), new Uint8Array(count), new Uint32Array(count)]
+    const shown = fill(met, (block, cell) => { visits[cell]!++; owner[cell] = block; size[block]!++; met[block]! |= wet[cell]! })
+    assert.ok(visits.every(times => times === 1) && size.every(cells => !cells || cells >= Math.min(n, any.columns) * Math.min(n, any.rows)))
+    const under = (cell: number) => Math.floor(Math.floor(cell / any.columns) / n) * dots.columns + Math.floor(cell % any.columns / n)
+    wet.forEach((_, cell) => assert.equal(shown[under(cell)], met[owner[cell]!]))
+    const water = reduceField(any, wet, null, 'depth', null, n).field!
+    if (n > 1) assert.deepEqual(Array.from(water), Array.from(shown))
+  }
 })
 
 test('exclusion hatching remains within flagged cells with gaps for the underlying field', () => {

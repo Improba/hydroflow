@@ -95,7 +95,7 @@ test('speed distinguishes wet zero from dry and missing depth, and extent colour
   assert.ok(rendered)
   const rgba = (cell: number) => [...rendered.pixels.slice(cell * 4, cell * 4 + 4)]
   assert.deepEqual(rgba(0), [0, 0, 0, 0])
-  assert.deepEqual(rgba(4), rgba(0))
+  for (const other of [0, 1, 2]) assert.notDeepEqual(rgba(4), rgba(other))
   assert.equal(rgba(1)[3], 242)
   assert.equal(rgba(2)[3], 255)
   assert.notDeepEqual(rgba(1), rgba(3))

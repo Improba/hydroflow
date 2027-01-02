@@ -5,10 +5,11 @@ import ColorLayer from '@giro3d/giro3d/core/layer/ColorLayer.js'
 import ElevationLayer from '@giro3d/giro3d/core/layer/ElevationLayer.js'
 import GiroMap from '@giro3d/giro3d/entities/Map.js'
 import { LinearFilter, NearestFilter, OrthographicCamera, Plane, Raycaster, Vector2, Vector3, WebGLRenderer } from 'three'
-import { cellAtLocalPoint, cellNearLocalPoint, gridSize, keyboardCell } from './grid.ts'
+import { cellAtLocalPoint, cellNearLocalPoint, gridSize, keyboardCell, maxZoom } from './grid.ts'
 import type { MapCell, MapGrid, MapMode, Samples } from './grid.ts'
 import { basemapOpacity, blockSize, elevationRange, mapBackground, maxDots, rasterSize, reduceGround } from './rasters.ts'
 import type { ColourRaster } from './rasters.ts'
+import { hatchScale } from './exclusions.ts'
 import { basemapSize } from './basemap.ts'
 import { navigation } from './giro-camera.ts'
 import { colourTexture, elevationTexture, GridImage } from './giro-layers.ts'
@@ -18,13 +19,13 @@ import type { MapBounds, MapGeometry } from './geometry-overlay.ts'
 interface SceneInputs {
   grid: MapGrid
   ground: Samples | null
-  exclusions: ColourRaster | null
   overlay: HTMLCanvasElement
 }
 
 export interface SceneContent {
   groundRaster: ColourRaster | null
   fieldRaster: ColourRaster | null
+  exclusions: ColourRaster | null
   basemapRaster: ColourRaster | null
   mode: MapMode
 }
@@ -40,11 +41,11 @@ export interface SceneView {
 export function createScene(
   host: HTMLDivElement,
   marker: HTMLDivElement,
-  { grid, ground, exclusions, overlay }: SceneInputs,
+  { grid, ground, overlay }: SceneInputs,
   view: SceneView,
   onPick: (cell: MapCell, byKey?: boolean) => void,
   onPainted: (content: SceneContent) => void,
-  onBlock: (block: number) => void,
+  onBlock: (block: number, finest: number) => void,
   onUnavailable: () => void,
 ) {
   const { width, height } = gridSize(grid)
@@ -65,8 +66,10 @@ export function createScene(
   const terrain = { enabled: Boolean(range), segments: 128, stitching: true, skirts: { enabled: false, depth: 0 } }
   const map = new GiroMap({ extent, terrain, maxSubdivisionLevel: 2, lighting: false })
   const maxTextureSize = Math.min(2048, instance.renderer.capabilities.maxTextureSize)
-  const heights = reduceGround(grid, ground, blockSize(grid, maxTextureSize))
-  const detail = rasterSize(grid, Math.min(maxDots, instance.renderer.capabilities.maxTextureSize))
+  const heights = reduceGround(grid, ground, blockSize(grid, [Infinity, Infinity], maxTextureSize))
+  const limit = Math.min(maxDots, instance.renderer.capabilities.maxTextureSize)
+  const detail = rasterSize(grid, limit)
+  const hatch = hatchScale(grid)
   const elevation = heights.ground && range ? new ElevationLayer({
     name: 'Archived terrain elevation',
     source: new GridImage(extent, elevationTexture(heights.grid, heights.ground, range.min, maxTextureSize), { elevation: true }),
@@ -75,6 +78,8 @@ export function createScene(
   const landSource = new GridImage(extent, colourTexture(view.content.groundRaster, true), { size: detail })
   const basemapSource = new GridImage(extent, colourTexture(view.content.basemapRaster, true), { size: basemapSize(grid) })
   const fieldSource = new GridImage(extent, colourTexture(view.content.fieldRaster, false), { size: detail })
+  const exclusionSource = new GridImage(extent, colourTexture(view.content.exclusions, false),
+    { size: { width: detail.width * hatch, height: detail.height * hatch } })
   const basemapLayer = new ColorLayer({
     name: 'Plan IGN', source: basemapSource, opacity: basemapOpacity, minFilter: LinearFilter, magFilter: LinearFilter,
   })
@@ -84,10 +89,7 @@ export function createScene(
     new ColorLayer({ name: 'Terrain hillshade', source: landSource, minFilter: LinearFilter, magFilter: LinearFilter }),
     basemapLayer,
     new ColorLayer({ name: 'Archived field', source: fieldSource, minFilter: NearestFilter, magFilter: NearestFilter }),
-    ...(exclusions ? [new ColorLayer({
-      name: 'Registered exclusions', source: new GridImage(extent, colourTexture(exclusions, false)),
-      minFilter: NearestFilter, magFilter: NearestFilter,
-    })] : []),
+    new ColorLayer({ name: 'Registered exclusions', source: exclusionSource, minFilter: NearestFilter, magFilter: NearestFilter }),
   ]
   const nav = navigation(instance, host, width, height, reliefHeight)
   const listeners = new AbortController()
@@ -153,7 +155,7 @@ export function createScene(
   function afterRender() {
     reportPainted()
     renderedMode = mode
-    onBlock(blockSize(grid, Math.min(nav.pixels(), instance.renderer.capabilities.maxTextureSize)))
+    onBlock(blockSize(grid, nav.pixels(), limit), blockSize(grid, nav.pixels(maxZoom), limit))
     paintAnnotations()
     marker.hidden = true
     if (!selectedCell || !added) return
@@ -269,6 +271,7 @@ export function createScene(
       render()
       if (content.groundRaster !== previous.groundRaster) landSource.replace(colourTexture(content.groundRaster, true))
       if (content.fieldRaster !== previous.fieldRaster) fieldSource.replace(colourTexture(content.fieldRaster, false))
+      if (content.exclusions !== previous.exclusions) exclusionSource.replace(colourTexture(content.exclusions, false))
       if (content.basemapRaster !== previous.basemapRaster) {
         basemapSource.replace(colourTexture(content.basemapRaster, true))
         basemapLayer.visible = Boolean(content.basemapRaster)

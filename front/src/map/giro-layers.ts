@@ -1,4 +1,4 @@
-import type Extent from '@giro3d/giro3d/core/geographic/Extent.js'
+import Extent from '@giro3d/giro3d/core/geographic/Extent.js'
 import type { GridExtent } from '@giro3d/giro3d/core/geographic/Extent.js'
 import ImageSource, { ImageResult } from '@giro3d/giro3d/sources/ImageSource.js'
 import { DataTexture, FloatType, LinearFilter, NearestFilter, RGFormat, RGBAFormat } from 'three'
@@ -36,7 +36,11 @@ export class GridImage extends ImageSource {
   getImages() {
     const texture = this.texture
     const id = `grid-${this.revision}`
-    return [{ id, request: () => new ImageResult({ id, texture, extent: this.extent }) }]
+    const { west, north } = this.extent
+    const { x, y } = this.extent.dimensions()
+    const [width, height] = (texture.userData.cover ?? [1, 1]) as readonly [number, number]
+    const extent = new Extent(this.extent.crs, west, west + x / width, north - y / height, north)
+    return [{ id, request: () => new ImageResult({ id, texture, extent }) }]
   }
 
   replace(texture: DataTexture) {
@@ -66,6 +70,7 @@ export function colourTexture(raster: ColourRaster | null, smooth: boolean) {
   }
   const texture = new DataTexture(data, width, height, RGBAFormat)
   texture.minFilter = texture.magFilter = smooth ? LinearFilter : NearestFilter
+  texture.userData.cover = raster?.cover
   texture.needsUpdate = true
   return texture
 }
@@ -86,6 +91,7 @@ export function elevationTexture(grid: MapGrid, values: Samples, minimum: number
   }
   const texture = new DataTexture(data, width, height, RGFormat, FloatType)
   texture.minFilter = texture.magFilter = LinearFilter
+  texture.userData.cover = grid.cover
   texture.needsUpdate = true
   return texture
 }

@@ -10,8 +10,8 @@ export const map: Texts['map'] = {
     velocity: ['< −3', '−3 à −1,5', '−1,5 à −0,5', '−0,5 à 0,5', '0,5 à 1,5', '1,5 à 3', '≥ 3'],
     scalar: ['Négatif', 'Nul', 'Positif'], speed: ['< 0,5', '0,5 à 1,5', '1,5 à 3', '≥ 3'], extent: ['Inondé'],
   },
-  reduced: cells => `Carte réduite : un point couvre ${cells} × ${cells} mailles (eau la plus forte, sol moyen). Zoomez pour le détail`,
-  dry: 'À sec', missing: 'Manquant', contours: interval => `Courbes de niveau tous les ${interval} m`,
+  reduced: (cells, finest) => `Carte réduite : un point couvre ${cells} × ${cells} mailles (eau la plus forte, sol moyen). ${finest === 1 ? 'Zoomez pour le détail' : finest < cells ? `En zoomant, on descend à ${finest} × ${finest}` : 'Zoomer n’en montre pas plus'}`,
+  dry: 'À sec', missing: 'Manquant', unknown: 'Inconnu', contours: interval => `Courbes de niveau tous les ${interval} m`,
   unverified: why => `Domaine d’emploi non vérifié · ${why}`, exclusion: 'Exclusion calée', noExclusion: 'Le masque calé n’exclut aucune maille',
   basemap: {
     off: 'Fond de carte désactivé', notice: 'Activer le Plan IGN envoie l’emprise de l’étude en Lambert-93 à la Géoplateforme de l’IGN.', extent: bounds => `${bounds} m (ouest, sud, est, nord)`,
