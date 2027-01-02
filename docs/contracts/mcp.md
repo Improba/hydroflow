@@ -88,6 +88,9 @@ then `launch`. An unknown digest, or a draft or study changed on disk, is refuse
 
 ### Review before execution
 
+A draft and a saved study are local files that can be undone, so the `draft_` tools need no plan.
+Launching the study does.
+
 For example, send these `params` to `tools/call` to review exporting a run.
 Replace `RUN_ID` with the identifier from the run record.
 
