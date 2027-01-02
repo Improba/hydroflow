@@ -6,7 +6,7 @@ input file and archive. The campaign controls how many run at once.
 
 ## Try a small campaign locally
 
-Use Linux with the [build tools](../../README.md#save-your-first-study)
+Use Linux with the [build tools](../../README.md#try-it)
 and Python 3.11 or later. Run the commands in one shell at the repository
 root. This example starts with the synthetic lake. Its water is still, so
 changing the bed resistance should leave the water still. It checks the

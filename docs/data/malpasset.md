@@ -14,7 +14,7 @@
 Two rights questions remain open. The project owner handles all external contact under X4.
 
 1. For EDF, may the digitized 1931 points be redistributed outside the GPL?
-2. For EDF and the archive holding the police survey, what rights apply to the original measurements? The file reproduces values from articles published under CC BY 4.0 and cites the sources. The rights to the underlying records remain unclear. **Resolve them before distribution outside the private repository.** Remove the file if permission is refused.
+2. For EDF and the archive holding the police survey, what rights apply to the original measurements? The file reproduces values from articles published under CC BY 4.0 and cites the sources. The rights to the underlying records are still not established. **The repository is public, by decision of the owner, and the file is in it.** Remove the file if permission is refused.
 
 ## 2. Measurements
 

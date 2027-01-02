@@ -98,6 +98,8 @@ All later work requires the D1 gate and its recorded limitations. D4b stops afte
 
 ### Studio last
 
+On 2 January 2027 the owner lifted this rule for creating a study through to reading its results. See the [current plan](README.md). The rest of this section records the earlier rule.
+
 Use the merged D1, C1 and D2-10 evidence for the D5 entry review.
 Leave D2-11, its unpublished changes and its gate on hold. Suspend
 the D2 clock from 30 December 2026 and record remaining time on return.

@@ -1,127 +1,102 @@
 # HydroFlow
 
-HydroFlow aims to help engineers find out where floodwater goes, how deep it gets and when it arrives.
+HydroFlow calculates where floodwater goes, how deep it gets and when it arrives.
+It is for engineers and researchers who study rivers, floods and dam breaks, and it runs on your own computer.
 
-![A study starts with ground heights and water flows, then compares two sets of conditions.](validation/usage/readme/study.svg)
+**It is experimental. Do not use it to decide whether people or buildings are safe.**
 
-*The diagram compares two possible floods. It contains no calculated results.*
+![Map of an invented valley, with the river spreading over both banks.](docs/guides/images/bridge-depth.png)
 
-## What could you learn?
+*Depth of the water almost three minutes into a flood. The valley and the flood are invented. The [first study guide](docs/guides/first-study.md) shows how to get this map.*
 
-Imagine a river rising beside a village.
+## What you can do with it
 
-- **Which roads would flood?** A map would show where the water spreads.
-- **How deep would it get near the school?** The map would show the greatest depth reached there.
-- **When would the water reach the bridge?** Read the time when the depth graph first rises above zero at the dry bridge site.
-- **What if less water came down the river?** Two maps would show which streets would stay dry under the changed conditions.
+You describe a place and a flood in a **study**: the ground, the water that enters and leaves, and how long to follow it.
+HydroFlow divides the ground into small squares, called cells. It calculates the depth and speed of the water in each one, over time.
 
-## How would it work?
+There are three ways to work, and they use the same studies and the same calculation:
 
-You would supply the ground heights and describe how much water enters and leaves the area over time.
-Your own computer would calculate how the water moves.
-Every numerical result would come from published laws of physics.
-For example, the calculation must account for water that enters the area but has yet to leave.
+- **Studio** shows maps and curves in your browser.
+- **The command line** gives access to everything.
+- **An assistant** is a software agent, a program that follows instructions to perform a task. It connects through MCP, a shared way for software agents to use tools.
 
-Think of a road map of a valley and a street map of one village.
-The aim is to calculate the whole valley, then repeat the calculation in finer detail around a narrow passage.
-Enlarging the picture alone cannot reveal more detail.
+| You want to | Studio | Command line | Assistant |
+|---|---|---|---|
+| Read ground heights from a file, in French coordinates for now | Yes | Yes | Checks the file only |
+| Describe rivers, water levels and the roughness of the ground | Yes | In the study file | In the study file |
+| Add dykes, weirs, gates and bridges | In the study file | In the study file | In the study file |
+| Use smaller cells in places you choose | In the study file | In the study file | In the study file |
+| Estimate the time needed, run, and stop a run | Yes | Yes | Yes |
+| See depth and speed on a map, at each saved time | Yes | Exports the values | No |
+| Follow depth and speed at one place | As a curve | As a table | As a table |
+| Get the greatest depth, first arrival and duration at a place | Greatest depth only, from saved times | Yes | No |
+| Export maps of these values for mapping software such as QGIS | No | Yes | No |
+| Copy a study, change it and compare the two results | Yes | Yes | Yes |
+| Run a series of studies | No | Yes | Yes |
 
-A **variant** is a copy of a study with a change.
-You could change the incoming water in the copy and compare the two results without losing the original.
+"In the study file" means that no screen or form exists yet: you, or the assistant, write that part as text.
+Each run keeps its study, its results and its warnings together, so that you can check or repeat it later.
 
-## How would you judge a result?
+![Curves of water depth and speed at the bridge, rising then falling.](docs/guides/images/bridge-curve.png)
 
-Programs would check that the water adds up and compare answers with cases whose results are already known.
-A **software agent** is a program that follows instructions to perform a task.
-Agents would inspect the evidence and try the instructions. Only the physics calculation supplies the numbers.
-Each result would identify its data sources, assumptions and limits.
-HydroFlow is for studies you prepare in advance. You can run them on your computer without an internet connection.
-Do not use the results to issue live warnings, make safety decisions or certify that a project meets legal requirements.
+*Depth and speed at one place during the same invented flood, as Studio shows them.*
+
+## What not to expect
+
+- **No proof on a real flood.** It is checked against known solutions and laboratory measurements, and some checks fail. No hydraulic engineer has reviewed it.
+- **The greatest depths can be too high** where a steep wave hits a wall or meets slow water. Smaller cells do not correct this.
+- **Results can change with the size of the cells.** Compare two sizes before you rely on a value.
+- **Smaller cells and dykes, weirs, gates or bridges cannot be used in the same study.**
+- **No 3D.** Each cell has one depth and one average speed. Rain, pipes and ground that erodes are not calculated.
+
+Read the [known limits](docs/science/limits.md) before you use a result.
 
 ## Try it
 
-There are four ways to explore HydroFlow today.
-The first three use Linux, the software that manages your computer in these examples.
-
-1. **Save a test study.** The first example uses made-up numbers to test how files are saved. It makes no prediction about water.
-2. **Calculate a lake at rest.** The landscape is imaginary. HydroFlow uses physics to calculate the water depth above each part of the lake bed.
-3. **Read the calculated depths.** The Studio is a browser application on your computer. It opens the files saved by the lake calculation.
-4. **Preview the planned screens.** These separate drawings use fictional data. They show how an engineer could work through a study.
-
-### Save your first study
-
-Start with a local copy made with Git, a tool that keeps track of project versions.
-Rust is the language used to write HydroFlow. Use version 1.93.1 with Cargo, its tool for building programs.
-You also need Linux tools that turn code written in another language, C, into programs your computer can run.
-The project groups its code into parts called **packages**.
-The first command downloads any missing code and builds the programs in this folder.
-The second checks the example. The third runs it.
-
-Open a terminal, where you type commands, in the top folder of the project.
-The options select what to build and where to save your study.
-
-- `--locked` keeps the package versions chosen by the project.
-- `--profile ci` uses the project's test settings.
-- Each `-p` selects a package. `--bins` builds the programs you can run.
-- `--root` sets the folder for saved runs.
-
-Run these commands in order.
+You need Linux, Git, a C compiler and [Rust](https://rustup.rs), the language HydroFlow is written in. The first build downloads what it needs.
 
 ```sh
-cargo build --locked --profile ci -p hydroflow-app -p hydroflow-cli --bins
-target/ci/hydroflow validate crates/hydroflow-model/examples/dummy.json
-target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/dummy.json
+git clone https://github.com/Improba/hydroflow.git
+cd hydroflow
+cargo build --locked --profile ci --workspace --bins
+target/ci/hydroflow --root .work/runs run crates/hydroflow-model/examples/channel.json
 ```
 
-Look for `completed` beside `state` in the last command's output.
-Each run has its own folder under `.work/runs`, with the study, results and a record of how it ran.
+The last command follows one minute of water in a small invented channel. It prints a line that starts with `run_id=`.
+Put what follows the equals sign in place of `RUN_ID` to read the result at a place, given by its coordinates:
 
-### Try a water calculation
+```sh
+target/ci/hydroflow --root .work/runs at RUN_ID 700012 6600007
+```
 
-The [lake guide](docs/guides/cli.md#run-and-compare-the-example) shows how to run and compare two calculations using the same invented landscape.
-The lake bed is the ground under the water. A lake starts still above an uneven bed. The surface should stay level even where the water is deeper.
+You should see a greatest depth of 0.444 m, reached after 7.3 seconds.
 
-HydroFlow calculates how water moves across each small patch of ground.
-It describes the water's speed and direction using an average over the full depth.
-It cannot tell you how fast the water moves near the bottom compared with the top.
-This lake uses the first calculation method. For a new study, use the [newer method](docs/science/models/staggered.md), which is still experimental.
-Copy the [channel example](crates/hydroflow-model/examples/channel.json) to begin.
-The [checks and limits](docs/science/limits.md) explain why a flood could arrive earlier or later than a calculation suggests.
+To see the run in Studio, install [Node.js 24](https://nodejs.org), then run these commands and open the address that the last one prints:
 
-### Inspect a saved result
+```sh
+npm --prefix front ci --ignore-scripts --no-audit --no-fund
+npm --prefix front run build
+target/ci/hydroflow-server --root .work/runs --port 0 --studio-dir front/dist
+```
 
-Follow the [Studio guide](docs/guides/run-list.md) to start the application on your computer.
-Choose **Run history**, open a saved calculation and select a patch of ground.
-Move the time control to see how the depth there changes.
-**Plan** shows the area from above. **Relief** tilts the view to show the shape of the ground.
-Both views use the same calculation. You can use the map without an internet connection.
+Choose **Run history**, then your run. Press Ctrl+C in the terminal to stop Studio.
 
-### Explore the planned screens
-
-Open [the example screens](docs/design/mockups/index.html) from a local copy of this project in a browser.
-These pages contain only drawings and made-up values. Use the Studio above to inspect your calculated lake results.
-
-1. Start with the example of a dam breaking.
-2. Open **Terrain**, the page about ground heights, and review the assumption about the river bed.
-3. Review the conditions, then follow the example through to the list of calculations.
-4. Read which graph would show when water reaches the bridge.
-5. Compare the original with a variant and review what changed at the dam.
-
-## Project status
-
-HydroFlow is in development. See the [product description and current status](docs/PRODUCT.md).
+This channel uses the newer of two calculations, the one to choose for your studies. The examples inside Studio still use the earlier one.
 
 ## Where to go next
 
-| If you want to | Start here |
+| You want to | Read |
 |---|---|
-| Explore the project | [Documentation guide](docs/README.md) |
-| Plan an engineering study | [Example studies and workflows](docs/design/journeys.md) |
-| Examine the scientific checks | [Verification methods](docs/testing.md) |
-| Contribute code or documentation | [Contributor guide](AGENTS.md) |
-| Review progress | [Roadmap](docs/plans/README.md) |
+| Run a flood, change it and compare | [First study](docs/guides/first-study.md) |
+| Work in the browser | [Studio guide](docs/guides/run-list.md) |
+| Use every command | [Command line guide](docs/guides/cli.md) |
+| Connect an assistant | [Assistant tools](docs/contracts/mcp.md) |
+| Know how far to trust a result | [Known limits](docs/science/limits.md) and [how the water is calculated](docs/science/models/staggered.md) |
+| See what exists and what is planned | [Product reference](docs/PRODUCT.md) |
+| Find anything else | [Documentation index](docs/README.md) |
 
-## License and contact
+## Status, licence and contributions
 
-HydroFlow is a working name. No license to use the software has been granted.
-The project has no public contact address yet.
+HydroFlow is in development, and its name may change. Files and commands may change too.
+The code is public, but no licence to use, change or share it has been granted.
+To work on the project, start with the [contributor guide](AGENTS.md).

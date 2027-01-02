@@ -1,5 +1,7 @@
 # HydroFlow command line
 
+To begin, follow the [first study](first-study.md). This page covers every command.
+
 The CLI runs on Linux and stores each run in a local directory. Use
 `swe_2d` for a [hydraulic study](../contracts/resume.md). Results are
 for research. Use the [dummy model](../architecture/dummy.md) to test
