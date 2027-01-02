@@ -162,6 +162,8 @@ fn campaign_plan(campaign: &PreparedCampaign) -> Result<Value> {
     let first = &campaign.runs()[0]; // Campaign::decode requires a nonempty run list.
     let baseline = assumptions::summarize(first.study())?;
     let mut runs = Vec::new();
+    // Each warning once, with the one-based positions of the runs that call for it.
+    let mut notes = BTreeMap::<_, Vec<usize>>::new();
     // Group one-based positions by component. Repeating every changed path
     // and entry ID for each of 32 runs can exceed the duplicated MCP budget.
     let mut changes = BTreeMap::<_, Vec<usize>>::new();
@@ -193,10 +195,16 @@ fn campaign_plan(campaign: &PreparedCampaign) -> Result<Value> {
                 "output_bytes": cost.output_bytes,
             },
         }));
+        for note in &cost.notes {
+            notes.entry(note.clone()).or_default().push(index + 1);
+        }
         for &path in changed.iter() {
             changes.entry(path).or_default().push(index + 1);
         }
     }
+    let notes: Vec<_> = (notes.iter())
+        .map(|(text, runs)| json!({"text": text, "runs": runs}))
+        .collect();
     Ok(json!({
         "effects": "If admitted, save a local campaign snapshot, launch fresh runs and persist their archives and report. Estimates are scenarios for each complete run.",
         "source": {
@@ -204,7 +212,7 @@ fn campaign_plan(campaign: &PreparedCampaign) -> Result<Value> {
             "runs": runs,
         },
         "resources": {"max_parallel": campaign.max_parallel(), "solver_runs": runs.len()},
-        "assumptions": {"baseline_entry": first.entry().id, "components": baseline},
+        "assumptions": {"baseline_entry": first.entry().id, "components": baseline, "warnings": notes},
         "changed_assumptions": changes,
     }))
 }

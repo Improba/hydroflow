@@ -76,6 +76,7 @@ Replace `RUN_ID` with the identifier from the run record.
 The `preview` describes `effects`, `resources`, `source`, `assumptions` and
 `changed_assumptions`. An `estimate` is included where applicable. For
 `launch`, pass a baseline study in `baseline` to see changed assumptions.
+For `campaign_launch`, `assumptions.warnings` gives each warning once, with the positions of its runs.
 The preview performs local validation and reads any required inputs.
 Execution starts after the client calls the named tool with the reviewed
 `plan_id` and the same `arguments` object. For example, replace `PLAN_ID`
