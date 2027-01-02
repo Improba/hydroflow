@@ -41,7 +41,8 @@ def main(scheme):
 def verify(scheme, report):
     expected, stops = MISSES[scheme], STOPS[scheme]
     recorded = expected.keys() | stops.keys()
-    require(recorded <= smoke_cases(report).keys(), "a recorded miss is not a smoke case")
+    registered = smoke_cases(report)
+    require(recorded <= registered.keys(), "a recorded miss is not a smoke case")
     cases = [c for c in report["cases"] if c["status"] == "ready"]
     wrong = 0
     for case in cases:
@@ -50,9 +51,11 @@ def verify(scheme, report):
             continue
         failed = [m for m in case["metrics"] if not all(c["passed"] for c in m["comparisons"])]
         missed = {m["name"]: m["value"] for m in failed}
+        measured = sorted(m["name"] for m in case["metrics"] if m["comparisons"])
+        complete = measured == sorted(m["name"] for m in registered[name]["metric"])
         bounds = expected.get(name, {})
         same = missed.keys() == bounds.keys() and all(missed[m] <= bounds[m] for m in bounds)
-        if name in stops or verdict != ("fail" if bounds else "pass") or not same:
+        if name in stops or verdict != ("fail" if bounds else "pass") or not (same and complete):
             wrong += 1
             print(f"{name}: {verdict}, misses {missed}. {reason}")
     require(not wrong, f"{wrong} cases differ from the recorded results of {scheme}")

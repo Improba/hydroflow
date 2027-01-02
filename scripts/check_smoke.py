@@ -58,8 +58,10 @@ def smoke_cases(*reports):
         if case["status"] == "ready" and case["profile"] == "smoke":
             cases[case["id"]] = case
     for report in reports:
-        ids = [c["id"] for c in report["cases"] if c["status"] == "ready"]
-        require(cases and sorted(ids) == sorted(cases), "missing or duplicated smoke case")
+        every = [c["id"] for c in report["cases"]]
+        ready = [c["id"] for c in report["cases"] if c["status"] == "ready"]
+        require(cases and sorted(ready) == sorted(cases) and len(every) == len(set(every)),
+                "missing or duplicated smoke case")
     return cases
 
 
