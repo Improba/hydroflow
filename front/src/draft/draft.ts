@@ -104,15 +104,18 @@ export class DraftSession {
     const entry = this.entries[answer]
     if (!entry || entry.state === 'sending') return false
     if (!this.sending && !entry.conflict && JSON.stringify(entry.value) === entry.base) {
-      this.written[answer] = { entry, saved: entry.base }
       this.discard(answer)
+      this.written[answer] = { entry, saved: entry.base }
+      this.tell()
       return true
     }
     if (entry.value === undefined || (entry.value === null && !left)) return this.stop(entry, entry.wrong)
     return this.change(answer, () => entry.value, entry)
   }
+  /** Back to the saved answer, written in the current language. */
   discard(answer: AnswerName) {
     clearTimeout(this.timers[answer])
+    delete this.written[answer]
     delete this.entries[answer]
     this.tell()
   }

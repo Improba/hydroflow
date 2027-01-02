@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { MapCell } from '../map/StudioMap.tsx'
 import { exact, plain, t as texts } from '../lang/index.ts'
+import { readDecimal } from '../studio/grid.ts'
 import { duration, readChoice, readValue, showValue } from './draft.ts'
 import type { AnswerName, DraftSession, DraftView, Option, Pending } from './draft.ts'
 
@@ -45,7 +46,12 @@ export function Box({ label, hint, text = false, value, id, problem, change, com
   return <label className="editor-field"><span>{label}</span>
     <input id={id} value={value} inputMode={text ? undefined : 'decimal'} autoComplete="off" maxLength={text ? 160 : 40}
       aria-describedby={problem} onChange={event => change(event.currentTarget.value)} 
-      onBlur={event => { if (!event.relatedTarget?.closest('.language-choice')) commit?.() }}
+      onBlur={event => {
+        if (event.relatedTarget?.closest('.language-choice')) return
+        // A comma typed in French is read again in English, and refused there.
+        if (!text && value.trim() && Number.isNaN(readDecimal(value))) change(value)
+        commit?.()
+      }}
       onKeyDown={event => { if (commit && event.key === 'Enter') event.currentTarget.blur() }} />
     {hint && <small>{hint}</small>}
   </label>

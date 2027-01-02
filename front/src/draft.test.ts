@@ -133,9 +133,14 @@ test('removing a place that somebody moved meanwhile keeps it and says what chan
 
 test('a number too large, a wrong one and an empty box of a choice are refused beside the field', async () => {
   const option = { kind: 'slope', label: '', fields: [{ name: 'slope', label: () => 'Slope' }] }
-  assert.deepEqual(readChoice('kind', option, { slope: '0.005' }).value, { kind: 'slope', slope: 0.005 })
-  for (const typed of ['1e309', '1e12', '1,2,3']) assert.match(readValue(typed).wrong!, /Enter a number/)
   const { server, session } = await open({ outflow: { kind: 'free' }, discharge_m3_s: 10 })
+  assert.deepEqual(readChoice('kind', option, { slope: '0.005' }).value, { kind: 'slope', slope: 0.005 })
+  session.enter('discharge_m3_s', readValue('10.0'))
+  assert.equal(await session.commit('discharge_m3_s'), true)
+  assert.equal(session.typed('discharge_m3_s')?.typed.value, '10.0')
+  session.discard('discharge_m3_s')
+  assert.equal(session.typed('discharge_m3_s'), undefined)
+  for (const typed of ['1e309', '1e12', '1,2,3']) assert.match(readValue(typed).wrong!, /Enter a number/)
   session.enter('discharge_m3_s', readValue('1e309'))
   session.enter('outflow', readChoice('kind', option, {}))
   await Promise.all([session.commit('discharge_m3_s'), session.commit('outflow')])
