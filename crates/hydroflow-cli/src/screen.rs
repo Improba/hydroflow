@@ -24,13 +24,14 @@ pub fn before_run(study: &Study) -> Result<()> {
     };
     let omitted = Omissions::of(study);
     let scheme = serde_json::json!(scheme);
+    let scheme = format!("scheme: {}", scheme["kind"].as_str().unwrap_or_default());
     writeln!(
         stderr().lock(),
-        "scheme: {}\nfriction: {}\nmaximum maps: {}\nestimate: {}",
-        (omitted.scheme).unwrap_or(scheme["kind"].as_str().unwrap_or_default()),
-        omitted.friction.unwrap_or("Manning"),
-        omitted.maximum_maps.unwrap_or("asked for"),
-        baseless_estimate(study).unwrap_or("rests on the initial water alone"),
+        "{}\n{}\n{}\n{}",
+        omitted.scheme.unwrap_or(&scheme),
+        omitted.friction.unwrap_or("friction: Manning"),
+        omitted.maximum_maps.unwrap_or("maximum maps: asked for"),
+        baseless_estimate(study).unwrap_or("estimate: rests on the initial water alone"),
     )?;
     Ok(())
 }
