@@ -1,7 +1,7 @@
 //! Finished studies of a run root, each in a file named by its resolved digest.
-use std::fs::{self, File};
+use std::fs::File;
 use std::io::{self, Write};
-use std::{borrow::Cow, collections::BTreeMap, time::SystemTime};
+use std::{borrow::Cow, collections::BTreeMap, path::PathBuf};
 
 use hydroflow_model::{
     manifest::Sha256,
@@ -80,13 +80,10 @@ impl Application {
             .ok_or_else(|| Error::Conflict(format!("Saved study {id_text} was changed on disk.")))
     }
 
-    /// Time the file of a saved study was written, to read it again only after a change.
-    pub fn saved_study_written(&self, id: &Sha256) -> Result<SystemTime> {
-        let file = self
-            .root()
+    pub fn saved_study_path(&self, id: &Sha256) -> PathBuf {
+        self.root()
             .join(DIRECTORY)
-            .join(format!("{}.json", id.as_str()));
-        Ok(fs::symlink_metadata(file)?.modified()?)
+            .join(format!("{}.json", id.as_str()))
     }
 
     pub fn saved_studies(&self) -> Result<Vec<Sha256>> {

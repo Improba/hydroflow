@@ -1568,6 +1568,8 @@ export interface components {
         };
         /** LaunchedRun */
         OutputLaunchedRun: {
+            /** @description Tell the person: this earlier run of the same study is damaged on disk, so run_id is a new run. */
+            damaged_run_id?: components["schemas"]["OutputRunId"] | null;
             label: string;
             resolved_study_sha256: components["schemas"]["OutputSha256"];
             run_id: components["schemas"]["OutputRunId"];

@@ -108,11 +108,13 @@ Studio, the drafts and MCP take every grid that the engine takes: the
 [application limits](resume.md#size-limits) are the only ones. The browser holds
 the exact values of the run on screen, about 0.8 GB for four million cells.
 
-The map never draws more dots than the screen has pixels. When a dot covers
-several cells, the map says how many, and zooming in draws each cell. A dot is
-wet if one of its cells is, and shows the water value furthest from zero. Without
-water, an unknown cell comes first, then a missing one. The ground is the mean of
-the known heights. Values read at a place always come from the exact cell.
+The map cuts the grid in blocks of n by n cells, so that none is thinner than a
+pixel, and says so when n is not 1. Each cell is in one block. The cells left at
+the east and south join the last one. A block is wet if one of its cells is, and
+shows the water value furthest from zero. Without water, an unknown cell comes
+first, then a missing one. It is hatched if one of its cells is excluded. The
+ground is the mean of the known heights. Zooming in lowers n, to 1 unless a side
+of the grid exceeds 8,192 cells or the graphics card allows less. Values read at a place always come from the exact cell.
 
 ## Terrain domains
 
@@ -184,7 +186,9 @@ The reader verifies the [run directory](run-directory.md) and checks the
 requested stored chunk against the inventory when decoding. The
 [digest-based API](http.md#events-and-binary-results) also provides the
 original gzip chunk for interchange. Opening a run verifies its whole archive.
-The server keeps the last two open, and then checks only the chunks it reads.
+A kept value only serves to show a list or to read on in one of the last two
+opened archives, whose chunks are still checked. Every opening and every launch
+verifies again, and a failure forgets the value before the answer.
 
 An invalid study or malformed digest returns HTTP 400. A missing example,
 study, run or frame returns HTTP 404. An active run without a published

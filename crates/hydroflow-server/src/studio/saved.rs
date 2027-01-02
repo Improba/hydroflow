@@ -1,9 +1,3 @@
-use std::{
-    collections::BTreeMap,
-    sync::{Mutex, PoisonError},
-    time::SystemTime,
-};
-
 use axum::{
     Json,
     body::Bytes,
@@ -35,9 +29,6 @@ pub struct Summary {
     model: Model,
 }
 
-/// Studies already verified for the list, with the time each file was written.
-pub type Summaries = Mutex<BTreeMap<Sha256, (SystemTime, Summary)>>;
-
 #[derive(Serialize)]
 pub struct StudyList {
     studies: Vec<Summary>,
@@ -45,7 +36,8 @@ pub struct StudyList {
 
 impl Studio {
     fn read(&self, id: &Sha256) -> Result<SavedStudy, ApiError> {
-        let study = self.app.saved_study(id)?;
+        let study = self.app.saved_study(id);
+        let study = study.inspect_err(|_| self.summaries.forget(id))?;
         Ok(SavedStudy {
             id: id.clone(),
             resolved_study_sha256: id.clone(),
@@ -55,26 +47,15 @@ impl Studio {
 
     fn list(&self) -> Result<StudyList, ApiError> {
         let mut studies = Vec::new();
-        for id in self.app.saved_studies()? {
-            let written = self.app.saved_study_written(&id)?;
-            let known = || {
-                self.summaries
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner)
-            };
-            let listed = known().get(&id).filter(|(at, _)| *at == written).cloned();
-            if let Some((_, summary)) = listed {
-                studies.push(summary);
-                continue;
-            }
-            let Study { name, model, .. } = self.read(&id)?.study;
-            let summary = Summary {
-                id: id.clone(),
-                name,
-                model,
-            };
-            known().insert(id, (written, summary.clone()));
-            studies.push(summary);
+        let ids = self.app.saved_studies()?;
+        self.summaries.retain(|id| ids.contains(id));
+        for id in ids {
+            let path = self.app.saved_study_path(&id);
+            studies.push(self.summaries.show(&id, &path, || {
+                let Study { name, model, .. } = self.read(&id)?.study;
+                let id = id.clone();
+                Ok::<_, ApiError>(Summary { id, name, model })
+            })?);
         }
         studies.sort_by(|left, right| {
             left.name

@@ -225,6 +225,9 @@ pub struct LaunchedRun {
     label: &'static str,
     resolved_study_sha256: Sha256,
     run_id: RunId,
+    /// Tell the person: this earlier run of the same study is damaged on disk, so run_id is a new run.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    damaged_run_id: Option<RunId>,
 }
 
 #[derive(Serialize, JsonSchema)]
@@ -348,12 +351,13 @@ fn launch_study(
     target: Target,
     expected: Option<&Sha256>,
 ) -> Result<LaunchedRun> {
-    let (run_id, resolved_study_sha256) =
+    let (run_id, resolved_study_sha256, damaged_run_id) =
         app.launch_with_digest(study, policy, target, expected)?;
     Ok(LaunchedRun {
         label: model_label(study.model),
         resolved_study_sha256,
         run_id,
+        damaged_run_id,
     })
 }
 
@@ -363,6 +367,7 @@ fn resume(app: &Application, input: RunIdInput, _: LaunchPolicy) -> Result<Launc
         label: model_label(Model::Swe2d),
         resolved_study_sha256,
         run_id,
+        damaged_run_id: None,
     })
 }
 

@@ -166,7 +166,11 @@ fn saves_reopens_and_verifies_studies_across_restart() {
         .get(&format!("{SAVED}/%2e%2e%2fprobe.json"))
         .assert_status(400);
     let stored = root.0.join(".studio-studies").join(format!("{id}.json"));
+    let written = fs::metadata(&stored).unwrap().modified().unwrap();
     fs::write(&stored, STUDY).unwrap();
+    let file = fs::File::options().write(true).open(&stored).unwrap();
+    file.set_modified(written).unwrap();
+    server.get(SAVED).assert_status(409);
     server.get(&reopened).assert_status(409);
     server.post(SAVED, HYDRAULIC).assert_status(409);
     let outside = dist.0.join("outside.json");
@@ -299,6 +303,17 @@ fn published_example_frames_preserve_geometry_units_and_verified_values() {
             .get(&format!("{path}/frames/{suffix}"))
             .assert_status(404);
     }
+
+    // A failed opening also ends the readings of the run opened before.
+    let inputs = root.0.join(id).join("study.resolved.json");
+    let kept = fs::read(&inputs).unwrap();
+    fs::write(&inputs, "{}").unwrap();
+    server.get(&path).assert_status(409);
+    for reading in ["frames/0/depth", "peaks/depth"] {
+        server.get(&format!("{path}/{reading}")).assert_status(409);
+    }
+    fs::write(&inputs, kept).unwrap();
+    server.get(&path).assert_status(200);
 
     let chunk = root.0.join(id).join("fields/depth/c/0/0/0");
     let mut bytes = fs::read(&chunk).unwrap();

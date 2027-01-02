@@ -124,7 +124,7 @@ indicative.
 | `inspect`, `export`, `study-summary` | 1 to 2 s | 250 MB |
 
 Every command that reads a run checks all its files first, so `list` takes
-this time for each run in the root. A server does so once for each finished run.
+this time for each run in the root. A server does so once for each finished run, then again after a change.
 
 ## Stop and continue
 

@@ -1,4 +1,3 @@
-mod archives;
 mod examples;
 mod readings;
 mod saved;
@@ -18,7 +17,8 @@ use axum::{
     extract::DefaultBodyLimit,
     routing::{get, post},
 };
-use hydroflow_app::{Application, operations::Operation};
+use hydroflow_app::{Application, Error, Kept, RunArchive, operations::Operation};
+use hydroflow_model::manifest::{RunId, Sha256};
 
 const MAX_STUDIO_STUDY_BYTES: usize = hydroflow_app::MAX_SAVED_STUDY_BYTES;
 // The variant request wraps the study with a label of up to 160 characters.
@@ -29,9 +29,17 @@ struct Studio {
     app: Application,
     files: Arc<static_files::StudioFiles>,
     terrain_cache: Arc<PathBuf>,
-    archives: Arc<archives::Opened>,
-    summaries: Arc<saved::Summaries>,
+    archives: Arc<Kept<RunId, Arc<RunArchive>>>,
+    summaries: Arc<Kept<Sha256, saved::Summary>>,
     sampling: Arc<tokio::sync::Semaphore>,
+}
+
+impl Studio {
+    /// The archive that a screen opened. Each field read from it still checks its own digest.
+    fn archive(&self, id: &RunId) -> Result<Arc<RunArchive>, Error> {
+        let open = || self.app.archive(id).map(Arc::new);
+        (self.archives).show(id, &self.app.manifest_path(id), open)
+    }
 }
 
 pub fn router(
@@ -45,8 +53,9 @@ pub fn router(
         app,
         files: Arc::new(files),
         terrain_cache: Arc::new(cache),
-        archives: Arc::default(),
-        summaries: Arc::default(),
+        // A comparison reads two runs.
+        archives: Arc::new(Kept::new(2)),
+        summaries: Arc::new(Kept::new(256)),
         sampling: Arc::new(tokio::sync::Semaphore::new(2)),
     };
     let study_limit = DefaultBodyLimit::max(MAX_STUDIO_STUDY_BYTES);

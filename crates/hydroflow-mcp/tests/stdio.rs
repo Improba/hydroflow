@@ -323,6 +323,34 @@ fn plan_cancels_the_active_run_it_described() {
     assert!(stale.contains("stale"), "{stale}");
 }
 
+#[test]
+fn a_damaged_run_still_listed_is_replaced_by_a_new_one() {
+    let mut client = Session::start("damaged");
+    let study = include_str!("../../hydroflow-model/examples/hydraulic.json");
+    let study: Value = serde_json::from_str(study).unwrap();
+    let id = plans::structured(client.planned("launch", &study))["run_id"].clone();
+    let wait = |client: &mut Session, id: &Value| {
+        let target = json!({"run_id": id}).to_string();
+        while plans::structured(client.call("monitor", &target))["state"] != "completed" {
+            thread::sleep(Duration::from_millis(10));
+        }
+    };
+    wait(&mut client, &id);
+    plans::structured(client.call("list", "{}"));
+    let run = client.root.join(id.as_str().unwrap());
+    fs::write(run.join("fields/depth/c/2/0/0"), "").unwrap();
+    // A list may still show the run, until something reads it again.
+    plans::structured(client.call("list", "{}"));
+    let fresh = plans::structured(client.planned("launch", &study));
+    assert_eq!(fresh["damaged_run_id"], id);
+    assert_ne!(fresh["run_id"], id);
+    wait(&mut client, &fresh["run_id"]);
+    let again = plans::structured(client.planned("launch", &study));
+    assert_eq!(again["run_id"], fresh["run_id"]);
+    assert!(again.get("damaged_run_id").is_none());
+    plans::assert_tool_error(client.call("list", "{}"));
+}
+
 #[path = "stdio/campaign.rs"]
 mod campaign;
 #[path = "stdio/channel.rs"]

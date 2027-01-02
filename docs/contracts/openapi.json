@@ -4146,6 +4146,17 @@
       "OutputLaunchedRun": {
         "additionalProperties": false,
         "properties": {
+          "damaged_run_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutputRunId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tell the person: this earlier run of the same study is damaged on disk, so run_id is a new run."
+          },
           "label": {
             "type": "string"
           },

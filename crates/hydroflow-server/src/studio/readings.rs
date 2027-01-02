@@ -26,15 +26,14 @@ async fn sample(
 ) -> Result<Response, ApiError> {
     let run_id = RunId::new(&id).map_err(Error::from)?;
     // Keep the permit in the worker, even when the browser cancels its request.
-    let permit = state
-        .sampling
+    let permit = (state.sampling.clone())
         .acquire_owned()
         .await
         .map_err(|_| Error::Conflict("result sampling has stopped".into()))?;
     let result = spawn_blocking(move || {
         let _permit = permit;
-        let archive = state.archives.get(&state.app, &run_id)?;
-        operation(&archive)
+        let archive = state.archive(&run_id)?;
+        operation(&archive).inspect_err(|_| state.archives.forget(&run_id))
     })
     .await??;
     Ok(result)

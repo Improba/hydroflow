@@ -46,7 +46,7 @@ a null `state` are invalid.
 | `draft_finish` | `draft_id`, the `version` last read | The digest of the saved study, its `name`, `cells`, `technical_values` and `notes`, or the list of everything missing |
 | `variant` | `study`, `name` | Receipt with the proposed variant `name`, `model` and `study_sha256` |
 | `plan` | `tool`, `arguments` and optional `baseline` for `launch` | `plan_id` and `preview` for review |
-| `launch` | A reviewed `plan_id` and the study or its digest in `arguments` | Run ID and study hash without waiting for completion |
+| `launch` | A reviewed `plan_id` and the study or its digest in `arguments` | Run ID and study hash without waiting for completion. An identical run is verified, then reused. If it is damaged, a new run starts and `damaged_run_id` names the old one |
 | `resume` | A reviewed `plan_id` and `run_id` inside `arguments` | New run ID and resolved hash for an interrupted hydraulic study with a valid checkpoint |
 | `import_terrain` | A reviewed `plan_id` and `input_sha256`, `options` inside `arguments` | Terrain quality report and local artefact reference |
 | `export_series` | A reviewed `plan_id` and `run_id` inside `arguments` | Verified CSV reference with result quality, SHA-256, filename and relative download route |

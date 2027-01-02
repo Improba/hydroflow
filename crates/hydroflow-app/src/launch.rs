@@ -34,7 +34,8 @@ pub enum LaunchPolicy {
     Reuse,
 }
 
-type Enqueued = (RunId, Sha256, Option<JoinHandle<()>>);
+/// The last one is an identical run that could not be reused, because its verification failed.
+type Enqueued = (RunId, Sha256, Option<JoinHandle<()>>, Option<RunId>);
 
 impl Application {
     pub fn launch(&self, study: &Study, policy: LaunchPolicy) -> Result<RunId> {
@@ -44,7 +45,7 @@ impl Application {
     /// Request a specific local execution target.
     pub fn launch_on(&self, study: &Study, policy: LaunchPolicy, target: Target) -> Result<RunId> {
         self.launch_with_digest(study, policy, target, None)
-            .map(|(id, _)| id)
+            .map(|(id, ..)| id)
     }
 
     pub(crate) fn launch_with_digest(
@@ -53,9 +54,9 @@ impl Application {
         policy: LaunchPolicy,
         target: Target,
         expected: Option<&Sha256>,
-    ) -> Result<(RunId, Sha256)> {
+    ) -> Result<(RunId, Sha256, Option<RunId>)> {
         self.enqueue(study, policy, target, None, None, expected)
-            .map(|(id, digest, _)| (id, digest))
+            .map(|(id, digest, _, damaged)| (id, digest, damaged))
     }
 
     /// Launch a fresh study under an ID assigned by a verified batch.
@@ -68,12 +69,12 @@ impl Application {
             Some(id),
             None,
         )
-        .map(|(id, _, _)| id)
+        .map(|(id, ..)| id)
     }
 
     /// Keep a supervisor handle so a campaign only releases a slot after reaping.
     pub(crate) fn launch_supervised(&self, study: &Study) -> Result<(RunId, JoinHandle<()>)> {
-        let (id, _, supervisor) =
+        let (id, _, supervisor, _) =
             self.enqueue(study, LaunchPolicy::Fresh, Target::Cpu, None, None, None)?;
         Ok((
             id,
@@ -97,7 +98,7 @@ impl Application {
             None,
             None,
         )
-        .map(|(id, digest, _)| (id, digest))
+        .map(|(id, digest, ..)| (id, digest))
     }
 
     fn enqueue(
@@ -138,17 +139,12 @@ impl Application {
             .write(true)
             .open(self.root.join(".active/launch.lock"))?;
         lock.lock()?;
-        if policy == LaunchPolicy::Reuse
-            && let Some(run) = self.list()?.into_iter().find(|run| {
-                matches!(
-                    run.state,
-                    RunState::Queued | RunState::Running | RunState::Completed
-                ) && run.resumed_from.is_none()
-                    && run.resolved_study_sha256 == manifest.resolved_study_sha256
-                    && run.engine == manifest.engine
-            })
-        {
-            return Ok((run.run_id, run.resolved_study_sha256, None));
+        let (reusable, damaged) = match policy {
+            LaunchPolicy::Reuse => self.reusable(&manifest)?,
+            LaunchPolicy::Fresh => (None, None),
+        };
+        if let Some(id) = reusable {
+            return Ok((id, manifest.resolved_study_sha256, None, None));
         }
         let id = manifest.run_id.clone();
         let conflict = || Error::Conflict(format!("run ID {} already exists", id.as_str()));
@@ -197,7 +193,39 @@ impl Application {
                 return Err(err.into());
             }
         };
-        Ok((id, manifest.resolved_study_sha256, Some(supervisor)))
+        Ok((
+            id,
+            manifest.resolved_study_sha256,
+            Some(supervisor),
+            damaged,
+        ))
+    }
+
+    /// The latest identical run that still passes its verification, or else one that failed it.
+    fn reusable(&self, wanted: &RunManifest) -> Result<(Option<RunId>, Option<RunId>)> {
+        let same = |run: &RunManifest| {
+            matches!(
+                run.state,
+                RunState::Queued | RunState::Running | RunState::Completed
+            ) && run.resumed_from.is_none()
+                && run.resolved_study_sha256 == wanted.resolved_study_sha256
+                && run.engine == wanted.engine
+        };
+        let mut damaged = None;
+        for id in self.run_ids()?.into_iter().rev() {
+            let live = self.live(&id).join("manifest.json");
+            let bytes = fs::read(live).or_else(|_| fs::read(self.manifest_path(&id)));
+            let recorded = bytes.map(|bytes| serde_json::from_slice(&bytes));
+            if !matches!(recorded, Ok(Ok(run)) if same(&run)) {
+                continue;
+            }
+            match self.inspect(&id) {
+                Ok(run) if same(&run) => return Ok((Some(id), None)),
+                Ok(_) => (),
+                Err(_) => damaged = Some(id),
+            }
+        }
+        Ok((None, damaged))
     }
 
     /// Reconcile a lost host only after both host and worker released their locks.

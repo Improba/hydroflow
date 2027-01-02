@@ -37,7 +37,9 @@ pub async fn metadata(
 ) -> Result<Response, ApiError> {
     let id = RunId::new(&id).map_err(Error::from)?;
     spawn_blocking(move || {
-        let archive = state.archives.open(&state.app, &id)?;
+        // Every opening verifies the whole run again.
+        state.archives.forget(&id);
+        let archive = state.archive(&id)?;
         Ok(Json(Metadata {
             study: archive.study(),
             manifest: archive.manifest(),
@@ -65,7 +67,7 @@ pub async fn frame(
     let field = FieldName::deserialize(StrDeserializer::<serde::de::value::Error>::new(&field))
         .map_err(|_| missing())?;
     spawn_blocking(move || {
-        let archive = state.archives.get(&state.app, &id)?;
+        let archive = state.archive(&id)?;
         let fields = archive.fields().ok_or_else(missing)?;
         if index >= fields.frame_count()
             || !archive
@@ -77,7 +79,8 @@ pub async fn frame(
         {
             return Err(missing().into());
         }
-        let values = fields.read_frame(field, index)?;
+        let values =
+            (fields.read_frame(field, index)).inspect_err(|_| state.archives.forget(&id))?;
         let mut bytes = Vec::with_capacity(values.len() * size_of::<f64>());
         for value in values {
             bytes.extend_from_slice(&value.to_le_bytes());

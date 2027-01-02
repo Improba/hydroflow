@@ -1,11 +1,11 @@
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::BTreeSet,
     fs::{self, File},
     io,
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, PoisonError},
+    sync::Arc,
     thread,
-    time::{Duration, Instant, SystemTime},
+    time::{Duration, Instant},
 };
 
 use hydroflow_model::{
@@ -15,7 +15,7 @@ use hydroflow_model::{
 use hydroflow_store::RunArchive;
 
 use crate::{
-    Comparison, Error, Result, RunEvent, campaign::HostedCampaigns, compare,
+    Comparison, Error, Kept, Result, RunEvent, campaign::HostedCampaigns, compare,
     terrain::TerrainImports,
 };
 
@@ -26,8 +26,7 @@ pub struct Application {
     pub(crate) worker: PathBuf,
     pub(crate) terrain: Arc<TerrainImports>,
     pub(crate) hosted: Arc<HostedCampaigns>,
-    /// Finished runs already verified for a list, with the time their manifest was written.
-    listed: Arc<Mutex<BTreeMap<RunId, (SystemTime, RunManifest)>>>,
+    listed: Arc<Kept<RunId, RunManifest>>,
 }
 
 impl Application {
@@ -44,7 +43,7 @@ impl Application {
             worker: std::path::absolute(worker)?,
             terrain: Arc::default(),
             hosted: Arc::default(),
-            listed: Arc::default(),
+            listed: Arc::new(Kept::new(256)),
         })
     }
 
@@ -65,11 +64,19 @@ impl Application {
     }
 
     pub fn archive(&self, id: &RunId) -> Result<RunArchive> {
+        self.verified(id).inspect_err(|_| self.listed.forget(id))
+    }
+
+    fn verified(&self, id: &RunId) -> Result<RunArchive> {
         let archive = RunArchive::open(&self.archive_path(id)?)?;
         if &archive.manifest().run_id != id {
             return Err(Error::invalid("archive ID differs from directory name"));
         }
         Ok(archive)
+    }
+
+    pub fn manifest_path(&self, id: &RunId) -> PathBuf {
+        self.root.join(id.as_str()).join("manifest.json")
     }
 
     pub(crate) fn archive_path(&self, id: &RunId) -> Result<PathBuf> {
@@ -148,7 +155,7 @@ impl Application {
     }
 
     /// Discover live IDs before final directories to cover concurrent publication.
-    pub fn list(&self) -> Result<Vec<RunManifest>> {
+    pub(crate) fn run_ids(&self) -> Result<BTreeSet<RunId>> {
         let mut ids = BTreeSet::new();
         for directory in [self.root.join(".active"), self.root.clone()] {
             for entry in fs::read_dir(directory)? {
@@ -161,9 +168,18 @@ impl Application {
                 }
             }
         }
+        Ok(ids)
+    }
+
+    pub fn list(&self) -> Result<Vec<RunManifest>> {
+        let ids = self.run_ids()?;
+        self.listed.retain(|id| ids.contains(id));
         let mut runs = ids
             .iter()
-            .map(|id| self.listed(id))
+            .map(|id| {
+                self.listed
+                    .show(id, &self.manifest_path(id), || self.inspect(id))
+            })
             .collect::<Result<Vec<_>>>()?;
         runs.sort_by(|a, b| {
             b.timestamps
@@ -172,23 +188,6 @@ impl Application {
                 .then_with(|| b.run_id.cmp(&a.run_id))
         });
         Ok(runs)
-    }
-
-    /// A finished run never changes and checking a large one takes seconds, so a list does it once.
-    fn listed(&self, id: &RunId) -> Result<RunManifest> {
-        let manifest = self.root.join(id.as_str()).join("manifest.json");
-        let Ok(written) = fs::metadata(manifest).and_then(|file| file.modified()) else {
-            return self.inspect(id);
-        };
-        let known = || self.listed.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some((at, run)) = known().get(id)
-            && *at == written
-        {
-            return Ok(run.clone());
-        }
-        let run = self.inspect(id)?;
-        known().insert(id.clone(), (written, run.clone()));
-        Ok(run)
     }
 
     /// Complete JSON lines only. A partial trailing write will appear on the next read.
