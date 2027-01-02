@@ -8,7 +8,7 @@ import { archive, errorMessage, json } from '../studio/api.ts'
 import { mapGrid, terrainValues } from '../studio/grid.ts'
 import { draftHref, routeHref } from '../studio/screens.ts'
 import { useResource } from '../studio/useResource.ts'
-import { estimated, sentence, stepNames, stepOf, summary, volume } from './draft.ts'
+import { estimated, returnedWater, sentence, stepNames, stepOf, summary } from './draft.ts'
 import type { AnswerName, PlaceReading, StepName } from './draft.ts'
 import { DraftMap } from './DraftMap.tsx'
 import { useDraft } from './fields.tsx'
@@ -75,10 +75,7 @@ export function RunResult({ run }: { run: string }) {
     const changed = await session.differs(manifest.resolved_study_sha256).catch(() => undefined)
     const [peak, places] = await Promise.all([loadPeak(run, 'depth', domain.grid, signal), Promise.all((domain.probes ?? []).map(async ({ id }) =>
       ({ id, reading: await post<PlaceReading>('runs/place', { run_id: run, place: { probe: id } }, signal) })))])
-    // The river brings its exact volume, so the rest came in through the outlet with a known level.
-    const river = session.view?.answers.outflow?.kind === 'level' && session.view.curves.find(curve => curve.answer === 'discharge_m3_s')?.volume_m3
-    const extra = changed === false && river ? (manifest.diagnostics?.inflow_m3 ?? 0) - river : 0
-    const returned = river && extra > 1e-6 * river ? [volume(extra), volume(river)] as const : null
+    const returned = changed === false && session.view ? returnedWater(session.view, manifest.diagnostics?.inflow_m3) : null
     return { name, changed, returned, places, map: { grid: mapGrid({ domain }), terrain: terrainValues({ domain }), geometry: studioGeometry(domain),
       field: peak.values, cellStates: peak.states } }
   }, [run, completed, session])

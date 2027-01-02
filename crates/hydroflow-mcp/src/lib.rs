@@ -80,11 +80,16 @@ impl HydroTools {
         if plans::OPERATIONS.contains(&operation) {
             return lock_plans()?.execute(&self.app, operation, bytes);
         }
+        if operation == Operation::DraftRead {
+            let (input, from) = references::page(bytes)?;
+            let view = operation.invoke(&self.app, &input, LaunchPolicy::Reuse)?;
+            return limits::structured(references::draft(view, Some(from)));
+        }
         let value = operation.invoke(&self.app, bytes, LaunchPolicy::Reuse)?;
         let result = match operation {
             Operation::Document => references::document(value)?,
             Operation::Variant => references::variant(value)?,
-            Operation::DraftCreate | Operation::DraftAnswer => references::draft(value),
+            Operation::DraftCreate | Operation::DraftAnswer => references::draft(value, None),
             _ => value,
         };
         limits::structured(result)

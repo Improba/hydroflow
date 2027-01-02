@@ -1,5 +1,5 @@
 import type { components } from '../generated/openapi.ts'
-import { duration, exact, format, isCode, message, plain, t } from '../lang/index.ts'
+import { duration, exact, format, isCode, message, plain, t, wholeDuration } from '../lang/index.ts'
 import type { Texts } from '../lang/index.ts'
 import { ApiError, errorMessage, json } from '../studio/api.ts'
 import { number, readDecimal } from '../studio/grid.ts'
@@ -302,8 +302,12 @@ export function without(saved: Place[] | null | undefined, removed: Place[]) {
 }
 
 export type Field = { name: string; label: (texts: Texts) => string; hint?: string; text?: boolean }
-/** `read` reads the boxes of an answer that `fields` cannot describe. */
-export type Option = { kind: string; label: string; note?: string; fields: Field[]; read?: (typed: Record<string, string>) => Entry }
+/** `read` reads the `boxes` of an answer that `fields` cannot describe. */
+export type Option = { kind: string; label: string; note?: string; fields: Field[]; read?: (typed: Record<string, string>) => Entry; boxes?: Record<string, string> }
+
+/** The boxes of a saved choice. They stay when another one is chosen. */
+export const typedChoice = (saved: object = {}, boxes?: Record<string, string>) =>
+  boxes ?? Object.fromEntries(Object.entries(saved).map(([name, value]) => [name, showValue(value as string | number)]))
 
 /** The boxes of a choice as typed, with what is missing or wrong. */
 export function readChoice(tag: string, option: Option, typed: Record<string, string>): Entry {
@@ -356,13 +360,19 @@ export function volume(cubicMetres: number) {
   return cubicMetres < 1e6 ? `${digits(cubicMetres)} m³` : millions(digits(cubicMetres / 1e6))
 }
 
+/** The water that came in where a known level lets it out. The river brings its exact volume, and the rest is this. */
+export function returnedWater({ answers, curves }: DraftView, inflow = 0) {
+  const river = answers.outflow?.kind === 'level' ? curves.find(curve => curve.answer === 'discharge_m3_s')?.volume_m3 : null
+  return river == null || inflow - river <= 1e-6 * inflow ? null : [volume(inflow - river), volume(river)] as const
+}
+
 /** What a value does during the study, in the middle of a sentence. */
 export function curveText({ answer, lowest, highest, highest_time_s, volume_m3 }: DraftView['curves'][number]) {
   const { range, peak, top } = t().draft.curve
   const river = answer === 'discharge_m3_s'
   const unit = river ? 'm³/s' : 'm'
   const values = lowest === highest ? [`${number(highest)} ${unit}`]
-    : [`${range(number(lowest), number(highest))} ${unit}`, (river ? peak : top)((highest_time_s % 3600 ? duration : exactDuration)(highest_time_s))]
+    : [`${range(number(lowest), number(highest))} ${unit}`, (river ? peak : top)(wholeDuration(highest_time_s))]
   return [...values, ...volume_m3 == null ? [] : [volume(volume_m3)]].join(', ')
 }
 

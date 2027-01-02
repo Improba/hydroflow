@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 
 use crate::{
     plans::OPERATIONS,
-    references::{DocumentReference, VariantReceipt},
+    references::{DocumentReference, PAGE, VariantReceipt},
     summary::SummaryReceipt,
 };
 
@@ -73,6 +73,13 @@ fn operation_tool(operation: Operation) -> RegisteredTool {
         Operation::DraftCreate => {
             input = json!({"type":"object", "additionalProperties":false,
                 "properties":{"answers":{"type":"object", "description":ANSWERS}}});
+        }
+        Operation::DraftRead => {
+            let what = format!(
+                "First point to read of a series, from 0. A longer one than {PAGE} comes by pages, with points: how many it has. Read them all before you send it back whole."
+            );
+            input["properties"]["from_point"] =
+                json!({"type":"integer", "minimum":0, "description":what});
         }
         Operation::Variant => {
             input["properties"]["study"] = study();

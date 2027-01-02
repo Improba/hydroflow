@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { readCurve, readTable, shownTable, typedCurve, typedTable } from './draft/curve.ts'
-import { curveText, volume } from './draft/draft.ts'
-import { setLanguage } from './lang/index.ts'
+import { otherUnit, pasted, readCurve, readTable, shownTable, typedCurve, typedTable } from './draft/curve.ts'
+import type { Saved } from './draft/curve.ts'
+import { curveText, readChoice, returnedWater, typedChoice, volume } from './draft/draft.ts'
+import type { DraftView } from './draft/draft.ts'
+import { setLanguage, wholeDuration } from './lang/index.ts'
 
 afterEach(() => setLanguage('en'))
 const label = () => 'Discharge'
@@ -46,4 +48,34 @@ test('a flood is said with its peak and its volume', () => {
   setLanguage('fr')
   assert.equal(curveText(flood).replace(/\s/gu, ' '), 'de 50 à 1 200 m³/s, pointe après 30 h, 210 millions de m³')
   assert.deepEqual([volume(1.24e6), volume(108000)].map(text => text.replace(/\s/gu, ' ')), ['1,24 million de m³', '108 000 m³'])
+})
+
+test('a cell that nobody changed keeps its first reading', () => {
+  setLanguage('fr')
+  const edited = typedTable('0;1,234\n1;100', '0;1,234\n1;10', '0;1,234\n1;10', 13)
+  assert.match(readTable(edited, 3600).wrong!, /^Line 1, .* other language/)
+  assert.equal(typedTable('0;1,23\n1;100', edited, edited, 6), '0;1.23\n1;100')
+  // The first of two equal texts goes. The other stays refused.
+  assert.equal(typedTable('0\t1,234', '0\t1.234\t1,234', '0\t1,234\t1,234', 2), '0\t1,234')
+})
+
+test('times are exact products, and quotes or commas of a CSV file are read only when they are clear', () => {
+  assert.deepEqual(readTable('0;1\n0.999999;1\n1.1;2\n1 000;4', 3600).points.map(([time]) => time), [0, 3599.9964, 3960, 3.6e6])
+  const read = (text: string) => readTable(typedTable(pasted(text)), 60)
+  assert.deepEqual(read('Time,Flow\r\n"0","50"\r\n1,60\r\n'), { points: [[0, 50], [60, 60]], titles: 'Time ; Flow' })
+  for (const unclear of ['0;"1""2"\n1;0', '"0;5"', '0,50\n1,60', 'Time,Flow\n0,50\n1,5,60', 'Time,Flow\n"0,50"', 'Flow, mean\n0,50']) assert.ok(read(unclear).wrong, unclear)
+})
+
+test('a saved level comes back after another choice', () => {
+  for (const level_m of [{ series: [[0, 2], [60, 3]] }, 98.5] satisfies Saved[]) {
+    const free = readChoice('kind', { kind: 'free', label: '', fields: [] }, typedChoice({ kind: 'level', level_m }, typedCurve(level_m)))
+    assert.deepEqual(readCurve(free.typed, label).value, level_m)
+  }
+})
+
+test('seconds, other units and returned water are never hidden', () => {
+  assert.deepEqual([7201, 7236, 5400, 59.99994, 0].map(wholeDuration), ['2 h 1 s', '2 h 36 s', '1 h 30 min', '59.99994 s', '0 s'])
+  assert.deepEqual([otherUnit('Temps (h) ; Débit minimal', 3600), otherUnit('Temps (h) ; Q', 60), otherUnit('Temps (min) ; Q', 3600), otherUnit('Time ; Q', 60)], [false, true, true, false])
+  const view = { answers: { outflow: { kind: 'level', level_m: 1 } }, curves: [{ answer: 'discharge_m3_s', volume_m3: 0 }] } as unknown as DraftView
+  assert.deepEqual([returnedWater(view, 151.0228), returnedWater(view, 0)], [['151 m³', '0 m³'], null])
 })

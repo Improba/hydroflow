@@ -80,6 +80,13 @@ export function duration(seconds: number) {
   if (minutes < 120) return `${minutes} min${rest ? ` ${rest} s` : ''}`
   return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
 }
+/** The same with every second and fraction, for two times to compare. */
+export function wholeDuration(seconds: number) {
+  const [whole, part] = String(seconds).split('.')
+  const at = Number(whole)
+  const parts = [[Math.floor(at / 3600), 'h'], [Math.floor(at % 3600 / 60), 'min'], [exact(`${at % 60}${part ? `.${part}` : ''}`), 's']]
+  return parts.filter(([many]) => Number(many) !== 0).map(words => words.join(' ')).join(' ') || '0 s'
+}
 /** A moment in UTC. */
 export function moment(iso: string) {
   return new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso))

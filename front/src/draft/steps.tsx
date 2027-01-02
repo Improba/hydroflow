@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { exact, isCode, message, plain, t as texts } from '../lang/index.ts'
+import { exact, isCode, message, plain, t as texts, wholeDuration } from '../lang/index.ts'
 import type { Texts } from '../lang/index.ts'
 import { inspectTerrain } from '../prepare/terrain-api.ts'
 import { errorMessage } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
-import { duration, groundSize, outside, readValue, tooLarge, without } from './draft.ts'
+import { groundSize, outside, readValue, tooLarge, without } from './draft.ts'
 import type { ChosenGround, Entry, Field, StepName } from './draft.ts'
-import { readCurve } from './curve.ts'
+import { readCurve, typedCurve } from './curve.ts'
 import { CurveInput } from './CurveInput.tsx'
 import { Box, Choice, Problem, useDraft, Value } from './fields.tsx'
 
@@ -182,7 +182,8 @@ function Water() {
       <Choice answer="outflow" legend={t.after} options={[
         { kind: 'slope', label: t.goesOn, fields: [{ name: 'slope', label: of => of.draft.water.slope, hint: t.slopeHint }] },
         { kind: 'free', label: t.free, fields: [] },
-        { kind: 'level', label: t.known, fields: [], read: typed => level(readCurve(typed, levelName)), body: <CurveInput answer="outflow"
+        { kind: 'level', label: t.known, fields: [], read: typed => level(readCurve(typed, levelName)),
+          boxes: typedCurve(outflow?.kind === 'level' ? outflow.level_m : undefined), body: <CurveInput answer="outflow"
           saved={outflow?.kind === 'level' ? outflow.level_m : undefined} label={levelName} hint={t.levelThereHint} steady={t.levelSteady} varies={t.levelVaries} wrap={level} /> },
       ]} />
     </section>
@@ -247,7 +248,7 @@ function Question() {
   const flood = useDraft().view?.answers.discharge_m3_s
   const last = typeof flood === 'object' ? flood.series.at(-1)![0]! : 0
   return <>
-    <Value answer="duration_s" label={t.duration} hint={last ? t.covers(duration(last)) : undefined} units={[{ label: t.min, size: 60 }, { label: t.h, size: 3600 }, { label: t.s, size: 1 }]} />
+    <Value answer="duration_s" label={t.duration} hint={last ? t.covers(wholeDuration(last)) : undefined} units={[{ label: t.min, size: 60 }, { label: t.h, size: 3600 }, { label: t.s, size: 1 }]} />
     <Value answer="depth_threshold_m" label={t.threshold} />
     <Places />
   </>

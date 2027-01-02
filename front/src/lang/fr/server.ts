@@ -1,4 +1,4 @@
-import { duration, exact, figure } from '../index.ts'
+import { wholeDuration, exact, figure } from '../index.ts'
 import type { Say, Texts } from '../index.ts'
 
 const names: Record<string, string> = { north: 'nord', east: 'est', south: 'sud', west: 'ouest' }
@@ -27,7 +27,7 @@ export const server: Record<keyof Texts['server'], Say> = {
   curve_not_later: () => 'Chaque temps doit venir après le précédent.',
   curve_negative: () => 'Un débit ne peut pas être négatif.',
   curve_too_many: () => 'Donnez 1 000 lignes au plus, par exemple une par heure.',
-  curve_too_short: (end, study) => `Ces valeurs s’arrêtent après ${duration(Number(end))} et l’étude dure ${duration(Number(study))}. Donnez la suite, ou une durée plus courte.`,
+  curve_too_short: (end, study) => `Ces valeurs s’arrêtent après ${wholeDuration(Number(end))} et l’étude dure ${wholeDuration(Number(study))}. Donnez la suite, ou une durée plus courte.`,
   level_too_low: (level, bed) => `Le niveau à la sortie de l’eau descend à ${figure(level)} m, mais le point le plus bas du terrain y est à ${figure(bed)} m. Corrigez ce niveau, ou montrez une autre sortie.`,
   label: () => 'Saisissez un texte court, de 160 caractères au plus.',
   positive_number: () => 'Saisissez un nombre supérieur à zéro.',

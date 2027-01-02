@@ -8,8 +8,8 @@ use super::{
 fn a_flood_enters_with_its_exact_volume_and_every_wrong_series_is_refused() {
     let mut client = Session::start("flood");
     let artefact = terrain(&client.root);
-    // 1,400, 1,500 then 600 m³. The study stops before the last point.
-    let flood = json!([[0, 2], [200, 12], [400, 3], [900, 3]]);
+    // 1,400, 1,500 then 600 m³. The study stops before the last point, which alone would be a torrent.
+    let flood = json!([[0, 2], [200, 12], [400, 3], [600, 3], [900, 50000]]);
     let stage = json!([[0, 6.5], [300, 7], [500, 6.5]]);
     let answers = json!({
         "name": "Flood", "terrain": {"artefact_sha256": artefact},
@@ -30,7 +30,7 @@ fn a_flood_enters_with_its_exact_volume_and_every_wrong_series_is_refused() {
             {"answer": "outflow", "lowest": 6.5, "highest": 7.0, "highest_time_s": 300.0}
         ])
     );
-    assert_eq!(view["answers"]["discharge_m3_s"], json!({"points": 4}));
+    assert_eq!(view["answers"]["discharge_m3_s"], json!({"points": 5}));
     let whole = json!({"draft_id": view["draft_id"]}).to_string();
     let whole = plans::structured(client.call("draft_read", &whole));
     assert_eq!(whole["answers"]["discharge_m3_s"], json!({"series": flood}));
@@ -74,7 +74,9 @@ fn a_flood_enters_with_its_exact_volume_and_every_wrong_series_is_refused() {
         let (version, reply) = send(&mut client, outflow);
         assert_eq!(asked(&plans::structured(reply)), [""; 0]);
         let finish = json!({"draft_id": view["draft_id"], "version": version}).to_string();
-        plans::structured(client.call("draft_finish", &finish))["resolved_study_sha256"].take()
+        let mut finished = plans::structured(client.call("draft_finish", &finish));
+        assert!(!finished["notes"].to_string().contains("Torrent"));
+        finished["resolved_study_sha256"].take()
     });
     // The same signals as a study file that holds these points.
     let digest = done[0].as_str().unwrap();
@@ -126,4 +128,31 @@ fn a_draft_saved_before_series_existed_reads_the_same() {
     assert_eq!(read["curves"][0]["volume_m3"], 1200.0);
     assert_eq!(made["curves"], json!([]));
     assert_eq!(fs::read_to_string(&file).unwrap(), saved);
+}
+
+#[test]
+fn every_point_of_the_longest_series_can_be_read_page_by_page() {
+    let mut client = Session::start("draft-pages");
+    let point = |at| [f64::from(at) / 7.0, 1.234_567_890_123_456_7];
+    let long = json!({"series": (0..1000).map(point).collect::<Vec<_>>()});
+    let level = json!({"kind": "level", "level_m": long});
+    let create = json!({"answers": {"discharge_m3_s": long, "outflow": level}}).to_string();
+    let id = plans::structured(client.call("draft_create", &create))["draft_id"].take();
+    let mut all = [vec![], vec![]];
+    for from in [0, 400, 800] {
+        let read = json!({"draft_id": id, "from_point": from}).to_string();
+        let mut answers = plans::structured(client.call("draft_read", &read))["answers"].take();
+        // A page sent back would lose the other points.
+        let page = json!({"discharge_m3_s": answers["discharge_m3_s"]});
+        let back = json!({"draft_id": id, "version": 1, "answers": page}).to_string();
+        plans::assert_tool_error(client.call("draft_answer", &back));
+        for (path, points) in ["/discharge_m3_s", "/outflow/level_m"].iter().zip(&mut all) {
+            points.append(
+                answers.pointer_mut(path).unwrap()["series"]
+                    .as_array_mut()
+                    .unwrap(),
+            );
+        }
+    }
+    assert_eq!(json!(all), json!([long["series"], long["series"]]));
 }

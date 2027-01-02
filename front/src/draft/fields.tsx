@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import type { MapCell } from '../map/StudioMap.tsx'
 import { exact, plain, t as texts } from '../lang/index.ts'
 import { NumberInput } from '../studio/ui.tsx'
-import { exactDuration, readChoice, readValue, showValue, timeUnit, tooLarge } from './draft.ts'
+import { exactDuration, readChoice, readValue, showValue, timeUnit, tooLarge, typedChoice } from './draft.ts'
 import type { AnswerName, DraftSession, DraftView, Option, Pending } from './draft.ts'
 
 /** What the next click on the map gives. */
@@ -82,10 +82,10 @@ export function Choice({ answer, legend, tag = 'kind', options, hint }: {
   answer: AnswerName; legend: string; tag?: string; options: (Option & { body?: ReactNode })[]; hint?: (kind: string) => string
 }) {
   const { session, view } = useDraft()
-  const saved = view?.answers[answer] as Record<string, string | number> | undefined
+  const saved = view?.answers[answer] as Record<string, unknown> | undefined
   const entry = session.typed(answer)
   const kind = entry?.kind ?? saved?.[tag]
-  const typed = entry?.typed ?? Object.fromEntries(Object.entries(saved ?? {}).map(([name, value]) => [name, showValue(value)]))
+  const typed = entry?.typed ?? typedChoice(saved, options.find(option => option.kind === kind)?.boxes)
   return <fieldset className="draft-answer draft-choice">
     <legend>{legend}</legend>
     {options.map((option, index) => <div key={option.kind}>

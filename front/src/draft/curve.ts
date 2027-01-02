@@ -7,14 +7,44 @@ import type { Answers, Entry } from './draft.ts'
 export type Saved = NonNullable<Answers['discharge_m3_s']>
 type Points = [seconds: number, value: number][]
 
-/** Changes the cells that hold a number and leaves every other text as it is. */
-function eachCell(table: string, change: (cell: string) => string) {
-  const readable = (cell: string) => Number.isFinite(readDecimal(cell))
-  return table.split(/([\t;\r\n]+)/u).map(cell => readable(cell) || readable(change(cell)) ? change(cell) : cell).join('')
+const separators = /([\t;\r\n]+)/u
+const readable = (cell: string) => Number.isFinite(readDecimal(cell))
+/** A cell as `typedNumber` keeps it, without the quotes of a CSV file around it. */
+function typedCell(cell: string) {
+  const bare = cell.replace(/^\s*"([^"]*)"\s*$/u, '$1')
+  return readable(typedNumber(bare)) ? typedNumber(bare) : bare
 }
-/** A pasted table as `typedNumber` keeps each number. A change of language then never reads it again. */
-export const typedTable = (text: string) => eachCell(text.replaceAll('"', ''), typedNumber)
-export const shownTable = (text: string) => eachCell(text, shownNumber)
+/** A table as typed, its numbers read in the language of the moment. Every cell before and after the change, which
+ * ends at the caret, keeps what it was in `stored`: another language never reads it again. */
+export function typedTable(text: string, stored = '', shown = '', caret = text.length) {
+  const [now, before, old] = [text, shown, stored].map(table => table.split(separators)) as [string[], string[], string[]]
+  const most = Math.min(now.length, before.length)
+  let [head, tail, start] = [0, 0, text.length]
+  while (tail < most && now.at(-1 - tail) === before.at(-1 - tail) && (start -= now.at(-1 - tail)!.length) >= caret) tail++
+  while (head < most - tail && now[head] === before[head]) head++
+  return now.map((cell, at) => at < head ? old[at]! : at >= now.length - tail ? old.at(at - now.length)! : typedCell(cell)).join('')
+}
+export const shownTable = (text: string) => text.split(separators).map(cell => readable(cell) ? shownNumber(cell) : cell).join('')
+
+/** A CSV file with commas, when its titles show them and every line then has two cells. Otherwise the text as it is. */
+export function pasted(text: string) {
+  const lines = text.split(/[\r\n]+/u).filter(line => line.trim())
+  const clear = /^"?\p{L}[^,]*,"?\p{L}/u.test(lines[0] ?? '') && lines.every(line => /^("[^",]*"|[^",\t;]+),("[^",]*"|[^",\t;]+)$/u.test(line))
+  return clear && lines.length > 1 ? text.replaceAll(',', ';') : text
+}
+
+const units: [number, RegExp][] = [[3600, /(?<!\p{L})(h|hrs?|hours?|heures?)(?!\p{L})/iu], [60, /(?<!\p{L})(mins?|minutes?)(?!\p{L})/iu], [1, /(?<!\p{L})(s|sec|seconds?|secondes?)(?!\p{L})/iu]]
+/** True when the title of the times names other units than this one. */
+export function otherUnit(titles: string, unit: number) {
+  const named = units.filter(([, word]) => word.test(titles.split(' ; ')[0]!)).map(([size]) => size)
+  return named.length > 0 && !named.includes(unit)
+}
+
+/** The exact product of a readable number, then the nearest double. Any other rounding could hide a short series. */
+function times(text: string, unit: number) {
+  const [, whole = '', part = '', power = '0'] = /^\+?(-?\d*)\.?(\d*)(?:e(.+))?$/iu.exec(text.replace(/\s/gu, ''))!
+  return Number(`${BigInt(whole + part) * BigInt(unit)}e${Number(power) - part.length}`)
+}
 
 const date = /^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}|^\d{1,2}:\d{2}|^\d{4}-\d{2}/u
 
@@ -33,10 +63,9 @@ export function readTable(text: string, unit: number, least = -Infinity): { poin
     }
     if (date.test(cells[0]!)) return stop(({ draft }) => draft.curve.dates)
     if (cells.length !== 2) return stop(({ draft }) => draft.curve.columns)
-    const [time, value] = cells.map(readDecimal) as [number, number]
-    if (!Number.isFinite(time) || !Number.isFinite(value)) return stop(({ draft }) => draft.refused.number)
-    // Hours and minutes give whole milliseconds.
-    const seconds = Math.round(time * unit * 1000) / 1000
+    const other = () => cells.some(cell => cell.includes(',') && readable(typedNumber(cell)))
+    if (!cells.every(readable)) return stop(({ draft }) => other() ? draft.curve.retype : draft.refused.number)
+    const [seconds, value] = [times(cells[0]!, unit), readDecimal(cells[1]!)]
     const last = points.at(-1)
     if (!last && seconds !== 0) return stop(({ draft }) => draft.curve.start)
     if (last && seconds <= last[0]) return stop(({ draft }) => draft.curve.later)
@@ -46,11 +75,11 @@ export function readTable(text: string, unit: number, least = -Infinity): { poin
   return { points, titles }
 }
 
-/** What the boxes hold for a saved answer, in hours unless only minutes give short numbers. */
+/** What the boxes hold for a saved answer, in the largest unit that gives each time two decimals at most. */
 export function typedCurve(saved?: Saved): Record<string, string> {
   if (saved === undefined) return {}
   if (typeof saved === 'number') return { mode: 'constant', value: showValue(saved) }
-  const unit = saved.series.every(([seconds]) => seconds! % 36 === 0) ? 3600 : 60
+  const unit = [3600, 60].find(size => saved.series.every(([seconds]) => seconds! * 100 % size === 0)) ?? 1
   return { mode: 'series', unit: String(unit), text: saved.series.map(([seconds, value]) => `${seconds! / unit}\t${value}`).join('\n') }
 }
 

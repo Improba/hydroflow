@@ -3,7 +3,7 @@
 
 use hydroflow_engine::solver2d::{RiverEntry, river_entries};
 use hydroflow_model::{
-    hydraulic::{Boundaries, HydraulicStudy, Scheme},
+    hydraulic::{Boundaries, Boundary::*, HydraulicStudy, Scheme, Signal, Stop},
     study::{Numerics, Study},
 };
 
@@ -63,7 +63,7 @@ pub(crate) fn entries(study: &HydraulicStudy) -> Result<Vec<String>> {
     if !matches!(study.scheme, Some(Scheme::Staggered {})) {
         return Ok(Vec::new());
     }
-    let rivers = river_entries(study).map_err(Error::invalid)?;
+    let rivers = river_entries(&until_end(study)).map_err(Error::invalid)?;
     let entry = |river: &RiverEntry| match (&rivers[..], &study.boundaries) {
         // Nobody numbers the parts of a side when only one river enters.
         ([_], Some(sides)) => fill(
@@ -73,6 +73,38 @@ pub(crate) fn entries(study: &HydraulicStudy) -> Result<Vec<String>> {
         _ => place(river.side, river.part.as_slice()),
     };
     Ok((rivers.iter().filter_map(|river| note(river, &entry(river)))).collect())
+}
+
+/// A point after the end of the study takes the last value that enters, and calls for no warning.
+fn until_end(study: &HydraulicStudy) -> HydraulicStudy {
+    let mut study = study.clone();
+    if let (Stop::Time(end), Some(sides)) = (&study.stop, &mut study.boundaries) {
+        let Boundaries {
+            west,
+            east,
+            south,
+            north,
+        } = sides;
+        for side in [west, east, south, north] {
+            let parts = match side {
+                Segments { parts, .. } => parts.as_mut_slice(),
+                whole => std::slice::from_mut(whole),
+            };
+            for part in parts {
+                if let RiverInflow {
+                    discharge_m3_s: q, ..
+                } = part
+                {
+                    let last = q.value_at(*end);
+                    if let Signal::Series { samples, .. } = q {
+                        let later = samples.iter_mut().filter(|sample| sample.time_s > *end);
+                        later.for_each(|sample| sample.value = last);
+                    }
+                }
+            }
+        }
+    }
+    study
 }
 
 fn width(study: &HydraulicStudy, sides: &Boundaries, river: &RiverEntry) -> String {

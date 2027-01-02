@@ -66,7 +66,8 @@ export const draft: Texts['draft'] = {
   curve: {
     unit: 'Les temps sont en', paste: value => `Deux colonnes copiées d’un tableur : temps, puis ${value.charAt(0).toLowerCase()}${value.slice(1)}`,
     pasteHint: 'Les temps se comptent depuis le début de l’étude : le premier est donc 0. Entre deux lignes, la valeur change régulièrement.', file: 'Ou un fichier CSV', example: '0\t50\n30\t1200\n72\t80',
-    minutes: 'Les titres parlent de minutes, mais les temps sont lus en heures. Vérifiez l’unité.',
+    otherUnit: 'Le titre des temps indique une autre unité. Vérifiez l’unité.', retype: 'Ce nombre a été saisi dans l’autre langue. Saisissez-le de nouveau.',
+    replaced: 'Une seule valeur remplace la série que vous avez donnée. Pour la remettre, choisissez de nouveau la série avant de fermer cette page.',
     titles: line => `Lu comme titres de colonnes : ${line}`, line: (many, text) => `Ligne ${many}, « ${text} » :`,
     columns: 'Il faut deux colonnes, séparées par une tabulation ou un point-virgule.', dates: 'Studio ne lit pas encore les dates ni les heures d’horloge. Donnez les heures ou les minutes écoulées depuis le début de l’étude, avec 0 à la première ligne.',
     start: 'Le premier temps doit être 0, le début de l’étude.', later: 'Ce temps doit venir après le précédent.', negative: 'Un débit ne peut pas être négatif.',

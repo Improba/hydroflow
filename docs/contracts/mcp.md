@@ -127,7 +127,8 @@ It is not validated for [water that leaves as a torrent](../science/models/stagg
 
 `curves` gives the lowest and highest values, the time of the highest and, for the river, `volume_m3`: all the water that
 enters during the study, or during the series until the duration is known. Show it to the person. It is the best check of units and times.
-In the replies of `draft_create` and `draft_answer`, `{"points":19}` stands for a `series`. `draft_read` gives every point.
+In the replies of `draft_create` and `draft_answer`, `{"points":19}` stands for a `series`. `draft_read` gives every point:
+a series of more than 400 comes by pages `{"series":[…],"from_point":0,"points":1000}`. Ask for the next with `from_point`. A page sent back is refused.
 
 An invalid answer saves nothing. That includes a place past the end of an edge of the chosen ground
 or narrower than a cell. If another terrain leaves an earlier place outside, `missing` asks for it

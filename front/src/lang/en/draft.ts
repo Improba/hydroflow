@@ -65,7 +65,8 @@ export const draft = {
   curve: {
     unit: 'The times are in', paste: (value: string) => `Two columns copied from a spreadsheet: time, then ${value.charAt(0).toLowerCase()}${value.slice(1)}`,
     pasteHint: 'Times count from the start of the study, so the first is 0. Between two lines the value changes evenly.', file: 'Or a CSV file', example: '0\t50\n30\t1200\n72\t80',
-    minutes: 'The titles speak of minutes, but the times are read in hours. Check the unit.',
+    otherUnit: 'The title of the times names another unit. Check the unit.', retype: 'This number was entered in the other language. Type it again.',
+    replaced: 'One value replaces the series you gave. Choose the series again to put it back, before you close this page.',
     titles: (line: string) => `Read as column titles: ${line}`, line: (many: number, text: string) => `Line ${many}, “${text}”:`,
     columns: 'Two columns are needed, separated by a tab or a semicolon.', dates: 'Studio does not read dates or clock times yet. Give the hours or minutes since the start of the study, 0 on the first line.',
     start: 'The first time must be 0, the start of the study.', later: 'This time must be later than the one before.', negative: 'A discharge cannot be below zero.',
