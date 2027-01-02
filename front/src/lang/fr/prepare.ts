@@ -34,7 +34,7 @@ export const prepare: Texts['prepare'] = {
       hydraulic: 'Il faut une étude hydraulique.', keepHydraulic: 'Gardez une étude hydraulique dans cet espace.', name: 'Donnez un nom à l’étude.',
       start: 'Saisissez une heure de début UTC valide, par exemple 2026-01-01T00:00:00.000Z.', divides: 'Choisissez un intervalle d’enregistrement qui divise exactement la durée.', threads: 'Choisissez 64 fils d’exécution au plus.',
       cfl: 'Le nombre de Courant doit être inférieur à un.', fields: 'Choisissez au moins un champ à enregistrer.',
-      positive: (label, whole) => `${label} : saisissez un nombre ${whole ? 'entier ' : ''}positif.`,
+      positive: (label, whole) => `${label} : saisissez un nombre ${whole ? 'entier positif' : 'positif, par exemple 9,81 ou 9.81'}.`,
       labels: { duration: 'Durée', interval: 'Intervalle d’enregistrement', threads: 'Fils d’exécution', cfl: 'Nombre de Courant', gravity: 'Pesanteur', dry: 'Seuil de mise à sec', limit: 'Limite de temps' },
     },
   },
@@ -62,7 +62,7 @@ export const prepare: Texts['prepare'] = {
     },
   },
   run: {
-    estimate: 'Estimation du calcul', cells: 'Mailles', steps: 'Pas de temps', runtime: 'Temps de calcul', memory: 'Mémoire maximale', storage: 'Place pour les champs', frames: 'Instants enregistrés', threads: 'Fils d’exécution locaux',
+    estimate: 'Estimation du calcul', cells: 'Mailles', steps: 'Pas de temps', runtime: 'Temps de calcul', unknown: 'Inconnu avant le calcul', memory: 'Mémoire maximale', storage: 'Place pour les champs', frames: 'Instants enregistrés', threads: 'Fils d’exécution locaux',
     deadline: 'Limite de temps de calcul', noDeadline: 'Aucune', scenarios: 'Ces scénarios dépendent de l’écoulement, du matériel et de la fréquence d’enregistrement. La limite porte sur le temps du solveur.',
     budget: 'Le scénario de référence dépasse le nombre de pas permis. Revoyez la durée simulée et les réglages du pas de temps.', assumptions: 'Hypothèses de l’estimation',
     scope: 'Hypothèses du modèle et du lit', model: 'Écoulement 2D en eau peu profonde, moyenné sur la hauteur d’eau, sur un fond fixe. Pour la recherche seulement. Le modèle a peu de preuves en régime transitoire et ne peut pas prévoir une inondation.',

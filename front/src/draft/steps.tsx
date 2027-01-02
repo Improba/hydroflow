@@ -4,8 +4,8 @@ import { exact, isCode, message, plain, t as texts } from '../lang/index.ts'
 import { inspectTerrain } from '../prepare/terrain-api.ts'
 import { errorMessage } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
-import { groundSize, outside, readValue, without } from './draft.ts'
-import type { Field, StepName } from './draft.ts'
+import { groundSize, outside, readValue, tooLarge, without } from './draft.ts'
+import type { ChosenGround, Field, StepName } from './draft.ts'
 import { Box, Choice, Problem, useDraft, Value } from './fields.tsx'
 
 function GroundFile({ done }: { done: () => void }) {
@@ -26,8 +26,7 @@ function GroundFile({ done }: { done: () => void }) {
     try {
       const options = { source: source!, licence: licence!, source_date: source_date!, ...(evidence ? { vertical_reference: { epsg: 5720, evidence } } : {}) }
       const { artefact_sha256 } = await inspectTerrain(values.get('file') as File, options, new AbortController().signal, () => undefined)
-      session.enter('terrain', { typed: {}, value: { artefact_sha256 } })
-      if (await session.commit('terrain')) done()
+      if (await session.choose({ artefact_sha256 }) || session.warning) done()
     } catch (error) {
       const reason = errorMessage(error)
       if (isCode(reason, 'terrain_vertical_missing')) setVertical(true)
@@ -54,21 +53,82 @@ function GroundFile({ done }: { done: () => void }) {
   </form>
 }
 
+const sides = [['west', 'min_easting_m'], ['east', 'max_easting_m'], ['south', 'min_northing_m'], ['north', 'max_northing_m']] as const
+
+/** Limits typed by the person. The server brings them to whole cells. */
+function Part({ chosen }: { chosen: ChosenGround }) {
+  const { session, view, aim, setAim } = useDraft()
+  const t = texts().draft.ground
+  const [typed, setTyped] = useState<Partial<Record<typeof sides[number][0], string>>>({})
+  const [problem, setProblem] = useState('')
+  const { extent } = view!.ground!
+  async function keep(event: FormEvent) {
+    event.preventDefault()
+    const area = { ...extent }
+    for (const [side, limit] of sides) {
+      const { value, wrong } = typed[side] === undefined ? { value: extent[limit] } : readValue(typed[side])
+      if (typeof value !== 'number') return setProblem(wrong ?? message(of => of.draft.refused.incomplete(of.draft.ground[side])))
+      area[limit] = value
+    }
+    setProblem('')
+    if (await session.choose({ ...chosen, requested_extent: area })) setTyped({})
+  }
+  return <form className="draft-boxes" onSubmit={event => void keep(event)}>
+    {!tooLarge(view!) && <button type="button" className="button" disabled={aim?.answer === 'terrain'} onClick={() => setAim({ answer: 'terrain' })}>{t.show}</button>}
+    <small>{t.type}</small>
+    <div className="draft-limits">{sides.map(([side, limit]) => <Box key={side} label={t[side]} value={typed[side] ?? exact(extent[limit])}
+      change={value => setTyped({ ...typed, [side]: value })} />)}</div>
+    {problem && <p className="editor-error" role="alert">{plain(problem)}</p>}
+    <button type="submit" className="button" disabled={session.busy}>{t.keepPart}</button>
+  </form>
+}
+
+/** The cells and the part of the file that the study keeps. The server gives every size and limit. */
+function Shape({ chosen }: { chosen: ChosenGround }) {
+  const { session, view } = useDraft()
+  const t = texts().draft.ground
+  const { cell_sizes: sizes = [], cell_size_m: size } = view!.ground!
+  const large = tooLarge(view!)
+  const { requested_extent: part, ...whole } = chosen
+  const cells = <div className="draft-boxes">
+    <div className="draft-actions">{sizes.map(({ block_size, cell_size_m, cells }) => <button key={block_size} type="button" className="button"
+      aria-pressed={!large && cell_size_m === size} title={t.count(number(cells))} disabled={session.busy}
+      onClick={() => void session.choose({ ...chosen, block_size })}>{t.size(number(cell_size_m))}</button>)}</div>
+    <small>{t.effect}</small>
+  </div>
+  if (session.warning) {
+    const { ground, lost } = session.warning
+    return <div className="draft-caution" role="alert"><p>{t.lost(lost.map(name => texts().draft.answers[name]).join(', '))}</p>
+      <div className="draft-actions"><button type="button" className="button" onClick={() => void session.choose(ground, true)}>{t.sure}</button>
+        <button type="button" className="button primary" onClick={() => session.keepGround()}>{t.stay}</button></div></div>
+  }
+  return <>
+    {large ? <><strong>{sizes.length ? t.large : t.long}</strong>{sizes.length ? cells : <Part chosen={chosen} />}</> : <>
+      <details className="draft-more"><summary>{part && sizes[0] && sizes[0].cell_size_m < size ? t.finer : t.resize}</summary>{cells}</details>
+      <details className="draft-more"><summary>{t.part}</summary><Part chosen={chosen} /></details></>}
+    {part && <button type="button" className="button" disabled={session.busy} onClick={() => void session.choose(whole)}>{t.whole}</button>}
+  </>
+}
+
 function Ground() {
   const { view } = useDraft()
   const [replacing, setReplacing] = useState(false)
   const t = texts().draft.ground
   const ground = view?.ground
   if (!ground || replacing) return <GroundFile done={() => setReplacing(false)} />
+  const { min_easting_m: west, max_easting_m: east, min_northing_m: south, max_northing_m: north } = ground.extent
+  const chosen = view.answers.terrain
   const heights = [ground.lowest_m, ground.highest_m].map(height => number(Number((height ?? 0).toFixed(1)))) as [string, string]
   return <>
-    <div className="draft-answer"><p className="draft-fact">{t.facts(...groundSize(ground), ...heights)}</p>
+    <div className="draft-answer"><p className="draft-fact">{t.facts(!!chosen?.requested_extent, ...groundSize(ground), ...heights)}
+      {chosen?.requested_extent && <small>{t.limits(number(west), number(east), number(south), number(north))}</small>}</p>
+      {chosen && <Shape chosen={chosen} />}
       <button type="button" className="button" id="answer-terrain" onClick={() => setReplacing(true)}>{t.replace}</button>
       <Problem answer="terrain" /></div>
-    <Choice answer="bed" legend={t.bed} options={[
+    {!tooLarge(view) && <Choice answer="bed" legend={t.bed} options={[
       { kind: 'bathymetry', label: t.yes, fields: [{ name: 'source', label: of => of.draft.ground.bedSource, text: true }] },
       { kind: 'assumption', label: t.no, fields: [{ name: 'description', label: of => of.draft.ground.bedAssumption, hint: t.bedAssumptionHint, text: true }] },
-    ]} />
+    ]} />}
   </>
 }
 

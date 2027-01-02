@@ -59,7 +59,8 @@ export const terrain = {
     preparing: 'Preparing the replacement grid…', fetching: 'Checking the cache and fetching any missing registered tiles…', cache: 'Checking the local IGN cache…',
   },
   errors: {
-    bounds: 'Enter Lambert-93 bounds with west below east and south below north.', bed: 'Enter a nonblank bed declaration of up to 160 characters without control codes.',
+    bounds: 'Enter Lambert-93 bounds with west below east and south below north. Use a point for decimals, for example 1003000.25.', bed: 'Enter a nonblank bed declaration of up to 160 characters without control codes.',
+    cell: 'Enter a cell size above zero. Use a point for decimals, for example 2.5.', group: 'Enter how many cells to group, a whole number above zero.',
     choose: 'Choose a local elevation file.', source: 'Enter the terrain source and its licence.', digits: 'Enter the 64 hexadecimal digits of the expected SHA-256.',
     gaps: 'The raster contains missing elevations. Select a smaller area with complete coverage or import a different file.', size: 'Choose a nonempty elevation file no larger than 64 MiB.',
     digest: 'The expected SHA-256 does not match the selected file. Check the source digest or choose another file.', upload: 'The local server returned an invalid terrain upload acknowledgement.',

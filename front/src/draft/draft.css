@@ -26,3 +26,7 @@
 .draft-map-note[data-active="true"] { color: #005c50; background: var(--wash); font-weight: 650; }
 .draft-answer:has(.editor-error) input { border-color: #c98a2b; }
 .draft-quiet { color: var(--muted); font-size: .8rem; }
+.draft-limits { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.draft-fact small { display: block; margin-top: 4px; color: var(--muted); }
+.draft-more .draft-actions, .draft-boxes > .draft-actions { justify-content: flex-start; }
+.draft-boxes .button[aria-pressed="true"] { border-color: var(--accent); background: var(--wash); font-weight: 650; }

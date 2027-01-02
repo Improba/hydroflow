@@ -92,7 +92,7 @@ export const conditions: Texts['conditions'] = {
     grid: 'Numéros de zone par maille', editGrid: 'Modifier les numéros de zone', suppliedGrid: 'L’étude donne ces numéros, dans l’ordre d’enregistrement de la grille.',
   },
   errors: {
-    finite: label => `${label} : saisissez un nombre.`, nonnegative: label => `${label} : la valeur ne peut pas être négative.`,
+    finite: label => `${label} : saisissez un nombre, par exemple 1234,5 ou 1234.5.`, nonnegative: label => `${label} : la valeur ne peut pas être négative.`,
     greater: (label, than) => `${label} : la valeur doit être supérieure à ${decimal(than)}.`,
     advice: ' Ce débit ne peut pas s’arrêter, même un moment. Utilisez un mur miroir là où l’eau n’entre pas.',
     base: 'Par défaut', manning: label => `${label}, Manning n`, source: label => `${label} : la rugosité demande une référence ou une hypothèse documentée.`,

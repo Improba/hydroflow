@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { t } from '../lang/index.ts'
+import { exact, t } from '../lang/index.ts'
 import { number } from '../studio/grid.ts'
 import { bedText, extentFields, readBed, terrainExtent } from './terrain.ts'
 import type { Bed, Extent, TerrainFacts, TerrainProvenance } from './terrain.ts'
@@ -105,8 +105,8 @@ export function TerrainExtentFields({ initial, rationale }: { initial?: Extent; 
   return <fieldset className="terrain-extent">
     <legend>{s.title}</legend>
     <div className="terrain-pairs">{extentFields.map(key => <label className="editor-field" key={key}>{s.fields[key]}
-      <input name={key} type="number" step="any" required defaultValue={initial?.[key]}
-        data-default={initial?.[key]} data-rationale={initial ? rationale : undefined}
+      <input name={key} inputMode="decimal" autoComplete="off" required defaultValue={initial && exact(initial[key])}
+        data-default={initial && exact(initial[key])} data-rationale={initial ? rationale : undefined}
         aria-describedby={rationale ? id : undefined} />
     </label>)}</div>
     {rationale && <p className="editor-note" id={id}>{rationale}</p>}

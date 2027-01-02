@@ -1,6 +1,7 @@
 import type { components } from '../generated/openapi.ts'
 import { message } from '../lang/index.ts'
 import type { Study } from '../studio/api.ts'
+import { readDecimal } from '../studio/grid.ts'
 
 export type Bed = components['schemas']['InputBedDeclaration']
 export type Domain = Study['domain']
@@ -41,11 +42,18 @@ export function terrainExtent(grid: TerrainGrid): Extent {
     min_northing_m: south, max_northing_m: south + rows * dy }
 }
 
+const typed = (values: FormData, key: string) => readDecimal(String(values.get(key) ?? ''))
+
+/** A size of cells, or how many to group along each side. */
+export function readSize(values: FormData, key: 'cell_size_m' | 'block_size') {
+  const size = typed(values, key)
+  const whole = key === 'block_size'
+  if (size > 0 && Number.isFinite(size) && (!whole || Number.isInteger(size))) return size
+  throw new Error(message(({ terrain: { errors } }) => whole ? errors.group : errors.cell))
+}
+
 export function readExtent(values: FormData): Extent {
-  const coordinate = (key: keyof Extent) => {
-    const value = values.get(key)
-    return typeof value === 'string' && value.trim() ? Number(value) : NaN
-  }
+  const coordinate = (key: keyof Extent) => typed(values, key)
   const west = coordinate('min_easting_m')
   const east = coordinate('max_easting_m')
   const south = coordinate('min_northing_m')

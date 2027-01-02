@@ -5,7 +5,7 @@ import { duration, readChoice, readValue, showValue } from './draft.ts'
 import type { AnswerName, DraftSession, DraftView, Option, Pending } from './draft.ts'
 
 /** What the next click on the map gives. */
-export type Aim = { answer: 'river' | 'outlet' | 'places'; first?: MapCell; far?: boolean }
+export type Aim = { answer: 'terrain' | 'river' | 'outlet' | 'places'; first?: MapCell; far?: boolean }
 
 export type Draft = {
   session: DraftSession
@@ -25,7 +25,8 @@ export function Problem({ answer }: { answer: AnswerName }) {
   const { session, view, entries } = useDraft()
   const t = texts().draft.refused
   const entry = entries[answer]
-  const wrong = view?.answers[answer] !== undefined && view.missing.find(item => item.answer === answer)?.message
+  // A large ground is not a mistake: its step asks for the size of the cells.
+  const wrong = answer !== 'terrain' && view?.answers[answer] !== undefined && view.missing.find(item => item.answer === answer)?.message
   const message = entry ? entry.state === 'stopped' && entry.message : wrong
   const saved = view?.answers[answer]
   return message ? <div className="editor-error" role="alert" id={`problem-${answer}`}>{plain(message)}
@@ -43,7 +44,8 @@ type BoxProps = { label: string; hint?: string; text?: boolean; value: string; i
 export function Box({ label, hint, text = false, value, id, problem, change, commit }: BoxProps) {
   return <label className="editor-field"><span>{label}</span>
     <input id={id} value={value} inputMode={text ? undefined : 'decimal'} autoComplete="off" maxLength={text ? 160 : 40}
-      aria-describedby={problem} onChange={event => change(event.currentTarget.value)} onBlur={commit}
+      aria-describedby={problem} onChange={event => change(event.currentTarget.value)} 
+      onBlur={event => { if (!event.relatedTarget?.closest('.language-choice')) commit?.() }}
       onKeyDown={event => { if (commit && event.key === 'Enter') event.currentTarget.blur() }} />
     {hint && <small>{hint}</small>}
   </label>

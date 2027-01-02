@@ -130,7 +130,7 @@ svg { display: block; flex-shrink: 0; }
   .studio-bar { padding-inline: 10px; }
   .app-nav a svg { display: none; }
 }
-@media (max-width: 400px) {
+@media (max-width: 480px) {
   .studio-bar { grid-template-columns: 1fr; gap: 0; }
   .wordmark { min-height: 44px; }
   .app-nav { justify-self: stretch; }

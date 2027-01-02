@@ -455,6 +455,12 @@ export interface components {
             answers: components["schemas"]["InputDraftAnswers"];
             draft_id: components["schemas"]["InputRunId"];
             /**
+             * @description Show the draft that these answers would give, and save nothing. A new terrain can leave earlier places
+             *     outside: compare missing, and tell the person before you save.
+             * @default false
+             */
+            preview?: boolean;
+            /**
              * Format: uint32
              * @description Version last read. The change is refused if the draft has a newer one.
              */
@@ -644,7 +650,7 @@ export interface components {
             name: components["schemas"]["InputLabel"];
             northing_m: components["schemas"]["InputFinite"];
         };
-        /** @description Imported terrain. Large files need an area, larger cells, or both: show the person ground.larger_cells. */
+        /** @description Imported terrain. Large files need an area, larger cells, or both: show the person ground.cell_sizes. */
         InputDraftTerrain: {
             /** @description Given by import_terrain. */
             artefact_sha256: components["schemas"]["InputSha256"];
@@ -1228,6 +1234,14 @@ export interface components {
             label: string;
             run_id: components["schemas"]["OutputRunId"];
         };
+        OutputCellSize: {
+            /** Format: uint32 */
+            block_size: number;
+            /** Format: double */
+            cell_size_m: number;
+            /** Format: uint64 */
+            cells: number;
+        };
         /** @description Stable codes of the sentences of this response, by sentence. A sentence without a code is absent. */
         OutputCodes: {
             [key: string]: components["schemas"]["OutputPhrase"];
@@ -1454,13 +1468,13 @@ export interface components {
         /** @description Ground of the chosen terrain, to place the river and the outlet. */
         OutputGround: {
             cell_size_m: components["schemas"]["OutputPositive"];
+            /** @description Some block_size that fit in a study over this area, the finest first. Any larger one fits too. */
+            cell_sizes?: components["schemas"]["OutputCellSize"][];
             /** Format: uint64 */
             cells?: number;
             columns: components["schemas"]["OutputCount"];
             extent: components["schemas"]["OutputArea"];
             highest_m: components["schemas"]["OutputFinite"] | null;
-            /** @description Sizes that fit in a study, when this ground has too many cells. */
-            larger_cells?: components["schemas"]["OutputLargerCells"][];
             lowest_m: components["schemas"]["OutputFinite"] | null;
             rows: components["schemas"]["OutputCount"];
         };
@@ -1515,14 +1529,6 @@ export interface components {
         /** @description Interpolation between time series knots. Both modes hold the final value. */
         OutputInterpolation: "linear" | "hold";
         OutputLabel: string;
-        OutputLargerCells: {
-            /** Format: uint32 */
-            block_size: number;
-            /** Format: double */
-            cell_size_m: number;
-            /** Format: uint64 */
-            cells: number;
-        };
         /** LaunchedCampaign */
         OutputLaunchedCampaign: {
             campaign_id: components["schemas"]["OutputRunId"];
@@ -1634,7 +1640,7 @@ export interface components {
          * @description Values of the study cell that holds the place. Absent ones are omitted.
          */
         OutputPlaceReading: {
-            /** @description Given when the greatest depth is at the last instant of the run. */
+            /** @description Given when the greatest depth, a mean in a divided cell, is at the last instant of the run. */
             at_end_note?: string | null;
             cell: components["schemas"]["OutputPlaceCell"];
             codes?: components["schemas"]["OutputCodes"];
@@ -1987,6 +1993,7 @@ export interface components {
             cells: number;
             /** Format: uint64 */
             chunks: number;
+            codes?: components["schemas"]["OutputCodes"];
             /** Format: uint64 */
             frames: number;
             /** Format: uint64 */

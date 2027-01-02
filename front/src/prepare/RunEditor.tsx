@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { format, say, t } from '../lang/index.ts'
+import { format, isCode, say, t } from '../lang/index.ts'
 import { Icon } from '../studio/Icon.tsx'
 import { BridgeInput, ReyranAssumptions } from '../studio/ExampleInputs.tsx'
 import { ApiError, errorMessage } from '../studio/api.ts'
@@ -39,10 +39,12 @@ function runtime({ low, high }: RunEstimate['runtime_s']) {
 
 function Estimate({ estimate }: { estimate: RunEstimate }) {
   const s = t().prepare.run
+  // The bounds that the server gives then are far too wide to help.
+  const unknown = estimate.assumptions.some(text => isCode(text, 'estimate_unknown')) && s.unknown
   const items = [
     [s.cells, format(estimate.cells)],
-    [s.steps, interval(format(estimate.steps.low), format(estimate.steps.high))],
-    [s.runtime, runtime(estimate.runtime_s)],
+    [s.steps, unknown || interval(format(estimate.steps.low), format(estimate.steps.high))],
+    [s.runtime, unknown || runtime(estimate.runtime_s)],
     [s.memory, interval(bytes(estimate.peak_memory_bytes.low), bytes(estimate.peak_memory_bytes.high))],
     [s.storage, interval(bytes(estimate.output_bytes.low), bytes(estimate.output_bytes.high))],
     [s.frames, format(estimate.frames)],

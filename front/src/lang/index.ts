@@ -1,7 +1,8 @@
 import { en } from './en/index.ts'
 import { fr } from './fr/index.ts'
 
-/** What a code of the server says. Null keeps the sentence of the server. */
+/** What a code of the server says from the values of its sentence, as the server wrote them. `figure` writes a
+ * measure for the language. Names and numbers of parts stay as they are. Null keeps the sentence of the server. */
 export type Say = (...values: string[]) => string
 export type Texts = Omit<typeof en, 'server'> & { server: Record<keyof typeof en.server, Say | null> }
 export type Language = 'en' | 'fr'
@@ -53,7 +54,8 @@ export function format(value: number, options: Intl.NumberFormatOptions = {}) {
   const key = language + JSON.stringify(options)
   let found = numbers.get(key)
   if (!found) numbers.set(key, found = new Intl.NumberFormat(locale(), options))
-  return found.format(value)
+  // A comma between thousands would read as a decimal comma once typed again.
+  return language === 'en' ? found.format(value).replaceAll(',', '\u202f') : found.format(value)
 }
 
 /** Every digit of a number, with the decimal mark of the language. */
@@ -61,11 +63,8 @@ export function exact(value: number | string) {
   return language === 'fr' ? String(value).replace('.', ',') : String(value)
 }
 
-/** A number of a sentence, without more digits than a person reads. */
-function brief(value: number) {
-  return Math.abs(value) < 0.001 && value !== 0 ? format(value, { maximumSignificantDigits: 3, notation: 'scientific' })
-    : format(value, { maximumSignificantDigits: 6 })
-}
+/** A measure of a sentence of the server, with all its digits. */
+export const figure = (value = '') => exact(Number(value))
 
 /** A moment in UTC. */
 export function moment(iso: string) {
@@ -87,8 +86,7 @@ export function learn(response: unknown) {
 
 function phraseText({ code, values }: Phrase): string | undefined {
   const write = (t().server as Record<string, Say | null | undefined>)[code]
-  return write?.(...values.map(value => typeof value !== 'string' ? phraseText(value) ?? ''
-    : /^-?\d+(\.\d+)?(e-?\d+)?$/u.test(value) ? brief(Number(value)) : value))
+  return write?.(...values.map(value => typeof value === 'string' ? value : phraseText(value) ?? ''))
 }
 
 /** Splits a message from the status that the transport adds to it. */

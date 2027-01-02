@@ -1,8 +1,8 @@
 import type { components } from '../generated/openapi.ts'
-import { message, t } from '../lang/index.ts'
+import { exact, message, t } from '../lang/index.ts'
 import type { Texts } from '../lang/index.ts'
 import type { Study } from '../studio/api.ts'
-import { mapGrid } from '../studio/grid.ts'
+import { mapGrid, readDecimal } from '../studio/grid.ts'
 
 export type Edge = components['schemas']['InputEdge']
 export type Segment = components['schemas']['InputBoundarySegment']
@@ -55,7 +55,7 @@ export function updateInitialWater(study: Study, draft: WaterDraft): Study {
 }
 
 export function roughnessDraft(roughness?: Roughness): RoughnessDraft {
-  return { n: String(roughness?.n ?? ''), source: roughness?.source ?? '' }
+  return { n: exact(roughness?.n ?? ''), source: roughness?.source ?? '' }
 }
 
 function readRoughness(draft: RoughnessDraft, label: Said): Roughness {
@@ -77,7 +77,7 @@ export function updateManning(study: Study, draft: ManningDraft): Study {
   if (draft.mode === 'zoned') {
     zones = draft.zones?.map((zone, index) => {
       const old = previous?.zones[index]
-      return old && zone.n === String(old.n) && zone.source === old.source ? old : readRoughness(zone, texts => texts.conditions.roughness.zone(index + 1))
+      return old && readDecimal(zone.n) === old.n && zone.source === old.source ? old : readRoughness(zone, texts => texts.conditions.roughness.zone(index + 1))
     }) ?? previous?.zones ?? []
     const { rows, columns } = study.domain.grid
     const valid = (value: number) => Number.isInteger(value) && value >= 0 && value <= zones.length
@@ -149,13 +149,10 @@ export function updateBoundary(study: Study, edge: Edge, segment: Segment | unde
   return { ...study, conditions: { ...study.conditions, boundaries } }
 }
 
-const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
-
-/** One number, with a decimal point or comma. A list keeps its commas as separators. */
+/** One number. A list keeps its commas as separators. */
 export function readNumber(text: string, label: Said) {
-  const source = text.trim().replace(',', '.')
-  const value = Number(source)
-  if (!decimal.test(source) || !Number.isFinite(value)) throw failure((errors, texts) => errors.finite(label(texts)))
+  const value = readDecimal(text)
+  if (!Number.isFinite(value)) throw failure((errors, texts) => errors.finite(label(texts)))
   return value
 }
 
@@ -176,7 +173,8 @@ export function readGrid(source: string, rows: number, columns: number, label: S
     if (values.length !== columns) throw failure((errors, texts) => errors.columns(label(texts), rowIndex + 1, columns, values.length))
     return values.map((value, columnIndex) => {
       const location: Said = texts => texts.conditions.errors.place(label(texts), rowIndex + 1, columnIndex + 1)
-      const number = readNumber(value, location)
+      // A space inside a list could separate cells as well as thousands.
+      const number = readNumber(/\s/u.test(value) ? '' : value, location)
       if (!valid(number)) throw failure((errors, texts) => rule(errors, location(texts)))
       return number
     })
@@ -194,12 +192,12 @@ export function signalDraft(signal?: Signal): SignalDraft {
   if (signal && 'series' in signal) {
     return {
       mode: 'series',
-      constant: String(signal.series.samples[0]?.value ?? ''),
+      constant: exact(signal.series.samples[0]?.value ?? ''),
       interpolation: signal.series.interpolation,
       samples: signal.series.samples.map(({ time_s, value }) => `${time_s}, ${value}`).join('\n'),
     }
   }
-  return { mode: 'constant', constant: String(signal?.constant ?? ''), interpolation: 'linear', samples: '' }
+  return { mode: 'constant', constant: exact(signal?.constant ?? ''), interpolation: 'linear', samples: '' }
 }
 
 export function readSignal(draft: SignalDraft, label: Said, greaterThan?: number, advice: Said = () => ''): Signal {
@@ -302,14 +300,14 @@ export function readBoundary(draft: BoundaryDraft, condition: BoundaryCondition 
     return { kind: 'hydraulic', value: { river_level: { stage_m } } }
   }
   if (draft.type === 'normal_depth') {
-    const slope = readSlope(draft.outletSlope ?? String(current.outletSlope ?? ''), texts => texts.conditions.errors.outletSlope)
+    const slope = readSlope(draft.outletSlope ?? exact(current.outletSlope ?? ''), texts => texts.conditions.errors.outletSlope)
     return { kind: 'hydraulic', value: { normal_depth: { slope } } }
   }
   if (draft.type === 'river_inflow') {
     const discharge_m3_s = !draft.river && current.river ? current.river : readSignal(draft.river ?? signalDraft(), named('river'))
     const values = 'constant' in discharge_m3_s ? [discharge_m3_s.constant] : discharge_m3_s.series.samples.map(({ value }) => value)
     if (values.some(value => value < 0)) throw failure(errors => errors.dischargeSign)
-    const text = draft.inletSlope ?? String(current.inletSlope ?? '')
+    const text = draft.inletSlope ?? exact(current.inletSlope ?? '')
     const slope = text.trim() ? { slope: readSlope(text, texts => texts.conditions.errors.riverSlope) } : {}
     return { kind: 'hydraulic', value: { river_inflow: { discharge_m3_s, ...slope } } }
   }

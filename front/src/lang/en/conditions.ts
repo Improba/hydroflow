@@ -87,7 +87,7 @@ export const conditions = {
     grid: 'Zone ID grid', editGrid: 'Edit zone ID grid', suppliedGrid: 'The study supplies these assignments in grid storage order.',
   },
   errors: {
-    finite: (label: string) => `${label} must be a finite number.`, nonnegative: (label: string) => `${label} must be nonnegative.`,
+    finite: (label: string) => `${label} must be a finite number. Use a point for decimals, for example 12.5.`, nonnegative: (label: string) => `${label} must be nonnegative.`,
     greater: (label: string, than: number) => `${label} must be greater than ${than}.`,
     advice: ' It cannot stop, even for a while. Use a mirror wall where no water enters.',
     base: 'Base', manning: (label: string) => `${label} Manning n`, source: (label: string) => `${label} roughness needs a citation or documented assumption.`,

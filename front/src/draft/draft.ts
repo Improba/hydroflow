@@ -1,5 +1,5 @@
 import type { components } from '../generated/openapi.ts'
-import { exact, format, message, t } from '../lang/index.ts'
+import { exact, format, message, plain, t } from '../lang/index.ts'
 import type { Texts } from '../lang/index.ts'
 import { ApiError, errorMessage, json } from '../studio/api.ts'
 import { number, readDecimal } from '../studio/grid.ts'
@@ -16,6 +16,7 @@ export type PlaceReading = Schemas['OutputPlaceReading']
 export type Entry = { kind?: string; typed: Record<string, string>; value?: unknown; wrong?: string }
 /** An entry not saved yet. It starts from the saved answer `base` and never replaces another one. */
 export type Pending = Entry & { base: string; state: 'typing' | 'sending' | 'stopped'; message?: string; conflict?: boolean }
+export type ChosenGround = NonNullable<Answers['terrain']>
 type Make = (saved: DraftView['answers']) => unknown
 
 export const steps = {
@@ -50,6 +51,8 @@ export class DraftSession {
   entries: Partial<Record<AnswerName, Pending>> = {}
   /** What somebody else changed, until the person has read it. */
   changed: AnswerName[] | null = null
+  /** A ground that would leave answers outside, until the person decides. */
+  warning: { ground: ChosenGround; lost: AnswerName[] } | null = null
   tick = 0
   private written: Partial<Record<AnswerName, { entry: Entry; saved: string }>> = {}
   private timers: Partial<Record<AnswerName, ReturnType<typeof setTimeout>>> = {}
@@ -76,6 +79,7 @@ export class DraftSession {
   }
   private saved(answer: AnswerName) { return JSON.stringify(this.view?.answers[answer] ?? null) }
 
+  get busy() { return this.sending > 0 }
   get settled() { return !this.sending && !Object.keys(this.entries).length }
   get unsaved() { return (Object.keys(this.entries) as AnswerName[]).filter(name => this.entries[name]!.state === 'stopped') }
 
@@ -124,6 +128,35 @@ export class DraftSession {
     entry.message = entry.conflict ? conflict() : reason ?? message(texts => texts.draft.refused.waiting)
     this.tell()
     return false
+  }
+
+  /** Chooses a ground. The server says first what would fall outside, and then the person decides. */
+  async choose(ground: ChosenGround, sure = false) {
+    const lost = sure ? [] : await this.next(() => this.lost(ground))
+    this.warning = lost.length ? { ground, lost } : null
+    this.tell()
+    if (lost.length) return false
+    this.enter('terrain', { typed: {}, value: ground })
+    return this.commit('terrain')
+  }
+  keepGround() {
+    this.warning = null
+    this.tell()
+  }
+  private async lost(terrain: ChosenGround) {
+    const { view } = this
+    const aside: string[] = ['name', ...steps.ground]
+    if (!view || Object.keys(view.answers).every(name => aside.includes(name))) return []
+    this.sending++
+    this.tell()
+    try {
+      const { missing } = await this.call<DraftView>('/answer', { draft_id: view.draft_id, version: view.version, answers: { terrain }, preview: true })
+      return missing.map(item => item.answer as AnswerName).filter(name => name !== 'terrain' && !view.missing.some(item => item.answer === name))
+    } catch {
+      return [] // Saving meets the same refusal and shows it beside the answer.
+    } finally {
+      this.sending--
+    }
   }
 
   /** Applies a change to the latest saved answer. */
@@ -224,6 +257,9 @@ export function showValue(saved: string | number | undefined, unit = 1) {
   return typeof saved === 'number' ? exact(Number((saved / unit).toPrecision(unit > 1 ? 6 : 15))) : saved ?? ''
 }
 
+/** What the server asks about a saved ground: it has too many cells. */
+export const tooLarge = (view: DraftView) => view.missing.some(item => item.answer === 'terrain') && !!view.ground
+
 /** The places that another ground left outside. They can only be removed together. */
 export function outside({ ground, answers }: DraftView) {
   if (!ground) return []
@@ -295,7 +331,10 @@ export function groundSize({ columns, rows, cell_size_m: size }: NonNullable<Dra
 export function summary({ answers, ground, openings, missing }: DraftView, step: StepName) {
   if (!ground || missing.some(item => stepOf(item.answer) === step)) return null
   const { run, friction, water } = t().draft
-  if (step === 'ground') return run.ground(t().draft.result.metres(groundSize(ground).slice(0, 2).join(' × ')), answers.bed?.kind === 'bathymetry')
+  if (step === 'ground') {
+    const [width, height, cell] = groundSize(ground)
+    return run.ground(t().draft.result.metres(`${width} × ${height}`), cell, answers.bed?.kind === 'bathymetry')
+  }
   if (step === 'friction') {
     return answers.friction?.kind === 'roughness' ? run.roughness(exact(answers.friction.manning_n), answers.friction.source) : friction.none
   }
@@ -315,7 +354,7 @@ export function sentence(at: PlaceReading) {
   const stopped = at.quality === 'complete' ? [] : [result.stopped(duration(at.elapsed_s))]
   if (at.max_depth_m == null || at.max_depth_time_s == null) return [result.dry, ...stopped].join(' ')
   const depth = at.max_depth_m < 0.01 ? result.film : result.metres(format(at.max_depth_m, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
-  const highest = at.max_depth_time_s >= at.elapsed_s ? result.rising(depth) : result.highest(depth, duration(at.max_depth_time_s))
+  const highest = at.at_end_note ? result.most(depth, plain(at.at_end_note)) : result.highest(depth, duration(at.max_depth_time_s))
   const above = at.thresholds.map(({ depth_m, arrival_time_s: arrival, duration_s, open_at_end }) =>
     arrival == null ? result.never(exact(depth_m)) : (open_at_end ? result.open : result.above)(exact(depth_m), duration(duration_s)))
   return [highest, ...above, ...stopped].join(' ')

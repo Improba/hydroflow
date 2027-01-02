@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { plain, say, t as texts } from '../lang/index.ts'
+import { isCode, plain, say, t as texts } from '../lang/index.ts'
 import { studioGeometry } from '../prepare/geometry.ts'
 import type { LaunchedRun, RunEstimate } from '../prepare/run-api.ts'
 import { RunMonitor, useRunMonitor } from '../prepare/RunMonitor.tsx'
@@ -24,8 +24,8 @@ export function RunStep({ go }: { go: (step: StepName, answer?: string) => void 
   const load = useCallback(async (signal: AbortSignal) => {
     if (version === null) return null
     const { notes, resolved_study_sha256: study_sha256 } = await session.finish(version)
-    const { runtime_s } = await post<RunEstimate>('studies/estimate', { study_sha256 }, signal)
-    return { notes, runtime_s }
+    const { runtime_s, assumptions } = await post<RunEstimate>('studies/estimate', { study_sha256 }, signal)
+    return { notes, runtime_s, unknown: assumptions.some(text => isCode(text, 'estimate_unknown')) }
   }, [session, version])
   const { resource } = useResource(load)
   const ready = resource.kind === 'ready' ? resource.value : null
@@ -54,7 +54,7 @@ export function RunStep({ go }: { go: (step: StepName, answer?: string) => void 
         {' '}{plain(entries[name]?.message ?? (view?.answers[name] !== undefined ? message : ''))}</li>
     })}</ul></div>}
     {resource.kind === 'loading' && <p role="status">{t.estimating}</p>}
-    {ready && <p>{t.time(estimated(ready.runtime_s))}</p>}
+    {ready && <p>{ready.unknown ? t.unknown : t.time(estimated(ready.runtime_s))}</p>}
     {refusal && <p className="editor-error" role="alert">{plain(refusal)}</p>}
     <button type="button" className="button primary" disabled={!ready || starting} onClick={() => void start()}>{starting ? t.starting : t.run}</button>
     {!!ready?.notes.length && <details className="draft-more"><summary>{t.notes(ready.notes.length)}</summary>

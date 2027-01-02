@@ -20,11 +20,12 @@ test('a draft resumes at the first step that still needs an answer and its summa
 
 /** A server that keeps one draft, and a session that has read it. */
 async function open(answers: DraftView['answers'], ...missing: string[]) {
-  const server = { now: draft(1, answers, ...missing), sent: [] as unknown[], broken: false }
+  const server = { now: draft(1, answers, ...missing), sent: [] as unknown[], broken: false, seen: [] as string[] }
   const session = new DraftSession(async <T>(path: string, body: unknown) => {
-    const { version, answers: given } = body as { version: number; answers: DraftView['answers'] }
+    const { version, answers: given, preview } = body as { version: number; answers: DraftView['answers']; preview?: boolean }
     if (path !== '/read' && version !== server.now.version) throw new ApiError(409, 'older version')
     if (path === '/finish') return { resolved_study_sha256: `study-${version}` } as T
+    if (preview) return draft(version, server.now.answers, ...server.seen) as T
     if (path === '/answer') {
       server.sent.push(given)
       if (server.broken) throw new Error('No connection')
@@ -108,6 +109,19 @@ test('quick removals each apply to the latest list, and places left outside go t
   assert.deepEqual(outside(draft(1, { places: far })), far.slice(1))
 })
 
+test('a ground that leaves an answer outside waits for the person, and a harmless one does not', async () => {
+  const { server, session } = await open({ terrain: { artefact_sha256: 'whole' }, discharge_m3_s: 10 })
+  const part = { artefact_sha256: 'whole', block_size: 2 }
+  server.seen = ['river']
+  assert.equal(await session.choose(part), false)
+  assert.deepEqual([session.warning?.lost, server.sent, server.now.version], [['river'], [], 1])
+  assert.equal(await session.choose(part, true), true)
+  assert.deepEqual([session.warning, server.now.answers.terrain], [null, part])
+  server.seen = []
+  assert.equal(await session.choose({ artefact_sha256: 'whole' }), true)
+  assert.equal(server.now.version, 3)
+})
+
 test('removing a place that somebody moved meanwhile keeps it and says what changed', async () => {
   const { server, session } = await open({ places })
   const moved = { ...places[0]!, easting_m: 100 }
@@ -119,7 +133,7 @@ test('removing a place that somebody moved meanwhile keeps it and says what chan
 
 test('a number too large, a wrong one and an empty box of a choice are refused beside the field', async () => {
   const option = { kind: 'slope', label: '', fields: [{ name: 'slope', label: () => 'Slope' }] }
-  assert.deepEqual(readChoice('kind', option, { slope: '0,005' }).value, { kind: 'slope', slope: 0.005 })
+  assert.deepEqual(readChoice('kind', option, { slope: '0.005' }).value, { kind: 'slope', slope: 0.005 })
   for (const typed of ['1e309', '1e12', '1,2,3']) assert.match(readValue(typed).wrong!, /Enter a number/)
   const { server, session } = await open({ outflow: { kind: 'free' }, discharge_m3_s: 10 })
   session.enter('discharge_m3_s', readValue('1e309'))
@@ -141,7 +155,8 @@ test('two clicks near an edge give whole cells of that edge', () => {
 
 test('a place that was still above the depth at the end says so', () => {
   const reading = { max_depth_m: 1.234, max_depth_time_s: 900, elapsed_s: 900, quality: 'complete',
+    at_end_note: 'The greatest water depth is reached at the end of the run.',
     thresholds: [{ depth_m: 0.5, arrival_time_s: 300, duration_s: 813, open_at_end: true }] }
   assert.equal(sentence(reading as Parameters<typeof sentence>[0]),
-    'Highest depth 1.23 m, reached at the end of the run. A longer run could give more. Above 0.5 m for at least 13 min 33 s: still above at the end.')
+    'Highest depth 1.23 m. The greatest water depth is reached at the end of the run. Above 0.5 m for at least 13 min 33 s: still above at the end.')
 })

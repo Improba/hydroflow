@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { message, t } from '../lang/index.ts'
 import { BedFields, readBedForm, TerrainExtentFields, TerrainFactsPanel } from './TerrainFacts.tsx'
 import { ignDomain, importedDomain, importFacts, inspectTerrain } from './terrain-api.ts'
-import { readExtent, reyranExtent, terrainExtent } from './terrain.ts'
+import { readExtent, readSize, reyranExtent, terrainExtent } from './terrain.ts'
 import type { TerrainCandidate } from './terrain.ts'
 
 type Task = (task: string, work: (signal: AbortSignal, progress: (task: string) => void) => Promise<void>) => void
@@ -59,7 +59,7 @@ export function TerrainImport({ disabled, run, prepare, dirty }: SourceProps) {
       const result = await importedDomain({
         artefact_sha256: imported.artefact_sha256,
         bed: readBedForm(values),
-        block_size: Number(values.get('block_size')),
+        block_size: readSize(values, 'block_size'),
         ...(crop ? { requested_extent: readExtent(values) } : {}),
       }, signal)
       if (!signal.aborted) prepare(result)
@@ -109,7 +109,7 @@ export function TerrainImport({ disabled, run, prepare, dirty }: SourceProps) {
             {crop && <TerrainExtentFields initial={terrainExtent(imported.report.grid)}
               rationale={s.edges} />}
             <label className="editor-field"><span id={`${id}-block-label`}>{s.block}</span>
-              <input name="block_size" aria-labelledby={`${id}-block-label`} aria-describedby={`${id}-block-help`} type="number" min="1" step="1" required defaultValue="1"
+              <input name="block_size" aria-labelledby={`${id}-block-label`} aria-describedby={`${id}-block-help`} inputMode="decimal" required defaultValue="1"
                 data-default="1" data-rationale={s.blockHelp} />
               <small className="editor-note" id={`${id}-block-help`}>{s.blockHelp}</small>
             </label>
@@ -132,7 +132,7 @@ export function TerrainIgn({ disabled, run, prepare, dirty }: SourceProps) {
     const submitter = (event.nativeEvent as SubmitEvent).submitter
     const allow_network = submitter instanceof HTMLButtonElement && submitter.value === 'download'
     run(message(({ terrain: { work } }) => allow_network ? work.fetching : work.cache), async signal => {
-      const result = await ignDomain({ requested_extent: readExtent(values), cell_size_m: Number(values.get('cell_size_m')),
+      const result = await ignDomain({ requested_extent: readExtent(values), cell_size_m: readSize(values, 'cell_size_m'),
         bed: readBedForm(values), allow_network }, signal)
       if (!signal.aborted) prepare(result)
     })
@@ -146,7 +146,7 @@ export function TerrainIgn({ disabled, run, prepare, dirty }: SourceProps) {
         <TerrainExtentFields key={sample} initial={sample ? reyranExtent : undefined}
           rationale={sample ? s.sampleNote : undefined} />
         <label className="editor-field"><span id={`${id}-size-label`}>{s.size}</span>
-          <input name="cell_size_m" aria-labelledby={`${id}-size-label`} aria-describedby={`${id}-size-help`} type="number" min="0.5" step="0.5" required defaultValue="5"
+          <input name="cell_size_m" aria-labelledby={`${id}-size-label`} aria-describedby={`${id}-size-help`} inputMode="decimal" required defaultValue="5"
             data-default="5" data-rationale={s.sizeHelp} />
           <small className="editor-note" id={`${id}-size-help`}>{s.sizeHelp}</small>
         </label>

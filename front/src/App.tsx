@@ -51,9 +51,10 @@ export default function App() {
       </nav>
       <div className="bar-end">
         <span className="local-status"><span aria-hidden="true" /> {text.local}</span>
+        {/* The box in progress keeps the focus: leaving it would save it. */}
         <div className="language-choice" role="group" aria-label={text.language}>
           {languages.toReversed().map(name => <button key={name} type="button" lang={name} aria-pressed={name === language}
-            onClick={() => chooseLanguage(name)}>{name.toUpperCase()}</button>)}
+            onMouseDown={event => event.preventDefault()} onClick={() => chooseLanguage(name)}>{name.toUpperCase()}</button>)}
         </div>
       </div>
     </header>

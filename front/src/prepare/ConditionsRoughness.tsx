@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { t } from '../lang/index.ts'
+import { readDecimal } from '../studio/grid.ts'
 import type { Study } from '../studio/api.ts'
 import { ConditionActions, ConditionField, ConditionNumber, prefilled, useConditionsDraft } from './ConditionsFields.tsx'
 import { formatGrid, roughnessDraft, updateManning } from './conditions-model.ts'
@@ -15,7 +16,7 @@ function RoughnessFields({ id, name, value, original, edit }: {
   const s = t().conditions.roughness
   const numberId = `${id}-n`
   const sourceId = `${id}-source`
-  const numberReason = original && value.n === String(original.n) ? s.suppliedN : undefined
+  const numberReason = original && readDecimal(value.n) === original.n ? s.suppliedN : undefined
   const sourceReason = original && value.source === original.source ? s.suppliedSource : undefined
 
   return <>

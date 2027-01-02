@@ -61,7 +61,8 @@ export const terrain: Texts['terrain'] = {
     preparing: 'Préparation de la nouvelle grille…', fetching: 'Vérification des données présentes et téléchargement des dalles manquantes…', cache: 'Vérification des données IGN déjà présentes…',
   },
   errors: {
-    bounds: 'Saisissez des limites Lambert-93 où l’ouest est inférieur à l’est, et le sud inférieur au nord.', bed: 'Saisissez une déclaration du lit non vide, de 160 caractères au plus, sans caractère de contrôle.',
+    bounds: 'Saisissez des limites Lambert-93 où l’ouest est inférieur à l’est, et le sud inférieur au nord, par exemple 1003000,25.', bed: 'Saisissez une déclaration du lit non vide, de 160 caractères au plus, sans caractère de contrôle.',
+    cell: 'Saisissez une taille de maille supérieure à zéro, par exemple 2,5.', group: 'Saisissez le nombre de mailles à regrouper, un entier supérieur à zéro.',
     choose: 'Choisissez un fichier d’altitudes local.', source: 'Saisissez la source du terrain et sa licence.', digits: 'Saisissez les 64 chiffres hexadécimaux du SHA-256 attendu.',
     gaps: 'Il manque des altitudes dans le raster. Choisissez une zone plus petite, entièrement couverte, ou importez un autre fichier.', size: 'Choisissez un fichier d’altitudes non vide, de 64 Mio au plus.',
     digest: 'Le SHA-256 attendu ne correspond pas au fichier choisi. Vérifiez l’empreinte ou choisissez un autre fichier.', upload: 'Le serveur local a renvoyé un accusé de réception non valide.',

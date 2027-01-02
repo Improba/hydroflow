@@ -1,6 +1,7 @@
-import { message } from '../lang/index.ts'
+import { exact, message } from '../lang/index.ts'
 import type { Texts } from '../lang/index.ts'
 import type { Study } from '../studio/api.ts'
+import { readDecimal } from '../studio/grid.ts'
 
 export const fieldNames = ['depth', 'velocity_east', 'velocity_north'] as const
 export type WaterField = typeof fieldNames[number]
@@ -12,9 +13,9 @@ export function toSettings(study: Study) {
   if (!('gravity' in n)) throw failure(errors => errors.hydraulic)
   return {
     name: study.name, start: study.conditions.start_time_utc,
-    duration: String(study.conditions.duration_s), interval: String(study.outputs.every_steps),
-    threads: String(n.threads), limit: String(n.max_runtime_ms ?? ''),
-    cfl: String(n.cfl), gravity: String(n.gravity), dry: String(n.dry_depth),
+    duration: exact(study.conditions.duration_s), interval: exact(study.outputs.every_steps),
+    threads: exact(n.threads), limit: exact(n.max_runtime_ms ?? ''),
+    cfl: exact(n.cfl), gravity: exact(n.gravity), dry: exact(n.dry_depth),
     saved: fieldNames.filter(name => study.outputs.fields.some(field => field.name === name)),
   }
 }
@@ -22,7 +23,7 @@ export function toSettings(study: Study) {
 export type Settings = ReturnType<typeof toSettings>
 
 function positive(text: string, label: keyof Errors['labels'], integer = true) {
-  const value = Number(text)
+  const value = readDecimal(text)
   if (!Number.isFinite(value) || value <= 0 || (integer && !Number.isSafeInteger(value))) {
     throw failure(errors => errors.positive(errors.labels[label], integer))
   }

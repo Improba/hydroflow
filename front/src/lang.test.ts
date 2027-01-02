@@ -23,10 +23,20 @@ test('the browser language is the first choice, and English stands for every oth
 })
 
 test('numbers follow the language and can be typed again', () => {
-  assert.deepEqual([number(1234.5), exact(0.002)], ['1,234.5', '0.002'])
+  assert.deepEqual([number(1234.5), exact(0.002)], ['1\u202f234.5', '0.002'])
   setLanguage('fr')
   assert.deepEqual([number(1234.5), exact(0.002)], ['1\u202f234,5', '0,002'])
-  assert.deepEqual([readDecimal(number(1234.5)), readDecimal(exact(0.002))], [1234.5, 0.002])
+  for (const language of ['en', 'fr'] as const) {
+    setLanguage(language)
+    for (const value of [9.81, 1234.5, 1234, -0.00025, 1e-7, 240000, 1003000.25, 6273999.75]) {
+      assert.deepEqual([readDecimal(number(value)), readDecimal(exact(value))], [value, value])
+    }
+    // A comma separates thousands for some English readers: it is never guessed.
+    const comma = (value: number) => language === 'fr' ? value : NaN
+    assert.deepEqual(['9,81', '9.81', '1 234,5', '1234.5', '1,234', '2,5e-3'].map(readDecimal),
+      [comma(9.81), 9.81, comma(1234.5), 1234.5, comma(1.234), comma(0.0025)])
+    for (const unclear of ['1,234.5', '1.234,5', '1,234,567', '1.234.567', '12 5', '1 23', '', 'm']) assert.ok(Number.isNaN(readDecimal(unclear)), unclear)
+  }
   const reading = { max_depth_m: 1.2, max_depth_time_s: 90, elapsed_s: 900, quality: 'complete', thresholds: [] }
   assert.match(sentence(reading as unknown as Parameters<typeof sentence>[0]), /1,20\u00a0m, 90 s après le départ/u)
 })
@@ -50,9 +60,9 @@ test('a sentence of the server is said by its code, and stays in English without
 test('a run warning about an outlet says what happened at a readable time', () => {
   const warning = 'Free outflow admitted backflow from t=5.679935931195396e2 s. Review it.'
   learn({ codes: { [warning]: { code: 'outflow_backflow', values: ['5.679935931195396e2'] } } })
-  assert.equal(plain(warning), 'Water entered through a free outlet. First recorded at 567.994 s of simulated time.')
+  assert.equal(plain(warning), 'Water entered through a free outlet. First recorded at 567.9935931195396 s of simulated time.')
   setLanguage('fr')
-  assert.match(plain(warning), /à partir de t\u00a0=\u00a0567,994\u00a0s/u)
+  assert.match(plain(warning), /à partir de t\u00a0=\u00a0567,9935931195396\u00a0s/u)
 })
 
 test('a message kept in a state follows a change of language', () => {

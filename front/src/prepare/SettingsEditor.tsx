@@ -14,29 +14,31 @@ interface Props {
 
 export function SettingsEditor({ study, locked, change, onPendingChange }: Props) {
   const s = t().prepare.settings
-  const [values, setValues] = useState(() => toSettings(study))
+  // Only what was typed is kept. The other boxes follow the study and the language.
+  const [typed, setTyped] = useState<Partial<Settings>>({})
   const [pending, setPending] = useState(false)
   const [issue, setIssue] = useState('')
   const [raw, setRaw] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
   const initial = toSettings(study)
+  const values = { ...initial, ...typed }
   const advanced = ['limit', 'gravity', 'cfl', 'dry'] as const
   const changed = advanced.filter(key => initial[key] !== values[key]).length
-  function edit(next: Settings, text: string | null = null) {
-    const dirty = text !== null || JSON.stringify(initial) !== JSON.stringify(next)
-    setValues(next)
+  function edit(next: Partial<Settings>, text: string | null = null) {
+    const dirty = text !== null || JSON.stringify(initial) !== JSON.stringify({ ...initial, ...next })
+    setTyped(next)
     setPending(dirty)
     onPendingChange(dirty)
     setRaw(text)
     setIssue('')
   }
-  function field(key: Exclude<keyof Settings, 'saved'>, type = 'number') {
+  function field(key: Exclude<keyof Settings, 'saved'>, type: 'text' | 'decimal' = 'decimal') {
     const label = s.labels[key]
     return <label className="editor-field">
       <span>{label}</span>
-      <input type={type} aria-label={label} step={type === 'number' ? 'any' : undefined}
+      <input inputMode={type} autoComplete="off" aria-label={label}
         data-default={initial[key] || s.noLimit} data-rationale={s.reasons[key]} value={values[key]}
-        onChange={event => edit({ ...values, [key]: event.target.value })} />
+        onChange={event => edit({ ...typed, [key]: event.target.value })} />
       <small><b>{initial[key] === values[key] ? s.prefilled : s.edited}</b> · {s.reasons[key]}</small>
     </label>
   }
@@ -52,7 +54,7 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
         next = fromSettings(study, values)
       }
       change(next)
-      setValues(toSettings(next))
+      setTyped({})
       setIssue('')
       setRaw(null)
       setPending(false)
@@ -75,7 +77,7 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
         <fieldset className="editor-group"><legend>{s.saved}</legend>
           {fieldNames.map(key => <label className="output-choice" key={key}>
             <input type="checkbox" checked={values.saved.includes(key)} data-default={String(initial.saved.includes(key))}
-              data-rationale={s.reasons[key]} onChange={e => edit({ ...values, saved: e.target.checked
+              data-rationale={s.reasons[key]} onChange={e => edit({ ...typed, saved: e.target.checked
                 ? [...values.saved, key] : values.saved.filter(value => value !== key) })} />
             <span>{s.fields[key]}<small><b>{initial.saved.includes(key) === values.saved.includes(key) ? s.prefilled : s.edited}</b> · {s.reasons[key]}</small></span>
           </label>)}
@@ -87,12 +89,12 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
           {field('cfl')}
           {field('dry')}
           <button type="button" className="button" disabled={pending}
-            onClick={() => edit(values, JSON.stringify(study, null, 2))}>{s.editJson}</button>
+            onClick={() => edit(typed, JSON.stringify(study, null, 2))}>{s.editJson}</button>
         </details>
       </> : <label className="editor-field">{s.json}
         <textarea aria-label={s.json} rows={18} spellCheck={false} value={raw}
           data-default={s.active} data-rationale={s.jsonReason}
-          onChange={event => edit(values, event.target.value)} />
+          onChange={event => edit(typed, event.target.value)} />
         <small><b>{raw === JSON.stringify(study, null, 2) ? s.prefilled : s.edited}</b> · {s.jsonReason} {s.jsonCheck}</small>
       </label>}
     </fieldset>
@@ -101,7 +103,7 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
       <button className="button primary" disabled={!pending || locked || checking} onClick={() => void apply()}>
         {checking ? s.checking : s.apply}
       </button>
-      <button className="button" disabled={!pending || locked || checking} onClick={() => edit(initial)}>{s.discard}</button>
+      <button className="button" disabled={!pending || locked || checking} onClick={() => edit({})}>{s.discard}</button>
     </div>
   </>
 }

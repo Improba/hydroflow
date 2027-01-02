@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { say, t } from '../lang/index.ts'
+import { exact, say, t } from '../lang/index.ts'
 import type { MapCell } from '../map/grid.ts'
 import type { Study } from '../studio/api.ts'
+import { readDecimal } from '../studio/grid.ts'
 import { observationError } from './geometry.ts'
 import type { Point, Probe, Section } from './geometry.ts'
 
@@ -13,13 +14,11 @@ export type ObservationDraft =
 type CoordinateFields = [easting: string, northing: string]
 
 function fields(point?: Point): CoordinateFields {
-  return point ? [String(point.easting_m), String(point.northing_m)] : ['', '']
+  return point ? [exact(point.easting_m), exact(point.northing_m)] : ['', '']
 }
 
 function point([easting, northing]: CoordinateFields): Point {
-  const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
-  const coordinate = (value: string) => decimal.test(value.trim().replace(',', '.')) ? Number(value.replace(',', '.')) : NaN
-  return { easting_m: coordinate(easting), northing_m: coordinate(northing) }
+  return { easting_m: readDecimal(easting), northing_m: readDecimal(northing) }
 }
 
 interface PointFieldsProps {
@@ -45,7 +44,7 @@ function PointFields({ place, coordinates, original, selected, onChange }: Point
       </label>
     </div>
     <button className="button geometry-use-cell" type="button" disabled={!selected} onClick={() => {
-      if (selected) onChange([String(selected.x), String(selected.y)])
+      if (selected) onChange([exact(selected.x), exact(selected.y)])
     }}>{s.useCell[place]}</button>
   </div>
 }

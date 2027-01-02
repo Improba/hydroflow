@@ -32,7 +32,7 @@ export const prepare = {
       hydraulic: 'A hydraulic study is required.', keepHydraulic: 'Keep a hydraulic study in this workspace.', name: 'Give the study a name.',
       start: 'Use a valid UTC start, for example 2026-01-01T00:00:00.000Z.', divides: 'Choose a save interval that divides the duration exactly.', threads: 'Select at most 64 worker threads.',
       cfl: 'The Courant number must be below one.', fields: 'Choose at least one field to save.',
-      positive: (label: string, whole: boolean) => `${label} must be a positive ${whole ? 'whole ' : ''}number.`,
+      positive: (label: string, whole: boolean) => `${label} must be a positive ${whole ? 'whole number' : 'number. Use a point for decimals, for example 9.81'}.`,
       labels: { duration: 'Duration', interval: 'Save interval', threads: 'Worker count', cfl: 'Courant number', gravity: 'Gravity', dry: 'Dry depth', limit: 'Time limit' },
     },
   },
@@ -60,7 +60,7 @@ export const prepare = {
     },
   },
   run: {
-    estimate: 'Run estimate', cells: 'Cells', steps: 'Time steps', runtime: 'Wall-clock runtime', memory: 'Peak worker memory', storage: 'Field storage', frames: 'Stored frames', threads: 'Local threads',
+    estimate: 'Run estimate', cells: 'Cells', steps: 'Time steps', runtime: 'Wall-clock runtime', unknown: 'Unknown before the run', memory: 'Peak worker memory', storage: 'Field storage', frames: 'Stored frames', threads: 'Local threads',
     deadline: 'Integration deadline', noDeadline: 'None configured', scenarios: 'These scenarios depend on flow, hardware and output cadence. The integration deadline covers solver time.',
     budget: 'The reference scenario exceeds the solver’s step budget. Review the simulated duration and time-step settings.', assumptions: 'Estimate assumptions',
     scope: 'Model and bed assumptions', model: 'Depth-averaged 2D shallow water over a fixed bed. For research studies only. The model has limited evidence for transient flow and cannot predict flooding.',
