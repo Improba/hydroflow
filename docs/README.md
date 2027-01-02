@@ -20,6 +20,7 @@ New to HydroFlow? Read the [overview](../README.md), then run the [first study](
 |---|---|
 | Ground heights | [Terrain import](contracts/terrain.md) |
 | Grid, named places and sections | [Study geometry](contracts/study-geometry.md) |
+| Order of the rows, units and edges. Read this first | [Organize the input](contracts/resume.md#organize-the-input) |
 | Rivers, levels, friction, dykes, weirs, gates and bridges | [Hydraulic input](contracts/hydraulic-study.md) |
 | Smaller cells in places | [Fine zones](contracts/fine-zones.md) |
 | Greatest depth, arrival and duration maps | [Hazard maps](contracts/hazard.md) |

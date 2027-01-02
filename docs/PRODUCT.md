@@ -68,8 +68,6 @@ The priorities are the speed of the best published codes, evidence anyone can re
 | Wave | Examples | Candidate method | When | Features |
 |---|---|---|---|---|
 | Long wave | Dam-break wave, flash flood, tsunami inundation | 2D model | First solver | F-2D-008 |
-| F-2D-009 | Use one calculation for every new study, the staggered scheme, with its limits shown before and after a run. | in progress | D2 | Interface, CLI, API, MCP | [Acceptance trials](../crates/hydroflow-engine/tests/base.rs) | [Model sheet](science/models/staggered.md), experimental. The Studio examples still use first order |
-| F-2D-010 | Record the greatest depth, level and speed, the first arrival and the duration in each cell. Read them at a place or export them as maps. | in progress | D2 | Interface, CLI | [Map and reading checks](../crates/hydroflow-cli/tests/study_tools/hazard.rs) | [Contract](contracts/hazard.md). Every surface can record them. Only the CLI reads and exports them. Studio display is F-STU-013 |
 | Short wave | Swell, impulse wave in a reservoir, surge and undular bore in a channel | Multilayer non-hydrostatic model. The product simulates wave propagation. Generating the wave from a landslide requires a moving bed, currently out of scope | Milestone 3 | F-LOC-006, F-LOC-008 |
 | Breaking or impact wave | Wave breaking, impact on a structure, and resulting forces | Local 3D model | Milestone 4, the most distant | F-LOC-007 |
 
@@ -184,6 +182,8 @@ The 2D model simulates water over terrain assuming hydrostatic pressure. Vertica
 | F-2D-006 | Run a finer local area in the same study, in zones the engineer draws, with a balance of water over the whole. | in progress | D3 | Interface, CLI, API, MCP | [Study checks](../crates/hydroflow-model/tests/study/refinement.rs) | [Contract](contracts/fine-zones.md). Written in the study file, experimental. Cannot be used with structures. Studio screen pending |
 | F-2D-007 | Use an unstructured or adaptive mesh. | under consideration | unscheduled | Interface, CLI |  |  |
 | F-2D-008 | Simulate a long wave from a dam break, flash flood, or tsunami inundation, including its front, arrival time, and peak depth (interface in D2). | under consideration | D1 | Interface, CLI, API, MCP | Wet-bed and dry-bed dam-break cases pass. [Transient evidence still missing](../validation/reports/gates/d1/evidence/scope.md). Retain a qualified comparison regardless of outcome | `docs/science/models/` |
+| F-2D-009 | Use one calculation for every new study, the staggered scheme, with its limits shown before and after a run. | in progress | D2 | Interface, CLI, API, MCP | [Acceptance trials](../crates/hydroflow-engine/tests/base.rs) | [Model sheet](science/models/staggered.md), experimental. The Studio examples still use first order |
+| F-2D-010 | Record the greatest depth, level and speed, the first arrival and the duration in each cell. Read them at a place or export them as maps. | in progress | D2 | Interface, CLI | [Map and reading checks](../crates/hydroflow-cli/tests/study_tools/hazard.rs) | [Contract](contracts/hazard.md). Every surface can record them. Only the CLI reads and exports them. Studio display is F-STU-013 |
 
 ### 4.3. 1D model and nesting
 
@@ -277,13 +277,13 @@ The other areas list capabilities available through the CLI in the Surfaces colu
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|
-| F-API-001 | Control the engine through a documented, versioned local HTTP API with the same operations as the CLI. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
+| F-API-001 | Control the engine through a documented, versioned local HTTP API that shares the CLI's operations to validate, estimate, copy, run, follow, resume, compare and export series, fields and studies. Maps of maxima, readings of maxima at a place, tables of fine cells and cluster batches are CLI only. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
 | F-API-002 | Track a run through progress events, without polling. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
 | F-API-003 | Retrieve large results separately as binary data by reference and hash. | delivered | D0 | API | [HTTP tests](../crates/hydroflow-server/tests/http.rs) and [schema check](../crates/hydroflow-server/src/openapi.rs) | [Local API](contracts/http.md) |
 
 ### 4.10. MCP (AI agents)
 
-AI agents use HydroFlow through MCP, which provides the same operations and checks as the CLI and API. All of HydroFlow is usable without an agent.
+AI agents use HydroFlow through MCP, which shares the checks of the CLI and API and the operations to validate, estimate, copy, run, follow, resume and compare. It exports series only, as a reference to a file that HTTP serves. All of HydroFlow is usable without an agent.
 
 | Identifier | Feature | Status | Phase | Surfaces | Evidence | Details |
 |---|---|---|---|---|---|---|

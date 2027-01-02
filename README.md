@@ -17,18 +17,20 @@ HydroFlow divides the ground into small squares, called cells. It calculates the
 There are three ways to work. They share the same studies, and the same study gives the same results in each:
 
 - **Studio** shows maps and curves in your browser.
-- **The command line** gives access to everything.
+- **The command line** has the widest choice of operations and exports. It draws no maps or curves.
 - **An assistant** can prepare, run and compare studies for you. It is a software agent, a program that follows instructions to perform a task. It connects through MCP, a shared way for software agents to use tools.
+
+Your own programs can also use the [local HTTP service](docs/contracts/http.md).
 
 | You want to | Studio | Command line | Assistant |
 |---|---|---|---|
-| Read ground heights from a file, in French coordinates for now | Yes | Yes | Checks the file only |
+| Import ground heights from a file, in French coordinates for now | Yes, into the study | Yes, then you copy them into the study | Yes, but not into the study |
 | Describe rivers, water levels and the roughness of the ground | Yes | In the study file | In the study file |
 | Add dykes, weirs, gates and bridges | In the study file | In the study file | In the study file |
 | Use smaller cells in places you choose | In the study file | In the study file | In the study file |
 | Estimate the time needed, run, and stop a run | Yes | Yes | Yes |
 | See depth and speed on a map, at each saved time | Yes | Exports the values | No |
-| Follow depth and speed at one place | As a curve | As a table | As a table |
+| Follow depth and speed at one place | As a curve, anywhere | As a table, at places named in the study | Prepares the same table, which you download |
 | Get the greatest depth, first arrival and duration at a place | Greatest depth only, from saved times | Yes | No |
 | Export maps of these values for mapping software such as QGIS | No | Yes | No |
 | Copy a study, change it and compare the two results | Yes | Yes | Yes |

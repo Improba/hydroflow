@@ -92,8 +92,10 @@ The Studio reads peaks from the saved times only. The arrival and duration maps 
 
 - Bring the ground from an [elevation file](../contracts/terrain.md). The import reads French
   Lambert-93 files with NGF-IGN69 heights.
-- Start from the [channel example](../../crates/hydroflow-model/examples/channel.json) and give
-  the [rivers and levels at the edges](../contracts/hydraulic-study.md#boundary-conditions), then the
+- Start from the [channel example](../../crates/hydroflow-model/examples/channel.json). Read
+  [how a study is laid out](../contracts/resume.md#organize-the-input) first: its rows go from north
+  to south. The pages linked below also describe a checking format whose rows go the other way.
+- Give the [rivers and levels at the edges](../contracts/hydraulic-study.md#boundary-conditions), then the
   [friction of the ground](../contracts/hydraulic-study.md#manning-roughness) with its source.
 - Declare each dyke, weir, gate or bridge as a [structure](../contracts/hydraulic-study.md#structures),
   or ask for smaller cells with [fine zones](../contracts/fine-zones.md). One study cannot have both.
