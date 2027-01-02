@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DraftSession, estimated, outside, readChoice, reachBetween, readValue, resumeStep, sentence, showValue, summary } from './draft/draft.ts'
+import { DraftSession, estimated, outside, readChoice, reachBetween, readValue, resumeStep, sentence, showValue, summary, without } from './draft/draft.ts'
 import type { DraftView } from './draft/draft.ts'
 import { ApiError } from './studio/api.ts'
 
@@ -101,11 +101,20 @@ test('typing is saved after a pause, but an emptied box only when the person lea
 
 test('quick removals each apply to the latest list, and places left outside go together', async () => {
   const { server, session } = await open({ places })
-  const without = (...names: string[]) => session.change('places', saved => saved.places!.filter(({ name }) => !names.includes(name)))
-  await Promise.all([without('a'), without('b')])
+  const remove = (index: number) => session.change('places', saved => without(saved.places, [places[index]!]))
+  await Promise.all([remove(0), remove(1)])
   assert.deepEqual(server.now.answers.places, [places[2]])
   const far = places.map(place => ({ ...place, easting_m: place.easting_m + 150 }))
-  assert.deepEqual(outside(draft(1, { places: far })), ['b', 'c'])
+  assert.deepEqual(outside(draft(1, { places: far })), far.slice(1))
+})
+
+test('removing a place that somebody moved meanwhile keeps it and says what changed', async () => {
+  const { server, session } = await open({ places })
+  const moved = { ...places[0]!, easting_m: 100 }
+  server.now = draft(2, { places: [moved, ...places.slice(1)] })
+  await session.change('places', saved => without(saved.places, [places[0]!]))
+  assert.deepEqual(server.now.answers.places, [moved, ...places.slice(1)])
+  assert.deepEqual(session.changed, ['places'])
 })
 
 test('a number too large, a wrong one and an empty box of a choice are refused beside the field', async () => {

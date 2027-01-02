@@ -230,7 +230,13 @@ export function showValue(saved: string | number | undefined, unit = 1) {
 export function outside({ ground, answers }: DraftView) {
   if (!ground) return []
   const { min_easting_m: west, max_easting_m: east, min_northing_m: south, max_northing_m: north } = ground.extent
-  return (answers.places ?? []).filter(({ easting_m: x, northing_m: y }) => x < west || x > east || y < south || y > north).map(({ name }) => name)
+  return (answers.places ?? []).filter(({ easting_m: x, northing_m: y }) => x < west || x > east || y < south || y > north)
+}
+type Place = NonNullable<DraftView['answers']['places']>[number]
+/** The saved places without the removed ones. One that was moved meanwhile stays. */
+export function without(saved: Place[] | null | undefined, removed: Place[]) {
+  return (saved ?? []).filter(place => !removed.some(({ name, easting_m, northing_m }) =>
+    name === place.name && easting_m === place.easting_m && northing_m === place.northing_m))
 }
 
 export type Field = { name: string; label: string; hint?: string; text?: boolean }

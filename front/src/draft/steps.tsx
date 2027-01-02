@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { inspectTerrain } from '../prepare/terrain-api.ts'
 import { errorMessage } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
-import { groundSize, outside, plain, readValue } from './draft.ts'
+import { groundSize, outside, plain, readValue, without } from './draft.ts'
 import type { StepName } from './draft.ts'
 import { Box, Choice, Problem, useDraft, Value } from './fields.tsx'
 import { texts } from './texts.ts'
@@ -135,7 +135,7 @@ function Places() {
   const typed = { ...entries.places?.typed }
   const open = aim?.answer === 'places' || Object.keys(typed).length > 0
   const change = (name: string) => (value: string) => session.enter('places', { typed: { ...typed, [name]: value } })
-  const remove = (names: string[]) => void session.change('places', saved => (saved.places ?? []).filter(({ name }) => !names.includes(name)))
+  const remove = (removed: typeof lost) => void session.change('places', saved => without(saved.places, removed))
   async function add(event: FormEvent) {
     event.preventDefault()
     const [name = '', easting_m, northing_m] = [typed.name?.trim(), readValue(typed.easting ?? '').value, readValue(typed.northing ?? '').value]
@@ -149,8 +149,8 @@ function Places() {
     {places?.length === 0 && <p className="draft-fact">{t.noneSaved}</p>}
     <ul className="draft-places">{places?.map(place => <li key={place.name}><strong>{place.name}</strong>
       <button type="button" className="button" aria-label={`${t.remove} ${place.name}`}
-        onClick={() => remove([place.name])}>{t.remove}</button></li>)}</ul>
-    {lost.length > 0 && <button type="button" className="button" onClick={() => remove(lost)}>{t.removeOutside(lost.join(', '))}</button>}
+        onClick={() => remove([place])}>{t.remove}</button></li>)}</ul>
+    {lost.length > 0 && <button type="button" className="button" onClick={() => remove(lost)}>{t.removeOutside(lost.map(({ name }) => name).join(', '))}</button>}
     {open ? <form className="draft-boxes" onSubmit={event => void add(event)}>
       <small>{t.where}</small>
       <Box text label={t.name} value={typed.name ?? ''} change={change('name')} />
