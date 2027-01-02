@@ -72,13 +72,13 @@ fn a_run_says_its_scheme_first_and_when_its_estimate_means_nothing() {
     study["conditions"]["boundaries"][3]["condition"] = json!(
         {"kind": "hydraulic", "value": {"river_inflow": {"discharge_m3_s": {"constant": 1.0}}}}
     );
-    assert!(before(&study).contains("cannot be known before this run"));
+    assert!(before(&study).contains("are unknown"));
     let estimate = workspace.execute(&["estimate", "study.json"]);
-    assert!(stderr(&estimate).contains("cannot be known before this run"));
+    assert!(stderr(&estimate).contains("are unknown"));
     let told = output_json(&estimate, 0);
     let frames = told["frames"].as_u64().unwrap();
     assert_eq!(told["steps"], json!({"low": frames - 1, "high": 1_000_000}));
-    assert!(told["assumptions"].to_string().contains("cannot be known"));
+    assert!(told["assumptions"].to_string().contains("are unknown"));
 }
 
 /// A full or closed standard error changes neither the work, nor the status, nor the result.

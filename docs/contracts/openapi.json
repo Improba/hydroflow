@@ -4378,6 +4378,13 @@
       "OutputPlaceReading": {
         "description": "Values of the study cell that holds the place. Absent ones are omitted.",
         "properties": {
+          "at_end_note": {
+            "description": "Given when the greatest depth is at the last instant of the run.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "cell": {
             "$ref": "#/components/schemas/OutputPlaceCell"
           },
@@ -4441,13 +4448,6 @@
           },
           "quality": {
             "$ref": "#/components/schemas/OutputResultQuality"
-          },
-          "rising_note": {
-            "description": "Given when the greatest depth is at the last instant of the run.",
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "run_id": {
             "$ref": "#/components/schemas/OutputRunId"

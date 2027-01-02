@@ -75,9 +75,9 @@ pub fn baseless_estimate(study: &Study) -> Option<&'static str> {
     });
     let mut depths = (study.conditions.initial.iter()).flat_map(|initial| &initial.depth_m);
     (fed && depths.all(|depth| depth.get() <= dry_depth)).then_some(
-        "The number of steps cannot be known before this run: the ground starts dry and its sides may \
-         bring water. The estimate goes from one step per saved state, the least possible, to the step \
-         limit of the solver. Its longest time follows from that limit, so the run should be shorter.",
+        "Steps and time are unknown before this run: the ground starts dry and its sides may bring \
+         water. The numbers given are only bounds: one step per saved state, then the step limit of \
+         the solver.",
     )
 }
 

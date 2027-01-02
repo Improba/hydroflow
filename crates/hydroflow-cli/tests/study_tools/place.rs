@@ -73,11 +73,11 @@ fn a_place_gives_its_maxima_and_how_long_it_was_flooded() {
     let rest = next["thresholds"][1].as_object().unwrap();
     assert!(!rest.contains_key("arrival_time_s"), "{rest:?}");
 
-    // The neighbour was still filling when the run ended. Mill only fell.
+    // The neighbour was deepest when the run ended. Mill only fell.
     assert_eq!(next["max_depth_time_s"], next["elapsed_s"]);
-    let rising = next["rising_note"].as_str().unwrap();
-    assert!(rising.contains("still rising at the end"), "{rising}");
-    assert!(mill.get("rising_note").is_none());
+    let last = next["at_end_note"].as_str().unwrap();
+    assert!(last.contains("reached at the end of the run"), "{last}");
+    assert!(mill.get("at_end_note").is_none());
 
     let dry = at(&workspace, id, &place(&study, 5));
     assert!(output_json(&dry, 0).get("max_depth_m").is_none());

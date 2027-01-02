@@ -1623,6 +1623,8 @@ export interface components {
          * @description Values of the study cell that holds the place. Absent ones are omitted.
          */
         OutputPlaceReading: {
+            /** @description Given when the greatest depth is at the last instant of the run. */
+            at_end_note?: string | null;
             cell: components["schemas"]["OutputPlaceCell"];
             /**
              * @description Whether fine zones divide the cell. Its level is then the mean of the highest levels of its
@@ -1651,8 +1653,6 @@ export interface components {
             northing_m: components["schemas"]["OutputFinite"];
             probe?: components["schemas"]["OutputLabel"] | null;
             quality: components["schemas"]["OutputResultQuality"];
-            /** @description Given when the greatest depth is at the last instant of the run. */
-            rising_note?: string | null;
             run_id: components["schemas"]["OutputRunId"];
             /** Format: uint32 */
             schema_version: number;

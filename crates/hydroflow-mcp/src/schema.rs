@@ -23,7 +23,7 @@ const STUDY: &str = "The study, with the fields that the validate tool describes
 /// The OpenAPI document describes each value. The list of tools has no room for it.
 const READING: &str = "Units end the names, and times count from the start. An absent value does not \
     exist, as max_depth_m where it stayed dry. If open_at_end is true, duration_s is a lower bound. \
-    Tell the person rising_note and maximum_note.";
+    Tell the person at_end_note and maximum_note.";
 
 const ASK_THE_PERSON: &str = "Send a full study, or study_sha256 alone for one that draft_finish saved. \
     Ask the person for any missing value, such as the bed friction. Never invent one.";

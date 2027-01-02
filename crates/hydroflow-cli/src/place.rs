@@ -66,7 +66,7 @@ fn sentences(at: &PlaceReading) -> String {
         };
         lines.push(format!("  maximum level  {level:.3} m ({datum})"));
     }
-    let notes = [at.rising_note, at.maximum_note].into_iter().flatten();
+    let notes = [at.at_end_note, at.maximum_note].into_iter().flatten();
     lines.extend(notes.map(|note| format!("  {note}")));
     lines.extend(at.thresholds.iter().map(flooded));
     if at.divided_cell {

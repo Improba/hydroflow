@@ -26,8 +26,9 @@ pub(crate) struct PlaceInput {
     place: Place,
 }
 
-const RISING: &str = "The water was still rising at the end of the run. The flood can go higher. \
-    Run longer to see its maximum.";
+/// The rule proves no more: the water may have been about to fall.
+const AT_END: &str = "The highest level is reached at the end of the run. The flood can go higher: \
+    run longer to find out.";
 
 /// Values of the study cell that holds the place. Absent ones are omitted.
 #[derive(Clone, Debug, Serialize, JsonSchema)]
@@ -60,7 +61,7 @@ pub struct PlaceReading {
     pub maximum_note: Option<&'static str>,
     /// Given when the greatest depth is at the last instant of the run.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub rising_note: Option<&'static str>,
+    pub at_end_note: Option<&'static str>,
     /// In the order of the study. Empty in a cell that was never wet.
     pub thresholds: Vec<PlaceThreshold>,
 }
@@ -156,7 +157,7 @@ impl Application {
             },
             max_depth_time_s,
             maximum_note: max_depth_m.and_then(|_| maximum_note(study)),
-            rising_note: (max_depth_time_s.filter(|time| *time >= hazard.time())).map(|_| RISING),
+            at_end_note: (max_depth_time_s.filter(|time| *time >= hazard.time())).map(|_| AT_END),
             thresholds: thresholds.collect(),
         })
     }
