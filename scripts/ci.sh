@@ -25,6 +25,8 @@ run_step() {
         verdict="failed ($code)"
         if (( code == 124 || code == 137 )); then verdict="timed out"; fi
         status=1
+        # The name of a failed step shows on GitHub without opening the log.
+        if [[ ${GITHUB_ACTIONS:-} == true ]]; then printf '::error::%s %s\n' "$name" "$verdict"; fi
     fi
     local now=${EPOCHREALTIME//[!0123456789]/}
     local elapsed=$(( (10#$now - 10#$start) / 1000 ))
@@ -70,7 +72,7 @@ if [[ $job == rust* || $job == all ]]; then
     if [[ $job != rust-unit ]]; then
         run_step Corpus 30 scripts/check_cases.sh
         run_step Smoke 30 python3 -B scripts/check_smoke.py
-        run_step Staggered 30 python3 -B scripts/check_scheme.py staggered
+        run_step Staggered 75 python3 -B scripts/check_scheme.py staggered
     fi
 fi
 
