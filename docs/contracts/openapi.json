@@ -4442,6 +4442,13 @@
           "quality": {
             "$ref": "#/components/schemas/OutputResultQuality"
           },
+          "rising_note": {
+            "description": "Given when the greatest depth is at the last instant of the run.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "run_id": {
             "$ref": "#/components/schemas/OutputRunId"
           },

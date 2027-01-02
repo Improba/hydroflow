@@ -26,6 +26,9 @@ pub(crate) struct PlaceInput {
     place: Place,
 }
 
+const RISING: &str = "The water was still rising at the end of the run. The flood can go higher. \
+    Run longer to see its maximum.";
+
 /// Values of the study cell that holds the place. Absent ones are omitted.
 #[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct PlaceReading {
@@ -55,6 +58,9 @@ pub struct PlaceReading {
     /// Given with a maximum of the staggered scheme only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub maximum_note: Option<&'static str>,
+    /// Given when the greatest depth is at the last instant of the run.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rising_note: Option<&'static str>,
     /// In the order of the study. Empty in a cell that was never wet.
     pub thresholds: Vec<PlaceThreshold>,
 }
@@ -115,6 +121,7 @@ impl Application {
         let index = at[0] * grid.columns.get() as usize + at[1];
         let divided = recorded.levels.iter().find(|(cell, _)| *cell == index);
         let max_depth_m = hazard.value(at, Quantity::MaxDepth);
+        let max_depth_time_s = hazard.value(at, Quantity::MaxDepthTime);
         let asked = (study.outputs.hazard.iter()).flat_map(|asked| &asked.depth_thresholds_m);
         let thresholds = asked.enumerate().filter_map(|(k, depth)| {
             Some(PlaceThreshold {
@@ -147,8 +154,9 @@ impl Application {
                 Some((_, level)) => *level,
                 None => max_depth_m.map(|depth| elevation_m[index].get() + depth),
             },
-            max_depth_time_s: hazard.value(at, Quantity::MaxDepthTime),
+            max_depth_time_s,
             maximum_note: max_depth_m.and_then(|_| maximum_note(study)),
+            rising_note: (max_depth_time_s.filter(|time| *time >= hazard.time())).map(|_| RISING),
             thresholds: thresholds.collect(),
         })
     }

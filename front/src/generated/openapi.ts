@@ -1651,6 +1651,8 @@ export interface components {
             northing_m: components["schemas"]["OutputFinite"];
             probe?: components["schemas"]["OutputLabel"] | null;
             quality: components["schemas"]["OutputResultQuality"];
+            /** @description Given when the greatest depth is at the last instant of the run. */
+            rising_note?: string | null;
             run_id: components["schemas"]["OutputRunId"];
             /** Format: uint32 */
             schema_version: number;

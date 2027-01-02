@@ -14,7 +14,8 @@ const STAGGERED: &str = "Experimental scheme: maximum levels can be too high whe
     reflects or meets slow water. A finer grid does not help.";
 
 /// S-24 again, for a maximum read or exported away from the warnings of its run.
-const MAXIMUM: &str = "Staggered scheme: this maximum can be too high. See S-24 in the limits.";
+const MAXIMUM: &str = "This maximum can be too high where a steep wave is thrown back or meets slow water. \
+    Do not rely on it alone at such a place.";
 
 const SIDES: [&str; 4] = ["west", "east", "south", "north"];
 

@@ -47,16 +47,12 @@ fn sentences(at: &PlaceReading) -> String {
         at.cell.height_m
     ));
     if let (Some(depth), Some(time)) = (at.max_depth_m, at.max_depth_time_s) {
-        let last = match time == at.elapsed_s {
-            true => ", the last instant of the run: it may still have been rising",
-            false => "",
-        };
         // Three decimals would show a film as no water.
         let depth = match depth {
             0.0005.. => format!("{depth:.3}"),
             _ => format!("{depth:.1e}"),
         };
-        lines.push(format!("  maximum depth  {depth} m at {time:.1} s{last}"));
+        lines.push(format!("  maximum depth  {depth} m at {time:.1} s"));
     } else {
         lines.push(format!(
             "  never above the dry depth of {} m",
@@ -70,7 +66,8 @@ fn sentences(at: &PlaceReading) -> String {
         };
         lines.push(format!("  maximum level  {level:.3} m ({datum})"));
     }
-    lines.extend(at.maximum_note.map(|note| format!("  {note}")));
+    let notes = [at.rising_note, at.maximum_note].into_iter().flatten();
+    lines.extend(notes.map(|note| format!("  {note}")));
     lines.extend(at.thresholds.iter().map(flooded));
     if at.divided_cell {
         lines.push(
