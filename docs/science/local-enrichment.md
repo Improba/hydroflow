@@ -67,6 +67,10 @@ Regular waves over a submerged bar (Dingemans 1994, case A, measured at Delft),
 scored by `check_flume.py` with a rule fixed before the first run. The error is
 relative to the measured signal, at gauges 1 to 6 along the flume.
 
+The licence of these measurements is not established. They are kept outside the repository,
+which holds only the errors below and the geometry, wave period and gauge positions.
+Without a licence, the [data manifest](../../data/manifest.toml) has no entry for them.
+
 | Run | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---:|---:|---:|---:|---:|---:|
 | Shallow water | 0.18 | 0.38 | 0.93 | 1.14 | 1.19 | 0.98 |
